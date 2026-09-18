@@ -95,8 +95,10 @@ object AssistantIntake {
         return AssistantProposal(text, intents.distinct(), issues.distinct())
     }
 
-    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, pack: Pack? = null, goals: List<Goal> = emptyList(), id: () -> String = { UUID.randomUUID().toString() }): List<Any> =
-        proposal.intents.map { intent ->
+    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, pack: Pack? = null, goals: List<Goal> = emptyList(), id: () -> String = { UUID.randomUUID().toString() }): List<Any> {
+        require(proposal.issues.isEmpty()) { "Corrigez les informations à préciser avant enregistrement." }
+        val currentGoals=goals.associateBy {it.id}.toMutableMap()
+        return proposal.intents.map { intent ->
             when (intent) {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
@@ -110,12 +112,14 @@ object AssistantIntake {
                         sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now))), receivedAt = now)
                 is AssistantIntent.GoalStatement -> GoalDrafts.parse(requireNotNull(pack) {"Pack requis pour créer un objectif."},intent.text,now)
                     .singleOrNull()?.goal ?: error("Objectif à préciser dans le formulaire structuré.")
-                is AssistantIntent.GoalUpdate -> matchingGoals(intent.query,goals).single().let {goal ->
+                is AssistantIntent.GoalUpdate -> matchingGoals(intent.query,currentGoals.values.toList()).single().let {goal ->
                     goal.copy(status=intent.status ?: goal.status,priority=intent.priority ?: goal.priority,
-                        inheritProgramPriority=if(intent.priority!=null) false else goal.inheritProgramPriority,modified=now)
+                        inheritProgramPriority=if(intent.priority!=null) false else goal.inheritProgramPriority,modified=now).also {currentGoals[it.id]=it}
                 }
             }
         }
+
+    }
 
     private fun matchingGoals(query:String,goals:List<Goal>):List<Goal> {
         val words=query.lowercase().split(Regex("[^a-zà-ÿ0-9]+")) .filter {it.length>2 || it.any(Char::isDigit)}.toSet()
