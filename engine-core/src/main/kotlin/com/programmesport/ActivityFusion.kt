@@ -66,7 +66,7 @@ object ActivityFusion {
 
     fun merge(group: List<RawActivityObservation>, preferFirst: Boolean = false): Activity {
         require(group.isNotEmpty())
-        require(group.all {
+        require(preferFirst || group.all {
             it.activity.sport==group.first().activity.sport &&
                 it.activity.state==group.first().activity.state
         }) {"Seules des observations du même sport et du même état peuvent être fusionnées."}

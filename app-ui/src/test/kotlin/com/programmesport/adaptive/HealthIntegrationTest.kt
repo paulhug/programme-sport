@@ -432,7 +432,7 @@ class HealthIntegrationTest {
             assertEquals(manual.rpe,linked.rpe)
             assertEquals(manual.sets,linked.sets)
             assertEquals(1,linked.rawObservationIds.size)
-            assertEquals(ReviewState.TO_REVIEW,linked.reviewState)
+            assertEquals(ReviewState.VERIFIED,linked.reviewState)
             assertEquals(3, linked.sources.size)
             assertEquals(HealthImportStatus.LINKED, review(repo, r).items.single().status)
             repo.delete("activity", "manual")
