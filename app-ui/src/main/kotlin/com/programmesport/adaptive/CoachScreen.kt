@@ -110,15 +110,15 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                             Text("${BodyLocation.zones[row.zone] ?: row.zone} · ${row.status}",style=MaterialTheme.typography.titleSmall)
                             Text("Dernier travail pris en compte : ${date(row.lastAt)}")
                         }
-                        anatomy.asymmetryNotices.forEach(::Empty)
-                        anatomy.limitations.forEach(::Empty)
+                        anatomy.asymmetryNotices.forEach { Empty(it) }
+                        anatomy.limitations.forEach { Empty(it) }
                     }
                 }
                 report?.coverage?.takeIf {it.isNotEmpty()}?.let { rows -> Panel("Couverture des prescriptions") {
                     rows.forEach { row ->
                         Text("${row.goal.name} · ${row.status}",style=MaterialTheme.typography.titleSmall)
                         Text("${row.completePlans}/${row.compatiblePlans} proposition(s) complète(s) compatible(s)")
-                        row.missing.forEach(::Empty)
+                        row.missing.forEach { Empty(it) }
                     }
                     Empty("Ce contrôle décrit les prescriptions disponibles maintenant ; il ne transforme pas une cible en capacité actuelle.")
                 } }
