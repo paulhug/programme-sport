@@ -37,4 +37,20 @@ class AssistantIntakeTest {
         assertEquals(20.0,goal.target!!,0.0)
         assertNotNull(goal.exerciseTarget)
     }
+
+    @Test fun `pain intensity is retained when explicitly declared`() {
+        val p=AssistantIntake.parse("J’ai une douleur à l’épaule gauche, intensité 4/10",now,ZoneId.of("UTC"))
+        val pain=AssistantIntake.materialize(p,now,ZoneId.of("UTC")){"pain"}.single() as Pain
+        assertEquals(4,pain.intensity)
+        assertTrue(p.issues.isEmpty())
+    }
+
+    @Test fun `existing goal update must resolve to one canonical goal`() {
+        val goal=Goal("g","20 tractions strictes","pull","reps",20.0,"rep",1.0,null,GoalStatus.ACTIVE,now,now)
+        val p=AssistantIntake.parse("Mets l’objectif 20 tractions strictes en pause",now,ZoneId.of("UTC"),listOf(goal))
+        assertTrue(p.issues.isEmpty())
+        val updated=AssistantIntake.materialize(p,now,ZoneId.of("UTC"),goals=listOf(goal)){"unused"}.single() as Goal
+        assertEquals("g",updated.id)
+        assertEquals(GoalStatus.PAUSED,updated.status)
+    }
 }

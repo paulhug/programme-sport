@@ -357,7 +357,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         val now=clock.millis()
         var written=0
         db.withTransaction {
-            AssistantIntake.materialize(proposal,now,zone,pack).forEach { value ->
+            val goals=dao.current().asSequence().filter {it.kind=="goal"}.map {Codec.json.decodeFromString<Goal>(it.payload)}.toList()
+            AssistantIntake.materialize(proposal,now,zone,pack,goals).forEach { value ->
                 when(value) {
                     is Observation -> append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
                     is Pain -> append("pain",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
@@ -377,7 +378,6 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                         append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="assistant",sourceId=value.id)
                     }
                     is Goal -> {
-                        require(dao.head("goal:${value.id}")==null)
                         append("goal",value.id,Codec.json.encodeToString(value),value.created,source="assistant",sourceId=value.id)
                     }
                 }

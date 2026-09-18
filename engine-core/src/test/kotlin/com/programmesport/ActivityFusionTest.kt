@@ -35,4 +35,13 @@ class ActivityFusionTest {
         assertNotEquals(5400.0,activity.distanceM!!,0.0)
         assertEquals(listOf(5000.0,5800.0),activity.conflicts["distanceM"])
     }
+
+    @Test fun `human arbitration keeps lineage and marks the activity verified`() {
+        val conflicted=ActivityFusion.reconcile(listOf(raw("one",distance=5000.0,record="same"),raw("two",distance=5800.0,record="same"))).canonical.single()
+        val resolved=ActivityFusion.resolveConflict(conflicted,"distanceM",5800.0,now+1)
+        assertEquals(5800.0,resolved.distanceM!!,0.0)
+        assertEquals(ReviewState.VERIFIED,resolved.reviewState)
+        assertEquals(setOf("one","two"),resolved.rawObservationIds)
+        assertEquals(Origin.MANUAL,resolved.fieldSources.getValue("distanceM").origin)
+    }
 }

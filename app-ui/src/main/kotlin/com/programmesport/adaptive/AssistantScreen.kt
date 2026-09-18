@@ -17,7 +17,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit) {
         Panel("Discussion et déclaration") {
             Field("Que souhaitez-vous signaler ?",text,{text=it},"Mesure, douleur, activité réalisée ou prévue…")
             WideButton("Analyser avant d’enregistrer") {
-                runCatching {AssistantIntake.parse(text,System.currentTimeMillis())}
+                runCatching {AssistantIntake.parse(text,System.currentTimeMillis(),goals=state.goals)}
                     .onSuccess {proposal=it}
                     .onFailure {vm.message.value="Déclaration trop longue ou invalide"}
             }
@@ -26,6 +26,23 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit) {
             Empty("Import automatique · formulaire manuel · mode séance · Assistant : quatre entrées, un seul journal.")
             Empty("L’analyse de base fonctionne hors ligne. Les informations ambiguës restent à confirmer ou à préciser.")
             Empty("Activités canoniques : ${state.activities.size} · observations brutes conservées : ${state.rawActivities.size}")
+        }
+        val conflicts=state.activities.filter {it.reviewState==ReviewState.TO_REVIEW}
+        if(conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
+            Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
+            conflicts.forEach {activity ->
+                Text("${if(activity.sport=="run") "Course" else activity.sport} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
+                activity.conflicts.forEach {field,values ->
+                    Empty(if(field=="distanceM") "Distances incompatibles" else "Durées incompatibles")
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        values.forEach {value ->
+                            OutlinedButton({vm.saveActivity(ActivityFusion.resolveConflict(activity,field,value,System.currentTimeMillis()))},Modifier.weight(1f)) {
+                                Text(if(field=="distanceM") "${number(value/1000)} km" else "${number(value/60)} min")
+                            }
+                        }
+                    }
+                }
+            }
         }
         val planned=state.activities.filter {it.state==ActivityState.PLANNED}.sortedBy {it.at}
         if(planned.isNotEmpty()) Panel("Activités prévues") {
@@ -68,4 +85,7 @@ private fun intentLabel(intent:AssistantIntent):String=when(intent) {
     is AssistantIntent.PlannedActivity -> "${if(intent.sport=="run") "Course" else "Musculation"} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
     is AssistantIntent.CompletedActivity -> "${if(intent.sport=="run") "Course" else intent.sport} réalisée${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: ""}${intent.rpe?.let {" · RPE ${number(it)}"} ?: ""}"
     is AssistantIntent.GoalStatement -> "Nouvel objectif proposé : ${intent.text}"
+    is AssistantIntent.GoalUpdate -> "Modifier l’objectif « ${intent.query} »"+
+        (intent.status?.let {" · ${goalLabel(it)}"} ?: "")+
+        (intent.priority?.let {" · priorité ${ProgrammingPriority.from(it).label}"} ?: "")
 }

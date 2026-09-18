@@ -99,4 +99,22 @@ object ActivityFusion {
             conflicts = conflicts,
         )
     }
+
+    /** Applies an explicit human arbitration while retaining all original raw evidence. */
+    fun resolveConflict(activity: Activity, field: String, value: Double, at: Long): Activity {
+        require(value >= 0 && value in (activity.conflicts[field] ?: error("Conflit inconnu.")))
+        val remaining=activity.conflicts-field
+        val source=Source(Origin.MANUAL,"Arbitrage utilisateur",at=at)
+        val resolved=when(field) {
+            "distanceM" -> activity.copy(distanceM=value)
+            "duration" -> activity.copy(duration=value.toLong())
+            else -> error("Champ de conflit non pris en charge.")
+        }
+        return resolved.copy(
+            fieldSources=resolved.fieldSources+(field to source),
+            sources=(resolved.sources+source).distinctBy {listOf(it.origin,it.name,it.recordId,it.at)},
+            conflicts=remaining,
+            reviewState=if(remaining.isEmpty()) ReviewState.VERIFIED else ReviewState.TO_REVIEW,
+        )
+    }
 }

@@ -11,6 +11,7 @@ sealed interface AssistantIntent {
     data class PlannedActivity(val sport: String, val at: Long?, val light: Boolean) : AssistantIntent
     data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?) : AssistantIntent
     data class GoalStatement(val text: String) : AssistantIntent
+    data class GoalUpdate(val query: String, val status: GoalStatus? = null, val priority: Double? = null) : AssistantIntent
 }
 
 data class AssistantProposal(
@@ -28,9 +29,12 @@ object AssistantIntake {
     private val runDistance = Regex("(?:fait|couru|réalisé)\\s+(?:un\\s+)?(\\d+(?:[.,]\\d+)?)\\s*km", RegexOption.IGNORE_CASE)
     private val rpe = Regex("rpe\\s*(?:de|[:=])?\\s*(\\d+(?:[.,]\\d+)?)", RegexOption.IGNORE_CASE)
     private val hour = Regex("(?:à|a)\\s*(\\d{1,2})\\s*h(?:\\s*(\\d{1,2}))?", RegexOption.IGNORE_CASE)
-    private val objective = Regex("(?:objectif\\s*[:=]?|je\\s+vise|je\\s+veux\\s+atteindre)\\s+([^.;]+)", RegexOption.IGNORE_CASE)
+    private val objective = Regex("(?:mon\\s+objectif\\s*[:=]?|je\\s+vise|je\\s+veux\\s+atteindre)\\s+([^.;]+)", RegexOption.IGNORE_CASE)
+    private val goalStatus = Regex("(?:mets?|passe)\\s+(?:l['’]objectif\\s+)?(.+?)\\s+(en pause|en maintien|comme (?:terminé|termine)|terminé|termine)(?:[.;]|$)", RegexOption.IGNORE_CASE)
+    private val goalPriority = Regex("priorité\\s+(faible|moyenne|haute)\\s+(?:pour|sur)\\s+(?:l['’]objectif\\s+)?([^.;]+)", RegexOption.IGNORE_CASE)
+    private val painIntensity = Regex("(?:intensité\\s*)?(10|[0-9])\\s*/\\s*10", RegexOption.IGNORE_CASE)
 
-    fun parse(text: String, now: Long, zone: ZoneId = ZoneId.systemDefault()): AssistantProposal {
+    fun parse(text: String, now: Long, zone: ZoneId = ZoneId.systemDefault(), goals: List<Goal> = emptyList()): AssistantProposal {
         require(text.length in 1..4000)
         val intents = mutableListOf<AssistantIntent>()
         val issues = mutableListOf<String>()
@@ -39,8 +43,9 @@ object AssistantIntake {
             if (value > 0) intents += AssistantIntent.Measurement("body_fat", value, m.groupValues[2])
         }
         pain.find(text)?.let { m ->
-            intents += AssistantIntent.PainReport(m.groupValues[1].lowercase(), m.groupValues[2].ifBlank { "unknown" }.lowercase(), null)
-            issues += "Intensité de la douleur à préciser ; aucun diagnostic n’est déduit."
+            val intensity=painIntensity.find(text)?.groupValues?.get(1)?.toIntOrNull()
+            intents += AssistantIntent.PainReport(m.groupValues[1].lowercase(), m.groupValues[2].ifBlank { "unknown" }.lowercase(), intensity)
+            if(intensity==null) issues += "Intensité de la douleur à préciser ; aucun diagnostic n’est déduit."
         }
         runDistance.find(text)?.let { m ->
             intents += AssistantIntent.CompletedActivity("run", m.groupValues[1].replace(',', '.').toDouble() * 1000.0,
@@ -59,11 +64,31 @@ object AssistantIntake {
             intents += AssistantIntent.PlannedActivity("run", at, false)
         }
         objective.find(text)?.groupValues?.get(1)?.trim()?.takeIf {it.isNotBlank()}?.let {intents += AssistantIntent.GoalStatement(it)}
+        goalStatus.find(text)?.let {m ->
+            val status=when {
+                m.groupValues[2].contains("pause",true) -> GoalStatus.PAUSED
+                m.groupValues[2].contains("maintien",true) -> GoalStatus.MAINTAIN
+                else -> GoalStatus.COMPLETE
+            }
+            intents += AssistantIntent.GoalUpdate(m.groupValues[1].trim(),status=status)
+        }
+        goalPriority.find(text)?.let {m ->
+            val priority=when(m.groupValues[1].lowercase()) {"faible"->0.5;"haute"->1.5;else->1.0}
+            intents += AssistantIntent.GoalUpdate(m.groupValues[2].trim(),priority=priority)
+        }
+        val invalidUpdates=intents.filterIsInstance<AssistantIntent.GoalUpdate>().filter {update ->
+            val matches=matchingGoals(update.query,goals)
+            if(matches.size!=1) issues += if(matches.isEmpty())
+                "Objectif « ${update.query} » introuvable : aucune modification ne sera appliquée."
+            else "Objectif « ${update.query} » ambigu : précisez son nom."
+            matches.size!=1
+        }
+        intents.removeAll(invalidUpdates.toSet())
         if (intents.isEmpty()) issues += "Aucune donnée structurée suffisamment fiable n’a été reconnue."
         return AssistantProposal(text, intents.distinct(), issues.distinct())
     }
 
-    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, pack: Pack? = null, id: () -> String = { UUID.randomUUID().toString() }): List<Any> =
+    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, pack: Pack? = null, goals: List<Goal> = emptyList(), id: () -> String = { UUID.randomUUID().toString() }): List<Any> =
         proposal.intents.map { intent ->
             when (intent) {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
@@ -78,6 +103,18 @@ object AssistantIntake {
                         sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now))), receivedAt = now)
                 is AssistantIntent.GoalStatement -> GoalDrafts.parse(requireNotNull(pack) {"Pack requis pour créer un objectif."},intent.text,now)
                     .singleOrNull()?.goal ?: error("Objectif à préciser dans le formulaire structuré.")
+                is AssistantIntent.GoalUpdate -> matchingGoals(intent.query,goals).single().let {goal ->
+                    goal.copy(status=intent.status ?: goal.status,priority=intent.priority ?: goal.priority,modified=now)
+                }
             }
         }
+
+    private fun matchingGoals(query:String,goals:List<Goal>):List<Goal> {
+        val words=query.lowercase().split(Regex("[^a-zà-ÿ0-9]+")) .filter {it.length>2}.toSet()
+        if(words.isEmpty()) return emptyList()
+        return goals.filter {goal ->
+            val hay=goal.name.lowercase().split(Regex("[^a-zà-ÿ0-9]+" )).filter {it.length>2}.toSet()
+            words.all {it in hay}
+        }
+    }
 }
