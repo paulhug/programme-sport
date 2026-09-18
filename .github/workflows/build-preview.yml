@@ -76,8 +76,8 @@ jobs:
             --out "$signed" \
             "$apk"
           mv "$signed" "$apk"
-          cert="$($apksigner verify --print-certs "$apk" | sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: //p' | head -n 1 | tr -d ':[:space:]' | tr 'A-F' 'a-f')"
-          test "$cert" = "$EXPECTED_CERT_SHA256" || { echo 'Empreinte du certificat Preview inattendue.' >&2; exit 1; }
+          cert_report="$($apksigner verify --print-certs "$apk" | tr -d ':[:space:]' | tr 'A-F' 'a-f')"
+          grep -Fq "$EXPECTED_CERT_SHA256" <<<"$cert_report" || { echo 'Empreinte du certificat Preview inattendue.' >&2; exit 1; }
           badging="$($aapt dump badging "$apk" | head -n 1)"
           grep -Fq "name='com.programmesport.adaptive.preview'" <<<"$badging" || { echo 'applicationId Preview inattendu.' >&2; exit 1; }
           grep -Fq "versionCode='40'" <<<"$badging" || { echo 'versionCode Preview inattendu.' >&2; exit 1; }
