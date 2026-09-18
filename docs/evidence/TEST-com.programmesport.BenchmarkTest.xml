@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.BenchmarkTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:29:59.162Z" hostname="localhost" time="0.168">
+<testsuite name="com.programmesport.BenchmarkTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:42:49.880Z" hostname="localhost" time="0.189">
   <properties/>
-  <testcase name="painWarmupRestrictionDeadlineAndRecentTestBlockMaxima" classname="com.programmesport.BenchmarkTest" time="0.038"/>
+  <testcase name="painWarmupRestrictionDeadlineAndRecentTestBlockMaxima" classname="com.programmesport.BenchmarkTest" time="0.039"/>
   <testcase name="MissingSplitChangedWarmupEarlyStopAndInterruptionRemainFree" classname="com.programmesport.BenchmarkTest" time="0.013"/>
-  <testcase name="readinessUsesOnlyRecentCompleteSameMovementReferencesAndRestrictsPreparation" classname="com.programmesport.BenchmarkTest" time="0.01"/>
+  <testcase name="readinessUsesOnlyRecentCompleteSameMovementReferencesAndRestrictsPreparation" classname="com.programmesport.BenchmarkTest" time="0.009"/>
   <testcase name="zeroIsARealScoreButUnknownAndInvalidSplitsAreRejected" classname="com.programmesport.BenchmarkTest" time="0.016"/>
-  <testcase name="MalformedRunAndNonFiniteScoresAreRejectedWithoutLosingLegacyScores" classname="com.programmesport.BenchmarkTest" time="0.008"/>
-  <testcase name="ComparisonRequiresVersionConditionsWeightAndThreeRecentStandardTests" classname="com.programmesport.BenchmarkTest" time="0.014"/>
+  <testcase name="MalformedRunAndNonFiniteScoresAreRejectedWithoutLosingLegacyScores" classname="com.programmesport.BenchmarkTest" time="0.009"/>
+  <testcase name="ComparisonRequiresVersionConditionsWeightAndThreeRecentStandardTests" classname="com.programmesport.BenchmarkTest" time="0.019"/>
   <testcase name="HoldCapPreservesRawValueButDoesNotCreateAStandardRecordAboveCap" classname="com.programmesport.BenchmarkTest" time="0.005"/>
-  <testcase name="confirmedTimedScoreIsOneActivityAndWarmupNeverBecomesWork" classname="com.programmesport.BenchmarkTest" time="0.005"/>
-  <testcase name="sixProfilesHaveKnownExercisesAndNoOfficialAudioIsSimulated" classname="com.programmesport.BenchmarkTest" time="0.006"/>
-  <testcase name="DuplicateActionIsIdempotentAndPreparationOnlyBuildsNoStrength" classname="com.programmesport.BenchmarkTest" time="0.007"/>
-  <testcase name="PreviousStrengthPayloadWithoutCourseOrSoundFieldsRetainsItsScoreAndSilence" classname="com.programmesport.BenchmarkTest" time="0.016"/>
-  <testcase name="continuousClockSurvivesSerializationAndWallChangesButNeverInventsRebootDuration" classname="com.programmesport.BenchmarkTest" time="0.027"/>
+  <testcase name="confirmedTimedScoreIsOneActivityAndWarmupNeverBecomesWork" classname="com.programmesport.BenchmarkTest" time="0.006"/>
+  <testcase name="sixProfilesHaveKnownExercisesAndNoOfficialAudioIsSimulated" classname="com.programmesport.BenchmarkTest" time="0.009"/>
+  <testcase name="DuplicateActionIsIdempotentAndPreparationOnlyBuildsNoStrength" classname="com.programmesport.BenchmarkTest" time="0.01"/>
+  <testcase name="PreviousStrengthPayloadWithoutCourseOrSoundFieldsRetainsItsScoreAndSilence" classname="com.programmesport.BenchmarkTest" time="0.023"/>
+  <testcase name="continuousClockSurvivesSerializationAndWallChangesButNeverInventsRebootDuration" classname="com.programmesport.BenchmarkTest" time="0.028"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

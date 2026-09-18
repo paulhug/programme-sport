@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.QualityReviewTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:20:23.936Z" hostname="localhost" time="0.013">
+  <properties/>
+  <testcase name="plannedOrWarmupOnlyActivityCannotBecomeAWorkReference" classname="com.programmesport.QualityReviewTest" time="0.005"/>
+  <testcase name="noActivityIsRepresentedAsNoEvidenceRatherThanMeasuredRecovery" classname="com.programmesport.QualityReviewTest" time="0.004"/>
+  <testcase name="displayedIndicesReplayTheActualEngineAndNeverCountCopiesTwice" classname="com.programmesport.QualityReviewTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

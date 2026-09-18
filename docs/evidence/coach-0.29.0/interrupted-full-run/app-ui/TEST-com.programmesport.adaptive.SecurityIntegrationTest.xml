@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecurityIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:24:21.857Z" hostname="localhost" time="0.494">
+  <properties/>
+  <testcase name="validTilesStillDecodeFromNetworkBytesAndCache" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.048"/>
+  <testcase name="aRejectedFileClearsThePreviousRestorePreviewAndNeverChangesTheJournal" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.113"/>
+  <testcase name="malformedOrOversizedEncodedTilesAreRejected" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.1"/>
+  <testcase name="deletedRootPayloadCannotReachTheHealthConnectParserAfterRestore" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.073"/>
+  <testcase name="oversizedImageDimensionsAreRejectedBeforePixelAllocation" classname="com.programmesport.adaptive.SecurityIntegrationTest" time="0.157"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

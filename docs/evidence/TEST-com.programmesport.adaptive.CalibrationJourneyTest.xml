@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.CalibrationJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:30:39.611Z" hostname="localhost" time="2.021">
+<testsuite name="com.programmesport.adaptive.CalibrationJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:43:31.388Z" hostname="localhost" time="1.722">
   <properties/>
-  <testcase name="detailsAndPreviewKeepTheChosenDoseAndStartOnlyOnExplicitValidation" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.777"/>
-  <testcase name="journalExplainsMissingMarginAndCorrectionUnlocksOrdinaryNextSession" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.521"/>
-  <testcase name="loadedReferenceRequiresExplicitAvailableChargesAndRetainsTotalBarConvention" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.717"/>
+  <testcase name="detailsAndPreviewKeepTheChosenDoseAndStartOnlyOnExplicitValidation" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.643"/>
+  <testcase name="journalExplainsMissingMarginAndCorrectionUnlocksOrdinaryNextSession" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.417"/>
+  <testcase name="loadedReferenceRequiresExplicitAvailableChargesAndRetainsTotalBarConvention" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.659"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

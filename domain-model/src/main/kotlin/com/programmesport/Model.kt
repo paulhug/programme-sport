@@ -12,7 +12,7 @@ object Codec {
 }
 
 object Versions {
-    const val ENGINE = "0.28.0"
+    const val ENGINE = "0.29.0"
     const val DB = 16
     const val PARAMS = "cdc-1.9.1-1"
 }
@@ -469,6 +469,10 @@ data class Settings(
     val windows: List<String> = listOf("15:00", "23:00"),
     val departure: GeoPoint? = null,
     val departureLabel: String? = null,
+    val coachMaxMinutes: Int? = null,
+    val coachPreferredPlan: String? = null,
+    val coachPreferredQuality: String? = null,
+    val coachPreferenceAt: Long? = null,
 )
 
 @Serializable

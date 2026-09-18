@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.GpxImportTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:30:01.902Z" hostname="localhost" time="0.041">
+<testsuite name="com.programmesport.GpxImportTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:42:52.736Z" hostname="localhost" time="0.04">
   <properties/>
   <testcase name="routesAndTracksRemainSeparateIncludingGpx10" classname="com.programmesport.GpxImportTest" time="0.019"/>
-  <testcase name="entitiesSizeAndMalformedXmlAreRejected" classname="com.programmesport.GpxImportTest" time="0.008"/>
+  <testcase name="entitiesSizeAndMalformedXmlAreRejected" classname="com.programmesport.GpxImportTest" time="0.007"/>
   <testcase name="openTrackIsNotArtificiallyClosedAndTimesAreNotAnActivity" classname="com.programmesport.GpxImportTest" time="0.002"/>
-  <testcase name="gapsAndAltitudeJumpsBetweenSegmentsAreNotCounted" classname="com.programmesport.GpxImportTest" time="0.002"/>
-  <testcase name="invalidCoordinatesOrPartialAltitudeNeverBecomeInventedValues" classname="com.programmesport.GpxImportTest" time="0.003"/>
-  <testcase name="exportAndImportPreserveAllSegmentsAndEscapedName" classname="com.programmesport.GpxImportTest" time="0.006"/>
+  <testcase name="gapsAndAltitudeJumpsBetweenSegmentsAreNotCounted" classname="com.programmesport.GpxImportTest" time="0.001"/>
+  <testcase name="invalidCoordinatesOrPartialAltitudeNeverBecomeInventedValues" classname="com.programmesport.GpxImportTest" time="0.004"/>
+  <testcase name="exportAndImportPreserveAllSegmentsAndEscapedName" classname="com.programmesport.GpxImportTest" time="0.005"/>
   <testcase name="extensionPointsCannotInjectGeometry" classname="com.programmesport.GpxImportTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

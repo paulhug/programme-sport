@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.ObservationAnalyticsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:30:02.116Z" hostname="localhost" time="0.005">
+<testsuite name="com.programmesport.ObservationAnalyticsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:42:52.944Z" hostname="localhost" time="0.005">
   <properties/>
   <testcase name="weeksStartOnMondayAndMonthsOnFirstDayWithoutMovingTheFacts" classname="com.programmesport.ObservationAnalyticsTest" time="0.003"/>
   <testcase name="distributionIncludesItsMaximumExactlyOnceAndStatisticsStayFiniteForLargeValues" classname="com.programmesport.ObservationAnalyticsTest" time="0.0"/>

@@ -1,0 +1,47 @@
+[
+  {
+    "path": "app-ui/src/main/AndroidManifest.xml",
+    "sha256": "f087a288be5a33d37c5b48884fbe3092956e3c2d366a96be5a026bd104ca4251",
+    "same_as_audited_0_28": true
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppLock.kt",
+    "sha256": "273fab44756ee583d064b9c26de0a6d04aa42b9e78613d6ced376fdae9adcf94",
+    "same_as_audited_0_28": true
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SystemAppAuthentication.kt",
+    "sha256": "daaf368d59452b5e3d4d519d5471bf43f737cb37c328023f7ba53477ee753c89",
+    "same_as_audited_0_28": true
+  },
+  {
+    "path": "app-ui/src/main/res/xml/data_extraction_rules.xml",
+    "sha256": "df5732b2efedb3e6cb182fc87720b908635df9a74f4c89b1b409579bec9eae98",
+    "same_as_audited_0_28": true
+  },
+  {
+    "path": "app-ui/src/main/res/xml/network_security_config.xml",
+    "sha256": "eb5f5c57a88fc656cb97ee142694b996b286064ba973e51e0158bcdff08b34f2",
+    "same_as_audited_0_28": true
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/DatabaseKeyStore.kt",
+    "sha256": "59c41706abf4a034469f0e112dc52981c0deb38c2d526c67cd001f101852c504",
+    "same_as_audited_0_28": true
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/EncryptedDatabase.kt",
+    "sha256": "ed729f0d8c2ea696af3dbb96bf4f80baa5f82b3b08112eaa46ab4c1e36da7b5a",
+    "same_as_audited_0_28": true
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/EncryptedHealthSyncStore.kt",
+    "sha256": "735e1864c1fe2d1f69c0e2c5913e64f5af26e7b20429e570fa7a9b89bdf538a7",
+    "same_as_audited_0_28": true
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt",
+    "sha256": "01699812cd86f0cfb9152e3f41c770ef69411387113b290ff23bea13808899ab",
+    "same_as_audited_0_28": true
+  }
+]

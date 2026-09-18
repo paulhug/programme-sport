@@ -1,4 +1,4 @@
-package: name='com.programmesport.adaptive.preview' versionCode='37' versionName='0.28.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+package: name='com.programmesport.adaptive.preview' versionCode='38' versionName='0.29.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
 minSdkVersion:'34'
 targetSdkVersion:'37'
 uses-permission: name='android.permission.INTERNET'

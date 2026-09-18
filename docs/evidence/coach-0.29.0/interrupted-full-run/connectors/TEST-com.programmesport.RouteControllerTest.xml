@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteControllerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:20:26.739Z" hostname="localhost" time="0.275">
+  <properties/>
+  <testcase name="temporaryServiceRefusalKeepsTheFirstMeasuredLoop" classname="com.programmesport.RouteControllerTest" time="0.021"/>
+  <testcase name="aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged" classname="com.programmesport.RouteControllerTest" time="0.007"/>
+  <testcase name="anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls" classname="com.programmesport.RouteControllerTest" time="0.023"/>
+  <testcase name="everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted" classname="com.programmesport.RouteControllerTest" time="0.013"/>
+  <testcase name="aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute" classname="com.programmesport.RouteControllerTest" time="0.01"/>
+  <testcase name="aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls" classname="com.programmesport.RouteControllerTest" time="0.003"/>
+  <testcase name="realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations" classname="com.programmesport.RouteControllerTest" time="0.149"/>
+  <testcase name="aLateCancelledResponseCannotReplaceASavedRoute" classname="com.programmesport.RouteControllerTest" time="0.009"/>
+  <testcase name="partialResultsStaySelectableWhileTheNextLoopIsPending" classname="com.programmesport.RouteControllerTest" time="0.009"/>
+  <testcase name="timeoutHasAnActionableMessageAndNeverInventsARoute" classname="com.programmesport.RouteControllerTest" time="0.002"/>
+  <testcase name="searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry" classname="com.programmesport.RouteControllerTest" time="0.016"/>
+  <testcase name="retryUsesTheExactOriginalRequestAfterANetworkError" classname="com.programmesport.RouteControllerTest" time="0.008"/>
+  <testcase name="fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever" classname="com.programmesport.RouteControllerTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -26,6 +26,7 @@ class CoachJourneyTest {
     private fun settled(test:()->Boolean) { compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm().busy.value && test() } }
     private fun click(text:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(10000) {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
         compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
@@ -48,6 +49,7 @@ class CoachJourneyTest {
         }
         settled {vm.state.value.goals.size==1}
         compose.onNodeWithTag("shortcut-coach").performScrollTo().performClick()
+        compose.waitUntil(10000) {compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()}
     }
     @Test fun GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities() {
         setup()
@@ -116,7 +118,9 @@ class CoachJourneyTest {
         }
         settled {vm.state.value.observations.size==8}
         view("Analyse et progression")
-        compose.onNodeWithText("Mon poids suivi").performScrollTo().assertExists()
+        compose.onNodeWithTag("choice-Objectif analysé").performScrollTo().performClick()
+        compose.onNode(hasText("Mon poids suivi") and hasAnyAncestor(isPopup())).performClick()
+        compose.waitUntil(10000) {compose.onAllNodesWithText("Évolution favorable observée").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithText("Évolution favorable observée").performScrollTo().assertExists()
         compose.onNode(hasText("Scénarios conditionnels : favorable",substring=true)).performScrollTo().assertExists()
         capture("analyse-observee")

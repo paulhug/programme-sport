@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.TravelModeTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:20:24.263Z" hostname="localhost" time="0.196">
+  <properties/>
+  <testcase name="distanceFromTimeUsesTheSelectedActivitysActualInput" classname="com.programmesport.TravelModeTest" time="0.001"/>
+  <testcase name="explicitCyclePermissionDoesNotHideAnExplicitCycleProhibition" classname="com.programmesport.TravelModeTest" time="0.02"/>
+  <testcase name="bicycleRequestNamesItsBicycleProfileAndForbidsStraightSegmentsAndSteps" classname="com.programmesport.TravelModeTest" time="0.001"/>
+  <testcase name="liveLongBicycleResponsePassesTheAppParserAndGpxRoundTrip" classname="com.programmesport.TravelModeTest" time="0.125"/>
+  <testcase name="wrongProfileBrokenClosureAndRestrictedWaysAreRejected" classname="com.programmesport.TravelModeTest" time="0.005"/>
+  <testcase name="realBicycleGeometryProducesDurationAndPreservesTheTravelModeInBackupAndGpx" classname="com.programmesport.TravelModeTest" time="0.011"/>
+  <testcase name="oldSavedRoutesKeepTheirPedestrianMeaning" classname="com.programmesport.TravelModeTest" time="0.004"/>
+  <testcase name="bicycleAcceptsTwoHundredKilometresByDistanceAndByDuration" classname="com.programmesport.TravelModeTest" time="0.001"/>
+  <testcase name="longBicycleGeometryCanBeParsedSavedRestoredAndExported" classname="com.programmesport.TravelModeTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

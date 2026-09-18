@@ -121,6 +121,7 @@ object Journal {
                             val settings = Codec.json.decodeFromString<Settings>(e.payload)
                             require(settings.departure?.valid() != false)
                             require(settings.easyPace == null || settings.easyPace in PaceInput.range(TravelMode.RUN))
+                            require(CoachPreferences.valid(settings))
                         }
                         "route" -> {
                             val route = Codec.json.decodeFromString<RunningRoute>(e.payload)

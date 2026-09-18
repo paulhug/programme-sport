@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.HealthAutoJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:32:20.448Z" hostname="localhost" time="1.068">
+<testsuite name="com.programmesport.adaptive.HealthAutoJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:45:33.997Z" hostname="localhost" time="1.007">
   <properties/>
-  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated[34]" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.295"/>
-  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated[35]" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.495"/>
-  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.268"/>
+  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated[34]" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.251"/>
+  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated[35]" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.534"/>
+  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.21"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

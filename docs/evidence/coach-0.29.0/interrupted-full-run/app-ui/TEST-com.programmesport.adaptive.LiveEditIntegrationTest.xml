@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LiveEditIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:23:52.924Z" hostname="localhost" time="0.362">
+  <properties/>
+  <testcase name="changedJournalBetweenReviewAndCommitRejectsAllWrites[34]" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.046"/>
+  <testcase name="replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[34]" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.099"/>
+  <testcase name="changedJournalBetweenReviewAndCommitRejectsAllWrites[35]" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.04"/>
+  <testcase name="replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[35]" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.07"/>
+  <testcase name="changedJournalBetweenReviewAndCommitRejectsAllWrites" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.036"/>
+  <testcase name="replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.058"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

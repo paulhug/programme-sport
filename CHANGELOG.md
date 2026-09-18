@@ -1,5 +1,9 @@
 # Changements
 
+## 0.29.0 — dix lots cumulatifs, objectifs et Coach approfondis
+
+Sources d’analyse sélectionnables, dossier et historique de chaque objectif, tableau de besoins avec contributions multisports, raisons d’abstention détaillées, propositions d’objectifs depuis une phrase hors ligne avec confirmation atomique, préférence de séance/qualité limitée dans le temps, budget de séances complètes, recherche/filtrage/tri des objectifs, explications des changements depuis une décision et calculs hors du fil d’interface. Actualisation immédiate de l’horloge après modification du journal ; résultats asynchrones obsolètes écartés. Le checkpoint0.28/code37 est préservé et sa reproduction exacte est documentée séparément. Détails et limites dans docs/CYCLE-0.29.md ; résultats de validation dans BILAN.md.
+
 ## 0.28.0 — Coach multisport et audit regroupés
 
 Trajectoire commune conditionnelle, priorités distinctes de l’intensité, objectifs par exercice et amélioration générale, refus sans dette, contexte sans matériel, analyses comparables et projections conditionnelles. Les anciens objectifs, journaux et prescriptions restent conservés. Intègre les sept familles de correctifs de sécurité/fiabilité de0.27.1 et le durcissement du mot de passe. Régression d’accès corrigée par une grille compacte ; parcours et sauvegardes contrôlés. Résultats définitifs dans BILAN.md ; limites dans LOT-0.28.0.md. Sept avis d’outillage restent ouverts.

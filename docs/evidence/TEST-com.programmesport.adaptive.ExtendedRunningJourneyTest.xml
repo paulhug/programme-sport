@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.ExtendedRunningJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:31:15.098Z" hostname="localhost" time="3.034">
+<testsuite name="com.programmesport.adaptive.ExtendedRunningJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:44:30.462Z" hostname="localhost" time="2.515">
   <properties/>
-  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.658"/>
-  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.365"/>
-  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.323"/>
-  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.561"/>
-  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.701"/>
-  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.416"/>
+  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.62"/>
+  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.338"/>
+  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.371"/>
+  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.505"/>
+  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.333"/>
+  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.333"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[android.os.ServiceManager$ServiceNotFoundException: No service published for: healthconnect
 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)

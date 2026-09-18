@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EquipmentRangeIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:22:39.760Z" hostname="localhost" time="0.313">
+  <properties/>
+  <testcase name="RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads[34]" classname="com.programmesport.adaptive.EquipmentRangeIntegrationTest" time="0.123"/>
+  <testcase name="RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads[35]" classname="com.programmesport.adaptive.EquipmentRangeIntegrationTest" time="0.107"/>
+  <testcase name="RangeRoundTripAndFutureInventoryChangeNeverRewritePerformedLoads" classname="com.programmesport.adaptive.EquipmentRangeIntegrationTest" time="0.076"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.GoalLifecycleJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:31:21.651Z" hostname="localhost" time="57.351">
+<testsuite name="com.programmesport.adaptive.GoalLifecycleJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:44:35.774Z" hostname="localhost" time="56.934">
   <properties/>
-  <testcase name="DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]" classname="com.programmesport.adaptive.GoalLifecycleJourneyTest" time="28.8"/>
-  <testcase name="DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore" classname="com.programmesport.adaptive.GoalLifecycleJourneyTest" time="28.539"/>
+  <testcase name="DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore[34]" classname="com.programmesport.adaptive.GoalLifecycleJourneyTest" time="28.434"/>
+  <testcase name="DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore" classname="com.programmesport.adaptive.GoalLifecycleJourneyTest" time="28.496"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

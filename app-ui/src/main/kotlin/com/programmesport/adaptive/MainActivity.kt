@@ -688,21 +688,20 @@ fun Today(
     navigate: (String) -> Unit = {},
 ) {
     var declined by rememberSaveable { mutableStateOf(false) }
-    var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(60000)
-            tick = System.currentTimeMillis()
+            refreshTick = System.currentTimeMillis()
         }
     }
-    val rec =
-        remember(state.entries, declined, tick) {
-            Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC))
-                .recommend(state.input(vm.pack).copy(declined = declined))
-        }
-    val trajectory = remember(state.entries,declined,tick/60000) {
-        Coach.build(vm.pack,state.input(vm.pack).copy(declined=declined),state.tests,tick)
+    val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
+    val calculation = computed(state.entries,declined,tick/60000) {
+        val input=state.input(vm.pack).copy(declined=declined)
+        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to Coach.build(vm.pack,input,state.tests,tick)
     }
+    val rec=calculation.value?.first
+    val trajectory=calculation.value?.second
     Page(
         "À votre rythme",
         LocalDate.now()
@@ -710,12 +709,12 @@ fun Today(
             .replaceFirstChar { it.uppercase() },
     ) {
         Panel {
-            Text(rec.message, style = MaterialTheme.typography.titleLarge)
+            Text(rec?.message ?: calculation.error ?: "Calcul des propositions…", style = MaterialTheme.typography.titleLarge)
             if (state.activities.isEmpty())
                 Empty(
                     "Votre historique est vide. La prise de repères construit des références actuelles ; les charges des anciens programmes ne sont pas utilisées comme performances."
                 )
-            trajectory.sessions.firstOrNull()?.plan?.let { p ->
+            trajectory?.sessions?.firstOrNull()?.plan?.let { p ->
                 Text(p.name, style = MaterialTheme.typography.headlineSmall)
                 p.reasons.forEach { Text("• $it") }
                 WideButton("Voir la séance complète", !busy) { preview(p) }
@@ -727,9 +726,9 @@ fun Today(
             }
         }
         QuickAccess(navigate)
-        if (rec.plans.size > 1)
+        if (trajectory!=null && trajectory.candidates.size > 1)
             Panel("Autres possibilités") {
-                rec.plans.drop(1).take(3).forEach { p -> Secondary(p.name) { preview(p) } }
+                trajectory.candidates.filter {it.id!=trajectory.sessions.firstOrNull()?.plan?.id}.take(3).forEach { p -> Secondary(p.name) { preview(p) } }
             }
         Panel("Construire une référence") {
             Empty("Un exercice précis, une charge choisie et une séance sous-maximale guidée.")
@@ -746,7 +745,7 @@ fun Today(
             Secondary("Signaler une douleur ou restriction", pain)
         }
         Panel("Pourquoi ces choix ?") {
-            rec.qualities.values
+            rec?.qualities?.values.orEmpty()
                 .sortedByDescending { it.urgency }
                 .take(4)
                 .forEach { q ->
@@ -756,7 +755,7 @@ fun Today(
                                 ?: "référence non établie")
                     )
                 }
-            if (rec.excluded.isNotEmpty()) {
+            if (rec!=null && rec.excluded.isNotEmpty()) {
                 var expanded by remember { mutableStateOf(false) }
                 TextButton({ expanded = !expanded }) {
                     Text(

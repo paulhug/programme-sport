@@ -14,7 +14,7 @@ from audit_dependencies import validate_report
 import xml.etree.ElementTree as E
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.28.0'
+VERSION = '0.29.0'
 INTERNAL = os.environ.get('SPORT_INTERNAL_CHECKPOINT') == '1'
 OUT = Path(os.environ.get('SPORT_DELIVERY_DIR', str(ROOT.parent / 'deliverables')))
 OUT.mkdir(exist_ok=True)
@@ -82,7 +82,7 @@ manifest = subprocess.check_output([str(sdk / 'aapt2'), 'dump', 'badging', str(a
 expected_signing = json.loads((ROOT / 'docs/preview-signing.json').read_text())
 if expected_signing['certificate_sha256'] not in signature:
     raise SystemExit('Preview certificate differs from the saved development identity')
-if "package: name='com.programmesport.adaptive.preview'" not in manifest or "versionName='0.28.0'" not in manifest or "versionCode='37'" not in manifest:
+if "package: name='com.programmesport.adaptive.preview'" not in manifest or "versionName='0.29.0'" not in manifest or "versionCode='38'" not in manifest:
     raise SystemExit('Wrong APK variant or version')
 security = audit(apk, sdk / 'aapt2')
 (evidence / 'apk-security.json').write_text(json.dumps(security, ensure_ascii=False, indent=2) + '\n')
@@ -144,6 +144,12 @@ summary = {
     'dependency_advisories': {k: dependencies[k] for k in ['checked_at', 'coordinates', 'status', 'findings', 'lock_sha256']},
     'physical_galaxy_s25_plus_validation': False,
     'audit_0_27_1': {'report': 'docs/AUDIT-SECURITE-0.27.1.md', 'runtime_advisories': 0, 'tooling_advisory_coordinates': 7, 'tooling_remediation': 'open; not packaged in APK; see audited scope and reachability limits'},
+    'coach_cycle_0_29': {'lots': 10, 'separate_series': True, 'goal_revision_limit': 100,
+        'offline_drafts': 'restricted grammar; reviewed atomic creation; no generative dependency',
+        'preference_expiry_hours': 24, 'time_budget': 'whole prescriptions, estimated minutes excluding transitions',
+        'async_computation': 'Today/Coach/selected analysis/quality; stale results discarded',
+        'new_schema': False, 'previous_checkpoint_version': '0.28.0 / code37',
+        'physical_current_beta_tested': False},
     'v1_9_1_complete': False,
     'release_go': False,
     'user_reported_physical_checks_0_22': ['encrypted export and restore', 'app lock and unlock', 'screenshot protection while app lock enabled'],
@@ -161,7 +167,7 @@ with ZipFile(archive_pending, 'w', ZIP_DEFLATED) as archive:
     for file in sorted(ROOT.rglob('*')):
         if not file.is_file() or any(p in {'.gradle', '.kotlin', 'build', '.git', '__pycache__', '.rsync-tmp'} for p in file.parts):
             continue
-        if file.name in {'local.properties'} or file.suffix in {'.jks', '.keystore', '.pyc'}:
+        if '.openai-download' in file.name or file.name in {'local.properties'} or file.suffix in {'.jks', '.keystore', '.pyc'}:
             continue
         archive.write(file, Path(ROOT.name) / file.relative_to(ROOT))
 with ZipFile(archive_pending) as completed_archive:

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.CalibrationIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:30:39.506Z" hostname="localhost" time="0.1">
+<testsuite name="com.programmesport.adaptive.CalibrationIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:43:31.279Z" hostname="localhost" time="0.104">
   <properties/>
-  <testcase name="referenceStatusReplaysThroughCorrectionBackupAndRestoreWithoutDuplicatingActivity" classname="com.programmesport.adaptive.CalibrationIntegrationTest" time="0.098"/>
+  <testcase name="referenceStatusReplaysThroughCorrectionBackupAndRestoreWithoutDuplicatingActivity" classname="com.programmesport.adaptive.CalibrationIntegrationTest" time="0.102"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

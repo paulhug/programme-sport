@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LocalIntegrationTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:24:00.467Z" hostname="localhost" time="0.824">
+  <properties/>
+  <testcase name="failedRestoreLeavesTheDatabaseUntouched[34]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.032"/>
+  <testcase name="bothLegacyVersionsMigrateWithoutLosingHistory[34]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.071"/>
+  <testcase name="exportResetRestoreReplaysTheExactDatabase[34]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.032"/>
+  <testcase name="repeatedImportedSourceCreatesOnlyOneEvent[34]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.02"/>
+  <testcase name="aPainSignalPausesTheLiveSessionInTheSameTransaction[34]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.039"/>
+  <testcase name="completedSessionAndActivityArePersistedTogether[34]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.036"/>
+  <testcase name="aChangeBetweenValidationAndCommitCannotWriteASessionOrDecision[34]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.057"/>
+  <testcase name="failedRestoreLeavesTheDatabaseUntouched[35]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.03"/>
+  <testcase name="bothLegacyVersionsMigrateWithoutLosingHistory[35]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.058"/>
+  <testcase name="exportResetRestoreReplaysTheExactDatabase[35]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.04"/>
+  <testcase name="repeatedImportedSourceCreatesOnlyOneEvent[35]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.025"/>
+  <testcase name="aPainSignalPausesTheLiveSessionInTheSameTransaction[35]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.034"/>
+  <testcase name="completedSessionAndActivityArePersistedTogether[35]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.035"/>
+  <testcase name="aChangeBetweenValidationAndCommitCannotWriteASessionOrDecision[35]" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.065"/>
+  <testcase name="failedRestoreLeavesTheDatabaseUntouched" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.032"/>
+  <testcase name="bothLegacyVersionsMigrateWithoutLosingHistory" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.041"/>
+  <testcase name="exportResetRestoreReplaysTheExactDatabase" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.028"/>
+  <testcase name="repeatedImportedSourceCreatesOnlyOneEvent" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.018"/>
+  <testcase name="aPainSignalPausesTheLiveSessionInTheSameTransaction" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.033"/>
+  <testcase name="completedSessionAndActivityArePersistedTogether" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.038"/>
+  <testcase name="aChangeBetweenValidationAndCommitCannotWriteASessionOrDecision" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

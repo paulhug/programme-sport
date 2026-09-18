@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.DetailedBodyJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:31:00.468Z" hostname="localhost" time="1.304">
+<testsuite name="com.programmesport.adaptive.DetailedBodyJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:44:15.750Z" hostname="localhost" time="1.154">
   <properties/>
-  <testcase name="AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]" classname="com.programmesport.adaptive.DetailedBodyJourneyTest" time="0.604"/>
-  <testcase name="AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide" classname="com.programmesport.adaptive.DetailedBodyJourneyTest" time="0.695"/>
+  <testcase name="AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]" classname="com.programmesport.adaptive.DetailedBodyJourneyTest" time="0.648"/>
+  <testcase name="AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide" classname="com.programmesport.adaptive.DetailedBodyJourneyTest" time="0.5"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

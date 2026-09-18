@@ -7,6 +7,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import java.time.Clock
 import java.time.ZoneId
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -121,6 +123,9 @@ interface EventDao {
         "SELECT DISTINCT sourceId FROM journal WHERE source IN ('health_connect', 'health_connect_separate') AND sourceId LIKE 'record/%'"
     )
     suspend fun healthSourceIds(): List<String>
+
+    @Query("SELECT * FROM journal WHERE kind='goal' AND entity=:entity ORDER BY recorded DESC,id DESC LIMIT :limit")
+    suspend fun goalHistory(entity: String, limit: Int): List<EventRow>
 
     @Query("SELECT * FROM journal WHERE id=:id") suspend fun byId(id: String): EventRow?
 
@@ -321,6 +326,27 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         dao.insert(EventRow.from(e))
         dao.head(Head("$kind:$entity", e.id))
         return e
+    }
+
+    /** A reviewed draft batch is all-or-nothing and can never replace an existing goal. */
+    suspend fun createGoals(goals: List<Goal>) = mutex.withLock {
+        require(goals.size in 1..10 && goals.map {it.id}.distinct().size==goals.size)
+        db.withTransaction {
+            require(goals.all { dao.head("goal:${it.id}")==null }) {"Cette proposition a déjà été enregistrée. Relisez les objectifs existants."}
+            goals.forEach { append("goal",it.id,Codec.json.encodeToString(it),it.created) }
+        }
+    }
+
+    /** Merge just the Coach fields into the latest preferences inside the same transaction. */
+    suspend fun updateCoach(transform: (Settings) -> Settings) = mutex.withLock {
+        db.withTransaction {
+            val old=dao.head("settings:preferences")?.takeUnless {it.deleted}?.let {Codec.json.decodeFromString<Settings>(it.payload)} ?: Settings()
+            append("settings","preferences",Codec.json.encodeToString(transform(old)),clock.millis())
+        }
+    }
+
+    suspend fun goalHistory(entity: String) = withContext(Dispatchers.Default) {
+        CoachInsights.goalHistory(dao.goalHistory(entity,100).map(EventRow::entry))
     }
 
     suspend fun put(
@@ -882,16 +908,15 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     suspend fun restore(b: Backup) = mutex.withLock {
-        require(
-            b.schema in 1..Versions.DB &&
-                Journal.validate(b.entries).isEmpty() &&
-                BenchmarkReducer.journalIssues(b.entries).isEmpty()
-        )
+        val ordered = withContext(Dispatchers.Default) {
+            require(b.schema in 1..Versions.DB && Journal.validate(b.entries).isEmpty() && BenchmarkReducer.journalIssues(b.entries).isEmpty())
+            b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
+        }
         db.withTransaction {
             dao.clearHeads()
             dao.clearEvents()
             invalidateHealthCheckpoint()
-            b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id }).forEach { e ->
+            ordered.forEach { e ->
                 dao.insert(EventRow.from(e))
                 dao.head(Head("${e.kind}:${e.entity}", e.id))
             }

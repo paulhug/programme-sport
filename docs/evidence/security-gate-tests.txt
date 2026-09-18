@@ -9,6 +9,6 @@ test_standard_archive_and_fresh_complete_evidence_pass (test_security_gates.Secu
 test_truncated_and_nonzip_inputs_fail (test_security_gates.SecurityGateTest.test_truncated_and_nonzip_inputs_fail) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 0.009s
+Ran 9 tests in 0.010s
 
 OK

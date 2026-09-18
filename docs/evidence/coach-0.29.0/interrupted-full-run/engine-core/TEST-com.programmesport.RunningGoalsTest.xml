@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RunningGoalsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:20:24.051Z" hostname="localhost" time="0.034">
+  <properties/>
+  <testcase name="GoalGapUsesTheRightDirectionAndNeverMutatesTheGoalOrWritesAResult" classname="com.programmesport.RunningGoalsTest" time="0.004"/>
+  <testcase name="FreeLegacyFutureOtherVersionDistanceAndIncompleteResultsDoNotBecomeReferences" classname="com.programmesport.RunningGoalsTest" time="0.013"/>
+  <testcase name="ShuttleAudioTupleAndTimedDistanceMustRemainConsistent" classname="com.programmesport.RunningGoalsTest" time="0.004"/>
+  <testcase name="EightProtocolsUseTheirExactMetricAndDistanceWithLegacyUnitAliases" classname="com.programmesport.RunningGoalsTest" time="0.004"/>
+  <testcase name="TargetInputPreservesLongAndFractionalTimesAndRejectsAmbiguousOrImpossibleValues" classname="com.programmesport.RunningGoalsTest" time="0.005"/>
+  <testcase name="BestPerformanceDoesNotMixConditionsAndOlderRecordsRemainDated" classname="com.programmesport.RunningGoalsTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

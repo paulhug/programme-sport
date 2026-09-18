@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthAutoJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:23:48.065Z" hostname="localhost" time="1.154">
+  <properties/>
+  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated[34]" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.237"/>
+  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated[35]" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.68"/>
+  <testcase name="automaticAndBackgroundConsentAreSeparateAndHoursAreValidated" classname="com.programmesport.adaptive.HealthAutoJourneyTest" time="0.229"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

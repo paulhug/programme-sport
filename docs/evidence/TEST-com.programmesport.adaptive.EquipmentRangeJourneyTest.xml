@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.EquipmentRangeJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:31:11.768Z" hostname="localhost" time="3.325">
+<testsuite name="com.programmesport.adaptive.EquipmentRangeJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:44:27.224Z" hostname="localhost" time="3.229">
   <properties/>
-  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="0.662"/>
-  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads[35]" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="1.866"/>
-  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="0.78"/>
+  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="0.592"/>
+  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads[35]" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="1.744"/>
+  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="0.881"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

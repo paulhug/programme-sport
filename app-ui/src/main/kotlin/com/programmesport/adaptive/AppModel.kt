@@ -41,41 +41,30 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
     inline fun <reified T> values(kind: String) =
         entries.filter { it.kind == kind }.map { Codec.json.decodeFromString<T>(it.payload) }
 
-    val routes
-        get() = values<RunningRoute>("route")
+    val routes = values<RunningRoute>("route")
 
-    val activities
-        get() = values<Activity>("activity")
+    val activities = values<Activity>("activity")
 
-    val observations
-        get() = values<Observation>("observation")
+    val observations = values<Observation>("observation")
 
-    val goals
-        get() = values<Goal>("goal")
+    val goals = values<Goal>("goal")
 
-    val pain
-        get() = values<Pain>("pain")
+    val pain = values<Pain>("pain")
 
-    val equipment
-        get() = values<Equipment>("equipment")
+    val equipment = values<Equipment>("equipment")
 
-    val decisions
-        get() = values<Decision>("decision")
+    val decisions = values<Decision>("decision")
 
-    val sessions
-        get() = values<Session>("session")
+    val sessions = values<Session>("session")
 
-    val tests
-        get() = values<TestResult>("test")
+    val tests = values<TestResult>("test")
 
-    val benchmarks
-        get() = values<BenchmarkRun>("benchmark")
+    val benchmarks = values<BenchmarkRun>("benchmark")
 
     val liveBenchmark
         get() = benchmarks.firstOrNull { it.finished == null }
 
-    val settings
-        get() = values<Settings>("settings").firstOrNull() ?: Settings()
+    val settings = values<Settings>("settings").firstOrNull() ?: Settings()
 
     val live
         get() = sessions.firstOrNull { it.finished == null }
@@ -93,6 +82,7 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
         )
 }
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     val routeController = RouteController(viewModelScope, app.cacheDir)
     val pack = ContentPack.load()
@@ -111,7 +101,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val dataEpoch = MutableStateFlow(0L)
     val state =
         repo.visible
-            .map { Snapshot(it, true) }
+            .mapLatest { entries -> withContext(Dispatchers.Default) { Snapshot(entries, true) } }
             .catch {
                 message.value =
                     "Le journal ne peut pas être ouvert. Aucune donnée n’a été réinitialisée."
@@ -144,6 +134,25 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         repo.put(kind, id, json, at)
         message.value = "Enregistré sur cet appareil"
         onSaved()
+    }
+
+    fun confirmGoalDrafts(goals: List<Goal>, done: () -> Unit) = run {
+        repo.createGoals(goals)
+        message.value="${goals.size} objectif(s) enregistré(s) après confirmation"
+        done()
+    }
+
+    fun coachBudget(minutes: Int?) = run {
+        repo.updateCoach {it.copy(coachMaxMinutes=minutes)}
+        message.value="Budget de temps enregistré"
+    }
+
+    fun coachPreference(plan: String?=null, quality: String?=null) = run {
+        require(plan==null || quality==null)
+        require(quality==null || pack.qualities.any {it.id==quality})
+        repo.updateCoach { if(plan==null && quality==null) CoachPreferences.cleared(it) else it.copy(
+            coachPreferredPlan=plan,coachPreferredQuality=quality,coachPreferenceAt=System.currentTimeMillis()) }
+        message.value="Préférence enregistrée ; les restrictions restent prioritaires"
     }
 
     fun delete(kind: String, id: String) = run {

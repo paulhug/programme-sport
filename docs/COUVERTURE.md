@@ -1,4 +1,4 @@
-# Couverture cumulative — bêta 0.28.0
+# Couverture cumulative — bêta 0.29.0
 
 Référence de travail : cahier des charges **1.9.1**, lu intégralement avant le prompt de lancement, puis prompt lu intégralement. Cet inventaire ne remplace pas la matrice exhaustive des paragraphes de la V1. La hiérarchie du cahier des charges demeure applicable : les formulations anciennes supplantées ne sont pas réintroduites.
 
@@ -292,3 +292,23 @@ Dates françaises, objectifs de toutes les épreuves visibles, distances libres 
 | Cadence en gros lots | Lots ci-dessus regroupés avec audit0.27.1 ; checkpoint interne avant les validations finales | Sources, journaux de build, bilan et recette regroupée |
 
 Les limites détaillées de LOT-0.28.0.md restent ouvertes, dont périodisation exhaustive, conflits physiologiques complexes, exercices personnalisés hors dictionnaire et option de création par phrase naturelle. Les exigences antérieures et les critères V1 ne sont pas annulés.
+
+
+## Dix lots du cycle 0.29
+
+Les exigences antérieures restent actives ; cette table ne déclare pas la V1 complète.
+
+| Lot | Résultat intégré | Preuves ciblées |
+| --- | --- | --- |
+| 1 — Sources d’analyse | Choix séparé tests guidés, séries de travail, chaque provenance de mesure | CoachCycle029Test : sources et tests/travail ; CoachCycleJourneyTest : changement de balance |
+| 2 — Dossier d’objectif | 100 dernières révisions, dates, cible, priorité/statut, écart et progression observée | CoachCycleIntegrationTest : révisions/restauration ; parcours création/pause/historique |
+| 3 — Besoins par qualité | Objectifs concernés, statut du modèle, exposition et détails des 20 contributions les plus récentes | Tests moteur et parcours escalade/grip |
+| 4 — Diagnostic des données | Absence/ancienneté/effort/quantité de relevés et horizon insuffisant explicités | Tests absence, ancienne mesure, effort inconnu, projection ; accès activité/repères |
+| 5 — Phrase vers objectifs | Grammaire locale restreinte, dates complètes, relire/confirmer, transaction de 1 à 10 objectifs | Cas numériques/ambiguïtés ; refus de lots invalides/doublons ; recréation avant confirmation |
+| 6 — Préférence | Choix séance ou qualité, expiration après 24 h ou activité effectuée après le choix | Restrictions, absence matériel, futur, expiration, sauvegarde et modifications concurrentes |
+| 7 — Temps | Filtrage de prescriptions entières, estimation hors transitions | Tests de tous les blocs conservés et absence de dépassement par préférence |
+| 8 — Gestion groupée | Recherche par nom, statuts, tri échéance/priorité, affichage par 20 | Parcours recherche/pause/filtre et conservation après restauration |
+| 9 — Recalcul explicable | Nouveaux faits, corrections, faits retirés, objectifs modifiés, sans causalité inventée | Comparaison des identifiants et révisions au dernier Decision appliqué |
+| 10 — Gros historiques | Décodage partagé ; calcul Aujourd’hui/Coach/analyse/détails en arrière-plan ; résultat obsolète rejeté ; validation de restauration hors interface | Snapshot de 3 000 activités ; course entre deux calculs ; refus de sauvegarde invalide sans perte |
+
+Limites explicites : historique d’objectif limité à 100 révisions affichées ; toutes restent dans le journal. Calcul du modèle encore en mémoire, sans garantie chiffrée de latence sur téléphone ni pagination de toute la base. Prévisions conditionnelles, aucune simulation physiologique future. Assistant sans modèle génératif, incapable de comprendre une phrase arbitraire ; les formulaires conservent le périmètre plus large.

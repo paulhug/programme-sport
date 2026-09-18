@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.EnduranceProgressTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:20:23.168Z" hostname="localhost" time="0.008">
+  <properties/>
+  <testcase name="unsupportedSportsCannotBePresentedAsRunningOrRuckProgress" classname="com.programmesport.EnduranceProgressTest" time="0.001"/>
+  <testcase name="incompleteLatestRemainsVisibleAndCannotBeSkippedToInventACurrentTrend" classname="com.programmesport.EnduranceProgressTest" time="0.005"/>
+  <testcase name="futureOtherSportsAndDuplicateIdsDoNotChangeTheReview" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="runningReviewKeepsRawLatestHistoricalRecentAndComparableFactsSeparate" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="ruckComparisonsRequireTheSameKnownCarriedLoadAndComparableDistance" classname="com.programmesport.EnduranceProgressTest" time="0.001"/>
+  <testcase name="invalidFactsNeverProduceAnAllureOrInventedCarriedLoad" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="knownDistanceRemainsAValidDistanceRecordWhenDurationIsUnknown" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="comparisonIncludesFivePercentBoundariesButNotOtherContexts" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <testcase name="recentWindowIncludesDayTwentyEightAndRetainsOnlyFiveTrendPoints" classname="com.programmesport.EnduranceProgressTest" time="0.001"/>
+  <testcase name="unknownLatestRuckLoadAndModifiedContextsBlockComparison" classname="com.programmesport.EnduranceProgressTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

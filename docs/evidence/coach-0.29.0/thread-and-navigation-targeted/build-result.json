@@ -1,0 +1,17 @@
+{
+  "exit_code": 0,
+  "dependency_verification": "strict",
+  "elapsed_seconds": 114.62,
+  "tasks": [
+    ":app-ui:testDebugUnitTest",
+    "--tests",
+    "*BenchmarkJourneyTest",
+    "--tests",
+    "*CalibrationJourneyTest",
+    "--tests",
+    "*Coach*",
+    "--no-build-cache"
+  ],
+  "build_directory": "/tmp/sport-next-build",
+  "source_sha256": "85f0ab9fcbb48c2d4230565b055626902592897754b74297a0bb952ee7d7fb2f"
+}

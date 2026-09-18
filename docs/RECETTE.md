@@ -1,21 +1,25 @@
-# Recette regroupée de la bêta 0.28
+# Recette regroupée — bêta 0.29.0
 
-Installer la mise à jour essai2 sur la version existante. Une sauvegarde chiffrée peut être conservée avant l’essai. Le certificat et l’identifiant de l’application sont les mêmes ; le journal doit rester présent.
+À faire quand la synchronisation PC/mobile vous le permet. La0.28 reste conservée dans son checkpoint ; vous pouvez passer directement à cette 0.29 cumulative. Aucun test immédiat n’est requis pour préserver le travail.
 
-## Parcours 1 Des objectifs à une trajectoire commune
+Installer par-dessus **Programme Sport · essai 2**, sans désinstaller, après une sauvegarde chiffrée. Vérifier0.29.0 / code 38 et le journal existant. Le retour à une ancienne version est à faire dans un environnement de test séparé ; ne pas compter sur un simple déclassement de l’application avec une base plus récente.
 
-Ouvrir Aujourd’hui puis Coach multisport dans les accès rapides. Dans Tous mes objectifs, conserver ou créer une course sur la distance voulue, un objectif de tractions/pompes ou autre exercice, puis une amélioration générale (grip, mobilité…). Donner des échéances différentes et modifier les priorités. Revenir à Trajectoire actuelle : examiner les étapes, leurs objectifs, priorité/intensité et Pourquoi. La première séance doit être exploitable avec les références réellement disponibles ; un manque doit être annoncé.
+## Parcours1 — Créer et gérer ensemble les objectifs
 
-## Parcours 2 Adapter puis réaliser
+Ouvrir Coach → Tous mes objectifs → Décrire plusieurs objectifs. Essayer « 15 tractions ; 70 pompes en 2 min ; 5 km en 18:00 avant le 01/04/2027 ». Préparer, relire, puis confirmer. Avant confirmation, aucun objectif ne doit être ajouté. Une date incomplète comme « avant avril » doit demander une précision.
 
-Utiliser Pas aujourd’hui : une autre proposition compatible apparaît, sans report daté ni dette. Fermer puis rouvrir l’application. Essayer Sans matériel / ailleurs, déclarer éventuellement un autre sport réellement effectué et consulter le recalcul. Signaler une restriction uniquement si elle existe réellement, ou dans un journal de test séparé : elle doit être respectée. Ouvrir la séance complète et commencer ; la séance en cours doit apparaître immédiatement. Les cases de réalisé restent vides jusqu’à leur validation volontaire.
+Rechercher un objectif, le mettre en pause, filtrer le statut et lire son historique. Modifier sa cible ou sa priorité, puis retrouver les deux versions dans l’historique. Les activités et résultats passés ne doivent pas changer.
 
-## Parcours 3 Progrès et conservation
+## Parcours2 — Adapter la prochaine séance sans perdre les garde-fous
 
-Dans Analyse et progression, vérifier que les données affichées correspondent aux relevés enregistrés, avec dates et provenance. Une courbe/projection ne doit apparaître que si les données comparables la permettent. Mettre un objectif en pause puis le réactiver ; modifier son échéance ou sa cible sans perdre l’historique. Vérifier les anciens objectifs et activités après mise à jour. L’export/restauration chiffrés et les grands GPX peuvent être inclus dans le même parcours si utiles.
+Dans la trajectoire, choisir un budget et une qualité préférée, ou préférer une séance envisagée. Lire la durée et tous les blocs. Avec une restriction ou sans matériel, la préférence peut rester impossible ; elle ne doit pas produire une prescription incompatible. « Pas aujourd’hui » ne doit créer aucun rattrapage.
 
-## À relever sur le Galaxy
+Enregistrer ensuite une activité réellement faite dans un autre sport. Observer le recalcul, ses explications et les besoins par qualité, puis ouvrir les contributions. Commencer une proposition compatible, vérifier les détails d’échauffement, de travail, de tronc, de mobilité et de retour au calme. Seul le réalisé explicitement validé doit entrer dans l’historique.
 
-Lisibilité réelle du Coach, accès aux commandes et clavier, retour depuis une fiche ou la carte, comportement après mise en veille/arrêt du processus, gros historiques et fournisseur Health Connect réel. Consigner le verdict Play Protect pour cet APK : la réussite rapportée sur0.27 reste propre à cette version antérieure.
+## Parcours3 — Lire les progrès et conserver les données
 
-Les fonctions nouvelles ont des tests locaux ; cette recette regroupe les comportements réels et l’ergonomie, sans demander la vérification de chaque détail technique.
+Dans Analyse et progression, choisir un objectif puis une source disponible. Vérifier dates, dernier relevé, écart à la cible et raisons d’abstention. Les mesures de provenances différentes doivent conserver leurs courbes séparées ; une cible sans relevés ne constitue pas une capacité.
+
+Fermer/rouvrir l’application, retrouver objectifs, budget et journal. Faire une sauvegarde chiffrée puis utiliser une restauration de contrôle uniquement quand vous avez conservé une copie de secours. Vérifier que les priorités, statuts, révisions et préférences sont présents. Signaler tout ralentissement avec la taille approximative de l’historique.
+
+Un retour synthétique suffit : installation/Play Protect, conservation des données, ces trois parcours et les points gênants. Health Connect réel, notifications en veille, autonomie, audio et ergonomie restent également utiles lorsque vous les utilisez naturellement.

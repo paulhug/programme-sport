@@ -33,7 +33,8 @@ class UiJourneyTest {
             compose.waitUntil(15000) {
                 compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded &&
-                    model.state.value.entries.isEmpty()
+                    model.state.value.entries.isEmpty() &&
+                    compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
             }
         } catch (e: ComposeTimeoutException) {
             throw AssertionError(

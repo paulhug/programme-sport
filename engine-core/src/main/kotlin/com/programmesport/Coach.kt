@@ -41,7 +41,7 @@ object Coach {
     private fun fingerprint(plan: Plan) = plan.sport + ":" + plan.steps.joinToString("|") {
         listOf(it.exercise,it.block,it.sets,it.reps,it.seconds,it.distanceM,it.load,it.rest,it.tempo,it.rir,it.paceLow,it.paceHigh,it.perSide,it.hard).joinToString(";")
     }
-    private fun estimate(plan: Plan): Int = ceil(plan.steps.sumOf { s ->
+    fun estimateMinutes(plan: Plan): Int = ceil(plan.steps.sumOf { s ->
         val effort = s.seconds?.toDouble() ?: s.distanceM?.let { it / 1000 * (s.paceHigh ?: 600) }
             ?: ((s.reps ?: 0) * 4.0)
         effort * s.sets * (if (s.perSide) 2 else 1) + s.rest.toDouble() * (s.sets - 1).coerceAtLeast(0)
@@ -79,11 +79,16 @@ object Coach {
             }.distinctBy(::fingerprint)
         val deferred = input.decisions.filter { d -> !d.applied && d.deferredPlan != null && now-d.at in 0 until DAY &&
             input.activities.none { it.at > d.at && it.at <= now } }.mapNotNull { it.deferredPlan }.toSet()
-        val pool = all.filter { p -> p.id !in deferred && (!withoutEquipment || p.steps.all { s ->
+        val maxMinutes = input.settings.coachMaxMinutes
+        val pool = all.filter { p -> p.id !in deferred && (maxMinutes == null || estimateMinutes(p) <= maxMinutes) && (!withoutEquipment || p.steps.all { s ->
             s.load.kind == LoadKind.BODYWEIGHT && pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty().isEmpty()
         }) }
         if (deferred.isNotEmpty()) notices += "Pas aujourd’hui : proposition écartée, besoins recalculés ; aucune séance déplacée automatiquement et aucune dette."
         if (withoutEquipment) notices += "Contexte sans matériel : seuls les exercices sans équipement requis sont proposés."
+        if (maxMinutes != null) notices += "Budget indicatif : $maxMinutes min hors transitions. Les séances complètes trop longues sont écartées ; aucun bloc n’est supprimé pour les faire entrer."
+        val preference = CoachPreferences.active(input, now)
+        val preferred = pool.filter { it.id == input.settings.coachPreferredPlan || input.settings.coachPreferredQuality in mainQualities(pack,it) }
+        if (preference) notices += if (preferred.isEmpty()) "Votre préférence reste enregistrée, mais aucune proposition compatible ne permet de la suivre maintenant." else "Votre préférence est prise en compte pour la prochaine séance compatible ; elle expire après une nouvelle activité ou après 24 h."
         goals.filter { g -> pool.none { serves(pack,it,g) } }.forEach { g ->
             notices += "${g.name} : aucune séance spécifique compatible pour l’instant. Vérifiez les repères, le matériel et les restrictions ; l’objectif reste conservé."
         }
@@ -102,7 +107,8 @@ object Coach {
                 }
                 val specific = if(p.id.startsWith("custom-running-specific-")) 0.3 else 0.0
                 val fatigueOverlap = horizon.lastOrNull()?.qualities?.intersect(keys)?.size?.times(0.25) ?: 0.0
-                return need + goalNeed + specific - (used[p.id] ?: 0) * 1.25 - fatigueOverlap
+                val choice = if(slot == 0 && preference && p in preferred) 100.0 else 0.0
+                return need + goalNeed + specific + choice - (used[p.id] ?: 0) * 1.25 - fatigueOverlap
             }
             val plan = choices.sortedWith(compareByDescending<Plan>(::score).thenBy { it.id }).firstOrNull() ?: return@repeat
             val served = goals.filter { serves(pack,plan,it) }
@@ -115,6 +121,7 @@ object Coach {
             }
             val reasons = buildList {
                 addAll(plan.reasons)
+                if(slot == 0 && preference && plan in preferred) add("Choix personnel suivi parmi les prescriptions compatibles ; sécurité, récupération et matériel vérifiés avant ce classement.")
                 served.forEach { g ->
                     add("Objectif ${g.name} · priorité ${ProgrammingPriority.from(g.priority).label}" + (g.deadline?.let { " · échéance dans ${GoalDates.days(it,now)} jours" } ?: " · sans échéance"))
                 }
@@ -128,7 +135,7 @@ object Coach {
                 if(plan.calibration) add("Repères à construire : cette proposition ne prouve aucune capacité actuelle.")
             }
             horizon += TrajectorySession(plan,priority,if(plan.steps.any { it.hard }) "Difficile" else if(plan.calibration || plan.sport=="mobility" || plan.id.contains("easy")) "Facile" else "Modérée",
-                if(slot==0) "Prête à vérifier" else if(slot<3) "Probable" else "Prévisionnelle",estimate(plan),served,keys,reasons.distinct())
+                if(slot==0) "Prête à vérifier" else if(slot<3) "Probable" else "Prévisionnelle",estimateMinutes(plan),served,keys,reasons.distinct())
             served.forEach { planned[it.id]=(planned[it.id] ?: 0)+1 }
             used[plan.id]=(used[plan.id] ?: 0)+1
         }

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.BenchmarkJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:30:30.200Z" hostname="localhost" time="9.304">
+<testsuite name="com.programmesport.adaptive.BenchmarkJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:43:22.003Z" hostname="localhost" time="9.273">
   <properties/>
-  <testcase name="ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]" classname="com.programmesport.adaptive.BenchmarkJourneyTest" time="5.558"/>
-  <testcase name="SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]" classname="com.programmesport.adaptive.BenchmarkJourneyTest" time="1.198"/>
-  <testcase name="ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit" classname="com.programmesport.adaptive.BenchmarkJourneyTest" time="1.515"/>
-  <testcase name="SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore" classname="com.programmesport.adaptive.BenchmarkJourneyTest" time="0.968"/>
+  <testcase name="ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]" classname="com.programmesport.adaptive.BenchmarkJourneyTest" time="5.568"/>
+  <testcase name="SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]" classname="com.programmesport.adaptive.BenchmarkJourneyTest" time="1.189"/>
+  <testcase name="ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit" classname="com.programmesport.adaptive.BenchmarkJourneyTest" time="1.404"/>
+  <testcase name="SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore" classname="com.programmesport.adaptive.BenchmarkJourneyTest" time="1.025"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[android.os.ServiceManager$ServiceNotFoundException: No service published for: healthconnect
 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)

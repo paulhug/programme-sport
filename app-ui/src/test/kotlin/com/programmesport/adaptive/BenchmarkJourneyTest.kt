@@ -33,7 +33,15 @@ class BenchmarkJourneyTest {
         return vm
     }
 
-    private fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun click(text: String) {
+        // Coroutine calculations on Default are not covered by Compose's automatic idling.
+        // Wait for the home layout to finish updating before using a screen coordinate.
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Calcul des propositions…").fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(text).performScrollTo().performClick()
+    }
 
     private fun field(label: String, value: String) =
         compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)

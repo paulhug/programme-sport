@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.NearbyVenuesTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:20:26.680Z" hostname="localhost" time="0.019">
+  <properties/>
+  <testcase name="PartialFailureKeepsFirstFacilitiesAndRetryCompletesTheSearch" classname="com.programmesport.NearbyVenuesTest" time="0.017"/>
+  <testcase name="DiscoveryNeedsNoVenueNameAndBoundsDeduplicatesAndSortsResults" classname="com.programmesport.NearbyVenuesTest" time="0.002"/>
+  <testcase name="InvalidOriginNeverReachesTheNetwork" classname="com.programmesport.NearbyVenuesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
