@@ -36,9 +36,14 @@ L'interface affiche l'arbitrage et son motif dans la trajectoire. Deux objectifs
 
 Validation GitHub exécutée sur la branche : **319 tests moteur, 69 connecteurs et 317 Android/Robolectric réussis, soit 705 tests applicatifs** ; assemblage Debug, Lint Debug, audit complet de l'historique et 26 tests Python réussis. Durée : 18 min 34 s. L'APK Debug reste une preuve d'assemblage non distribuée ; aucun essai physique n'est déduit de ce résultat. Aucune nouvelle bêta ni modification de version.
 
+## Lot 4 — reprise prudente depuis le réalisé
+
+Le Coach qualifie désormais la continuité de chaque objectif depuis la dernière activité réellement pertinente : continuité récente, reprise prudente, reprise progressive ou repères à renouveler. Les activités futures et les sports sans contribution au besoin sont ignorés. Après 7 à 27 jours, la première dose comparable est plafonnée à 70 %, puis les paliers existants restent conditionnés par le réalisé ; après 28 jours, le travail difficile ou spécifique attend un nouveau repère.
+
+La course applique le plafond au dernier footing facile exploitable et suspend le spécifique pendant la reprise. La force continue d'utiliser la logique de dose par exercice déjà existante. Aucun rattrapage, résultat ou état de récupération n'est créé. Tests de régression ajoutés ; leur exécution locale est différée au gate cumulatif car la distribution Gradle n'est pas disponible dans cet environnement.
+
 ## Lots prévus ensuite
 
-4. Reprise prudente après interruption à partir du réalisé.
 5. Fatigue anatomique et asymétries.
 6. Couverture normative des qualités et zones encore manquantes.
 7. Accessibilité et usage à une main des nouvelles vues.

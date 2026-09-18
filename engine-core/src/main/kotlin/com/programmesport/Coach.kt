@@ -26,6 +26,7 @@ data class CoachTrajectory(
     val relationships: List<String>,
     val periodization: List<GoalPeriodization> = emptyList(),
     val arbitrations: List<GoalArbitration> = emptyList(),
+    val recovery: List<GoalRecovery> = emptyList(),
 )
 
 object Coach {
@@ -60,10 +61,12 @@ object Coach {
         val rec = engine.recommend(input)
         val goals = focusedGoals(input)
         val periodization = goals.map {CoachPeriodization.review(it,now)}
+        val recovery = goals.map { CoachRecovery.review(pack,input,it,now) }
+        val recoveryByGoal = recovery.associateBy { it.goal.id }
         val periodizationByGoal = periodization.associateBy {it.goal.id}
         val notices = mutableListOf<String>()
         if (input.live || input.declined || input.pain.any { it.redFlag && it.status != "resolved" && (it.until == null || it.until!! > now) })
-            return CoachTrajectory(emptyList(), emptyList(), rec.qualities, rec.excluded, listOf(rec.message), emptyList(),periodization)
+            return CoachTrajectory(emptyList(), emptyList(), rec.qualities, rec.excluded, listOf(rec.message), emptyList(),periodization,recovery=recovery)
         val running = goals.filter { RunningGoals.protocol(pack,it) != null }.map { RunningPrograms.build(pack,input,tests,now,it.id) }
         running.forEach { r -> notices += r.blockers.map { "${r.goal?.name ?: "Course"} : $it" } }
         // All recorded sessions relevant to an exercise goal participate, not just the last three.
@@ -93,9 +96,10 @@ object Coach {
             s.load.kind == LoadKind.BODYWEIGHT && pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty().isEmpty()
         }) }
         val pool = compatible.filterNot { plan -> plan.steps.any {it.hard} && goals.any { goal ->
-            CoachPeriodization.blocksDirectHardWork(periodizationByGoal.getValue(goal.id)) && serves(pack,plan,goal)
+            (CoachPeriodization.blocksDirectHardWork(periodizationByGoal.getValue(goal.id)) || recoveryByGoal.getValue(goal.id).blocksHardWork) && serves(pack,plan,goal)
         } }
         if(pool.size<compatible.size) notices += "Échéance très proche : ${compatible.size-pool.size} proposition(s) difficile(s) directement concurrente(s) écartée(s). Aucun résultat ni état de récupération n’est supposé."
+        recovery.filter { it.blocksHardWork }.forEach { notices += "${it.goal.name} · ${it.stage} : travail difficile ou spécifique suspendu jusqu’à une exposition réelle compatible." }
         if (deferred.isNotEmpty()) notices += "Pas aujourd’hui : proposition écartée, besoins recalculés ; aucune séance déplacée automatiquement et aucune dette."
         if (withoutEquipment) notices += "Contexte sans matériel : seuls les exercices sans équipement requis sont proposés."
         if (maxMinutes != null) notices += "Budget indicatif : $maxMinutes min hors transitions. Les séances complètes trop longues sont écartées ; aucun bloc n’est supprimé pour les faire entrer."
@@ -168,6 +172,6 @@ object Coach {
         val arbitrations=periodization.take(30).flatMapIndexed {index,a -> periodization.take(30).drop(index+1).map {b ->
             CoachPeriodization.arbitrate(a,b,pool.any {serves(pack,it,a.goal) && serves(pack,it,b.goal)})
         }}
-        return CoachTrajectory(horizon,pool,rec.qualities,rec.excluded,notices.distinct(),relations,periodization,arbitrations)
+        return CoachTrajectory(horizon,pool,rec.qualities,rec.excluded,notices.distinct(),relations,periodization,arbitrations,recovery)
     }
 }

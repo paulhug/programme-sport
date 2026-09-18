@@ -159,4 +159,23 @@ class CoachCycle029Test {
         assertEquals(trajectory.qualities.getValue("grip"),need.state)
         assertTrue(QualityReview.build(pack,i,"grip",now).events.any {it.activity.id=="climb"})
     }
+    @Test fun RecoveryUsesOnlyRelevantPastActivitiesAndNeverCreatesDebt() {
+        val g=goal("run").copy(quality="run",metric="run_5k_seconds",unit="s",target=1200.0)
+        fun run(id:String,at:Long)=Activity(id,"run",at,"UTC",duration=1200,distanceM=3000.0,sources=emptyList())
+        val empty=CoachRecovery.review(pack,input(),g,now)
+        assertEquals("Référence à construire",empty.stage);assertNull(empty.volumePercent);assertTrue(empty.blocksHardWork)
+        val review=CoachRecovery.review(pack,input().copy(activities=listOf(run("old",now-10*day),run("future",now+day),Activity("bike","bike",now-1000,"UTC",duration=1000,sources=emptyList()))),g,now)
+        assertEquals(10,review.gapDays);assertEquals(70,review.volumePercent);assertEquals("Reprise prudente",review.stage)
+        assertFalse(review.explanation.contains("rattraper",true))
+    }
+    @Test fun ExerciseAndQualityRecoveryKeepTheirEvidenceSeparate() {
+        val pull=goal("pull").copy(quality="pull",metric="exercise_pullup_reps",exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS),lowerIsBetter=false)
+        val grip=goal("grip").copy(quality="grip",metric="general_grip",target=null,lowerIsBetter=null)
+        val row=SetResult("set","step","pullup",Block.MAIN,1,now-20*day,Load(LoadKind.BODYWEIGHT),reps=5,rir=3,techniqueOk=true)
+        val strength=Activity("strength","strength",now-20*day,"UTC",sources=emptyList(),sets=listOf(row))
+        val climb=Activity("climb","climb",now-3*day,"UTC",duration=3600,sources=emptyList())
+        val i=input().copy(activities=listOf(strength,climb))
+        assertEquals(20,CoachRecovery.review(pack,i,pull,now).gapDays)
+        assertEquals(3,CoachRecovery.review(pack,i,grip,now).gapDays)
+    }
 }

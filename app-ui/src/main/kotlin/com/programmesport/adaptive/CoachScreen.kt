@@ -89,6 +89,15 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         Empty("Un arbitrage classe les propositions du moment. Il ne suspend aucun objectif et sera recalculé depuis le réalisé.")
                     }
                 }
+                report?.recovery?.takeIf { it.isNotEmpty() }?.let { rows ->
+                    Panel("Reprise après interruption") {
+                        rows.forEach { row ->
+                            Text("${row.goal.name} · ${row.stage}",style=MaterialTheme.typography.titleSmall)
+                            Empty(row.explanation)
+                        }
+                        Empty("Seules les activités réellement enregistrées sont utilisées. Une interruption ne crée ni séance à rattraper ni capacité supposée.")
+                    }
+                }
                 Secondary(if(withoutEquipment) "Rétablir mon matériel habituel" else "Sans matériel / ailleurs") { withoutEquipment=!withoutEquipment }
                 Empty("Durées estimées hors transitions ; les répétitions non chronométrées sont estimées à 4 s chacune.")
                 if(report==null) Empty(calculation.error ?: "Recalcul de la trajectoire…")
