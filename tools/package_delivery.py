@@ -11,6 +11,7 @@ import io
 import unittest
 from audit_apk_security import audit
 from audit_dependencies import validate_report, validate_tooling_report
+from check_repository import private_path, scan_content, allowed_fixtures
 import xml.etree.ElementTree as E
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,12 +169,18 @@ if '{{VERIFICATION_RESULT}}' in (ROOT / 'docs/BILAN.md').read_text() or '{{VERIF
 report = OUT / f'Bilan-Programme-Sport-{VERSION}.md'
 shutil.copy2(ROOT / 'docs/BILAN.md', report)
 archive_pending = OUT / 'Programme-Sport-sources.pending.zip'
+fixture_allowlist = allowed_fixtures()
 with ZipFile(archive_pending, 'w', ZIP_DEFLATED) as archive:
     for file in sorted(ROOT.rglob('*')):
         if not file.is_file() or any(p in {'.gradle', '.kotlin', 'build', '.git', '__pycache__', '.rsync-tmp'} for p in file.parts):
             continue
         if '.openai-download' in file.name or file.name in {'local.properties'} or file.suffix in {'.jks', '.keystore', '.pyc'}:
             continue
+        relative = file.relative_to(ROOT).as_posix()
+        if private_path(relative):
+            continue
+        if scan_content(file.read_bytes(), relative, fixture_allowlist):
+            raise SystemExit('Source archive blocked by credential audit; inspect privately: ' + relative)
         archive.write(file, Path(ROOT.name) / file.relative_to(ROOT))
 with ZipFile(archive_pending) as completed_archive:
     if completed_archive.testzip() is not None:

@@ -1,15 +1,51 @@
-# HANDOFF — import historique 0.29.1 / code 39
+# HANDOFF — reprise technique, 18 septembre 2026
 
-État de référence : `checkpoint-v0.29.1-code39`. Dernière bêta reconnue à cet état : **0.29.0/code38**.
-Cet import Git a lieu le 18 septembre 2026 ; il ne prétend pas qu'un commit Git existait lors du build original.
+## État recommandé
 
-Lire `docs/releases/HANDOFF-PRE-GIT-0.29.1.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/COUVERTURE.md` et `docs/specification/`.
-Les fichiers historiques décrivant l'absence de Git restent des archives, pas l'état du workflow courant.
+**Base applicative stable recommandée pour reprise : 0.29.1/code39, checkpoint interne vérifié**, import Git `953db084eefef7ef75b3177086533ab88238c634`, tag **`checkpoint-v0.29.1-code39`**. Dernière bêta utilisateur reconnue : **0.29.0/code38**, tag `v0.29.0-beta`.
 
-Le code applicatif provient du checkpoint vérifié. La configuration de signature a été externalisée vers les variables d'environnement privées `SPORT_PREVIEW_KEYSTORE`, `SPORT_PREVIEW_STORE_PASSWORD`, `SPORT_PREVIEW_KEY_ALIAS` et `SPORT_PREVIEW_KEY_PASSWORD`.
-Cela change l'empreinte des sources de construction : cet import assaini n'est pas présenté comme l'archive compilée octet pour octet. L'APK original reste inchangé et ne doit pas être reconstruit ou remplacé sans validation.
-Empreinte des sources compilées originales : `5ce9798ad7431e122bdb6b812ffe44e93fa6564dda1ced52909822379bbc2b93`.
+**État de reprise du workflow Git : tag `checkpoint-git-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-git-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
 
-Les annexes personnelles brutes, captures et diagnostics volumineux sont exclus de Git et conservés dans les checkpoints privés. Les sources, tests, schémas, ressources, outils, cahier V1.9.1, décisions et preuves textuelles utiles sont inclus.
-Les rapports de tests sont historiques ; l'import Git ne les relance pas et ne valide aucun essai physique.
-Ne supprimer ni réinitialiser les données ; aucune migration destructive, aucune autre clé, aucune semaine fixe ni donnée inventée.
+**Synchronisation GitHub : en attente de connexion et création du dépôt privé. Aucun push ni Release GitHub vérifié à cet état documentaire.** Nom prévu : `paulhug/programme-sport`. Le nom prévu n'est pas une preuve d'existence distante. Les commits et tags locaux sont prêts à préserver sans réécriture. Cette mention doit être remplacée par les références distantes réellement vérifiées après synchronisation.
+
+## Lecture autonome et cahier de référence
+
+Lire dans l'ordre `README.md`, ce fichier, `CHANGELOG.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `docs/GIT-WORKFLOW.md`, `docs/BILAN.md`, `docs/OUTILLAGE-REPRISE-2026-09-18.md`, `docs/COUVERTURE.md` et `docs/ARCHITECTURE.md` (ADR).
+
+Référence : **Cahier_des_charges_V1_9_1_FINAL_CERTIFIE_ChatGPT_Work.docx**, complet dans `docs/specification/`, avec complément **Directives-complementaires-Coach-multisport.md**, extension analytique Coach et directive Android 14 minimum. Les instructions actuelles de l'utilisateur priment. Les documents historiques restent dans `docs/releases/`; leurs mentions d'absence de Git ou leurs anciens points de reprise ne remplacent pas ce fichier. Le fil de conversation n'est pas nécessaire pour comprendre l'état technique, les décisions, les limites et la suite.
+
+## Historique récupérable et provenance
+
+| État importé | Commit | Tag | Nature |
+| --- | --- | --- | --- |
+| 0.28.0/code37 | `a9956cd0cf4b8ec2511b751af1d9527a555a8638` | `v0.28.0-beta` | Bêta historique |
+| 0.29.0/code38 | `ca9be0bdeca13c9b7ebc34b3f9df17658790f096` | `v0.29.0-beta` | Dernière bêta reconnue |
+| 0.29.1/code39 | `953db084eefef7ef75b3177086533ab88238c634` | `checkpoint-v0.29.1-code39` | Maintenance interne validée |
+
+Les commits sont créés lors de l'import, sans antédatation. Aucun dépôt Git préexistant n'a été livré. Les archives originales et les APK sont conservés séparément et intacts. Les imports excluent les secrets et annexes personnelles ; la configuration de signature est externalisée. Ils ne prétendent donc pas être les archives compilées originales octet pour octet. Voir `docs/releases/ARTIFACTS.json` pour les empreintes originales.
+
+## Tests exécutés et preuves archivées
+
+Récupération : `verifier_checkpoint.py` a réussi pour 0.29.0 (1 911 fichiers/280 sources) et 0.29.1 (1 941 fichiers/281 sources), sans relancer les tests applicatifs. Sources originales : 0.29.0 `85f0ab9fcbb48c2d4230565b055626902592897754b74297a0bb952ee7d7fb2f` ; 0.29.1 `5ce9798ad7431e122bdb6b812ffe44e93fa6564dda1ced52909822379bbc2b93`.
+
+Gate **archivé** de 0.29.1 : **696 tests** réussis (312 moteur, 69 connecteurs, 315 Android/Robolectric), 20 tests Python, 22 contrôles APK, assemblage et Lint réussis (0 erreur, 3 avertissements historiques). OSV au contrôle archivé : 124 coordonnées runtime/134 outillage, aucun avis retourné. Ces résultats décrivent le checkpoint original.
+
+Pour le **lot Git actuel** : 26 tests Python réussis (20 existants et 6 régressions de sécurité Git), audit index/historique et archives documentaires, configuration Gradle `:app-ui:tasks --offline --dependency-verification=strict` réussie sans secrets de signature. Le code Kotlin applicatif, les ressources, schémas, verrous et empreintes Gradle restent identiques au checkpoint interne. Seuls signature, outillage Git/export et documentation changent. Aucun nouveau build APK complet, audit OSV en ligne ni essai physique. Le prochain APK exige un gate complet et ses propres preuves ; ne jamais recycler le digest historique.
+
+**Essais physiques encore ouverts** : Galaxy, Health Connect réel, Doze/arrêt forcé, SQLCipher/Keystore natif et Play Protect de la version courante. Les 11 scénarios natifs 0.21 et retours téléphone antérieurs restent historiques. `release_go=false`, V1 non déclarée complète.
+
+## Données, identité et secrets
+
+Android natif Kotlin/Compose, offline/local-first, moteur déterministe 0.29.0, Room16, pack1.6.0, application installée `com.programmesport.adaptive.preview`. Certificat SHA-256 attendu : `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`. Journal et données du téléphone hors dépôt. Ne jamais désinstaller, réinitialiser, migrer destructivement ou remplacer la clé historique. Aucune semaine fixe, dette ou donnée inventée.
+
+Signature privée : `SPORT_PREVIEW_KEYSTORE`, `SPORT_PREVIEW_STORE_PASSWORD`, `SPORT_PREVIEW_KEY_ALIAS`, `SPORT_PREVIEW_KEY_PASSWORD`, sans valeur dans Git. Les keystores, valeurs OAuth/API/Strava, mots de passe et sauvegardes utilisateur restent hors GitHub. GitHub suffit pour reprendre le code et les tests ; la signature d'une mise à jour nécessite en plus la clé privée sauvegardée séparément, pas l'ancien fil de conversation. Aucun secret ne doit être publié pour rendre la reprise artificiellement autonome.
+
+## Prochain point de reprise exact
+
+**Achever et vérifier la synchronisation GitHub avant tout développement**, tant que l'état distant ci-dessus reste en attente. Puis s'arrêter conformément à la demande actuelle.
+
+Au prochain lot autorisé : **priorité 2, couverture normative et périodisation**, en confrontant le cahier V1.9.1 et le complément Coach aux fonctions déjà livrées. Construire la suite conditionnelle jusqu'aux échéances sans semaine fixe ni performances inventées ; conserver prescriptions complètes et traçabilité. La priorité 1 (remédiation de l'outillage) et les dix lots 0.29 sont déjà terminés ; ne pas les refaire.
+
+Ensuite : fatigue anatomique/asymétries ; intégrations réellement accessibles et pack distant signé ; accessibilité et mémoire/gros historiques. Google/Samsung Calendar reporté. Aucune promesse Strava/Samsung sans accès réel. Bêtas futures cumulatives et substantielles, tests exécutés toujours séparés des essais physiques ouverts.
+
+La procédure complète de fabrication est dans README.md. Toute étape importante met à jour HANDOFF et CHANGELOG, fait l'objet d'un commit cohérent puis d'un push vérifié. Les anciennes versions ne sont jamais écrasées.

@@ -1,5 +1,12 @@
 # Changements
 
+## 2026-09-18 — préparation de la source de vérité GitHub
+
+Import séquentiel et assaini des checkpoints 0.28.0/code37, 0.29.0/code38 et 0.29.1/code39, avec tags distincts ; aucune archive originale écrasée. Signature externalisée vers quatre variables privées sans valeurs par défaut, APK originaux inchangés. Exclusion des secrets, binaires APK, pièces personnelles et sorties de fabrication. Documentation de reprise autonome et workflow Git simple, commits par lots, tags immuables, Releases, contrôles d'index/historique et hooks non destructifs. Export des sources protégé contre les chemins privés et les identifiants détectés.
+
+Validation de cette préparation : 26 tests Python, configuration Gradle hors ligne en vérification stricte sans secrets de signature, audit des fichiers suivis et de l'historique. Les gates applicatifs historiques ne sont pas réexécutés ; aucune nouvelle bêta ni recette téléphone. L'état de synchronisation distante est indiqué dans HANDOFF.md. Arrêt avant le prochain lot fonctionnel.
+
+
 ## 0.29.1 — maintenance interne vérifiée
 
 Reprise de la passation 0.29 contrôlée par empreintes. Mise à jour coordonnée Kotlin/Serialization/Compose et des composants de fabrication/Lint signalés ; inventaire résolu et gate OSV d’outillage ajouté, avec six tests adversariaux. Verrous et nouvelles empreintes examinés, gate strict entièrement rejoué : 696 tests applicatifs, 20 tests Python, 22 contrôles APK, lint sans erreur. Aucun avis retourné pour 124 coordonnées runtime et 134 d’outillage. Libellé de tri aligné sur son comportement actif puis priorité. Aucun changement métier, de schéma, de pack ou de signature ; aucune nouvelle bêta utilisateur. Détails et limites dans `docs/OUTILLAGE-REPRISE-2026-09-18.md`.

@@ -1,0 +1,34 @@
+{
+  "application_id": "com.programmesport.adaptive.preview",
+  "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+  "imports": "Sanitized Git imports externalize signing and exclude private attachments; these trees are not the exact original compiled source archives.",
+  "artifacts": [
+    {
+      "version": "0.28.0",
+      "version_code": 37,
+      "git_tag": "v0.28.0-beta",
+      "apk_filename": "Programme-Sport-0.28.0-essai2.apk",
+      "apk_sha256": "eda90023ab54d17b4006596b689e192ef373da89e399215ef20bf472d3b183cc",
+      "original_compiled_source_sha256": "11e941bfce101e1c02c024170cc4ebb5aee70e5caa0f3ce8d3d8fb05f264424c",
+      "nature": "historical beta"
+    },
+    {
+      "version": "0.29.0",
+      "version_code": 38,
+      "git_tag": "v0.29.0-beta",
+      "apk_filename": "Programme-Sport-0.29.0-essai2.apk",
+      "apk_sha256": "263164500d15a17045b5292265576ac7f9479e74f7ea3151ab54e941f9abde66",
+      "original_compiled_source_sha256": "85f0ab9fcbb48c2d4230565b055626902592897754b74297a0bb952ee7d7fb2f",
+      "nature": "latest recognized user beta"
+    },
+    {
+      "version": "0.29.1",
+      "version_code": 39,
+      "git_tag": "checkpoint-v0.29.1-code39",
+      "apk_filename": "Programme-Sport-0.29.1-interne.apk",
+      "apk_sha256": "b63540f42dab7bbbd2cc9ff5d5d32f0a6f29820e9aaa34ca95fcd97df9cceef5",
+      "original_compiled_source_sha256": "5ce9798ad7431e122bdb6b812ffe44e93fa6564dda1ced52909822379bbc2b93",
+      "nature": "internal checkpoint, not new user beta"
+    }
+  ]
+}
