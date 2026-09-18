@@ -674,7 +674,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     append("raw_activity",raw.id,Codec.json.encodeToString(raw),raw.receivedAt,source=HealthImport.SOURCE,sourceId=r.sourceId)
                     val linked = ActivityFusion.merge(listOf(
                         RawActivityObservation("canonical:${a.id}",a,receivedAt=a.at),raw
-                    )).copy(id=a.id,rawObservationIds=(a.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
+                    ),preferFirst=true).copy(id=a.id,rawObservationIds=(a.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
                     append("activity", a.id, Codec.json.encodeToString(linked), a.at)
                 } else
                     append(

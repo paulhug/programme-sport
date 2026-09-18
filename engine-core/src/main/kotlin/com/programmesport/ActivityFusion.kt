@@ -64,18 +64,20 @@ object ActivityFusion {
             .sortedWith(compareByDescending<Triple<T, Source?, String>> { rank(it.second) }.thenBy { it.third })
             .firstOrNull()?.let { it.first to it.second } ?: (null to null)
 
-    fun merge(group: List<RawActivityObservation>): Activity {
+    fun merge(group: List<RawActivityObservation>, preferFirst: Boolean = false): Activity {
         require(group.isNotEmpty())
         require(group.all {
             it.activity.sport==group.first().activity.sport &&
                 it.activity.state==group.first().activity.state
         }) {"Seules des observations du même sport et du même état peuvent être fusionnées."}
         val first = group.first().activity
-        val duration = choose(group) { it.duration }
-        val distance = choose(group) { it.distanceM }
-        val rpe = choose(group) { it.rpe }
-        val carried = choose(group) { it.carriedKg }
-        val notes = choose(group) { it.notes }
+        fun <T> selected(value:(Activity)->T?):Pair<T?,Source?> =
+            if(preferFirst && value(first)!=null) value(first) to source(group.first()) else choose(group,value)
+        val duration = selected { it.duration }
+        val distance = selected { it.distanceM }
+        val rpe = selected { it.rpe }
+        val carried = selected { it.carriedKg }
+        val notes = selected { it.notes }
         val conflicts = buildMap<String, List<Double>> {
             val distances = group.mapNotNull { it.activity.distanceM }.distinct()
             if (distances.size > 1 && distances.max() - distances.min() > maxOf(250.0, distances.min() * 0.08)) put("distanceM", distances)
