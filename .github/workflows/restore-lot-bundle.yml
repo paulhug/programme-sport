@@ -59,7 +59,7 @@ jobs:
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
           git fetch "$bundle" "$bundle_ref:refs/remotes/import/$BRANCH_NAME"
           test "$(git rev-parse "refs/remotes/import/$BRANCH_NAME")" = "$commit"
-          git merge-base --is-ancestor origin/main "$commit"
+          git merge-base --is-ancestor refs/tags/checkpoint-github-2026-09-18 "$commit"
           existing=$(git ls-remote --heads origin "refs/heads/$BRANCH_NAME" | cut -f1)
           if [ -n "$existing" ]; then
             test "$existing" = "$commit"
