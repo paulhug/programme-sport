@@ -15,6 +15,15 @@ Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md]
 
 Architecture préservée : Android natif Kotlin/Compose, moteur local déterministe, Room/SQLCipher local-first, Android 14 minimum. Pas de semaine fixe, de dette après repos/refus ni de données inventées.
 
+## 2026-09-18 — programmes, Assistant et donnée canonique
+
+- Un programme d’objectifs regroupe les objectifs canoniques existants ; il ne crée ni second moteur ni copie d’objectif. Les valeurs communes sont des défauts héritables, avec exceptions individuelles explicites.
+- L’Assistant est une quatrième voie d’entrée. Après confirmation, ses mesures, douleurs et activités rejoignent le journal principal avec la provenance `ASSISTANT`. Il ne possède aucune base parallèle.
+- Une activité prévue est persistée comme `PLANNED` et exclue de l’entrée du moteur jusqu’à sa réalisation explicite.
+- Les observations brutes sont conservées séparément. Le rapprochement produit une activité canonique unique, enrichie champ par champ ; chaque champ retient sa source. Les contradictions significatives restent originales et placent l’événement `TO_REVIEW`, sans moyenne inventée.
+- La chaîne appareil → application → relais reste descriptive. Plusieurs copies issues d’un même événement ou capteur n’augmentent ni volume, ni charge, ni niveau de confiance.
+- Le parseur déterministe hors ligne reste toujours disponible. Une couche de langage éventuelle ne pourra que proposer une interprétation soumise aux mêmes contrôles et à la confirmation utilisateur.
+
 ## 2026-09-18 — règle normative d'interprétation des exemples utilisateur
 
 Cette règle est **transversale à tout le projet** et s'applique à toutes les demandes présentes et futures.

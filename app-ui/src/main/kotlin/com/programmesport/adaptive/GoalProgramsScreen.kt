@@ -15,8 +15,12 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit) {
     var editing by remember { mutableStateOf<GoalProgram?>(null) }
     val selected = state.goalPrograms.find { it.id == selectedId }
     if (editing != null) {
-        GoalProgramForm(editing, { editing = null }) { program ->
-            vm.saveGoalProgram(program, emptyList()) { editing = null; selectedId = program.id }
+        GoalProgramForm(editing, { editing = null }) { program, applyPriority, applyDeadline ->
+            val existing=state.goalPrograms.find {it.id==program.id}
+            val changed=if(existing==null) emptyList() else GoalPrograms.changeDefaults(
+                existing,state.goals,System.currentTimeMillis(),program.defaultPriority,program.defaultDeadline,applyPriority,applyDeadline).second
+                .filter {it.programId==program.id}
+            vm.saveGoalProgram(program, changed) { editing = null; selectedId = program.id }
         }
     }
     if (selected != null) {
@@ -90,7 +94,7 @@ private fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<St
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editPriority,{editPriority=it});Text("Modifier la priorité")}
         Choose("Priorité",priority,linkedMapOf("0.5" to "FAIBLE","1.0" to "MOYENNE","1.5" to "HAUTE")){priority=it;editPriority=true}
         Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editDeadline,{editDeadline=it});Text("Modifier l’échéance")}
-        Field("Échéance",deadline,{deadline=it;editDeadline=true},"JJ/MM/AAAA · vide pour supprimer")
+        ProgramDateField("Échéance",deadline,{deadline=it;editDeadline=true})
         Empty("Les objectifs sélectionnés deviennent des exceptions individuelles ; les autres conservent leur héritage.")
         if(error) Text("Choisissez au moins une modification valide.",color=MaterialTheme.colorScheme.error)
         WideButton("Appliquer à ${selected.size} objectif(s)") {
@@ -103,19 +107,25 @@ private fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<St
 }
 
 @Composable
-private fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram)->Unit) {
+private fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram,Boolean,Boolean)->Unit) {
     var title by rememberSaveable {mutableStateOf(old?.title ?: "")}
     var description by rememberSaveable {mutableStateOf(old?.description ?: "")}
     var status by rememberSaveable {mutableStateOf(old?.status?.name ?: GoalProgramStatus.ACTIVE.name)}
     var priority by rememberSaveable {mutableStateOf(old?.defaultPriority?.toString() ?: "")}
     var deadline by rememberSaveable {mutableStateOf(old?.defaultDeadline?.let(GoalDates::display) ?: "")}
+    var applyPriority by rememberSaveable {mutableStateOf(false)}
+    var applyDeadline by rememberSaveable {mutableStateOf(false)}
     var error by remember {mutableStateOf(false)}
     FormDialog(if(old?.title.isNullOrBlank()) "Nouveau programme" else "Modifier le programme",dismiss) {
         Field("Titre",title,{title=it})
         Field("Description facultative",description,{description=it})
         Choose("État",status,GoalProgramStatus.entries.associate {it.name to programStatus(it)}) {status=it}
         Choose("Priorité commune facultative",priority,linkedMapOf("" to "Aucune","0.5" to "FAIBLE","1.0" to "MOYENNE","1.5" to "HAUTE")){priority=it}
-        Field("Échéance commune facultative",deadline,{deadline=it},"JJ/MM/AAAA")
+        ProgramDateField("Échéance commune facultative",deadline,{deadline=it})
+        if(old?.title?.isNotBlank()==true) {
+            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(applyPriority,{applyPriority=it});Text("Appliquer la priorité à tous")}
+            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(applyDeadline,{applyDeadline=it});Text("Appliquer l’échéance à tous")}
+        }
         Empty("Ces valeurs servent de défaut. Chaque objectif peut conserver une exception.")
         if(error) Text("Vérifiez le titre, la priorité et l’échéance.",color=MaterialTheme.colorScheme.error)
         WideButton("Enregistrer") {
@@ -124,8 +134,24 @@ private fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram)
                 val p=(old ?: GoalProgram(UUID.randomUUID().toString(),title,created=now,modified=now)).copy(
                     title=title.trim(),description=description.trim().ifBlank {null},status=GoalProgramStatus.valueOf(status),
                     defaultPriority=priority.toDoubleOrNull(),defaultDeadline=GoalDates.parse(deadline),modified=now)
-                require(GoalPrograms.valid(p));save(p)
+                require(GoalPrograms.valid(p));save(p,applyPriority,applyDeadline)
             } catch(_:Exception) {error=true}
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ProgramDateField(label:String,value:String,change:(String)->Unit) {
+    var open by rememberSaveable {mutableStateOf(false)}
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.weight(1f)) {Field(label,value,change,"JJ/MM/AAAA")}
+        OutlinedButton({open=true},Modifier.padding(top=8.dp)) {Text("Calendrier")}
+    }
+    if(open) {
+        val picker=rememberDatePickerState(initialSelectedDateMillis=value.takeIf {it.isNotBlank()}?.let {runCatching {GoalDates.parse(it)}.getOrNull()})
+        DatePickerDialog({open=false},{TextButton({picker.selectedDateMillis?.let {change(GoalDates.display(it))};open=false}){Text("Choisir")}}) {
+            DatePicker(picker)
         }
     }
 }
