@@ -37,6 +37,7 @@ object RunningPrograms {
         if (blockers.isNotEmpty()) return RunningProgramReport(selected?.first, selected?.second, emptyList(), blockers.distinct(), selected?.third?.latest)
 
         val goal = selected!!.first
+        val recovery = CoachRecovery.review(pack,input,goal,now)
         val protocol = selected.second
         val review = selected.third
         val pace = input.settings.easyPace!!
@@ -52,18 +53,22 @@ object RunningPrograms {
             }
             return errors.isEmpty()
         }
-        easyPlan(pack, goal, protocol, input, pace, now).takeIf(::accepted)?.let(plans::add)
+        easyPlan(pack, goal, protocol, input, pace, now, recovery).takeIf(::accepted)?.let(plans::add)
         if (input.settings.availability["mobility"]?.let { it != "active" } != true)
             supportPlan(goal, protocol).takeIf(::accepted)?.let(plans::add)
         val recentTest = review.latest?.takeIf { now - it.at in 0 until 28 * DAY }
-        recentTest?.takeIf { days == null || days > 3 }?.let { result ->
+        // A fresh standardized test is itself a renewed sport-specific reference.
+        // It may therefore unlock specific work even when no earlier completed run exists.
+        val recoveryBlocksSpecific = recovery.blocksHardWork && recentTest == null
+        recentTest?.takeIf { (days == null || days > 3) && !recoveryBlocksSpecific }?.let { result ->
             specificPlan(goal, protocol, result, pace).takeIf { accepted(it, true) }?.let(plans::add)
         }
         val extra = when {
             days != null && days <= 3 -> listOf("Échéance proche : travail spécifique suspendu, endurance raccourcie. Aucune séance à rattraper.")
+            review.latest != null && recentTest == null -> listOf("Le dernier test est trop ancien (28 jours ou plus) pour prescrire une allure spécifique. Il reste visible dans l’historique ; un repère récent est nécessaire.")
             RunningGoals.customDistance(goal) != null -> listOf("Distance libre : endurance et soutien disponibles. Aucun test standardisé ni allure spécifique ne sont extrapolés depuis une autre distance.")
             review.latest == null -> listOf("Le travail spécifique attend un résultat standardisé de cette épreuve.")
-            recentTest == null -> listOf("Le dernier test est trop ancien (28 jours ou plus) pour prescrire une allure spécifique. Il reste visible dans l’historique ; un repère récent est nécessaire.")
+            recovery.blocksHardWork -> listOf("${recovery.stage} : le travail spécifique attend une reprise confirmée par le réalisé. Aucune séance n’est rattrapée.")
             else -> emptyList()
         }
         return RunningProgramReport(goal, protocol, plans, extra, review.latest)
@@ -81,7 +86,7 @@ object RunningPrograms {
         Step("$id-breathe", "breathing", Block.COOLDOWN, 1, seconds=120, rest=0, instruction="Laisser la respiration ralentir naturellement.", purpose="Terminer calmement la séance."),
     )
 
-    private fun easyPlan(pack: Pack, goal: Goal, protocol: TestProtocol, input: Input, easy: Int, now: Long): Plan {
+    private fun easyPlan(pack: Pack, goal: Goal, protocol: TestProtocol, input: Input, easy: Int, now: Long, recovery: GoalRecovery): Plan {
         val recent = input.activities.filter { it.sport=="run" && it.at in (now-28*DAY+1)..now && it.context=="normal" && it.rpe?.let { r -> r in 1.0..6.0 }==true &&
             it.carriedKg == null && it.sets.isEmpty() && it.targets.isEmpty() && it.duration?.let { d -> d in 60..86400 } == true }
             .maxWithOrNull(compareBy<Activity>{it.at}.thenBy{it.id})
@@ -89,7 +94,9 @@ object RunningPrograms {
         // jogging warmup/cooldown on top, nor round a short tolerated run up to 20 min.
         val normal = (recent?.duration ?: 1200L).coerceAtMost(3600L).toInt()
         val near = goal.deadline?.let { GoalDates.days(it,now) in 0..3 } == true
-        val total = if (near) normal / 2 else normal
+        val returnPercent = recovery.volumePercent ?: 100
+        val returned = (normal * returnPercent / 100).coerceAtLeast(300)
+        val total = if (near) returned / 2 else returned
         val warmup = minOf(420, total / 5)
         val cooldown = minOf(300, total * 15 / 100)
         val main = total - warmup - cooldown
@@ -98,7 +105,7 @@ object RunningPrograms {
             commonPrefix(id,easy).map { if (it.exercise == "run") it.copy(seconds=warmup) else it }+
                 Step("$id-main","run",Block.MAIN,1,seconds=main,rest=0,paceLow=easy,paceHigh=easy+20,instruction="Rester à l’allure facile actuelle ; ralentir si la conversation devient difficile.",purpose="Consolider le volume toléré sans accélération imposée.")+
                 commonSuffix(id,easy).map { if (it.exercise == "run") it.copy(seconds=cooldown) else it },
-            listOf(if(near) "Échéance dans trois jours ou moins : durée totale de course réduite de moitié." else if(recent==null) "Proposition de 20 minutes de course au total, échauffement couru et retour au calme inclus ; aucun réalisé facile récent exploitable. Ce n’est pas une capacité mesurée." else "Durée totale de course limitée au dernier footing facile exploitable du ${dayLabel(recent.at)} (plafond 60 min), échauffement couru et retour au calme inclus.","La marche, le tronc et la mobilité s’ajoutent au temps de course indiqué.","Aucune séance manquée à rattraper."),engine=Versions.ENGINE,parameters=pack.policy.version,pack=pack.version)
+            listOf(if(near) "Échéance dans trois jours ou moins : durée totale de course réduite de moitié." else if(recent==null) "Proposition de 20 minutes de course au total, échauffement couru et retour au calme inclus ; aucun réalisé facile récent exploitable. Ce n’est pas une capacité mesurée." else "Durée totale de course limitée au dernier footing facile exploitable du ${dayLabel(recent.at)} (plafond 60 min), échauffement couru et retour au calme inclus.","${recovery.stage} : ${if(returnPercent<100) "volume initial plafonné à $returnPercent % du dernier footing facile exploitable" else "aucune réduction supplémentaire appliquée"}.","La marche, le tronc et la mobilité s’ajoutent au temps de course indiqué.","Aucune séance manquée à rattraper."),engine=Versions.ENGINE,parameters=pack.policy.version,pack=pack.version)
     }
 
     private fun supportPlan(goal: Goal, protocol: TestProtocol): Plan {

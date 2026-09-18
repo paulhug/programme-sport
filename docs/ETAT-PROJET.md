@@ -1,3 +1,3 @@
 # État du projet — 18 septembre 2026
 
-**0.29.1/code39 : checkpoint interne vérifié. Dernière bêta reconnue : 0.29.0/code38.** Voir `../HANDOFF.md` et `BILAN.md`. Lot prioritaire d’outillage terminé ; prochain lot : couverture normative/périodisation. Aucun nouveau test téléphone ; V1 non déclarée complète. État précédent archivé dans `releases/ETAT-PROJET-0.29.0.md`.
+**0.30.0/code40 : bêta du cycle Coach multi-objectifs, tag `v0.30.0-beta`.** Voir `../HANDOFF.md`, `CYCLE-APRES-0.29.md` et `RECETTE-BETA-0.30.md`. Onze lots substantiels sont regroupés et le gate automatisé est réussi ; aucun nouvel essai téléphone n'est revendiqué et la V1 n'est pas déclarée complète. État précédent archivé dans `releases/ETAT-PROJET-0.29.0.md`.

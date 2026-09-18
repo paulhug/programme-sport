@@ -33,3 +33,18 @@ Exemples d'interprétation :
 - « objectifs comme 5 km, tractions, grip » signifie : moteur multi-objectifs générique ; pas trois objectifs codés en dur.
 
 Cette règle doit rester active dans toutes les futures conversations Work et ne doit être considérée comme supersédée que sur instruction explicite de l'utilisateur.
+
+## 2026-09-18 — bêta 0.30 groupée
+
+- Les onze lots Coach après 0.29 forment une seule bêta substantielle. Les corrections isolées découvertes par le gate ne créent pas de version supplémentaire.
+- La reprise est pilotée par les expositions réellement enregistrées et pertinentes pour chaque objectif. Les prévisions, activités futures et autres sports sans transfert ne font jamais avancer un palier.
+- La charge anatomique reste un indicateur logiciel conservateur. Une donnée commune « par côté » ne permet pas d'inventer une asymétrie ni de déclarer le côté opposé sûr.
+- Les connecteurs non réellement configurés sont annoncés comme tels. Health Connect utilise l'état du framework sur l'appareil ; Samsung direct, Strava et le pack distant signé conservent leurs fallbacks existants.
+- La bêta conserve l'identifiant `com.programmesport.adaptive.preview`, la signature d'essai historique et les formats persistants. Aucun changement destructif de schéma ou de données n'est introduit.
+
+## 2026-09-18 — focus multi-objectifs et périodisation continue
+
+- Une sélection explicite de plusieurs objectifs est stockée dans les préférences locales. `null` signifie « tous les objectifs actifs » pour préserver les anciens journaux ; l'ensemble vide signifie « entretien général uniquement ». Aucun objectif n'est supprimé ou mis en pause par le focus.
+- Chaque objectif sélectionné conserve sa propre phase à l'intérieur d'une trajectoire commune. Les seuils d'échéance reprennent le cahier V1.9.1 : développement `>21 j`, spécifique `8–21 j`, allègement `4–7 j`, fraîcheur `1–3 j`, échéance le jour même, réexamen après la date.
+- La phase ne fabrique aucune dose. Elle classe ou filtre seulement les prescriptions complètes déjà produites par le moteur et compatibles avec les données réelles. À 0–3 jours, seul le travail difficile servant directement l'objectif est bloqué dans ce premier lot ; les interférences anatomiques plus larges restent au lot fatigue/asymétries.
+- Une échéance passée ne prouve ni réussite, ni échec, ni performance. L'objectif reste conservé jusqu'à une décision explicite.

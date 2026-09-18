@@ -25,7 +25,10 @@ class CoachJourneyTest {
     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun settled(test:()->Boolean) { compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm().busy.value && test() } }
     private fun click(text:String) {
-        compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodesWithText("Proposition écartée pour aujourd’hui ; aucune séance à rattraper.").fetchSemanticsNodes().isEmpty()
+        }
         compose.waitUntil(10000) {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
         compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
     }
@@ -54,6 +57,7 @@ class CoachJourneyTest {
     @Test fun GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities() {
         setup()
         val vm=vm()
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Prochains entraînements").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Prochains entraînements").assertExists()
         val first=Coach.build(vm.pack,vm.state.value.input(vm.pack),vm.state.value.tests,System.currentTimeMillis()).sessions.first().plan
         assertEquals(5,Coach.build(vm.pack,vm.state.value.input(vm.pack),vm.state.value.tests,System.currentTimeMillis()).sessions.size)
@@ -94,6 +98,8 @@ class CoachJourneyTest {
         click("Réactiver : Mes tractions strictes")
         settled {vm.state.value.goals.first {it.id==goal.id}.status==GoalStatus.ACTIVE}
         view("Analyse et progression")
+        compose.onNodeWithTag("choice-Objectif analysé").performScrollTo().performClick()
+        compose.onNode(hasText("Mes tractions strictes") and hasAnyAncestor(isPopup())).performClick()
         compose.onAllNodesWithText("Données insuffisantes pour une projection fiable.").onFirst().performScrollTo().assertExists()
         capture("analyse-sans-faux-resultat")
         val before=vm.state.value.goals.sortedBy {it.id}

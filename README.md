@@ -2,7 +2,7 @@
 
 Application Android native **Kotlin / Jetpack Compose**, moteur déterministe, Room/SQLCipher, **offline/local-first**. Android 14 minimum. Aucun calendrier hebdomadaire imposé, aucune dette après refus/repos, aucune donnée inventée.
 
-**Commencer par [HANDOFF.md](HANDOFF.md).** Dernière bêta utilisateur reconnue : **0.29.0/code38**. Base technique recommandée : **0.29.1/code39**, maintenance interne déjà vérifiée. L'import Git et les outils de sauvegarde ne constituent pas une nouvelle bêta.
+**Commencer par [HANDOFF.md](HANDOFF.md).** Candidat bêta courant : **0.30.0/code40**, cycle Coach multi-objectifs de onze lots. Dernière bêta utilisateur publiée avant validation de ce candidat : **0.29.0/code38**. L'import Git et les outils de sauvegarde ne constituent pas une bêta.
 
 ## Reprendre sans ancien fil de conversation
 

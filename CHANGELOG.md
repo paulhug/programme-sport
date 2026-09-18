@@ -1,5 +1,33 @@
 # Changements
 
+## 0.30.0 — Coach multi-objectifs et reprise fondée sur le réalisé
+
+- Sélection persistante de plusieurs objectifs simultanés, notamment exercice + qualité (par exemple Tractions + Grip), sans suspendre ni fusionner leurs historiques.
+- Périodisation continue par objectif et échéance, avec arbitrage explicable entre objectifs concurrents, sans semaines fixes ni dette de séance.
+- Reprise après interruption calculée uniquement depuis les activités réellement pertinentes : paliers 70/80/90 %, retour normal après trois expositions confirmées et renouvellement des repères après une longue coupure.
+- Charge anatomique récente et incertitude d'asymétrie explicites ; audit de complétude des prescriptions par objectif.
+- Historique des objectifs et contributions multisports paginés ; sélecteurs accessibles, cibles tactiles de 48 dp et actions Coach adaptées à une main.
+- Diagnostic réel de Health Connect, Samsung Health et Strava ; preuve SHA-256 du pack embarqué avec repli local sûr quand aucun pack distant signé n'est configuré.
+- Version Android **0.30.0/code40**. Bêta personnelle uniquement, `release_go=false` ; les essais Galaxy/Health Connect réel/Doze/Keystore matériel/Play Protect restent à effectuer.
+
+## Cycle après 0.29 — lot 3 validé, sans nouvelle bêta
+
+- Arbitrage explicable entre objectifs sélectionnés : séance commune, ordre motivé ou alternance équilibrée.
+- L'ordre repose uniquement sur la phase, la priorité déclarée et l'échéance connue ; aucun objectif n'est suspendu et aucune dette n'est créée.
+- Affichage du motif d'arbitrage dans la trajectoire Coach.
+- Validation GitHub réussie : 705 tests applicatifs, assemblage Debug, Lint Debug, audit d'historique et 26 tests Python.
+- Version inchangée : 0.29.1/code39 interne ; dernière bêta utilisateur inchangée : 0.29.0/code38.
+
+## Cycle après 0.29 — lot 1 interne, sans bêta
+
+Correction de la sélection du Coach multisport : plusieurs objectifs actifs peuvent être suivis ensemble, y compris un objectif d'exercice et une qualité telle que traction + grip. La sélection persiste localement sans supprimer, suspendre ou fusionner les faits des objectifs écartés. Compatibilité des anciens journaux conservée sans migration Room. Tests moteur et parcours Compose ciblés réussis ; aucun nouvel APK, essai téléphone ou changement de version. Voir `docs/CYCLE-APRES-0.29.md`.
+
+## Cycle après 0.29 — lot 2 interne, sans bêta
+
+Première périodisation conditionnelle de la trajectoire : états indépendants par objectif selon l'échéance, classement spécifique à 8–21 jours, allègement à 4–7 jours et protection contre le travail difficile directement concurrent à 0–3 jours. Dates passées conservées pour réexamen sans réussite inventée. Affichage explicatif dans Coach, aucun calendrier hebdomadaire.
+
+Validation groupée des lots 1–2 : 703 tests applicatifs réussis (317 moteur, 69 connecteurs, 317 Android/Robolectric), 26 tests Python, assemblage Debug local et Lint réussis en vérification Gradle stricte hors ligne ; zéro erreur et trois avertissements Lint historiques. Les deux intermittences UI étrangères au lot observées sous charge ont réussi ensemble à la reproduction ciblée, puis toute la suite Android a réussi en série. Aucun APK distribué, changement de version, bêta ou recette téléphone.
+
 ## 2026-09-18 — GitHub synchronisé
 
 Dépôt privé `paulhug/programme-sport`, `main`, import non destructif des quatre commits et quatre tags locaux. Releases 0.28.0, 0.29.0 et checkpoint interne 0.29.1 créées avec APK originaux ; assets téléchargés et SHA-256 vérifiés. Audit complet de l'historique et 26 tests Python rejoués sur GitHub. Tag stable du workflow : `checkpoint-github-2026-09-18`. Aucun nouveau lot applicatif.

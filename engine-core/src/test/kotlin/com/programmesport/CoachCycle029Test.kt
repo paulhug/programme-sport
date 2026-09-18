@@ -159,4 +159,55 @@ class CoachCycle029Test {
         assertEquals(trajectory.qualities.getValue("grip"),need.state)
         assertTrue(QualityReview.build(pack,i,"grip",now).events.any {it.activity.id=="climb"})
     }
+    @Test fun RecoveryUsesOnlyRelevantPastActivitiesAndNeverCreatesDebt() {
+        val g=goal("run").copy(quality="run",metric="run_5k_seconds",unit="s",target=1200.0)
+        fun run(id:String,at:Long)=Activity(id,"run",at,"UTC",duration=1200,distanceM=3000.0,sources=emptyList())
+        val empty=CoachRecovery.review(pack,input(),g,now)
+        assertEquals("Référence à construire",empty.stage);assertNull(empty.volumePercent);assertTrue(empty.blocksHardWork)
+        val review=CoachRecovery.review(pack,input().copy(activities=listOf(run("old",now-10*day),run("future",now+day),Activity("bike","bike",now-1000,"UTC",duration=1000,sources=emptyList()))),g,now)
+        assertEquals(10,review.gapDays);assertEquals(70,review.volumePercent);assertEquals("Reprise prudente",review.stage)
+        assertFalse(review.explanation.contains("rattraper",true))
+    }
+    @Test fun ExerciseAndQualityRecoveryKeepTheirEvidenceSeparate() {
+        val pull=goal("pull").copy(quality="pull",metric="exercise_pullup_reps",exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS),lowerIsBetter=false)
+        val grip=goal("grip").copy(quality="grip",metric="general_grip",target=null,lowerIsBetter=null)
+        val row=SetResult("set","step","pullup",Block.MAIN,1,now-20*day,Load(LoadKind.BODYWEIGHT),reps=5,rir=3,techniqueOk=true)
+        val strength=Activity("strength","strength",now-20*day,"UTC",sources=emptyList(),sets=listOf(row))
+        val climb=Activity("climb","climb",now-3*day,"UTC",duration=3600,sources=emptyList())
+        val i=input().copy(activities=listOf(strength,climb))
+        assertEquals(20,CoachRecovery.review(pack,i,pull,now).gapDays)
+        assertEquals(3,CoachRecovery.review(pack,i,grip,now).gapDays)
+    }
+    @Test fun AnatomicalLoadUsesCompletedPastSetsAndKeepsSideUncertaintyVisible() {
+        val exercise=pack.exercises.first {it.zones.isNotEmpty()}
+        val rows=(1..8).map {n->SetResult("s$n","step",exercise.id,Block.MAIN,n,now-1000,Load(LoadKind.BODYWEIGHT),reps=10,rpe=9.0,techniqueOk=true,perSide=exercise.unilateral)}
+        val activity=Activity("done","strength",now-1000,"UTC",sources=emptyList(),sets=rows,planned=mapOf(exercise.id to 4))
+        val future=activity.copy(id="future",at=now+day,sets=rows.map {it.copy(id="f-${it.id}",at=now+day)})
+        val pain=Pain("p",exercise.zones.first(),"gauche",3,now-1000,"effort",setOf("zone"))
+        val review=AnatomicalLoad.review(pack,input().copy(activities=listOf(activity,future),pain=listOf(pain)),now)
+        assertTrue(review.zones.any {it.zone in exercise.zones && it.score>=1.0 && it.evidence==listOf("done")})
+        assertTrue(review.asymmetryNotices.single().contains("Gauche"))
+        assertTrue(review.limitations.any {it.contains("aucune différence",true)})
+    }
+    @Test fun CoverageRejectsMissingBlocksPaceAndStrengthEffortTargets() {
+        val g=goal("run").copy(quality="run",metric="run_5k_seconds")
+        val incomplete=Plan("bad","Course incomplète","run",listOf(Step("s","run",Block.MAIN,1,seconds=600,rest=0,instruction="courir",purpose="test")))
+        val issues=CoachCoverage.issues(incomplete)
+        assertTrue(issues.any {it.contains("allure",true)})
+        assertTrue(issues.count {it.startsWith("Bloc") }>=4)
+        val row=CoachCoverage.review(pack,listOf(g),listOf(incomplete)).single()
+        assertEquals("Prescription incomplète écartée",row.status);assertEquals(0,row.completePlans)
+        val none=CoachCoverage.review(pack,listOf(g),emptyList()).single()
+        assertEquals("Non couvert maintenant",none.status)
+    }
+    @Test fun ReturnLadderNeedsThreeActualExposuresBeforeNormalWork() {
+        val g=goal("run").copy(quality="run",metric="run_5k_seconds")
+        fun run(id:String,daysAgo:Int)=Activity(id,"run",now-daysAgo*day,"UTC",duration=1200,sources=emptyList())
+        val first=CoachRecovery.review(pack,input().copy(activities=listOf(run("base",20),run("return-1",2))),g,now)
+        assertEquals(1,first.confirmedExposures);assertEquals(80,first.volumePercent);assertTrue(first.blocksHardWork)
+        val second=CoachRecovery.review(pack,input().copy(activities=listOf(run("base",20),run("return-1",3),run("return-2",2))),g,now)
+        assertEquals(2,second.confirmedExposures);assertEquals(90,second.volumePercent);assertTrue(second.blocksHardWork)
+        val third=CoachRecovery.review(pack,input().copy(activities=listOf(run("base",20),run("return-1",4),run("return-2",3),run("return-3",2))),g,now)
+        assertEquals(100,third.volumePercent);assertFalse(third.blocksHardWork)
+    }
 }

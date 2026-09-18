@@ -2,8 +2,13 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.util.UUID
 import kotlinx.serialization.encodeToString
@@ -34,6 +39,10 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     val input=remember(state.entries) { state.input(vm.pack) }
     val calculation=computed(state.entries,withoutEquipment,tick/60000) { Coach.build(vm.pack,input,state.tests,tick,withoutEquipment) }
     val report=calculation.value
+    val activeGoals=remember(state.goals) {state.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
+    val focusedGoalIds=remember(activeGoals,input.settings.coachGoalIds) {
+        input.settings.coachGoalIds ?: activeGoals.map {it.id}.toSet()
+    }
     val matchingGoals=remember(state.goals,search,statusFilter,sort) {
         val filtered=state.goals.filter { (statusFilter=="all" || it.status.name==statusFilter) && it.name.contains(search.trim(),ignoreCase=true) }
         if(sort=="deadline") filtered.sortedWith(compareBy<Goal> {it.deadline ?: Long.MAX_VALUE}.thenBy {it.name}.thenBy {it.id})
@@ -49,8 +58,70 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         Choose("Vue du Coach",section,linkedMapOf("trajectory" to "Trajectoire actuelle","goals" to "Tous mes objectifs","analysis" to "Analyse et progression","needs" to "Besoins par qualité")) { section=it }
         when(section) {
             "trajectory" -> {
+                Panel("Objectifs suivis ensemble") {
+                    if(activeGoals.isEmpty()) Empty("Aucun objectif actif. Le Coach peut seulement proposer un entretien compatible avec les données disponibles.")
+                    activeGoals.forEach { goal ->
+                        val kind=when {
+                            goal.exerciseTarget!=null -> "Exercice"
+                            goal.quality=="run" -> "Course"
+                            else -> "Qualité"
+                        }
+                        FilterChip(
+                            selected=goal.id in focusedGoalIds,
+                            onClick={vm.coachGoals(if(goal.id in focusedGoalIds) focusedGoalIds-goal.id else focusedGoalIds+goal.id)},
+                            label={Text("$kind · ${goal.name}")},
+                            modifier=Modifier.heightIn(min=48.dp).semantics { stateDescription=if(goal.id in focusedGoalIds) "Objectif suivi" else "Objectif non suivi" },
+                        )
+                    }
+                    Empty("Vous pouvez sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")
+                }
                 Text("Prochains entraînements",style=MaterialTheme.typography.titleLarge)
                 Empty("L’ordre est glissant. Les étapes suivantes dépendent du réalisé et de la récupération ; aucune semaine fixe ni séance à rattraper.")
+                report?.periodization?.takeIf {it.isNotEmpty()}?.let { rows ->
+                    Panel("Périodisation conditionnelle") {
+                        rows.forEach {row ->
+                            Text("${row.goal.name} · ${row.label}",style=MaterialTheme.typography.titleSmall)
+                            Empty(row.explanation)
+                        }
+                        Empty("Ces états sont recalculés depuis les échéances et le réalisé. Ils ne forment ni des semaines fixes ni une prédiction de récupération.")
+                    }
+                }
+                report?.arbitrations?.takeIf {it.isNotEmpty()}?.let { rows ->
+                    Panel("Arbitrages entre objectifs") {
+                        rows.forEach {row ->
+                            Text(row.label,style=MaterialTheme.typography.titleSmall)
+                            Empty(row.explanation)
+                        }
+                        Empty("Un arbitrage classe les propositions du moment. Il ne suspend aucun objectif et sera recalculé depuis le réalisé.")
+                    }
+                }
+                report?.recovery?.takeIf { it.isNotEmpty() }?.let { rows ->
+                    Panel("Reprise après interruption") {
+                        rows.forEach { row ->
+                            Text("${row.goal.name} · ${row.stage}",style=MaterialTheme.typography.titleSmall)
+                            Empty(row.explanation)
+                        }
+                        Empty("Seules les activités réellement enregistrées sont utilisées. Une interruption ne crée ni séance à rattraper ni capacité supposée.")
+                    }
+                }
+                report?.anatomy?.let { anatomy ->
+                    if(anatomy.zones.isNotEmpty() || anatomy.asymmetryNotices.isNotEmpty()) Panel("Charge anatomique et côtés") {
+                        anatomy.zones.take(8).forEach { row ->
+                            Text("${BodyLocation.zones[row.zone] ?: row.zone} · ${row.status}",style=MaterialTheme.typography.titleSmall)
+                            Text("Dernier travail pris en compte : ${date(row.lastAt)}")
+                        }
+                        anatomy.asymmetryNotices.forEach { Empty(it) }
+                        anatomy.limitations.forEach { Empty(it) }
+                    }
+                }
+                report?.coverage?.takeIf {it.isNotEmpty()}?.let { rows -> Panel("Couverture des prescriptions") {
+                    rows.forEach { row ->
+                        Text("${row.goal.name} · ${row.status}",style=MaterialTheme.typography.titleSmall)
+                        Text("${row.completePlans}/${row.compatiblePlans} proposition(s) complète(s) compatible(s)")
+                        row.missing.forEach { Empty(it) }
+                    }
+                    Empty("Ce contrôle décrit les prescriptions disponibles maintenant ; il ne transforme pas une cible en capacité actuelle.")
+                } }
                 Secondary(if(withoutEquipment) "Rétablir mon matériel habituel" else "Sans matériel / ailleurs") { withoutEquipment=!withoutEquipment }
                 Empty("Durées estimées hors transitions ; les répétitions non chronométrées sont estimées à 4 s chacune.")
                 if(report==null) Empty(calculation.error ?: "Recalcul de la trajectoire…")

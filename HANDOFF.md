@@ -2,11 +2,13 @@
 
 ## État recommandé
 
-**Base applicative stable recommandée pour reprise : 0.29.1/code39, checkpoint interne vérifié**, import Git `953db084eefef7ef75b3177086533ab88238c634`, tag **`checkpoint-v0.29.1-code39`**. Dernière bêta utilisateur reconnue : **0.29.0/code38**, tag `v0.29.0-beta`.
+**Base applicative recommandée : 0.30.0/code40**, bêta du cycle Coach multi-objectifs de onze lots, tag **`v0.30.0-beta`**. Le checkpoint interne précédent reste **0.29.1/code39**, tag `checkpoint-v0.29.1-code39`.
 
 **État de reprise stable du workflow GitHub : tag `checkpoint-github-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-github-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git, import non destructif et contrôle des Releases. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
 
 **Synchronisation GitHub effectuée : dépôt privé [paulhug/programme-sport](https://github.com/paulhug/programme-sport), branche `main`. Les commits et tags historiques ont été importés sans réécriture ; les trois APK des Releases ont été téléchargés et revérifiés par SHA-256. Le tag stable du workflow est `checkpoint-github-2026-09-18`.**
+
+**Cycle 0.30 livré sur `main` et figé par `v0.30.0-beta`.** Il cumule la sélection multi-objectifs, la périodisation et les arbitrages, la reprise depuis le réalisé, la charge anatomique, l'audit de complétude, l'accessibilité, la pagination, les diagnostics de connecteurs, la preuve du pack embarqué et la reprise progressive 70/80/90 confirmée par le réalisé.
 
 ## Lecture autonome et cahier de référence
 
@@ -30,23 +32,27 @@ Récupération : `verifier_checkpoint.py` a réussi pour 0.29.0 (1 911 fichiers/
 
 Gate **archivé** de 0.29.1 : **696 tests** réussis (312 moteur, 69 connecteurs, 315 Android/Robolectric), 20 tests Python, 22 contrôles APK, assemblage et Lint réussis (0 erreur, 3 avertissements historiques). OSV au contrôle archivé : 124 coordonnées runtime/134 outillage, aucun avis retourné. Ces résultats décrivent le checkpoint original.
 
-Pour le **lot Git actuel** : 26 tests Python réussis (20 existants et 6 régressions de sécurité Git), audit index/historique et archives documentaires, configuration Gradle `:app-ui:tasks --offline --dependency-verification=strict` réussie sans secrets de signature. Le code Kotlin applicatif, les ressources, schémas, verrous et empreintes Gradle restent identiques au checkpoint interne. Seuls signature, outillage Git/export et documentation changent. Aucun nouveau build APK complet, audit OSV en ligne ni essai physique. Le prochain APK exige un gate complet et ses propres preuves ; ne jamais recycler le digest historique.
+Pour la **mise en place Git historique** : 26 tests Python réussis (20 existants et 6 régressions de sécurité Git), audit index/historique et archives documentaires, configuration Gradle `:app-ui:tasks --offline --dependency-verification=strict` réussie sans secrets de signature. Le code Kotlin applicatif, les ressources, schémas, verrous et empreintes Gradle restaient identiques au checkpoint interne. Seuls signature, outillage Git/export et documentation changeaient. Aucun build APK complet, audit OSV en ligne ni essai physique n'avait alors été exécuté. Ne jamais recycler le digest historique pour une future livraison.
+
+Pour les **lots 1–2 du cycle après 0.29** : 703 tests applicatifs réussis (317 moteur, 69 connecteurs, 317 Android/Robolectric), 26 tests Python, audit de l'index et de l'historique, assemblage Debug local, Lint Debug et inventaire réussis avec dépendances vérifiées strictement hors ligne. Lint : zéro erreur, trois avertissements historiques. Deux intermittences de parcours étrangères au lot, observées dans une exécution concurrente avec rapport Gradle tronqué, ont réussi à la reproduction ciblée ; la suite Android complète a ensuite réussi en série. L'APK Debug n'est pas une bêta, n'utilise pas la signature historique et n'est pas distribué.
+
+Pour le **lot 3** : porte GitHub réussie en 18 min 34 s avec 705 tests applicatifs (319 moteur, 69 connecteurs, 317 Android/Robolectric), assemblage Debug, Lint Debug, audit complet de l'historique et 26 tests Python. La branche et son bundle ont été contrôlés sans secret avant synchronisation. Aucun APK utilisateur ni essai physique.
+
+Pour la **bêta 0.30.0/code40** : gate GitHub Actions n°7 réussi avec **713 tests applicatifs** (324 moteur, 69 connecteurs, 320 Android/Robolectric), assemblage Debug, Lint Debug, audit complet de l'historique et 26 tests Python. La construction Preview utilise exclusivement les secrets GitHub Actions, vérifie l'applicationId, la version et l'empreinte SHA-256 du certificat historique avant de publier l'artefact, puis supprime le keystore temporaire. Aucun essai physique n'est revendiqué par ce gate.
 
 **Essais physiques encore ouverts** : Galaxy, Health Connect réel, Doze/arrêt forcé, SQLCipher/Keystore natif et Play Protect de la version courante. Les 11 scénarios natifs 0.21 et retours téléphone antérieurs restent historiques. `release_go=false`, V1 non déclarée complète.
 
 ## Données, identité et secrets
 
-Android natif Kotlin/Compose, offline/local-first, moteur déterministe 0.29.0, Room16, pack1.6.0, application installée `com.programmesport.adaptive.preview`. Certificat SHA-256 attendu : `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`. Journal et données du téléphone hors dépôt. Ne jamais désinstaller, réinitialiser, migrer destructivement ou remplacer la clé historique. Aucune semaine fixe, dette ou donnée inventée.
+Android natif Kotlin/Compose, offline/local-first, moteur déterministe, Room16, pack1.6.0, application installée `com.programmesport.adaptive.preview`. Certificat SHA-256 attendu : `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`. La clé d'essai historique a été retrouvée hors dépôt et son certificat contrôlé ; ne jamais l'envoyer dans Git ni afficher ses secrets. Journal et données du téléphone hors dépôt. Ne jamais désinstaller, réinitialiser, migrer destructivement ou remplacer la clé historique. Aucune semaine fixe, dette ou donnée inventée.
 
-Signature privée : `SPORT_PREVIEW_KEYSTORE`, `SPORT_PREVIEW_STORE_PASSWORD`, `SPORT_PREVIEW_KEY_ALIAS`, `SPORT_PREVIEW_KEY_PASSWORD`, sans valeur dans Git. Les keystores, valeurs OAuth/API/Strava, mots de passe et sauvegardes utilisateur restent hors GitHub. GitHub suffit pour reprendre le code et les tests ; la signature d'une mise à jour nécessite en plus la clé privée sauvegardée séparément, pas l'ancien fil de conversation. Aucun secret ne doit être publié pour rendre la reprise artificiellement autonome.
+Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_PREVIEW_STORE_PASSWORD`, `SPORT_PREVIEW_KEY_ALIAS` et `SPORT_PREVIEW_KEY_PASSWORD` uniquement comme secrets GitHub Actions, sans valeur dans Git ni dans les artefacts. Les keystores, valeurs OAuth/API/Strava, mots de passe et sauvegardes utilisateur restent hors GitHub. Aucun secret ne doit être publié pour rendre la reprise artificiellement autonome et aucune nouvelle clé ne doit remplacer la clé historique.
 
 ## Prochain point de reprise exact
 
-**GitHub est la source de vérité technique. Mise en place terminée ; arrêt avant le prochain lot fonctionnel conformément à la demande actuelle.**
+**GitHub est la source de vérité technique. Reprendre depuis le commit exact résolu par `git rev-parse 'v0.30.0-beta^{commit}'`, jamais depuis un commit seulement choisi parce qu'il est récent.** La Release correspondante contient l'APK Preview signé et son fichier SHA-256.
 
-Au prochain lot autorisé : **priorité 2, couverture normative et périodisation**, en confrontant le cahier V1.9.1 et le complément Coach aux fonctions déjà livrées. Construire la suite conditionnelle jusqu'aux échéances sans semaine fixe ni performances inventées ; conserver prescriptions complètes et traçabilité. La priorité 1 (remédiation de l'outillage) et les dix lots 0.29 sont déjà terminés ; ne pas les refaire.
-
-Ensuite : fatigue anatomique/asymétries ; intégrations réellement accessibles et pack distant signé ; accessibilité et mémoire/gros historiques. Google/Samsung Calendar reporté. Aucune promesse Strava/Samsung sans accès réel. Bêtas futures cumulatives et substantielles, tests exécutés toujours séparés des essais physiques ouverts.
+Après la bêta : poursuivre uniquement les exigences encore ouvertes, notamment essais sur gros historiques/appareil, intégrations réellement accessibles et pack distant signé. Google/Samsung Calendar reste reporté. Aucune promesse Strava/Samsung sans accès réel. Les futures bêtas restent cumulatives et substantielles ; les tests exécutés restent toujours séparés des essais physiques ouverts.
 
 La procédure complète de fabrication est dans README.md. Toute étape importante met à jour HANDOFF et CHANGELOG, fait l'objet d'un commit cohérent puis d'un push vérifié. Les anciennes versions ne sont jamais écrasées.
 

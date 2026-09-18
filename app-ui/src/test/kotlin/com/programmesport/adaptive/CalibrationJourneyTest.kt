@@ -120,6 +120,9 @@ class CalibrationJourneyTest {
             vm.state.value.equipment.size == 2
         }
         open()
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithText("Rechercher un mouvement").fetchSemanticsNodes().isNotEmpty()
+        }
         compose
             .onNodeWithText("Rechercher un mouvement")
             .performTextReplacement("couché à la barre")

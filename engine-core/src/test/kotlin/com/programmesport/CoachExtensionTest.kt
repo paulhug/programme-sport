@@ -25,6 +25,74 @@ class CoachExtensionTest {
         assertEquals(report,build(i.copy(goals=i.goals.reversed())))
         assertEquals(report,Coach.build(pack,i,emptyList(),now+1000))
     }
+    @Test fun ExplicitSelectionKeepsSeveralExerciseAndQualityGoalsInOneTrajectory() {
+        val pull=goal("pull","pull").copy(metric="exercise_pullup_reps",unit="répétitions",exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS),target=15.0)
+        val grip=goal("grip","grip")
+        val run=goal("run","run")
+        val all=input(listOf(pull,grip,run))
+        val selected=all.copy(settings=all.settings.copy(coachGoalIds=setOf(pull.id,grip.id)))
+        assertEquals(listOf(grip.id,pull.id),Coach.focusedGoals(selected).map {it.id})
+        val report=build(selected)
+        assertTrue(report.sessions.flatMap {it.goals}.map {it.id}.all {it in setOf(pull.id,grip.id)})
+        assertTrue(report.relationships.any {it.startsWith("grip + pull")})
+        assertFalse(report.relationships.any {it.contains("run")})
+        assertEquals(all.goals,selected.goals)
+    }
+    @Test fun DeadlinePhasesAreContinuousAndNeverInferAResult() {
+        fun phase(days:Long?)=CoachPeriodization.review(goal().copy(deadline=days?.let {now+it*day}),now)
+        assertEquals(CoachPhase.CONTINUOUS,phase(null).phase)
+        assertEquals(CoachPhase.DEVELOPMENT,phase(22).phase)
+        assertEquals(CoachPhase.SPECIFIC,phase(21).phase)
+        assertEquals(CoachPhase.TAPER,phase(7).phase)
+        assertEquals(CoachPhase.FRESHNESS,phase(3).phase)
+        assertEquals(CoachPhase.EVENT_DAY,phase(0).phase)
+        val past=phase(-1)
+        assertEquals(CoachPhase.REVIEW,past.phase);assertTrue(past.explanation.contains("jamais déduits"))
+        assertEquals(GoalStatus.ACTIVE,past.goal.status);assertNull(past.goal.baseline)
+    }
+    @Test fun NearDeadlineBlocksOnlyDirectHardWorkAndKeepsSeparateGoalPhases() {
+        val soon=goal("soon","run").copy(deadline=now+2*day)
+        val later=goal("later","mobility").copy(deadline=now+30*day)
+        val i=input(listOf(soon,later))
+        val report=build(i)
+        assertEquals(CoachPhase.FRESHNESS,report.periodization.first {it.goal.id=="soon"}.phase)
+        assertEquals(CoachPhase.DEVELOPMENT,report.periodization.first {it.goal.id=="later"}.phase)
+        assertTrue(report.sessions.filter {soon in it.goals}.none {it.plan.steps.any {s->s.hard}})
+        assertEquals(listOf(soon,later),i.goals)
+    }
+    @Test fun CompetingDeadlinesAreExplainedWithoutMutatingOrPausingEitherGoal() {
+        val urgent=goal("urgent","grip").copy(deadline=now+5*day,priority=1.0)
+        val later=goal("later","mobility").copy(deadline=now+30*day,priority=1.5)
+        val i=input(listOf(urgent,later))
+        val report=build(i)
+        val row=report.arbitrations.single()
+        assertEquals(ArbitrationKind.ORDERED,row.kind)
+        assertEquals(urgent.id,row.leadingGoalId)
+        assertTrue(row.label.contains(urgent.name))
+        assertTrue(row.explanation.contains("reste actif"))
+        assertEquals(listOf(urgent,later),i.goals)
+        assertTrue(i.goals.all {it.status==GoalStatus.ACTIVE})
+    }
+    @Test fun SharedAndEqualGoalsDoNotInventAConflictOrWinner() {
+        val first=goal("five","run").copy(metric="run_5k_seconds",deadline=now+14*day)
+        val second=goal("ten","run").copy(metric="run_10k_seconds",deadline=now+14*day)
+        val shared=build(input(listOf(first,second))).arbitrations.single()
+        assertEquals(ArbitrationKind.SHARED,shared.kind);assertNull(shared.leadingGoalId)
+        val a=CoachPeriodization.review(first.copy(quality="grip"),now)
+        val b=CoachPeriodization.review(second.copy(quality="mobility"),now)
+        val balanced=CoachPeriodization.arbitrate(a,b,false)
+        assertEquals(ArbitrationKind.BALANCED,balanced.kind);assertNull(balanced.leadingGoalId)
+        assertTrue(balanced.explanation.contains("Aucun motif déclaré"))
+    }
+    @Test fun LegacyNullSelectionUsesAllActiveGoalsAndExplicitEmptySelectionInventsNone() {
+        val active=goal("active","grip")
+        val paused=goal("paused","mobility").copy(status=GoalStatus.PAUSED)
+        val legacy=input(listOf(active,paused))
+        assertEquals(listOf(active),Coach.focusedGoals(legacy))
+        val none=legacy.copy(settings=legacy.settings.copy(coachGoalIds=emptySet()))
+        assertTrue(Coach.focusedGoals(none).isEmpty())
+        assertTrue(build(none).sessions.all {it.goals.isEmpty()})
+    }
     @Test fun PriorityIsIndependentFromIntensityAndNeverOverridesRestrictions() {
         val i=input(listOf(goal("mobility","mobility")))
         val r=build(i)
@@ -88,6 +156,14 @@ class CoachExtensionTest {
         assertNull(structured.baseline)
         assertFalse(ExerciseGoalSpec("pushup",GoalMeasure.REPS,windowSeconds=-1).valid())
         assertFalse(ExerciseGoalSpec("bench",GoalMeasure.LOAD).valid())
+    }
+    @Test fun OldSettingsDecodeWithAllGoalsSelectedAndMalformedSelectionsAreRejected() {
+        val old="""{"theme":"system","keepScreen":true,"haptics":true,"availability":{},"windows":["15:00","23:00"]}"""
+        assertNull(Codec.json.decodeFromString<Settings>(old).coachGoalIds)
+        fun valid(ids:Set<String>?)=CoachPreferences.valid(Settings(coachGoalIds=ids))
+        assertTrue(valid(setOf("pull","grip")));assertTrue(valid(emptySet()))
+        assertFalse(valid(setOf(" ")));assertFalse(valid(setOf("x".repeat(201))))
+        assertFalse(valid((0..100).map {"g$it"}.toSet()))
     }
     @Test fun InvalidStructuredGoalAndDeferredDecisionCannotEnterABackup() {
         val g=goal("structured","pull").copy(metric="exercise_pullup_reps",unit="répétitions",exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS),target=15.0)

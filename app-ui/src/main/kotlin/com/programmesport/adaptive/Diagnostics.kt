@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.security.NetworkSecurityPolicy
+import androidx.health.connect.client.HealthConnectClient
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -73,6 +74,8 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
         NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted
     }
         .getOrNull()
+    val health = runCatching {HealthConnectClient.getSdkStatus(context)}.getOrNull()
+    val pack = runCatching {com.programmesport.ContentPack.evidence()}.getOrNull()
     return AppDiagnostics(
         listOf(
             "Application" to context.packageName,
@@ -91,6 +94,15 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
             "Certificat de signature SHA-256" to signatures.joinToString(" ; ").ifBlank { unknown },
             "APK de base SHA-256" to (apkHash ?: unknown),
             "APK complémentaires" to application.splitSourceDirs.orEmpty().size.toString(),
+            "Health Connect sur cet appareil" to when(health) {
+                HealthConnectClient.SDK_AVAILABLE -> "Disponible"
+                HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> "Mise à jour du fournisseur requise"
+                else -> "Indisponible"
+            },
+            "Samsung Health direct" to "Non configuré — aucune connexion directe simulée",
+            "Strava" to "Non configuré — aucun OAuth simulé",
+            "Pack de contenu actif" to (pack?.let {"${it.id} ${it.version} · empreinte ${if(it.valid) "valide" else "invalide"}"} ?: unknown),
+            "Pack distant" to "Non configuré — repli sur le pack local vérifié",
         )
     )
 }

@@ -4,6 +4,16 @@ import java.security.MessageDigest
 import kotlinx.serialization.decodeFromString
 
 object ContentPack {
+    data class Evidence(val id:String,val version:String,val expectedSha256:String,val actualSha256:String,val valid:Boolean)
+
+    fun evidence(): Evidence {
+        val bytes=checkNotNull(javaClass.getResourceAsStream("/base-fr.json")).use {it.readBytes()}
+        val expected=checkNotNull(javaClass.getResourceAsStream("/base-fr.sha256")).bufferedReader().use {it.readText().trim()}
+        val actual=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {"%02x".format(it)}
+        val pack=parse(bytes.decodeToString())
+        return Evidence(pack.id,pack.version,expected,actual,actual==expected)
+    }
+
     fun load(): Pack {
         val bytes =
             checkNotNull(javaClass.getResourceAsStream("/base-fr.json")).use { it.readBytes() }
@@ -11,11 +21,7 @@ object ContentPack {
             checkNotNull(javaClass.getResourceAsStream("/base-fr.sha256")).bufferedReader().use {
                 it.readText().trim()
             }
-        check(
-            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {
-                "%02x".format(it)
-            } == expected
-        ) {
+        check(MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } == expected) {
             "Empreinte du pack invalide"
         }
         return parse(bytes.decodeToString())
