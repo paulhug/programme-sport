@@ -15,6 +15,8 @@ data class GoalProgramProgress(
     val ratio: Double?,
 )
 
+data class GoalProgramRevision(val event:String,val recorded:Long,val program:GoalProgram)
+
 /** Pure operations keep program defaults and per-goal exceptions explicit and auditable. */
 object GoalPrograms {
     fun valid(program: GoalProgram): Boolean =

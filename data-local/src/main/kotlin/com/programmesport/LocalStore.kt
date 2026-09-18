@@ -127,6 +127,9 @@ interface EventDao {
     @Query("SELECT * FROM journal WHERE kind='goal' AND entity=:entity ORDER BY recorded DESC,id DESC LIMIT :limit OFFSET :offset")
     suspend fun goalHistory(entity: String, limit: Int, offset: Int): List<EventRow>
 
+    @Query("SELECT * FROM journal WHERE kind=:kind AND entity=:entity ORDER BY recorded DESC,id DESC LIMIT :limit OFFSET :offset")
+    suspend fun entityHistory(kind: String, entity: String, limit: Int, offset: Int): List<EventRow>
+
     @Query("SELECT * FROM journal WHERE id=:id") suspend fun byId(id: String): EventRow?
 
     @Query("SELECT * FROM journal WHERE dedupe=:key LIMIT 1")
@@ -416,6 +419,13 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         require(offset >= 0 && limit in 1..100)
         val rows=dao.goalHistory(entity,limit+1,offset).map(EventRow::entry)
         CoachInsights.goalHistory(rows).let { if(rows.size>limit) it.dropLast(1) else it }
+    }
+
+    suspend fun goalProgramHistory(entity:String,offset:Int=0,limit:Int=50)=withContext(Dispatchers.Default) {
+        require(offset>=0 && limit in 1..100)
+        dao.entityHistory("goal_program",entity,limit,offset).map(EventRow::entry).mapNotNull {entry ->
+            runCatching {GoalProgramRevision(entry.id,entry.recorded,Codec.json.decodeFromString<GoalProgram>(entry.payload))}.getOrNull()
+        }
     }
 
     suspend fun put(

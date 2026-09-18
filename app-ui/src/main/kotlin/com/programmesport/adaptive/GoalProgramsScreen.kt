@@ -46,6 +46,7 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit) {
 private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,back:()->Unit,edit:()->Unit) {
     var selected by rememberSaveable(program.id) { mutableStateOf(setOf<String>()) }
     var batch by rememberSaveable { mutableStateOf(false) }
+    var history by remember {mutableStateOf<List<GoalProgramRevision>?>(null)}
     val children=GoalPrograms.children(program,state.goals)
     Page(program.title,program.description ?: "Objectifs du programme uniquement.") {
         Secondary("Retour aux programmes", back)
@@ -54,6 +55,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
             program.defaultPriority?.let {Empty("Priorité commune : ${ProgrammingPriority.from(it).label}")}
             program.defaultDeadline?.let {Empty("Échéance commune : ${GoalDates.display(it)}")}
             Secondary("Modifier le programme",edit)
+            Secondary("Historique des modifications") {vm.run {history=vm.repo.goalProgramHistory(program.id)}}
         }
         Panel("Objectifs") {
             if(children.isEmpty()) Empty("Aucun objectif rattaché.")
@@ -81,6 +83,15 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
     if(batch) GoalBatchDialog(program,children,selected,{batch=false}) {changed ->
         vm.saveGoalProgram(program,changed) {batch=false;selected=emptySet()}
     }
+    history?.let {rows -> FormDialog("Historique du programme",{history=null}) {
+        if(rows.isEmpty()) Empty("Aucune révision disponible.")
+        rows.forEach {row ->
+            Text(date(row.recorded),style=MaterialTheme.typography.titleSmall)
+            Empty("${row.program.title} · ${programStatus(row.program.status)}"+
+                (row.program.defaultDeadline?.let {" · échéance ${GoalDates.display(it)}"} ?: ""))
+            HorizontalDivider()
+        }
+    }}
 }
 
 @Composable
