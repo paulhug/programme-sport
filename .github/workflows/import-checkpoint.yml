@@ -1,0 +1,106 @@
+name: Import unique du checkpoint Git vérifié
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: import-checkpoint-2026-09-18
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Restaurer sans réécriture et publier les APK historiques
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'paulhug/programme-sport'
+          gh auth setup-git
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" repo
+          cd repo
+          git config user.name 'paulhug'
+          git config user.email '330796707+paulhug@users.noreply.github.com'
+          if git show-ref --verify --quiet refs/tags/checkpoint-github-2026-09-18; then
+            echo 'Import déjà terminé ; aucun ancien état remplacé.'
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/sport-assets"
+          gh release download import-git-2026-09-18 --dir "$RUNNER_TEMP/sport-assets"
+          cd "$RUNNER_TEMP/sport-assets"
+          echo '089a482343865a1719fa2577f451a6078edc150087a5573a141d12f4407ee7af  Programme-Sport-Git-2026-09-18.bundle' | sha256sum --check --strict
+          echo 'eda90023ab54d17b4006596b689e192ef373da89e399215ef20bf472d3b183cc  Programme-Sport-0.28.0-essai2.apk' | sha256sum --check --strict
+          echo '263164500d15a17045b5292265576ac7f9479e74f7ea3151ab54e941f9abde66  Programme-Sport-0.29.0-essai2.apk' | sha256sum --check --strict
+          echo 'b63540f42dab7bbbd2cc9ff5d5d32f0a6f29820e9aaa34ca95fcd97df9cceef5  Programme-Sport-0.29.1-interne.apk' | sha256sum --check --strict
+          cd "$GITHUB_WORKSPACE/repo"
+          git bundle verify "$RUNNER_TEMP/sport-assets/Programme-Sport-Git-2026-09-18.bundle"
+          git fetch "$RUNNER_TEMP/sport-assets/Programme-Sport-Git-2026-09-18.bundle" refs/heads/main:refs/remotes/import/main 'refs/tags/*:refs/tags/*'
+          test "$(git rev-parse refs/remotes/import/main)" = '0c41d278b8e2d11faaf6b10421e2e2856164f1f8'
+          git merge --allow-unrelated-histories --no-edit refs/remotes/import/main
+          python3 tools/check_repository.py --history
+          python3 -m unittest discover -s tools -p 'test_*.py'
+          git push origin main
+          git push origin refs/tags/v0.28.0-beta refs/tags/v0.29.0-beta refs/tags/checkpoint-v0.29.1-code39 refs/tags/checkpoint-git-2026-09-18
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess
+          assets = pathlib.Path(os.environ['RUNNER_TEMP']) / 'sport-assets'
+          manifest = json.loads(pathlib.Path('docs/releases/ARTIFACTS.json').read_text())
+          for record in manifest['artifacts']:
+              apk = assets / record['apk_filename']
+              assert hashlib.sha256(apk.read_bytes()).hexdigest() == record['apk_sha256']
+              sums = assets / ('SHA256SUMS-' + record['version'] + '.txt')
+              sums.write_text(record['apk_sha256'] + '  ' + apk.name + '\n')
+              notes = assets / ('notes-' + record['version'] + '.md')
+              notes.write_text('APK historique inchangé, vérifié par SHA-256.\n\n'
+                  + ('Checkpoint interne de maintenance ; aucune nouvelle bêta utilisateur.\n\n' if record['version'] == '0.29.1' else 'Bêta historique ; ne remplace pas les essais physiques encore ouverts.\n\n')
+                  + 'Les sources Git importées externalisent la signature et excluent les annexes privées ; elles ne sont pas présentées comme les sources compilées originales octet pour octet.\n\n'
+                  + 'Sources compilées originales SHA-256 : `' + record['original_compiled_source_sha256'] + '`.\n\n'
+                  + 'Certificat attendu SHA-256 : `' + manifest['certificate_sha256'] + '`.\n\n'
+                  + 'Lire HANDOFF.md, KNOWN_ISSUES.md et les preuves archivées. Aucun nouveau test physique ; V1 non déclarée complète.\n')
+              tag = record['git_tag']
+              exists = subprocess.run(['gh','release','view',tag], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              if exists.returncode == 0:
+                  subprocess.run(['gh','release','download',tag,'--pattern',apk.name,'--dir',str(assets / ('verify-' + record['version']))], check=True)
+                  downloaded = assets / ('verify-' + record['version']) / apk.name
+                  assert hashlib.sha256(downloaded.read_bytes()).hexdigest() == record['apk_sha256']
+              else:
+                  title = 'Programme Sport ' + record['version'] + ' / code' + str(record['version_code'])
+                  if record['version'] == '0.29.1': title += ' — checkpoint interne'
+                  subprocess.run(['gh','release','create',tag,'--verify-tag','--prerelease','--latest=false','--title',title,'--notes-file',str(notes),str(apk),str(sums)], check=True)
+                  destination = assets / ('verify-' + record['version'])
+                  subprocess.run(['gh','release','download',tag,'--pattern',apk.name,'--dir',str(destination)], check=True)
+                  assert hashlib.sha256((destination / apk.name).read_bytes()).hexdigest() == record['apk_sha256']
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('HANDOFF.md')
+          text = p.read_text()
+          start = text.index('**Synchronisation GitHub :')
+          end = text.index('\n\n', start)
+          text = text[:start] + '**Synchronisation GitHub effectuée : dépôt privé [paulhug/programme-sport](https://github.com/paulhug/programme-sport), branche `main`. Les commits et tags historiques ont été importés sans réécriture ; les trois APK des Releases ont été téléchargés et revérifiés par SHA-256. Le tag stable du workflow est `checkpoint-github-2026-09-18`.**' + text[end:]
+          text = text.replace('**État de reprise du workflow Git : tag `checkpoint-git-2026-09-18`**', '**État de reprise stable du workflow GitHub : tag `checkpoint-github-2026-09-18`**')
+          text = text.replace("git rev-parse 'checkpoint-git-2026-09-18^{commit}'", "git rev-parse 'checkpoint-github-2026-09-18^{commit}'")
+          text = text.replace('Ce tag est créé après validation du lot Git.', 'Ce tag est créé après validation du lot Git, import non destructif et contrôle des Releases.')
+          text = text.replace('**Achever et vérifier la synchronisation GitHub avant tout développement**, tant que l\'état distant ci-dessus reste en attente. Puis s\'arrêter conformément à la demande actuelle.', '**GitHub est la source de vérité technique. Mise en place terminée ; arrêt avant le prochain lot fonctionnel conformément à la demande actuelle.**')
+          text += '\n## Transfert initial\n\nLe workflow manuel d\'import a utilisé un bundle assaini épinglé par SHA-256 pour préserver exactement les commits et tags locaux. Le commit initial GitHub et les commits importés sont réunis par une fusion conservant les deux ascendances, sans force-push. Aucun secret permanent n\'a été ajouté ; le transfert utilise uniquement le jeton éphémère fourni par GitHub au job. Le workflow refuse de recommencer lorsque le tag stable existe.\n'
+          p.write_text(text)
+          p = Path('CHANGELOG.md')
+          text = p.read_text().replace('# Changements\n', '# Changements\n\n## 2026-09-18 — GitHub synchronisé\n\nDépôt privé `paulhug/programme-sport`, `main`, import non destructif des quatre commits et quatre tags locaux. Releases 0.28.0, 0.29.0 et checkpoint interne 0.29.1 créées avec APK originaux ; assets téléchargés et SHA-256 vérifiés. Audit complet de l\'historique et 26 tests Python rejoués sur GitHub. Tag stable du workflow : `checkpoint-github-2026-09-18`. Aucun nouveau lot applicatif.\n', 1)
+          p.write_text(text)
+          PY
+          git add HANDOFF.md CHANGELOG.md
+          python3 tools/check_repository.py
+          git commit -m 'docs: confirmer GitHub et les Releases comme point de reprise'
+          git tag -a checkpoint-github-2026-09-18 -m 'GitHub synchronisé, historique préservé, 26 tests outils et APK Releases revérifiés ; aucune nouvelle bêta utilisateur.'
+          python3 tools/check_repository.py --history
+          git push origin main refs/tags/checkpoint-github-2026-09-18
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          test "$(git rev-parse refs/tags/checkpoint-github-2026-09-18)" = "$(git ls-remote origin refs/tags/checkpoint-github-2026-09-18 | cut -f1)"
+          git fsck --full
+          git bundle create "$RUNNER_TEMP/sport-assets/Programme-Sport-GitHub-Synchronise.bundle" main --tags
+          git bundle verify "$RUNNER_TEMP/sport-assets/Programme-Sport-GitHub-Synchronise.bundle"
+          gh release upload import-git-2026-09-18 "$RUNNER_TEMP/sport-assets/Programme-Sport-GitHub-Synchronise.bundle"
+          echo 'Synchronisation vérifiée, historique intact, aucun développement fonctionnel commencé.'
