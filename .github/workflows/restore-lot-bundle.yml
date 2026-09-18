@@ -1,5 +1,4 @@
 name: Restaurer une branche lot depuis un bundle vérifié
-
 on:
   workflow_dispatch:
     inputs:
@@ -16,14 +15,11 @@ on:
       branch_name:
         description: Branche lot/* à restaurer
         required: true
-
 permissions:
   contents: write
-
 concurrency:
   group: restore-lot-${{ inputs.branch_name }}
   cancel-in-progress: false
-
 jobs:
   restore:
     runs-on: ubuntu-latest
@@ -62,14 +58,14 @@ jobs:
           git merge-base --is-ancestor refs/tags/checkpoint-github-2026-09-18 "$commit"
           existing=$(git ls-remote --heads origin "refs/heads/$BRANCH_NAME" | cut -f1)
           if [ -n "$existing" ]; then
-            test "$existing" = "$commit"
-          else
-            git checkout --detach "$commit"
-            python3 tools/check_repository.py --history
-            python3 -m unittest discover -s tools -p 'test_*.py'
-            git fsck --full
-            git push origin "${commit}:refs/heads/${BRANCH_NAME}"
+            git fetch origin "refs/heads/$BRANCH_NAME:refs/remotes/origin/$BRANCH_NAME"
+            git merge-base --is-ancestor "$existing" "$commit"
           fi
+          git checkout --detach "$commit"
+          python3 tools/check_repository.py --history
+          python3 -m unittest discover -s tools -p 'test_*.py'
+          git fsck --full
+          git push origin "${commit}:refs/heads/${BRANCH_NAME}"
           remote=$(git ls-remote --heads origin "refs/heads/$BRANCH_NAME" | cut -f1)
           test "$remote" = "$commit"
           echo "Branche restaurée et vérifiée : $BRANCH_NAME @ $commit"
