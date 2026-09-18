@@ -98,6 +98,24 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         Empty("Seules les activités réellement enregistrées sont utilisées. Une interruption ne crée ni séance à rattraper ni capacité supposée.")
                     }
                 }
+                report?.anatomy?.let { anatomy ->
+                    if(anatomy.zones.isNotEmpty() || anatomy.asymmetryNotices.isNotEmpty()) Panel("Charge anatomique et côtés") {
+                        anatomy.zones.take(8).forEach { row ->
+                            Text("${BodyLocation.zones[row.zone] ?: row.zone} · ${row.status}",style=MaterialTheme.typography.titleSmall)
+                            Text("Dernier travail pris en compte : ${date(row.lastAt)}")
+                        }
+                        anatomy.asymmetryNotices.forEach(::Empty)
+                        anatomy.limitations.forEach(::Empty)
+                    }
+                }
+                report?.coverage?.takeIf {it.isNotEmpty()}?.let { rows -> Panel("Couverture des prescriptions") {
+                    rows.forEach { row ->
+                        Text("${row.goal.name} · ${row.status}",style=MaterialTheme.typography.titleSmall)
+                        Text("${row.completePlans}/${row.compatiblePlans} proposition(s) complète(s) compatible(s)")
+                        row.missing.forEach(::Empty)
+                    }
+                    Empty("Ce contrôle décrit les prescriptions disponibles maintenant ; il ne transforme pas une cible en capacité actuelle.")
+                } }
                 Secondary(if(withoutEquipment) "Rétablir mon matériel habituel" else "Sans matériel / ailleurs") { withoutEquipment=!withoutEquipment }
                 Empty("Durées estimées hors transitions ; les répétitions non chronométrées sont estimées à 4 s chacune.")
                 if(report==null) Empty(calculation.error ?: "Recalcul de la trajectoire…")

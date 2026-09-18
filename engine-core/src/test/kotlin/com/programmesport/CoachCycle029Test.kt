@@ -178,4 +178,26 @@ class CoachCycle029Test {
         assertEquals(20,CoachRecovery.review(pack,i,pull,now).gapDays)
         assertEquals(3,CoachRecovery.review(pack,i,grip,now).gapDays)
     }
+    @Test fun AnatomicalLoadUsesCompletedPastSetsAndKeepsSideUncertaintyVisible() {
+        val exercise=pack.exercises.first {it.zones.isNotEmpty()}
+        val rows=(1..8).map {n->SetResult("s$n","step",exercise.id,Block.MAIN,n,now-1000,Load(LoadKind.BODYWEIGHT),reps=10,rpe=9.0,techniqueOk=true,perSide=exercise.unilateral)}
+        val activity=Activity("done","strength",now-1000,"UTC",sources=emptyList(),sets=rows,planned=mapOf(exercise.id to 4))
+        val future=activity.copy(id="future",at=now+day,sets=rows.map {it.copy(id="f-${it.id}",at=now+day)})
+        val pain=Pain("p",exercise.zones.first(),"gauche",3,now-1000,"effort",setOf("zone"))
+        val review=AnatomicalLoad.review(pack,input().copy(activities=listOf(activity,future),pain=listOf(pain)),now)
+        assertTrue(review.zones.any {it.zone in exercise.zones && it.score>=1.0 && it.evidence==listOf("done")})
+        assertTrue(review.asymmetryNotices.single().contains("Gauche"))
+        assertTrue(review.limitations.any {it.contains("aucune différence",true)})
+    }
+    @Test fun CoverageRejectsMissingBlocksPaceAndStrengthEffortTargets() {
+        val g=goal("run").copy(quality="run",metric="run_5k_seconds")
+        val incomplete=Plan("bad","Course incomplète","run",listOf(Step("s","run",Block.MAIN,1,seconds=600,rest=0,instruction="courir",purpose="test")))
+        val issues=CoachCoverage.issues(incomplete)
+        assertTrue(issues.any {it.contains("allure",true)})
+        assertTrue(issues.count {it.startsWith("Bloc") }>=4)
+        val row=CoachCoverage.review(pack,listOf(g),listOf(incomplete)).single()
+        assertEquals("Prescription incomplète écartée",row.status);assertEquals(0,row.completePlans)
+        val none=CoachCoverage.review(pack,listOf(g),emptyList()).single()
+        assertEquals("Non couvert maintenant",none.status)
+    }
 }

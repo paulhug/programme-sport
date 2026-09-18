@@ -44,8 +44,14 @@ La course applique le plafond au dernier footing facile exploitable et suspend l
 
 ## Lots prévus ensuite
 
-5. Fatigue anatomique et asymétries.
-6. Couverture normative des qualités et zones encore manquantes.
+## Lot 5 — charge anatomique et asymétries explicites
+
+Le Coach calcule un indicateur conservateur par zone depuis les séries réellement effectuées, leur effort déclaré et leur ancienneté. Une charge récente élevée écarte les propositions difficiles recouvrant la même zone. Les restrictions unilatérales conservent leur côté, mais l'autre côté n'est jamais déclaré sûr automatiquement. Les séries « par côté » restant enregistrées sous une dose commune, l'interface explique qu'aucune asymétrie gauche/droite ne peut être déduite sans résultats séparés. L'indicateur est présenté comme un modèle logiciel, jamais comme une mesure physiologique ou un diagnostic.
+
+## Lot 6 — audit de complétude par objectif
+
+Chaque objectif suivi affiche maintenant combien de prescriptions compatibles sont complètes. Le contrôle vérifie les cinq familles de blocs, la dose principale, l'allure chiffrée en course, l'effort cible pour la force et les charges totales connues. Une absence de candidat ou une prescription incomplète reste visible au lieu d'être masquée par un score opaque. Ce diagnostic ne fabrique ni séance, ni performance, ni capacité.
+
 7. Accessibilité et usage à une main des nouvelles vues.
 8. Gros historiques, pagination et mémoire.
 9. Connecteurs réellement accessibles et diagnostics sans simulation.
