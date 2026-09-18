@@ -493,6 +493,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     suspend fun delete(kind: String, entity: String) = mutex.withLock {
         db.withTransaction {
+            val linkedRawIds=if(kind=="activity") dao.head("activity:$entity")?.takeUnless {it.deleted}
+                ?.let {Codec.json.decodeFromString<Activity>(it.payload).rawObservationIds}.orEmpty() else emptySet()
             val benchmark =
                 dao.head("benchmark:$entity")?.takeIf {
                     !it.deleted && kind in setOf("activity", "test", "benchmark")
@@ -508,6 +510,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                         append(linked, entity, "null", clock.millis(), deleted = true)
                 }
             } else append(kind, entity, "null", clock.millis(), deleted = true)
+            linkedRawIds.forEach {rawId ->
+                if(dao.head("raw_activity:$rawId")?.deleted==false)
+                    append("raw_activity",rawId,"null",clock.millis(),deleted=true)
+            }
         }
     }
 

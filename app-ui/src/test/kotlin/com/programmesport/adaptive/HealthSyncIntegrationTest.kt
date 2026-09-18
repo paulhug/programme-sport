@@ -236,7 +236,7 @@ class HealthSyncIntegrationTest {
                 link,
                 mapOf(raw.entity to HealthImportChoice(HealthImportAction.LINK, local.id)),
             )
-            val before = repo.current().single()
+            val before = repo.current().single {it.kind=="activity"}
             val preview =
                 HealthImport.review(
                     emptyList(),

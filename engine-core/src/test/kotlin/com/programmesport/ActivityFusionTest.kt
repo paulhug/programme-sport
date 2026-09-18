@@ -44,4 +44,14 @@ class ActivityFusionTest {
         assertEquals(setOf("one","two"),resolved.rawObservationIds)
         assertEquals(Origin.MANUAL,resolved.fieldSources.getValue("distanceM").origin)
     }
+
+    @Test fun `explicit link can retain incompatible raw values for review`() {
+        val manual=raw("manual",duration=1200,origin=Origin.MANUAL,record=null)
+        val health=raw("health",duration=1800,origin=Origin.IMPORTED,record="health-1")
+        assertFalse(ActivityFusion.compatible(manual,health))
+        val linked=ActivityFusion.merge(listOf(manual,health))
+        assertEquals(1200,linked.duration)
+        assertEquals(ReviewState.TO_REVIEW,linked.reviewState)
+        assertEquals(listOf(1200.0,1800.0),linked.conflicts["duration"])
+    }
 }

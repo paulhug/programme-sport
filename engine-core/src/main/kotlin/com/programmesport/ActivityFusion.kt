@@ -65,7 +65,11 @@ object ActivityFusion {
             .firstOrNull()?.let { it.first to it.second } ?: (null to null)
 
     fun merge(group: List<RawActivityObservation>): Activity {
-        require(group.isNotEmpty() && group.all { compatible(group.first(), it) })
+        require(group.isNotEmpty())
+        require(group.all {
+            it.activity.sport==group.first().activity.sport &&
+                it.activity.state==group.first().activity.state
+        }) {"Seules des observations du même sport et du même état peuvent être fusionnées."}
         val first = group.first().activity
         val duration = choose(group) { it.duration }
         val distance = choose(group) { it.distanceM }
