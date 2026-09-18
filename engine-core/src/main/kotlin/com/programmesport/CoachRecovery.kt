@@ -46,7 +46,7 @@ object CoachRecovery {
                 episode.gap>=14 -> "Interruption de ${episode.gap} jours : reprise par paliers 70 %, 80 % puis 90 % à confirmer par le réalisé, sans rattrapage."
                 else -> "Interruption de ${episode.gap} jours : première exposition plafonnée à 70 % de la dernière dose comparable lorsqu’elle est connue."
             }
-            return GoalRecovery(goal,last.at,episode.gap,stage,explanation,if(episode.completed==0 && episode.gap>=28) null else percent,true,episode.completed)
+            return GoalRecovery(goal,last.at,currentGap,stage,explanation,if(episode.completed==0 && episode.gap>=28) null else percent,true,episode.completed)
         }
         val gap = currentGap
         return when {

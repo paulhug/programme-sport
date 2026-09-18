@@ -57,15 +57,18 @@ object RunningPrograms {
         if (input.settings.availability["mobility"]?.let { it != "active" } != true)
             supportPlan(goal, protocol).takeIf(::accepted)?.let(plans::add)
         val recentTest = review.latest?.takeIf { now - it.at in 0 until 28 * DAY }
-        recentTest?.takeIf { (days == null || days > 3) && !recovery.blocksHardWork }?.let { result ->
+        // A fresh standardized test is itself a renewed sport-specific reference.
+        // It may therefore unlock specific work even when no earlier completed run exists.
+        val recoveryBlocksSpecific = recovery.blocksHardWork && recentTest == null
+        recentTest?.takeIf { (days == null || days > 3) && !recoveryBlocksSpecific }?.let { result ->
             specificPlan(goal, protocol, result, pace).takeIf { accepted(it, true) }?.let(plans::add)
         }
         val extra = when {
             days != null && days <= 3 -> listOf("Échéance proche : travail spécifique suspendu, endurance raccourcie. Aucune séance à rattraper.")
+            review.latest != null && recentTest == null -> listOf("Le dernier test est trop ancien (28 jours ou plus) pour prescrire une allure spécifique. Il reste visible dans l’historique ; un repère récent est nécessaire.")
             recovery.blocksHardWork -> listOf("${recovery.stage} : le travail spécifique attend une reprise confirmée par le réalisé. Aucune séance n’est rattrapée.")
             RunningGoals.customDistance(goal) != null -> listOf("Distance libre : endurance et soutien disponibles. Aucun test standardisé ni allure spécifique ne sont extrapolés depuis une autre distance.")
             review.latest == null -> listOf("Le travail spécifique attend un résultat standardisé de cette épreuve.")
-            recentTest == null -> listOf("Le dernier test est trop ancien (28 jours ou plus) pour prescrire une allure spécifique. Il reste visible dans l’historique ; un repère récent est nécessaire.")
             else -> emptyList()
         }
         return RunningProgramReport(goal, protocol, plans, extra, review.latest)
