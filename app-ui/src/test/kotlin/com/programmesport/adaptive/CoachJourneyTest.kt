@@ -61,6 +61,7 @@ class CoachJourneyTest {
         val vm=vm()
         val first=Coach.build(vm.pack,vm.state.value.input(vm.pack),vm.state.value.tests,System.currentTimeMillis()).sessions.first().plan
         assertEquals(5,Coach.build(vm.pack,vm.state.value.input(vm.pack),vm.state.value.tests,System.currentTimeMillis()).sessions.size)
+        compose.waitUntil(20000) { compose.onAllNodesWithText("Pourquoi cette séance ?").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Pourquoi cette séance ?").onFirst().performScrollTo().performClick()
         capture("trajectoire")
         click("Pas aujourd’hui")
