@@ -94,7 +94,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 Empty("Une priorité HAUTE n’impose pas une séance difficile et ne contourne aucune restriction.")
                 Field("Rechercher un objectif",search,{search=it.take(200);limit=20})
                 Choose("Filtrer les objectifs",statusFilter,mapOf("all" to "Tous les statuts")+GoalStatus.entries.associate {it.name to goalLabel(it)}) {statusFilter=it;limit=20}
-                Choose("Trier les objectifs",sort,linkedMapOf("priority" to "Priorité puis statut","deadline" to "Échéance la plus proche")) {sort=it;limit=20}
+                Choose("Trier les objectifs",sort,linkedMapOf("priority" to "Actifs d’abord, puis priorité","deadline" to "Échéance la plus proche")) {sort=it;limit=20}
                 Empty("${matchingGoals.size} objectif(s) correspondant(s)")
                 matchingGoals.take(limit).forEach { g ->
                     Panel(g.name) {

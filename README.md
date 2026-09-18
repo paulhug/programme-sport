@@ -1,6 +1,8 @@
-# Programme Sport — bêta groupée 0.28.0
+> Reprise du 18 septembre : checkpoint interne 0.29.1/code39 vérifié ; dernière bêta utilisateur reconnue 0.29.0/code38. Lire `HANDOFF.md` et `docs/OUTILLAGE-REPRISE-2026-09-18.md` pour l’état actuel. Le gate inclut désormais `:toolingInventory` et deux rapports OSV distincts, runtime et outillage.
 
-**Reprise : commencer par [HANDOFF.md](HANDOFF.md), [le bilan](docs/BILAN.md) et [la revue de sécurité](docs/AUDIT-SECURITE-0.28.0.md). Version Android et moteur 0.28.0/code37 ; Room16, pack1.6.0 et certificat essai2 conservés.** Cette bêta regroupe le Coach et les correctifs de l’audit interne0.27.1. La réussite Play Protect rapportée par l’utilisateur concerne la0.27.0 ; le nouvel APK demande sa propre recette.
+# Programme Sport — reprise après la bêta 0.29.0
+
+**Reprise : commencer par [HANDOFF.md](HANDOFF.md), [le bilan](docs/BILAN.md) et [le lot d’outillage](docs/OUTILLAGE-REPRISE-2026-09-18.md).** Dernière bêta reconnue : 0.29.0/code38 ; checkpoint interne 0.29.1/code39 vérifié. Moteur 0.29.0, Room16, pack1.6.0 et certificat essai2 conservés. Les sections suivantes décrivent les lots historiques acquis. Les résultats actuels et les validations physiques encore ouvertes sont dans le HANDOFF.
 
 ## Coach multisport en 0.28
 
@@ -171,7 +173,7 @@ Prérequis : JDK 17 pour la compilation, JDK 21 pour les tests Robolectric Andro
 chmod +x gradlew
 export SPORT_TEST_JAVA_HOME=/chemin/du/jdk-21
 export SPORT_PREVIEW_KEYSTORE=/chemin/prive/Programme-Sport-cle-essai-preview.keystore
-./gradlew :engine-core:test :connectors:testDebugUnitTest :app-ui:testDebugUnitTest :app-ui:assemblePreview :app-ui:lintPreview
+./gradlew :engine-core:test :connectors:testDebugUnitTest :app-ui:testDebugUnitTest :app-ui:assemblePreview :app-ui:lintPreview :toolingInventory --dependency-verification=strict --no-build-cache
 ```
 
 La suite native SQLCipher/Keystore se lance sur un appareil de test isolé ou un émulateur API 34+ stable :
@@ -182,7 +184,7 @@ La suite native SQLCipher/Keystore se lance sur un appareil de test isolé ou un
 
 Définir `ANDROID_HOME` vers le SDK ou créer un `local.properties` contenant `sdk.dir=/chemin/du/sdk`. Aucun chemin propre à l’environnement de développement n’est nécessaire dans le code livré. Les versions sont fixées, les dépendances résolues sont verrouillées par les fichiers `gradle.lockfile`, et la distribution Gradle est contrôlée par SHA-256.
 
-APK livré : `app-ui/build/outputs/apk/preview/app-ui-preview.apk`. Rapports JUnit : `engine-core/build/test-results/test/` et `app-ui/build/test-results/testDebugUnitTest/`. Captures des tests graphiques : `app-ui/build/screenshots/`.
+APK construit localement (pas de nouvelle bêta distribuée pour ce lot interne) : `app-ui/build/outputs/apk/preview/app-ui-preview.apk`. Rapports JUnit : `engine-core/build/test-results/test/` et `app-ui/build/test-results/testDebugUnitTest/`. Captures des tests graphiques : `app-ui/build/screenshots/`.
 
 Pour un appareil de test connecté et autorisé :
 

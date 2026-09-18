@@ -1,51 +1,33 @@
-# Bilan — bêta cumulative Programme Sport 0.29.0
+# Bilan — checkpoint interne Programme Sport 0.29.1
 
-**0.29.0 / code 38**, identité essai 2, Room 16 et pack1.6.0 conservés. Dix lots regroupés après la 0.28. Tous les ajouts et correctifs des versions antérieures restent intégrés ; les directives ne sont pas remplacées. La recette téléphone peut attendre.
+**0.29.1 / code 39**, maintenance interne validée après la bêta 0.29.0/code38. Ce lot n’est pas une nouvelle bêta à installer. La bêta 0.29 et son APK original restent reconnus et conservés. Aucun essai téléphone demandé pour ce seul lot.
 
-## Ce qui change
+## Changements
 
-- **Objectifs plus faciles à créer et gérer** : plusieurs propositions depuis une phrase, sans réseau, à relire et confirmer ensemble ; recherche, filtres de statuts et tri des échéances ; historique daté des révisions.
-- **Analyse choisie par source** : tests guidés, séries de travail et mesures de différentes provenances accessibles séparément ; écart à la cible, progrès observé et raisons précises d’abstention.
-- **Coach adaptable** : préférence pour la prochaine séance ou qualité, durée disponible appliquée aux séances entières, en conservant les règles de sécurité et tous les blocs.
-- **Besoins multisports expliqués** : tableau par qualité, objectifs concernés, expositions retenues et détail des contributions réelles ; changements factuels depuis la dernière décision, y compris corrections d’activités.
-- **Traitement des historiques amélioré** : décodage partagé, calculs importants hors du fil d’interface, résultats devenus obsolètes ignorés et validation des restaurations en arrière-plan. Une mesure nouvelle est maintenant intégrée immédiatement au calcul, même si l’écran était déjà ouvert.
+Remédiation coordonnée de l’outillage : Kotlin JVM/Serialization/Compose 2.4.20, Commons Lang 3.20.0, HttpClient 4.5.14, Bouncy Castle 1.85, jose4j 0.9.7 et JDOM 2.0.6.1. KSP 2.3.12, AGP 9.4.0 et Gradle 9.6.0 conservés. Inventaire résolu, contrôle OSV d’outillage lié au build, six tests adversariaux supplémentaires et maintenance explicite des verrous. Libellé de tri corrigé en « Actifs d’abord, puis priorité ».
 
-Les dix lots et leurs preuves sont détaillés dans `docs/CYCLE-0.29.md` et `docs/COUVERTURE.md`.
+Les dix lots fonctionnels 0.29 sont acquis et inchangés. Moteur sportif 0.29.0, Room 16 et pack 1.6.0 conservés. Aucun changement de données, de migration ou de format de sauvegarde. Les décisions validées restent celles de la passation originale.
 
-## Tests réellement exécutés
+## Vérification effective
 
-Validation complète réussie en 404,39 s, avec vérification stricte des dépendances : **696 tests** (312 moteur, 69 connecteurs, 315 Android), zéro échec, erreur ou test ignoré. Les cinq tâches requises ont réussi, dont assemblage Preview et lint. **14 tests Python** réussis (9 barrières de sécurité, 5 restauration de l’outillage). L’APK exact passe **22 contrôles de sécurité**, la vérification de signature et les contrôles de ses 8 bibliothèques natives et de leur alignement 16 Ko. Lint : zéro erreur, 3 avertissements (EmptySuperCall et UseKtx × 2). Audit des 124 coordonnées de dépendances d’exécution : aucun avis retourné. Sept coordonnées d’outillage restent signalées. Aucun nouveau test physique, natif SQLCipher ou Play Protect n’est revendiqué.
+Validation finale exécutée le 18 septembre 2026 en 451.52 s, avec vérification stricte, `--no-build-cache --rerun-tasks`, sans filtre ni réécriture : **696 tests** réussis (312 moteur, 69 connecteurs, 315 Android), zéro échec, erreur ou test ignoré. Assemblage Preview et Lint réussis ; zéro erreur Lint et les trois avertissements historiques (EmptySuperCall, UseKtx × 2). Les vingt tests Python et les 22 contrôles APK ont réussi lors du conditionnement final.
 
-Les tests Android locaux utilisent Robolectric et une base en mémoire. Ils couvrent notamment création/confirmation, recréation d’écran, objectifs invalides sans écriture partielle, concurrence des réglages, révisions et restauration, choix de source, contributions escalade/grip, anciens parcours et calcul concurrent obsolète. Un scénario porte sur 3 000activités. Ces tests ne constituent pas une mesure de performance sur Galaxy ni un nouveau test natif SQLCipher.
+Audits OSV actualisés : **124 coordonnées runtime et 134 coordonnées d’outillage**, aucun avis retourné à la date du contrôle. Ce résultat n’est pas une garantie d’absence de vulnérabilité inconnue. Inventaire lié par SHA-256 au build final. Les 844 entrées d’empreintes préexistantes sont inchangées ; les 105 nouveaux artefacts ont été comparés aux octets du cache et aux empreintes publiées par les dépôts éditeurs. Aucune exception globale de confiance.
 
-## Checkpoint précédent conservé
+Les huit bibliothèques natives sont identiques octet pour octet à la 0.29.0 ; leurs segments ELF et l’alignement ZIP 16 Ko du nouvel APK ont été contrôlés. Aucun essai natif sur appareil n’a été rejoué. Identité essai 2 et certificat attendu conservés ; le conditionnement a vérifié la signature, le manifeste et le binaire exact.
 
-Le checkpoint immuable **0.28.0 / code 37** contient l’APK original, les sources exactes, le changelog complet, les preuves des tests, les bugs et limites et le point de reprise. Il n’a pas été écrasé. Un complément séparé fournit une reconstruction réellement vérifiée à l’identique après réutilisation du seul bloc public de signature conservé ; toute autre divergence est refusée.
+- Sources compilées SHA-256 : `5ce9798ad7431e122bdb6b812ffe44e93fa6564dda1ced52909822379bbc2b93`.
+- APK interne SHA-256 : `b63540f42dab7bbbd2cc9ff5d5d32f0a6f29820e9aaa34ca95fcd97df9cceef5`.
+- APK interne : 39816778 octets, 0.29.1 / code 39.
 
-APK0.28 de référence : `eda90023ab54d17b4006596b689e192ef373da89e399215ef20bf472d3b183cc`.
+Preuves : `docs/evidence/current-build/`, `tooling-advisories/`, `dependency-advisories/`, `reprise-2026-09-18/` et `verification.json`. Les tentatives préparatoires sont distinctes du gate final. Les preuves finales 0.29.0 de référence sont archivées dans `reprise-2026-09-18/reference-0.29/`.
 
-## Installation et test ultérieur
+## Limites et reprise
 
-Installer l’APK0.29 par-dessus **Programme Sport · essai 2**, sans désinstaller, après conservation d’une sauvegarde chiffrée. La même signature et le code supérieur sont vérifiés ; la conservation du journal de votre téléphone reste à constater à l’installation. Vous pouvez passer directement de 0.27 à0.29 cumulative sans tester0.28 entre les deux.
+La compatibilité complète publiée de Kotlin 2.4.20 s’arrête à AGP 9.3.1 ; AGP 9.4.0 est conservé avec les preuves du projet, sans élargir cette garantie éditeur. Le signalement historique Bouncy Castle 1.80.2 est nuancé par le rétroportage documenté en amont ; les archives ne sont pas effacées. Détails et sources dans `OUTILLAGE-REPRISE-2026-09-18.md`.
 
-Trois parcours regroupés suffisent : créer/gérer les objectifs ; adapter et effectuer une séance ; analyser puis conserver/restaurer les données. Ils sont détaillés dans la recette. Aucun test immédiat n’est nécessaire pour préserver ces versions. Le succès Play Protect rapporté pour 0.27 ne vaut pas verdict du nouvel APK.
+Tests Android locaux Robolectric/base en mémoire, routes longues partiellement rejouées et fournisseurs simulés dans les tests : aucun nouveau succès Galaxy, Health Connect réel, Doze, arrêt forcé, SQLCipher/Keystore natif ni Play Protect revendiqué. Samsung direct, Strava et KnowledgePack distant signé restent ouverts. Parseur d’objectifs limité à sa grammaire ; budget de séance estimé hors transitions ; historiques affichés bornés et mémoire encore à approfondir.
 
-## Limites et risques connus
+Prochain lot : couverture normative et périodisation, puis fatigue anatomique/asymétries, intégrations accessibles/pack signé, accessibilité et gros historiques. Aucune semaine fixe, dette de séance ou performance inventée à introduire. **V1 complète non déclarée ; release_go=false.** Les prochaines bêtas utilisateur restent cumulatives et substantielles.
 
-L’assistant de phrases utilise une grammaire restreinte, explicitement affichée. Il exige une date complète et refuse une formulation inconnue ; les formulaires restent disponibles. Le budget estime la durée hors transitions. La préférence expire après 24 h ou une activité effectuée après le choix ; elle ne contourne aucune restriction.
-
-Les prévisions restent conditionnelles. L’historique d’objectif affiche au plus100 révisions et les contributions20 activités ; le journal complet reste conservé. Les analyses et la restauration utilisent encore la mémoire :3 000 activités testées ne constituent pas une capacité maximale garantie.
-
-Sept coordonnées d’outillage avec avis connus restent à traiter dans une mise à jour dédiée. Le rapport de sécurité les identifie. Health Connect réel, veille/Doze, arrêts de processus, ergonomie/accessibilité Galaxy et tests natifs SQLCipher/Keystore restent à recetter. Les 11tests natifs de 0.21 sont historiques, non rejoués. Les fonctions effectivement simulées dans les tests ne sont pas présentées comme validées chez leurs fournisseurs réels.
-
-La périodisation complète jusqu’à compétition, la fatigue musculaire détaillée, certaines intégrations et le KnowledgePack distant signé restent ouverts. **V1 complète non déclarée ; release_go=false.**
-
-## Identifiants de livraison
-
-- Version : 0.29.0 / code 38.
-- APK SHA-256 : `263164500d15a17045b5292265576ac7f9479e74f7ea3151ab54e941f9abde66`.
-- Empreinte des sources compilées : `85f0ab9fcbb48c2d4230565b055626902592897754b74297a0bb952ee7d7fb2f`.
-- Certificat SHA-256 : `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
-- Taille APK : 39652862 octets.
-
-Le certificat privé est conservé séparément et exclu des archives. Le changelog cumulatif, les sources, les instructions, les résultats détaillés et la passation sont inclus dans l’archive de cette version.
+Bilan et passation 0.29.0 complets conservés dans `docs/releases/`. La clé privée est conservée séparément et exclue du checkpoint.

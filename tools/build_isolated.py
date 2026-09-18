@@ -47,7 +47,7 @@ properties += ['org.gradle.java.installations.paths=' + ','.join(
     os.environ[k] for k in ['JAVA_HOME', 'SPORT_TEST_JAVA_HOME'] if k in os.environ)]
 (cache / 'gradle.properties').write_text('\n'.join(properties) + '\n')
 tasks = sys.argv[1:] or [':engine-core:test', ':connectors:testDebugUnitTest',
-                         ':app-ui:testDebugUnitTest', ':app-ui:assemblePreview', ':app-ui:lintPreview']
+                         ':app-ui:testDebugUnitTest', ':app-ui:assemblePreview', ':app-ui:lintPreview', ':toolingInventory']
 binary = os.environ.get('SPORT_GRADLE_BIN', str(project / 'gradlew'))
 Path(binary).chmod(0o755)
 args = [binary, *tasks, '--dependency-verification=strict', '--no-daemon', '--console=plain']
@@ -77,6 +77,9 @@ for path in sorted(project.rglob('*')):
     if path.suffix not in {'.kt', '.kts', '.xml', '.json', '.pro', '.lockfile', '.py', '.properties'}: continue
     digest.update(str(relative).encode() + b'\0' + path.read_bytes() + b'\0')
 result['source_sha256'] = digest.hexdigest()
+tooling_inventory = project / 'build/reports/tooling-coordinates.tsv'
+if code == 0 and ':toolingInventory' in tasks and tooling_inventory.is_file():
+    result['tooling_inventory_sha256'] = hashlib.sha256(tooling_inventory.read_bytes()).hexdigest()
 (evidence / 'build-result.json').write_text(json.dumps(result, indent=2) + '\n')
 for module in ['domain-model', 'engine-core', 'content', 'connectors', 'data-local', 'app-ui']:
     schema_source = project / module / 'schemas'
@@ -95,5 +98,8 @@ verification = project / 'gradle/verification-metadata.xml'
 if verification.exists():
     (root / 'gradle').mkdir(exist_ok=True)
     shutil.copy2(verification, root / 'gradle/verification-metadata.xml')
+
+if code == 0 and ':toolingInventory' in tasks and tooling_inventory.is_file():
+    shutil.copy2(tooling_inventory, evidence / tooling_inventory.name)
 
 raise SystemExit(code)

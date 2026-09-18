@@ -1,3 +1,5 @@
+> État au 18 septembre 2026 : maintenance interne 0.29.1 validée, sans extension de la couverture fonctionnelle 0.29 ci-dessous. Remédiation d’outillage et libellé de tri terminés ; prochain lot normatif/périodisation ouvert. Voir `BILAN.md` et `../HANDOFF.md`.
+
 # Couverture cumulative — bêta 0.29.0
 
 Référence de travail : cahier des charges **1.9.1**, lu intégralement avant le prompt de lancement, puis prompt lu intégralement. Cet inventaire ne remplace pas la matrice exhaustive des paragraphes de la V1. La hiérarchie du cahier des charges demeure applicable : les formulations anciennes supplantées ne sont pas réintroduites.

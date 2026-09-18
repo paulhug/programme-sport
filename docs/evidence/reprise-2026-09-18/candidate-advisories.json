@@ -1,0 +1,74 @@
+{
+  "checked_at": "2026-09-18T10:33:50.238354+00:00",
+  "queries": [
+    {
+      "package": {
+        "name": "org.apache.commons:commons-lang3",
+        "ecosystem": "Maven"
+      },
+      "version": "3.20.0"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpclient",
+        "ecosystem": "Maven"
+      },
+      "version": "4.5.14"
+    },
+    {
+      "package": {
+        "name": "org.bouncycastle:bcpkix-jdk18on",
+        "ecosystem": "Maven"
+      },
+      "version": "1.85"
+    },
+    {
+      "package": {
+        "name": "org.bouncycastle:bcprov-jdk18on",
+        "ecosystem": "Maven"
+      },
+      "version": "1.85"
+    },
+    {
+      "package": {
+        "name": "org.bouncycastle:bcutil-jdk18on",
+        "ecosystem": "Maven"
+      },
+      "version": "1.85"
+    },
+    {
+      "package": {
+        "name": "org.bitbucket.b_c:jose4j",
+        "ecosystem": "Maven"
+      },
+      "version": "0.9.7"
+    },
+    {
+      "package": {
+        "name": "org.jdom:jdom2",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.6.1"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-gradle-plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.4.20"
+    }
+  ],
+  "response": {
+    "results": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  "scope": "candidate versions only, not the resolved build graph"
+}

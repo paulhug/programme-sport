@@ -12,7 +12,7 @@
         errorLine1="        super.onCleared()"
         errorLine2="              ~~~~~~~~~">
         <location
-            file="/tmp/sport-next-build/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt"
+            file="/tmp/sport-build-reprise/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt"
             line="254"
             column="15"/>
     </issue>
@@ -28,7 +28,7 @@
         errorLine1="            { enabled -> preferences.edit().putBoolean(&quot;enabled&quot;, enabled).commit() },"
         errorLine2="                         ~~~~~~~~~~~~~~~~~~">
         <location
-            file="/tmp/sport-next-build/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppLock.kt"
+            file="/tmp/sport-build-reprise/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppLock.kt"
             line="32"
             column="26"/>
     </issue>
@@ -44,7 +44,7 @@
         errorLine1="            check(prefs.edit().putString(&quot;state&quot;, Codec.json.encodeToString(state)).commit()) {"
         errorLine2="                  ~~~~~~~~~~~~">
         <location
-            file="/tmp/sport-next-build/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoPreferences.kt"
+            file="/tmp/sport-build-reprise/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoPreferences.kt"
             line="37"
             column="19"/>
     </issue>

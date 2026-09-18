@@ -1,5 +1,9 @@
 # Changements
 
+## 0.29.1 — maintenance interne vérifiée
+
+Reprise de la passation 0.29 contrôlée par empreintes. Mise à jour coordonnée Kotlin/Serialization/Compose et des composants de fabrication/Lint signalés ; inventaire résolu et gate OSV d’outillage ajouté, avec six tests adversariaux. Verrous et nouvelles empreintes examinés, gate strict entièrement rejoué : 696 tests applicatifs, 20 tests Python, 22 contrôles APK, lint sans erreur. Aucun avis retourné pour 124 coordonnées runtime et 134 d’outillage. Libellé de tri aligné sur son comportement actif puis priorité. Aucun changement métier, de schéma, de pack ou de signature ; aucune nouvelle bêta utilisateur. Détails et limites dans `docs/OUTILLAGE-REPRISE-2026-09-18.md`.
+
 ## 0.29.0 — dix lots cumulatifs, objectifs et Coach approfondis
 
 Sources d’analyse sélectionnables, dossier et historique de chaque objectif, tableau de besoins avec contributions multisports, raisons d’abstention détaillées, propositions d’objectifs depuis une phrase hors ligne avec confirmation atomique, préférence de séance/qualité limitée dans le temps, budget de séances complètes, recherche/filtrage/tri des objectifs, explications des changements depuis une décision et calculs hors du fil d’interface. Actualisation immédiate de l’horloge après modification du journal ; résultats asynchrones obsolètes écartés. Le checkpoint0.28/code37 est préservé et sa reproduction exacte est documentée séparément. Détails et limites dans docs/CYCLE-0.29.md ; résultats de validation dans BILAN.md.

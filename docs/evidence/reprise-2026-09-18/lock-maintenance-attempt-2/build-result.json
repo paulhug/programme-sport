@@ -1,0 +1,15 @@
+{
+  "exit_code": 1,
+  "dependency_verification": "strict",
+  "elapsed_seconds": 14.97,
+  "tasks": [
+    ":prepareDependencyLocks",
+    ":toolingInventory",
+    "--no-build-cache",
+    "--write-locks",
+    "--write-verification-metadata",
+    "sha256"
+  ],
+  "build_directory": "/tmp/sport-build-reprise",
+  "source_sha256": "46fcec43751940a48aaf2988ebaf8f961aa94dc7744a03b7e1ebf2bbd25cf194"
+}

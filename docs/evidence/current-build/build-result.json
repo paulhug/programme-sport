@@ -1,15 +1,18 @@
 {
   "exit_code": 0,
   "dependency_verification": "strict",
-  "elapsed_seconds": 404.39,
+  "elapsed_seconds": 451.52,
   "tasks": [
     ":engine-core:test",
     ":connectors:testDebugUnitTest",
     ":app-ui:testDebugUnitTest",
     ":app-ui:assemblePreview",
     ":app-ui:lintPreview",
-    "--no-build-cache"
+    ":toolingInventory",
+    "--no-build-cache",
+    "--rerun-tasks"
   ],
-  "build_directory": "/tmp/sport-next-build",
-  "source_sha256": "85f0ab9fcbb48c2d4230565b055626902592897754b74297a0bb952ee7d7fb2f"
+  "build_directory": "/tmp/sport-build-reprise",
+  "source_sha256": "5ce9798ad7431e122bdb6b812ffe44e93fa6564dda1ced52909822379bbc2b93",
+  "tooling_inventory_sha256": "37c51dbca59d3472c259e9c966eafc26bfda94069700e372f8a593e2592fc414"
 }

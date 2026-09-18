@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.RunningBenchmarkJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:45:54.288Z" hostname="localhost" time="1.795">
+<testsuite name="com.programmesport.adaptive.RunningBenchmarkJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:03:13.450Z" hostname="localhost" time="2.043">
   <properties/>
-  <testcase name="FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]" classname="com.programmesport.adaptive.RunningBenchmarkJourneyTest" time="0.483"/>
-  <testcase name="RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation[34]" classname="com.programmesport.adaptive.RunningBenchmarkJourneyTest" time="0.346"/>
-  <testcase name="FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity" classname="com.programmesport.adaptive.RunningBenchmarkJourneyTest" time="0.425"/>
-  <testcase name="RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation" classname="com.programmesport.adaptive.RunningBenchmarkJourneyTest" time="0.535"/>
+  <testcase name="FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity[34]" classname="com.programmesport.adaptive.RunningBenchmarkJourneyTest" time="0.453"/>
+  <testcase name="RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation[34]" classname="com.programmesport.adaptive.RunningBenchmarkJourneyTest" time="0.478"/>
+  <testcase name="FiveKmDistanceMustBeEnteredAndCorrectionUpdatesExactlyOneActivity" classname="com.programmesport.adaptive.RunningBenchmarkJourneyTest" time="0.548"/>
+  <testcase name="RunningPreparationKeepsExactPaceAndOptionalSoundAcrossRecreation" classname="com.programmesport.adaptive.RunningBenchmarkJourneyTest" time="0.558"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[android.os.ServiceManager$ServiceNotFoundException: No service published for: healthconnect
 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)

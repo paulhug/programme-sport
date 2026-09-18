@@ -10,11 +10,11 @@ import subprocess
 import io
 import unittest
 from audit_apk_security import audit
-from audit_dependencies import validate_report
+from audit_dependencies import validate_report, validate_tooling_report
 import xml.etree.ElementTree as E
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.29.0'
+VERSION = '0.29.1'
 INTERNAL = os.environ.get('SPORT_INTERNAL_CHECKPOINT') == '1'
 OUT = Path(os.environ.get('SPORT_DELIVERY_DIR', str(ROOT.parent / 'deliverables')))
 OUT.mkdir(exist_ok=True)
@@ -22,7 +22,7 @@ evidence = ROOT / 'docs' / 'evidence'
 evidence.mkdir(exist_ok=True)
 
 build_result = json.loads((evidence / 'current-build/build-result.json').read_text())
-required_tasks = {':engine-core:test', ':connectors:testDebugUnitTest', ':app-ui:testDebugUnitTest', ':app-ui:assemblePreview', ':app-ui:lintPreview'}
+required_tasks = {':engine-core:test', ':connectors:testDebugUnitTest', ':app-ui:testDebugUnitTest', ':app-ui:assemblePreview', ':app-ui:lintPreview', ':toolingInventory'}
 if build_result['exit_code'] != 0 or not required_tasks.issubset(build_result['tasks']):
     raise SystemExit('The complete current build gate did not succeed')
 if build_result.get('dependency_verification') != 'strict' or any(
@@ -32,9 +32,13 @@ metadata = E.parse(ROOT / 'gradle/verification-metadata.xml').getroot()
 if metadata.findtext('.//{*}verify-metadata') != 'true' or metadata.findall('.//{*}trust'):
     raise SystemExit('Dependency metadata must be verified without broad trusted-artifact exceptions')
 dependencies = validate_report(ROOT, evidence / 'dependency-advisories/osv-results.json')
+inventory = evidence / 'current-build/tooling-coordinates.tsv'
+if build_result.get('tooling_inventory_sha256') != hashlib.sha256(inventory.read_bytes()).hexdigest():
+    raise SystemExit('Tooling inventory differs from the completed build')
+tooling_dependencies = validate_tooling_report(inventory, evidence / 'tooling-advisories/osv-results.json')
 gate_log = io.StringIO()
 gate_result = unittest.TextTestRunner(stream=gate_log, verbosity=2).run(
-    unittest.defaultTestLoader.discover(str(ROOT / 'tools'), pattern='test_security_gates.py'))
+    unittest.defaultTestLoader.discover(str(ROOT / 'tools'), pattern='test_*.py'))
 (evidence / 'security-gate-tests.txt').write_text(gate_log.getvalue())
 if not gate_result.wasSuccessful() or gate_result.skipped:
     raise SystemExit('Security gate regression tests failed')
@@ -82,7 +86,7 @@ manifest = subprocess.check_output([str(sdk / 'aapt2'), 'dump', 'badging', str(a
 expected_signing = json.loads((ROOT / 'docs/preview-signing.json').read_text())
 if expected_signing['certificate_sha256'] not in signature:
     raise SystemExit('Preview certificate differs from the saved development identity')
-if "package: name='com.programmesport.adaptive.preview'" not in manifest or "versionName='0.29.0'" not in manifest or "versionCode='38'" not in manifest:
+if "package: name='com.programmesport.adaptive.preview'" not in manifest or "versionName='0.29.1'" not in manifest or "versionCode='39'" not in manifest:
     raise SystemExit('Wrong APK variant or version')
 security = audit(apk, sdk / 'aapt2')
 (evidence / 'apk-security.json').write_text(json.dumps(security, ensure_ascii=False, indent=2) + '\n')
@@ -143,7 +147,8 @@ summary = {
     'apk_security': security,
     'dependency_advisories': {k: dependencies[k] for k in ['checked_at', 'coordinates', 'status', 'findings', 'lock_sha256']},
     'physical_galaxy_s25_plus_validation': False,
-    'audit_0_27_1': {'report': 'docs/AUDIT-SECURITE-0.27.1.md', 'runtime_advisories': 0, 'tooling_advisory_coordinates': 7, 'tooling_remediation': 'open; not packaged in APK; see audited scope and reachability limits'},
+    'tooling_advisories': {k: tooling_dependencies[k] for k in ['checked_at', 'coordinates', 'status', 'findings', 'inventory_sha256']},
+    'historical_audit_0_27_1': {'report': 'docs/AUDIT-SECURITE-0.27.1.md', 'tooling_advisory_coordinates_at_that_date': 7},
     'coach_cycle_0_29': {'lots': 10, 'separate_series': True, 'goal_revision_limit': 100,
         'offline_drafts': 'restricted grammar; reviewed atomic creation; no generative dependency',
         'preference_expiry_hours': 24, 'time_budget': 'whole prescriptions, estimated minutes excluding transitions',
