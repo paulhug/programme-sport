@@ -14,3 +14,22 @@ Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md]
 - Aucun nouveau keystore pour contourner l'absence de la clé historique. La restauration du projet et les tests peuvent se faire depuis GitHub ; la fabrication d'une mise à jour signée exige en plus la clé privée conservée séparément.
 
 Architecture préservée : Android natif Kotlin/Compose, moteur local déterministe, Room/SQLCipher local-first, Android 14 minimum. Pas de semaine fixe, de dette après repos/refus ni de données inventées.
+
+## 2026-09-18 — règle normative d'interprétation des exemples utilisateur
+
+Cette règle est **transversale à tout le projet** et s'applique à toutes les demandes présentes et futures.
+
+- Tout élément introduit par « par exemple », « ex. », « comme », « notamment », « du style », « imaginons » ou formulation équivalente est une **illustration non exhaustive**, sauf si l'utilisateur précise explicitement qu'il s'agit d'une liste fermée/exhaustive.
+- Ne jamais coder une fonctionnalité uniquement autour de l'exemple cité.
+- Toujours identifier le **besoin générique** derrière l'exemple et l'implémenter de manière **extensible** pour toutes les valeurs pertinentes de la même catégorie.
+- Un exemple sert de **cas de test**, jamais de limite fonctionnelle.
+- Éviter les listes, combinaisons ou comportements codés en dur lorsqu'ils ne sont pas explicitement exigés.
+- Avant de valider une implémentation issue d'un exemple utilisateur, vérifier : « si je remplace cet exemple par une autre valeur valide de la même catégorie, le système fonctionne-t-il sans modifier le code ? ». Si non, l'implémentation est trop spécialisée et doit être généralisée.
+
+Exemples d'interprétation :
+- « sélectionner plusieurs sports/compétences, par exemple tractions + grip » signifie : **sélection multiple générique** de sports, compétences, qualités physiques, zones/capacités et objectifs compatibles ; pas une combinaison spéciale `tractions + grip`.
+- « autre sport, par exemple piscine, padel, escalade » signifie : système d'activités externes extensible ; pas une liste limitée à ces trois sports.
+- « douleur au genou ou à l'épaule » signifie : gestion générique des zones corporelles ; pas seulement genou/épaule.
+- « objectifs comme 5 km, tractions, grip » signifie : moteur multi-objectifs générique ; pas trois objectifs codés en dur.
+
+Cette règle doit rester active dans toutes les futures conversations Work et ne doit être considérée comme supersédée que sur instruction explicite de l'utilisateur.
