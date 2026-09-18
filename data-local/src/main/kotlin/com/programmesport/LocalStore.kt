@@ -349,12 +349,12 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** One confirmed conversational proposal writes canonical models, never a chatbot database. */
-    suspend fun confirmAssistant(proposal: AssistantProposal, zone: ZoneId = ZoneId.systemDefault()): Int = mutex.withLock {
+    suspend fun confirmAssistant(proposal: AssistantProposal, pack: Pack, zone: ZoneId = ZoneId.systemDefault()): Int = mutex.withLock {
         require(proposal.intents.isNotEmpty())
         val now=clock.millis()
         var written=0
         db.withTransaction {
-            AssistantIntake.materialize(proposal,now,zone).forEach { value ->
+            AssistantIntake.materialize(proposal,now,zone,pack).forEach { value ->
                 when(value) {
                     is Observation -> append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
                     is Pain -> append("pain",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
@@ -372,6 +372,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                                 id=compatible.first.id,
                                 rawObservationIds=(compatible.first.rawObservationIds+value.id).filterNot {it.startsWith("canonical:")}.toSet())
                         append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="assistant",sourceId=value.id)
+                    }
+                    is Goal -> {
+                        require(dao.head("goal:${value.id}")==null)
+                        append("goal",value.id,Codec.json.encodeToString(value),value.created,source="assistant",sourceId=value.id)
                     }
                 }
                 written++

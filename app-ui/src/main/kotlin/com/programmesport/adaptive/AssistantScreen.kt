@@ -27,6 +27,17 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit) {
             Empty("L’analyse de base fonctionne hors ligne. Les informations ambiguës restent à confirmer ou à préciser.")
             Empty("Activités canoniques : ${state.activities.size} · observations brutes conservées : ${state.rawActivities.size}")
         }
+        val planned=state.activities.filter {it.state==ActivityState.PLANNED}.sortedBy {it.at}
+        if(planned.isNotEmpty()) Panel("Activités prévues") {
+            planned.forEach {activity ->
+                Text("${if(activity.sport=="run") "Course" else "Musculation"} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
+                Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton({vm.saveActivity(activity.copy(state=ActivityState.CANCELLED))},Modifier.weight(1f)){Text("Annuler")}
+                    Button({vm.saveActivity(activity.copy(state=ActivityState.COMPLETED))},Modifier.weight(1f)){Text("Réalisée")}
+                }
+            }
+        }
     }
     proposal?.let {p -> AssistantReviewDialog(p,{proposal=null}) {
         vm.confirmAssistant(p) {text="";proposal=null}
@@ -56,4 +67,5 @@ private fun intentLabel(intent:AssistantIntent):String=when(intent) {
     is AssistantIntent.PainReport -> "Douleur déclarée : ${intent.zone} ${intent.side} · sans diagnostic"
     is AssistantIntent.PlannedActivity -> "${if(intent.sport=="run") "Course" else "Musculation"} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
     is AssistantIntent.CompletedActivity -> "${if(intent.sport=="run") "Course" else intent.sport} réalisée${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: ""}${intent.rpe?.let {" · RPE ${number(it)}"} ?: ""}"
+    is AssistantIntent.GoalStatement -> "Nouvel objectif proposé : ${intent.text}"
 }

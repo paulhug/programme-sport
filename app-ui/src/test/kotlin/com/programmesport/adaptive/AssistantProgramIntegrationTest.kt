@@ -30,7 +30,7 @@ class AssistantProgramIntegrationTest {
                 sources=listOf(Source(Origin.IMPORTED,"Health Connect","watch-1",now)))
             repo.put("activity",watch.id,Codec.json.encodeToString(watch),watch.at,"health","watch-1")
             val proposal=AssistantIntake.parse("Aujourd’hui j’ai fait un 5 km, RPE 9",now,ZoneOffset.UTC)
-            repo.confirmAssistant(proposal,ZoneOffset.UTC)
+            repo.confirmAssistant(proposal,ContentPack.load(),ZoneOffset.UTC)
             val snapshot=Snapshot(repo.visible.first(),true)
             assertEquals(1,snapshot.activities.size)
             assertEquals(9.0,snapshot.activities.single().rpe!!,0.0)
@@ -42,7 +42,7 @@ class AssistantProgramIntegrationTest {
     @Test fun `planned assistant activity is stored but excluded from adaptive input`()=runBlocking {
         val db=database();val repo=Repository(db,clock)
         try {
-            repo.confirmAssistant(AssistantIntake.parse("Je compte courir à 18 h",now,ZoneOffset.UTC),ZoneOffset.UTC)
+            repo.confirmAssistant(AssistantIntake.parse("Je compte courir à 18 h",now,ZoneOffset.UTC),ContentPack.load(),ZoneOffset.UTC)
             val snapshot=Snapshot(repo.visible.first(),true)
             assertEquals(ActivityState.PLANNED,snapshot.activities.single().state)
             assertTrue(snapshot.input(ContentPack.load()).activities.isEmpty())

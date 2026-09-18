@@ -10,6 +10,7 @@ sealed interface AssistantIntent {
     data class PainReport(val zone: String, val side: String, val intensity: Int?) : AssistantIntent
     data class PlannedActivity(val sport: String, val at: Long?, val light: Boolean) : AssistantIntent
     data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?) : AssistantIntent
+    data class GoalStatement(val text: String) : AssistantIntent
 }
 
 data class AssistantProposal(
@@ -27,6 +28,7 @@ object AssistantIntake {
     private val runDistance = Regex("(?:fait|couru|réalisé)\\s+(?:un\\s+)?(\\d+(?:[.,]\\d+)?)\\s*km", RegexOption.IGNORE_CASE)
     private val rpe = Regex("rpe\\s*(?:de|[:=])?\\s*(\\d+(?:[.,]\\d+)?)", RegexOption.IGNORE_CASE)
     private val hour = Regex("(?:à|a)\\s*(\\d{1,2})\\s*h(?:\\s*(\\d{1,2}))?", RegexOption.IGNORE_CASE)
+    private val objective = Regex("(?:objectif\\s*[:=]?|je\\s+vise|je\\s+veux\\s+atteindre)\\s+([^.;]+)", RegexOption.IGNORE_CASE)
 
     fun parse(text: String, now: Long, zone: ZoneId = ZoneId.systemDefault()): AssistantProposal {
         require(text.length in 1..4000)
@@ -56,11 +58,12 @@ object AssistantIntake {
             }
             intents += AssistantIntent.PlannedActivity("run", at, false)
         }
+        objective.find(text)?.groupValues?.get(1)?.trim()?.takeIf {it.isNotBlank()}?.let {intents += AssistantIntent.GoalStatement(it)}
         if (intents.isEmpty()) issues += "Aucune donnée structurée suffisamment fiable n’a été reconnue."
         return AssistantProposal(text, intents.distinct(), issues.distinct())
     }
 
-    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, id: () -> String = { UUID.randomUUID().toString() }): List<Any> =
+    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, pack: Pack? = null, id: () -> String = { UUID.randomUUID().toString() }): List<Any> =
         proposal.intents.map { intent ->
             when (intent) {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
@@ -73,6 +76,8 @@ object AssistantIntake {
                 is AssistantIntent.CompletedActivity -> RawActivityObservation(id(),
                     Activity(id(), intent.sport, now, zone.id, distanceM = intent.distanceM, rpe = intent.rpe,
                         sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now))), receivedAt = now)
+                is AssistantIntent.GoalStatement -> GoalDrafts.parse(requireNotNull(pack) {"Pack requis pour créer un objectif."},intent.text,now)
+                    .singleOrNull()?.goal ?: error("Objectif à préciser dans le formulaire structuré.")
             }
         }
 }

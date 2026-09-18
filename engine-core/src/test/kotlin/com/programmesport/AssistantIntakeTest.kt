@@ -30,4 +30,11 @@ class AssistantIntakeTest {
         assertEquals(9.0,raw.activity.rpe!!,0.0)
         assertEquals(Origin.ASSISTANT,raw.activity.sources.single().origin)
     }
+
+    @Test fun `objective statement reuses the canonical goal parser`() {
+        val p=AssistantIntake.parse("Mon objectif : 20 tractions",now,ZoneId.of("UTC"))
+        val goal=AssistantIntake.materialize(p,now,ZoneId.of("UTC"),ContentPack.load()){ "goal" }.single() as Goal
+        assertEquals(20.0,goal.target!!,0.0)
+        assertNotNull(goal.exerciseTarget)
+    }
 }

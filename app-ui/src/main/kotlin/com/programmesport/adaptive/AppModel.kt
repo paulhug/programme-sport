@@ -153,7 +153,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun confirmAssistant(proposal: AssistantProposal, done: () -> Unit = {}) = run {
-        val count=repo.confirmAssistant(proposal)
+        val count=repo.confirmAssistant(proposal,pack)
         message.value="$count information(s) enregistrée(s) dans les données principales"
         done()
     }
