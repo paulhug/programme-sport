@@ -50,7 +50,7 @@ object GoalPrograms {
     fun attach(program: GoalProgram, goal: Goal, now: Long, inheritPriority: Boolean = true, inheritDeadline: Boolean = true): Goal =
         goal.copy(
             programId = program.id,
-            inheritProgramPriority = inheritPriority && program.defaultPriority != null,
+            inheritProgramPriority = inheritPriority,
             inheritProgramDeadline = inheritDeadline,
             modified = now,
         )

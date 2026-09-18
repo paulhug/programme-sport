@@ -71,7 +71,7 @@ fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->U
                 val quality=exercise.direct.sorted().firstOrNull() ?: exercise.transfers.maxByOrNull {it.value}?.key
                 val base=old ?: Goal(UUID.randomUUID().toString(),exercise.fr,quality,"exercise_${exercise.id}_${measure.lowercase()}",null,selectedMeasure.unit,1.0,null,GoalStatus.ACTIVE,now,now)
                 save(base.copy(name=name.trim().ifBlank {exercise.fr},quality=quality,metric="exercise_${exercise.id}_${measure.lowercase()}",target=amount,unit=selectedMeasure.unit,
-                    priority=priority.toDouble(),deadline=GoalDates.parse(due),status=GoalStatus.valueOf(status),modified=now,exerciseTarget=spec,lowerIsBetter=false))
+                    priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now,exerciseTarget=spec,lowerIsBetter=false))
             } catch(e:Exception) {error=e.message ?: "Vérifiez l’objectif."}
         }
     }

@@ -277,7 +277,7 @@ fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
                 require(name.isNotBlank()) {"Donnez un nom à l’objectif."}
                 val now=System.currentTimeMillis()
                 val g=old ?: Goal(UUID.randomUUID().toString(),name,quality,"general_$quality",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
-                save(g.copy(name=name.trim(),quality=quality,metric="general_$quality",priority=priority.toDouble(),deadline=GoalDates.parse(due),status=GoalStatus.valueOf(status),modified=now))
+                save(g.copy(name=name.trim(),quality=quality,metric="general_$quality",priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now))
             } catch(e:Exception) {error=e.message}
         }
     }

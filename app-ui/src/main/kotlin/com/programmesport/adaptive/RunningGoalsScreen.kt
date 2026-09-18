@@ -135,7 +135,7 @@ fun RunningGoalForm(old: Goal?, protocol: TestProtocol, dismiss: () -> Unit, sav
                 val due = GoalDates.parse(deadline)
                 val now = System.currentTimeMillis()
                 val base = old ?: Goal(UUID.randomUUID().toString(), name, "run", protocol.metric, null, RunningGoals.unit(protocol), 1.0, null, GoalStatus.ACTIVE, now, now)
-                save(base.copy(name=name.trim(), target=value, priority=priority.toDouble(), deadline=due, status=GoalStatus.valueOf(status), modified=now))
+                save(base.copy(name=name.trim(), target=value, priority=priority.toDouble(), deadline=due, inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && due == old.deadline, status=GoalStatus.valueOf(status), modified=now))
             } catch (e: Exception) { error = e.message ?: "Vérifiez la cible et la date." }
         }
     }
