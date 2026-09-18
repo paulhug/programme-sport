@@ -2,13 +2,15 @@
 
 ## État recommandé
 
-**Base applicative recommandée : 0.30.0/code40**, bêta du cycle Coach multi-objectifs de onze lots, tag **`v0.30.0-beta`**. Le checkpoint interne précédent reste **0.29.1/code39**, tag `checkpoint-v0.29.1-code39`.
+**Dernière base applicative publiée : 0.30.0/code40**, tag **`v0.30.0-beta`**. **Candidat en validation : 0.31.0/code41** sur `cycle/programmes-assistant-canonique`, consacré aux programmes d’objectifs, à l’Assistant et à l’activité canonique. Tant que son gate, son APK signé et sa Release ne sont pas terminés, reprendre la base publiée 0.30.
 
 **État de reprise stable du workflow GitHub : tag `checkpoint-github-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-github-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git, import non destructif et contrôle des Releases. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
 
 **Synchronisation GitHub effectuée : dépôt privé [paulhug/programme-sport](https://github.com/paulhug/programme-sport), branche `main`. Les commits et tags historiques ont été importés sans réécriture ; les trois APK des Releases ont été téléchargés et revérifiés par SHA-256. Le tag stable du workflow est `checkpoint-github-2026-09-18`.**
 
 **Cycle 0.30 livré sur `main` et figé par `v0.30.0-beta`.** Il cumule la sélection multi-objectifs, la périodisation et les arbitrages, la reprise depuis le réalisé, la charge anatomique, l'audit de complétude, l'accessibilité, la pagination, les diagnostics de connecteurs, la preuve du pack embarqué et la reprise progressive 70/80/90 confirmée par le réalisé.
+
+**Cycle 0.31 candidat.** Programmes d’objectifs multiples avec héritage et exceptions, modification groupée et historique ; Assistant hors ligne multi-intentions avec confirmation ; activités prévues sans crédit ; observations brutes, fusion canonique, provenance par champ et arbitrage des conflits sans moyenne. Le gate et la livraison finale doivent encore être consignés avant de déclarer ce candidat publié.
 
 ## Lecture autonome et cahier de référence
 
@@ -50,7 +52,7 @@ Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_
 
 ## Prochain point de reprise exact
 
-**GitHub est la source de vérité technique. Reprendre depuis le commit exact résolu par `git rev-parse 'v0.30.0-beta^{commit}'`, jamais depuis un commit seulement choisi parce qu'il est récent.** La Release correspondante contient directement l'APK Preview signé et `SHA256SUMS.txt` ; le build GitHub Actions signé n°11 conserve également l'artefact source `programme-sport-0.30.0-beta`.
+**GitHub est la source de vérité technique. Reprendre depuis le commit exact résolu par `git rev-parse 'v0.30.0-beta^{commit}'`, jamais depuis un commit seulement choisi parce qu'il est récent.** La Release correspondante contient l'APK Preview signé et son fichier SHA-256.
 
 Après la bêta : poursuivre uniquement les exigences encore ouvertes, notamment essais sur gros historiques/appareil, intégrations réellement accessibles et pack distant signé. Google/Samsung Calendar reste reporté. Aucune promesse Strava/Samsung sans accès réel. Les futures bêtas restent cumulatives et substantielles ; les tests exécutés restent toujours séparés des essais physiques ouverts.
 

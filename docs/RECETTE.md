@@ -1,4 +1,20 @@
-# Recette regroupée — bêta 0.29.0
+# Recette regroupée — bêta 0.31.0
+
+Installer par-dessus **Programme Sport · essai 2**, sans désinstaller, après une sauvegarde chiffrée. Vérifier **0.31.0 / code 41** et la conservation du journal.
+
+## Parcours prioritaire — programmes et sélection multiple
+
+Ouvrir Programmes d’objectifs, créer deux programmes et rattacher plusieurs objectifs différents au même programme, dont une performance et une capacité. Modifier en groupe la priorité et l’échéance, puis conserver une exception individuelle. Fermer et rouvrir : les rattachements, héritages, exceptions et l’historique doivent rester présents. Dans Coach, sélectionner simultanément plusieurs objectifs (par exemple traction et grip) et vérifier qu’aucun ne disparaît.
+
+## Parcours Assistant et activités futures
+
+Déclarer dans une phrase une mesure, une douleur avec intensité et deux activités prévues. Relire avant confirmation. Les activités prévues doivent apparaître sans volume, fatigue ni progression, puis n’être comptées qu’après « Réalisée ». Essayer ensuite « Mets l’objectif 20 tractions en pause » : un nom unique est modifié ; un nom ambigu ou absent ne l’est pas.
+
+## Parcours activité canonique
+
+Importer ou déclarer deux copies compatibles d’une même activité, puis enrichir avec un RPE manuel : une seule activité doit être comptée avec les provenances conservées. En cas de distances ou durées contradictoires liées au même événement, choisir explicitement une valeur ; aucune moyenne ne doit apparaître et les observations brutes doivent rester traçables.
+
+## Parcours historiques 0.29 conservés
 
 À faire quand la synchronisation PC/mobile vous le permet. La0.28 reste conservée dans son checkpoint ; vous pouvez passer directement à cette 0.29 cumulative. Aucun test immédiat n’est requis pour préserver le travail.
 

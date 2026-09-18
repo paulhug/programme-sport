@@ -1,4 +1,12 @@
-# Bilan — checkpoint interne Programme Sport 0.29.1
+# Bilan — candidat Programme Sport 0.31.0
+
+**0.31.0 / code 41** regroupe plus de dix lots depuis la bêta 0.30 : programmes d’objectifs, valeurs communes héritables, exceptions et modification groupée ; Assistant hors ligne multi-intentions avec confirmation ; activités prévues sans crédit ; données brutes, activité canonique, provenance par champ, déduplication et arbitrage des conflits sans moyenne. L’identité Preview et le certificat historique restent inchangés, sans migration destructive ni nouvelle dépendance structurante.
+
+Le gate GitHub Actions complet et la construction signée sont les conditions de publication. Le résultat exact, le nombre de tests et l’empreinte APK sont consignés dans `HANDOFF.md` et la Release après réussite ; aucun essai physique n’est inventé. Les essais Galaxy, Health Connect réel, Doze, SQLCipher/Keystore matériel et Play Protect restent ouverts.
+
+---
+
+## Archive — checkpoint interne Programme Sport 0.29.1
 
 **0.29.1 / code 39**, maintenance interne validée après la bêta 0.29.0/code38. Ce lot n’est pas une nouvelle bêta à installer. La bêta 0.29 et son APK original restent reconnus et conservés. Aucun essai téléphone demandé pour ce seul lot.
 

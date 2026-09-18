@@ -1,13 +1,15 @@
 # Changements
 
-## Cycle après 0.30 — fondations programmes et Assistant, sans nouvelle bêta
+## 0.31.0 — programmes d’objectifs, Assistant et activité canonique
 
 - Programmes d’objectifs génériques : plusieurs programmes actifs, dossier filtré, état, description, priorité et échéance communes, héritage et exceptions individuelles.
 - Modification groupée de la priorité et de l’échéance avec conservation explicite des objectifs non sélectionnés.
 - Assistant sportif hors ligne : extraction de plusieurs intentions, écran de confirmation et écriture dans les modèles canoniques existants.
 - Activités prévues persistées sans crédit d’entraînement ; déclarations réalisées rapprochées des activités existantes avant création.
 - Observations brutes séparées, déduplication multi-signaux, fusion champ par champ et conflits marqués `TO_REVIEW` sans moyenne arbitraire.
-- Tests dédiés aux programmes simultanés, héritage/surcharges, course multi-source, courses distinctes le même jour, enrichissement Assistant, activité prévue et absence de diagnostic inventé. Gate complet encore en cours ; aucune bêta ni version n’est revendiquée à ce stade.
+- Modification d’objectifs existants depuis l’Assistant avec résolution unique du nom ; intensité de douleur explicite conservée sans diagnostic.
+- Arbitrage utilisateur des distances et durées contradictoires, conservation de la lignée brute et suppression cohérente des observations liées lors d’une suppression demandée.
+- Tests dédiés aux programmes simultanés, héritage/surcharges, course multi-source, courses distinctes le même jour, enrichissement Assistant, activité prévue, conflits et absence de diagnostic inventé. Version Android **0.31.0/code41** ; publication conditionnée au gate complet et au contrôle de l’APK signé.
 
 ## 0.30.0 — Coach multi-objectifs et reprise fondée sur le réalisé
 
