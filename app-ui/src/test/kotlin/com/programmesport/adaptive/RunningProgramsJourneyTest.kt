@@ -38,6 +38,10 @@ class RunningProgramsJourneyTest {
         }
         compose.waitUntil(15000){compose.onAllNodesWithTag("shortcut-programs").fetchSemanticsNodes().isNotEmpty() && vm.state.value.goals.size==1}
         compose.onNodeWithTag("shortcut-programs").performScrollTo().performClick()
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithText("Programme de course adaptatif").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithText("Le travail spécifique attend un résultat standardisé de cette épreuve.").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Programme de course adaptatif").assertExists()
         compose.onNodeWithText("Endurance facile · Course · 5 km").assertExists()
         compose.onNodeWithText("Appuis, mollets, tronc et mobilité · Course · 5 km").assertExists()
