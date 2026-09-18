@@ -1,0 +1,71 @@
+name: Restaurer une branche lot depuis un bundle vérifié
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release technique contenant le bundle
+        required: true
+        default: import-git-2026-09-18
+      asset_name:
+        description: Nom exact du bundle
+        required: true
+      bundle_sha256:
+        description: SHA-256 attendu du bundle
+        required: true
+      branch_name:
+        description: Branche lot/* à restaurer
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: restore-lot-${{ inputs.branch_name }}
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      ASSET_NAME: ${{ inputs.asset_name }}
+      BUNDLE_SHA256: ${{ inputs.bundle_sha256 }}
+      BRANCH_NAME: ${{ inputs.branch_name }}
+    steps:
+      - name: Vérifier et restaurer sans réécriture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'paulhug/programme-sport'
+          [[ "$RELEASE_TAG" =~ ^[A-Za-z0-9._-]+$ ]]
+          [[ "$ASSET_NAME" =~ ^[A-Za-z0-9._-]+[.]bundle$ ]]
+          [[ "$BUNDLE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$BRANCH_NAME" =~ ^lot/[A-Za-z0-9._/-]+$ ]]
+          [[ "$BRANCH_NAME" != *..* ]]
+          asset_dir="$RUNNER_TEMP/lot-bundle"
+          mkdir -p "$asset_dir"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET_NAME" --dir "$asset_dir"
+          bundle="$asset_dir/$ASSET_NAME"
+          echo "$BUNDLE_SHA256  $bundle" | sha256sum --check --strict
+          gh auth setup-git
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" repo
+          cd repo
+          git bundle verify "$bundle"
+          bundle_ref="refs/heads/$BRANCH_NAME"
+          commit=$(git bundle list-heads "$bundle" "$bundle_ref" | awk '{print $1}')
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          git fetch "$bundle" "$bundle_ref:refs/remotes/import/$BRANCH_NAME"
+          test "$(git rev-parse "refs/remotes/import/$BRANCH_NAME")" = "$commit"
+          git merge-base --is-ancestor refs/tags/checkpoint-github-2026-09-18 "$commit"
+          existing=$(git ls-remote --heads origin "refs/heads/$BRANCH_NAME" | cut -f1)
+          if [ -n "$existing" ]; then
+            git fetch origin "refs/heads/$BRANCH_NAME:refs/remotes/origin/$BRANCH_NAME"
+            git merge-base --is-ancestor "$existing" "$commit"
+          fi
+          git checkout --detach "$commit"
+          python3 tools/check_repository.py --history
+          python3 -m unittest discover -s tools -p 'test_*.py'
+          git fsck --full
+          git push origin "${commit}:refs/heads/${BRANCH_NAME}"
+          remote=$(git ls-remote --heads origin "refs/heads/$BRANCH_NAME" | cut -f1)
+          test "$remote" = "$commit"
+          echo "Branche restaurée et vérifiée : $BRANCH_NAME @ $commit"
