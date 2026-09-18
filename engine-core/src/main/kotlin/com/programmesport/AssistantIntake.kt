@@ -56,7 +56,14 @@ object AssistantIntake {
             intents += AssistantIntent.PlannedActivity("strength", null, text.contains("petite", true) || text.contains("légère", true))
         if (future && (text.contains("courir", true) || text.contains("course", true))) {
             val at = hour.find(text)?.let { m ->
+                val h=m.groupValues[1].toInt()
+                val minute=m.groupValues[2].ifBlank { "0" }.toInt()
+                if(h !in 0..23 || minute !in 0..59) {
+                    issues += "Heure invalide : précisez une heure entre 00 h 00 et 23 h 59."
+                    return@let null
+                }
                 val local = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone)
+                    .plusDays(if(text.contains("demain",true)) 1 else 0)
                     .withHour(m.groupValues[1].toInt()).withMinute(m.groupValues[2].ifBlank { "0" }.toInt())
                     .withSecond(0).withNano(0)
                 local.atZone(zone).toInstant().toEpochMilli()
@@ -93,7 +100,7 @@ object AssistantIntake {
             when (intent) {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
-                is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, intent.intensity ?: 0, now,
+                is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, requireNotNull(intent.intensity) {"Précisez l’intensité de la douleur avant enregistrement."}, now,
                     "Déclaré via assistant", emptySet(), perceivedKind = "douleur/blessure déclarée")
                 is AssistantIntent.PlannedActivity -> Activity(id(), intent.sport, intent.at ?: now, zone.id,
                     rpe = null, sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now)),
@@ -111,10 +118,10 @@ object AssistantIntake {
         }
 
     private fun matchingGoals(query:String,goals:List<Goal>):List<Goal> {
-        val words=query.lowercase().split(Regex("[^a-zà-ÿ0-9]+")) .filter {it.length>2}.toSet()
+        val words=query.lowercase().split(Regex("[^a-zà-ÿ0-9]+")) .filter {it.length>2 || it.any(Char::isDigit)}.toSet()
         if(words.isEmpty()) return emptyList()
         return goals.filter {goal ->
-            val hay=goal.name.lowercase().split(Regex("[^a-zà-ÿ0-9]+" )).filter {it.length>2}.toSet()
+            val hay=goal.name.lowercase().split(Regex("[^a-zà-ÿ0-9]+" )).filter {it.length>2 || it.any(Char::isDigit)}.toSet()
             words.all {it in hay}
         }
     }

@@ -73,7 +73,7 @@ private fun AssistantReviewDialog(proposal:AssistantProposal,dismiss:()->Unit,co
             Empty("La provenance restera « déclaré via assistant ». Vous pourrez corriger les données depuis leurs écrans habituels.")
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(dismiss,Modifier.weight(1f)) {Text("Modifier")}
-                Button(confirm,Modifier.weight(1f)) {Text("Tout enregistrer")}
+                Button(confirm,Modifier.weight(1f),enabled=proposal.issues.isEmpty()) {Text("Tout enregistrer")}
             }
         }
     }

@@ -386,8 +386,8 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
                         notes = old?.notes,
                         lowerIsBetter = lower.toBoolean(),
                         programId = old?.programId,
-                        inheritProgramPriority = old?.inheritProgramPriority ?: false,
-                        inheritProgramDeadline = old?.inheritProgramDeadline ?: false,
+                        inheritProgramPriority = old?.inheritProgramPriority == true && priority.toDouble() == old.priority,
+                        inheritProgramDeadline = old?.inheritProgramDeadline == true && GoalDates.parse(deadline) == old.deadline,
                     )
                 )
             } catch (_: Exception) {

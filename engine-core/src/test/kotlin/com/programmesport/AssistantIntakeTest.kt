@@ -7,6 +7,19 @@ import org.junit.Test
 class AssistantIntakeTest {
     private val now=1_800_000_000_000L
 
+    @Test fun `invalid hour is reviewed without crashing and tomorrow keeps its date`() {
+        val zone=ZoneId.of("UTC")
+        assertTrue(AssistantIntake.parse("Je compte courir à 29 h",now,zone).issues.isNotEmpty())
+        val today=AssistantIntake.parse("Je compte courir à 18 h",now,zone).intents.single() as AssistantIntent.PlannedActivity
+        val tomorrow=AssistantIntake.parse("Je compte courir demain à 18 h",now,zone).intents.single() as AssistantIntent.PlannedActivity
+        assertEquals(86400000L,tomorrow.at!!-today.at!!)
+    }
+
+    @Test(expected=IllegalArgumentException::class) fun `missing pain intensity is never invented as zero`() {
+        val p=AssistantIntake.parse("Douleur à l’épaule gauche",now,ZoneId.of("UTC"))
+        AssistantIntake.materialize(p,now,ZoneId.of("UTC"))
+    }
+
     @Test fun `one sentence yields separate reviewed intentions`() {
         val p=AssistantIntake.parse("Je me suis pesé, ma masse grasse est de 20 kg, j’ai une douleur à l’épaule gauche, je vais faire une petite séance de musculation et je compte courir à 18 h.",now,ZoneId.of("Europe/Paris"))
         assertEquals(4,p.intents.size)

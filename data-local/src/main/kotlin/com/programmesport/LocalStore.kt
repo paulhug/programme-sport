@@ -361,7 +361,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             AssistantIntake.materialize(proposal,now,zone,pack,goals).forEach { value ->
                 when(value) {
                     is Observation -> append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
-                    is Pain -> append("pain",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                    is Pain -> {
+                        append("pain",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                        if(value.status != "resolved") pauseForPain()
+                    }
                     is Activity -> append("activity",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
                     is RawActivityObservation -> {
                         append("raw_activity",value.id,Codec.json.encodeToString(value),value.receivedAt,source="assistant",sourceId=value.id)
@@ -445,6 +448,13 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 )
             val entry = append(kind, entity, payload, at, source = source, sourceId = sourceId)
             if (kind == "pain" && Codec.json.decodeFromString<Pain>(payload).status != "resolved") {
+                pauseForPain()
+            }
+            entry
+        }
+    }
+
+    private suspend fun pauseForPain() {
                 dao.current()
                     .filter { it.kind == "benchmark" }
                     .map { Codec.json.decodeFromString<BenchmarkRun>(it.payload) }
@@ -486,9 +496,6 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                             )
                         append("session", s.id, Codec.json.encodeToString(paused), s.started)
                     }
-            }
-            entry
-        }
     }
 
     suspend fun delete(kind: String, entity: String) = mutex.withLock {

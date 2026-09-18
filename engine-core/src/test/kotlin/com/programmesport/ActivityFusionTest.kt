@@ -8,6 +8,19 @@ class ActivityFusionTest {
     private fun raw(id:String,at:Long=now,distance:Double?=5000.0,duration:Long?=1500,rpe:Double?=null,origin:Origin=Origin.IMPORTED,record:String?=id)=
         RawActivityObservation(id,Activity("a-$id","run",at,"UTC",duration,distance,rpe,sources=listOf(Source(origin,id,record,at))),receivedAt=now)
 
+    @Test fun `successive reconciliation keeps field provenance conflicts and lineage`() {
+        val watch=raw("watch",origin=Origin.MEASURED)
+        val assistant=raw("assistant",rpe=9.0,origin=Origin.ASSISTANT)
+        val merged=ActivityFusion.merge(listOf(watch,assistant))
+        val next=ActivityFusion.merge(listOf(RawActivityObservation("canonical:watch",merged,receivedAt=now),raw("next")))
+        assertEquals(Origin.ASSISTANT,next.fieldSources.getValue("rpe").origin)
+        assertTrue(next.rawObservationIds.containsAll(setOf("watch","assistant","next")))
+        val conflicted=merged.copy(conflicts=mapOf("duration" to listOf(1500.0,1900.0)),reviewState=ReviewState.TO_REVIEW)
+        val retained=ActivityFusion.merge(listOf(RawActivityObservation("canonical:watch",conflicted,receivedAt=now),raw("next")))
+        assertEquals(ReviewState.TO_REVIEW,retained.reviewState)
+        assertEquals(listOf(1500.0,1900.0),retained.conflicts["duration"])
+    }
+
     @Test fun `same five km from three relays becomes one canonical activity`() {
         val result=ActivityFusion.reconcile(listOf(raw("samsung",record="sensor-1"),raw("health",distance=5020.0),raw("strava",duration=1510)))
         assertEquals(1,result.canonical.size)

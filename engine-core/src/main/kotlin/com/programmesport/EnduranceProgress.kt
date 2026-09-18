@@ -46,7 +46,7 @@ object EnduranceProgress {
         val rows =
             activities
                 .asSequence()
-                .filter { it.sport == sport && it.at <= now }
+                .filter { it.state == ActivityState.COMPLETED && it.sport == sport && it.at <= now }
                 .sortedWith(compareBy<Activity> { it.at }.thenBy { it.id })
                 .distinctBy { it.id }
                 .map(::point)

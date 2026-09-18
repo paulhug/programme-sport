@@ -28,6 +28,13 @@ class EnduranceProgressTest {
             context = context,
         )
 
+    @Test fun plannedAndCancelledRunsNeverCountAsProgress() {
+        val done=activity("done",3)
+        val planned=activity("planned",1,duration=900).copy(state=ActivityState.PLANNED)
+        val cancelled=activity("cancelled",2,duration=800).copy(state=ActivityState.CANCELLED)
+        assertEquals(listOf("done"),EnduranceProgress.build(listOf(done,planned,cancelled),"run",now).rows.map {it.activity})
+    }
+
     @Test
     fun runningReviewKeepsRawLatestHistoricalRecentAndComparableFactsSeparate() {
         val rows =

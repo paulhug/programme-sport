@@ -57,11 +57,12 @@ object ActivityFusion {
         null -> 0
     }
 
-    private fun source(raw: RawActivityObservation): Source? = raw.activity.sources.maxByOrNull(::rank)
+    private fun source(raw: RawActivityObservation, field: String): Source? =
+        raw.activity.fieldSources[field] ?: raw.activity.sources.maxByOrNull(::rank)
 
-    private fun <T> choose(group: List<RawActivityObservation>, value: (Activity) -> T?): Pair<T?, Source?> =
-        group.mapNotNull { r -> value(r.activity)?.let { Triple(it, source(r), r.id) } }
-            .sortedWith(compareByDescending<Triple<T, Source?, String>> { rank(it.second) }.thenBy { it.third })
+    private fun <T> choose(group: List<RawActivityObservation>, field: String, value: (Activity) -> T?): Pair<T?, Source?> =
+        group.mapNotNull { r -> value(r.activity)?.let { Triple(it, source(r, field), r.id) } }
+            .sortedWith(compareByDescending<Triple<T, Source?, String>> { if (it.second?.name == "Arbitrage utilisateur") 7 else rank(it.second) }.thenBy { it.third })
             .firstOrNull()?.let { it.first to it.second } ?: (null to null)
 
     fun merge(group: List<RawActivityObservation>, preferFirst: Boolean = false): Activity {
@@ -71,18 +72,21 @@ object ActivityFusion {
                 it.activity.state==group.first().activity.state
         }) {"Seules des observations du même sport et du même état peuvent être fusionnées."}
         val first = group.first().activity
-        fun <T> selected(value:(Activity)->T?):Pair<T?,Source?> =
-            if(preferFirst && value(first)!=null) value(first) to source(group.first()) else choose(group,value)
-        val duration = selected { it.duration }
-        val distance = selected { it.distanceM }
-        val rpe = selected { it.rpe }
-        val carried = selected { it.carriedKg }
-        val notes = selected { it.notes }
+        fun <T> selected(field:String, value:(Activity)->T?):Pair<T?,Source?> =
+            if(preferFirst && value(first)!=null) value(first) to source(group.first(),field) else choose(group,field,value)
+        val duration = selected("duration") { it.duration }
+        val distance = selected("distanceM") { it.distanceM }
+        val rpe = selected("rpe") { it.rpe }
+        val carried = selected("carriedKg") { it.carriedKg }
+        val notes = selected("notes") { it.notes }
         val conflicts = buildMap<String, List<Double>> {
+            group.flatMap { it.activity.conflicts.entries }.forEach { (key, values) ->
+                put(key, (get(key).orEmpty() + values).distinct())
+            }
             val distances = group.mapNotNull { it.activity.distanceM }.distinct()
-            if (distances.size > 1 && distances.max() - distances.min() > maxOf(250.0, distances.min() * 0.08)) put("distanceM", distances)
+            if (distances.size > 1 && distances.max() - distances.min() > maxOf(250.0, distances.min() * 0.08)) put("distanceM", (get("distanceM").orEmpty() + distances).distinct())
             val durations = group.mapNotNull { it.activity.duration?.toDouble() }.distinct()
-            if (durations.size > 1 && durations.max() - durations.min() > maxOf(120.0, durations.min() / 5)) put("duration", durations)
+            if (durations.size > 1 && durations.max() - durations.min() > maxOf(120.0, durations.min() / 5)) put("duration", (get("duration").orEmpty() + durations).distinct())
         }
         val fields = buildMap {
             duration.second?.let { put("duration", it) }
@@ -99,7 +103,7 @@ object ActivityFusion {
             notes = notes.first,
             sources = group.flatMap { it.activity.sources }.distinctBy { listOf(it.origin, it.name, it.recordId, it.at) },
             sets = group.flatMap { it.activity.sets }.distinctBy { it.id },
-            rawObservationIds = group.map { it.id }.toSet(),
+            rawObservationIds = group.flatMap { it.activity.rawObservationIds + it.id }.filterNot { it.startsWith("canonical:") }.toSet(),
             fieldSources = fields,
             reviewState = if (conflicts.isEmpty()) ReviewState.VERIFIED else ReviewState.TO_REVIEW,
             conflicts = conflicts,
