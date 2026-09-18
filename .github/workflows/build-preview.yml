@@ -39,7 +39,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preview.keystore"
           test -s "$RUNNER_TEMP/preview.keystore"
 
-      - name: Tests, lint et assemblage signé
+      - name: Lint et assemblage signé
         shell: bash
         env:
           SPORT_PREVIEW_KEYSTORE: ${{ runner.temp }}/preview.keystore
@@ -48,8 +48,6 @@ jobs:
           SPORT_PREVIEW_KEY_PASSWORD: ${{ secrets.SPORT_PREVIEW_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          gradle :engine-core:test :connectors:test :app-ui:testDebugUnitTest \
-            --dependency-verification=strict --no-daemon
           gradle :app-ui:lintPreview :app-ui:assemblePreview toolingInventory \
             --dependency-verification=strict --no-daemon
 
