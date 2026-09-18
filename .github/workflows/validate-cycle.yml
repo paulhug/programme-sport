@@ -1,0 +1,46 @@
+name: Validation du cycle Android
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branche ou commit à valider
+        required: true
+        default: lot/coach-multi-objectifs-periodisation
+  push:
+    branches:
+      - 'lot/**'
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.event.inputs.source_ref || github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.source_ref || github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - name: Tests, assemblage et Lint
+        run: >-
+          gradle
+          :engine-core:test
+          :connectors:test
+          :app-ui:testDebugUnitTest
+          :app-ui:assembleDebug
+          :app-ui:lintDebug
+          --dependency-verification=strict
+          --no-daemon
+      - name: Audit du dépôt et tests d’outillage
+        run: |
+          python3 tools/check_repository.py --history
+          python3 -m unittest discover -s tools -p 'test_*.py'
