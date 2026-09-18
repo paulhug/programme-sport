@@ -50,6 +50,7 @@ jobs:
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$ASSET_NAME" --dir "$asset_dir"
           bundle="$asset_dir/$ASSET_NAME"
           echo "$BUNDLE_SHA256  $bundle" | sha256sum --check --strict
+          gh auth setup-git
           git clone "https://github.com/$GITHUB_REPOSITORY.git" repo
           cd repo
           git bundle verify "$bundle"
