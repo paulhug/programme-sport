@@ -50,7 +50,7 @@ Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_
 
 ## Prochain point de reprise exact
 
-**GitHub est la source de vérité technique. Reprendre depuis le commit exact résolu par `git rev-parse 'v0.30.0-beta^{commit}'`, jamais depuis un commit seulement choisi parce qu'il est récent.** La Release correspondante contient l'APK Preview signé et son fichier SHA-256.
+**GitHub est la source de vérité technique. Reprendre depuis le commit exact résolu par `git rev-parse 'v0.30.0-beta^{commit}'`, jamais depuis un commit seulement choisi parce qu'il est récent.** La Release correspondante renvoie vers le build GitHub Actions signé n°11 ; son artefact `programme-sport-0.30.0-beta` contient l'APK Preview et `SHA256SUMS.txt`.
 
 Après la bêta : poursuivre uniquement les exigences encore ouvertes, notamment essais sur gros historiques/appareil, intégrations réellement accessibles et pack distant signé. Google/Samsung Calendar reste reporté. Aucune promesse Strava/Samsung sans accès réel. Les futures bêtas restent cumulatives et substantielles ; les tests exécutés restent toujours séparés des essais physiques ouverts.
 
