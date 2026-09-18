@@ -15,6 +15,14 @@ Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md]
 
 Architecture préservée : Android natif Kotlin/Compose, moteur local déterministe, Room/SQLCipher local-first, Android 14 minimum. Pas de semaine fixe, de dette après repos/refus ni de données inventées.
 
+## 2026-09-18 — bêta 0.30 groupée
+
+- Les onze lots Coach après 0.29 forment une seule bêta substantielle. Les corrections isolées découvertes par le gate ne créent pas de version supplémentaire.
+- La reprise est pilotée par les expositions réellement enregistrées et pertinentes pour chaque objectif. Les prévisions, activités futures et autres sports sans transfert ne font jamais avancer un palier.
+- La charge anatomique reste un indicateur logiciel conservateur. Une donnée commune « par côté » ne permet pas d'inventer une asymétrie ni de déclarer le côté opposé sûr.
+- Les connecteurs non réellement configurés sont annoncés comme tels. Health Connect utilise l'état du framework sur l'appareil ; Samsung direct, Strava et le pack distant signé conservent leurs fallbacks existants.
+- La bêta conserve l'identifiant `com.programmesport.adaptive.preview`, la signature d'essai historique et les formats persistants. Aucun changement destructif de schéma ou de données n'est introduit.
+
 ## 2026-09-18 — focus multi-objectifs et périodisation continue
 
 - Une sélection explicite de plusieurs objectifs est stockée dans les préférences locales. `null` signifie « tous les objectifs actifs » pour préserver les anciens journaux ; l'ensemble vide signifie « entretien général uniquement ». Aucun objectif n'est supprimé ou mis en pause par le focus.

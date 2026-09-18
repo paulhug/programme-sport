@@ -1,5 +1,15 @@
 # Changements
 
+## 0.30.0 — Coach multi-objectifs et reprise fondée sur le réalisé
+
+- Sélection persistante de plusieurs objectifs simultanés, notamment exercice + qualité (par exemple Tractions + Grip), sans suspendre ni fusionner leurs historiques.
+- Périodisation continue par objectif et échéance, avec arbitrage explicable entre objectifs concurrents, sans semaines fixes ni dette de séance.
+- Reprise après interruption calculée uniquement depuis les activités réellement pertinentes : paliers 70/80/90 %, retour normal après trois expositions confirmées et renouvellement des repères après une longue coupure.
+- Charge anatomique récente et incertitude d'asymétrie explicites ; audit de complétude des prescriptions par objectif.
+- Historique des objectifs et contributions multisports paginés ; sélecteurs accessibles, cibles tactiles de 48 dp et actions Coach adaptées à une main.
+- Diagnostic réel de Health Connect, Samsung Health et Strava ; preuve SHA-256 du pack embarqué avec repli local sûr quand aucun pack distant signé n'est configuré.
+- Version Android **0.30.0/code40**. Bêta personnelle uniquement, `release_go=false` ; les essais Galaxy/Health Connect réel/Doze/Keystore matériel/Play Protect restent à effectuer.
+
 ## Cycle après 0.29 — lot 3 validé, sans nouvelle bêta
 
 - Arbitrage explicable entre objectifs sélectionnés : séance commune, ordre motivé ou alternance équilibrée.
