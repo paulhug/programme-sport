@@ -1,0 +1,98 @@
+package com.programmesport
+
+import kotlin.math.abs
+
+data class ActivityFusionResult(
+    val canonical: List<Activity>,
+    val unmatchedRawIds: Set<String>,
+)
+
+/** Deterministic, source-preserving reconciliation. It never averages conflicting values. */
+object ActivityFusion {
+    private const val START_TOLERANCE = 10 * 60 * 1000L
+
+    fun reconcile(raw: List<RawActivityObservation>): ActivityFusionResult {
+        val remaining = raw.sortedWith(compareBy<RawActivityObservation> { it.activity.at }.thenBy { it.id }).toMutableList()
+        val canonical = mutableListOf<Activity>()
+        while (remaining.isNotEmpty()) {
+            val seed = remaining.removeAt(0)
+            val group = mutableListOf(seed)
+            val matches = remaining.filter { compatible(seed, it) }
+            group += matches
+            remaining.removeAll(matches.toSet())
+            canonical += merge(group)
+        }
+        return ActivityFusionResult(canonical, emptySet())
+    }
+
+    fun compatible(a: RawActivityObservation, b: RawActivityObservation): Boolean {
+        val x = a.activity
+        val y = b.activity
+        if (x.sport != y.sport || x.state != y.state) return false
+        val sameExternal = x.sources.any { sx -> sx.recordId != null && y.sources.any { sy -> sx.recordId == sy.recordId } }
+        if (sameExternal) return true
+        if (abs(x.at - y.at) > START_TOLERANCE) return false
+        val durationsCompatible = when {
+            x.duration == null || y.duration == null -> true
+            else -> abs(x.duration - y.duration) <= maxOf(120L, minOf(x.duration, y.duration) / 5)
+        }
+        val distancesCompatible = when {
+            x.distanceM == null || y.distanceM == null -> true
+            else -> abs(x.distanceM - y.distanceM) <= maxOf(250.0, minOf(x.distanceM, y.distanceM) * 0.08)
+        }
+        return durationsCompatible && distancesCompatible
+    }
+
+    private fun rank(source: Source?): Int = when (source?.origin) {
+        Origin.MEASURED -> 6
+        Origin.IMPORTED -> 5
+        Origin.MANUAL -> 4
+        Origin.ASSISTANT -> 3
+        Origin.CALCULATED -> 2
+        Origin.ESTIMATED -> 1
+        null -> 0
+    }
+
+    private fun source(raw: RawActivityObservation): Source? = raw.activity.sources.maxByOrNull(::rank)
+
+    private fun <T> choose(group: List<RawActivityObservation>, value: (Activity) -> T?): Pair<T?, Source?> =
+        group.mapNotNull { r -> value(r.activity)?.let { Triple(it, source(r), r.id) } }
+            .sortedWith(compareByDescending<Triple<T, Source?, String>> { rank(it.second) }.thenBy { it.third })
+            .firstOrNull()?.let { it.first to it.second } ?: (null to null)
+
+    fun merge(group: List<RawActivityObservation>): Activity {
+        require(group.isNotEmpty() && group.all { compatible(group.first(), it) })
+        val first = group.first().activity
+        val duration = choose(group) { it.duration }
+        val distance = choose(group) { it.distanceM }
+        val rpe = choose(group) { it.rpe }
+        val carried = choose(group) { it.carriedKg }
+        val notes = choose(group) { it.notes }
+        val conflicts = buildMap<String, List<Double>> {
+            val distances = group.mapNotNull { it.activity.distanceM }.distinct()
+            if (distances.size > 1 && distances.max() - distances.min() > maxOf(250.0, distances.min() * 0.08)) put("distanceM", distances)
+            val durations = group.mapNotNull { it.activity.duration?.toDouble() }.distinct()
+            if (durations.size > 1 && durations.max() - durations.min() > maxOf(120.0, durations.min() / 5)) put("duration", durations)
+        }
+        val fields = buildMap {
+            duration.second?.let { put("duration", it) }
+            distance.second?.let { put("distanceM", it) }
+            rpe.second?.let { put("rpe", it) }
+            carried.second?.let { put("carriedKg", it) }
+            notes.second?.let { put("notes", it) }
+        }
+        return first.copy(
+            duration = duration.first,
+            distanceM = distance.first,
+            rpe = rpe.first,
+            carriedKg = carried.first,
+            notes = notes.first,
+            sources = group.flatMap { it.activity.sources }.distinctBy { listOf(it.origin, it.name, it.recordId, it.at) },
+            sets = group.flatMap { it.activity.sets }.distinctBy { it.id },
+            rawObservationIds = group.map { it.id }.toSet(),
+            fieldSources = fields,
+            reviewState = if (conflicts.isEmpty()) ReviewState.VERIFIED else ReviewState.TO_REVIEW,
+            conflicts = conflicts,
+        )
+    }
+}

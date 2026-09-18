@@ -385,6 +385,9 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
                         baselineAt.takeIf { it.isNotBlank() }?.let(::parseDate),
                         notes = old?.notes,
                         lowerIsBetter = lower.toBoolean(),
+                        programId = old?.programId,
+                        inheritProgramPriority = old?.inheritProgramPriority ?: false,
+                        inheritProgramDeadline = old?.inheritProgramDeadline ?: false,
                     )
                 )
             } catch (_: Exception) {

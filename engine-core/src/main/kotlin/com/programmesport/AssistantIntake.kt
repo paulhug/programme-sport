@@ -1,0 +1,78 @@
+package com.programmesport
+
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.UUID
+
+sealed interface AssistantIntent {
+    data class Measurement(val metric: String, val value: Double, val unit: String) : AssistantIntent
+    data class PainReport(val zone: String, val side: String, val intensity: Int?) : AssistantIntent
+    data class PlannedActivity(val sport: String, val at: Long?, val light: Boolean) : AssistantIntent
+    data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?) : AssistantIntent
+}
+
+data class AssistantProposal(
+    val original: String,
+    val intents: List<AssistantIntent>,
+    val issues: List<String>,
+) {
+    val requiresConfirmation: Boolean get() = intents.size > 1 || issues.isNotEmpty()
+}
+
+/** Offline deterministic baseline. A future language layer may propose text, never bypass this review. */
+object AssistantIntake {
+    private val fat = Regex("(?:masse\\s+grasse|graisse)\\s+(?:est\\s+de\\s+|[:=]\\s*)?(\\d+(?:[.,]\\d+)?)\\s*(kg|%)", RegexOption.IGNORE_CASE)
+    private val pain = Regex("(?:douleur|blessure)\\s+(?:à|a|au|dans)\\s+l['’]?([a-zà-ÿ-]+)\\s*(gauche|droite)?", RegexOption.IGNORE_CASE)
+    private val runDistance = Regex("(?:fait|couru|réalisé)\\s+(?:un\\s+)?(\\d+(?:[.,]\\d+)?)\\s*km", RegexOption.IGNORE_CASE)
+    private val rpe = Regex("rpe\\s*(?:de|[:=])?\\s*(\\d+(?:[.,]\\d+)?)", RegexOption.IGNORE_CASE)
+    private val hour = Regex("(?:à|a)\\s*(\\d{1,2})\\s*h(?:\\s*(\\d{1,2}))?", RegexOption.IGNORE_CASE)
+
+    fun parse(text: String, now: Long, zone: ZoneId = ZoneId.systemDefault()): AssistantProposal {
+        require(text.length in 1..4000)
+        val intents = mutableListOf<AssistantIntent>()
+        val issues = mutableListOf<String>()
+        fat.find(text)?.let { m ->
+            val value = m.groupValues[1].replace(',', '.').toDouble()
+            if (value > 0) intents += AssistantIntent.Measurement("body_fat", value, m.groupValues[2])
+        }
+        pain.find(text)?.let { m ->
+            intents += AssistantIntent.PainReport(m.groupValues[1].lowercase(), m.groupValues[2].ifBlank { "unknown" }.lowercase(), null)
+            issues += "Intensité de la douleur à préciser ; aucun diagnostic n’est déduit."
+        }
+        runDistance.find(text)?.let { m ->
+            intents += AssistantIntent.CompletedActivity("run", m.groupValues[1].replace(',', '.').toDouble() * 1000.0,
+                rpe.find(text)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull())
+        }
+        val future = text.contains("je compte", true) || text.contains("prévu", true) || text.contains("vais faire", true)
+        if (future && (text.contains("musculation", true) || text.contains("séance de muscu", true)))
+            intents += AssistantIntent.PlannedActivity("strength", null, text.contains("petite", true) || text.contains("légère", true))
+        if (future && (text.contains("courir", true) || text.contains("course", true))) {
+            val at = hour.find(text)?.let { m ->
+                val local = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone)
+                    .withHour(m.groupValues[1].toInt()).withMinute(m.groupValues[2].ifBlank { "0" }.toInt())
+                    .withSecond(0).withNano(0)
+                local.atZone(zone).toInstant().toEpochMilli()
+            }
+            intents += AssistantIntent.PlannedActivity("run", at, false)
+        }
+        if (intents.isEmpty()) issues += "Aucune donnée structurée suffisamment fiable n’a été reconnue."
+        return AssistantProposal(text, intents.distinct(), issues.distinct())
+    }
+
+    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, id: () -> String = { UUID.randomUUID().toString() }): List<Any> =
+        proposal.intents.map { intent ->
+            when (intent) {
+                is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
+                    Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
+                is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, intent.intensity ?: 0, now,
+                    "Déclaré via assistant", emptySet(), perceivedKind = "douleur/blessure déclarée")
+                is AssistantIntent.PlannedActivity -> Activity(id(), intent.sport, intent.at ?: now, zone.id,
+                    rpe = null, sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now)),
+                    context = if (intent.light) "light" else "normal", state = ActivityState.PLANNED)
+                is AssistantIntent.CompletedActivity -> RawActivityObservation(id(),
+                    Activity(id(), intent.sport, now, zone.id, distanceM = intent.distanceM, rpe = intent.rpe,
+                        sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now))), receivedAt = now)
+            }
+        }
+}

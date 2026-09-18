@@ -1,0 +1,138 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.programmesport.*
+import java.util.UUID
+
+@Composable
+fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit) {
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editing by remember { mutableStateOf<GoalProgram?>(null) }
+    val selected = state.goalPrograms.find { it.id == selectedId }
+    if (editing != null) {
+        GoalProgramForm(editing, { editing = null }) { program ->
+            vm.saveGoalProgram(program, emptyList()) { editing = null; selectedId = program.id }
+        }
+    }
+    if (selected != null) {
+        GoalProgramDetail(vm,state,selected,{selectedId=null},{editing=selected})
+        return
+    }
+    Page("Programmes d’objectifs", "Regroupez plusieurs performances, compétences et capacités sans créer un second moteur.") {
+        Secondary("Retour", dismiss)
+        if (state.goalPrograms.isEmpty()) Empty("Aucun programme. Les objectifs existants restent disponibles et inchangés.")
+        state.goalPrograms.sortedByDescending { it.modified }.forEach { program ->
+            val p=GoalPrograms.progress(program,state.goals)
+            FeatureTile(program.title,"${programStatus(program.status)} · ${p.complete}/${p.total} atteint(s)" +
+                (p.active.takeIf {it>0}?.let {" · $it actif(s)"} ?: "")) {selectedId=program.id}
+        }
+        WideButton("Créer un programme") {
+            val now=System.currentTimeMillis()
+            editing=GoalProgram(UUID.randomUUID().toString(),"",created=now,modified=now)
+        }
+    }
+}
+
+@Composable
+private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,back:()->Unit,edit:()->Unit) {
+    var selected by rememberSaveable(program.id) { mutableStateOf(setOf<String>()) }
+    var batch by rememberSaveable { mutableStateOf(false) }
+    val children=GoalPrograms.children(program,state.goals)
+    Page(program.title,program.description ?: "Objectifs du programme uniquement.") {
+        Secondary("Retour aux programmes", back)
+        Panel {
+            Text(programStatus(program.status),style=MaterialTheme.typography.titleMedium)
+            program.defaultPriority?.let {Empty("Priorité commune : ${ProgrammingPriority.from(it).label}")}
+            program.defaultDeadline?.let {Empty("Échéance commune : ${GoalDates.display(it)}")}
+            Secondary("Modifier le programme",edit)
+        }
+        Panel("Objectifs") {
+            if(children.isEmpty()) Empty("Aucun objectif rattaché.")
+            children.forEach { goal ->
+                val resolved=GoalPrograms.resolve(program,goal)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Checkbox(goal.id in selected,{checked -> selected=if(checked) selected+goal.id else selected-goal.id})
+                    Column(Modifier.weight(1f)) {
+                        Text(goal.name,style=MaterialTheme.typography.titleSmall)
+                        Empty("${goalLabel(goal.status)} · ${ProgrammingPriority.from(resolved.priority).label}"+
+                            (resolved.deadline?.let {" · ${GoalDates.display(it)}"} ?: "")+
+                            (if(resolved.priorityInherited || resolved.deadlineInherited) " · héritage actif" else " · exception"))
+                    }
+                }
+            }
+            if(selected.isNotEmpty()) Secondary("Modifier ${selected.size} objectif(s)") {batch=true}
+        }
+        val available=state.goals.filter {it.programId==null}
+        if(available.isNotEmpty()) Panel("Objectifs non classés") {
+            available.forEach {goal -> Secondary("Ajouter · ${goal.name}") {
+                vm.saveGoalProgram(program,listOf(GoalPrograms.attach(program,goal,System.currentTimeMillis())))
+            }}
+        }
+    }
+    if(batch) GoalBatchDialog(program,children,selected,{batch=false}) {changed ->
+        vm.saveGoalProgram(program,changed) {batch=false;selected=emptySet()}
+    }
+}
+
+@Composable
+private fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<String>,dismiss:()->Unit,save:(List<Goal>)->Unit) {
+    var priority by rememberSaveable {mutableStateOf("")}
+    var deadline by rememberSaveable {mutableStateOf("")}
+    var editPriority by rememberSaveable {mutableStateOf(false)}
+    var editDeadline by rememberSaveable {mutableStateOf(false)}
+    var error by remember {mutableStateOf(false)}
+    FormDialog("Modification groupée",dismiss) {
+        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editPriority,{editPriority=it});Text("Modifier la priorité")}
+        Choose("Priorité",priority,linkedMapOf("0.5" to "FAIBLE","1.0" to "MOYENNE","1.5" to "HAUTE")){priority=it;editPriority=true}
+        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(editDeadline,{editDeadline=it});Text("Modifier l’échéance")}
+        Field("Échéance",deadline,{deadline=it;editDeadline=true},"JJ/MM/AAAA · vide pour supprimer")
+        Empty("Les objectifs sélectionnés deviennent des exceptions individuelles ; les autres conservent leur héritage.")
+        if(error) Text("Choisissez au moins une modification valide.",color=MaterialTheme.colorScheme.error)
+        WideButton("Appliquer à ${selected.size} objectif(s)") {
+            try {
+                require(editPriority || editDeadline)
+                save(GoalPrograms.bulkEdit(goals,selected,System.currentTimeMillis(),priority.toDoubleOrNull(),GoalDates.parse(deadline),editPriority,editDeadline))
+            } catch(_:Exception) {error=true}
+        }
+    }
+}
+
+@Composable
+private fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram)->Unit) {
+    var title by rememberSaveable {mutableStateOf(old?.title ?: "")}
+    var description by rememberSaveable {mutableStateOf(old?.description ?: "")}
+    var status by rememberSaveable {mutableStateOf(old?.status?.name ?: GoalProgramStatus.ACTIVE.name)}
+    var priority by rememberSaveable {mutableStateOf(old?.defaultPriority?.toString() ?: "")}
+    var deadline by rememberSaveable {mutableStateOf(old?.defaultDeadline?.let(GoalDates::display) ?: "")}
+    var error by remember {mutableStateOf(false)}
+    FormDialog(if(old?.title.isNullOrBlank()) "Nouveau programme" else "Modifier le programme",dismiss) {
+        Field("Titre",title,{title=it})
+        Field("Description facultative",description,{description=it})
+        Choose("État",status,GoalProgramStatus.entries.associate {it.name to programStatus(it)}) {status=it}
+        Choose("Priorité commune facultative",priority,linkedMapOf("" to "Aucune","0.5" to "FAIBLE","1.0" to "MOYENNE","1.5" to "HAUTE")){priority=it}
+        Field("Échéance commune facultative",deadline,{deadline=it},"JJ/MM/AAAA")
+        Empty("Ces valeurs servent de défaut. Chaque objectif peut conserver une exception.")
+        if(error) Text("Vérifiez le titre, la priorité et l’échéance.",color=MaterialTheme.colorScheme.error)
+        WideButton("Enregistrer") {
+            try {
+                val now=System.currentTimeMillis()
+                val p=(old ?: GoalProgram(UUID.randomUUID().toString(),title,created=now,modified=now)).copy(
+                    title=title.trim(),description=description.trim().ifBlank {null},status=GoalProgramStatus.valueOf(status),
+                    defaultPriority=priority.toDoubleOrNull(),defaultDeadline=GoalDates.parse(deadline),modified=now)
+                require(GoalPrograms.valid(p));save(p)
+            } catch(_:Exception) {error=true}
+        }
+    }
+}
+
+private fun programStatus(status:GoalProgramStatus)=when(status) {
+    GoalProgramStatus.ACTIVE -> "Actif"
+    GoalProgramStatus.PAUSED -> "En pause"
+    GoalProgramStatus.COMPLETE -> "Terminé"
+    GoalProgramStatus.ARCHIVED -> "Archivé"
+}

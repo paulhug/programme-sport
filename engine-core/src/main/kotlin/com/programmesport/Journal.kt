@@ -7,8 +7,10 @@ object Journal {
     val kinds =
         setOf(
             "activity",
+            "raw_activity",
             "observation",
             "goal",
+            "goal_program",
             "pain",
             "equipment",
             "settings",
@@ -90,6 +92,10 @@ object Journal {
                                     a.sets.map { it.id }.distinct().size == a.sets.size
                             )
                         }
+                        "raw_activity" -> {
+                            val raw = Codec.json.decodeFromString<RawActivityObservation>(e.payload)
+                            require(raw.id == e.entity && raw.activity.id.isNotBlank() && raw.receivedAt >= 0)
+                        }
                         "observation" -> {
                             val o = Codec.json.decodeFromString<Observation>(e.payload)
                             ZoneId.of(o.zone)
@@ -108,6 +114,10 @@ object Journal {
                                     (g.exerciseTarget == null || g.unit == g.exerciseTarget!!.measure.unit) &&
                                     g.exerciseTarget?.acceptsTarget(g.target) != false
                             )
+                        }
+                        "goal_program" -> {
+                            val program = Codec.json.decodeFromString<GoalProgram>(e.payload)
+                            require(program.id == e.entity && GoalPrograms.valid(program))
                         }
                         "pain" -> {
                             val p = Codec.json.decodeFromString<Pain>(e.payload)

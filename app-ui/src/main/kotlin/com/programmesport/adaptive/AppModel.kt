@@ -45,9 +45,13 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 
     val activities = values<Activity>("activity")
 
+    val rawActivities = values<RawActivityObservation>("raw_activity")
+
     val observations = values<Observation>("observation")
 
     val goals = values<Goal>("goal")
+
+    val goalPrograms = values<GoalProgram>("goal_program")
 
     val pain = values<Pain>("pain")
 
@@ -71,7 +75,7 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 
     fun input(pack: Pack) =
         Input(
-            activities,
+            activities.filter { it.state == ActivityState.COMPLETED },
             goals,
             pain,
             pack.equipment.map { e -> equipment.find { it.id == e.id } ?: e },
@@ -139,6 +143,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun confirmGoalDrafts(goals: List<Goal>, done: () -> Unit) = run {
         repo.createGoals(goals)
         message.value="${goals.size} objectif(s) enregistré(s) après confirmation"
+        done()
+    }
+
+    fun saveGoalProgram(program: GoalProgram, goals: List<Goal>, done: () -> Unit = {}) = run {
+        repo.saveGoalProgram(program, goals)
+        message.value = "Programme d’objectifs enregistré"
         done()
     }
 

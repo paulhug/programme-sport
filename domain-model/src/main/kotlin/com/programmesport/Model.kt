@@ -19,9 +19,12 @@ object Versions {
 
 @Serializable
 enum class Origin {
+    MEASURED,
     MANUAL,
+    ASSISTANT,
     IMPORTED,
     ESTIMATED,
+    CALCULATED,
 }
 
 @Serializable
@@ -395,6 +398,27 @@ data class Activity(
     val context: String = "normal",
     val notes: String? = null,
     val targets: List<Step> = emptyList(),
+    val state: ActivityState = ActivityState.COMPLETED,
+    val fieldSources: Map<String, Source> = emptyMap(),
+    val rawObservationIds: Set<String> = emptySet(),
+    val reviewState: ReviewState = ReviewState.VERIFIED,
+    val conflicts: Map<String, List<Double>> = emptyMap(),
+)
+
+@Serializable
+enum class ActivityState { PLANNED, COMPLETED, CANCELLED }
+
+@Serializable
+enum class ReviewState { VERIFIED, TO_REVIEW }
+
+@Serializable
+data class RawActivityObservation(
+    val id: String,
+    val activity: Activity,
+    val device: String? = null,
+    val application: String? = null,
+    val relay: String? = null,
+    val receivedAt: Long,
 )
 
 @Serializable
@@ -420,6 +444,21 @@ enum class GoalStatus {
 }
 
 @Serializable
+enum class GoalProgramStatus { ACTIVE, PAUSED, COMPLETE, ARCHIVED }
+
+@Serializable
+data class GoalProgram(
+    val id: String,
+    val title: String,
+    val description: String? = null,
+    val status: GoalProgramStatus = GoalProgramStatus.ACTIVE,
+    val defaultPriority: Double? = null,
+    val defaultDeadline: Long? = null,
+    val created: Long,
+    val modified: Long,
+)
+
+@Serializable
 data class Goal(
     val id: String,
     val name: String,
@@ -437,6 +476,9 @@ data class Goal(
     val notes: String? = null,
     val exerciseTarget: ExerciseGoalSpec? = null,
     val lowerIsBetter: Boolean? = null,
+    val programId: String? = null,
+    val inheritProgramPriority: Boolean = false,
+    val inheritProgramDeadline: Boolean = false,
 )
 
 @Serializable

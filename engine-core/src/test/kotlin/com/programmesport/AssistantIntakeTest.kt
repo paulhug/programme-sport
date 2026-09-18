@@ -1,0 +1,33 @@
+package com.programmesport
+
+import java.time.ZoneId
+import org.junit.Assert.*
+import org.junit.Test
+
+class AssistantIntakeTest {
+    private val now=1_800_000_000_000L
+
+    @Test fun `one sentence yields separate reviewed intentions`() {
+        val p=AssistantIntake.parse("Je me suis pesé, ma masse grasse est de 20 kg, j’ai une douleur à l’épaule gauche, je vais faire une petite séance de musculation et je compte courir à 18 h.",now,ZoneId.of("Europe/Paris"))
+        assertEquals(4,p.intents.size)
+        assertTrue(p.requiresConfirmation)
+        assertTrue(p.intents.any {it is AssistantIntent.Measurement})
+        assertTrue(p.intents.count {it is AssistantIntent.PlannedActivity}==2)
+        assertTrue(p.issues.single().contains("aucun diagnostic"))
+    }
+
+    @Test fun `planned activities remain planned and assistant provenance is explicit`() {
+        val p=AssistantIntake.parse("Je compte courir à 18 h",now,ZoneId.of("UTC"))
+        val activity=AssistantIntake.materialize(p,now,ZoneId.of("UTC")){"id"}.single() as Activity
+        assertEquals(ActivityState.PLANNED,activity.state)
+        assertEquals(Origin.ASSISTANT,activity.sources.single().origin)
+    }
+
+    @Test fun `completed run declaration is raw evidence for later reconciliation`() {
+        val p=AssistantIntake.parse("Aujourd’hui j’ai fait un 5 km, RPE 9",now,ZoneId.of("UTC"))
+        val raw=AssistantIntake.materialize(p,now,ZoneId.of("UTC")){"id"}.single() as RawActivityObservation
+        assertEquals(5000.0,raw.activity.distanceM!!,0.0)
+        assertEquals(9.0,raw.activity.rpe!!,0.0)
+        assertEquals(Origin.ASSISTANT,raw.activity.sources.single().origin)
+    }
+}

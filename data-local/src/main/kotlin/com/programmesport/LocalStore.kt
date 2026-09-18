@@ -337,6 +337,17 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** Program and child edits are one journal transaction; partial bulk edits are impossible. */
+    suspend fun saveGoalProgram(program: GoalProgram, goals: List<Goal>) = mutex.withLock {
+        require(GoalPrograms.valid(program))
+        require(goals.map { it.id }.distinct().size == goals.size)
+        require(goals.all { it.programId == null || it.programId == program.id })
+        db.withTransaction {
+            append("goal_program", program.id, Codec.json.encodeToString(program), program.modified)
+            goals.forEach { append("goal", it.id, Codec.json.encodeToString(it), it.modified) }
+        }
+    }
+
     /** Merge just the Coach fields into the latest preferences inside the same transaction. */
     suspend fun updateCoach(transform: (Settings) -> Settings) = mutex.withLock {
         db.withTransaction {
