@@ -32,7 +32,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit) {
             Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
             conflicts.forEach {activity ->
                 Text("${if(activity.sport=="run") "Course" else activity.sport} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
-                activity.conflicts.forEach {field,values ->
+                for((field,values) in activity.conflicts) {
                     Empty(if(field=="distanceM") "Distances incompatibles" else "Durées incompatibles")
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         values.forEach {value ->
