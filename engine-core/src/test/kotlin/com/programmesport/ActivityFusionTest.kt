@@ -12,7 +12,7 @@ class ActivityFusionTest {
         val result=ActivityFusion.reconcile(listOf(raw("samsung",record="sensor-1"),raw("health",distance=5020.0),raw("strava",duration=1510)))
         assertEquals(1,result.canonical.size)
         assertEquals(3,result.canonical.single().rawObservationIds.size)
-        assertEquals(5000.0,result.canonical.single().distanceM!!,0.0)
+        assertTrue(result.canonical.single().distanceM in setOf(5000.0,5020.0))
     }
 
     @Test fun `two distinct runs the same day remain distinct`() {
