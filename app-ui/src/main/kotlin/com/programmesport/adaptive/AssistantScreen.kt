@@ -11,6 +11,7 @@ import com.programmesport.*
 @Composable
 fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit) {
     var text by rememberSaveable {mutableStateOf("")}
+    var completing by remember {mutableStateOf<Activity?>(null)}
     var proposal by remember {mutableStateOf<AssistantProposal?>(null)}
     Page("Assistant sportif","Une voie d’entrée vers les mêmes données canoniques ; aucune activité prévue n’est comptée comme réalisée.") {
         Secondary("Retour",dismiss)
@@ -51,9 +52,14 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit) {
                 Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({vm.saveActivity(activity.copy(state=ActivityState.CANCELLED))},Modifier.weight(1f)){Text("Annuler")}
-                    Button({vm.saveActivity(activity.copy(state=ActivityState.COMPLETED))},Modifier.weight(1f)){Text("Réalisée")}
+                    Button({completing=activity.copy(state=ActivityState.COMPLETED,at=System.currentTimeMillis())},Modifier.weight(1f)){Text("Réalisée")}
                 }
             }
+        }
+    }
+    completing?.let {activity ->
+        ActivityForm(activity,state.activities,{completing=null}) {confirmed ->
+            vm.saveActivity(confirmed) {completing=null}
         }
     }
     proposal?.let {p -> AssistantReviewDialog(p,{proposal=null}) {

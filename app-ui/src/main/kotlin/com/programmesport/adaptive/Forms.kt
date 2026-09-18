@@ -202,6 +202,11 @@ fun ActivityForm(
                         context,
                         note.takeIf { it.isNotBlank() },
                         old?.targets ?: emptyList(),
+                        state = old?.state ?: ActivityState.COMPLETED,
+                        rawObservationIds = old?.rawObservationIds ?: emptySet(),
+                        fieldSources = old?.fieldSources ?: emptyMap(),
+                        reviewState = old?.reviewState ?: ReviewState.VERIFIED,
+                        conflicts = old?.conflicts ?: emptyMap(),
                     )
                 if (Deduplication.candidates(a, history).isNotEmpty()) candidate = a else save(a)
             } catch (e: Exception) {

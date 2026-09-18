@@ -52,15 +52,15 @@ Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_
 
 ## Prochain point de reprise exact
 
-### Revue du candidat 0.31 — validation encore ouverte
+### Revue du candidat 0.31
 
-Le contrôle du cycle n°20 (`35403392530`) a échoué initialement sur un délai du parcours `RunningProgramsJourneyTest` en API 34 ; un second passage a été lancé. Les tests santé auparavant en échec passent dans cette première exécution. Ne pas présenter ce résultat comme un gate réussi.
+Branche de reprise : `cycle/programmes-assistant-canonique`. La bêta stable précédente reste `v0.30.0-beta`. Ne pas remplacer les corrections du candidat par le checkpoint stable.
 
-La revue suivante corrige la transmission des priorités et échéances héritées vers `Snapshot.input`, sans modifier les valeurs historiques des objectifs. Une priorité modifiée par l’Assistant désactive désormais l’héritage individuel. Assertion d’intégration ajoutée. Ces changements nécessitent un nouveau gate après synchronisation ; le passage déjà lancé ne les valide pas. Les 26 tests Python ont été rejoués avec succès et le contrôle d’index ne signale aucun secret.
+Revue appliquée : transmission de la priorité/échéance héritées au moteur, exceptions conservées dans les quatre formulaires, activités prévues/annulées exclues de la progression, provenance par champ et conflits conservés lors des fusions successives, réalisation prévue confirmée dans le formulaire avec date réelle, conservation de la lignée lors des corrections manuelles. L’Assistant exige une intensité explicite avant de créer une douleur et utilise la même interruption des séances/tests que le formulaire. Une heure invalide reste à corriger et « demain » conserve le jour attendu.
 
-Avant livraison : valider le dernier commit complet, poursuivre la revue des activités prévues dans les écrans de progression et de la provenance lors des fusions successives, construire et contrôler l’APK signé, puis seulement publier la Release. Aucun APK 0.31 n’est déclaré livré.
+Le gate n°20 a échoué sur des parcours UI intermittents (RunningPrograms puis Coach/RunningBenchmark lors du second passage). Les assertions restent actives ; journalisation complète des exceptions ajoutée pour diagnostiquer une éventuelle récidive. Gates n°21/22 lancés pendant la revue : ils ne couvrent pas les derniers changements. Exiger un gate complet sur le commit final avant construction signée et publication.
 
-**GitHub est la source de vérité technique. Reprendre depuis le commit exact résolu par `git rev-parse 'v0.30.0-beta^{commit}'`, jamais depuis un commit seulement choisi parce qu'il est récent.** La Release correspondante contient l'APK Preview signé et son fichier SHA-256.
+26 tests Python réussis ; audit local de l’historique : 1433 couples chemin/blob, aucune détection. Ces contrôles ne remplacent pas les tests Android ni les essais physiques.
 
 Après la bêta : poursuivre uniquement les exigences encore ouvertes, notamment essais sur gros historiques/appareil, intégrations réellement accessibles et pack distant signé. Google/Samsung Calendar reste reporté. Aucune promesse Strava/Samsung sans accès réel. Les futures bêtas restent cumulatives et substantielles ; les tests exécutés restent toujours séparés des essais physiques ouverts.
 
