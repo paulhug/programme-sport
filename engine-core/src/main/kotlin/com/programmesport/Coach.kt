@@ -29,6 +29,11 @@ data class CoachTrajectory(
 object Coach {
     private const val DAY = 86400000L
     fun active(goal: Goal) = goal.status in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN)
+    /** A null selection preserves old journals: every active goal participates. */
+    fun focusedGoals(input: Input): List<Goal> {
+        val selected = input.settings.coachGoalIds
+        return input.goals.filter(::active).filter { selected == null || it.id in selected }.sortedBy { it.id }
+    }
     fun mainQualities(pack: Pack, plan: Plan): Set<String> = plan.steps
         .filter { it.block == Block.MAIN }.flatMap { step -> pack.exercises.find { it.id == step.exercise }?.transfers?.keys.orEmpty() }.toSet()
     fun serves(pack: Pack, plan: Plan, goal: Goal): Boolean {
@@ -51,7 +56,7 @@ object Coach {
         val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
         val engine = Engine(pack, clock)
         val rec = engine.recommend(input)
-        val goals = input.goals.filter(::active).sortedBy { it.id }
+        val goals = focusedGoals(input)
         val notices = mutableListOf<String>()
         if (input.live || input.declined || input.pain.any { it.redFlag && it.status != "resolved" && (it.until == null || it.until!! > now) })
             return CoachTrajectory(emptyList(), emptyList(), rec.qualities, rec.excluded, listOf(rec.message), emptyList())

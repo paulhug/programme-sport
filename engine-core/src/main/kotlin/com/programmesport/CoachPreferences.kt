@@ -4,7 +4,9 @@ package com.programmesport
 object CoachPreferences {
     fun valid(s: Settings): Boolean {
         val choices = listOfNotNull(s.coachPreferredPlan, s.coachPreferredQuality)
+        val goalIds = s.coachGoalIds
         return (s.coachMaxMinutes == null || s.coachMaxMinutes in 5..360) &&
+            (goalIds == null || (goalIds.size <= 100 && goalIds.all { it.isNotBlank() && it.length <= 200 })) &&
             choices.size <= 1 && choices.all { it.isNotBlank() && it.length <= 200 } &&
             ((choices.isEmpty() && s.coachPreferenceAt == null) ||
                 (choices.size == 1 && s.coachPreferenceAt != null && s.coachPreferenceAt in 0..253402300799999L))

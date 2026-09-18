@@ -25,6 +25,28 @@ class CoachExtensionTest {
         assertEquals(report,build(i.copy(goals=i.goals.reversed())))
         assertEquals(report,Coach.build(pack,i,emptyList(),now+1000))
     }
+    @Test fun ExplicitSelectionKeepsSeveralExerciseAndQualityGoalsInOneTrajectory() {
+        val pull=goal("pull","pull").copy(metric="exercise_pullup_reps",unit="répétitions",exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS),target=15.0)
+        val grip=goal("grip","grip")
+        val run=goal("run","run")
+        val all=input(listOf(pull,grip,run))
+        val selected=all.copy(settings=all.settings.copy(coachGoalIds=setOf(pull.id,grip.id)))
+        assertEquals(listOf(grip.id,pull.id),Coach.focusedGoals(selected).map {it.id})
+        val report=build(selected)
+        assertTrue(report.sessions.flatMap {it.goals}.map {it.id}.all {it in setOf(pull.id,grip.id)})
+        assertTrue(report.relationships.any {it.startsWith("grip + pull")})
+        assertFalse(report.relationships.any {it.contains("run")})
+        assertEquals(all.goals,selected.goals)
+    }
+    @Test fun LegacyNullSelectionUsesAllActiveGoalsAndExplicitEmptySelectionInventsNone() {
+        val active=goal("active","grip")
+        val paused=goal("paused","mobility").copy(status=GoalStatus.PAUSED)
+        val legacy=input(listOf(active,paused))
+        assertEquals(listOf(active),Coach.focusedGoals(legacy))
+        val none=legacy.copy(settings=legacy.settings.copy(coachGoalIds=emptySet()))
+        assertTrue(Coach.focusedGoals(none).isEmpty())
+        assertTrue(build(none).sessions.all {it.goals.isEmpty()})
+    }
     @Test fun PriorityIsIndependentFromIntensityAndNeverOverridesRestrictions() {
         val i=input(listOf(goal("mobility","mobility")))
         val r=build(i)
@@ -88,6 +110,14 @@ class CoachExtensionTest {
         assertNull(structured.baseline)
         assertFalse(ExerciseGoalSpec("pushup",GoalMeasure.REPS,windowSeconds=-1).valid())
         assertFalse(ExerciseGoalSpec("bench",GoalMeasure.LOAD).valid())
+    }
+    @Test fun OldSettingsDecodeWithAllGoalsSelectedAndMalformedSelectionsAreRejected() {
+        val old="""{"theme":"system","keepScreen":true,"haptics":true,"availability":{},"windows":["15:00","23:00"]}"""
+        assertNull(Codec.json.decodeFromString<Settings>(old).coachGoalIds)
+        fun valid(ids:Set<String>?)=CoachPreferences.valid(Settings(coachGoalIds=ids))
+        assertTrue(valid(setOf("pull","grip")));assertTrue(valid(emptySet()))
+        assertFalse(valid(setOf(" ")));assertFalse(valid(setOf("x".repeat(201))))
+        assertFalse(valid((0..100).map {"g$it"}.toSet()))
     }
     @Test fun InvalidStructuredGoalAndDeferredDecisionCannotEnterABackup() {
         val g=goal("structured","pull").copy(metric="exercise_pullup_reps",unit="répétitions",exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS),target=15.0)

@@ -103,6 +103,22 @@ class CoachCycleJourneyTest {
         compose.onNodeWithText("Fermer").assertIsDisplayed()
         compose.onNodeWithText("Fermer").performClick()
     }
+    @Test fun SeveralExerciseAndQualityGoalsCanBeSelectedTogetherAndPersist() {
+        setup();val model=vm();val now=System.currentTimeMillis()
+        val pull=Goal("pull","Tractions","pull","exercise_pullup_reps",15.0,"répétitions",1.5,null,GoalStatus.ACTIVE,now,now,exerciseTarget=ExerciseGoalSpec("pullup",GoalMeasure.REPS))
+        val grip=Goal("grip","Grip durable","grip","general_grip",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
+        runBlocking {model.repo.createGoals(listOf(pull,grip))}
+        settled {model.state.value.goals.size==2}
+        compose.onNodeWithText("Exercice · Tractions").performScrollTo().assertExists().performClick()
+        settled {model.state.value.settings.coachGoalIds==setOf("grip")}
+        compose.onNodeWithText("Exercice · Tractions").performClick()
+        settled {model.state.value.settings.coachGoalIds==setOf("pull","grip")}
+        compose.activityRule.scenario.recreate()
+        settled {vm().state.value.settings.coachGoalIds==setOf("pull","grip")}
+        val report=Coach.build(vm().pack,vm().state.value.input(vm().pack),emptyList(),System.currentTimeMillis())
+        assertEquals(setOf("pull","grip"),Coach.focusedGoals(vm().state.value.input(vm().pack)).map {it.id}.toSet())
+        assertTrue(report.relationships.any {it.contains("Tractions") && it.contains("Grip durable")})
+    }
     @Test fun AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap() {
         setup();val model=vm();val now=System.currentTimeMillis();val day=86400000L
         runBlocking {

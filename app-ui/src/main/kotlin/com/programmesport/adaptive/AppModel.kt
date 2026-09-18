@@ -147,6 +147,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value="Budget de temps enregistré"
     }
 
+    fun coachGoals(goalIds: Set<String>) = run {
+        require(goalIds.size <= 100 && goalIds.all { id -> id.isNotBlank() && id.length <= 200 })
+        repo.updateCoach { it.copy(coachGoalIds=goalIds) }
+        message.value=if(goalIds.isEmpty()) "Aucun objectif ciblé ; le Coach conserve seulement l’entretien compatible" else
+            "${goalIds.size} objectif(s) suivis ensemble par le Coach"
+    }
+
     fun coachPreference(plan: String?=null, quality: String?=null) = run {
         require(plan==null || quality==null)
         require(quality==null || pack.qualities.any {it.id==quality})

@@ -6,7 +6,7 @@ data class GoalRevision(val recorded: Long, val goal: Goal, val changes: List<St
 object CoachInsights {
     fun needs(pack:Pack,input:Input,trajectory:CoachTrajectory,now:Long):List<CoachQualityNeed> = pack.qualities.map { q ->
         val state=trajectory.qualities.getValue(q.id)
-        val goals=input.goals.filter { Coach.active(it) && (it.quality==q.id || it.exerciseTarget?.let {s->q.id in pack.exercises.find {it.id==s.exercise}?.transfers.orEmpty()}==true) }
+        val goals=Coach.focusedGoals(input).filter { it.quality==q.id || it.exerciseTarget?.let {s->q.id in pack.exercises.find {it.id==s.exercise}?.transfers.orEmpty()}==true }
         val blocked=state.hardAt?.let { now-it < q.hardHours*3600000 }==true || state.fatigue >= pack.policy.maxFatigue
         CoachQualityNeed(q,state,goals.map {it.name},when {
             blocked -> "Récupération prioritaire selon le modèle"

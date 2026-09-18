@@ -34,6 +34,10 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     val input=remember(state.entries) { state.input(vm.pack) }
     val calculation=computed(state.entries,withoutEquipment,tick/60000) { Coach.build(vm.pack,input,state.tests,tick,withoutEquipment) }
     val report=calculation.value
+    val activeGoals=remember(state.goals) {state.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
+    val focusedGoalIds=remember(activeGoals,input.settings.coachGoalIds) {
+        input.settings.coachGoalIds ?: activeGoals.map {it.id}.toSet()
+    }
     val matchingGoals=remember(state.goals,search,statusFilter,sort) {
         val filtered=state.goals.filter { (statusFilter=="all" || it.status.name==statusFilter) && it.name.contains(search.trim(),ignoreCase=true) }
         if(sort=="deadline") filtered.sortedWith(compareBy<Goal> {it.deadline ?: Long.MAX_VALUE}.thenBy {it.name}.thenBy {it.id})
@@ -49,6 +53,22 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         Choose("Vue du Coach",section,linkedMapOf("trajectory" to "Trajectoire actuelle","goals" to "Tous mes objectifs","analysis" to "Analyse et progression","needs" to "Besoins par qualité")) { section=it }
         when(section) {
             "trajectory" -> {
+                Panel("Objectifs suivis ensemble") {
+                    if(activeGoals.isEmpty()) Empty("Aucun objectif actif. Le Coach peut seulement proposer un entretien compatible avec les données disponibles.")
+                    activeGoals.forEach { goal ->
+                        val kind=when {
+                            goal.exerciseTarget!=null -> "Exercice"
+                            goal.quality=="run" -> "Course"
+                            else -> "Qualité"
+                        }
+                        FilterChip(
+                            selected=goal.id in focusedGoalIds,
+                            onClick={vm.coachGoals(if(goal.id in focusedGoalIds) focusedGoalIds-goal.id else focusedGoalIds+goal.id)},
+                            label={Text("$kind · ${goal.name}")},
+                        )
+                    }
+                    Empty("Vous pouvez sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")
+                }
                 Text("Prochains entraînements",style=MaterialTheme.typography.titleLarge)
                 Empty("L’ordre est glissant. Les étapes suivantes dépendent du réalisé et de la récupération ; aucune semaine fixe ni séance à rattraper.")
                 Secondary(if(withoutEquipment) "Rétablir mon matériel habituel" else "Sans matériel / ailleurs") { withoutEquipment=!withoutEquipment }

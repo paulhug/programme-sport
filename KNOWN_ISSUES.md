@@ -2,6 +2,8 @@
 
 Dernière bêta utilisateur reconnue : **0.29.0/code38**. **0.29.1/code39** est un checkpoint interne de maintenance validé automatiquement, sans nouvelle recette téléphone ni déclaration de V1 complète (`release_go=false`).
 
+- Le défaut 0.29 empêchant une sélection explicite de plusieurs objectifs dans le Coach est corrigé sur la branche du cycle après 0.29 ; il n'est pas encore distribué dans une bêta utilisateur.
+
 - Couverture normative/périodisation encore incomplète : prochain lot après mise en place de GitHub.
 - Grammaire locale des objectifs restreinte ; durée estimée hors transitions ; limites d'affichage à 100 révisions et 20 contributions ; pagination exhaustive et mémoire sur gros historiques à compléter.
 - Fatigue anatomique et asymétries non terminées. Les indices logiciels ne constituent pas des mesures physiologiques.

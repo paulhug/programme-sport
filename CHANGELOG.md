@@ -1,5 +1,9 @@
 # Changements
 
+## Cycle après 0.29 — lot 1 interne, sans bêta
+
+Correction de la sélection du Coach multisport : plusieurs objectifs actifs peuvent être suivis ensemble, y compris un objectif d'exercice et une qualité telle que traction + grip. La sélection persiste localement sans supprimer, suspendre ou fusionner les faits des objectifs écartés. Compatibilité des anciens journaux conservée sans migration Room. Tests moteur et parcours Compose ciblés réussis ; aucun nouvel APK, essai téléphone ou changement de version. Voir `docs/CYCLE-APRES-0.29.md`.
+
 ## 2026-09-18 — GitHub synchronisé
 
 Dépôt privé `paulhug/programme-sport`, `main`, import non destructif des quatre commits et quatre tags locaux. Releases 0.28.0, 0.29.0 et checkpoint interne 0.29.1 créées avec APK originaux ; assets téléchargés et SHA-256 vérifiés. Audit complet de l'historique et 26 tests Python rejoués sur GitHub. Tag stable du workflow : `checkpoint-github-2026-09-18`. Aucun nouveau lot applicatif.
