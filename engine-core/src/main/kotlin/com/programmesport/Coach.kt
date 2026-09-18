@@ -25,6 +25,7 @@ data class CoachTrajectory(
     val notices: List<String>,
     val relationships: List<String>,
     val periodization: List<GoalPeriodization> = emptyList(),
+    val arbitrations: List<GoalArbitration> = emptyList(),
 )
 
 object Coach {
@@ -164,6 +165,9 @@ object Coach {
                 else -> "besoins distincts, alternance dans une seule trajectoire."
             }
         } }
-        return CoachTrajectory(horizon,pool,rec.qualities,rec.excluded,notices.distinct(),relations,periodization)
+        val arbitrations=periodization.take(30).flatMapIndexed {index,a -> periodization.take(30).drop(index+1).map {b ->
+            CoachPeriodization.arbitrate(a,b,pool.any {serves(pack,it,a.goal) && serves(pack,it,b.goal)})
+        }}
+        return CoachTrajectory(horizon,pool,rec.qualities,rec.excluded,notices.distinct(),relations,periodization,arbitrations)
     }
 }

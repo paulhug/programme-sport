@@ -60,6 +60,30 @@ class CoachExtensionTest {
         assertTrue(report.sessions.filter {soon in it.goals}.none {it.plan.steps.any {s->s.hard}})
         assertEquals(listOf(soon,later),i.goals)
     }
+    @Test fun CompetingDeadlinesAreExplainedWithoutMutatingOrPausingEitherGoal() {
+        val urgent=goal("urgent","grip").copy(deadline=now+5*day,priority=1.0)
+        val later=goal("later","mobility").copy(deadline=now+30*day,priority=1.5)
+        val i=input(listOf(urgent,later))
+        val report=build(i)
+        val row=report.arbitrations.single()
+        assertEquals(ArbitrationKind.ORDERED,row.kind)
+        assertEquals(urgent.id,row.leadingGoalId)
+        assertTrue(row.label.contains(urgent.name))
+        assertTrue(row.explanation.contains("reste actif"))
+        assertEquals(listOf(urgent,later),i.goals)
+        assertTrue(i.goals.all {it.status==GoalStatus.ACTIVE})
+    }
+    @Test fun SharedAndEqualGoalsDoNotInventAConflictOrWinner() {
+        val first=goal("five","run").copy(metric="run_5k_seconds",deadline=now+14*day)
+        val second=goal("ten","run").copy(metric="run_10k_seconds",deadline=now+14*day)
+        val shared=build(input(listOf(first,second))).arbitrations.single()
+        assertEquals(ArbitrationKind.SHARED,shared.kind);assertNull(shared.leadingGoalId)
+        val a=CoachPeriodization.review(first.copy(quality="grip"),now)
+        val b=CoachPeriodization.review(second.copy(quality="mobility"),now)
+        val balanced=CoachPeriodization.arbitrate(a,b,false)
+        assertEquals(ArbitrationKind.BALANCED,balanced.kind);assertNull(balanced.leadingGoalId)
+        assertTrue(balanced.explanation.contains("Aucun motif déclaré"))
+    }
     @Test fun LegacyNullSelectionUsesAllActiveGoalsAndExplicitEmptySelectionInventsNone() {
         val active=goal("active","grip")
         val paused=goal("paused","mobility").copy(status=GoalStatus.PAUSED)

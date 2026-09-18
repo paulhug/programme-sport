@@ -1,0 +1,46 @@
+name: Validation du cycle Android
+
+on:
+  push:
+    branches:
+      - main
+      - 'lot/**'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - name: Tests JVM et Android, assemblage et Lint
+        run: >-
+          gradle
+          :engine-core:test
+          :connectors:test
+          :app-ui:testDebugUnitTest
+          :app-ui:assembleDebug
+          :app-ui:lintDebug
+          --dependency-verification=strict
+          --no-daemon
+      - name: Contrôles du dépôt
+        run: |
+          python3 tools/check_repository.py --history
+          python3 -m unittest discover -s tools -p 'test_*.py'
