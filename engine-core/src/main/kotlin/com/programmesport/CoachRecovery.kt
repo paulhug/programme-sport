@@ -67,7 +67,7 @@ object CoachRecovery {
         }
         if (RunningGoals.protocol(pack, goal) != null) return activity.sport == "run"
         val quality = goal.quality ?: return false
-        return pack.sports.find { it.id == activity.sport }?.transfers?.get(quality)?.let { it > 0 } == true ||
+        return pack.sports.find { it.id == activity.sport }?.qualities?.get(quality)?.let { it > 0 } == true ||
             activity.sets.any { row -> pack.exercises.find { it.id == row.exercise }?.transfers?.get(quality)?.let { it > 0 } == true }
     }
 }
