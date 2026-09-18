@@ -76,6 +76,8 @@ class AssistantProgramIntegrationTest {
             assertEquals(program,snapshot.goalPrograms.single())
             assertEquals("p",snapshot.goals.single().programId)
             assertEquals(1.5,GoalPrograms.resolve(program,snapshot.goals.single()).priority,0.0)
+            assertEquals(1.5,snapshot.input(ContentPack.load()).goals.single().priority,0.0)
+            assertEquals(1.0,snapshot.goals.single().priority,0.0)
             repo.saveGoalProgram(program.copy(title="Sélection 2027",modified=now+2),emptyList())
             assertEquals(listOf("Sélection 2027","Sélection"),repo.goalProgramHistory("p").map {it.program.title})
         } finally {db.close()}

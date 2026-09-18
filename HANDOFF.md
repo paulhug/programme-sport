@@ -52,6 +52,14 @@ Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_
 
 ## Prochain point de reprise exact
 
+### Revue du candidat 0.31 — validation encore ouverte
+
+Le contrôle du cycle n°20 (`35403392530`) a échoué initialement sur un délai du parcours `RunningProgramsJourneyTest` en API 34 ; un second passage a été lancé. Les tests santé auparavant en échec passent dans cette première exécution. Ne pas présenter ce résultat comme un gate réussi.
+
+La revue suivante corrige la transmission des priorités et échéances héritées vers `Snapshot.input`, sans modifier les valeurs historiques des objectifs. Une priorité modifiée par l’Assistant désactive désormais l’héritage individuel. Assertion d’intégration ajoutée. Ces changements nécessitent un nouveau gate après synchronisation ; le passage déjà lancé ne les valide pas. Les 26 tests Python ont été rejoués avec succès et le contrôle d’index ne signale aucun secret.
+
+Avant livraison : valider le dernier commit complet, poursuivre la revue des activités prévues dans les écrans de progression et de la provenance lors des fusions successives, construire et contrôler l’APK signé, puis seulement publier la Release. Aucun APK 0.31 n’est déclaré livré.
+
 **GitHub est la source de vérité technique. Reprendre depuis le commit exact résolu par `git rev-parse 'v0.30.0-beta^{commit}'`, jamais depuis un commit seulement choisi parce qu'il est récent.** La Release correspondante contient l'APK Preview signé et son fichier SHA-256.
 
 Après la bêta : poursuivre uniquement les exigences encore ouvertes, notamment essais sur gros historiques/appareil, intégrations réellement accessibles et pack distant signé. Google/Samsung Calendar reste reporté. Aucune promesse Strava/Samsung sans accès réel. Les futures bêtas restent cumulatives et substantielles ; les tests exécutés restent toujours séparés des essais physiques ouverts.

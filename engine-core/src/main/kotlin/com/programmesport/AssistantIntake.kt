@@ -104,7 +104,8 @@ object AssistantIntake {
                 is AssistantIntent.GoalStatement -> GoalDrafts.parse(requireNotNull(pack) {"Pack requis pour créer un objectif."},intent.text,now)
                     .singleOrNull()?.goal ?: error("Objectif à préciser dans le formulaire structuré.")
                 is AssistantIntent.GoalUpdate -> matchingGoals(intent.query,goals).single().let {goal ->
-                    goal.copy(status=intent.status ?: goal.status,priority=intent.priority ?: goal.priority,modified=now)
+                    goal.copy(status=intent.status ?: goal.status,priority=intent.priority ?: goal.priority,
+                        inheritProgramPriority=if(intent.priority!=null) false else goal.inheritProgramPriority,modified=now)
                 }
             }
         }

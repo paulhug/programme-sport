@@ -76,7 +76,12 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
     fun input(pack: Pack) =
         Input(
             activities.filter { it.state == ActivityState.COMPLETED },
-            goals,
+            goals.map { goal ->
+                goalPrograms.find { it.id == goal.programId }?.let { program ->
+                    val resolved = GoalPrograms.resolve(program, goal)
+                    goal.copy(priority = resolved.priority, deadline = resolved.deadline)
+                } ?: goal
+            },
             pain,
             pack.equipment.map { e -> equipment.find { it.id == e.id } ?: e },
             settings,
