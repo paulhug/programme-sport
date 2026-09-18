@@ -314,3 +314,15 @@ Les exigences antérieures restent actives ; cette table ne déclare pas la V1 c
 | 10 — Gros historiques | Décodage partagé ; calcul Aujourd’hui/Coach/analyse/détails en arrière-plan ; résultat obsolète rejeté ; validation de restauration hors interface | Snapshot de 3 000 activités ; course entre deux calculs ; refus de sauvegarde invalide sans perte |
 
 Limites explicites : historique d’objectif limité à 100 révisions affichées ; toutes restent dans le journal. Calcul du modèle encore en mémoire, sans garantie chiffrée de latence sur téléphone ni pagination de toute la base. Prévisions conditionnelles, aucune simulation physiologique future. Assistant sans modèle génératif, incapable de comprendre une phrase arbitraire ; les formulaires conservent le périmètre plus large.
+
+## Cycle après 0.29 — couverture des lots 1–2
+
+| Demande | Réalisation et portée | Preuves exécutées |
+| --- | --- | --- |
+| Sélectionner plusieurs objectifs | Ensemble persistant d'objectifs actifs de natures différentes ; compatibilité des anciens journaux ; sélection vide = entretien général | `CoachExtensionTest`, `CoachCycleJourneyTest`, sauvegarde/recréation |
+| Trajectoire commune sans fusion des faits | Le focus affecte la trajectoire et les besoins, jamais l'identité, le statut, l'historique ou les performances des objectifs | Tests moteur et parcours Tractions + Grip durable |
+| Périodiser sans semaine fixe | Phase indépendante par objectif, recalculée depuis l'échéance ; prescriptions complètes existantes seulement | Frontières de phase et échéances multiples dans `CoachExtensionTest` |
+| Protéger l'approche d'une échéance | Dépriorisation à 4–7 jours ; exclusion du travail difficile directement concurrent à 0–3 jours | Tests de classement, filtrage et abstention explicite |
+| Ne pas inventer le résultat | Une échéance passée demande un réexamen et ne clôt jamais l'objectif | Tests de date passée et absence de performance créée |
+
+Gate groupé : 703 tests applicatifs, 26 tests Python, assemblage Debug et Lint réussis ; zéro erreur Lint. Recette Galaxy, signature historique, Play Protect, Health Connect réel, Doze/arrêt forcé et Keystore matériel restent physiquement ouverts.

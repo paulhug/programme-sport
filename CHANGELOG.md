@@ -6,7 +6,9 @@ Correction de la sélection du Coach multisport : plusieurs objectifs actifs peu
 
 ## Cycle après 0.29 — lot 2 interne, sans bêta
 
-Première périodisation conditionnelle de la trajectoire : états indépendants par objectif selon l'échéance, classement spécifique à 8–21 jours, allègement à 4–7 jours et protection contre le travail difficile directement concurrent à 0–3 jours. Dates passées conservées pour réexamen sans réussite inventée. Affichage explicatif dans Coach, aucun calendrier hebdomadaire. Tests moteur et Compose ciblés réussis ; validation groupée du cycle à suivre avant publication de la branche.
+Première périodisation conditionnelle de la trajectoire : états indépendants par objectif selon l'échéance, classement spécifique à 8–21 jours, allègement à 4–7 jours et protection contre le travail difficile directement concurrent à 0–3 jours. Dates passées conservées pour réexamen sans réussite inventée. Affichage explicatif dans Coach, aucun calendrier hebdomadaire.
+
+Validation groupée des lots 1–2 : 703 tests applicatifs réussis (317 moteur, 69 connecteurs, 317 Android/Robolectric), 26 tests Python, assemblage Debug local et Lint réussis en vérification Gradle stricte hors ligne ; zéro erreur et trois avertissements Lint historiques. Les deux intermittences UI étrangères au lot observées sous charge ont réussi ensemble à la reproduction ciblée, puis toute la suite Android a réussi en série. Aucun APK distribué, changement de version, bêta ou recette téléphone.
 
 ## 2026-09-18 — GitHub synchronisé
 

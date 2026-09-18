@@ -8,6 +8,8 @@
 
 **Synchronisation GitHub effectuée : dépôt privé [paulhug/programme-sport](https://github.com/paulhug/programme-sport), branche `main`. Les commits et tags historiques ont été importés sans réécriture ; les trois APK des Releases ont été téléchargés et revérifiés par SHA-256. Le tag stable du workflow est `checkpoint-github-2026-09-18`.**
 
+**Cycle courant validé, non publié en bêta : branche `lot/coach-multi-objectifs-periodisation`, point applicatif `c6f88ed`.** Il contient le focus persistant sur plusieurs objectifs simultanés (`65a66a8`), la première périodisation continue par échéance (`be312cc`) et la stabilisation des parcours de validation. `main` et le tag `checkpoint-github-2026-09-18` restent la base stable distribuable tant que le cycle cumulatif n'est pas fusionné. Ne pas confondre ce point de travail validé avec une nouvelle bêta.
+
 ## Lecture autonome et cahier de référence
 
 Lire dans l'ordre `README.md`, ce fichier, `CHANGELOG.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `docs/GIT-WORKFLOW.md`, `docs/BILAN.md`, `docs/OUTILLAGE-REPRISE-2026-09-18.md`, `docs/COUVERTURE.md` et `docs/ARCHITECTURE.md` (ADR).
@@ -30,7 +32,9 @@ Récupération : `verifier_checkpoint.py` a réussi pour 0.29.0 (1 911 fichiers/
 
 Gate **archivé** de 0.29.1 : **696 tests** réussis (312 moteur, 69 connecteurs, 315 Android/Robolectric), 20 tests Python, 22 contrôles APK, assemblage et Lint réussis (0 erreur, 3 avertissements historiques). OSV au contrôle archivé : 124 coordonnées runtime/134 outillage, aucun avis retourné. Ces résultats décrivent le checkpoint original.
 
-Pour le **lot Git actuel** : 26 tests Python réussis (20 existants et 6 régressions de sécurité Git), audit index/historique et archives documentaires, configuration Gradle `:app-ui:tasks --offline --dependency-verification=strict` réussie sans secrets de signature. Le code Kotlin applicatif, les ressources, schémas, verrous et empreintes Gradle restent identiques au checkpoint interne. Seuls signature, outillage Git/export et documentation changent. Aucun nouveau build APK complet, audit OSV en ligne ni essai physique. Le prochain APK exige un gate complet et ses propres preuves ; ne jamais recycler le digest historique.
+Pour la **mise en place Git historique** : 26 tests Python réussis (20 existants et 6 régressions de sécurité Git), audit index/historique et archives documentaires, configuration Gradle `:app-ui:tasks --offline --dependency-verification=strict` réussie sans secrets de signature. Le code Kotlin applicatif, les ressources, schémas, verrous et empreintes Gradle restaient identiques au checkpoint interne. Seuls signature, outillage Git/export et documentation changeaient. Aucun build APK complet, audit OSV en ligne ni essai physique n'avait alors été exécuté. Ne jamais recycler le digest historique pour une future livraison.
+
+Pour les **lots 1–2 du cycle après 0.29** : 703 tests applicatifs réussis (317 moteur, 69 connecteurs, 317 Android/Robolectric), 26 tests Python, audit de l'index et de l'historique, assemblage Debug local, Lint Debug et inventaire réussis avec dépendances vérifiées strictement hors ligne. Lint : zéro erreur, trois avertissements historiques. Deux intermittences de parcours étrangères au lot, observées dans une exécution concurrente avec rapport Gradle tronqué, ont réussi à la reproduction ciblée ; la suite Android complète a ensuite réussi en série. L'APK Debug n'est pas une bêta, n'utilise pas la signature historique et n'est pas distribué.
 
 **Essais physiques encore ouverts** : Galaxy, Health Connect réel, Doze/arrêt forcé, SQLCipher/Keystore natif et Play Protect de la version courante. Les 11 scénarios natifs 0.21 et retours téléphone antérieurs restent historiques. `release_go=false`, V1 non déclarée complète.
 
@@ -42,9 +46,9 @@ Signature privée : `SPORT_PREVIEW_KEYSTORE`, `SPORT_PREVIEW_STORE_PASSWORD`, `S
 
 ## Prochain point de reprise exact
 
-**GitHub est la source de vérité technique. Mise en place terminée ; arrêt avant le prochain lot fonctionnel conformément à la demande actuelle.**
+**GitHub est la source de vérité technique. Reprendre depuis `lot/coach-multi-objectifs-periodisation` et le point applicatif validé `c6f88ed`, jamais depuis un commit incomplet choisi seulement parce qu'il est le plus récent.** La base stable de `main` reste `checkpoint-github-2026-09-18` jusqu'à fusion validée du cycle.
 
-Au prochain lot autorisé : **priorité 2, couverture normative et périodisation**, en confrontant le cahier V1.9.1 et le complément Coach aux fonctions déjà livrées. Construire la suite conditionnelle jusqu'aux échéances sans semaine fixe ni performances inventées ; conserver prescriptions complètes et traçabilité. La priorité 1 (remédiation de l'outillage) et les dix lots 0.29 sont déjà terminés ; ne pas les refaire.
+Prochain lot : **lot 3, arbitrage explicable entre échéances concurrentes**, en confrontant le cahier V1.9.1 et le complément Coach aux fonctions déjà livrées. Continuer ensuite les lots décrits dans `docs/CYCLE-APRES-0.29.md`, sans semaine fixe, dette de séance ni performances inventées. Regrouper environ dix lots ou davantage avant d'envisager une bêta, et réserver celle-ci à un ensemble substantiel de grosses fonctionnalités à recetter.
 
 Ensuite : fatigue anatomique/asymétries ; intégrations réellement accessibles et pack distant signé ; accessibilité et mémoire/gros historiques. Google/Samsung Calendar reporté. Aucune promesse Strava/Samsung sans accès réel. Bêtas futures cumulatives et substantielles, tests exécutés toujours séparés des essais physiques ouverts.
 

@@ -18,6 +18,16 @@ Les objectifs conservent des phases indépendantes dans la trajectoire commune. 
 
 La vue Coach affiche l'état et sa justification pour chaque objectif. Tests ciblés exécutés sur les frontières de phase, les échéances multiples, la conservation des faits et le parcours Compose. Aucun APK ni recette physique.
 
+## Validation groupée des lots 1–2
+
+- 317 tests moteur, 69 tests connecteurs et 317 tests Android/Robolectric réussis, soit 703 tests applicatifs.
+- 26 tests Python et audit de l'index puis des 1 276 couples chemin/blob atteignables de l'historique réussis, sans secret détecté.
+- Assemblage Debug local, Lint Debug et inventaire Gradle réussis hors ligne avec vérification stricte des dépendances ; zéro erreur Lint, trois avertissements historiques.
+- Les parcours Coach ont été rendus déterministes face au bandeau temporaire « Pas aujourd'hui » et au choix de l'objectif analysé. Deux intermittences UI sans lien avec ces lots, apparues pendant un passage sous charge, ont réussi à la reproduction ciblée ; la suite Android complète a ensuite réussi en série.
+- L'APK Debug sert seulement de preuve d'assemblage locale. Il n'est ni signé avec la clé historique, ni distribué, ni nommé bêta. Aucun essai physique n'est déduit de ces tests.
+
+Point applicatif validé de ce cycle : commit `c6f88ed` sur `lot/coach-multi-objectifs-periodisation`. La version reste 0.29.1/code39 et aucune nouvelle bêta n'est créée.
+
 ## Lots prévus ensuite
 
 3. Arbitrage explicable entre échéances concurrentes.
