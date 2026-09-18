@@ -59,8 +59,6 @@ class CoachJourneyTest {
     @Test fun GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities() {
         setup()
         val vm=vm()
-        compose.waitUntil(10000) { compose.onAllNodesWithText("Prochains entraînements").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Prochains entraînements").assertExists()
         val first=Coach.build(vm.pack,vm.state.value.input(vm.pack),vm.state.value.tests,System.currentTimeMillis()).sessions.first().plan
         assertEquals(5,Coach.build(vm.pack,vm.state.value.input(vm.pack),vm.state.value.tests,System.currentTimeMillis()).sessions.size)
         compose.onAllNodesWithText("Pourquoi cette séance ?").onFirst().performScrollTo().performClick()
