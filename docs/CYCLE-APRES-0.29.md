@@ -28,9 +28,16 @@ La vue Coach affiche l'état et sa justification pour chaque objectif. Tests cib
 
 Point applicatif validé de ce cycle : commit `c6f88ed` sur `lot/coach-multi-objectifs-periodisation`. La version reste 0.29.1/code39 et aucune nouvelle bêta n'est créée.
 
+## Lot 3 — arbitrage explicable entre échéances concurrentes
+
+Le Coach distingue trois situations entre chaque paire d'objectifs sélectionnés : séance commune possible, ordre explicite entre propositions distinctes, ou alternance équilibrée lorsqu'aucun fait déclaré ne permet de départager. L'ordre s'appuie successivement sur la phase de périodisation, la priorité déclarée et la proximité de l'échéance. Il ne met jamais l'autre objectif en pause, ne crée aucune dette et ne déduit ni incompatibilité, ni récupération, ni réussite.
+
+L'interface affiche l'arbitrage et son motif dans la trajectoire. Deux objectifs servis par la même prescription restent suivis séparément. Les cas d'échéance plus proche, séance partagée et égalité sans gagnant sont couverts par des tests déterministes.
+
+Validation GitHub exécutée sur la branche : **319 tests moteur, 69 connecteurs et 317 Android/Robolectric réussis, soit 705 tests applicatifs** ; assemblage Debug, Lint Debug, audit complet de l'historique et 26 tests Python réussis. Durée : 18 min 34 s. L'APK Debug reste une preuve d'assemblage non distribuée ; aucun essai physique n'est déduit de ce résultat. Aucune nouvelle bêta ni modification de version.
+
 ## Lots prévus ensuite
 
-3. Arbitrage explicable entre échéances concurrentes.
 4. Reprise prudente après interruption à partir du réalisé.
 5. Fatigue anatomique et asymétries.
 6. Couverture normative des qualités et zones encore manquantes.

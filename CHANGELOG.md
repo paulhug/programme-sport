@@ -1,5 +1,13 @@
 # Changements
 
+## Cycle après 0.29 — lot 3 validé, sans nouvelle bêta
+
+- Arbitrage explicable entre objectifs sélectionnés : séance commune, ordre motivé ou alternance équilibrée.
+- L'ordre repose uniquement sur la phase, la priorité déclarée et l'échéance connue ; aucun objectif n'est suspendu et aucune dette n'est créée.
+- Affichage du motif d'arbitrage dans la trajectoire Coach.
+- Validation GitHub réussie : 705 tests applicatifs, assemblage Debug, Lint Debug, audit d'historique et 26 tests Python.
+- Version inchangée : 0.29.1/code39 interne ; dernière bêta utilisateur inchangée : 0.29.0/code38.
+
 ## Cycle après 0.29 — lot 1 interne, sans bêta
 
 Correction de la sélection du Coach multisport : plusieurs objectifs actifs peuvent être suivis ensemble, y compris un objectif d'exercice et une qualité telle que traction + grip. La sélection persiste localement sans supprimer, suspendre ou fusionner les faits des objectifs écartés. Compatibilité des anciens journaux conservée sans migration Room. Tests moteur et parcours Compose ciblés réussis ; aucun nouvel APK, essai téléphone ou changement de version. Voir `docs/CYCLE-APRES-0.29.md`.
