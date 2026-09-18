@@ -1,0 +1,65 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.*
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[36],application=TestSportApplication::class)
+class AssistantProgramIntegrationTest {
+    private val now=1_800_000_000_000L
+    private val clock=Clock.fixed(Instant.ofEpochMilli(now),ZoneOffset.UTC)
+    private fun database()=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
+
+    @Test fun `assistant declaration enriches matching canonical activity instead of duplicating it`()=runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            val watch=Activity("watch","run",now,"UTC",duration=1500,distanceM=5000.0,
+                sources=listOf(Source(Origin.IMPORTED,"Health Connect","watch-1",now)))
+            repo.put("activity",watch.id,Codec.json.encodeToString(watch),watch.at,"health","watch-1")
+            val proposal=AssistantIntake.parse("Aujourd’hui j’ai fait un 5 km, RPE 9",now,ZoneOffset.UTC)
+            repo.confirmAssistant(proposal,ZoneOffset.UTC)
+            val snapshot=Snapshot(repo.visible.first(),true)
+            assertEquals(1,snapshot.activities.size)
+            assertEquals(9.0,snapshot.activities.single().rpe!!,0.0)
+            assertEquals(1,snapshot.rawActivities.size)
+            assertEquals(2,snapshot.activities.single().sources.size)
+        } finally {db.close()}
+    }
+
+    @Test fun `planned assistant activity is stored but excluded from adaptive input`()=runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            repo.confirmAssistant(AssistantIntake.parse("Je compte courir à 18 h",now,ZoneOffset.UTC),ZoneOffset.UTC)
+            val snapshot=Snapshot(repo.visible.first(),true)
+            assertEquals(ActivityState.PLANNED,snapshot.activities.single().state)
+            assertTrue(snapshot.input(ContentPack.load()).activities.isEmpty())
+        } finally {db.close()}
+    }
+
+    @Test fun `program and child edits are committed together with inheritance intact`()=runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            val program=GoalProgram("p","Sélection",defaultPriority=1.5,created=now,modified=now)
+            val goal=Goal("g","20 tractions","pull","reps",20.0,"rep",1.0,null,GoalStatus.ACTIVE,now,now)
+            repo.put("goal",goal.id,Codec.json.encodeToString(goal))
+            repo.saveGoalProgram(program,listOf(GoalPrograms.attach(program,goal,now+1)))
+            val snapshot=Snapshot(repo.visible.first(),true)
+            assertEquals(program,snapshot.goalPrograms.single())
+            assertEquals("p",snapshot.goals.single().programId)
+            assertEquals(1.5,GoalPrograms.resolve(program,snapshot.goals.single()).priority,0.0)
+        } finally {db.close()}
+    }
+}

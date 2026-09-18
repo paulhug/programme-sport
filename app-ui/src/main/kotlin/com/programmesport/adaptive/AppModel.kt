@@ -152,6 +152,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
+    fun confirmAssistant(proposal: AssistantProposal, done: () -> Unit = {}) = run {
+        val count=repo.confirmAssistant(proposal)
+        message.value="$count information(s) enregistrée(s) dans les données principales"
+        done()
+    }
+
     fun coachBudget(minutes: Int?) = run {
         repo.updateCoach {it.copy(coachMaxMinutes=minutes)}
         message.value="Budget de temps enregistré"

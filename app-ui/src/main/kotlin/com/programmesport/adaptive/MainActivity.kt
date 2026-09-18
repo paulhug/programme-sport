@@ -282,9 +282,11 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var testsOpen by rememberSaveable { mutableStateOf(false) }
     var programsOpen by rememberSaveable { mutableStateOf(false) }
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
+    var assistantOpen by rememberSaveable { mutableStateOf(false) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false }
     BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
+    BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
@@ -295,11 +297,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         testsOpen = false
         programsOpen = false
         goalProgramsOpen = false
+        assistantOpen = false
         history = false
         routeOpen = false
         coachOpen = false
         when (feature) {
             "coach" -> coachOpen = true
+            "assistant" -> assistantOpen = true
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
             "programs" -> programsOpen = true
@@ -365,6 +369,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                             testsOpen = false
                             programsOpen = false
                             goalProgramsOpen = false
+                            assistantOpen = false
                             coachOpen = false
                             if (i == 2) librarySection = "exercises"
                         },
@@ -420,6 +425,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     CoachScreen(vm,state,{coachOpen=false},showPlan,
                         {modal="activity";activity=null},{modal="pain";pain=null},
                         {selectFeature("equipment")},{modal="calibration"})
+                }
+            } else if (assistantOpen) {
+                screenStates.SaveableStateProvider("assistant") {
+                    AssistantScreen(vm,state,{assistantOpen=false})
                 }
             } else if (goalProgramsOpen) {
                 screenStates.SaveableStateProvider("goal-programs") {

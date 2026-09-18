@@ -348,6 +348,38 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** One confirmed conversational proposal writes canonical models, never a chatbot database. */
+    suspend fun confirmAssistant(proposal: AssistantProposal, zone: ZoneId = ZoneId.systemDefault()): Int = mutex.withLock {
+        require(proposal.intents.isNotEmpty())
+        val now=clock.millis()
+        var written=0
+        db.withTransaction {
+            AssistantIntake.materialize(proposal,now,zone).forEach { value ->
+                when(value) {
+                    is Observation -> append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                    is Pain -> append("pain",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                    is Activity -> append("activity",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                    is RawActivityObservation -> {
+                        append("raw_activity",value.id,Codec.json.encodeToString(value),value.receivedAt,source="assistant",sourceId=value.id)
+                        val compatible = dao.current().asSequence().filter {it.kind=="activity"}.map {Codec.json.decodeFromString<Activity>(it.payload)}
+                            .filter {it.state==ActivityState.COMPLETED}
+                            .map {it to RawActivityObservation("canonical:${it.id}",it,receivedAt=it.at)}
+                            .filter {ActivityFusion.compatible(it.second,value)}
+                            .sortedWith(compareBy<Pair<Activity,RawActivityObservation>> {kotlin.math.abs(it.first.at-value.activity.at)}.thenBy {it.first.id})
+                            .firstOrNull()
+                        val canonical = if(compatible==null) value.activity.copy(rawObservationIds=setOf(value.id)) else
+                            ActivityFusion.merge(listOf(compatible.second,value)).copy(
+                                id=compatible.first.id,
+                                rawObservationIds=(compatible.first.rawObservationIds+value.id).filterNot {it.startsWith("canonical:")}.toSet())
+                        append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="assistant",sourceId=value.id)
+                    }
+                }
+                written++
+            }
+        }
+        written
+    }
+
     /** Merge just the Coach fields into the latest preferences inside the same transaction. */
     suspend fun updateCoach(transform: (Settings) -> Settings) = mutex.withLock {
         db.withTransaction {
