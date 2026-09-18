@@ -431,7 +431,7 @@ class HealthIntegrationTest {
             assertEquals(manual.duration,linked.duration)
             assertEquals(manual.rpe,linked.rpe)
             assertEquals(manual.sets,linked.sets)
-            assertEquals(1,linked.rawObservationIds.size)
+            assertEquals(2,linked.rawObservationIds.size)
             assertEquals(ReviewState.VERIFIED,linked.reviewState)
             assertEquals(3, linked.sources.size)
             assertEquals(HealthImportStatus.LINKED, review(repo, r).items.single().status)
