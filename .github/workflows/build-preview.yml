@@ -67,12 +67,15 @@ jobs:
           aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
           test -x "$apksigner" || { echo 'apksigner introuvable.' >&2; exit 1; }
           test -x "$aapt" || { echo 'aapt introuvable.' >&2; exit 1; }
+          signed="$RUNNER_TEMP/programme-sport-preview-signed.apk"
           "$apksigner" sign \
             --ks "$SPORT_PREVIEW_KEYSTORE" \
             --ks-key-alias "$SPORT_PREVIEW_KEY_ALIAS" \
             --ks-pass env:SPORT_PREVIEW_STORE_PASSWORD \
             --key-pass env:SPORT_PREVIEW_KEY_PASSWORD \
+            --out "$signed" \
             "$apk"
+          mv "$signed" "$apk"
           cert="$($apksigner verify --print-certs "$apk" | sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: //p' | head -n 1 | tr -d ':[:space:]' | tr 'A-F' 'a-f')"
           test "$cert" = "$EXPECTED_CERT_SHA256" || { echo 'Empreinte du certificat Preview inattendue.' >&2; exit 1; }
           badging="$($aapt dump badging "$apk" | head -n 1)"
