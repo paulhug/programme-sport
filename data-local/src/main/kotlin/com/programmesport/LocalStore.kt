@@ -380,6 +380,26 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         written
     }
 
+    /** Manual activities enter through the same raw-to-canonical reconciliation path. */
+    suspend fun saveActivity(activity: Activity) = mutex.withLock {
+        db.withTransaction {
+            val current=dao.head("activity:${activity.id}")
+            if(current!=null) {
+                append("activity",activity.id,Codec.json.encodeToString(activity),activity.at,source="manual",sourceId=activity.id)
+            } else {
+                val raw=RawActivityObservation("manual:${activity.id}",activity,application="Programme Sport",receivedAt=clock.millis())
+                append("raw_activity",raw.id,Codec.json.encodeToString(raw),raw.receivedAt,source="manual",sourceId=raw.id)
+                val match=dao.current().asSequence().filter {it.kind=="activity"}.map {Codec.json.decodeFromString<Activity>(it.payload)}
+                    .filter {it.state==activity.state}.map {it to RawActivityObservation("canonical:${it.id}",it,receivedAt=it.at)}
+                    .filter {ActivityFusion.compatible(it.second,raw)}
+                    .sortedWith(compareBy<Pair<Activity,RawActivityObservation>> {kotlin.math.abs(it.first.at-activity.at)}.thenBy {it.first.id}).firstOrNull()
+                val canonical=if(match==null) activity.copy(rawObservationIds=setOf(raw.id)) else ActivityFusion.merge(listOf(match.second,raw)).copy(
+                    id=match.first.id,rawObservationIds=(match.first.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
+                append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="manual",sourceId=raw.id)
+            }
+        }
+    }
+
     /** Merge just the Coach fields into the latest preferences inside the same transaction. */
     suspend fun updateCoach(transform: (Settings) -> Settings) = mutex.withLock {
         db.withTransaction {
@@ -630,11 +650,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     val previous = requireNotNull(dao.head("activity:${choice.target}"))
                     val a = Codec.json.decodeFromString<Activity>(previous.payload)
                     val incoming = Codec.json.decodeFromString<Activity>(r.payload)
-                    val linked =
-                        a.copy(
-                            sources =
-                                (a.sources + incoming.sources).distinctBy { it.name to it.recordId }
-                        )
+                    val raw=RawActivityObservation("health:${r.entity}",incoming,application=incoming.sources.firstOrNull()?.name,receivedAt=clock.millis())
+                    append("raw_activity",raw.id,Codec.json.encodeToString(raw),raw.receivedAt,source=HealthImport.SOURCE,sourceId=r.sourceId)
+                    val linked = ActivityFusion.merge(listOf(
+                        RawActivityObservation("canonical:${a.id}",a,receivedAt=a.at),raw
+                    )).copy(id=a.id,rawObservationIds=(a.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
                     append("activity", a.id, Codec.json.encodeToString(linked), a.at)
                 } else
                     append(

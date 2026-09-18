@@ -49,6 +49,22 @@ class AssistantProgramIntegrationTest {
         } finally {db.close()}
     }
 
+    @Test fun `manual duplicate enriches an imported activity through the universal path`()=runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            val imported=Activity("imported","run",now,"UTC",duration=1500,distanceM=5000.0,
+                sources=listOf(Source(Origin.IMPORTED,"Strava","s1",now)))
+            repo.put("activity",imported.id,Codec.json.encodeToString(imported),now,"health","s1")
+            val manual=Activity("manual","run",now+30_000,"UTC",duration=1510,distanceM=5010.0,rpe=8.0,
+                sources=listOf(Source(Origin.MANUAL,"Formulaire",at=now)))
+            repo.saveActivity(manual)
+            val snapshot=Snapshot(repo.visible.first(),true)
+            assertEquals(1,snapshot.activities.size)
+            assertEquals(8.0,snapshot.activities.single().rpe!!,0.0)
+            assertEquals(1,snapshot.rawActivities.size)
+        } finally {db.close()}
+    }
+
     @Test fun `program and child edits are committed together with inheritance intact`()=runBlocking {
         val db=database();val repo=Repository(db,clock)
         try {

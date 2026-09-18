@@ -158,6 +158,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
+    fun saveActivity(activity: Activity, done: () -> Unit = {}) = run {
+        repo.saveActivity(activity)
+        message.value="Activité rapprochée et enregistrée"
+        done()
+    }
+
     fun coachBudget(minutes: Int?) = run {
         repo.updateCoach {it.copy(coachMaxMinutes=minutes)}
         message.value="Budget de temps enregistré"

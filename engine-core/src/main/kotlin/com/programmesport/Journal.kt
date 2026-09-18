@@ -94,7 +94,12 @@ object Journal {
                         }
                         "raw_activity" -> {
                             val raw = Codec.json.decodeFromString<RawActivityObservation>(e.payload)
-                            require(raw.id == e.entity && raw.activity.id.isNotBlank() && raw.receivedAt >= 0)
+                            ZoneId.of(raw.activity.zone)
+                            require(raw.id == e.entity && raw.activity.id.isNotBlank() && raw.receivedAt >= 0 &&
+                                raw.activity.duration?.let {it>0} != false &&
+                                raw.activity.distanceM?.let {it.isFinite() && it>0} != false &&
+                                raw.activity.rpe?.let {it.isFinite() && it in 0.0..10.0} != false &&
+                                raw.activity.sets.all {ResultValidation.valid(it)})
                         }
                         "observation" -> {
                             val o = Codec.json.decodeFromString<Observation>(e.payload)
