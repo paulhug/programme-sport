@@ -40,15 +40,18 @@ jobs:
           test -s "$RUNNER_TEMP/preview.keystore"
 
       - name: Tests, lint et assemblage signé
+        shell: bash
         env:
           SPORT_PREVIEW_KEYSTORE: ${{ runner.temp }}/preview.keystore
           SPORT_PREVIEW_STORE_PASSWORD: ${{ secrets.SPORT_PREVIEW_STORE_PASSWORD }}
           SPORT_PREVIEW_KEY_ALIAS: ${{ secrets.SPORT_PREVIEW_KEY_ALIAS }}
           SPORT_PREVIEW_KEY_PASSWORD: ${{ secrets.SPORT_PREVIEW_KEY_PASSWORD }}
-        run: >-
-          gradle :engine-core:test :connectors:test :app-ui:testDebugUnitTest
-          :app-ui:lintPreview :app-ui:assemblePreview toolingInventory
-          --dependency-verification=strict --no-daemon
+        run: |
+          set -euo pipefail
+          gradle :engine-core:test :connectors:test :app-ui:testDebugUnitTest \
+            --dependency-verification=strict --no-daemon
+          gradle :app-ui:lintPreview :app-ui:assemblePreview toolingInventory \
+            --dependency-verification=strict --no-daemon
 
       - name: Contrôler identité, signature et contenu
         shell: bash

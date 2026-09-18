@@ -40,8 +40,10 @@ class ExtendedRunningJourneyTest {
             !vm.busy.value && condition()
         }
 
-    private fun click(label: String) =
+    private fun click(label: String) {
+        compose.waitUntil(20000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText(label).performScrollTo().performClick()
+    }
 
     private fun field(label: String, value: String) =
         compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
