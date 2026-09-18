@@ -1,0 +1,21 @@
+{
+  "based_on_review": "SECURITE-0.10.1.md",
+  "runtime_dependencies_unchanged": true,
+  "advisory_report": "docs/evidence/security-0.10.1/osv-results.json",
+  "advisory_checked_at": "2026-09-16T07:56:03.372858+00:00",
+  "runtime_lock_sha256": "5fdda8c079eb4fc52fa1fbef5223294823f9d4b70f28a7f3ca732043b7cdd2ca",
+  "advisory_coordinates": 116,
+  "known_findings": [],
+  "physical_penetration_test": false,
+  "hardware_keystore_test": false,
+  "apk_check": "passed: 17 checks on 0.12.0 versionCode 18, actual compiled APK",
+  "limits": "Regression checks and known advisories only; no guarantee against undisclosed vulnerabilities.",
+  "changes_in_0_12_0": [
+    "Exact Health Connect source package matching; no title or substring trust",
+    "Preferred source and retirement recomputed inside the journal transaction; stale and contradictory choices rejected before writes",
+    "Raw duplicate facts retained in audit; manual and explicit separate data protected",
+    "Bounded Samsung coverage and aggregate reads, same read permissions, no network health transfer",
+    "Camembert drawn locally without a library, permission or external resource"
+  ],
+  "source_sha256": "4a9b2e0e26f661c077d9622a785124964cf5b3dac321796a885064139915a516"
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ShuttleAudioTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:03:27.816Z" hostname="localhost" time="0.297">
+  <properties/>
+  <testcase name="ClosingDuringAsynchronousPreparationCancelsItAndCannotStartLater[34]" classname="com.programmesport.adaptive.ShuttleAudioTest" time="0.117"/>
+  <testcase name="DeniedFocusMutedVolumeAndFocusLossNeverSilentlyResume[34]" classname="com.programmesport.adaptive.ShuttleAudioTest" time="0.026"/>
+  <testcase name="ClosingDuringAsynchronousPreparationCancelsItAndCannotStartLater" classname="com.programmesport.adaptive.ShuttleAudioTest" time="0.124"/>
+  <testcase name="DeniedFocusMutedVolumeAndFocusLossNeverSilentlyResume" classname="com.programmesport.adaptive.ShuttleAudioTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

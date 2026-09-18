@@ -1,0 +1,14 @@
+{
+  "java17": "Corretto 17.0.20.10.1",
+  "java17_archive_sha256": "74ff458657da91ca222681993e3c6b9a8e3629ca8e61c0d8cd90527280da9aa5",
+  "java21": "Corretto 21.0.12.9.1",
+  "gradle": "9.6.0",
+  "gradle_sha256": "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01",
+  "platform": "platforms;android-37.0",
+  "platform_archive": "platform-37.0_r02.zip",
+  "platform_sha1": "ed8ebf7f8822a4de5686d427f237d2fa30ff7410",
+  "platform_descriptor": "Official repository type/revision/name/license, unchanged; remote-only archive/channel fields omitted.",
+  "build_tools": "36.0.0",
+  "ktfmt": "0.64",
+  "ktfmt_sha256": "5b3d5286fd2defcc7dc8e28c21ddf156cc6b2d8682bdcd929ce4333e7a6201f2"
+}

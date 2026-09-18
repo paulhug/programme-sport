@@ -1,0 +1,261 @@
+package com.programmesport
+
+import java.time.Instant
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import org.junit.Assert.*
+import org.junit.Test
+
+class HealthAutoReaderTest {
+    @Test
+    fun parkedUnselectedCategoryCannotBlockTheNextVisibleReviewForever() = runBlocking {
+        val g = Gateway()
+        g.access = g.access.copy(granted = setOf(category, HealthCategory.SLEEP))
+        val a = AutoStore(config())
+        val p = Pending()
+        val sleep =
+            HealthImport.observation(
+                HealthCategory.SLEEP,
+                "aggregate/SLEEP/UTC/2026-09-15",
+                "sleep",
+                7.0,
+                "h",
+                now - 86_400_000,
+                "UTC",
+                "watch",
+                now - 1000,
+            )
+        p.value =
+            HealthSyncCheckpoint(
+                "0",
+                HealthSyncState(
+                    records = listOf(sleep),
+                    selected = setOf(category),
+                    window = HealthWindow.recent(7, now - 1000, "UTC"),
+                    checkedAt = now - 1000,
+                ),
+            )
+        assertEquals(HealthAutoResult.DONE, reader(g, a, p).run("enabled-1", false, now, "UTC"))
+        assertEquals(1, g.reads)
+        assertEquals(1, a.value.pendingCount)
+        assertTrue(sleep in p.value.state.records)
+        assertEquals(
+            listOf(record),
+            p.value.state.records.filter { it.category in p.value.state.selected },
+        )
+    }
+
+    private val now = Instant.parse("2026-09-16T12:00:00Z").toEpochMilli()
+    private val category = HealthCategory.WEIGHT
+    private val record =
+        HealthImport.observation(
+            category,
+            "record/auto-weight",
+            "weight",
+            80.0,
+            "kg",
+            now - 1000,
+            "UTC",
+            "scale",
+            now,
+        )
+
+    private class AutoStore(var value: HealthAutoState) : HealthAutoStore {
+        override fun load() = value
+
+        override fun save(expectedGeneration: String, state: HealthAutoState): Boolean {
+            if (value.generation != expectedGeneration) return false
+            value = state
+            return true
+        }
+    }
+
+    private class Pending : HealthSyncStore {
+        var value = HealthSyncCheckpoint("0", HealthSyncState())
+        var writes = 0
+
+        override suspend fun load() = value
+
+        override suspend fun save(
+            expectedRevision: String,
+            state: HealthSyncState,
+        ): HealthSyncCheckpoint {
+            require(value.revision == expectedRevision)
+            value = HealthSyncCheckpoint((++writes).toString(), state)
+            return value
+        }
+
+        override suspend fun clear() {
+            value = HealthSyncCheckpoint((++writes).toString(), HealthSyncState())
+        }
+    }
+
+    private inner class Gateway : HealthGateway {
+        var access = HealthAccess(HealthAvailability.AVAILABLE, setOf(category), true, true)
+        var reads = 0
+        var onRead: suspend () -> Unit = {}
+
+        override suspend fun access() = access
+
+        override suspend fun read(
+            categories: Set<HealthCategory>,
+            window: HealthWindow,
+        ): HealthReadResult {
+            reads++
+            onRead()
+            return HealthReadResult(listOf(record))
+        }
+
+        override suspend fun changesToken(category: HealthCategory) = "initial-token"
+
+        override suspend fun changes(
+            category: HealthCategory,
+            token: String,
+            window: HealthWindow,
+            knownSources: Set<String>,
+        ) = HealthChangesPage(emptyList(), "next-token", false)
+
+        override suspend fun disconnect() {
+            access = HealthAccess(HealthAvailability.AVAILABLE)
+        }
+    }
+
+    private fun config() =
+        HealthAutoState(
+            generation = "enabled-1",
+            config = HealthAutoConfig(true, true, setOf(category)),
+        )
+
+    private fun reader(g: Gateway, a: AutoStore, p: Pending, gate: Mutex = Mutex()) =
+        HealthAutoReader(g, a, p, { HealthJournalSnapshot(emptyList()) }, gate)
+
+    @Test
+    fun offOrStaleWorkNeverReads() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(HealthAutoState())
+        val p = Pending()
+        val r = reader(g, a, p)
+        assertEquals(HealthAutoResult.DISABLED, r.run("initial", true, now, "UTC"))
+        a.value = config()
+        assertEquals(HealthAutoResult.DISABLED, r.run("old", true, now, "UTC"))
+        assertEquals(0, g.reads)
+        assertEquals(0, p.writes)
+    }
+
+    @Test
+    fun backgroundNeedsBothSeparateConsentsAndEveryChosenCategory() = runBlocking {
+        for (access in
+            listOf(
+                HealthAccess(HealthAvailability.AVAILABLE, setOf(category)),
+                HealthAccess(HealthAvailability.AVAILABLE, setOf(category), true, false),
+                HealthAccess(HealthAvailability.AVAILABLE, emptySet(), true, true),
+            )) {
+            val g = Gateway().also { it.access = access }
+            val a = AutoStore(config())
+            val p = Pending()
+            assertEquals(
+                HealthAutoResult.BLOCKED,
+                reader(g, a, p).run("enabled-1", true, now, "UTC"),
+            )
+            assertEquals(0, g.reads)
+            assertEquals(HealthAutoStatus.PERMISSION_REQUIRED, a.value.status)
+        }
+        val g = Gateway()
+        val a = AutoStore(config().copy(config = HealthAutoConfig(true, false, setOf(category))))
+        assertEquals(
+            HealthAutoResult.DISABLED,
+            reader(g, a, Pending()).run("enabled-1", true, now, "UTC"),
+        )
+        assertEquals(0, g.reads)
+    }
+
+    @Test
+    fun foregroundFallbackStagesOnceAndKeepsAnExistingReviewUntouched() = runBlocking {
+        val g =
+            Gateway().also {
+                it.access = HealthAccess(HealthAvailability.AVAILABLE, setOf(category))
+            }
+        val a = AutoStore(config())
+        val p = Pending()
+        val r = reader(g, a, p)
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC"))
+        assertEquals(listOf(record), p.value.state.records)
+        assertEquals(now, a.value.lastSuccess)
+        val checkpoint = p.value
+        assertEquals(
+            HealthAutoResult.DONE,
+            r.run("enabled-1", false, now + 86_400_000, "UTC", true),
+        )
+        assertEquals(checkpoint, p.value)
+        assertEquals(1, g.reads)
+        assertEquals(HealthAutoStatus.NEEDS_REVIEW, a.value.status)
+    }
+
+    @Test
+    fun permissionRemovedDuringReadCannotCommitTheResponse() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        g.onRead = { g.access = HealthAccess(HealthAvailability.AVAILABLE) }
+        assertEquals(HealthAutoResult.BLOCKED, reader(g, a, p).run("enabled-1", true, now, "UTC"))
+        assertTrue(p.value.state.records.isEmpty())
+        assertNull(a.value.lastSuccess)
+    }
+
+    @Test
+    fun consentChangeDuringReadCannotRestoreOldSettingsOrSaveResponse() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        g.onRead = { a.value = HealthAutoState(generation = "disabled-2") }
+        try {
+            reader(g, a, p).run("enabled-1", true, now, "UTC")
+            fail("Expected cancellation")
+        } catch (_: CancellationException) {}
+        assertFalse(a.value.config.enabled)
+        assertEquals("disabled-2", a.value.generation)
+        assertTrue(p.value.state.records.isEmpty())
+    }
+
+    @Test
+    fun failureResumesWithoutDroppingPendingOrMovingCursorAlone() = runBlocking {
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        val r = reader(g, a, p)
+        g.onRead = { throw java.io.IOException("synthetic") }
+        assertEquals(HealthAutoResult.RETRY, r.run("enabled-1", true, now, "UTC"))
+        assertTrue(p.value.state.cursors.isEmpty())
+        assertNull(a.value.lastSuccess)
+        g.onRead = {}
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", true, now + 60_000, "UTC"))
+        assertEquals(1, p.value.state.records.size)
+    }
+
+    @Test
+    fun busyManualImportCannotBeOverlappedByAutomaticRead() = runBlocking {
+        val gate = Mutex(locked = true)
+        val g = Gateway()
+        val a = AutoStore(config())
+        val p = Pending()
+        assertEquals(
+            HealthAutoResult.BUSY,
+            reader(g, a, p, gate).run("enabled-1", true, now, "UTC"),
+        )
+        assertEquals(0, g.reads)
+        assertEquals(0, p.writes)
+        gate.unlock()
+    }
+
+    @Test
+    fun rapidLifecycleTriggersAreThrottledButExplicitRetryWorks() = runBlocking {
+        val g = Gateway()
+        val a =
+            AutoStore(config().copy(status = HealthAutoStatus.NO_CHANGES, lastAttempt = now - 1000))
+        val p = Pending()
+        val r = reader(g, a, p)
+        assertEquals(HealthAutoResult.THROTTLED, r.run("enabled-1", true, now, "UTC"))
+        assertEquals(0, g.reads)
+        assertEquals(HealthAutoResult.DONE, r.run("enabled-1", false, now, "UTC", true))
+    }
+}

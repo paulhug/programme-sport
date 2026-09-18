@@ -1,0 +1,6 @@
+[
+  "AndroidManifest.xml",
+  "assets/dexopt/baseline.prof",
+  "assets/dexopt/baseline.profm",
+  "classes3.dex"
+]

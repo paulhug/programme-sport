@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PerformanceReviewTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-18T10:59:35.811Z" hostname="localhost" time="0.006">
+  <properties/>
+  <testcase name="movementLoadSideEquipmentAndPrescriptionRemainSeparate" classname="com.programmesport.PerformanceReviewTest" time="0.003"/>
+  <testcase name="currentUnknownStaysUnknownAndBlocksTheComparisonWithoutDiscardingHistory" classname="com.programmesport.PerformanceReviewTest" time="0.0"/>
+  <testcase name="distinctDatedRecordsAndRecentMedianDoNotTreatAnOldRecordAsCurrent" classname="com.programmesport.PerformanceReviewTest" time="0.0"/>
+  <testcase name="partialUnknownDoesNotCreateMeanOrFalseBestSeries" classname="com.programmesport.PerformanceReviewTest" time="0.001"/>
+  <testcase name="recentWindowIsBoundedAndFutureResultsAndWarmupsCannotSupplyEvidence" classname="com.programmesport.PerformanceReviewTest" time="0.0"/>
+  <testcase name="historicalEstimateIsDatedAndSeparateFromWorkingReference" classname="com.programmesport.PerformanceReviewTest" time="0.0"/>
+  <testcase name="latestModifiedContextsTechniqueOrIncompletePrescriptionPreventTrend" classname="com.programmesport.PerformanceReviewTest" time="0.001"/>
+  <testcase name="unknownRestsAreLabelledAndDifferentKnownRestsAreNotMerged" classname="com.programmesport.PerformanceReviewTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

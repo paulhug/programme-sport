@@ -1,0 +1,50 @@
+[
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/EncryptedDatabase.kt",
+    "identical_to_native_validated_0_21": true,
+    "sha256": "ed729f0d8c2ea696af3dbb96bf4f80baa5f82b3b08112eaa46ab4c1e36da7b5a",
+    "current_sha256": "ed729f0d8c2ea696af3dbb96bf4f80baa5f82b3b08112eaa46ab4c1e36da7b5a"
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/DatabaseKeyStore.kt",
+    "identical_to_native_validated_0_21": true,
+    "sha256": "59c41706abf4a034469f0e112dc52981c0deb38c2d526c67cd001f101852c504",
+    "current_sha256": "59c41706abf4a034469f0e112dc52981c0deb38c2d526c67cd001f101852c504"
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+    "identical_to_native_validated_0_21": true,
+    "sha256": "cac23283d6b70df6c4252e98703f704df03607d2afad8bd5cd4a442d61508aed",
+    "current_sha256": "cac23283d6b70df6c4252e98703f704df03607d2afad8bd5cd4a442d61508aed"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/EncryptedBackup.kt",
+    "identical_to_native_validated_0_21": true,
+    "sha256": "01699812cd86f0cfb9152e3f41c770ef69411387113b290ff23bea13808899ab",
+    "current_sha256": "01699812cd86f0cfb9152e3f41c770ef69411387113b290ff23bea13808899ab"
+  },
+  {
+    "path": "data-local/src/androidTest/kotlin/com/programmesport/EncryptedDatabaseDeviceTest.kt",
+    "identical_to_native_validated_0_21": true,
+    "sha256": "92ad888ad517f443b90334f1283f24a17492602774c0e2d045bdab0608118df6",
+    "current_sha256": "92ad888ad517f443b90334f1283f24a17492602774c0e2d045bdab0608118df6"
+  },
+  {
+    "path": "data-local/build.gradle.kts",
+    "identical_to_native_validated_0_21": true,
+    "sha256": "f054bcd86627e03db10c4bf029d8637aa82023c84264072fd5cb943534dd429e",
+    "current_sha256": "f054bcd86627e03db10c4bf029d8637aa82023c84264072fd5cb943534dd429e"
+  },
+  {
+    "path": "data-local/gradle.lockfile",
+    "identical_to_native_validated_0_21": true,
+    "sha256": "05ff56555245d32220ff8d3c1249e579c788a90341e113473705f5f209b8e60e",
+    "current_sha256": "05ff56555245d32220ff8d3c1249e579c788a90341e113473705f5f209b8e60e"
+  },
+  {
+    "path": "gradle/verification-metadata.xml",
+    "identical_to_native_validated_0_21": true,
+    "sha256": "78a31b9b672939306635d435fa3faa821d07d712fe730e522e37f3f615c1f214",
+    "current_sha256": "78a31b9b672939306635d435fa3faa821d07d712fe730e522e37f3f615c1f214"
+  }
+]

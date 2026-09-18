@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LiveEditJourneyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:23:53.289Z" hostname="localhost" time="7.172">
+  <properties/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.664"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.525"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.285"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.276"/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.36"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.905"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.62"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.538"/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.712"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.551"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.38"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.342"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PerformanceReviewJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:03:11.305Z" hostname="localhost" time="1.05">
+  <properties/>
+  <testcase name="qualityTabCanOpenTheCorrespondingExerciseAnalysis[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.318"/>
+  <testcase name="runningAndRuckFactsHaveADedicatedProgressScreenWithoutInventedValues[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.159"/>
+  <testcase name="datedRawHistoricalAndRecentValuesRemainDistinctOnScreen[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.078"/>
+  <testcase name="incompleteLatestRuckKeepsItsDistanceButCannotInventAnAllureOrLoad[34]" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.053"/>
+  <testcase name="qualityTabCanOpenTheCorrespondingExerciseAnalysis" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.176"/>
+  <testcase name="runningAndRuckFactsHaveADedicatedProgressScreenWithoutInventedValues" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.135"/>
+  <testcase name="datedRawHistoricalAndRecentValuesRemainDistinctOnScreen" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.07"/>
+  <testcase name="incompleteLatestRuckKeepsItsDistanceButCannotInventAnAllureOrLoad" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

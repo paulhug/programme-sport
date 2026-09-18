@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:24:06.211Z" hostname="localhost" time="1.212">
+  <properties/>
+  <testcase name="recoveryPreviewDoesNotAdvanceAStageAndKeepsTheRecordedSessionIntact" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.279"/>
+  <testcase name="changedInventoryCannotSilentlyAlterOrStartAnOutdatedPreview" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.196"/>
+  <testcase name="nextSessionShowsTheLoadChangeAndStartsExactlyThePreviewedPrescription" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.262"/>
+  <testcase name="committedInventoryChangeIsCheckedBeforeTheUiReceivesIt" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.471"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

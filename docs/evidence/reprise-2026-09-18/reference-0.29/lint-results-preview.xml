@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues format="6" by="lint 9.4.0">
+
+    <issue
+        id="EmptySuperCall"
+        severity="Warning"
+        message="No need to call `super.onCleared`; the super method is defined to be empty"
+        category="Correctness"
+        priority="9"
+        summary="Calling an empty super method"
+        explanation="For methods annotated with `@EmptySuper`, overriding methods should not also call the super implementation, either because it is empty, or perhaps it contains code not intended to be run when the method is overridden."
+        errorLine1="        super.onCleared()"
+        errorLine2="              ~~~~~~~~~">
+        <location
+            file="/tmp/sport-next-build/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt"
+            line="254"
+            column="15"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="            { enabled -> preferences.edit().putBoolean(&quot;enabled&quot;, enabled).commit() },"
+        errorLine2="                         ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="/tmp/sport-next-build/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/AppLock.kt"
+            line="32"
+            column="26"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="            check(prefs.edit().putString(&quot;state&quot;, Codec.json.encodeToString(state)).commit()) {"
+        errorLine2="                  ~~~~~~~~~~~~">
+        <location
+            file="/tmp/sport-next-build/programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoPreferences.kt"
+            line="37"
+            column="19"/>
+    </issue>
+
+</issues>

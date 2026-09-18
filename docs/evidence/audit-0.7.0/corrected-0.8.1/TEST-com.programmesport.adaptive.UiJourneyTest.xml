@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.UiJourneyTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-09-16T04:38:50.424Z" hostname="localhost" time="25.209">
+  <properties/>
+  <testcase name="routePlannerRequiresAChosenDepartureAndKeepsTheDistanceOnReturn" classname="com.programmesport.adaptive.UiJourneyTest" time="14.356"/>
+  <testcase name="decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity" classname="com.programmesport.adaptive.UiJourneyTest" time="1.41"/>
+  <testcase name="mapMakesAllThreeTravelModesDiscoverable" classname="com.programmesport.adaptive.UiJourneyTest" time="0.798"/>
+  <testcase name="emptyJournalDoesNotInventPerformanceAndNavigationWorks" classname="com.programmesport.adaptive.UiJourneyTest" time="0.567"/>
+  <testcase name="accidentalValidationCanBeUndoneFromTheLiveSession" classname="com.programmesport.adaptive.UiJourneyTest" time="1.29"/>
+  <testcase name="lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise" classname="com.programmesport.adaptive.UiJourneyTest" time="0.908"/>
+  <testcase name="exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt" classname="com.programmesport.adaptive.UiJourneyTest" time="0.719"/>
+  <testcase name="dedicatedMapTabShowsIgnLayersAndGpxWithoutOpeningASession" classname="com.programmesport.adaptive.UiJourneyTest" time="0.463"/>
+  <testcase name="exerciseProgressUsesComparableWorkAndReturnsFromItsExerciseDetail" classname="com.programmesport.adaptive.UiJourneyTest" time="0.714"/>
+  <testcase name="fullSessionPreviewThenStartShowsAnExplicitActualForm" classname="com.programmesport.adaptive.UiJourneyTest" time="0.374"/>
+  <testcase name="exerciseDetailsReturnToThePreviewAndTheExerciseNameIsNotALink" classname="com.programmesport.adaptive.UiJourneyTest" time="0.473"/>
+  <testcase name="editingAValidatedSeriesKeepsTheSessionPositionAndTimers" classname="com.programmesport.adaptive.UiJourneyTest" time="0.65"/>
+  <testcase name="equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved" classname="com.programmesport.adaptive.UiJourneyTest" time="0.676"/>
+  <testcase name="preferencesSaveDecimalMinutesAndReopenTheSamePace" classname="com.programmesport.adaptive.UiJourneyTest" time="0.399"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

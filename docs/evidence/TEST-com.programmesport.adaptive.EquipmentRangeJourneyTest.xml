@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EquipmentRangeJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:01:47.911Z" hostname="localhost" time="3.233">
+  <properties/>
+  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="0.607"/>
+  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads[35]" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="1.933"/>
+  <testcase name="EditMachineBoundsThenChooseExactWorkAndWarmupLoads" classname="com.programmesport.adaptive.EquipmentRangeJourneyTest" time="0.684"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

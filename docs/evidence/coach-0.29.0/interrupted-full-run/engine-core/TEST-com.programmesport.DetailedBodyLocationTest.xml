@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.DetailedBodyLocationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:20:21.243Z" hostname="localhost" time="0.036">
+  <properties/>
+  <testcase name="DetailedLowerLimbRestrictionsReachTheEngineAndDoNotBlockAnUnrelatedPushup" classname="com.programmesport.DetailedBodyLocationTest" time="0.005"/>
+  <testcase name="OldZoneIdsAndLabelsRoundTripWithoutReinterpretingTheirLocation" classname="com.programmesport.DetailedBodyLocationTest" time="0.005"/>
+  <testcase name="AllEightRunningTestsDeferForActiveAdductorsEvenWhenTheUserDidNotChooseARule" classname="com.programmesport.DetailedBodyLocationTest" time="0.012"/>
+  <testcase name="DetailedTargetsCoverEveryNewZoneWithStableSidesAndNonOverlappingTouchAreas" classname="com.programmesport.DetailedBodyLocationTest" time="0.008"/>
+  <testcase name="ResolutionExpiryAndRulesKeepTheirExistingMeaning" classname="com.programmesport.DetailedBodyLocationTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

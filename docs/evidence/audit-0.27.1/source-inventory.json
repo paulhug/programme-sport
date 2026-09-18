@@ -1,0 +1,22 @@
+{
+  "files": 106,
+  "code_files": 103,
+  "code_lines": 26379,
+  "modules": {
+    "domain-model": 9,
+    "engine-core": 32,
+    "content": 1,
+    "data-local": 4,
+    "connectors": 13,
+    "app-ui": 44
+  },
+  "pattern_hits": {
+    "webview": [],
+    "dynamic_code": [],
+    "tls_bypass": [],
+    "logging": [],
+    "private_key": [],
+    "embedded_access_token": []
+  },
+  "scope_note": "Automated pattern inventory across source tree; not a proof of absence or exhaustive semantic review."
+}

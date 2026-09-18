@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MapResourceAuditTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-18T10:59:38.397Z" hostname="localhost" time="0.287">
+  <properties/>
+  <testcase name="tileHostAndRedirectCannotBroadenNetworkAccess" classname="com.programmesport.MapResourceAuditTest" time="0.005"/>
+  <testcase name="aCacheWriteFailureDoesNotDiscardAValidComputedRoute" classname="com.programmesport.MapResourceAuditTest" time="0.01"/>
+  <testcase name="notModifiedRequiresAnExistingCacheAndIsNotATimeout" classname="com.programmesport.MapResourceAuditTest" time="0.004"/>
+  <testcase name="tileDeadlineCoversHeadersAndSlowBody" classname="com.programmesport.MapResourceAuditTest" time="0.205"/>
+  <testcase name="cacheEntryCountIsBoundedEvenForTinyResponses" classname="com.programmesport.MapResourceAuditTest" time="0.008"/>
+  <testcase name="unknownLengthOversizeTileIsRejectedAndClosed" classname="com.programmesport.MapResourceAuditTest" time="0.005"/>
+  <testcase name="cancellationReturnsBeforeAnUncooperativeTileSocket" classname="com.programmesport.MapResourceAuditTest" time="0.004"/>
+  <testcase name="repeatedNavigationCannotGrowTheCachePastEitherLimit" classname="com.programmesport.MapResourceAuditTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

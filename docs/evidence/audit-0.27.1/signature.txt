@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Programme Sport essai 2, OU=Developpement, O=Programme Sport, C=FR
+Signer #1 certificate SHA-256 digest: df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f
+Signer #1 certificate SHA-1 digest: 61478ac8b10c5f3923b7d1d9e2d4d28c9624ce5b
+Signer #1 certificate MD5 digest: 1d42e9540c5d1721a66e98075ba840a6
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: 1441e41142e342d6930b3089655881104081e2fad323361ddcee221b639b573c
+Signer #1 public key SHA-1 digest: faa392bbbcdbd3b6da7221d49c4b3b7b15461af9
+Signer #1 public key MD5 digest: 6019b987110e617ece5b9a030e556be7

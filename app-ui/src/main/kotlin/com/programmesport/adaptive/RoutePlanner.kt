@@ -1,0 +1,698 @@
+package com.programmesport.adaptive
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.programmesport.*
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.launch
+
+val runModes =
+    linkedMapOf(
+        "EASY" to "Mixte / facile",
+        "ROAD" to "Route",
+        "TRAIL" to "Chemins / trail",
+        "INTERVALS" to "Fractionné sur un terrain",
+        "SHUTTLE" to "Luc Léger · navettes 20 m",
+        "HILLS" to "Boucle avec dénivelé",
+    )
+
+val travelModes = linkedMapOf("RUN" to "Course", "WALK" to "Marche", "BIKE" to "Vélo")
+
+@Composable
+fun RoutePlannerScreen(
+    vm: AppModel,
+    snapshot: Snapshot,
+    plan: Plan?,
+    returnLabel: String,
+    onBack: () -> Unit,
+    controller: RouteController = vm.routeController,
+) {
+    val state by controller.state.collectAsStateWithLifecycle()
+    val pageScroll = rememberScrollState()
+    val uiScope = rememberCoroutineScope()
+    var query by rememberSaveable { mutableStateOf("") }
+    var lat by rememberSaveable {
+        mutableStateOf(snapshot.settings.departure?.lat?.toString() ?: "")
+    }
+    var lon by rememberSaveable {
+        mutableStateOf(snapshot.settings.departure?.lon?.toString() ?: "")
+    }
+    var startLabel by rememberSaveable { mutableStateOf(snapshot.settings.departureLabel ?: "") }
+    var venueLat by rememberSaveable { mutableStateOf("") }
+    var venueLon by rememberSaveable { mutableStateOf("") }
+    var venueLabel by rememberSaveable { mutableStateOf("") }
+    var searchingVenue by rememberSaveable { mutableStateOf(false) }
+    var pickOnMap by rememberSaveable { mutableStateOf(false) }
+    var online by rememberSaveable { mutableStateOf(false) }
+    var mode by rememberSaveable { mutableStateOf("EASY") }
+    var travel by rememberSaveable { mutableStateOf("RUN") }
+    var walkPace by rememberSaveable { mutableStateOf("") }
+    var bikeSpeed by rememberSaveable { mutableStateOf("") }
+    val plannedRun = plan?.steps?.filter { it.exercise == "run" }.orEmpty()
+    val plannedMain = plannedRun.filter { it.block == Block.MAIN }
+    var doseMode by rememberSaveable {
+        mutableStateOf(if (plannedMain.any { it.seconds != null }) "time" else "distance")
+    }
+    var minutes by rememberSaveable {
+        mutableStateOf(
+            plannedMain
+                .sumOf { (it.seconds ?: 0) * it.sets }
+                .takeIf { it > 0 }
+                ?.let { number(it / 60.0) } ?: ""
+        )
+    }
+    var kilometres by rememberSaveable {
+        mutableStateOf(
+            plannedMain
+                .sumOf { (it.distanceM ?: 0.0) * it.sets }
+                .takeIf { it > 0 }
+                ?.let { number(it / 1000) } ?: ""
+        )
+    }
+    var paceText by rememberSaveable {
+        mutableStateOf(snapshot.settings.easyPace?.let(PaceInput::minutesText) ?: "")
+    }
+    var ascent by rememberSaveable { mutableStateOf("") }
+    var seed by rememberSaveable { mutableIntStateOf(0) }
+    var localError by remember { mutableStateOf<String?>(null) }
+    val special = mode in setOf("INTERVALS", "SHUTTLE")
+    val origin =
+        decimal(lat)?.let { a -> decimal(lon)?.let { b -> GeoPoint(a, b).takeIf { it.valid() } } }
+    val venue =
+        decimal(venueLat)?.let { a ->
+            decimal(venueLon)?.let { b -> GeoPoint(a, b).takeIf { it.valid() } }
+        }
+    fun invalidate() {
+        controller.invalidate()
+        localError = null
+    }
+    fun choose(point: GeoPoint, label: String) {
+        invalidate()
+        if (searchingVenue) {
+            venueLat = point.lat.toString()
+            venueLon = point.lon.toString()
+            venueLabel = label
+            searchingVenue = false
+            query = ""
+        } else {
+            lat = point.lat.toString()
+            lon = point.lon.toString()
+            startLabel = label
+        }
+        pickOnMap = false
+    }
+    val importer =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) vm.importGpx(uri, TravelMode.valueOf(travel))
+        }
+    val export =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/gpx+xml")
+        ) { uri ->
+            vm.exportPreparedRoute(uri)
+        }
+    Column(Modifier.fillMaxSize()) {
+        TextButton(
+            onBack,
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-routes"),
+        ) {
+            Text("← $returnLabel")
+        }
+        Page("Carte et parcours", "Préparer une sortie · France · sans suivi GPS", scrollState = pageScroll) {
+            Panel("Carte") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    travelModes.forEach { (key, label) ->
+                        FilterChip(
+                            travel == key,
+                            {
+                                travel = key
+                                if (key != "RUN" && special) {
+                                    mode = "EASY"
+                                    searchingVenue = false
+                                    pickOnMap = false
+                                }
+                                invalidate()
+                            },
+                            label = { Text(label) },
+                            modifier =
+                                Modifier.weight(1f).heightIn(min = 48.dp).testTag("travel-$key"),
+                        )
+                    }
+                }
+                Secondary("Importer un fichier GPX") {
+                    importer.launch(
+                        arrayOf(
+                            "application/gpx+xml",
+                            "application/xml",
+                            "text/xml",
+                            "application/octet-stream",
+                            "*/*",
+                        )
+                    )
+                }
+                if (!online) WideButton("Afficher la carte en ligne") { online = true }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        {
+                            searchingVenue = false
+                            pickOnMap = true
+                            online = true
+                        },
+                        Modifier.weight(1f),
+                    ) {
+                        Text("Placer le départ")
+                    }
+                    if (online)
+                        OutlinedButton(
+                            {
+                                online = false
+                                pickOnMap = false
+                            },
+                            Modifier.weight(1f),
+                        ) {
+                            Text("Mode hors ligne")
+                        }
+                }
+                if (pickOnMap)
+                    Text(
+                        "Touchez la carte pour placer ${if(searchingVenue) "le terrain" else "le départ"}. Glissez pour déplacer ; pincez à deux doigts ou utilisez + et − pour zoomer."
+                    )
+                NativeRouteMap(
+                    state.selected?.takeIf { it.imported }?.origin ?: origin,
+                    state.selected,
+                    if (special) venue else null,
+                    online,
+                    if (pickOnMap)
+                        { point ->
+                            choose(
+                                point,
+                                if (searchingVenue) "Terrain choisi sur la carte"
+                                else "Départ choisi sur la carte",
+                            )
+                        }
+                    else null,
+                    alternatives = state.routes,
+                )
+            }
+            Empty(
+                "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
+            )
+            Panel(if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
+                Text(
+                    if (startLabel.isBlank())
+                        "Choisissez votre départ ; aucune adresse n’est présumée."
+                    else startLabel
+                )
+                if (searchingVenue) Secondary("Revenir au point de départ") {
+                    searchingVenue = false
+                    query = ""
+                    invalidate()
+                }
+                Field(
+                    if (searchingVenue) "Nom du terrain et commune" else "Adresse, lieu ou commune",
+                    query,
+                    { query = it },
+                    "Ex. : nom d’un parc et sa commune",
+                )
+                Empty(
+                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied, à BRouter à vélo (données OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement n’est envoyée."
+                )
+                WideButton(
+                    if (searchingVenue) "Rechercher le terrain" else "Rechercher le départ",
+                    !state.loading,
+                ) {
+                    localError = null
+                    controller.search(query, searchingVenue)
+                }
+                if (!special || !searchingVenue) state.places.forEach { place ->
+                    Secondary(place.label) { choose(place.point, place.label) }
+                }
+                var coordinates by rememberSaveable { mutableStateOf(false) }
+                TextButton({ coordinates = !coordinates }) {
+                    Text(if (coordinates) "Masquer les coordonnées" else "Saisir des coordonnées")
+                }
+                if (coordinates) {
+                    Field(
+                        "Latitude du départ",
+                        lat,
+                        {
+                            lat = it
+                            startLabel = "Départ saisi"
+                            invalidate()
+                        },
+                    )
+                    Field(
+                        "Longitude du départ",
+                        lon,
+                        {
+                            lon = it
+                            startLabel = "Départ saisi"
+                            invalidate()
+                        },
+                    )
+                }
+                if (origin != null) {
+                    Secondary("Conserver ce départ sur l’appareil") {
+                        vm.save(
+                            "settings",
+                            "preferences",
+                            Codec.json.encodeToString(
+                                snapshot.settings.copy(
+                                    departure = origin,
+                                    departureLabel = startLabel,
+                                )
+                            ),
+                        )
+                    }
+                    if (snapshot.settings.departure != null)
+                        TextButton({
+                            vm.save(
+                                "settings",
+                                "preferences",
+                                Codec.json.encodeToString(
+                                    snapshot.settings.copy(departure = null, departureLabel = null)
+                                ),
+                            )
+                        }) {
+                            Text("Oublier le départ mémorisé")
+                        }
+                }
+            }
+            Panel("Quelle sortie ?") {
+                Choose(
+                    "Type de parcours",
+                    mode,
+                    if (travel == "RUN") runModes
+                    else runModes.filterKeys { it !in setOf("INTERVALS", "SHUTTLE") },
+                ) {
+                    mode = it
+                    invalidate()
+                }
+                if (plan != null && plannedRun.isNotEmpty() && travel == "RUN") {
+                    Text("Séance : ${plan.name}")
+                    if (plannedRun.all { it.seconds != null }) {
+                        Secondary(
+                            "Utiliser tous les blocs de course · ${SessionReducer.minutesLabel(plannedRun.sumOf { it.seconds!!*it.sets })}"
+                        ) {
+                            minutes = number(plannedRun.sumOf { it.seconds!! * it.sets } / 60.0)
+                            doseMode = "time"
+                            invalidate()
+                        }
+                        Empty(
+                            "Le bloc principal est prérempli. L’option ci-dessus inclut aussi la course d’échauffement et de retour au calme. Marche, mobilité et repos ne sont pas convertis en kilomètres."
+                        )
+                    }
+                }
+                if (!special) {
+                    Choose(
+                        "Cible de la boucle",
+                        doseMode,
+                        linkedMapOf("distance" to "Distance", "time" to "Durée"),
+                    ) {
+                        doseMode = it
+                        invalidate()
+                    }
+                    if (doseMode == "distance")
+                        Field(
+                            "Distance souhaitée (km)",
+                            kilometres,
+                            {
+                                kilometres = it
+                                invalidate()
+                            },
+                            "Ex. : 15",
+                            keyboardType = KeyboardType.Decimal,
+                        )
+                    else
+                        Field(
+                            "Durée souhaitée (min)",
+                            minutes,
+                            {
+                                minutes = it
+                                invalidate()
+                            },
+                            "Ex. : 20",
+                            keyboardType = KeyboardType.Decimal,
+                        )
+                    Empty(
+                        "Distance de la boucle : 0,5 à ${number(RouteMath.maxTargetDistanceM(TravelMode.valueOf(travel)) / 1000)} km."
+                    )
+                }
+                if (travel == "BIKE") {
+                    Field(
+                        "Vitesse prévue (km/h)",
+                        bikeSpeed,
+                        {
+                            bikeSpeed = it
+                            invalidate()
+                        },
+                        "Ex. : 20",
+                        keyboardType = KeyboardType.Decimal,
+                    )
+                } else {
+                    PaceField(
+                        "Allure prévue (min/km)",
+                        if (travel == "WALK") walkPace else paceText,
+                        {
+                            if (travel == "WALK") walkPace = it else paceText = it
+                            invalidate()
+                        },
+                        TravelMode.valueOf(travel),
+                    )
+                }
+                Empty(
+                    if (doseMode == "time" && !special)
+                        "Nécessaire pour convertir la durée en distance."
+                    else "Facultative : laissez vide si vous ne souhaitez pas estimer la durée."
+                )
+                Empty(
+                    "Le temps annoncé dépend de cette allure ; relief, feux, pauses et conditions peuvent le modifier."
+                )
+                if (mode == "HILLS")
+                    Field(
+                        "Dénivelé positif souhaité (m)",
+                        ascent,
+                        {
+                            ascent = it
+                            invalidate()
+                        },
+                        "Facultatif",
+                    )
+                if (mode == "ROAD" && travel != "BIKE")
+                    Empty(
+                        "Chemins, sentiers et escaliers sont exclus du calcul lorsque le réseau permet une boucle. Le revêtement réel reste à vérifier."
+                    )
+                if (mode == "TRAIL" && travel != "BIKE")
+                    Empty(
+                        "Le calcul privilégie les chemins ruraux ; la part de chemins connue est affichée. Il peut rester des portions de route pour rejoindre le départ."
+                    )
+            }
+            if (special)
+                Panel(
+                    if (mode == "SHUTTLE") "Terrain pour les navettes"
+                    else "Terrain pour le fractionné"
+                ) {
+                    if (mode == "SHUTTLE")
+                        Text(
+                            "Choisissez une surface plane, régulière et dégagée. Mesurez deux lignes espacées de 20 m avec un outil adapté et prévoyez de la place au-delà. Une carte ou le GPS ne certifie pas cette mesure."
+                        )
+                    else
+                        Text(
+                            "Repérez une piste ou une portion régulière permettant les répétitions prévues, sans interruption fréquente. Vérifiez l’accès et l’état du sol sur place."
+                        )
+                    Text(if (venueLabel.isBlank()) "Aucun terrain choisi" else venueLabel)
+                    Empty("Pas besoin de connaître un parc : choisissez d’abord votre adresse ou votre commune comme départ, puis recherchez les équipements alentour.")
+                    WideButton("Trouver des terrains autour du départ", !state.loading && origin != null) {
+                        searchingVenue = true
+                        pickOnMap = false
+                        localError = null
+                        controller.nearbyVenues(origin!!)
+                    }
+                    Empty("Stades et salles recensés à moins de 5 km à vol d’oiseau. Liste non exhaustive ; ouverture au public, sol et espace de 20 m non garantis. Le point choisi est envoyé à l’IGN à votre demande.")
+                    if (searchingVenue) state.places.forEach { place ->
+                        FeatureTile(place.label,
+                            listOfNotNull(place.city, origin?.let { "${number(RouteMath.distance(it, place.point) / 1000)} km à vol d’oiseau" }).joinToString(" · ")) {
+                            choose(place.point, place.label)
+                            searchingVenue = false
+                            query = ""
+                        }
+                    }
+                    Secondary("Chercher un terrain par son nom") {
+                        searchingVenue = true
+                        query = ""
+                        controller.invalidate()
+                        uiScope.launch { pageScroll.animateScrollTo(0) }
+                    }
+                    Secondary("Choisir le terrain sur la carte") {
+                        searchingVenue = true
+                        pickOnMap = true
+                        online = true
+                        uiScope.launch { pageScroll.animateScrollTo(0) }
+                    }
+                    Empty(
+                        "Le calcul ci-dessous prépare l’aller-retour piéton pour rejoindre ce terrain. Les répétitions sur place restent celles de la séance et ne sont pas ajoutées à la distance d’accès."
+                    )
+                }
+            localError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            RouteSearchStatus(state, controller::cancel, controller::retry)
+            WideButton(
+                if (special) "Calculer l’accès aller-retour"
+                else if (state.routes.isEmpty()) "Proposer des boucles"
+                else "Chercher d’autres boucles",
+                !state.loading,
+            ) {
+                try {
+                    val start = requireNotNull(origin) { "Choisissez le départ avant le calcul" }
+                    val inputPace = if (travel == "WALK") walkPace else paceText
+                    val pace =
+                        if (travel == "BIKE" || inputPace.isBlank()) null
+                        else PaceInput.parseMinutes(inputPace, TravelMode.valueOf(travel))
+                    val chosenVenue =
+                        if (special)
+                            requireNotNull(venue) { "Choisissez aussi le terrain d’entraînement" }
+                        else null
+                    val request =
+                        RouteRequest(
+                            start,
+                            RunMode.valueOf(mode),
+                            distanceM =
+                                if (!special && doseMode == "distance")
+                                    requireNotNull(decimal(kilometres)) {
+                                        "Renseignez une distance en kilomètres"
+                                    } * 1000
+                                else null,
+                            durationSeconds =
+                                if (!special && doseMode == "time")
+                                    (requireNotNull(decimal(minutes)) {
+                                            "Renseignez une durée en minutes"
+                                        } * 60)
+                                        .roundToInt()
+                                else null,
+                            paceSecondsPerKm = pace,
+                            desiredAscentM =
+                                ascent
+                                    .takeIf { it.isNotBlank() }
+                                    ?.let { requireNotNull(decimal(it)) },
+                            venue = chosenVenue,
+                            seed = seed,
+                            travel = TravelMode.valueOf(travel),
+                            speedKmh =
+                                if (travel == "BIKE" && bikeSpeed.isNotBlank())
+                                    requireNotNull(decimal(bikeSpeed)) {
+                                        "Vitesse en km/h invalide"
+                                    }
+                                else null,
+                        )
+                    RouteMath.pace(request)
+                    if (!special) RouteMath.target(request)
+                    localError = null
+                    online = true
+                    controller.calculate(request)
+                    seed++
+                } catch (e: Exception) {
+                    localError =
+                        e.message?.takeIf {
+                            !it.startsWith("Failed requirement") &&
+                                !it.startsWith("For input string") &&
+                                !it.startsWith("Required value")
+                        } ?: "Vérifiez les nombres ; l’allure se renseigne en minutes par km."
+                }
+            }
+            if (state.routes.isNotEmpty())
+                Panel(
+                    if (state.routes.any { it.imported }) "Traces du fichier GPX"
+                    else "Parcours proposés"
+                ) {
+                    state.routes.forEach { r ->
+                        OutlinedButton(
+                            { controller.select(r) },
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            Text(
+                                "${if(state.selected?.id==r.id) "✓ " else ""}${r.name} · ${number(r.distanceM/1000)} km"
+                            )
+                        }
+                    }
+                    Empty(
+                        "${state.routes.size} parcours disponibles. Chaque recherche essaie 5 orientations ; les tracés distincts des relances s’ajoutent à la liste. Ils restent proposés tant que les paramètres ne changent pas. Enregistrez ceux à conserver après fermeture."
+                    )
+                    TextButton({ controller.invalidate() }) {
+                        Text("Effacer les propositions")
+                    }
+                }
+            state.selected?.let { r ->
+                Panel(r.name) {
+                    Text(
+                        travelModes.getValue(r.travel.name),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    Text(
+                        "${number(r.distanceM/1000)} km · " +
+                            (if (r.closed) "boucle" else "parcours ouvert ou segmenté"),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                    r.requestedDistanceM?.let { target ->
+                        Text(
+                            "Cible ${number(target/1000)} km · écart ${if(r.distanceM>=target) "+" else "−"}${number(abs(r.distanceM-target))} m"
+                        )
+                    }
+                    Text(
+                        r.durationEstimateSeconds?.let {
+                            "Durée estimée : ${SessionReducer.minutesLabel(it)}"
+                        } ?: "Durée non estimée : allure non renseignée"
+                    )
+                    Text(
+                        r.ascentM?.let { "Dénivelé positif estimé : ${it.roundToInt()} m" }
+                            ?: "Dénivelé non renseigné"
+                    )
+                    Text(
+                        r.trailShare?.let {
+                            "Chemins et sentiers connus : ${(it*100).roundToInt()} %"
+                        } ?: "Répartition route / chemins non renseignée"
+                    )
+                    if (r.elevationProfile.isNotEmpty()) ElevationChart(r.elevationProfile)
+                    else if (r.imported)
+                        RouteMath.segments(r)
+                            .withIndex()
+                            .filter {
+                                it.value.size > 1 && it.value.all { p -> p.elevation != null }
+                            }
+                            .take(10)
+                            .forEach { (i, segment) ->
+                                if (r.segments.size > 1) Text("Altitude · segment ${i + 1}")
+                                ElevationChart(RouteMath.sampled(segment))
+                            }
+                    r.notes.forEach { Text(it) }
+                    Empty(
+                        "Vérifiez accès, traversées et conditions sur place. Le calcul piéton ne garantit pas un passage libre de circulation ni un parcours adapté au fractionné."
+                    )
+                    WideButton("Enregistrer ce parcours prévu") {
+                        vm.save("route", r.id, Codec.json.encodeToString(r), r.computedAt)
+                    }
+                    Secondary("Exporter le tracé GPX") {
+                        vm.prepareRouteExport(r)
+                        export.launch("programme-sport-parcours.gpx")
+                    }
+                    Empty("${r.source} · calcul du ${date(r.computedAt)}")
+                    if (r.travel == TravelMode.BIKE && !r.imported) {
+                        val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                        TextButton({
+                            uriHandler.openUri("https://www.openstreetmap.org/copyright")
+                        }) {
+                            Text("Crédits OpenStreetMap ↗")
+                        }
+                    }
+                }
+            }
+            if (snapshot.routes.isNotEmpty())
+                Panel("Mes parcours prévus") {
+                    snapshot.routes
+                        .sortedByDescending { it.computedAt }
+                        .forEach { r ->
+                            Secondary("${r.name} · ${number(r.distanceM/1000)} km") {
+                                lat = r.origin.lat.toString()
+                                lon = r.origin.lon.toString()
+                                mode = r.mode.name
+                                travel = r.travel.name
+                                venueLat = ""
+                                venueLon = ""
+                                venueLabel = ""
+                                startLabel = "Départ du parcours enregistré"
+                                controller.showSaved(r)
+                            }
+                            TextButton({ vm.delete("route", r.id) }) { Text("Retirer ce parcours") }
+                        }
+                }
+        }
+    }
+}
+
+@Composable
+fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> Unit) {
+    state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    state.notice?.let { Text(it) }
+    if (state.loading) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        Text(state.progress ?: "Recherche en cours…")
+        Text(
+            "${state.elapsedSeconds} s écoulées · ${state.routes.size} parcours ${if (state.routes.size > 1) "disponibles" else "disponible"}"
+        )
+        if (state.routes.isNotEmpty())
+            Text(
+                "Vous pouvez déjà consulter les parcours ci-dessous ou arrêter la recherche pour les conserver."
+            )
+        Secondary("Arrêter la recherche", onCancel)
+    }
+    if (!state.loading && state.canRetry && (state.error != null || state.notice != null))
+        Secondary("Réessayer avec les mêmes paramètres", onRetry)
+    if (state.attempts.isNotEmpty()) {
+        var details by rememberSaveable { mutableStateOf(false) }
+        TextButton({ details = !details }) {
+            Text(
+                if (details) "Masquer les tentatives"
+                else "Détail des ${state.attempts.size} tentatives"
+            )
+        }
+        if (details)
+            state.attempts.forEach { attempt ->
+                val label =
+                    when (attempt.status) {
+                        RouteAttemptStatus.WAITING -> "En attente"
+                        RouteAttemptStatus.RUNNING -> "Calcul en cours"
+                        RouteAttemptStatus.FOUND -> "Parcours obtenu"
+                        RouteAttemptStatus.DUPLICATE -> "Tracé identique"
+                        RouteAttemptStatus.REJECTED -> "Aucun tracé compatible"
+                        RouteAttemptStatus.INTERRUPTED -> "Calcul interrompu"
+                        RouteAttemptStatus.NOT_TRIED -> "Recherche arrêtée avant la fin du calcul"
+                    }
+                Text(
+                    "Tentative ${attempt.index + 1} · $label",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                attempt.detail?.let { Empty(it) }
+            }
+    }
+}
+
+@Composable
+private fun ElevationChart(points: List<GeoPoint>) {
+    val values = points.mapNotNull { it.elevation }
+    if (values.size != points.size || values.size < 2) return
+    val low = values.min()
+    val high = values.max()
+    val range = (high - low).coerceAtLeast(10.0)
+    val distances = mutableListOf(0.0)
+    points.zipWithNext().forEach {
+        distances += distances.last() + RouteMath.distance(it.first, it.second)
+    }
+    val total = distances.last().coerceAtLeast(1.0)
+    val ink = MaterialTheme.colorScheme.primary
+    Text(
+        "Profil de relief estimé · ${low.roundToInt()} à ${high.roundToInt()} m",
+        style = MaterialTheme.typography.labelMedium,
+    )
+    Canvas(Modifier.fillMaxWidth().height(100.dp)) {
+        values.indices.drop(1).forEach { i ->
+            fun at(n: Int) =
+                Offset(
+                    (distances[n] / total * size.width).toFloat(),
+                    (size.height - ((values[n] - low) / range * size.height)).toFloat(),
+                )
+            drawLine(ink, at(i - 1), at(i), 4f)
+        }
+    }
+}

@@ -1,0 +1,97 @@
+{
+  "apk_sha256": "b63540f42dab7bbbd2cc9ff5d5d32f0a6f29820e9aaa34ca95fcd97df9cceef5",
+  "reference_apk_sha256": "263164500d15a17045b5292265576ac7f9479e74f7ea3151ab54e941f9abde66",
+  "passed": true,
+  "zipalign_exit": 0,
+  "libraries": [
+    {
+      "path": "lib/arm64-v8a/libandroidx.graphics.path.so",
+      "sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+      "identical_to_0_29": true,
+      "load_segment_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "elf_16k": true
+    },
+    {
+      "path": "lib/arm64-v8a/libsqlcipher.so",
+      "sha256": "da51355b6c455150dae59e902c484292d33d752b7fec36f723558625d88048fa",
+      "identical_to_0_29": true,
+      "load_segment_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "elf_16k": true
+    },
+    {
+      "path": "lib/armeabi-v7a/libandroidx.graphics.path.so",
+      "sha256": "41399eba6fc2a60f6f14642375c1824f3cf25eb8fec7397d753730a3ceda3e2b",
+      "identical_to_0_29": true,
+      "load_segment_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "elf_16k": true
+    },
+    {
+      "path": "lib/armeabi-v7a/libsqlcipher.so",
+      "sha256": "95411f7303f923a218b55de3a0afe3c3a0fe1c624eae99b3caed76191106242e",
+      "identical_to_0_29": true,
+      "load_segment_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "elf_16k": true
+    },
+    {
+      "path": "lib/x86/libandroidx.graphics.path.so",
+      "sha256": "eb0570b41fd3bff25d8204a967c03bd7550719e768b791f680cc40cbe35f29af",
+      "identical_to_0_29": true,
+      "load_segment_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "elf_16k": true
+    },
+    {
+      "path": "lib/x86/libsqlcipher.so",
+      "sha256": "7e48f1980e5f6e2aad579119eea418cf8faf9da27861d31d44f38a9c0f345c5c",
+      "identical_to_0_29": true,
+      "load_segment_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "elf_16k": true
+    },
+    {
+      "path": "lib/x86_64/libandroidx.graphics.path.so",
+      "sha256": "4e56c996f13670e70082658de7880c4020eabf4f25e43387f88ed78a713fc9f0",
+      "identical_to_0_29": true,
+      "load_segment_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "elf_16k": true
+    },
+    {
+      "path": "lib/x86_64/libsqlcipher.so",
+      "sha256": "5f41c2f2cf349c7108f222267e8f42abd0f18da2fe75bb3c0e764b6a0f1641e0",
+      "identical_to_0_29": true,
+      "load_segment_alignments": [
+        16384,
+        16384,
+        16384
+      ],
+      "elf_16k": true
+    }
+  ],
+  "physical_tests_rerun": false
+}

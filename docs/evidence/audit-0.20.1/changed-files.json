@@ -1,0 +1,82 @@
+[
+  {
+    "file": "app-ui/build.gradle.kts",
+    "change": "modified"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+    "change": "modified"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+    "change": "modified"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+    "change": "modified"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+    "change": "modified"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/ShuttleAudio.kt",
+    "change": "modified"
+  },
+  {
+    "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt",
+    "change": "added"
+  },
+  {
+    "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/ShuttleAudioTest.kt",
+    "change": "modified"
+  },
+  {
+    "file": "connectors/src/main/kotlin/com/programmesport/HealthImporter.kt",
+    "change": "modified"
+  },
+  {
+    "file": "connectors/src/main/kotlin/com/programmesport/HealthSynchronizer.kt",
+    "change": "modified"
+  },
+  {
+    "file": "connectors/src/main/kotlin/com/programmesport/MapDiskCache.kt",
+    "change": "added"
+  },
+  {
+    "file": "connectors/src/main/kotlin/com/programmesport/MapTileHttp.kt",
+    "change": "added"
+  },
+  {
+    "file": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+    "change": "modified"
+  },
+  {
+    "file": "connectors/src/test/kotlin/com/programmesport/HealthAuditRegressionTest.kt",
+    "change": "added"
+  },
+  {
+    "file": "connectors/src/test/kotlin/com/programmesport/MapResourceAuditTest.kt",
+    "change": "added"
+  },
+  {
+    "file": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+    "change": "modified"
+  },
+  {
+    "file": "engine-core/src/main/kotlin/com/programmesport/Analytics.kt",
+    "change": "modified"
+  },
+  {
+    "file": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
+    "change": "modified"
+  },
+  {
+    "file": "engine-core/src/test/kotlin/com/programmesport/AuditRegressionTest.kt",
+    "change": "added"
+  },
+  {
+    "file": "tools/package_delivery.py",
+    "change": "modified"
+  }
+]

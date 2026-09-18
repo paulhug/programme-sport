@@ -1,0 +1,23 @@
+{
+  "scope": "main Kotlin sources only; names/lines, no secret values",
+  "files": 86,
+  "patterns": {
+    "webview": "WebView|evaluateJavascript|addJavascriptInterface",
+    "dynamic_code": "DexClassLoader|PathClassLoader|Runtime\\.getRuntime|ProcessBuilder|System\\.loadLibrary",
+    "unsafe_tls": "X509TrustManager|HostnameVerifier|SSLContext|TrustAll",
+    "logs": "\\bLog\\.[vdiew]\\(|printStackTrace\\(|println\\(",
+    "external_storage": "getExternalFilesDir|getExternalStorage|getExternalCacheDir|MODE_WORLD",
+    "intent_payload": "getSerializableExtra|getParcelableExtra|getStringExtra|onNewIntent|\\.extras",
+    "embedded_secret_candidate": "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}"
+  },
+  "hits": {
+    "webview": [],
+    "dynamic_code": [],
+    "unsafe_tls": [],
+    "logs": [],
+    "external_storage": [],
+    "intent_payload": [],
+    "embedded_secret_candidate": []
+  },
+  "lines": 24452
+}

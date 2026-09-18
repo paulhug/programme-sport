@@ -1,0 +1,73 @@
+{
+  "recorded_at_utc": "2026-09-17T12:49:32.888232+00:00",
+  "status": "passed",
+  "suite_completed": true,
+  "native_gate_passed": true,
+  "release_go": false,
+  "installation_on_personal_journal_allowed": false,
+  "remaining_release_gate": "Recette groupée sur Galaxy S25+/Android 16, sauvegarde utilisateur récupérable et verdict Play Protect encore requis avant une bêta personnelle.",
+  "android_api": 35,
+  "android_abi": "x86_64",
+  "image": "system-images;android-35;google_apis;x86_64 revision 9",
+  "emulator": "37.1.11, software TCG, 4 vCPU, 3072 MB",
+  "expected_tests": 11,
+  "individual_passes": [
+    "freshDatabaseIsEncryptedAndReopensWithAllValues",
+    "migrationCopiesHistoryHeadsAndCheckpointThenRemovesPlaintext",
+    "interruptionAfterPromotionKeepsOriginalUntilNextValidatedOpen",
+    "missingKeystoreKeyCannotRecreateOrEraseExistingJournal",
+    "corruptedWrappedKeyCannotEraseExistingJournal",
+    "incompatibleLegacySchemaIsKeptWhenRoomRefusesIt",
+    "committedRowsStillInLegacyWalAreMigrated",
+    "missingWrappedKeyCannotGenerateAnotherDatabaseKey",
+    "unreadableDatabaseCannotTriggerDestructiveCorruptionRecovery",
+    "backupCanRestoreAfterFreshInstallationWithNewLocalKey",
+    "portableUtf8FixtureAlsoDecryptsWithAndroidCryptoProvider"
+  ],
+  "individual_failures": [],
+  "full_suite": {
+    "tests": 11,
+    "passes": 11,
+    "failures": 0,
+    "errors": 0,
+    "ignored": 0,
+    "instrumentation_result": "OK (11 tests)",
+    "instrumentation_code": -1,
+    "elapsed_test_seconds": 452.329,
+    "wall_seconds": 462
+  },
+  "diagnostic_before_fix": {
+    "individual_passes": 8,
+    "individual_failures": 3,
+    "failures": {
+      "migrationCopiesHistoryHeadsAndCheckpointThenRemovesPlaintext": "SQLCipher ne pouvait pas créer le candidat attaché car la connexion de l'ancien journal était volontairement ouverte sans CREATE_IF_NECESSARY.",
+      "interruptionAfterPromotionKeepsOriginalUntilNextValidatedOpen": "Conséquence du même défaut de création, avant le point d'interruption simulé.",
+      "committedRowsStillInLegacyWalAreMigrated": "La fixture Android 15 exécutait un PRAGMA à résultat via execSQL au lieu de query."
+    }
+  },
+  "fixes": [
+    "Création explicite du fichier candidat privé et vide avant ATTACH, sans autoriser la recréation silencieuse de l'ancien journal source.",
+    "Fixture WAL forcée en WRITE_AHEAD_LOGGING et PRAGMA wal_autocheckpoint exécuté par query avec résultat vérifié."
+  ],
+  "previous_system_abort": "Non reproduit sur le banc stabilisé. L'ancien arrêt de system_server est conservé sous previous-incomplete-run et n'est pas attribué rétrospectivement à l'application.",
+  "shutdown_note": "Après production de toutes les preuves et du marqueur NATIVE_VALIDATION_COMPLETE=PASS, l'émulateur a signalé un SIGSEGV pendant la commande de fermeture. Aucun test, logcat final ou résumé n'a été interrompu.",
+  "test_apk_sha256": "2ce079bf1df0d16a5b0ac9c3b81ab9d1e1909bd089c64345e8708d8ff4dba52a",
+  "application_source_sha256": "788e7a8418c14ca115ef330817ec8eaf0b5ff6a992b463f736639b148c199e0a",
+  "application_apk_sha256": "d13a1974c773d622bbac0b5b9a0da8ecb7b3c72e75f48fc8cf3ae262e7cee896",
+  "does_not_validate": [
+    "Migration du journal personnel réellement installé",
+    "Keystore matériel du Galaxy S25+",
+    "Comportement Android 16, Doze et arrêt réel du processus",
+    "Performances de très gros historiques et imports sur téléphone",
+    "Verdict Play Protect ou audit de pénétration externe"
+  ],
+  "logs": {
+    "native-emulator.log": "f2bd639c2166acc9e902371c6519887ed6eb6d6cb88f395587f495c5560e47ec",
+    "native-logcat.txt": "05eafa746b81e3eb693681018c56eef137c680e45bff7809f0a3faa23f9f71f8",
+    "native-instrumentation.txt": "f0f886f79474bf1181ab4f2cf2ecea3c6c4ecc3709f9377aad2d9aa036fc15f0",
+    "native-install.txt": "a20f6ef26adea831117fb6f991f5aac540bb658a5bdf137c803e87f6bda9f216",
+    "native-individual-status.tsv": "940b30f2e15b55d5544e62ad41c9c4386f9a755f400378de5bcf2ab5e703b440",
+    "native-summary.env": "55b6ab4ab785d752e0465668275e73f8870c1a6d9f206c8c0ecc21d53d3b89e3",
+    "native-runner.log": "dfdc08644d602d53660ac5203be4871cbddcd977f3b1052c315470c835d61d1f"
+  }
+}

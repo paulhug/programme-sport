@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecurityAudit027IntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:03:26.512Z" hostname="localhost" time="0.976">
+  <properties/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.097"/>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.07"/>
+  <testcase name="impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.109"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.3"/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.077"/>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.037"/>
+  <testcase name="impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.036"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.243"/>
+  <system-out><![CDATA[audit_saved_state_bytes=12260
+audit_saved_state_bytes=10012
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

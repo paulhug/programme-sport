@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.NetworkSecurityTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-18T10:59:38.712Z" hostname="localhost" time="0.025">
+  <properties/>
+  <testcase name="redirectsAndInvalidUtf8AreNotAcceptedOrCached" classname="com.programmesport.NetworkSecurityTest" time="0.004"/>
+  <testcase name="unexpectedHostsPortsCredentialsAndSchemesAreRejectedBeforeAnyConnection" classname="com.programmesport.NetworkSecurityTest" time="0.004"/>
+  <testcase name="cachedContentCannotBypassTheNetworkSizeLimit" classname="com.programmesport.NetworkSecurityTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

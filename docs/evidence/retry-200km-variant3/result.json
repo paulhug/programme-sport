@@ -1,0 +1,25 @@
+{
+  "checked_at": "2026-09-15T18:53:33.484710+00:00",
+  "origin": "Place de la République, Paris (public test location)",
+  "requested_distance_km": 200.0,
+  "variant": 2,
+  "parameters": {
+    "lonlats": "2.3637,48.8674|2.9654747446942338,48.76693848573382|2.7985778733974485,48.469723068087205|2.3207005586407377,48.45960518310981|2.3637,48.8674",
+    "profile": "fastbike-verylowtraffic",
+    "alternativeidx": "0",
+    "format": "geojson",
+    "profile:allow_steps": "0",
+    "profile:allow_ferries": "0",
+    "profile:allow_motorways": "0",
+    "profile:add_beeline": "0"
+  },
+  "timeout_seconds": 60.0,
+  "status": "received",
+  "http_status": 200,
+  "bytes": 782166,
+  "distance_m": "208991",
+  "creator": "BRouter-1.7.10",
+  "profile": "brouter_fastbike-verylowtraffic_0",
+  "points": 5870,
+  "elapsed_seconds": 20.48
+}

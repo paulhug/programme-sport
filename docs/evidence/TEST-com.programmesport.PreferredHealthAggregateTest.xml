@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PreferredHealthAggregateTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-18T10:59:38.739Z" hostname="localhost" time="0.008">
+  <properties/>
+  <testcase name="disappearingSamsungOrOneFailedGapRejectsTheEntireTotal" classname="com.programmesport.PreferredHealthAggregateTest" time="0.002"/>
+  <testcase name="recordedZeroFromSamsungDoesNotFallBackToACompetingTotal" classname="com.programmesport.PreferredHealthAggregateTest" time="0.001"/>
+  <testcase name="overlapsAreMergedAndOtherSourcesOnlyFillExactGaps" classname="com.programmesport.PreferredHealthAggregateTest" time="0.0"/>
+  <testcase name="elapsedDayCanBe23Or25HoursWithoutDuplicatingMidnightAndUnknownGapsAddNoSource" classname="com.programmesport.PreferredHealthAggregateTest" time="0.0"/>
+  <testcase name="absenceOfSamsungKeepsOtherOriginsAndNoDataRemainsUnknown" classname="com.programmesport.PreferredHealthAggregateTest" time="0.001"/>
+  <testcase name="excessiveFragmentationAndInvalidValuesCannotProduceATotal" classname="com.programmesport.PreferredHealthAggregateTest" time="0.003"/>
+  <testcase name="aRecordStartingBeforeLookbackCannotBeMistakenForAMissingSamsungRangeEvenAtZero" classname="com.programmesport.PreferredHealthAggregateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

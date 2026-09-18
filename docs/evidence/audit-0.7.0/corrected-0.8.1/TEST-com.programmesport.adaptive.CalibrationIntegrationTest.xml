@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CalibrationIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-09-16T04:39:15.637Z" hostname="localhost" time="6.146">
+  <properties/>
+  <testcase name="referenceStatusReplaysThroughCorrectionBackupAndRestoreWithoutDuplicatingActivity" classname="com.programmesport.adaptive.CalibrationIntegrationTest" time="6.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

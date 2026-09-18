@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteProgressUiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:03:13.220Z" hostname="localhost" time="0.147">
+  <properties/>
+  <testcase name="aPartialLoopCanBeKeptAndTheSameSearchRestartedFromTheScreen" classname="com.programmesport.adaptive.RouteProgressUiTest" time="0.074"/>
+  <testcase name="anIncompleteSearchOffersRetryWithoutDiscardingTheAvailableLoop" classname="com.programmesport.adaptive.RouteProgressUiTest" time="0.071"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

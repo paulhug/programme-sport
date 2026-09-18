@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CoachCycle029Test" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-09-18T10:59:32.374Z" hostname="localhost" time="0.272">
+  <properties/>
+  <testcase name="GoalHistoryRefusesCrossEntityComparisons" classname="com.programmesport.CoachCycle029Test" time="0.019"/>
+  <testcase name="RecalculationComparesDecisionEvidenceWithoutClaimingCausality" classname="com.programmesport.CoachCycle029Test" time="0.021"/>
+  <testcase name="ObservationSourcesRemainSeparateAndRetainTheirOwnTargetGap" classname="com.programmesport.CoachCycle029Test" time="0.028"/>
+  <testcase name="CustomDistanceAndGeneralObjectivesHaveNoInventedPerformance" classname="com.programmesport.CoachCycle029Test" time="0.045"/>
+  <testcase name="StaleAndInsufficientDataExplainAbstentionWithoutCreatingFacts" classname="com.programmesport.CoachCycle029Test" time="0.007"/>
+  <testcase name="PreferenceRanksOnlySafeCandidatesAndNeverAddsAPrescription" classname="com.programmesport.CoachCycle029Test" time="0.017"/>
+  <testcase name="GoalRevisionsExposeTargetDeadlinePriorityAndStatusWithoutChangingFacts" classname="com.programmesport.CoachCycle029Test" time="0.008"/>
+  <testcase name="WorkResultsStayAccessibleWhenAGuidedTestExists" classname="com.programmesport.CoachCycle029Test" time="0.01"/>
+  <testcase name="RegressionBeyondTargetAndAlreadyAchievedBaselineAreNotClampedOrInvented" classname="com.programmesport.CoachCycle029Test" time="0.008"/>
+  <testcase name="ImportedPreferencesRejectMalformedRangesAndContradictoryChoices" classname="com.programmesport.CoachCycle029Test" time="0.009"/>
+  <testcase name="BudgetFiltersCompletePlansAndCannotBeOverriddenByPreference" classname="com.programmesport.CoachCycle029Test" time="0.012"/>
+  <testcase name="OfflineDraftsParseExactTargetsDistancesLoadAndExplicitDates" classname="com.programmesport.CoachCycle029Test" time="0.027"/>
+  <testcase name="MultisportNeedsUseRecordedContributionsAndPausedGoalsDoNotTakePriority" classname="com.programmesport.CoachCycle029Test" time="0.016"/>
+  <testcase name="QualityPreferenceCannotOverrideUnavailableGearOrRunRestriction" classname="com.programmesport.CoachCycle029Test" time="0.01"/>
+  <testcase name="PreferenceExpiresAfter24HoursOrNewRealActivityAndIgnoresFutureRecords" classname="com.programmesport.CoachCycle029Test" time="0.014"/>
+  <testcase name="DraftParserRejectsAmbiguityUnknownConditionsAndOverflow" classname="com.programmesport.CoachCycle029Test" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

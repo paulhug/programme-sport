@@ -1,0 +1,43 @@
+{
+  "status": "completed internal audit checkpoint; not distributed",
+  "version": "0.27.1",
+  "version_code": 36,
+  "base_installed_version": "0.27.0/code35",
+  "user_play_protect_027": "passed, user report 2026-09-17",
+  "tests": {
+    "engine-core": {
+      "tests": 285,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "tests": 69,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "tests": 297,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "total_tests": 651,
+  "tool_tests": 14,
+  "apk_checks": 22,
+  "lint_errors": 0,
+  "lint_warnings": 3,
+  "runtime_osv_coordinates": 124,
+  "runtime_osv_findings": 0,
+  "all_metadata_osv_coordinates": 501,
+  "tooling_advisory_coordinates": 7,
+  "tooling_advisories_remain_open": true,
+  "source_sha256": "3c9b715ddde76da085e24cb0ebabe1c6ffaf881fb14ed975f1a71e3d13532b1c",
+  "apk_sha256": "33b4eb8876ab1e36c2783ce321aeb57e4502259585ded68f5292dcdc91750355",
+  "build_elapsed_seconds": 340.31,
+  "build_verification": "strict, no build cache",
+  "native_encryption_tests_rerun": false,
+  "release_go": false
+}

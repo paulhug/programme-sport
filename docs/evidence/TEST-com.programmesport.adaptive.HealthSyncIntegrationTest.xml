@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthSyncIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:02:59.149Z" hostname="localhost" time="0.456">
+  <properties/>
+  <testcase name="encryptedCheckpointSurvivesReopenAndIsExcludedFromBackupAndInvalidatedByRestore" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.055"/>
+  <testcase name="linkedManualActivityRemainsIntactWhenTheExternalSessionDisappears" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.032"/>
+  <testcase name="commitBeforeAcknowledgementReplaysAsAlreadyPresentThenCanClearTheQueue" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.268"/>
+  <testcase name="authenticatedEncryptionRejectsTamperingAndUsesFreshNonces" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.024"/>
+  <testcase name="sourceDeletionCannotEraseALocalCorrectionAndIgnoredDeletionIsTraceable" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.035"/>
+  <testcase name="sourceDeletionRequiresSelectionAndCreatesAnAuditedTombstoneWithoutReplay" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

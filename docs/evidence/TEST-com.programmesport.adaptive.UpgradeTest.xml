@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.UpgradeTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:03:42.464Z" hostname="localhost" time="0.623">
+  <properties/>
+  <testcase name="publishedVersionThreeJournalKeepsItsLiveSessionOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.1"/>
+  <testcase name="versionTwelveKeepsRangesAndPainOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.059"/>
+  <testcase name="publishedVersionFiveKeepsItsJournalAndTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.035"/>
+  <testcase name="versionFourteenKeepsStrengthScoresOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.039"/>
+  <testcase name="publishedVersionNineKeepsSessionAndHealthCheckpointOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.046"/>
+  <testcase name="publishedVersionEightRetainsItsJournalAndCreatesAnEmptySyncCheckpoint" classname="com.programmesport.adaptive.UpgradeTest" time="0.065"/>
+  <testcase name="versionFifteenKeepsRunningJournalOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.034"/>
+  <testcase name="publishedVersionSixKeepsItsLiveSessionAndTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.041"/>
+  <testcase name="publishedVersionSevenKeepsCorrectionsOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.04"/>
+  <testcase name="publishedVersionElevenKeepsExactInventoryOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.041"/>
+  <testcase name="versionThirteenKeepsPainAndScoresOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.04"/>
+  <testcase name="publishedVersionFourJournalKeepsItsTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.041"/>
+  <testcase name="publishedVersionTenKeepsLiveEditsAndHealthCheckpointOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

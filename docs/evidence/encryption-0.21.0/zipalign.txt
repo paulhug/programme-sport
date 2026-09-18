@@ -1,0 +1,10 @@
+APK: app-ui-preview.apk
+SHA-256: d13a1974c773d622bbac0b5b9a0da8ecb7b3c72e75f48fc8cf3ae262e7cee896
+Commande: zipalign -c -P 16 -v 4 app-ui-preview.apk
+Code de sortie: 0
+Résultat: Verification successful
+
+Les bibliothèques libsqlcipher.so et androidx.graphics.path sont non compressées et
+alignées à 16 Kio pour arm64-v8a, armeabi-v7a, x86 et x86_64. Le journal complet
+de la commande a été observé lors du contrôle final ; ce résumé lie le verdict à
+l'empreinte exacte de l'APK.

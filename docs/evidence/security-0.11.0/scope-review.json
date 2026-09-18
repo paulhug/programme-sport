@@ -1,0 +1,18 @@
+{
+  "based_on_review": "SECURITE-0.10.1.md",
+  "changes_in_0_11_0": [
+    "minimum API 34, final target 37 unchanged",
+    "descriptive charts drawn locally, no new library or permission",
+    "Health update collision now requires explicit choice and cannot be linked leaving a counted source copy"
+  ],
+  "runtime_dependencies_unchanged": true,
+  "advisory_report": "docs/evidence/security-0.10.1/osv-results.json",
+  "advisory_checked_at": "2026-09-16T07:56:03.372858+00:00",
+  "runtime_lock_sha256": "5fdda8c079eb4fc52fa1fbef5223294823f9d4b70f28a7f3ca732043b7cdd2ca",
+  "advisory_coordinates": 116,
+  "known_findings": [],
+  "physical_penetration_test": false,
+  "hardware_keystore_test": false,
+  "apk_check": "required separately on packaged APK",
+  "limits": "Regression checks and known advisories only; no guarantee against undisclosed vulnerabilities."
+}

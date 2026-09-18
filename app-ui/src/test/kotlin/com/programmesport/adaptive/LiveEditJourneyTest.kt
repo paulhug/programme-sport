@@ -1,0 +1,245 @@
+package com.programmesport.adaptive
+
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.*
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [34, 35, 36],
+    qualifiers = "fr-rFR-w411dp-h891dp",
+    application = TestSportApplication::class,
+)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class LiveEditJourneyTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun seed(): Pair<AppModel, Session> {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        runBlocking { vm.repo.reset() }
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+        }
+        val plan = vm.pack.templates.first()
+        val first = plan.steps.first { it.block == Block.MAIN }
+        val session =
+            SessionReducer.start("live-edit", plan, System.currentTimeMillis())
+                .copy(
+                    current = first.id,
+                    stage = Stage.WORK,
+                    done = plan.steps.filter { it.block == Block.WARMUP }.map { it.id }.toSet(),
+                )
+        runBlocking {
+            val bench = vm.pack.equipment.first { it.id == "bench" }.copy(confirmed = true)
+            vm.repo.put("equipment", bench.id, Codec.json.encodeToString(bench))
+            vm.repo.start(session, Decision("edit-test", session.started, plan.id, emptyList()))
+        }
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Adapter la séance").fetchSemanticsNodes().isNotEmpty()
+        }
+        return vm to session
+    }
+
+    private fun click(text: String) =
+        compose.onNodeWithText(text).performScrollTo().assertIsEnabled().performClick()
+
+    private fun field(label: String, value: String) =
+        compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
+
+    private fun choose(label: String, option: String) {
+        compose.onNodeWithTag("choice-$label").performScrollTo().performClick()
+        compose.onNode(hasText(option) and hasClickAction()).performScrollTo().performClick()
+    }
+
+    @Test
+    fun replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults() {
+        val (vm, original) = seed()
+        click("Adapter la séance")
+        field("Chercher un mouvement", "squat")
+        choose("Nouveau mouvement", vm.pack.exercises.first { it.id == "squat" }.fr)
+        field("Séries à effectuer", "1")
+        field("Répétitions", "8")
+        field("Repos en secondes", "90")
+        field("Retour contrôlé · secondes", "2")
+        field("Pause après le retour · secondes", "1")
+        field("Effort · secondes", "2")
+        field("RIR cible · facultatif", "4")
+        choose("Matériel et convention de charge", "Poids du corps")
+        click("Vérifier l’adaptation")
+        compose.waitUntil(15000) {
+            compose
+                .onAllNodesWithText("Appliquer à la suite de la séance")
+                .fetchSemanticsNodes()
+                .isNotEmpty() && !vm.busy.value
+        }
+        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        capture("40-live-edit-review")
+        click("Appliquer à la suite de la séance")
+        compose.waitUntil(15000) {
+            compose
+                .onAllNodesWithText("Annuler la dernière adaptation")
+                .fetchSemanticsNodes()
+                .isNotEmpty() && !vm.busy.value
+        }
+        val changed = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        assertTrue(changed.actual.isEmpty())
+        assertEquals("squat", changed.plan.steps.first { it.id == changed.current }.exercise)
+        assertTrue(original.current in changed.retired)
+        click("Annuler la dernière adaptation")
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            !vm.busy.value && vm.state.value.live?.plan == original.plan
+        }
+        assertEquals(
+            original.actual,
+            runBlocking { Snapshot(vm.repo.current(), true).live!!.actual },
+        )
+    }
+
+    @Test
+    fun reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft() {
+        val (vm, original) = seed()
+        field("Répétitions effectuées", "123")
+        click("Adapter la séance")
+        choose("Modification", "Changer l’ordre")
+        val first = original.current!!
+        compose.onNodeWithTag("move-down-$first").performScrollTo().performClick()
+        compose.onNodeWithText("Fermer").performClick()
+        compose.onNodeWithText("123").performScrollTo().assertExists()
+        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        click("Adapter la séance")
+        choose("Modification", "Changer l’ordre")
+        compose.onNodeWithTag("move-down-$first").performScrollTo().performClick()
+        click("Vérifier l’adaptation")
+        compose.waitUntil(15000) {
+            compose
+                .onAllNodesWithText("Appliquer à la suite de la séance")
+                .fetchSemanticsNodes()
+                .isNotEmpty() && !vm.busy.value
+        }
+        click("Appliquer à la suite de la séance")
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            !vm.busy.value && vm.state.value.live?.let { it.current != first } == true
+        }
+        val changed = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        assertEquals(original.plan.steps.toSet(), changed.plan.steps.toSet())
+        assertTrue(changed.actual.isEmpty())
+        capture("41-live-edit-guidance")
+    }
+
+    @Test
+    fun ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise() {
+        val (vm, original) = seed()
+        click("Adapter la séance")
+        field("Chercher un mouvement", "incline")
+        choose("Nouveau mouvement", vm.pack.exercises.first { it.id == "incline_pushup" }.fr)
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            !vm.busy.value &&
+                compose.onAllNodesWithTag("live-specific-warmup").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("live-specific-warmup").performScrollTo().performClick()
+        click("Vérifier l’adaptation")
+        compose.waitUntil(15000) {
+            compose
+                .onAllNodesWithText("Appliquer à la suite de la séance")
+                .fetchSemanticsNodes()
+                .isNotEmpty() && !vm.busy.value
+        }
+        capture("44-specific-warmup-review")
+        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        click("Appliquer à la suite de la séance")
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            !vm.busy.value && vm.state.value.live?.plan?.steps?.any { it.prepares != null } == true
+        }
+        val live = vm.state.value.live!!
+        val warm = live.plan.steps.first { it.id == live.current }
+        assertEquals(Block.WARMUP, warm.block)
+        assertEquals(4, warm.reps)
+        val work = live.plan.steps.first { it.id == warm.prepares }
+        assertTrue(warm.id in work.dependsOn)
+        assertEquals(original.actual, live.actual)
+        val backup = runBlocking { vm.repo.backup() }
+        assertTrue(Journal.validate(backup.entries).isEmpty())
+        val restored = Journal.inspect(Codec.json.encodeToString(backup))
+        assertEquals(live, Snapshot(Journal.visible(restored.entries), true).live)
+    }
+
+    @Test
+    fun proposedDoseCanBeEditedAndKeepsItsOriginalRationale() {
+        val (vm, original) = seed()
+        click("Adapter la séance")
+        field("Chercher un mouvement", "incline")
+        choose("Nouveau mouvement", vm.pack.exercises.first { it.id == "incline_pushup" }.fr)
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            !vm.busy.value &&
+                compose
+                    .onAllNodesWithText(
+                        "Les champs ci-dessous reprennent cette proposition. Vous pouvez les modifier ; rien n’est appliqué avant votre validation."
+                    )
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+        }
+        compose.onNodeWithText("Répétitions").assertTextContains("6")
+        compose.onNodeWithText("RIR cible · facultatif").assertTextContains("4")
+        field("Répétitions", "8")
+        click("Comment lire ce tempo ?")
+        compose
+            .onNodeWithText(TempoInput.example("incline_pushup"))
+            .performScrollTo()
+            .assertIsDisplayed()
+        capture("42-live-suggestions-review-tempo")
+        click("Vérifier l’adaptation")
+        compose.waitUntil(15000) {
+            compose
+                .onAllNodesWithText("Appliquer à la suite de la séance")
+                .fetchSemanticsNodes()
+                .isNotEmpty() && !vm.busy.value
+        }
+        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        click("Appliquer à la suite de la séance")
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            !vm.busy.value &&
+                vm.state.value.live?.plan?.steps?.any { it.suggestion != null } == true
+        }
+        val live = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        val step = live.plan.steps.first { it.id == live.current }
+        assertEquals(8, step.reps)
+        assertEquals(6, step.suggestion!!.proposed.reps)
+        assertEquals("calibration-protocol", step.suggestion!!.basis)
+        assertEquals(original.actual, live.actual)
+    }
+
+    private fun capture(name: String) {
+        val file = File("build/screenshots/$name-api${android.os.Build.VERSION.SDK_INT}.png")
+        file.parentFile.mkdirs()
+        val bitmap =
+            if (name.contains("review"))
+                compose.runOnIdle {
+                    val view =
+                        org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+                    Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also {
+                        view.draw(android.graphics.Canvas(it))
+                    }
+                }
+            else compose.onRoot().captureToImage().asAndroidBitmap()
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}

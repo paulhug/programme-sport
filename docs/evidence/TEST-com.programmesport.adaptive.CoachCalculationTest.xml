@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CoachCalculationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:00:53.883Z" hostname="localhost" time="0.101">
+  <properties/>
+  <testcase name="LateCalculationCannotReplaceTheResultOfNewerJournalData" classname="com.programmesport.adaptive.CoachCalculationTest" time="0.099"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

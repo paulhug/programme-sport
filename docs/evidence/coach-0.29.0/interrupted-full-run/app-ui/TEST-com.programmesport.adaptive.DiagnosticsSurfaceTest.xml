@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DiagnosticsSurfaceTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:22:35.632Z" hostname="localhost" time="0.306">
+  <properties/>
+  <testcase name="missingFrameworkModuleKeepsManualFallbackWithoutRequiringALegacyProvider[34]" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.039"/>
+  <testcase name="diagnosticsReportUnknownApkEvidenceWithoutInventingACertificateOrVerdict[34]" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.034"/>
+  <testcase name="legacyCallbackIsRemovedAndOnlyProtectedPrivacyEntryRemains[34]" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.019"/>
+  <testcase name="missingFrameworkModuleKeepsManualFallbackWithoutRequiringALegacyProvider[35]" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.035"/>
+  <testcase name="diagnosticsReportUnknownApkEvidenceWithoutInventingACertificateOrVerdict[35]" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.049"/>
+  <testcase name="legacyCallbackIsRemovedAndOnlyProtectedPrivacyEntryRemains[35]" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.019"/>
+  <testcase name="missingFrameworkModuleKeepsManualFallbackWithoutRequiringALegacyProvider" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.035"/>
+  <testcase name="apkDigestUsesActualBytesAndRejectsAnOverLimitInput" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.016"/>
+  <testcase name="diagnosticsReportUnknownApkEvidenceWithoutInventingACertificateOrVerdict" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.034"/>
+  <testcase name="legacyCallbackIsRemovedAndOnlyProtectedPrivacyEntryRemains" classname="com.programmesport.adaptive.DiagnosticsSurfaceTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

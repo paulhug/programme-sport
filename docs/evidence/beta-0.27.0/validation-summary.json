@@ -1,0 +1,15 @@
+{
+  "version": "0.27.0",
+  "tests": {
+    "engine-core": 278,
+    "connectors": 69,
+    "app-ui": 289
+  },
+  "total": 636,
+  "apk_sha256": "1670124975e5eb73710ed2cbe00d093300581b1e7af1172b8f5ace8c38ec061e",
+  "source_sha256": "a746f432cd6ab49cf524d63528365fbfbc8ab30830f5f7ebbb68f4411fab9a1c",
+  "lint_warnings": 3,
+  "apk_security_checks": 22,
+  "tool_tests": 14,
+  "native_suite_rerun": false
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "path": "app-ui/build.gradle.kts",
+    "change": "modified",
+    "sha256": "845710cd5ec39f51116b3f558b368dba4075361049290a6c5c86834741848177"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+    "change": "modified",
+    "sha256": "aa9a5dbe9dcffbe04adae7eec12e0275483c8cd9c550a6452edaf5d9b206b7de"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachCyclePanels.kt",
+    "change": "added",
+    "sha256": "581da70be680fca630dc8e21c2f3b4c9770ff1db710b39874118aa18ba45599e"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt",
+    "change": "modified",
+    "sha256": "9008b4253e3d401f56b9c91d66343ef3e77ab80575d9716797f9ddaf3723fbd3"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+    "change": "modified",
+    "sha256": "d33233026b63099d53ee9e10684a809d27f074692f3d77a28e2f1c36f3f7d024"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/BenchmarkJourneyTest.kt",
+    "change": "modified",
+    "sha256": "0e7726ddd8526176fbe7de353f20fc248175a65508f929c1031b14c90e308cb3"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCalculationTest.kt",
+    "change": "added",
+    "sha256": "f87ab42e75ec1c323cbb66d4ade3f218309d6743e15ea6114a31c6233d92a823"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCycleIntegrationTest.kt",
+    "change": "added",
+    "sha256": "c93c79cfdd89c6ff2eab5c2c9d707f835ac0ad5bd5339b030c4d2d9b975c3155"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachCycleJourneyTest.kt",
+    "change": "added",
+    "sha256": "04b5f3eaed72ab0549ee42a7a800ae60e6803f2f1ba5bcea5dfcf54dd3efaae4"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt",
+    "change": "modified",
+    "sha256": "a3161c954c7f3daeb431fe39b42243ff4da07c35205f8aa42fe4d5c7d6beb109"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UiJourneyTest.kt",
+    "change": "modified",
+    "sha256": "b0d5e45ae06fa62b7e1d778a35b130facb8126dd89654d61bedba76a0fd6695e"
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+    "change": "modified",
+    "sha256": "bc951e1eae8a5755683487a636cf8eadf4cc90456d190583bdb99177b68eb82b"
+  },
+  {
+    "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+    "change": "modified",
+    "sha256": "534c97f02a7ad80154adc7e083fe8ea266899a3e193259035186ba6c9bf9d5c5"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/Coach.kt",
+    "change": "modified",
+    "sha256": "ef9453d9e0994b77dbb3d3dab339fc7b9f5e7b8dc90ba30df33c92dee370099b"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/CoachInsights.kt",
+    "change": "added",
+    "sha256": "6006cd508fdc6c072f23457d6526bfbef9885cb4cd65bd0f1729e54aaa390a0c"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/CoachPreferences.kt",
+    "change": "added",
+    "sha256": "084520a19f1ffc608e954abd57784c2463dfceaba49dd390d53b7840b80507ed"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/GoalDrafts.kt",
+    "change": "added",
+    "sha256": "ccba10a042556db477c7f341f9ff84a3f6dfbcb5648267957e9720823b7f0532"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
+    "change": "modified",
+    "sha256": "78bd169b5cdf31637a3f965df8380f034cb3e6c1c6bbec7f5d6cec0dff002ae5"
+  },
+  {
+    "path": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
+    "change": "modified",
+    "sha256": "eefb53dc2d8c19f12f503769270d7da4ded2d44d6b489abd3919cfe84345e8b6"
+  },
+  {
+    "path": "engine-core/src/test/kotlin/com/programmesport/CoachCycle029Test.kt",
+    "change": "added",
+    "sha256": "dd9b3395469c7484ab021c37a31365eb195343b88d03c3ab8b49b8c95551ee5a"
+  },
+  {
+    "path": "tools/package_delivery.py",
+    "change": "modified",
+    "sha256": "730e8732ff129d0498f9052d638c735b6b92132bd18d59b0138aa3794c0d2189"
+  }
+]

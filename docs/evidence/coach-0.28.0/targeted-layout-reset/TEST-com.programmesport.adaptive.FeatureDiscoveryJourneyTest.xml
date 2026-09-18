@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:29:18.939Z" hostname="localhost" time="4.258">
+  <properties/>
+  <testcase name="BodyShortcutSelectsTheBackWithoutInventingAPainRecord[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.727"/>
+  <testcase name="AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="1.547"/>
+  <testcase name="BodyShortcutSelectsTheBackWithoutInventingAPainRecord" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.604"/>
+  <testcase name="AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="1.37"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

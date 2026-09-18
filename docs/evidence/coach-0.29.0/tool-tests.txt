@@ -1,0 +1,14 @@
+test_advisory_cannot_be_hidden_by_an_empty_summary (test_security_gates.SecurityGateTest.test_advisory_cannot_be_hidden_by_an_empty_summary) ... ok
+test_changed_runtime_lock_or_query_cannot_reuse_old_evidence (test_security_gates.SecurityGateTest.test_changed_runtime_lock_or_query_cannot_reuse_old_evidence) ... ok
+test_duplicate_and_unsafe_paths_fail_without_extraction (test_security_gates.SecurityGateTest.test_duplicate_and_unsafe_paths_fail_without_extraction) ... ok
+test_local_name_and_payload_tampering_fail (test_security_gates.SecurityGateTest.test_local_name_and_payload_tampering_fail) ... ok
+test_malformed_incomplete_and_paginated_responses_fail (test_security_gates.SecurityGateTest.test_malformed_incomplete_and_paginated_responses_fail) ... ok
+test_old_future_and_unzoned_evidence_fail (test_security_gates.SecurityGateTest.test_old_future_and_unzoned_evidence_fail) ... ok
+test_prepend_and_trailing_bytes_cannot_hide_in_valid_zip (test_security_gates.SecurityGateTest.test_prepend_and_trailing_bytes_cannot_hide_in_valid_zip) ... ok
+test_standard_archive_and_fresh_complete_evidence_pass (test_security_gates.SecurityGateTest.test_standard_archive_and_fresh_complete_evidence_pass) ... ok
+test_truncated_and_nonzip_inputs_fail (test_security_gates.SecurityGateTest.test_truncated_and_nonzip_inputs_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.009s
+
+OK

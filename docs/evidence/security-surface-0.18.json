@@ -1,0 +1,26 @@
+[
+  {
+    "path": "app-ui/src/main/AndroidManifest.xml",
+    "unchanged": true
+  },
+  {
+    "path": "app-ui/src/main/res/xml/network_security_config.xml",
+    "unchanged": true
+  },
+  {
+    "path": "app-ui/src/main/res/xml/data_extraction_rules.xml",
+    "unchanged": true
+  },
+  {
+    "path": "app-ui/gradle.lockfile",
+    "unchanged": true
+  },
+  {
+    "path": "connectors/gradle.lockfile",
+    "unchanged": true
+  },
+  {
+    "path": "gradle/verification-metadata.xml",
+    "unchanged": true
+  }
+]

@@ -1,0 +1,134 @@
+[
+  {
+    "file": "CHANGELOG.md",
+    "status": "modified",
+    "before_sha256": "62061a91541cb82c7b4f1fd359243cfc64c53e3510949eaeb1ef10954eb5b34f",
+    "after_sha256": "03d8596eac2262cd3f744639ffff277bab04d3c4ae09aeebc08fafbb824339eb"
+  },
+  {
+    "file": "HANDOFF.md",
+    "status": "modified",
+    "before_sha256": "987b14400a3e8708eda0083ebf628122e68dbf6d7ac22c5e286933fe3a0b620f",
+    "after_sha256": "6dd23757ac6322ae662379e904a8bd46664f3d8954743d1b91fb64d5896c3381"
+  },
+  {
+    "file": "README.md",
+    "status": "modified",
+    "before_sha256": "4466cd16eafc2455f5beefe5ed3facbe9f7f4791488b6a169e21e757130f053d",
+    "after_sha256": "e40e1797ff501ec3bb1848d5c85d5dbc34c3d251d9facd7866509170e3c41c5b"
+  },
+  {
+    "file": "app-ui/build.gradle.kts",
+    "status": "modified",
+    "before_sha256": "00f7f58e4ae7f501b084143aadb7c211bf5586f7a49c21a2e8050f7a41f36d32",
+    "after_sha256": "9b1387f1bdc1708c3fa98c28f1e005cad48fd48e62607fe94f144d0db24f70d7"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+    "status": "modified",
+    "before_sha256": "1504d71260e2b68c852d5113e3f5fc2092d956f0de6aa032c933e86122ff2946",
+    "after_sha256": "8e48d9215c99b32fd2c981018f83a2ba0a6ce35c39eb23d1d78038fc8e50ccad"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt",
+    "status": "new",
+    "before_sha256": null,
+    "after_sha256": "a8db183be8eebc8123aaa96630d520bc445e49d3b06116cc28f50da3f3aaa54c"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseGoalForm.kt",
+    "status": "new",
+    "before_sha256": null,
+    "after_sha256": "2aa67ecc20810fc202674e6d5c458ac7054f6482c277b42777a0a8c227602c69"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/FeatureNavigation.kt",
+    "status": "modified",
+    "before_sha256": "655dff70672c3bd566e0b8cc841cf736b6721e21f6bdcb0f52be3568b99cbb0f",
+    "after_sha256": "f673b411e59b5609e9ac785e53d2f41b745123722911f6aae80a11b13773f458"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/Forms.kt",
+    "status": "modified",
+    "before_sha256": "f86f41ce23c2b3426d4f0f61da9e76889994b303602d028b2951eafae857a4e7",
+    "after_sha256": "69a63e307186c5fd27e130ef324da4c7d2fc6b88d746374cd44d8e1f06c05a17"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+    "status": "modified",
+    "before_sha256": "92a8b88cab1f770c445e7e358278ca81050f14cbfd8f8d3b3817b177c4b192d6",
+    "after_sha256": "aa762b596e34e3fdeba4e0edcbb39a1b859e009b8e8a1eab3c84ade450843dba"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt",
+    "status": "modified",
+    "before_sha256": "f355132084aca475c415929617f479d1dea1e37849dbcf08deb72384ffb29725",
+    "after_sha256": "ac6c0166fd11dfdce90d7529f23f18dbd54895ed892cb512780c149749b8e5f5"
+  },
+  {
+    "file": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+    "status": "modified",
+    "before_sha256": "4af9a2d908dc58f561af3a2d59a15a8f872f5f7cfd2c18b052e80d9211c492bd",
+    "after_sha256": "fbc0cf89936de2fd7f73fc5c1e46cc00ac2da2ef48f0806b85d14d9c7837ba64"
+  },
+  {
+    "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/AuditResetIntegrationTest.kt",
+    "status": "modified",
+    "before_sha256": "9a525199db0cf73afc718b01367dbd226d5c46c82c4b024765659ebbda44c7da",
+    "after_sha256": "64e0f2f752dd60dc13e35d1d15c75a56f58f0494f418086b91ee78a8e5a1008a"
+  },
+  {
+    "file": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt",
+    "status": "new",
+    "before_sha256": null,
+    "after_sha256": "15675a8d1c48a0a1373a9f8106457f04144c8418eaba2bbd4b04dafe413cf5e0"
+  },
+  {
+    "file": "domain-model/src/main/kotlin/com/programmesport/CoachModel.kt",
+    "status": "new",
+    "before_sha256": null,
+    "after_sha256": "0d546267b8370d370226b412162e55e6622c84d41fdeaa7ba8f31e24e835d58d"
+  },
+  {
+    "file": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+    "status": "modified",
+    "before_sha256": "8f8f226202b456b76e5609e6b8d573a40fb019d7402f8cdbf53220d4c766a5e7",
+    "after_sha256": "8072041dd677a82b2dfa32bdacb9475e7c792a928711bb1b4e1a283290f3ff10"
+  },
+  {
+    "file": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt",
+    "status": "modified",
+    "before_sha256": "c9f7ff1a1e6d4e0c75107ad3beb871dbaf55fb4e2c050bae39f9b9475b207f9b",
+    "after_sha256": "2dab484f45f3149b0fc0438fa1ebbee4aa46ff1864e08384299f7813bc794a1a"
+  },
+  {
+    "file": "engine-core/src/main/kotlin/com/programmesport/Coach.kt",
+    "status": "new",
+    "before_sha256": null,
+    "after_sha256": "c943d0a930f148dabde5a024f793995b7454d57735b6c954676014dfaa8b612a"
+  },
+  {
+    "file": "engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt",
+    "status": "new",
+    "before_sha256": null,
+    "after_sha256": "c01735f221e1cc00f09cf0e0c53396f5342683dccfdabee3e8c754bc00a3091d"
+  },
+  {
+    "file": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
+    "status": "modified",
+    "before_sha256": "e1131b000ff044b02ad1effb8b507a75e5f48ce3525691e06ec3624c4c3393e0",
+    "after_sha256": "f42adc9340d022579eda6f2ccf706f7452291eb1d5c595b7985ea3c0dc4fc70d"
+  },
+  {
+    "file": "engine-core/src/test/kotlin/com/programmesport/CoachExtensionTest.kt",
+    "status": "new",
+    "before_sha256": null,
+    "after_sha256": "ad1533f7952c95d4696bcd5081fccad0852e4fb054ac12d016be488b84b02949"
+  },
+  {
+    "file": "tools/package_delivery.py",
+    "status": "modified",
+    "before_sha256": "e57acf515c4d8935645f918dd5ca0a3fec74176d29fdc183880a644cb988e808",
+    "after_sha256": "ee79427a1b8758187ba1d3eac35bd3fc46a7338b5daa4ae69d8242056acad2e3"
+  }
+]

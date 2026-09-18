@@ -1,0 +1,516 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.*
+import com.programmesport.*
+import java.io.File
+import kotlin.math.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+enum class MapLayer(
+    val title: String,
+    val layer: String,
+    val matrix: String,
+    val format: String = "image/png",
+    val style: String = "normal",
+    val minZoom: Int = 0,
+    val maxZoom: Int = 19,
+) {
+    IGN("Plan IGN", "GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "PM_0_19"),
+    PHOTO("Photos IGN", "ORTHOIMAGERY.ORTHOPHOTOS", "PM_0_19", "image/jpeg"),
+    OSM("OpenStreetMap", "", ""),
+    RELIEF(
+        "Relief ombré",
+        "ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW",
+        "PM_0_15",
+        style = "estompage_grayscale",
+        maxZoom = 15,
+    ),
+    CONTOURS("Courbes de niveau", "ELEVATION.CONTOUR.LINE", "PM_6_18", minZoom = 6, maxZoom = 18),
+    SLOPES("Pentes ≥ 30°", "GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN", "PM_0_17", maxZoom = 17),
+    WINTER("Randonnée hivernale", "TRACES.RANDO.HIVERNALE", "PM_6_16", minZoom = 6, maxZoom = 16);
+
+    fun nativeZoom(cameraZoom: Double): Int? =
+        floor(cameraZoom).toInt().takeIf { it >= minZoom }?.coerceAtMost(maxZoom)
+
+    fun covers(x: Int, y: Int, z: Int): Boolean {
+        if (this != WINTER) return true
+        val n = 2.0.pow(z)
+        fun row(lat: Double) = floor((1 - asinh(tan(Math.toRadians(lat))) / PI) / 2 * n).toInt()
+        return x in
+            floor((5.44835 + 180) / 360 * n).toInt()..floor((7.20036 + 180) / 360 * n).toInt() &&
+            y in row(46.4052)..row(44.1893)
+    }
+
+    fun url(x: Int, y: Int, z: Int) =
+        if (this == OSM) "https://tile.openstreetmap.org/$z/$x/$y.png"
+        else
+            "https://data.geopf.fr/wmts?" +
+                RouteMath.query(
+                    linkedMapOf(
+                        "SERVICE" to "WMTS",
+                        "REQUEST" to "GetTile",
+                        "VERSION" to "1.0.0",
+                        "LAYER" to layer,
+                        "STYLE" to style,
+                        "FORMAT" to format,
+                        "TILEMATRIXSET" to matrix,
+                        "TILEMATRIX" to z.toString(),
+                        "TILEROW" to y.toString(),
+                        "TILECOL" to x.toString(),
+                    )
+                )
+}
+
+private data class Tile(val x: Int, val y: Int, val z: Int, val layer: MapLayer)
+
+private object TileCache {
+    private val gate = Mutex()
+    private val http = MapTileHttp()
+
+    suspend fun bitmap(folder: File, tile: Tile, online: Boolean): ImageBitmap? = gate.withLock {
+        withContext(Dispatchers.IO) {
+            folder.mkdirs()
+            val file = File(folder, "${tile.layer.name}-${tile.z}-${tile.x}-${tile.y}.png")
+            if (!online)
+                return@withContext if (file.isFile) SafeTileImages.cached(file)?.asImageBitmap()
+                else null
+            // Only visible tiles are requested. Seven-day freshness, bounded storage, no prefetch.
+            val cached = SafeTileImages.cached(file)?.asImageBitmap()
+            if (cached != null && System.currentTimeMillis() - file.lastModified() < 7L * 86400000)
+                return@withContext cached
+            if (cached == null) file.delete()
+            try {
+                val bytes =
+                    http.bytes(
+                        tile.layer.url(tile.x, tile.y, tile.z),
+                        if (cached != null) file.lastModified() else 0,
+                    )
+                if (bytes == null) {
+                    file.setLastModified(System.currentTimeMillis())
+                    return@withContext cached
+                }
+                val bitmap = SafeTileImages.decode(bytes) ?: return@withContext null
+                currentCoroutineContext().ensureActive()
+                MapDiskCache(folder, 64L * 1024 * 1024, 2048).write(file, bytes)
+                bitmap.asImageBitmap()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (file.isFile) SafeTileImages.cached(file)?.asImageBitmap() else null
+            }
+        }
+    }
+}
+
+private fun world(p: GeoPoint): Pair<Double, Double> {
+    val lat = Math.toRadians(p.lat.coerceIn(-85.0, 85.0))
+    return (p.lon + 180) / 360 to (1 - ln(tan(lat) + 1 / cos(lat)) / PI) / 2
+}
+
+private fun geographic(x: Double, y: Double): GeoPoint =
+    GeoPoint(
+        Math.toDegrees(atan(sinh(PI * (1 - 2 * y.coerceIn(.001, .999))))).coerceIn(-85.0, 85.0),
+        ((x * 360 - 180 + 540) % 360) - 180,
+    )
+
+@Composable
+fun NativeRouteMap(
+    origin: GeoPoint?,
+    route: RunningRoute?,
+    venue: GeoPoint?,
+    online: Boolean,
+    onPick: ((GeoPoint) -> Unit)? = null,
+    alternatives: List<RunningRoute> = emptyList(),
+) {
+    val context = LocalContext.current
+    val uri = LocalUriHandler.current
+    val density = LocalDensity.current.density
+    var lat by rememberSaveable { mutableDoubleStateOf(origin?.lat ?: 46.6) }
+    var lon by rememberSaveable { mutableDoubleStateOf(origin?.lon ?: 2.5) }
+    var zoom by rememberSaveable { mutableDoubleStateOf(if (origin == null) 5.0 else 14.0) }
+    var pixels by remember { mutableStateOf(IntSize(1, 1)) }
+    val images = remember { mutableStateMapOf<Tile, ImageBitmap>() }
+    var layerName by rememberSaveable { mutableStateOf(MapLayer.IGN.name) }
+    var relief by rememberSaveable { mutableStateOf(false) }
+    var contours by rememberSaveable { mutableStateOf(false) }
+    var slopes by rememberSaveable { mutableStateOf(false) }
+    var winter by rememberSaveable { mutableStateOf(false) }
+    var showAll by rememberSaveable { mutableStateOf(true) }
+    val layer = MapLayer.valueOf(layerName)
+    val layers =
+        listOf(layer) +
+            (if (relief) listOf(MapLayer.RELIEF) else emptyList()) +
+            (if (contours) listOf(MapLayer.CONTOURS) else emptyList()) +
+            (if (slopes) listOf(MapLayer.SLOPES) else emptyList()) +
+            (if (winter) listOf(MapLayer.WINTER) else emptyList())
+    var failed by remember { mutableStateOf(false) }
+    val selected = rememberUpdatedState(onPick)
+    val center = GeoPoint(lat, lon)
+    val (wx, wy) = world(center)
+    val tileZoom = floor(zoom).toInt()
+    val tileSize = (256 * density * 2.0.pow(zoom - tileZoom)).toFloat()
+    val count = 1 shl tileZoom
+    val scale = tileSize * count
+    val sx = wx * scale - pixels.width / 2.0
+    val sy = wy * scale - pixels.height / 2.0
+    val visible =
+        remember(lat, lon, zoom, pixels, density, layers) {
+            buildList {
+                for (mapLayer in layers) {
+                    val z = mapLayer.nativeZoom(zoom) ?: continue
+                    val layerCount = 1 shl z
+                    val layerTileSize = scale / layerCount
+                    for (x in
+                        floor(sx / layerTileSize).toInt()..floor(
+                                    (sx + pixels.width) / layerTileSize
+                                )
+                                .toInt()) for (y in
+                        floor(sy / layerTileSize).toInt()..floor(
+                                    (sy + pixels.height) / layerTileSize
+                                )
+                                .toInt()) if (
+                        y in 0 until layerCount &&
+                            x in 0 until layerCount &&
+                            mapLayer.covers(x, y, z)
+                    )
+                        add(Tile(x, y, z, mapLayer))
+                }
+            }
+        }
+    fun fit(points: List<GeoPoint>) {
+        if (pixels.width < 2 || pixels.height < 2) return
+        if (points.isNotEmpty()) {
+            val minLat = points.minOf { it.lat }
+            val maxLat = points.maxOf { it.lat }
+            val minLon = points.minOf { it.lon }
+            val maxLon = points.maxOf { it.lon }
+            lat = (minLat + maxLat) / 2
+            lon = (minLon + maxLon) / 2
+            val a = world(GeoPoint(minLat, minLon))
+            val b = world(GeoPoint(maxLat, maxLon))
+            val spanX = abs(a.first - b.first)
+            val spanY = abs(a.second - b.second)
+            val fitScale =
+                min(
+                    pixels.width / (256 * density * spanX.coerceAtLeast(1e-10)),
+                    pixels.height / (256 * density * spanY.coerceAtLeast(1e-10)),
+                )
+            zoom = if (max(spanX, spanY) > 0) log2(.78 * fitScale).coerceIn(3.0, 17.0) else 15.0
+        }
+    }
+    fun framingPoints(all: Boolean) =
+        if (all && alternatives.isNotEmpty()) alternatives.flatMap { it.points }
+        else route?.points ?: listOfNotNull(origin, venue)
+    LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue, pixels) {
+        fit(framingPoints(showAll))
+    }
+    LaunchedEffect(visible, online) {
+        delay(250) // settle gestures before fetching only the actual viewport
+        failed = false
+        for (t in visible) if (images[t] == null) {
+            val bitmap = TileCache.bitmap(File(context.cacheDir, "map-tiles"), t, online)
+            if (bitmap != null) images[t] = bitmap else failed = true
+        }
+        if (images.size > 100)
+            images.keys
+                .filter { it !in visible }
+                .take(images.size - 80)
+                .forEach { images.remove(it) }
+    }
+    val ink = MaterialTheme.colorScheme.primary
+    val bg = MaterialTheme.colorScheme.surfaceContainer
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
+                FilterChip(
+                    layer == choice,
+                    { layerName = choice.name },
+                    label = { Text(if (choice == MapLayer.OSM) "OSM" else choice.title) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                )
+            }
+        }
+        TextButton(
+            { uri.openUri(topo25ViewerUrl(GeoPoint(lat, lon), zoom)) },
+            modifier = Modifier.testTag("open-topo25"),
+        ) {
+            Text("Topo 25 · ouvrir chez IGN ↗")
+        }
+        if (alternatives.size > 1) {
+            FilterChip(
+                showAll,
+                { showAll = !showAll },
+                label = { Text("Afficher les ${alternatives.size} parcours") },
+                modifier = Modifier.testTag("show-all-routes"),
+            )
+            TextButton(
+                {
+                    showAll = true
+                    fit(framingPoints(true))
+                },
+                modifier = Modifier.testTag("fit-all-routes"),
+            ) {
+                Text("Cadrer tous les parcours")
+            }
+        }
+        Box(Modifier.fillMaxWidth().height(300.dp).testTag("route-map")) {
+            Canvas(
+                Modifier.fillMaxSize()
+                    .clipToBounds()
+                    .testTag("map-gestures")
+                    .onSizeChanged { pixels = it }
+                    .semantics {
+                        contentDescription =
+                            "Carte de préparation, sans suivi GPS. ${route?.name ?: "Choisissez un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés."
+                        stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom)
+                    }
+                    .pointerInput(density) {
+                        detectTransformGestures(panZoomLock = true) { centroid, pan, factor, _ ->
+                            // Keep the geographic point under the fingers fixed while zooming.
+                            // Stable keys prevent cancelling an ongoing two-finger gesture.
+                            val w = world(GeoPoint(lat, lon))
+                            val oldScale = 256 * density * 2.0.pow(zoom)
+                            val nextZoom = (zoom + log2(factor.toDouble())).coerceIn(3.0, 18.0)
+                            val newScale = 256 * density * 2.0.pow(nextZoom)
+                            val dx = centroid.x - pixels.width / 2.0
+                            val dy = centroid.y - pixels.height / 2.0
+                            val c =
+                                geographic(
+                                    w.first + dx / oldScale - (dx + pan.x) / newScale,
+                                    w.second + dy / oldScale - (dy + pan.y) / newScale,
+                                )
+                            zoom = nextZoom
+                            lat = c.lat
+                            lon = c.lon
+                        }
+                    }
+                    .pointerInput(density) {
+                        detectTapGestures(
+                            onTap = { off ->
+                                selected.value?.let { pick ->
+                                    val w = world(GeoPoint(lat, lon))
+                                    val s = 256 * density * 2.0.pow(zoom)
+                                    val p =
+                                        geographic(
+                                            w.first + (off.x - pixels.width / 2.0) / s,
+                                            w.second + (off.y - pixels.height / 2.0) / s,
+                                        )
+                                    pick(p)
+                                }
+                            }
+                        )
+                    }
+            ) {
+                clipRect {
+                    drawRect(bg)
+                    for (t in visible) {
+                        val renderedTileSize = scale / (1 shl t.z)
+                        val x = (t.x * renderedTileSize - sx).toFloat()
+                        val y = (t.y * renderedTileSize - sy).toFloat()
+                        val image = images[t]
+                        if (image != null)
+                            drawImage(
+                                image,
+                                dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
+                                dstSize =
+                                    IntSize(renderedTileSize.ceilInt(), renderedTileSize.ceilInt()),
+                                filterQuality = FilterQuality.Medium,
+                                alpha = if (t.layer == MapLayer.RELIEF) .32f else 1f,
+                            )
+                        else
+                            drawRect(
+                                outline.copy(alpha = .35f),
+                                Offset(x, y),
+                                androidx.compose.ui.geometry.Size(
+                                    renderedTileSize,
+                                    renderedTileSize,
+                                ),
+                                style = androidx.compose.ui.graphics.drawscope.Stroke(1f),
+                            )
+                    }
+                    fun position(point: GeoPoint): Offset {
+                        val w = world(point)
+                        return Offset(
+                            (w.first * scale - sx).toFloat(),
+                            (w.second * scale - sy).toFloat(),
+                        )
+                    }
+                    fun drawRoute(r: RunningRoute, selected: Boolean) {
+                        val path = Path()
+                        RouteMath.segments(r).forEach { segment ->
+                            segment.forEachIndexed { i, p ->
+                                val at = position(p)
+                                if (i == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
+                            }
+                        }
+                        drawPath(
+                            path,
+                            Color.White,
+                            style =
+                                androidx.compose.ui.graphics.drawscope.Stroke(
+                                    (if (selected) 7 else 4) * density
+                                ),
+                        )
+                        drawPath(
+                            path,
+                            if (selected) ink else Color(0xFF626B83),
+                            style =
+                                androidx.compose.ui.graphics.drawscope.Stroke(
+                                    (if (selected) 4 else 2) * density,
+                                    pathEffect =
+                                        if (selected) null
+                                        else
+                                            PathEffect.dashPathEffect(
+                                                floatArrayOf(8 * density, 5 * density)
+                                            ),
+                                ),
+                        )
+                    }
+                    if (showAll)
+                        alternatives.filter { it.id != route?.id }.forEach { drawRoute(it, false) }
+                    route?.let { drawRoute(it, true) }
+                    origin?.let {
+                        drawCircle(Color.White, 10 * density, position(it))
+                        drawCircle(ink, 7 * density, position(it))
+                    }
+                    venue?.let {
+                        drawCircle(Color.White, 10 * density, position(it))
+                        drawCircle(Color(0xFFB75520), 7 * density, position(it))
+                    }
+                }
+            }
+            Column(Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+                FilledTonalButton(
+                    { zoom = (zoom + 1).coerceAtMost(18.0) },
+                    Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Text("+")
+                }
+                FilledTonalButton(
+                    { zoom = (zoom - 1).coerceAtLeast(3.0) },
+                    Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Text("−")
+                }
+            }
+            Surface(
+                Modifier.align(Alignment.BottomStart),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = .95f),
+            ) {
+                TextButton({
+                    uri.openUri(
+                        if (layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright"
+                        else "https://cartes.gouv.fr"
+                    )
+                }) {
+                    Text(
+                        if (layer == MapLayer.OSM)
+                            "© OpenStreetMap contributors" +
+                                (if (relief || contours || slopes || winter) " · IGN" else "") +
+                                (if (winter) " · Petzl" else "")
+                        else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else ""),
+                        fontSize = 11.sp,
+                    )
+                }
+            }
+        }
+        Text(
+            "Écartez deux doigts pour zoomer, rapprochez-les pour dézoomer. Glissez pour déplacer la carte.",
+            style = MaterialTheme.typography.labelSmall,
+        )
+        Text("Couches facultatives", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                relief,
+                { relief = !relief },
+                label = { Text("Relief ombré") },
+                modifier = Modifier.heightIn(min = 48.dp),
+            )
+            FilterChip(
+                contours,
+                { contours = !contours },
+                label = { Text("Courbes de niveau") },
+                modifier = Modifier.heightIn(min = 48.dp),
+            )
+            FilterChip(
+                slopes,
+                { slopes = !slopes },
+                label = { Text(MapLayer.SLOPES.title) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("layer-slopes"),
+            )
+            FilterChip(
+                winter,
+                { winter = !winter },
+                label = { Text(MapLayer.WINTER.title) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("layer-winter"),
+            )
+        }
+        if (contours && zoom < 6) Empty("Zoomez avec + pour les courbes de niveau.")
+        if (slopes)
+            Empty(
+                "Pentes du terrain : classes 30–35°, 35–40°, 40–45° et plus de 45°. Il ne s’agit pas du pourcentage de pente de votre parcours ni d’une prévision d’avalanche."
+            )
+        if (winter)
+            Empty(
+                "Traces de ski et de raquette publiées dans certaines zones alpines. Ailleurs, leur absence est normale. Vérifiez les conditions et l’accès sur place."
+            )
+        if (winter && zoom < 6) Empty("Zoomez avec + pour les traces hivernales.")
+        if (showAll && alternatives.size > 1)
+            Empty(
+                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez une boucle dans la liste pour la mettre en avant."
+            )
+        if (!online)
+            Empty(
+                "Hors ligne : tracé et tuiles déjà consultées en cache. Les zones non chargées restent vides."
+            )
+        else if (failed)
+            Empty(
+                "Certaines tuiles sont indisponibles. Le tracé ne change pas ; réessayez avec une connexion."
+            )
+        Text(
+            "Point plein : départ" +
+                (if (route?.closed != false) " / retour" else " · parcours ouvert") +
+                (if (venue != null) " · Orange : terrain choisi" else ""),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+}
+
+private fun Float.ceilInt() = ceil(toDouble()).toInt()
+
+fun topo25ViewerUrl(center: GeoPoint, zoom: Double): String {
+    require(center.valid() && zoom.isFinite())
+    return "https://cartes.gouv.fr/explorer-les-cartes?" +
+        RouteMath.query(
+            linkedMapOf(
+                "c" to "${center.lon},${center.lat}",
+                "z" to floor(zoom).toInt().coerceIn(3, 18).toString(),
+                "l" to "GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR\$GEOPORTAIL:OGC:WMTS(1;1;1;0)",
+                "permalink" to "yes",
+            )
+        )
+}

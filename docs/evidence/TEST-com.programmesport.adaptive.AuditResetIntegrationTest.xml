@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AuditResetIntegrationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:00:33.390Z" hostname="localhost" time="6.687">
+  <properties/>
+  <testcase name="resetClearsPreparedBackupAndBothLocationCaches" classname="com.programmesport.adaptive.AuditResetIntegrationTest" time="5.609"/>
+  <testcase name="erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm" classname="com.programmesport.adaptive.AuditResetIntegrationTest" time="1.002"/>
+  <system-out><![CDATA[reset_cache_fixture activity=/tmp/robolectric-AuditResetIntegrationTest_resetClearsPreparedBackupAndBothLocationCaches8677829767494726202/com.programmesport.adaptive.debug-dataDir/cache; model=/tmp/robolectric-AuditResetIntegrationTest_resetClearsPreparedBackupAndBothLocationCaches8677829767494726202/com.programmesport.adaptive.debug-dataDir/cache
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

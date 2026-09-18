@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ExerciseProgressTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-09-18T10:59:35.357Z" hostname="localhost" time="0.006">
+  <properties/>
+  <testcase name="unknownDosesAreNotSummedAsZeroAndDifferentLoadsRemainSeparate" classname="com.programmesport.ExerciseProgressTest" time="0.001"/>
+  <testcase name="oneSessionCrossingMidnightIsStillOnlyOneExposure" classname="com.programmesport.ExerciseProgressTest" time="0.001"/>
+  <testcase name="recentLightPainCalibrationAndReturnSessionsAreNotSilentlySkipped" classname="com.programmesport.ExerciseProgressTest" time="0.001"/>
+  <testcase name="unconfirmedOrOversizedEquipmentStepsNeverCreateACharge" classname="com.programmesport.ExerciseProgressTest" time="0.0"/>
+  <testcase name="loadMachineSideAndPrescriptionChangesBreakTheComparison" classname="com.programmesport.ExerciseProgressTest" time="0.001"/>
+  <testcase name="medianRequiresThreeMatchingExposuresAndKeepsTheRecordSeparate" classname="com.programmesport.ExerciseProgressTest" time="0.0"/>
+  <testcase name="unknownMarginUnknownTechniqueExtendedRestAndPartialWorkCannotRaiseLoad" classname="com.programmesport.ExerciseProgressTest" time="0.001"/>
+  <testcase name="oldEvidenceAndActiveRestrictionsBlockAnIncrease" classname="com.programmesport.ExerciseProgressTest" time="0.0"/>
+  <testcase name="volumeCanRiseWhileBestSetStaysFlatAndWarmupDoesNotInflateEither" classname="com.programmesport.ExerciseProgressTest" time="0.0"/>
+  <testcase name="repeatedShortfallsRequestReviewButOneBadSessionDoesNotLowerTheTarget" classname="com.programmesport.ExerciseProgressTest" time="0.001"/>
+  <testcase name="twoComparableSessionsAllowOnlyOneConfirmedIncrementAndReplayIsStable" classname="com.programmesport.ExerciseProgressTest" time="0.0"/>
+  <testcase name="anotherExerciseCannotSupplyTheMissingSuccess" classname="com.programmesport.ExerciseProgressTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

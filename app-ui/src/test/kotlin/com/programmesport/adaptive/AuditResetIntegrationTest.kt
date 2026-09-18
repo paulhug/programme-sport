@@ -1,0 +1,89 @@
+package com.programmesport.adaptive
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.*
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class AuditResetIntegrationTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun resetClearsPreparedBackupAndBothLocationCaches() {
+        val model = ViewModelProvider(compose.activity)[AppModel::class.java]
+        runBlocking { model.repo.reset() }
+        val pending = Backup(Versions.DB, 1, emptyList())
+        compose.runOnIdle { model.prepared.value = pending }
+        // Robolectric may retain a ViewModel factory's Application from an earlier test.
+        // Seed the cache actually owned by this model and its RouteController.
+        val modelCache = model.getApplication<android.app.Application>().cacheDir
+        println("reset_cache_fixture activity=${compose.activity.cacheDir}; model=$modelCache")
+        val caches =
+            listOf("map-responses", "map-tiles").map { File(modelCache, it) }
+        caches.forEach {
+            it.mkdirs()
+            File(it, "location-cache").writeText("test")
+        }
+        compose.runOnIdle { model.reset() }
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            !model.busy.value
+        }
+        assertNull("A preview must not survive erasing local data", model.prepared.value)
+        assertTrue(
+            "Remaining cache files: ${caches.flatMap { it.walkTopDown().filter { f -> f.isFile }.toList() }}; reset result: ${model.message.value}; model cache before=$modelCache; after=${model.getApplication<android.app.Application>().cacheDir}; activity=${compose.activity.cacheDir}",
+            caches.all { dir -> dir.walkTopDown().none { it.isFile } },
+        )
+        assertEquals(1L, model.dataEpoch.value)
+    }
+
+    @Test
+    fun erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm() {
+        val model = ViewModelProvider(compose.activity)[AppModel::class.java]
+        runBlocking { model.repo.reset() }
+        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
+        compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()
+        compose.onNodeWithText("Valeur en kg").performTextReplacement("81,25")
+        compose.runOnIdle { model.reset() }
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            !model.busy.value
+        }
+        compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
+        assertEquals("Reset must finish before opening a new form", 1L, model.dataEpoch.value)
+        // The short reset-confirmation snackbar overlaps the button on the
+        // 320x470 test display. Let it expire before sending another touch.
+        compose.onNodeWithText("Données locales effacées").assertExists()
+        compose.mainClock.advanceTimeBy(5000)
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Données locales effacées").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
+        compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()
+        // A new Android dialog window may attach after Compose becomes idle.
+        // Keep the empty-value assertion; wait for the window, never for the value.
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Valeur en kg").fetchSemanticsNodes().size == 1
+        }
+        compose
+            .onNodeWithText("Valeur en kg")
+            .assert(
+                SemanticsMatcher.expectValue(
+                    androidx.compose.ui.semantics.SemanticsProperties.EditableText,
+                    androidx.compose.ui.text.AnnotatedString(""),
+                )
+            )
+    }
+}

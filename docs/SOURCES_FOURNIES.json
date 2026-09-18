@@ -1,0 +1,127 @@
+[
+  {
+    "fichier": "01-Programme-entrainement-chatgpt.docx",
+    "sha256": "6f5cc30f693729ce656d1097974aa7fc12efa7b3530e5a805ef63d923358bc0c",
+    "octets": 256874,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 27772
+  },
+  {
+    "fichier": "02-Plan-HYROX.docx",
+    "sha256": "81b20d357baff5362be63edeb6e3052f385622f451ab0699212f62575e64498c",
+    "octets": 78734,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 6155
+  },
+  {
+    "fichier": "03-Recapitulatif_Programme_Elite_2025.docx",
+    "sha256": "fc54e0cdd42cd82d612c9f197e15d3ca3df4481704fdafb7f13ef3963ca1c8c7",
+    "octets": 38221,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 638
+  },
+  {
+    "fichier": "04-Programme-entrainement-chatgpt.docx",
+    "sha256": "6f5cc30f693729ce656d1097974aa7fc12efa7b3530e5a805ef63d923358bc0c",
+    "octets": 256874,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 27772
+  },
+  {
+    "fichier": "05-lot1-8-zone.docx",
+    "sha256": "550ed7be69daa9517e2d0c477eaa1852f28d92894db8fc4208feb7f9b36f1342",
+    "octets": 27151,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 713
+  },
+  {
+    "fichier": "06-lot1-8.docx",
+    "sha256": "6d91bdc5be37b32251cbc22793047a0b5492827d9840533c373c659d68b9d4b3",
+    "octets": 24753,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 834
+  },
+  {
+    "fichier": "07-liste-23-machines.docx",
+    "sha256": "ccd70d484d17271b57f053abbe306e22f1f52383b8f17a7fa64259edcf15fff4",
+    "octets": 22899,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 510
+  },
+  {
+    "fichier": "08-liste-machines-libres.docx",
+    "sha256": "528cfcffe8e48ff2a766f390b8313bcb054629a5f7557ccdd1fab4751b027453",
+    "octets": 24918,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 464
+  },
+  {
+    "fichier": "09-liste-machine-fixe.docx",
+    "sha256": "02557bc9ef31e8f76eb55407e25dbc4631af4dfda12e3c8ce3990aa26159eaa9",
+    "octets": 24213,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 579
+  },
+  {
+    "fichier": "10-Catalogue_Materiel_One_Fitness_Complet.docx",
+    "sha256": "56fdb1819183208dab17abb970af25ff0baa7bb7d35c9262a030b6aea7ce05c2",
+    "octets": 42033,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 779
+  },
+  {
+    "fichier": "11-Annexe_Exercices_FS_Unites_Elite.docx",
+    "sha256": "bbcfbcf8b8f89074bd908635af030636b5931d34545cb165ef6a20b528c90f1a",
+    "octets": 39531,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel.",
+    "mots_extraits": 505
+  },
+  {
+    "fichier": "12-1788950537076.jpeg",
+    "sha256": "b7d78b7f1779bc6ba8186db9c3cbe776b457fd811be8507f188a66aa23d7e205",
+    "octets": 103360,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel."
+  },
+  {
+    "fichier": "13-1788950538591.jpeg",
+    "sha256": "3552e566b22a33c1b950fd2c4a83b69a0ee4a8ea4df0e19502aa99fd0ad05681",
+    "octets": 109764,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel."
+  },
+  {
+    "fichier": "14-1788950539575.jpeg",
+    "sha256": "3b894bd9fdbc1df055d3035117925cdff42792ddc09fd1ee1c694b4c93a2a9db",
+    "octets": 81210,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel."
+  },
+  {
+    "fichier": "15-1788950539158.jpeg",
+    "sha256": "5282ed5e2b06bfab1c209a372634d2ff49626d172af55263db6975b048a788fd",
+    "octets": 111778,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel."
+  },
+  {
+    "fichier": "16-1788950541110.jpeg",
+    "sha256": "bc8feca2864faa5afb1d7494fc0382fce93152f145e412ab0d5010e19aa8e033",
+    "octets": 82907,
+    "usage": "Référence documentaire ; aucune injection dans le journal personnel."
+  },
+  {
+    "fichier": "specification/Cahier_des_charges_V1_9_1_FINAL_CERTIFIE_ChatGPT_Work.docx",
+    "sha256": "a8c68c3037cccc37fc402be24882e5089991e1fb1681a7d117efd092ce6c8c7f",
+    "octets": 155493,
+    "usage": "Document normatif original récupéré pour la continuité du développement ; aucune injection dans le journal personnel."
+  },
+  {
+    "fichier": "specification/PROMPT_LANCEMENT_CHATGPT_WORK_V1_9_1.txt",
+    "sha256": "4f6b44e9f24815519e047d4294669d3f122578cc8ac09bb3dc07e53de5f5c023",
+    "octets": 4236,
+    "usage": "Document normatif original récupéré pour la continuité du développement ; aucune injection dans le journal personnel."
+  },
+  {
+    "fichier": "Message_Work_Android_14_Minimum.PDF",
+    "sha256": "5c782bb6e84560a05e0d8ea3204a38bcac705db87e3a3292e4eac77440b823ca",
+    "octets": 288126,
+    "usage": "Complément utilisateur lu intégralement, 3 pages : minimum Android 14, toutes les autres instructions conservées. Étape minimale distincte avant Progression."
+  }
+]

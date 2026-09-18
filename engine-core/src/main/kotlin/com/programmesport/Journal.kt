@@ -1,0 +1,261 @@
+package com.programmesport
+
+import java.time.ZoneId
+import kotlinx.serialization.decodeFromString
+
+object Journal {
+    val kinds =
+        setOf(
+            "activity",
+            "observation",
+            "goal",
+            "pain",
+            "equipment",
+            "settings",
+            "session",
+            "decision",
+            "test",
+            "benchmark",
+            "route",
+            "health_deletion",
+        )
+
+    fun visible(entries: List<Entry>): List<Entry> =
+        entries
+            .groupBy { it.kind to it.entity }
+            .values
+            .map { it.maxWith(compareBy<Entry> { it.recorded }.thenBy { it.id }) }
+            .filterNot { it.deleted }
+
+    fun validate(entries: List<Entry>): List<String> {
+        if (entries.size > InputLimits.MAX_JOURNAL_ENTRIES)
+            return listOf("Journal trop volumineux pour cette version")
+        val errors = mutableListOf<String>()
+        val byId = entries.associateBy { it.id }
+        if (byId.size != entries.size) errors += "Identifiants d’événements dupliqués"
+        entries.forEach { e ->
+            try {
+                require(
+                    e.id.isNotBlank() &&
+                        e.entity.isNotBlank() &&
+                        e.kind in kinds &&
+                        e.schema in 1..Versions.DB
+                )
+                ZoneId.of(e.zone)
+                // Bound revision arithmetic and presentation to representable civil dates.
+                // In particular Long.MAX_VALUE must not permanently prevent the next edit.
+                require(e.at in -62135596800000L..253402300799999L)
+                require(e.recorded in 0L..253402300799999L)
+                if (e.supersedes != null) {
+                    val old = byId[e.supersedes]
+                    require(
+                        old != null &&
+                            old.entity == e.entity &&
+                            old.kind == e.kind &&
+                            old.recorded < e.recorded
+                    )
+                }
+                if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
+                if (!e.deleted)
+                    when (e.kind) {
+                        "health_deletion" -> {
+                            val d = Codec.json.decodeFromString<HealthDeletionReceipt>(e.payload)
+                            require(
+                                d.id == e.entity &&
+                                    d.id == HealthImport.id("health_deletion", d.sourceId)
+                            )
+                            require(
+                                d.sourceId.startsWith("record/") &&
+                                    d.sourceId.length > 7 &&
+                                    d.detectedAt > 0
+                            )
+                            require(
+                                d.category !in setOf(HealthCategory.STEPS, HealthCategory.SLEEP)
+                            )
+                            require(
+                                d.relatedEntities.size <= 3 &&
+                                    d.relatedEntities.all { it.isNotBlank() }
+                            )
+                        }
+                        "activity" -> {
+                            val a = Codec.json.decodeFromString<Activity>(e.payload)
+                            ZoneId.of(a.zone)
+                            require(
+                                a.id == e.entity &&
+                                    a.duration?.let { it > 0 } != false &&
+                                    a.distanceM?.let { it.isFinite() && it > 0 } != false &&
+                                    a.rpe?.let { it.isFinite() && it in 0.0..10.0 } != false &&
+                                    a.sets.all { ResultValidation.valid(it) } &&
+                                    a.targets.all { AdjustmentValidation.valid(it) } &&
+                                    a.sets.map { it.id }.distinct().size == a.sets.size
+                            )
+                        }
+                        "observation" -> {
+                            val o = Codec.json.decodeFromString<Observation>(e.payload)
+                            ZoneId.of(o.zone)
+                            require(o.id == e.entity && o.value.isFinite() && o.unit.isNotBlank())
+                        }
+                        "goal" -> {
+                            val g = Codec.json.decodeFromString<Goal>(e.payload)
+                            require(
+                                g.id == e.entity &&
+                                    g.name.isNotBlank() &&
+                                    listOfNotNull(g.created,g.modified,g.deadline,g.baselineAt).all { it in -62135596800000L..253402300799999L } &&
+                                    g.baseline?.isFinite() != false &&
+                                    g.priority in 0.5..1.5 &&
+                                    g.target?.isFinite() != false &&
+                                    g.exerciseTarget?.valid() != false &&
+                                    (g.exerciseTarget == null || g.unit == g.exerciseTarget!!.measure.unit) &&
+                                    g.exerciseTarget?.acceptsTarget(g.target) != false
+                            )
+                        }
+                        "pain" -> {
+                            val p = Codec.json.decodeFromString<Pain>(e.payload)
+                            require(p.id == e.entity && BodyLocation.valid(p))
+                        }
+                        "equipment" -> {
+                            val v = Codec.json.decodeFromString<Equipment>(e.payload)
+                            require(v.id == e.entity && v.valid())
+                        }
+                        "settings" -> {
+                            val settings = Codec.json.decodeFromString<Settings>(e.payload)
+                            require(settings.departure?.valid() != false)
+                            require(settings.easyPace == null || settings.easyPace in PaceInput.range(TravelMode.RUN))
+                            require(CoachPreferences.valid(settings))
+                        }
+                        "route" -> {
+                            val route = Codec.json.decodeFromString<RunningRoute>(e.payload)
+                            require(route.id == e.entity && RouteMath.valid(route))
+                        }
+                        "session" -> {
+                            val s = Codec.json.decodeFromString<Session>(e.payload)
+                            require(
+                                s.id == e.entity &&
+                                    s.actual.all { ResultValidation.valid(it) } &&
+                                    s.plan.steps.all { AdjustmentValidation.valid(it) }
+                            )
+                            val ids = s.plan.steps.map { it.id }.toSet()
+                            require(ids.isNotEmpty() && ids.size == s.plan.steps.size)
+                            val prior = mutableSetOf<String>()
+                            require(
+                                s.plan.steps.all { step ->
+                                    val valid = prior.containsAll(step.dependsOn)
+                                    prior.add(step.id)
+                                    valid
+                                }
+                            )
+                            require(s.current == null || s.current in ids)
+                            require(ids.containsAll(s.done + s.pending + s.skipped))
+                            require(
+                                s.skipped.containsAll(s.retired) &&
+                                    SpecificWarmup.validLinks(s.plan.steps) &&
+                                    LiveSessionEditing.validUndo(s)
+                            )
+                            require(LiveSessionEditing.validReference(s.plan, s.plannedReference))
+                            require(
+                                (s.done intersect s.pending).isEmpty() &&
+                                    (s.done intersect s.skipped).isEmpty()
+                            )
+                            require(
+                                s.plan.steps.all { step ->
+                                    val dose =
+                                        listOfNotNull(
+                                            step.reps?.toDouble(),
+                                            step.seconds?.toDouble(),
+                                            step.distanceM,
+                                        )
+                                    step.sets > 0 &&
+                                        step.rest >= 0 &&
+                                        step.load.valid() &&
+                                        dose.isNotEmpty() &&
+                                        dose.all { it.isFinite() && it > 0 }
+                                }
+                            )
+                            require(
+                                listOfNotNull(s.timer, s.workTimer).all { t ->
+                                    t.seconds >= 0 && (t.frozen == null || t.frozen in 0..t.seconds)
+                                }
+                            )
+                            require(s.actual.map { it.id }.distinct().size == s.actual.size)
+                            require(
+                                s.actual.map { it.step to it.ordinal }.distinct().size ==
+                                    s.actual.size
+                            )
+                            require(
+                                s.actual.all { r ->
+                                    val dose =
+                                        listOfNotNull(
+                                            r.reps?.toDouble(),
+                                            r.seconds?.toDouble(),
+                                            r.distanceM,
+                                        )
+                                    val target = s.plan.steps.find { it.id == r.step }
+                                    target != null &&
+                                        r.exercise == target.exercise &&
+                                        r.block == target.block &&
+                                        r.ordinal > 0 &&
+                                        dose.isNotEmpty() &&
+                                        dose.all { it.isFinite() && it > 0 }
+                                }
+                            )
+                        }
+                        "decision" -> {
+                            val d = Codec.json.decodeFromString<Decision>(e.payload)
+                            require(d.id == e.entity && (d.deferredPlan == null || !d.applied && d.chosen == null && d.deferredPlan!!.isNotBlank()))
+                        }
+                        "test" -> {
+                            val t = Codec.json.decodeFromString<TestResult>(e.payload)
+                            require(t.id == e.entity && BenchmarkReducer.validResult(t))
+                        }
+                        "benchmark" -> {
+                            val r = Codec.json.decodeFromString<BenchmarkRun>(e.payload)
+                            require(r.id == e.entity && BenchmarkReducer.valid(r))
+                        }
+                    }
+            } catch (_: Exception) {
+                errors += "Événement invalide : ${e.id.take(12)}"
+            }
+        }
+        val imports =
+            entries
+                .filter { it.sourceId != null && it.supersedes == null }
+                .map { Triple(it.kind, it.source, it.sourceId) }
+        if (imports.size != imports.toSet().size) errors += "Doublons de source"
+        return errors.distinct()
+    }
+
+    fun inspect(text: String): Backup {
+        InputLimits.json(text, InputLimits.BACKUP_BYTES)
+        val b = Codec.json.decodeFromString<Backup>(text)
+        require(b.schema in 1..Versions.DB) { "Version de sauvegarde incompatible" }
+        val errors = validate(b.entries) + BenchmarkReducer.journalIssues(b.entries)
+        require(errors.isEmpty()) { errors.joinToString(" ; ") }
+        return b
+    }
+
+    fun csv(entries: List<Entry>): String {
+        fun cell(s: String): String {
+            // CSV quotes alone do not prevent spreadsheet formula evaluation.
+            val first = s.trimStart { it.isWhitespace() || it == '\uFEFF' }.firstOrNull()
+            val dangerous =
+                first in setOf('=', '+', '-', '@', '＝', '＋', '－', '＠') ||
+                    s.firstOrNull() in setOf('\t', '\r', '\n')
+            val safe = if (dangerous) "'" + s else s
+            return "\"" + safe.replace("\"", "\"\"") + "\""
+        }
+        return "id;entité;type;instant_epoch_ms;fuseau;source;supprime;donnees_json\r\n" +
+            entries.joinToString("\r\n") { e ->
+                listOf(
+                        e.id,
+                        e.entity,
+                        e.kind,
+                        e.at.toString(),
+                        e.zone,
+                        e.source,
+                        e.deleted.toString(),
+                        e.payload,
+                    )
+                    .joinToString(";", transform = ::cell)
+            }
+    }
+}

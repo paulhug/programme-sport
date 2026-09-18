@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ExtendedRunningTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-18T10:59:35.366Z" hostname="localhost" time="0.105">
+  <properties/>
+  <testcase name="ComparisonSeparatesDistancesAndAudioVersionAndRetestProtectsPreviousLongEffort" classname="com.programmesport.ExtendedRunningTest" time="0.009"/>
+  <testcase name="MissingAudioOrInventedFutureShuttlesNeverProduceAStandardRecord" classname="com.programmesport.ExtendedRunningTest" time="0.007"/>
+  <testcase name="PcmPreviewAndFullStreamHaveBoundedLengthAndSignalOnsets" classname="com.programmesport.ExtendedRunningTest" time="0.036"/>
+  <testcase name="HoursMinutesAndSecondsAreParsedWithoutAmbiguousOutOfRangeParts" classname="com.programmesport.ExtendedRunningTest" time="0.004"/>
+  <testcase name="RawShuttleCountVersionAndMaximumHeartRateArePreservedWithoutDoubleWork" classname="com.programmesport.ExtendedRunningTest" time="0.009"/>
+  <testcase name="AShortReferenceCannotSetAMarathonPaceButLongRecentEasyDataCan" classname="com.programmesport.ExtendedRunningTest" time="0.004"/>
+  <testcase name="IdentifiedCadenceHasKnownFirstTransitionsAndUnambiguousStageCounts" classname="com.programmesport.ExtendedRunningTest" time="0.008"/>
+  <testcase name="OnlyRequestedFixedDistancesExistAndEveryLongResultSurvivesBackup" classname="com.programmesport.ExtendedRunningTest" time="0.019"/>
+  <testcase name="AudioFailureArrivingAfterSaveDowngradesScoreAndCorrectionCannotEraseIt" classname="com.programmesport.ExtendedRunningTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

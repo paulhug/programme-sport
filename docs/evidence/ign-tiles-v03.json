@@ -1,0 +1,50 @@
+[
+  {
+    "layer": "IGN",
+    "status": 200,
+    "bytes": 87593,
+    "content_type": "image/png",
+    "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&TILEMATRIXSET=PM_0_19&STYLE=normal&FORMAT=image%2Fpng&TILEMATRIX=14&TILEROW=5636&TILECOL=8298",
+    "decoded_size": [
+      256,
+      256
+    ],
+    "image_format": "PNG"
+  },
+  {
+    "layer": "PHOTO",
+    "status": 200,
+    "bytes": 22910,
+    "content_type": "image/jpeg",
+    "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&TILEMATRIXSET=PM_0_19&STYLE=normal&FORMAT=image%2Fjpeg&TILEMATRIX=14&TILEROW=5636&TILECOL=8298",
+    "decoded_size": [
+      256,
+      256
+    ],
+    "image_format": "JPEG"
+  },
+  {
+    "layer": "RELIEF",
+    "status": 200,
+    "bytes": 3919,
+    "content_type": "image/png",
+    "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ELEVATION.ELEVATIONGRIDCOVERAGE.SHADOW&TILEMATRIXSET=PM_0_15&STYLE=estompage_grayscale&FORMAT=image%2Fpng&TILEMATRIX=14&TILEROW=5636&TILECOL=8298",
+    "decoded_size": [
+      256,
+      256
+    ],
+    "image_format": "PNG"
+  },
+  {
+    "layer": "CONTOURS",
+    "status": 200,
+    "bytes": 1399,
+    "content_type": "image/png",
+    "url": "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ELEVATION.CONTOUR.LINE&TILEMATRIXSET=PM_6_18&STYLE=normal&FORMAT=image%2Fpng&TILEMATRIX=14&TILEROW=5636&TILECOL=8298",
+    "decoded_size": [
+      256,
+      256
+    ],
+    "image_format": "PNG"
+  }
+]

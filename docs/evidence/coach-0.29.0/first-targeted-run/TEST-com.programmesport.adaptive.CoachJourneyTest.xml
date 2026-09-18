@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CoachJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:05:59.985Z" hostname="localhost" time="19.093">
+  <properties/>
+  <testcase name="RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]" classname="com.programmesport.adaptive.CoachJourneyTest" time="0.523"/>
+  <testcase name="GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]" classname="com.programmesport.adaptive.CoachJourneyTest" time="0.559"/>
+  <testcase name="ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]" classname="com.programmesport.adaptive.CoachJourneyTest" time="8.497"/>
+  <testcase name="RecordedProgressShowsDatesProvenanceAndConditionalScenarios" classname="com.programmesport.adaptive.CoachJourneyTest" time="0.497"/>
+  <testcase name="GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities" classname="com.programmesport.adaptive.CoachJourneyTest" time="0.634"/>
+  <testcase name="ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated" classname="com.programmesport.adaptive.CoachJourneyTest" time="8.375"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

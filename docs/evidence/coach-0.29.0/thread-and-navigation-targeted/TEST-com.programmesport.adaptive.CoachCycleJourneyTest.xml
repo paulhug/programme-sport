@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CoachCycleJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:41:26.963Z" hostname="localhost" time="23.832">
+  <properties/>
+  <testcase name="DraftsRequireExplicitConfirmationSurviveRecreationAndExposeRevisionHistory[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="5.905"/>
+  <testcase name="InvalidDraftsCannotPartiallyActivateAndCanBeCorrected[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.494"/>
+  <testcase name="AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.383"/>
+  <testcase name="TimeBudgetAndQualityPreferencePersistAndMultisportContributionsRemainVisible[34]" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="5.478"/>
+  <testcase name="DraftsRequireExplicitConfirmationSurviveRecreationAndExposeRevisionHistory" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="5.468"/>
+  <testcase name="InvalidDraftsCannotPartiallyActivateAndCanBeCorrected" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.343"/>
+  <testcase name="AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="0.347"/>
+  <testcase name="TimeBudgetAndQualityPreferencePersistAndMultisportContributionsRemainVisible" classname="com.programmesport.adaptive.CoachCycleJourneyTest" time="5.406"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

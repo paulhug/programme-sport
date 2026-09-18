@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:03:12.357Z" hostname="localhost" time="0.767">
+  <properties/>
+  <testcase name="recoveryPreviewDoesNotAdvanceAStageAndKeepsTheRecordedSessionIntact" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.232"/>
+  <testcase name="changedInventoryCannotSilentlyAlterOrStartAnOutdatedPreview" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.184"/>
+  <testcase name="nextSessionShowsTheLoadChangeAndStartsExactlyThePreviewedPrescription" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.204"/>
+  <testcase name="committedInventoryChangeIsCheckedBeforeTheUiReceivesIt" classname="com.programmesport.adaptive.PlanningJourneyTest" time="0.144"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

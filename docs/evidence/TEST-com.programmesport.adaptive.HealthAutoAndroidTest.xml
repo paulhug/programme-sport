@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthAutoAndroidTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:02:53.448Z" hostname="localhost" time="1.367">
+  <properties/>
+  <testcase name="noJobsWithoutOptInAndLateWorkerCannotOverwriteDisabledSettings[34]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.158"/>
+  <testcase name="invalidSettingsFailClosedAndWorkDataContainNoHealthPayload[34]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.023"/>
+  <testcase name="encryptedAutomaticPreviewNeverMutatesActiveSessionOrConfirmedJournal[34]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.142"/>
+  <testcase name="scheduleSurvivesRecreationAndDoesNotMultiplyOnRepeatedOpen[34]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.159"/>
+  <testcase name="statusRefreshWaitsForAConsistentCheckpointWithoutReplacingAnOngoingRead[34]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.042"/>
+  <testcase name="noJobsWithoutOptInAndLateWorkerCannotOverwriteDisabledSettings[35]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.114"/>
+  <testcase name="invalidSettingsFailClosedAndWorkDataContainNoHealthPayload[35]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.021"/>
+  <testcase name="encryptedAutomaticPreviewNeverMutatesActiveSessionOrConfirmedJournal[35]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.124"/>
+  <testcase name="scheduleSurvivesRecreationAndDoesNotMultiplyOnRepeatedOpen[35]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.087"/>
+  <testcase name="statusRefreshWaitsForAConsistentCheckpointWithoutReplacingAnOngoingRead[35]" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.034"/>
+  <testcase name="noJobsWithoutOptInAndLateWorkerCannotOverwriteDisabledSettings" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.178"/>
+  <testcase name="invalidSettingsFailClosedAndWorkDataContainNoHealthPayload" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.035"/>
+  <testcase name="encryptedAutomaticPreviewNeverMutatesActiveSessionOrConfirmedJournal" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.124"/>
+  <testcase name="scheduleSurvivesRecreationAndDoesNotMultiplyOnRepeatedOpen" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.077"/>
+  <testcase name="statusRefreshWaitsForAConsistentCheckpointWithoutReplacingAnOngoingRead" classname="com.programmesport.adaptive.HealthAutoAndroidTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

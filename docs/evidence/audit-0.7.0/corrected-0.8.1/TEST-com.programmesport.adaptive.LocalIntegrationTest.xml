@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LocalIntegrationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-16T04:39:24.742Z" hostname="localhost" time="0.748">
+  <properties/>
+  <testcase name="failedRestoreLeavesTheDatabaseUntouched" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.061"/>
+  <testcase name="bothLegacyVersionsMigrateWithoutLosingHistory" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.189"/>
+  <testcase name="exportResetRestoreReplaysTheExactDatabase" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.093"/>
+  <testcase name="repeatedImportedSourceCreatesOnlyOneEvent" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.054"/>
+  <testcase name="aPainSignalPausesTheLiveSessionInTheSameTransaction" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.091"/>
+  <testcase name="completedSessionAndActivityArePersistedTogether" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.113"/>
+  <testcase name="aChangeBetweenValidationAndCommitCannotWriteASessionOrDecision" classname="com.programmesport.adaptive.LocalIntegrationTest" time="0.142"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

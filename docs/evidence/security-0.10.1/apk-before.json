@@ -1,0 +1,252 @@
+{
+  "version": "0.10.0",
+  "application": {
+    "tag": "application",
+    "attrs": {
+      "theme": "@0x7f090000",
+      "label": "Programme Sport · essai 2",
+      "icon": "@0x7f040006",
+      "name": "com.programmesport.adaptive.SportApplication",
+      "debuggable": "true",
+      "allowBackup": "false",
+      "supportsRtl": "true",
+      "extractNativeLibs": "false",
+      "fullBackupContent": "false",
+      "usesCleartextTraffic": "false",
+      "appComponentFactory": "androidx.core.app.CoreComponentFactory",
+      "dataExtractionRules": "@0x7f0b0000"
+    },
+    "children": [
+      {
+        "tag": "activity",
+        "attrs": {
+          "name": "com.programmesport.adaptive.MainActivity",
+          "exported": "true",
+          "windowSoftInputMode": "0x00000010"
+        },
+        "children": [
+          {
+            "tag": "intent-filter",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "action",
+                "attrs": {
+                  "name": "android.intent.action.MAIN"
+                },
+                "children": []
+              },
+              {
+                "tag": "category",
+                "attrs": {
+                  "name": "android.intent.category.LAUNCHER"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "activity",
+        "attrs": {
+          "name": "com.programmesport.adaptive.HealthPrivacyActivity",
+          "exported": "true"
+        },
+        "children": [
+          {
+            "tag": "intent-filter",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "action",
+                "attrs": {
+                  "name": "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "activity-alias",
+        "attrs": {
+          "name": "com.programmesport.adaptive.ViewHealthPermissionsActivity",
+          "permission": "android.permission.START_VIEW_PERMISSION_USAGE",
+          "exported": "true",
+          "targetActivity": "com.programmesport.adaptive.HealthPrivacyActivity"
+        },
+        "children": [
+          {
+            "tag": "intent-filter",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "action",
+                "attrs": {
+                  "name": "android.intent.action.VIEW_PERMISSION_USAGE"
+                },
+                "children": []
+              },
+              {
+                "tag": "category",
+                "attrs": {
+                  "name": "android.intent.category.HEALTH_PERMISSIONS"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "service",
+        "attrs": {
+          "name": "androidx.health.platform.client.impl.sdkservice.HealthDataSdkService",
+          "enabled": "true",
+          "exported": "true"
+        },
+        "children": [
+          {
+            "tag": "intent-filter",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "action",
+                "attrs": {
+                  "name": "androidx.health.platform.client.ACTION_BIND_SDK_SERVICE"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "uses-library",
+        "attrs": {
+          "name": "androidx.window.extensions",
+          "required": "false"
+        },
+        "children": []
+      },
+      {
+        "tag": "uses-library",
+        "attrs": {
+          "name": "androidx.window.sidecar",
+          "required": "false"
+        },
+        "children": []
+      },
+      {
+        "tag": "provider",
+        "attrs": {
+          "name": "androidx.startup.InitializationProvider",
+          "exported": "false",
+          "authorities": "com.programmesport.adaptive.preview.androidx-startup"
+        },
+        "children": [
+          {
+            "tag": "meta-data",
+            "attrs": {
+              "name": "androidx.emoji2.text.EmojiCompatInitializer",
+              "value": "androidx.startup"
+            },
+            "children": []
+          },
+          {
+            "tag": "meta-data",
+            "attrs": {
+              "name": "androidx.lifecycle.ProcessLifecycleInitializer",
+              "value": "androidx.startup"
+            },
+            "children": []
+          },
+          {
+            "tag": "meta-data",
+            "attrs": {
+              "name": "androidx.profileinstaller.ProfileInstallerInitializer",
+              "value": "androidx.startup"
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "tag": "service",
+        "attrs": {
+          "name": "androidx.room.MultiInstanceInvalidationService",
+          "exported": "false",
+          "directBootAware": "true"
+        },
+        "children": []
+      },
+      {
+        "tag": "receiver",
+        "attrs": {
+          "name": "androidx.profileinstaller.ProfileInstallReceiver",
+          "permission": "android.permission.DUMP",
+          "enabled": "true",
+          "exported": "true",
+          "directBootAware": "false"
+        },
+        "children": [
+          {
+            "tag": "intent-filter",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "action",
+                "attrs": {
+                  "name": "androidx.profileinstaller.action.INSTALL_PROFILE"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "intent-filter",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "action",
+                "attrs": {
+                  "name": "androidx.profileinstaller.action.SKIP_FILE"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "intent-filter",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "action",
+                "attrs": {
+                  "name": "androidx.profileinstaller.action.SAVE_PROFILE"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "intent-filter",
+            "attrs": {},
+            "children": [
+              {
+                "tag": "action",
+                "attrs": {
+                  "name": "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "note": "Manifest de la version distribuée avant durcissement ; pas de prétention de validation de sécurité."
+}

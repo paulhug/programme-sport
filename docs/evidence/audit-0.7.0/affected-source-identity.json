@@ -1,0 +1,10 @@
+{
+  "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": {
+    "sha256_070": "6ab83ed998a4e3431b143ea3ade8ff02a781fe96ec86b471cf534fc13cbbc7a2",
+    "sha256_080": "6ab83ed998a4e3431b143ea3ade8ff02a781fe96ec86b471cf534fc13cbbc7a2"
+  },
+  "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": {
+    "sha256_070": "733b838b948b218d8ba57aa25d62d5481c8a2d832530b6fe82b75042a96fec78",
+    "sha256_080": "733b838b948b218d8ba57aa25d62d5481c8a2d832530b6fe82b75042a96fec78"
+  }
+}

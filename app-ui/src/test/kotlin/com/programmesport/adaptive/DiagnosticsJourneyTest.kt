@@ -1,0 +1,98 @@
+package com.programmesport.adaptive
+
+import android.content.ClipboardManager
+import android.graphics.Bitmap
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.*
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [34, 35, 36],
+    qualifiers = "fr-rFR-w411dp-h891dp",
+    application = TestSportApplication::class,
+)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class DiagnosticsJourneyTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun reportIsOpenedFromProfileCopiedOnlyByChoiceAndNeverIncludesTheJournal() {
+        val model = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
+        runBlocking { model.repo.reset() }
+        clipboard.clearPrimaryClip()
+        try {
+            val now = System.currentTimeMillis()
+            val privateFact =
+                Observation(
+                    id = "private-health-note",
+                    metric = "weight",
+                    value = 75.66,
+                    unit = "kg",
+                    at = now,
+                    zone = "UTC",
+                    source = Source(Origin.MANUAL, "private-source-name", at = now),
+                )
+            runBlocking {
+                model.repo.put(
+                    "observation",
+                    privateFact.id,
+                    Codec.json.encodeToString(privateFact),
+                )
+            }
+            compose.waitUntil(15000) {
+                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty() &&
+                    model.state.value.loaded
+            }
+            val before = runBlocking { model.repo.backup().entries }
+            compose.onNodeWithText("Profil", useUnmergedTree = true).performClick()
+            compose.onNodeWithText("Informations de diagnostic").performScrollTo().performClick()
+            compose.waitUntil(15000) {
+                compose.onAllNodesWithTag("diagnostics-report").fetchSemanticsNodes().isNotEmpty()
+            }
+            val text =
+                compose
+                    .onNodeWithTag("diagnostics-report")
+                    .fetchSemanticsNode()
+                    .config[SemanticsProperties.Text]
+                    .joinToString("") { it.text }
+            assertTrue(text.contains("Play Protect : résultat non accessible"))
+            assertFalse(text.contains("75.66"))
+            assertFalse(text.contains("private-health-note"))
+            assertFalse(text.contains("private-source-name"))
+            assertFalse(clipboard.hasPrimaryClip())
+            val file =
+                File("build/screenshots/38-diagnostic-api${android.os.Build.VERSION.SDK_INT}.png")
+            file.parentFile!!.mkdirs()
+            val bitmap = compose.runOnIdle {
+                val view = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+                Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also {
+                    view.draw(android.graphics.Canvas(it))
+                }
+            }
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+            compose.onNodeWithTag("diagnostics-copy").performScrollTo().performClick()
+            assertEquals(text, clipboard.primaryClip!!.getItemAt(0).text.toString())
+            compose.onNodeWithText("Fermer").performClick()
+            compose.onNodeWithText("Votre profil").assertExists()
+            assertEquals(before, runBlocking { model.repo.backup().entries })
+        } finally {
+            clipboard.clearPrimaryClip()
+            runBlocking { model.repo.reset() }
+        }
+    }
+}

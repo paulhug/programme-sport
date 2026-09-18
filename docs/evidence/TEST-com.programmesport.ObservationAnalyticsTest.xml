@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.ObservationAnalyticsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-18T10:59:35.724Z" hostname="localhost" time="0.005">
+  <properties/>
+  <testcase name="weeksStartOnMondayAndMonthsOnFirstDayWithoutMovingTheFacts" classname="com.programmesport.ObservationAnalyticsTest" time="0.003"/>
+  <testcase name="distributionIncludesItsMaximumExactlyOnceAndStatisticsStayFiniteForLargeValues" classname="com.programmesport.ObservationAnalyticsTest" time="0.0"/>
+  <testcase name="globalMeanWeightsEveryMeasurementAndMissingDaysAreNotFilled" classname="com.programmesport.ObservationAnalyticsTest" time="0.001"/>
+  <testcase name="unitsSourcesOriginsAndTimeBoundariesCannotBeSilentlyMixed" classname="com.programmesport.ObservationAnalyticsTest" time="0.0"/>
+  <testcase name="rawModeKeepsDistinctRecordsEvenWhenValuesAndTimesMatch" classname="com.programmesport.ObservationAnalyticsTest" time="0.0"/>
+  <testcase name="emptySingletonAndNonFiniteDataDoNotInventAnEvolution" classname="com.programmesport.ObservationAnalyticsTest" time="0.0"/>
+  <testcase name="percentPointsAndRelativePercentAreDifferentAndZeroHasNoRelativeChange" classname="com.programmesport.ObservationAnalyticsTest" time="0.0"/>
+  <testcase name="dailyBucketsFollowLocalCalendarAcrossDaylightSaving" classname="com.programmesport.ObservationAnalyticsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

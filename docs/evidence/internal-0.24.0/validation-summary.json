@@ -1,0 +1,13 @@
+{
+  "version": "0.24.0",
+  "tests": {
+    "engine-core": 263,
+    "connectors": 69,
+    "app-ui": 283
+  },
+  "total": 615,
+  "apk_sha256": "952fb6ba63883261b2e98c1bf507b927cc17a1728dbca373d4cb6d6bd1a79409",
+  "source_sha256": "bd39a3676bcc28c4ef2b33bec2d7f899e9b425bfe3663ffc86df0d90d75f5686",
+  "lint_warnings": 3,
+  "native_suite_rerun": false
+}

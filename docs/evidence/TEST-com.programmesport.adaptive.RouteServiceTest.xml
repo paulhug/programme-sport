@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RouteServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:03:13.368Z" hostname="localhost" time="0.08">
+  <properties/>
+  <testcase name="aNetworkFailureDoesNotReturnFabricatedGeometry" classname="com.programmesport.adaptive.RouteServiceTest" time="0.028"/>
+  <testcase name="fiveDistinctNetworkGeometriesRemainFiveSelectableLoops" classname="com.programmesport.adaptive.RouteServiceTest" time="0.033"/>
+  <testcase name="aLaterNetworkFailurePreservesTheAlreadyMeasuredLoop" classname="com.programmesport.adaptive.RouteServiceTest" time="0.006"/>
+  <testcase name="identicalProviderLoopsAreNotPresentedAsFiveDifferentOptions" classname="com.programmesport.adaptive.RouteServiceTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

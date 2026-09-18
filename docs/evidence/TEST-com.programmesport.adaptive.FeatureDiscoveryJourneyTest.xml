@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:01:53.628Z" hostname="localhost" time="2.971">
+  <properties/>
+  <testcase name="CourseSearchInBuilderNeverPresentsASquatAsTheResult[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.325"/>
+  <testcase name="WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.359"/>
+  <testcase name="BodyShortcutSelectsTheBackWithoutInventingAPainRecord[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.189"/>
+  <testcase name="AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch[34]" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.564"/>
+  <testcase name="CourseSearchInBuilderNeverPresentsASquatAsTheResult" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.654"/>
+  <testcase name="WeightSearchConvertsAnExplicitPairListToBoundsAndSurvivesBackupRestore" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.298"/>
+  <testcase name="BodyShortcutSelectsTheBackWithoutInventingAPainRecord" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.149"/>
+  <testcase name="AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch" classname="com.programmesport.adaptive.FeatureDiscoveryJourneyTest" time="0.424"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

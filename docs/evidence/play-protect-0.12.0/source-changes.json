@@ -1,0 +1,22 @@
+[
+  "programme-sport/README.md",
+  "programme-sport/app-ui/build.gradle.kts",
+  "programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectScreen.kt",
+  "programme-sport/app-ui/src/main/kotlin/com/programmesport/adaptive/ObservationProgressPanel.kt",
+  "programme-sport/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthIntegrationTest.kt",
+  "programme-sport/app-ui/src/test/kotlin/com/programmesport/adaptive/HealthJourneyTest.kt",
+  "programme-sport/app-ui/src/test/kotlin/com/programmesport/adaptive/ObservationProgressJourneyTest.kt",
+  "programme-sport/connectors/src/main/kotlin/com/programmesport/AndroidHealthGateway.kt",
+  "programme-sport/connectors/src/main/kotlin/com/programmesport/HealthGateway.kt",
+  "programme-sport/connectors/src/main/kotlin/com/programmesport/HealthSynchronizer.kt",
+  "programme-sport/connectors/src/main/kotlin/com/programmesport/PreferredHealthAggregate.kt",
+  "programme-sport/connectors/src/test/kotlin/com/programmesport/PreferredHealthAggregateTest.kt",
+  "programme-sport/data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+  "programme-sport/domain-model/src/main/kotlin/com/programmesport/HealthImportModel.kt",
+  "programme-sport/domain-model/src/main/kotlin/com/programmesport/HealthSyncModel.kt",
+  "programme-sport/domain-model/src/main/kotlin/com/programmesport/Model.kt",
+  "programme-sport/engine-core/src/main/kotlin/com/programmesport/HealthImport.kt",
+  "programme-sport/engine-core/src/main/kotlin/com/programmesport/HealthSourcePriority.kt",
+  "programme-sport/engine-core/src/test/kotlin/com/programmesport/HealthSourcePriorityTest.kt",
+  "programme-sport/tools/package_delivery.py"
+]

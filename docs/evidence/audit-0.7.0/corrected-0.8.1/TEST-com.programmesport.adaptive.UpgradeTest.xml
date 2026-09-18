@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.UpgradeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-16T04:39:31.967Z" hostname="localhost" time="0.456">
+  <properties/>
+  <testcase name="publishedVersionThreeJournalKeepsItsLiveSessionOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.144"/>
+  <testcase name="publishedVersionFiveKeepsItsJournalAndTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.062"/>
+  <testcase name="publishedVersionSixKeepsItsLiveSessionAndTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.058"/>
+  <testcase name="publishedVersionSevenKeepsCorrectionsOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.066"/>
+  <testcase name="publishedVersionFourJournalKeepsItsTimersOnUpgrade" classname="com.programmesport.adaptive.UpgradeTest" time="0.119"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

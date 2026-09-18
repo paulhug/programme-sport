@@ -1,0 +1,326 @@
+package com.programmesport
+
+/** Pure transitions. A timer never validates a set or finishes a session. */
+object SessionReducer {
+    fun minutesLabel(seconds: Int): String {
+        val value = seconds.coerceAtLeast(0)
+        return "${value / 60} min ${(value % 60).toString().padStart(2, '0')} s"
+    }
+
+    fun remaining(t: Timer, wall: Long, mono: Long, boot: String): Int {
+        t.frozen?.let {
+            return it
+        }
+        val elapsed =
+            if (t.boot == boot && mono >= t.mono) mono - t.mono
+            else (wall - t.wall).coerceAtLeast(0)
+        return (t.seconds.toLong() - elapsed / 1000).coerceIn(0L, t.seconds.toLong()).toInt()
+    }
+
+    private fun stage(s: Step?) =
+        when (s?.block) {
+            Block.WARMUP -> Stage.WARMUP
+            Block.COOLDOWN -> Stage.COOLDOWN
+            else -> Stage.WORK
+        }
+
+    private fun choose(s: Session): Step? =
+        s.plan.steps.firstOrNull {
+            it.id !in s.done + s.pending + s.skipped && s.done.containsAll(it.dependsOn)
+        }
+
+    fun start(id: String, p: Plan, at: Long) = Session(id, p, at, p.steps.firstOrNull()?.id)
+
+    fun apply(s: Session, a: Action): Session {
+        require(a.session == s.id) { "Mauvaise séance" }
+        if (a.id in s.actions) return s
+        require(
+            s.finished == null ||
+                a.kind in
+                    setOf(ActionKind.RESET_STEP, ActionKind.RESET_SESSION, ActionKind.EDIT_RESULT)
+        ) {
+            "Séance déjà terminée"
+        }
+        val current = s.plan.steps.find { it.id == s.current }
+        fun timer(seconds: Int) = Timer(a.at, a.mono, a.boot, seconds)
+        val next =
+            when (a.kind) {
+                ActionKind.EDIT_PLAN -> LiveSessionEditing.apply(s, a)
+                ActionKind.UNDO_PLAN_EDIT -> LiveSessionEditing.undo(s, a)
+                ActionKind.VALIDATE -> {
+                    require(
+                        s.stage in setOf(Stage.WARMUP, Stage.WORK, Stage.COOLDOWN) &&
+                            current != null
+                    ) {
+                        "Étape inactive"
+                    }
+                    val r = requireNotNull(a.result) { "Réalisé requis" }
+                    require(ResultValidation.valid(r)) { "Réalisé invalide" }
+                    require(
+                        r.id !in s.actual.map { it.id } &&
+                            r.step == current.id &&
+                            r.exercise == current.exercise &&
+                            r.block == current.block
+                    )
+                    require(
+                        r.ordinal == s.actual.count { it.step == current.id } + 1 &&
+                            r.ordinal <= current.sets
+                    )
+                    require(r.load.valid() && r.perSide == current.perSide)
+                    require(r.rir == null || r.rir in 0..10)
+                    require(r.rpe == null || r.rpe!!.isFinite() && r.rpe!! in 0.0..10.0)
+                    val dose = listOfNotNull(r.reps?.toDouble(), r.seconds?.toDouble(), r.distanceM)
+                    require(dose.isNotEmpty() && dose.all { it.isFinite() && it > 0 }) {
+                        "Saisir le réalisé"
+                    }
+                    s.copy(
+                        actual = s.actual + r,
+                        done = if (r.ordinal == current.sets) s.done + current.id else s.done,
+                        stage = if (current.rest > 0) Stage.REST else Stage.TRANSITION,
+                        timer = if (current.rest > 0) timer(current.rest) else null,
+                        workTimer = null,
+                    )
+                }
+                ActionKind.READY -> {
+                    require(s.stage in setOf(Stage.REST, Stage.TRANSITION))
+                    val step =
+                        if (
+                            current != null &&
+                                current.id !in s.done + s.skipped + s.pending &&
+                                s.done.containsAll(current.dependsOn)
+                        )
+                            current
+                        else choose(s)
+                    s.copy(
+                        current = step?.id,
+                        stage = if (step == null) Stage.TRANSITION else stage(step),
+                        timer = null,
+                        workTimer = null,
+                    )
+                }
+                ActionKind.EXTEND -> {
+                    require(s.stage == Stage.REST && s.timer != null)
+                    s.copy(
+                        timer =
+                            timer(
+                                (remaining(s.timer!!, a.at, a.mono, a.boot).toLong() + 30)
+                                    .coerceAtMost(Int.MAX_VALUE.toLong())
+                                    .toInt()
+                            )
+                    )
+                }
+                ActionKind.PAUSE -> {
+                    require(s.stage != Stage.PAUSED)
+                    s.copy(
+                        previous = s.stage,
+                        resumeWorkTimer = s.workTimer != null && s.workTimer?.frozen == null,
+                        stage = Stage.PAUSED,
+                        timer =
+                            s.timer?.let { it.copy(frozen = remaining(it, a.at, a.mono, a.boot)) },
+                        workTimer =
+                            s.workTimer?.let {
+                                it.copy(frozen = remaining(it, a.at, a.mono, a.boot))
+                            },
+                    )
+                }
+                ActionKind.RESUME -> {
+                    require(s.stage == Stage.PAUSED)
+                    s.copy(
+                        stage = s.previous ?: stage(current),
+                        previous = null,
+                        timer = s.timer?.let { timer(it.frozen ?: it.seconds) },
+                        workTimer =
+                            if (s.resumeWorkTimer)
+                                s.workTimer?.let { timer(it.frozen ?: it.seconds) }
+                            else s.workTimer,
+                        resumeWorkTimer = false,
+                    )
+                }
+                ActionKind.OCCUPIED,
+                ActionKind.SKIP -> {
+                    require(s.stage != Stage.PAUSED && current != null && current.id !in s.done)
+                    val updated =
+                        if (a.kind == ActionKind.OCCUPIED) s.copy(pending = s.pending + current.id)
+                        else
+                            s.copy(
+                                skipped = s.skipped + current.id,
+                                pending = s.pending - current.id,
+                            )
+                    updated.copy(
+                        current = choose(updated)?.id,
+                        stage = Stage.TRANSITION,
+                        timer = null,
+                        workTimer = null,
+                    )
+                }
+                ActionKind.RETURN -> {
+                    require(s.stage != Stage.PAUSED)
+                    val target = s.plan.steps.firstOrNull { it.id == a.target }
+                    require(
+                        target != null &&
+                            target.id in s.pending &&
+                            s.done.containsAll(target.dependsOn)
+                    )
+                    val pending =
+                        s.pending - target.id +
+                            if (current != null && current.id !in s.done + s.skipped)
+                                setOf(current.id)
+                            else emptySet()
+                    s.copy(
+                        current = target.id,
+                        pending = pending,
+                        stage = Stage.TRANSITION,
+                        timer = null,
+                        workTimer = null,
+                    )
+                }
+                ActionKind.START_TIMER -> {
+                    require(
+                        s.stage in setOf(Stage.WARMUP, Stage.WORK, Stage.COOLDOWN) &&
+                            current?.seconds != null
+                    )
+                    require(s.workTimer == null || s.workTimer?.frozen != null)
+                    s.copy(workTimer = timer(s.workTimer?.frozen ?: current!!.seconds!!))
+                }
+                ActionKind.PAUSE_TIMER -> {
+                    require(
+                        s.stage in setOf(Stage.WARMUP, Stage.WORK, Stage.COOLDOWN) &&
+                            s.workTimer != null
+                    )
+                    s.copy(
+                        workTimer =
+                            s.workTimer!!.copy(
+                                frozen = remaining(s.workTimer!!, a.at, a.mono, a.boot)
+                            )
+                    )
+                }
+                ActionKind.RESET_TIMER -> {
+                    require(s.stage in setOf(Stage.WARMUP, Stage.WORK, Stage.COOLDOWN))
+                    s.copy(workTimer = null)
+                }
+                ActionKind.EDIT_RESULT -> {
+                    val old =
+                        requireNotNull(s.actual.find { it.id == a.target }) {
+                            "Résultat introuvable"
+                        }
+                    val revised = requireNotNull(a.result) { "Correction requise" }
+                    require(ResultValidation.valid(revised)) { "Vérifiez les valeurs corrigées" }
+                    require(
+                        revised.id == old.id &&
+                            revised.step == old.step &&
+                            revised.exercise == old.exercise &&
+                            revised.block == old.block &&
+                            revised.ordinal == old.ordinal &&
+                            revised.at == old.at &&
+                            revised.perSide == old.perSide &&
+                            revised.load.copy(kg = old.load.kg) == old.load
+                    ) {
+                        "La correction doit conserver l’identité, l’instant et la convention de cette série"
+                    }
+                    s.copy(
+                        actual = s.actual.map { if (it.id == old.id) revised else it },
+                        corrections =
+                            s.corrections + SessionCorrection(a.id, a.kind.name, a.at, old.id),
+                    )
+                }
+                ActionKind.UNDO_LAST,
+                ActionKind.RESET_STEP -> {
+                    val last =
+                        if (a.kind == ActionKind.UNDO_LAST)
+                            requireNotNull(s.actual.lastOrNull()) { "Aucune validation à annuler" }
+                        else null
+                    val target =
+                        requireNotNull(s.plan.steps.find { it.id == (last?.step ?: a.target) }) {
+                            "Exercice introuvable"
+                        }
+                    require(
+                        s.actual.any { it.step == target.id } ||
+                            target.id in s.done + s.skipped + s.pending
+                    ) {
+                        "Cet exercice n’a pas encore de résultat"
+                    }
+                    val actual =
+                        if (last != null) s.actual.filterNot { it.id == last.id }
+                        else s.actual.filterNot { it.step == target.id }
+                    val updated =
+                        s.copy(
+                            actual = actual,
+                            done = s.done - target.id,
+                            pending = s.pending - target.id,
+                            skipped = s.skipped - target.id,
+                            retired = s.retired - target.id,
+                            timer = null,
+                            workTimer = null,
+                            resumeWorkTimer = false,
+                            corrections =
+                                s.corrections +
+                                    SessionCorrection(
+                                        a.id,
+                                        a.kind.name,
+                                        a.at,
+                                        last?.id ?: target.id,
+                                    ),
+                        )
+                    if (s.finished != null) updated.copy(stage = Stage.ABORTED)
+                    else
+                        updated.copy(
+                            current =
+                                if (updated.done.containsAll(target.dependsOn)) target.id
+                                else choose(updated)?.id,
+                            stage = if (s.stage == Stage.PAUSED) Stage.PAUSED else Stage.TRANSITION,
+                            previous = if (s.stage == Stage.PAUSED) Stage.TRANSITION else null,
+                        )
+                }
+                ActionKind.RESET_SESSION ->
+                    start(
+                            s.id,
+                            s.plan.copy(
+                                steps =
+                                    s.plan.steps.filterNot {
+                                        it.id in s.retired || it.prepares in s.retired
+                                    }
+                            ),
+                            a.at,
+                        )
+                        .copy(
+                            stage = Stage.PAUSED,
+                            previous = Stage.WARMUP,
+                            actions = s.actions,
+                            corrections =
+                                s.corrections + SessionCorrection(a.id, a.kind.name, a.at),
+                        )
+                ActionKind.ABORT ->
+                    s.copy(stage = Stage.ABORTED, finished = a.at, timer = null, workTimer = null)
+                ActionKind.FINISH ->
+                    s.copy(stage = Stage.COMPLETE, finished = a.at, timer = null, workTimer = null)
+            }
+        return next.copy(
+            actions = next.actions + a.id,
+            planUndo = if (a.kind == ActionKind.EDIT_PLAN) next.planUndo else null,
+        )
+    }
+
+    fun activity(s: Session, zone: String): Activity {
+        require(s.finished != null)
+        return Activity(
+            id = s.id,
+            sport = s.plan.sport,
+            at = s.started,
+            zone = zone,
+            duration = ((s.finished!! - s.started).coerceAtLeast(0) / 1000).coerceAtLeast(1),
+            sources = listOf(Source(Origin.MANUAL, "séance guidée", s.id, s.finished!!)),
+            sets = s.actual,
+            planned =
+                s.plannedReference
+                    ?: s.plan.steps
+                        .filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
+                        .groupBy { it.exercise }
+                        .mapValues { (_, v) -> v.sumOf { it.sets } },
+            context =
+                if (s.plan.steps.any { it.adjustment?.kind == "return" }) "return"
+                else if (s.plan.calibration) "calibration" else "normal",
+            notes = if (s.stage == Stage.ABORTED) "Arrêtée : seul le réalisé est compté." else null,
+            targets = s.plan.steps,
+        )
+    }
+}

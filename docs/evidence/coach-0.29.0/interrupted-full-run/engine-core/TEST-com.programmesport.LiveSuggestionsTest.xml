@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.LiveSuggestionsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:20:23.720Z" hostname="localhost" time="0.049">
+  <properties/>
+  <testcase name="runningUsesDeclaredPaceAndUnsupportedMovementsRemainUnspecified" classname="com.programmesport.LiveSuggestionsTest" time="0.008"/>
+  <testcase name="protocolIsExplicitAndDoesNotDuplicateAlreadyPlannedVolume" classname="com.programmesport.LiveSuggestionsTest" time="0.005"/>
+  <testcase name="recentCompleteHistorySuppliesOnlyThisExercisesConfirmedLoad" classname="com.programmesport.LiveSuggestionsTest" time="0.004"/>
+  <testcase name="recoveryDoseIsAppliedAndCannotBeIncreasedByLiveBlockChoice" classname="com.programmesport.LiveSuggestionsTest" time="0.006"/>
+  <testcase name="unknownLatestMarginStaleHistoryAndMissingEquipmentCannotSupplyACharge" classname="com.programmesport.LiveSuggestionsTest" time="0.004"/>
+  <testcase name="proposalTraceKeepsOriginalOfferWhenAcceptedValuesChangeAndSurvivesJournalRestore" classname="com.programmesport.LiveSuggestionsTest" time="0.006"/>
+  <testcase name="sameMovementKeepsOnlyRemainingWorkAndIsDeterministic" classname="com.programmesport.LiveSuggestionsTest" time="0.004"/>
+  <testcase name="tempoAcceptsExistingConventionsAndRejectsIncompleteOrInvalidNumericPhases" classname="com.programmesport.LiveSuggestionsTest" time="0.004"/>
+  <testcase name="addingTwiceDoesNotProposeTheSameDoseAgain" classname="com.programmesport.LiveSuggestionsTest" time="0.004"/>
+  <testcase name="painOrDifficultActualWorkStopsSuggestions" classname="com.programmesport.LiveSuggestionsTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

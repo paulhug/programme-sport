@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.VisualComponentsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-09-16T04:39:32.429Z" hostname="localhost" time="19.492">
+  <properties/>
+  <testcase name="everyCatalogueExerciseHasAllItsIllustratedPhases" classname="com.programmesport.adaptive.VisualComponentsTest" time="19.24"/>
+  <testcase name="aSavedActualRouteCanBeReadOfflineAndTheMapAcceptsManualSelection" classname="com.programmesport.adaptive.VisualComponentsTest" time="0.248"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

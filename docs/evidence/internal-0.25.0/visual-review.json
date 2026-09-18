@@ -1,0 +1,8 @@
+{
+  "scope": "Android local API 36, test data only",
+  "inspected": [
+    "025-objectif-42km-api36.png",
+    "025-suivi-objectifs-api36.png"
+  ],
+  "findings": "Fields, target, status and actions readable. Long time survives recreation. No overlap in inspected screens. Device and full accessibility review remain open."
+}

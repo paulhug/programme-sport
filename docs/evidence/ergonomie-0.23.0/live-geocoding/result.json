@@ -1,0 +1,144 @@
+{
+  "source": "IGN geocodage/search, live HTTP responses",
+  "checked_at": "2026-09-17T15:45:36.817132+00:00",
+  "public_origin": {
+    "lat": 50.63,
+    "lon": 3.06
+  },
+  "response_counts": {
+    "stade": 10,
+    "sport": 10
+  },
+  "within_5km_count": 16,
+  "candidates": [
+    {
+      "label": "Salle de Sport Noël d'Hérain",
+      "distance_m": 372,
+      "point": {
+        "lat": 50.63334,
+        "lon": 3.060215
+      }
+    },
+    {
+      "label": "Salle des Sports Debeyre",
+      "distance_m": 1020,
+      "point": {
+        "lat": 50.631473,
+        "lon": 3.074277
+      }
+    },
+    {
+      "label": "Salle de Sport Maryse Bastié",
+      "distance_m": 2060,
+      "point": {
+        "lat": 50.648244,
+        "lon": 3.065118
+      }
+    },
+    {
+      "label": "Stade Guy Lefort",
+      "distance_m": 2283,
+      "point": {
+        "lat": 50.638879,
+        "lon": 3.030813
+      }
+    },
+    {
+      "label": "Stade Caby",
+      "distance_m": 3126,
+      "point": {
+        "lat": 50.657052,
+        "lon": 3.047925
+      }
+    },
+    {
+      "label": "Stade Maréchal de Lattre de Tassigny",
+      "distance_m": 3217,
+      "point": {
+        "lat": 50.636691,
+        "lon": 3.10437
+      }
+    },
+    {
+      "label": "Salle de Sport de Lattre",
+      "distance_m": 3285,
+      "point": {
+        "lat": 50.637129,
+        "lon": 3.105197
+      }
+    },
+    {
+      "label": "Salle de Sport Alexandre Dumas",
+      "distance_m": 3374,
+      "point": {
+        "lat": 50.599692,
+        "lon": 3.062261
+      }
+    },
+    {
+      "label": "Stade Ketels",
+      "distance_m": 3550,
+      "point": {
+        "lat": 50.661657,
+        "lon": 3.053425
+      }
+    },
+    {
+      "label": "Stade Léo Lagrange",
+      "distance_m": 3551,
+      "point": {
+        "lat": 50.63156,
+        "lon": 3.009719
+      }
+    },
+    {
+      "label": "Salle de Sport Renaissance",
+      "distance_m": 3694,
+      "point": {
+        "lat": 50.640791,
+        "lon": 3.109543
+      }
+    },
+    {
+      "label": "Complexe Sportif Nio / Louchart",
+      "distance_m": 4254,
+      "point": {
+        "lat": 50.597727,
+        "lon": 3.09237
+      }
+    },
+    {
+      "label": "Stade George Niquet",
+      "distance_m": 4274,
+      "point": {
+        "lat": 50.66624,
+        "lon": 3.080215
+      }
+    },
+    {
+      "label": "Stade de l'Epi de Soil - Suaps Lille 2",
+      "distance_m": 4310,
+      "point": {
+        "lat": 50.594673,
+        "lon": 3.034872
+      }
+    },
+    {
+      "label": "Stade Van de Weghe",
+      "distance_m": 4525,
+      "point": {
+        "lat": 50.6102,
+        "lon": 3.003971
+      }
+    },
+    {
+      "label": "Salle de Sport Maurice Ferran",
+      "distance_m": 4866,
+      "point": {
+        "lat": 50.587129,
+        "lon": 3.046171
+      }
+    }
+  ],
+  "notes": "Names are arrays in actual responses. Candidate listing only; no access or measured 20m certification."
+}

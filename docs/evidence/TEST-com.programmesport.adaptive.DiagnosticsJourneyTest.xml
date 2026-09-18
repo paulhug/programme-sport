@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DiagnosticsJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:01:37.684Z" hostname="localhost" time="5.915">
+  <properties/>
+  <testcase name="reportIsOpenedFromProfileCopiedOnlyByChoiceAndNeverIncludesTheJournal[34]" classname="com.programmesport.adaptive.DiagnosticsJourneyTest" time="0.249"/>
+  <testcase name="reportIsOpenedFromProfileCopiedOnlyByChoiceAndNeverIncludesTheJournal[35]" classname="com.programmesport.adaptive.DiagnosticsJourneyTest" time="5.286"/>
+  <testcase name="reportIsOpenedFromProfileCopiedOnlyByChoiceAndNeverIncludesTheJournal" classname="com.programmesport.adaptive.DiagnosticsJourneyTest" time="0.292"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

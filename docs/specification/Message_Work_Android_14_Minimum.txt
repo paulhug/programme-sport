@@ -1,0 +1,120 @@
+                         Message à envoyer à ChatGPT Work
+             Évolution ciblée : Android 14 minimum, sans refonte ni perte de données
+
+L’application ayant déjà plusieurs bêtas fonctionnelles, je souhaite faire évoluer sa compatibilité
+Android sans repartir de zéro, sans perdre les développements réalisés et sans provoquer de régression.
+Nouvelle décision : Android 14 minimum, soit minSdk = 34. Cette consigne remplace uniquement les
+indications précédentes prévoyant Android 9 minimum, ainsi que l’éventuelle proposition intermédiaire
+Android 13. Toutes les autres exigences du cahier des charges restent inchangées.
+L’objectif est de simplifier la maintenance et l’intégration Android tout en conservant une application
+sécurisée, pratique, ergonomique et utilisable durablement. Ce changement ne doit pas devenir une occasion
+de réécrire toute l’application.
+
+
+1. Vérifier l’existant avant de modifier
+•   Inspecte le projet réel et relève les valeurs actuelles de minSdk, targetSdk et compileSdk, ainsi que les
+    versions des outils de compilation pertinentes.
+•   Vérifie également l’applicationId, le versionCode et la configuration de signature utilisés pour la bêta
+    existante. Ne révèle aucune clé privée, aucun mot de passe ni aucun secret dans ton compte rendu.
+•   Avant modification, crée un point de sauvegarde identifiable du code et conserve la dernière bêta
+    fonctionnelle ainsi que ses informations de construction.
+•   Distingue bien les opérations : relever minSdk limite les anciennes versions autorisées à installer
+    l’application ; cela ne remplace pas une éventuelle modernisation du targetSdk ni un audit de sécurité.
+
+
+2. Appliquer la nouvelle configuration de façon progressive
+•   Passe le minimum de l’application à minSdk = 34 — Android 14.
+•   Pour targetSdk et compileSdk, conserve une configuration récente déjà fonctionnelle. Ne les abaisse
+    surtout pas à 34 simplement pour les aligner sur le minimum.
+•   La référence souhaitée est Android 16 / API 36 pour la cible, ou une cible stable supérieure déjà adoptée et
+    validée dans le projet. Si le targetSdk est actuellement inférieur, traite sa modernisation comme une
+    modification distincte, avec vérification des changements de comportement et tests correspondants.
+•   Ne lance pas simultanément une mise à jour générale de toutes les dépendances. N’utilise pas un SDK de
+    préversion pour cette opération et n’ajoute pas de plafond artificiel maxSdkVersion.
+
+
+3. Simplifier sans casser ce qui fonctionne
+•   Conserve l’architecture existante : Android natif, Kotlin / Jetpack Compose, base locale et moteur métier
+    indépendant, conformément au cahier des charges.
+•   Effectue d’abord la modification minimale nécessaire, puis compile et teste. Le nettoyage des branches
+    spécifiques à Android 9–13 pourra venir ensuite, dans des changements séparés et vérifiables.
+•   Ne supprime pas automatiquement les bibliothèques AndroidX ni tous les contrôles de version. Conserve
+    les vérifications nécessaires aux fonctionnalités introduites après Android 14 ainsi qu’aux capacités
+    réellement disponibles sur l’appareil.
+•   Ne modifie pas les règles sportives, les coefficients, l’apprentissage, les graphiques ou le schéma de
+    données sans nécessité liée à cette intervention.
+
+
+
+                                  Message de modification ciblée — Android 14 minimum
+4. Adapter proprement Health Connect et préserver les solutions de secours
+•   Avec Android 14 minimum, utilise le parcours Health Connect intégré au système, sans conserver un
+    parcours utilisateur destiné à installer l’ancienne application Health Connect d’Android 13 et antérieur.
+•   Continue néanmoins à vérifier la disponibilité du service, des fonctionnalités et des permissions à
+    l’exécution. Android 14 ou supérieur ne doit pas être interprété comme la garantie que toutes les
+    métriques Samsung sont présentes et accessibles.
+•   Conserve le consentement par catégorie, la gestion des permissions refusées ou révoquées, la
+    synchronisation automatique et manuelle, ainsi que le dédoublonnage.
+•   Si une source ne fournit pas une donnée ou rencontre une erreur, affiche un état compréhensible. Le
+    mode local, les séances, les chronomètres, l’historique et la saisie manuelle doivent rester utilisables. Ne
+    remplace jamais une donnée absente par une valeur inventée.
+
+
+5. Préserver les données et la continuité des mises à jour
+•   La nouvelle bêta doit pouvoir être installée par-dessus la bêta précédente, sans désinstallation ni
+    effacement des données.
+•   Préserve l’identité de l’application, sa signature compatible et augmente correctement le versionCode. Ne
+    régénère pas une clé de signature simplement pour contourner un problème de compilation ou
+    d’installation.
+•   Conserve les séances, objectifs, réglages, historiques, données importées, personnalisations du moteur
+    et identifiants internes. N’utilise aucune migration destructive de la base.
+•   Si tu détectes un problème de signature ou de continuité empêchant une mise à jour conservant les
+    données, explique précisément le blocage et propose une procédure sûre. Ne me demande pas
+    simplement de désinstaller l’application.
+
+
+6. Maintenir une sécurité sérieuse sans rendre l’application inutilisable
+•   Le relèvement du minimum Android ne remplace aucune protection déjà prévue.
+•   Vérifie notamment les permissions minimales, les composants exportés, les communications HTTPS, la
+    validation des imports, les règles de sauvegarde et l’absence de secrets ou de données de santé sensibles
+    dans les logs.
+•   Pour les secrets persistés localement, utilise une protection éprouvée reposant sur des clés protégées par
+    Android Keystore, sans cryptographie maison.
+•   Ne désactive pas une protection pour faire passer un test. Inversement, n’ajoute pas de dépendance
+    obligatoire au cloud, de connexion permanente ou de demandes d’authentification répétées qui
+    empêcheraient une séance hors connexion.
+
+
+7. Vérifier la nouvelle bêta et fournir un compte rendu réel
+•   Effectue les tests disponibles sur Android 14, Android 15 et Android 16, avec mon Galaxy S25+ sous
+    Android 16 comme appareil de référence pour la validation réelle.
+•   Mise à jour et conservation des données : installation sur l’ancienne bêta, historique, objectifs, réglages,
+    export et restauration.
+•   Séance complète : consultation de toute la séance, validation des séries, modification charge / répétitions
+    / repos, transitions, machine occupée et arrêt partiel.
+•   Robustesse : écran verrouillé, passage en arrière-plan, fermeture du processus, reprise et fonctionnement
+    hors connexion.
+
+
+                                  Message de modification ciblée — Android 14 minimum
+•   Connecteurs : permissions accordées / refusées / révoquées, données absentes, synchronisations
+    automatique et manuelle, retour réseau et absence de doublons.
+•   Interface et sécurité : marges autour des barres système, clavier, navigation gestuelle, tailles de police,
+    thèmes clair / sombre, notifications et contrôles de sécurité pertinents.
+•   Distingue les tests réellement exécutés de ceux seulement préparés. Un test avec données simulées ne
+    prouve pas une connexion Samsung réelle ; un test sur émulateur ne constitue pas une validation sur mon
+    Galaxy.
+•   À la livraison, indique la configuration avant / après, les fichiers modifiés, les résultats des tests, les
+    éventuels problèmes préexistants et les vérifications restant à faire sur téléphone. Fournis la nouvelle bêta
+    si la compilation est possible ; sinon, donne le blocage exact sans prétendre qu’elle a été construite.
+
+
+Instruction finale
+Avance de manière autonome sur cette modification ciblée. Ne recommence ni le cahier des charges ni
+l’application : sauvegarde, adapte, vérifie, puis poursuis le développement existant.
+
+
+
+
+                                  Message de modification ciblée — Android 14 minimum
+

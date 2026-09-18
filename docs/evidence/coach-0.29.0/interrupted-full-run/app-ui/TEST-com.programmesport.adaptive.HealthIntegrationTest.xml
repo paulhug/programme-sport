@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:23:49.224Z" hostname="localhost" time="0.614">
+  <properties/>
+  <testcase name="repeatImportUpdateAndBackupRestorePreserveOneCurrentValueAndFullAudit" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.062"/>
+  <testcase name="stalePreviewAndInvalidChoiceCannotPartiallyCommitABatch" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.038"/>
+  <testcase name="anArchivedAssociationPreventsReimportAfterTheActivityIsRecreated" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.088"/>
+  <testcase name="samsungWinsInEitherImportOrderWithAnIntactRawAuditAndRepeatRestoreIsIdempotent" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.109"/>
+  <testcase name="aSourceCorrectionReconcilesWithSamsungButExplicitSeparateAndManualChangesAreProtected" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.106"/>
+  <testcase name="linkingRetainsActualSetsAndDeletionDoesNotResurrectTheLinkedSource" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.066"/>
+  <testcase name="samsungUpdateCollisionIsNotAppliedUntilChosenAndRestoresWithoutAnotherCurrentCopy" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.06"/>
+  <testcase name="localChangeRequiresExplicitReplacementAndDeletionSurvivesImportAndRestore" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.049"/>
+  <testcase name="contradictoryPreferenceAndForgedTargetsRollbackBeforeAnyFactChanges" classname="com.programmesport.adaptive.HealthIntegrationTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

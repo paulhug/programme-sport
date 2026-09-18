@@ -1,0 +1,18 @@
+{
+  "exit_code": 0,
+  "dependency_verification": "strict",
+  "elapsed_seconds": 1663.08,
+  "tasks": [
+    ":engine-core:test",
+    ":connectors:testDebugUnitTest",
+    ":app-ui:testDebugUnitTest",
+    ":app-ui:assemblePreview",
+    ":app-ui:lintPreview",
+    "--no-build-cache",
+    "--write-locks",
+    "--write-verification-metadata",
+    "sha256"
+  ],
+  "build_directory": "/tmp/sport-build-reprise",
+  "source_sha256": "ea1d90b6515482ac6282286ad894e1e74b72a2d56890100aea565834e42669f2"
+}

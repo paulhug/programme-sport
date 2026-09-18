@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CalibrationJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-18T11:00:52.044Z" hostname="localhost" time="1.835">
+  <properties/>
+  <testcase name="detailsAndPreviewKeepTheChosenDoseAndStartOnlyOnExplicitValidation" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.649"/>
+  <testcase name="journalExplainsMissingMarginAndCorrectionUnlocksOrdinaryNextSession" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.535"/>
+  <testcase name="loadedReferenceRequiresExplicitAvailableChargesAndRetainsTotalBarConvention" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.648"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

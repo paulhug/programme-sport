@@ -1,0 +1,12 @@
+{
+  "version": "0.28.0",
+  "version_code": 37,
+  "apk_sha256": "eda90023ab54d17b4006596b689e192ef373da89e399215ef20bf472d3b183cc",
+  "length": 39538174,
+  "block_start": 39514216,
+  "block_end": 39526504,
+  "prefix_sha256": "50a7da56517d3ae3efcedaeab5969483b3c4938a2d9b675fbf66eeeaecfa1679",
+  "suffix_sha256": "a6f0f5606705a8559e82afaa610a1ac71969543a1b9f39d2b5919d0324aa284c",
+  "signing_block_sha256": "27d150e595ffd3e847bfce0e21da0bb24e1cce15fd67c8acfe3355344a6f933f",
+  "compiled_source_sha256": "11e941bfce101e1c02c024170cc4ebb5aee70e5caa0f3ce8d3d8fb05f264424c"
+}

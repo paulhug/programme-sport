@@ -1,0 +1,19 @@
+{
+  "version": "0.18.0",
+  "reviewed": [
+    "52-tests-physiques-api36.png",
+    "53-preparation-test-api36.png",
+    "54-resultat-test-api36.png",
+    "55-score-et-comparaison-api36.png",
+    "croquis-dead_hang-1.png",
+    "croquis-dead_hang-2.png"
+  ],
+  "scope": "French, 411 dp, light theme; generated locally by Robolectric",
+  "physical_device": false,
+  "findings": [
+    "Dedicated results view removes preparatory form before scores",
+    "Input errors cleared when the user changes a value",
+    "Unknown body weight is explicit and comparisons unavailable",
+    "Unknown boot counter in simulated restart gives an unavailable clock rather than invented elapsed time"
+  ]
+}

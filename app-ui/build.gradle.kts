@@ -1,0 +1,46 @@
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); kotlin("plugin.serialization") }
+tasks.withType<Test>().configureEach {
+ providers.environmentVariable("SPORT_TEST_JAVA_HOME").orNull?.let { executable = "$it/bin/java" }
+}
+android {
+ namespace="com.programmesport.adaptive"; compileSdk=37
+    defaultConfig {
+        applicationId = "com.programmesport.adaptive"
+        minSdk = 34
+        targetSdk = 37
+        versionCode = 39
+        versionName = "0.29.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+ signingConfigs {
+  create("preview") {
+   storeFile = providers.environmentVariable("SPORT_PREVIEW_KEYSTORE").orNull?.let { file(it) }
+   storePassword = providers.environmentVariable("SPORT_PREVIEW_STORE_PASSWORD").orNull
+   keyAlias = providers.environmentVariable("SPORT_PREVIEW_KEY_ALIAS").orNull
+   keyPassword = providers.environmentVariable("SPORT_PREVIEW_KEY_PASSWORD").orNull
+  }
+ }
+ buildTypes {
+  debug { applicationIdSuffix=".debug" }
+  create("preview") {
+   initWith(getByName("debug"))
+   isDebuggable=false
+   isJniDebuggable=false
+   applicationIdSuffix=".preview"
+   signingConfig=signingConfigs.getByName("preview")
+   matchingFallbacks += listOf("debug")
+  }
+  release { isMinifyEnabled=true; isShrinkResources=true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) } }
+ compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
+ buildFeatures { compose=true; buildConfig=true }
+ testOptions { unitTests.isIncludeAndroidResources=true; unitTests.all { it.jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED","--add-opens=java.base/java.util=ALL-UNNAMED","--add-opens=java.base/java.io=ALL-UNNAMED","--add-opens=java.base/java.net=ALL-UNNAMED","--add-opens=java.base/java.security=ALL-UNNAMED","--add-opens=java.base/java.text=ALL-UNNAMED","--add-opens=java.base/jdk.internal.access=ALL-UNNAMED","--add-opens=java.desktop/java.awt.font=ALL-UNNAMED","--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED") } }
+}
+dependencies {
+ implementation("androidx.work:work-runtime-ktx:2.11.2")
+ testImplementation("androidx.work:work-testing:2.11.2")
+ implementation(project(":engine-core")); implementation(project(":content")); implementation(project(":data-local")); implementation(project(":connectors"))
+ implementation(platform("androidx.compose:compose-bom:2026.09.00")); implementation("androidx.compose.material3:material3"); implementation("androidx.compose.ui:ui"); implementation("androidx.activity:activity-compose:1.13.0"); implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0"); implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+ testImplementation("junit:junit:4.13.2")
+ testImplementation("org.robolectric:robolectric:4.17"); testImplementation("androidx.test:core:1.7.0"); testImplementation("androidx.compose.ui:ui-test-junit4")
+ androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00")); androidTestImplementation("androidx.compose.ui:ui-test-junit4"); debugImplementation("androidx.compose.ui:ui-test-manifest"); androidTestImplementation("androidx.test:runner:1.7.0"); androidTestImplementation("androidx.test.ext:junit:1.3.0")
+}

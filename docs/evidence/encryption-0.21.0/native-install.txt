@@ -1,0 +1,3 @@
+/workspace/scratch/f7e450172b4b/project_inspection/programme-sport/data-local/build/outputs/apk/androidTest/debug/data-local-debug-androidTest.apk: 1 file pushed, 0 skipped. 9.5 MB/s (17832638 bytes in 1.786s)
+Performing Push Install
+Success

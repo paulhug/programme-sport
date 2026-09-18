@@ -1,0 +1,20 @@
+{
+  "original_apk": "Programme-Sport-0.28.0-essai2.apk",
+  "original_sha256": "eda90023ab54d17b4006596b689e192ef373da89e399215ef20bf472d3b183cc",
+  "rebuilt_sha256": "2c36656dbd4fdc0446a42713095f7e13348108edc874e5981e4dd75ccf2a04ea",
+  "byte_identical": false,
+  "build_result": {
+    "exit_code": 0,
+    "dependency_verification": "strict",
+    "elapsed_seconds": 851.05,
+    "tasks": [
+      ":app-ui:assemblePreview",
+      "--no-build-cache"
+    ],
+    "build_directory": "/tmp/sport-next-build",
+    "source_sha256": "11e941bfce101e1c02c024170cc4ebb5aee70e5caa0f3ce8d3d8fb05f264424c"
+  },
+  "changed_entries": [],
+  "entries_only_original": [],
+  "entries_only_rebuilt": []
+}

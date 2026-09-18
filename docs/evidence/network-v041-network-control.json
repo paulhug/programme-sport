@@ -1,0 +1,5 @@
+{
+  "test": "short control loop at the same public location",
+  "error": "<urlopen error timed out>",
+  "elapsed_seconds": 12.01
+}

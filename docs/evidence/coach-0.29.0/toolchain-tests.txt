@@ -1,0 +1,10 @@
+test_checksum_mismatch_preserves_the_archive (test_restore_android_toolchain.ToolchainRestoreTest.test_checksum_mismatch_preserves_the_archive) ... ok
+test_multiple_roots_cannot_be_promoted_as_a_tool (test_restore_android_toolchain.ToolchainRestoreTest.test_multiple_roots_cannot_be_promoted_as_a_tool) ... ok
+test_path_traversal_and_symlinks_are_rejected_before_extraction (test_restore_android_toolchain.ToolchainRestoreTest.test_path_traversal_and_symlinks_are_rejected_before_extraction) ... ok
+test_sdk_descriptor_keeps_revision_and_license_without_accepting_it (test_restore_android_toolchain.ToolchainRestoreTest.test_sdk_descriptor_keeps_revision_and_license_without_accepting_it) ... ok
+test_zip_executable_mode_is_preserved (test_restore_android_toolchain.ToolchainRestoreTest.test_zip_executable_mode_is_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.004s
+
+OK

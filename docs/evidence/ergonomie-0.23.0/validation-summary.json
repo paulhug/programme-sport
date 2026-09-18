@@ -1,0 +1,21 @@
+{
+  "tests": {
+    "engine-core": 258,
+    "connectors": 69,
+    "app-ui": 281
+  },
+  "total": 608,
+  "apk_sha256": "0ef579a8215d0bb84570b6bbed72fd8139e85beb7f43bdfd2337dccadc5a5603",
+  "source_sha256": "4d166a7f144bcb222a15d55be86416b1b0593cf298921a5ad162d73fb6185cba",
+  "lint_warnings": 3,
+  "apk_checks": 22,
+  "captures_reviewed": [
+    "accueil-clair",
+    "accueil-sombre",
+    "carte-corporelle",
+    "charges-halteres",
+    "recherche-course",
+    "terrain-decouverte"
+  ],
+  "native_suite_rerun": false
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CoachCycleIntegrationTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-09-17T22:41:26.520Z" hostname="localhost" time="0.436">
+  <properties/>
+  <testcase name="SnapshotSharesDecodedCollectionsForLargeHistoriesAndDoesNotCacheAcrossRevisions" classname="com.programmesport.adaptive.CoachCycleIntegrationTest" time="0.133"/>
+  <testcase name="ConcurrentCoachEditsMergeIntoLatestSettingsAndInvalidRestorePreservesDatabase" classname="com.programmesport.adaptive.CoachCycleIntegrationTest" time="0.176"/>
+  <testcase name="InvalidOrDuplicateDraftBatchesRollbackAndRevisionsSurviveRestore" classname="com.programmesport.adaptive.CoachCycleIntegrationTest" time="0.123"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

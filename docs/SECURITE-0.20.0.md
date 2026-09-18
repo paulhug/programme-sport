@@ -1,0 +1,11 @@
+# Sécurité — lot interne 0.20.0
+
+La comparaison des sources avec la 0.19 validée confirme onze fichiers inchangés parmi manifestes, règles réseau/sauvegarde, verrous et métadonnées des dépendances : `evidence/security-surface-0.20.json`. Aucun SDK, domaine, permission, composant exporté, microphone ou service de premier plan n’est ajouté pour le son. La cadence est produite localement dans un WAV borné, conservé temporairement dans le cache privé et supprimé après préparation ou erreur.
+
+Le lecteur Android demande la priorité sonore pour la durée du test. Refus, volume initial nul, perte de priorité et sortie de l’écran arrêtent le guidage. Le volume système n’est jamais forcé par l’application. L’état sonore n’est pas reconstruit depuis une fausse réussite après redémarrage : la tentative reste libre. L’écriture des faits audio est atomique et ne dépend pas du verrou d’interface qui peut être occupé ; un échec tardif invalide la qualification standardisée en conservant le score brut et son historique.
+
+Palier, navette, version audio, temps, distance et fréquence cardiaque sont bornés. La restauration recalcule le score et vérifie le lien avec l’activité. Les nombres non finis, navettes hors de la version et incohérences de résultats sont rejetés. Les distances supérieures à 20 km sont désormais admises pour les courses de distance fixe dans leur borne technique de 100 km ; la limite du Cooper n’est pas élargie. Migration 15→16 sans réécriture des événements existants.
+
+Le rapport OSV du 16 septembre 2026 porte sur les 123 coordonnées runtime inchangées. Il est réutilisé sous contrôle de complétude, d’empreinte et d’âge inférieur à sept jours ; aucune nouvelle interrogation n’est revendiquée. Tests, analyse Android, neuf contrôles des outils de sécurité, 22 contrôles du binaire et signature essai2 sont exigés par le conditionnement. Résultats réellement exécutés : RECETTE.md et evidence/verification.json.
+
+Les essais locaux ne certifient ni Play Protect, ni l’audibilité ou la latence du téléphone, ni l’absence de toute vulnérabilité. Le verrou natif ne chiffre pas à lui seul toute la base Room. Aucun export personnel ou APK n’est envoyé à un service d’analyse externe dans ce lot.
