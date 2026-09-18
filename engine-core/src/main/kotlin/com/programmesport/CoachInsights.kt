@@ -1,7 +1,7 @@
 package com.programmesport
 
 data class CoachQualityNeed(val quality: Quality, val state: QualityState, val goalNames: List<String>, val status: String)
-data class GoalRevision(val recorded: Long, val goal: Goal, val changes: List<String>, val deleted: Boolean)
+data class GoalRevision(val event: String, val recorded: Long, val goal: Goal, val changes: List<String>, val deleted: Boolean)
 
 object CoachInsights {
     fun needs(pack:Pack,input:Input,trajectory:CoachTrajectory,now:Long):List<CoachQualityNeed> = pack.qualities.map { q ->
@@ -59,7 +59,7 @@ object CoachInsights {
                 if(e.deleted) add("Objectif supprimé de l’affichage")
                 if(isEmpty()) add("Révision conservée, sans changement de ces champs")
             }
-            GoalRevision(e.recorded,goal,changes,e.deleted)
+            GoalRevision(e.id,e.recorded,goal,changes,e.deleted)
         }.reversed()
     }
 }

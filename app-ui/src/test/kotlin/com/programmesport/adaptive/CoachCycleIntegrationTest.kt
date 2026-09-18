@@ -66,4 +66,17 @@ class CoachCycleIntegrationTest {
         assertEquals(2999,changed.activities.size);assertEquals(3000,state.activities.size)
         assertFalse(changed.activities.any {it.id=="a0"})
     }
+    @Test fun GoalHistoryPagesRemainOrderedWithoutLoadingTheWholeJournal()=runBlocking {
+        val db=database();val repo=Repository(db)
+        try {
+            val now=System.currentTimeMillis()
+            val base=Goal("many","Objectif révisé","grip","general_grip",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
+            repeat(45) {n->repo.put("goal",base.id,Codec.json.encodeToString(base.copy(notes="révision $n",modified=now+n)),now+n)}
+            val first=repo.goalHistory(base.id,0,20);val second=repo.goalHistory(base.id,20,20);val third=repo.goalHistory(base.id,40,20)
+            assertEquals(20,first.size);assertEquals(20,second.size);assertEquals(5,third.size)
+            val all=first+second+third
+            assertEquals(45,all.map {it.event}.distinct().size)
+            assertEquals("révision 44",all.first().goal.notes);assertEquals("révision 0",all.last().goal.notes)
+        } finally {db.close()}
+    }
 }

@@ -57,13 +57,24 @@ fun GoalDraftDialog(vm:AppModel,dismiss:()->Unit) {
 fun GoalHistoryDialog(vm:AppModel,goal:Goal,entries:List<Entry>,dismiss:()->Unit) {
     var history by remember(goal.id,entries) {mutableStateOf<List<GoalRevision>?>(null)}
     var error by remember(goal.id,entries) {mutableStateOf(false)}
-    LaunchedEffect(goal.id,entries) {
+    var requested by rememberSaveable(goal.id,entries.size) {mutableIntStateOf(20)}
+    LaunchedEffect(goal.id,entries,requested) {
         withContext(Dispatchers.Main.immediate) {
-            try {history=vm.repo.goalHistory(goal.id)} catch(e:CancellationException) {throw e} catch(e:Exception) {error=true}
+            try {
+                val pages=mutableListOf<GoalRevision>()
+                var offset=0
+                while(offset<requested) {
+                    val page=vm.repo.goalHistory(goal.id,offset,minOf(20,requested-offset))
+                    pages+=page
+                    if(page.size<20) break
+                    offset+=page.size
+                }
+                history=pages.distinctBy {it.event};error=false
+            } catch(e:CancellationException) {throw e} catch(e:Exception) {error=true}
         }
     }
     FormDialog("Historique de ${goal.name}",dismiss) {
-        Empty("Jusqu’aux 100 dernières révisions du journal. Les dates ci-dessous sont les dates d’enregistrement, distinctes des dates des mesures.")
+        Empty("Historique chargé par pages de 20. Les dates ci-dessous sont les dates d’enregistrement, distinctes des dates des mesures.")
         when {error -> Empty("Historique indisponible ; aucune modification effectuée.")
             history==null -> Empty("Lecture de l’historique…")
             history!!.isEmpty() -> Empty("Aucune révision disponible.")
@@ -74,6 +85,7 @@ fun GoalHistoryDialog(vm:AppModel,goal:Goal,entries:List<Entry>,dismiss:()->Unit
                 r.goal.deadline?.let {Text("Échéance ${GoalDates.display(it)}")}
             } }
         }
+        if(history?.size==requested) Secondary("Afficher 20 révisions de plus") {requested+=20}
     }
 }
 
@@ -96,6 +108,7 @@ fun CoachGoalAnalysis(vm:AppModel,state:Snapshot,goal:Goal,now:Long,calibration:
 
 @Composable
 fun CoachQualityDialog(vm:AppModel,state:Snapshot,id:String,now:Long,dismiss:()->Unit) {
+    var limit by rememberSaveable(id) {mutableIntStateOf(20)}
     val calculation=computed(state.entries,id,now/60000) {QualityReview.build(vm.pack,state.input(vm.pack),id,now)}
     FormDialog(vm.pack.qualities.first {it.id==id}.name,dismiss) {
         val r=calculation.value
@@ -104,12 +117,12 @@ fun CoachQualityDialog(vm:AppModel,state:Snapshot,id:String,now:Long,dismiss:()-
             Empty("Indices sans unité physiologique, calculés depuis les activités déclarées. Ils ne mesurent ni votre capacité ni votre récupération réelle.")
             Text("Dernier stimulus direct : ${r.state.directAt?.let(::date) ?: "non établi"}")
             if(r.events.isEmpty()) Empty("Aucune contribution enregistrée pour cette qualité.")
-            r.events.takeLast(20).asReversed().forEach {e -> Panel("${date(e.activity.at)} · ${sports[e.activity.sport] ?: e.activity.sport}") {
+            r.events.takeLast(limit).asReversed().forEach {e -> Panel("${date(e.activity.at)} · ${sports[e.activity.sport] ?: e.activity.sport}") {
                 Text(if(e.direct) "Stimulus direct retenu" else "Contribution partielle ou indirecte")
                 Text("Stimulus ${number(e.stimulus)} · fatigue ${number(e.fatigue)}")
                 Empty("Contexte : ${contextLabel(e.activity.context)}")
             } }
-            if(r.events.size>20) Empty("20 activités les plus récentes affichées ; le calcul prend en compte tout l’historique visible.")
+            if(r.events.size>limit) Secondary("Afficher 20 contributions de plus") {limit+=20}
             Empty("Une contribution d’un autre sport ne prouve pas une équivalence avec une performance spécifique.")
         }
     }

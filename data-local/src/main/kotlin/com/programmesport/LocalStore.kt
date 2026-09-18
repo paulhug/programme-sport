@@ -124,8 +124,8 @@ interface EventDao {
     )
     suspend fun healthSourceIds(): List<String>
 
-    @Query("SELECT * FROM journal WHERE kind='goal' AND entity=:entity ORDER BY recorded DESC,id DESC LIMIT :limit")
-    suspend fun goalHistory(entity: String, limit: Int): List<EventRow>
+    @Query("SELECT * FROM journal WHERE kind='goal' AND entity=:entity ORDER BY recorded DESC,id DESC LIMIT :limit OFFSET :offset")
+    suspend fun goalHistory(entity: String, limit: Int, offset: Int): List<EventRow>
 
     @Query("SELECT * FROM journal WHERE id=:id") suspend fun byId(id: String): EventRow?
 
@@ -345,8 +345,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    suspend fun goalHistory(entity: String) = withContext(Dispatchers.Default) {
-        CoachInsights.goalHistory(dao.goalHistory(entity,100).map(EventRow::entry))
+    suspend fun goalHistory(entity: String, offset: Int = 0, limit: Int = 20) = withContext(Dispatchers.Default) {
+        require(offset >= 0 && limit in 1..100)
+        val rows=dao.goalHistory(entity,limit+1,offset).map(EventRow::entry)
+        CoachInsights.goalHistory(rows).let { if(rows.size>limit) it.dropLast(1) else it }
     }
 
     suspend fun put(

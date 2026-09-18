@@ -2,8 +2,13 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.util.UUID
 import kotlinx.serialization.encodeToString
@@ -65,6 +70,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                             selected=goal.id in focusedGoalIds,
                             onClick={vm.coachGoals(if(goal.id in focusedGoalIds) focusedGoalIds-goal.id else focusedGoalIds+goal.id)},
                             label={Text("$kind · ${goal.name}")},
+                            modifier=Modifier.heightIn(min=48.dp).semantics { stateDescription=if(goal.id in focusedGoalIds) "Objectif suivi" else "Objectif non suivi" },
                         )
                     }
                     Empty("Vous pouvez sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")

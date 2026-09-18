@@ -42,8 +42,6 @@ Le Coach qualifie désormais la continuité de chaque objectif depuis la derniè
 
 La course applique le plafond au dernier footing facile exploitable et suspend le spécifique pendant la reprise. La force continue d'utiliser la logique de dose par exercice déjà existante. Aucun rattrapage, résultat ou état de récupération n'est créé. Tests de régression ajoutés ; leur exécution locale est différée au gate cumulatif car la distribution Gradle n'est pas disponible dans cet environnement.
 
-## Lots prévus ensuite
-
 ## Lot 5 — charge anatomique et asymétries explicites
 
 Le Coach calcule un indicateur conservateur par zone depuis les séries réellement effectuées, leur effort déclaré et leur ancienneté. Une charge récente élevée écarte les propositions difficiles recouvrant la même zone. Les restrictions unilatérales conservent leur côté, mais l'autre côté n'est jamais déclaré sûr automatiquement. Les séries « par côté » restant enregistrées sous une dose commune, l'interface explique qu'aucune asymétrie gauche/droite ne peut être déduite sans résultats séparés. L'indicateur est présenté comme un modèle logiciel, jamais comme une mesure physiologique ou un diagnostic.
@@ -52,8 +50,14 @@ Le Coach calcule un indicateur conservateur par zone depuis les séries réellem
 
 Chaque objectif suivi affiche maintenant combien de prescriptions compatibles sont complètes. Le contrôle vérifie les cinq familles de blocs, la dose principale, l'allure chiffrée en course, l'effort cible pour la force et les charges totales connues. Une absence de candidat ou une prescription incomplète reste visible au lieu d'être masquée par un score opaque. Ce diagnostic ne fabrique ni séance, ni performance, ni capacité.
 
-7. Accessibilité et usage à une main des nouvelles vues.
-8. Gros historiques, pagination et mémoire.
+## Lot 7 — accessibilité et actions à une main
+
+Les titres de pages et de panneaux sont maintenant exposés comme en-têtes aux lecteurs d'écran dans toute l'application. Les sélecteurs multi-objectifs annoncent explicitement « objectif suivi » ou « objectif non suivi » et respectent une cible tactile minimale de 48 dp. Les actions principales et secondaires du Coach restent pleine largeur, dans le flux vertical, pour ne pas imposer une rangée compacte difficile à atteindre.
+
+## Lot 8 — historiques paginés
+
+L'historique d'un objectif n'est plus arbitrairement tronqué aux 100 dernières révisions ni chargé en un seul bloc : la base fournit des pages ordonnées de 20 avec un événement de recouvrement pour calculer correctement le changement à la frontière. L'interface charge les pages à la demande et dédoublonne par identifiant d'événement. Les contributions multisports disposent du même affichage progressif par groupes de 20 ; les calculs restent effectués hors du fil d'interface et les résultats obsolètes sont annulés par la clé de vue existante.
+
 9. Connecteurs réellement accessibles et diagnostics sans simulation.
 10. Pack distant signé et repli local sûr, si l'infrastructure réelle est disponible.
 

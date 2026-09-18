@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -118,6 +119,16 @@ class CoachCycleJourneyTest {
         val report=Coach.build(vm().pack,vm().state.value.input(vm().pack),emptyList(),System.currentTimeMillis())
         assertEquals(setOf("pull","grip"),Coach.focusedGoals(vm().state.value.input(vm().pack)).map {it.id}.toSet())
         assertTrue(report.relationships.any {it.contains("Tractions") && it.contains("Grip durable")})
+    }
+    @Test fun CoachHeadingsAndGoalSelectionsExposeAccessibleSemantics() {
+        setup();val model=vm();val now=System.currentTimeMillis()
+        val goal=Goal("grip","Grip durable","grip","general_grip",null,"qualité",1.0,null,GoalStatus.ACTIVE,now,now)
+        runBlocking {model.repo.createGoals(listOf(goal))}
+        settled {model.state.value.goals.size==1}
+        val heading=compose.onNodeWithText("Coach multisport").fetchSemanticsNode()
+        assertTrue(heading.config.contains(SemanticsProperties.Heading))
+        val chip=compose.onNodeWithText("Qualité · Grip durable").fetchSemanticsNode()
+        assertEquals("Objectif suivi",chip.config[SemanticsProperties.StateDescription])
     }
     @Test fun AnalysisSourceChoiceSeparatesManualMeasurementsAndShowsObservedGap() {
         setup();val model=vm();val now=System.currentTimeMillis();val day=86400000L
