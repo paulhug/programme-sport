@@ -71,6 +71,15 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 }
                 Text("Prochains entraînements",style=MaterialTheme.typography.titleLarge)
                 Empty("L’ordre est glissant. Les étapes suivantes dépendent du réalisé et de la récupération ; aucune semaine fixe ni séance à rattraper.")
+                report?.periodization?.takeIf {it.isNotEmpty()}?.let { rows ->
+                    Panel("Périodisation conditionnelle") {
+                        rows.forEach {row ->
+                            Text("${row.goal.name} · ${row.label}",style=MaterialTheme.typography.titleSmall)
+                            Empty(row.explanation)
+                        }
+                        Empty("Ces états sont recalculés depuis les échéances et le réalisé. Ils ne forment ni des semaines fixes ni une prédiction de récupération.")
+                    }
+                }
                 Secondary(if(withoutEquipment) "Rétablir mon matériel habituel" else "Sans matériel / ailleurs") { withoutEquipment=!withoutEquipment }
                 Empty("Durées estimées hors transitions ; les répétitions non chronométrées sont estimées à 4 s chacune.")
                 if(report==null) Empty(calculation.error ?: "Recalcul de la trajectoire…")

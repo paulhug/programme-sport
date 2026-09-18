@@ -24,6 +24,7 @@ data class CoachTrajectory(
     val excluded: Map<String, List<String>>,
     val notices: List<String>,
     val relationships: List<String>,
+    val periodization: List<GoalPeriodization> = emptyList(),
 )
 
 object Coach {
@@ -57,9 +58,11 @@ object Coach {
         val engine = Engine(pack, clock)
         val rec = engine.recommend(input)
         val goals = focusedGoals(input)
+        val periodization = goals.map {CoachPeriodization.review(it,now)}
+        val periodizationByGoal = periodization.associateBy {it.goal.id}
         val notices = mutableListOf<String>()
         if (input.live || input.declined || input.pain.any { it.redFlag && it.status != "resolved" && (it.until == null || it.until!! > now) })
-            return CoachTrajectory(emptyList(), emptyList(), rec.qualities, rec.excluded, listOf(rec.message), emptyList())
+            return CoachTrajectory(emptyList(), emptyList(), rec.qualities, rec.excluded, listOf(rec.message), emptyList(),periodization)
         val running = goals.filter { RunningGoals.protocol(pack,it) != null }.map { RunningPrograms.build(pack,input,tests,now,it.id) }
         running.forEach { r -> notices += r.blockers.map { "${r.goal?.name ?: "Course"} : $it" } }
         // All recorded sessions relevant to an exercise goal participate, not just the last three.
@@ -85,9 +88,13 @@ object Coach {
         val deferred = input.decisions.filter { d -> !d.applied && d.deferredPlan != null && now-d.at in 0 until DAY &&
             input.activities.none { it.at > d.at && it.at <= now } }.mapNotNull { it.deferredPlan }.toSet()
         val maxMinutes = input.settings.coachMaxMinutes
-        val pool = all.filter { p -> p.id !in deferred && (maxMinutes == null || estimateMinutes(p) <= maxMinutes) && (!withoutEquipment || p.steps.all { s ->
+        val compatible = all.filter { p -> p.id !in deferred && (maxMinutes == null || estimateMinutes(p) <= maxMinutes) && (!withoutEquipment || p.steps.all { s ->
             s.load.kind == LoadKind.BODYWEIGHT && pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty().isEmpty()
         }) }
+        val pool = compatible.filterNot { plan -> plan.steps.any {it.hard} && goals.any { goal ->
+            CoachPeriodization.blocksDirectHardWork(periodizationByGoal.getValue(goal.id)) && serves(pack,plan,goal)
+        } }
+        if(pool.size<compatible.size) notices += "Échéance très proche : ${compatible.size-pool.size} proposition(s) difficile(s) directement concurrente(s) écartée(s). Aucun résultat ni état de récupération n’est supposé."
         if (deferred.isNotEmpty()) notices += "Pas aujourd’hui : proposition écartée, besoins recalculés ; aucune séance déplacée automatiquement et aucune dette."
         if (withoutEquipment) notices += "Contexte sans matériel : seuls les exercices sans équipement requis sont proposés."
         if (maxMinutes != null) notices += "Budget indicatif : $maxMinutes min hors transitions. Les séances complètes trop longues sont écartées ; aucun bloc n’est supprimé pour les faire entrer."
@@ -111,9 +118,10 @@ object Coach {
                     g.priority * (if(g.exerciseTarget!=null || g.quality in keys) 1.0 else 0.35) * (if(due != null && due in 0..21) 1.3 else 1.0) / (1 + (planned[g.id] ?: 0))
                 }
                 val specific = if(p.id.startsWith("custom-running-specific-")) 0.3 else 0.0
+                val phase = served.sumOf {g -> CoachPeriodization.ranking(periodizationByGoal.getValue(g.id),p.steps.any {it.hard})}
                 val fatigueOverlap = horizon.lastOrNull()?.qualities?.intersect(keys)?.size?.times(0.25) ?: 0.0
                 val choice = if(slot == 0 && preference && p in preferred) 100.0 else 0.0
-                return need + goalNeed + specific + choice - (used[p.id] ?: 0) * 1.25 - fatigueOverlap
+                return need + goalNeed + specific + phase + choice - (used[p.id] ?: 0) * 1.25 - fatigueOverlap
             }
             val plan = choices.sortedWith(compareByDescending<Plan>(::score).thenBy { it.id }).firstOrNull() ?: return@repeat
             val served = goals.filter { serves(pack,plan,it) }
@@ -129,6 +137,7 @@ object Coach {
                 if(slot == 0 && preference && plan in preferred) add("Choix personnel suivi parmi les prescriptions compatibles ; sécurité, récupération et matériel vérifiés avant ce classement.")
                 served.forEach { g ->
                     add("Objectif ${g.name} · priorité ${ProgrammingPriority.from(g.priority).label}" + (g.deadline?.let { " · échéance dans ${GoalDates.days(it,now)} jours" } ?: " · sans échéance"))
+                    add("Périodisation ${periodizationByGoal.getValue(g.id).label.lowercase()} : ${periodizationByGoal.getValue(g.id).explanation}")
                 }
                 keys.sorted().forEach { key -> rec.qualities[key]?.let { q ->
                     val name=pack.qualities.first { it.id==key }.name
@@ -155,6 +164,6 @@ object Coach {
                 else -> "besoins distincts, alternance dans une seule trajectoire."
             }
         } }
-        return CoachTrajectory(horizon,pool,rec.qualities,rec.excluded,notices.distinct(),relations)
+        return CoachTrajectory(horizon,pool,rec.qualities,rec.excluded,notices.distinct(),relations,periodization)
     }
 }

@@ -38,6 +38,28 @@ class CoachExtensionTest {
         assertFalse(report.relationships.any {it.contains("run")})
         assertEquals(all.goals,selected.goals)
     }
+    @Test fun DeadlinePhasesAreContinuousAndNeverInferAResult() {
+        fun phase(days:Long?)=CoachPeriodization.review(goal().copy(deadline=days?.let {now+it*day}),now)
+        assertEquals(CoachPhase.CONTINUOUS,phase(null).phase)
+        assertEquals(CoachPhase.DEVELOPMENT,phase(22).phase)
+        assertEquals(CoachPhase.SPECIFIC,phase(21).phase)
+        assertEquals(CoachPhase.TAPER,phase(7).phase)
+        assertEquals(CoachPhase.FRESHNESS,phase(3).phase)
+        assertEquals(CoachPhase.EVENT_DAY,phase(0).phase)
+        val past=phase(-1)
+        assertEquals(CoachPhase.REVIEW,past.phase);assertTrue(past.explanation.contains("jamais déduits"))
+        assertEquals(GoalStatus.ACTIVE,past.goal.status);assertNull(past.goal.baseline)
+    }
+    @Test fun NearDeadlineBlocksOnlyDirectHardWorkAndKeepsSeparateGoalPhases() {
+        val soon=goal("soon","run").copy(deadline=now+2*day)
+        val later=goal("later","mobility").copy(deadline=now+30*day)
+        val i=input(listOf(soon,later))
+        val report=build(i)
+        assertEquals(CoachPhase.FRESHNESS,report.periodization.first {it.goal.id=="soon"}.phase)
+        assertEquals(CoachPhase.DEVELOPMENT,report.periodization.first {it.goal.id=="later"}.phase)
+        assertTrue(report.sessions.filter {soon in it.goals}.none {it.plan.steps.any {s->s.hard}})
+        assertEquals(listOf(soon,later),i.goals)
+    }
     @Test fun LegacyNullSelectionUsesAllActiveGoalsAndExplicitEmptySelectionInventsNone() {
         val active=goal("active","grip")
         val paused=goal("paused","mobility").copy(status=GoalStatus.PAUSED)

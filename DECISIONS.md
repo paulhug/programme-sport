@@ -14,3 +14,10 @@ Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md]
 - Aucun nouveau keystore pour contourner l'absence de la clé historique. La restauration du projet et les tests peuvent se faire depuis GitHub ; la fabrication d'une mise à jour signée exige en plus la clé privée conservée séparément.
 
 Architecture préservée : Android natif Kotlin/Compose, moteur local déterministe, Room/SQLCipher local-first, Android 14 minimum. Pas de semaine fixe, de dette après repos/refus ni de données inventées.
+
+## 2026-09-18 — focus multi-objectifs et périodisation continue
+
+- Une sélection explicite de plusieurs objectifs est stockée dans les préférences locales. `null` signifie « tous les objectifs actifs » pour préserver les anciens journaux ; l'ensemble vide signifie « entretien général uniquement ». Aucun objectif n'est supprimé ou mis en pause par le focus.
+- Chaque objectif sélectionné conserve sa propre phase à l'intérieur d'une trajectoire commune. Les seuils d'échéance reprennent le cahier V1.9.1 : développement `>21 j`, spécifique `8–21 j`, allègement `4–7 j`, fraîcheur `1–3 j`, échéance le jour même, réexamen après la date.
+- La phase ne fabrique aucune dose. Elle classe ou filtre seulement les prescriptions complètes déjà produites par le moteur et compatibles avec les données réelles. À 0–3 jours, seul le travail difficile servant directement l'objectif est bloqué dans ce premier lot ; les interférences anatomiques plus larges restent au lot fatigue/asymétries.
+- Une échéance passée ne prouve ni réussite, ni échec, ni performance. L'objectif reste conservé jusqu'à une décision explicite.

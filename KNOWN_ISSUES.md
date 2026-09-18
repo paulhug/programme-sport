@@ -5,6 +5,7 @@ Dernière bêta utilisateur reconnue : **0.29.0/code38**. **0.29.1/code39** est 
 - Le défaut 0.29 empêchant une sélection explicite de plusieurs objectifs dans le Coach est corrigé sur la branche du cycle après 0.29 ; il n'est pas encore distribué dans une bêta utilisateur.
 
 - Couverture normative/périodisation encore incomplète : prochain lot après mise en place de GitHub.
+- La périodisation par échéance est amorcée sur la branche du cycle après 0.29. Les conflits entre échéances, l'interférence anatomique indirecte, la reprise après interruption et les règles propres à chaque famille de tests restent à compléter avant de parler de périodisation exhaustive.
 - Grammaire locale des objectifs restreinte ; durée estimée hors transitions ; limites d'affichage à 100 révisions et 20 contributions ; pagination exhaustive et mémoire sur gros historiques à compléter.
 - Fatigue anatomique et asymétries non terminées. Les indices logiciels ne constituent pas des mesures physiologiques.
 - Samsung direct, Strava et pack distant signé ne sont pas livrés. Google/Samsung Calendar reste reporté.

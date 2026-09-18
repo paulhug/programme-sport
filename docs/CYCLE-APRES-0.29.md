@@ -10,9 +10,16 @@ Compatibilité : un ancien journal sans sélection explicite continue d'utiliser
 
 Validation ciblée exécutée : `CoachExtensionTest` et `CoachCycleJourneyTest`, vérification Gradle stricte hors ligne. La recette physique Android reste ouverte. Aucun APK ni changement de version.
 
+## Lot 2 — périodisation conditionnelle par objectif
+
+Chaque objectif suivi reçoit un état recalculé depuis son échéance civile, sans créer de semaines d'entraînement : horizon continu sans date, développement au-delà de 21 jours, spécifique à 8–21 jours, allègement conditionnel à 4–7 jours, fraîcheur/technique à 1–3 jours, échéance du jour, puis réexamen si la date est passée.
+
+Les objectifs conservent des phases indépendantes dans la trajectoire commune. La phase spécifique augmente seulement le classement de prescriptions déjà complètes et compatibles. L'allègement dépriorise le travail difficile directement lié. À 0–3 jours, une proposition difficile servant directement l'objectif est écartée ; le moteur ne crée pas de séance de test, n'invente pas la récupération et ne déduit jamais un résultat d'une date passée. Les autres contraintes, la fatigue calculée, le matériel et les douleurs restent prioritaires.
+
+La vue Coach affiche l'état et sa justification pour chaque objectif. Tests ciblés exécutés sur les frontières de phase, les échéances multiples, la conservation des faits et le parcours Compose. Aucun APK ni recette physique.
+
 ## Lots prévus ensuite
 
-2. Périodisation conditionnelle par échéance dans l'horizon glissant.
 3. Arbitrage explicable entre échéances concurrentes.
 4. Reprise prudente après interruption à partir du réalisé.
 5. Fatigue anatomique et asymétries.
