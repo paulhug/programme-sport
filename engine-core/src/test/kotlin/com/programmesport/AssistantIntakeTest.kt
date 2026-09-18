@@ -7,6 +7,12 @@ import org.junit.Test
 class AssistantIntakeTest {
     private val now=1_800_000_000_000L
 
+    @Test fun `completed activity rejects invalid effort before writing`() {
+        val p=AssistantIntake.parse("J’ai couru 5 km RPE 99",now,ZoneId.of("UTC"))
+        assertTrue(p.issues.any {it.contains("RPE")})
+        assertThrows(IllegalArgumentException::class.java) {AssistantIntake.materialize(p,now,ZoneId.of("UTC"))}
+    }
+
     @Test fun `invalid hour is reviewed without crashing and tomorrow keeps its date`() {
         val zone=ZoneId.of("UTC")
         assertTrue(AssistantIntake.parse("Je compte courir à 29 h",now,zone).issues.isNotEmpty())

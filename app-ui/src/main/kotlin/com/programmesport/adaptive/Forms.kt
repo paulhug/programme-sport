@@ -204,7 +204,14 @@ fun ActivityForm(
                         old?.targets ?: emptyList(),
                         state = old?.state ?: ActivityState.COMPLETED,
                         rawObservationIds = old?.rawObservationIds ?: emptySet(),
-                        fieldSources = old?.fieldSources ?: emptyMap(),
+                        fieldSources = (old?.fieldSources ?: emptyMap()) + buildMap {
+                            val manual=Source(Origin.MANUAL,"correction manuelle",at=System.currentTimeMillis())
+                            if(duration?.let {(it*60).toLong()} != old?.duration) put("duration",manual)
+                            if(distance?.times(1000) != old?.distanceM) put("distanceM",manual)
+                            if(effort != old?.rpe) put("rpe",manual)
+                            if((if(sport=="ruck") load else null) != old?.carriedKg) put("carriedKg",manual)
+                            if(note.takeIf {it.isNotBlank()} != old?.notes) put("notes",manual)
+                        },
                         reviewState = old?.reviewState ?: ReviewState.VERIFIED,
                         conflicts = old?.conflicts ?: emptyMap(),
                     )

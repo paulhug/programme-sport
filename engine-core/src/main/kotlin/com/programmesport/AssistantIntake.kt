@@ -48,8 +48,11 @@ object AssistantIntake {
             if(intensity==null) issues += "Intensité de la douleur à préciser ; aucun diagnostic n’est déduit."
         }
         runDistance.find(text)?.let { m ->
-            intents += AssistantIntent.CompletedActivity("run", m.groupValues[1].replace(',', '.').toDouble() * 1000.0,
-                rpe.find(text)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull())
+            val distance=m.groupValues[1].replace(',', '.').toDouble() * 1000.0
+            val effort=rpe.find(text)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()
+            if(!distance.isFinite() || distance<=0) issues += "Précisez une distance positive."
+            if(effort!=null && (!effort.isFinite() || effort !in 0.0..10.0)) issues += "Le RPE doit être compris entre 0 et 10."
+            intents += AssistantIntent.CompletedActivity("run",distance,effort)
         }
         val future = text.contains("je compte", true) || text.contains("prévu", true) || text.contains("vais faire", true)
         if (future && (text.contains("musculation", true) || text.contains("séance de muscu", true)))
