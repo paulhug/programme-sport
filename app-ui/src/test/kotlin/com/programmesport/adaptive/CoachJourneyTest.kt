@@ -34,7 +34,9 @@ class CoachJourneyTest {
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     private fun view(label:String) {
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("choice-Vue du Coach").performScrollTo().performClick()
+        compose.waitUntil(10000) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText(label).onLast().performClick()
     }
     private fun capture(name:String) {
