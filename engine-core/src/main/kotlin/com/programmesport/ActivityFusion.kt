@@ -32,13 +32,17 @@ object ActivityFusion {
         val sameExternal = x.sources.any { sx -> sx.recordId != null && y.sources.any { sy -> sx.recordId == sy.recordId } }
         if (sameExternal) return true
         if (abs(x.at - y.at) > START_TOLERANCE) return false
+        val xDuration = x.duration
+        val yDuration = y.duration
         val durationsCompatible = when {
-            x.duration == null || y.duration == null -> true
-            else -> abs(x.duration - y.duration) <= maxOf(120L, minOf(x.duration, y.duration) / 5)
+            xDuration == null || yDuration == null -> true
+            else -> abs(xDuration - yDuration) <= maxOf(120L, minOf(xDuration, yDuration) / 5)
         }
+        val xDistance = x.distanceM
+        val yDistance = y.distanceM
         val distancesCompatible = when {
-            x.distanceM == null || y.distanceM == null -> true
-            else -> abs(x.distanceM - y.distanceM) <= maxOf(250.0, minOf(x.distanceM, y.distanceM) * 0.08)
+            xDistance == null || yDistance == null -> true
+            else -> abs(xDistance - yDistance) <= maxOf(250.0, minOf(xDistance, yDistance) * 0.08)
         }
         return durationsCompatible && distancesCompatible
     }
