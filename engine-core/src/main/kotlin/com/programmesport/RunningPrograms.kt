@@ -66,9 +66,9 @@ object RunningPrograms {
         val extra = when {
             days != null && days <= 3 -> listOf("Échéance proche : travail spécifique suspendu, endurance raccourcie. Aucune séance à rattraper.")
             review.latest != null && recentTest == null -> listOf("Le dernier test est trop ancien (28 jours ou plus) pour prescrire une allure spécifique. Il reste visible dans l’historique ; un repère récent est nécessaire.")
-            recovery.blocksHardWork -> listOf("${recovery.stage} : le travail spécifique attend une reprise confirmée par le réalisé. Aucune séance n’est rattrapée.")
             RunningGoals.customDistance(goal) != null -> listOf("Distance libre : endurance et soutien disponibles. Aucun test standardisé ni allure spécifique ne sont extrapolés depuis une autre distance.")
             review.latest == null -> listOf("Le travail spécifique attend un résultat standardisé de cette épreuve.")
+            recovery.blocksHardWork -> listOf("${recovery.stage} : le travail spécifique attend une reprise confirmée par le réalisé. Aucune séance n’est rattrapée.")
             else -> emptyList()
         }
         return RunningProgramReport(goal, protocol, plans, extra, review.latest)
