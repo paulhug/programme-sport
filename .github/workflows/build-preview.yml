@@ -1,0 +1,90 @@
+name: Construire la bêta signée
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branche, tag ou commit à construire
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  build-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Préparer la clé éphémère
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SPORT_PREVIEW_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preview.keystore"
+          test -s "$RUNNER_TEMP/preview.keystore"
+
+      - name: Tests, lint et assemblage signé
+        env:
+          SPORT_PREVIEW_KEYSTORE: ${{ runner.temp }}/preview.keystore
+          SPORT_PREVIEW_STORE_PASSWORD: ${{ secrets.SPORT_PREVIEW_STORE_PASSWORD }}
+          SPORT_PREVIEW_KEY_ALIAS: ${{ secrets.SPORT_PREVIEW_KEY_ALIAS }}
+          SPORT_PREVIEW_KEY_PASSWORD: ${{ secrets.SPORT_PREVIEW_KEY_PASSWORD }}
+        run: >-
+          gradle :engine-core:test :connectors:test :app-ui:testDebugUnitTest
+          :app-ui:lintPreview :app-ui:assemblePreview toolingInventory
+          --dependency-verification=strict --no-daemon
+
+      - name: Contrôler identité, signature et contenu
+        shell: bash
+        env:
+          EXPECTED_CERT_SHA256: df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f
+        run: |
+          set -euo pipefail
+          apk="$(find app-ui/build/outputs/apk/preview -name '*.apk' -type f -print -quit)"
+          test -n "$apk"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          cert="$($apksigner verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | tr -d ':[:space:]' | tr 'A-F' 'a-f')"
+          test "$cert" = "$EXPECTED_CERT_SHA256"
+          badging="$($aapt dump badging "$apk" | head -n 1)"
+          grep -Fq "name='com.programmesport.adaptive.preview'" <<<"$badging"
+          grep -Fq "versionCode='40'" <<<"$badging"
+          grep -Fq "versionName='0.30.0'" <<<"$badging"
+          if unzip -Z1 "$apk" | grep -Eqi '(^|/).*\.(jks|keystore)$|SPORT_PREVIEW_|password'; then
+            echo 'Contenu sensible inattendu dans l’APK.' >&2
+            exit 1
+          fi
+          mkdir -p build/beta
+          cp "$apk" build/beta/Programme-Sport-0.30.0-essai2.apk
+          (cd build/beta && sha256sum Programme-Sport-0.30.0-essai2.apk > SHA256SUMS.txt)
+
+      - name: Publier les artefacts vérifiés
+        uses: actions/upload-artifact@v4
+        with:
+          name: programme-sport-0.30.0-beta
+          path: |
+            build/beta/Programme-Sport-0.30.0-essai2.apk
+            build/beta/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Effacer la clé éphémère
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/preview.keystore"
