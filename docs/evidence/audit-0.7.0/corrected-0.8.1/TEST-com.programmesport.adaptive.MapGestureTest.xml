@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapGestureTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-09-16T04:39:25.498Z" hostname="localhost" time="2.426">
+  <properties/>
+  <testcase name="pinchZoomsBothWaysInsideTheScrollablePlannerWithoutChoosingADeparture" classname="com.programmesport.adaptive.MapGestureTest" time="2.416"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

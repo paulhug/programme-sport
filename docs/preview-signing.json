@@ -1,0 +1,7 @@
+{
+  "application_id": "com.programmesport.adaptive.preview",
+  "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+  "key_file": "Programme-Sport-cle-essai-preview.keystore",
+  "key_alias": "androiddebugkey",
+  "purpose": "Essai de développement uniquement ; identité distincte du debug 0.4.1."
+}

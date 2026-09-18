@@ -1,0 +1,39 @@
+{
+  "apk_sha256": "1670124975e5eb73710ed2cbe00d093300581b1e7af1172b8f5ace8c38ec061e",
+  "vendor_aar_sha256": "3f2aeebb584157baf145805dd8e2118a093632fbfa3dcb72a39e43a2c56b41fe",
+  "native_libs": {
+    "lib/arm64-v8a/libsqlcipher.so": "da51355b6c455150dae59e902c484292d33d752b7fec36f723558625d88048fa",
+    "lib/armeabi-v7a/libsqlcipher.so": "95411f7303f923a218b55de3a0afe3c3a0fe1c624eae99b3caed76191106242e",
+    "lib/x86/libsqlcipher.so": "7e48f1980e5f6e2aad579119eea418cf8faf9da27861d31d44f38a9c0f345c5c",
+    "lib/x86_64/libsqlcipher.so": "5f41c2f2cf349c7108f222267e8f42abd0f18da2fe75bb3c0e764b6a0f1641e0"
+  },
+  "elf_load_alignments": {
+    "lib/arm64-v8a/libsqlcipher.so": [
+      16384,
+      16384,
+      16384
+    ],
+    "lib/armeabi-v7a/libsqlcipher.so": [
+      16384,
+      16384,
+      16384
+    ],
+    "lib/x86/libsqlcipher.so": [
+      16384,
+      16384,
+      16384
+    ],
+    "lib/x86_64/libsqlcipher.so": [
+      16384,
+      16384,
+      16384
+    ]
+  },
+  "license_entries": [
+    "META-INF/SQLCIPHER-LICENSE.txt"
+  ],
+  "test_application_absent": true,
+  "native_libs_match_vendor": true,
+  "native_abi_count": 4,
+  "zipalign_16k_exit_code": 0
+}

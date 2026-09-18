@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecurityAudit027IntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-17T19:20:11.814Z" hostname="localhost" time="12.758">
+  <properties/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="5.238"/>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.321"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="1.164"/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="4.153"/>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.302"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.98"/>
+  <system-out><![CDATA[audit_saved_state_bytes=10132
+audit_saved_state_bytes=10152
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

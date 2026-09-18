@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BenchmarkIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:30:28.841Z" hostname="localhost" time="1.354">
+  <properties/>
+  <testcase name="PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal[34]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.219"/>
+  <testcase name="ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[34]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.193"/>
+  <testcase name="TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit[34]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.087"/>
+  <testcase name="PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal[35]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.14"/>
+  <testcase name="ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[35]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.165"/>
+  <testcase name="TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit[35]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.095"/>
+  <testcase name="PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.168"/>
+  <testcase name="ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.191"/>
+  <testcase name="TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.08"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+{
+  "place": "Place de la République, Paris; public coordinates",
+  "url": "https://brouter.de/brouter?lonlats=2.3637%2C48.8674%7C2.372%2C48.876%7C2.358%2C48.879%7C2.350%2C48.870%7C2.3637%2C48.8674&profile=fastbike-verylowtraffic&alternativeidx=0&format=geojson&profile%3Aallow_steps=0&profile%3Aallow_ferries=0&profile%3Aallow_motorways=0&profile%3Aadd_beeline=0",
+  "status": 200,
+  "profile": "brouter_fastbike-verylowtraffic_0",
+  "distanceM": "5959"
+}

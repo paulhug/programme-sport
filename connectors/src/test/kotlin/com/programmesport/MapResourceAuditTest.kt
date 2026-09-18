@@ -1,0 +1,176 @@
+package com.programmesport
+
+import java.io.*
+import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
+import java.net.URL
+import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class MapResourceAuditTest {
+    private val tileUrl = "https://tile.openstreetmap.org/4/8/5.png"
+
+    private open class Response(
+        private val code: Int = 200,
+        private val body: ByteArray = byteArrayOf(1, 2),
+    ) : HttpURLConnection(URL("https://tile.openstreetmap.org/4/8/5.png")) {
+        val disconnected = CountDownLatch(1)
+
+        override fun connect() = Unit
+
+        override fun disconnect() {
+            disconnected.countDown()
+        }
+
+        override fun usingProxy() = false
+
+        override fun getResponseCode() = code
+
+        override fun getContentLengthLong() = -1L
+
+        override fun getInputStream(): InputStream = ByteArrayInputStream(body)
+    }
+
+    private class Blocked(private val bodyPhase: Boolean) : Response() {
+        val started = CountDownLatch(1)
+        val release = CountDownLatch(1)
+
+        private fun block() {
+            started.countDown()
+            check(release.await(8, TimeUnit.SECONDS))
+        }
+
+        override fun getResponseCode(): Int {
+            if (!bodyPhase) block()
+            return 200
+        }
+
+        override fun getInputStream(): InputStream =
+            object : InputStream() {
+                override fun read(): Int {
+                    block()
+                    return -1
+                }
+            }
+    }
+
+    @Test
+    fun tileHostAndRedirectCannotBroadenNetworkAccess() {
+        var opened = false
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                MapTileHttp {
+                        opened = true
+                        Response()
+                    }
+                    .bytes("https://example.com/tile")
+            }
+        }
+        assertFalse(opened)
+        val redirect = Response(302)
+        assertThrows(IOException::class.java) {
+            runBlocking { MapTileHttp { redirect }.bytes(tileUrl) }
+        }
+        assertFalse(redirect.instanceFollowRedirects)
+        assertEquals(0, redirect.disconnected.count)
+    }
+
+    @Test
+    fun unknownLengthOversizeTileIsRejectedAndClosed() {
+        val response = Response(body = ByteArray(MapTileHttp.MAX_BYTES + 1))
+        assertThrows(IOException::class.java) {
+            runBlocking { MapTileHttp { response }.bytes(tileUrl) }
+        }
+        assertEquals(0, response.disconnected.count)
+    }
+
+    @Test
+    fun notModifiedRequiresAnExistingCacheAndIsNotATimeout(): Unit = runBlocking {
+        assertNull(MapTileHttp { Response(304) }.bytes(tileUrl, 1000))
+        assertThrows(IOException::class.java) {
+            runBlocking { MapTileHttp { Response(304) }.bytes(tileUrl) }
+        }
+    }
+
+    @Test
+    fun tileDeadlineCoversHeadersAndSlowBody() {
+        for (phase in listOf(false, true)) {
+            val pending = Blocked(phase)
+            try {
+                assertThrows(SocketTimeoutException::class.java) {
+                    runBlocking {
+                        withTimeout(2500) { MapTileHttp(100) { pending }.bytes(tileUrl) }
+                    }
+                }
+                assertTrue(pending.disconnected.await(2, TimeUnit.SECONDS))
+            } finally {
+                pending.release.countDown()
+            }
+        }
+    }
+
+    @Test
+    fun cancellationReturnsBeforeAnUncooperativeTileSocket() = runBlocking {
+        val pending = Blocked(true)
+        val job = launch(Dispatchers.Default) { MapTileHttp { pending }.bytes(tileUrl) }
+        try {
+            assertTrue(pending.started.await(2, TimeUnit.SECONDS))
+            withTimeout(1000) { job.cancelAndJoin() }
+            assertTrue(pending.disconnected.await(2, TimeUnit.SECONDS))
+            assertArrayEquals(byteArrayOf(1, 2), MapTileHttp { Response() }.bytes(tileUrl))
+        } finally {
+            pending.release.countDown()
+            job.cancelAndJoin()
+        }
+    }
+
+    @Test
+    fun repeatedNavigationCannotGrowTheCachePastEitherLimit() {
+        val folder = Files.createTempDirectory("map-audit-").toFile()
+        try {
+            val cache = MapDiskCache(folder, 5000, 7)
+            repeat(200) {
+                assertTrue(cache.write(File(folder, "tile-$it"), ByteArray(800)))
+                assertTrue(folder.listFiles()!!.sumOf { it.length() } <= 5000)
+                assertTrue(folder.listFiles()!!.size <= 7)
+            }
+            assertTrue(folder.listFiles()!!.none { it.name.endsWith(".tmp") })
+            assertFalse(cache.write(File(folder, "too-big"), ByteArray(5001)))
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun cacheEntryCountIsBoundedEvenForTinyResponses() {
+        val folder = Files.createTempDirectory("map-audit-count-").toFile()
+        try {
+            repeat(30) {
+                assertTrue(
+                    MapDiskCache(folder, 10000, 3).write(File(folder, "tiny-$it"), byteArrayOf(1))
+                )
+            }
+            assertTrue(folder.listFiles()!!.size <= 3)
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aCacheWriteFailureDoesNotDiscardAValidComputedRoute() = runBlocking {
+        val unusableFolder = File.createTempFile("map-audit-full-", ".tmp")
+        try {
+            val response = Response(body = "valid route".toByteArray())
+            assertEquals(
+                "valid route",
+                MapHttp(unusableFolder) { response }.text("https://brouter.de/brouter"),
+            )
+        } finally {
+            unusableFolder.delete()
+        }
+    }
+}

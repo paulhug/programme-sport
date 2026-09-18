@@ -1,0 +1,13 @@
+{
+  "exit_code": 0,
+  "elapsed_seconds": 917.74,
+  "tasks": [
+    ":engine-core:test",
+    ":connectors:testDebugUnitTest",
+    ":app-ui:testDebugUnitTest",
+    ":app-ui:assemblePreview",
+    ":app-ui:lintPreview"
+  ],
+  "build_directory": "/tmp/sport-audit070-build-bq5xbovy",
+  "source_sha256": "08b56f067768e523c45680d4a2003e299aaf85f19937b91abe1bdd766447b725"
+}

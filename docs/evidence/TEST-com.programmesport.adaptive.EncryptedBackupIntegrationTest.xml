@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EncryptedBackupIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:31:07.535Z" hostname="localhost" time="3.932">
+  <properties/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.515"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="1.234"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.224"/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.425"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="1.157"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.369"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

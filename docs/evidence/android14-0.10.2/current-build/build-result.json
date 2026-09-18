@@ -1,0 +1,14 @@
+{
+  "exit_code": 0,
+  "dependency_verification": "strict",
+  "elapsed_seconds": 347.02,
+  "tasks": [
+    ":engine-core:test",
+    ":connectors:testDebugUnitTest",
+    ":app-ui:testDebugUnitTest",
+    ":app-ui:assemblePreview",
+    ":app-ui:lintPreview"
+  ],
+  "build_directory": "/tmp/sport-build-ml8msyb1",
+  "source_sha256": "94b75a7515eb3c28075f9845b243fa2420498fe86e5e215c5cec795a6e2f49f4"
+}

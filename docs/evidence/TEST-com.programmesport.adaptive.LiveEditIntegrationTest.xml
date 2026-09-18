@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LiveEditIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:32:25.107Z" hostname="localhost" time="0.669">
+  <properties/>
+  <testcase name="changedJournalBetweenReviewAndCommitRejectsAllWrites[34]" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.054"/>
+  <testcase name="replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[34]" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.221"/>
+  <testcase name="changedJournalBetweenReviewAndCommitRejectsAllWrites[35]" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.15"/>
+  <testcase name="replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest[35]" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.087"/>
+  <testcase name="changedJournalBetweenReviewAndCommitRejectsAllWrites" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.056"/>
+  <testcase name="replacementRoundTripKeepsAllRawVersionsActualAndFrozenRest" classname="com.programmesport.adaptive.LiveEditIntegrationTest" time="0.086"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

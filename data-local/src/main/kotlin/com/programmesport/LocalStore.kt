@@ -1,0 +1,913 @@
+package com.programmesport
+
+import android.content.Context
+import androidx.room.*
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import java.time.Clock
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+
+@Entity(
+    tableName = "journal",
+    indices =
+        [
+            Index(value = ["kind", "entity", "recorded"]),
+            Index(value = ["at"]),
+            Index(value = ["dedupe"], unique = true),
+        ],
+)
+data class EventRow(
+    @PrimaryKey val id: String,
+    val entity: String,
+    val kind: String,
+    val at: Long,
+    val recorded: Long,
+    val zone: String,
+    val payload: String,
+    val supersedes: String?,
+    val deleted: Boolean,
+    @ColumnInfo(defaultValue = "'manual'") val source: String = "manual",
+    val sourceId: String? = null,
+    val dedupe: String? = null,
+    @ColumnInfo(defaultValue = "3") val schema: Int = 3,
+) {
+    fun entry() =
+        Entry(
+            id,
+            entity,
+            kind,
+            at,
+            recorded,
+            zone,
+            payload,
+            supersedes,
+            deleted,
+            source,
+            sourceId,
+            schema,
+        )
+
+    companion object {
+        fun from(e: Entry) =
+            EventRow(
+                e.id,
+                e.entity,
+                e.kind,
+                e.at,
+                e.recorded,
+                e.zone,
+                e.payload,
+                e.supersedes,
+                e.deleted,
+                e.source,
+                e.sourceId,
+                if (e.sourceId != null && e.supersedes == null)
+                    "${e.kind}|${e.source}|${e.sourceId}"
+                else null,
+                e.schema,
+            )
+    }
+}
+
+@Entity(tableName = "heads") data class Head(@PrimaryKey val key: String, val event: String)
+
+@Entity(tableName = "health_sync")
+data class HealthCheckpointRow(
+    @PrimaryKey val slot: Int = 1,
+    val revision: String,
+    val encrypted: String?,
+)
+
+@Dao
+interface EventDao {
+    @Query("SELECT * FROM health_sync WHERE slot=1")
+    suspend fun healthCheckpoint(): HealthCheckpointRow?
+
+    @Upsert suspend fun healthCheckpoint(row: HealthCheckpointRow)
+
+    @Query(
+        "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event WHERE j.deleted=0 ORDER BY j.at DESC, j.kind, j.entity"
+    )
+    fun observe(): Flow<List<EventRow>>
+
+    @Query(
+        "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event WHERE j.deleted=0 ORDER BY j.at DESC, j.kind, j.entity"
+    )
+    suspend fun current(): List<EventRow>
+
+    @Query(
+        "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event ORDER BY j.at DESC, j.kind, j.entity"
+    )
+    suspend fun currentIncludingDeleted(): List<EventRow>
+
+    @Query(
+        "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event WHERE h.`key`=:key LIMIT 1"
+    )
+    suspend fun head(key: String): EventRow?
+
+    @Query("SELECT * FROM journal ORDER BY recorded,id") suspend fun all(): List<EventRow>
+
+    @Query("SELECT * FROM journal WHERE kind='activity' AND deleted=0 ORDER BY recorded,id")
+    suspend fun historicalActivities(): List<EventRow>
+
+    @Query(
+        "SELECT DISTINCT sourceId FROM journal WHERE source IN ('health_connect', 'health_connect_separate') AND sourceId LIKE 'record/%'"
+    )
+    suspend fun healthSourceIds(): List<String>
+
+    @Query("SELECT * FROM journal WHERE id=:id") suspend fun byId(id: String): EventRow?
+
+    @Query("SELECT * FROM journal WHERE dedupe=:key LIMIT 1")
+    suspend fun bySource(key: String): EventRow?
+
+    @Query(
+        "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event WHERE j.deleted=0 AND j.kind='activity' ORDER BY j.at DESC, j.kind, j.entity LIMIT :limit OFFSET :offset"
+    )
+    suspend fun page(limit: Int, offset: Int): List<EventRow>
+
+    @Insert suspend fun insert(row: EventRow)
+
+    @Upsert suspend fun head(row: Head)
+
+    @Query("DELETE FROM heads") suspend fun clearHeads()
+
+    @Query("DELETE FROM journal") suspend fun clearEvents()
+}
+
+@Database(
+    entities = [EventRow::class, Head::class, HealthCheckpointRow::class],
+    version = 16,
+    exportSchema = true,
+)
+abstract class LocalDatabase : RoomDatabase() {
+    abstract fun events(): EventDao
+
+    companion object {
+        val MIGRATION_15_16 =
+            object : Migration(15, 16) {
+                // Added versioned shuttle payloads; existing events are kept byte for byte.
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+        val MIGRATION_14_15 =
+            object : Migration(14, 15) {
+                // New optional course fields and silent-by-default cues in event payloads.
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+        val MIGRATION_13_14 =
+            object : Migration(13, 14) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    /* Append-only test payloads. */
+                }
+            }
+        val MIGRATION_12_13 =
+            object : Migration(12, 13) {
+                // Optional pain location/follow-up fields remain unknown in existing JSON events.
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+        val MIGRATION_11_12 =
+            object : Migration(11, 12) {
+                // JSON fields default to null: existing inventories retain their exact lists.
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+        val MIGRATION_10_11 =
+            object : Migration(10, 11) {
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+        val MIGRATION_9_10 =
+            object : Migration(9, 10) {
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+        val MIGRATION_8_9 =
+            object : Migration(8, 9) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS health_sync (slot INTEGER NOT NULL PRIMARY KEY, revision TEXT NOT NULL, encrypted TEXT)"
+                    )
+                }
+            }
+        val MIGRATION_7_8 =
+            object : Migration(7, 8) {
+                override fun migrate(db: SupportSQLiteDatabase) {}
+            }
+        val MIGRATION_6_7 =
+            object : Migration(6, 7) {
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+        // SQLite layout unchanged. Version 4 protects the new journal payload contract from
+        // downgrade.
+        val MIGRATION_5_6 =
+            object : Migration(5, 6) {
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+
+        val MIGRATION_4_5 =
+            object : Migration(4, 5) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    /* New JSON fields have backward-compatible defaults. */
+                }
+            }
+
+        val MIGRATION_3_4 =
+            object : Migration(3, 4) {
+                override fun migrate(db: SupportSQLiteDatabase) = Unit
+            }
+        val MIGRATION_1_2 =
+            object : Migration(1, 2) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL(
+                        "ALTER TABLE journal ADD COLUMN source TEXT NOT NULL DEFAULT 'manual'"
+                    )
+                    db.execSQL("ALTER TABLE journal ADD COLUMN sourceId TEXT")
+                    db.execSQL("ALTER TABLE journal ADD COLUMN dedupe TEXT")
+                    db.execSQL(
+                        "CREATE UNIQUE INDEX IF NOT EXISTS index_journal_dedupe ON journal(dedupe)"
+                    )
+                }
+            }
+        val MIGRATION_2_3 =
+            object : Migration(2, 3) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE journal ADD COLUMN `schema` INTEGER NOT NULL DEFAULT 3")
+                    db.execSQL(
+                        "CREATE TABLE IF NOT EXISTS heads (`key` TEXT NOT NULL PRIMARY KEY, event TEXT NOT NULL)"
+                    )
+                    db.execSQL(
+                        "CREATE INDEX IF NOT EXISTS index_journal_kind_entity_recorded ON journal(kind,entity,recorded)"
+                    )
+                    db.execSQL("CREATE INDEX IF NOT EXISTS index_journal_at ON journal(at)")
+                    db.execSQL(
+                        "INSERT OR REPLACE INTO heads (`key`,event) SELECT kind || ':' || entity,id FROM journal ORDER BY recorded,id"
+                    )
+                }
+            }
+
+        fun open(context: Context) =
+            Room.databaseBuilder(context, LocalDatabase::class.java, EncryptedDatabase.NAME)
+                .openHelperFactory(EncryptedDatabase.factory(context.applicationContext))
+                .addMigrations(
+                    MIGRATION_1_2,
+                    MIGRATION_2_3,
+                    MIGRATION_3_4,
+                    MIGRATION_4_5,
+                    MIGRATION_5_6,
+                    MIGRATION_6_7,
+                    MIGRATION_7_8,
+                    MIGRATION_8_9,
+                    MIGRATION_9_10,
+                    MIGRATION_10_11,
+                    MIGRATION_11_12,
+                    MIGRATION_12_13,
+                    MIGRATION_13_14,
+                    MIGRATION_14_15,
+                    MIGRATION_15_16,
+                )
+                .build()
+    }
+}
+
+class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) {
+    private val mutex = Mutex()
+    private val dao = db.events()
+    val visible = dao.observe().map { it.map(EventRow::entry) }
+
+    private suspend fun append(
+        kind: String,
+        entity: String,
+        payload: String,
+        at: Long,
+        deleted: Boolean = false,
+        source: String = "manual",
+        sourceId: String? = null,
+    ): Entry {
+        val old = dao.head("$kind:$entity")
+        if (
+            sourceId != null &&
+                old?.source == source &&
+                old.sourceId == sourceId &&
+                old.payload == payload &&
+                !old.deleted
+        )
+            return old.entry()
+        if (sourceId != null && old == null)
+            dao.bySource("$kind|$source|$sourceId")?.let {
+                return it.entry()
+            }
+        val e =
+            Entry(
+                UUID.randomUUID().toString(),
+                entity,
+                kind,
+                at,
+                maxOf(clock.millis(), (old?.recorded ?: 0) + 1),
+                ZoneId.systemDefault().id,
+                payload,
+                old?.id,
+                deleted,
+                source,
+                sourceId,
+            )
+        require(
+            Journal.validate(listOfNotNull(old?.entry()?.copy(supersedes = null), e)).isEmpty()
+        ) {
+            "Données invalides : vérifier la saisie"
+        }
+        dao.insert(EventRow.from(e))
+        dao.head(Head("$kind:$entity", e.id))
+        return e
+    }
+
+    suspend fun put(
+        kind: String,
+        entity: String,
+        payload: String,
+        at: Long = clock.millis(),
+        source: String = "manual",
+        sourceId: String? = null,
+    ) = mutex.withLock {
+        db.withTransaction {
+            if (
+                kind in setOf("activity", "test") && dao.head("benchmark:$entity")?.deleted == false
+            )
+                error(
+                    "Corrigez le score depuis le test guidé pour conserver la cohérence du journal."
+                )
+            val entry = append(kind, entity, payload, at, source = source, sourceId = sourceId)
+            if (kind == "pain" && Codec.json.decodeFromString<Pain>(payload).status != "resolved") {
+                dao.current()
+                    .filter { it.kind == "benchmark" }
+                    .map { Codec.json.decodeFromString<BenchmarkRun>(it.payload) }
+                    .filter { it.finished == null && it.stage != BenchmarkStage.REVIEW }
+                    .forEach { run ->
+                        val stopped =
+                            BenchmarkReducer.apply(
+                                run,
+                                BenchmarkAction(
+                                    UUID.randomUUID().toString(),
+                                    run.id,
+                                    BenchmarkActionKind.INTERRUPT,
+                                    BenchmarkClock(
+                                        clock.millis(),
+                                        android.os.SystemClock.elapsedRealtime(),
+                                        "unknown",
+                                    ),
+                                    note = "Un signalement de douleur a interrompu le test.",
+                                ),
+                            )
+                        append("benchmark", run.id, Codec.json.encodeToString(stopped), run.created)
+                    }
+                Journal.visible(dao.all().map { it.entry() })
+                    .filter { it.kind == "session" }
+                    .map { Codec.json.decodeFromString<Session>(it.payload) }
+                    .filter { it.finished == null && it.stage != Stage.PAUSED }
+                    .forEach { s ->
+                        val paused =
+                            SessionReducer.apply(
+                                s,
+                                Action(
+                                    UUID.randomUUID().toString(),
+                                    s.id,
+                                    ActionKind.PAUSE,
+                                    clock.millis(),
+                                    android.os.SystemClock.elapsedRealtime(),
+                                    "unknown",
+                                ),
+                            )
+                        append("session", s.id, Codec.json.encodeToString(paused), s.started)
+                    }
+            }
+            entry
+        }
+    }
+
+    suspend fun delete(kind: String, entity: String) = mutex.withLock {
+        db.withTransaction {
+            val benchmark =
+                dao.head("benchmark:$entity")?.takeIf {
+                    !it.deleted && kind in setOf("activity", "test", "benchmark")
+                }
+            if (benchmark != null) {
+                require(
+                    Codec.json.decodeFromString<BenchmarkRun>(benchmark.payload).finished != null
+                ) {
+                    "Terminez d’abord le test en cours."
+                }
+                listOf("activity", "test", "benchmark").forEach { linked ->
+                    if (dao.head("$linked:$entity")?.deleted == false)
+                        append(linked, entity, "null", clock.millis(), deleted = true)
+                }
+            } else append(kind, entity, "null", clock.millis(), deleted = true)
+        }
+    }
+
+    /** One committed snapshot, independent of when the UI receives Room's invalidation. */
+    suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
+
+    suspend fun healthSnapshot(): HealthJournalSnapshot = mutex.withLock {
+        db.withTransaction { healthJournal() }
+    }
+
+    private suspend fun healthJournal() =
+        HealthJournalSnapshot(
+            healthHeads(),
+            HealthImport.associations(dao.historicalActivities().map { it.entry() }),
+            dao.healthSourceIds().toSet(),
+        )
+
+    // Keep the tombstone's revision, but recover its former sources for duplicate protection.
+    // This is a read projection only; no deleted payload is written back to the journal.
+    private suspend fun healthHeads(): List<Entry> =
+        dao.currentIncludingDeleted().map { row ->
+            var previous = row
+            while (previous.deleted && previous.supersedes != null) {
+                previous = dao.byId(previous.supersedes!!) ?: break
+            }
+            row.entry().let {
+                // An imported root tombstone has no validated former fact. Its payload is
+                // not data and must never be decoded by the Health Connect projection.
+                if (row.deleted)
+                    it.copy(payload = if (previous.deleted) "null" else previous.payload)
+                else it
+            }
+        }
+
+    suspend fun healthCheckpoint(): HealthCheckpointRow = mutex.withLock {
+        db.withTransaction {
+            dao.healthCheckpoint()
+                ?: HealthCheckpointRow(revision = UUID.randomUUID().toString(), encrypted = null)
+                    .also { dao.healthCheckpoint(it) }
+        }
+    }
+
+    suspend fun saveHealthCheckpoint(
+        expectedRevision: String,
+        encrypted: String,
+    ): HealthCheckpointRow = mutex.withLock {
+        db.withTransaction {
+            require(dao.healthCheckpoint()?.revision == expectedRevision) {
+                "Le suivi Health Connect a changé. Relancez l’aperçu."
+            }
+            HealthCheckpointRow(revision = UUID.randomUUID().toString(), encrypted = encrypted)
+                .also { dao.healthCheckpoint(it) }
+        }
+    }
+
+    suspend fun clearHealthCheckpoint() = mutex.withLock {
+        db.withTransaction { invalidateHealthCheckpoint() }
+    }
+
+    private suspend fun invalidateHealthCheckpoint() {
+        dao.healthCheckpoint(
+            HealthCheckpointRow(revision = UUID.randomUUID().toString(), encrypted = null)
+        )
+    }
+
+    suspend fun importHealth(
+        review: HealthImportReview,
+        choices: Map<String, HealthImportChoice>,
+    ): Int = mutex.withLock {
+        db.withTransaction {
+            if (review.checkpointRevision != null)
+                require(dao.healthCheckpoint()?.revision == review.checkpointRevision) {
+                    "Le suivi Health Connect a changé. Relancez l’aperçu."
+                }
+            val journal = healthJournal()
+            val heads = journal.heads
+            require(heads.map { it.id }.toSet() == review.revisions) {
+                "Le journal a changé depuis l’aperçu. Relisez les données avant de confirmer l’import."
+            }
+            val checked = HealthImport.review(review.records, journal, review.deletions)
+            require(
+                choices.keys.all { key ->
+                    checked.items.any { it.record.entity == key } ||
+                        checked.deletionItems.any { it.entity == key }
+                }
+            )
+            checked.deletionItems.forEach { item ->
+                val action = choices[item.entity]?.action ?: HealthImportAction.SKIP
+                require(
+                    action == HealthImportAction.SKIP ||
+                        (action == HealthImportAction.REMOVE_SOURCE_COPY && item.removable)
+                )
+            }
+            checked.items.forEach { item ->
+                HealthImport.validateChoice(
+                    item,
+                    choices[item.record.entity] ?: HealthImportChoice(HealthImportAction.SKIP),
+                    heads,
+                )
+            }
+            val preferredGroups =
+                checked.items
+                    .filter {
+                        choices[it.record.entity]?.action == HealthImportAction.PREFER_SAMSUNG
+                    }
+                    .groupBy { requireNotNull(it.preferredEntity) }
+            // Resolve the whole batch before the first write. A skipped preferred record must
+            // never cause another source to disappear, nor can a "keep separate" be overridden.
+            preferredGroups.forEach { (preferred, items) ->
+                val incoming = checked.items.find { it.record.entity == preferred }
+                val local = heads.find {
+                    it.entity == preferred && !it.deleted && it.source == HealthImport.SOURCE
+                }
+                require(
+                    (incoming != null &&
+                        choices[preferred]?.action == HealthImportAction.PREFER_SAMSUNG) ||
+                        (local != null &&
+                            (incoming == null || incoming.record.payload == local.payload))
+                ) {
+                    "Sélectionnez aussi la donnée Samsung à conserver, ou ignorez cette priorité."
+                }
+                val duplicates = items.flatMap { it.duplicateEntities }.toSet()
+                require(
+                    duplicates.all { entity ->
+                        val action = choices[entity]?.action ?: HealthImportAction.SKIP
+                        action == HealthImportAction.SKIP ||
+                            (action == HealthImportAction.PREFER_SAMSUNG &&
+                                checked.items
+                                    .find { it.record.entity == entity }
+                                    ?.preferredEntity == preferred)
+                    }
+                ) {
+                    "Un élément est choisi à la fois comme doublon et comme donnée distincte. Revoyez les choix."
+                }
+                require(
+                    checked.deletionItems.none {
+                        it.copy?.entity == preferred &&
+                            choices[it.entity]?.action == HealthImportAction.REMOVE_SOURCE_COPY
+                    }
+                ) {
+                    "La donnée Samsung à conserver est aussi sélectionnée pour suppression."
+                }
+            }
+            var count = 0
+            checked.items.forEach { item ->
+                val r = item.record
+                val choice = choices[r.entity] ?: HealthImportChoice(HealthImportAction.SKIP)
+                if (
+                    choice.action in
+                        setOf(HealthImportAction.SKIP, HealthImportAction.PREFER_SAMSUNG)
+                )
+                    return@forEach
+                if (choice.action == HealthImportAction.LINK) {
+                    val previous = requireNotNull(dao.head("activity:${choice.target}"))
+                    val a = Codec.json.decodeFromString<Activity>(previous.payload)
+                    val incoming = Codec.json.decodeFromString<Activity>(r.payload)
+                    val linked =
+                        a.copy(
+                            sources =
+                                (a.sources + incoming.sources).distinctBy { it.name to it.recordId }
+                        )
+                    append("activity", a.id, Codec.json.encodeToString(linked), a.at)
+                } else
+                    append(
+                        r.kind,
+                        r.entity,
+                        r.payload,
+                        r.at,
+                        source =
+                            if (
+                                choice.action == HealthImportAction.KEEP_SEPARATE ||
+                                    (choice.action == HealthImportAction.IMPORT &&
+                                        item.local?.source == HealthSourcePriority.SEPARATE)
+                            )
+                                HealthSourcePriority.SEPARATE
+                            else HealthImport.SOURCE,
+                        sourceId = r.sourceId,
+                    )
+                count++
+            }
+            preferredGroups.forEach { (preferred, items) ->
+                checked.items
+                    .find { it.record.entity == preferred }
+                    ?.let { item ->
+                        if (choices[preferred]?.action == HealthImportAction.PREFER_SAMSUNG) {
+                            val r = item.record
+                            append(
+                                r.kind,
+                                r.entity,
+                                r.payload,
+                                r.at,
+                                source = HealthImport.SOURCE,
+                                sourceId = r.sourceId,
+                            )
+                        }
+                    }
+                items
+                    .flatMap { it.duplicateEntities }
+                    .distinct()
+                    .sorted()
+                    .forEach { entity ->
+                        // Preserve even a newly encountered duplicate in the raw audit, then retire
+                        // it atomically. Nothing is deleted from Health Connect or another app.
+                        checked.items
+                            .find { it.record.entity == entity }
+                            ?.record
+                            ?.let { r ->
+                                append(
+                                    r.kind,
+                                    r.entity,
+                                    r.payload,
+                                    r.at,
+                                    source = HealthImport.SOURCE,
+                                    sourceId = r.sourceId,
+                                )
+                            }
+                        val duplicate =
+                            requireNotNull(
+                                heads.find { it.entity == entity }
+                                    ?: checked.items
+                                        .find { it.record.entity == entity }
+                                        ?.record
+                                        ?.let { r ->
+                                            Entry(
+                                                "candidate",
+                                                r.entity,
+                                                r.kind,
+                                                r.at,
+                                                r.at,
+                                                "UTC",
+                                                r.payload,
+                                                null,
+                                                false,
+                                                HealthImport.SOURCE,
+                                                r.sourceId,
+                                            )
+                                        }
+                            )
+                        append(
+                            duplicate.kind,
+                            entity,
+                            "null",
+                            clock.millis(),
+                            deleted = true,
+                            source = HealthSourcePriority.RETIRED + preferred,
+                            sourceId = duplicate.sourceId,
+                        )
+                    }
+                count++
+            }
+            checked.deletionItems
+                .filterNot { it.acknowledged }
+                .forEach { item ->
+                    val removed =
+                        choices[item.entity]?.action == HealthImportAction.REMOVE_SOURCE_COPY
+                    if (removed) {
+                        val copy = requireNotNull(item.copy)
+                        append(
+                            copy.kind,
+                            copy.entity,
+                            "null",
+                            clock.millis(),
+                            deleted = true,
+                            source = HealthImport.SOURCE,
+                            sourceId = item.deletion.sourceId,
+                        )
+                    }
+                    val receipt =
+                        HealthDeletionReceipt(
+                            item.entity,
+                            item.deletion.category,
+                            item.deletion.sourceId,
+                            item.deletion.detectedAt,
+                            removed,
+                            item.related.map { it.entity },
+                        )
+                    append(
+                        "health_deletion",
+                        item.entity,
+                        Codec.json.encodeToString(receipt),
+                        receipt.detectedAt,
+                        source = HealthImport.SOURCE,
+                        sourceId = receipt.sourceId,
+                    )
+                    count++
+                }
+            count
+        }
+    }
+
+    suspend fun start(
+        session: Session,
+        decision: Decision,
+        expectedRevisions: Set<String>? = null,
+    ) = mutex.withLock {
+        db.withTransaction {
+            val current = dao.current().map { it.entry() }
+            require(
+                current
+                    .filter { it.kind == "benchmark" }
+                    .none { Codec.json.decodeFromString<BenchmarkRun>(it.payload).finished == null }
+            ) {
+                "Un test est déjà en cours."
+            }
+            require(
+                expectedRevisions == null || current.map { it.id }.toSet() == expectedRevisions
+            ) {
+                "Le journal a changé pendant la vérification. Revenez aux propositions pour revoir la séance avant de commencer."
+            }
+            require(
+                current
+                    .filter { it.kind == "session" }
+                    .none { Codec.json.decodeFromString<Session>(it.payload).finished == null }
+            ) {
+                "Une séance est déjà en cours"
+            }
+            append("decision", decision.id, Codec.json.encodeToString(decision), decision.at)
+            append("session", session.id, Codec.json.encodeToString(session), session.started)
+        }
+    }
+
+    suspend fun act(action: Action, expectedRevisions: Set<String>? = null) = mutex.withLock {
+        db.withTransaction {
+            val old = requireNotNull(dao.head("session:${action.session}"))
+            val session = Codec.json.decodeFromString<Session>(old.payload)
+            if (action.id !in session.actions) {
+                if (action.kind in setOf(ActionKind.EDIT_PLAN, ActionKind.UNDO_PLAN_EDIT)) {
+                    require(
+                        expectedRevisions != null &&
+                            dao.current().map { it.id }.toSet() == expectedRevisions
+                    ) {
+                        "La séance ou le journal a changé. Vérifiez à nouveau l’adaptation."
+                    }
+                }
+                if (session.finished != null && action.kind == ActionKind.RESET_SESSION) {
+                    require(
+                        dao.current()
+                            .filter { it.kind == "benchmark" }
+                            .none {
+                                Codec.json.decodeFromString<BenchmarkRun>(it.payload).finished ==
+                                    null
+                            }
+                    ) {
+                        "Terminez d’abord le test en cours."
+                    }
+                    require(
+                        Journal.visible(dao.all().map { it.entry() })
+                            .filter { it.kind == "session" }
+                            .map { Codec.json.decodeFromString<Session>(it.payload) }
+                            .none { it.id != session.id && it.finished == null }
+                    ) {
+                        "Terminez ou arrêtez la séance en cours avant de recommencer celle-ci"
+                    }
+                }
+                val next = SessionReducer.apply(session, action)
+                append("session", next.id, Codec.json.encodeToString(next), next.started)
+                if (next.finished != null) {
+                    val previousActivity =
+                        dao.head("activity:${next.id}")
+                            ?.takeIf { !it.deleted }
+                            ?.let { Codec.json.decodeFromString<Activity>(it.payload) }
+                    val activity =
+                        if (session.finished != null && previousActivity != null)
+                            previousActivity.copy(
+                                sets = next.actual,
+                                notes =
+                                    listOfNotNull(
+                                            previousActivity.notes,
+                                            "Résultats corrigés dans la séance guidée.",
+                                        )
+                                        .joinToString(" "),
+                            )
+                        else SessionReducer.activity(next, ZoneId.systemDefault().id)
+                    append(
+                        "activity",
+                        activity.id,
+                        Codec.json.encodeToString(activity),
+                        activity.at,
+                    )
+                } else if (
+                    session.finished != null && dao.head("activity:${next.id}")?.deleted == false
+                ) {
+                    append("activity", next.id, "null", clock.millis(), deleted = true)
+                }
+            }
+        }
+    }
+
+    suspend fun startBenchmark(run: BenchmarkRun, expectedRevisions: Set<String>) = mutex.withLock {
+        db.withTransaction {
+            val entries = dao.current().map { it.entry() }
+            require(entries.map { it.id }.toSet() == expectedRevisions) {
+                "Le journal a changé. Vérifiez à nouveau le test."
+            }
+            require(
+                entries
+                    .filter { it.kind == "session" }
+                    .none { Codec.json.decodeFromString<Session>(it.payload).finished == null }
+            ) {
+                "Une séance est déjà en cours."
+            }
+            require(
+                entries
+                    .filter { it.kind == "benchmark" }
+                    .none { Codec.json.decodeFromString<BenchmarkRun>(it.payload).finished == null }
+            ) {
+                "Un test est déjà en cours."
+            }
+            require(
+                dao.head("benchmark:${run.id}") == null &&
+                    run.stage == BenchmarkStage.WARMUP &&
+                    run.warmupFacts.isEmpty() &&
+                    run.actions.isEmpty()
+            )
+            append("benchmark", run.id, Codec.json.encodeToString(run), run.created)
+        }
+    }
+
+    suspend fun actBenchmark(action: BenchmarkAction, expectedRevisions: Set<String>) =
+        mutex.withLock {
+            db.withTransaction {
+                val row = requireNotNull(dao.head("benchmark:${action.run}"))
+                require(!row.deleted)
+                val old = Codec.json.decodeFromString<BenchmarkRun>(row.payload)
+                if (action.id in old.actions) return@withTransaction
+                require(dao.current().map { it.id }.toSet() == expectedRevisions) {
+                    "Le journal a changé. Vérifiez à nouveau cette étape."
+                }
+                val next = BenchmarkReducer.apply(old, action)
+                append("benchmark", next.id, Codec.json.encodeToString(next), next.created)
+                if (next.finished != null) {
+                    val activity = BenchmarkReducer.activity(next, ZoneId.systemDefault().id)
+                    append("activity", next.id, Codec.json.encodeToString(activity), activity.at)
+                    next.result?.let {
+                        append("test", next.id, Codec.json.encodeToString(it), it.at)
+                    }
+                }
+            }
+        }
+
+    suspend fun backup() = mutex.withLock {
+        Backup(Versions.DB, clock.millis(), dao.all().map { it.entry() })
+    }
+
+    /** Device audio facts must not be dropped by an unrelated UI edit or a late save. */
+    suspend fun recordBenchmarkAudio(action: BenchmarkAction) = mutex.withLock {
+        require(
+            action.kind in
+                setOf(BenchmarkActionKind.AUDIO_STARTED, BenchmarkActionKind.AUDIO_FAILED)
+        )
+        db.withTransaction {
+            val row = dao.head("benchmark:${action.run}") ?: return@withTransaction
+            if (row.deleted) return@withTransaction
+            val old = Codec.json.decodeFromString<BenchmarkRun>(row.payload)
+            if (
+                old.protocol.guided?.mode != BenchmarkMode.SHUTTLE ||
+                    action.id in old.actions ||
+                    old.effortClock == null ||
+                    old.stage == BenchmarkStage.ABORTED
+            )
+                return@withTransaction
+            if (
+                action.kind == BenchmarkActionKind.AUDIO_STARTED &&
+                    (old.stage != BenchmarkStage.RUNNING ||
+                        old.interrupted ||
+                        old.audioClock != null)
+            )
+                return@withTransaction
+            val next = BenchmarkReducer.apply(old, action)
+            append("benchmark", next.id, Codec.json.encodeToString(next), next.created)
+            if (next.finished != null) {
+                val activity = BenchmarkReducer.activity(next, ZoneId.systemDefault().id)
+                append("activity", next.id, Codec.json.encodeToString(activity), activity.at)
+                next.result?.let { append("test", next.id, Codec.json.encodeToString(it), it.at) }
+            }
+        }
+    }
+
+    suspend fun restore(b: Backup) = mutex.withLock {
+        require(
+            b.schema in 1..Versions.DB &&
+                Journal.validate(b.entries).isEmpty() &&
+                BenchmarkReducer.journalIssues(b.entries).isEmpty()
+        )
+        db.withTransaction {
+            dao.clearHeads()
+            dao.clearEvents()
+            invalidateHealthCheckpoint()
+            b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id }).forEach { e ->
+                dao.insert(EventRow.from(e))
+                dao.head(Head("${e.kind}:${e.entity}", e.id))
+            }
+        }
+    }
+
+    suspend fun reset() = mutex.withLock {
+        db.withTransaction {
+            dao.clearHeads()
+            dao.clearEvents()
+            invalidateHealthCheckpoint()
+        }
+    }
+
+    suspend fun historyPage(offset: Int, limit: Int = 50) =
+        dao.page(limit.coerceIn(1, 100), offset.coerceAtLeast(0)).map {
+            Codec.json.decodeFromString<Activity>(it.payload)
+        }
+}

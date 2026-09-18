@@ -1,0 +1,13 @@
+{
+  "version": "0.25.0",
+  "tests": {
+    "engine-core": 269,
+    "connectors": 69,
+    "app-ui": 285
+  },
+  "total": 623,
+  "apk_sha256": "a112a13c21cdd433a3bfed25cc900d24b051e1f797b73a47fd068ab49824aa82",
+  "source_sha256": "5b49a73a0f1b2f6b7dc549234e09a11f6e6dbb2cc4b3d872a21928f79d8f9416",
+  "lint_warnings": 3,
+  "native_suite_rerun": false
+}

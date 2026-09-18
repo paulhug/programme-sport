@@ -1,0 +1,151 @@
+{
+  "version": "0.4.1",
+  "packaged_at_utc": "2026-09-15T17:30:44.847284+00:00",
+  "type": "debug / incrément d’essai",
+  "tests": [
+    {
+      "name": "com.programmesport.CorrectionTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.212",
+      "timestamp": "2026-09-15T17:23:36.776Z"
+    },
+    {
+      "name": "com.programmesport.EngineTest",
+      "tests": "39",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.497",
+      "timestamp": "2026-09-15T17:23:36.997Z"
+    },
+    {
+      "name": "com.programmesport.GpxImportTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.067",
+      "timestamp": "2026-09-15T17:23:37.496Z"
+    },
+    {
+      "name": "com.programmesport.PaceInputTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.103",
+      "timestamp": "2026-09-15T17:23:37.565Z"
+    },
+    {
+      "name": "com.programmesport.RouteMathTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.054",
+      "timestamp": "2026-09-15T17:23:37.670Z"
+    },
+    {
+      "name": "com.programmesport.SessionTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.063",
+      "timestamp": "2026-09-15T17:23:37.726Z"
+    },
+    {
+      "name": "com.programmesport.TeachingTimerTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.034",
+      "timestamp": "2026-09-15T17:23:37.791Z"
+    },
+    {
+      "name": "com.programmesport.TravelModeTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.072",
+      "timestamp": "2026-09-15T17:23:37.827Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.359",
+      "timestamp": "2026-09-15T17:28:35.976Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.LocalIntegrationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.337",
+      "timestamp": "2026-09-15T17:28:40.341Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapGestureTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.034",
+      "timestamp": "2026-09-15T17:28:40.684Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteServiceTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.071",
+      "timestamp": "2026-09-15T17:28:42.723Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.UiJourneyTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.788",
+      "timestamp": "2026-09-15T17:28:42.800Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.UpgradeTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.218",
+      "timestamp": "2026-09-15T17:28:52.595Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.VisualComponentsTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.702",
+      "timestamp": "2026-09-15T17:28:52.818Z"
+    }
+  ],
+  "total_tests": 118,
+  "lint": {
+    "errors": 0,
+    "reported_issues": 0
+  },
+  "apk_sha256": "fe85aa7fc1290f0792bd57b0bb6ad9abf61c4f938ae48d0cb0dce042bdeb5fe4",
+  "physical_galaxy_s25_plus_validation": false,
+  "v1_9_1_complete": false,
+  "release_go": false
+}

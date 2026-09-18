@@ -1,0 +1,61 @@
+{
+  "version": "0.28.0",
+  "version_code": 37,
+  "source_sha256": "11e941bfce101e1c02c024170cc4ebb5aee70e5caa0f3ce8d3d8fb05f264424c",
+  "apk_sha256": "eda90023ab54d17b4006596b689e192ef373da89e399215ef20bf472d3b183cc",
+  "complete_build": {
+    "exit_code": 0,
+    "dependency_verification": "strict",
+    "elapsed_seconds": 330.3,
+    "tasks": [
+      ":engine-core:test",
+      ":connectors:testDebugUnitTest",
+      ":app-ui:testDebugUnitTest",
+      ":app-ui:assemblePreview",
+      ":app-ui:lintPreview",
+      "--no-build-cache"
+    ],
+    "build_directory": "/tmp/sport-beta022-build.u4BIzx",
+    "source_sha256": "11e941bfce101e1c02c024170cc4ebb5aee70e5caa0f3ce8d3d8fb05f264424c"
+  },
+  "tests": {
+    "engine-core": {
+      "tests": 296,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "tests": 69,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "tests": 303,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "total_tests": 668,
+  "tool_tests": {
+    "executed": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "evidence": "tool-tests.txt"
+  },
+  "apk_checks": 22,
+  "lint": {
+    "errors": 0,
+    "warnings": 3
+  },
+  "native_libraries_checked": 8,
+  "native_execution_repeated": false,
+  "runtime_advisories": 0,
+  "tooling_advisory_coordinates_open": 7,
+  "physical_galaxy_test": false,
+  "play_protect_current_apk_verified": false,
+  "release_go": false
+}

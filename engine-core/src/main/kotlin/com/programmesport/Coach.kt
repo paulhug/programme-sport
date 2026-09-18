@@ -1,0 +1,148 @@
+package com.programmesport
+
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+
+/** A view of the existing engine's candidates. Forecast slots never enter Input or the journal. */
+data class TrajectorySession(
+    val plan: Plan,
+    val priority: ProgrammingPriority,
+    val intensity: String,
+    val stability: String,
+    val estimatedMinutes: Int,
+    val goals: List<Goal>,
+    val qualities: Set<String>,
+    val reasons: List<String>,
+)
+data class CoachTrajectory(
+    val sessions: List<TrajectorySession>,
+    val candidates: List<Plan>,
+    val qualities: Map<String, QualityState>,
+    val excluded: Map<String, List<String>>,
+    val notices: List<String>,
+    val relationships: List<String>,
+)
+
+object Coach {
+    private const val DAY = 86400000L
+    fun active(goal: Goal) = goal.status in setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN)
+    fun mainQualities(pack: Pack, plan: Plan): Set<String> = plan.steps
+        .filter { it.block == Block.MAIN }.flatMap { step -> pack.exercises.find { it.id == step.exercise }?.transfers?.keys.orEmpty() }.toSet()
+    fun serves(pack: Pack, plan: Plan, goal: Goal): Boolean {
+        if (goal.exerciseTarget != null) return plan.steps.any { it.block == Block.MAIN && it.exercise == goal.exerciseTarget!!.exercise }
+        if (plan.id.startsWith("custom-running-specific-")) return goal.id == plan.id.removePrefix("custom-running-specific-")
+        return goal.quality != null && plan.steps.filter { it.block in setOf(Block.MAIN,Block.CORE,Block.MOBILITY) }.any { step ->
+            goal.quality in pack.exercises.find { it.id==step.exercise }?.transfers.orEmpty()
+        }
+    }
+    private fun fingerprint(plan: Plan) = plan.sport + ":" + plan.steps.joinToString("|") {
+        listOf(it.exercise,it.block,it.sets,it.reps,it.seconds,it.distanceM,it.load,it.rest,it.tempo,it.rir,it.paceLow,it.paceHigh,it.perSide,it.hard).joinToString(";")
+    }
+    private fun estimate(plan: Plan): Int = ceil(plan.steps.sumOf { s ->
+        val effort = s.seconds?.toDouble() ?: s.distanceM?.let { it / 1000 * (s.paceHigh ?: 600) }
+            ?: ((s.reps ?: 0) * 4.0)
+        effort * s.sets * (if (s.perSide) 2 else 1) + s.rest.toDouble() * (s.sets - 1).coerceAtLeast(0)
+    } / 60).toInt().coerceAtLeast(1)
+
+    fun build(pack: Pack, input: Input, tests: List<TestResult>, now: Long, withoutEquipment: Boolean = false): CoachTrajectory {
+        val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
+        val engine = Engine(pack, clock)
+        val rec = engine.recommend(input)
+        val goals = input.goals.filter(::active).sortedBy { it.id }
+        val notices = mutableListOf<String>()
+        if (input.live || input.declined || input.pain.any { it.redFlag && it.status != "resolved" && (it.until == null || it.until!! > now) })
+            return CoachTrajectory(emptyList(), emptyList(), rec.qualities, rec.excluded, listOf(rec.message), emptyList())
+        val running = goals.filter { RunningGoals.protocol(pack,it) != null }.map { RunningPrograms.build(pack,input,tests,now,it.id) }
+        running.forEach { r -> notices += r.blockers.map { "${r.goal?.name ?: "Course"} : $it" } }
+        // All recorded sessions relevant to an exercise goal participate, not just the last three.
+        // Their original warmup and work remain together; no independent doses are stacked.
+        val relevant = input.sessions.filter { s -> s.finished?.let { it <= now } == true && goals.any { g ->
+            g.exerciseTarget?.let { spec -> s.plan.steps.any { it.exercise == spec.exercise && it.block == Block.MAIN } } == true
+        } }.sortedByDescending { it.started }.take(20).mapNotNull { s ->
+            input.activities.find { it.id == s.id && it.at <= now }?.let { PrescriptionPlanning(pack,now).repeat(s,it) }
+        }
+        val extra = if (relevant.isEmpty()) emptyList() else Engine(pack.copy(templates=relevant),clock).recommend(input).plans
+        val runningActive = running.isNotEmpty()
+        val all = (rec.plans.filterNot { runningActive && it.id == "easy_run" } + extra + running.flatMap { it.plans })
+            .mapNotNull { plan ->
+                val extraBlocks = listOf(Block.CORE,Block.MOBILITY).filter { block -> plan.steps.none { it.block==block } }
+                    .flatMap { block -> pack.templates.first { it.id=="foundation" }.steps.filter { it.block==block } }
+                    .map { it.copy(id="coach-${plan.id}-${it.id}",dependsOn=emptySet(),prepares=null) }
+                val candidate=if(extraBlocks.isEmpty()) plan else plan.copy(
+                    steps=plan.steps.filter {it.block!=Block.COOLDOWN}+extraBlocks+plan.steps.filter {it.block==Block.COOLDOWN},
+                    reasons=plan.reasons+"Tronc et mobilité conservés dans cette séance ; leur durée s’ajoute au travail principal.")
+                val errors=extraBlocks.flatMap { engine.stepSafetyErrors(it,input,plan.calibration,rec.qualities) }+Validator(pack).errors(candidate,input.equipment)
+                if(errors.isEmpty()) candidate else {notices += "${plan.name} : ${errors.distinct().joinToString(" ; ")}";null}
+            }.distinctBy(::fingerprint)
+        val deferred = input.decisions.filter { d -> !d.applied && d.deferredPlan != null && now-d.at in 0 until DAY &&
+            input.activities.none { it.at > d.at && it.at <= now } }.mapNotNull { it.deferredPlan }.toSet()
+        val pool = all.filter { p -> p.id !in deferred && (!withoutEquipment || p.steps.all { s ->
+            s.load.kind == LoadKind.BODYWEIGHT && pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty().isEmpty()
+        }) }
+        if (deferred.isNotEmpty()) notices += "Pas aujourd’hui : proposition écartée, besoins recalculés ; aucune séance déplacée automatiquement et aucune dette."
+        if (withoutEquipment) notices += "Contexte sans matériel : seuls les exercices sans équipement requis sont proposés."
+        goals.filter { g -> pool.none { serves(pack,it,g) } }.forEach { g ->
+            notices += "${g.name} : aucune séance spécifique compatible pour l’instant. Vérifiez les repères, le matériel et les restrictions ; l’objectif reste conservé."
+        }
+        val planned = mutableMapOf<String,Int>()
+        val used = mutableMapOf<String,Int>()
+        val horizon = mutableListOf<TrajectorySession>()
+        repeat(if(pool.size < 2) pool.size else 5) { slot ->
+            val choices = pool.filter { it.id != horizon.lastOrNull()?.plan?.id }
+            fun score(p: Plan): Double {
+                val served = goals.filter { serves(pack,p,it) }
+                val keys = mainQualities(pack,p)
+                val need = keys.mapNotNull { rec.qualities[it] }.map { ((it.urgency-it.fatigue)*10).roundToInt()/10.0 }.average().takeIf { it.isFinite() } ?: 0.0
+                val goalNeed = served.sumOf { g ->
+                    val due = g.deadline?.let { GoalDates.days(it,now) }
+                    g.priority * (if(g.exerciseTarget!=null || g.quality in keys) 1.0 else 0.35) * (if(due != null && due in 0..21) 1.3 else 1.0) / (1 + (planned[g.id] ?: 0))
+                }
+                val specific = if(p.id.startsWith("custom-running-specific-")) 0.3 else 0.0
+                val fatigueOverlap = horizon.lastOrNull()?.qualities?.intersect(keys)?.size?.times(0.25) ?: 0.0
+                return need + goalNeed + specific - (used[p.id] ?: 0) * 1.25 - fatigueOverlap
+            }
+            val plan = choices.sortedWith(compareByDescending<Plan>(::score).thenBy { it.id }).firstOrNull() ?: return@repeat
+            val served = goals.filter { serves(pack,plan,it) }
+            val keys = mainQualities(pack,plan)
+            val priority = when {
+                served.any { it.priority>1.0 || it.deadline?.let { due -> GoalDates.days(due,now) in 0..21 }==true } ||
+                    keys.any { rec.qualities[it]?.let { q -> q.urgency >= pack.policy.urgent || q.opportunities >= pack.policy.antiStarvation }==true } -> ProgrammingPriority.HIGH
+                served.isNotEmpty() -> ProgrammingPriority.MEDIUM
+                else -> ProgrammingPriority.LOW
+            }
+            val reasons = buildList {
+                addAll(plan.reasons)
+                served.forEach { g ->
+                    add("Objectif ${g.name} · priorité ${ProgrammingPriority.from(g.priority).label}" + (g.deadline?.let { " · échéance dans ${GoalDates.days(it,now)} jours" } ?: " · sans échéance"))
+                }
+                keys.sorted().forEach { key -> rec.qualities[key]?.let { q ->
+                    val name=pack.qualities.first { it.id==key }.name
+                    add("$name : " + (q.last?.let { "dernière exposition significative le ${GoalDates.display(it)}" } ?: "aucune exposition significative établie") +
+                        if(q.opportunities>=pack.policy.antiStarvation) " ; garde-fou contre l’oubli actif" else "")
+                } }
+                if(slot>0) add("Ordre conditionnel après les étapes précédentes ; récupération, réalisé et restrictions seront réévalués avant de commencer. Aucune date imposée.")
+                if((used[plan.id] ?: 0)>0) add("Besoin récurrent : la dose sera recalculée depuis le réalisé, pas augmentée à l’avance.")
+                if(plan.calibration) add("Repères à construire : cette proposition ne prouve aucune capacité actuelle.")
+            }
+            horizon += TrajectorySession(plan,priority,if(plan.steps.any { it.hard }) "Difficile" else if(plan.calibration || plan.sport=="mobility" || plan.id.contains("easy")) "Facile" else "Modérée",
+                if(slot==0) "Prête à vérifier" else if(slot<3) "Probable" else "Prévisionnelle",estimate(plan),served,keys,reasons.distinct())
+            served.forEach { planned[it.id]=(planned[it.id] ?: 0)+1 }
+            used[plan.id]=(used[plan.id] ?: 0)+1
+        }
+        if(horizon.isEmpty()) notices += "Aucune séance compatible dans ce contexte. Les données ou contraintes manquantes restent visibles ; aucune prescription n’est inventée."
+        val relations = goals.take(30).flatMapIndexed { index,a -> goals.take(30).drop(index+1).map { b ->
+            val shared=pool.any { serves(pack,it,a) && serves(pack,it,b) }
+            val datesClose=a.deadline?.let { x -> b.deadline?.let { y -> kotlin.math.abs(x-y)<7*DAY && x>=now && y>=now } }==true
+            "${a.name} + ${b.name} : " + when {
+                shared -> "synergie possible dans une même séance ; les performances restent suivies séparément."
+                datesClose && a.priority>1.0 && b.priority>1.0 -> "échéances proches à arbitrer avec la récupération ; aucune incompatibilité certaine déduite."
+                a.quality==b.quality -> "qualité commune, travail spécifique à préserver pour chaque objectif."
+                else -> "besoins distincts, alternance dans une seule trajectoire."
+            }
+        } }
+        return CoachTrajectory(horizon,pool,rec.qualities,rec.excluded,notices.distinct(),relations)
+    }
+}

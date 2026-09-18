@@ -1,0 +1,132 @@
+package com.programmesport
+
+import kotlin.math.abs
+
+data class EndurancePoint(
+    val activity: String,
+    val at: Long,
+    val distanceM: Double?,
+    val durationSeconds: Long?,
+    val paceSecondsPerKm: Double?,
+    val carriedKg: Double?,
+    val rpe: Double?,
+    val context: String,
+)
+
+data class EnduranceComparison(
+    val points: List<EndurancePoint>,
+    val medianPaceSecondsPerKm: Double,
+    val paceChangeSecondsPerKm: Double,
+)
+
+data class EnduranceReview(
+    val sport: String,
+    val rows: List<EndurancePoint>,
+    val latest: EndurancePoint?,
+    val longest: EndurancePoint?,
+    val fastestHistorical: EndurancePoint?,
+    val fastestRecent: EndurancePoint?,
+    val comparable: EnduranceComparison?,
+)
+
+object EnduranceProgress {
+    const val RECENT_DAYS = 28
+    private const val DAY = 86_400_000L
+    private const val DISTANCE_TOLERANCE = .05
+    private val comparableContexts = setOf("normal", "test")
+
+    /**
+     * Descriptive review of running or loaded walking facts. The latest row is never skipped to
+     * manufacture a current trend: missing distance, duration or carried load keeps the comparison
+     * unavailable. A comparison only joins activities within ±5% of the latest distance and, for
+     * ruck, with the exact same declared load.
+     */
+    fun build(activities: List<Activity>, sport: String, now: Long): EnduranceReview {
+        require(sport in setOf("run", "ruck"))
+        val rows =
+            activities
+                .asSequence()
+                .filter { it.sport == sport && it.at <= now }
+                .sortedWith(compareBy<Activity> { it.at }.thenBy { it.id })
+                .distinctBy { it.id }
+                .map(::point)
+                .toList()
+        val latest = rows.lastOrNull()
+        val complete = rows.filter { it.paceSecondsPerKm != null }
+        val longest =
+            rows.filter { it.distanceM != null }.maxWithOrNull(
+                compareBy<EndurancePoint> { it.distanceM!! }
+                    .thenBy { it.at }
+                    .thenBy { it.activity }
+            )
+        val profile = latest?.takeIf { eligibleProfile(it, sport) }
+        val comparableRows =
+            profile?.let { reference ->
+                complete.filter { comparable(it, reference, sport) }
+            } ?: emptyList()
+        val fastestHistorical = fastest(comparableRows)
+        val recentFrom = now - RECENT_DAYS * DAY
+        val recent = comparableRows.filter { it.at >= recentFrom }
+        val fastestRecent = fastest(recent)
+        val trendRows = recent.takeLast(5)
+        val comparison =
+            trendRows.takeIf { it.size >= 3 && it.last().activity == latest?.activity }?.let {
+                val paces = it.map { point -> point.paceSecondsPerKm!! }
+                EnduranceComparison(
+                    it,
+                    Analytics.median(paces),
+                    paces.last() - paces.first(),
+                )
+            }
+        return EnduranceReview(
+            sport,
+            rows,
+            latest,
+            longest,
+            fastestHistorical,
+            fastestRecent,
+            comparison,
+        )
+    }
+
+    private fun point(activity: Activity): EndurancePoint {
+        val distance = activity.distanceM?.takeIf { it.isFinite() && it > 0 }
+        val duration = activity.duration?.takeIf { it > 0 }
+        val pace =
+            if (distance != null && duration != null)
+                (duration * 1000.0 / distance).takeIf { it.isFinite() && it > 0 }
+            else null
+        return EndurancePoint(
+            activity.id,
+            activity.at,
+            distance,
+            duration,
+            pace,
+            activity.carriedKg?.takeIf { it.isFinite() && it >= 0 },
+            activity.rpe?.takeIf { it.isFinite() && it in 0.0..10.0 },
+            activity.context,
+        )
+    }
+
+    private fun eligibleProfile(point: EndurancePoint, sport: String): Boolean =
+        point.paceSecondsPerKm != null &&
+            point.context in comparableContexts &&
+            (sport != "ruck" || point.carriedKg != null)
+
+    private fun comparable(
+        point: EndurancePoint,
+        reference: EndurancePoint,
+        sport: String,
+    ): Boolean =
+        point.context == reference.context &&
+            abs(point.distanceM!! - reference.distanceM!!) / reference.distanceM <=
+                DISTANCE_TOLERANCE &&
+            (sport != "ruck" || point.carriedKg == reference.carriedKg)
+
+    private fun fastest(points: List<EndurancePoint>) =
+        points.minWithOrNull(
+            compareBy<EndurancePoint> { it.paceSecondsPerKm!! }
+                .thenByDescending { it.at }
+                .thenBy { it.activity }
+        )
+}

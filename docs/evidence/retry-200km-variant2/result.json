@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-09-15T18:50:24.154295+00:00",
+  "origin": "Place de la République, Paris (public test location)",
+  "requested_distance_km": 200.0,
+  "variant": 1,
+  "parameters": {
+    "lonlats": "2.3637,48.8674|2.6953098136875724,49.21359427886239|3.0750599378633297,49.01680189422084|2.9381173528308864,48.712837481918434|2.3637,48.8674",
+    "profile": "fastbike-verylowtraffic",
+    "alternativeidx": "0",
+    "format": "geojson",
+    "profile:allow_steps": "0",
+    "profile:allow_ferries": "0",
+    "profile:allow_motorways": "0",
+    "profile:add_beeline": "0"
+  },
+  "timeout_seconds": 60.0,
+  "status": "failed",
+  "error_type": "HTTPError",
+  "error": "HTTP Error 400: Bad Request",
+  "http_status": 400,
+  "service_message": "operation killed by thread-priority-watchdog after 1 seconds\n",
+  "elapsed_seconds": 50.74
+}

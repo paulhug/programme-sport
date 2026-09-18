@@ -1,0 +1,150 @@
+package com.programmesport
+
+import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlinx.serialization.json.*
+
+/** Explicit bicycle profiles; never substitute IGN pedestrian or car geometry. */
+object BicycleRoutes {
+    fun profile(mode: RunMode) = if (mode == RunMode.ROAD) "fastbike-verylowtraffic" else "trekking"
+
+    fun url(points: List<GeoPoint>, mode: RunMode): String =
+        "https://brouter.de/brouter?" +
+            RouteMath.query(
+                linkedMapOf(
+                    "lonlats" to points.joinToString("|") { "${it.lon},${it.lat}" },
+                    "profile" to profile(mode),
+                    "alternativeidx" to "0",
+                    "format" to "geojson",
+                    "profile:allow_steps" to "0",
+                    "profile:allow_ferries" to "0",
+                    "profile:allow_motorways" to "0",
+                    "profile:add_beeline" to "0",
+                )
+            )
+
+    fun parse(text: String, request: RouteRequest, at: Long): RunningRoute {
+        InputLimits.json(text)
+        require(request.travel == TravelMode.BIKE)
+        fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull
+        val root = Codec.json.parseToJsonElement(text).jsonObject
+        require(root.str("type") == "FeatureCollection") {
+            "Le service vélo n’a pas renvoyé un tracé exploitable"
+        }
+        val features = root["features"]!!.jsonArray
+        require(features.size == 1)
+        val f = features.single().jsonObject
+        val props = f["properties"]!!.jsonObject
+        require(
+            props.str("creator")?.startsWith("BRouter-") == true &&
+                props.str("name")?.startsWith("brouter_${profile(request.mode)}_") == true
+        ) {
+            "Le service n’a pas confirmé le profil vélo demandé"
+        }
+        val geom = f["geometry"]!!.jsonObject
+        require(geom.str("type") == "LineString")
+        val coords = geom["coordinates"]!!.jsonArray
+        require(coords.size in 3..20000)
+        val points = coords.map {
+            val c = it.jsonArray
+            require(c.size in 2..3)
+            GeoPoint(
+                    c[1].jsonPrimitive.double,
+                    c[0].jsonPrimitive.double,
+                    c.getOrNull(2)?.jsonPrimitive?.doubleOrNull?.takeIf { z ->
+                        z.isFinite() && z in -500.0..9000.0
+                    },
+                )
+                .also { p -> require(p.valid()) }
+        }
+        require(points.zipWithNext().all { RouteMath.distance(it.first, it.second) <= 1500 }) {
+            "Tracé vélo discontinu"
+        }
+        val measured = points.zipWithNext().sumOf { RouteMath.distance(it.first, it.second) }
+        val metres = props.str("track-length")?.toDoubleOrNull() ?: error("Distance vélo absente")
+        require(
+            metres.isFinite() &&
+                metres in 100.0..RouteMath.maxCalculatedDistanceM(request.travel) &&
+                abs(measured - metres) / metres <= .15
+        ) {
+            "Distance vélo incohérente avec le tracé"
+        }
+        require(
+            RouteMath.distance(points.first(), request.origin) <= 100 &&
+                RouteMath.distance(points.last(), request.origin) <= 100 &&
+                RouteMath.distance(points.first(), points.last()) <= 30
+        ) {
+            "Le tracé vélo ne revient pas au départ demandé"
+        }
+        val messages = props["messages"]?.jsonArray ?: error("Informations de réseau vélo absentes")
+        require(messages.size > 1)
+        val headings = messages.first().jsonArray.map { it.jsonPrimitive.content }
+        val tagsIndex = headings.indexOf("WayTags")
+        require(tagsIndex >= 0)
+        messages.drop(1).forEach { row ->
+            val tags =
+                row.jsonArray
+                    .getOrNull(tagsIndex)
+                    ?.jsonPrimitive
+                    ?.content
+                    .orEmpty()
+                    .split(' ')
+                    .mapNotNull {
+                        val parts = it.split('=', limit = 2)
+                        if (parts.size == 2) parts[0] to parts[1] else null
+                    }
+                    .toMap()
+            // A mode-specific permission overrides the general access key in OSM.
+            // Explicit bicycle prohibitions still reject the entire candidate.
+            val bicycleAllowed =
+                tags["bicycle"] in setOf("yes", "designated", "official", "permissive")
+            require(
+                tags["highway"] !in setOf("motorway", "motorway_link", "steps") &&
+                    tags["route"] != "ferry" &&
+                    tags["bicycle"] !in setOf("no", "private", "dismount", "use_sidepath") &&
+                    (bicycleAllowed ||
+                        (tags["vehicle"] !in setOf("private", "no") &&
+                            tags["access"] !in setOf("private", "no")))
+            ) {
+                "Un tronçon n’est pas compatible avec ce parcours vélo ; essayez une autre boucle"
+            }
+        }
+        val target = if (request.venue == null) RouteMath.target(request) else null
+        val elevation =
+            if (points.all { it.elevation != null }) RouteMath.sampled(points) else emptyList()
+        return RunningRoute(
+                id = UUID.randomUUID().toString(),
+                name = "Boucle vélo",
+                origin = request.origin,
+                points = points,
+                distanceM = metres,
+                requestedDistanceM = target,
+                durationEstimateSeconds =
+                    RouteMath.pace(request)?.let { (metres / 1000 * it).roundToInt() },
+                ascentM = RouteMath.ascent(points),
+                mode = request.mode,
+                travel = TravelMode.BIKE,
+                computedAt = at,
+                source = "BRouter · © contributeurs OpenStreetMap (ODbL)",
+                sourceVersion = props.str("creator"),
+                elevationProfile = elevation,
+                notes =
+                    buildList {
+                        add(
+                            "Profil vélo ${if (request.mode == RunMode.ROAD) "route à trafic réduit" else "balade / chemins roulants"}. Vérifier la signalisation et le revêtement sur place ; des portions restent partagées avec les véhicules."
+                        )
+                        if (target != null && abs(target - metres) / target > .10)
+                            add("La distance souhaitée n’a pas été atteinte à 10 % près.")
+                        val offset = RouteMath.distance(points.first(), request.origin)
+                        if (offset > 10)
+                            add("Départ recalé de ${offset.roundToInt()} m sur le réseau vélo.")
+                        if (request.mode == RunMode.TRAIL)
+                            add(
+                                "Chemins roulants : ce profil n’évalue pas la difficulté technique d’un sentier VTT."
+                            )
+                    },
+            )
+            .also { require(RouteMath.valid(it)) }
+    }
+}

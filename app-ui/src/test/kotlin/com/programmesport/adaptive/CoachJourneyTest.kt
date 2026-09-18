@@ -1,0 +1,127 @@
+package com.programmesport.adaptive
+
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.*
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CoachJourneyTest {
+    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
+    private fun settled(test:()->Boolean) { compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm().busy.value && test() } }
+    private fun click(text:String) {
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() }
+        compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+    }
+    private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
+    private fun view(label:String) {
+        compose.onNodeWithTag("choice-Vue du Coach").performScrollTo().performClick()
+        compose.onAllNodesWithText(label).onLast().performClick()
+    }
+    private fun capture(name:String) {
+        val f=File("build/screenshots/028-$name-api${android.os.Build.VERSION.SDK_INT}.png");f.parentFile!!.mkdirs()
+        val d=org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf{it.isShowing}
+        val b=if(d==null) compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap() else compose.runOnIdle { val v=d.window!!.decorView;Bitmap.createBitmap(v.width,v.height,Bitmap.Config.ARGB_8888).also{v.draw(android.graphics.Canvas(it))} }
+        f.outputStream().use{b.compress(Bitmap.CompressFormat.PNG,100,it)}
+    }
+    private fun setup() {
+        val vm=vm();val now=System.currentTimeMillis()
+        runBlocking {
+            vm.repo.reset()
+            vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390)))
+            vm.repo.put("goal","run",Codec.json.encodeToString(Goal("run","Mon 5 km","run","run_5k_seconds",1080.0,"s",1.5,now+90*86400000L,GoalStatus.ACTIVE,now,now)))
+        }
+        settled {vm.state.value.goals.size==1}
+        compose.onNodeWithTag("shortcut-coach").performScrollTo().performClick()
+    }
+    @Test fun GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities() {
+        setup()
+        val vm=vm()
+        compose.onNodeWithText("Prochains entraînements").assertExists()
+        val first=Coach.build(vm.pack,vm.state.value.input(vm.pack),vm.state.value.tests,System.currentTimeMillis()).sessions.first().plan
+        assertEquals(5,Coach.build(vm.pack,vm.state.value.input(vm.pack),vm.state.value.tests,System.currentTimeMillis()).sessions.size)
+        compose.onAllNodesWithText("Pourquoi cette séance ?").onFirst().performScrollTo().performClick()
+        capture("trajectoire")
+        click("Pas aujourd’hui")
+        settled {vm.state.value.decisions.any {it.deferredPlan==first.id}}
+        compose.activityRule.scenario.recreate()
+        settled {vm().state.value.goals.isNotEmpty()}
+        assertFalse(Coach.build(vm().pack,vm().state.value.input(vm().pack),emptyList(),System.currentTimeMillis()).candidates.any {it.id==first.id})
+        click("Voir la séance complète")
+        click("Commencer cette séance")
+        settled {vm().state.value.live!=null}
+        compose.onNodeWithText("Séance en cours").assertExists()
+        assertTrue(vm().state.value.activities.isEmpty());assertTrue(vm().state.value.tests.isEmpty())
+    }
+    @Test fun ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated() {
+        setup();var vm=vm()
+        view("Tous mes objectifs")
+        click("Objectif force ou capacité physique")
+        field("Nom de l’objectif","Mes tractions strictes")
+        field("Cible · répétitions · facultatif","15")
+        field("Échéance facultative","01/04/2027")
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText("01/04/2027").assertExists()
+        capture("objectif-exercice")
+        click("Enregistrer l’objectif")
+        vm=vm();settled {vm.state.value.goals.size==2}
+        val goal=vm.state.value.goals.first {it.name=="Mes tractions strictes"}
+        assertEquals("pullup",goal.exerciseTarget!!.exercise);assertEquals(15.0,goal.target!!,0.0)
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("choice-Priorité de Mes tractions strictes").performScrollTo().performClick()
+        capture("priority-menu")
+        compose.onNode(hasText("HAUTE") and hasAnyAncestor(isPopup())).performClick()
+        settled {vm.state.value.goals.first {it.id==goal.id}.priority==1.5}
+        click("Mettre en pause : Mes tractions strictes")
+        settled {vm.state.value.goals.first {it.id==goal.id}.status==GoalStatus.PAUSED}
+        click("Réactiver : Mes tractions strictes")
+        settled {vm.state.value.goals.first {it.id==goal.id}.status==GoalStatus.ACTIVE}
+        view("Analyse et progression")
+        compose.onAllNodesWithText("Données insuffisantes pour une projection fiable.").onFirst().performScrollTo().assertExists()
+        capture("analyse-sans-faux-resultat")
+        val before=vm.state.value.goals.sortedBy {it.id}
+        runBlocking {
+            val backup=vm.repo.backup()
+            vm.repo.reset()
+            vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+        }
+        settled {vm.state.value.goals.size==2}
+        assertEquals(before,vm.state.value.goals.sortedBy {it.id})
+        assertTrue(vm.state.value.activities.isEmpty())
+    }
+    @Test fun RecordedProgressShowsDatesProvenanceAndConditionalScenarios() {
+        setup();val vm=vm();val now=System.currentTimeMillis();val day=86400000L
+        runBlocking {
+            vm.repo.put("goal","weight",Codec.json.encodeToString(Goal("weight","Mon poids suivi","aerobic","weight",72.0,"kg",1.0,now+90*day,GoalStatus.ACTIVE,now-49*day,now,lowerIsBetter=true)))
+            for(n in 0..7) {
+                val at=now-(7-n)*7*day
+                val o=Observation("weight-$n","weight",81.0-n,"kg",at,"UTC",Source(Origin.MANUAL,"Balance déclarée",at=at))
+                vm.repo.put("observation",o.id,Codec.json.encodeToString(o),at)
+            }
+        }
+        settled {vm.state.value.observations.size==8}
+        view("Analyse et progression")
+        compose.onNodeWithText("Mon poids suivi").performScrollTo().assertExists()
+        compose.onNodeWithText("Évolution favorable observée").performScrollTo().assertExists()
+        compose.onNode(hasText("Scénarios conditionnels : favorable",substring=true)).performScrollTo().assertExists()
+        capture("analyse-observee")
+        assertTrue(vm.state.value.activities.isEmpty());assertTrue(vm.state.value.tests.isEmpty())
+        assertEquals(GoalStatus.ACTIVE,vm.state.value.goals.first {it.id=="weight"}.status)
+    }
+
+}

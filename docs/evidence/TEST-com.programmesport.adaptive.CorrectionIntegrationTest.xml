@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CorrectionIntegrationTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-09-17T20:31:00.204Z" hostname="localhost" time="0.26">
+  <properties/>
+  <testcase name="sameDateRecordsKeepTheirOrderAcrossRestoreAndPagination" classname="com.programmesport.adaptive.CorrectionIntegrationTest" time="0.049"/>
+  <testcase name="editingAClosedSessionRevisesItsActivityAndRestoresWithBothRawVersions" classname="com.programmesport.adaptive.CorrectionIntegrationTest" time="0.051"/>
+  <testcase name="gpxAndroidParserRoundTripsWithoutConnectingSegmentsAndPersistsAsRouteOnly" classname="com.programmesport.adaptive.CorrectionIntegrationTest" time="0.041"/>
+  <testcase name="resettingAnotherClosedSessionCannotCreateTwoLiveSessions" classname="com.programmesport.adaptive.CorrectionIntegrationTest" time="0.039"/>
+  <testcase name="completedResetRemovesItsActivityAtomicallyAndBackupKeepsTheCorrection" classname="com.programmesport.adaptive.CorrectionIntegrationTest" time="0.069"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

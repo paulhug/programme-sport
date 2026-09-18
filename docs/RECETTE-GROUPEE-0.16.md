@@ -1,0 +1,20 @@
+# Parcours à vérifier ensemble lors de la prochaine grande bêta
+
+Aucun nouveau test sur téléphone n’est demandé maintenant. Cette liste sera jointe à une livraison regroupée, après vérification automatique du code.
+
+| Parcours | Manipulation | Résultat attendu |
+| --- | --- | --- |
+| Machine | Exercices → Matériel → une poulie ; saisir minimum 10, maximum 70 | Deux champs suffisent ; pas de liste interminable |
+| Charge exacte | Choisir ce mouvement en prise de repères ou dans une adaptation ; saisir 52,5 kg et une charge d’échauffement plus facile | Les deux charges sont indépendantes, conservées et clairement nommées |
+| Tare inconnue | Ouvrir un appareil à masse ajoutée, puis saisir ses bornes et sa charge précise | Les kilos restent indiqués comme ajoutés ; aucun total n’est inventé |
+| Bornes | Essayer 9 kg puis 71 kg dans cet exemple | Le contrôle refuse la prescription hors limites ; aucune donnée déjà effectuée n’est changée |
+| Anciennes données | Ouvrir une ancienne fiche puis fermer sans enregistrer | L’ancienne liste et l’historique restent inchangés |
+| Suggestion et préparation | Ajouter un mouvement contrôlé à dose facile, modifier une valeur suggérée, choisir son échauffement, lire l’aperçu puis appliquer | L’offre reste modifiable ; la préparation précède le travail sans crédit de travail |
+| Correction d’adaptation | Annuler immédiatement ; puis refaire, retirer ou remplacer le mouvement | Retour cohérent au guidage ; repos et réalisé conservés ; pas de préparation abandonnée qui réapparaît |
+| Verrou | Profil → activer le verrou puis ouvrir une autre application et revenir | Vérification native du téléphone, écrans sportifs masqués jusqu’au succès |
+| Saisie en cours | Renseigner une série sans la valider, quitter puis revenir et déverrouiller | Saisie et position retrouvées ; aucune série validée par le verrou |
+| Refus du verrou | Annuler la vérification, échouer avec une empreinte, puis utiliser le code système | Aucun accès après refus ; le code correct permet le retour |
+| Redémarrage | Fermer complètement puis rouvrir avec le verrou actif | Nouvelle vérification ; minuteurs et journal toujours présents |
+| Désactivation | Désactiver le verrou depuis Profil | Nouvelle vérification requise ; comportement sans verrou ensuite |
+
+La biométrie et le repli sur code système devront être essayés sur le Galaxy ; les tests automatisés ne remplacent pas cet essai matériel. Ne pas désactiver Play Protect pour réaliser cette recette.

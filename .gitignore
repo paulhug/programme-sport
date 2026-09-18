@@ -1,0 +1,64 @@
+# Android, Kotlin, Gradle: outputs and local caches
+.gradle/
+.kotlin/
+**/build/
+.idea/
+*.iml
+.cxx/
+.externalNativeBuild/
+captures/
+local.properties
+gradle.properties.local
+*.hprof
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Credentials and private signing material (examples contain no values)
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+signing.properties
+keystore.properties
+credentials*.json
+secrets.*
+google-services.json
+service-account*.json
+private/
+secrets/
+*.psbackup
+*.db
+*.db-*
+*.sqlite*
+
+# Release binaries belong in GitHub Releases, never Git history
+*.apk
+*.aab
+*.apks
+*.zip
+*.tar
+*.tar.gz
+*.bundle
+deliverables/
+artefacts/
+
+# Original personal attachments and obsolete machine-specific helpers
+docs/handoff-support/
+# Raw/rendered historical diagnostics stay in the preserved checkpoints
+docs/evidence/**/*.png
+docs/evidence/**/*.jpeg
+docs/evidence/**/*.jpg
+docs/evidence/**/*.log
+docs/evidence/**/*.bin
+docs/evidence/**/*.patch
+docs/evidence/**/*.diff
+docs/evidence/**/*logcat*.txt
+docs/evidence/**/*.env
+docs/evidence/**/*.ini

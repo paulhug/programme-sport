@@ -1,0 +1,4265 @@
+{
+  "checked_at": "2026-09-17T19:14:16.291788+00:00",
+  "status": "completed",
+  "scope": "All pinned Maven components in verification metadata, including build/test tools; OSV only",
+  "coordinates": 501,
+  "queries": [
+    {
+      "package": {
+        "name": "androidx.activity:activity",
+        "ecosystem": "Maven"
+      },
+      "version": "1.13.0"
+    },
+    {
+      "package": {
+        "name": "androidx.activity:activity",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.0"
+    },
+    {
+      "package": {
+        "name": "androidx.activity:activity-compose",
+        "ecosystem": "Maven"
+      },
+      "version": "1.13.0"
+    },
+    {
+      "package": {
+        "name": "androidx.activity:activity-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.13.0"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.0"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.1"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation-experimental",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation-experimental",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.1"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation-experimental",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.0"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "androidx.annotation:annotation-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.1"
+    },
+    {
+      "package": {
+        "name": "androidx.arch.core:core-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.1"
+    },
+    {
+      "package": {
+        "name": "androidx.arch.core:core-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.arch.core:core-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.2.0"
+    },
+    {
+      "package": {
+        "name": "androidx.arch.core:core-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.arch.core:core-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.2.0"
+    },
+    {
+      "package": {
+        "name": "androidx.autofill:autofill",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.collection:collection",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.collection:collection",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.5"
+    },
+    {
+      "package": {
+        "name": "androidx.collection:collection",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.collection:collection-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.collection:collection-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.compose:compose-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "2026.09.00"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.animation:animation",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.animation:animation-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.animation:animation-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.animation:animation-core-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.foundation:foundation",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.foundation:foundation-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.foundation:foundation-layout",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.foundation:foundation-layout-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.material:material-ripple",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.material:material-ripple-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.material3:material3",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.material3:material3-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.runtime:runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.runtime:runtime-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.runtime:runtime-annotation",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.runtime:runtime-annotation-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.runtime:runtime-retain",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.runtime:runtime-retain-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.runtime:runtime-saveable",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.runtime:runtime-saveable-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-geometry",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-geometry-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-graphics",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-graphics-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-test",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-test-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-test-junit4",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-test-junit4-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-test-manifest",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-text",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-text-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-unit",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-unit-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-util",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.compose.ui:ui-util-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.1"
+    },
+    {
+      "package": {
+        "name": "androidx.concurrent:concurrent-futures",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.concurrent:concurrent-futures",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.concurrent:concurrent-futures",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.0"
+    },
+    {
+      "package": {
+        "name": "androidx.concurrent:concurrent-futures-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.concurrent:concurrent-futures-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.0"
+    },
+    {
+      "package": {
+        "name": "androidx.core:core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.core:core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.0"
+    },
+    {
+      "package": {
+        "name": "androidx.core:core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.18.0"
+    },
+    {
+      "package": {
+        "name": "androidx.core:core-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.0"
+    },
+    {
+      "package": {
+        "name": "androidx.core:core-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.18.0"
+    },
+    {
+      "package": {
+        "name": "androidx.core:core-viewtree",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.customview:customview-poolingcontainer",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.databinding:databinding-common",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.databinding:databinding-compiler-common",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.emoji2:emoji2",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.0"
+    },
+    {
+      "package": {
+        "name": "androidx.emoji2:emoji2",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.emoji2:emoji2",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.graphics:graphics-path",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.1"
+    },
+    {
+      "package": {
+        "name": "androidx.health.connect:connect-client",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.health.connect:connect-client-external-protobuf",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.health.connect:connect-client-proto",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.interpolator:interpolator",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.1"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.1"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.9.4"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common-java8",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-common-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "2.9.4"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-livedata",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-livedata",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-livedata-core",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-livedata-core",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-livedata-core",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-livedata-core-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-process",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.1"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.1"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.9.4"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.9.4"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime-compose",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime-compose-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-runtime-ktx-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-service",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-service",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel",
+        "ecosystem": "Maven"
+      },
+      "version": "2.9.4"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.9.4"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-compose",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-compose-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-savedstate",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-savedstate",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-savedstate",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.1"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-savedstate",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "androidx.lifecycle:lifecycle-viewmodel-savedstate-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "androidx.navigationevent:navigationevent",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.navigationevent:navigationevent-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.navigationevent:navigationevent-compose",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.navigationevent:navigationevent-compose-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.profileinstaller:profileinstaller",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-common-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-compiler",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-compiler-processing",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-external-antlr",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-migration",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-migration-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.7.0"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-runtime-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-testing",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.room:room-testing-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8.5"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.1"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.1"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-compose",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-compose",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.2"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-compose",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-compose-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.2"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-compose-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.1"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.2"
+    },
+    {
+      "package": {
+        "name": "androidx.savedstate:savedstate-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.0"
+    },
+    {
+      "package": {
+        "name": "androidx.sqlite:sqlite",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "androidx.sqlite:sqlite-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "androidx.sqlite:sqlite-framework",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "androidx.sqlite:sqlite-framework-android",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "androidx.startup:startup-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.1"
+    },
+    {
+      "package": {
+        "name": "androidx.test:annotation",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.1"
+    },
+    {
+      "package": {
+        "name": "androidx.test:core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.0"
+    },
+    {
+      "package": {
+        "name": "androidx.test:monitor",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.0"
+    },
+    {
+      "package": {
+        "name": "androidx.test:runner",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.test:runner",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.0"
+    },
+    {
+      "package": {
+        "name": "androidx.test.espresso:espresso-core",
+        "ecosystem": "Maven"
+      },
+      "version": "3.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.test.espresso:espresso-idling-resource",
+        "ecosystem": "Maven"
+      },
+      "version": "3.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.test.espresso:espresso-idling-resource",
+        "ecosystem": "Maven"
+      },
+      "version": "3.7.0"
+    },
+    {
+      "package": {
+        "name": "androidx.test.ext:junit",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.5"
+    },
+    {
+      "package": {
+        "name": "androidx.test.ext:junit",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.0"
+    },
+    {
+      "package": {
+        "name": "androidx.test.services:storage",
+        "ecosystem": "Maven"
+      },
+      "version": "1.4.2"
+    },
+    {
+      "package": {
+        "name": "androidx.test.services:storage",
+        "ecosystem": "Maven"
+      },
+      "version": "1.6.0"
+    },
+    {
+      "package": {
+        "name": "androidx.tracing:tracing",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "androidx.tracing:tracing",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.tracing:tracing",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.0"
+    },
+    {
+      "package": {
+        "name": "androidx.tracing:tracing-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.0"
+    },
+    {
+      "package": {
+        "name": "androidx.versionedparcelable:versionedparcelable",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.0"
+    },
+    {
+      "package": {
+        "name": "androidx.versionedparcelable:versionedparcelable",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1.1"
+    },
+    {
+      "package": {
+        "name": "androidx.window:window",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.window:window-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.window:window-core-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.0"
+    },
+    {
+      "package": {
+        "name": "androidx.work:work-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.2"
+    },
+    {
+      "package": {
+        "name": "androidx.work:work-runtime-ktx",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.2"
+    },
+    {
+      "package": {
+        "name": "androidx.work:work-testing",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.2"
+    },
+    {
+      "package": {
+        "name": "com.almworks.sqlite4java:sqlite4java",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.392"
+    },
+    {
+      "package": {
+        "name": "com.android:signflinger",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android:zipflinger",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.application:com.android.application.gradle.plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.databinding:baseLibrary",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.library:com.android.library.gradle.plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools:annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools:common",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools:dvlib",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools:play-sdk-proto",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools:repository",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools:sdk-common",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools:sdklib",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.analytics-library:crash",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.analytics-library:protos",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.analytics-library:shared",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.analytics-library:tracker",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.androidtest:android-test-engine",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.1"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.androidtest:android-test-engine-result-listener",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.1"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.androidtest:test-result-event-proto",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.1"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.androidtest:test-result-proto",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.1"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:aapt2",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0-15978811"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:aapt2-proto",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0-15978811"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:aaptcompiler",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:apksig",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:apkzlib",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:builder",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:builder-model",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:builder-test-api",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:bundletool",
+        "ecosystem": "Maven"
+      },
+      "version": "1.18.3"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:gradle",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:gradle-api",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:gradle-common-api",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:gradle-settings-api",
+        "ecosystem": "Maven"
+      },
+      "version": "9.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build:manifest-merger",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build.jetifier:jetifier-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0-beta10"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.build.jetifier:jetifier-processor",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0-beta10"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.ddms:ddmlib",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.external.com-intellij:intellij-core",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.external.com-intellij:kotlin-compiler",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.external.org-jetbrains:uast",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.layoutlib:layoutlib-api",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.lint:lint",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.lint:lint-api",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.lint:lint-checks",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.lint:lint-gradle",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.lint:lint-model",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.lint:lint-typedef-remover",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.utp:gradle-work-action",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.android.tools.utp:gradle-work-action-api",
+        "ecosystem": "Maven"
+      },
+      "version": "32.4.0"
+    },
+    {
+      "package": {
+        "name": "com.google.auto:auto-common",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.1"
+    },
+    {
+      "package": {
+        "name": "com.google.auto:auto-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "6"
+    },
+    {
+      "package": {
+        "name": "com.google.auto:auto-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "7"
+    },
+    {
+      "package": {
+        "name": "com.google.auto.value:auto-value-annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "1.11.1"
+    },
+    {
+      "package": {
+        "name": "com.google.auto.value:auto-value-annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "1.6.2"
+    },
+    {
+      "package": {
+        "name": "com.google.auto.value:auto-value-annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "1.6.3"
+    },
+    {
+      "package": {
+        "name": "com.google.auto.value:auto-value-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "1.11.1"
+    },
+    {
+      "package": {
+        "name": "com.google.auto.value:auto-value-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "1.6.2"
+    },
+    {
+      "package": {
+        "name": "com.google.auto.value:auto-value-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "1.6.3"
+    },
+    {
+      "package": {
+        "name": "com.google.code.findbugs:jsr305",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.2"
+    },
+    {
+      "package": {
+        "name": "com.google.code.findbugs:jsr305",
+        "ecosystem": "Maven"
+      },
+      "version": "3.0.2"
+    },
+    {
+      "package": {
+        "name": "com.google.code.gson:gson",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "com.google.code.gson:gson-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.11.0"
+    },
+    {
+      "package": {
+        "name": "com.google.crypto.tink:tink",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.0"
+    },
+    {
+      "package": {
+        "name": "com.google.dagger:dagger",
+        "ecosystem": "Maven"
+      },
+      "version": "2.28.3"
+    },
+    {
+      "package": {
+        "name": "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.12"
+    },
+    {
+      "package": {
+        "name": "com.google.devtools.ksp:symbol-processing-aa-embeddable",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.12"
+    },
+    {
+      "package": {
+        "name": "com.google.devtools.ksp:symbol-processing-api",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.10-1.0.24"
+    },
+    {
+      "package": {
+        "name": "com.google.devtools.ksp:symbol-processing-api",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.12"
+    },
+    {
+      "package": {
+        "name": "com.google.devtools.ksp:symbol-processing-common-deps",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.12"
+    },
+    {
+      "package": {
+        "name": "com.google.devtools.ksp:symbol-processing-gradle-plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.12"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "2.18.0"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "2.26.1"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "2.27.0"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.1"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "2.36.0"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "2.50.0"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.18.0"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.26.1"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.27.0"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.1"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.36.0"
+    },
+    {
+      "package": {
+        "name": "com.google.errorprone:error_prone_parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.50.0"
+    },
+    {
+      "package": {
+        "name": "com.google.flatbuffers:flatbuffers-java",
+        "ecosystem": "Maven"
+      },
+      "version": "1.12.0"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:failureaccess",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.2"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:failureaccess",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.3"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:guava",
+        "ecosystem": "Maven"
+      },
+      "version": "33.2.1-jre"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:guava",
+        "ecosystem": "Maven"
+      },
+      "version": "33.4.0-jre"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:guava",
+        "ecosystem": "Maven"
+      },
+      "version": "33.7.1-android"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:guava-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "26.0-android"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:guava-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "33.2.1-jre"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:guava-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "33.4.0-android"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:guava-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "33.4.0-jre"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:guava-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "33.7.1-android"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:listenablefuture",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0"
+    },
+    {
+      "package": {
+        "name": "com.google.guava:listenablefuture",
+        "ecosystem": "Maven"
+      },
+      "version": "9999.0-empty-to-avoid-conflict-with-guava"
+    },
+    {
+      "package": {
+        "name": "com.google.j2objc:j2objc-annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "2.8"
+    },
+    {
+      "package": {
+        "name": "com.google.j2objc:j2objc-annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "3.0.0"
+    },
+    {
+      "package": {
+        "name": "com.google.j2objc:j2objc-annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "3.1"
+    },
+    {
+      "package": {
+        "name": "com.google.jimfs:jimfs",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1"
+    },
+    {
+      "package": {
+        "name": "com.google.jimfs:jimfs-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "1.1"
+    },
+    {
+      "package": {
+        "name": "com.google.protobuf:protobuf-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "3.25.5"
+    },
+    {
+      "package": {
+        "name": "com.google.protobuf:protobuf-java",
+        "ecosystem": "Maven"
+      },
+      "version": "3.25.5"
+    },
+    {
+      "package": {
+        "name": "com.google.protobuf:protobuf-java-util",
+        "ecosystem": "Maven"
+      },
+      "version": "3.25.5"
+    },
+    {
+      "package": {
+        "name": "com.google.protobuf:protobuf-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "3.25.5"
+    },
+    {
+      "package": {
+        "name": "com.google.testparameterinjector:test-parameter-injector",
+        "ecosystem": "Maven"
+      },
+      "version": "1.22"
+    },
+    {
+      "package": {
+        "name": "com.google.testparameterinjector:test-parameter-injector-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "1.22"
+    },
+    {
+      "package": {
+        "name": "com.googlecode.juniversalchardet:juniversalchardet",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.3"
+    },
+    {
+      "package": {
+        "name": "com.ibm.icu:icu4j",
+        "ecosystem": "Maven"
+      },
+      "version": "78.3"
+    },
+    {
+      "package": {
+        "name": "com.intellij:annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "12.0"
+    },
+    {
+      "package": {
+        "name": "com.squareup:javapoet",
+        "ecosystem": "Maven"
+      },
+      "version": "1.13.0"
+    },
+    {
+      "package": {
+        "name": "com.squareup:javawriter",
+        "ecosystem": "Maven"
+      },
+      "version": "2.1.1"
+    },
+    {
+      "package": {
+        "name": "com.squareup:javawriter",
+        "ecosystem": "Maven"
+      },
+      "version": "2.5.0"
+    },
+    {
+      "package": {
+        "name": "com.squareup:kotlinpoet",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "package": {
+        "name": "com.squareup:kotlinpoet-javapoet",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "package": {
+        "name": "com.squareup:kotlinpoet-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "package": {
+        "name": "com.sun.activation:all",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.1"
+    },
+    {
+      "package": {
+        "name": "com.sun.istack:istack-commons",
+        "ecosystem": "Maven"
+      },
+      "version": "3.0.8"
+    },
+    {
+      "package": {
+        "name": "com.sun.istack:istack-commons-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "3.0.8"
+    },
+    {
+      "package": {
+        "name": "com.sun.xml.bind:jaxb-bom-ext",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "com.sun.xml.bind.mvn:jaxb-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "com.sun.xml.bind.mvn:jaxb-runtime-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "com.sun.xml.bind.mvn:jaxb-txw-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "com.sun.xml.fastinfoset:FastInfoset",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.16"
+    },
+    {
+      "package": {
+        "name": "com.sun.xml.fastinfoset:fastinfoset-project",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.16"
+    },
+    {
+      "package": {
+        "name": "commons-codec:commons-codec",
+        "ecosystem": "Maven"
+      },
+      "version": "1.15"
+    },
+    {
+      "package": {
+        "name": "commons-codec:commons-codec",
+        "ecosystem": "Maven"
+      },
+      "version": "1.17.1"
+    },
+    {
+      "package": {
+        "name": "commons-io:commons-io",
+        "ecosystem": "Maven"
+      },
+      "version": "2.16.1"
+    },
+    {
+      "package": {
+        "name": "commons-logging:commons-logging",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2"
+    },
+    {
+      "package": {
+        "name": "io.github.java-diff-utils:java-diff-utils",
+        "ecosystem": "Maven"
+      },
+      "version": "4.12"
+    },
+    {
+      "package": {
+        "name": "io.github.java-diff-utils:java-diff-utils-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "4.12"
+    },
+    {
+      "package": {
+        "name": "jakarta.activation:jakarta.activation-api",
+        "ecosystem": "Maven"
+      },
+      "version": "1.2.1"
+    },
+    {
+      "package": {
+        "name": "jakarta.xml.bind:jakarta.xml.bind-api",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "jakarta.xml.bind:jakarta.xml.bind-api-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "javax.annotation:javax.annotation-api",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.2"
+    },
+    {
+      "package": {
+        "name": "javax.inject:javax.inject",
+        "ecosystem": "Maven"
+      },
+      "version": "1"
+    },
+    {
+      "package": {
+        "name": "junit:junit",
+        "ecosystem": "Maven"
+      },
+      "version": "4.13.2"
+    },
+    {
+      "package": {
+        "name": "net.java:jvnet-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "3"
+    },
+    {
+      "package": {
+        "name": "net.java.dev.jna:jna",
+        "ecosystem": "Maven"
+      },
+      "version": "5.6.0"
+    },
+    {
+      "package": {
+        "name": "net.java.dev.jna:jna-platform",
+        "ecosystem": "Maven"
+      },
+      "version": "5.6.0"
+    },
+    {
+      "package": {
+        "name": "net.sf.jopt-simple:jopt-simple",
+        "ecosystem": "Maven"
+      },
+      "version": "4.9"
+    },
+    {
+      "package": {
+        "name": "net.sf.kxml:kxml2",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.0"
+    },
+    {
+      "package": {
+        "name": "net.zetetic:sqlcipher-android",
+        "ecosystem": "Maven"
+      },
+      "version": "4.19.0"
+    },
+    {
+      "package": {
+        "name": "org.apache:apache",
+        "ecosystem": "Maven"
+      },
+      "version": "13"
+    },
+    {
+      "package": {
+        "name": "org.apache:apache",
+        "ecosystem": "Maven"
+      },
+      "version": "18"
+    },
+    {
+      "package": {
+        "name": "org.apache:apache",
+        "ecosystem": "Maven"
+      },
+      "version": "21"
+    },
+    {
+      "package": {
+        "name": "org.apache:apache",
+        "ecosystem": "Maven"
+      },
+      "version": "23"
+    },
+    {
+      "package": {
+        "name": "org.apache:apache",
+        "ecosystem": "Maven"
+      },
+      "version": "31"
+    },
+    {
+      "package": {
+        "name": "org.apache:apache",
+        "ecosystem": "Maven"
+      },
+      "version": "32"
+    },
+    {
+      "package": {
+        "name": "org.apache:apache",
+        "ecosystem": "Maven"
+      },
+      "version": "33"
+    },
+    {
+      "package": {
+        "name": "org.apache.commons:commons-compress",
+        "ecosystem": "Maven"
+      },
+      "version": "1.27.1"
+    },
+    {
+      "package": {
+        "name": "org.apache.commons:commons-lang3",
+        "ecosystem": "Maven"
+      },
+      "version": "3.16.0"
+    },
+    {
+      "package": {
+        "name": "org.apache.commons:commons-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "34"
+    },
+    {
+      "package": {
+        "name": "org.apache.commons:commons-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "52"
+    },
+    {
+      "package": {
+        "name": "org.apache.commons:commons-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "69"
+    },
+    {
+      "package": {
+        "name": "org.apache.commons:commons-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "71"
+    },
+    {
+      "package": {
+        "name": "org.apache.commons:commons-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "72"
+    },
+    {
+      "package": {
+        "name": "org.apache.groovy:groovy",
+        "ecosystem": "Maven"
+      },
+      "version": "4.0.29"
+    },
+    {
+      "package": {
+        "name": "org.apache.groovy:groovy-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "4.0.29"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpclient",
+        "ecosystem": "Maven"
+      },
+      "version": "4.5.14"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpclient",
+        "ecosystem": "Maven"
+      },
+      "version": "4.5.6"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpcomponents-client",
+        "ecosystem": "Maven"
+      },
+      "version": "4.5.14"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpcomponents-client",
+        "ecosystem": "Maven"
+      },
+      "version": "4.5.6"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpcomponents-core",
+        "ecosystem": "Maven"
+      },
+      "version": "4.4.16"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpcomponents-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "10"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpcomponents-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "11"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpcore",
+        "ecosystem": "Maven"
+      },
+      "version": "4.4.16"
+    },
+    {
+      "package": {
+        "name": "org.apache.httpcomponents:httpmime",
+        "ecosystem": "Maven"
+      },
+      "version": "4.5.6"
+    },
+    {
+      "package": {
+        "name": "org.bitbucket.b_c:jose4j",
+        "ecosystem": "Maven"
+      },
+      "version": "0.9.5"
+    },
+    {
+      "package": {
+        "name": "org.bouncycastle:bc-jdk18on-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.85"
+    },
+    {
+      "package": {
+        "name": "org.bouncycastle:bcpkix-jdk18on",
+        "ecosystem": "Maven"
+      },
+      "version": "1.80.2"
+    },
+    {
+      "package": {
+        "name": "org.bouncycastle:bcprov-jdk18on",
+        "ecosystem": "Maven"
+      },
+      "version": "1.80.2"
+    },
+    {
+      "package": {
+        "name": "org.bouncycastle:bcprov-jdk18on",
+        "ecosystem": "Maven"
+      },
+      "version": "1.85"
+    },
+    {
+      "package": {
+        "name": "org.bouncycastle:bcutil-jdk18on",
+        "ecosystem": "Maven"
+      },
+      "version": "1.80.2"
+    },
+    {
+      "package": {
+        "name": "org.checkerframework:checker-qual",
+        "ecosystem": "Maven"
+      },
+      "version": "2.5.8"
+    },
+    {
+      "package": {
+        "name": "org.checkerframework:checker-qual",
+        "ecosystem": "Maven"
+      },
+      "version": "3.42.0"
+    },
+    {
+      "package": {
+        "name": "org.checkerframework:checker-qual",
+        "ecosystem": "Maven"
+      },
+      "version": "3.43.0"
+    },
+    {
+      "package": {
+        "name": "org.conscrypt:conscrypt-openjdk-uber",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6.2"
+    },
+    {
+      "package": {
+        "name": "org.eclipse.ee4j:project",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.2"
+    },
+    {
+      "package": {
+        "name": "org.eclipse.ee4j:project",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.5"
+    },
+    {
+      "package": {
+        "name": "org.glassfish.jaxb:jaxb-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "org.glassfish.jaxb:jaxb-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "org.glassfish.jaxb:txw2",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.2"
+    },
+    {
+      "package": {
+        "name": "org.hamcrest:hamcrest-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3"
+    },
+    {
+      "package": {
+        "name": "org.hamcrest:hamcrest-integration",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3"
+    },
+    {
+      "package": {
+        "name": "org.hamcrest:hamcrest-library",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3"
+    },
+    {
+      "package": {
+        "name": "org.hamcrest:hamcrest-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3"
+    },
+    {
+      "package": {
+        "name": "org.jdom:jdom2",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.6"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains:annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "13.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains:annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "23.0.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:abi-tools",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:abi-tools-api",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:compose-compiler-gradle-plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:compose-group-mapping",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:fus-statistics-gradle-plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-build-statistics",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-build-tools-api",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-build-tools-compat",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-build-tools-cri-impl",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-build-tools-impl",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-compiler-embeddable",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-compiler-runner",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-daemon-client",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-daemon-embeddable",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-gradle-plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-gradle-plugin-annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-gradle-plugin-api",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-gradle-plugin-idea",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-gradle-plugin-idea-proto",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-gradle-plugins-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-klib-abi-reader",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-klib-commonizer-api",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-klib-commonizer-embeddable",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-metadata-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "2.2.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-metadata-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-native-utils",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-reflect",
+        "ecosystem": "Maven"
+      },
+      "version": "1.6.10"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-reflect",
+        "ecosystem": "Maven"
+      },
+      "version": "2.0.10"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-reflect",
+        "ecosystem": "Maven"
+      },
+      "version": "2.2.10"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-reflect",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-script-runtime",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-scripting-common",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-scripting-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-serialization",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-stdlib",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-stdlib",
+        "ecosystem": "Maven"
+      },
+      "version": "2.1.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-stdlib",
+        "ecosystem": "Maven"
+      },
+      "version": "2.2.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-stdlib",
+        "ecosystem": "Maven"
+      },
+      "version": "2.2.10"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-stdlib",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.20"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-stdlib",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
+        "ecosystem": "Maven"
+      },
+      "version": "2.2.10"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
+        "ecosystem": "Maven"
+      },
+      "version": "2.2.10"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-tooling-core",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-util-io",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-util-klib",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin:kotlin-util-klib-metadata",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin",
+        "ecosystem": "Maven"
+      },
+      "version": "2.3.21"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+        "ecosystem": "Maven"
+      },
+      "version": "1.10.2"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.10.2"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.3"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.10.2"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.10.2"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-guava",
+        "ecosystem": "Maven"
+      },
+      "version": "1.10.2"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-guava",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.3"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test",
+        "ecosystem": "Maven"
+      },
+      "version": "1.10.2"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.10.2"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.3"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.3"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-core",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.3"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-json",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-json",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
+        "ecosystem": "Maven"
+      },
+      "version": "1.9.0"
+    },
+    {
+      "package": {
+        "name": "org.jspecify:jspecify",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "package": {
+        "name": "org.jspecify:jspecify",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.1"
+    },
+    {
+      "package": {
+        "name": "org.junit:junit-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "5.10.2"
+    },
+    {
+      "package": {
+        "name": "org.junit:junit-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "5.11.0-M2"
+    },
+    {
+      "package": {
+        "name": "org.junit:junit-bom",
+        "ecosystem": "Maven"
+      },
+      "version": "5.13.3"
+    },
+    {
+      "package": {
+        "name": "org.junit.platform:junit-platform-commons",
+        "ecosystem": "Maven"
+      },
+      "version": "1.13.3"
+    },
+    {
+      "package": {
+        "name": "org.junit.platform:junit-platform-engine",
+        "ecosystem": "Maven"
+      },
+      "version": "1.13.3"
+    },
+    {
+      "package": {
+        "name": "org.junit.platform:junit-platform-launcher",
+        "ecosystem": "Maven"
+      },
+      "version": "1.13.3"
+    },
+    {
+      "package": {
+        "name": "org.jvnet.staxex:stax-ex",
+        "ecosystem": "Maven"
+      },
+      "version": "1.8.1"
+    },
+    {
+      "package": {
+        "name": "org.opentest4j:opentest4j",
+        "ecosystem": "Maven"
+      },
+      "version": "1.3.0"
+    },
+    {
+      "package": {
+        "name": "org.ow2:ow2",
+        "ecosystem": "Maven"
+      },
+      "version": "1.5.1"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm",
+        "ecosystem": "Maven"
+      },
+      "version": "9.10.1"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm",
+        "ecosystem": "Maven"
+      },
+      "version": "9.9"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm",
+        "ecosystem": "Maven"
+      },
+      "version": "9.9.1"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm-analysis",
+        "ecosystem": "Maven"
+      },
+      "version": "9.9"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm-commons",
+        "ecosystem": "Maven"
+      },
+      "version": "9.10.1"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm-commons",
+        "ecosystem": "Maven"
+      },
+      "version": "9.9"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm-tree",
+        "ecosystem": "Maven"
+      },
+      "version": "9.10.1"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm-tree",
+        "ecosystem": "Maven"
+      },
+      "version": "9.9"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm-tree",
+        "ecosystem": "Maven"
+      },
+      "version": "9.9.1"
+    },
+    {
+      "package": {
+        "name": "org.ow2.asm:asm-util",
+        "ecosystem": "Maven"
+      },
+      "version": "9.9"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:annotations",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:junit",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:nativeruntime",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:nativeruntime-dist-compat",
+        "ecosystem": "Maven"
+      },
+      "version": "1.0.19"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:pluginapi",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:plugins-maven-dependency-resolver",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:resources",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:robolectric",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:sandbox",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:shadowapi",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:shadows-framework",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:utils",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.robolectric:utils-reflector",
+        "ecosystem": "Maven"
+      },
+      "version": "4.17"
+    },
+    {
+      "package": {
+        "name": "org.slf4j:slf4j-api",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.30"
+    },
+    {
+      "package": {
+        "name": "org.slf4j:slf4j-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "1.7.30"
+    },
+    {
+      "package": {
+        "name": "org.sonatype.oss:oss-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "4"
+    },
+    {
+      "package": {
+        "name": "org.sonatype.oss:oss-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "7"
+    },
+    {
+      "package": {
+        "name": "org.sonatype.oss:oss-parent",
+        "ecosystem": "Maven"
+      },
+      "version": "9"
+    },
+    {
+      "package": {
+        "name": "org.tensorflow:tensorflow-lite-metadata",
+        "ecosystem": "Maven"
+      },
+      "version": "0.2.0"
+    },
+    {
+      "package": {
+        "name": "org.xerial:sqlite-jdbc",
+        "ecosystem": "Maven"
+      },
+      "version": "3.41.2.2"
+    },
+    {
+      "package": {
+        "name": "org.yaml:snakeyaml",
+        "ecosystem": "Maven"
+      },
+      "version": "2.6"
+    }
+  ],
+  "response": {
+    "results": [
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "vulns": [
+          {
+            "id": "GHSA-j288-q9x7-2f5v",
+            "modified": "2026-09-10T03:50:26.176912Z"
+          }
+        ]
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "vulns": [
+          {
+            "id": "GHSA-7r82-7xv7-xcpj",
+            "modified": "2026-09-10T03:49:05.835118Z"
+          }
+        ]
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "vulns": [
+          {
+            "id": "GHSA-3677-xxcr-wjqv",
+            "modified": "2026-09-10T03:50:31.318789Z"
+          }
+        ]
+      },
+      {},
+      {
+        "vulns": [
+          {
+            "id": "GHSA-wg6q-6289-32hp",
+            "modified": "2026-09-10T03:50:45.075900Z"
+          }
+        ]
+      },
+      {
+        "vulns": [
+          {
+            "id": "GHSA-c3fc-8qff-9hwx",
+            "modified": "2026-09-10T03:51:01.534612Z"
+          }
+        ]
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "vulns": [
+          {
+            "id": "GHSA-2363-cqg2-863c",
+            "modified": "2025-09-16T15:52:31.388959Z"
+          }
+        ]
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {
+        "vulns": [
+          {
+            "id": "GHSA-r937-wjx7-w2jp",
+            "modified": "2026-08-12T19:40:59.256901Z"
+          }
+        ]
+      },
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {},
+      {}
+    ]
+  },
+  "findings": [
+    {
+      "query": {
+        "package": {
+          "name": "org.apache.commons:commons-lang3",
+          "ecosystem": "Maven"
+        },
+        "version": "3.16.0"
+      },
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-j288-q9x7-2f5v",
+            "modified": "2026-09-10T03:50:26.176912Z"
+          }
+        ]
+      },
+      "locked_scope": [
+        {
+          "lock": "app-ui/gradle.lockfile",
+          "configurations": "androidLintTool"
+        },
+        {
+          "lock": "data-local/gradle.lockfile",
+          "configurations": "androidLintTool"
+        },
+        {
+          "lock": "connectors/gradle.lockfile",
+          "configurations": "androidLintTool"
+        }
+      ],
+      "runtime_packaged": false,
+      "status": "open_tooling_advisory; no exploit reproduced"
+    },
+    {
+      "query": {
+        "package": {
+          "name": "org.apache.httpcomponents:httpclient",
+          "ecosystem": "Maven"
+        },
+        "version": "4.5.6"
+      },
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-7r82-7xv7-xcpj",
+            "modified": "2026-09-10T03:49:05.835118Z"
+          }
+        ]
+      },
+      "locked_scope": [
+        {
+          "lock": "app-ui/gradle.lockfile",
+          "configurations": "androidLintTool"
+        },
+        {
+          "lock": "data-local/gradle.lockfile",
+          "configurations": "androidLintTool"
+        },
+        {
+          "lock": "connectors/gradle.lockfile",
+          "configurations": "androidLintTool"
+        }
+      ],
+      "runtime_packaged": false,
+      "status": "open_tooling_advisory; no exploit reproduced"
+    },
+    {
+      "query": {
+        "package": {
+          "name": "org.bitbucket.b_c:jose4j",
+          "ecosystem": "Maven"
+        },
+        "version": "0.9.5"
+      },
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-3677-xxcr-wjqv",
+            "modified": "2026-09-10T03:50:31.318789Z"
+          }
+        ]
+      },
+      "locked_scope": [],
+      "runtime_packaged": false,
+      "status": "open_tooling_advisory; no exploit reproduced"
+    },
+    {
+      "query": {
+        "package": {
+          "name": "org.bouncycastle:bcpkix-jdk18on",
+          "ecosystem": "Maven"
+        },
+        "version": "1.80.2"
+      },
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-wg6q-6289-32hp",
+            "modified": "2026-09-10T03:50:45.075900Z"
+          }
+        ]
+      },
+      "locked_scope": [
+        {
+          "lock": "app-ui/gradle.lockfile",
+          "configurations": "androidLintTool"
+        },
+        {
+          "lock": "data-local/gradle.lockfile",
+          "configurations": "androidLintTool"
+        },
+        {
+          "lock": "connectors/gradle.lockfile",
+          "configurations": "androidLintTool"
+        }
+      ],
+      "runtime_packaged": false,
+      "status": "open_tooling_advisory; no exploit reproduced"
+    },
+    {
+      "query": {
+        "package": {
+          "name": "org.bouncycastle:bcprov-jdk18on",
+          "ecosystem": "Maven"
+        },
+        "version": "1.80.2"
+      },
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-c3fc-8qff-9hwx",
+            "modified": "2026-09-10T03:51:01.534612Z"
+          }
+        ]
+      },
+      "locked_scope": [
+        {
+          "lock": "app-ui/gradle.lockfile",
+          "configurations": "androidLintTool"
+        },
+        {
+          "lock": "data-local/gradle.lockfile",
+          "configurations": "androidLintTool"
+        },
+        {
+          "lock": "connectors/gradle.lockfile",
+          "configurations": "androidLintTool"
+        }
+      ],
+      "runtime_packaged": false,
+      "status": "open_tooling_advisory; no exploit reproduced"
+    },
+    {
+      "query": {
+        "package": {
+          "name": "org.jdom:jdom2",
+          "ecosystem": "Maven"
+        },
+        "version": "2.0.6"
+      },
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-2363-cqg2-863c",
+            "modified": "2025-09-16T15:52:31.388959Z"
+          }
+        ]
+      },
+      "locked_scope": [],
+      "runtime_packaged": false,
+      "status": "open_tooling_advisory; no exploit reproduced"
+    },
+    {
+      "query": {
+        "package": {
+          "name": "org.jetbrains.kotlin:kotlin-gradle-plugin",
+          "ecosystem": "Maven"
+        },
+        "version": "2.3.21"
+      },
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-r937-wjx7-w2jp",
+            "modified": "2026-08-12T19:40:59.256901Z"
+          }
+        ]
+      },
+      "locked_scope": [],
+      "runtime_packaged": false,
+      "status": "open_tooling_advisory; no exploit reproduced"
+    }
+  ],
+  "verification_sha256": "78a31b9b672939306635d435fa3faa821d07d712fe730e522e37f3f615c1f214",
+  "metadata_audit_only": true
+}

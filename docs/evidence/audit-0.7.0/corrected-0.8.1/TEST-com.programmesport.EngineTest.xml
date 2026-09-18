@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.EngineTest" tests="37" skipped="0" failures="0" errors="0" timestamp="2026-09-16T04:38:16.748Z" hostname="localhost" time="1.0">
+  <properties/>
+  <testcase name="warmupAloneDoesNotUnlockNormalTemplates" classname="com.programmesport.EngineTest" time="0.028"/>
+  <testcase name="historicalWeightIsNotTodaysWeight" classname="com.programmesport.EngineTest" time="0.027"/>
+  <testcase name="insufficientProjectionHistoryProducesNoDate" classname="com.programmesport.EngineTest" time="0.02"/>
+  <testcase name="futureActivityIsNotAnExposure" classname="com.programmesport.EngineTest" time="0.018"/>
+  <testcase name="sourceIdentifiersAreIdempotenceKeys" classname="com.programmesport.EngineTest" time="0.019"/>
+  <testcase name="partialSessionOnlyGetsItsDose" classname="com.programmesport.EngineTest" time="0.022"/>
+  <testcase name="invalidRestoreIsRejectedBeforeAnyMutation" classname="com.programmesport.EngineTest" time="0.023"/>
+  <testcase name="warmupDoesNotBuildStrength" classname="com.programmesport.EngineTest" time="0.021"/>
+  <testcase name="squatReferenceDoesNotUnlockHardPullups" classname="com.programmesport.EngineTest" time="0.023"/>
+  <testcase name="contentIntegrityAndCompleteness" classname="com.programmesport.EngineTest" time="0.029"/>
+  <testcase name="missingRpeIsNotReportedAsZero" classname="com.programmesport.EngineTest" time="0.023"/>
+  <testcase name="missingExternalDurationIsNotSixtyMinutes" classname="com.programmesport.EngineTest" time="0.019"/>
+  <testcase name="viewingDecisionsDoesNotCountOpportunities" classname="com.programmesport.EngineTest" time="0.023"/>
+  <testcase name="malformedTimerCannotPassBackupInspection" classname="com.programmesport.EngineTest" time="0.032"/>
+  <testcase name="noUnknownDateSentinelInflatesUrgency" classname="com.programmesport.EngineTest" time="0.025"/>
+  <testcase name="coverageDecaysContinuouslyAcrossWeekBoundary" classname="com.programmesport.EngineTest" time="0.026"/>
+  <testcase name="replayIsOrderIndependentAcrossThirtyNinetyAnd365Days" classname="com.programmesport.EngineTest" time="0.034"/>
+  <testcase name="missingCorrectionParentIsRejected" classname="com.programmesport.EngineTest" time="0.031"/>
+  <testcase name="activeRestrictionExcludesAffectedExercises" classname="com.programmesport.EngineTest" time="0.029"/>
+  <testcase name="refusalDoesNotCreateDebtOrMutateInput" classname="com.programmesport.EngineTest" time="0.044"/>
+  <testcase name="catalogueRangeDoesNotCreateInventedIncrements" classname="com.programmesport.EngineTest" time="0.014"/>
+  <testcase name="e1rmRequiresActualRirAndComparableTechnique" classname="com.programmesport.EngineTest" time="0.014"/>
+  <testcase name="correctedActivityReplacesOldContribution" classname="com.programmesport.EngineTest" time="0.014"/>
+  <testcase name="backupRoundTripRetainsExactReplay" classname="com.programmesport.EngineTest" time="0.08"/>
+  <testcase name="resolvedPainDoesNotBlockForever" classname="com.programmesport.EngineTest" time="0.016"/>
+  <testcase name="appliedMissedOpportunitiesAccumulate" classname="com.programmesport.EngineTest" time="0.019"/>
+  <testcase name="oneRepetitionIsNotAWholePrescribedSet" classname="com.programmesport.EngineTest" time="0.012"/>
+  <testcase name="projectionRequiresConsistentFavorableTrend" classname="com.programmesport.EngineTest" time="0.013"/>
+  <testcase name="incompletePrescriptionIsBlocked" classname="com.programmesport.EngineTest" time="0.011"/>
+  <testcase name="redFlagBlocksEveryAlternative" classname="com.programmesport.EngineTest" time="0.013"/>
+  <testcase name="swimmingNeverBecomesRunningSpecificity" classname="com.programmesport.EngineTest" time="0.015"/>
+  <testcase name="runNeedsAnExplicitPaceEvenDuringWarmup" classname="com.programmesport.EngineTest" time="0.019"/>
+  <testcase name="duplicateActivityIdIsNotDoubleCounted" classname="com.programmesport.EngineTest" time="0.01"/>
+  <testcase name="lateArrivalDoesNotRewriteALivePlan" classname="com.programmesport.EngineTest" time="0.01"/>
+  <testcase name="largeHistoryRemainsFinite" classname="com.programmesport.EngineTest" time="0.167"/>
+  <testcase name="unilateralQuantitiesMustBeExplicit" classname="com.programmesport.EngineTest" time="0.019"/>
+  <testcase name="unknownTareIsNeverAFullBarLoad" classname="com.programmesport.EngineTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

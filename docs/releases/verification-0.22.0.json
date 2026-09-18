@@ -1,0 +1,1454 @@
+{
+  "version": "0.22.0",
+  "packaged_at_utc": "2026-09-17T14:32:01.932077+00:00",
+  "type": "preview / essai 2 séparé",
+  "apk_sent_to_user": false,
+  "application_id": "com.programmesport.adaptive.preview",
+  "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+  "updates_previous_debug_installation": false,
+  "updates_preview_0_4_2_installation": true,
+  "source_sha256": "fc42e686e18cbfe78613b03b87e31fd08b5cf25248d2b7018ae6a44010eaac9b",
+  "tests": [
+    {
+      "name": "com.programmesport.AuditRegressionTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.337",
+      "timestamp": "2026-09-17T14:20:11.840Z"
+    },
+    {
+      "name": "com.programmesport.BenchmarkTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.223",
+      "timestamp": "2026-09-17T14:20:12.188Z"
+    },
+    {
+      "name": "com.programmesport.CalibrationPlanningTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.162",
+      "timestamp": "2026-09-17T14:20:12.415Z"
+    },
+    {
+      "name": "com.programmesport.CorrectionTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.053",
+      "timestamp": "2026-09-17T14:20:12.581Z"
+    },
+    {
+      "name": "com.programmesport.EncryptedBackupTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.02",
+      "timestamp": "2026-09-17T14:20:12.636Z"
+    },
+    {
+      "name": "com.programmesport.EnduranceProgressTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.012",
+      "timestamp": "2026-09-17T14:20:14.659Z"
+    },
+    {
+      "name": "com.programmesport.EngineTest",
+      "tests": "37",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.337",
+      "timestamp": "2026-09-17T14:20:14.675Z"
+    },
+    {
+      "name": "com.programmesport.EquipmentRangeTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.005",
+      "timestamp": "2026-09-17T14:20:15.014Z"
+    },
+    {
+      "name": "com.programmesport.ExerciseProgressTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.006",
+      "timestamp": "2026-09-17T14:20:15.022Z"
+    },
+    {
+      "name": "com.programmesport.ExtendedRunningTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.133",
+      "timestamp": "2026-09-17T14:20:15.030Z"
+    },
+    {
+      "name": "com.programmesport.GpxImportTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.043",
+      "timestamp": "2026-09-17T14:20:15.165Z"
+    },
+    {
+      "name": "com.programmesport.HealthAutoScheduleTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.007",
+      "timestamp": "2026-09-17T14:20:15.209Z"
+    },
+    {
+      "name": "com.programmesport.HealthImportTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.018",
+      "timestamp": "2026-09-17T14:20:15.218Z"
+    },
+    {
+      "name": "com.programmesport.HealthSourcePriorityTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.009",
+      "timestamp": "2026-09-17T14:20:15.238Z"
+    },
+    {
+      "name": "com.programmesport.InputSecurityTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.012",
+      "timestamp": "2026-09-17T14:20:15.249Z"
+    },
+    {
+      "name": "com.programmesport.LiveSessionEditingTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.071",
+      "timestamp": "2026-09-17T14:20:15.264Z"
+    },
+    {
+      "name": "com.programmesport.LiveSuggestionsTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.058",
+      "timestamp": "2026-09-17T14:20:15.338Z"
+    },
+    {
+      "name": "com.programmesport.ObservationAnalyticsTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.004",
+      "timestamp": "2026-09-17T14:20:15.398Z"
+    },
+    {
+      "name": "com.programmesport.PaceInputTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.079",
+      "timestamp": "2026-09-17T14:20:15.403Z"
+    },
+    {
+      "name": "com.programmesport.PainFollowupTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.01",
+      "timestamp": "2026-09-17T14:20:15.484Z"
+    },
+    {
+      "name": "com.programmesport.PerformanceReviewTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.01",
+      "timestamp": "2026-09-17T14:20:15.496Z"
+    },
+    {
+      "name": "com.programmesport.PrescriptionPlanningTest",
+      "tests": "17",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.108",
+      "timestamp": "2026-09-17T14:20:15.509Z"
+    },
+    {
+      "name": "com.programmesport.QualityReviewTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.02",
+      "timestamp": "2026-09-17T14:20:15.619Z"
+    },
+    {
+      "name": "com.programmesport.RouteMathTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.04",
+      "timestamp": "2026-09-17T14:20:15.641Z"
+    },
+    {
+      "name": "com.programmesport.RunningBenchmarkTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.07",
+      "timestamp": "2026-09-17T14:20:15.683Z"
+    },
+    {
+      "name": "com.programmesport.SessionTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.049",
+      "timestamp": "2026-09-17T14:20:15.754Z"
+    },
+    {
+      "name": "com.programmesport.SpecificWarmupTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.034",
+      "timestamp": "2026-09-17T14:20:15.804Z"
+    },
+    {
+      "name": "com.programmesport.TeachingTimerTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.036",
+      "timestamp": "2026-09-17T14:20:15.839Z"
+    },
+    {
+      "name": "com.programmesport.TravelModeTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.195",
+      "timestamp": "2026-09-17T14:20:15.877Z"
+    },
+    {
+      "name": "com.programmesport.HealthAggregateTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.102",
+      "timestamp": "2026-09-17T14:20:16.665Z"
+    },
+    {
+      "name": "com.programmesport.HealthAuditRegressionTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.027",
+      "timestamp": "2026-09-17T14:20:16.771Z"
+    },
+    {
+      "name": "com.programmesport.HealthAutoReaderTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.045",
+      "timestamp": "2026-09-17T14:20:16.802Z"
+    },
+    {
+      "name": "com.programmesport.HealthImporterTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.038",
+      "timestamp": "2026-09-17T14:20:16.850Z"
+    },
+    {
+      "name": "com.programmesport.HealthSynchronizerTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.024",
+      "timestamp": "2026-09-17T14:20:16.891Z"
+    },
+    {
+      "name": "com.programmesport.MapHttpTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.15",
+      "timestamp": "2026-09-17T14:20:16.917Z"
+    },
+    {
+      "name": "com.programmesport.MapResourceAuditTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.273",
+      "timestamp": "2026-09-17T14:20:18.070Z"
+    },
+    {
+      "name": "com.programmesport.NetworkSecurityTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.029",
+      "timestamp": "2026-09-17T14:20:18.345Z"
+    },
+    {
+      "name": "com.programmesport.PreferredHealthAggregateTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.01",
+      "timestamp": "2026-09-17T14:20:18.375Z"
+    },
+    {
+      "name": "com.programmesport.RouteControllerTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.283",
+      "timestamp": "2026-09-17T14:20:18.387Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.AppLockControllerTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.014",
+      "timestamp": "2026-09-17T14:21:02.275Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.AppLockJourneyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.516",
+      "timestamp": "2026-09-17T14:21:02.414Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "5.846",
+      "timestamp": "2026-09-17T14:21:19.937Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.BenchmarkAudioFocusTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.13",
+      "timestamp": "2026-09-17T14:21:25.786Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.BenchmarkIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.527",
+      "timestamp": "2026-09-17T14:21:25.924Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.946",
+      "timestamp": "2026-09-17T14:21:27.455Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.CalibrationIntegrationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.11",
+      "timestamp": "2026-09-17T14:21:37.403Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.CalibrationJourneyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.127",
+      "timestamp": "2026-09-17T14:21:37.518Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.CorrectionIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.29",
+      "timestamp": "2026-09-17T14:21:39.647Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.DiagnosticsJourneyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "5.651",
+      "timestamp": "2026-09-17T14:21:39.941Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.DiagnosticsSurfaceTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.288",
+      "timestamp": "2026-09-17T14:21:45.599Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.187",
+      "timestamp": "2026-09-17T14:21:45.892Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.EquipmentRangeIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.391",
+      "timestamp": "2026-09-17T14:21:50.082Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.822",
+      "timestamp": "2026-09-17T14:21:50.478Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExtendedRunningJourneyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.103",
+      "timestamp": "2026-09-17T14:21:54.304Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "tests": "15",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.351",
+      "timestamp": "2026-09-17T14:21:57.412Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthAutoJourneyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.288",
+      "timestamp": "2026-09-17T14:21:58.769Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthIntegrationTest",
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.455",
+      "timestamp": "2026-09-17T14:22:00.063Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthJourneyTest",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "3.372",
+      "timestamp": "2026-09-17T14:22:00.525Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthMappingTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.262",
+      "timestamp": "2026-09-17T14:22:03.902Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthSyncIntegrationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.207",
+      "timestamp": "2026-09-17T14:22:04.170Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.LiveEditIntegrationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.65",
+      "timestamp": "2026-09-17T14:22:04.379Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.LiveEditJourneyTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "9.71",
+      "timestamp": "2026-09-17T14:22:05.036Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.LocalIntegrationTest",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.978",
+      "timestamp": "2026-09-17T14:22:14.751Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapGestureTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.332",
+      "timestamp": "2026-09-17T14:22:15.737Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.MapLayersTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.736",
+      "timestamp": "2026-09-17T14:22:16.072Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.ObservationProgressJourneyTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.989",
+      "timestamp": "2026-09-17T14:22:16.813Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.PainFollowupIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.284",
+      "timestamp": "2026-09-17T14:22:17.804Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.PainFollowupJourneyTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.06",
+      "timestamp": "2026-09-17T14:22:18.093Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.118",
+      "timestamp": "2026-09-17T14:22:20.168Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.PlanningJourneyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "1.152",
+      "timestamp": "2026-09-17T14:22:21.294Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.RecoveryIntegrationTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.066",
+      "timestamp": "2026-09-17T14:22:22.448Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteProgressUiTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.223",
+      "timestamp": "2026-09-17T14:22:22.519Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteServiceTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.078",
+      "timestamp": "2026-09-17T14:22:22.747Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.RunningBenchmarkJourneyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "2.107",
+      "timestamp": "2026-09-17T14:22:22.828Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.32",
+      "timestamp": "2026-09-17T14:22:24.941Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.ShuttleAudioTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.342",
+      "timestamp": "2026-09-17T14:22:25.264Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.UiJourneyTest",
+      "tests": "42",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "11.487",
+      "timestamp": "2026-09-17T14:22:25.654Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.UpgradeTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.693",
+      "timestamp": "2026-09-17T14:22:37.146Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.VisualComponentsTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "11.727",
+      "timestamp": "2026-09-17T14:22:37.842Z"
+    }
+  ],
+  "total_tests": 592,
+  "security_gate_tests": {
+    "executed": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "errors": 0,
+    "reported_issues": 3
+  },
+  "apk_sha256": "289ad10f8d3060788555e587ff2d8edf2375d0d12043646519f1ef682e5cf897",
+  "previous_live_long_route_response_m": 210354,
+  "historical_live_probe_0_4_3": {
+    "checked_at": "2026-09-15T20:32:27.285473+00:00",
+    "origin": "Place de la République, Paris (public test location)",
+    "requested_distance_km": 200,
+    "variant": 4,
+    "parameters": {
+      "lonlats": "2.3637,48.8674|1.7892826471691023,48.712837481918434|1.652340062136659,49.01680189422084|2.0320901863124163,49.21359427886239|2.3637,48.8674",
+      "profile": "fastbike-verylowtraffic",
+      "alternativeidx": "0",
+      "format": "geojson",
+      "profile:allow_steps": "0",
+      "profile:allow_ferries": "0",
+      "profile:allow_motorways": "0",
+      "profile:add_beeline": "0"
+    },
+    "timeout_seconds": 60.0,
+    "status": "failed",
+    "error_type": "HTTPError",
+    "error": "HTTP Error 400: Bad Request",
+    "http_status": 400,
+    "service_message": "operation killed by thread-priority-watchdog after 0 seconds\n",
+    "elapsed_seconds": 15.45
+  },
+  "historical_live_overlay_probes_0_5_0": [
+    {
+      "id": "GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN",
+      "title": "Carte des pentes",
+      "abstract": "Carte des zones ayant une valeur de pente supérieure à 30°-35°-40°-45° d'après la BD ALTI au pas de 5m",
+      "matrix": "PM_0_17",
+      "style": "normal",
+      "format": "image/png",
+      "limits": [
+        {
+          "TileMatrix": 0,
+          "MinTileRow": 0,
+          "MaxTileRow": 0,
+          "MinTileCol": 0,
+          "MaxTileCol": 0
+        },
+        {
+          "TileMatrix": 1,
+          "MinTileRow": 0,
+          "MaxTileRow": 1,
+          "MinTileCol": 0,
+          "MaxTileCol": 1
+        },
+        {
+          "TileMatrix": 2,
+          "MinTileRow": 1,
+          "MaxTileRow": 2,
+          "MinTileCol": 1,
+          "MaxTileCol": 2
+        },
+        {
+          "TileMatrix": 3,
+          "MinTileRow": 2,
+          "MaxTileRow": 4,
+          "MinTileCol": 2,
+          "MaxTileCol": 5
+        },
+        {
+          "TileMatrix": 4,
+          "MinTileRow": 5,
+          "MaxTileRow": 8,
+          "MinTileCol": 5,
+          "MaxTileCol": 10
+        },
+        {
+          "TileMatrix": 5,
+          "MinTileRow": 10,
+          "MaxTileRow": 17,
+          "MinTileCol": 10,
+          "MaxTileCol": 20
+        },
+        {
+          "TileMatrix": 6,
+          "MinTileRow": 21,
+          "MaxTileRow": 35,
+          "MinTileCol": 20,
+          "MaxTileCol": 41
+        },
+        {
+          "TileMatrix": 7,
+          "MinTileRow": 42,
+          "MaxTileRow": 71,
+          "MinTileCol": 41,
+          "MaxTileCol": 83
+        },
+        {
+          "TileMatrix": 8,
+          "MinTileRow": 85,
+          "MaxTileRow": 143,
+          "MinTileCol": 83,
+          "MaxTileCol": 167
+        },
+        {
+          "TileMatrix": 9,
+          "MinTileRow": 171,
+          "MaxTileRow": 287,
+          "MinTileCol": 166,
+          "MaxTileCol": 335
+        },
+        {
+          "TileMatrix": 10,
+          "MinTileRow": 342,
+          "MaxTileRow": 574,
+          "MinTileCol": 332,
+          "MaxTileCol": 671
+        },
+        {
+          "TileMatrix": 11,
+          "MinTileRow": 684,
+          "MaxTileRow": 1149,
+          "MinTileCol": 664,
+          "MaxTileCol": 1342
+        },
+        {
+          "TileMatrix": 12,
+          "MinTileRow": 1369,
+          "MaxTileRow": 2299,
+          "MinTileCol": 1329,
+          "MaxTileCol": 2685
+        },
+        {
+          "TileMatrix": 13,
+          "MinTileRow": 2738,
+          "MaxTileRow": 4598,
+          "MinTileCol": 2658,
+          "MaxTileCol": 5370
+        },
+        {
+          "TileMatrix": 14,
+          "MinTileRow": 5477,
+          "MaxTileRow": 9196,
+          "MinTileCol": 5317,
+          "MaxTileCol": 10740
+        },
+        {
+          "TileMatrix": 15,
+          "MinTileRow": 10955,
+          "MaxTileRow": 18392,
+          "MinTileCol": 10634,
+          "MaxTileCol": 21481
+        },
+        {
+          "TileMatrix": 16,
+          "MinTileRow": 21911,
+          "MaxTileRow": 36785,
+          "MinTileCol": 21269,
+          "MaxTileCol": 42962
+        },
+        {
+          "TileMatrix": 17,
+          "MinTileRow": 43822,
+          "MaxTileRow": 73571,
+          "MinTileCol": 42539,
+          "MaxTileCol": 85925
+        }
+      ],
+      "bounds": [
+        "-63.1614 -21.5446",
+        "56.0018 51.0991"
+      ],
+      "test": {
+        "status": 200,
+        "bytes": 53224,
+        "size": [
+          256,
+          256
+        ],
+        "tile": [
+          8505,
+          5831,
+          14
+        ],
+        "nontransparent_pixels": 41092
+      }
+    },
+    {
+      "id": "TRACES.RANDO.HIVERNALE",
+      "title": "Trace de randonnée hivernale (à ski, à raquette)",
+      "abstract": "Trace de randonnée hivernale (à ski, à raquette) ; édition : 2025-12-10",
+      "matrix": "PM_6_16",
+      "style": "normal",
+      "format": "image/png",
+      "limits": [
+        {
+          "TileMatrix": 6,
+          "MinTileRow": 22,
+          "MaxTileRow": 23,
+          "MinTileCol": 32,
+          "MaxTileCol": 33
+        },
+        {
+          "TileMatrix": 7,
+          "MinTileRow": 45,
+          "MaxTileRow": 46,
+          "MinTileCol": 65,
+          "MaxTileCol": 66
+        },
+        {
+          "TileMatrix": 8,
+          "MinTileRow": 90,
+          "MaxTileRow": 92,
+          "MinTileCol": 131,
+          "MaxTileCol": 133
+        },
+        {
+          "TileMatrix": 9,
+          "MinTileRow": 181,
+          "MaxTileRow": 185,
+          "MinTileCol": 263,
+          "MaxTileCol": 266
+        },
+        {
+          "TileMatrix": 10,
+          "MinTileRow": 362,
+          "MaxTileRow": 371,
+          "MinTileCol": 527,
+          "MaxTileCol": 532
+        },
+        {
+          "TileMatrix": 11,
+          "MinTileRow": 725,
+          "MaxTileRow": 743,
+          "MinTileCol": 1054,
+          "MaxTileCol": 1064
+        },
+        {
+          "TileMatrix": 12,
+          "MinTileRow": 1450,
+          "MaxTileRow": 1486,
+          "MinTileCol": 2109,
+          "MaxTileCol": 2129
+        },
+        {
+          "TileMatrix": 13,
+          "MinTileRow": 2901,
+          "MaxTileRow": 2972,
+          "MinTileCol": 4219,
+          "MaxTileCol": 4259
+        },
+        {
+          "TileMatrix": 14,
+          "MinTileRow": 5802,
+          "MaxTileRow": 5945,
+          "MinTileCol": 8439,
+          "MaxTileCol": 8519
+        },
+        {
+          "TileMatrix": 15,
+          "MinTileRow": 11604,
+          "MaxTileRow": 11891,
+          "MinTileCol": 16879,
+          "MaxTileCol": 17039
+        },
+        {
+          "TileMatrix": 16,
+          "MinTileRow": 23208,
+          "MaxTileRow": 23782,
+          "MinTileCol": 33759,
+          "MaxTileCol": 34078
+        }
+      ],
+      "bounds": [
+        "5.44835 44.1893",
+        "7.20036 46.4052"
+      ],
+      "test": {
+        "status": 200,
+        "bytes": 1412,
+        "size": [
+          256,
+          256
+        ],
+        "tile": [
+          8505,
+          5831,
+          14
+        ],
+        "nontransparent_pixels": 207
+      }
+    }
+  ],
+  "historical_live_public_viewport_0_5_0": {
+    "public_viewport": [
+      45.96,
+      6.88,
+      14
+    ],
+    "tiles": [
+      [
+        "IGN-14-8504-5830.png",
+        200,
+        91248
+      ],
+      [
+        "IGN-14-8504-5831.png",
+        200,
+        90459
+      ],
+      [
+        "IGN-14-8504-5832.png",
+        200,
+        92875
+      ],
+      [
+        "IGN-14-8505-5830.png",
+        200,
+        85689
+      ],
+      [
+        "IGN-14-8505-5831.png",
+        200,
+        90468
+      ],
+      [
+        "IGN-14-8505-5832.png",
+        200,
+        91497
+      ],
+      [
+        "IGN-14-8506-5830.png",
+        200,
+        93346
+      ],
+      [
+        "IGN-14-8506-5831.png",
+        200,
+        92581
+      ],
+      [
+        "IGN-14-8506-5832.png",
+        200,
+        87591
+      ],
+      [
+        "SLOPES-14-8504-5830.png",
+        200,
+        84231
+      ],
+      [
+        "SLOPES-14-8504-5831.png",
+        200,
+        94810
+      ],
+      [
+        "SLOPES-14-8504-5832.png",
+        200,
+        73998
+      ],
+      [
+        "SLOPES-14-8505-5830.png",
+        200,
+        78961
+      ],
+      [
+        "SLOPES-14-8505-5831.png",
+        200,
+        53224
+      ],
+      [
+        "SLOPES-14-8505-5832.png",
+        200,
+        15352
+      ],
+      [
+        "SLOPES-14-8506-5830.png",
+        200,
+        50703
+      ],
+      [
+        "SLOPES-14-8506-5831.png",
+        200,
+        43907
+      ],
+      [
+        "SLOPES-14-8506-5832.png",
+        200,
+        61508
+      ],
+      [
+        "WINTER-14-8504-5830.png",
+        200,
+        8140
+      ],
+      [
+        "WINTER-14-8504-5831.png",
+        200,
+        5611
+      ],
+      [
+        "WINTER-14-8504-5832.png",
+        200,
+        852
+      ],
+      [
+        "WINTER-14-8505-5830.png",
+        200,
+        6711
+      ],
+      [
+        "WINTER-14-8505-5831.png",
+        200,
+        1412
+      ],
+      [
+        "WINTER-14-8505-5832.png",
+        200,
+        852
+      ],
+      [
+        "WINTER-14-8506-5830.png",
+        200,
+        852
+      ],
+      [
+        "WINTER-14-8506-5831.png",
+        200,
+        852
+      ],
+      [
+        "WINTER-14-8506-5832.png",
+        200,
+        3455
+      ]
+    ]
+  },
+  "topo25_access": "official external viewer, no private WMTS key embedded",
+  "long_route_test_mode": "replay of previously received provider geometry",
+  "long_route_requested_m": 200000,
+  "health_connect": {
+    "sdk": "androidx.health.connect:connect-client:1.1.0",
+    "mode": "optional foreground/background incremental reads with encrypted review before journal confirmation",
+    "categories": [
+      "exercise",
+      "weight",
+      "steps",
+      "sleep",
+      "resting_heart_rate",
+      "hrv_rmssd"
+    ],
+    "window_days": [
+      7,
+      14,
+      28
+    ],
+    "physical_provider_validation": false,
+    "background_sync": "opt-in; separate runtime permission and feature check; approximate configurable windows",
+    "work_manager": "2.11.2",
+    "automatic_journal_confirmation": false,
+    "incremental_raw_categories": true,
+    "encrypted_durable_review": true,
+    "keystore_physical_validation": false,
+    "remote_deletions": "explicit review, intact imported copies only; no reconstruction after token expiry",
+    "checkpoint_in_journal_export": false,
+    "app_origin_preference": "Samsung for strong raw exercise/cardiac duplicates; scale weight excluded; exact Samsung coverage with provider-aggregated gaps for steps and sleep",
+    "duplicate_audit": "raw copies retained, retirement revision names preferred entity; explicit separate choices protected"
+  },
+  "data_protection": {
+    "journal": "SQLCipher Android 4.19.0, random key wrapped with Android Keystore AES-GCM",
+    "portable_backup": "PSBACKUP v1, AES-256-GCM, PBKDF2-HMAC-SHA256 600000 iterations",
+    "csv_and_gpx": "explicit plaintext exports; CSV requires confirmation",
+    "legacy_json_import": true,
+    "native_migration_evidence": "docs/evidence/encryption-0.21.0/"
+  },
+  "apk_security": {
+    "apk_sha256": "289ad10f8d3060788555e587ff2d8edf2375d0d12043646519f1ef682e5cf897",
+    "passed": true,
+    "checks": [
+      {
+        "check": "android14_minimum_recent_target_no_maximum",
+        "passed": true,
+        "observed": {
+          "minSdkVersion": "34",
+          "targetSdkVersion": "37"
+        }
+      },
+      {
+        "check": "distributed_variant",
+        "passed": true,
+        "observed": "com.programmesport.adaptive.preview"
+      },
+      {
+        "check": "debuggable_disabled",
+        "passed": true,
+        "observed": "false (Android default)"
+      },
+      {
+        "check": "testOnly_disabled",
+        "passed": true,
+        "observed": "false (Android default)"
+      },
+      {
+        "check": "allowBackup_disabled",
+        "passed": true,
+        "observed": "false"
+      },
+      {
+        "check": "usesCleartextTraffic_disabled",
+        "passed": true,
+        "observed": "false"
+      },
+      {
+        "check": "fullBackupContent_disabled",
+        "passed": true,
+        "observed": "false"
+      },
+      {
+        "check": "shell_profiling_disabled",
+        "passed": true,
+        "observed": []
+      },
+      {
+        "check": "permissions_allowlist",
+        "passed": true,
+        "observed": [
+          "android.permission.INTERNET",
+          "android.permission.USE_BIOMETRIC",
+          "android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND",
+          "android.permission.health.READ_EXERCISE",
+          "android.permission.health.READ_WEIGHT",
+          "android.permission.health.READ_STEPS",
+          "android.permission.health.READ_SLEEP",
+          "android.permission.health.READ_RESTING_HEART_RATE",
+          "android.permission.health.READ_HEART_RATE_VARIABILITY",
+          "android.permission.WAKE_LOCK",
+          "android.permission.ACCESS_NETWORK_STATE",
+          "android.permission.RECEIVE_BOOT_COMPLETED",
+          "com.programmesport.adaptive.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        ]
+      },
+      {
+        "check": "internal_receiver_signature_permission",
+        "passed": true,
+        "observed": [
+          {
+            "name": "com.programmesport.adaptive.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            "protectionLevel": "0x00000002"
+          }
+        ]
+      },
+      {
+        "check": "reviewed_exported_components_only",
+        "passed": true,
+        "observed": {
+          "exported": {
+            "com.programmesport.adaptive.MainActivity": [
+              "activity",
+              null
+            ],
+            "com.programmesport.adaptive.ViewHealthPermissionsActivity": [
+              "activity-alias",
+              "android.permission.START_VIEW_PERMISSION_USAGE"
+            ],
+            "androidx.work.impl.background.systemjob.SystemJobService": [
+              "service",
+              "android.permission.BIND_JOB_SERVICE"
+            ],
+            "androidx.profileinstaller.ProfileInstallReceiver": [
+              "receiver",
+              "android.permission.DUMP"
+            ]
+          },
+          "implicit_export": []
+        }
+      },
+      {
+        "check": "legacy_health_callback_absent",
+        "passed": true,
+        "observed": []
+      },
+      {
+        "check": "unused_work_foreground_and_diagnostics_absent",
+        "passed": true,
+        "observed": []
+      },
+      {
+        "check": "work_receivers_private_after_unlock_only",
+        "passed": true,
+        "observed": [
+          {
+            "name": "androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver",
+            "enabled": "true",
+            "exported": "false",
+            "directBootAware": "false"
+          },
+          {
+            "name": "androidx.work.impl.background.systemalarm.RescheduleReceiver",
+            "enabled": "false",
+            "exported": "false",
+            "directBootAware": "false"
+          }
+        ]
+      },
+      {
+        "check": "privacy_only_via_protected_alias",
+        "passed": true,
+        "observed": {
+          "target": [
+            {
+              "name": "com.programmesport.adaptive.HealthPrivacyActivity",
+              "exported": "false"
+            }
+          ],
+          "alias": [
+            {
+              "name": "com.programmesport.adaptive.ViewHealthPermissionsActivity",
+              "permission": "android.permission.START_VIEW_PERMISSION_USAGE",
+              "exported": "true",
+              "targetActivity": "com.programmesport.adaptive.HealthPrivacyActivity"
+            }
+          ]
+        }
+      },
+      {
+        "check": "no_deep_link_or_file_intent_entry",
+        "passed": true,
+        "observed": []
+      },
+      {
+        "check": "explicit_network_config",
+        "passed": true,
+        "observed": "@0x7f0c0001"
+      },
+      {
+        "check": "extraction_rules_bound",
+        "passed": true,
+        "observed": "@0x7f0c0000"
+      },
+      {
+        "check": "tls_system_roots_only_no_debug_override",
+        "passed": true,
+        "observed": {
+          "tag": "network-security-config",
+          "attrs": {},
+          "children": [
+            {
+              "tag": "base-config",
+              "attrs": {
+                "cleartextTrafficPermitted": "false"
+              },
+              "children": [
+                {
+                  "tag": "trust-anchors",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "tag": "certificates",
+                      "attrs": {
+                        "src": "system"
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "check": "cloud_and_device_copy_excluded",
+        "passed": true,
+        "observed": {
+          "cloud-backup": [
+            "database",
+            "file",
+            "root",
+            "sharedpref"
+          ],
+          "device-transfer": [
+            "database",
+            "file",
+            "root",
+            "sharedpref"
+          ]
+        }
+      },
+      {
+        "check": "no_packaged_private_key_file",
+        "passed": true,
+        "observed": []
+      },
+      {
+        "check": "standard_apk_zip_headers_and_integrity",
+        "passed": true,
+        "observed": {
+          "entries": 142,
+          "standard_local_headers": true,
+          "crc_verified": true
+        }
+      }
+    ],
+    "limits": [
+      "Static regression checks, not an independent penetration test or Play Protect verdict",
+      "Android platform and network services remain external trust boundaries",
+      "Framework Health Connect behavior still requires physical device testing"
+    ]
+  },
+  "dependency_advisories": {
+    "checked_at": "2026-09-17T14:09:08.823990+00:00",
+    "coordinates": 124,
+    "status": "completed",
+    "findings": [],
+    "lock_sha256": "f21ad5c9ba60588b984ec85eb29c11dccb10d6b51f86a337e293606c7e7df2dd"
+  },
+  "physical_galaxy_s25_plus_validation": false,
+  "v1_9_1_complete": false,
+  "release_go": false,
+  "play_protect": {
+    "user_reported_warning_version": "0.12.0",
+    "current_screenshot": "unknown application, scan recommended",
+    "previous_different_warning_received_verbatim": false,
+    "verdict_verified": false,
+    "previous_warning_cause_confirmed": false
+  }
+}

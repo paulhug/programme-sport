@@ -1,0 +1,15 @@
+{
+  "exit_code": 0,
+  "dependency_verification": "strict",
+  "elapsed_seconds": 330.3,
+  "tasks": [
+    ":engine-core:test",
+    ":connectors:testDebugUnitTest",
+    ":app-ui:testDebugUnitTest",
+    ":app-ui:assemblePreview",
+    ":app-ui:lintPreview",
+    "--no-build-cache"
+  ],
+  "build_directory": "/tmp/sport-beta022-build.u4BIzx",
+  "source_sha256": "11e941bfce101e1c02c024170cc4ebb5aee70e5caa0f3ce8d3d8fb05f264424c"
+}

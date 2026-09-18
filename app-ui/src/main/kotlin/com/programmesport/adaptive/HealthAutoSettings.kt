@@ -1,0 +1,246 @@
+package com.programmesport.adaptive
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.programmesport.*
+import java.time.ZoneId
+import kotlinx.coroutines.launch
+
+fun healthAutoStatus(status: HealthAutoStatus): String =
+    when (status) {
+        HealthAutoStatus.DISABLED -> "Lectures automatiques désactivées"
+        HealthAutoStatus.READY -> "Prêt pour la prochaine lecture"
+        HealthAutoStatus.READING -> "Lecture en cours"
+        HealthAutoStatus.PREVIEW_READY -> "Données récupérées · aperçu à vérifier"
+        HealthAutoStatus.NO_CHANGES -> "Lecture terminée · aucun nouvel élément"
+        HealthAutoStatus.NEEDS_REVIEW -> "Aperçu en attente de votre vérification"
+        HealthAutoStatus.PERMISSION_REQUIRED -> "Autorisation absente ou retirée"
+        HealthAutoStatus.UNAVAILABLE -> "Service indisponible · reprise automatique ou manuelle"
+        HealthAutoStatus.RETRY -> "Lecture interrompue · reprise progressive ou manuelle"
+        HealthAutoStatus.INTERRUPTED -> "Lecture suspendue · reprise à la prochaine occasion"
+    }
+
+@Composable
+fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
+    val state by controller.preferences.state.collectAsStateWithLifecycle()
+    val access by controller.access.collectAsStateWithLifecycle()
+    val error by controller.error.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val launcher =
+        rememberLauncherForActivityResult(
+            PermissionController.createRequestPermissionResultContract()
+        ) {
+            scope.launch { controller.refresh() }
+        }
+    LaunchedEffect(controller) { controller.refresh() }
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) scope.launch { controller.refresh() }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    HealthAutoContent(
+        state,
+        access,
+        error,
+        dismiss,
+        save = { config ->
+            scope.launch {
+                try {
+                    controller.configure(config)
+                } catch (e: Exception) {
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    controller.error.value =
+                        "Réglages non appliqués. Réessayez ; votre journal est conservé."
+                }
+            }
+        },
+        authorizeBackground = {
+            try {
+                launcher.launch(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND))
+            } catch (_: Exception) {
+                controller.error.value =
+                    "Autorisations indisponibles. Vérifiez Health Connect dans les réglages Android."
+            }
+        },
+        synchronize = { controller.readNow() },
+    )
+}
+
+@Composable
+fun HealthAutoContent(
+    state: HealthAutoState,
+    access: HealthAccess?,
+    error: String?,
+    dismiss: () -> Unit,
+    save: (HealthAutoConfig) -> Unit,
+    authorizeBackground: () -> Unit,
+    synchronize: () -> Unit,
+) {
+    var enabled by rememberSaveable(state.generation) { mutableStateOf(state.config.enabled) }
+    var background by rememberSaveable(state.generation) { mutableStateOf(state.config.background) }
+    var selected by
+        rememberSaveable(state.generation) {
+            mutableStateOf(state.config.categories.map { it.name })
+        }
+    var days by rememberSaveable(state.generation) { mutableStateOf(state.config.days.toString()) }
+    var first by
+        rememberSaveable(state.generation) {
+            mutableStateOf(state.config.windows.getOrNull(0).orEmpty())
+        }
+    var second by
+        rememberSaveable(state.generation) {
+            mutableStateOf(state.config.windows.getOrNull(1).orEmpty())
+        }
+    var invalid by rememberSaveable { mutableStateOf<String?>(null) }
+    FormDialog("Lectures automatiques", dismiss) {
+        Text("Health Connect", style = MaterialTheme.typography.titleLarge)
+        Text(healthAutoStatus(state.status), Modifier.testTag("health-auto-status"))
+        state.lastAttempt?.let { Empty("Dernière tentative : ${date(it)}") }
+        state.lastSuccess?.let { Empty("Dernière lecture complète réussie : ${date(it)}") }
+        if (state.pendingCount > 0)
+            Empty(
+                "${state.pendingCount} éléments en attente. Revenez à Health Connect pour vérifier l’aperçu et confirmer l’import."
+            )
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Empty(
+            "Les lectures préparent un aperçu chiffré sur cet appareil. Elles ne valident pas l’import et ne changent pas la séance en cours. Aucun envoi de données de santé à un serveur."
+        )
+        Row {
+            Checkbox(enabled, { enabled = it }, Modifier.testTag("auto-enabled"))
+            Text("Activer les lectures automatiques", Modifier.padding(top = 12.dp))
+        }
+        Text("Catégories à récupérer automatiquement")
+        HealthCategory.entries.forEach { category ->
+            Row {
+                Checkbox(
+                    category.name in selected,
+                    { checked ->
+                        selected =
+                            if (checked) selected + category.name else selected - category.name
+                    },
+                    Modifier.testTag("auto-category-${category.name}"),
+                )
+                Column(Modifier.padding(top = 8.dp)) {
+                    Text(category.title)
+                    Empty(
+                        if (category in access?.granted.orEmpty()) "Autorisé"
+                        else "À autoriser depuis Health Connect"
+                    )
+                }
+            }
+        }
+        Choose(
+            "Période relue",
+            days,
+            linkedMapOf("7" to "7 jours", "14" to "14 jours", "28" to "28 jours"),
+        ) {
+            days = it
+        }
+        Row {
+            Checkbox(background, { background = it }, Modifier.testTag("auto-background"))
+            Text(
+                "Permettre aussi les lectures en arrière-plan",
+                Modifier.weight(1f).padding(top = 12.dp),
+            )
+        }
+        Empty(
+            when {
+                access?.backgroundAvailable != true ->
+                    "Lecture de fond indisponible sur cet appareil. La reprise dans l’application reste possible."
+                access?.backgroundGranted != true ->
+                    "L’autorisation Android de lecture en arrière-plan n’est pas accordée."
+                else -> "Autorisation Android de lecture en arrière-plan accordée."
+            }
+        )
+        if (
+            state.config.enabled &&
+                state.config.background &&
+                access?.backgroundAvailable == true &&
+                !access!!.backgroundGranted
+        )
+            OutlinedButton(onClick = authorizeBackground) {
+                Text("Autoriser la lecture en arrière-plan")
+            }
+        Text("Fenêtres quotidiennes · heure locale")
+        OutlinedTextField(
+            first,
+            { first = it },
+            label = { Text("Premier horaire · HH:mm") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("auto-first"),
+        )
+        OutlinedTextField(
+            second,
+            { second = it },
+            label = { Text("Second horaire · HH:mm") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().testTag("auto-second"),
+        )
+        Empty(
+            "Exemples : 15:00 et 23:00. Effacez un horaire pour désactiver cette fenêtre. Android peut retarder une lecture pour préserver la batterie. Pas d’alarme exacte."
+        )
+        if (HealthAutoWork.allowed(state, access ?: HealthAccess(HealthAvailability.UNAVAILABLE))) {
+            val now = System.currentTimeMillis()
+            state.config.windows
+                .map { nextHealthWindow(it, now, ZoneId.systemDefault().id) }
+                .minOrNull()
+                ?.let {
+                    Empty("Prochaine fenêtre souhaitée : ${date(it)} · horaire approximatif")
+                }
+        }
+        Empty(
+            "Avec votre accord : reprise à l’ouverture, après une séance et au retour du réseau lorsque l’application est ouverte. Health Connect peut être lu hors connexion ; les nouvelles données dépendent de leur arrivée depuis les applications sources."
+        )
+        invalid?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Button(
+            onClick = {
+                val config =
+                    HealthAutoConfig(
+                        enabled,
+                        background,
+                        selected.map(HealthCategory::valueOf).toSet(),
+                        days.toInt(),
+                        listOf(first.trim(), second.trim()).filter { it.isNotEmpty() },
+                    )
+                try {
+                    config.validate()
+                    invalid = null
+                    save(config)
+                } catch (_: IllegalArgumentException) {
+                    invalid =
+                        "Choisissez au moins une catégorie si vous activez les lectures, puis deux horaires distincts au format HH:mm, ou laissez-les vides."
+                }
+            },
+            modifier = Modifier.testTag("auto-save"),
+        ) {
+            Text("Enregistrer ces réglages")
+        }
+        if (state.config.enabled) {
+            OutlinedButton(
+                onClick = synchronize,
+                enabled = state.status != HealthAutoStatus.READING,
+            ) {
+                Text("Synchroniser maintenant")
+            }
+            TextButton(onClick = { save(state.config.copy(enabled = false, background = false)) }) {
+                Text("Désactiver les lectures automatiques")
+            }
+        }
+        TextButton(onClick = dismiss) { Text("Retour à Health Connect") }
+    }
+}

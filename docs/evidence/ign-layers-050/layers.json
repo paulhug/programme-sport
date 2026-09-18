@@ -1,0 +1,261 @@
+[
+  {
+    "id": "GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN",
+    "title": "Carte des pentes",
+    "abstract": "Carte des zones ayant une valeur de pente supérieure à 30°-35°-40°-45° d'après la BD ALTI au pas de 5m",
+    "matrix": "PM_0_17",
+    "style": "normal",
+    "format": "image/png",
+    "limits": [
+      {
+        "TileMatrix": 0,
+        "MinTileRow": 0,
+        "MaxTileRow": 0,
+        "MinTileCol": 0,
+        "MaxTileCol": 0
+      },
+      {
+        "TileMatrix": 1,
+        "MinTileRow": 0,
+        "MaxTileRow": 1,
+        "MinTileCol": 0,
+        "MaxTileCol": 1
+      },
+      {
+        "TileMatrix": 2,
+        "MinTileRow": 1,
+        "MaxTileRow": 2,
+        "MinTileCol": 1,
+        "MaxTileCol": 2
+      },
+      {
+        "TileMatrix": 3,
+        "MinTileRow": 2,
+        "MaxTileRow": 4,
+        "MinTileCol": 2,
+        "MaxTileCol": 5
+      },
+      {
+        "TileMatrix": 4,
+        "MinTileRow": 5,
+        "MaxTileRow": 8,
+        "MinTileCol": 5,
+        "MaxTileCol": 10
+      },
+      {
+        "TileMatrix": 5,
+        "MinTileRow": 10,
+        "MaxTileRow": 17,
+        "MinTileCol": 10,
+        "MaxTileCol": 20
+      },
+      {
+        "TileMatrix": 6,
+        "MinTileRow": 21,
+        "MaxTileRow": 35,
+        "MinTileCol": 20,
+        "MaxTileCol": 41
+      },
+      {
+        "TileMatrix": 7,
+        "MinTileRow": 42,
+        "MaxTileRow": 71,
+        "MinTileCol": 41,
+        "MaxTileCol": 83
+      },
+      {
+        "TileMatrix": 8,
+        "MinTileRow": 85,
+        "MaxTileRow": 143,
+        "MinTileCol": 83,
+        "MaxTileCol": 167
+      },
+      {
+        "TileMatrix": 9,
+        "MinTileRow": 171,
+        "MaxTileRow": 287,
+        "MinTileCol": 166,
+        "MaxTileCol": 335
+      },
+      {
+        "TileMatrix": 10,
+        "MinTileRow": 342,
+        "MaxTileRow": 574,
+        "MinTileCol": 332,
+        "MaxTileCol": 671
+      },
+      {
+        "TileMatrix": 11,
+        "MinTileRow": 684,
+        "MaxTileRow": 1149,
+        "MinTileCol": 664,
+        "MaxTileCol": 1342
+      },
+      {
+        "TileMatrix": 12,
+        "MinTileRow": 1369,
+        "MaxTileRow": 2299,
+        "MinTileCol": 1329,
+        "MaxTileCol": 2685
+      },
+      {
+        "TileMatrix": 13,
+        "MinTileRow": 2738,
+        "MaxTileRow": 4598,
+        "MinTileCol": 2658,
+        "MaxTileCol": 5370
+      },
+      {
+        "TileMatrix": 14,
+        "MinTileRow": 5477,
+        "MaxTileRow": 9196,
+        "MinTileCol": 5317,
+        "MaxTileCol": 10740
+      },
+      {
+        "TileMatrix": 15,
+        "MinTileRow": 10955,
+        "MaxTileRow": 18392,
+        "MinTileCol": 10634,
+        "MaxTileCol": 21481
+      },
+      {
+        "TileMatrix": 16,
+        "MinTileRow": 21911,
+        "MaxTileRow": 36785,
+        "MinTileCol": 21269,
+        "MaxTileCol": 42962
+      },
+      {
+        "TileMatrix": 17,
+        "MinTileRow": 43822,
+        "MaxTileRow": 73571,
+        "MinTileCol": 42539,
+        "MaxTileCol": 85925
+      }
+    ],
+    "bounds": [
+      "-63.1614 -21.5446",
+      "56.0018 51.0991"
+    ],
+    "test": {
+      "status": 200,
+      "bytes": 53224,
+      "size": [
+        256,
+        256
+      ],
+      "tile": [
+        8505,
+        5831,
+        14
+      ],
+      "nontransparent_pixels": 41092
+    }
+  },
+  {
+    "id": "TRACES.RANDO.HIVERNALE",
+    "title": "Trace de randonnée hivernale (à ski, à raquette)",
+    "abstract": "Trace de randonnée hivernale (à ski, à raquette) ; édition : 2025-12-10",
+    "matrix": "PM_6_16",
+    "style": "normal",
+    "format": "image/png",
+    "limits": [
+      {
+        "TileMatrix": 6,
+        "MinTileRow": 22,
+        "MaxTileRow": 23,
+        "MinTileCol": 32,
+        "MaxTileCol": 33
+      },
+      {
+        "TileMatrix": 7,
+        "MinTileRow": 45,
+        "MaxTileRow": 46,
+        "MinTileCol": 65,
+        "MaxTileCol": 66
+      },
+      {
+        "TileMatrix": 8,
+        "MinTileRow": 90,
+        "MaxTileRow": 92,
+        "MinTileCol": 131,
+        "MaxTileCol": 133
+      },
+      {
+        "TileMatrix": 9,
+        "MinTileRow": 181,
+        "MaxTileRow": 185,
+        "MinTileCol": 263,
+        "MaxTileCol": 266
+      },
+      {
+        "TileMatrix": 10,
+        "MinTileRow": 362,
+        "MaxTileRow": 371,
+        "MinTileCol": 527,
+        "MaxTileCol": 532
+      },
+      {
+        "TileMatrix": 11,
+        "MinTileRow": 725,
+        "MaxTileRow": 743,
+        "MinTileCol": 1054,
+        "MaxTileCol": 1064
+      },
+      {
+        "TileMatrix": 12,
+        "MinTileRow": 1450,
+        "MaxTileRow": 1486,
+        "MinTileCol": 2109,
+        "MaxTileCol": 2129
+      },
+      {
+        "TileMatrix": 13,
+        "MinTileRow": 2901,
+        "MaxTileRow": 2972,
+        "MinTileCol": 4219,
+        "MaxTileCol": 4259
+      },
+      {
+        "TileMatrix": 14,
+        "MinTileRow": 5802,
+        "MaxTileRow": 5945,
+        "MinTileCol": 8439,
+        "MaxTileCol": 8519
+      },
+      {
+        "TileMatrix": 15,
+        "MinTileRow": 11604,
+        "MaxTileRow": 11891,
+        "MinTileCol": 16879,
+        "MaxTileCol": 17039
+      },
+      {
+        "TileMatrix": 16,
+        "MinTileRow": 23208,
+        "MaxTileRow": 23782,
+        "MinTileCol": 33759,
+        "MaxTileCol": 34078
+      }
+    ],
+    "bounds": [
+      "5.44835 44.1893",
+      "7.20036 46.4052"
+    ],
+    "test": {
+      "status": 200,
+      "bytes": 1412,
+      "size": [
+        256,
+        256
+      ],
+      "tile": [
+        8505,
+        5831,
+        14
+      ],
+      "nontransparent_pixels": 207
+    }
+  }
+]

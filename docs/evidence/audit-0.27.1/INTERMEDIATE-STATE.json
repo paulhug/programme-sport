@@ -1,0 +1,17 @@
+{
+  "status": "audit in progress; not a releasable beta",
+  "installed_version": "0.27.0 code35",
+  "internal_source_version": "0.27.1 code36",
+  "confirmed_families": [
+    "stale running reference",
+    "running duration inflation",
+    "incomplete/loaded running reference",
+    "unknown body restriction ignored",
+    "backup semantic input validation",
+    "large GPX in saved state"
+  ],
+  "completed_checks": "seven engine regression scenarios pass; old GPX saved state 4641768/4641788 bytes, corrected 10132/10152; export continuation test is being adjusted for Android test lifecycle",
+  "remaining": "targeted Android tests, full strict build, final APK validation, audit report",
+  "tooling_advisories": "seven non-runtime coordinates; 124 runtime coordinates have zero OSV matches",
+  "private_keys_included": false
+}

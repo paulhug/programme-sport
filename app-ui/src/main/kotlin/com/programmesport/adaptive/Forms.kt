@@ -1,0 +1,771 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.programmesport.*
+import java.time.ZoneId
+import java.util.UUID
+
+@Composable
+fun Field(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    hint: String? = null,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    help: String? = null,
+    invalid: Boolean = false,
+) {
+    OutlinedTextField(
+        value,
+        onChange,
+        Modifier.fillMaxWidth(),
+        label = { Text(label) },
+        placeholder = hint?.let { { Text(it) } },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        supportingText = help?.let { { Text(it) } },
+        isError = invalid,
+    )
+}
+
+@Composable
+fun PaceField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    travel: TravelMode = TravelMode.RUN,
+) {
+    val parsed = runCatching { PaceInput.parseMinutes(value, travel) }
+    val help =
+        if (value.isBlank()) {
+            "Temps pour parcourir 1 km. Exemple : 5,5 min/km = 5 min 30 s par kilomètre."
+        } else if (parsed.isSuccess) {
+            parsed.getOrNull()?.let(PaceInput::explanation)
+        } else {
+            parsed.exceptionOrNull()?.message ?: "Saisissez une allure en minutes par km."
+        }
+    Field(label, value, onChange, "Ex. : 5 ou 5,5", KeyboardType.Decimal, help, parsed.isFailure)
+}
+
+@Composable
+fun Choose(label: String, value: String, options: Map<String, String>, onChange: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Column {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        OutlinedButton(
+            { expanded = true },
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("choice-$label"),
+        ) {
+            Text(options[value] ?: value)
+        }
+        DropdownMenu(expanded, { expanded = false }) {
+            options.forEach { (k, v) ->
+                DropdownMenuItem(
+                    text = { Text(v) },
+                    onClick = {
+                        onChange(k)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun FormDialog(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            Modifier.fillMaxWidth().fillMaxHeight(.93f).padding(12.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+        ) {
+            Column(Modifier.padding(18.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    TextButton(onDismiss) { Text("Fermer") }
+                }
+                HorizontalDivider()
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    content = content,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, confirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = dismiss,
+        title = { Text(title) },
+        text = { Text(text) },
+        confirmButton = { TextButton(confirm) { Text(action) } },
+        dismissButton = { TextButton(dismiss) { Text("Annuler") } },
+    )
+}
+
+@Composable
+fun ActivityForm(
+    old: Activity?,
+    history: List<Activity>,
+    dismiss: () -> Unit,
+    save: (Activity) -> Unit,
+) {
+    var sport by rememberSaveable { mutableStateOf(old?.sport ?: "strength") }
+    var at by rememberSaveable { mutableStateOf(inputDate(old?.at ?: System.currentTimeMillis())) }
+    var minutes by rememberSaveable {
+        mutableStateOf(old?.duration?.let { number(it / 60.0) } ?: "")
+    }
+    var km by rememberSaveable { mutableStateOf(old?.distanceM?.let { number(it / 1000) } ?: "") }
+    var rpe by rememberSaveable { mutableStateOf(old?.rpe?.let(::number) ?: "") }
+    var carried by rememberSaveable { mutableStateOf(old?.carriedKg?.let(::number) ?: "") }
+    var note by rememberSaveable { mutableStateOf(old?.notes ?: "") }
+    var context by rememberSaveable { mutableStateOf(old?.context ?: "normal") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var candidate by remember { mutableStateOf<Activity?>(null) }
+    FormDialog(if (old == null) "Ajouter une activité" else "Corriger cette activité", dismiss) {
+        Choose("Discipline", sport, sports) { sport = it }
+        Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
+        Empty("Fuseau : ${ZoneId.systemDefault().id}")
+        Field("Durée en minutes · facultatif", minutes, { minutes = it })
+        Field("Distance en kilomètres · facultatif", km, { km = it })
+        Field("RPE de la séance (0–10) · facultatif", rpe, { rpe = it })
+        if (sport == "ruck") Field("Charge portée en kg · facultatif", carried, { carried = it })
+        Choose(
+            "Contexte",
+            context,
+            linkedMapOf(
+                "normal" to "Habituel",
+                "light" to "Allégé volontairement",
+                "pain" to "Douleur",
+                "calibration" to "Prise de repères",
+            ),
+        ) {
+            context = it
+        }
+        Field("Note · facultatif", note, { note = it })
+        Empty(
+            "Les champs vides restent inconnus. Une musculation saisie sans séries ne crée pas de performance d’exercice."
+        )
+        if (old?.sets?.isNotEmpty() == true)
+            Empty(
+                "Les ${old.sets.size} séries guidées sont conservées. Cet écran corrige les informations générales de l’activité."
+            )
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        WideButton("Enregistrer") {
+            try {
+                val duration = minutes.takeIf { it.isNotBlank() }?.let(::decimal)
+                val distance = km.takeIf { it.isNotBlank() }?.let(::decimal)
+                val effort = rpe.takeIf { it.isNotBlank() }?.let(::decimal)
+                val load = carried.takeIf { it.isNotBlank() }?.let(::decimal)
+                require(minutes.isBlank() || duration != null && duration > 0)
+                require(km.isBlank() || distance != null && distance > 0)
+                require(rpe.isBlank() || effort != null && effort in 0.0..10.0)
+                require(carried.isBlank() || load != null && load >= 0)
+                val time = parseDate(at)
+                require(time <= System.currentTimeMillis() + 60000) {
+                    "Une activité réalisée ne peut pas être datée dans le futur"
+                }
+                val a =
+                    Activity(
+                        old?.id ?: UUID.randomUUID().toString(),
+                        sport,
+                        time,
+                        ZoneId.systemDefault().id,
+                        duration?.let { (it * 60).toLong() },
+                        distance?.times(1000),
+                        effort,
+                        if (sport == "ruck") load else null,
+                        (old?.sources ?: emptyList()) +
+                            Source(
+                                Origin.MANUAL,
+                                if (old == null) "saisie manuelle" else "correction manuelle",
+                                at = System.currentTimeMillis(),
+                            ),
+                        old?.sets ?: emptyList(),
+                        old?.planned ?: emptyMap(),
+                        context,
+                        note.takeIf { it.isNotBlank() },
+                        old?.targets ?: emptyList(),
+                    )
+                if (Deduplication.candidates(a, history).isNotEmpty()) candidate = a else save(a)
+            } catch (e: Exception) {
+                error =
+                    e.message?.takeIf { it.startsWith("Une activité") }
+                        ?: "Vérifiez la date et les valeurs positives. RPE entre 0 et 10."
+            }
+        }
+    }
+    candidate?.let { a ->
+        Confirm(
+            "Activité proche détectée",
+            "Le journal contient une activité du même sport à un horaire et une durée proches. Aucun rapprochement automatique n’est effectué.",
+            "Conserver les deux",
+            { candidate = null },
+        ) {
+            save(a)
+            candidate = null
+        }
+    }
+}
+
+val metrics =
+    linkedMapOf(
+        "weight" to ("Poids" to "kg"),
+        "sleep" to ("Sommeil" to "h"),
+        "rhr" to ("Fréquence cardiaque au repos" to "bpm"),
+        "hrv" to ("VFC / HRV" to "ms"),
+        "steps" to ("Pas" to "pas"),
+        "spo2" to ("SpO₂" to "%"),
+        "fat" to ("Masse grasse estimée par BIA" to "kg"),
+        "muscle" to ("Masse musculaire estimée par BIA" to "kg"),
+        "water" to ("Eau corporelle estimée par BIA" to "kg"),
+        "fat_pct" to ("Masse grasse estimée · taux" to "%"),
+        "muscle_pct" to ("Masse musculaire estimée · taux" to "%"),
+        "water_pct" to ("Eau corporelle estimée · taux" to "%"),
+        "waist" to ("Tour de taille" to "cm"),
+        "run_5k_seconds" to ("5 km · temps réalisé" to "s"),
+        "pullup_reps" to ("Tractions strictes · répétitions réalisées" to "répétitions"),
+        "pushup_reps" to ("Pompes · répétitions réalisées" to "répétitions"),
+        "plank_seconds" to ("Gainage · durée réalisée" to "s"),
+    )
+
+val biaMetrics = setOf("fat", "muscle", "water", "fat_pct", "muscle_pct", "water_pct")
+
+@Composable
+fun ObservationForm(dismiss: () -> Unit, save: (Observation) -> Unit) {
+    var metric by rememberSaveable { mutableStateOf("weight") }
+    var value by rememberSaveable { mutableStateOf("") }
+    var at by rememberSaveable { mutableStateOf(inputDate()) }
+    var context by rememberSaveable { mutableStateOf("") }
+    var error by remember { mutableStateOf(false) }
+    FormDialog("Ajouter une mesure", dismiss) {
+        Choose("Mesure", metric, metrics.mapValues { it.value.first }) { metric = it }
+        Field("Valeur en ${metrics.getValue(metric).second}", value, { value = it })
+        Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
+        Field("Appareil ou contexte · facultatif", context, { context = it })
+        if (metric in biaMetrics)
+            Empty(
+                "La BIA est conservée comme estimation issue d’un appareil. Elle ne détermine pas seule les charges d’entraînement."
+            )
+        if (error) Text("Valeur ou date invalide", color = MaterialTheme.colorScheme.error)
+        WideButton("Enregistrer la mesure") {
+            try {
+                val v = requireNotNull(decimal(value))
+                require(v >= 0)
+                if (metric == "weight") require(v > 0)
+                if (metrics.getValue(metric).second == "%") require(v in 0.0..100.0)
+                if (metric == "sleep") require(v <= 24)
+                val time = parseDate(at)
+                require(time <= System.currentTimeMillis() + 60000)
+                save(
+                    Observation(
+                        UUID.randomUUID().toString(),
+                        metric,
+                        v,
+                        metrics.getValue(metric).second,
+                        time,
+                        ZoneId.systemDefault().id,
+                        Source(
+                            if (metric in biaMetrics) Origin.ESTIMATED else Origin.MANUAL,
+                            if (context.isBlank()) "saisie manuelle" else context,
+                            at = time,
+                        ),
+                        context.takeIf { it.isNotBlank() },
+                    )
+                )
+            } catch (_: Exception) {
+                error = true
+            }
+        }
+    }
+}
+
+@Composable
+fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) {
+    if (old?.exerciseTarget != null) { ExerciseGoalForm(old,pack,pack.equipment,dismiss,save); return }
+    if (old?.metric?.startsWith("general_") == true) { GeneralGoalForm(old,pack,dismiss,save); return }
+    val running = old?.let { RunningGoals.protocol(pack, it) }
+    if (running != null) {
+        RunningGoalForm(old, running, dismiss, save)
+        return
+    }
+    var name by rememberSaveable { mutableStateOf(old?.name ?: "") }
+    var quality by rememberSaveable { mutableStateOf(old?.quality ?: "aerobic") }
+    var metric by rememberSaveable { mutableStateOf(old?.metric ?: "weight") }
+    var target by rememberSaveable { mutableStateOf(old?.target?.let(::number) ?: "") }
+    var unit by rememberSaveable { mutableStateOf(old?.unit ?: "kg") }
+    var priority by rememberSaveable { mutableStateOf(ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString()) }
+    var deadline by rememberSaveable { mutableStateOf(old?.deadline?.let { GoalDates.display(it) } ?: "") }
+    var baseline by rememberSaveable { mutableStateOf(old?.baseline?.let(::number) ?: "") }
+    var baselineAt by rememberSaveable { mutableStateOf(old?.baselineAt?.let(::inputDate) ?: "") }
+    var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
+    var lower by rememberSaveable { mutableStateOf((old?.lowerIsBetter ?: true).toString()) }
+    var error by remember { mutableStateOf(false) }
+    FormDialog(if (old == null) "Nouvel objectif" else "Modifier l’objectif", dismiss) {
+        Field("Nom", name, { name = it })
+        Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
+        Choose("Mesure suivie", metric, metrics.mapValues { it.value.first }) {
+            metric = it
+            unit = metrics.getValue(it).second
+        }
+        Choose("Sens de l’objectif",lower,linkedMapOf("true" to "Diminuer la valeur","false" to "Augmenter la valeur")) {lower=it}
+        Field("Cible chiffrée · facultatif", target, { target = it })
+        Field("Unité", unit, { unit = it })
+        Choose(
+            "Priorité",
+            priority,
+            linkedMapOf(
+                "0.5" to "FAIBLE",
+                "1.0" to "MOYENNE",
+                "1.5" to "HAUTE",
+            ),
+        ) {
+            priority = it
+        }
+        Field("Échéance facultative", deadline, { deadline = it }, "JJ/MM/AAAA")
+        Field("Référence initiale · facultatif", baseline, { baseline = it })
+        Field("Date de la référence", baselineAt, { baselineAt = it }, "AAAA-MM-JJ HH:MM")
+        Choose(
+            "Statut",
+            status,
+            linkedMapOf(
+                "ACTIVE" to "Actif",
+                "MAINTAIN" to "Entretien",
+                "PAUSED" to "En pause",
+                "COMPLETE" to "Atteint",
+                "ABANDONED" to "Abandonné",
+                "ARCHIVED" to "Archivé",
+            ),
+        ) {
+            status = it
+        }
+        if (error)
+            Text(
+                "Vérifiez le nom, l’unité, les valeurs et les dates.",
+                color = MaterialTheme.colorScheme.error,
+            )
+        WideButton("Enregistrer l’objectif") {
+            try {
+                require(name.isNotBlank() && unit.isNotBlank() && metric.isNotBlank())
+                val t = target.takeIf { it.isNotBlank() }?.let(::decimal)
+                require(target.isBlank() || t != null)
+                val base = baseline.takeIf { it.isNotBlank() }?.let(::decimal)
+                require(baseline.isBlank() || base != null && baselineAt.isNotBlank())
+                val now = System.currentTimeMillis()
+                save(
+                    Goal(
+                        old?.id ?: UUID.randomUUID().toString(),
+                        name,
+                        quality,
+                        metric,
+                        t,
+                        unit,
+                        priority.toDouble(),
+                        GoalDates.parse(deadline),
+                        GoalStatus.valueOf(status),
+                        old?.created ?: now,
+                        now,
+                        base,
+                        baselineAt.takeIf { it.isNotBlank() }?.let(::parseDate),
+                        notes = old?.notes,
+                        lowerIsBetter = lower.toBoolean(),
+                    )
+                )
+            } catch (_: Exception) {
+                error = true
+            }
+        }
+    }
+}
+
+@Composable
+fun PainForm(old: Pain?, dismiss: () -> Unit, save: (Pain) -> Unit) = PainForm(old, dismiss, null, save)
+
+@Composable
+fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, save: (Pain) -> Unit) {
+    var zone by rememberSaveable { mutableStateOf(old?.zone ?: initialSpot?.zone ?: "") }
+    var side by rememberSaveable { mutableStateOf(old?.side ?: initialSpot?.side ?: "") }
+    var bodyView by rememberSaveable { mutableStateOf(old?.bodyView ?: initialSpot?.view) }
+    var kind by rememberSaveable { mutableStateOf(old?.perceivedKind ?: "") }
+    var trigger by rememberSaveable { mutableStateOf(old?.trigger ?: "") }
+    var advice by rememberSaveable { mutableStateOf(old?.medicalAdvice ?: "") }
+    var review by rememberSaveable { mutableStateOf(old?.reviewAt?.let(::inputDate) ?: "") }
+    var details by rememberSaveable {
+        mutableStateOf(
+            old?.let {
+                it.perceivedKind != null ||
+                    it.trigger != null ||
+                    it.medicalAdvice != null ||
+                    it.reviewAt != null
+            } ?: false
+        )
+    }
+    var intensity by rememberSaveable { mutableStateOf(old?.intensity?.toString() ?: "") }
+    var context by rememberSaveable { mutableStateOf(old?.context ?: "") }
+    var note by rememberSaveable { mutableStateOf(old?.note ?: "") }
+    var status by rememberSaveable { mutableStateOf(old?.status ?: "active") }
+    var at by rememberSaveable { mutableStateOf(inputDate(old?.at ?: System.currentTimeMillis())) }
+    var red by rememberSaveable { mutableStateOf(old?.redFlag ?: false) }
+    var rules by rememberJsonDraft(old?.rules ?: setOf("zone"))
+    var error by remember { mutableStateOf(false) }
+    FormDialog("Douleur ou restriction", dismiss) {
+        Empty("Cette saisie adapte les propositions ; elle ne pose pas de diagnostic.")
+        BodyMap(zone, side, bodyView) {
+            zone = it.zone
+            side = it.side
+            bodyView = it.view
+        }
+        Choose(
+            "Zone",
+            zone,
+            mapOf("" to "Choisir une zone") +
+                BodyLocation.zones +
+                (old?.zone?.takeIf { it !in BodyLocation.zones }?.let { mapOf(it to it) }
+                    ?: emptyMap()),
+        ) {
+            if (zone != it) bodyView = null
+            zone = it
+        }
+        Choose(
+            "Côté",
+            side,
+            mapOf("" to "Choisir votre côté") +
+                BodyLocation.sides +
+                (old?.side?.takeIf { it !in BodyLocation.sides }?.let { mapOf(it to it) }
+                    ?: emptyMap()),
+        ) {
+            side = it
+        }
+        if ("zone" in rules) BodyLocation.restrictionScope(zone)?.let { Empty(it) }
+        Field("Intensité de 0 à 10", intensity, { intensity = it })
+        Field("Date et heure", at, { at = it })
+        Field("Contexte d’apparition", context, { context = it })
+        Field("Note · facultatif", note, { note = it })
+        FilterChip(
+            details,
+            { details = !details },
+            label = { Text("Précisions et suivi facultatifs") },
+        )
+        if (details) {
+            Choose("Sensation perçue", kind, mapOf("" to "Non renseignée") + BodyLocation.kinds) {
+                kind = it
+            }
+            Empty("Votre description personnelle ne confirme pas l’origine de la douleur.")
+            Field(
+                "Mouvement déclencheur · facultatif",
+                trigger,
+                { trigger = it },
+                help = "500 caractères maximum",
+            )
+            Field(
+                "Avis reçu ou professionnel consulté · facultatif",
+                advice,
+                { advice = it },
+                help = "Vos notes, sans interprétation automatique. 2 000 caractères maximum.",
+            )
+            Field(
+                "Date de réévaluation · facultatif",
+                review,
+                { review = it },
+                "Ex. : 2026-09-20 15:00",
+            )
+            Empty(
+                "Cette date sert à faire le point. Elle ne lève aucune restriction et ne programme pas de notification."
+            )
+        }
+        old?.until?.let {
+            Empty(
+                "Fin de restriction déjà enregistrée : ${date(it)}. Elle est conservée lors de cette modification."
+            )
+        }
+        Choose(
+            "État",
+            status,
+            linkedMapOf(
+                "active" to "Active",
+                "recovering" to "En amélioration",
+                "resolved" to "Résolue",
+            ),
+        ) {
+            status = it
+        }
+        Text("Restrictions choisies", fontWeight = FontWeight.SemiBold)
+        linkedMapOf(
+                "zone" to "Éviter les exercices de cette zone",
+                "no_run" to "Sans course",
+                "no_impact" to "Sans impacts",
+                "no_heavy" to "Sans effort lourd",
+                "no_overhead" to "Sans bras au-dessus de la tête",
+            )
+            .forEach { (id, label) ->
+                Row {
+                    Checkbox(id in rules, { rules = if (it) rules + id else rules - id })
+                    Text(label, Modifier.padding(top = 12.dp))
+                }
+            }
+        Row {
+            Checkbox(red, { red = it })
+            Text(
+                "Douleur thoracique, malaise, signe neurologique ou douleur brutale sévère",
+                Modifier.padding(top = 12.dp),
+            )
+        }
+        if (red)
+            Text(
+                "Interrompez l’effort et demandez une évaluation médicale. En urgence en France : 15 ou 112.",
+                color = MaterialTheme.colorScheme.error,
+            )
+        if (error)
+            Text(
+                "Vérifiez la zone, le côté, l’intensité (0 à 10), les dates et le contexte. Respectez les limites de longueur des précisions.",
+                color = MaterialTheme.colorScheme.error,
+            )
+        WideButton("Enregistrer") {
+            try {
+                val level = requireNotNull(intensity.toIntOrNull())
+                require(
+                    level in 0..10 && context.isNotBlank() && zone.isNotBlank() && side.isNotBlank()
+                )
+                val edited =
+                    Pain(
+                        old?.id ?: UUID.randomUUID().toString(),
+                        zone,
+                        side,
+                        level,
+                        parseDate(at),
+                        context,
+                        rules,
+                        status,
+                        note.takeIf { it.isNotBlank() },
+                        red,
+                        until = old?.until,
+                        bodyView = bodyView,
+                        perceivedKind = kind.takeIf { it.isNotBlank() },
+                        trigger = trigger.takeIf { it.isNotBlank() },
+                        medicalAdvice = advice.takeIf { it.isNotBlank() },
+                        reviewAt = review.takeIf { it.isNotBlank() }?.let(::parseDate),
+                    )
+                require(BodyLocation.valid(edited))
+                save(edited)
+            } catch (_: Exception) {
+                error = true
+            }
+        }
+    }
+}
+
+@Composable
+fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit) {
+    var chargeMode by rememberSaveable {
+        mutableStateOf(if (old.hasRange || old.values.isEmpty() || old.kind in setOf(LoadKind.MACHINE, LoadKind.ADDED_UNKNOWN_TARE)) "range" else "list")
+    }
+    val useRange = old.canUseRange && chargeMode == "range"
+    var values by rememberSaveable {
+        mutableStateOf(old.values.joinToString(" ; ", transform = ::number))
+    }
+    var minimum by rememberSaveable {
+        mutableStateOf((old.minKg ?: old.values.minOrNull())?.let(::number) ?: "")
+    }
+    var maximum by rememberSaveable {
+        mutableStateOf((old.maxKg ?: old.values.maxOrNull())?.let(::number) ?: "")
+    }
+    var bands by rememberSaveable { mutableStateOf(old.bands.joinToString(" ; ")) }
+    var confirmed by rememberSaveable { mutableStateOf(old.confirmed) }
+    var error by remember { mutableStateOf(false) }
+    FormDialog(old.name, dismiss) {
+        if (old.canUseRange) {
+            Choose("Saisie des charges", chargeMode, linkedMapOf("range" to "Minimum et maximum", "list" to "Liste de charges précises")) {
+                chargeMode = it
+            }
+            Empty(when (old.kind) {
+                LoadKind.PAIR -> "Haltères : indiquez les kilos d’un seul haltère, par main."
+                LoadKind.BAR_TOTAL -> "Charge totale, barre comprise (${old.tare?.let(::number) ?: "?"} kg de barre)."
+                LoadKind.BODYWEIGHT_PLUS -> "Indiquez seulement le lest ajouté au poids du corps."
+                LoadKind.ADDED_UNKNOWN_TARE -> "Disques ajoutés uniquement ; la tare reste inconnue."
+                else -> "Choisissez une plage ou une liste selon votre matériel."
+            })
+        }
+        if (useRange) {
+            Field(
+                if (old.kind == LoadKind.MACHINE) "Charge minimale affichée (kg)"
+                else if (old.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée minimale (kg)"
+                else "Charge minimale (kg)",
+                minimum,
+                { minimum = it },
+                "Ex. : 10",
+                KeyboardType.Decimal,
+            )
+            Field(
+                if (old.kind == LoadKind.MACHINE) "Charge maximale affichée (kg)"
+                else if (old.kind == LoadKind.ADDED_UNKNOWN_TARE) "Charge ajoutée maximale (kg)"
+                else "Charge maximale (kg)",
+                maximum,
+                { maximum = it },
+                "Ex. : 70",
+                KeyboardType.Decimal,
+            )
+            Empty(
+                "Deux champs séparés : minimum 2 et maximum 50 autorisent une charge choisie entre 2 et 50 kg. Vous saisirez la charge réellement disponible lors de l’exercice ; aucun palier n’est inventé."
+            )
+            if (!old.hasRange && old.values.isNotEmpty())
+                Empty(
+                    "Les bornes reprennent votre ancienne liste. Vérifiez-les : elles remplaceront cette liste uniquement après Enregistrer."
+                )
+        } else if (old.kind != LoadKind.BODYWEIGHT && old.kind != LoadKind.BAND) {
+            Field(
+                when (old.kind) {
+                    LoadKind.PAIR -> "Masses disponibles par main, séparées par ;"
+                    LoadKind.BAR_TOTAL -> "Totaux disponibles, barre comprise, séparés par ;"
+                    LoadKind.ADDED_UNKNOWN_TARE -> "Masses ajoutées disponibles, séparées par ;"
+                    else -> "Charges affichées disponibles, séparées par ;"
+                },
+                values,
+                { values = it },
+                "Exemple de format : 20 ; 22,5 ; 25",
+            )
+            Empty("Dans ce mode, « 2 ; 50 » signifie uniquement 2 kg et 50 kg. Pour une plage, choisissez Minimum et maximum ci-dessus.")
+        }
+        if (old.kind == LoadKind.BAND)
+            Field("Niveaux identifiés, séparés par ;", bands, { bands = it })
+        Row {
+            Checkbox(confirmed, { confirmed = it })
+            Text("J’ai vérifié ce matériel et ces valeurs sur place", Modifier.padding(top = 12.dp))
+        }
+        if (old.kind == LoadKind.ADDED_UNKNOWN_TARE)
+            Empty(
+                "La masse de la barre reste inconnue : seuls les disques ajoutés sont enregistrés."
+            )
+        if (error)
+            Text(
+                "Vérifiez les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
+                color = MaterialTheme.colorScheme.error,
+            )
+        WideButton("Enregistrer") {
+            try {
+                val v =
+                    values
+                        .takeIf { !useRange && it.isNotBlank() }
+                        ?.split(';')
+                        ?.map {
+                            requireNotNull(decimal(it)).also { n ->
+                                require(n >= 0 && n >= (old.tare ?: 0.0))
+                            }
+                        } ?: emptyList()
+                require(
+                    !confirmed ||
+                        old.kind == LoadKind.BODYWEIGHT ||
+                        old.kind == LoadKind.BAND ||
+                        useRange ||
+                        v.isNotEmpty()
+                )
+                save(
+                    old.copy(
+                            values = v.distinct().sorted(),
+                            bands = bands.split(';').map { it.trim() }.filter { it.isNotBlank() },
+                            confirmed = confirmed,
+                            minKg =
+                                if (useRange)
+                                    minimum
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { requireNotNull(decimal(it)) }
+                                else null,
+                            maxKg =
+                                if (useRange)
+                                    maximum
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { requireNotNull(decimal(it)) }
+                                else null,
+                        )
+                        .also {
+                            require(it.valid() && (!confirmed || !useRange || it.hasRange))
+                        }
+                )
+            } catch (_: Exception) {
+                error = true
+            }
+        }
+    }
+}
+
+@Composable
+fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
+    var theme by rememberSaveable { mutableStateOf(old.theme) }
+    var pace by rememberSaveable {
+        mutableStateOf(old.easyPace?.let(PaceInput::minutesText) ?: "")
+    }
+    var keep by rememberSaveable { mutableStateOf(old.keepScreen) }
+    var availability by rememberJsonDraft(old.availability)
+    var error by remember { mutableStateOf(false) }
+    FormDialog("Préférences", dismiss) {
+        Choose(
+            "Apparence",
+            theme,
+            linkedMapOf("system" to "Suivre l’appareil", "light" to "Clair", "dark" to "Sombre"),
+        ) {
+            theme = it
+        }
+        PaceField(
+            "Allure facile actuelle (min/km)",
+            pace,
+            { pace = it },
+        )
+        Empty(
+            "Renseignez une allure récemment observée à laquelle vous pouvez parler. Elle sert de point de départ à la course facile ; elle n’est pas un objectif à forcer."
+        )
+        Row {
+            Checkbox(keep, { keep = it })
+            Text("Garder l’écran allumé pendant une séance", Modifier.padding(top = 12.dp))
+        }
+        sports
+            .filterKeys { it != "other" }
+            .forEach { (id, label) ->
+                Choose(
+                    label,
+                    availability[id] ?: "active",
+                    linkedMapOf(
+                        "active" to "Disponible",
+                        "paused" to "En pause",
+                        "unavailable" to "Indisponible",
+                    ),
+                ) {
+                    availability = availability + (id to it)
+                }
+            }
+        if (error)
+            Text(
+                "Vérifiez l’allure en minutes par km, par exemple 6,5. Laissez vide si elle est inconnue.",
+                color = MaterialTheme.colorScheme.error,
+            )
+        WideButton("Enregistrer") {
+            try {
+                val p = PaceInput.parseMinutes(pace)
+                save(
+                    old.copy(
+                        theme = theme,
+                        easyPace = p,
+                        keepScreen = keep,
+                        availability = availability,
+                    )
+                )
+            } catch (_: Exception) {
+                error = true
+            }
+        }
+    }
+}

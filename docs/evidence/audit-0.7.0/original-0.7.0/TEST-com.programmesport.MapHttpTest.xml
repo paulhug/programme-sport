@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.MapHttpTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-09-16T04:33:04.737Z" hostname="localhost" time="1.39">
+  <properties/>
+  <testcase name="totalRequestDeadlineReportsATimeoutAndLeavesNoPartialCache" classname="com.programmesport.MapHttpTest" time="0.312"/>
+  <testcase name="rateLimitStillStopsTheWholeSearchInsteadOfTryingFiveTimes" classname="com.programmesport.MapHttpTest" time="0.038"/>
+  <testcase name="watchdogResponseSkipsOnlyThisCandidateAndIsNeverCached" classname="com.programmesport.MapHttpTest" time="0.006"/>
+  <testcase name="invalidWaypointDoesNotBecomeAServiceOutage" classname="com.programmesport.MapHttpTest" time="0.007"/>
+  <testcase name="fragmentedErrorBodyStillIdentifiesTheWatchdog" classname="com.programmesport.MapHttpTest" time="0.006"/>
+  <testcase name="cancelReleasesTheGateWithoutWaitingForTheOldSocketAndNeverCachesItsResponse" classname="com.programmesport.MapHttpTest" time="1.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

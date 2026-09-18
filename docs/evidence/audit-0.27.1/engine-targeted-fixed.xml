@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SecurityAudit027Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-09-17T19:12:19.530Z" hostname="localhost" time="0.301">
+  <properties/>
+  <testcase name="legacyUnknownRestrictedLocationCannotSilentlyPermitExercise" classname="com.programmesport.SecurityAudit027Test" time="0.135"/>
+  <testcase name="invalidPayloadTimezoneCannotReachTheJournal" classname="com.programmesport.SecurityAudit027Test" time="0.047"/>
+  <testcase name="missingDurationAndLoadedRunsCannotReplaceKnownEasyDuration" classname="com.programmesport.SecurityAudit027Test" time="0.048"/>
+  <testcase name="historicalScoreStaysVisibleButCannotPrescribeCurrentIntensity" classname="com.programmesport.SecurityAudit027Test" time="0.02"/>
+  <testcase name="recencyBoundaryIsStrictAndRecentScoreStillSupportsSpecificWork" classname="com.programmesport.SecurityAudit027Test" time="0.017"/>
+  <testcase name="easyVolumeIncludesWarmupAndCooldownAndNeverInflatesShortHistory" classname="com.programmesport.SecurityAudit027Test" time="0.015"/>
+  <testcase name="importedSettingsAndRevisionOverflowAreRejectedBeforeRestore" classname="com.programmesport.SecurityAudit027Test" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

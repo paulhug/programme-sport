@@ -1,0 +1,66 @@
+package com.programmesport.adaptive
+
+import android.view.WindowManager
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.*
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(
+    sdk = [34, 35, 36],
+    qualifiers = "fr-rFR-w411dp-h891dp",
+    application = TestSportApplication::class,
+)
+class AppLockJourneyTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        runBlocking { vm.repo.reset() }
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+        }
+        val plan = vm.pack.templates.first()
+        val first = plan.steps.first { it.block == Block.MAIN }
+        val session =
+            SessionReducer.start("lock", plan, System.currentTimeMillis())
+                .copy(
+                    current = first.id,
+                    stage = Stage.WORK,
+                    done = plan.steps.filter { it.block == Block.WARMUP }.map { it.id }.toSet(),
+                )
+        runBlocking { vm.repo.start(session, Decision("d", session.started, plan.id, emptyList())) }
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Répétitions effectuées").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose
+            .onNodeWithText("Répétitions effectuées")
+            .performScrollTo()
+            .performTextReplacement("7")
+        val controller = ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
+        compose.runOnIdle { controller.success(controller.begin(LockAction.ENABLE)!!) }
+        compose.waitForIdle()
+        assertTrue(
+            compose.activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+        )
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.onNodeWithText("Programme Sport verrouillé").assertExists()
+        compose.onNodeWithText("Répétitions effectuées").assertDoesNotExist()
+        compose.runOnIdle { controller.success(controller.begin(LockAction.UNLOCK)!!) }
+        compose.onNodeWithText("Répétitions effectuées").performScrollTo().assertTextContains("7")
+        assertEquals(session, runBlocking { Snapshot(vm.repo.current(), true).live })
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText("Programme Sport verrouillé").assertExists()
+    }
+}

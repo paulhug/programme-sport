@@ -1,0 +1,45 @@
+{
+  "recorded_at_utc": "2026-09-17T09:22:26.216038+00:00",
+  "status": "incomplete_system_abort",
+  "suite_completed": false,
+  "installation_on_real_journal_allowed": false,
+  "android_api": 35,
+  "android_abi": "x86_64",
+  "emulator": "37.1.11, software TCG, 1 vCPU, 2048 MB",
+  "expected_tests": 11,
+  "completed_passes": [
+    "missingWrappedKeyCannotGenerateAnotherDatabaseKey"
+  ],
+  "interrupted_without_verdict": [
+    "backupCanRestoreAfterFreshInstallationWithNewLocalKey"
+  ],
+  "not_started": [
+    "freshDatabaseIsEncryptedAndReopensWithAllValues",
+    "migrationCopiesHistoryHeadsAndCheckpointThenRemovesPlaintext",
+    "interruptionAfterPromotionKeepsOriginalUntilNextValidatedOpen",
+    "missingKeystoreKeyCannotRecreateOrEraseExistingJournal",
+    "corruptedWrappedKeyCannotEraseExistingJournal",
+    "incompatibleLegacySchemaIsKeptWhenRoomRefusesIt",
+    "committedRowsStillInLegacyWalAreMigrated",
+    "unreadableDatabaseCannotTriggerDestructiveCorruptionRecovery",
+    "portableUtf8FixtureAlsoDecryptsWithAndroidCryptoProvider"
+  ],
+  "instrumentation_message": "INSTRUMENTATION_ABORTED: System has crashed.",
+  "observed_system_failure": "Watchdog killed system_server: ActivityManager blocked for 86s",
+  "root_cause_resolved": false,
+  "test_apk_sha256": "d1169bced3ee46d4cb8a90758f168dc6680e66cbd6ebaae51a8f823765a8436d",
+  "application_source_sha256": "a3efb56d95051c271fd4be15b9f2ba5b8f75043ce96bf30fa8d6d5920832cdb5",
+  "does_not_validate": [
+    "legacy migration",
+    "migration crash recovery",
+    "restoration under a new local key",
+    "the entire native suite"
+  ],
+  "next_step": "Run the entire EncryptedDatabaseDeviceTest on a stable API 34+ emulator or an isolated test device before distributing a build that migrates a real journal.",
+  "logs": {
+    "native-emulator.log": "22a002c7442c7a18eaba1de38e287ca4e99e3ba1070586e59f61634053b76091",
+    "native-logcat.txt": "f7d82a7c85cb1869ef7183cc8eec8848f93f5eda8f0d6bd9d76377c7347e79cb",
+    "native-instrumentation.txt": "4912be50380a9a804fa39297063aaedaf142587b1f2aa51401892c4cd4ae4b0b",
+    "native-install.txt": "2f27e09775ac74fa172261408601160db13247a27cec9a44e37dce54c5ba6ede"
+  }
+}

@@ -1,0 +1,880 @@
+package com.programmesport.adaptive
+
+import android.app.Application
+import android.net.Uri
+import android.os.SystemClock
+import android.provider.Settings as AndroidSettings
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.programmesport.*
+import java.time.Clock
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+
+open class SportApplication : Application() {
+    protected open fun createDatabase(): LocalDatabase = LocalDatabase.open(this)
+
+    val repo by lazy { Repository(createDatabase()) }
+    private val healthGate = kotlinx.coroutines.sync.Mutex()
+    private val healthGateway by lazy { AndroidHealthGateway(this) }
+    private val healthStore by lazy { EncryptedHealthSyncStore(repo) }
+
+    fun healthImporter() =
+        HealthImporter(
+            healthGateway,
+            repo::healthSnapshot,
+            repo::importHealth,
+            HealthSynchronizer(healthGateway, healthStore),
+            healthGate,
+        )
+
+    val healthAuto by lazy {
+        HealthAutoController(this, healthGateway, repo, healthStore, healthGate)
+    }
+}
+
+data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean = false) {
+    inline fun <reified T> values(kind: String) =
+        entries.filter { it.kind == kind }.map { Codec.json.decodeFromString<T>(it.payload) }
+
+    val routes
+        get() = values<RunningRoute>("route")
+
+    val activities
+        get() = values<Activity>("activity")
+
+    val observations
+        get() = values<Observation>("observation")
+
+    val goals
+        get() = values<Goal>("goal")
+
+    val pain
+        get() = values<Pain>("pain")
+
+    val equipment
+        get() = values<Equipment>("equipment")
+
+    val decisions
+        get() = values<Decision>("decision")
+
+    val sessions
+        get() = values<Session>("session")
+
+    val tests
+        get() = values<TestResult>("test")
+
+    val benchmarks
+        get() = values<BenchmarkRun>("benchmark")
+
+    val liveBenchmark
+        get() = benchmarks.firstOrNull { it.finished == null }
+
+    val settings
+        get() = values<Settings>("settings").firstOrNull() ?: Settings()
+
+    val live
+        get() = sessions.firstOrNull { it.finished == null }
+
+    fun input(pack: Pack) =
+        Input(
+            activities,
+            goals,
+            pain,
+            pack.equipment.map { e -> equipment.find { it.id == e.id } ?: e },
+            settings,
+            decisions,
+            live = live != null || liveBenchmark != null,
+            sessions = sessions,
+        )
+}
+
+class AppModel(app: Application) : AndroidViewModel(app) {
+    val routeController = RouteController(viewModelScope, app.cacheDir)
+    val pack = ContentPack.load()
+    val repo = (app as SportApplication).repo
+    val health = (app as SportApplication).healthImporter()
+    val healthAuto = (app as SportApplication).healthAuto
+    val message = MutableStateFlow<String?>(null)
+    val busy = MutableStateFlow(false)
+    val prepared = MutableStateFlow<Backup?>(null)
+    val backupNeedsPassword = MutableStateFlow(false)
+    private var pendingEncryptedBackup: ByteArray? = null
+    private var exportPassword: CharArray? = null
+    // A 20,000-point GPX can exceed Binder's saved-state budget. Keep the temporary
+    // export in this ViewModel, never in rememberSaveable or SavedStateHandle.
+    private var pendingRouteExport: RunningRoute? = null
+    val dataEpoch = MutableStateFlow(0L)
+    val state =
+        repo.visible
+            .map { Snapshot(it, true) }
+            .catch {
+                message.value =
+                    "Le journal ne peut pas être ouvert. Aucune donnée n’a été réinitialisée."
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Snapshot())
+
+    fun run(onError: ((String) -> Unit)? = null, task: suspend () -> Unit) {
+        if (busy.value) return
+        busy.value = true
+        viewModelScope.launch {
+            try {
+                task()
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                message.value = e.message?.take(220) ?: "Opération non effectuée"
+                onError?.invoke(message.value!!)
+            } finally {
+                busy.value = false
+            }
+        }
+    }
+
+    fun save(
+        kind: String,
+        id: String,
+        json: String,
+        at: Long = System.currentTimeMillis(),
+        onSaved: () -> Unit = {},
+    ) = run {
+        repo.put(kind, id, json, at)
+        message.value = "Enregistré sur cet appareil"
+        onSaved()
+    }
+
+    fun delete(kind: String, id: String) = run {
+        repo.delete(kind, id)
+        message.value = "Supprimé de l’affichage ; correction conservée dans le journal"
+    }
+
+    fun benchmarkClock() =
+        BenchmarkClock(
+            System.currentTimeMillis(),
+            SystemClock.elapsedRealtime(),
+            AndroidSettings.Global.getInt(
+                    getApplication<Application>().contentResolver,
+                    AndroidSettings.Global.BOOT_COUNT,
+                    -1,
+                )
+                .let { if (it < 0) "unknown" else it.toString() },
+        )
+
+    private var shuttlePlayer: ShuttlePlayer? = null
+    private var shuttleId: String? = null
+    private var shuttleScreen: String? = null
+
+    fun shuttleScreenVisible(id: String, visible: Boolean) {
+        if (visible) shuttleScreen = id
+        else if (shuttleScreen == id) {
+            shuttleScreen = null
+            interruptShuttleAudio("Cadence interrompue : écran du test quitté ou verrouillé.")
+        }
+    }
+
+    fun hasShuttleAudio(id: String) = shuttleId == id && shuttlePlayer != null
+
+    private fun closeShuttleAudio() {
+        shuttlePlayer?.close()
+        shuttlePlayer = null
+        shuttleId = null
+    }
+
+    fun interruptShuttleAudio(reason: String) {
+        val id = shuttleId ?: return
+        closeShuttleAudio()
+        recordShuttleAudioFailure(id, reason)
+    }
+
+    fun recordShuttleAudioFailure(id: String, reason: String) {
+        val observed = benchmarkClock()
+        viewModelScope.launch {
+            try {
+                repo.recordBenchmarkAudio(
+                    BenchmarkAction(
+                        "$id-audio-failure",
+                        id,
+                        BenchmarkActionKind.AUDIO_FAILED,
+                        observed,
+                        note = reason,
+                    )
+                )
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                message.value =
+                    "Cadence arrêtée. Le signalement n’a pas pu être enregistré : indiquez cet écart au résultat."
+            }
+        }
+    }
+
+    private suspend fun prepareShuttle(id: String): ShuttlePlayer {
+        closeShuttleAudio()
+        val player =
+            ShuttlePlayer(
+                getApplication(),
+                { reason -> interruptShuttleAudio(reason) },
+                {
+                    viewModelScope.launch {
+                        busy.first { !it }
+                        benchmarkAction(id, BenchmarkActionKind.STOP)
+                    }
+                },
+            )
+        try {
+            player.prepare(getApplication())
+            require(shuttleScreen == id) {
+                "Revenez à l’écran du test avant de démarrer la cadence."
+            }
+        } catch (e: Exception) {
+            player.close()
+            throw e
+        }
+        shuttlePlayer = player
+        shuttleId = id
+        return player
+    }
+
+    override fun onCleared() {
+        cancelBackupImport()
+        cancelBackupExport()
+        pendingRouteExport = null
+        closeShuttleAudio()
+        super.onCleared()
+    }
+
+    fun startBenchmark(
+        protocol: TestProtocol,
+        conditions: BenchmarkConditions,
+        onSaved: () -> Unit,
+    ) = run {
+        val state = Snapshot(repo.current(), true)
+        val clock = benchmarkClock()
+        val attempt =
+            BenchmarkPlanning(pack, clock.wall)
+                .create(
+                    UUID.randomUUID().toString(),
+                    protocol,
+                    conditions,
+                    state.input(pack),
+                    state.benchmarks,
+                    clock,
+                )
+        repo.startBenchmark(attempt, state.entries.map { it.id }.toSet())
+        onSaved()
+    }
+
+    fun benchmarkAction(
+        id: String,
+        kind: BenchmarkActionKind,
+        fact: BenchmarkWarmupFact? = null,
+        value: Double? = null,
+        seconds: Double? = null,
+        reps60: Int? = null,
+        rpe: Double? = null,
+        respected: Boolean = false,
+        note: String? = null,
+        correctionReason: String? = null,
+        distanceM: Double? = null,
+        heartRate: Int? = null,
+        onSaved: () -> Unit = {},
+    ) = run {
+        val snapshot = Snapshot(repo.current(), true)
+        val attempt = requireNotNull(snapshot.benchmarks.find { it.id == id })
+        var clock = benchmarkClock()
+        if (kind == BenchmarkActionKind.BEGIN) {
+            val errors =
+                BenchmarkPlanning(pack, clock.wall)
+                    .errors(
+                        attempt.protocol,
+                        snapshot.input(pack).copy(live = snapshot.live != null),
+                        snapshot.benchmarks,
+                        id,
+                    )
+            require(errors.isEmpty()) { errors.joinToString(" ; ") }
+        }
+        val audio =
+            if (
+                kind == BenchmarkActionKind.BEGIN &&
+                    attempt.protocol.guided?.mode == BenchmarkMode.SHUTTLE
+            )
+                prepareShuttle(id)
+            else null
+        if (audio != null) clock = benchmarkClock()
+        val closingShuttle =
+            kind in
+                setOf(
+                    BenchmarkActionKind.STOP,
+                    BenchmarkActionKind.INTERRUPT,
+                    BenchmarkActionKind.DISCARD,
+                ) && shuttleId == id
+        if (closingShuttle) closeShuttleAudio()
+        try {
+            repo.actBenchmark(
+                BenchmarkAction(
+                    UUID.randomUUID().toString(),
+                    id,
+                    kind,
+                    clock,
+                    fact,
+                    value,
+                    seconds,
+                    reps60,
+                    rpe,
+                    respected,
+                    note,
+                    correctionReason,
+                    distanceM,
+                    heartRate,
+                ),
+                snapshot.entries.map { it.id }.toSet(),
+            )
+        } catch (e: Exception) {
+            if (audio != null) closeShuttleAudio()
+            if (closingShuttle)
+                recordShuttleAudioFailure(id, "Cadence arrêtée ; la saisie d’arrêt n’a pas abouti.")
+            throw e
+        }
+        if (audio != null) {
+            if (audio.start()) {
+                try {
+                    repo.recordBenchmarkAudio(
+                        BenchmarkAction(
+                            "$id-audio-start",
+                            id,
+                            BenchmarkActionKind.AUDIO_STARTED,
+                            benchmarkClock(),
+                        )
+                    )
+                } catch (e: Exception) {
+                    interruptShuttleAudio("Le départ audio n’a pas pu être confirmé.")
+                    throw e
+                }
+            } else
+                interruptShuttleAudio(
+                    "Son indisponible au départ : volume coupé ou accès audio refusé."
+                )
+        }
+        if (kind in setOf(BenchmarkActionKind.SAVE, BenchmarkActionKind.DISCARD)) {
+            healthAuto.afterSession()
+            message.value =
+                "Test enregistré. Retrouvez le résultat dans Progrès → Tests physiques et résultats."
+        }
+        onSaved()
+    }
+
+    private fun repeatCandidate(id: String, input: Input): Plan? {
+        val session = input.sessions.find { it.id == id && it.finished != null } ?: return null
+        val activity = input.activities.find { it.id == id } ?: return null
+        val candidate =
+            PrescriptionPlanning(pack, System.currentTimeMillis()).repeat(session, activity)
+        return Engine(pack.copy(templates = listOf(candidate)), Clock.systemUTC())
+            .recommend(input)
+            .plans
+            .find { it.id == candidate.id }
+    }
+
+    fun prepareNext(sessionId: String, onReady: (Plan) -> Unit) = run {
+        val candidate = repeatCandidate(sessionId, Snapshot(repo.current(), true).input(pack))
+        requireNotNull(candidate) {
+            "Cette suite n’est pas compatible avec les références, restrictions ou disponibilités actuelles. Consultez les propositions d’Aujourd’hui."
+        }
+        onReady(candidate)
+    }
+
+    fun deferCoach(plan: Plan) = run {
+        val snapshot=Snapshot(repo.current(),true)
+        val now=System.currentTimeMillis()
+        require(Coach.build(pack,snapshot.input(pack),snapshot.tests,now).candidates.any { it.id==plan.id }) { "La trajectoire a changé ; consultez la nouvelle proposition." }
+        val decision=Decision(UUID.randomUUID().toString(),now,null,listOf("Pas aujourd’hui : besoins recalculés sans dette."),deferredPlan=plan.id)
+        repo.put("decision",decision.id,Codec.json.encodeToString(decision),now)
+        message.value="Proposition écartée pour aujourd’hui ; aucune séance à rattraper."
+    }
+
+    fun start(plan: Plan, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) =
+        run(onError) {
+            val snapshot = Snapshot(repo.current(), true)
+            val input = snapshot.input(pack)
+            val compatible =
+                Engine(pack, Clock.systemUTC()).recommend(input).plans.firstOrNull {
+                    it.id == plan.id
+                }
+            val coachCandidates = Coach.build(pack,input,snapshot.tests,System.currentTimeMillis()).candidates
+            val approved =
+                coachCandidates.firstOrNull { it.id==plan.id && it.steps==plan.steps && it.calibration==plan.calibration }
+                    ?: compatible
+                    ?: if (plan.id.startsWith("custom-running-")) {
+                        input.goals.asSequence().mapNotNull { goal ->
+                            RunningGoals.protocol(pack, goal)?.let {
+                                RunningPrograms.build(
+                                    pack,
+                                    input,
+                                    snapshot.tests,
+                                    System.currentTimeMillis(),
+                                    goal.id,
+                                ).plans.find { it.id == plan.id }
+                            }
+                        }.firstOrNull()
+                    } else if (plan.id.startsWith("custom-")) {
+                        val customPack = pack.copy(templates = listOf(plan))
+                        Engine(customPack, Clock.systemUTC()).recommend(input).plans.find {
+                            it.id == plan.id
+                        }
+                    } else if (plan.id.startsWith("repeat-"))
+                        repeatCandidate(plan.id.removePrefix("repeat-"), input)
+                    else null
+            requireNotNull(approved) {
+                "Cette séance n’est pas compatible avec les informations actuelles"
+            }
+            require(approved.steps == plan.steps && approved.calibration == plan.calibration) {
+                "La prescription a changé depuis l’aperçu. Revenez aux propositions pour vérifier la nouvelle séance avant de commencer."
+            }
+            val now = System.currentTimeMillis()
+            val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now)
+            val rec =
+                Engine(pack, Clock.fixed(java.time.Instant.ofEpochMilli(now), ZoneId.of("UTC")))
+                    .recommend(input)
+            val addressed =
+                approved.steps
+                    .filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
+                    .flatMap { s ->
+                        pack.exercises.find { it.id == s.exercise }?.transfers?.keys ?: emptySet()
+                    }
+                    .toSet()
+            val feasible =
+                (rec.plans + coachCandidates)
+                    .flatMap { it.steps }
+                    .flatMap { s ->
+                        pack.exercises.find { it.id == s.exercise }?.transfers?.keys ?: emptySet()
+                    }
+                    .toSet()
+            val missed =
+                feasible
+                    .filter {
+                        it !in addressed &&
+                            rec.qualities[it]?.urgency?.let { u -> u >= pack.policy.urgent } == true
+                    }
+                    .toSet()
+            val decision =
+                Decision(
+                    UUID.randomUUID().toString(),
+                    now,
+                    approved.id,
+                    approved.reasons,
+                    rec.excluded,
+                    missed,
+                    input.activities.map { it.id },
+                    applied = true,
+                )
+            repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+            onSaved()
+        }
+
+    fun action(
+        kind: ActionKind,
+        result: SetResult? = null,
+        target: String? = null,
+        sessionId: String? = null,
+        onSaved: () -> Unit = {},
+    ) = run {
+        val s =
+            requireNotNull(
+                if (sessionId == null) state.value.live
+                else state.value.sessions.find { it.id == sessionId }
+            )
+        val pain =
+            state.value.pain.filter {
+                it.status != "resolved" &&
+                    (it.until == null || it.until!! > System.currentTimeMillis())
+            }
+        if (kind in setOf(ActionKind.RESUME, ActionKind.READY, ActionKind.VALIDATE))
+            require(pain.none { it.redFlag }) {
+                "Effort interrompu : signal d’alerte actif. En urgence : 15 ou 112."
+            }
+        if (kind == ActionKind.VALIDATE) {
+            val step = s.plan.steps.first { it.id == s.current }
+            val e = pack.exercises.first { it.id == step.exercise }
+            require(
+                pain.none { p ->
+                    ("zone" in p.rules && BodyLocation.affects(p.zone, e.zones)) ||
+                        ("no_run" in p.rules && e.type == "run") ||
+                        ("no_impact" in p.rules && e.impact) ||
+                        ("no_heavy" in p.rules && step.hard) ||
+                        ("no_overhead" in p.rules && e.overhead)
+                }
+            ) {
+                "Restriction active : passer cette étape ou terminer la séance."
+            }
+        }
+        repo.act(
+            Action(
+                UUID.randomUUID().toString(),
+                s.id,
+                kind,
+                System.currentTimeMillis(),
+                SystemClock.elapsedRealtime(),
+                boot(),
+                result,
+                target,
+            )
+        )
+        onSaved()
+        if (kind in setOf(ActionKind.FINISH, ActionKind.ABORT)) healthAuto.afterSession()
+    }
+
+    fun suggestLiveEdit(
+        original: Session,
+        kind: PlanEditKind,
+        exercise: String,
+        target: String?,
+        block: Block,
+        onError: (String) -> Unit,
+        onReady: (LiveSuggestion) -> Unit,
+    ) =
+        run(onError) {
+            val snapshot = Snapshot(repo.current(), true)
+            require(snapshot.live == original) {
+                "La séance a changé. Fermez puis rouvrez l’adaptation."
+            }
+            onReady(
+                LiveSuggestions(pack, System.currentTimeMillis())
+                    .propose(
+                        snapshot.input(pack),
+                        original,
+                        kind,
+                        exercise,
+                        target,
+                        block,
+                    )
+            )
+        }
+
+    fun reviewLiveEdit(
+        original: Session,
+        edit: PlanEdit,
+        onError: (String) -> Unit,
+        onReady: (LiveEditReview) -> Unit,
+    ) =
+        run(onError) {
+            val snapshot = Snapshot(repo.current(), true)
+            val live = requireNotNull(snapshot.live)
+            require(live == original) { "La séance a changé. Fermez puis rouvrez l’adaptation." }
+            val notes =
+                LiveSessionEditing.review(
+                    pack,
+                    snapshot.input(pack),
+                    live,
+                    edit,
+                    System.currentTimeMillis(),
+                )
+            onReady(LiveEditReview(live.id, edit, snapshot.entries.map { it.id }.toSet(), notes))
+        }
+
+    fun applyLiveEdit(review: LiveEditReview, onError: (String) -> Unit, onSaved: () -> Unit) =
+        run(onError) {
+            val snapshot = Snapshot(repo.current(), true)
+            require(snapshot.entries.map { it.id }.toSet() == review.revisions) {
+                "Le journal a changé ; vérifiez à nouveau l’adaptation."
+            }
+            val live = requireNotNull(snapshot.live?.takeIf { it.id == review.session })
+            LiveSessionEditing.review(
+                pack,
+                snapshot.input(pack),
+                live,
+                review.edit,
+                System.currentTimeMillis(),
+            )
+            repo.act(
+                Action(
+                    UUID.randomUUID().toString(),
+                    live.id,
+                    ActionKind.EDIT_PLAN,
+                    System.currentTimeMillis(),
+                    SystemClock.elapsedRealtime(),
+                    boot(),
+                    edit = review.edit,
+                ),
+                review.revisions,
+            )
+            onSaved()
+        }
+
+    fun undoLiveEdit(session: Session, onError: (String) -> Unit = {}) =
+        run(onError) {
+            val snapshot = Snapshot(repo.current(), true)
+            require(snapshot.live == session) {
+                "La séance a changé ; relisez la dernière adaptation."
+            }
+            repo.act(
+                Action(
+                    UUID.randomUUID().toString(),
+                    session.id,
+                    ActionKind.UNDO_PLAN_EDIT,
+                    System.currentTimeMillis(),
+                    SystemClock.elapsedRealtime(),
+                    boot(),
+                ),
+                snapshot.entries.map { it.id }.toSet(),
+            )
+        }
+
+    fun boot(): String =
+        AndroidSettings.Global.getInt(
+                getApplication<Application>().contentResolver,
+                AndroidSettings.Global.BOOT_COUNT,
+                0,
+            )
+            .toString()
+
+    fun prepareBackupExport(password: CharArray) {
+        try {
+            require(EncryptedBackup.passwordValid(password))
+            cancelBackupExport()
+            exportPassword = password.copyOf()
+        } finally {
+            password.fill('\u0000')
+        }
+    }
+
+    fun cancelBackupExport() {
+        exportPassword?.fill('\u0000')
+        exportPassword = null
+    }
+
+    fun exportBackup(uri: Uri?) {
+        val password = exportPassword
+        exportPassword = null
+        if (uri == null || password == null || busy.value) {
+            password?.fill('\u0000')
+            if (uri != null) message.value = "Recommencez l’export et saisissez le mot de passe."
+            return
+        }
+        run {
+            try {
+                withContext(Dispatchers.IO) {
+                    val plaintext =
+                        Codec.json.encodeToString(repo.backup()).toByteArray(Charsets.UTF_8)
+                    val file =
+                        try {
+                            EncryptedBackup.encrypt(plaintext, password)
+                        } finally {
+                            plaintext.fill(0)
+                        }
+                    try {
+                        currentCoroutineContext().ensureActive()
+                        requireNotNull(
+                                getApplication<Application>()
+                                    .contentResolver
+                                    .openOutputStream(uri, "wt")
+                            )
+                            .use { it.write(file) }
+                    } finally {
+                        file.fill(0)
+                    }
+                }
+                message.value =
+                    "Sauvegarde chiffrée exportée. Conservez son mot de passe séparément."
+            } finally {
+                password.fill('\u0000')
+            }
+        }
+    }
+
+    fun exportCsv(uri: Uri) = run {
+        withContext(Dispatchers.IO) {
+            val text = Journal.csv(repo.backup().entries)
+            requireNotNull(
+                    getApplication<Application>().contentResolver.openOutputStream(uri, "wt")
+                )
+                .bufferedWriter()
+                .use { it.write(text) }
+        }
+        message.value = "CSV non chiffré exporté à votre demande."
+    }
+
+    fun cancelBackupImport() {
+        pendingEncryptedBackup?.fill(0)
+        pendingEncryptedBackup = null
+        backupNeedsPassword.value = false
+    }
+
+    fun unlockBackup(password: CharArray) {
+        val file = pendingEncryptedBackup
+        if (file == null || busy.value) {
+            password.fill('\u0000')
+            return
+        }
+        val copy = file.copyOf()
+        run {
+            try {
+                withContext(Dispatchers.IO) {
+                    val plaintext = EncryptedBackup.decrypt(copy, password)
+                    try {
+                        currentCoroutineContext().ensureActive()
+                        val checked = checkedBackup(InputLimits.utf8(plaintext))
+                        withContext(Dispatchers.Main) {
+                            // A dismissed/replaced import must never reappear after decryption.
+                            if (pendingEncryptedBackup === file) {
+                                prepared.value = checked
+                                cancelBackupImport()
+                            }
+                        }
+                    } finally {
+                        plaintext.fill(0)
+                    }
+                }
+            } finally {
+                copy.fill(0)
+                password.fill('\u0000')
+            }
+        }
+    }
+
+    fun prepareRouteExport(route: RunningRoute) {
+        require(RouteMath.valid(route)) { "Parcours invalide." }
+        pendingRouteExport = route
+    }
+
+    fun exportPreparedRoute(uri: Uri?) {
+        val route = pendingRouteExport
+        pendingRouteExport = null
+        if (uri == null) return
+        if (route == null || busy.value) {
+            message.value = "Recommencez l’export depuis le parcours : la préparation n’est plus disponible."
+            return
+        }
+        exportRoute(uri, route)
+    }
+
+    fun exportRoute(uri: Uri, route: RunningRoute) = run {
+        withContext(Dispatchers.IO) {
+            requireNotNull(
+                    getApplication<Application>().contentResolver.openOutputStream(uri, "wt")
+                )
+                .bufferedWriter()
+                .use { it.write(RouteMath.gpx(route)) }
+        }
+        message.value = "Parcours GPX exporté ; aucune activité réalisée n’a été créée"
+    }
+
+    fun importGpx(uri: Uri, travel: TravelMode = TravelMode.RUN) = run {
+        val routes =
+            withContext(Dispatchers.IO) {
+                val bytes =
+                    requireNotNull(
+                            getApplication<Application>().contentResolver.openInputStream(uri)
+                        )
+                        .use { input ->
+                            val context = currentCoroutineContext()
+                            InputLimits.read(input, GpxImport.MAX_BYTES) { context.ensureActive() }
+                        }
+                GpxImport.parse(bytes, System.currentTimeMillis()).map { it.copy(travel = travel) }
+            }
+        routeController.showImported(routes)
+        message.value =
+            "${routes.size} trace(s) GPX ouverte(s). Enregistrez les parcours à conserver."
+    }
+
+    fun inspect(uri: Uri) = run {
+        prepared.value = null
+        cancelBackupImport()
+        val bytes =
+            withContext(Dispatchers.IO) {
+                requireNotNull(getApplication<Application>().contentResolver.openInputStream(uri))
+                    .use { stream ->
+                        val context = currentCoroutineContext()
+                        InputLimits.read(stream, EncryptedBackup.MAX_BYTES) {
+                            context.ensureActive()
+                        }
+                    }
+            }
+        if (EncryptedBackup.isEncrypted(bytes)) {
+            pendingEncryptedBackup = bytes
+            backupNeedsPassword.value = true
+        } else {
+            try {
+                prepared.value =
+                    withContext(Dispatchers.Default) {
+                        require(bytes.size <= InputLimits.BACKUP_BYTES) {
+                            "Sauvegarde trop volumineuse."
+                        }
+                        checkedBackup(InputLimits.utf8(bytes))
+                    }
+            } finally {
+                bytes.fill(0)
+            }
+        }
+    }
+
+    private fun checkedBackup(text: String): Backup {
+        val checked = Journal.inspect(text)
+        val benchmarks =
+            Journal.visible(checked.entries)
+                .filter { it.kind == "benchmark" }
+                .map { Codec.json.decodeFromString<BenchmarkRun>(it.payload) }
+        require(
+            benchmarks.all { r ->
+                r.finished != null ||
+                    r.protocol in pack.tests &&
+                        r.warmup.all { s ->
+                            s.exercise == null || pack.exercises.any { it.id == s.exercise }
+                        }
+            }
+        ) {
+            "Le protocole nécessaire au test en cours n’est pas disponible dans cette version."
+        }
+        val sessions =
+            Journal.visible(checked.entries)
+                .filter { it.kind == "session" }
+                .map { Codec.json.decodeFromString<Session>(it.payload) }
+        require(
+            sessions.all { s ->
+                s.finished != null ||
+                    s.plan.steps.all { step -> pack.exercises.any { it.id == step.exercise } }
+            }
+        ) {
+            "Le contenu nécessaire à une séance en cours n’est pas disponible dans cette version."
+        }
+        return checked
+    }
+
+    fun restore() = run {
+        val b = requireNotNull(prepared.value)
+        cancelBackupImport()
+        cancelBackupExport()
+        pendingRouteExport = null
+        healthAuto.disable()
+        repo.restore(b)
+        prepared.value = null
+        health.discardPreview()
+        routeController.invalidate()
+        closeShuttleAudio()
+        dataEpoch.value++
+        message.value = "Sauvegarde restaurée"
+    }
+
+    fun reset() = run {
+        cancelBackupImport()
+        cancelBackupExport()
+        pendingRouteExport = null
+        healthAuto.disable()
+        routeController.invalidate()
+        repo.reset()
+        prepared.value = null
+        health.discardPreview()
+        closeShuttleAudio()
+        dataEpoch.value++
+        withContext(Dispatchers.IO) {
+            listOf("map-responses", "map-tiles").forEach {
+                check(
+                    java.io.File(getApplication<Application>().cacheDir, it).deleteRecursively()
+                ) {
+                    "Le journal est effacé, mais le nettoyage du cache cartographique a échoué. Réessayez."
+                }
+            }
+        }
+        message.value = "Données locales effacées"
+    }
+}

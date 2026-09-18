@@ -1,0 +1,13 @@
+{
+  "apk": "Programme-Sport-0.27.0-essai2.apk",
+  "class_definitions": 22576,
+  "tooling_advisory_prefix_definitions": {
+    "Lorg/apache/commons/lang3/": [],
+    "Lorg/apache/http/": [],
+    "Lorg/jose4j/": [],
+    "Lorg/bouncycastle/": [],
+    "Lorg/jdom2/": [],
+    "Lorg/jetbrains/kotlin/gradle/": []
+  },
+  "method": "Enumerated DEX class_def type descriptors; complements locked runtime graph, not a general reachability proof."
+}

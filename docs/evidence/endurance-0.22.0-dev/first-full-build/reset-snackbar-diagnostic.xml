@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AuditResetIntegrationTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-09-17T14:15:18.436Z" hostname="localhost" time="22.734">
+  <properties/>
+  <testcase name="erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm" classname="com.programmesport.adaptive.AuditResetIntegrationTest" time="22.201">
+    <failure message="androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms" type="androidx.compose.ui.test.ComposeTimeoutException">androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at com.programmesport.adaptive.AuditResetIntegrationTest.erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm(AuditResetIntegrationTest.kt:67)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:94)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:70)
+	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:48)
+	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <system-out><![CDATA[RESET FORM DIAGNOSTIC: Printing with useUnmergedTree = 'true'
+Node #1 at (l=0.0, t=0.0, r=320.0, b=470.0)px
+ |-Node #267 at (l=0.0, t=0.0, r=320.0, b=470.0)px
+   IsContainer = 'true'
+   Shape = 'RectangleShape'
+    |-Node #402 at (l=16.0, t=8.0, r=156.0, b=40.0)px
+    | Focused = 'false'
+    | Role = 'Checkbox'
+    | Selected = 'true'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #405 at (l=32.0, t=14.0, r=119.0, b=34.0)px
+    |    Text = '[Vue générale]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #406 at (l=164.0, t=8.0, r=304.0, b=40.0)px, Tag: 'exercise-progress'
+    | Focused = 'false'
+    | Role = 'Checkbox'
+    | Selected = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #409 at (l=180.0, t=14.0, r=261.0, b=34.0)px
+    |    Text = '[Par exercice]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #411 at (l=16.0, t=56.0, r=156.0, b=88.0)px, Tag: 'quality-progress'
+    | Focused = 'false'
+    | Role = 'Checkbox'
+    | Selected = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #414 at (l=32.0, t=62.0, r=104.0, b=82.0)px
+    |    Text = '[Par qualité]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #415 at (l=164.0, t=56.0, r=304.0, b=88.0)px, Tag: 'endurance-progress'
+    | Focused = 'false'
+    | Role = 'Checkbox'
+    | Selected = 'false'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 8.0.dp), topEnd = CornerSize(size = 8.0.dp), bottomEnd = CornerSize(size = 8.0.dp), bottomStart = CornerSize(size = 8.0.dp))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #418 at (l=180.0, t=62.0, r=267.0, b=82.0)px
+    |    Text = '[Course / ruck]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #419 at (l=0.0, t=100.0, r=320.0, b=140.0)px, Tag: 'benchmark-progress'
+    | Focused = 'false'
+    | Role = 'Button'
+    | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    | Actions = [OnClick, RequestFocus]
+    | MergeDescendants = 'true'
+    |  |-Node #421 at (l=69.0, t=110.0, r=252.0, b=130.0)px
+    |    Text = '[Tests physiques et résultats]'
+    |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #422 at (l=0.0, t=144.0, r=320.0, b=390.0)px
+    | IsTraversalGroup = 'true'
+    | Shape = 'androidx.compose.foundation.VerticalScrollableClipShape@53b6eff3'
+    | VerticalScrollAxisRange = 'ScrollAxisRange(value=10.0, maxValue=1394.0, reverseScrolling=false)'
+    | Actions = [ScrollBy, ScrollByOffset]
+    |  |-Node #423 at (l=20.0, t=150.0, r=244.0, b=186.0)px
+    |  | Text = '[Votre progression]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #424 at (l=20.0, t=202.0, r=300.0, b=250.0)px
+    |  | Text = '[Les mesures observées restent distinctes des estimations.]'
+    |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #425 at (l=20.0, t=266.0, r=300.0, b=408.0)px
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 20.0.dp), topEnd = CornerSize(size = 20.0.dp), bottomEnd = CornerSize(size = 20.0.dp), bottomStart = CornerSize(size = 20.0.dp))'
+    |  |  |-Node #428 at (l=38.0, t=284.0, r=282.0, b=332.0)px
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #430 at (l=96.0, t=298.0, r=224.0, b=318.0)px
+    |  |  |    Text = '[Consulter le journal]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #431 at (l=38.0, t=342.0, r=282.0, b=390.0)px
+    |  |    Focused = 'false'
+    |  |    Role = 'Button'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #433 at (l=96.0, t=356.0, r=224.0, b=376.0)px
+    |  |       Text = '[Ajouter une mesure]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #434 at (l=20.0, t=424.0, r=300.0, b=768.0)px
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 20.0.dp), topEnd = CornerSize(size = 20.0.dp), bottomEnd = CornerSize(size = 20.0.dp), bottomStart = CornerSize(size = 20.0.dp))'
+    |  |  |-Node #437 at (l=38.0, t=442.0, r=211.0, b=466.0)px
+    |  |  | Text = '[Mesures dans le temps]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #439 at (l=38.0, t=476.0, r=88.0, b=496.0)px
+    |  |  | Text = '[Mesure]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #440 at (l=38.0, t=496.0, r=282.0, b=544.0)px, Tag: 'choice-Mesure'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #442 at (l=141.0, t=510.0, r=179.0, b=530.0)px
+    |  |  |    Text = '[Poids]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #444 at (l=38.0, t=554.0, r=90.0, b=574.0)px
+    |  |  | Text = '[Période]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #445 at (l=38.0, t=574.0, r=282.0, b=622.0)px, Tag: 'choice-Période'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #447 at (l=134.0, t=588.0, r=187.0, b=608.0)px
+    |  |  |    Text = '[90 jours]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #448 at (l=38.0, t=636.0, r=268.0, b=676.0)px, Tag: 'measure-options'
+    |  |  | Focused = 'false'
+    |  |  | Role = 'Button'
+    |  |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |  | Actions = [OnClick, RequestFocus]
+    |  |  | MergeDescendants = 'true'
+    |  |  |  |-Node #450 at (l=50.0, t=646.0, r=256.0, b=666.0)px
+    |  |  |    Text = '[Sources et calculs du graphique]'
+    |  |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #451 at (l=38.0, t=690.0, r=282.0, b=750.0)px
+    |  |    Text = '[Aucune mesure sur cette période avec ces filtres. Une absence de donnée ne vaut pas zéro.]'
+    |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #452 at (l=20.0, t=784.0, r=300.0, b=952.0)px
+    |  | IsContainer = 'true'
+    |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 20.0.dp), topEnd = CornerSize(size = 20.0.dp), bottomEnd = CornerSize(size = 20.0.dp), bottomStart = CornerSize(size = 20.0.dp))'
+    |  |  |-Node #455 at (l=38.0, t=802.0, r=105.0, b=826.0)px
+    |  |  | Text = '[Objectifs]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #456 at (l=38.0, t=836.0, r=282.0, b=876.0)px
+    |  |  | Text = '[Ajoutez un objectif mesurable ou une intention d’entretien.]'
+    |  |  | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |  |-Node #457 at (l=38.0, t=886.0, r=282.0, b=934.0)px
+    |  |    Focused = 'false'
+    |  |    Role = 'Button'
+    |  |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+    |  |    Actions = [OnClick, RequestFocus]
+    |  |    MergeDescendants = 'true'
+    |  |     |-Node #459 at (l=100.0, t=900.0, r=221.0, b=920.0)px
+    |  |       Text = '[Ajouter un objectif]'
+    |  |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |  |-Node #460 at (l=20.0, t=968.0, r=300.0, b=1718.0)px
+    |    IsContainer = 'true'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 20.0.dp), topEnd = CornerSize(size = 20.0.dp), bottomEnd = CornerSize(size = 20.0.dp), bottomStart = CornerSize(size = 20.0.dp))'
+    |     |-Node #463 at (l=38.0, t=986.0, r=197.0, b=1010.0)px
+    |     | Text = '[Équilibre des qualités]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #464 at (l=38.0, t=1020.0, r=89.0, b=1044.0)px
+    |     | Text = '[Tirage]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #465 at (l=38.0, t=1054.0, r=234.0, b=1070.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #466 at (l=38.0, t=1080.0, r=104.0, b=1104.0)px
+    |     | Text = '[Poussée]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #467 at (l=38.0, t=1114.0, r=234.0, b=1130.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #468 at (l=38.0, t=1140.0, r=100.0, b=1164.0)px
+    |     | Text = '[Jambes]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #469 at (l=38.0, t=1174.0, r=234.0, b=1190.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #470 at (l=38.0, t=1200.0, r=183.0, b=1224.0)px
+    |     | Text = '[Endurance aérobie]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #471 at (l=38.0, t=1234.0, r=234.0, b=1250.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #472 at (l=38.0, t=1260.0, r=177.0, b=1284.0)px
+    |     | Text = '[Course spécifique]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #473 at (l=38.0, t=1294.0, r=234.0, b=1310.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #474 at (l=38.0, t=1320.0, r=145.0, b=1344.0)px
+    |     | Text = '[Effort hybride]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #475 at (l=38.0, t=1354.0, r=234.0, b=1370.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #476 at (l=38.0, t=1380.0, r=102.0, b=1404.0)px
+    |     | Text = '[Gainage]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #477 at (l=38.0, t=1414.0, r=234.0, b=1430.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #478 at (l=38.0, t=1440.0, r=126.0, b=1464.0)px
+    |     | Text = '[Préhension]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #479 at (l=38.0, t=1474.0, r=234.0, b=1490.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #480 at (l=38.0, t=1500.0, r=101.0, b=1524.0)px
+    |     | Text = '[Mobilité]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #481 at (l=38.0, t=1534.0, r=234.0, b=1550.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #482 at (l=38.0, t=1560.0, r=164.0, b=1584.0)px
+    |     | Text = '[Marche chargée]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #483 at (l=38.0, t=1594.0, r=234.0, b=1610.0)px
+    |     | Text = '[Couverture 0 · fatigue 0 · besoin 1]'
+    |     | Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |     |-Node #484 at (l=38.0, t=1620.0, r=282.0, b=1700.0)px
+    |       Text = '[Indices du modèle logiciel, sans unité physiologique. Ils expliquent la sélection des séances ; ils ne mesurent pas votre état de santé.]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #395 at (l=0.0, t=318.0, r=320.0, b=390.0)px
+    | LiveRegion = 'Polite'
+    | PaneTitle = 'Alert'
+    | Actions = [Dismiss]
+    |  |-Node #396 at (l=12.0, t=330.0, r=308.0, b=378.0)px
+    |    IsContainer = 'true'
+    |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 4.0.dp), topEnd = CornerSize(size = 4.0.dp), bottomEnd = CornerSize(size = 4.0.dp), bottomStart = CornerSize(size = 4.0.dp))'
+    |     |-Node #399 at (l=28.0, t=344.0, r=190.0, b=364.0)px
+    |       Text = '[Données locales effacées]'
+    |       Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+    |-Node #278 at (l=0.0, t=390.0, r=320.0, b=470.0)px
+      IsContainer = 'true'
+      Shape = 'RectangleShape'
+       |-Node #279 at (l=0.0, t=390.0, r=320.0, b=470.0)px
+         [SelectableGroup]
+          |-Node #280 at (l=0.0, t=390.0, r=57.0, b=470.0)px
+          | Focused = 'false'
+          | Role = 'Tab'
+          | Selected = 'false'
+          | Actions = [OnClick, RequestFocus]
+          | MergeDescendants = 'true'
+          |  |-Node #283 at (l=28.0, t=398.0, r=28.0, b=438.0)px
+          |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+          |  |-Node #287 at (l=0.0, t=442.0, r=57.0, b=458.0)px
+          |  |  |-Node #288 at (l=0.0, t=442.0, r=57.0, b=458.0)px
+          |  |    Text = '[Aujourd’hui]'
+          |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |  |-Node #285 at (l=21.0, t=402.0, r=36.0, b=434.0)px
+          |  | ClearAndSetSemantics = 'true'
+          |  |  |-Node #286 at (l=21.0, t=402.0, r=36.0, b=434.0)px
+          |  |    Text = '[◷]'
+          |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |  |-Node #282 at (l=5.0, t=398.0, r=52.0, b=438.0)px
+          |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+          |-Node #289 at (l=65.0, t=390.0, r=122.0, b=470.0)px
+          | Focused = 'false'
+          | Role = 'Tab'
+          | Selected = 'true'
+          | Actions = [OnClick, RequestFocus]
+          | MergeDescendants = 'true'
+          |  |-Node #292 at (l=68.0, t=398.0, r=118.0, b=438.0)px
+          |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+          |  |-Node #296 at (l=70.0, t=442.0, r=116.0, b=458.0)px
+          |  |  |-Node #297 at (l=70.0, t=442.0, r=116.0, b=458.0)px
+          |  |    Text = '[Progrès]'
+          |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |  |-Node #294 at (l=84.0, t=402.0, r=102.0, b=434.0)px
+          |  | ClearAndSetSemantics = 'true'
+          |  |  |-Node #295 at (l=84.0, t=402.0, r=102.0, b=434.0)px
+          |  |    Text = '[↗]'
+          |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |  |-Node #291 at (l=68.0, t=398.0, r=118.0, b=438.0)px
+          |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+          |-Node #298 at (l=130.0, t=390.0, r=188.0, b=470.0)px
+          | Focused = 'false'
+          | Role = 'Tab'
+          | Selected = 'false'
+          | Actions = [OnClick, RequestFocus]
+          | MergeDescendants = 'true'
+          |  |-Node #301 at (l=159.0, t=398.0, r=159.0, b=438.0)px
+          |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+          |  |-Node #305 at (l=131.0, t=442.0, r=186.0, b=458.0)px
+          |  |  |-Node #306 at (l=131.0, t=442.0, r=186.0, b=458.0)px
+          |  |    Text = '[Exercices]'
+          |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |  |-Node #303 at (l=149.0, t=402.0, r=169.0, b=434.0)px
+          |  | ClearAndSetSemantics = 'true'
+          |  |  |-Node #304 at (l=149.0, t=402.0, r=169.0, b=434.0)px
+          |  |    Text = '[☷]'
+          |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |  |-Node #300 at (l=133.0, t=398.0, r=185.0, b=438.0)px
+          |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+          |-Node #307 at (l=196.0, t=390.0, r=254.0, b=470.0)px
+          | Focused = 'false'
+          | Role = 'Tab'
+          | Selected = 'false'
+          | Actions = [OnClick, RequestFocus]
+          | MergeDescendants = 'true'
+          |  |-Node #310 at (l=225.0, t=398.0, r=225.0, b=438.0)px
+          |  | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+          |  |-Node #314 at (l=208.0, t=442.0, r=241.0, b=458.0)px
+          |  |  |-Node #315 at (l=208.0, t=442.0, r=241.0, b=458.0)px
+          |  |    Text = '[Carte]'
+          |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |  |-Node #312 at (l=216.0, t=402.0, r=234.0, b=434.0)px
+          |  | ClearAndSetSemantics = 'true'
+          |  |  |-Node #313 at (l=216.0, t=402.0, r=234.0, b=434.0)px
+          |  |    Text = '[⌖]'
+          |  |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+          |  |-Node #309 at (l=200.0, t=398.0, r=250.0, b=438.0)px
+          |    Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+          |-Node #316 at (l=262.0, t=390.0, r=320.0, b=470.0)px
+            Focused = 'false'
+            Role = 'Tab'
+            Selected = 'false'
+            Actions = [OnClick, RequestFocus]
+            MergeDescendants = 'true'
+             |-Node #319 at (l=291.0, t=398.0, r=291.0, b=438.0)px
+             | Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+             |-Node #323 at (l=274.0, t=442.0, r=307.0, b=458.0)px
+             |  |-Node #324 at (l=274.0, t=442.0, r=307.0, b=458.0)px
+             |    Text = '[Profil]'
+             |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+             |-Node #321 at (l=283.0, t=402.0, r=298.0, b=434.0)px
+             | ClearAndSetSemantics = 'true'
+             |  |-Node #322 at (l=283.0, t=402.0, r=298.0, b=434.0)px
+             |    Text = '[○]'
+             |    Actions = [ClearTextSubstitution, GetTextLayoutResult, SetTextSubstitution, ShowTextSubstitution]
+             |-Node #318 at (l=267.0, t=398.0, r=314.0, b=438.0)px
+               Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

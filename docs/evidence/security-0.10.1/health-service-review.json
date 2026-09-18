@@ -1,0 +1,7 @@
+{
+  "artifact": "androidx.health.connect:connect-client:1.1.0:sources",
+  "source_jar_sha256": "f80f4869872d8480e0e55aa76dd7a8bd6de556cc21d77cb483aae0fa42e00da2",
+  "file": "androidx/health/platform/client/impl/sdkservice/HealthDataSdkServiceStubImpl.java",
+  "file_sha256": "85979cc0b67de7dc2497dda8c003116a5b502b633531e0471f0745231605c349",
+  "review": "Each of setPermissionToken, getPermissionToken and getIsInForeground calls verifyPackageName before execution; this binds the claimed package to Binder.getCallingUid and allows com.google.android.apps.healthdata only. No sport journal access. Static source review; no physical cross-app penetration test."
+}

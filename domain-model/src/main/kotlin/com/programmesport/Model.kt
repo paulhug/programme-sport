@@ -1,0 +1,634 @@
+package com.programmesport
+
+import java.util.Locale
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+object Codec {
+    val json = Json {
+        encodeDefaults = true
+        ignoreUnknownKeys = false
+    }
+}
+
+object Versions {
+    const val ENGINE = "0.28.0"
+    const val DB = 16
+    const val PARAMS = "cdc-1.9.1-1"
+}
+
+@Serializable
+enum class Origin {
+    MANUAL,
+    IMPORTED,
+    ESTIMATED,
+}
+
+@Serializable
+data class Source(val origin: Origin, val name: String, val recordId: String? = null, val at: Long)
+
+@Serializable
+enum class LoadKind {
+    BODYWEIGHT,
+    BAR_TOTAL,
+    PAIR,
+    OBJECT,
+    MACHINE,
+    ADDED_UNKNOWN_TARE,
+    BODYWEIGHT_PLUS,
+    BAND,
+}
+
+@Serializable
+data class Load(
+    val kind: LoadKind,
+    val kg: Double? = null,
+    val equipment: String? = null,
+    val tare: Double? = null,
+    val band: String? = null,
+) {
+    fun valid() =
+        when (kind) {
+            LoadKind.BODYWEIGHT -> kg == null
+            LoadKind.BAND -> !band.isNullOrBlank() && kg == null
+            LoadKind.BAR_TOTAL ->
+                kg != null && kg.isFinite() && tare != null && tare > 0 && kg >= tare
+            LoadKind.ADDED_UNKNOWN_TARE -> kg != null && kg.isFinite() && kg >= 0 && tare == null
+            else -> kg != null && kg.isFinite() && kg >= 0
+        }
+
+    fun label(): String {
+        val n = kg?.let(::number) ?: "inconnu"
+        return when (kind) {
+            LoadKind.BODYWEIGHT -> "poids du corps"
+            LoadKind.BAR_TOTAL -> "$n kg au total, barre comprise"
+            LoadKind.PAIR -> "2 × $n kg ($n kg/main)"
+            LoadKind.OBJECT -> "$n kg"
+            LoadKind.MACHINE -> "$n kg affichés sur la machine"
+            LoadKind.ADDED_UNKNOWN_TARE -> "$n kg ajoutés · tare inconnue"
+            LoadKind.BODYWEIGHT_PLUS -> "poids du corps + $n kg"
+            LoadKind.BAND -> "élastique ${band ?: "inconnu"}"
+        }
+    }
+}
+
+fun number(n: Double) =
+    if (n % 1 == 0.0) n.toLong().toString()
+    else String.format(Locale.FRANCE, "%.2f", n).trimEnd('0').trimEnd(',')
+
+fun pace(s: Int) = "%d:%02d/km".format(Locale.ROOT, s / 60, s % 60)
+
+@Serializable
+data class Equipment(
+    val id: String,
+    val name: String,
+    val kind: LoadKind,
+    val values: List<Double> = emptyList(),
+    val tare: Double? = null,
+    val bands: List<String> = emptyList(),
+    val confirmed: Boolean = false,
+    val source: String = "manuel",
+    val minKg: Double? = null,
+    val maxKg: Double? = null,
+) {
+    val canUseRange: Boolean
+        get() = kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND)
+
+    val hasRange: Boolean
+        get() = minKg != null || maxKg != null
+
+    fun valid(): Boolean =
+        id.isNotBlank() &&
+            name.isNotBlank() &&
+            values.all { it.isFinite() && it >= 0 } &&
+            (tare == null || tare.isFinite() && tare >= 0) &&
+            (!hasRange ||
+                (canUseRange &&
+                    (kind != LoadKind.ADDED_UNKNOWN_TARE || tare == null) &&
+                    (kind != LoadKind.BAR_TOTAL || tare != null && tare > 0 && minKg != null && minKg >= tare) &&
+                    values.isEmpty() &&
+                    minKg != null &&
+                    maxKg != null &&
+                    minKg.isFinite() &&
+                    maxKg.isFinite() &&
+                    minKg >= 0 &&
+                    maxKg >= minKg))
+
+    fun rangeLabel(): String? =
+        if (hasRange && valid())
+            "${number(minKg!!)} à ${number(maxKg!!)} kg " +
+                when (kind) {
+                    LoadKind.ADDED_UNKNOWN_TARE -> "ajoutés · tare inconnue"
+                    LoadKind.PAIR -> "par main"
+                    LoadKind.BAR_TOTAL -> "au total, barre comprise"
+                    LoadKind.BODYWEIGHT_PLUS -> "de lest ajouté"
+                    LoadKind.MACHINE -> "affichés"
+                    else -> "par objet"
+                }
+        else null
+
+    fun allows(l: Load) =
+        valid() &&
+            confirmed &&
+            l.valid() &&
+            l.kind == kind &&
+            l.equipment == id &&
+            when (kind) {
+                LoadKind.BODYWEIGHT -> true
+                LoadKind.BAND -> l.band in bands
+                LoadKind.BAR_TOTAL -> l.tare == tare && acceptsKg(l.kg)
+                LoadKind.MACHINE,
+                LoadKind.ADDED_UNKNOWN_TARE ->
+                    acceptsKg(l.kg)
+                else -> acceptsKg(l.kg)
+            }
+
+    private fun acceptsKg(kg: Double?): Boolean =
+        if (hasRange) kg != null && kg >= minKg!! && kg <= maxKg!! else kg in values
+}
+
+@Serializable
+data class Technique(
+    val setup: String,
+    val execution: String,
+    val breathing: String,
+    val errors: String,
+    val safety: String,
+    val progression: String,
+    val easier: String,
+    val steps: List<String> = emptyList(),
+    val checks: List<String> = emptyList(),
+    val counting: String = "",
+    val sources: List<GuideSource> = emptyList(),
+)
+
+@Serializable data class GuideSource(val title: String, val url: String)
+
+@Serializable
+data class Exercise(
+    val id: String,
+    val fr: String,
+    val en: String,
+    val aliases: List<String>,
+    val type: String,
+    val zones: Set<String>,
+    val transfers: Map<String, Double>,
+    val fatigue: Map<String, Double>,
+    val direct: Set<String>,
+    val technique: Technique,
+    val equipment: List<String> = emptyList(),
+    val unilateral: Boolean = false,
+    val impact: Boolean = false,
+    val overhead: Boolean = false,
+    val version: String = "1.0.0",
+    val families: Set<String> = emptySet(),
+    val illustration: String = "",
+    val level: String = "Progressif",
+)
+
+@Serializable
+enum class Block {
+    WARMUP,
+    MAIN,
+    CORE,
+    MOBILITY,
+    COOLDOWN,
+}
+
+@Serializable
+data class DoseReference(
+    val sets: Int,
+    val reps: Int? = null,
+    val seconds: Int? = null,
+    val distanceM: Double? = null,
+    val load: Load,
+    val rest: Int,
+    val tempo: String? = null,
+    val rir: Int? = null,
+)
+
+@Serializable
+data class PrescriptionAdjustment(
+    val kind: String,
+    val reason: String,
+    val evidence: List<String>,
+    val baseline: DoseReference,
+    val episode: String? = null,
+    val phase: Int? = null,
+    val gapDays: Int? = null,
+    val percent: Int? = null,
+)
+
+@Serializable
+data class Step(
+    val id: String,
+    val exercise: String,
+    val block: Block,
+    val sets: Int,
+    val reps: Int? = null,
+    val seconds: Int? = null,
+    val distanceM: Double? = null,
+    val load: Load = Load(LoadKind.BODYWEIGHT),
+    val rest: Int,
+    val tempo: String? = null,
+    val rir: Int? = null,
+    val perSide: Boolean = false,
+    val paceLow: Int? = null,
+    val paceHigh: Int? = null,
+    val instruction: String,
+    val purpose: String,
+    val hard: Boolean = false,
+    val dependsOn: Set<String> = emptySet(),
+    val adjustment: PrescriptionAdjustment? = null,
+    val suggestion: SuggestionTrace? = null,
+    val prepares: String? = null,
+) {
+    fun label() =
+        "$sets × " +
+            listOfNotNull(
+                    reps?.let { "$it répétitions" },
+                    seconds?.let { "$it s" },
+                    distanceM?.let { "${number(it)} m" },
+                )
+                .joinToString(" · ") +
+            (if (perSide) " par côté" else "") +
+            " · ${load.label()} · repos $rest s" +
+            (paceLow?.let { " · ${pace(it)} à ${pace(paceHigh?:it)}" } ?: "") +
+            (tempo?.let { " · tempo $it" } ?: "") +
+            (rir?.let { " · RIR cible $it" } ?: "")
+}
+
+@Serializable
+data class Plan(
+    val id: String,
+    val name: String,
+    val sport: String,
+    val steps: List<Step>,
+    val reasons: List<String> = emptyList(),
+    val calibration: Boolean = false,
+    val engine: String = Versions.ENGINE,
+    val parameters: String = Versions.PARAMS,
+    val pack: String = "1.0.0",
+)
+
+@Serializable
+data class SetResult(
+    val id: String,
+    val step: String,
+    val exercise: String,
+    val block: Block,
+    val ordinal: Int,
+    val at: Long,
+    val load: Load,
+    val reps: Int? = null,
+    val seconds: Int? = null,
+    val distanceM: Double? = null,
+    val rir: Int? = null,
+    val rpe: Double? = null,
+    val realRest: Int? = null,
+    val techniqueOk: Boolean? = null,
+    val context: String = "normal",
+    val perSide: Boolean = false,
+)
+
+@Serializable
+enum class Stage {
+    WARMUP,
+    WORK,
+    REST,
+    TRANSITION,
+    PAUSED,
+    COOLDOWN,
+    COMPLETE,
+    ABORTED,
+}
+
+@Serializable
+data class Timer(
+    val wall: Long,
+    val mono: Long,
+    val boot: String,
+    val seconds: Int,
+    val frozen: Int? = null,
+)
+
+@Serializable
+data class Session(
+    val id: String,
+    val plan: Plan,
+    val started: Long,
+    val current: String?,
+    val stage: Stage = Stage.WARMUP,
+    val actual: List<SetResult> = emptyList(),
+    val done: Set<String> = emptySet(),
+    val pending: Set<String> = emptySet(),
+    val skipped: Set<String> = emptySet(),
+    val timer: Timer? = null,
+    val previous: Stage? = null,
+    val finished: Long? = null,
+    val actions: Set<String> = emptySet(),
+    val workTimer: Timer? = null,
+    val resumeWorkTimer: Boolean = false,
+    val corrections: List<SessionCorrection> = emptyList(),
+    val planUndo: PlanEditUndo? = null,
+    val retired: Set<String> = emptySet(),
+    val plannedReference: Map<String, Int>? = null,
+)
+
+@Serializable
+data class SessionCorrection(
+    val action: String,
+    val kind: String,
+    val at: Long,
+    val target: String? = null,
+)
+
+@Serializable
+enum class ActionKind {
+    VALIDATE,
+    READY,
+    EXTEND,
+    PAUSE,
+    RESUME,
+    OCCUPIED,
+    RETURN,
+    SKIP,
+    ABORT,
+    FINISH,
+    START_TIMER,
+    PAUSE_TIMER,
+    RESET_TIMER,
+    UNDO_LAST,
+    RESET_STEP,
+    RESET_SESSION,
+    EDIT_RESULT,
+    EDIT_PLAN,
+    UNDO_PLAN_EDIT,
+}
+
+@Serializable
+data class Action(
+    val id: String,
+    val session: String,
+    val kind: ActionKind,
+    val at: Long,
+    val mono: Long,
+    val boot: String,
+    val result: SetResult? = null,
+    val target: String? = null,
+    val edit: PlanEdit? = null,
+)
+
+@Serializable
+data class Activity(
+    val id: String,
+    val sport: String,
+    val at: Long,
+    val zone: String,
+    val duration: Long? = null,
+    val distanceM: Double? = null,
+    val rpe: Double? = null,
+    val carriedKg: Double? = null,
+    val sources: List<Source>,
+    val sets: List<SetResult> = emptyList(),
+    val planned: Map<String, Int> = emptyMap(),
+    val context: String = "normal",
+    val notes: String? = null,
+    val targets: List<Step> = emptyList(),
+)
+
+@Serializable
+data class Observation(
+    val id: String,
+    val metric: String,
+    val value: Double,
+    val unit: String,
+    val at: Long,
+    val zone: String,
+    val source: Source,
+    val context: String? = null,
+)
+
+@Serializable
+enum class GoalStatus {
+    ACTIVE,
+    MAINTAIN,
+    PAUSED,
+    COMPLETE,
+    ABANDONED,
+    ARCHIVED,
+}
+
+@Serializable
+data class Goal(
+    val id: String,
+    val name: String,
+    val quality: String?,
+    val metric: String,
+    val target: Double?,
+    val unit: String,
+    val priority: Double,
+    val deadline: Long?,
+    val status: GoalStatus,
+    val created: Long,
+    val modified: Long,
+    val baseline: Double? = null,
+    val baselineAt: Long? = null,
+    val notes: String? = null,
+    val exerciseTarget: ExerciseGoalSpec? = null,
+    val lowerIsBetter: Boolean? = null,
+)
+
+@Serializable
+data class Pain(
+    val id: String,
+    val zone: String,
+    val side: String,
+    val intensity: Int,
+    val at: Long,
+    val context: String,
+    val rules: Set<String>,
+    val status: String = "active",
+    val note: String? = null,
+    val redFlag: Boolean = false,
+    val until: Long? = null,
+    val bodyView: String? = null,
+    val perceivedKind: String? = null,
+    val trigger: String? = null,
+    val medicalAdvice: String? = null,
+    val reviewAt: Long? = null,
+)
+
+@Serializable
+data class Settings(
+    val theme: String = "system",
+    val easyPace: Int? = null,
+    val keepScreen: Boolean = true,
+    val haptics: Boolean = true,
+    val availability: Map<String, String> = emptyMap(),
+    val windows: List<String> = listOf("15:00", "23:00"),
+    val departure: GeoPoint? = null,
+    val departureLabel: String? = null,
+)
+
+@Serializable
+data class Quality(
+    val id: String,
+    val name: String,
+    val hc: Double,
+    val hf: Double,
+    val softDays: Double,
+    val hardHours: Double,
+)
+
+@Serializable
+data class QualityState(
+    val id: String,
+    val coverage: Double = 0.0,
+    val fatigue: Double = 0.0,
+    val last: Long? = null,
+    val directAt: Long? = null,
+    val hardAt: Long? = null,
+    val opportunities: Int = 0,
+    val urgency: Double = 1.0,
+)
+
+@Serializable
+data class SportTransfer(
+    val id: String,
+    val qualities: Map<String, Double>,
+    val fatigue: Map<String, Double>,
+    val direct: Set<String>,
+)
+
+@Serializable
+data class Decision(
+    val id: String,
+    val at: Long,
+    val chosen: String?,
+    val reasons: List<String>,
+    val excluded: Map<String, List<String>> = emptyMap(),
+    val missed: Set<String> = emptySet(),
+    val evidence: List<String> = emptyList(),
+    val engine: String = Versions.ENGINE,
+    val parameters: String = Versions.PARAMS,
+    val pack: String = "1.0.0",
+    val applied: Boolean = false,
+    val deferredPlan: String? = null,
+)
+
+@Serializable
+data class TestProtocol(
+    val id: String,
+    val name: String,
+    val metric: String,
+    val unit: String,
+    val instruction: String,
+    val warmup: String,
+    val version: String = "1.0.0",
+    val audioRequired: Boolean = false,
+    val guided: BenchmarkProtocol? = null,
+)
+
+@Serializable
+data class TestResult(
+    val id: String,
+    val protocol: String,
+    val value: Double,
+    val at: Long,
+    val warmupDone: Boolean,
+    val respected: Boolean,
+    val audio: String? = null,
+    val context: String? = null,
+    val version: String = "1.0.0",
+    val attempt: String? = null,
+    val conditions: BenchmarkConditions? = null,
+    val seconds: Double? = null,
+    val reps60: Int? = null,
+    val rpe: Double? = null,
+    val deviations: List<String> = emptyList(),
+    val distanceM: Double? = null,
+    val heartRate: Int? = null,
+    val lowerIsBetter: Boolean = false,
+    val shuttle: ShuttleScore? = null,
+)
+
+@Serializable data class ShuttleScore(val stage: Int, val shuttle: Int, val total: Int)
+
+@Serializable
+data class Policy(
+    val version: String = Versions.PARAMS,
+    val capCoverage: Double = 1.25,
+    val capFatigue: Double = 2.0,
+    val urgent: Double = 1.0,
+    val maxFatigue: Double = 1.0,
+    val antiStarvation: Int = 3,
+    val minProjectionPoints: Int = 6,
+    val minProjectionDays: Int = 28,
+    val maxProjectionDays: Int = 180,
+    val maxLoadJump: Double = 0.10,
+)
+
+@Serializable
+data class GlossaryTerm(
+    val id: String,
+    val term: String,
+    val category: String,
+    val definition: String,
+    val example: String,
+    val aliases: List<String> = emptyList(),
+    val exercises: List<String> = emptyList(),
+)
+
+@Serializable
+data class Pack(
+    val id: String,
+    val version: String,
+    val schema: Int,
+    val exercises: List<Exercise>,
+    val templates: List<Plan>,
+    val qualities: List<Quality>,
+    val sports: List<SportTransfer>,
+    val equipment: List<Equipment>,
+    val tests: List<TestProtocol>,
+    val references: List<String>,
+    val policy: Policy = Policy(),
+    val glossary: List<GlossaryTerm> = emptyList(),
+)
+
+@Serializable
+data class Entry(
+    val id: String,
+    val entity: String,
+    val kind: String,
+    val at: Long,
+    val recorded: Long,
+    val zone: String,
+    val payload: String,
+    val supersedes: String? = null,
+    val deleted: Boolean = false,
+    val source: String = "manual",
+    val sourceId: String? = null,
+    val schema: Int = Versions.DB,
+)
+
+@Serializable data class Backup(val schema: Int, val at: Long, val entries: List<Entry>)
+
+@Serializable
+data class WeightContext(
+    val kg: Double,
+    val observedAt: Long,
+    val estimated: Boolean,
+    val confidence: String,
+)
+
+@Serializable
+data class Point(
+    val at: Long,
+    val value: Double,
+    val context: String = "normal",
+    val observed: Boolean = true,
+)
+
+@Serializable
+data class Forecast(val prudent: Int, val central: Int, val favorable: Int, val explanation: String)

@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "duration_seconds": 100.2,
+  "isolated_build": true,
+  "tasks": [
+    ":engine-core:test",
+    ":app-ui:testDebugUnitTest",
+    ":app-ui:assembleDebug",
+    ":app-ui:lintDebug"
+  ]
+}

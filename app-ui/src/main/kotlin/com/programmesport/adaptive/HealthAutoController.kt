@@ -1,0 +1,183 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import com.programmesport.*
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+class HealthAutoController(
+    private val context: Context,
+    gateway: HealthGateway,
+    repo: Repository,
+    private val syncStore: HealthSyncStore,
+    private val gate: Mutex,
+) {
+    private val gateway = gateway
+    val preferences = HealthAutoPreferences(context)
+    val work = HealthAutoWork(context, preferences)
+    val reader = HealthAutoReader(gateway, preferences, syncStore, repo::healthSnapshot, gate)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val edits = Mutex()
+    @Volatile private var foregroundRead: Job? = null
+    @Volatile private var visible = false
+    private val mutableAccess = MutableStateFlow<HealthAccess?>(null)
+    val access = mutableAccess.asStateFlow()
+    val error = MutableStateFlow<String?>(null)
+
+    suspend fun inspectAccess(): HealthAccess = gateway.access()
+
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+
+    private suspend fun guarded(block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            error.value =
+                "Synchronisation indisponible pour le moment. Les séances et la saisie manuelle restent accessibles."
+        }
+    }
+
+    suspend fun refresh() = guarded {
+        val access = gateway.access()
+        mutableAccess.value = access
+        work.reconcile(access, System.currentTimeMillis(), ZoneId.systemDefault().id)
+        // An in-flight read may change both the checkpoint and its status. Inspect them together.
+        if (!gate.tryLock()) return@guarded
+        try {
+            val current = preferences.load()
+            if (current.config.enabled && current.status != HealthAutoStatus.READING) {
+                val pending = syncStore.load().state
+                val count = pending.visiblePendingCount
+                if (count != current.pendingCount)
+                    preferences.save(
+                        current.generation,
+                        current.copy(
+                            pendingCount = count,
+                            status =
+                                if (
+                                    current.status !in
+                                        setOf(
+                                            HealthAutoStatus.READY,
+                                            HealthAutoStatus.NO_CHANGES,
+                                            HealthAutoStatus.PREVIEW_READY,
+                                            HealthAutoStatus.NEEDS_REVIEW,
+                                        )
+                                )
+                                    current.status
+                                else if (count == 0) HealthAutoStatus.READY
+                                else HealthAutoStatus.NEEDS_REVIEW,
+                        ),
+                    )
+            }
+        } finally {
+            gate.unlock()
+        }
+    }
+
+    suspend fun configure(config: HealthAutoConfig) = edits.withLock {
+        config.validate()
+        foregroundRead?.cancelAndJoin()
+        val previous = preferences.load()
+        check(
+            preferences.save(
+                previous.generation,
+                previous.copy(
+                    generation = UUID.randomUUID().toString(),
+                    config = config,
+                    lastAttempt = null,
+                    status =
+                        if (config.enabled) HealthAutoStatus.READY else HealthAutoStatus.DISABLED,
+                ),
+            )
+        )
+        error.value = null
+        // Scheduler errors must not block a local restore after consent was disabled.
+        guarded {
+            work.cancel()
+            refresh()
+        }
+        if (visible && config.enabled) {
+            onVisible()
+            readNow()
+        }
+    }
+
+    suspend fun disable() =
+        configure(preferences.load().config.copy(enabled = false, background = false))
+
+    @Synchronized
+    fun readNow(force: Boolean = true) {
+        if (!visible || foregroundRead?.isActive == true) return
+        foregroundRead = scope.launch {
+            guarded {
+                val state = preferences.load()
+                val result =
+                    reader.run(
+                        state.generation,
+                        false,
+                        System.currentTimeMillis(),
+                        ZoneId.systemDefault().id,
+                        force,
+                    )
+                if (result in setOf(HealthAutoResult.RETRY, HealthAutoResult.BUSY)) {
+                    val access = gateway.access()
+                    work.trigger(access)
+                }
+            }
+        }
+    }
+
+    @Synchronized
+    fun onVisible() {
+        visible = true
+        if (!preferences.load().config.enabled) return
+        scope.launch {
+            refresh()
+            if (preferences.load().config.enabled) readNow(false)
+        }
+        if (networkCallback == null) {
+            val callback =
+                object : ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: Network) {
+                        if (preferences.load().config.enabled) readNow(false)
+                    }
+                }
+            try {
+                context
+                    .getSystemService(ConnectivityManager::class.java)
+                    .registerDefaultNetworkCallback(callback)
+                networkCallback = callback
+            } catch (_: Exception) {
+                /* Offline Health Connect reads remain possible. */
+            }
+        }
+    }
+
+    @Synchronized
+    fun onHidden() {
+        visible = false
+        foregroundRead?.cancel()
+        networkCallback?.let { callback ->
+            try {
+                context
+                    .getSystemService(ConnectivityManager::class.java)
+                    .unregisterNetworkCallback(callback)
+            } catch (_: Exception) {}
+        }
+        networkCallback = null
+        if (preferences.load().config.enabled)
+            scope.launch { guarded { work.trigger(gateway.access()) } }
+    }
+
+    fun afterSession() {
+        if (visible) readNow() else scope.launch { guarded { work.trigger(gateway.access()) } }
+    }
+}

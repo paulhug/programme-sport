@@ -1,0 +1,18 @@
+{
+  "Programme-Sport-0.7.0-essai2.apk": {
+    "size": 32499756,
+    "sha256": "00c3ad8b30d91d4ba01a40b8e3f2a357a535ade12212247db4ebf9af2bf62bdc"
+  },
+  "Bilan-Programme-Sport-0.7.0.md": {
+    "size": 5764,
+    "sha256": "68fec950236e116bdde7d51292a1a4cefdeac49fdb942b099ab72e2222fa9fb9"
+  },
+  "Programme-Sport-sources.zip": {
+    "size": 11311864,
+    "sha256": "204d91de8d637f42bbf8722696b817995c51985086367b5c0dd03d4832997ec9"
+  },
+  "SHA256SUMS.txt": {
+    "size": 290,
+    "sha256": "fbfe8f6d0563c14567f584e87de0d9b51120ac6f1d64ab61391fc4b104687dbc"
+  }
+}
