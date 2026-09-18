@@ -4,9 +4,9 @@
 
 **Base applicative stable recommandée pour reprise : 0.29.1/code39, checkpoint interne vérifié**, import Git `953db084eefef7ef75b3177086533ab88238c634`, tag **`checkpoint-v0.29.1-code39`**. Dernière bêta utilisateur reconnue : **0.29.0/code38**, tag `v0.29.0-beta`.
 
-**État de reprise du workflow Git : tag `checkpoint-git-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-git-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
+**État de reprise stable du workflow GitHub : tag `checkpoint-github-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-github-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git, import non destructif et contrôle des Releases. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
 
-**Synchronisation GitHub : en attente de connexion et création du dépôt privé. Aucun push ni Release GitHub vérifié à cet état documentaire.** Nom prévu : `paulhug/programme-sport`. Le nom prévu n'est pas une preuve d'existence distante. Les commits et tags locaux sont prêts à préserver sans réécriture. Cette mention doit être remplacée par les références distantes réellement vérifiées après synchronisation.
+**Synchronisation GitHub effectuée : dépôt privé [paulhug/programme-sport](https://github.com/paulhug/programme-sport), branche `main`. Les commits et tags historiques ont été importés sans réécriture ; les trois APK des Releases ont été téléchargés et revérifiés par SHA-256. Le tag stable du workflow est `checkpoint-github-2026-09-18`.**
 
 ## Lecture autonome et cahier de référence
 
@@ -42,10 +42,14 @@ Signature privée : `SPORT_PREVIEW_KEYSTORE`, `SPORT_PREVIEW_STORE_PASSWORD`, `S
 
 ## Prochain point de reprise exact
 
-**Achever et vérifier la synchronisation GitHub avant tout développement**, tant que l'état distant ci-dessus reste en attente. Puis s'arrêter conformément à la demande actuelle.
+**GitHub est la source de vérité technique. Mise en place terminée ; arrêt avant le prochain lot fonctionnel conformément à la demande actuelle.**
 
 Au prochain lot autorisé : **priorité 2, couverture normative et périodisation**, en confrontant le cahier V1.9.1 et le complément Coach aux fonctions déjà livrées. Construire la suite conditionnelle jusqu'aux échéances sans semaine fixe ni performances inventées ; conserver prescriptions complètes et traçabilité. La priorité 1 (remédiation de l'outillage) et les dix lots 0.29 sont déjà terminés ; ne pas les refaire.
 
 Ensuite : fatigue anatomique/asymétries ; intégrations réellement accessibles et pack distant signé ; accessibilité et mémoire/gros historiques. Google/Samsung Calendar reporté. Aucune promesse Strava/Samsung sans accès réel. Bêtas futures cumulatives et substantielles, tests exécutés toujours séparés des essais physiques ouverts.
 
 La procédure complète de fabrication est dans README.md. Toute étape importante met à jour HANDOFF et CHANGELOG, fait l'objet d'un commit cohérent puis d'un push vérifié. Les anciennes versions ne sont jamais écrasées.
+
+## Transfert initial
+
+Le workflow manuel d'import a utilisé un bundle assaini épinglé par SHA-256 pour préserver exactement les commits et tags locaux. Le commit initial GitHub et les commits importés sont réunis par une fusion conservant les deux ascendances, sans force-push. Aucun secret permanent n'a été ajouté ; le transfert utilise uniquement le jeton éphémère fourni par GitHub au job. Le workflow refuse de recommencer lorsque le tag stable existe.

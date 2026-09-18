@@ -1,5 +1,9 @@
 # Changements
 
+## 2026-09-18 — GitHub synchronisé
+
+Dépôt privé `paulhug/programme-sport`, `main`, import non destructif des quatre commits et quatre tags locaux. Releases 0.28.0, 0.29.0 et checkpoint interne 0.29.1 créées avec APK originaux ; assets téléchargés et SHA-256 vérifiés. Audit complet de l'historique et 26 tests Python rejoués sur GitHub. Tag stable du workflow : `checkpoint-github-2026-09-18`. Aucun nouveau lot applicatif.
+
 ## 2026-09-18 — préparation de la source de vérité GitHub
 
 Import séquentiel et assaini des checkpoints 0.28.0/code37, 0.29.0/code38 et 0.29.1/code39, avec tags distincts ; aucune archive originale écrasée. Signature externalisée vers quatre variables privées sans valeurs par défaut, APK originaux inchangés. Exclusion des secrets, binaires APK, pièces personnelles et sorties de fabrication. Documentation de reprise autonome et workflow Git simple, commits par lots, tags immuables, Releases, contrôles d'index/historique et hooks non destructifs. Export des sources protégé contre les chemins privés et les identifiants détectés.
