@@ -200,4 +200,14 @@ class CoachCycle029Test {
         val none=CoachCoverage.review(pack,listOf(g),emptyList()).single()
         assertEquals("Non couvert maintenant",none.status)
     }
+    @Test fun ReturnLadderNeedsThreeActualExposuresBeforeNormalWork() {
+        val g=goal("run").copy(quality="run",metric="run_5k_seconds")
+        fun run(id:String,daysAgo:Int)=Activity(id,"run",now-daysAgo*day,"UTC",duration=1200,sources=emptyList())
+        val first=CoachRecovery.review(pack,input().copy(activities=listOf(run("base",20),run("return-1",2))),g,now)
+        assertEquals(1,first.confirmedExposures);assertEquals(80,first.volumePercent);assertTrue(first.blocksHardWork)
+        val second=CoachRecovery.review(pack,input().copy(activities=listOf(run("base",20),run("return-1",3),run("return-2",2))),g,now)
+        assertEquals(2,second.confirmedExposures);assertEquals(90,second.volumePercent);assertTrue(second.blocksHardWork)
+        val third=CoachRecovery.review(pack,input().copy(activities=listOf(run("base",20),run("return-1",4),run("return-2",3),run("return-3",2))),g,now)
+        assertEquals(100,third.volumePercent);assertFalse(third.blocksHardWork)
+    }
 }

@@ -58,7 +58,16 @@ Les titres de pages et de panneaux sont maintenant exposés comme en-têtes aux 
 
 L'historique d'un objectif n'est plus arbitrairement tronqué aux 100 dernières révisions ni chargé en un seul bloc : la base fournit des pages ordonnées de 20 avec un événement de recouvrement pour calculer correctement le changement à la frontière. L'interface charge les pages à la demande et dédoublonne par identifiant d'événement. Les contributions multisports disposent du même affichage progressif par groupes de 20 ; les calculs restent effectués hors du fil d'interface et les résultats obsolètes sont annulés par la clé de vue existante.
 
-9. Connecteurs réellement accessibles et diagnostics sans simulation.
-10. Pack distant signé et repli local sûr, si l'infrastructure réelle est disponible.
+## Lot 9 — état réel des connecteurs
+
+Le diagnostic local distingue désormais la disponibilité effective du framework Health Connect sur l'appareil de la configuration des intégrations. Samsung Health direct et Strava sont affichés « non configurés » tant qu'aucun partenariat/backend OAuth réel n'existe. Aucun bouton, jeton ou succès factice n'est créé ; les imports manuels et Health Connect existants restent les seuls chemins annoncés comme utilisables.
+
+## Lot 10 — preuve du pack actif et repli local
+
+Le diagnostic relit les octets du pack embarqué, recalcule leur SHA-256, compare l'empreinte versionnée puis affiche l'identifiant et la version effectivement analysés. En l'absence d'infrastructure distante signée, le pack distant reste explicitement non configuré et l'application conserve le pack local vérifié. Aucun téléchargement silencieux ni clé de confiance improvisée n'est ajouté.
+
+## Lot 11 — paliers de reprise confirmés
+
+La reprise ne revient plus à 100 % dès la première activité post-interruption. Le Coach retrouve le dernier épisode de coupure et compte uniquement les expositions pertinentes effectivement enregistrées : 70 % avant la première, 80 % après une, 90 % après deux, puis retour normal après trois. Les activités futures, les autres sports sans contribution et les prévisions de trajectoire ne font pas avancer le palier.
 
 Cette liste est un ordre de travail, pas un calendrier ni une promesse de contenu figé. Les contraintes, données réelles et découvertes de validation peuvent modifier l'ordre sans créer de dette de séance ni inventer une capacité.

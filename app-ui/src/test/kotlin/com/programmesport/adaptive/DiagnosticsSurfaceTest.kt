@@ -78,7 +78,12 @@ class DiagnosticsSurfaceTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val details = appDiagnostics(context)
         assertEquals(context.packageName, details.rows.toMap()["Application"])
-        assertEquals(10, details.rows.size)
+        assertEquals(15, details.rows.size)
+        assertTrue(details.rows.toMap().getValue("Health Connect sur cet appareil").isNotBlank())
+        assertTrue(details.rows.toMap().getValue("Samsung Health direct").contains("Non configuré"))
+        assertTrue(details.rows.toMap().getValue("Strava").contains("Non configuré"))
+        assertTrue(details.rows.toMap().getValue("Pack de contenu actif").contains("empreinte valide"))
+        assertTrue(details.rows.toMap().getValue("Pack distant").contains("repli"))
         assertTrue(details.report().contains("Play Protect : résultat non accessible"))
         assertFalse(
             details
