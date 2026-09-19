@@ -206,6 +206,7 @@ private fun CloudBudgetPanel(vm:AppModel) {
     var custom by rememberSaveable {mutableStateOf("")}
     LaunchedEffect(vm) {
         try {budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.snapshot()}}
+        catch(e:kotlinx.coroutines.CancellationException) {throw e}
         catch(_:Exception) {unavailable=true}
     }
     Panel("Cloud IA facultatif") {
@@ -217,10 +218,12 @@ private fun CloudBudgetPanel(vm:AppModel) {
             fun change(micros:Long) {scope.launch {
                 try {
                     budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.setCeiling(micros);vm.cloudBudget.snapshot()}
-                } catch(_:Exception) {unavailable=true;budget=null}
+                } catch(e:kotlinx.coroutines.CancellationException) {throw e}
+                catch(_:Exception) {unavailable=true;budget=null}
             }}
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 listOf(0L,5L,10L).forEach { euros -> OutlinedButton({change(euros*1_000_000)}) {Text("$euros €")} }
+            }
             Field("Plafond personnalisé en euros",custom,{custom=it})
             Secondary("Enregistrer le plafond") {
                 val amount=custom.replace(',','.').toBigDecimalOrNull()

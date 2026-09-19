@@ -9,6 +9,7 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
@@ -316,7 +317,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     private val mutex = Mutex()
     private val dao = db.events()
     val visible = dao.observe().map { it.map(EventRow::entry) }
-    val dashboard = dao.observeDashboard().map {it.map(EventRow::entry)}
+    val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
     fun routeSummaries(offset:Int,limit:Int=11):Flow<List<RouteSummary>> {
         require(offset>=0 && limit in 1..100)

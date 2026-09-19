@@ -45,7 +45,7 @@ internal fun assistantInsights(state:Snapshot,pack:Pack,interpretation:Assistant
         val mobility=analysis.sessions.flatMap {session -> session.plan.steps.filter {it.block==Block.MOBILITY}.map {session.plan.name to it}}
         add(AssistantInsight(AssistantSpecialist.MOBILITY,"Mobilité · blocs compatibles",
             mobility.distinctBy {it.second.exercise}.take(8).map { (plan,step) ->
-                "${pack.exercises.find {it.id==step.exercise}?.name ?: step.exercise} · dans « $plan ». Ouvrez la séance pour les consignes, quantités et restrictions."
+                "${pack.exercises.find {it.id==step.exercise}?.fr ?: step.exercise} · dans « $plan ». Ouvrez la séance pour les consignes, quantités et restrictions."
             }.ifEmpty {listOf("Aucun bloc de mobilité compatible dans les séances retenues. Aucune dose supplémentaire inventée.")}))
     }
     if(AssistantSpecialist.PROVENANCE in requested) {
