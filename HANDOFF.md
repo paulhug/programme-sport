@@ -60,6 +60,8 @@ Préparation du contrôle binaire : le workflow de signature exécute désormais
 
 Vue Coach alignée sur les objectifs effectivement actifs de leurs programmes et sur leurs priorités héritées. Un choix explicite de priorité depuis la liste devient une exception individuelle, y compris si la valeur choisie égale l’ancienne valeur locale ; défaut commun inchangé. Régression UI API 34/36 ajoutée.
 
+Candidat de livraison préparé : **0.32.0/code42**, moteur 0.32.0 pour tracer les nouvelles décisions, schéma 18. Cela ne constitue pas une bêta publiée : gate exact, benchmark final et APK historique signé à vérifier avant tout tag/Release. Aucun nouveau certificat ni identifiant d’application.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.
