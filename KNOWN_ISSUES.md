@@ -13,23 +13,21 @@ Le premier retour physique avait aussi signalé : compression/squeeze de l'écra
 
 Les tests sur appareil physique réel ont invalidé la stabilité utilisateur et mis en évidence les blocages suivants :
 
-### A. Crashs et instabilités du runtime IA local (LiteRT-LM / Gemma)
-- **Crash immédiat sur salutation simple (« bonjour »)** : « bonjour » faisait crasher l'application avant l'allocation de 12 Go de RAM sur le terminal.
-- **Crash post-inférence sur requête complexe avec 12 Go de RAM** : même avec 12 Go alloués, si une requête complexe génère bien une réponse, l'application crash immédiatement après avoir produit cette réponse.
-- **Comportement thermique critique** : forte surchauffe de l'appareil constatée durant l'inférence locale.
+### A. Crashs et instabilités du runtime IA local (LiteRT-LM / Gemma) — cause racine traitée, confirmation physique requise
+- **Crash immédiat sur salutation simple (« bonjour »)** et **crash post-inférence sur requête complexe** : le diagnostic retenu est qu'un échec d'allocation native ou un arrêt mémoire du système (low-memory killer Android) ne sont jamais des exceptions JVM interceptables, quel que soit le soin apporté au `try/catch` applicatif. Le moteur natif LiteRT-LM s'exécute désormais dans un processus Android isolé et dédié (`InferenceService`, `:inference`), relié à l'interface par IPC `Messenger` (`RemoteInferenceClient`, `NativeInferenceEngine`) : un crash natif ou un arrêt mémoire de ce processus se traduit côté interface par une erreur ordinaire et interceptée, plus jamais par la fermeture de l'application. Contrôle préalable de mémoire système avant de démarrer ce processus, budget mémoire natif réduit (`maxNumTokens` 1536, `maxOutputToken` 768). **Vérifié par le gate CI (JVM/Robolectric) ; non encore confirmé sur Galaxy physique — c'est la prochaine recette à faire.**
+- **Comportement thermique critique** : non retesté sur appareil réel dans ce cycle. La réduction du budget mémoire natif et l'absence de rechargement inutile du moteur (singleton déjà en place depuis le cycle précédent) devraient limiter la charge CPU soutenue, sans garantie tant qu'aucune mesure physique n'est faite.
 
-### B. Ergonomie et persistance de l'Assistant conversationnel
-- **Paradigme « 1 message / 1 réponse / archivage » rejeté** : l'ergonomie actuelle consistant à clore/archiver l'échange après une seule interaction est rejetée.
-- **Besoin d'un véritable fil conversationnel persistant** : exigence d'un chat interactif multi-tours naturel et fluide, conservant le contexte et affichant visiblement le fil d'échange.
-- **Impossibilité de reprise réelle** : dans l'état actuel, il est impossible de reprendre réellement et interactivement une conversation existante.
+### B. Ergonomie et persistance de l'Assistant conversationnel — traité par le code, à valider en usage réel
+- **Paradigme « 1 message / 1 réponse / archivage »** : remplacé par un véritable fil de discussion persistant (liste virtualisée de tous les échanges, scroll automatique intelligent, génération annulable, erreur affichée dans le fil avec reprise, copie, pagination des échanges anciens). Aucune conversation n'est plus automatiquement archivée après un seul échange.
+- **Reprise d'une conversation existante** : gestion complète des conversations ajoutée (liste, ouverture, renommage, archivage volontaire, suppression volontaire), sans perte des échanges déjà enregistrés.
+- Non testé physiquement : fluidité réelle du scroll sur de longues conversations (50-100 messages), comportement après rotation/mise en arrière-plan prolongée sur appareil réel.
 
-### C. Expérience utilisateur et interface graphique (UX/UI)
-- **Refonte UX/UI actuelle jugée insuffisante** : les ajustements superficiels récents (cartes, teintes) ne répondent pas aux attentes d'une refonte de niveau produit.
-- **Besoin d'une refonte visuelle complète et d'un nouveau design system** : l'application doit bénéficier d'une identité visuelle moderne, soignée, cohérente, attrayante et motivante pour la pratique sportive quotidienne.
+### C. Expérience utilisateur et interface graphique (UX/UI) — encore largement ouvert
+- **Refonte visuelle complète et nouveau design system** : non traité dans ce cycle au-delà de l'écran Assistant (bulles de conversation plus denses que les grandes cartes empilées). Aucun token de couleur/typographie centralisé n'a été introduit ; la palette et la densité des autres écrans (Aujourd'hui, Objectifs, navigation globale) restent à reprendre.
 
-### D. Plans d'entraînement visualisables
-- **Absence de véritable plan d'entraînement visualisable pour la course** : manque d'un affichage clair, concret et visualisable de la planification pour des objectifs tels que « 21,1 km en 1 h 50 ».
-- **Nécessité de généralisation** : ce système de plan d'entraînement visualisable doit être généralisé à l'ensemble des objectifs compatibles (course, force, répétitions/callisthénie, hybride, etc.).
+### D. Plans d'entraînement visualisables — course traitée, force/répétitions restent ouvertes
+- **Allure chiffrée pour la course** : toute cible de course chronométrée (distance nommée du catalogue ou personnalisée) affiche désormais sa durée et son allure cible en `m:ss/km` dans la feuille de route adaptative (`AdaptiveRoadmapEngine`, déjà existante depuis le cycle précédent pour la structure en phases/jalons). Une prescription ne doit plus jamais se limiter à « course facile ».
+- **Généralisation aux objectifs de force/répétitions/hybride** : la feuille de route existe déjà pour ces objectifs (chapitres, jalons) mais l'affichage détaillé séries/répétitions/charge/tempo/repos par séance à l'intérieur de la feuille de route n'a pas été retravaillé dans ce cycle et reste à approfondir.
 
 ---
 

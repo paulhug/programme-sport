@@ -137,6 +137,28 @@ Si un test échoue : diagnostiquer, corriger, relancer et continuer. Si une appr
 
 GitHub reste l’unique source de vérité permanente du projet. Les avancées cohérentes et testées doivent être sauvegardées régulièrement ; HANDOFF.md doit rester exploitable par un autre agent ou une nouvelle session sans dépendre du fil de conversation.
 
+## 2026-09-19 — isolation du moteur IA local dans un processus dédié
+
+- Cause racine retenue pour les crashs constatés (« bonjour » avant même 12 Go, puis crash juste après une réponse complexe avec 12 Go) : le moteur natif LiteRT-LM tournait dans le processus applicatif principal. Un échec d'allocation native ou un arrêt mémoire du système (low-memory killer Android) ne sont jamais des exceptions JVM interceptables ; aucun `try/catch` Kotlin ne peut les empêcher de faire tomber tout le processus, quelle que soit la qualité de la gestion d'erreur applicative déjà en place.
+- Le moteur natif (`NativeInferenceEngine`, ex-logique de `LocalAssistantRuntime`) s'exécute désormais exclusivement dans un processus Android isolé et dédié (`InferenceService`, `android:process=":inference"`), communiquant avec l'interface par `Messenger`/IPC (`RemoteInferenceClient`). Un crash natif ou un arrêt mémoire de ce processus se traduit côté interface par un simple `onServiceDisconnected`, intercepté comme n'importe quelle erreur applicative ; l'utilisateur ne perd que la réponse de l'Assistant, jamais l'application.
+- Le téléchargement, l'import, la vérification d'empreinte et la suppression du modèle restent dans le processus principal (aucune manipulation native là-dedans) ; seule l'inférence proprement dite traverse la frontière IPC.
+- Contrôle préalable de mémoire système (`ActivityManager.MemoryInfo`) avant de démarrer le processus d'inférence, distinct du contrôle de tas JVM existant : le risque réel est une expulsion par le système, pas un `OutOfMemoryError` Kotlin.
+- Budget mémoire natif réduit (`maxNumTokens` 2048→1536, `maxOutputToken` 1024→768) : compromis assumé en faveur de la stabilité et de la soutenabilité thermique plutôt que de la sophistication, conformément à la priorité explicite de l'utilisateur (stabilité > thermique > latence > sophistication).
+- Cette isolation ne prétend pas, à elle seule, garantir l'absence de surchauffe ou une latence acceptable sur un appareil réel : ce sont des mesures qui restent à faire sur Galaxy physique. Elle garantit en revanche qu'un échec du runtime local ne peut plus faire fermer l'application.
+
+## 2026-09-19 — Assistant : fil de discussion persistant plutôt qu'échange isolé
+
+- Le paradigme « 1 message → 1 réponse → carte archivée » est abandonné au profit d'un fil de conversation persistant façon messagerie : liste virtualisée (LazyColumn) de tous les échanges d'une conversation, scroll automatique intelligent qui ne force jamais l'utilisateur vers le bas s'il consulte l'historique, génération annulable, erreur affichée dans le fil avec renvoi immédiat, copie du texte, pagination des échanges anciens.
+- Aucune migration Room n'était nécessaire : `AssistantTurn` (id, conversation, texte, réponse, confirmé) existait déjà et suffit à reconstituer un fil complet. Seule la présentation changeait.
+- Renommage/archivage/suppression d'une conversation utilisent un nouveau type d'entrée de journal générique, `conversation_meta` (`ConversationMeta{title, archived}`), au lieu d'un nouveau schéma Room : conforme à la mécanique existante « kind » du journal append-only, réversible, sans migration.
+- Une conversation archivée ou renommée ne modifie jamais ses échanges (`AssistantTurn`) ; la suppression tombstone chaque tour existant plus la métadonnée, jamais une réécriture destructive.
+- Seul le tour de conversation produit dans la session en cours conserve son contenu structuré riche (navigation, analyse, insights, connaissances) : les tours historiques n'ont jamais persisté que leur reçu textuel. Ce n'est pas une régression introduite par cette refonte, c'est le comportement déjà existant, simplement mieux rendu.
+
+## 2026-09-19 — allure chiffrée obligatoire sur les objectifs de course
+
+- La feuille de route adaptative (`AdaptiveRoadmapEngine`) affiche désormais une allure cible chiffrée (`m:ss/km`) et une durée pour tout objectif de course chronométré, qu'il s'agisse d'une distance nommée du catalogue (5 km, 10 km, semi, marathon…) ou d'une distance totalement personnalisée. Une prescription de course ne doit jamais se limiter à « course facile ».
+- Réutilise le résolveur existant `RunningGoals.protocol`/`customDistance` (déjà utilisé pour rattacher un objectif à son `TestProtocol`) plutôt que d'introduire une seconde logique de correspondance métrique → distance.
+
 L’agent ne doit interrompre l’utilisateur que pour :
 1. une authentification ou autorisation externe que seul l’utilisateur peut effectuer ;
 2. un paiement, abonnement ou engagement financier ;

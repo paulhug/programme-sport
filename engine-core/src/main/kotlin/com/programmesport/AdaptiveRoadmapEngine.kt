@@ -216,6 +216,7 @@ object AdaptiveRoadmapEngine {
     private fun buildTarget(pack: Pack, goal: Goal): RoadmapTarget {
         val spec = goal.exerciseTarget
         val raceMeters = raceDistanceMeters(pack, goal)
+        val targetSeconds = goal.target
         val desc = when {
             spec != null -> {
                 "${spec.exercise} · ${spec.measure.label}" +
@@ -223,10 +224,10 @@ object AdaptiveRoadmapEngine {
                     (spec.windowSeconds?.let { " · fenêtre ${it}s" } ?: "") +
                     (if (spec.perSide) " · par côté" else "")
             }
-            raceMeters != null && raceMeters > 0 && goal.target != null && goal.target > 0 -> {
+            raceMeters != null && raceMeters > 0 && targetSeconds != null && targetSeconds > 0 -> {
                 val km = raceMeters / 1000.0
-                val secondsPerKm = goal.target / km
-                "${number(km)} km en ${durationLabel(goal.target)} · allure cible ${paceLabel(secondsPerKm)}"
+                val secondsPerKm = targetSeconds / km
+                "${number(km)} km en ${durationLabel(targetSeconds)} · allure cible ${paceLabel(secondsPerKm)}"
             }
             goal.target != null -> "${goal.target} ${goal.unit}"
             else -> "Amélioration continue (sans cible chiffrée)"

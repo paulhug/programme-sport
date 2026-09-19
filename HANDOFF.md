@@ -1,5 +1,21 @@
 # HANDOFF — reprise technique et passation Claude Code, 19 septembre 2026
 
+## Cycle long en cours — isolation du crash Assistant, fil de discussion, allure chiffrée
+
+**Branche de travail de ce cycle : `claude/programme-sport-handoff-jjr9go`** (fusion de `main` et de `cycle/mega-beta-90`, qui avaient divergé — voir « Fusion des deux lignes de développement » plus bas). Ni `main` ni `cycle/mega-beta-90` n'ont encore reçu ce travail ; GitHub reste la source de vérité et cette branche doit être fusionnée avant qu'une nouvelle Release ne soit taguée.
+
+Répond au second retour physique consigné plus bas (`cycle/mega-beta-90`, commit `1af7144`) : crash « bonjour » persistant avant 12 Go, crash juste après une réponse complexe à 12 Go, ergonomie « 1 message/1 réponse » rejetée, plan d'entraînement non visualisable.
+
+Travail réalisé dans ce cycle, détaillé dans `DECISIONS.md` (2026-09-19) et `CHANGELOG.md` :
+1. **Isolation du moteur IA local dans un processus dédié** (`InferenceService` sur `:inference`, IPC `Messenger` via `RemoteInferenceClient`/`NativeInferenceEngine`) : un crash natif ou un arrêt mémoire système sur ce processus ne peut plus faire fermer l'application — cause racine retenue pour les deux crashs constatés, qu'aucun `try/catch` Kotlin ne pouvait intercepter puisqu'ils ne sont pas des exceptions JVM. Contrôle préalable de mémoire système, budget mémoire natif réduit.
+2. **Assistant refondu en fil de discussion persistant** (écran de conversation type messagerie, gestion complète des conversations — nouvelle/liste/renommer/archiver/supprimer — sans migration Room, type de journal générique `conversation_meta`).
+3. **Allure chiffrée obligatoire sur les objectifs de course** dans la feuille de route adaptative (`m:ss/km`, distance nommée ou personnalisée).
+4. Tests ajoutés : isolation/échec propre sans modèle installé, gestion des conversations, allure chiffrée. Voir `KNOWN_ISSUES.md` pour l'état détaillé, point par point, de ce qui est traité par le code contre ce qui reste à confirmer sur Galaxy physique.
+
+**Restent ouverts dans ce cycle** (non traités, à ne pas déclarer résolus) : refonte visuelle complète/nouveau design system (au-delà de l'écran Assistant), généralisation de l'affichage détaillé séries/répétitions/charge dans la feuille de route pour les objectifs de force, écrans Aujourd'hui/Objectif/navigation globale.
+
+**Validation** : voir la section « Historique des validations et builds CI » plus bas pour le run de gate exact et son résultat sur cette branche.
+
 ## Méga-bêta 0.32.0 publiée — retour physique invalide la stabilité utilisateur
 
 **Retour appareil réel du 19 septembre 2026 : ne pas considérer la 0.32 comme proche de la stabilité produit malgré le gate CI.** L’Assistant local Gemma peut dépasser 30 s puis faire crasher/fermer l’application, y compris sur des requêtes simples ; le téléchargement du modèle déforme le layout ; le cloud n’est pas activable au-delà du plafond budgétaire ; aucun bouton de synchronisation clair n’est visible ; l’UX/UI nécessite une refonte majeure. Ces constats priment sur toute estimation antérieure de « ~90 % » et doivent être traités avant toute nouvelle prétention de maturité.

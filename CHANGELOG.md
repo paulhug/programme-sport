@@ -1,5 +1,23 @@
 # Changements
 
+## Cycle post-0.32 (suite) — isolation processus de l'Assistant local et fil de discussion persistant
+
+Fait suite au second retour physique (crash « bonjour » persistant avant 12 Go, puis crash juste après une réponse complexe à 12 Go, ergonomie « 1 message/1 réponse » rejetée, absence de plan visualisable) documenté dans `KNOWN_ISSUES.md` et `docs/RECETTE-MEGA-BETA.md`.
+
+- **Isolation du moteur IA local dans un processus dédié** (cause racine des crashs) :
+  - Le moteur natif LiteRT-LM (`NativeInferenceEngine`) s'exécute désormais dans un processus Android séparé (`InferenceService`, `android:process=":inference"`), relié à l'interface par IPC `Messenger` (`RemoteInferenceClient`) ;
+  - Un échec d'allocation native ou un arrêt mémoire du système sur ce processus n'est plus une fermeture de l'application : il se traduit par un `onServiceDisconnected` intercepté comme une erreur ordinaire, avec repli déterministe automatique ;
+  - Contrôle préalable de la mémoire système disponible (`ActivityManager.MemoryInfo`) avant de démarrer ce processus, en plus du contrôle de tas JVM existant ;
+  - Budget mémoire natif encore réduit (`maxNumTokens` 2048→1536, `maxOutputToken` 1024→768).
+- **Assistant refondu en véritable fil de discussion persistant** :
+  - Écran de conversation type messagerie : liste virtualisée de tous les échanges, scroll automatique intelligent (ne force jamais le retour en bas pendant une lecture de l'historique), génération annulable (bouton Arrêter), erreur affichée dans le fil avec bouton Réessayer, copie du texte, pagination des échanges anciens ;
+  - Gestion complète des conversations : nouvelle conversation, liste, renommage, archivage, suppression définitive — sans nouvelle migration Room (type d'entrée générique `conversation_meta`) ;
+  - Aucune conversation n'est plus automatiquement archivée après un seul échange.
+- **Feuille de route : allure chiffrée obligatoire pour la course** : tout objectif de course chronométré (distance nommée du catalogue ou totalement personnalisée) affiche désormais sa durée et son allure cible (`m:ss/km`), jamais une simple mention « course facile ».
+- **Tests** : isolation/échec propre du runtime local sans modèle installé, gestion des conversations (renommage/archivage sans perte, suppression complète d'une longue conversation), allure chiffrée sur objectif nommé et objectif personnalisé.
+
+Limites explicites : la containment du crash par isolation de processus, la réduction mémoire et les tests ajoutés sont vérifiés par le gate CI (JVM/Robolectric) ; la température, l'autonomie et le comportement mémoire réels restent à confirmer sur Galaxy physique, comme documenté dans `docs/RECETTE-MEGA-BETA.md`. `release_go` reste inchangé tant que cette confirmation physique n'a pas eu lieu.
+
 ## Cycle post-0.32 — stabilisation Assistant local, feuille de route adaptative et synchro
 
 - **Stabilisation complète de l’Assistant local** :
