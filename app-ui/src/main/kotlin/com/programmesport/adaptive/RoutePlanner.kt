@@ -605,23 +605,22 @@ fun RoutePlannerScreen(
             if (savedRoutes.isNotEmpty() || savedOffset>0)
                 Panel("Mes parcours prévus") {
                     savedRoutes.take(10).forEach { summary ->
-                        val r=summary
-                            Secondary("${r.name} · ${number(r.distanceM/1000)} km") {
-                                vm.run {
-                                val r=requireNotNull(vm.repo.route(summary.id)) {"Ce parcours n’est plus disponible."}
-                                lat = r.origin.lat.toString()
-                                lon = r.origin.lon.toString()
-                                mode = r.mode.name
-                                travel = r.travel.name
+                        Secondary("${summary.name} · ${number(summary.distanceM/1000)} km") {
+                            vm.run {
+                                val route=requireNotNull(vm.repo.route(summary.id)) {"Ce parcours n’est plus disponible."}
+                                lat = route.origin.lat.toString()
+                                lon = route.origin.lon.toString()
+                                mode = route.mode.name
+                                travel = route.travel.name
                                 venueLat = ""
                                 venueLon = ""
                                 venueLabel = ""
                                 startLabel = "Départ du parcours enregistré"
-                                controller.showSaved(r)
-                                }
+                                controller.showSaved(route)
                             }
-                            TextButton({ vm.delete("route", r.id) }) { Text("Retirer ce parcours") }
                         }
+                        TextButton({ vm.delete("route", summary.id) }) { Text("Retirer ce parcours") }
+                    }
                     if(savedOffset>0) Secondary("Parcours plus récents") {savedOffset=(savedOffset-10).coerceAtLeast(0)}
                     if(savedRoutes.size>10) Secondary("Parcours plus anciens") {savedOffset+=10}
                 }

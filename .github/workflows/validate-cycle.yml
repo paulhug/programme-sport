@@ -72,6 +72,7 @@ jobs:
             build/reports/validation/source-sha.txt
             data-local/schemas/**/*.json
             app-ui/build/reports/tests/**
+            app-ui/build/reports/lint-results-*
             app-ui/build/test-results/**
             app-ui/build/screenshots/**
             engine-core/build/test-results/**
