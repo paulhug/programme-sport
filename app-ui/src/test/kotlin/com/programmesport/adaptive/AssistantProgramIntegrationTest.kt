@@ -82,4 +82,18 @@ class AssistantProgramIntegrationTest {
             assertEquals(listOf("Sélection 2027","Sélection"),repo.goalProgramHistory("p").map {it.program.title})
         } finally {db.close()}
     }
+    @Test fun `explicit activity binding cannot enrich a different compatible activity`() = runBlocking {
+        val db=database(); val repo=Repository(db,clock)
+        try {
+            val a=Activity("a","run",now,"UTC",distanceM=5000.0,sources=emptyList())
+            val b=a.copy(id="b")
+            for (value in listOf(a,b)) repo.put("activity",value.id,Codec.json.encodeToString(value),now)
+            val proposal=AssistantProposal("compléter b",listOf(AssistantIntent.CompletedActivity("run",5000.0,7.0,now,"b")),emptyList())
+            repo.confirmAssistant(proposal,ContentPack.load(),ZoneOffset.UTC)
+            val values=Snapshot(repo.visible.first(),true).activities.associateBy {it.id}
+            assertEquals(2,values.size)
+            assertNull(values.getValue("a").rpe)
+            assertEquals(7.0,values.getValue("b").rpe!!,0.0)
+        } finally {db.close()}
+    }
 }
