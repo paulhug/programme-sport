@@ -121,7 +121,7 @@ object AssistantOrchestrator {
                         specialists += AssistantSpecialist.SPORT
                     }
                     "read_history" -> {
-                        retrieval += MemoryQuery(required("query"))
+                        retrieval += MemoryQuery.fromNaturalText(required("query"),zone)
                         specialists += AssistantSpecialist.PROVENANCE
                     }
                     "analyse_training" -> {

@@ -87,6 +87,9 @@ class RunningBenchmarkJourneyTest {
             vm.state.value.settings.easyPace == 420 && vm.state.value.activities.size == 1
         }
         click("Tests physiques guidés")
+        waitFor(vm) {
+            compose.onAllNodesWithText("Préparer : Course · 5 km").fetchSemanticsNodes().isNotEmpty()
+        }
         click("Préparer : Course · 5 km")
         field("Parcours et conditions à reproduire", "Piste mesurée de 400 m")
         compose

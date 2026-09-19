@@ -16,7 +16,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[36], application=TestSportApplication::class)
 class AssistantMemoryIntegrationTest {
-    @Test fun `old facts remain retrievable while superseded values and SQL operators do not become authority`() = runBlocking {
+    @Test fun `old facts remain retrievable while superseded values and SQL operators do not become authority`(): Unit = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try {
             val repo = Repository(db)

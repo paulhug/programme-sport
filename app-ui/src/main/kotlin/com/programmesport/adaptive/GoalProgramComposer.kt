@@ -89,9 +89,12 @@ internal fun GoalProgramComposer(state: Snapshot, pack: Pack, dismiss: () -> Uni
     }
     val old = goals.find { it.id == editingId }
     val accept: (Goal) -> Unit = { goal ->
+        // The free form has no date/priority controls. Other forms expose explicit
+        // individual choices, which must never be silently replaced by defaults.
+        val useCommon = old == null && editor == "custom"
         val child = goal.copy(programId = id,
-            inheritProgramPriority = if (old == null) true else goal.inheritProgramPriority,
-            inheritProgramDeadline = if (old == null) true else goal.inheritProgramDeadline)
+            inheritProgramPriority = if (useCommon) true else goal.inheritProgramPriority,
+            inheritProgramDeadline = if (useCommon) true else goal.inheritProgramDeadline)
         replace(if (old == null) goals + child else goals.map { if (it.id == child.id) child else it })
         editor = null
     }

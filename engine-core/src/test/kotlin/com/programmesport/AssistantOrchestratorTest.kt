@@ -41,4 +41,12 @@ class AssistantOrchestratorTest {
         assertEquals(1,result.questions.size)
         assertEquals(1,result.proposal.issues.size)
     }
+    @Test fun `historical memory query preserves an old year and unknown dates remain unbounded`() {
+        val q = MemoryQuery.fromNaturalText("Retrouve ma blessure de la cheville en 2018", ZoneOffset.UTC)
+        assertEquals(setOf("pain"), q.kinds)
+        assertEquals("cheville", q.text)
+        assertEquals(Instant.parse("2018-01-01T00:00:00Z").toEpochMilli(), q.from)
+        assertEquals(Instant.parse("2019-01-01T00:00:00Z").toEpochMilli()-1, q.until)
+        assertTrue(MemoryQuery.fromNaturalText("douleur épaule").from < 0)
+    }
 }
