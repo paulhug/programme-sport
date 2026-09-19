@@ -87,7 +87,10 @@ class AssistantSessionTest {
             val timingOutBackend = object : LocalLanguageBackend {
                 override val modelId = "slow-backend"
                 override suspend fun interpret(system: String, request: String): String {
-                    throw kotlinx.coroutines.TimeoutCancellationException("Timed out", null)
+                    kotlinx.coroutines.withTimeout(1L) {
+                        kotlinx.coroutines.delay(50L)
+                    }
+                    return "never reached"
                 }
             }
             val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), timingOutBackend, "J'ai mal à l'épaule gauche", "conversation")
