@@ -1,5 +1,14 @@
 # Limites et essais ouverts
 
+## Retour physique 0.32 — blocants prioritaires
+
+- **Assistant local Gemma instable sur appareil réel** : après téléchargement du modèle, un simple « bonjour » met l’application en difficulté ; une requête multi-intentions du type sommeil médiocre + douleur épaule gauche + besoin d’une séance tractions a chargé plus de 30 s puis provoqué la fermeture brutale de l’application. Ce point invalide toute conclusion de stabilité issue uniquement des tests JVM/CI. Diagnostiquer OOM/native crash/pression mémoire/runtime LiteRT, profiler RAM/CPU/température, ajouter timeout/cancellation/fallback et empêcher tout crash applicatif.
+- **Téléchargement du modèle : problème d’ergonomie/layout** : pendant le téléchargement de Gemma, l’écran se compresse/squeeze. Revoir l’écran, la progression, les états d’erreur/reprise et garantir un layout stable sur téléphone.
+- **Cloud IA non réellement activable** : l’écran permet seulement de saisir un plafond mensuel ; aucun bouton d’activation, fournisseur, transport, consentement ou état actif/inactif utilisable. La fonction cloud est donc non livrée côté utilisateur.
+- **Synchronisation : aucun bouton de synchronisation visible** malgré l’exigence produit. Ajouter un accès clair « Synchroniser maintenant » avec état, dernière synchro, sources et erreurs.
+- **UX/UI à reprendre largement** : l’ergonomie reste trop complexe et la refonte esthétique est jugée insuffisante (passage d’un vert dominant à un bleu sombre plutôt qu’une vraie identité visuelle). Une refonte de l’architecture de navigation et du design est désormais prioritaire afin de rendre l’application claire, désirable et motivante à ouvrir.
+- Tant que ces points ne sont pas corrigés et éprouvés sur appareil réel, la 0.32 doit être considérée comme **bêta techniquement construite mais non stable en usage réel**. `release_go=false` reste inchangé.
+
 Dernière bêta publiée : **0.31.0/code41**. Le cycle **`cycle/mega-beta-90`** est en développement, sans nouvelle Release ni nouvel APK. Les résultats d’un ancien gate ne valident pas les commits suivants. `release_go=false` : aucune déclaration de conformité V1 complète.
 
 ## Assistant et données
