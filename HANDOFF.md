@@ -50,7 +50,9 @@ Composition conversationnelle : un outil typé peut proposer un programme avec p
 
 Les recherches de mémoire possèdent désormais leurs pages indépendantes de vingt faits, avec accès aux résultats plus anciens/récents et filtres visibles ; aucune limite d’ancienneté ni chargement de toute l’archive. Parcours Compose API 34/36 ajouté.
 
-Gate suivant (`35422394096`, déclencheur `4df83638ea94508faff660afaa8a4ea15b02e08d`) : 351/352 tests Android réussis ; le parcours Coach cherchait le raccourci avant la recomposition d’accueil. Attente explicite de sa présence ajoutée, contrôle d’ouverture et assertions métier conservés. La pause de programme et le rollback des déclarations ambiguës ont passé les tests de ce run. Rejouer le gate complet sur le dernier SHA, audit OSV non exécuté après cet échec.
+Gate suivant (`35422394096`, déclencheur `4df83638ea94508faff660afaa8a4ea15b02e08d`, checkout réel `ca9d8e8b88276edebfeb06adaa1fa457bbec6162`) : 351/352 tests Android réussis ; le parcours Coach cherchait le raccourci avant la recomposition d’accueil. Attente explicite de sa présence ajoutée, contrôle d’ouverture et assertions métier conservés. La pause de programme et le rollback des déclarations ambiguës ont passé les tests de ce run. Rejouer le gate complet sur le dernier SHA, audit OSV non exécuté après cet échec.
+
+Revue Assistant : dates, intensité et inconnus explicitement visibles avant écriture. Les signes d’alerte du formulaire Douleur sont également déclarables manuellement pendant cette revue ; le modèle ne peut pas renseigner ce champ d’autorité utilisateur. Conservation du signal dans la douleur canonique, sans diagnostic ni intensité inventée ; tests JVM et parcours API 34/36 ajoutés.
 
 ## État recommandé
 

@@ -7,6 +7,16 @@ import org.junit.Test
 class AssistantIntakeTest {
     private val now=1_800_000_000_000L
 
+    @Test fun `independently reviewed alert is preserved without inventing pain intensity`() {
+        val proposal=AssistantProposal("Douleur déclarée",listOf(AssistantIntent.PainReport("genou","unknown",null,redFlag=true)),emptyList())
+        val pain=AssistantIntake.materialize(proposal,now,ZoneId.of("UTC")).single() as Pain
+        assertTrue(pain.redFlag)
+        assertNull(pain.intensity)
+        assertThrows(IllegalArgumentException::class.java) {
+            AssistantOrchestrator.decode("""{"tools":[{"name":"report_pain","arguments":{"zone":"genou","redFlag":true}}]}""")
+        }
+    }
+
     @Test fun `negated or conditional pain is not a new pain declaration`() {
         for(text in listOf("Je n’ai pas mal à l’épaule", "Plus de douleur à la hanche", "Si j’ai mal au genou", "Sans douleur au poignet")) {
             assertTrue(AssistantIntake.parse(text,now,ZoneId.of("UTC")).intents.none {it is AssistantIntent.PainReport})

@@ -1,0 +1,36 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.programmesport.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+class AssistantReviewJourneyTest {
+    @get:Rule val compose=createComposeRule()
+    @Test fun unknownIntensityAndIndependentAlertAreVisibleBeforeConfirmation() {
+        val proposal=AssistantProposal("Douleur genou",listOf(AssistantIntent.PainReport("genou","droite",null)),emptyList())
+        var confirmed:AssistantProposal?=null
+        compose.setContent {MaterialTheme {AssistantReviewDialog(proposal,emptyList(),{}) {confirmed=it}}}
+        compose.onNodeWithText("intensité inconnue",substring=true).assertExists()
+        assertNull(confirmed)
+        compose.onNodeWithText("Signal d’alerte pour cette douleur",substring=true).performScrollTo()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {it()}
+        compose.onNodeWithText("Interrompez l’effort",substring=true).performScrollTo().assertExists()
+        assertNull(confirmed)
+        compose.onNodeWithText("Tout enregistrer").performScrollTo()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {it()}
+        compose.runOnIdle {
+            val pain=confirmed!!.intents.single() as AssistantIntent.PainReport
+            assertTrue(pain.redFlag)
+            assertNull(pain.intensity)
+        }
+    }
+}

@@ -171,8 +171,8 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             vm.saveActivity(confirmed) {completing=null}
         }
     }
-    proposal?.let {p -> AssistantReviewDialog(p,state.goals,{proposal=null}) {
-        vm.confirmAssistant(p,reply?.turn?.id) {
+    proposal?.let {p -> AssistantReviewDialog(p,state.goals,{proposal=null}) {reviewed ->
+        vm.confirmAssistant(reviewed,reply?.turn?.id) {
             text="";proposal=null
             val confirmedReply=reply
             if(confirmedReply!=null) scope.launch {
@@ -188,10 +188,19 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
 }
 
 @Composable
-private fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,dismiss:()->Unit,confirm:()->Unit) {
+internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,dismiss:()->Unit,confirm:(AssistantProposal)->Unit) {
+    var reviewed by remember(proposal) {mutableStateOf(proposal)}
     FormDialog("J’ai compris",dismiss) {
-        proposal.intents.forEach {intent ->
+        reviewed.intents.forEachIndexed {index,intent ->
             Text("• ${intentLabel(intent,goals)}",style=MaterialTheme.typography.bodyMedium)
+            if(intent is AssistantIntent.PainReport) {
+                FilterChip(intent.redFlag,{
+                    reviewed=reviewed.copy(intents=reviewed.intents.mapIndexed {i,value ->
+                        if(i==index) intent.copy(redFlag=!intent.redFlag) else value
+                    })
+                },label={Text("Signal d’alerte pour cette douleur : thorax, malaise, signe neurologique ou douleur brutale sévère")})
+                if(intent.redFlag) Empty("Interrompez l’effort et demandez une évaluation médicale. En urgence en France : 15 ou 112.")
+            }
         }
         proposal.issues.forEach {Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)}
         if(proposal.intents.isEmpty()) Empty("Rien ne sera enregistré. Utilisez un formulaire ou reformulez sans perdre le texte actuel.")
@@ -199,7 +208,7 @@ private fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,di
             Empty("La provenance restera « déclaré via assistant ». Vous pourrez corriger les données depuis leurs écrans habituels.")
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(dismiss,Modifier.weight(1f)) {Text("Modifier")}
-                Button(confirm,Modifier.weight(1f),enabled=proposal.issues.isEmpty()) {Text("Tout enregistrer")}
+                Button({confirm(reviewed)},Modifier.weight(1f),enabled=proposal.issues.isEmpty()) {Text("Tout enregistrer")}
             }
         }
     }
@@ -212,10 +221,10 @@ private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(int
         " · Rattacher : ${intent.existingGoals.joinToString {it.name}.ifEmpty {"aucun"}}"
     is AssistantIntent.ProgramIdUpdate -> "Programme ${intent.expected.title} · mise en pause (historique et objectifs conservés)"
     is AssistantIntent.GoalIdUpdate -> "Objectif ${goals.find {it.id==intent.id}?.name ?: intent.id} · ${goalLabel(intent.status)}"
-    is AssistantIntent.Measurement -> "${intent.metric} : ${number(intent.value)} ${intent.unit}"
-    is AssistantIntent.PainReport -> "Douleur déclarée : ${intent.zone} ${intent.side} · sans diagnostic"
+    is AssistantIntent.Measurement -> "${intent.metric} : ${number(intent.value)} ${intent.unit} · ${intent.at?.let(::date) ?: "maintenant"}"
+    is AssistantIntent.PainReport -> "Douleur déclarée : ${intent.zone} ${intent.side} · ${intent.intensity?.let {"$it/10"} ?: "intensité inconnue"} · ${intent.at?.let(::date) ?: "maintenant"} · sans diagnostic"
     is AssistantIntent.PlannedActivity -> "${assistantSportLabel(intent.sport)} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
-    is AssistantIntent.CompletedActivity -> "${assistantSportLabel(intent.sport)} réalisée${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: ""}${intent.rpe?.let {" · RPE ${number(it)}"} ?: ""}"
+    is AssistantIntent.CompletedActivity -> "${assistantSportLabel(intent.sport)} réalisée · ${intent.at?.let(::date) ?: "maintenant"}${if(intent.dateOnly) " · heure inconnue" else ""}${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: " · distance inconnue"}${intent.rpe?.let {" · RPE ${number(it)}"} ?: " · RPE inconnu"}"
     is AssistantIntent.FreeGoal -> "Nouvel objectif libre : ${intent.name}${intent.target?.let { " · ${number(it)} ${intent.unit}" } ?: " · sans cible chiffrée"}"
     is AssistantIntent.GoalStatement -> "Nouvel objectif proposé : ${intent.text}"
     is AssistantIntent.GoalUpdate -> "Modifier l’objectif « ${intent.query} »"+

@@ -7,7 +7,7 @@ import java.util.UUID
 
 sealed interface AssistantIntent {
     data class Measurement(val metric: String, val value: Double, val unit: String, val at: Long? = null) : AssistantIntent
-    data class PainReport(val zone: String, val side: String, val intensity: Int?, val at: Long? = null) : AssistantIntent
+    data class PainReport(val zone: String, val side: String, val intensity: Int?, val at: Long? = null, val redFlag:Boolean = false) : AssistantIntent
     data class PlannedActivity(val sport: String, val at: Long?, val light: Boolean) : AssistantIntent
     data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?, val at: Long? = null,
         val canonicalId: String? = null, val dateOnly: Boolean = false) : AssistantIntent
@@ -149,7 +149,7 @@ object AssistantIntake {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, intent.at ?: now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
                 is AssistantIntent.PainReport -> Pain(id(), canonicalPainZone(intent.zone), canonicalPainSide(intent.side), intent.intensity, intent.at ?: now,
-                    "Déclaré via assistant", setOf("zone"), note = "Douleur/blessure déclarée ; aucun diagnostic déduit.")
+                    "Déclaré via assistant", setOf("zone"), note = "Douleur/blessure déclarée ; aucun diagnostic déduit.", redFlag=intent.redFlag)
                 is AssistantIntent.PlannedActivity -> Activity(id(), intent.sport, intent.at ?: now, zone.id,
                     rpe = null, sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now)),
                     context = if (intent.light) "light" else "normal", state = ActivityState.PLANNED)
