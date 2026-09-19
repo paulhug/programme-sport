@@ -32,11 +32,14 @@ class CalibrationJourneyTest {
         return vm
     }
 
-    private fun open() =
-        compose
-            .onNodeWithText("Prendre des repères sur un exercice")
+    private fun open() {
+        compose.onNodeWithText("Prendre des repères sur un exercice")
             .performScrollTo()
-            .performClick()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithText("Répétitions par série · 4 à 10").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
 
     private fun capture(name: String, form: Boolean = false) {
         val file = File("build/screenshots/$name.png")

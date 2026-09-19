@@ -42,6 +42,8 @@ Benchmark greedy (`35421421485`, source `5a92d74cf808a2fb00cc0989efe9f93d60a5729
 
 Assistant : mise en pause de programme liée au nom canonique, confirmation optimiste et conservation des objectifs enfants. Une déclaration réalisée correspondant à plusieurs activités est refusée atomiquement plutôt que fusionnée arbitrairement ; tests de rollback et de confirmation périmée ajoutés. Validation du nouveau commit requise.
 
+Gate 46 (`35421950725`, source `a3c2321fe27f30841a9d0c89e771db0f85c54ae5`) : 348/349 tests Android réussis, dont migration 18, mémoire API 34/36 et bibliothèque ; un clic de test Prise de repères n’a pas ouvert le formulaire. Activation sémantique et attente de l’écran ajoutées, assertions conservées. Capture native API 34 du compositeur relue : commandes compactes et validation fixe visibles. Les nouveaux commits nécessitent leur gate complet ; aucun succès final revendiqué.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.

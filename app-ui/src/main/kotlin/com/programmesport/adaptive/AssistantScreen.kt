@@ -146,7 +146,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
         if(conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
             Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
             conflicts.forEach {activity ->
-                Text("${if(activity.sport=="run") "Course" else activity.sport} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
+                Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
                 for((field,values) in activity.conflicts) {
                     Empty(if(field=="distanceM") "Distances incompatibles" else "Durées incompatibles")
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -162,7 +162,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
         val planned=state.activities.filter {it.state==ActivityState.PLANNED}.sortedBy {it.at}
         if(planned.isNotEmpty()) Panel("Activités prévues") {
             planned.forEach {activity ->
-                Text("${if(activity.sport=="run") "Course" else "Musculation"} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
+                Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
                 Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({vm.saveActivity(activity.copy(state=ActivityState.CANCELLED))},Modifier.weight(1f)){Text("Annuler")}
