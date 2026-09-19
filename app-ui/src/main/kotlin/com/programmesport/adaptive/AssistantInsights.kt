@@ -20,8 +20,10 @@ internal fun assistantInsights(state:Snapshot,pack:Pack,interpretation:Assistant
     }
     if(AssistantSpecialist.PROGRAMS in requested) {
         val ids=interpretation.proposal.intents.filterIsInstance<AssistantIntent.GoalIdUpdate>().map {it.id}.toSet()
-        val goals=state.goals.filter {ids.isEmpty() || it.id in ids}.take(12)
-        add(AssistantInsight(AssistantSpecialist.PROGRAMS,"Programmes · état enregistré",goals.map {goal ->
+        val programIds=interpretation.proposal.intents.filterIsInstance<AssistantIntent.ProgramIdUpdate>().map {it.id}.toSet()
+        val programs=state.goalPrograms.filter {it.id in programIds}
+        val goals=state.goals.filter {(ids.isEmpty() || it.id in ids) && (programIds.isEmpty() || it.programId in programIds)}.take(12)
+        add(AssistantInsight(AssistantSpecialist.PROGRAMS,"Programmes · état enregistré",programs.map {"${it.title} · ${when(it.status) {GoalProgramStatus.PAUSED -> "en pause";GoalProgramStatus.ACTIVE -> "actif";GoalProgramStatus.COMPLETE -> "terminé";GoalProgramStatus.ARCHIVED -> "archivé"}}"}+goals.map {goal ->
             val parent=state.goalPrograms.find {it.id==goal.programId}
             val resolved=parent?.let {GoalPrograms.resolve(it,goal)}
             "${goal.name} · ${goalLabel(goal.status)} · priorité ${ProgrammingPriority.from(resolved?.priority ?: goal.priority).label}"+

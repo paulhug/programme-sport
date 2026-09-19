@@ -153,6 +153,9 @@ interface EventDao {
     )
     suspend fun current(): List<EventRow>
 
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN (:kinds) ORDER BY j.at DESC,j.kind,j.entity")
+    suspend fun currentKinds(kinds:List<String>): List<EventRow>
+
     @Query(
         "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event ORDER BY j.at DESC, j.kind, j.entity"
     )
@@ -467,7 +470,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     require(!it.confirmed && it.userText==proposal.original) {"Cette proposition a déjà été confirmée ou a changé."}
                 }
             }
-            val current=dao.current()
+            val current=dao.currentKinds(listOf("goal","goal_program"))
             val programs=current.filter {it.kind=="goal_program"}.map {Codec.json.decodeFromString<GoalProgram>(it.payload)}
             val goals=current.asSequence().filter {it.kind=="goal"}.map {Codec.json.decodeFromString<Goal>(it.payload)}.toList()
             val boundActivityIds = proposal.intents.filterIsInstance<AssistantIntent.CompletedActivity>().mapNotNull { it.canonicalId }.toSet()
@@ -484,7 +487,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     is Activity -> append("activity",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
                     is RawActivityObservation -> {
                         append("raw_activity",value.id,Codec.json.encodeToString(value),value.receivedAt,source="assistant",sourceId=value.id)
-                        val matches = dao.current().asSequence().filter {it.kind=="activity"}.map {Codec.json.decodeFromString<Activity>(it.payload)}
+                        val matches = dao.currentKinds(listOf("activity")).asSequence().map {Codec.json.decodeFromString<Activity>(it.payload)}
                             .filter {it.state==ActivityState.COMPLETED}
                             .filter {value.activity.id !in boundActivityIds || it.id == value.activity.id}
                             .map {it to RawActivityObservation("canonical:${it.id}",it,receivedAt=it.at)}
@@ -520,7 +523,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         require(observations.size in 1..200 && observations.map {it.id}.distinct().size==observations.size)
         var count=0
         db.withTransaction {
-            val current=dao.current().filter {it.kind=="activity"}.map {Codec.json.decodeFromString<Activity>(it.payload)}.associateBy {it.id}.toMutableMap()
+            val current=dao.currentKinds(listOf("activity")).map {Codec.json.decodeFromString<Activity>(it.payload)}.associateBy {it.id}.toMutableMap()
             observations.forEach {raw ->
                 require(raw.id.startsWith("tcx:") && raw.activity.state==ActivityState.COMPLETED)
                 // A tombstone also prevents automatic resurrection when the file is imported again.
@@ -549,10 +552,12 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             } else {
                 val raw=RawActivityObservation("manual:${activity.id}",activity,application="Programme Sport",receivedAt=clock.millis())
                 append("raw_activity",raw.id,Codec.json.encodeToString(raw),raw.receivedAt,source="manual",sourceId=raw.id)
-                val match=dao.current().asSequence().filter {it.kind=="activity"}.map {Codec.json.decodeFromString<Activity>(it.payload)}
+                val matches=dao.currentKinds(listOf("activity")).asSequence().map {Codec.json.decodeFromString<Activity>(it.payload)}
                     .filter {it.state==activity.state}.map {it to RawActivityObservation("canonical:${it.id}",it,receivedAt=it.at)}
                     .filter {ActivityFusion.compatible(it.second,raw)}
-                    .sortedWith(compareBy<Pair<Activity,RawActivityObservation>> {kotlin.math.abs(it.first.at-activity.at)}.thenBy {it.first.id}).firstOrNull()
+                    .sortedWith(compareBy<Pair<Activity,RawActivityObservation>> {kotlin.math.abs(it.first.at-activity.at)}.thenBy {it.first.id}).toList()
+                require(matches.size<=1) {"Plusieurs activités correspondent : ouvrez celle à compléter dans le journal."}
+                val match=matches.singleOrNull()
                 val canonical=if(match==null) activity.copy(rawObservationIds=setOf(raw.id)) else ActivityFusion.merge(listOf(match.second,raw)).copy(
                     id=match.first.id,rawObservationIds=(match.first.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
                 append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="manual",sourceId=raw.id)
