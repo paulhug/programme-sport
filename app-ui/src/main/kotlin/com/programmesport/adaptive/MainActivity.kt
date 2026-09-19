@@ -374,25 +374,6 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            if (!assistantOpen && !syncHubOpen && !routeOpen && !coachOpen && !goalProgramsOpen && modal == null && state.loaded) {
-                FloatingActionButton(
-                    onClick = { selectFeature("assistant") },
-                    modifier = Modifier.testTag("fab-assistant"),
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text("✦", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("Assistant", fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
-        },
         bottomBar = {
             NavigationBar {
                 listOf("Aujourd’hui", "Progrès", "Exercices", "Carte", "Profil").forEachIndexed {
