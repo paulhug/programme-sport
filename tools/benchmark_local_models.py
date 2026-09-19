@@ -54,7 +54,8 @@ def download_model(repo, directory):
     metadata = get_json('https://huggingface.co/api/models/' + repo)
     revision = metadata['sha']
     files = [f['rfilename'] for f in metadata['siblings'] if f['rfilename'].endswith('.litertlm')]
-    candidates = [f for f in files if not any(v in f.lower() for v in ('npu', 'vision', 'audio', 'mtp'))]
+    portable_name = repo.rsplit('/', 1)[1].removesuffix('-litert-lm') + '.litertlm'
+    candidates = [f for f in files if f == portable_name]
     if len(candidates) != 1:
         raise ValueError('Expected one portable model, found: ' + repr(candidates))
     filename = candidates[0]
