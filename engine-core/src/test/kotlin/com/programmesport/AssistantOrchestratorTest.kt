@@ -7,6 +7,14 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `a real but unrelated navigation id cannot redirect a requested program`() {
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"navigate","arguments":{"kind":"program","id":"p1"}}]}""")
+        val programs=listOf(GoalProgram("p1","Escalade",created=now,modified=now),GoalProgram("p2","Course",created=now,modified=now))
+        val result=AssistantOrchestrator.bind("Ouvre Course",plan,now,ZoneOffset.UTC,emptyList(),programs,emptyList(),"fixture")
+        assertTrue(result.navigation.isEmpty());assertTrue(result.questions.isNotEmpty())
+        assertNull(result.directNavigation())
+    }
+
     @Test fun `distance and relative date become structured memory filters`() {
         val q=MemoryQuery.fromNaturalText("Retrouve ma course de 15 km hier",ZoneOffset.UTC,now)
         assertEquals("run",q.text)
@@ -97,7 +105,7 @@ class AssistantOrchestratorTest {
             {"name":"navigate","arguments":{"kind":"program","id":"invented"}},
             {"name":"log_activity","arguments":{"sport":"run","distance_m":15000,"date":"2026-09-18"}}]}""")
         val activity = Activity("a","run",now-86400000,"UTC",distanceM=15000.0,sources=emptyList())
-        val result = AssistantOrchestrator.bind("Plusieurs possibilités",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),listOf(activity,activity.copy(id="b")),"fixture")
+        val result = AssistantOrchestrator.bind("Ouvre ce programme et complète ma course",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),listOf(activity,activity.copy(id="b")),"fixture")
         assertTrue(result.navigation.isEmpty())
         assertTrue(result.proposal.intents.isEmpty())
         assertEquals(1,result.questions.size)

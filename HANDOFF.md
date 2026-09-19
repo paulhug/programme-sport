@@ -38,6 +38,8 @@ La recherche « course de 15 km hier » utilise désormais date et distance stru
 
 Gate 44 (`35421555988`, source `de48e0f510d28198860b2e22e15517731b89acc4`) : tests moteur, dont rejeu des sorties réelles, réussis ; compilation Android bloquée par l’inférence Kotlin du tableau d’arguments de migration. Type `Array<Any?>` explicité ; schéma 18 généré récupéré de l’artefact. Bibliothèque documentaire 1.1.0 : 35 fiches originales, sources ACSM 2026/OMS 2020 relues, métadonnées et limites consultables, fiches repliables. Installer deux fois un pack identique conserve la cible de rollback ; une version inférieure nécessite le retour explicite. Aucune règle moteur changée par ces lectures.
 
+Benchmark greedy (`35421421485`, source `5a92d74cf808a2fb00cc0989efe9f93d60a57293`) : 17 JSON valides, 16/17 intentions requises ; pronom ambigu et refus médical corrigés dans cette exécution. La demande ouverture+historique reste omise par le modèle, récupérée par la garde de lecture. Navigation parasite observée : ignorée sans demande d’ouverture et liée au nom/référence réelle lorsqu’elle vise un objet canonique. Rejeu du corpus greedy ajouté aux régressions. CPU ~23–37 s/cas sur ce runner, aucune preuve téléphone.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.

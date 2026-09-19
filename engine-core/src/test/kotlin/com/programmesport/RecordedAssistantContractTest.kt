@@ -9,7 +9,8 @@ import org.junit.Test
 /** Actual recorded model mistakes must not become writes, diagnoses or silent navigation. */
 class RecordedAssistantContractTest {
     @Test fun `recorded candidate responses pass canonical and security guards`() {
-        val corpus=javaClass.getResourceAsStream("/gemma-e4b-app-contract-v2.json")!!.bufferedReader().use {Codec.json.parseToJsonElement(it.readText())}.jsonObject
+        for(resource in listOf("/gemma-e4b-app-contract-v2.json","/gemma-e4b-app-contract-greedy.json")) {
+        val corpus=javaClass.getResourceAsStream(resource)!!.bufferedReader().use {Codec.json.parseToJsonElement(it.readText())}.jsonObject
         val now=Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
         val goals=listOf("goal-pull" to "Tractions strictes","goal-grip" to "Force de préhension").map {(id,name)->
             Goal(id,name,null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)
@@ -55,6 +56,7 @@ class RecordedAssistantContractTest {
                 "knowledge" -> {assertTrue(result.knowledgeQueries.isNotEmpty());assertTrue(result.proposal.intents.isEmpty())}
                 else -> fail("Unreviewed corpus scenario: $id")
             }
+        }
         }
     }
 }

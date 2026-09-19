@@ -84,6 +84,8 @@ object AssistantOrchestrator {
             try {
                 when (tool.name) {
                     "navigate" -> {
+                        val openWords=setOf("ouvre","ouvrir","affiche","afficher","accede","va","ouv","montre","montrer")
+                        if(MemoryQuery.tokens(text).none {it in openWords}) return@forEach
                         val kind = required("kind")
                         val id = value("id")
                         require(when(kind) {
@@ -91,6 +93,23 @@ object AssistantOrchestrator {
                             "goal" -> goals.any { it.id == id }
                             else -> kind in setOf("coach", "progress", "body", "profile", "programs", "goal-projects", "tests", "routes") && id == null
                         })
+                        if(kind in setOf("program","goal")) {
+                            val names=if(kind=="program") programs.map {it.id to it.title} else goals.map {it.id to it.name}
+                            val direct=referencedNames(text,names)
+                            val references=direct.ifEmpty {
+                                if(MemoryQuery.tokens(text).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
+                                    previous.asReversed().firstNotNullOfOrNull {turn -> referencedNames(turn.userText,names).takeIf {it.isNotEmpty()}}.orEmpty()
+                                else emptySet()
+                            }
+                            val name=names.single {it.first==id}.second
+                            val nameWords=MemoryQuery.tokens(name).filterNot {it in setOf("de","du","des","le","la","les")}
+                            val explicit=nameWords.isNotEmpty() && nameWords.all {it in MemoryQuery.tokens(text)} &&
+                                names.count {MemoryQuery.tokens(it.second)==MemoryQuery.tokens(name)}==1
+                            if(!explicit && (id !in references || references.size!=1)) {
+                                questions+="Quel ${if(kind=="program") "programme" else "objectif"} souhaitez-vous ouvrir ? Indiquez son nom."
+                                return@forEach
+                            }
+                        }
                         navigation += AssistantNavigation(kind, id)
                         specialists += AssistantSpecialist.NAVIGATION
                     }
@@ -116,7 +135,7 @@ object AssistantOrchestrator {
                         val goal = goals.single { it.id == required("id") }
                         val direct=referencedGoals(text,goals)
                         val explicit=MemoryQuery.tokens(goal.name).filterNot {it in setOf("de","du","des","le","la","les")}
-                            .let {words -> words.isNotEmpty() && words.all {it in MemoryQuery.tokens(text)}}
+                            .let {words -> words.isNotEmpty() && words.all {it in MemoryQuery.tokens(text)} && goals.count {MemoryQuery.tokens(it.name)==MemoryQuery.tokens(goal.name)}==1}
                         val references=direct.ifEmpty {
                             if(MemoryQuery.tokens(text).any {it in setOf("le","la","celui","celle","cet","cette")})
                                 previous.asReversed().firstNotNullOfOrNull { turn -> referencedGoals(turn.userText,goals).takeIf {it.isNotEmpty()} }.orEmpty()
@@ -190,11 +209,12 @@ object AssistantOrchestrator {
     }
 
     /** A valid ID guessed by the model is not evidence that the user referred to that goal. */
-    private fun referencedGoals(text:String,goals:List<Goal>):Set<String> {
-        val ignored=setOf("objectif","objectifs","mon","ma","mes","de","du","des","le","la","les","un","une","ameliorer")
+    private fun referencedGoals(text:String,goals:List<Goal>):Set<String> = referencedNames(text,goals.map {it.id to it.name})
+    private fun referencedNames(text:String,names:List<Pair<String,String>>):Set<String> {
+        val ignored=setOf("objectif","objectifs","mon","ma","mes","de","du","des","le","la","les","un","une","ameliorer","programme","programmes")
         fun words(value:String)=MemoryQuery.tokens(value).filterNot {it in ignored}.map {it.removeSuffix("s")}.toSet()
         val current=words(text)
-        val scores=goals.associate {goal -> goal.id to words(goal.name).intersect(current).size}
+        val scores=names.associate {(id,name) -> id to words(name).intersect(current).size}
         val best=scores.values.maxOrNull() ?: 0
         return if(best==0) emptySet() else scores.filterValues {it==best}.keys
     }
