@@ -13,11 +13,11 @@ private data class Feature(val id: String, val title: String, val description: S
 private val features = listOf(
     Feature("coach", "Coach multisport", "Trajectoire actuelle · objectifs, priorités, analyses et projections"),
     Feature("assistant", "Assistant sportif", "Déclarer plusieurs informations, confirmer puis adapter les données existantes"),
+    Feature("tests", "Course et tests", "Luc Léger, Cooper, 5, 10, 15, 21, 30 et 42 km · objectifs, préparation et résultats"),
+    Feature("body", "Carte corporelle", "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions"),
     Feature("sync", "Centre de synchronisation", "Synchroniser maintenant · Health Connect, fichiers GPX/FIT et traçabilité"),
     Feature("goal-projects", "Programmes d’objectifs", "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
     Feature("programs", "Programme de course adaptatif", "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
-    Feature("tests", "Course et tests", "Luc Léger, Cooper, 5, 10, 15, 21, 30 et 42 km · objectifs, préparation et résultats"),
-    Feature("body", "Carte corporelle", "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions"),
     Feature("equipment", "Matériel et charges", "Minimum et maximum, haltères, machines et barre"),
     Feature("builder", "Composer une séance", "Musculation et renforcement · exercices, séries et charges"),
     Feature("routes", "Carte et parcours", "Boucles, terrains à proximité, fractionné et navettes"),
