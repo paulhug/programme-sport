@@ -1,5 +1,15 @@
 # Changements
 
+## Cycle post-0.32 (suite 2) — Aujourd'hui exploitable, objectifs accessibles en un geste
+
+- **Écran Aujourd'hui enrichi** : la proposition du jour affiche priorité (couleur sémantique), intensité, durée estimée et objectifs servis ; actions rapides autre sport / douleur / sans matériel, ce dernier désormais réellement branché sur le calcul.
+- **Objectifs accessibles en un geste** : bouton « Feuille de route » ajouté sur chaque objectif de la liste du Coach multisport (déjà présent côté Programmes d'objectifs). Navigation de l'Assistant vers un objectif : ouvre sa feuille de route plutôt que son formulaire de modification.
+- **Design system amorcé** : `Tokens.priorityColor` centralise la couleur de priorité, réutilisée par Aujourd'hui et le Coach — première pierre documentée, pas la couverture complète de tous les écrans.
+- **Audit du code existant** : l'affichage détaillé séries/répétitions/charge/repos/tempo/RIR pour les objectifs de force (`Step.label()`/`PlanDialog`) et l'horizon des prochaines séances existaient déjà avant ce cycle ; confirmés, non réécrits.
+- Restent hors de ce cycle : refonte complète de la structure de navigation et couverture systématique du design system sur tous les écrans — voir `DECISIONS.md` (2026-09-19) pour la justification du périmètre.
+
+Gate complet réussi : [run 35468201182](https://github.com/paulhug/programme-sport/actions/runs/35468201182) sur `claude/programme-sport-handoff-jjr9go`, source `58c49877aece6f0b7dae7a877134d78ab5e61e29`.
+
 ## Cycle post-0.32 (suite) — isolation processus de l'Assistant local et fil de discussion persistant
 
 Fait suite au second retour physique (crash « bonjour » persistant avant 12 Go, puis crash juste après une réponse complexe à 12 Go, ergonomie « 1 message/1 réponse » rejetée, absence de plan visualisable) documenté dans `KNOWN_ISSUES.md` et `docs/RECETTE-MEGA-BETA.md`.
