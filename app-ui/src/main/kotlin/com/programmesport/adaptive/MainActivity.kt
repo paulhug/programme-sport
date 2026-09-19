@@ -992,16 +992,17 @@ fun Today(
             Panel("Autres possibilités") {
                 trajectory.candidates.filter {it.id!=trajectory.sessions.firstOrNull()?.plan?.id}.take(3).forEach { p -> Secondary(p.name) { preview(p) } }
             }
-        Panel("Construire une référence") {
+        Panel("Plus d’outils") {
+            Text("Construire une référence", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Empty("Un exercice précis, une charge choisie et une séance sous-maximale guidée.")
             Secondary("Prendre des repères sur un exercice", calibration)
             Secondary("Tests physiques guidés", tests)
-        }
-        Panel("Course à pied") {
+            HorizontalDivider()
+            Text("Course à pied", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             WideButton("Programme de course adaptatif", onClick = programs)
             Secondary("Préparer un parcours sur la carte", routes)
-        }
-        Panel("Ce que vous avez fait") {
+            HorizontalDivider()
+            Text("Ce que vous avez fait", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Empty("Une activité libre, même partielle, a sa place dans le journal.")
             WideButton("Ajouter une activité", !busy, add)
             Secondary("Signaler une douleur ou restriction", pain)
