@@ -153,3 +153,6 @@ Aucune petite bêta publiée. Ces éléments restent soumis au gate du cycle et 
 - Vues spécialisées de l’Assistant reliées aux calculs canoniques de récupération, progression et mobilité ; références traçables en mode Expert. Navigation directe pour une demande d’ouverture seule.
 - Objectifs libres et mesures corporelles via outils typés ; refus des unités incompatibles et des faits datés dans le futur ; protection des objectifs modifiés depuis l’aperçu.
 - Parcours de composition multi-objectifs avec restauration du brouillon et contrôle de la validation fixe sur API 34/36 ajouté.
+
+- Tableau de bord allégé : traces denses, observations brutes et discussions ne transitent plus dans son flux ; compteur brut séparé, parcours paginés par métadonnées et chargement du tracé sélectionné.
+- Export GPX soumis à la même confirmation Android indépendante que les exports du journal.

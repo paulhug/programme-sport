@@ -20,6 +20,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
     LaunchedEffect(conversation) { history=vm.repo.conversation(conversation) }
     var reply by remember { mutableStateOf<AssistantReply?>(null) }
     var analysing by remember { mutableStateOf(false) }
+    val rawCount by vm.rawActivityCount.collectAsState()
     val downloaded by vm.localAssistant.downloadBytes.collectAsState()
     var installed by remember { mutableStateOf(vm.localAssistant.installed()) }
     val importModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -114,7 +115,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
         Panel("Repères") {
             Empty("Import automatique · formulaire manuel · mode séance · Assistant : quatre entrées, un seul journal.")
             Empty("L’analyse de base fonctionne hors ligne. Les informations ambiguës restent à confirmer ou à préciser.")
-            Empty("Activités canoniques : ${state.activities.size} · observations brutes conservées : ${state.rawActivities.size}")
+            Empty("Activités canoniques : ${state.activities.size} · observations brutes conservées : ${rawCount}")
         }
         val conflicts=state.activities.filter {it.reviewState==ReviewState.TO_REVIEW}
         if(conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {

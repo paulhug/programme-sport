@@ -92,8 +92,19 @@ data class HealthCheckpointRow(
     val encrypted: String?,
 )
 
+data class RouteSummary(val id:String,val name:String,val distanceM:Double,val computedAt:Long)
+
 @Dao
 interface EventDao {
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind NOT IN ('route','raw_activity','assistant_turn') ORDER BY j.at DESC,j.kind,j.entity")
+    fun observeDashboard(): Flow<List<EventRow>>
+
+    @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='raw_activity'")
+    fun observeRawCount(): Flow<Int>
+
+    @Query("SELECT j.entity AS id, json_extract(j.payload, '$.name') AS name, json_extract(j.payload, '$.distanceM') AS distanceM, json_extract(j.payload, '$.computedAt') AS computedAt FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='route' ORDER BY j.at DESC,j.entity LIMIT :limit OFFSET :offset")
+    fun observeRouteSummaries(limit:Int,offset:Int): Flow<List<RouteSummary>>
+
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND json_extract(j.payload, '$.conversation')=:conversation ORDER BY j.at DESC,j.id LIMIT :limit")
     suspend fun conversationPage(conversation: String, limit: Int): List<EventRow>
 
@@ -305,6 +316,15 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     private val mutex = Mutex()
     private val dao = db.events()
     val visible = dao.observe().map { it.map(EventRow::entry) }
+    val dashboard = dao.observeDashboard().map {it.map(EventRow::entry)}
+    val rawActivityCount = dao.observeRawCount()
+    fun routeSummaries(offset:Int,limit:Int=11):Flow<List<RouteSummary>> {
+        require(offset>=0 && limit in 1..100)
+        return dao.observeRouteSummaries(limit,offset)
+    }
+    suspend fun route(id:String):RunningRoute? = dao.head("route:$id")?.takeUnless {it.deleted}?.let {
+        Codec.json.decodeFromString<RunningRoute>(it.payload)
+    }
 
     /** Bounded retrieval with no retention cutoff; SQL/FTS operators cannot come from a prompt. */
     suspend fun retrieveMemory(query: MemoryQuery): List<Entry> {

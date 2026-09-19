@@ -6,6 +6,7 @@ import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Test
@@ -16,6 +17,30 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[36], application=TestSportApplication::class)
 class AssistantMemoryIntegrationTest {
+    @Test fun `dashboard excludes dense routes and chat while route metadata is paginated`() = runBlocking {
+        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
+        try {
+            val repo=Repository(db)
+            val xml="""<gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Fixture publique</name><trkseg><trkpt lat="48.86" lon="2.35"/><trkpt lat="48.87" lon="2.35"/></trkseg></trk></gpx>"""
+            val route=GpxImport.parse(xml.toByteArray(),1000).single()
+            repeat(24) {i ->
+                val next=route.copy(id="route-$i",name="Parcours $i",computedAt=1000L+i)
+                repo.put("route",next.id,Codec.json.encodeToString(next),next.computedAt)
+            }
+            val turn=AssistantTurn("turn","thread",2000,"Question","Reçu","fixture")
+            repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
+            val a=Activity("a","run",3000,"UTC",sources=emptyList())
+            repo.put("activity",a.id,Codec.json.encodeToString(a),a.at)
+            assertEquals(listOf("activity"),repo.dashboard.first().map {it.kind})
+            val first=repo.routeSummaries(0,10).first();val second=repo.routeSummaries(10,10).first()
+            assertEquals(10,first.size);assertEquals(10,second.size)
+            assertTrue(first.map {it.id}.intersect(second.map {it.id}.toSet()).isEmpty())
+            assertEquals("route-23",first.first().id)
+            assertEquals(route.points,repo.route("route-0")!!.points)
+            assertEquals(26,repo.current().size)
+        } finally {db.close()}
+    }
+
     @Test fun `old facts remain retrievable while superseded values and SQL operators do not become authority`(): Unit = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try {

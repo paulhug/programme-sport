@@ -240,25 +240,7 @@ fun Empty(text: String) {
 
 @Composable
 fun SportApp(vm: AppModel, state: Snapshot) {
-    val authenticationContext = androidx.compose.ui.platform.LocalContext.current
-    val authenticationActivity = remember(authenticationContext) {
-        generateSequence(authenticationContext) { (it as? android.content.ContextWrapper)?.baseContext }
-            .filterIsInstance<android.app.Activity>().firstOrNull()
-    }
-    val protectedAction = remember(authenticationActivity) { ProtectedActionAuthentication(authenticationActivity) {vm.message.value=it;vm.cancelBackupExport()} }
-    val protectedLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(protectedAction, protectedLifecycle) {
-        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            when(event) {
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> protectedAction.visible()
-                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> protectedAction.hidden()
-                else -> Unit
-            }
-        }
-        protectedLifecycle.addObserver(observer)
-        if(protectedLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) protectedAction.visible()
-        onDispose { protectedLifecycle.removeObserver(observer);protectedAction.cancel() }
-    }
+    val protectedAction=rememberProtectedAction {vm.message.value=it;vm.cancelBackupExport()}
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var modal by rememberSaveable { mutableStateOf<String?>(null) }
     var chosenPlanJson by rememberSaveable { mutableStateOf<String?>(null) }

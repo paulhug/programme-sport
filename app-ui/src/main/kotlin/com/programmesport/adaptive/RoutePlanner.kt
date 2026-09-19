@@ -44,6 +44,8 @@ fun RoutePlannerScreen(
     val state by controller.state.collectAsStateWithLifecycle()
     val pageScroll = rememberScrollState()
     val uiScope = rememberCoroutineScope()
+    var savedOffset by rememberSaveable {mutableIntStateOf(0)}
+    val savedRoutes by remember(vm.repo,savedOffset) {vm.repo.routeSummaries(savedOffset)}.collectAsStateWithLifecycle(initialValue=emptyList())
     var query by rememberSaveable { mutableStateOf("") }
     var lat by rememberSaveable {
         mutableStateOf(snapshot.settings.departure?.lat?.toString() ?: "")
@@ -119,11 +121,13 @@ fun RoutePlannerScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) vm.importGpx(uri, TravelMode.valueOf(travel))
         }
+    val protectedExport=rememberProtectedAction {vm.exportPreparedRoute(null);vm.message.value=it}
     val export =
         rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument("application/gpx+xml")
         ) { uri ->
-            vm.exportPreparedRoute(uri)
+            if(uri==null) vm.exportPreparedRoute(null)
+            else protectedExport.request("Exporter les coordonnées du parcours GPX") {vm.exportPreparedRoute(uri)}
         }
     Column(Modifier.fillMaxSize()) {
         TextButton(
@@ -598,12 +602,13 @@ fun RoutePlannerScreen(
                     }
                 }
             }
-            if (snapshot.routes.isNotEmpty())
+            if (savedRoutes.isNotEmpty() || savedOffset>0)
                 Panel("Mes parcours prévus") {
-                    snapshot.routes
-                        .sortedByDescending { it.computedAt }
-                        .forEach { r ->
+                    savedRoutes.take(10).forEach { summary ->
+                        val r=summary
                             Secondary("${r.name} · ${number(r.distanceM/1000)} km") {
+                                vm.run {
+                                val r=requireNotNull(vm.repo.route(summary.id)) {"Ce parcours n’est plus disponible."}
                                 lat = r.origin.lat.toString()
                                 lon = r.origin.lon.toString()
                                 mode = r.mode.name
@@ -613,9 +618,12 @@ fun RoutePlannerScreen(
                                 venueLabel = ""
                                 startLabel = "Départ du parcours enregistré"
                                 controller.showSaved(r)
+                                }
                             }
                             TextButton({ vm.delete("route", r.id) }) { Text("Retirer ce parcours") }
                         }
+                    if(savedOffset>0) Secondary("Parcours plus récents") {savedOffset=(savedOffset-10).coerceAtLeast(0)}
+                    if(savedRoutes.size>10) Secondary("Parcours plus anciens") {savedOffset+=10}
                 }
         }
     }

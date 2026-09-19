@@ -120,8 +120,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     // export in this ViewModel, never in rememberSaveable or SavedStateHandle.
     private var pendingRouteExport: RunningRoute? = null
     val dataEpoch = MutableStateFlow(0L)
+    val rawActivityCount=repo.rawActivityCount.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),0)
     val state =
-        repo.visible
+        repo.dashboard
             .mapLatest { entries -> withContext(Dispatchers.Default) { Snapshot(entries, true) } }
             .catch {
                 message.value =

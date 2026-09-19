@@ -20,6 +20,8 @@ Assistant : vues spécialisées déterministes Santé/Programmes/Récupération/
 
 Benchmark du contrat applicatif `35419326149` terminé et sorties archivées : JSON valide sur 15/15, mais le modèle a deviné deux objectifs sur un pronom sans contexte et a omis une recherche dans une demande composée. Garde applicative ajoutée : une mutation d’objectif doit correspondre au texte ou à une référence unique du fil ; un identifiant existant deviné ne suffit pas. Navigation automatique limitée à une ouverture simple ; prompt corrigé et nouvelle comparaison à exécuter. Ne pas confondre succès d’exécution du benchmark et validation de qualité.
 
+Gate 34 (`35419227494`, source `27f84edf1f7f20b099fa068ed296066243845413`) réussi : il couvre notamment TCX, téléchargement local, conversation isolée et première protection Android. Ne couvre pas les commits suivants de budget durable, compétences spécialisées et projection paginée. Le tableau de bord exclut désormais les payloads de traces, observations brutes et discussions ; les parcours sont listés par métadonnées paginées et chargés à l’ouverture. Le moteur lit encore l’historique canonique nécessaire : ne pas prétendre que toute la projection multi-années est bornée. GPX rejoint les exports soumis à confirmation Android indépendante.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

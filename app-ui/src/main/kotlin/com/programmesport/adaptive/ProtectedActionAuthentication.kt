@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import androidx.compose.runtime.*
 import android.app.Activity
 import android.app.KeyguardManager
 import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
@@ -71,4 +72,29 @@ internal class ProtectedActionAuthentication(private val activity: Activity?, pr
         }
     }
     fun cancel() {generation++;action=null;proofAt=null;pending=null;cancellation?.cancel();cancellation=null}
+}
+
+@Composable
+internal fun rememberProtectedAction(failure:(String)->Unit):ProtectedActionAuthentication {
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val activity=remember(context) {
+        generateSequence(context) {(it as? android.content.ContextWrapper)?.baseContext}
+            .filterIsInstance<Activity>().firstOrNull()
+    }
+    val latestFailure by rememberUpdatedState(failure)
+    val authentication=remember(activity) {ProtectedActionAuthentication(activity) {latestFailure(it)}}
+    val lifecycle=androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(authentication,lifecycle) {
+        val observer=androidx.lifecycle.LifecycleEventObserver {_,event ->
+            when(event) {
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> authentication.visible()
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> authentication.hidden()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        if(lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) authentication.visible()
+        onDispose {lifecycle.removeObserver(observer);authentication.cancel()}
+    }
+    return authentication
 }
