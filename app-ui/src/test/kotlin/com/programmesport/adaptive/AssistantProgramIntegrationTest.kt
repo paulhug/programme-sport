@@ -177,4 +177,24 @@ class AssistantProgramIntegrationTest {
             assertTrue(snapshot.rawActivities.isEmpty())
         } finally {db.close()}
     }
+    @Test fun `assistant program composition commits together and stale attachment writes nothing`(): Unit = runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            val goal=Goal("g","Adresse",null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)
+            repo.put("goal",goal.id,Codec.json.encodeToString(goal))
+            val proposal=AssistantProposal("Programme équilibre",listOf(AssistantIntent.ProgramCreate("Équilibre",null,listOf("Jonglage","Appui unipodal"),listOf(goal))),emptyList())
+            repo.confirmAssistant(proposal,ContentPack.load(),ZoneOffset.UTC)
+            val snapshot=Snapshot(repo.visible.first(),true)
+            val program=snapshot.goalPrograms.single()
+            assertEquals(3,snapshot.goals.size)
+            assertTrue(snapshot.goals.all {it.programId==program.id})
+            var rejected=false
+            try {repo.confirmAssistant(proposal,ContentPack.load(),ZoneOffset.UTC)}
+            catch(_:IllegalArgumentException) {rejected=true}
+            assertTrue(rejected)
+            val after=Snapshot(repo.visible.first(),true)
+            assertEquals(1,after.goalPrograms.size)
+            assertEquals(3,after.goals.size)
+        } finally {db.close()}
+    }
 }

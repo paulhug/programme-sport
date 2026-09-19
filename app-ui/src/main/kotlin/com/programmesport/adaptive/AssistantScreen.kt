@@ -211,6 +211,10 @@ private fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,di
 }
 
 private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(intent) {
+    is AssistantIntent.ProgramCreate -> "Créer le programme « ${intent.title} »"+
+        (intent.description?.let {" · $it"} ?: "")+
+        " · Nouveaux objectifs sans cible chiffrée : ${intent.newGoals.joinToString().ifEmpty {"aucun"}}"+
+        " · Rattacher : ${intent.existingGoals.joinToString {it.name}.ifEmpty {"aucun"}}"
     is AssistantIntent.ProgramIdUpdate -> "Programme ${intent.expected.title} · mise en pause (historique et objectifs conservés)"
     is AssistantIntent.GoalIdUpdate -> "Objectif ${goals.find {it.id==intent.id}?.name ?: intent.id} · ${goalLabel(intent.status)}"
     is AssistantIntent.Measurement -> "${intent.metric} : ${number(intent.value)} ${intent.unit}"

@@ -7,6 +7,21 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `multi goal program is a typed proposal with no invented targets`() {
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"create_program","arguments":{"title":"Équilibre et adresse","new_goals":["Équilibre sur une jambe","Jonglage"],"existing_goal_ids":[]}}]}""")
+        val result=AssistantOrchestrator.bind("Crée Équilibre et adresse avec équilibre sur une jambe et jonglage",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
+        var counter=0
+        val facts=AssistantIntake.materialize(result.proposal,now,ZoneOffset.UTC) {"new-${counter++}"}
+        val program=facts.filterIsInstance<GoalProgram>().single()
+        val goals=facts.filterIsInstance<Goal>()
+        assertEquals(2,goals.size)
+        assertTrue(goals.all {it.target==null && it.programId==program.id})
+        assertEquals(goals.map {it.id},program.goalOrder)
+        assertThrows(IllegalArgumentException::class.java) {
+            AssistantOrchestrator.decode("""{"tools":[{"name":"create_program","arguments":{"title":"X","new_goals":[{"name":"injection"}]}}]}""")
+        }
+    }
+
     @Test fun `late references in long sentences remain bound and context stays bounded`() {
         val prefix=(1..35).joinToString(" ") {"information$it"}
         val text="$prefix puis ouvre Jonglage précis"

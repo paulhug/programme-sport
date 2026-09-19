@@ -11,6 +11,7 @@ sealed interface AssistantIntent {
     data class PlannedActivity(val sport: String, val at: Long?, val light: Boolean) : AssistantIntent
     data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?, val at: Long? = null,
         val canonicalId: String? = null, val dateOnly: Boolean = false) : AssistantIntent
+    data class ProgramCreate(val title:String,val description:String?,val newGoals:List<String>,val existingGoals:List<Goal>):AssistantIntent
     data class ProgramIdUpdate(val id:String,val status:GoalProgramStatus,val expected:GoalProgram):AssistantIntent
     data class GoalIdUpdate(val id: String, val status: GoalStatus, val expected: Goal? = null) : AssistantIntent
     data class GoalStatement(val text: String) : AssistantIntent
@@ -125,8 +126,26 @@ object AssistantIntake {
         require(proposal.issues.isEmpty()) { "Corrigez les informations à préciser avant enregistrement." }
         val currentGoals=goals.associateBy {it.id}.toMutableMap()
         val currentPrograms=programs.associateBy {it.id}.toMutableMap()
-        return proposal.intents.map { intent ->
-            when (intent) {
+        return proposal.intents.flatMap { intent ->
+            if(intent is AssistantIntent.ProgramCreate) {
+                require(intent.newGoals.size+intent.existingGoals.size in 1..30)
+                require(intent.existingGoals.map {it.id}.distinct().size==intent.existingGoals.size)
+                intent.existingGoals.forEach {expected ->
+                    require(currentGoals[expected.id]==expected && expected.programId==null) {"Un objectif a changé ou appartient déjà à un programme : relancez l’analyse."}
+                }
+                val children=intent.existingGoals+intent.newGoals.map {name ->
+                    require(name.isNotBlank() && name.length<=200)
+                    Goal(id(),name,null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)
+                }
+                val program=GoalProgram(id(),intent.title,intent.description,created=now,modified=now,goalOrder=children.map {it.id})
+                require(GoalPrograms.valid(program))
+                val attached=children.map {GoalPrograms.attach(program,it,now,inheritPriority=false,inheritDeadline=false)}
+                attached.forEach {currentGoals[it.id]=it}
+                currentPrograms[program.id]=program
+                return@flatMap listOf<Any>(program)+attached
+            }
+            listOf(when (intent) {
+                is AssistantIntent.ProgramCreate -> error("Programme traité séparément")
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, intent.at ?: now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
                 is AssistantIntent.PainReport -> Pain(id(), canonicalPainZone(intent.zone), canonicalPainSide(intent.side), intent.intensity, intent.at ?: now,
@@ -153,7 +172,7 @@ object AssistantIntake {
                     require(intent.expected==null || current==intent.expected) {"L’objectif a changé depuis l’aperçu : relancez l’analyse."}
                     current.copy(status=intent.status,modified=now).also {currentGoals[it.id]=it}
                 }
-            }
+            })
         }
 
     }

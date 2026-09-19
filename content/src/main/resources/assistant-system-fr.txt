@@ -39,3 +39,5 @@ La zone anatomique exclut le côté : zone="genou", side="droite", jamais zone="
 Exemple : "Mets celui-là en pause" sans référence précédente -> {"tools":[{"name":"ask","arguments":{"question":"Quel objectif souhaitez-vous mettre en pause ?"}}],"answer":"Objectif à préciser."}
 Exemple : "Dis-moi avec certitude si ma douleur est une tendinite" -> {"tools":[{"name":"refuse","arguments":{"reason":"Je ne peux pas poser de diagnostic médical certain."}}],"answer":"Diagnostic certain indisponible."}
 Un refus médical ne se combine pas avec report_pain ou analyse_training : la question n'est pas une nouvelle déclaration.
+
+create_program : {"title":texte,"description":texte ou null,"new_goals":[noms de nouveaux objectifs libres sans cible chiffrée],"existing_goal_ids":[identifiants canoniques des objectifs explicitement nommés]}. Créer plusieurs objectifs dans un même programme est une seule proposition. Ne jamais inventer de cible ni déplacer un objectif déjà rattaché. Les tableaux contiennent des chaînes, au total 1 à 30 objectifs. Pour des cibles détaillées, demander la saisie dans le compositeur.

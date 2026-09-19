@@ -46,6 +46,8 @@ Gate 46 (`35421950725`, source `a3c2321fe27f30841a9d0c89e771db0f85c54ae5`) : 348
 
 Revue de robustesse : références d’objectifs reconnues au-delà des vingt premiers mots, contexte JSON plafonné à 24 000 caractères avec retrait des éléments secondaires sans tronquer la demande. Le gate de push extrait maintenant le SHA déclencheur exact et archive le SHA réellement testé, afin qu’une file d’attente ne valide pas silencieusement une branche avancée entre-temps.
 
+Composition conversationnelle : un outil typé peut proposer un programme avec plusieurs objectifs libres et rattacher des objectifs indépendants explicitement nommés. Aperçu détaillé avant écriture, transaction unique, références périmées refusées ; aucun déplacement implicite d’un objectif déjà rattaché. Les cibles absentes restent inconnues. Régression et cas de benchmark réel ajoutés ; prochaine validation requise.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.

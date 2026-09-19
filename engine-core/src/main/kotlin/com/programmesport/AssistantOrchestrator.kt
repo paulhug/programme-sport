@@ -35,8 +35,9 @@ data class AssistantInterpretation(
 /** Parse and bind a language proposal to canonical identifiers before any application action. */
 object AssistantOrchestrator {
     val toolNames = setOf("report_pain", "log_activity", "plan_activity", "navigate", "pause_goal",
-        "read_history", "read_knowledge", "analyse_training", "record_measurement", "create_goal", "pause_program", "ask", "refuse")
+        "read_history", "read_knowledge", "analyse_training", "record_measurement", "create_goal", "create_program", "pause_program", "ask", "refuse")
     private val schemas = mapOf(
+        "create_program" to setOf("title","description","new_goals","existing_goal_ids"),
         "pause_program" to setOf("id"),
         "record_measurement" to setOf("metric","value","unit","date"),
         "create_goal" to setOf("name","target","unit","lower_is_better"),
@@ -55,7 +56,11 @@ object AssistantOrchestrator {
         require(plan.tools.size <= 16 && plan.answer.length <= 8000)
         plan.tools.forEach { tool ->
             require(tool.name in toolNames && tool.arguments.keys.all { it in schemas.getValue(tool.name) })
-            require(tool.arguments.values.all { it is JsonPrimitive && it.content.length <= 1000 })
+            require(tool.arguments.all {(key,value) ->
+                if(tool.name=="create_program" && key in setOf("new_goals","existing_goal_ids"))
+                    value is JsonArray && value.size<=30 && value.all {it is JsonPrimitive && it.isString && it.content.length in 1..200}
+                else value is JsonPrimitive && value.content.length<=1000
+            })
         }
         return plan
     }
@@ -130,6 +135,23 @@ object AssistantOrchestrator {
                         require(target==null || target.isFinite() && target>=0 && unit.isNotBlank())
                         val lower=value("lower_is_better")?.let {requireNotNull(it.toBooleanStrictOrNull())}
                         intents+=AssistantIntent.FreeGoal(name,target,unit,lower)
+                        specialists+=AssistantSpecialist.PROGRAMS
+                    }
+                    "create_program" -> {
+                        val title=required("title");require(title.length<=120)
+                        fun strings(key:String)=(tool.arguments[key] as? JsonArray)?.map {it.jsonPrimitive.content}.orEmpty()
+                        val newGoals=strings("new_goals");val ids=strings("existing_goal_ids")
+                        require(ids.distinct().size==ids.size && newGoals.size+ids.size in 1..30)
+                        val selected=ids.map {id -> goals.single {it.id==id}}
+                        val textWords=MemoryQuery.tokens(text,4000)
+                        val grounded=selected.all {goal ->
+                            val nameWords=MemoryQuery.tokens(goal.name).filterNot {it in setOf("de","du","des","le","la","les")}
+                            nameWords.isNotEmpty() && nameWords.all {it in textWords} &&
+                                goals.count {MemoryQuery.tokens(it.name)==MemoryQuery.tokens(goal.name)}==1
+                        }
+                        if(!grounded) questions+="Quels objectifs existants souhaitez-vous rattacher ? Indiquez leurs noms."
+                        else if(selected.any {it.programId!=null}) questions+="Un objectif appartient déjà à un programme. Utilisez le compositeur pour choisir explicitement son rattachement."
+                        else intents+=AssistantIntent.ProgramCreate(title,value("description"),newGoals,selected)
                         specialists+=AssistantSpecialist.PROGRAMS
                     }
                     "pause_program" -> {

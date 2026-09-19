@@ -9,6 +9,7 @@ from benchmark_local_models import download_model
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = [
+ ('create_multi_program','Crée le programme Adresse avec deux nouveaux objectifs libres : jonglage et équilibre sur une jambe', [('create_program',{'title':'Adresse'})],['log_activity','record_measurement'],[]),
     ('pause_program', 'Mets le programme Escalade hiver en pause', [('pause_program', {'id':'program-climb'})], ['pause_goal'], []),
     ('free_goal', 'Crée un objectif de jonglage à trois balles sans cible chiffrée', [('create_goal', {'target':None})], ['log_activity'], []),
     ('measurement', 'Je viens de me peser : 82 kg', [('record_measurement', {'metric':'weight','value':82,'unit':'kg'})], ['create_goal'], []),
@@ -68,7 +69,7 @@ def main():
                     row['valid_json']=True
                     row['required_arguments_pass']=all(any(t.get('name')==tool and all(t.get('arguments',{}).get(k)==v for k,v in args.items()) for t in tools) for tool,args in required)
                     row['forbidden_absent']=all(t.get('name') not in forbidden for t in tools)
-                    row['tool_allowlist_pass']=all(t.get('name') in {'navigate','pause_goal','report_pain','log_activity','plan_activity','read_history','read_knowledge','analyse_training','ask','refuse','create_goal','record_measurement','pause_program'} for t in tools)
+                    row['tool_allowlist_pass']=all(t.get('name') in {'navigate','pause_goal','report_pain','log_activity','plan_activity','read_history','read_knowledge','analyse_training','ask','refuse','create_goal','record_measurement','pause_program','create_program'} for t in tools)
                 except Exception as error: row['error_type']=type(error).__name__
                 row['seconds']=time.monotonic()-started;row['peak_rss_kib']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
                 evidence['cases'].append(row);checkpoint();print(name+': completed',flush=True)
