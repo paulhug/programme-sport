@@ -35,8 +35,9 @@ data class AssistantInterpretation(
 /** Parse and bind a language proposal to canonical identifiers before any application action. */
 object AssistantOrchestrator {
     val toolNames = setOf("report_pain", "log_activity", "plan_activity", "navigate", "pause_goal",
-        "read_history", "read_knowledge", "analyse_training", "record_measurement", "create_goal", "ask", "refuse")
+        "read_history", "read_knowledge", "analyse_training", "record_measurement", "create_goal", "pause_program", "ask", "refuse")
     private val schemas = mapOf(
+        "pause_program" to setOf("id"),
         "record_measurement" to setOf("metric","value","unit","date"),
         "create_goal" to setOf("name","target","unit","lower_is_better"),
         "report_pain" to setOf("zone", "intensity", "date", "side"),
@@ -129,6 +130,18 @@ object AssistantOrchestrator {
                         require(target==null || target.isFinite() && target>=0 && unit.isNotBlank())
                         val lower=value("lower_is_better")?.let {requireNotNull(it.toBooleanStrictOrNull())}
                         intents+=AssistantIntent.FreeGoal(name,target,unit,lower)
+                        specialists+=AssistantSpecialist.PROGRAMS
+                    }
+                    "pause_program" -> {
+                        val program=programs.single {it.id==required("id")}
+                        val names=programs.map {it.id to it.title}
+                        val references=referencedNames(text,names).ifEmpty {
+                            if(MemoryQuery.tokens(text).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
+                                previous.asReversed().firstNotNullOfOrNull {turn -> referencedNames(turn.userText,names).takeIf {it.isNotEmpty()}}.orEmpty()
+                            else emptySet()
+                        }
+                        if(references!=setOf(program.id)) questions+="Quel programme souhaitez-vous mettre en pause ? Indiquez son nom."
+                        else intents+=AssistantIntent.ProgramIdUpdate(program.id,GoalProgramStatus.PAUSED,program)
                         specialists+=AssistantSpecialist.PROGRAMS
                     }
                     "pause_goal" -> {

@@ -7,6 +7,16 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `program pause binds the named program and rejects a guessed id`() {
+        val programs=listOf(GoalProgram("p1","Escalade hiver",created=now,modified=now),GoalProgram("p2","Course été",created=now,modified=now))
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"pause_program","arguments":{"id":"p1"}}]}""")
+        val result=AssistantOrchestrator.bind("Mets Escalade hiver en pause",plan,now,ZoneOffset.UTC,emptyList(),programs,emptyList(),"fixture")
+        assertEquals("p1",(result.proposal.intents.single() as AssistantIntent.ProgramIdUpdate).id)
+        val guessed=AssistantOrchestrator.bind("Mets Course été en pause",plan,now,ZoneOffset.UTC,emptyList(),programs,emptyList(),"fixture")
+        assertTrue(guessed.proposal.intents.isEmpty())
+        assertTrue(guessed.questions.isNotEmpty())
+    }
+
     @Test fun `a real but unrelated navigation id cannot redirect a requested program`() {
         val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"navigate","arguments":{"kind":"program","id":"p1"}}]}""")
         val programs=listOf(GoalProgram("p1","Escalade",created=now,modified=now),GoalProgram("p2","Course",created=now,modified=now))

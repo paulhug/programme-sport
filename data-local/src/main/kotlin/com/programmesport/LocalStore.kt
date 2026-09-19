@@ -467,12 +467,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     require(!it.confirmed && it.userText==proposal.original) {"Cette proposition a déjà été confirmée ou a changé."}
                 }
             }
-            val goals=dao.current().asSequence().filter {it.kind=="goal"}.map {Codec.json.decodeFromString<Goal>(it.payload)}.toList()
+            val current=dao.current()
+            val programs=current.filter {it.kind=="goal_program"}.map {Codec.json.decodeFromString<GoalProgram>(it.payload)}
+            val goals=current.asSequence().filter {it.kind=="goal"}.map {Codec.json.decodeFromString<Goal>(it.payload)}.toList()
             val boundActivityIds = proposal.intents.filterIsInstance<AssistantIntent.CompletedActivity>().mapNotNull { it.canonicalId }.toSet()
             proposal.intents.filterIsInstance<AssistantIntent.CompletedActivity>().mapNotNull {it.canonicalId}.forEach { id ->
                 require(dao.head("activity:$id")?.deleted == false) {"L’activité a changé depuis l’aperçu : relancez l’analyse."}
             }
-            AssistantIntake.materialize(proposal,now,zone,pack,goals).forEach { value ->
+            AssistantIntake.materialize(proposal,now,zone,pack,goals,programs).forEach { value ->
                 when(value) {
                     is Observation -> append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
                     is Pain -> {
@@ -482,13 +484,15 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     is Activity -> append("activity",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
                     is RawActivityObservation -> {
                         append("raw_activity",value.id,Codec.json.encodeToString(value),value.receivedAt,source="assistant",sourceId=value.id)
-                        val compatible = dao.current().asSequence().filter {it.kind=="activity"}.map {Codec.json.decodeFromString<Activity>(it.payload)}
+                        val matches = dao.current().asSequence().filter {it.kind=="activity"}.map {Codec.json.decodeFromString<Activity>(it.payload)}
                             .filter {it.state==ActivityState.COMPLETED}
                             .filter {value.activity.id !in boundActivityIds || it.id == value.activity.id}
                             .map {it to RawActivityObservation("canonical:${it.id}",it,receivedAt=it.at)}
                             .filter {ActivityFusion.compatible(it.second,value)}
                             .sortedWith(compareBy<Pair<Activity,RawActivityObservation>> {kotlin.math.abs(it.first.at-value.activity.at)}.thenBy {it.first.id})
-                            .firstOrNull()
+                            .toList()
+                        require(matches.size<=1) {"Plusieurs activités correspondent : relancez l’analyse et choisissez celle à compléter."}
+                        val compatible=matches.singleOrNull()
                         require(value.activity.id !in boundActivityIds || compatible != null) {"L’activité a changé depuis l’aperçu : relancez l’analyse."}
                         val canonical = if(compatible==null) value.activity.copy(rawObservationIds=setOf(value.id)) else
                             ActivityFusion.merge(listOf(compatible.second,value)).copy(
@@ -496,6 +500,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                                 rawObservationIds=(compatible.first.rawObservationIds+value.id).filterNot {it.startsWith("canonical:")}.toSet())
                         append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="assistant",sourceId=value.id)
                     }
+                    is GoalProgram -> append("goal_program",value.id,Codec.json.encodeToString(value),value.modified,source="assistant",sourceId=value.id)
                     is Goal -> {
                         append("goal",value.id,Codec.json.encodeToString(value),value.created,source="assistant",sourceId=value.id)
                     }

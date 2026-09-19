@@ -11,6 +11,7 @@ sealed interface AssistantIntent {
     data class PlannedActivity(val sport: String, val at: Long?, val light: Boolean) : AssistantIntent
     data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?, val at: Long? = null,
         val canonicalId: String? = null, val dateOnly: Boolean = false) : AssistantIntent
+    data class ProgramIdUpdate(val id:String,val status:GoalProgramStatus,val expected:GoalProgram):AssistantIntent
     data class GoalIdUpdate(val id: String, val status: GoalStatus, val expected: Goal? = null) : AssistantIntent
     data class GoalStatement(val text: String) : AssistantIntent
     data class FreeGoal(val name: String, val target: Double?, val unit: String, val lowerIsBetter: Boolean?) : AssistantIntent
@@ -120,9 +121,10 @@ object AssistantIntake {
         return AssistantProposal(text, intents.distinct(), issues.distinct())
     }
 
-    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, pack: Pack? = null, goals: List<Goal> = emptyList(), id: () -> String = { UUID.randomUUID().toString() }): List<Any> {
+    fun materialize(proposal: AssistantProposal, now: Long, zone: ZoneId, pack: Pack? = null, goals: List<Goal> = emptyList(), programs:List<GoalProgram> = emptyList(), id: () -> String = { UUID.randomUUID().toString() }): List<Any> {
         require(proposal.issues.isEmpty()) { "Corrigez les informations à préciser avant enregistrement." }
         val currentGoals=goals.associateBy {it.id}.toMutableMap()
+        val currentPrograms=programs.associateBy {it.id}.toMutableMap()
         return proposal.intents.map { intent ->
             when (intent) {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, intent.at ?: now, zone.id,
@@ -142,6 +144,10 @@ object AssistantIntake {
                 is AssistantIntent.GoalUpdate -> matchingGoals(intent.query,currentGoals.values.toList()).single().let {goal ->
                     goal.copy(status=intent.status ?: goal.status,priority=intent.priority ?: goal.priority,
                         inheritProgramPriority=if(intent.priority!=null) false else goal.inheritProgramPriority,modified=now).also {currentGoals[it.id]=it}
+                }
+                is AssistantIntent.ProgramIdUpdate -> requireNotNull(currentPrograms[intent.id]).let {current ->
+                    require(current==intent.expected) {"Le programme a changé depuis l’aperçu : relancez l’analyse."}
+                    current.copy(status=intent.status,modified=now).also {currentPrograms[it.id]=it}
                 }
                 is AssistantIntent.GoalIdUpdate -> requireNotNull(currentGoals[intent.id]).let { current ->
                     require(intent.expected==null || current==intent.expected) {"L’objectif a changé depuis l’aperçu : relancez l’analyse."}

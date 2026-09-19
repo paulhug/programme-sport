@@ -211,11 +211,12 @@ private fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,di
 }
 
 private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(intent) {
+    is AssistantIntent.ProgramIdUpdate -> "Programme ${intent.expected.title} · mise en pause (historique et objectifs conservés)"
     is AssistantIntent.GoalIdUpdate -> "Objectif ${goals.find {it.id==intent.id}?.name ?: intent.id} · ${goalLabel(intent.status)}"
     is AssistantIntent.Measurement -> "${intent.metric} : ${number(intent.value)} ${intent.unit}"
     is AssistantIntent.PainReport -> "Douleur déclarée : ${intent.zone} ${intent.side} · sans diagnostic"
-    is AssistantIntent.PlannedActivity -> "${if(intent.sport=="run") "Course" else "Musculation"} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
-    is AssistantIntent.CompletedActivity -> "${if(intent.sport=="run") "Course" else intent.sport} réalisée${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: ""}${intent.rpe?.let {" · RPE ${number(it)}"} ?: ""}"
+    is AssistantIntent.PlannedActivity -> "${assistantSportLabel(intent.sport)} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
+    is AssistantIntent.CompletedActivity -> "${assistantSportLabel(intent.sport)} réalisée${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: ""}${intent.rpe?.let {" · RPE ${number(it)}"} ?: ""}"
     is AssistantIntent.FreeGoal -> "Nouvel objectif libre : ${intent.name}${intent.target?.let { " · ${number(it)} ${intent.unit}" } ?: " · sans cible chiffrée"}"
     is AssistantIntent.GoalStatement -> "Nouvel objectif proposé : ${intent.text}"
     is AssistantIntent.GoalUpdate -> "Modifier l’objectif « ${intent.query} »"+
@@ -271,4 +272,15 @@ private fun AssistantInsightPanel(insight:AssistantInsight,level:String) {
         if(expanded && level!="expert") Secondary("Réduire l’analyse") {expanded=false}
         if(level=="expert" && insight.evidence.isNotEmpty()) Empty("Références canoniques : ${insight.evidence.joinToString(", ")}")
     }
+}
+
+private fun assistantSportLabel(sport:String):String=when(sport) {
+    "run" -> "Course"
+    "bike" -> "Vélo"
+    "swim" -> "Natation"
+    "walk" -> "Marche"
+    "strength" -> "Musculation"
+    "mobility" -> "Mobilité"
+    "other" -> "Autre sport"
+    else -> sport
 }

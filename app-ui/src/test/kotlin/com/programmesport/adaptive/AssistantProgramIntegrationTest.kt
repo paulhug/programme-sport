@@ -128,4 +128,38 @@ class AssistantProgramIntegrationTest {
             assertEquals(1,snapshot.rawActivities.size)
         } finally {db.close()}
     }
+    @Test fun `ambiguous activity confirmation rolls back every proposed fact`(): Unit = runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            val a=Activity("a","run",now,"UTC",distanceM=5000.0,sources=emptyList())
+            for(value in listOf(a,a.copy(id="b"))) repo.put("activity",value.id,Codec.json.encodeToString(value),now)
+            val proposal=AssistantIntake.parse("Aujourd’hui j’ai fait un 5 km, RPE 9",now,ZoneOffset.UTC)
+            var rejected=false
+            try {repo.confirmAssistant(proposal,ContentPack.load(),ZoneOffset.UTC)}
+            catch(_:IllegalArgumentException) {rejected=true}
+            assertTrue(rejected)
+            val snapshot=Snapshot(repo.visible.first(),true)
+            assertEquals(2,snapshot.activities.size)
+            assertTrue(snapshot.activities.all {it.rpe==null})
+            assertTrue(snapshot.rawActivities.isEmpty())
+        } finally {db.close()}
+    }
+    @Test fun `program pause preserves children and rejects stale confirmation`(): Unit = runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            val program=GoalProgram("p","Escalade hiver",created=now,modified=now)
+            val goal=Goal("g","Grip",null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now,programId="p")
+            repo.saveGoalProgram(program,listOf(goal))
+            val proposal=AssistantProposal("Mets Escalade hiver en pause",listOf(AssistantIntent.ProgramIdUpdate("p",GoalProgramStatus.PAUSED,program)),emptyList())
+            repo.confirmAssistant(proposal,ContentPack.load(),ZoneOffset.UTC)
+            val snapshot=Snapshot(repo.visible.first(),true)
+            assertEquals(GoalProgramStatus.PAUSED,snapshot.goalPrograms.single().status)
+            assertEquals(goal,snapshot.goals.single())
+            var rejected=false
+            try {repo.confirmAssistant(proposal,ContentPack.load(),ZoneOffset.UTC)}
+            catch(_:IllegalArgumentException) {rejected=true}
+            assertTrue(rejected)
+            assertEquals(2,repo.goalProgramHistory("p").size)
+        } finally {db.close()}
+    }
 }

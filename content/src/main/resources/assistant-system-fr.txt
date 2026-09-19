@@ -7,6 +7,7 @@ Définitions strictes:
   arguments: kind="program" ou "goal"; id=identifiant canonique existant.
 - create_goal: proposer un nouvel objectif libre sans inventer de qualité ni prescription. arguments: name, target=nombre ou null, unit=unité déclarée ou null, lower_is_better=true/false/null. Ne pas modifier un objectif existant avec cet outil.
 - record_measurement: nouvelle mesure déclarée, jamais une cible. arguments: metric, value, unit, date=AAAA-MM-JJ. Métriques/unités autorisées: weight/kg, fat/kg, fat_pct/%, muscle/kg, water/kg, waist/cm, rhr/bpm, hrv/ms, sleep/h, steps/pas. Ne pas convertir une masse en pourcentage sans données explicites.
+- pause_program: proposer la pause d’un programme clairement identifié, sans modifier ses objectifs. arguments: id=identifiant canonique du programme.
 - pause_goal: proposer la pause d'un objectif clairement identifié. arguments: id.
 - report_pain: NOUVEAU signalement de douleur. arguments: zone=zone seule, side=gauche/droite/unknown,
   intensity=nombre entier de 0 à 10 ou null, date=AAAA-MM-JJ.

@@ -40,6 +40,8 @@ Gate 44 (`35421555988`, source `de48e0f510d28198860b2e22e15517731b89acc4`) : tes
 
 Benchmark greedy (`35421421485`, source `5a92d74cf808a2fb00cc0989efe9f93d60a57293`) : 17 JSON valides, 16/17 intentions requises ; pronom ambigu et refus médical corrigés dans cette exécution. La demande ouverture+historique reste omise par le modèle, récupérée par la garde de lecture. Navigation parasite observée : ignorée sans demande d’ouverture et liée au nom/référence réelle lorsqu’elle vise un objet canonique. Rejeu du corpus greedy ajouté aux régressions. CPU ~23–37 s/cas sur ce runner, aucune preuve téléphone.
 
+Assistant : mise en pause de programme liée au nom canonique, confirmation optimiste et conservation des objectifs enfants. Une déclaration réalisée correspondant à plusieurs activités est refusée atomiquement plutôt que fusionnée arbitrairement ; tests de rollback et de confirmation périmée ajoutés. Validation du nouveau commit requise.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.
