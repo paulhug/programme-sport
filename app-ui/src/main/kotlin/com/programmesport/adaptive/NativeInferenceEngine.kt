@@ -43,6 +43,16 @@ internal class NativeInferenceEngine(private val context: Context) {
         false
     }
 
+    /** SEVERE and above (throttling already engaged by the OS) refuses new inference rather than
+     *  adding sustained CPU load on top of an already-hot device; below that, no restriction. */
+    private fun isThermalCritical(): Boolean = try {
+        val pm = context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+        (pm?.currentThermalStatus ?: android.os.PowerManager.THERMAL_STATUS_NONE) >=
+            android.os.PowerManager.THERMAL_STATUS_SEVERE
+    } catch (_: Throwable) {
+        false
+    }
+
     private fun getOrInitEngine(modelFile: java.io.File): Engine {
         cachedEngine?.let { return it }
         Engine.setNativeMinLogSeverity(LogSeverity.INFINITY)
@@ -61,6 +71,7 @@ internal class NativeInferenceEngine(private val context: Context) {
     suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
             require(!isLowMemory()) { "Mémoire vive insuffisante pour exécuter l'inférence locale en toute sécurité." }
+            require(!isThermalCritical()) { "Appareil en surchauffe : inférence locale temporairement suspendue pour laisser le système refroidir." }
             val selected = assistantSelectedModel()
             val modelFile = assistantModelFile(context)
             val receiptFile = assistantReceiptFile(context)
