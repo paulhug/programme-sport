@@ -2,7 +2,6 @@ package com.programmesport.adaptive
 
 import android.content.Context
 import android.net.Uri
-import com.google.ai.edge.litertlm.*
 import com.programmesport.LocalLanguageBackend
 import java.io.File
 import java.io.FileOutputStream
@@ -34,12 +33,15 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
     private val mutex = Mutex()
     val downloadBytes = MutableStateFlow(0L)
     val downloadStage = MutableStateFlow(if (installed()) "installed" else "idle")
-    private val directory get() = File(context.noBackupFilesDir, "assistant-models").apply { mkdirs() }
-    private val selected get() = LocalModelCatalogue.candidates.first()
-    private val receiptFile get() = File(directory, selected.sha256 + ".receipt")
+    private val directory get() = assistantModelDirectory(context)
+    private val selected get() = assistantSelectedModel()
+    private val receiptFile get() = assistantReceiptFile(context)
     override val modelId get() = selected.id
 
-    private var cachedEngine: Engine? = null
+    // The native engine itself never runs in this (UI) process: see NativeInferenceEngine
+    // and InferenceService. A native OOM or crash can then only take down the isolated
+    // ":inference" process, never the application the user is looking at.
+    private val remoteClient by lazy { RemoteInferenceClient(context) }
 
     fun installed(): Boolean = File(directory, selected.sha256 + ".litertlm").let { it.isFile && it.length() == selected.bytes }
     fun availableBytes(): Long = directory.usableSpace
@@ -50,10 +52,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
     }
 
     fun releaseEngine() {
-        try {
-            cachedEngine?.close()
-        } catch (_: Throwable) {}
-        cachedEngine = null
+        remoteClient.release()
     }
 
     fun deleteModel(): Boolean {
@@ -167,63 +166,29 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         }
     }
 
-    private fun isLowMemory(): Boolean {
+    /** System-wide headroom, not just JVM heap: the native engine runs in another process,
+     *  so what matters is whether the OS is likely to low-memory-kill it, not this process's
+     *  own heap. Checked before even starting that process. */
+    private fun systemMemoryHeadroomInsufficient(): Boolean {
         return try {
-            val rt = Runtime.getRuntime()
-            val availableHeap = rt.maxMemory() - rt.totalMemory() + rt.freeMemory()
-            availableHeap < 96 * 1024 * 1024L
+            val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+                ?: return false
+            val info = android.app.ActivityManager.MemoryInfo()
+            activityManager.getMemoryInfo(info)
+            info.lowMemory || info.availMem < selected.bytes + 512L * 1024 * 1024
         } catch (_: Throwable) {
             false
         }
     }
 
-    private fun getOrInitEngine(modelFile: File): Engine {
-        cachedEngine?.let { return it }
-        Engine.setNativeMinLogSeverity(LogSeverity.INFINITY)
-        val config = EngineConfig(
-            modelPath = modelFile.absolutePath,
-            backend = Backend.CPU(),
-            maxNumTokens = 2048,
-            cacheDir = ":nocache"
-        )
-        val engine = Engine(config)
-        engine.initialize()
-        cachedEngine = engine
-        return engine
-    }
-
     override suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
-            require(!isLowMemory()) { "Mémoire vive insuffisante pour exécuter l'inférence locale en toute sécurité." }
-            kotlinx.coroutines.withTimeout(25_000L) {
-                require(installed()) { "Modèle local absent." }
-                val modelFile = File(directory, selected.sha256 + ".litertlm")
-                if (!verifyModelWithReceipt(modelFile, selected.bytes, selected.sha256, receiptFile)) {
-                    releaseEngine()
-                    modelFile.delete()
-                    receiptFile.delete()
-                    error("Modèle altéré : réinstallation nécessaire.")
-                }
-                require(system.length <= 12000 && request.length <= 24000)
-                try {
-                    val engine = getOrInitEngine(modelFile)
-                    coroutineContext.ensureActive()
-                    val convConfig = ConversationConfig(
-                        systemInstruction = Contents.of(system),
-                        automaticToolCalling = false,
-                        maxOutputToken = 1024,
-                        samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
-                        thinkingConfig = ThinkingConfig(enableThinking = false)
-                    )
-                    engine.createConversation(convConfig).use { conversation ->
-                        conversation.sendMessage(request).toString().also { require(it.length <= 32000) }
-                    }
-                } catch (t: Throwable) {
-                    if (t is OutOfMemoryError || t is Error) {
-                        releaseEngine()
-                    }
-                    throw t
-                }
+            require(installed()) { "Modèle local absent." }
+            require(!systemMemoryHeadroomInsufficient()) {
+                "Mémoire système insuffisante pour l'inférence locale en toute sécurité."
+            }
+            kotlinx.coroutines.withTimeout(28_000L) {
+                remoteClient.interpret(system, request)
             }
         }
     }

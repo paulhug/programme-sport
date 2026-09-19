@@ -690,6 +690,33 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         dao.conversationPage(conversation,limit,offset).map { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.reversed()
     }
 
+    /** User-chosen title/archived flag for a conversation, stored as an ordinary journal
+     *  entry (kind "conversation_meta") so no Room migration is needed. */
+    suspend fun conversationMeta(conversation: String): ConversationMeta? = mutex.withLock {
+        require(conversation.length in 1..200)
+        dao.head("conversation_meta:$conversation")?.takeUnless { it.deleted }
+            ?.let { runCatching { Codec.json.decodeFromString<ConversationMeta>(it.payload) }.getOrNull() }
+    }
+
+    suspend fun setConversationMeta(conversation: String, meta: ConversationMeta, at: Long = clock.millis()) {
+        require(conversation.length in 1..200 && (meta.title?.length ?: 0) <= 120)
+        put("conversation_meta", conversation, Codec.json.encodeToString(meta), at)
+    }
+
+    /** Tombstones every turn of a conversation plus its metadata. Bounded to 2 000 turns:
+     *  an ordinary conversation holds a handful; this only guards a runaway loop. */
+    suspend fun deleteConversation(conversation: String) {
+        require(conversation.length in 1..200)
+        var deletedCount = 0
+        while (deletedCount < 2000) {
+            val page = conversation(conversation, 100, 0)
+            if (page.isEmpty()) break
+            page.forEach { delete("assistant_turn", it.id) }
+            deletedCount += page.size
+        }
+        delete("conversation_meta", conversation)
+    }
+
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
 
     suspend fun healthSnapshot(): HealthJournalSnapshot = mutex.withLock {

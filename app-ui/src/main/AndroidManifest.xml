@@ -16,6 +16,9 @@
        is unnecessary for every supported device; do not expose it through the SDK merge. -->
   <service android:name="androidx.health.platform.client.impl.sdkservice.HealthDataSdkService" tools:node="remove"/>
   <service android:name="androidx.work.impl.foreground.SystemForegroundService" tools:node="remove"/>
+  <!-- Isolated process for the local LLM native engine: a native crash or OS low-memory
+       kill here never takes down the main application process (see InferenceService). -->
+  <service android:name=".InferenceService" android:process=":inference" android:exported="false"/>
   <receiver android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver" tools:node="remove"/>
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

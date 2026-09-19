@@ -5,12 +5,28 @@ import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.launch
 import java.util.UUID
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
+
+/** One rendered row of the conversation thread. Historical turns only carry their plain
+ *  text receipt (AssistantTurn.answer); the richer structured content (navigation, analysis,
+ *  insights, knowledge, memory panels) is only available for the turn just produced this
+ *  session, carried alongside as [rich]. */
+private sealed interface ChatItem {
+    data class UserMessage(val key: String, val text: String, val at: Long) : ChatItem
+    data class AssistantMessage(val key: String, val text: String, val at: Long, val confirmed: Boolean, val rich: AssistantReply?) : ChatItem
+}
 
 @Composable
 fun AssistantScreen(
@@ -23,179 +39,435 @@ fun AssistantScreen(
     val scope = rememberCoroutineScope()
     val conversation by vm.assistantConversation.collectAsState()
     var history by remember { mutableStateOf<List<AssistantTurn>>(emptyList()) }
-    var historyOffset by remember(conversation) {mutableIntStateOf(0)}
-    var showConversations by rememberSaveable {mutableStateOf(false)}
-    var threadsOffset by rememberSaveable {mutableIntStateOf(0)}
-    var threads by remember {mutableStateOf<List<ConversationSummary>>(emptyList())}
-    LaunchedEffect(conversation,historyOffset) { history=vm.repo.conversation(conversation,13,historyOffset) }
-    LaunchedEffect(showConversations,threadsOffset,conversation) {
-        if(showConversations) threads=vm.repo.conversations(threadsOffset)
+    var historyOffset by remember(conversation) { mutableIntStateOf(0) }
+    var moreOlderAvailable by remember(conversation) { mutableStateOf(false) }
+    var showConversations by rememberSaveable { mutableStateOf(false) }
+    var showTools by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(conversation, historyOffset) {
+        val page = vm.repo.conversation(conversation, 20, historyOffset)
+        history = if (historyOffset == 0) page else page + history
+        moreOlderAvailable = page.size >= 20
     }
     var reply by remember { mutableStateOf<AssistantReply?>(null) }
-    var cloudOptions by rememberSaveable {mutableStateOf(false)}
+    var cloudOptions by rememberSaveable { mutableStateOf(false) }
     var analysing by remember { mutableStateOf(false) }
-    var processingLabel by remember {mutableStateOf("Compréhension locale…")}
+    var processingLabel by remember { mutableStateOf("Compréhension locale…") }
+    var pendingUserText by remember { mutableStateOf<String?>(null) }
+    var failedText by remember { mutableStateOf<String?>(null) }
+    var generationJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val rawCount by vm.rawActivityCount.collectAsState()
-    val downloaded by vm.localAssistant.downloadBytes.collectAsState()
     var installed by remember { mutableStateOf(vm.localAssistant.installed()) }
     val importModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if(uri != null) scope.launch {
-            analysing = true;processingLabel="Vérification du fichier de modèle…"
+        if (uri != null) scope.launch {
+            analysing = true; processingLabel = "Vérification du fichier de modèle…"
             try { vm.localAssistant.importModel(uri); installed = vm.localAssistant.installed() }
-            catch(e: kotlinx.coroutines.CancellationException) { throw e }
-            catch(_: Exception) { vm.message.value = "Modèle non installé : vérifiez le fichier et l’espace libre." }
-            finally { analysing = false;installed=vm.localAssistant.installed() }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { vm.message.value = "Modèle non installé : vérifiez le fichier et l’espace libre." }
+            finally { analysing = false; installed = vm.localAssistant.installed() }
         }
     }
-    var text by rememberSaveable {mutableStateOf(initialPrompt)}
+    var text by rememberSaveable { mutableStateOf(initialPrompt) }
     LaunchedEffect(initialPrompt) {
-        if (initialPrompt.isNotBlank() && text.isBlank()) {
-            text = initialPrompt
+        if (initialPrompt.isNotBlank() && text.isBlank()) text = initialPrompt
+    }
+    var completing by remember { mutableStateOf<Activity?>(null) }
+    var proposal by remember { mutableStateOf<AssistantProposal?>(null) }
+
+    fun send(prompt: String) {
+        if (prompt.isBlank() || analysing) return
+        failedText = null
+        pendingUserText = prompt
+        analysing = true; processingLabel = "Compréhension locale…"
+        generationJob = scope.launch {
+            try {
+                val result = interpretAssistant(vm.repo, state, vm.pack, if (installed) vm.localAssistant else null, prompt, conversation)
+                reply = result
+                pendingUserText = null
+                historyOffset = 0
+                history = vm.repo.conversation(conversation, 20)
+                proposal = result.interpretation.proposal.takeIf { it.intents.isNotEmpty() }
+                result.interpretation.directNavigation()?.let(navigate)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                pendingUserText = null
+            } catch (_: Throwable) {
+                failedText = prompt
+                pendingUserText = null
+                vm.message.value = "Analyse indisponible : votre texte est conservé."
+            } finally {
+                analysing = false
+                installed = vm.localAssistant.installed()
+            }
         }
     }
-    var completing by remember {mutableStateOf<Activity?>(null)}
-    var proposal by remember {mutableStateOf<AssistantProposal?>(null)}
-    Page("Assistant","Décrivez votre besoin, retrouvez vos informations et préparez vos prochaines séances.") {
-        Secondary("Retour",dismiss)
-        Secondary("Nouvelle conversation") {if(!analysing) {vm.newAssistantConversation();reply=null;proposal=null;text=""}}
-        Secondary("Conversations précédentes") {if(!analysing) {threadsOffset=0;showConversations=!showConversations}}
-        if(showConversations) Panel("Conversations conservées sur cet appareil") {
-            if(threads.isEmpty()) Empty("Aucune conversation sur cette page.")
-            threads.take(10).forEach {thread ->
-                Text("${date(thread.updatedAt)} · ${thread.turnCount} échange(s)")
-                Empty(thread.excerpt)
-                Secondary(if(thread.id==conversation) "Conversation actuelle" else "Reprendre cette conversation") {
-                    if(!analysing) {vm.openAssistantConversation(thread.id);reply=null;proposal=null;text="";showConversations=false}
-                }
-            }
-            if(threadsOffset>0) Secondary("Conversations plus récentes") {threadsOffset=(threadsOffset-10).coerceAtLeast(0)}
-            if(threads.size>10) Secondary("Conversations plus anciennes") {threadsOffset+=10}
-        }
-        ModelManagerCard(
-            vm = vm,
-            installed = installed,
-            analysing = analysing,
-            onInstallChange = { installed = it },
-            onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) }
-        )
-        Panel("Votre demande") {
-            Field(
-                "Que souhaitez-vous faire ?",
-                text,
-                { text = it.take(4000) },
-                "Poser une question, ouvrir un programme, déclarer plusieurs faits…",
-                singleLine = false,
-                maxLines = 5,
-            )
-            WideButton("Comprendre ma demande", text.isNotBlank() && !analysing) {
-                if(!analysing) scope.launch {
-                    analysing = true; processingLabel = "Compréhension locale…"
-                    try {
-                        reply = interpretAssistant(vm.repo, state, vm.pack, if(installed) vm.localAssistant else null, text, conversation)
-                        historyOffset = 0; history = vm.repo.conversation(conversation, 13)
-                        proposal = reply!!.interpretation.proposal.takeIf { it.intents.isNotEmpty() }
-                        reply!!.interpretation.directNavigation()?.let(navigate)
-                    } catch(e: kotlinx.coroutines.CancellationException) { throw e }
-                    catch(_: Throwable) { vm.message.value = "Analyse indisponible : votre texte est conservé." }
-                    finally { analysing = false; installed = vm.localAssistant.installed() }
-                }
-            }
-        }
-        if(analysing) { LinearProgressIndicator(Modifier.fillMaxWidth()); Empty(processingLabel) }
-        reply?.let { result ->
-            Panel("Réponse") {
-                Empty(result.receipt)
-                result.interpretation.questions.forEach { Empty(it) }
-                result.interpretation.navigation.forEach { destination ->
-                    val title = when(destination.kind) {
-                        "program" -> state.goalPrograms.find {it.id==destination.id}?.title ?: "Programme"
-                        "goal" -> state.goals.find {it.id==destination.id}?.name ?: "Objectif"
-                        else -> destination.kind
-                    }
-                    Secondary("Ouvrir · $title") { navigate(destination) }
-                }
-                result.analysis?.let { report ->
-                    report.notices.forEach { Empty(it) }
-                    report.relationships.take(8).forEach { Empty(it) }
-                    report.sessions.take(3).forEach { session -> Empty("${session.plan.name} · ${session.estimatedMinutes} min · ${session.reasons.joinToString(" ; ")}") }
-                    Secondary("Voir les séances complètes") { navigate(AssistantNavigation("coach")) }
-                }
-            }
-            result.insights.forEach { insight -> key(insight.specialist) {
-                AssistantInsightPanel(insight,state.settings.interfaceLevel)
-            } }
-            result.knowledge.forEach { hit -> Panel(hit.document.title) {
-                Text(hit.document.text)
-                hit.references.forEach { source -> Empty("${source.source} · ${source.evidence} · revue ${source.reviewed}\n${source.limits}") }
-            } }
-            result.interpretation.retrieval.forEachIndexed {index,query -> key(result.turn.id,index) {
-                AssistantMemoryPanel(vm.repo,query)
-            } }
 
-        }
-        if(history.isNotEmpty()) Panel("Conversation conservée") {
-            history.takeLast(12).forEach { turn ->
-                Text(turn.userText,style=MaterialTheme.typography.bodyMedium)
-                Empty("${date(turn.at)} · ${turn.answer}")
+    val items = remember(history, reply) {
+        buildList<ChatItem> {
+            history.forEach { turn ->
+                add(ChatItem.UserMessage("u-${turn.id}", turn.userText, turn.at))
+                add(ChatItem.AssistantMessage("a-${turn.id}", turn.answer, turn.at, turn.confirmed, reply?.takeIf { it.turn.id == turn.id }))
             }
-            if(historyOffset>0) Secondary("Échanges plus récents") {historyOffset=(historyOffset-12).coerceAtLeast(0)}
-            if(history.size>12) Secondary("Échanges plus anciens") {historyOffset+=12}
         }
-        Secondary(if(cloudOptions) "Masquer les options cloud" else "Cloud désactivé · options et plafond") {cloudOptions=!cloudOptions}
-        if(cloudOptions) CloudBudgetPanel(vm)
-        Panel("Repères") {
-            Empty("Vos déclarations rejoignent le même journal que les formulaires et les imports, après votre confirmation.")
-            Empty("L’analyse de base fonctionne hors ligne. Les informations ambiguës restent à confirmer ou à préciser.")
-            if(state.settings.interfaceLevel=="expert") Empty("Activités enregistrées : ${state.activities.size} · observations sources conservées : ${rawCount}")
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        AssistantTopBar(
+            dismiss = dismiss,
+            onNewConversation = { if (!analysing) { vm.newAssistantConversation(); reply = null; proposal = null; text = ""; failedText = null } },
+            onOpenConversations = { if (!analysing) showConversations = true },
+            onToggleTools = { showTools = !showTools },
+        )
+        if (showTools) {
+            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ModelManagerCard(
+                    vm = vm, installed = installed, analysing = analysing,
+                    onInstallChange = { installed = it },
+                    onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) }
+                )
+                Secondary(if (cloudOptions) "Masquer les options cloud" else "Cloud désactivé · options et plafond") { cloudOptions = !cloudOptions }
+                if (cloudOptions) CloudBudgetPanel(vm)
+                Panel("Repères") {
+                    Empty("Vos déclarations rejoignent le même journal que les formulaires et les imports, après votre confirmation.")
+                    if (state.settings.interfaceLevel == "expert") Empty("Activités enregistrées : ${state.activities.size} · observations sources conservées : ${rawCount}")
+                }
+                AssistantAlerts(vm, state) { completing = it }
+            }
         }
-        val conflicts=state.activities.filter {it.reviewState==ReviewState.TO_REVIEW}
-        if(conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
-            Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
-            conflicts.forEach {activity ->
-                Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
-                for((field,values) in activity.conflicts) {
-                    Empty(if(field=="distanceM") "Distances incompatibles" else "Durées incompatibles")
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        values.forEach {value ->
-                            OutlinedButton({vm.saveActivity(ActivityFusion.resolveConflict(activity,field,value,System.currentTimeMillis()))},Modifier.weight(1f)) {
-                                Text(if(field=="distanceM") "${number(value/1000)} km" else "${number(value/60)} min")
-                            }
+        ChatThread(
+            items = items,
+            analysing = analysing,
+            pendingUserText = pendingUserText,
+            processingLabel = processingLabel,
+            failedText = failedText,
+            moreOlderAvailable = moreOlderAvailable,
+            onLoadOlder = { historyOffset += 20 },
+            onStop = { generationJob?.cancel() },
+            onRetry = { failedText?.let { send(it) } },
+            state = state,
+            repo = vm.repo,
+            navigate = navigate,
+            modifier = Modifier.weight(1f),
+        )
+        ChatInputBar(
+            text = text,
+            onTextChange = { text = it.take(4000) },
+            enabled = !analysing,
+            onSend = { val toSend = text.trim(); if (toSend.isNotBlank()) { text = ""; send(toSend) } },
+        )
+    }
+    if (showConversations) ConversationListSheet(
+        vm = vm,
+        current = conversation,
+        dismiss = { showConversations = false },
+        onOpen = { id -> vm.openAssistantConversation(id); reply = null; proposal = null; text = ""; failedText = null; showConversations = false },
+    )
+    completing?.let { activity ->
+        ActivityForm(activity, state.activities, { completing = null }) { confirmed ->
+            vm.saveActivity(confirmed) { completing = null }
+        }
+    }
+    proposal?.let { p -> AssistantReviewDialog(p, state.goals, { proposal = null }) { reviewed ->
+        vm.confirmAssistant(reviewed, reply?.turn?.id) {
+            text = ""; proposal = null
+            val confirmedReply = reply
+            if (confirmedReply != null) scope.launch {
+                analysing = true; processingLabel = "Recalcul local après confirmation…"
+                reply = confirmedReply.copy(receipt = "Déclarations confirmées et enregistrées dans le journal local.")
+                try { reply = completeAssistantReply(vm.repo, vm.pack, confirmedReply); historyOffset = 0; history = vm.repo.conversation(conversation, 20) }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { vm.message.value = "Déclarations enregistrées. Le résumé n’a pas pu être actualisé." }
+                finally { analysing = false }
+            }
+        }
+    }}
+}
+
+@Composable
+private fun AssistantTopBar(dismiss: () -> Unit, onNewConversation: () -> Unit, onOpenConversations: () -> Unit, onToggleTools: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(dismiss) { Text("← Retour") }
+        Text("Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        Row {
+            TextButton(onNewConversation) { Text("Nouveau") }
+            TextButton(onOpenConversations) { Text("Fils") }
+            TextButton(onToggleTools) { Text("Outils") }
+        }
+    }
+}
+
+@Composable
+private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity) -> Unit) {
+    val conflicts = state.activities.filter { it.reviewState == ReviewState.TO_REVIEW }
+    if (conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
+        Empty("Les valeurs ne sont jamais moyennées. Choisissez la mesure à conserver ; les observations brutes et leurs provenances restent enregistrées.")
+        conflicts.forEach { activity ->
+            Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
+            for ((field, values) in activity.conflicts) {
+                Empty(if (field == "distanceM") "Distances incompatibles" else "Durées incompatibles")
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    values.forEach { value ->
+                        OutlinedButton({ vm.saveActivity(ActivityFusion.resolveConflict(activity, field, value, System.currentTimeMillis())) }, Modifier.weight(1f)) {
+                            Text(if (field == "distanceM") "${number(value / 1000)} km" else "${number(value / 60)} min")
                         }
                     }
                 }
             }
         }
-        val planned=state.activities.filter {it.state==ActivityState.PLANNED}.sortedBy {it.at}
-        if(planned.isNotEmpty()) Panel("Activités prévues") {
-            planned.forEach {activity ->
-                Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}",style=MaterialTheme.typography.titleSmall)
-                Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({vm.saveActivity(activity.copy(state=ActivityState.CANCELLED))},Modifier.weight(1f)){Text("Annuler")}
-                    Button({completing=activity.copy(state=ActivityState.COMPLETED,at=System.currentTimeMillis())},Modifier.weight(1f)){Text("Réalisée")}
+    }
+    val planned = state.activities.filter { it.state == ActivityState.PLANNED }.sortedBy { it.at }
+    if (planned.isNotEmpty()) Panel("Activités prévues") {
+        planned.forEach { activity ->
+            Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
+            Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ vm.saveActivity(activity.copy(state = ActivityState.CANCELLED)) }, Modifier.weight(1f)) { Text("Annuler") }
+                Button({ onComplete(activity.copy(state = ActivityState.COMPLETED, at = System.currentTimeMillis())) }, Modifier.weight(1f)) { Text("Réalisée") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatThread(
+    items: List<ChatItem>,
+    analysing: Boolean,
+    pendingUserText: String?,
+    processingLabel: String,
+    failedText: String?,
+    moreOlderAvailable: Boolean,
+    onLoadOlder: () -> Unit,
+    onStop: () -> Unit,
+    onRetry: () -> Unit,
+    state: Snapshot,
+    repo: Repository,
+    navigate: (AssistantNavigation) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val listState = rememberLazyListState()
+    var stickToBottom by remember { mutableStateOf(true) }
+    val trailingCount = (if (pendingUserText != null) 1 else 0) + (if (analysing) 1 else 0) + (if (failedText != null) 1 else 0)
+    val totalCount = items.size + trailingCount
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo }.collect { info ->
+            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+            stickToBottom = info.totalItemsCount == 0 || last >= info.totalItemsCount - 2
+        }
+    }
+    LaunchedEffect(totalCount) {
+        if (stickToBottom && totalCount > 0) listState.animateScrollToItem((totalCount - 1).coerceAtLeast(0))
+    }
+    if (items.isEmpty() && !analysing && pendingUserText == null) {
+        Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Décrivez une douleur, une séance réalisée ou un objectif.", style = MaterialTheme.typography.bodyLarge)
+                Empty("Vos messages restent sur cet appareil et rejoignent le journal après confirmation.")
+            }
+        }
+        return
+    }
+    LazyColumn(modifier.fillMaxWidth(), state = listState, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (moreOlderAvailable) item(key = "load-older") {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Secondary("Messages plus anciens") { onLoadOlder() } }
+        }
+        items(items, key = { it.key }) { chatItem ->
+            when (chatItem) {
+                is ChatItem.UserMessage -> UserBubble(chatItem.text)
+                is ChatItem.AssistantMessage -> AssistantBubble(chatItem, state, repo, navigate)
+            }
+        }
+        if (pendingUserText != null) item(key = "pending-user") { UserBubble(pendingUserText) }
+        if (analysing) item(key = "generating") { GeneratingBubble(processingLabel, onStop) }
+        if (failedText != null) item(key = "failed") { ErrorBubble(onRetry) }
+    }
+}
+
+private val ChatItem.key: String get() = when (this) {
+    is ChatItem.UserMessage -> key
+    is ChatItem.AssistantMessage -> key
+}
+
+@Composable
+private fun UserBubble(text: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shape = RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp),
+        ) {
+            Text(text, Modifier.padding(horizontal = 14.dp, vertical = 10.dp), color = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+    }
+}
+
+@Composable
+private fun GeneratingBubble(label: String, onStop: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Text(label, style = MaterialTheme.typography.bodyMedium)
+                TextButton(onStop) { Text("Arrêter") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ErrorBubble(onRetry: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)) {
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Analyse indisponible. Votre message est conservé.", color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyMedium)
+                TextButton(onRetry) { Text("Réessayer") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AssistantBubble(item: ChatItem.AssistantMessage, state: Snapshot, repo: Repository, navigate: (AssistantNavigation) -> Unit) {
+    val clipboard = LocalClipboardManager.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).widthIn(max = 340.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(item.text, style = MaterialTheme.typography.bodyMedium)
+                val result = item.rich
+                if (result != null) {
+                    result.interpretation.questions.forEach { Empty(it) }
+                    result.interpretation.navigation.forEach { destination ->
+                        val title = when (destination.kind) {
+                            "program" -> state.goalPrograms.find { it.id == destination.id }?.title ?: "Programme"
+                            "goal" -> state.goals.find { it.id == destination.id }?.name ?: "Objectif"
+                            else -> destination.kind
+                        }
+                        Secondary("Ouvrir · $title") { navigate(destination) }
+                    }
+                    result.analysis?.let { report ->
+                        report.notices.forEach { Empty(it) }
+                        report.relationships.take(8).forEach { Empty(it) }
+                        report.sessions.take(3).forEach { session -> Empty("${session.plan.name} · ${session.estimatedMinutes} min · ${session.reasons.joinToString(" ; ")}") }
+                        Secondary("Voir les séances complètes") { navigate(AssistantNavigation("coach")) }
+                    }
+                    result.insights.forEach { insight -> key(insight.specialist) { AssistantInsightPanel(insight, state.settings.interfaceLevel) } }
+                    result.knowledge.forEach { hit -> Panel(hit.document.title) {
+                        Text(hit.document.text)
+                        hit.references.forEach { source -> Empty("${source.source} · ${source.evidence} · revue ${source.reviewed}\n${source.limits}") }
+                    } }
+                    result.interpretation.retrieval.forEachIndexed { index, query -> key(result.turn.id, index) { AssistantMemoryPanel(repo, query) } }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton({ clipboard.setText(AnnotatedString(item.text)) }) { Text("Copier", style = MaterialTheme.typography.labelSmall) }
+                    if (!item.confirmed) Text("non confirmé", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
     }
-    completing?.let {activity ->
-        ActivityForm(activity,state.activities,{completing=null}) {confirmed ->
-            vm.saveActivity(confirmed) {completing=null}
-        }
-    }
-    proposal?.let {p -> AssistantReviewDialog(p,state.goals,{proposal=null}) {reviewed ->
-        vm.confirmAssistant(reviewed,reply?.turn?.id) {
-            text="";proposal=null
-            val confirmedReply=reply
-            if(confirmedReply!=null) scope.launch {
-                analysing=true;processingLabel="Recalcul local après confirmation…"
-                reply=confirmedReply.copy(receipt="Déclarations confirmées et enregistrées dans le journal local.")
-                try { reply=completeAssistantReply(vm.repo,vm.pack,confirmedReply);historyOffset=0;history=vm.repo.conversation(conversation,13) }
-                catch(e:kotlinx.coroutines.CancellationException) {throw e}
-                catch(_:Exception) {vm.message.value="Déclarations enregistrées. Le résumé n’a pas pu être actualisé."}
-                finally {analysing=false}
+}
+
+@Composable
+private fun ChatInputBar(text: String, onTextChange: (String) -> Unit, enabled: Boolean, onSend: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).navigationBarsPadding(),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = text,
+                onValueChange = onTextChange,
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("Écrire un message…") },
+                minLines = 1,
+                maxLines = 5,
+            )
+            FilledIconButton(onClick = onSend, enabled = enabled && text.isNotBlank()) {
+                Text("➤")
             }
         }
-    }}
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> Unit, onOpen: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var threadsOffset by rememberSaveable { mutableIntStateOf(0) }
+    var threads by remember { mutableStateOf<List<ConversationSummary>>(emptyList()) }
+    var metas by remember { mutableStateOf<Map<String, ConversationMeta>>(emptyMap()) }
+    var showArchived by rememberSaveable { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<String?>(null) }
+    var renameText by remember { mutableStateOf("") }
+    var confirmingDelete by remember { mutableStateOf<String?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    LaunchedEffect(threadsOffset, reload) {
+        val page = vm.repo.conversations(threadsOffset)
+        threads = page
+        metas = page.associate { it.id to (vm.repo.conversationMeta(it.id) ?: ConversationMeta()) }
+    }
+    ModalBottomSheet(onDismissRequest = dismiss) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Conversations", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(!showArchived, { showArchived = false }, label = { Text("Actives") })
+                FilterChip(showArchived, { showArchived = true }, label = { Text("Archivées") })
+            }
+            val visible = threads.filter { (metas[it.id]?.archived ?: false) == showArchived }
+            if (visible.isEmpty()) Empty("Aucune conversation sur cette page.")
+            visible.forEach { thread ->
+                val meta = metas[thread.id] ?: ConversationMeta()
+                Panel {
+                    Text(meta.title ?: thread.excerpt, style = MaterialTheme.typography.titleSmall)
+                    Empty("${date(thread.updatedAt)} · ${thread.turnCount} échange(s)")
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (thread.id != current || showArchived) TextButton({ onOpen(thread.id) }) { Text("Ouvrir") }
+                        TextButton({ renaming = thread.id; renameText = meta.title ?: "" }) { Text("Renommer") }
+                        TextButton({
+                            scope.launch { vm.repo.setConversationMeta(thread.id, meta.copy(archived = !meta.archived)); reload++ }
+                        }) { Text(if (meta.archived) "Désarchiver" else "Archiver") }
+                        TextButton({ confirmingDelete = thread.id }) { Text("Supprimer") }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (threadsOffset > 0) Secondary("Plus récentes") { threadsOffset = (threadsOffset - 11).coerceAtLeast(0) }
+                if (threads.size >= 11) Secondary("Plus anciennes") { threadsOffset += 11 }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+    renaming?.let { id ->
+        FormDialog("Renommer la conversation", { renaming = null }) {
+            Field("Titre", renameText, { renameText = it.take(120) })
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ renaming = null }, Modifier.weight(1f)) { Text("Annuler") }
+                Button({
+                    scope.launch {
+                        val meta = metas[id] ?: ConversationMeta()
+                        vm.repo.setConversationMeta(id, meta.copy(title = renameText.trim().ifBlank { null }))
+                        renaming = null; reload++
+                    }
+                }, Modifier.weight(1f)) { Text("Enregistrer") }
+            }
+        }
+    }
+    confirmingDelete?.let { id ->
+        FormDialog("Supprimer cette conversation ?", { confirmingDelete = null }) {
+            Empty("Cette action supprime définitivement les échanges de cette conversation sur cet appareil.")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ confirmingDelete = null }, Modifier.weight(1f)) { Text("Annuler") }
+                Button({
+                    scope.launch {
+                        vm.repo.deleteConversation(id)
+                        confirmingDelete = null
+                        if (id == current) vm.newAssistantConversation()
+                        reload++
+                    }
+                }, Modifier.weight(1f)) { Text("Supprimer") }
+            }
+        }
+    }
 }
 
 @Composable
@@ -204,7 +476,7 @@ internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,d
     FormDialog("J’ai compris",dismiss) {
         reviewed.intents.forEachIndexed {index,intent ->
             Text("• ${intentLabel(intent,goals)}",style=MaterialTheme.typography.bodyMedium)
-            if(intent is AssistantIntent.PainReport) {
+            if (intent is AssistantIntent.PainReport) {
                 FilterChip(intent.redFlag,{
                     reviewed=reviewed.copy(intents=reviewed.intents.mapIndexed {i,value ->
                         if(i==index) intent.copy(redFlag=!intent.redFlag) else value
@@ -422,7 +694,7 @@ fun ModelManagerCard(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text("Gemma 4 E4B installé", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                    Text("Taille : 3,66 Go · Empreinte vérifiée", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Taille : 3,66 Go · Empreinte vérifiée · exécuté dans un processus isolé", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Surface(
                     shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
@@ -574,4 +846,3 @@ fun ModelManagerCard(
         }
     }
 }
-

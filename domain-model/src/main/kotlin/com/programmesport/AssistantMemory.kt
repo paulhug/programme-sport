@@ -73,3 +73,9 @@ data class MemoryQuery(
 data class AssistantTurn(val id: String, val conversation: String, val at: Long,
     val userText: String, val answer: String, val model: String,
     val evidenceIds: List<String> = emptyList(), val confirmed: Boolean = false)
+
+/** User-chosen metadata for a conversation thread; the thread itself stays defined by its
+ *  turns. Stored as an ordinary journal entry (kind "conversation_meta") so no schema
+ *  migration is needed to rename or archive a conversation. */
+@Serializable
+data class ConversationMeta(val title: String? = null, val archived: Boolean = false)

@@ -1,0 +1,96 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.LogSeverity
+import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.ThinkingConfig
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * Owns the native LiteRT-LM engine. Only ever instantiated inside the isolated
+ * `:inference` process (see [InferenceService]): a native allocation failure or an
+ * OS low-memory kill here terminates that process alone, never the UI process.
+ * A reduced KV-cache (maxNumTokens) and output budget trade sophistication for the
+ * stability/thermal soutenability the project now prioritises over latency.
+ */
+internal class NativeInferenceEngine(private val context: Context) {
+    private val mutex = Mutex()
+    private var cachedEngine: Engine? = null
+
+    fun releaseEngine() {
+        try {
+            cachedEngine?.close()
+        } catch (_: Throwable) {
+        }
+        cachedEngine = null
+    }
+
+    private fun isLowMemory(): Boolean = try {
+        val rt = Runtime.getRuntime()
+        val availableHeap = rt.maxMemory() - rt.totalMemory() + rt.freeMemory()
+        availableHeap < 96 * 1024 * 1024L
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun getOrInitEngine(modelFile: java.io.File): Engine {
+        cachedEngine?.let { return it }
+        Engine.setNativeMinLogSeverity(LogSeverity.INFINITY)
+        val config = EngineConfig(
+            modelPath = modelFile.absolutePath,
+            backend = Backend.CPU(),
+            maxNumTokens = 1536,
+            cacheDir = ":nocache"
+        )
+        val engine = Engine(config)
+        engine.initialize()
+        cachedEngine = engine
+        return engine
+    }
+
+    suspend fun interpret(system: String, request: String): String = mutex.withLock {
+        withContext(Dispatchers.Default) {
+            require(!isLowMemory()) { "Mémoire vive insuffisante pour exécuter l'inférence locale en toute sécurité." }
+            val selected = assistantSelectedModel()
+            val modelFile = assistantModelFile(context)
+            val receiptFile = assistantReceiptFile(context)
+            require(modelFile.isFile && modelFile.length() == selected.bytes) { "Modèle local absent." }
+            if (!verifyModelWithReceipt(modelFile, selected.bytes, selected.sha256, receiptFile)) {
+                releaseEngine()
+                modelFile.delete()
+                receiptFile.delete()
+                error("Modèle altéré : réinstallation nécessaire.")
+            }
+            require(system.length <= 12000 && request.length <= 24000)
+            try {
+                val engine = getOrInitEngine(modelFile)
+                coroutineContext.ensureActive()
+                val convConfig = ConversationConfig(
+                    systemInstruction = Contents.of(system),
+                    automaticToolCalling = false,
+                    maxOutputToken = 768,
+                    samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
+                    thinkingConfig = ThinkingConfig(enableThinking = false)
+                )
+                engine.createConversation(convConfig).use { conversation ->
+                    conversation.sendMessage(request).toString().also { require(it.length <= 32000) }
+                }
+            } catch (t: Throwable) {
+                if (t is OutOfMemoryError || t is Error) {
+                    releaseEngine()
+                }
+                throw t
+            }
+        }
+    }
+}

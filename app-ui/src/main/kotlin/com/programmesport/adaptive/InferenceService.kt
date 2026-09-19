@@ -1,0 +1,87 @@
+package com.programmesport.adaptive
+
+import android.app.Service
+import android.content.ComponentCallbacks2
+import android.content.Intent
+import android.os.Bundle
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.Message
+import android.os.Messenger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/** Message protocol shared by [InferenceService] and [RemoteInferenceClient]. */
+internal object InferenceProtocol {
+    const val MSG_INTERPRET = 1
+    const val MSG_RESULT = 2
+    const val MSG_ERROR = 3
+    const val KEY_REQUEST_ID = "request_id"
+    const val KEY_SYSTEM = "system"
+    const val KEY_REQUEST = "request"
+    const val KEY_TEXT = "text"
+    const val KEY_ERROR = "error"
+}
+
+/**
+ * Runs in its own process (see AndroidManifest `android:process=":inference"`). This is the
+ * containment boundary for the local LLM: if the native LiteRT-LM library crashes or the OS
+ * low-memory killer terminates this process, only this isolated process dies. The main UI
+ * process observes it as an ordinary `onServiceDisconnected`, catchable like any other error,
+ * instead of the whole application closing.
+ */
+class InferenceService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val engine by lazy { NativeInferenceEngine(applicationContext) }
+
+    private val handler = Handler(Looper.getMainLooper()) { message ->
+        if (message.what == InferenceProtocol.MSG_INTERPRET) {
+            val data = message.data
+            val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
+            val system = data?.getString(InferenceProtocol.KEY_SYSTEM).orEmpty()
+            val request = data?.getString(InferenceProtocol.KEY_REQUEST).orEmpty()
+            val replyTo = message.replyTo
+            scope.launch {
+                try {
+                    val text = engine.interpret(system, request)
+                    runCatching {
+                        replyTo?.send(Message.obtain(null, InferenceProtocol.MSG_RESULT).apply {
+                            data = Bundle().apply {
+                                putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
+                                putString(InferenceProtocol.KEY_TEXT, text)
+                            }
+                        })
+                    }
+                } catch (t: Throwable) {
+                    runCatching {
+                        replyTo?.send(Message.obtain(null, InferenceProtocol.MSG_ERROR).apply {
+                            data = Bundle().apply {
+                                putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
+                                putString(InferenceProtocol.KEY_ERROR, t.message ?: t.javaClass.simpleName)
+                            }
+                        })
+                    }
+                }
+            }
+            true
+        } else false
+    }
+    private val messenger = Messenger(handler)
+
+    override fun onBind(intent: Intent?): IBinder? = messenger.binder
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) engine.releaseEngine()
+    }
+
+    override fun onDestroy() {
+        engine.releaseEngine()
+        scope.cancel()
+        super.onDestroy()
+    }
+}
