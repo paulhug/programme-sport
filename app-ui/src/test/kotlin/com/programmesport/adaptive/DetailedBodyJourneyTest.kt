@@ -37,6 +37,7 @@ class DetailedBodyJourneyTest {
         runBlocking { vm.repo.reset() }
         compose.waitUntil(15000) { compose.onAllNodesWithTag("shortcut-body").fetchSemanticsNodes().isNotEmpty() && vm.state.value.pain.isEmpty() }
         compose.onNodeWithTag("shortcut-body").performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag("body-layer-detailed").performScrollTo().performClick()
         compose.onNodeWithTag("body-front-adducteurs-gauche").performScrollTo().performClick()
         compose.onNodeWithTag("body-selection").assertTextEquals("Sélection : Intérieur de cuisse / adducteurs · Gauche")

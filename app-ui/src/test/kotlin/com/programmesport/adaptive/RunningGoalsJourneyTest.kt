@@ -41,6 +41,7 @@ class RunningGoalsJourneyTest {
         runBlocking { vm.repo.reset() }
         compose.waitUntil(15000) { compose.onAllNodesWithTag("shortcut-tests").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.entries.isEmpty() }
         compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
+        compose.waitForIdle()
         click("Mes objectifs de course")
         for(p in RunningGoals.protocols(vm.pack)) {
             compose.onNodeWithTag("choice-Épreuve").performScrollTo().performClick()

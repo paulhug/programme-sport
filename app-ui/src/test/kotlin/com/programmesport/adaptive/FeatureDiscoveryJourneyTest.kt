@@ -56,6 +56,7 @@ class FeatureDiscoveryJourneyTest {
         compose.waitForIdle()
         capture("accueil-sombre")
         compose.onNodeWithTag("shortcut-tests").performClick()
+        compose.waitForIdle()
         val tests = vm.pack.tests.filter { it.guided?.mode?.isRun == true }
         assertEquals(8, tests.size)
         for (test in tests) {
@@ -73,6 +74,7 @@ class FeatureDiscoveryJourneyTest {
     fun BodyShortcutSelectsTheBackWithoutInventingAPainRecord() {
         val vm = ready()
         compose.onNodeWithTag("shortcut-body").performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag("body-view-back").performScrollTo().performClick()
         compose.onNodeWithTag("body-back-dos-central").performScrollTo().performClick()
         compose.onNodeWithTag("body-selection").assertTextContains("Sélection : Dos · Central")
