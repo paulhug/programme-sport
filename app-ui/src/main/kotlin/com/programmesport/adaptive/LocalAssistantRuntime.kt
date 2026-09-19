@@ -5,6 +5,10 @@ import android.net.Uri
 import com.google.ai.edge.litertlm.*
 import com.programmesport.LocalLanguageBackend
 import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -27,6 +31,7 @@ internal object LocalModelCatalogue {
 /** No credentials, cloud API, repository or tool callbacks enter the inference runtime. */
 internal class LocalAssistantRuntime(private val context: Context) : LocalLanguageBackend {
     private val mutex = Mutex()
+    val downloadBytes = MutableStateFlow(0L)
     private val directory get() = File(context.noBackupFilesDir, "assistant-models").apply { mkdirs() }
     private val selected get() = LocalModelCatalogue.candidates.first()
     override val modelId get() = selected.id
@@ -61,6 +66,57 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                 val target = File(directory, model.sha256 + ".litertlm")
                 check(temporary.renameTo(target)) { "Installation du modèle interrompue." }
             } finally { temporary.delete() }
+        }
+    }
+
+    /** Explicit user download of pinned public weights; no user text or journal is transmitted. */
+    suspend fun downloadModel() = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            val model=selected
+            val partial=File(directory,model.sha256+".part")
+            require(partial.length() <= model.bytes)
+            require(directory.usableSpace > model.bytes-partial.length()+256L*1024*1024) { "Espace libre insuffisant." }
+            var url=URL("https://huggingface.co/${model.repository}/resolve/${model.revision}/${model.filename}")
+            var connection: HttpURLConnection?=null
+            try {
+                var redirects=0
+                while(partial.length()<model.bytes) {
+                    require(url.protocol=="https" && (url.host=="huggingface.co" || url.host.endsWith(".huggingface.co") || url.host.endsWith(".hf.co")))
+                    val c=url.openConnection() as HttpURLConnection
+                    connection=c;c.instanceFollowRedirects=false;c.connectTimeout=30000;c.readTimeout=120000
+                    if(partial.length()>0) c.setRequestProperty("Range","bytes=${partial.length()}-")
+                    val code=c.responseCode
+                    if(code in setOf(301,302,303,307,308)) {
+                        require(++redirects<=6)
+                        url=URL(url,requireNotNull(c.getHeaderField("Location")));c.disconnect();continue
+                    }
+                    require(code==200 || code==206)
+                    val append=code==206
+                    if(append) require(c.getHeaderField("Content-Range")?.startsWith("bytes ${partial.length()}-")==true)
+                    var size=if(append) partial.length() else 0L
+                    c.inputStream.use {input -> FileOutputStream(partial,append).use {output ->
+                        val buffer=ByteArray(1024*1024)
+                        while(true) {
+                            coroutineContext.ensureActive()
+                            val n=input.read(buffer);if(n<0) break
+                            size+=n;require(size<=model.bytes)
+                            output.write(buffer,0,n);downloadBytes.value=size
+                        }
+                        output.fd.sync()
+                    } }
+                    break
+                }
+                require(partial.length()==model.bytes)
+                val digest=MessageDigest.getInstance("SHA-256")
+                partial.inputStream().use {input ->
+                    val buffer=ByteArray(1024*1024)
+                    while(true) {coroutineContext.ensureActive();val n=input.read(buffer);if(n<0) break;digest.update(buffer,0,n)}
+                }
+                if(digest.digest().joinToString("") {"%02x".format(it)} != model.sha256) {
+                    partial.delete();error("Empreinte incorrecte.")
+                }
+                check(partial.renameTo(File(directory,model.sha256+".litertlm")))
+            } finally {connection?.disconnect()}
         }
     }
 

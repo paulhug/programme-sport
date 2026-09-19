@@ -86,7 +86,8 @@ class RunningBenchmarkJourneyTest {
         waitFor(vm) {
             vm.state.value.settings.easyPace == 420 && vm.state.value.activities.size == 1
         }
-        click("Tests physiques guidés")
+        compose.onNodeWithText("Tests physiques guidés").performScrollTo().assertIsEnabled()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
         waitFor(vm) {
             compose.onAllNodesWithText("Préparer : Course · 5 km").fetchSemanticsNodes().isNotEmpty()
         }

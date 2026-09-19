@@ -382,9 +382,12 @@ fun ProfileScreen(
 ) {
     var healthOpen by rememberSaveable { mutableStateOf(false) }
     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
+    var activityImportOpen by rememberSaveable { mutableStateOf(false) }
+    if(activityImportOpen) { ActivityFileImportScreen(vm) {activityImportOpen=false}; return }
     var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
     if(knowledgeOpen) { KnowledgeScreen {knowledgeOpen=false}; return }
     Page("Votre profil", "Préférences, santé et données.") {
+        FeatureTile("Importer une activité TCX", "Strava ou autre export local, avec aperçu", action={activityImportOpen=true})
         FeatureTile("Connaissances et sources", "Comprendre les règles, consulter leurs limites", action={knowledgeOpen=true})
         FeatureTile("Carte corporelle", "Voir le corps, vos douleurs et restrictions", action = body)
         Panel {

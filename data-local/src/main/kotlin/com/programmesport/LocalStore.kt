@@ -433,6 +433,31 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         written
     }
 
+    /** Confirmed file import: idempotent raw observations, canonical enrichment, no manual overwrite. */
+    suspend fun importActivityFile(observations: List<RawActivityObservation>): Int = mutex.withLock {
+        require(observations.size in 1..200 && observations.map {it.id}.distinct().size==observations.size)
+        var count=0
+        db.withTransaction {
+            val current=dao.current().filter {it.kind=="activity"}.map {Codec.json.decodeFromString<Activity>(it.payload)}.associateBy {it.id}.toMutableMap()
+            observations.forEach {raw ->
+                require(raw.id.startsWith("tcx:") && raw.activity.state==ActivityState.COMPLETED)
+                // A tombstone also prevents automatic resurrection when the file is imported again.
+                if(dao.head("raw_activity:${raw.id}")!=null) return@forEach
+                val matches=current.values.filter {a -> ActivityFusion.compatible(RawActivityObservation("canonical:${a.id}",a,receivedAt=a.at),raw)}
+                require(matches.size<=1) {"Plusieurs activités correspondent à cet import. Arbitrez le journal avant de réimporter."}
+                val old=matches.singleOrNull()
+                val canonical=if(old==null) raw.activity.copy(rawObservationIds=setOf(raw.id)) else ActivityFusion.merge(
+                    listOf(RawActivityObservation("canonical:${old.id}",old,receivedAt=old.at),raw),preferFirst=true).copy(
+                    id=old.id,rawObservationIds=old.rawObservationIds+raw.id)
+                append("raw_activity",raw.id,Codec.json.encodeToString(raw),raw.receivedAt,source="tcx",sourceId=raw.id)
+                append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="tcx",sourceId=raw.id)
+                current[canonical.id]=canonical
+                count++
+            }
+        }
+        count
+    }
+
     /** Manual activities enter through the same raw-to-canonical reconciliation path. */
     suspend fun saveActivity(activity: Activity) = mutex.withLock {
         db.withTransaction {

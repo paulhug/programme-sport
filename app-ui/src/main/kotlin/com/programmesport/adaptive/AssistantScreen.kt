@@ -18,6 +18,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
     val conversation = rememberSaveable { UUID.randomUUID().toString() }
     var reply by remember { mutableStateOf<AssistantReply?>(null) }
     var analysing by remember { mutableStateOf(false) }
+    val downloaded by vm.localAssistant.downloadBytes.collectAsState()
     var installed by remember { mutableStateOf(vm.localAssistant.installed()) }
     val importModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if(uri != null) scope.launch {
@@ -80,6 +81,16 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
         }
         Panel("Compréhension locale") {
             Empty(if(installed) "Modèle local installé. Les propositions sont vérifiées avant toute action." else "Mode de secours structuré. Installez le modèle local pour la compréhension libre.")
+            if(!installed && !analysing) WideButton("Télécharger le modèle local · 3,66 Go") {
+                scope.launch {
+                    analysing=true
+                    try {vm.localAssistant.downloadModel();installed=vm.localAssistant.installed()}
+                    catch(e:kotlinx.coroutines.CancellationException) {throw e}
+                    catch(_:Exception) {vm.message.value="Téléchargement interrompu. Vous pouvez reprendre ou installer le fichier localement."}
+                    finally {analysing=false}
+                }
+            }
+            if(!installed && downloaded>0) Empty("${number(downloaded/1_000_000.0)} Mo reçus · téléchargement reprenable")
             if(!installed && !analysing) Secondary("Installer un fichier de modèle vérifié") { importModel.launch(arrayOf("application/octet-stream","*/*")) }
             if(!installed) Empty("Gemma 4 E4B · 3,66 Go · fichier .litertlm du catalogue. Empreinte vérifiée avant installation. Aucun échange de données personnelles.")
         }

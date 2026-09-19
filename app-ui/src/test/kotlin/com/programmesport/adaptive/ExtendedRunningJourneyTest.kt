@@ -216,7 +216,10 @@ class ExtendedRunningJourneyTest {
             vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(easyPace = 420)))
         }
         waitFor(vm) { vm.state.value.activities.size == 1 }
-        click("Tests physiques guidés")
+        // The recommendation finishes asynchronously and can move the shortcut between frames.
+        // Exercise its accessibility click, then require the destination before continuing.
+        compose.onNodeWithText("Tests physiques guidés").performScrollTo().assertIsEnabled()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
         click("Préparer : Luc Léger · navettes de 20 m")
         field("Parcours et conditions à reproduire", "Deux lignes à 20 m, piste sèche")
         compose.onNodeWithTag("benchmark-measured").performScrollTo().performClick()

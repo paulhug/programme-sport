@@ -112,4 +112,20 @@ class AssistantProgramIntegrationTest {
             assertEquals("Grip corrigé",snapshot.goals.single().name)
         } finally {db.close()}
     }
+    @Test fun `file reimport is idempotent and enriches without replacing manual facts`() = runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            val manual=Activity("manual","run",now,"UTC",duration=1200,distanceM=5000.0,rpe=6.0,sources=listOf(Source(Origin.MANUAL,"Formulaire",at=now)))
+            repo.put("activity",manual.id,Codec.json.encodeToString(manual),now)
+            val imported=manual.copy(id="external",distanceM=5100.0,rpe=null,sources=listOf(Source(Origin.IMPORTED,"TCX",at=now)))
+            val raw=RawActivityObservation("tcx:fixture:0",imported,receivedAt=now)
+            assertEquals(1,repo.importActivityFile(listOf(raw)))
+            assertEquals(0,repo.importActivityFile(listOf(raw)))
+            val snapshot=Snapshot(repo.visible.first(),true)
+            assertEquals(1,snapshot.activities.size)
+            assertEquals(5000.0,snapshot.activities.single().distanceM!!,0.0)
+            assertEquals(6.0,snapshot.activities.single().rpe!!,0.0)
+            assertEquals(1,snapshot.rawActivities.size)
+        } finally {db.close()}
+    }
 }
