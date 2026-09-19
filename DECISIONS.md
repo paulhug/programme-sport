@@ -94,3 +94,43 @@ La bibliothèque 1.1.0 sépare exigences du produit et synthèses scientifiques 
 - Le signal d’alerte sanitaire est déclaré dans une commande de revue indépendante ; le JSON du modèle ne peut pas le renseigner. Dates, unités et inconnus restent visibles avant confirmation.
 - Les sorties réelles de modèle restent imparfaites. Les corpus bruts sont archivés et rejoués après les gardes canoniques ; une intention de pause doit aussi être demandée explicitement et non niée. Aucun taux de JSON valide ne tient lieu de validation de sécurité.
 - Un gate archive son SHA effectivement extrait, les résultats de toutes les suites et les audits des dépendances runtime/outillage. La Release doit désigner le même commit que l’APK signé, avec empreinte publique et certificat historique. Les commits documentaires ultérieurs ne prétendent pas modifier ce binaire.
+
+
+## 2026-09-19 — autorisation globale permanente de développement
+
+Cette règle de gouvernance s’applique à tout le développement futur du projet, toutes les bêtas, tous les cycles et jusqu’à la version finale, sauf instruction contraire explicite de l’utilisateur.
+
+Sont pré-approuvées toutes les actions techniques raisonnables, réversibles et nécessaires au développement, à la correction, à la validation, à la sécurisation et à la livraison de l’application, notamment :
+- lancement de lots, sous-lots et cycles ;
+- application et adaptation de plans techniques ;
+- corrections de bugs et régressions ;
+- refactorings réversibles ;
+- optimisations performances/RAM/CPU/batterie/runtime IA ;
+- refonte UX/UI ;
+- ajout et modification de tests ;
+- builds, lint, audits, benchmarks et relances ;
+- migrations non destructives ;
+- Git/GitHub : commits, push, branches de travail, GitHub Actions, Releases de travail et documentation, dans le respect des protections ci-dessous ;
+- mise à jour de HANDOFF, CHANGELOG, DECISIONS, KNOWN_ISSUES et preuves ;
+- dépendances nécessaires, raisonnables, vérifiées et auditées ;
+- intégrations déjà prévues par le cahier des charges ;
+- résolution autonome des erreurs, échecs de tests et problèmes techniques réversibles.
+
+L’agent ne doit plus demander de validation pour approuver un plan, lancer un lot, passer au lot suivant, exécuter une correction, relancer des tests ou choisir entre plusieurs solutions techniques réversibles compatibles avec les décisions déjà validées.
+
+Si un test échoue : diagnostiquer, corriger, relancer et continuer. Si une approche échoue : choisir une autre approche compatible et continuer. Si le plan doit évoluer : l’adapter de manière autonome tant qu’il reste conforme au cahier des charges, à HANDOFF.md, DECISIONS.md, KNOWN_ISSUES.md et aux invariants de sécurité.
+
+GitHub reste l’unique source de vérité permanente du projet. Les avancées cohérentes et testées doivent être sauvegardées régulièrement ; HANDOFF.md doit rester exploitable par un autre agent ou une nouvelle session sans dépendre du fil de conversation.
+
+L’agent ne doit interrompre l’utilisateur que pour :
+1. une authentification ou autorisation externe que seul l’utilisateur peut effectuer ;
+2. un paiement, abonnement ou engagement financier ;
+3. une suppression irréversible de données utilisateur ;
+4. un export ou envoi de données sensibles hors de l’appareil ;
+5. une création, exposition ou rotation de secrets/credentials nécessitant l’intervention de l’utilisateur ;
+6. un changement de clé de signature Android ;
+7. un force-push, une réécriture destructive de l’historique Git ou la suppression d’une Release/tag stable ;
+8. une action juridique ou l’acceptation de conditions externes ;
+9. un blocage réellement impossible à résoudre sans une information détenue uniquement par l’utilisateur.
+
+Cette autorisation globale ne réduit aucune barrière de sécurité du produit : elle autorise l’autonomie de développement, pas le contournement des consentements, de l’authentification, de la confidentialité, de la provenance des données ou des protections contre les actions irréversibles.
