@@ -101,12 +101,12 @@ internal class RemoteInferenceClient(private val context: Context) {
         pending[requestId] = deferred
         val message = Message.obtain(null, InferenceProtocol.MSG_INTERPRET).apply {
             replyTo = incomingMessenger
-            data = Bundle().apply {
-                putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
-                putString(InferenceProtocol.KEY_SYSTEM, system)
-                putString(InferenceProtocol.KEY_REQUEST, request)
-            }
         }
+        message.setData(Bundle().apply {
+            putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
+            putString(InferenceProtocol.KEY_SYSTEM, system)
+            putString(InferenceProtocol.KEY_REQUEST, request)
+        })
         try {
             messenger.send(message)
         } catch (e: RemoteException) {

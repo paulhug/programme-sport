@@ -49,21 +49,21 @@ class InferenceService : Service() {
                 try {
                     val text = engine.interpret(system, request)
                     runCatching {
-                        replyTo?.send(Message.obtain(null, InferenceProtocol.MSG_RESULT).apply {
-                            data = Bundle().apply {
-                                putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
-                                putString(InferenceProtocol.KEY_TEXT, text)
-                            }
+                        val reply = Message.obtain(null, InferenceProtocol.MSG_RESULT)
+                        reply.setData(Bundle().apply {
+                            putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
+                            putString(InferenceProtocol.KEY_TEXT, text)
                         })
+                        replyTo?.send(reply)
                     }
                 } catch (t: Throwable) {
                     runCatching {
-                        replyTo?.send(Message.obtain(null, InferenceProtocol.MSG_ERROR).apply {
-                            data = Bundle().apply {
-                                putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
-                                putString(InferenceProtocol.KEY_ERROR, t.message ?: t.javaClass.simpleName)
-                            }
+                        val reply = Message.obtain(null, InferenceProtocol.MSG_ERROR)
+                        reply.setData(Bundle().apply {
+                            putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
+                            putString(InferenceProtocol.KEY_ERROR, t.message ?: t.javaClass.simpleName)
                         })
+                        replyTo?.send(reply)
                     }
                 }
             }
