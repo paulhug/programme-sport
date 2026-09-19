@@ -352,7 +352,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         }
     Scaffold(
         topBar = {
-            FlowRow(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Programme Sport", Modifier.padding(vertical=14.dp), style = MaterialTheme.typography.titleSmall)
                 Row {
                     TextButton({ selectFeature("sync") }) { Text("Synchro") }

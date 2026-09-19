@@ -33,7 +33,8 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
             val deterministic = AssistantIntake.parse(text, now, zone, state.goals)
             val fallbackNotice = "Compréhension déterministe utilisée (modèle local indisponible ou différé)."
             AssistantInterpretation(
-                deterministic.copy(notices = deterministic.notices + fallbackNotice),
+                proposal = deterministic.copy(issues = deterministic.issues + fallbackNotice),
+                explanation = fallbackNotice,
                 model = "${backend.modelId}-fallback"
             )
         }

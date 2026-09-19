@@ -5,7 +5,7 @@ on:
       source_ref:
         description: Branche ou commit à valider
         required: true
-        default: lot/coach-multi-objectifs-periodisation
+        default: cycle/mega-beta-90
   push:
     branches:
       - 'lot/**'

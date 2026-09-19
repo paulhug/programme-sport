@@ -105,10 +105,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    override fun onCleared() {
-        super.onCleared()
-        localAssistant.releaseEngine()
-    }
 
     internal val cloudBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app))
     private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
@@ -321,6 +317,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cancelBackupExport()
         pendingRouteExport = null
         closeShuttleAudio()
+        localAssistant.releaseEngine()
         super.onCleared()
     }
 

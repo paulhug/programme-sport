@@ -122,7 +122,7 @@ fun SyncHubScreen(
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("Health Connect (Montres & Capteurs)", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                        Text(if (healthState.available) "Disponible" else "Non détecté", style = MaterialTheme.typography.labelSmall)
+                        Text(if (healthState.access?.availability == HealthAvailability.AVAILABLE) "Disponible" else "Non détecté", style = MaterialTheme.typography.labelSmall)
                     }
                     Text(
                         "Activités, fréquence cardiaque, pas et sommeil importés directement depuis le système Android.",
@@ -183,9 +183,12 @@ fun SyncHubScreen(
 
         // Data Provenance Breakdown
         Panel("Traçabilité et intégrité des données") {
-            val manualCount = state.activities.count { it.source.origin == Origin.MANUAL } + state.observations.count { it.source.origin == Origin.MANUAL }
-            val healthCount = state.activities.count { it.source.origin == Origin.HEALTH_CONNECT } + state.observations.count { it.source.origin == Origin.HEALTH_CONNECT }
-            val importCount = state.activities.count { it.source.origin == Origin.IMPORT } + state.observations.count { it.source.origin == Origin.IMPORT }
+            val manualCount = state.activities.count { it.sources.any { s -> s.origin == Origin.MANUAL } } +
+                state.observations.count { it.source.origin == Origin.MANUAL }
+            val healthCount = state.activities.count { it.sources.any { s -> s.name.contains("health", ignoreCase = true) } } +
+                state.observations.count { it.source.name.contains("health", ignoreCase = true) }
+            val importCount = state.activities.count { it.sources.any { s -> s.origin == Origin.IMPORTED } } +
+                state.observations.count { it.source.origin == Origin.IMPORTED }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Origine Health Connect :", style = MaterialTheme.typography.bodySmall)
