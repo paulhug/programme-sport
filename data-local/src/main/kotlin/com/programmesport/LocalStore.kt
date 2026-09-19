@@ -94,6 +94,9 @@ data class HealthCheckpointRow(
 
 @Dao
 interface EventDao {
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND json_extract(j.payload, '$.conversation')=:conversation ORDER BY j.at DESC,j.id LIMIT :limit")
+    suspend fun conversationPage(conversation: String, limit: Int): List<EventRow>
+
     @Query("SELECT j.* FROM journal_search s JOIN journal j ON j.rowid=s.rowid JOIN heads h ON h.event=j.id WHERE journal_search MATCH :query AND j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
     suspend fun searchMemory(query: String, kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int): List<EventRow>
 
@@ -593,6 +596,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** One committed snapshot, independent of when the UI receives Room's invalidation. */
+    suspend fun conversation(conversation: String, limit: Int = 30): List<AssistantTurn> = mutex.withLock {
+        require(conversation.length in 1..200 && limit in 1..100)
+        dao.conversationPage(conversation,limit).map { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.reversed()
+    }
+
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
 
     suspend fun healthSnapshot(): HealthJournalSnapshot = mutex.withLock {

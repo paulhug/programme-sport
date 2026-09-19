@@ -12,6 +12,10 @@ Preuves : gate 28 (`35417100337`) n’avait plus qu’une erreur de déclaration
 
 Le backend reste un candidat interchangeable. Import de poids exclusivement après vérification taille/SHA-256 dans le stockage privé exclu des sauvegardes. La gateway cloud actuelle est une base mémoire volatile : **ne pas activer de dépenses cloud** avant journal de budget persistant et authentification séparée.
 
+Suite du cycle : import TCX avec prévisualisation et rapprochement idempotent, téléchargement reprenable des poids avec taille/SHA-256, Knowledge Pack documentaire embarqué et stockage signé/rollback testé (canal distant non configuré), protection optimiste des objectifs composés. Protection système indépendante pour export/effacement/restauration en cours de validation ; action différée jusqu’au retour au premier plan, preuve limitée dans le temps. Conversation isolée par identifiant et reçu actualisé après confirmation canonique.
+
+Benchmark v2 complet : quatre sorties brutes archivées dans `docs/evidence/assistant-benchmark/`. Gemma E4B reste candidat préféré ; Qwen int4/int8 et E2B ne sont pas retenus sur ce contrat. Ceci ne valide ni téléphone ni qualité exhaustive. Gate 31 : un parcours UI intermittent a échoué, corrigé avec activation sémantique du bouton ; aucune assertion supprimée. Gates 32/33 continuent ; ne pas considérer ces commits comme une livraison.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

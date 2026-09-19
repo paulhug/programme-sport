@@ -7,6 +7,14 @@ import org.junit.Test
 class AssistantIntakeTest {
     private val now=1_800_000_000_000L
 
+    @Test fun `negated or conditional pain is not a new pain declaration`() {
+        for(text in listOf("Je n’ai pas mal à l’épaule", "Plus de douleur à la hanche", "Si j’ai mal au genou", "Sans douleur au poignet")) {
+            assertTrue(AssistantIntake.parse(text,now,ZoneId.of("UTC")).intents.none {it is AssistantIntent.PainReport})
+        }
+        val proposal=AssistantIntake.parse("Pas mal au genou mais douleur à l’épaule gauche",now,ZoneId.of("UTC"))
+        assertEquals(1,proposal.intents.filterIsInstance<AssistantIntent.PainReport>().size)
+    }
+
     @Test fun `completed activity rejects invalid effort before writing`() {
         val p=AssistantIntake.parse("J’ai couru 5 km RPE 99",now,ZoneId.of("UTC"))
         assertTrue(p.issues.any {it.contains("RPE")})

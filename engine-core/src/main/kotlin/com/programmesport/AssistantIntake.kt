@@ -59,7 +59,12 @@ object AssistantIntake {
             val value = m.groupValues[1].replace(',', '.').toDouble()
             if (value > 0) intents += AssistantIntent.Measurement("body_fat", value, m.groupValues[2])
         }
-        pain.find(text)?.let { m ->
+        pain.findAll(text).forEach { m ->
+            val clause=text.substring(0,m.range.first).substringAfterLast('.').substringAfterLast(';')
+                .substringAfterLast(',').substringAfterLast(" mais ")
+            val words=MemoryQuery.tokens(clause)
+            // The fallback does not infer resolution, hypothetical pain or quoted history.
+            if(words.any {it in setOf("pas","plus","sans","aucune","jamais","si","ancienne","ancien","historique")}) return@forEach
             val intensity=painIntensity.find(text)?.groupValues?.get(1)?.toIntOrNull()
             intents += AssistantIntent.PainReport(m.groupValues[1].lowercase(), m.groupValues[2].ifBlank { "unknown" }.lowercase(), intensity)
         }

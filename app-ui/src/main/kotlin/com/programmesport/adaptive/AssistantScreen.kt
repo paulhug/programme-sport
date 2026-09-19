@@ -16,6 +16,8 @@ import com.programmesport.*
 fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(AssistantNavigation)->Unit = {}) {
     val scope = rememberCoroutineScope()
     val conversation = rememberSaveable { UUID.randomUUID().toString() }
+    var history by remember { mutableStateOf<List<AssistantTurn>>(emptyList()) }
+    LaunchedEffect(conversation) { history=vm.repo.conversation(conversation) }
     var reply by remember { mutableStateOf<AssistantReply?>(null) }
     var analysing by remember { mutableStateOf(false) }
     val downloaded by vm.localAssistant.downloadBytes.collectAsState()
@@ -41,6 +43,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                     analysing = true
                     try {
                         reply = interpretAssistant(vm.repo,state,vm.pack,if(installed) vm.localAssistant else null,text,conversation)
+                        history=vm.repo.conversation(conversation)
                         proposal = reply!!.interpretation.proposal.takeIf { it.intents.isNotEmpty() || it.issues.isNotEmpty() }
                     } catch(e: kotlinx.coroutines.CancellationException) { throw e }
                     catch(_: Exception) { vm.message.value = "Analyse indisponible : votre texte est conservé." }
@@ -77,6 +80,12 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                     Text(memoryLabel(entry),style=MaterialTheme.typography.bodyMedium)
                     Empty("${date(entry.at)} · source : journal local · référence ${entry.entity.take(12)}")
                 }
+            }
+        }
+        if(history.isNotEmpty()) Panel("Conversation conservée") {
+            history.takeLast(12).forEach { turn ->
+                Text(turn.userText,style=MaterialTheme.typography.bodyMedium)
+                Empty("${date(turn.at)} · ${turn.answer}")
             }
         }
         Panel("Compréhension locale") {
@@ -134,7 +143,16 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
         }
     }
     proposal?.let {p -> AssistantReviewDialog(p,{proposal=null}) {
-        vm.confirmAssistant(p) {text="";proposal=null}
+        vm.confirmAssistant(p) {
+            text="";proposal=null
+            val confirmedReply=reply
+            if(confirmedReply!=null) scope.launch {
+                reply=confirmedReply.copy(receipt="Déclarations confirmées et enregistrées dans le journal local.")
+                try { reply=completeAssistantReply(vm.repo,vm.pack,confirmedReply);history=vm.repo.conversation(conversation) }
+                catch(e:kotlinx.coroutines.CancellationException) {throw e}
+                catch(_:Exception) {vm.message.value="Déclarations enregistrées. Le résumé n’a pas pu être actualisé."}
+            }
+        }
     }}
 }
 

@@ -139,3 +139,10 @@ Les bilans historiques et les corrections cumulatives sont dans `docs/releases`,
 - Pack documentaire hors ligne, métadonnées de sources, recherche, vérification de mises à jour signées et retour à la version précédente ; aucun canal distant configuré.
 
 Aucune petite bêta publiée. Ces éléments restent soumis au gate du cycle et ne constituent pas à eux seuls la cible ~90 %.
+
+### Cycle long — sécurité des actions et continuité conversationnelle
+
+- Confirmation Android indépendante pour les exports et remplacements de journal ; preuve éphémère, callback unique et retour au premier plan obligatoire.
+- Recherche des échanges par conversation, sans perdre une discussion après de nombreux échanges ailleurs ; reçu de confirmation et analyse recalculée depuis le journal.
+- Mode de secours : négations et conditions de douleur ne créent pas un signalement positif.
+- Quatre benchmarks CPU v2 archivés ; aucune performance téléphone déduite, aucune petite bêta publiée.

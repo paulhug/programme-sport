@@ -240,6 +240,25 @@ fun Empty(text: String) {
 
 @Composable
 fun SportApp(vm: AppModel, state: Snapshot) {
+    val authenticationContext = androidx.compose.ui.platform.LocalContext.current
+    val authenticationActivity = remember(authenticationContext) {
+        generateSequence(authenticationContext) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()
+    }
+    val protectedAction = remember(authenticationActivity) { ProtectedActionAuthentication(authenticationActivity) {vm.message.value=it;vm.cancelBackupExport()} }
+    val protectedLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(protectedAction, protectedLifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when(event) {
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> protectedAction.visible()
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> protectedAction.hidden()
+                else -> Unit
+            }
+        }
+        protectedLifecycle.addObserver(observer)
+        if(protectedLifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) protectedAction.visible()
+        onDispose { protectedLifecycle.removeObserver(observer);protectedAction.cancel() }
+    }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var modal by rememberSaveable { mutableStateOf<String?>(null) }
     var chosenPlanJson by rememberSaveable { mutableStateOf<String?>(null) }
@@ -334,11 +353,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument("application/octet-stream")
         ) {
-            vm.exportBackup(it)
+            if(it==null) vm.cancelBackupExport()
+            else protectedAction.request("Exporter la sauvegarde chiffrée") { vm.exportBackup(it) }
         }
     val csvExport =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) {
-            it?.let(vm::exportCsv)
+            it?.let {uri -> protectedAction.request("Exporter les données personnelles en CSV") {vm.exportCsv(uri)} }
         }
     val import =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
@@ -690,8 +710,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 "Effacer",
                 { modal = null },
             ) {
-                vm.reset()
-                modal = null
+                protectedAction.request("Effacer le journal local et ses révisions") {vm.reset();modal=null}
             }
     }
     prepared?.let { b ->
@@ -701,7 +720,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             "Remplacer le journal",
             { vm.prepared.value = null },
         ) {
-            vm.restore()
+            protectedAction.request("Remplacer le journal par la sauvegarde vérifiée") {vm.restore()}
         }
     }
 }

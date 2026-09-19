@@ -15,6 +15,19 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[36], application=TestSportApplication::class)
 class AssistantSessionTest {
+    @Test fun `conversation retrieval remains isolated beyond the latest global turns`() = runBlocking {
+        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
+        try {
+            val repo=Repository(db)
+            for(i in 0..35) {
+                val turn=AssistantTurn("turn-$i",if(i<4) "original" else "other",1000L+i,"Question $i","Réponse $i","fixture")
+                repo.put("assistant_turn",turn.id,Codec.json.encodeToString(AssistantTurn.serializer(),turn),turn.at)
+            }
+            assertEquals(listOf("turn-2","turn-3"),repo.conversation("original",2).map {it.id})
+            assertEquals(30,repo.conversation("other").size)
+        } finally {db.close()}
+    }
+
     @Test fun `model claiming a write does not create it and conversation uses a trusted receipt`() = runBlocking {
         val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
         try {

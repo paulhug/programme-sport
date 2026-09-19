@@ -10,7 +10,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
 internal data class AssistantReply(val interpretation: AssistantInterpretation, val evidence: List<Entry>,
-    val analysis: CoachTrajectory?, val receipt: String, val knowledge: List<KnowledgeHit>)
+    val analysis: CoachTrajectory?, val receipt: String, val knowledge: List<KnowledgeHit>, val turn: AssistantTurn)
 
 /** All side effects stay in trusted application code. Model prose is never an execution receipt. */
 internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack: Pack,
@@ -18,9 +18,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     require(text.isNotBlank() && text.length <= 4000)
     val now = System.currentTimeMillis()
     val zone = ZoneId.systemDefault()
-    val recent = repo.retrieveMemory(MemoryQuery(kinds=setOf("assistant_turn"),limit=20))
-        .mapNotNull { runCatching { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.getOrNull() }
-        .filter { it.conversation == conversation }.sortedBy { it.at }.takeLast(4)
+    val recent = repo.conversation(conversation,4)
     val initialEvidence = repo.retrieveMemory(MemoryQuery.fromNaturalText(text.take(1000),zone))
     val interpretation = if (backend == null) {
         AssistantInterpretation(AssistantIntake.parse(text,now,zone,state.goals))
@@ -48,7 +46,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     }
     val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,receipt,interpretation.model,evidence.map {it.id})
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
-    return AssistantReply(interpretation,evidence,analysis,receipt,knowledge)
+    return AssistantReply(interpretation,evidence,analysis,receipt,knowledge,turn)
 }
 
 internal fun memoryLabel(entry: Entry): String = runCatching {
@@ -60,3 +58,18 @@ internal fun memoryLabel(entry: Entry): String = runCatching {
         else -> "${entry.kind} · donnée du journal"
     }
 }.getOrDefault("Donnée historique")
+
+/** Called only after the canonical transaction succeeded, never on a model's assertion. */
+internal suspend fun completeAssistantReply(repo: Repository, pack: Pack, reply: AssistantReply): AssistantReply {
+    val now=System.currentTimeMillis()
+    val analysis=if(reply.interpretation.analyses.isNotEmpty()) {
+        val current=Snapshot(repo.current(),true)
+        withContext(Dispatchers.Default) {Coach.build(pack,current.input(pack),current.tests,now)}
+    } else null
+    val receipt="Déclarations confirmées et enregistrées dans le journal local."+
+        if(analysis!=null) " Analyse recalculée avec ces déclarations." else ""
+    val turn=reply.turn.copy(answer=receipt)
+    repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
+    return reply.copy(receipt=receipt,analysis=analysis,turn=turn,
+        interpretation=reply.interpretation.copy(proposal=reply.interpretation.proposal.copy(intents=emptyList())))
+}
