@@ -15,7 +15,7 @@ import com.programmesport.*
 @Composable
 fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(AssistantNavigation)->Unit = {}) {
     val scope = rememberCoroutineScope()
-    val conversation = rememberSaveable { UUID.randomUUID().toString() }
+    val conversation by vm.assistantConversation.collectAsState()
     var history by remember { mutableStateOf<List<AssistantTurn>>(emptyList()) }
     LaunchedEffect(conversation) { history=vm.repo.conversation(conversation) }
     var reply by remember { mutableStateOf<AssistantReply?>(null) }
@@ -36,6 +36,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
     var proposal by remember {mutableStateOf<AssistantProposal?>(null)}
     Page("Assistant sportif","Une voie d’entrée vers les mêmes données canoniques ; aucune activité prévue n’est comptée comme réalisée.") {
         Secondary("Retour",dismiss)
+        Secondary("Nouvelle conversation") {if(!analysing) {vm.newAssistantConversation();reply=null;proposal=null;text=""}}
         Panel("Discussion et déclaration") {
             Field("Que souhaitez-vous signaler ?",text,{text=it},"Mesure, douleur, activité réalisée ou prévue…")
             WideButton("Analyser avant d’enregistrer") {
@@ -103,6 +104,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             if(!installed && !analysing) Secondary("Installer un fichier de modèle vérifié") { importModel.launch(arrayOf("application/octet-stream","*/*")) }
             if(!installed) Empty("Gemma 4 E4B · 3,66 Go · fichier .litertlm du catalogue. Empreinte vérifiée avant installation. Aucun échange de données personnelles.")
         }
+        CloudBudgetPanel(vm)
         Panel("Repères") {
             Empty("Import automatique · formulaire manuel · mode séance · Assistant : quatre entrées, un seul journal.")
             Empty("L’analyse de base fonctionne hors ligne. Les informations ambiguës restent à confirmer ou à préciser.")
@@ -143,14 +145,16 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
         }
     }
     proposal?.let {p -> AssistantReviewDialog(p,{proposal=null}) {
-        vm.confirmAssistant(p) {
+        vm.confirmAssistant(p,reply?.turn?.id) {
             text="";proposal=null
             val confirmedReply=reply
             if(confirmedReply!=null) scope.launch {
+                analysing=true
                 reply=confirmedReply.copy(receipt="Déclarations confirmées et enregistrées dans le journal local.")
                 try { reply=completeAssistantReply(vm.repo,vm.pack,confirmedReply);history=vm.repo.conversation(conversation) }
                 catch(e:kotlinx.coroutines.CancellationException) {throw e}
                 catch(_:Exception) {vm.message.value="Déclarations enregistrées. Le résumé n’a pas pu être actualisé."}
+                finally {analysing=false}
             }
         }
     }}
@@ -184,4 +188,39 @@ private fun intentLabel(intent:AssistantIntent):String=when(intent) {
     is AssistantIntent.GoalUpdate -> "Modifier l’objectif « ${intent.query} »"+
         (intent.status?.let {" · ${goalLabel(it)}"} ?: "")+
         (intent.priority?.let {" · priorité ${ProgrammingPriority.from(it).label}"} ?: "")
+}
+
+@Composable
+private fun CloudBudgetPanel(vm:AppModel) {
+    val scope=rememberCoroutineScope()
+    var budget by remember {mutableStateOf<CloudBudgetState?>(null)}
+    var unavailable by remember {mutableStateOf(false)}
+    var custom by rememberSaveable {mutableStateOf("")}
+    LaunchedEffect(vm) {
+        try {budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.snapshot()}}
+        catch(_:Exception) {unavailable=true}
+    }
+    Panel("Cloud IA facultatif") {
+        Empty("Désactivé. La synchronisation santé n’active jamais le cloud IA. Aucun fournisseur payant n’est configuré.")
+        if(unavailable) Empty("Le registre de budget ne peut pas être lu : tout accès payant reste bloqué.")
+        budget?.let { state ->
+            Empty("Plafond mensuel : ${number(state.ceilingMicros/1_000_000.0)} € · consommé : ${number(state.spentMicros/1_000_000.0)} €")
+            if(state.reservations.isNotEmpty()) Empty("${state.reservations.size} requête(s) sans coût final confirmé : leur plafond reste réservé.")
+            fun change(micros:Long) {scope.launch {
+                try {
+                    budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.setCeiling(micros);vm.cloudBudget.snapshot()}
+                } catch(_:Exception) {unavailable=true;budget=null}
+            }}
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                listOf(0L,5L,10L).forEach { euros -> OutlinedButton({change(euros*1_000_000)}) {Text("$euros €")} }
+            Field("Plafond personnalisé en euros",custom,{custom=it})
+            Secondary("Enregistrer le plafond") {
+                val amount=custom.replace(',','.').toBigDecimalOrNull()
+                val micros=runCatching {amount?.multiply(java.math.BigDecimal(1_000_000))?.longValueExact()}.getOrNull()
+                if(micros!=null && micros in 0..10_000_000_000L) change(micros)
+                else vm.message.value="Indiquez un plafond valide de 0 à 10 000 €."
+            }
+            Empty("Ce réglage n’active aucun envoi. Une future requête payante devra afficher son coût maximal et ses données, puis obtenir une autorisation distincte.")
+        }
+    }
 }

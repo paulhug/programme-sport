@@ -14,8 +14,14 @@ internal class ProtectedActionAuthentication(private val activity: Activity?, pr
     private var generation=0L
     private var visible=false
     private var proofAt: Long?=null
+    private var pending: Triple<String,Long,()->Unit>?=null
     fun visible() {
         visible=true
+        pending?.let { queued ->
+            pending=null
+            if(SystemClock.elapsedRealtime()-queued.second in 0..5000) request(queued.first,queued.third)
+            else failure("Confirmation expirée. Relancez l’action.")
+        }
         proofAt?.let {
             if(SystemClock.elapsedRealtime()-it in 0..5000) finish()
             else { cancel();failure("Confirmation expirée. Relancez l’action.") }
@@ -31,9 +37,10 @@ internal class ProtectedActionAuthentication(private val activity: Activity?, pr
     private var action: (() -> Unit)?=null
     fun request(label: String, confirmed: () -> Unit) {
         cancel()
-        if(activity==null || !visible || activity.isFinishing || activity.isDestroyed) {
+        if(activity==null || activity.isFinishing || activity.isDestroyed) {
             failure("Revenez dans l’application pour confirmer cette action.");return
         }
+        if(!visible) {pending=Triple(label,SystemClock.elapsedRealtime(),confirmed);return}
         if(!activity.getSystemService(KeyguardManager::class.java).isDeviceSecure) {
             failure("Configurez un verrouillage système Android pour autoriser cette action sensible.")
             return
@@ -63,5 +70,5 @@ internal class ProtectedActionAuthentication(private val activity: Activity?, pr
             cancel();failure("Action non effectuée : vérification système indisponible.")
         }
     }
-    fun cancel() {generation++;action=null;proofAt=null;cancellation?.cancel();cancellation=null}
+    fun cancel() {generation++;action=null;proofAt=null;pending=null;cancellation?.cancel();cancellation=null}
 }

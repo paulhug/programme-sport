@@ -94,6 +94,16 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     internal val localAssistant = LocalAssistantRuntime(app)
+    internal val cloudBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app))
+    private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
+    internal val assistantConversation=MutableStateFlow(conversationPreferences.getString("current",null) ?: java.util.UUID.randomUUID().toString().also {
+        conversationPreferences.edit().putString("current",it).apply()
+    })
+    internal fun newAssistantConversation() {
+        val id=java.util.UUID.randomUUID().toString()
+        conversationPreferences.edit().putString("current",id).apply()
+        assistantConversation.value=id
+    }
     private val assistantGateway = AssistantGateway()
     val routeController = RouteController(viewModelScope, app.cacheDir)
     val pack = ContentPack.load()
@@ -159,12 +169,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
-    fun confirmAssistant(proposal: AssistantProposal, done: () -> Unit = {}) = run {
+    fun confirmAssistant(proposal: AssistantProposal, turnId: String? = null, done: () -> Unit = {}) = run {
         val request = GatewayRequest(AssistantOperation.WRITE_LOCAL,
             AssistantGateway.digest(proposal.toString().toByteArray()), DataSensitivity.HEALTH)
         val permit = assistantGateway.approveReviewed(request, false)
         check(assistantGateway.consume(request, permit)) { "Confirmation expirée : relisez la proposition." }
-        val count=repo.confirmAssistant(proposal,pack)
+        val count=repo.confirmAssistant(proposal,pack,turnId=turnId)
         message.value="$count information(s) enregistrée(s) dans les données principales"
         done()
     }

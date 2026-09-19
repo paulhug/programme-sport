@@ -42,4 +42,4 @@ data class MemoryQuery(
 @Serializable
 data class AssistantTurn(val id: String, val conversation: String, val at: Long,
     val userText: String, val answer: String, val model: String,
-    val evidenceIds: List<String> = emptyList())
+    val evidenceIds: List<String> = emptyList(), val confirmed: Boolean = false)

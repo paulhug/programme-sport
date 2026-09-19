@@ -392,11 +392,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** One confirmed conversational proposal writes canonical models, never a chatbot database. */
-    suspend fun confirmAssistant(proposal: AssistantProposal, pack: Pack, zone: ZoneId = ZoneId.systemDefault()): Int = mutex.withLock {
+    suspend fun confirmAssistant(proposal: AssistantProposal, pack: Pack, zone: ZoneId = ZoneId.systemDefault(), turnId: String? = null): Int = mutex.withLock {
         require(proposal.intents.isNotEmpty())
         val now=clock.millis()
         var written=0
         db.withTransaction {
+            val turn=turnId?.let { id ->
+                val row=requireNotNull(dao.head("assistant_turn:$id")) {"Conversation introuvable."}
+                require(!row.deleted)
+                Codec.json.decodeFromString<AssistantTurn>(row.payload).also {
+                    require(!it.confirmed && it.userText==proposal.original) {"Cette proposition a déjà été confirmée ou a changé."}
+                }
+            }
             val goals=dao.current().asSequence().filter {it.kind=="goal"}.map {Codec.json.decodeFromString<Goal>(it.payload)}.toList()
             val boundActivityIds = proposal.intents.filterIsInstance<AssistantIntent.CompletedActivity>().mapNotNull { it.canonicalId }.toSet()
             proposal.intents.filterIsInstance<AssistantIntent.CompletedActivity>().mapNotNull {it.canonicalId}.forEach { id ->
@@ -431,6 +438,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     }
                 }
                 written++
+            }
+            turn?.let {
+                val updated=it.copy(confirmed=true,answer="Déclarations confirmées et enregistrées dans le journal local.")
+                append("assistant_turn",updated.id,Codec.json.encodeToString(updated),updated.at,source="assistant",sourceId=updated.id)
             }
         }
         written

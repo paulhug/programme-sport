@@ -146,3 +146,6 @@ Aucune petite bêta publiée. Ces éléments restent soumis au gate du cycle et 
 - Recherche des échanges par conversation, sans perdre une discussion après de nombreux échanges ailleurs ; reçu de confirmation et analyse recalculée depuis le journal.
 - Mode de secours : négations et conditions de douleur ne créent pas un signalement positif.
 - Quatre benchmarks CPU v2 archivés ; aucune performance téléphone déduite, aucune petite bêta publiée.
+
+- Registre cloud privé chiffré et atomique : plafond nul par défaut, réservations maximales durables, coût inconnu conservé à travers redémarrages et changement de mois, corruption bloquante. Réglages 0/5/10/personnalisé disponibles, sans fournisseur ni émission cloud.
+- Conversation courante retrouvée après fermeture de l’écran ; nouveau fil explicite, historique conservé.

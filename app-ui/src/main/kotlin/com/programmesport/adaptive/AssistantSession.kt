@@ -68,7 +68,7 @@ internal suspend fun completeAssistantReply(repo: Repository, pack: Pack, reply:
     } else null
     val receipt="Déclarations confirmées et enregistrées dans le journal local."+
         if(analysis!=null) " Analyse recalculée avec ces déclarations." else ""
-    val turn=reply.turn.copy(answer=receipt)
+    val turn=reply.turn.copy(answer=receipt,confirmed=true)
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
     return reply.copy(receipt=receipt,analysis=analysis,turn=turn,
         interpretation=reply.interpretation.copy(proposal=reply.interpretation.proposal.copy(intents=emptyList())))

@@ -15,6 +15,20 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[36], application=TestSportApplication::class)
 class AssistantSessionTest {
+    @Test fun `confirmation receipt is atomic and cannot replay the same turn`() = runBlocking {
+        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
+        try {
+            val repo=Repository(db);val pack=ContentPack.load()
+            val reply=interpretAssistant(repo,Snapshot(emptyList(),true),pack,null,"J’ai mal à l’épaule","thread")
+            repo.confirmAssistant(reply.interpretation.proposal,pack,turnId=reply.turn.id)
+            assertTrue(repo.conversation("thread").single().confirmed)
+            var rejected=false
+            try {repo.confirmAssistant(reply.interpretation.proposal,pack,turnId=reply.turn.id)} catch(_:IllegalArgumentException) {rejected=true}
+            assertTrue(rejected)
+            assertEquals(1,repo.current().count {it.kind=="pain"})
+        } finally {db.close()}
+    }
+
     @Test fun `conversation retrieval remains isolated beyond the latest global turns`() = runBlocking {
         val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
         try {
