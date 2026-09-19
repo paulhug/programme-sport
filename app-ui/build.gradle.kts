@@ -7,6 +7,12 @@ tasks.withType<Test>().configureEach {
  // test clock/idling checks (observed as compose.waitUntil timing out on ordinary navigation
  // that normally settles in milliseconds), not just slow individual assertions.
  maxHeapSize = "3g"
+ // Raising the heap alone did not resolve a reproducible ComposeTimeoutException pattern
+ // (ordinary navigation never completing, confirmed by a semantics-tree dump, on a shifting
+ // subset of tests each run). Robolectric's NATIVE graphics mode loads native Skia bindings
+ // once per JVM; forcing a fresh fork periodically bounds how much native/graphics state can
+ // accumulate across ~730 test executions (366 tests x 2 SDK configs) sharing one process.
+ forkEvery = 40L
 }
 android {
  namespace="com.programmesport.adaptive"; compileSdk=37
