@@ -1,28 +1,19 @@
 # Changements
 
-### Cycle méga-bêta — programmes conversationnels et mémoire parcourable (non livré)
-- Proposition atomique de programme avec plusieurs nouveaux objectifs libres et rattachements explicitement nommés ; aucune cible inventée.
-- Mise en pause de programme avec protection contre les confirmations périmées et conservation de ses objectifs.
-- Refus des fusions ambiguës dans les déclarations Assistant et manuelles ; écriture entièrement annulée en cas de conflit.
-- Recherche historique paginée et filtres date/distance visibles ; contexte local borné sans perdre les références situées en fin de phrase.
-- SHA réellement testé archivé par le gate ; le commit déclencheur est extrait explicitement.
+## 0.32.0 — candidat du cycle long, livraison en validation
 
-### Cycle méga-bêta — bibliothèque et compatibilité Android (non livré)
-- 35 fiches documentaires consultables par thème, avec références, dates de revue, preuves et limites distinctes du moteur.
-- Pack documentaire 1.1.0, mises à jour idempotentes et retour de version explicite.
-- Projection de métadonnées compatible Android 14 sans JSON1 ; migration non destructive vers Room 18.
+- **Programmes composés** : nouveaux objectifs libres, performances et rattachements dans un même brouillon ; ordre, édition groupée, priorité/échéance communes, exceptions individuelles et validation fixe. La pause du programme suspend sa contribution à l’entraînement tout en conservant ses enfants ; la réactivation est réversible.
+- **Assistant principal local** : modèle Gemma 4 E4B interchangeable via LiteRT-LM, téléchargement reprenable/import privé vérifié, contexte court borné, neuf compétences partageant le journal, navigation par nom et propositions conversationnelles de programmes. Le mode structuré reste disponible sans poids téléchargés.
+- **Revue fiable des demandes** : plusieurs intentions, dates et valeurs inconnues visibles, questions sur références ambiguës, écritures typées et atomiques après confirmation. Déclaration manuelle de signes d’alerte indépendante du modèle ; aucune intensité ni activité réalisée inventée.
+- **Mémoire durable** : index de recherche du journal chiffré, filtres temporels et de distance, recherche d’événements anciens, pagination des résultats et reprise des conversations. Métadonnées compatibles Android 14, migrations non destructrices jusqu’à Room 18 et reconstruction à la restauration.
+- **Protection des données** : validation Android indépendante pour export/restauration/effacement/GPX ; le modèle n’obtient aucun outil réseau, suppression ou autorisation. Gardes contre les injections documentaires, identifiants devinés, écritures périmées et navigation non demandée ; rejeu des sorties de vrais modèles dans les tests.
+- **Imports multisources** : TCX prévisualisé, conservation de la provenance, réimport idempotent, fusion canonique et refus des rapprochements ambigus sans écriture partielle. Health Connect conservé comme intégration réelle disponible.
+- **Connaissances hors ligne** : 35 fiches originales par domaines, avec références, licences, versions, dates de revue et limites ; stockage de packs signés et rollback sans changement implicite des règles sportives.
+- **Lisibilité** : palette sémantique contrastée, accès Assistant, hiérarchie des formulaires, niveaux Simple/Avancé/Expert indépendants des calculs et accès progressif aux explications.
+- **Infrastructure de confidentialité cloud** : plafond et réservations chiffrés, atomiques et propres à l’appareil ; redémarrage fermé, consentement Santé séparé. Aucun fournisseur/transport payant activé.
+- **Livraison contrôlée** : SHA exact extrait par le gate, audits runtime et outillage résolu, tests moteur/connecteurs/Android/UI/migrations/gros historiques, Lint, audit du dépôt et de l’APK signé avec le certificat historique. Les preuves finales sont ajoutées après leur réussite.
 
-
-### Cycle méga-bêta — garde cloud durable et recherche datée (non livré)
-- Le registre chiffré porte désormais les réservations de la passerelle ; redémarrage fermé et consentement Santé séparé.
-- Recherche du journal par mois/date/jour relatif et vocabulaire des mesures, sans limite d’ancienneté.
-
-
-### Cycle méga-bêta — mémoire consultable et lisibilité (non livré)
-- Reprise des conversations précédentes et pagination des échanges conservés, sans suppression de l’historique.
-- Résumés spécialisés repliables selon le niveau de détail ; informations Santé conservées intégralement.
-- Barre supérieure adaptable et contrôle documentaire des contrastes du thème.
-
+Limites : performances et authentification physiques Galaxy à recetter ; Samsung direct, OAuth Strava, cloud payant, canal documentaire distant et synchronisation multi-appareils non activés. Le benchmark CPU ne constitue pas une mesure téléphone ni une garantie de compréhension exhaustive. Aucun pourcentage de conformité n’est déduit du volume de code.
 
 ## 0.31.0 — programmes d’objectifs, Assistant et activité canonique
 
@@ -152,31 +143,3 @@ Suivi Health Connect au premier plan, curseurs séparés et aperçu persistant c
 Deux points de reprise ont été enregistrés pendant ce développement. La livraison vérifiée et ses preuves sont conservées séparément du point de travail non validé.
 
 Les bilans historiques et les corrections cumulatives sont dans `docs/releases`, `docs/COUVERTURE.md` et les ADR de `docs/ARCHITECTURE.md`. Aucun ancien engagement du cahier des charges n’est annulé.
-
-## Cycle méga-bêta — développement, non livré
-
-- Composition multi-objectifs en brouillon, ordre et exceptions ; contrôle des modifications concurrentes.
-- Intensité de douleur facultative et localisation normalisée sans inventer les données absentes.
-- Mémoire historique indexée, propositions d’assistant local, références canoniques, navigation et confirmations applicatives.
-- Runtime local à poids vérifiés ; comparaisons synthétiques CPU archivées, validation téléphone non revendiquée.
-- Niveaux de détail Simple/Avancé/Expert et palette multicolore.
-- Pack documentaire hors ligne, métadonnées de sources, recherche, vérification de mises à jour signées et retour à la version précédente ; aucun canal distant configuré.
-
-Aucune petite bêta publiée. Ces éléments restent soumis au gate du cycle et ne constituent pas à eux seuls la cible ~90 %.
-
-### Cycle long — sécurité des actions et continuité conversationnelle
-
-- Confirmation Android indépendante pour les exports et remplacements de journal ; preuve éphémère, callback unique et retour au premier plan obligatoire.
-- Recherche des échanges par conversation, sans perdre une discussion après de nombreux échanges ailleurs ; reçu de confirmation et analyse recalculée depuis le journal.
-- Mode de secours : négations et conditions de douleur ne créent pas un signalement positif.
-- Quatre benchmarks CPU v2 archivés ; aucune performance téléphone déduite, aucune petite bêta publiée.
-
-- Registre cloud privé chiffré et atomique : plafond nul par défaut, réservations maximales durables, coût inconnu conservé à travers redémarrages et changement de mois, corruption bloquante. Réglages 0/5/10/personnalisé disponibles, sans fournisseur ni émission cloud.
-- Conversation courante retrouvée après fermeture de l’écran ; nouveau fil explicite, historique conservé.
-
-- Vues spécialisées de l’Assistant reliées aux calculs canoniques de récupération, progression et mobilité ; références traçables en mode Expert. Navigation directe pour une demande d’ouverture seule.
-- Objectifs libres et mesures corporelles via outils typés ; refus des unités incompatibles et des faits datés dans le futur ; protection des objectifs modifiés depuis l’aperçu.
-- Parcours de composition multi-objectifs avec restauration du brouillon et contrôle de la validation fixe sur API 34/36 ajouté.
-
-- Tableau de bord allégé : traces denses, observations brutes et discussions ne transitent plus dans son flux ; compteur brut séparé, parcours paginés par métadonnées et chargement du tracé sélectionné.
-- Export GPX soumis à la même confirmation Android indépendante que les exports du journal.
