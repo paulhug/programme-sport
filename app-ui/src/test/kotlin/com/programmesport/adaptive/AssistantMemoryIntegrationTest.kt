@@ -17,6 +17,32 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[36], application=TestSportApplication::class)
 class AssistantMemoryIntegrationTest {
+    @Test fun `conversation pages retain old turns and resume only the chosen thread`() = runBlocking {
+        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
+        try {
+            val repo=Repository(db)
+            repeat(27) {index ->
+                val turn=AssistantTurn("turn-$index","old-thread",index.toLong()+1,"Question $index","Reçu","fixture")
+                repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
+            }
+            repeat(12) {index ->
+                val turn=AssistantTurn("new-$index","thread-$index",100L+index,"Autre fil $index","Reçu","fixture")
+                repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
+            }
+            val pages=(0..2).flatMap {repo.conversation("old-thread",12,it*12)}
+            assertEquals(27,pages.size)
+            assertEquals(27,pages.map {it.id}.distinct().size)
+            assertTrue(pages.all {it.conversation=="old-thread"})
+            assertTrue(pages.any {it.id=="turn-0"})
+            assertEquals("turn-26",repo.conversation("old-thread",4).last().id)
+            val threads=repo.conversations(0,10)+repo.conversations(10,10)
+            assertEquals(13,threads.size)
+            assertEquals(13,threads.map {it.id}.distinct().size)
+            assertEquals(27,threads.single {it.id=="old-thread"}.turnCount)
+            assertEquals("thread-11",threads.first().id)
+        } finally {db.close()}
+    }
+
     @Test fun `dashboard excludes dense routes and chat while route metadata is paginated`() = runBlocking {
         val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
         try {

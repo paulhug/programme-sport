@@ -100,7 +100,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         conversationPreferences.edit().putString("current",it).apply()
     })
     internal fun newAssistantConversation() {
-        val id=java.util.UUID.randomUUID().toString()
+        openAssistantConversation(java.util.UUID.randomUUID().toString())
+    }
+    internal fun openAssistantConversation(id:String) {
+        require(id.length in 1..200)
         conversationPreferences.edit().putString("current",id).apply()
         assistantConversation.value=id
     }

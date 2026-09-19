@@ -22,6 +22,8 @@ Benchmark du contrat applicatif `35419326149` terminé et sorties archivées : J
 
 Gate 34 (`35419227494`, source `27f84edf1f7f20b099fa068ed296066243845413`) réussi : il couvre notamment TCX, téléchargement local, conversation isolée et première protection Android. Ne couvre pas les commits suivants de budget durable, compétences spécialisées et projection paginée. Le tableau de bord exclut désormais les payloads de traces, observations brutes et discussions ; les parcours sont listés par métadonnées paginées et chargés à l’ouverture. Le moteur lit encore l’historique canonique nécessaire : ne pas prétendre que toute la projection multi-années est bornée. GPX rejoint les exports soumis à confirmation Android indépendante.
 
+Conversations : sélecteur des anciens fils et pages de douze échanges, sans plafond de conservation ; reprendre un fil rétablit uniquement son contexte. Test d’intégration de pagination/isolement ajouté. Présentation : résumé des spécialistes selon le niveau choisi (Santé toujours intégrale), options cloud repliées, barre supérieure adaptable. Quinze paires de couleurs opaques du thème contrôlées dans `docs/evidence/ui-contrast.json` ; ce contrôle ne couvre pas les transparences ni les essais de grandes polices sur téléphone. Gate 38 sur `ac0b65560b6d46f35ff7ae76655837cc1f2e33dc` couvre les correctifs de compilation précédents, exécution encore en cours lors de cette mise à jour.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

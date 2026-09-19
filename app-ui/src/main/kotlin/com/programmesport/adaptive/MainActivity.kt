@@ -348,8 +348,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         }
     Scaffold(
         topBar = {
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Programme Sport", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            FlowRow(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Programme Sport", Modifier.padding(vertical=14.dp), style = MaterialTheme.typography.titleSmall)
                 TextButton({ selectFeature("assistant") }) { Text("Assistant") }
                 TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
             }

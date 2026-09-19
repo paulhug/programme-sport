@@ -93,6 +93,8 @@ data class HealthCheckpointRow(
     val encrypted: String?,
 )
 
+data class ConversationSummary(val id:String,val updatedAt:Long,val turnCount:Int,val excerpt:String)
+
 data class RouteSummary(val id:String,val name:String,val distanceM:Double,val computedAt:Long)
 
 @Dao
@@ -106,8 +108,11 @@ interface EventDao {
     @Query("SELECT j.entity AS id, json_extract(j.payload, '$.name') AS name, json_extract(j.payload, '$.distanceM') AS distanceM, json_extract(j.payload, '$.computedAt') AS computedAt FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='route' ORDER BY j.at DESC,j.entity LIMIT :limit OFFSET :offset")
     fun observeRouteSummaries(limit:Int,offset:Int): Flow<List<RouteSummary>>
 
-    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND json_extract(j.payload, '$.conversation')=:conversation ORDER BY j.at DESC,j.id LIMIT :limit")
-    suspend fun conversationPage(conversation: String, limit: Int): List<EventRow>
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND json_extract(j.payload, '$.conversation')=:conversation ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
+    suspend fun conversationPage(conversation: String, limit: Int, offset: Int): List<EventRow>
+
+    @Query("SELECT json_extract(j.payload, '$.conversation') AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, SUBSTR(MIN(json_extract(j.payload, '$.userText')),1,120) AS excerpt FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' GROUP BY json_extract(j.payload, '$.conversation') ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
+    suspend fun conversationSummaries(limit:Int,offset:Int): List<ConversationSummary>
 
     @Query("SELECT j.* FROM journal_search s JOIN journal j ON j.rowid=s.rowid JOIN heads h ON h.event=j.id WHERE journal_search MATCH :query AND j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
     suspend fun searchMemory(query: String, kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int): List<EventRow>
@@ -628,9 +633,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** One committed snapshot, independent of when the UI receives Room's invalidation. */
-    suspend fun conversation(conversation: String, limit: Int = 30): List<AssistantTurn> = mutex.withLock {
-        require(conversation.length in 1..200 && limit in 1..100)
-        dao.conversationPage(conversation,limit).map { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.reversed()
+    suspend fun conversations(offset:Int=0,limit:Int=11): List<ConversationSummary> = mutex.withLock {
+        require(offset>=0 && limit in 1..100)
+        dao.conversationSummaries(limit,offset)
+    }
+
+    suspend fun conversation(conversation: String, limit: Int = 30, offset: Int = 0): List<AssistantTurn> = mutex.withLock {
+        require(conversation.length in 1..200 && limit in 1..100 && offset >= 0)
+        dao.conversationPage(conversation,limit,offset).map { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.reversed()
     }
 
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }

@@ -1,5 +1,11 @@
 # Changements
 
+### Cycle méga-bêta — mémoire consultable et lisibilité (non livré)
+- Reprise des conversations précédentes et pagination des échanges conservés, sans suppression de l’historique.
+- Résumés spécialisés repliables selon le niveau de détail ; informations Santé conservées intégralement.
+- Barre supérieure adaptable et contrôle documentaire des contrastes du thème.
+
+
 ## 0.31.0 — programmes d’objectifs, Assistant et activité canonique
 
 - Programmes d’objectifs génériques : plusieurs programmes actifs, dossier filtré, état, description, priorité et échéance communes, héritage et exceptions individuelles.

@@ -17,8 +17,16 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
     val scope = rememberCoroutineScope()
     val conversation by vm.assistantConversation.collectAsState()
     var history by remember { mutableStateOf<List<AssistantTurn>>(emptyList()) }
-    LaunchedEffect(conversation) { history=vm.repo.conversation(conversation) }
+    var historyOffset by remember(conversation) {mutableIntStateOf(0)}
+    var showConversations by rememberSaveable {mutableStateOf(false)}
+    var threadsOffset by rememberSaveable {mutableIntStateOf(0)}
+    var threads by remember {mutableStateOf<List<ConversationSummary>>(emptyList())}
+    LaunchedEffect(conversation,historyOffset) { history=vm.repo.conversation(conversation,13,historyOffset) }
+    LaunchedEffect(showConversations,threadsOffset,conversation) {
+        if(showConversations) threads=vm.repo.conversations(threadsOffset)
+    }
     var reply by remember { mutableStateOf<AssistantReply?>(null) }
+    var cloudOptions by rememberSaveable {mutableStateOf(false)}
     var analysing by remember { mutableStateOf(false) }
     val rawCount by vm.rawActivityCount.collectAsState()
     val downloaded by vm.localAssistant.downloadBytes.collectAsState()
@@ -38,6 +46,19 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
     Page("Assistant sportif","Une voie d’entrée vers les mêmes données canoniques ; aucune activité prévue n’est comptée comme réalisée.") {
         Secondary("Retour",dismiss)
         Secondary("Nouvelle conversation") {if(!analysing) {vm.newAssistantConversation();reply=null;proposal=null;text=""}}
+        Secondary("Conversations précédentes") {if(!analysing) {threadsOffset=0;showConversations=!showConversations}}
+        if(showConversations) Panel("Conversations conservées sur cet appareil") {
+            if(threads.isEmpty()) Empty("Aucune conversation sur cette page.")
+            threads.take(10).forEach {thread ->
+                Text("${date(thread.updatedAt)} · ${thread.turnCount} échange(s)")
+                Empty(thread.excerpt)
+                Secondary(if(thread.id==conversation) "Conversation actuelle" else "Reprendre cette conversation") {
+                    if(!analysing) {vm.openAssistantConversation(thread.id);reply=null;proposal=null;text="";showConversations=false}
+                }
+            }
+            if(threadsOffset>0) Secondary("Conversations plus récentes") {threadsOffset=(threadsOffset-10).coerceAtLeast(0)}
+            if(threads.size>10) Secondary("Conversations plus anciennes") {threadsOffset+=10}
+        }
         Panel("Discussion et déclaration") {
             Field("Que souhaitez-vous signaler ?",text,{text=it},"Mesure, douleur, activité réalisée ou prévue…")
             WideButton("Analyser avant d’enregistrer") {
@@ -45,7 +66,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                     analysing = true
                     try {
                         reply = interpretAssistant(vm.repo,state,vm.pack,if(installed) vm.localAssistant else null,text,conversation)
-                        history=vm.repo.conversation(conversation)
+                        historyOffset=0;history=vm.repo.conversation(conversation,13)
                         proposal = reply!!.interpretation.proposal.takeIf { it.intents.isNotEmpty() || it.issues.isNotEmpty() }
                         reply!!.interpretation.directNavigation()?.let(navigate)
                     } catch(e: kotlinx.coroutines.CancellationException) { throw e }
@@ -74,10 +95,8 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                     Secondary("Voir les séances complètes") { navigate(AssistantNavigation("coach")) }
                 }
             }
-            result.insights.forEach { insight -> Panel(insight.title) {
-                insight.lines.forEach {Empty(it)}
-                if(state.settings.interfaceLevel=="expert" && insight.evidence.isNotEmpty())
-                    Empty("Références canoniques : ${insight.evidence.joinToString(", ")}")
+            result.insights.forEach { insight -> key(insight.specialist) {
+                AssistantInsightPanel(insight,state.settings.interfaceLevel)
             } }
             result.knowledge.forEach { hit -> Panel(hit.document.title) {
                 Text(hit.document.text)
@@ -95,6 +114,8 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                 Text(turn.userText,style=MaterialTheme.typography.bodyMedium)
                 Empty("${date(turn.at)} · ${turn.answer}")
             }
+            if(historyOffset>0) Secondary("Échanges plus récents") {historyOffset=(historyOffset-12).coerceAtLeast(0)}
+            if(history.size>12) Secondary("Échanges plus anciens") {historyOffset+=12}
         }
         Panel("Compréhension locale") {
             Empty(if(installed) "Modèle local installé. Les propositions sont vérifiées avant toute action." else "Mode de secours structuré. Installez le modèle local pour la compréhension libre.")
@@ -111,7 +132,8 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             if(!installed && !analysing) Secondary("Installer un fichier de modèle vérifié") { importModel.launch(arrayOf("application/octet-stream","*/*")) }
             if(!installed) Empty("Gemma 4 E4B · 3,66 Go · fichier .litertlm du catalogue. Empreinte vérifiée avant installation. Aucun échange de données personnelles.")
         }
-        CloudBudgetPanel(vm)
+        Secondary(if(cloudOptions) "Masquer les options cloud" else "Cloud désactivé · options et plafond") {cloudOptions=!cloudOptions}
+        if(cloudOptions) CloudBudgetPanel(vm)
         Panel("Repères") {
             Empty("Import automatique · formulaire manuel · mode séance · Assistant : quatre entrées, un seul journal.")
             Empty("L’analyse de base fonctionne hors ligne. Les informations ambiguës restent à confirmer ou à préciser.")
@@ -158,7 +180,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             if(confirmedReply!=null) scope.launch {
                 analysing=true
                 reply=confirmedReply.copy(receipt="Déclarations confirmées et enregistrées dans le journal local.")
-                try { reply=completeAssistantReply(vm.repo,vm.pack,confirmedReply);history=vm.repo.conversation(conversation) }
+                try { reply=completeAssistantReply(vm.repo,vm.pack,confirmedReply);historyOffset=0;history=vm.repo.conversation(conversation,13) }
                 catch(e:kotlinx.coroutines.CancellationException) {throw e}
                 catch(_:Exception) {vm.message.value="Déclarations enregistrées. Le résumé n’a pas pu être actualisé."}
                 finally {analysing=false}
@@ -233,5 +255,17 @@ private fun CloudBudgetPanel(vm:AppModel) {
             }
             Empty("Ce réglage n’active aucun envoi. Une future requête payante devra afficher son coût maximal et ses données, puis obtenir une autorisation distincte.")
         }
+    }
+}
+
+@Composable
+private fun AssistantInsightPanel(insight:AssistantInsight,level:String) {
+    var expanded by rememberSaveable {mutableStateOf(false)}
+    val limit=if(insight.specialist==AssistantSpecialist.HEALTH || level=="expert" || expanded) Int.MAX_VALUE else if(level=="simple") 3 else 6
+    Panel(insight.title) {
+        insight.lines.take(limit).forEach {Empty(it)}
+        if(insight.lines.size>limit) Secondary("Afficher toute l’analyse · ${insight.lines.size} éléments") {expanded=true}
+        if(expanded && level!="expert") Secondary("Réduire l’analyse") {expanded=false}
+        if(level=="expert" && insight.evidence.isNotEmpty()) Empty("Références canoniques : ${insight.evidence.joinToString(", ")}")
     }
 }

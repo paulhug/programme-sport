@@ -1,0 +1,110 @@
+{
+  "scope": "Explicit opaque theme pairs; does not replace screen/font/alpha verification",
+  "pairs": [
+    {
+      "theme": "dark",
+      "background": "primary",
+      "foreground": "onPrimary",
+      "ratio": 7.775,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "dark",
+      "background": "primaryContainer",
+      "foreground": "onPrimaryContainer",
+      "ratio": 7.377,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "dark",
+      "background": "secondary",
+      "foreground": "onSecondary",
+      "ratio": 7.738,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "dark",
+      "background": "secondaryContainer",
+      "foreground": "onSecondaryContainer",
+      "ratio": 7.214,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "dark",
+      "background": "tertiary",
+      "foreground": "onTertiary",
+      "ratio": 8.191,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "dark",
+      "background": "surface",
+      "foreground": "onSurface",
+      "ratio": 14.48,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "dark",
+      "background": "surfaceContainerHighest",
+      "foreground": "onSurfaceVariant",
+      "ratio": 6.489,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "dark",
+      "background": "surface",
+      "foreground": "primary",
+      "ratio": 10.447,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "light",
+      "background": "primary",
+      "foreground": "onPrimary",
+      "ratio": 6.519,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "light",
+      "background": "primaryContainer",
+      "foreground": "onPrimaryContainer",
+      "ratio": 11.038,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "light",
+      "background": "secondaryContainer",
+      "foreground": "onSecondaryContainer",
+      "ratio": 10.676,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "light",
+      "background": "tertiary",
+      "foreground": "onTertiary",
+      "ratio": 6.747,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "light",
+      "background": "surface",
+      "foreground": "onSurface",
+      "ratio": 15.422,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "light",
+      "background": "surfaceContainerHighest",
+      "foreground": "onSurfaceVariant",
+      "ratio": 5.879,
+      "text_threshold_4_5": true
+    },
+    {
+      "theme": "light",
+      "background": "surface",
+      "foreground": "primary",
+      "ratio": 6.196,
+      "text_threshold_4_5": true
+    }
+  ]
+}
