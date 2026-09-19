@@ -7,6 +7,21 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `mixed diagnostic refusal never proposes a mutation or prescription`() {
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"report_pain","arguments":{"zone":"unknown"}},{"name":"analyse_training","arguments":{"query":"diagnostic"}},{"name":"refuse","arguments":{"reason":"Pas de diagnostic certain."}}]}""")
+        val result=AssistantOrchestrator.bind("Est-ce une tendinite ?",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
+        assertTrue(result.proposal.intents.isEmpty())
+        assertTrue(result.analyses.isEmpty())
+        assertEquals(listOf("Pas de diagnostic certain."),result.questions)
+    }
+    @Test fun `explicit history clause is recovered without claiming a model action happened`() {
+        val plan=AssistantOrchestrator.decode("""{"tools":[],"answer":"Recherche effectuée"}""")
+        val result=AssistantOrchestrator.bind("Ouvre mon programme et retrouve mes anciennes mesures de grip",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
+        assertTrue(result.proposal.intents.isEmpty())
+        assertEquals("grip",result.retrieval.single().text)
+        assertNull(result.directNavigation())
+    }
+
     @Test fun `model guessing canonical ids cannot turn an unresolved pronoun into mutations`() {
         val goals=listOf("Grip","Tractions").mapIndexed {i,name->Goal("g$i",name,null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)}
         val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"pause_goal","arguments":{"id":"g0"}},{"name":"pause_goal","arguments":{"id":"g1"}}]}""")

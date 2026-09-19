@@ -26,6 +26,8 @@ Conversations : sélecteur des anciens fils et pages de douze échanges, sans pl
 
 Passerelle cloud reliée au registre durable : réservation atomique avant autorisation de transport, défaut/corruption refusés, redémarrage toujours cloud désactivé, consentement Santé explicite distinct de la preuve système. Aucun transport payant ajouté. Recherche documentaire du journal : mois français, dates ISO, hier/avant-hier et mesures de poids/VFC normalisés avant la limite de mots ; requêtes SQL toujours paramétrées. Tests ajoutés, prochain gate requis.
 
+Benchmark applicatif v2 (run `35420130286`, source `9faa925f25970c894803d38100071aa9e6a89ecc`) : 17/17 JSON valides, mais références ambiguës et omission de recherche persistent ; un refus médical est combiné à tort à signalement/analyse. Réponses brutes archivées. Nouvelle garde : refus prioritaire sans mutation/prescription ; récupération en lecture seule d’une clause explicite de recherche omise. Exemples du prompt renforcés, pas de validation de qualité revendiquée. Temps CPU de cette exécution ~50–65 s/cas, RSS ~6,5 Go : aucune extrapolation au téléphone.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

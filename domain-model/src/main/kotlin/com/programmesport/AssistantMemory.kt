@@ -46,7 +46,7 @@ data class MemoryQuery(
             val pain=allWords.any {it in setOf("douleur","douleurs","blessure","blessures","restriction")}
             val observation=allWords.any {it in setOf("poids","mesure","mesures","hrv","vfc")}
             val activity=allWords.any {it in setOf("course","courses","courir","velo","cyclisme","natation","nager","activite","activites")}
-            val ignored=setOf("je","j","ma","mon","mes","le","la","les","l","de","du","des","a","au","aux","en","et","un","une","d","est","sont","depuis","pour","sur","dans","avec","moi","retrouve","retrouver","montre","montrez","affiche","afficher","historique","derniers","dernieres","dernier","derniere","blessure","blessures","douleur","douleurs","restriction","peux","tu","vous","pouvez","me","mesure","mesures","activite","activites")
+            val ignored=setOf("je","j","ma","mon","mes","le","la","les","l","de","du","des","a","au","aux","en","et","un","une","d","est","sont","depuis","pour","sur","dans","avec","moi","retrouve","retrouver","consulte","consulter","anciennes","anciens","ancienne","ancien","montre","montrez","affiche","afficher","historique","derniers","dernieres","dernier","derniere","blessure","blessures","douleur","douleurs","restriction","peux","tu","vous","pouvez","me","mesure","mesures","activite","activites")
             val dateWords=buildSet {
                 year?.let {add(it.toString())}
                 if(month!=null && year!=null) add(months[month-1])
@@ -56,7 +56,7 @@ data class MemoryQuery(
             val query=allWords.filterNot {it in ignored || it in dateWords}.take(20).map {
                 when(it) {"course","courses","courir" -> "run";"velo","cyclisme" -> "bike";"natation","nager" -> "swim";"poids" -> "weight";"vfc" -> "hrv";else -> it}
             }.joinToString(" ")
-            return MemoryQuery(query,kinds=when {pain -> setOf("pain");observation -> setOf("observation");activity -> setOf("activity");else -> MemoryQuery().kinds},
+            return MemoryQuery(query,kinds=when {pain -> setOf("pain");observation -> if(allWords.any {it in setOf("poids","hrv","vfc")}) setOf("observation") else setOf("observation","test","benchmark");activity -> setOf("activity");else -> MemoryQuery().kinds},
                 from=start?.atStartOfDay(zone)?.toInstant()?.toEpochMilli() ?: -62135596800000L,
                 until=if("depuis" in allWords) 253402300799999L else end?.atStartOfDay(zone)?.toInstant()?.toEpochMilli()?.minus(1) ?: 253402300799999L)
         }

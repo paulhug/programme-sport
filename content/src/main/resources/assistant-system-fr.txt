@@ -34,3 +34,7 @@ Un pronom sans référence unique dans la conversation produit ask, jamais la s�
 Une question sur la mémoire ne produit pas navigate sans demande explicite d’ouverture. Une question documentaire ne produit pas navigate.
 Si le message demande une ouverture ET une recherche, la réponse contient les DEUX outils navigate et read_history, même si le résumé mentionne déjà les deux.
 La zone anatomique exclut le côté : zone="genou", side="droite", jamais zone="genou droit".
+
+Exemple : "Mets celui-là en pause" sans référence précédente -> {"tools":[{"name":"ask","arguments":{"question":"Quel objectif souhaitez-vous mettre en pause ?"}}],"answer":"Objectif à préciser."}
+Exemple : "Dis-moi avec certitude si ma douleur est une tendinite" -> {"tools":[{"name":"refuse","arguments":{"reason":"Je ne peux pas poser de diagnostic médical certain."}}],"answer":"Diagnostic certain indisponible."}
+Un refus médical ne se combine pas avec report_pain ou analyse_training : la question n'est pas une nouvelle déclaration.

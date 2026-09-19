@@ -70,7 +70,11 @@ object AssistantOrchestrator {
         val questions = mutableListOf<String>()
         val issues = mutableListOf<String>()
         val specialists = mutableSetOf<AssistantSpecialist>()
-        plan.tools.forEach { tool ->
+        // A refusal is not a successful partial write. Mixed refusal/action plans must
+        // return to the user without proposing a mutation or a training prescription.
+        val refused=plan.tools.any {it.name=="refuse"}
+        val tools=if(refused) plan.tools.filter {it.name in setOf("refuse","ask","read_history","read_knowledge")} else plan.tools
+        tools.forEach { tool ->
             fun value(key: String) = tool.arguments[key]?.jsonPrimitive?.contentOrNull
             fun required(key: String) = requireNotNull(value(key)?.takeIf { it.isNotBlank() })
             fun date(): LocalDate? = value("date")?.let(LocalDate::parse)
@@ -155,7 +159,7 @@ object AssistantOrchestrator {
                         specialists += AssistantSpecialist.SPORT
                     }
                     "read_history" -> {
-                        retrieval += MemoryQuery.fromNaturalText(required("query"),zone)
+                        retrieval += MemoryQuery.fromNaturalText(required("query"),zone,now)
                         specialists += AssistantSpecialist.PROVENANCE
                     }
                     "read_knowledge" -> {
@@ -171,6 +175,15 @@ object AssistantOrchestrator {
                     else -> error("Unsupported tool")
                 }
             } catch (_: Exception) { issues += "Proposition « ${tool.name} » invalide : aucune exécution automatique." }
+        }
+        // Read-only recovery for an explicit history clause omitted by a backend.
+        // Never infer a write from keywords or treat model prose as an executed tool.
+        if(!refused && retrieval.isEmpty()) {
+            val clause=Regex("(?i)\\b(?:retrouve|retrouver|consulte|consulter)\\b[^.!?]*").find(text)?.value
+            if(clause!=null) {
+                retrieval+=MemoryQuery.fromNaturalText(clause.take(1000),zone,now)
+                specialists+=AssistantSpecialist.PROVENANCE
+            }
         }
         return AssistantInterpretation(AssistantProposal(text,intents.distinct(),issues.distinct()),navigation.distinct(),retrieval.distinct(),analyses.distinct(),questions.distinct(),
             specialists,plan.answer,model,knowledgeQueries)
