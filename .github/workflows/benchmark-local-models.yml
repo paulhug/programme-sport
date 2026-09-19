@@ -1,0 +1,33 @@
+name: Benchmark synthétique des modèles locaux
+on:
+  push:
+    branches: [cycle/mega-beta-90]
+    paths: [tools/benchmark_local_models.py, .github/workflows/benchmark-local-models.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [gemma-4-E2B-it-litert-lm, gemma-4-E4B-it-litert-lm]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer le runtime officiel de benchmark
+        run: python -m pip install litert-lm-api==0.16.0
+      - name: Exécuter sur des données synthétiques uniquement
+        run: python tools/benchmark_local_models.py --repository litert-community/${{ matrix.model }} --output benchmark-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-${{ matrix.model }}
+          path: benchmark-output/benchmark.json
+          if-no-files-found: warn

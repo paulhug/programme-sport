@@ -21,9 +21,11 @@ class AssistantIntakeTest {
         assertEquals(86400000L,tomorrow.at!!-today.at!!)
     }
 
-    @Test(expected=IllegalArgumentException::class) fun `missing pain intensity is never invented as zero`() {
+    @Test fun `missing pain intensity is retained as unknown without blocking other declarations`() {
         val p=AssistantIntake.parse("Douleur à l’épaule gauche",now,ZoneId.of("UTC"))
-        AssistantIntake.materialize(p,now,ZoneId.of("UTC"))
+        val pain = AssistantIntake.materialize(p,now,ZoneId.of("UTC")).single() as Pain
+        assertNull(pain.intensity)
+        assertTrue(p.issues.isEmpty())
     }
 
     @Test fun `one sentence yields separate reviewed intentions`() {
@@ -32,7 +34,7 @@ class AssistantIntakeTest {
         assertTrue(p.requiresConfirmation)
         assertTrue(p.intents.any {it is AssistantIntent.Measurement})
         assertTrue(p.intents.count {it is AssistantIntent.PlannedActivity}==2)
-        assertTrue(p.issues.single().contains("aucun diagnostic"))
+        assertTrue(p.issues.isEmpty())
     }
 
     @Test fun `planned activities remain planned and assistant provenance is explicit`() {

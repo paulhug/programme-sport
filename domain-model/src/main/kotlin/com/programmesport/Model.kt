@@ -487,7 +487,7 @@ data class Pain(
     val id: String,
     val zone: String,
     val side: String,
-    val intensity: Int,
+    val intensity: Int?,
     val at: Long,
     val context: String,
     val rules: Set<String>,

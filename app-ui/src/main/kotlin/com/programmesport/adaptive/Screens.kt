@@ -395,7 +395,7 @@ fun ProfileScreen(
                     .sortedByDescending { it.at }
                     .forEach { p ->
                         Text(
-                            "${BodyLocation.label(p)} · ${p.intensity}/10 · " +
+                            "${BodyLocation.label(p)} · ${p.intensity?.let { "$it/10" } ?: "Intensité inconnue"} · " +
                                 when (p.status) {
                                     "resolved" -> "résolue"
                                     "recovering" -> "en amélioration"

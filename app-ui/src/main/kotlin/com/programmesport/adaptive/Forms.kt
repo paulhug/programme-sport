@@ -469,7 +469,7 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, s
             side = it
         }
         if ("zone" in rules) BodyLocation.restrictionScope(zone)?.let { Empty(it) }
-        Field("Intensité de 0 à 10", intensity, { intensity = it })
+        Field("Intensité de 0 à 10", intensity, { intensity = it }, help = "Facultative : vide signifie inconnue, jamais zéro.")
         Field("Date et heure", at, { at = it })
         Field("Contexte d’apparition", context, { context = it })
         Field("Note · facultatif", note, { note = it })
@@ -554,9 +554,9 @@ fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, s
             )
         WideButton("Enregistrer") {
             try {
-                val level = requireNotNull(intensity.toIntOrNull())
+                val level = intensity.takeIf { it.isNotBlank() }?.let { requireNotNull(it.toIntOrNull()) }
                 require(
-                    level in 0..10 && context.isNotBlank() && zone.isNotBlank() && side.isNotBlank()
+                    (level == null || level in 0..10) && context.isNotBlank() && zone.isNotBlank() && side.isNotBlank()
                 )
                 val edited =
                     Pain(

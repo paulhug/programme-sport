@@ -45,7 +45,6 @@ object AssistantIntake {
         pain.find(text)?.let { m ->
             val intensity=painIntensity.find(text)?.groupValues?.get(1)?.toIntOrNull()
             intents += AssistantIntent.PainReport(m.groupValues[1].lowercase(), m.groupValues[2].ifBlank { "unknown" }.lowercase(), intensity)
-            if(intensity==null) issues += "Intensité de la douleur à préciser ; aucun diagnostic n’est déduit."
         }
         runDistance.find(text)?.let { m ->
             val distance=m.groupValues[1].replace(',', '.').toDouble() * 1000.0
@@ -105,7 +104,7 @@ object AssistantIntake {
             when (intent) {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
-                is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, requireNotNull(intent.intensity) {"Précisez l’intensité de la douleur avant enregistrement."}, now,
+                is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, intent.intensity, now,
                     "Déclaré via assistant", emptySet(), perceivedKind = "douleur/blessure déclarée")
                 is AssistantIntent.PlannedActivity -> Activity(id(), intent.sport, intent.at ?: now, zone.id,
                     rpe = null, sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now)),

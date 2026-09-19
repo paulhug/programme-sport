@@ -131,7 +131,7 @@ object BodyLocation {
 
     fun valid(p: Pain): Boolean =
         p.id.isNotBlank() &&
-            p.intensity in 0..10 &&
+            (p.intensity == null || p.intensity in 0..10) &&
             (p.bodyView == null || p.bodyView in views) &&
             (p.perceivedKind == null || p.perceivedKind in kinds) &&
             (p.reviewAt == null || p.reviewAt >= 0) &&

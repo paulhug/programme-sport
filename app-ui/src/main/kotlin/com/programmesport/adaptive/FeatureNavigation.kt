@@ -78,7 +78,7 @@ fun BodyOverview(state: Snapshot, dismiss: () -> Unit, signal: (BodyLocation.Spo
         Text(if (zone.isBlank()) "Vos signalements" else "Signalements de cette zone", style = MaterialTheme.typography.titleMedium)
         if (pains.isEmpty()) Empty("Aucun signalement enregistré. Cela ne constitue pas une évaluation de votre état physique.")
         pains.sortedByDescending { it.at }.forEach { pain ->
-            FeatureTile(BodyLocation.label(pain), "${pain.intensity}/10 · ${if (pain.status == "resolved") "résolue" else "à suivre"} · ${date(pain.at)}") { edit(pain) }
+            FeatureTile(BodyLocation.label(pain), "${pain.intensity?.let { "$it/10" } ?: "Intensité inconnue"} · ${if (pain.status == "resolved") "résolue" else "à suivre"} · ${date(pain.at)}") { edit(pain) }
         }
     }
 }
