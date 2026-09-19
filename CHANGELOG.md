@@ -1,5 +1,12 @@
 # Changements
 
+### Cycle méga-bêta — programmes conversationnels et mémoire parcourable (non livré)
+- Proposition atomique de programme avec plusieurs nouveaux objectifs libres et rattachements explicitement nommés ; aucune cible inventée.
+- Mise en pause de programme avec protection contre les confirmations périmées et conservation de ses objectifs.
+- Refus des fusions ambiguës dans les déclarations Assistant et manuelles ; écriture entièrement annulée en cas de conflit.
+- Recherche historique paginée et filtres date/distance visibles ; contexte local borné sans perdre les références situées en fin de phrase.
+- SHA réellement testé archivé par le gate ; le commit déclencheur est extrait explicitement.
+
 ### Cycle méga-bêta — bibliothèque et compatibilité Android (non livré)
 - 35 fiches documentaires consultables par thème, avec références, dates de revue, preuves et limites distinctes du moteur.
 - Pack documentaire 1.1.0, mises à jour idempotentes et retour de version explicite.

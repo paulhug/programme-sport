@@ -48,6 +48,8 @@ Revue de robustesse : références d’objectifs reconnues au-delà des vingt pr
 
 Composition conversationnelle : un outil typé peut proposer un programme avec plusieurs objectifs libres et rattacher des objectifs indépendants explicitement nommés. Aperçu détaillé avant écriture, transaction unique, références périmées refusées ; aucun déplacement implicite d’un objectif déjà rattaché. Les cibles absentes restent inconnues. Régression et cas de benchmark réel ajoutés ; prochaine validation requise.
 
+Les recherches de mémoire possèdent désormais leurs pages indépendantes de vingt faits, avec accès aux résultats plus anciens/récents et filtres visibles ; aucune limite d’ancienneté ni chargement de toute l’archive. Parcours Compose API 34/36 ajouté.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.

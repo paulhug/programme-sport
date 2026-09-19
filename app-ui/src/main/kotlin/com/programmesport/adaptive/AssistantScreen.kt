@@ -102,15 +102,10 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                 Text(hit.document.text)
                 hit.references.forEach { source -> Empty("${source.source} · ${source.evidence} · revue ${source.reviewed}\n${source.limits}") }
             } }
-            if(result.evidence.isNotEmpty()) Panel("Mémoire retrouvée") {
-                result.interpretation.retrieval.mapNotNull {it.distanceM}.distinct().forEach {distance ->
-                    Empty("Distance recherchée : environ ${number(distance/1000)} km (±5 %).")
-                }
-                result.evidence.forEach { entry ->
-                    Text(memoryLabel(entry),style=MaterialTheme.typography.bodyMedium)
-                    Empty("${date(entry.at)} · source : journal local · référence ${entry.entity.take(12)}")
-                }
-            }
+            result.interpretation.retrieval.forEachIndexed {index,query -> key(result.turn.id,index) {
+                AssistantMemoryPanel(vm.repo,query)
+            } }
+
         }
         if(history.isNotEmpty()) Panel("Conversation conservée") {
             history.takeLast(12).forEach { turn ->
@@ -287,4 +282,40 @@ private fun assistantSportLabel(sport:String):String=when(sport) {
     "mobility" -> "Mobilité"
     "other" -> "Autre sport"
     else -> sport
+}
+
+@Composable
+internal fun AssistantMemoryPanel(repo:Repository,query:MemoryQuery) {
+    var offset by rememberSaveable(query) {mutableIntStateOf(0)}
+    var entries by remember(query) {mutableStateOf<List<Entry>>(emptyList())}
+    var loading by remember(query) {mutableStateOf(true)}
+    var failed by remember(query) {mutableStateOf(false)}
+    var retry by remember {mutableIntStateOf(0)}
+    LaunchedEffect(query,offset,retry) {
+        loading=true;failed=false
+        try {entries=repo.retrieveMemory(query.copy(limit=21,offset=offset))}
+        catch(e:kotlinx.coroutines.CancellationException) {throw e}
+        catch(_:Exception) {failed=true;entries=emptyList()}
+        finally {loading=false}
+    }
+    Panel("Mémoire retrouvée") {
+        Empty(query.text.ifBlank {"Tous les faits correspondant aux filtres"})
+        query.distanceM?.let {Empty("Distance recherchée : environ ${number(it/1000)} km (±5 %).")}
+        if(query.from > -62135596800000L) Empty("Depuis le ${date(query.from)}")
+        if(query.until < 253402300799999L) Empty("Jusqu’au ${date(query.until)}")
+        when {
+            loading -> Empty("Lecture du journal local…")
+            failed -> {Empty("Lecture indisponible ; aucune donnée modifiée.");Secondary("Réessayer la recherche") {retry++}}
+            else -> {
+                if(entries.isEmpty()) Empty("Aucun fait correspondant sur cette page.")
+                entries.take(20).forEach {entry ->
+                    Text(memoryLabel(entry),style=MaterialTheme.typography.bodyMedium)
+                    Empty("${date(entry.at)} · source : journal local · référence ${entry.entity.take(12)}")
+                }
+                if(offset>0) Secondary("Faits plus récents") {offset=(offset-20).coerceAtLeast(0)}
+                if(entries.size>20) Secondary("Faits plus anciens") {offset+=20}
+                Empty("Page ${offset/20+1} · les faits plus anciens restent conservés.")
+            }
+        }
+    }
 }
