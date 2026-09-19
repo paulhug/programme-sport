@@ -19,6 +19,7 @@ private val features = listOf(
     Feature("goal-projects", "Programmes d’objectifs", "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
     Feature("programs", "Programme de course adaptatif", "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
     Feature("equipment", "Matériel et charges", "Minimum et maximum, haltères, machines et barre"),
+    Feature("roadmap", "Feuille de route adaptative", "Phases, jalons prévisionnels, qualités limitantes et risques"),
     Feature("builder", "Composer une séance", "Musculation et renforcement · exercices, séries et charges"),
     Feature("routes", "Carte et parcours", "Boucles, terrains à proximité, fractionné et navettes"),
     Feature("progress", "Suivre ma progression", "Journal, graphiques, course et marche chargée"),

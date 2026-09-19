@@ -17,7 +17,8 @@ val priorityChoices = linkedMapOf("1.5" to "HAUTE", "1.0" to "MOYENNE", "0.5" to
 
 @Composable
 fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan) -> Unit,
-                activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit) {
+                activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit,
+                initialRoadmapId: String? = null) {
     var revealDetails by rememberSaveable { mutableStateOf(false) }
     val detailed = state.settings.interfaceLevel != "simple" || revealDetails
     var section by rememberSaveable { mutableStateOf("trajectory") }
@@ -35,7 +36,10 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     var limit by rememberSaveable { mutableIntStateOf(20) }
     var selectedAnalysis by rememberSaveable { mutableStateOf<String?>(null) }
     var runGoals by rememberSaveable { mutableStateOf(false) }
-    var activeGoalRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
+    var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
+    LaunchedEffect(initialRoadmapId) {
+        if (initialRoadmapId != null) activeGoalRoadmapId = initialRoadmapId
+    }
     var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); refreshTick=System.currentTimeMillis() } }
     val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
@@ -57,6 +61,21 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         return
     }
     val activeGoalRoadmap = state.goals.find { it.id == activeGoalRoadmapId }
+        ?: if (activeGoalRoadmapId == "sample") {
+            Goal(
+                id = "sample",
+                name = "Progression générale & endurance",
+                quality = "run",
+                metric = "run_5k_seconds",
+                target = 1200.0,
+                unit = "s",
+                priority = 1.0,
+                deadline = System.currentTimeMillis() + 90L * 86400000L,
+                status = GoalStatus.ACTIVE,
+                created = System.currentTimeMillis() - 14L * 86400000L,
+                modified = System.currentTimeMillis()
+            )
+        } else null
     if (activeGoalRoadmap != null) {
         val roadmap = remember(activeGoalRoadmap, state.activities, state.observations) {
             AdaptiveRoadmapEngine.buildForGoal(
@@ -99,6 +118,8 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     Empty("Vous pouvez sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")
                     if(activeGoals.isNotEmpty()) {
                         WideButton("Feuille de route adaptative : ${activeGoals.first().name}") { activeGoalRoadmapId = activeGoals.first().id }
+                    } else {
+                        WideButton("Découvrir la feuille de route adaptative") { activeGoalRoadmapId = "sample" }
                     }
                 }
                 if(state.settings.interfaceLevel=="expert") Panel("Traçabilité de l’analyse") {

@@ -33,6 +33,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 
 val sports =
@@ -286,12 +287,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var programsOpen by rememberSaveable { mutableStateOf(false) }
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantInitialPrompt by rememberSaveable { mutableStateOf("") }
     var assistantOpen by rememberSaveable { mutableStateOf(false) }
     var syncHubOpen by rememberSaveable { mutableStateOf(false) }
+    var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false }
+    BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false; coachRoadmapId = null }
     BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
-    BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false }
+    BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false; assistantInitialPrompt = "" }
     BackHandler(enabled = syncHubOpen && detailId == null) { syncHubOpen = false }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
@@ -309,9 +312,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         history = false
         routeOpen = false
         coachOpen = false
+        coachRoadmapId = null
         when (feature) {
             "coach" -> coachOpen = true
             "assistant" -> assistantOpen = true
+            "roadmap" -> {
+                coachRoadmapId = state.goals.firstOrNull { Coach.active(it) }?.id ?: "sample"
+                coachOpen = true
+            }
             "sync" -> syncHubOpen = true
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
@@ -323,6 +331,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             "progress" -> tab = 1
             "profile" -> tab = 4
         }
+    }
+    val openAssistantWithPrompt: (String) -> Unit = { prompt ->
+        assistantInitialPrompt = prompt
+        selectFeature("assistant")
     }
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
@@ -362,6 +374,25 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = {
+            if (!assistantOpen && !syncHubOpen && !routeOpen && !coachOpen && !goalProgramsOpen && modal == null && state.loaded) {
+                FloatingActionButton(
+                    onClick = { selectFeature("assistant") },
+                    modifier = Modifier.testTag("fab-assistant"),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text("✦", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("Assistant", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        },
         bottomBar = {
             NavigationBar {
                 listOf("Aujourd’hui", "Progrès", "Exercices", "Carte", "Profil").forEachIndexed {
@@ -437,13 +468,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     }
             } else if (coachOpen) {
                 screenStates.SaveableStateProvider("coach") {
-                    CoachScreen(vm,state,{coachOpen=false},showPlan,
+                    CoachScreen(vm,state,{coachOpen=false; coachRoadmapId=null},showPlan,
                         {modal="activity";activity=null},{modal="pain";pain=null},
-                        {selectFeature("equipment")},{modal="calibration"})
+                        {selectFeature("equipment")},{modal="calibration"},
+                        coachRoadmapId)
                 }
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
-                    AssistantScreen(vm,state,{assistantOpen=false}) { destination ->
+                    AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""}, assistantInitialPrompt) { destination ->
                         when(destination.kind) {
                             "program" -> { selectFeature("goal-projects"); assistantProgramId=destination.id }
                             "goal" -> { selectFeature("coach"); goal=state.goals.find {it.id==destination.id}; if(goal!=null) modal="goal" }
@@ -519,6 +551,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     { testsOpen = true },
                                     { programsOpen = true },
                                     selectFeature,
+                                    openAssistantWithPrompt,
                                 )
                         1 ->
                             if (history)
@@ -738,7 +771,9 @@ fun Today(
     tests: () -> Unit = {},
     programs: () -> Unit = {},
     navigate: (String) -> Unit = {},
+    openAssistantPrompt: (String) -> Unit = {},
 ) {
+    val scope = rememberCoroutineScope()
     var declined by rememberSaveable { mutableStateOf(false) }
     var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -778,6 +813,167 @@ fun Today(
             }
         }
         QuickAccess(navigate)
+        Card(
+            modifier = Modifier.fillMaxWidth().testTag("card-assistant-hero"),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("✦", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            "Assistant Sport & Santé",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                    ) {
+                        Text(
+                            "LiteRT-LM / RAG",
+                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                }
+                Text(
+                    "Pilotez vos entraînements, adaptez vos séances selon vos douleurs ou posez vos questions en langage naturel.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    AssistChip(
+                        onClick = { openAssistantPrompt("Adapter ma séance selon ma forme") },
+                        label = { Text("Adapter séance") },
+                    )
+                    AssistChip(
+                        onClick = { openAssistantPrompt("Signaler une douleur") },
+                        label = { Text("Signaler douleur") },
+                    )
+                    AssistChip(
+                        onClick = { openAssistantPrompt("Créer un programme") },
+                        label = { Text("Créer programme") },
+                    )
+                }
+                WideButton("Ouvrir l'Assistant", onClick = { navigate("assistant") })
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth().testTag("card-adaptive-roadmap"),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Feuille de route adaptative",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                    ) {
+                        Text(
+                            "Universelle",
+                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                    }
+                }
+                val activeGoals = state.goals.filter { Coach.active(it) }
+                val activeProgram = state.goalPrograms.firstOrNull { it.status == GoalProgramStatus.ACTIVE }
+                if (activeProgram != null) {
+                    Text(
+                        "Programme actif : ${activeProgram.title}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        "${activeProgram.goalOrder.size.coerceAtLeast(1)} objectif(s) articulé(s) dans une trajectoire cohérente sans semaine fixe.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                } else if (activeGoals.isNotEmpty()) {
+                    Text(
+                        "Objectif prioritaire : ${activeGoals.first().name}",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        "${activeGoals.size} objectif(s) suivi(s) ensemble dans le Coach multisport.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                } else {
+                    Text(
+                        "Visualisez vos phases, jalons et signaux de progression sans promesse irréaliste. Applicable à la course, force, répétitions et poids.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                WideButton(
+                    if (activeProgram != null || activeGoals.isNotEmpty()) "Consulter la feuille de route complète" else "Découvrir la feuille de route",
+                    onClick = {
+                        if (activeProgram != null) navigate("goal-projects")
+                        else navigate("roadmap")
+                    },
+                )
+            }
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth().testTag("card-sync-status"),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Centre de synchronisation",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Text(
+                            "100% Local",
+                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                }
+                Text(
+                    "Health Connect, imports de fichiers GPX/FIT/TCX et saisies directes. Chiffrement local garanti.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                WideButton("Ouvrir le centre de synchro", onClick = { navigate("sync") })
+                Secondary("Synchroniser Health Connect", !busy) {
+                    scope.launch {
+                        try {
+                            vm.health.refresh()
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
+        }
         if (trajectory!=null && trajectory.candidates.size > 1)
             Panel("Autres possibilités") {
                 trajectory.candidates.filter {it.id!=trajectory.sessions.firstOrNull()?.plan?.id}.take(3).forEach { p -> Secondary(p.name) { preview(p) } }

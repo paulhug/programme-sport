@@ -13,7 +13,13 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.*
 
 @Composable
-fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(AssistantNavigation)->Unit = {}) {
+fun AssistantScreen(
+    vm: AppModel,
+    state: Snapshot,
+    dismiss: () -> Unit,
+    initialPrompt: String = "",
+    navigate: (AssistantNavigation) -> Unit = {}
+) {
     val scope = rememberCoroutineScope()
     val conversation by vm.assistantConversation.collectAsState()
     var history by remember { mutableStateOf<List<AssistantTurn>>(emptyList()) }
@@ -41,7 +47,12 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             finally { analysing = false;installed=vm.localAssistant.installed() }
         }
     }
-    var text by rememberSaveable {mutableStateOf("")}
+    var text by rememberSaveable {mutableStateOf(initialPrompt)}
+    LaunchedEffect(initialPrompt) {
+        if (initialPrompt.isNotBlank() && text.isBlank()) {
+            text = initialPrompt
+        }
+    }
     var completing by remember {mutableStateOf<Activity?>(null)}
     var proposal by remember {mutableStateOf<AssistantProposal?>(null)}
     Page("Assistant","Décrivez votre besoin, retrouvez vos informations et préparez vos prochaines séances.") {
