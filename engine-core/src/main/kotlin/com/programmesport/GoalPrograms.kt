@@ -19,6 +19,19 @@ data class GoalProgramRevision(val event:String,val recorded:Long,val program:Go
 
 /** Pure operations keep program defaults and per-goal exceptions explicit and auditable. */
 object GoalPrograms {
+    /** Program lifecycle filters the training view, never rewrites child goals or history. */
+    fun trainingGoals(programs:List<GoalProgram>,goals:List<Goal>):List<Goal> {
+        val byId=programs.associateBy {it.id}
+        return goals.mapNotNull {goal ->
+            val program=byId[goal.programId]
+            when {
+                program==null -> goal
+                program.status!=GoalProgramStatus.ACTIVE -> null
+                else -> resolve(program,goal).let {goal.copy(priority=it.priority,deadline=it.deadline)}
+            }
+        }
+    }
+
     fun valid(program: GoalProgram): Boolean =
         program.id.isNotBlank() &&
             program.title.isNotBlank() &&

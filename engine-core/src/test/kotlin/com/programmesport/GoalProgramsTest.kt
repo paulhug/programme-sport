@@ -4,6 +4,21 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GoalProgramsTest {
+    @Test fun `inactive program stops training without changing children and reactivation restores them`() {
+        val child=goal("child").copy(inheritProgramPriority=true)
+        val independent=goal("independent",null)
+        val goals=listOf(child,independent)
+        for(status in listOf(GoalProgramStatus.PAUSED,GoalProgramStatus.COMPLETE,GoalProgramStatus.ARCHIVED)) {
+            val input=GoalPrograms.trainingGoals(listOf(program.copy(status=status)),goals)
+            assertEquals(listOf(independent),input)
+            assertEquals(GoalStatus.ACTIVE,child.status)
+        }
+        val restored=GoalPrograms.trainingGoals(listOf(program),goals)
+        assertEquals(listOf("child","independent"),restored.map {it.id})
+        assertEquals(1.4,restored.first().priority,0.0)
+        assertEquals(1.0,child.priority,0.0)
+    }
+
     @Test fun `explicit program order survives priority changes and unknown retired ids`() {
         val ordered = program.copy(goalOrder = listOf("retired", "b", "a"))
         val goals = listOf(goal("a").copy(priority = 1.5), goal("b").copy(priority = .5), goal("c"))

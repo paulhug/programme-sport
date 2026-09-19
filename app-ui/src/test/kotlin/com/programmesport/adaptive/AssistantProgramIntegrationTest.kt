@@ -155,6 +155,7 @@ class AssistantProgramIntegrationTest {
             val snapshot=Snapshot(repo.visible.first(),true)
             assertEquals(GoalProgramStatus.PAUSED,snapshot.goalPrograms.single().status)
             assertEquals(goal,snapshot.goals.single())
+            assertTrue(snapshot.input(ContentPack.load()).goals.isEmpty())
             var rejected=false
             try {repo.confirmAssistant(proposal,ContentPack.load(),ZoneOffset.UTC)}
             catch(_:IllegalArgumentException) {rejected=true}

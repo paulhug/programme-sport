@@ -37,7 +37,7 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
         state.goalPrograms.sortedByDescending { it.modified }.forEach { program ->
             val p=GoalPrograms.progress(program,state.goals)
             FeatureTile(program.title,"${programStatus(program.status)} · ${p.complete}/${p.total} atteint(s)" +
-                (p.active.takeIf {it>0}?.let {" · $it actif(s)"} ?: "")) {selectedId=program.id}
+                (p.active.takeIf {it>0 && program.status==GoalProgramStatus.ACTIVE}?.let {" · $it actif(s)"} ?: "")) {selectedId=program.id}
         }
         WideButton("Créer un programme") {
             creating = true
@@ -55,6 +55,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
         Secondary("Retour aux programmes", back)
         Panel {
             Text(programStatus(program.status),style=MaterialTheme.typography.titleMedium)
+            if(program.status!=GoalProgramStatus.ACTIVE) Empty("Les objectifs de ce programme sont conservés mais ne pilotent pas les propositions d’entraînement. Réactivez le programme pour les reprendre.")
             program.defaultPriority?.let {Empty("Priorité commune : ${ProgrammingPriority.from(it).label}")}
             program.defaultDeadline?.let {Empty("Échéance commune : ${GoalDates.display(it)}")}
             Secondary("Modifier le programme",edit)

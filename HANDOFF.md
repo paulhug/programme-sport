@@ -54,6 +54,8 @@ Gate suivant (`35422394096`, déclencheur `4df83638ea94508faff660afaa8a4ea15b02e
 
 Revue Assistant : dates, intensité et inconnus explicitement visibles avant écriture. Les signes d’alerte du formulaire Douleur sont également déclarables manuellement pendant cette revue ; le modèle ne peut pas renseigner ce champ d’autorité utilisateur. Conservation du signal dans la douleur canonique, sans diagnostic ni intensité inventée ; tests JVM et parcours API 34/36 ajoutés.
 
+Revue moteur : le statut d’un programme n’était pas appliqué à la vue d’entraînement. Les programmes en pause/terminés/archivés excluent désormais leurs objectifs de cette vue, sans modifier les objectifs canoniques ni les marquer atteints. Réactivation réversible et héritage conservé ; tests métier et intégration ajoutés. Les objectifs indépendants continuent à contribuer.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.
