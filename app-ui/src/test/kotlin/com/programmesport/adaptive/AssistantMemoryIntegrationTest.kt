@@ -17,6 +17,22 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34,36], application=TestSportApplication::class)
 class AssistantMemoryIntegrationTest {
+    @Test fun `kilometre search uses canonical distance metadata and follows corrections`() = runBlocking {
+        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
+        try {
+            val repo=Repository(db)
+            val a=Activity("run-15","run",1000,"UTC",distanceM=15100.0,sources=emptyList())
+            repo.put("activity",a.id,Codec.json.encodeToString(a),a.at)
+            val query=MemoryQuery.fromNaturalText("course 15 km")
+            assertEquals(a.id,repo.retrieveMemory(query).single().entity)
+            repo.put("activity",a.id,Codec.json.encodeToString(a.copy(distanceM=5000.0)),a.at)
+            assertTrue(repo.retrieveMemory(query).isEmpty())
+            assertEquals(a.id,repo.retrieveMemory(MemoryQuery.fromNaturalText("course 5 km")).single().entity)
+            val backup=repo.backup();repo.restore(backup)
+            assertEquals(a.id,repo.retrieveMemory(MemoryQuery.fromNaturalText("course 5 km")).single().entity)
+        } finally {db.close()}
+    }
+
     @Test fun `conversation pages retain old turns and resume only the chosen thread`() = runBlocking {
         val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
         try {

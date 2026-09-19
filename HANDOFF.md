@@ -34,6 +34,8 @@ Revue visuelle du compositeur API 34 : validation fixe visible, mais commandes r
 
 Rejeu des 17 sorties réelles v2 ajouté au gate JVM : ambiguïtés/refus/injection, navigation composée, mesures et objectifs contrôlés après la garde canonique. Le prompt reste borné mais classe désormais les objectifs/programmes par pertinence du texte et du fil avant de limiter la page ; un objectif ancien nommé reste accessible au-delà des quarante premiers. Tests Python locaux : 26/26 réussis.
 
+La recherche « course de 15 km hier » utilise désormais date et distance structurées plutôt que chercher les caractères `15 km` dans le JSON en mètres. Projection d’activité reconstruite dans le schéma 18, filtre ±5 % explicite dans l’interface, corrections et restauration testées. Cette lecture ne valide ni ne crée une activité.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

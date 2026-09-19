@@ -103,6 +103,9 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                 hit.references.forEach { source -> Empty("${source.source} · ${source.evidence} · revue ${source.reviewed}\n${source.limits}") }
             } }
             if(result.evidence.isNotEmpty()) Panel("Mémoire retrouvée") {
+                result.interpretation.retrieval.mapNotNull {it.distanceM}.distinct().forEach {distance ->
+                    Empty("Distance recherchée : environ ${number(distance/1000)} km (±5 %).")
+                }
                 result.evidence.forEach { entry ->
                     Text(memoryLabel(entry),style=MaterialTheme.typography.bodyMedium)
                     Empty("${date(entry.at)} · source : journal local · référence ${entry.entity.take(12)}")

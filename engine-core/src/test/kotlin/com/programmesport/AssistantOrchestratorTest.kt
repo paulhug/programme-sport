@@ -7,6 +7,15 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `distance and relative date become structured memory filters`() {
+        val q=MemoryQuery.fromNaturalText("Retrouve ma course de 15 km hier",ZoneOffset.UTC,now)
+        assertEquals("run",q.text)
+        assertEquals(15000.0,q.distanceM!!,0.0)
+        assertEquals(setOf("activity"),q.kinds)
+        assertEquals(Instant.parse("2026-09-18T00:00:00Z").toEpochMilli(),q.from)
+        assertEquals(2500.0,MemoryQuery.fromNaturalText("course 2,5 kilomètres").distanceM!!,0.0)
+    }
+
     @Test fun `bounded prompt retrieves a named old goal beyond the first page`() {
         val goals=(0..150).map {i->Goal("g$i",if(i==150) "Jonglage précis" else "Tractions $i",null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)}
         val request=AssistantOrchestrator.request("Mets mon objectif Jonglage précis en pause",goals,emptyList(),emptyList(),emptyList(),now,ZoneOffset.UTC)

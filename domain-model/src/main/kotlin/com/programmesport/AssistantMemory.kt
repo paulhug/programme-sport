@@ -11,10 +11,12 @@ data class MemoryQuery(
     val until: Long = 253402300799999L,
     val limit: Int = 30,
     val offset: Int = 0,
+    val distanceM: Double? = null,
 ) {
     init {
         require(text.length <= 1000 && kinds.isNotEmpty() && kinds.all { it in allowedKinds })
         require(from <= until && limit in 1..100 && offset >= 0)
+        require(distanceM==null || distanceM.isFinite() && distanceM>0)
     }
     companion object {
         val allowedKinds = setOf("goal", "goal_program", "pain", "activity", "observation", "test", "benchmark", "assistant_turn", "raw_activity", "decision")
@@ -29,8 +31,10 @@ data class MemoryQuery(
             // Date extraction precedes the bounded FTS term selection: old dates are never
             // lost because a user introduces their question with a long sentence.
             val normalized=Normalizer.normalize(text.lowercase(Locale.ROOT),Normalizer.Form.NFD).replace(Regex("\\p{M}+"),"")
+            val distance=Regex("\\b(\\d+(?:[.,]\\d+)?)\\s*(km|kilometres?|m|metres?)\\b").find(normalized)
+            val distanceM=distance?.let {it.groupValues[1].replace(',','.').toDoubleOrNull()?.times(if(it.groupValues[2].startsWith("k")) 1000.0 else 1.0)}?.takeIf {it>0 && it.isFinite()}
             val allWords=normalized.split(Regex("[^a-z0-9]+" )).filter {it.isNotBlank()}.distinct()
-            val year=allWords.singleOrNull {it.matches(Regex("(?:19|20)\\d{2}"))}?.toInt()
+            val year=Regex("\\b(?:19|20)\\d{2}\\b").findAll(normalized).filterNot {distance?.range?.contains(it.range.first)==true}.map {it.value}.distinct().toList().singleOrNull()?.toInt()
             val months=listOf("janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre")
             val month=allWords.singleOrNull {it in months}?.let {months.indexOf(it)+1}
             val iso=Regex("\\b(?:19|20)\\d{2}-\\d{2}-\\d{2}\\b").find(normalized)?.value
@@ -46,19 +50,21 @@ data class MemoryQuery(
             val pain=allWords.any {it in setOf("douleur","douleurs","blessure","blessures","restriction")}
             val observation=allWords.any {it in setOf("poids","mesure","mesures","hrv","vfc")}
             val activity=allWords.any {it in setOf("course","courses","courir","velo","cyclisme","natation","nager","activite","activites")}
-            val ignored=setOf("je","j","ma","mon","mes","le","la","les","l","de","du","des","a","au","aux","en","et","un","une","d","est","sont","depuis","pour","sur","dans","avec","moi","retrouve","retrouver","consulte","consulter","anciennes","anciens","ancienne","ancien","montre","montrez","affiche","afficher","historique","derniers","dernieres","dernier","derniere","blessure","blessures","douleur","douleurs","restriction","peux","tu","vous","pouvez","me","mesure","mesures","activite","activites")
+            val ignored=setOf("je","j","ma","mon","mes","le","la","les","l","de","du","des","a","au","aux","en","et","un","une","d","est","sont","depuis","pour","sur","dans","avec","moi","retrouve","retrouver","consulte","consulter","environ","approximativement","anciennes","anciens","ancienne","ancien","montre","montrez","affiche","afficher","historique","derniers","dernieres","dernier","derniere","blessure","blessures","douleur","douleurs","restriction","peux","tu","vous","pouvez","me","mesure","mesures","activite","activites")
             val dateWords=buildSet {
                 year?.let {add(it.toString())}
                 if(month!=null && year!=null) add(months[month-1])
                 if(exact!=null) addAll(tokens(iso!!))
                 if(day!=null && exact==null) addAll(setOf("avant","hier","aujourd","hui"))
             }
-            val query=allWords.filterNot {it in ignored || it in dateWords}.take(20).map {
+            val distanceWords=if(distanceM!=null && !pain) tokens(distance!!.value).toSet() else emptySet()
+            val query=allWords.filterNot {it in ignored || it in dateWords || it in distanceWords}.take(20).map {
                 when(it) {"course","courses","courir" -> "run";"velo","cyclisme" -> "bike";"natation","nager" -> "swim";"poids" -> "weight";"vfc" -> "hrv";else -> it}
             }.joinToString(" ")
-            return MemoryQuery(query,kinds=when {pain -> setOf("pain");observation -> if(allWords.any {it in setOf("poids","hrv","vfc")}) setOf("observation") else setOf("observation","test","benchmark");activity -> setOf("activity");else -> MemoryQuery().kinds},
+            return MemoryQuery(query,kinds=when {pain -> setOf("pain");observation -> if(allWords.any {it in setOf("poids","hrv","vfc")}) setOf("observation") else setOf("observation","test","benchmark");activity || distanceM!=null -> setOf("activity");else -> MemoryQuery().kinds},
                 from=start?.atStartOfDay(zone)?.toInstant()?.toEpochMilli() ?: -62135596800000L,
-                until=if("depuis" in allWords) 253402300799999L else end?.atStartOfDay(zone)?.toInstant()?.toEpochMilli()?.minus(1) ?: 253402300799999L)
+                until=if("depuis" in allWords) 253402300799999L else end?.atStartOfDay(zone)?.toInstant()?.toEpochMilli()?.minus(1) ?: 253402300799999L,
+                distanceM=distanceM.takeUnless {pain})
         }
     }
 }

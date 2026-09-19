@@ -102,6 +102,7 @@ data class JournalMetadata(@PrimaryKey val event:String,val conversation:String?
             "route" -> Codec.json.decodeFromString<RunningRoute>(payload).let {
                 JournalMetadata(event,routeName=it.name,distanceM=it.distanceM,computedAt=it.computedAt)
             }
+            "activity" -> Codec.json.decodeFromString<Activity>(payload).let {JournalMetadata(event,distanceM=it.distanceM)}
             "assistant_turn" -> Codec.json.decodeFromString<AssistantTurn>(payload).let {
                 JournalMetadata(event,conversation=it.conversation,excerpt=it.userText.take(120))
             }
@@ -131,11 +132,11 @@ interface EventDao {
     @Query("SELECT m.conversation AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, MIN(m.excerpt) AS excerpt FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' GROUP BY m.conversation ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
     suspend fun conversationSummaries(limit:Int,offset:Int): List<ConversationSummary>
 
-    @Query("SELECT j.* FROM journal_search s JOIN journal j ON j.rowid=s.rowid JOIN heads h ON h.event=j.id WHERE journal_search MATCH :query AND j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
-    suspend fun searchMemory(query: String, kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int): List<EventRow>
+    @Query("SELECT j.* FROM journal_search s JOIN journal j ON j.rowid=s.rowid JOIN heads h ON h.event=j.id LEFT JOIN journal_metadata m ON m.event=j.id WHERE journal_search MATCH :query AND j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until AND (:distanceM IS NULL OR (j.kind='activity' AND m.distanceM>=:distanceM*0.95 AND m.distanceM<=:distanceM*1.05)) ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
+    suspend fun searchMemory(query: String, kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int, distanceM:Double?): List<EventRow>
 
-    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
-    suspend fun memoryPage(kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int): List<EventRow>
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id LEFT JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until AND (:distanceM IS NULL OR (j.kind='activity' AND m.distanceM>=:distanceM*0.95 AND m.distanceM<=:distanceM*1.05)) ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
+    suspend fun memoryPage(kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int, distanceM:Double?): List<EventRow>
 
     @Query("SELECT * FROM health_sync WHERE slot=1")
     suspend fun healthCheckpoint(): HealthCheckpointRow?
@@ -214,7 +215,7 @@ abstract class LocalDatabase : RoomDatabase() {
             override fun migrate(db:SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE IF NOT EXISTS `journal_metadata` (`event` TEXT NOT NULL, `conversation` TEXT, `excerpt` TEXT, `routeName` TEXT, `distanceM` REAL, `computedAt` INTEGER, PRIMARY KEY(`event`))")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_journal_metadata_conversation` ON `journal_metadata` (`conversation`)")
-                db.query("SELECT j.id,j.kind,j.payload FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN ('route','assistant_turn')").use {cursor ->
+                db.query("SELECT j.id,j.kind,j.payload FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN ('route','assistant_turn','activity')").use {cursor ->
                     while(cursor.moveToNext()) {
                         val row=requireNotNull(JournalMetadata.from(cursor.getString(0),cursor.getString(1),cursor.getString(2)))
                         db.execSQL("INSERT INTO journal_metadata(event,conversation,excerpt,routeName,distanceM,computedAt) VALUES(?,?,?,?,?,?)",
@@ -370,8 +371,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     /** Bounded retrieval with no retention cutoff; SQL/FTS operators cannot come from a prompt. */
     suspend fun retrieveMemory(query: MemoryQuery): List<Entry> {
         val match = MemoryQuery.match(query.text)
-        val rows = if (match.isEmpty()) dao.memoryPage(query.kinds.toList(), query.from, query.until, query.limit, query.offset)
-            else dao.searchMemory(match, query.kinds.toList(), query.from, query.until, query.limit, query.offset)
+        val rows = if (match.isEmpty()) dao.memoryPage(query.kinds.toList(), query.from, query.until, query.limit, query.offset,query.distanceM)
+            else dao.searchMemory(match, query.kinds.toList(), query.from, query.until, query.limit, query.offset,query.distanceM)
         return rows.map(EventRow::entry)
     }
 
