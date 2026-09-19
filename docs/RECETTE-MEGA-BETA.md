@@ -1,8 +1,34 @@
 # Recette de la méga-bêta 0.32
 
-Bêta 0.32.0/code42 publiée : [Release v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Source validée : `19bac9f1f989e46eb0341402223de9b30a614fe0`. Gate complet : `35424661998` (807 tests, Lint 0/8, OSV 127+134 sans avis). Build signé : `35424833059`. APK SHA-256 : `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Preuves dans `docs/evidence/beta-0.32.json`. Les essais physiques sur téléphone restent à exécuter (`release_go=false`).
+Bêta 0.32.0/code42 publiée : [Release v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Source validée : `19bac9f1f989e46eb0341402223de9b30a614fe0`. Gate complet : `35424661998` (807 tests, Lint 0/8, OSV 127+134 sans avis). Build signé : `35424833059`. APK SHA-256 : `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Preuves dans `docs/evidence/beta-0.32.json`.
 
-## Parcours intégrés à essayer sur téléphone
+**Cycle de stabilisation post-0.32 sur `cycle/mega-beta-90`** : source `584cd19b15dc17fb3be10b5657d0355bd94a47a1`. Gate complet [35458936669](https://github.com/paulhug/programme-sport/actions/runs/35458936669) réussi à 100 % (tests applicatifs, non-régression assistant, assemblage Debug, Lint Debug 0 erreur, audit historique 0 finding). Build signé [35459742382](https://github.com/paulhug/programme-sport/actions/runs/35459742382) réussi avec le certificat historique Preview : APK `Programme-Sport-0.32.0-mega-beta.apk` et `Programme-Sport-0.32.0-essai2.apk` (90 628 421 octets, SHA-256 `7ee347a312dca426f419da025ee5cb7ac6b25c18269ec1fdef5f1c0e947b40d9`, audit statique réussi, secrets masqués). Uploadé sur [Release v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
+
+---
+
+## Retours des derniers tests réels sur appareil physique (19 septembre 2026)
+
+L'essai sur smartphone réel du binaire `Programme-Sport-0.32.0-mega-beta.apk` a révélé des dysfonctionnements critiques invalidant la maturité utilisateur (`release_go=false`) :
+
+1. **Crashs et mémoire du runtime local** :
+   - « bonjour » faisait crasher l'application avant allocation de 12 Go de RAM ;
+   - avec 12 Go de RAM alloués, une requête complexe obtient une réponse mais l'application crash immédiatement après la réponse ;
+   - forte surchauffe de l'appareil observée pendant l'inférence locale.
+2. **Rejet de l'ergonomie de l'Assistant** :
+   - l'ergonomie actuelle de l'assistant (1 message / 1 réponse / archivage) est formellement rejetée par l'utilisateur : besoin impératif d'un véritable fil conversationnel persistant (chat interactif multi-tours naturel) ;
+   - impossibilité actuelle de reprendre réellement une conversation existante.
+3. **UX / UI insuffisante** :
+   - la refonte UX/UI actuelle est jugée insuffisante ;
+   - besoin d'une refonte visuelle complète et de la conception d'un nouveau design system moderne, cohérent et motivant.
+4. **Feuille de route et plan d'entraînement visualisable** :
+   - absence de véritable plan d'entraînement visualisable pour les objectifs de course (ex: 21,1 km en 1 h 50) ;
+   - nécessité absolue de généraliser ce système de plan d'entraînement visualisable à tous les objectifs compatibles (course, force, répétitions, etc.).
+
+Ces constats constituent le point d'entrée prioritaire pour la suite du développement.
+
+---
+
+## Parcours intégrés à essayer sur téléphone (hors anomalies constatées ci-dessus)
 
 1. **Programme complet** : créer un programme avec plusieurs objectifs libres, une performance d’exercice et un objectif existant ; réordonner, conserver une exception, quitter/revenir au brouillon, puis valider depuis le bouton fixe. Modifier une priorité individuelle héritée. Mettre le programme en pause puis le réactiver : les enfants restent conservés et leur participation au Coach suit le programme.
 2. **Assistant local** : dans Assistant, télécharger les poids vérifiés (3,66 Go) ou importer le fichier du catalogue. Tester une phrase associant douleur, activité passée et demande d’adaptation. Vérifier chaque date, intensité et quantité avant confirmation. Aucun calcul ne doit traiter une activité prévue comme réalisée.

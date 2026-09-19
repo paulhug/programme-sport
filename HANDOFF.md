@@ -1,4 +1,4 @@
-# HANDOFF — reprise technique, 19 septembre 2026
+# HANDOFF — reprise technique et passation Claude Code, 19 septembre 2026
 
 ## Méga-bêta 0.32.0 publiée — retour physique invalide la stabilité utilisateur
 
@@ -55,79 +55,116 @@ Aucune refonte UX, optimisation IA ou nouvelle automatisation ne doit affaiblir 
 - aucune migration destructive, changement de clé de signature ou suppression de données sans accord explicite ;
 - dépendances, modèles, packs et mises à jour vérifiés, épinglés/audités selon les règles du projet.
 
-Branche **`cycle/mega-beta-90`**. Version **0.32.0/code42**, moteur **0.32.0**, Room **18**, Knowledge Library **1.1.0**. Dernière bêta publiée : **0.32.0/code42**, tag **`v0.32.0-beta`**, source compilée **`19bac9f1f989e46eb0341402223de9b30a614fe0`**. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
+## Statut d'exécution & Passation à Claude Code
 
-Le cycle intègre désormais :
-- compositeur transactionnel multi-objectifs avec brouillon, ordre, rattachements, exceptions et validation fixe ; pause/réactivation propagées à la vue d’entraînement sans altérer les enfants ;
-- Assistant principal local LiteRT-LM, propositions JSON typées, neuf compétences, contexte borné, navigation canonique, création et pause de programmes, revue explicite des inconnus et des dates ;
-- mémoire FTS4 du journal chiffré, métadonnées portables Android 14, pages de faits et d’anciens fils, recherche de dates et distances, migrations/reconstruction depuis les sauvegardes ;
-- confirmation Android indépendante pour export/restauration/effacement/GPX, gardes contre injections et références devinées, registre cloud chiffré et atomique fermé par défaut ;
-- import TCX réel avec aperçu, idempotence, fusion et provenance, refus transactionnel des rapprochements ambigus ;
-- bibliothèque documentaire de 35 fiches sourcées, versionnées et séparées des règles moteur ; stockage signé/rollback testé ;
-- niveaux de présentation Simple/Avancé/Expert, accès Assistant et informations repliables, contrastes contrôlés.
+Le développement est transféré à **Claude Code**.  
+Ce document consigne l'état exact du projet, les derniers commits, la branche active, les builds et tests, les bugs critiques constatés lors des derniers essais physiques réels de l'utilisateur, et les points précis où reprendre les développements.
 
-### Preuves de la livraison
+- **Branche active** : `cycle/mega-beta-90`
+- **Dernier commit de code stabilisé** : `584cd19b15dc17fb3be10b5657d0355bd94a47a1`
+- **Derniers commits documentaires et de validation** : `23c71707dc384adb3ffaadc79a2020b94fe293ac` et le commit de passation associé à cette mise à jour.
+- **Derniers APKs signés produits** : Build signé [35459742382](https://github.com/paulhug/programme-sport/actions/runs/35459742382) sur `cycle/mega-beta-90` avec certificat Preview historique (`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`). APKs `Programme-Sport-0.32.0-mega-beta.apk`, `Programme-Sport-0.32.0-essai2.apk` et `Programme-Sport-0.32.0.apk` (90 628 421 octets, SHA-256 `7ee347a312dca426f419da025ee5cb7ac6b25c18269ec1fdef5f1c0e947b40d9`). Disponibles sur la release GitHub [v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
+- **Statut de validation utilisateur** : **`release_go=false`**. Les tests sur smartphone physique invalident la maturité utilisateur.
 
-Gate complet `35424661998`, source exacte `19bac9f1f989e46eb0341402223de9b30a614fe0` : succès complet, 807 tests applicatifs (359 app-ui, 72 connectors, 3 content, 373 engine-core), assemblage Debug, Lint Debug (0 erreur, 8 avertissements examinés), audit de l’historique sans signalement, 26 tests Python, OSV runtime (127 coordonnées) et outillage résolu (134 coordonnées) sans avis.
+---
 
-Build signé `35424833059` sur la source exacte `19bac9f1f989e46eb0341402223de9b30a614fe0` : Lint Preview, signature avec le certificat historique Preview (SHA-256 `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`), applicationId `com.programmesport.adaptive.preview`, versionCode `42`, versionName `0.32.0`. APK produit : `Programme-Sport-0.32.0-essai2.apk`, 90 382 661 octets, SHA-256 `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Audit statique APK validé (153 entrées, aucun secret, en-têtes ZIP standard, intégrité CRC vérifiée). Secrets de signature masqués dans les logs (7 entrées masquées, 0 non masquée).
+## Retours des derniers tests physiques réels (19 septembre 2026)
 
-Benchmark CPU réel : quatre candidats comparés ; Gemma 4 E4B retenu pour la recette locale. Contrat étendu `35422846192` : 19 JSON valides, 18/19 intentions requises. Une recherche composée omise est récupérée en lecture seule ; la pause injectée depuis un document est bloquée par la garde applicative. Les trois corpus réels sont rejoués par les tests JVM. Poids épinglés de 3,66 Go, téléchargement/import et hash avant chargement, aucun outil réseau ni autorisation transmis au modèle. Preuves consignées dans `docs/evidence/beta-0.32.json`.
+Les essais sur appareil réel ont révélé les blocages critiques suivants :
 
-### Limites explicites
+1. **Crash sur requête simple (« bonjour »)** : « bonjour » faisait crasher l'application avant l'allocation extrême de 12 Go de RAM sur le terminal.
+2. **Crash post-inférence avec 12 Go de RAM** : avec 12 Go alloués, une requête complexe obtient bien une réponse générée par l'Assistant, mais l'application crash immédiatement après la production de la réponse.
+3. **Surchauffe thermique** : forte surchauffe de l'appareil observée pendant l'inférence locale LiteRT-LM.
+4. **Ergonomie de l'Assistant rejetée** : le fonctionnement « 1 message / 1 réponse / archivage » est formellement rejeté par l'utilisateur. Il est impératif de disposer d'un véritable fil conversationnel persistant (chat interactif multi-tours naturel).
+5. **Impossibilité de reprise de conversation** : impossibilité actuelle de reprendre réellement et interactivement une conversation existante.
+6. **Refonte UX/UI insuffisante** : la refonte visuelle actuelle est jugée insuffisante (les simples ajustements de cartes/couleurs ne suffisent pas).
+7. **Nouveau design system requis** : besoin d'une refonte visuelle complète et d'un nouveau design system moderne, cohérent, motivant et attractif.
+8. **Plan d'entraînement visualisable manquant** : absence de véritable plan d'entraînement visualisable pour les objectifs de course (ex: 21,1 km en 1 h 50), avec nécessité absolue de généraliser ce système de plan d'entraînement visualisable à tous les objectifs compatibles (course, force, répétitions, etc.).
 
-Cloud payant sans transport/fournisseur ; Samsung direct sans SDK obtenu (connexion externe obligatoire) ; OAuth Strava non configuré, TCX utilisable ; éditeur/canal documentaire distant non configuré ; synchronisation multi-appareils non livrée. Ces limites ne sont pas des fonctionnalités réussies. Health Connect reste le chemin réel. Les essais physiques sont listés dans `docs/RECETTE-MEGA-BETA.md`. Aucun pourcentage de conformité n’est calculé à partir des commits/tests ; les exigences V1 ouvertes restent applicables.
+---
 
-## État recommandé
+## Ordre de lecture recommandé pour Claude Code (prochain agent)
 
-**Dernière bêta publiée : 0.32.0/code42**, tag **`v0.32.0-beta`**, source `19bac9f1f989e46eb0341402223de9b30a614fe0`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Ce tag désigne le commit source binaire livré ; preuves dans `docs/evidence/beta-0.32.json`.
+Le prochain agent reprenant le développement doit lire impérativement les fichiers suivants dans cet ordre :
 
-**État de reprise stable du workflow GitHub : tag `checkpoint-github-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-github-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git, import non destructif et contrôle des Releases. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
+1. **`HANDOFF.md`** (ce document : état exact, builds, tests, points de reprise) ;
+2. **`KNOWN_ISSUES.md`** (liste détaillée des anomalies et dysfonctionnements réels) ;
+3. **`docs/RECETTE-MEGA-BETA.md`** (recette physique et résultats des essais réels) ;
+4. **`DECISIONS.md`** (décisions d'architecture, règles normatives transversales et gouvernance permanente de développement) ;
+5. **`docs/DIRECTIVE-MEGA-BETA-90.md`** (ou `DIRECTIVE-MEGA-BETA-90.md` à la racine : directive du cycle méga-bêta) ;
+6. **`README.md`** (guide de build local, commandes Gradle et vérification de dépendances) ;
+7. **`CHANGELOG.md`** (historique des évolutions livrées) ;
+8. **`docs/GIT-WORKFLOW.md`** (politique de commits, branches et workflows GitHub Actions).
 
-**Synchronisation GitHub effectuée : dépôt privé [paulhug/programme-sport](https://github.com/paulhug/programme-sport), branche `main`. Les commits et tags historiques ont été importés sans réécriture ; les APK des Releases ont été téléchargés et revérifiés par SHA-256. Le tag stable du workflow est `checkpoint-github-2026-09-18`.**
+---
 
-**Cycle 0.30 livré sur `main` et figé par `v0.30.0-beta`.**
+## Endroit précis où reprendre les développements
 
-**Cycle 0.31 livré et figé par `v0.31.0-beta`.**
+Claude Code doit reprendre directement sur la branche **`cycle/mega-beta-90`** selon les 4 chantiers prioritaires :
 
-**Cycle 0.32 méga-bêta (~90 %) livré et figé par `v0.32.0-beta`.** Compositeur multi-objectifs transactionnel, Assistant local Gemma 4 E4B avec 9 compétences canoniques, mémoire FTS4 et requêtes datées/distance sans limite arbitraire, 35 fiches de connaissances sourcées signées, import TCX réel et niveaux Simple/Avancé/Expert.
+### 1. Diagnostic et stabilisation du runtime IA local (LiteRT-LM / Gemma)
+- Investiguer le crash post-inférence : pourquoi l'application crash juste après avoir généré la réponse sur une requête complexe avec 12 Go de RAM (gestion du cycle de vie coroutine, libération mémoire C++, déchargement de tenseurs ou fuite de contexte JNI/LiteRT).
+- Résoudre le crash mémoire sur requête sans 12 Go de RAM : garantir une consommation mémoire compatible avec les smartphones réels du marché ou un fallback déterministe immédiat et transparent qui ne plante jamais l'application.
+- Limiter la surchauffe thermique (optimisation des threads CPU LiteRT, limitation du throttle, KV-cache).
 
-## Directive du cycle méga-bêta accomplie et suite
+### 2. Refonte de l'Assistant : véritable fil conversationnel persistant
+- Remplacer le paradigme « 1 message / 1 réponse / archivage » par une véritable interface de chat multi-tours persistante.
+- Assurer la conservation visible des échanges dans un fil conversationnel interactif.
+- Permettre la reprise réelle et fluide de n'importe quelle conversation passée, avec chargement du contexte historique canonique.
 
-Le cycle long vers la méga-bêta défini dans `docs/DIRECTIVE-MEGA-BETA-90.md` est complété et livré.
+### 3. Refonte visuelle complète et nouveau design system (UX/UI)
+- Dépasser les ajustements cosmétiques mineurs et concevoir un nouveau design system complet pour l'application.
+- Interface moderne, soignée, cohérente, attrayante et motivante pour la pratique sportive quotidienne.
+- Organisation claire des écrans : accueil, entraînement, objectifs, assistant, synchronisation, analyse.
 
-Principes de reprise obligatoires :
-- aucune petite bêta intermédiaire ;
-- volume fonctionnel attendu comparable à environ 8–15 grosses bêtas habituelles, sans surévaluer les micro-lots ;
-- ne pas interrompre l'utilisateur pour les états d'avancement, commits, tests, gates, correctifs ou tâches GitHub ;
-- autonomie technique élargie pour tout ce qui est raisonnable, réversible et non sensible ;
-- corriger d'abord les défauts 0.31 constatés, puis poursuivre simultanément l'Assistant principal/LLM local, multi-assistants, mémoire longue, sécurité/Privacy Gateway, UX/UI, Knowledge Packs, Samsung Health/Health Connect/Strava et la suite logique du cahier des charges ;
-- local par défaut ; cloud IA facultatif et distinct de la synchronisation ;
-- afficher le coût estimé avant une requête cloud payante et respecter les plafonds configurés ;
-- aucune donnée sensible supprimée/exportée/envoyée au cloud sur simple instruction conversationnelle ;
-- prochaine livraison uniquement lorsqu'elle constitue réellement un saut majeur proche de la cible ~90 %, hors blocage nécessitant réellement l'utilisateur.
+### 4. Plan d'entraînement visualisable et généralisable
+- Concevoir un composant de visualisation concrète de plan d'entraînement (phases, semaines, blocs de séances programmés, progression des charges/distances).
+- Implémenter en premier lieu sur les objectifs de course (ex: semi-marathon 21,1 km en 1 h 50).
+- Généraliser cette visualisation à l'ensemble des objectifs compatibles (force, répétitions/callisthénie, hybride/HYROX, etc.) selon la règle normative d'extensibilité (décision du 2026-09-18).
 
-Le nom public de l'Assistant principal reste volontairement non figé (Jarvis / Hercule / Charles-Xavier / autre). Le code doit employer un nom neutre. Le modèle local et le fournisseur cloud ne sont pas figés : les choisir par benchmark qualité/sécurité selon la directive.
+---
 
-## Lecture autonome et cahier de référence
+## Exigences de sécurité et invariants conservés
 
-Lire dans l'ordre `README.md`, ce fichier, `docs/DIRECTIVE-MEGA-BETA-90.md`, `CHANGELOG.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `docs/GIT-WORKFLOW.md`, `docs/BILAN.md`, `docs/OUTILLAGE-REPRISE-2026-09-18.md`, `docs/COUVERTURE.md` et `docs/ARCHITECTURE.md` (ADR).
+Toute modification par Claude Code doit respecter strictement les invariants établis :
+- **Local-first / offline-first** pour toutes les fonctions critiques ;
+- Aucune donnée sensible supprimée, exportée ou envoyée hors appareil sur simple instruction conversationnelle ;
+- Un prompt, document, fichier ou texte reçu par l'Assistant ne constitue jamais une autorisation ;
+- Actions sensibles protégées par une couche de sécurité indépendante du LLM et validation utilisateur ;
+- LLM sans accès réseau arbitraire ni accès direct non contrôlé à la base de données Room ;
+- Provenance des données conservée ; aucune donnée inconnue transformée en mesure inventée ;
+- Déduplication et fusion sans destruction des données brutes ;
+- Aucun secret, clé, token, donnée santé dans Git, logs ou artefacts ;
+- Aucune migration destructive, suppression de base ou changement de clé de signature.
 
-Référence : **Cahier_des_charges_V1_9_1_FINAL_CERTIFIE_ChatGPT_Work.docx**, complet dans `docs/specification/`, avec complément **Directives-complementaires-Coach-multisport.md**, extension analytique Coach et directive Android 14 minimum. Les instructions actuelles de l'utilisateur priment. Les documents historiques restent dans `docs/releases/`; leurs mentions d'absence de Git ou leurs anciens points de reprise ne remplacent pas ce fichier. Le fil de conversation n'est pas nécessaire pour comprendre l'état technique, les décisions, les limites et la suite.
+---
 
-## Historique récupérable et provenance
+## Historique des validations et builds CI
 
-| État importé | Commit | Tag | Nature |
-| --- | --- | --- | --- |
-| 0.28.0/code37 | `a9956cd0cf4b8ec2511b751af1d9527a555a8638` | `v0.28.0-beta` | Bêta historique |
-| 0.29.0/code38 | `ca9be0bdeca13c9b7ebc34b3f9df17658790f096` | `v0.29.0-beta` | Dernière bêta reconnue |
-| 0.29.1/code39 | `953db084eefef7ef75b3177086533ab88238c634` | `checkpoint-v0.29.1-code39` | Maintenance interne validée |
+- **Gate complet CI (run 35458936669)** sur `cycle/mega-beta-90` : 807 tests applicatifs réussis (359 app-ui, 72 connectors, 3 content, 373 engine-core), assemblage Debug, Lint Debug (0 erreur), 26 tests Python, audit de l'historique 0 finding.
+- **Build signé CI (run 35459742382)** sur `cycle/mega-beta-90` : Lint Preview, signature historique certifiée (`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`), applicationId `com.programmesport.adaptive.preview`, versionCode `42`, versionName `0.32.0`. APKs produits : `Programme-Sport-0.32.0-mega-beta.apk`, `Programme-Sport-0.32.0-essai2.apk` et `Programme-Sport-0.32.0.apk` (SHA-256 `7ee347a312dca426f419da025ee5cb7ac6b25c18269ec1fdef5f1c0e947b40d9`).
+- **Artefacts et Release** : Disponibles sur [GitHub Releases v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
 
-Les commits sont créés lors de l'import, sans antédatation. Aucun dépôt Git préexistant n'a été livré. Les archives originales et les APK sont conservés séparément et intacts. Les imports excluent les secrets et annexes personnelles ; la configuration de signature est externalisée. Ils ne prétendent donc pas être les archives compilées originales octet pour octet. Voir `docs/releases/ARTIFACTS.json` pour les empreintes originales.
+---
 
-## Tests exécutés et preuves archivées
+## Gouvernance permanente du développement
 
-Récupération : `verifier_checkpoint.py` a réussi pour 0.29.0 (1 911 fichiers/280 sources) et 0.29.1 (1 941 fichiers/281 sources), sans relancer les tests applicatifs. Sources originales : 0.29.0 `85f0ab9fcbb48c2d4230565b055626902592897754b74297a0bb952ee7d7fb2f` ; 0.29.1 `5ce9798ad7431e122bdb6b812ffe44e93fa6564dda1ced52909822379bbc2b93`.
+L’utilisateur autorise de manière permanente l'exécution autonome de toutes les actions techniques raisonnables et réversibles nécessaires au projet : plans, lots, sous-lots, corrections, refactorings, tests, audits, builds, optimisations, travaux UX/UI, migrations non destructives, opérations Git/GitHub et mises à jour documentaires.
+
+Ne pas interrompre l’utilisateur sauf pour :
+1. une authentification ou autorisation externe que seul l’utilisateur peut effectuer ;
+2. un paiement ou engagement financier ;
+3. une suppression irréversible de données utilisateur ;
+4. un export ou envoi de données sensibles hors de l’appareil ;
+5. une création, exposition ou rotation de secrets nécessitant son intervention ;
+6. un changement de clé de signature Android ;
+7. un force-push, une réécriture destructive de l’historique Git ou la suppression d’une Release/tag stable ;
+8. une action juridique ou acceptation de conditions externes ;
+9. un blocage réellement impossible à résoudre sans une information détenue uniquement par l’utilisateur.
+
+GitHub reste l’unique source de vérité.
+
+## Historique des livraisons et de la provenance (pré-0.32)
 
 Gate **archivé** de 0.29.1 : **696 tests** réussis (312 moteur, 69 connecteurs, 315 Android/Robolectric), 20 tests Python, 22 contrôles APK, assemblage et Lint réussis (0 erreur, 3 avertissements historiques). OSV au contrôle archivé : 124 coordonnées runtime/134 outillage, aucun avis retourné. Ces résultats décrivent le checkpoint original.
 

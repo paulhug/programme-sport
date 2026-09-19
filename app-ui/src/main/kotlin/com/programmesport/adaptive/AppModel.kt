@@ -23,6 +23,13 @@ open class SportApplication : Application() {
     private val healthGateway by lazy { AndroidHealthGateway(this) }
     private val healthStore by lazy { EncryptedHealthSyncStore(repo) }
 
+    var onTrimMemoryListener: ((Int) -> Unit)? = null
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        onTrimMemoryListener?.invoke(level)
+    }
+
     fun healthImporter() =
         HealthImporter(
             healthGateway,
@@ -89,6 +96,16 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     internal val localAssistant = LocalAssistantRuntime(app)
+
+    init {
+        (app as? SportApplication)?.onTrimMemoryListener = { level ->
+            if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+                localAssistant.onTrimMemory(level)
+            }
+        }
+    }
+
+
     internal val cloudBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app))
     private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
     internal val assistantConversation=MutableStateFlow(conversationPreferences.getString("current",null) ?: java.util.UUID.randomUUID().toString().also {
@@ -300,6 +317,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cancelBackupExport()
         pendingRouteExport = null
         closeShuttleAudio()
+        localAssistant.releaseEngine()
         super.onCleared()
     }
 

@@ -13,11 +13,13 @@ private data class Feature(val id: String, val title: String, val description: S
 private val features = listOf(
     Feature("coach", "Coach multisport", "Trajectoire actuelle · objectifs, priorités, analyses et projections"),
     Feature("assistant", "Assistant sportif", "Déclarer plusieurs informations, confirmer puis adapter les données existantes"),
-    Feature("goal-projects", "Programmes d’objectifs", "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
-    Feature("programs", "Programme de course adaptatif", "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
     Feature("tests", "Course et tests", "Luc Léger, Cooper, 5, 10, 15, 21, 30 et 42 km · objectifs, préparation et résultats"),
     Feature("body", "Carte corporelle", "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions"),
+    Feature("sync", "Centre de synchronisation", "Synchroniser maintenant · Health Connect, fichiers GPX/FIT et traçabilité"),
+    Feature("goal-projects", "Programmes d’objectifs", "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
+    Feature("programs", "Programme de course adaptatif", "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
     Feature("equipment", "Matériel et charges", "Minimum et maximum, haltères, machines et barre"),
+    Feature("roadmap", "Feuille de route adaptative", "Phases, jalons prévisionnels, qualités limitantes et risques"),
     Feature("builder", "Composer une séance", "Musculation et renforcement · exercices, séries et charges"),
     Feature("routes", "Carte et parcours", "Boucles, terrains à proximité, fractionné et navettes"),
     Feature("progress", "Suivre ma progression", "Journal, graphiques, course et marche chargée"),
@@ -38,7 +40,7 @@ fun FeatureTile(title: String, detail: String, modifier: Modifier = Modifier, ac
 fun QuickAccess(select: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Accès rapides", style = MaterialTheme.typography.titleMedium)
-        features.take(6).chunked(2).forEach { pair ->
+        features.take(8).chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { f ->
                     OutlinedCard(onClick={select(f.id)}, modifier=Modifier.weight(1f).heightIn(min=56.dp).testTag("shortcut-${f.id}")) {

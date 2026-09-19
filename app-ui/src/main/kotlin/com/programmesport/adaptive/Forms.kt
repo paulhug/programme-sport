@@ -27,6 +27,8 @@ fun Field(
     keyboardType: KeyboardType = KeyboardType.Text,
     help: String? = null,
     invalid: Boolean = false,
+    singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else 6,
 ) {
     OutlinedTextField(
         value,
@@ -34,7 +36,8 @@ fun Field(
         Modifier.fillMaxWidth(),
         label = { Text(label) },
         placeholder = hint?.let { { Text(it) } },
-        singleLine = true,
+        singleLine = singleLine,
+        maxLines = maxLines,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         supportingText = help?.let { { Text(it) } },
         isError = invalid,

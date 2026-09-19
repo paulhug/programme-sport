@@ -50,9 +50,53 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
     var selected by rememberSaveable(program.id) { mutableStateOf(setOf<String>()) }
     var batch by rememberSaveable { mutableStateOf(false) }
     var history by remember {mutableStateOf<List<GoalProgramRevision>?>(null)}
+    var showingProgramRoadmap by rememberSaveable { mutableStateOf(false) }
+    var goalRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     val children=GoalPrograms.children(program,state.goals)
+
+    if (showingProgramRoadmap) {
+        val roadmap = remember(program, state.goals, state.activities, state.observations) {
+            AdaptiveRoadmapEngine.buildForProgram(
+                pack = vm.pack,
+                program = program,
+                goals = state.goals,
+                input = state.input(vm.pack),
+                tests = state.tests,
+                observations = state.observations,
+                trajectory = null,
+                now = System.currentTimeMillis()
+            )
+        }
+        AdaptiveRoadmapScreen(
+            roadmap = roadmap,
+            onBack = { showingProgramRoadmap = false }
+        )
+        return
+    }
+
+    val activeGoalRoadmap = state.goals.find { it.id == goalRoadmapId }
+    if (activeGoalRoadmap != null) {
+        val roadmap = remember(activeGoalRoadmap, state.activities, state.observations) {
+            AdaptiveRoadmapEngine.buildForGoal(
+                pack = vm.pack,
+                goal = activeGoalRoadmap,
+                input = state.input(vm.pack),
+                tests = state.tests,
+                observations = state.observations,
+                trajectory = null,
+                now = System.currentTimeMillis()
+            )
+        }
+        AdaptiveRoadmapScreen(
+            roadmap = roadmap,
+            onBack = { goalRoadmapId = null }
+        )
+        return
+    }
+
     Page(program.title,program.description ?: "Objectifs du programme uniquement.") {
         Secondary("Retour aux programmes", back)
+        WideButton("Feuille de route adaptative du programme") { showingProgramRoadmap = true }
         Panel {
             Text(programStatus(program.status),style=MaterialTheme.typography.titleMedium)
             if(program.status!=GoalProgramStatus.ACTIVE) Empty("Les objectifs de ce programme sont conservés mais ne pilotent pas les propositions d’entraînement. Réactivez le programme pour les reprendre.")
@@ -65,7 +109,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
             if(children.isEmpty()) Empty("Aucun objectif rattaché.")
             children.forEach { goal ->
                 val resolved=GoalPrograms.resolve(program,goal)
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Checkbox(goal.id in selected,{checked -> selected=if(checked) selected+goal.id else selected-goal.id})
                     Column(Modifier.weight(1f)) {
                         Text(goal.name,style=MaterialTheme.typography.titleSmall)
@@ -73,6 +117,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
                             (resolved.deadline?.let {" · ${GoalDates.display(it)}"} ?: "")+
                             (if(resolved.priorityInherited || resolved.deadlineInherited) " · héritage actif" else " · exception"))
                     }
+                    TextButton({ goalRoadmapId = goal.id }) { Text("Feuille de route") }
                 }
             }
             if(selected.isNotEmpty()) Secondary("Modifier ${selected.size} objectif(s)") {batch=true}

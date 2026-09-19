@@ -1,0 +1,69 @@
+{
+  "version": "0.32.0",
+  "version_code": 42,
+  "source_commit": "b5639981d82bd79de00137caaae84e68fa64601f",
+  "branch": "cycle/mega-beta-90",
+  "gate": {
+    "url": "https://github.com/paulhug/programme-sport/actions/runs/35453160115",
+    "conclusion": "success",
+    "checks": [
+      "content:test",
+      "engine-core:test",
+      "connectors:test",
+      "app-ui:testDebugUnitTest",
+      "app-ui:assembleDebug",
+      "app-ui:lintDebug",
+      "repository audit",
+      "26 Python tests",
+      "OSV runtime 127 coordinates",
+      "OSV tooling 134 coordinates"
+    ],
+    "tests_total": 807,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "lint_errors": 0,
+    "lint_warnings": 8
+  },
+  "signed_build": {
+    "url": "https://github.com/paulhug/programme-sport/actions/runs/35453952990",
+    "conclusion": "success",
+    "application_id": "com.programmesport.adaptive.preview",
+    "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+    "masked_signing_log_entries": 7,
+    "unmasked_signing_log_entries": 0
+  },
+  "apk": {
+    "name": "Programme-Sport-0.32.0-essai2.apk",
+    "sha256": "919126b08e59b3654743d9b576224deb5c633950c9d3a6ded97baa593f8516a4",
+    "bytes": 90579269,
+    "release_digest_matches": true
+  },
+  "artifact_zip_sha256": "4dd6092b88350bbcbb020c37673683baa59f162e255a5d8275ee56abb4d2bf4c",
+  "artifact_entries": [
+    "Programme-Sport-0.32.0-essai2.apk",
+    "SHA256SUMS.txt",
+    "apk-security.json",
+    "source-sha.txt"
+  ],
+  "apk_security_audit": {
+    "passed": true,
+    "checks": 22,
+    "failed": [],
+    "min_sdk": 34,
+    "target_sdk": 37,
+    "standard_headers": true,
+    "crc_verified": true
+  },
+  "improvements": [
+    "cachedEngine singleton under Mutex avoiding native memory leak and crash",
+    "maxNumTokens reduced to 2048 dividing KV-cache RAM footprint by 4",
+    "persistent .receipt cryptographic token avoiding full 3.66GB SHA-256 rehashing",
+    "strict 25s inference timeout with coroutine cancellation and safe deterministic fallback AssistantIntake.parse",
+    "onTrimMemory(TRIM_MEMORY_RUNNING_LOW) native engine release",
+    "universal AdaptiveRoadmapEngine and AdaptiveRoadmapScreen across all sports",
+    "SyncHubScreen dedicated 1-tap sync center with source breakdown and local privacy",
+    "reordered QuickAccess shortcuts placing tests and body map in row 2 ensuring direct 1-tap visibility without scrolling"
+  ],
+  "physical_tests": "to be executed on Galaxy device for hardware validation",
+  "release_go": false
+}
