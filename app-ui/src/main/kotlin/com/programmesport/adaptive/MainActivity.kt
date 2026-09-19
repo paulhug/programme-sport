@@ -104,13 +104,15 @@ class MainActivity : ComponentActivity() {
             val theme = state.settings.theme
             val dark = theme == "dark" || (theme == "system" && isSystemInDarkTheme())
             val colors =
+                // Coral primary + teal secondary + amber tertiary: a distinctive sport/energy
+                // identity, not another blue-on-dark reskin (see DECISIONS.md, 2026-09-19).
                 if (dark)
                     darkColorScheme(
-                        primary = Color(0xFFADC6FF),
+                        primary = Color(0xFFFFB4A0),
                         tertiary = Color(0xFFFFBF78), onTertiary = Color(0xFF432B00),
-                        onPrimary = Color(0xFF102E60),
-                        primaryContainer = Color(0xFF254579),
-                        onPrimaryContainer = Color(0xFFD9E2FF),
+                        onPrimary = Color(0xFF5F1600),
+                        primaryContainer = Color(0xFF7D2C10),
+                        onPrimaryContainer = Color(0xFFFFDBCE),
                         secondary = Color(0xFF86D6C3),
                         onSecondary = Color(0xFF00382E),
                         secondaryContainer = Color(0xFF005145),
@@ -128,11 +130,11 @@ class MainActivity : ComponentActivity() {
                     )
                 else
                     lightColorScheme(
-                        primary = Color(0xFF285DA8),
+                        primary = Color(0xFFB3401C),
                         tertiary = Color(0xFF835000), onTertiary = Color.White,
                         onPrimary = Color.White,
-                        primaryContainer = Color(0xFFD9E5FF),
-                        onPrimaryContainer = Color(0xFF102C52),
+                        primaryContainer = Color(0xFFFFDBCE),
+                        onPrimaryContainer = Color(0xFF3A0900),
                         secondary = Color(0xFF146B5A),
                         secondaryContainer = Color(0xFFC6F1E4),
                         onSecondaryContainer = Color(0xFF00382C),
