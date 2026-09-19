@@ -1,6 +1,8 @@
 # HANDOFF — reprise technique, 19 septembre 2026
 
-## Méga-bêta 0.32.0 publiée — cycle long (~90 % du projet)
+## Méga-bêta 0.32.0 publiée — retour physique invalide la stabilité utilisateur
+
+**Retour appareil réel du 19 septembre 2026 : ne pas considérer la 0.32 comme proche de la stabilité produit malgré le gate CI.** L’Assistant local Gemma peut dépasser 30 s puis faire crasher/fermer l’application, y compris sur des requêtes simples ; le téléchargement du modèle déforme le layout ; le cloud n’est pas activable au-delà du plafond budgétaire ; aucun bouton de synchronisation clair n’est visible ; l’UX/UI nécessite une refonte majeure. Ces constats priment sur toute estimation antérieure de « ~90 % » et doivent être traités avant toute nouvelle prétention de maturité.
 
 Branche **`cycle/mega-beta-90`**. Version **0.32.0/code42**, moteur **0.32.0**, Room **18**, Knowledge Library **1.1.0**. Dernière bêta publiée : **0.32.0/code42**, tag **`v0.32.0-beta`**, source compilée **`19bac9f1f989e46eb0341402223de9b30a614fe0`**. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
 
