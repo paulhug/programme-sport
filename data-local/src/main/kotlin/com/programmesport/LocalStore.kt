@@ -384,6 +384,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         var written=0
         db.withTransaction {
             val goals=dao.current().asSequence().filter {it.kind=="goal"}.map {Codec.json.decodeFromString<Goal>(it.payload)}.toList()
+            proposal.intents.filterIsInstance<AssistantIntent.CompletedActivity>().mapNotNull {it.canonicalId}.forEach { id ->
+                require(dao.head("activity:$id")?.deleted == false) {"L’activité a changé depuis l’aperçu : relancez l’analyse."}
+            }
             AssistantIntake.materialize(proposal,now,zone,pack,goals).forEach { value ->
                 when(value) {
                     is Observation -> append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)

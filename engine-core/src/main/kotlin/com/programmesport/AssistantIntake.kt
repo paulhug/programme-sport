@@ -7,9 +7,11 @@ import java.util.UUID
 
 sealed interface AssistantIntent {
     data class Measurement(val metric: String, val value: Double, val unit: String) : AssistantIntent
-    data class PainReport(val zone: String, val side: String, val intensity: Int?) : AssistantIntent
+    data class PainReport(val zone: String, val side: String, val intensity: Int?, val at: Long? = null) : AssistantIntent
     data class PlannedActivity(val sport: String, val at: Long?, val light: Boolean) : AssistantIntent
-    data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?) : AssistantIntent
+    data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?, val at: Long? = null,
+        val canonicalId: String? = null, val dateOnly: Boolean = false) : AssistantIntent
+    data class GoalIdUpdate(val id: String, val status: GoalStatus) : AssistantIntent
     data class GoalStatement(val text: String) : AssistantIntent
     data class GoalUpdate(val query: String, val status: GoalStatus? = null, val priority: Double? = null) : AssistantIntent
 }
@@ -104,13 +106,14 @@ object AssistantIntake {
             when (intent) {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
-                is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, intent.intensity, now,
+                is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, intent.intensity, intent.at ?: now,
                     "Déclaré via assistant", setOf("zone"), note = "Douleur/blessure déclarée ; aucun diagnostic déduit.")
                 is AssistantIntent.PlannedActivity -> Activity(id(), intent.sport, intent.at ?: now, zone.id,
                     rpe = null, sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now)),
                     context = if (intent.light) "light" else "normal", state = ActivityState.PLANNED)
                 is AssistantIntent.CompletedActivity -> RawActivityObservation(id(),
-                    Activity(id(), intent.sport, now, zone.id, distanceM = intent.distanceM, rpe = intent.rpe,
+                    Activity(intent.canonicalId ?: id(), intent.sport, intent.at ?: now, zone.id, distanceM = intent.distanceM, rpe = intent.rpe,
+                        context = if(intent.dateOnly) "Date déclarée ; heure inconnue" else "normal",
                         sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now))), receivedAt = now)
                 is AssistantIntent.GoalStatement -> GoalDrafts.parse(requireNotNull(pack) {"Pack requis pour créer un objectif."},intent.text,now)
                     .singleOrNull()?.goal ?: error("Objectif à préciser dans le formulaire structuré.")
@@ -118,6 +121,8 @@ object AssistantIntake {
                     goal.copy(status=intent.status ?: goal.status,priority=intent.priority ?: goal.priority,
                         inheritProgramPriority=if(intent.priority!=null) false else goal.inheritProgramPriority,modified=now).also {currentGoals[it.id]=it}
                 }
+                is AssistantIntent.GoalIdUpdate -> requireNotNull(currentGoals[intent.id]).copy(status=intent.status,modified=now)
+                    .also {currentGoals[it.id]=it}
             }
         }
 

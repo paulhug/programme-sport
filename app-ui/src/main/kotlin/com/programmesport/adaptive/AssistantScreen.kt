@@ -86,6 +86,7 @@ private fun AssistantReviewDialog(proposal:AssistantProposal,dismiss:()->Unit,co
 }
 
 private fun intentLabel(intent:AssistantIntent):String=when(intent) {
+    is AssistantIntent.GoalIdUpdate -> "Objectif ${intent.id} · ${goalLabel(intent.status)}"
     is AssistantIntent.Measurement -> "${intent.metric} : ${number(intent.value)} ${intent.unit}"
     is AssistantIntent.PainReport -> "Douleur déclarée : ${intent.zone} ${intent.side} · sans diagnostic"
     is AssistantIntent.PlannedActivity -> "${if(intent.sport=="run") "Course" else "Musculation"} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"

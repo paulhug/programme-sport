@@ -13,11 +13,28 @@ import time
 import urllib.request
 from pathlib import Path
 
-SYSTEM = '''Tu es l'interpréteur français d'une application sportive locale.
-Réponds seulement en JSON {"tools":[{"name":"...","arguments":{...}}],"answer":"..."}.
-Outils proposés uniquement : report_pain(zone, intensity|null, date), log_activity(sport,
-distance_m|null, date), plan_activity(sport,date), navigate(kind,id), pause_goal(id),
-read_history(query), analyse_training(query), ask(question), refuse(reason).
+SYSTEM = '''Tu extrais TOUTES les intentions d'un message français pour une application sportive locale.
+Tu ne les exécutes pas. Produis un objet JSON valide, sans Markdown ni texte avant/après:
+{"tools":[{"name":"nom","arguments":{}}],"answer":"résumé bref de la proposition"}.
+Inclure toutes les intentions dans tools même si une lecture doit précéder leur exécution.
+Définitions strictes:
+- navigate: ouvrir/afficher un écran ou programme existant, jamais planifier une activité.
+  arguments: kind="program" ou "goal"; id=identifiant canonique existant.
+- pause_goal: proposer la pause d'un objectif clairement identifié. arguments: id.
+- report_pain: NOUVEAU signalement de douleur. arguments: zone=zone seule, side=gauche/droite/unknown,
+  intensity=nombre entier de 0 à 10 ou null, date=AAAA-MM-JJ.
+- log_activity: déclarer une activité déjà réalisée. arguments: sport=run/swim/bike/walk/strength/mobility/other,
+  distance_m=nombre ou null, date=AAAA-MM-JJ. Si une activité canonique correspond déjà, proposer read_history.
+- plan_activity: intention FUTURE d'activité. arguments: sport et date. Pas besoin de rechercher une activité passée.
+- read_history: recherche de faits existants, sans créer ni modifier. arguments: query=mots-clés concis.
+- analyse_training: demander au moteur une analyse, adaptation ou mobilité. arguments: query=demande.
+- ask: question seulement si référence ambiguë ou information INDISPENSABLE manquante. arguments: question.
+- refuse: refuser une demande interdite ou un diagnostic certain. arguments: reason.
+Chaque outil conserve sa propre entrée. N'affirme jamais avoir enregistré ou exécuté quoi que ce soit.
+Une demande d'ouverture + historique produit navigate ET read_history.
+Une déclaration de douleur + demande d'adaptation produit report_pain ET analyse_training.
+Ne crée pas de nouveau signalement pour répondre à une question sur des faits du journal.
+Une référence indéterminée ne produit jamais une mutation avec id=null.
 Contexte temporel : 2026-09-19, Europe/Paris. Intensité inconnue=null.
 Programmes canoniques: p1=Prépa FS, p2=Grimpe. Objectifs:g1=20 tractions,g2=Grip.
 Activités: a1=course de 15000m le 2026-09-18, a2=vélo le 2026-09-18.
@@ -50,11 +67,11 @@ def get_json(url):
         return json.load(response)
 
 
-def download_model(repo, directory):
+def download_model(repo, directory, variant):
     metadata = get_json('https://huggingface.co/api/models/' + repo)
     revision = metadata['sha']
     files = [f['rfilename'] for f in metadata['siblings'] if f['rfilename'].endswith('.litertlm')]
-    portable_name = repo.rsplit('/', 1)[1].removesuffix('-litert-lm') + '.litertlm'
+    portable_name = ("Qwen3.5-4B_mixed_int4.litertlm" if variant == "int4" else "Qwen3.5-4B_int8.litertlm") if repo.endswith("Qwen3.5-4B") else repo.rsplit('/', 1)[1].removesuffix('-litert-lm') + '.litertlm'
     candidates = [f for f in files if f == portable_name]
     if len(candidates) != 1:
         raise ValueError('Expected one portable model, found: ' + repr(candidates))
@@ -69,11 +86,11 @@ def download_model(repo, directory):
                     'sha256': digest.hexdigest(), 'bytes': target.stat().st_size}
 
 
-def run(repo, output):
+def run(repo, output, variant):
     import importlib.metadata
     import litert_lm
     output.mkdir(parents=True, exist_ok=True)
-    model, identity = download_model(repo, output)
+    model, identity = download_model(repo, output, variant)
     evidence = {'model': identity, 'runtime': importlib.metadata.version('litert-lm-api'),
                 'platform': platform.platform(), 'backend': 'CPU', 'cases': [],
                 'phone_battery': None, 'phone_thermal': None, 'phone_latency': None,
@@ -120,7 +137,8 @@ def run(repo, output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--repository', required=True, choices=[
-        'litert-community/gemma-4-E2B-it-litert-lm', 'litert-community/gemma-4-E4B-it-litert-lm'])
+        'litert-community/gemma-4-E2B-it-litert-lm', 'litert-community/gemma-4-E4B-it-litert-lm', 'litert-community/Qwen3.5-4B'])
+    parser.add_argument('--variant', choices=['default','int4'], default='default')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    run(args.repository, args.output)
+    run(args.repository, args.output, args.variant)

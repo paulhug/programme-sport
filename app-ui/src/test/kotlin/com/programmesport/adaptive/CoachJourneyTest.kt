@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
@@ -53,7 +54,11 @@ class CoachJourneyTest {
             vm.repo.put("goal","run",Codec.json.encodeToString(Goal("run","Mon 5 km","run","run_5k_seconds",1080.0,"s",1.5,now+90*86400000L,GoalStatus.ACTIVE,now,now)))
         }
         settled {vm.state.value.goals.size==1}
-        compose.onNodeWithTag("shortcut-coach").performScrollTo().performClick()
+        // The same preview label exists on Home. Assert Coach navigation itself before its async report.
+        // Invoke the accessibility click to avoid a coordinate race as the Home report finishes layout.
+        compose.onNodeWithTag("shortcut-coach").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.waitUntil(10000) {compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()}
         compose.waitUntil(10000) {compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()}
     }
     @Test fun GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities() {
