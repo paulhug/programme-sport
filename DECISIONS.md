@@ -78,3 +78,10 @@ Cette règle doit rester active dans toutes les futures conversations Work et ne
 - Les connaissances documentaires sont un pack distinct du `Pack` de prescription : références, dates de revue, limites, licence et domaines. Son import ne peut pas contenir de règles actives ; intégrité SHA-256 et signature Ed25519 d’un éditeur préapprouvé sont exigées. L’import ne peut pas inscrire sa propre clé. Aucun éditeur distant n’est encore configuré. Les tests utilisent uniquement des clés éphémères sans rapport avec la signature Android historique.
 - Simple/Avancé/Expert contrôlent la présentation, sans changer le moteur. Le défaut Avancé conserve l’affichage des installations existantes ; Simple garde les restrictions et permet de déplier les explications. Expert ajoute la traçabilité.
 - Le brouillon de création d’un programme vérifie transactionnellement les objectifs rattachés avant écriture ; un changement concurrent ne peut pas être écrasé. Les valeurs individuelles explicites sont conservées.
+
+
+## 2026-09-19 — cycle méga-bêta, mémoire portable et documentation scientifique
+
+Les fonctions SQLite JSON1 ne sont pas une dépendance portable d’Android 14. Les parcours, fils de discussion et distances utilisent une projection reconstruisible dans la base chiffrée (schéma 18), mise à jour avec le journal dans la même transaction. Le journal reste la source canonique ; les sauvegardes reconstruisent cette projection.
+
+La bibliothèque 1.1.0 sépare exigences du produit et synthèses scientifiques originales. La position ACSM 2026 est référencée avec sa population et ses limites ; elle ne remplace pas automatiquement les coefficients ni prescriptions existants. Les versions documentaires inférieures passent par le rollback explicite. Le canal distant signé reste non configuré, sans nouvelle clé d’éditeur créée.

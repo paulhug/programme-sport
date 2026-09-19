@@ -23,7 +23,7 @@ object KnowledgePacks {
         require(bytes.size in 1..MAX_BYTES)
         val pack = Codec.json.decodeFromString<KnowledgePack>(bytes.decodeToString(throwOnInvalidSequence=true))
         require(pack.schema == 1 && pack.family == "documentation") { "Les règles du moteur ne sont pas importables par ce canal." }
-        require(pack.id.matches(Regex("[a-z0-9-]{1,80}")) && pack.version.matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+")))
+        require(pack.id.matches(Regex("[a-z0-9-]{1,80}")) && pack.version.length<=32 && pack.version.matches(Regex("[0-9]{1,9}\\.[0-9]{1,9}\\.[0-9]{1,9}")))
         LocalDate.parse(pack.reviewed)
         require(pack.changelog.length in 1..4000 && pack.documents.size in 1..1000 && pack.references.size in 1..1000)
         require(pack.documents.map { it.id }.distinct().size == pack.documents.size)
@@ -66,7 +66,7 @@ class KnowledgePackStore(private val directory: File, private val trustedKeys: M
         require(KnowledgePacks.digest(bytes)==hash)
         KnowledgePacks.parse(bytes)
     }.getOrNull()
-    @Synchronized fun active(): KnowledgePack = readPointer(pointer)?.let(::read) ?: KnowledgePacks.embedded()
+    @Synchronized fun active(): KnowledgePack = readPointer(pointer)?.let(::read) ?: readPointer(previous)?.let(::read) ?: KnowledgePacks.embedded()
     @Synchronized fun canRollback(): Boolean = readPointer(previous)?.let(::read) != null
     private fun writePointer(file: File, hash: String) {
         val pending = File(directory,file.name+".tmp")
@@ -80,6 +80,12 @@ class KnowledgePackStore(private val directory: File, private val trustedKeys: M
         require(Signature.getInstance("Ed25519").run { initVerify(publicKey);update(bytes);verify(signature) })
         val pack = KnowledgePacks.parse(bytes)
         require(pack.id == KnowledgePacks.embedded().id)
+        if(readPointer(pointer)==expectedSha256 && read(expectedSha256)!=null) return pack
+        val currentVersion=active().version.split('.').map {it.toLong()}
+        val nextVersion=pack.version.split('.').map {it.toLong()}
+        require(nextVersion.zip(currentVersion).firstOrNull {it.first!=it.second}?.let {it.first>it.second}==true) {
+            "Une mise à jour doit être plus récente ; utilisez le retour de version explicite."
+        }
         directory.mkdirs()
         val temporary = File(directory,"install.tmp")
         try {

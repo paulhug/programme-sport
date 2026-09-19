@@ -1,8 +1,8 @@
 {
   "id": "programme-sport-knowledge-fr",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "reviewed": "2026-09-19",
-  "changelog": "Socle documentaire séparé des règles de prescription.",
+  "changelog": "Fiches de lecture des métriques et repères documentaires ACSM 2026 / OMS 2020 ; aucune modification des règles du moteur.",
   "references": [
     {
       "id": "spec",
@@ -24,6 +24,28 @@
       "licence": "Lien bibliographique et synthèse originale ; article non redistribué",
       "limits": "Cette revue ne valide pas les coefficients ni une prédiction individuelle du moteur.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/35239054/"
+    },
+    {
+      "id": "acsm2026",
+      "title": "ACSM 2026 : synthèse sur l’entraînement en résistance",
+      "source": "Currier et al., ACSM / Medicine & Science in Sports & Exercise",
+      "published": "2026-04-01",
+      "reviewed": "2026-09-19",
+      "evidence": "Synthèse de revues systématiques chez des adultes en bonne santé",
+      "licence": "Lien bibliographique et synthèse originale ; article non redistribué",
+      "limits": "Ne fournit ni diagnostic ni prescription individuelle ; ne valide pas les coefficients de cette application.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/"
+    },
+    {
+      "id": "who2020",
+      "title": "OMS : activité physique et sédentarité",
+      "source": "Organisation mondiale de la Santé",
+      "published": "2020-11-25",
+      "reviewed": "2026-09-19",
+      "evidence": "Recommandations de santé publique",
+      "licence": "Lien bibliographique et synthèse originale ; publication non redistribuée",
+      "limits": "Repères collectifs, distincts d’un programme sportif individuel ou d’une prise en charge médicale.",
+      "url": "https://www.who.int/publications/i/item/9789240015128"
     }
   ],
   "documents": [
@@ -292,6 +314,263 @@
         "fatigue",
         "modèle",
         "limites"
+      ]
+    },
+    {
+      "id": "strength-science",
+      "title": "Force, puissance et hypertrophie",
+      "domain": "physiologie",
+      "text": "La synthèse ACSM 2026 distingue force, puissance et taille musculaire. L’entraînement en résistance améliore plusieurs fonctions, mais une même variable ne favorise pas nécessairement tous les résultats. Une cible de force ne prouve donc pas un gain de puissance ou de masse.",
+      "keywords": [
+        "force",
+        "puissance",
+        "hypertrophie",
+        "résistance"
+      ],
+      "references": [
+        "acsm2026"
+      ]
+    },
+    {
+      "id": "failure-science",
+      "title": "L’échec n’est pas une preuve de meilleure séance",
+      "domain": "force",
+      "text": "Dans la synthèse ACSM 2026, atteindre la fatigue musculaire momentanée n’améliore pas systématiquement les résultats étudiés. Cela ne fixe pas votre effort personnel et n’autorise pas à ignorer douleur, technique ou récupération.",
+      "keywords": [
+        "échec",
+        "fatigue",
+        "RIR",
+        "effort",
+        "musculation"
+      ],
+      "references": [
+        "acsm2026"
+      ]
+    },
+    {
+      "id": "evidence-population",
+      "title": "À qui une étude s’applique-t-elle ?",
+      "domain": "connaissances",
+      "text": "La synthèse ACSM 2026 porte sur des adultes en bonne santé. Ses conclusions ne suffisent pas à programmer une rééducation ou à expliquer un symptôme. La population étudiée et le résultat mesuré comptent autant que le titre d’une étude.",
+      "keywords": [
+        "preuve",
+        "étude",
+        "population",
+        "réathlétisation",
+        "blessure"
+      ],
+      "references": [
+        "acsm2026"
+      ]
+    },
+    {
+      "id": "public-health",
+      "title": "Santé publique et objectif sportif",
+      "domain": "connaissances",
+      "text": "Les recommandations OMS 2020 distinguent activité physique et sédentarité et couvrent plusieurs âges et situations de santé. Ce cadre collectif ne constitue pas, à lui seul, une progression individuelle vers une épreuve sportive.",
+      "keywords": [
+        "débutant",
+        "activité",
+        "sédentarité",
+        "santé",
+        "OMS"
+      ],
+      "references": [
+        "who2020"
+      ]
+    },
+    {
+      "id": "bar-load",
+      "title": "Charge totale, paire et poids du corps",
+      "domain": "force",
+      "text": "Dans le journal, une charge totale de barre inclut la tare connue. Une paire d’haltères reste distincte d’une charge par main. Le poids du corps et la masse ajoutée sont enregistrés séparément. Une tare inconnue ne devient jamais zéro. Comparez des conventions identiques avant d’interpréter une progression.",
+      "keywords": [
+        "barre",
+        "paire",
+        "haltère",
+        "tare",
+        "poids",
+        "charge"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "relative-strength",
+      "title": "Force relative : conserver les deux mesures",
+      "domain": "force",
+      "text": "Une performance et le poids corporel sont deux faits datés. Un ancien poids ne devient pas automatiquement le poids du jour du test. Une cible de force relative ne crée aucune mesure manquante ; la lecture doit conserver la performance brute et la provenance du poids utilisé.",
+      "keywords": [
+        "force",
+        "relative",
+        "poids",
+        "rapport",
+        "mesure"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "asymmetry",
+      "title": "Droite et gauche ne sont pas interchangeables",
+      "domain": "biomécanique",
+      "text": "Le côté d’une douleur ou d’un résultat doit rester explicite. Un résultat bilatéral ne prouve pas une capacité égale des deux côtés. Dans cette version, les restrictions peuvent être conservatrices sur une zone entière ; l’absence de blocage spécifique du côté opposé ne vaut pas autorisation médicale.",
+      "keywords": [
+        "côté",
+        "unilatéral",
+        "asymétrie",
+        "droite",
+        "gauche"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "running-context",
+      "title": "Comparer deux courses",
+      "domain": "course",
+      "text": "Distance, durée, charge portée, contexte et effort déclaré servent à lire les courses. Une meilleure allure sur une autre distance n’est pas automatiquement une progression comparable. Un objectif de temps reste une cible ; seul le réalisé et les tests compatibles peuvent établir un repère.",
+      "keywords": [
+        "course",
+        "distance",
+        "allure",
+        "trail",
+        "sprint",
+        "comparaison"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "ruck-context",
+      "title": "Marche et course avec charge portée",
+      "domain": "ruck",
+      "text": "La masse portée est une information propre à l’activité, distincte du poids corporel. Dans les comparaisons du produit, une charge inconnue n’équivaut pas à une marche sans charge. Conservez aussi le contexte et la durée ; une distance seule ne décrit pas tout l’effort.",
+      "keywords": [
+        "ruck",
+        "marche",
+        "sac",
+        "charge",
+        "portée"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "other-sports",
+      "title": "Natation, cyclisme et transfert",
+      "domain": "endurance",
+      "text": "Une activité conserve sa discipline d’origine. Le moteur peut considérer des contributions générales prévues dans ses règles, mais ne transforme pas une sortie vélo ou une nage en kilomètres courus. Les gains spécifiques à un sport ne sont pas prouvés par une activité différente.",
+      "keywords": [
+        "natation",
+        "cyclisme",
+        "vélo",
+        "nage",
+        "transfert"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "climb-skill",
+      "title": "Escalade : grip, tirage et technique",
+      "domain": "escalade",
+      "text": "Un objectif de grip et un objectif de tractions restent séparés. Ils peuvent partager des séances, sans fusionner leurs historiques. Une performance de suspension ne prouve pas un niveau de voie ou de bloc. Une compétence libre peut être suivie qualitativement lorsque le moteur n’a pas de prescription spécifique.",
+      "keywords": [
+        "escalade",
+        "grip",
+        "préhension",
+        "traction",
+        "technique"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "hybrid",
+      "title": "Objectifs hybrides et sports de combat",
+      "domain": "programmes",
+      "text": "Le programme regroupe des objectifs et conserve leurs priorités et échéances propres. Il utilise les prescriptions disponibles et compatibles ; un titre HYROX ou combat ne crée ni protocole officiel ni exercice spécialisé. Les compétences hors catalogue restent des objectifs libres avec limites explicites.",
+      "keywords": [
+        "hybride",
+        "HYROX",
+        "crosstraining",
+        "combat",
+        "sélection"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "hrv-reading",
+      "title": "Lire une VFC sans inventer un diagnostic",
+      "domain": "récupération",
+      "text": "Une mesure de VFC conserve sa date, son unité et sa provenance. Une absence de mesure reste inconnue. Dans l’application, une valeur isolée ne prouve pas une maladie ni l’aptitude à une séance ; les informations déclarées et les restrictions restent distinctes des mesures importées.",
+      "keywords": [
+        "VFC",
+        "HRV",
+        "récupération",
+        "montre",
+        "mesure"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "sleep-reading",
+      "title": "Sommeil importé et journée incomplète",
+      "domain": "récupération",
+      "text": "Les agrégats de sommeil conservent les origines qui ont contribué à cette mesure. Une journée en cours est indiquée comme partielle. Plusieurs applications décrivant le même épisode ne doivent pas créer plusieurs nuits ; les conflits restent visibles plutôt que moyennés silencieusement.",
+      "keywords": [
+        "sommeil",
+        "agrégat",
+        "journée",
+        "import",
+        "source"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "learning-test",
+      "title": "Test, calibration et séance de travail",
+      "domain": "progression",
+      "text": "Un test standardisé conserve son protocole et sa version. Une calibration de travail sert un autre objectif et ne devient pas automatiquement un record homologué. Un résultat n’est comparable que si les conditions requises sont compatibles. Les temps ou répétitions cibles ne sont jamais copiés dans le réalisé.",
+      "keywords": [
+        "calibration",
+        "test",
+        "protocole",
+        "record",
+        "repère"
+      ],
+      "references": [
+        "spec"
+      ]
+    },
+    {
+      "id": "recovery-return",
+      "title": "Reprendre à partir de faits conservés",
+      "domain": "récupération",
+      "text": "Une reprise guidée utilise les références exploitées par les règles du moteur, avec leur date et leurs limites. Un ancien record n’est pas une preuve de capacité actuelle. Une absence de référence peut conduire à une abstention ; elle ne doit jamais déclencher l’invention d’une charge.",
+      "keywords": [
+        "reprise",
+        "réathlétisation",
+        "ancien",
+        "record",
+        "charge"
+      ],
+      "references": [
+        "spec"
       ]
     }
   ]

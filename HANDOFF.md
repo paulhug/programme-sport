@@ -36,9 +36,11 @@ Rejeu des 17 sorties réelles v2 ajouté au gate JVM : ambiguïtés/refus/inject
 
 La recherche « course de 15 km hier » utilise désormais date et distance structurées plutôt que chercher les caractères `15 km` dans le JSON en mètres. Projection d’activité reconstruite dans le schéma 18, filtre ±5 % explicite dans l’interface, corrections et restauration testées. Cette lecture ne valide ni ne crée une activité.
 
+Gate 44 (`35421555988`, source `de48e0f510d28198860b2e22e15517731b89acc4`) : tests moteur, dont rejeu des sorties réelles, réussis ; compilation Android bloquée par l’inférence Kotlin du tableau d’arguments de migration. Type `Array<Any?>` explicité ; schéma 18 généré récupéré de l’artefact. Bibliothèque documentaire 1.1.0 : 35 fiches originales, sources ACSM 2026/OMS 2020 relues, métadonnées et limites consultables, fiches repliables. Installer deux fois un pack identique conserve la cible de rollback ; une version inférieure nécessite le retour explicite. Aucune règle moteur changée par ces lectures.
+
 ## État recommandé
 
-**Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.
+**Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.
 
 **État de reprise stable du workflow GitHub : tag `checkpoint-github-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-github-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git, import non destructif et contrôle des Releases. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
 

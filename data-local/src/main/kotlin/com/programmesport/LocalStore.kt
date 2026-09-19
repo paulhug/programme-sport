@@ -219,7 +219,7 @@ abstract class LocalDatabase : RoomDatabase() {
                     while(cursor.moveToNext()) {
                         val row=requireNotNull(JournalMetadata.from(cursor.getString(0),cursor.getString(1),cursor.getString(2)))
                         db.execSQL("INSERT INTO journal_metadata(event,conversation,excerpt,routeName,distanceM,computedAt) VALUES(?,?,?,?,?,?)",
-                            arrayOf(row.event,row.conversation,row.excerpt,row.routeName,row.distanceM,row.computedAt))
+                            arrayOf<Any?>(row.event,row.conversation,row.excerpt,row.routeName,row.distanceM,row.computedAt))
                     }
                 }
             }

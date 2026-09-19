@@ -1,5 +1,11 @@
 # Changements
 
+### Cycle méga-bêta — bibliothèque et compatibilité Android (non livré)
+- 35 fiches documentaires consultables par thème, avec références, dates de revue, preuves et limites distinctes du moteur.
+- Pack documentaire 1.1.0, mises à jour idempotentes et retour de version explicite.
+- Projection de métadonnées compatible Android 14 sans JSON1 ; migration non destructive vers Room 18.
+
+
 ### Cycle méga-bêta — garde cloud durable et recherche datée (non livré)
 - Le registre chiffré porte désormais les réservations de la passerelle ; redémarrage fermé et consentement Santé séparé.
 - Recherche du journal par mois/date/jour relatif et vocabulaire des mesures, sans limite d’ancienneté.
