@@ -12,6 +12,7 @@ object Journal {
             "goal",
             "goal_program",
             "assistant_turn",
+            "conversation_meta",
             "pain",
             "equipment",
             "settings",
@@ -65,6 +66,10 @@ object Journal {
                             val t = Codec.json.decodeFromString<AssistantTurn>(e.payload)
                             require(t.id == e.entity && t.conversation.isNotBlank() && t.userText.length in 1..4000 &&
                                 t.answer.length <= 16000 && t.model.length in 1..200 && t.evidenceIds.size <= 100)
+                        }
+                        "conversation_meta" -> {
+                            val m = Codec.json.decodeFromString<ConversationMeta>(e.payload)
+                            require((m.title?.length ?: 0) <= 120)
                         }
                         "health_deletion" -> {
                             val d = Codec.json.decodeFromString<HealthDeletionReceipt>(e.payload)
