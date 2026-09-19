@@ -2,6 +2,11 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose
 tasks.withType<Test>().configureEach {
  testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
  providers.environmentVariable("SPORT_TEST_JAVA_HOME").orNull?.let { executable = "$it/bin/java" }
+ // 366 Robolectric tests x 2 SDK configs (34, 36) in NATIVE graphics mode in a single fork;
+ // Gradle's small default heap risks enough GC pressure under CI load to stall the Compose
+ // test clock/idling checks (observed as compose.waitUntil timing out on ordinary navigation
+ // that normally settles in milliseconds), not just slow individual assertions.
+ maxHeapSize = "3g"
 }
 android {
  namespace="com.programmesport.adaptive"; compileSdk=37
