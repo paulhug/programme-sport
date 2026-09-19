@@ -55,6 +55,7 @@ jobs:
           :app-ui:testDebugUnitTest
           :app-ui:assembleDebug
           :app-ui:lintDebug
+          toolingInventory
           --dependency-verification=strict
           --no-daemon
       - name: Audit du dépôt et tests d’outillage
@@ -63,6 +64,7 @@ jobs:
           python3 tools/check_repository.py --history
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 tools/audit_dependencies.py --output build/reports/dependency-advisories
+          python3 tools/audit_dependencies.py --tooling-inventory build/reports/tooling-coordinates.tsv --output build/reports/tooling-advisories
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -76,5 +78,9 @@ jobs:
             app-ui/build/test-results/**
             app-ui/build/screenshots/**
             engine-core/build/test-results/**
+            connectors/build/test-results/**
+            content/build/test-results/**
             build/reports/dependency-advisories/*.json
+            build/reports/tooling-advisories/*.json
+            build/reports/tooling-coordinates.tsv
           if-no-files-found: warn
