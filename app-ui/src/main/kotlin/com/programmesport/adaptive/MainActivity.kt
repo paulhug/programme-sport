@@ -461,7 +461,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""}, assistantInitialPrompt) { destination ->
                         when(destination.kind) {
                             "program" -> { selectFeature("goal-projects"); assistantProgramId=destination.id }
-                            "goal" -> { selectFeature("coach"); goal=state.goals.find {it.id==destination.id}; if(goal!=null) modal="goal" }
+                            "goal" -> { selectFeature("coach"); if(state.goals.any{it.id==destination.id}) coachRoadmapId=destination.id }
                             else -> selectFeature(destination.kind)
                         }
                     }
