@@ -1,5 +1,16 @@
 # Changements
 
+## Cycle post-0.32 (suite 3) — navigation des objectifs, design system étendu, écran Aujourd'hui moins chargé
+
+Fait suite à une correction explicite : le report d'une refonte de navigation et d'une couverture systématique du design system (suite 2 ci-dessous) n'était pas une clôture acceptable de cycle. Reprise immédiate sur ce périmètre, par lots vérifiés en CI.
+
+- **Objectifs en navigation principale** : le Coach multisport (objectifs, trajectoires, priorités) est désormais un sixième élément permanent de la barre de navigation inférieure, au même rang que Aujourd'hui/Progrès/Exercices/Carte/Profil — il n'était auparavant atteignable comme destination de premier niveau que via une tuile d'accès rapide. Les boutons Synchro/Assistant de la barre supérieure se masquent quand l'écran correspondant est déjà ouvert (redondance de navigation réduite).
+- **Design system étendu** : `Tokens.priorityColor` colore désormais la priorité partout où elle apparaît en texte simple — liste des objectifs du Coach, programme d'objectifs (avec distinction visuelle héritage/exception), objectifs de course, écran Progrès — en plus d'Aujourd'hui et du Coach déjà couverts. Couverture réelle mais toujours partielle (typographie/espacements pas encore systématisés) ; le chantier continue, il n'est pas déclaré clos.
+- **Écran Aujourd'hui moins chargé** : les trois panneaux empilés « Construire une référence », « Course à pied » et « Ce que vous avez fait » sont regroupés en un seul panneau « Plus d'outils » à sous-titres — mêmes boutons, mêmes libellés, mêmes actions, moins de grandes cartes empilées.
+- **Audit complémentaire confirmé par lecture de code** : l'Assistant écrit réellement dans le journal via `AppModel.confirmAssistant` (pas un aperçu décoratif) ; les objectifs de force/capacité physique (HYROX, tractions lestées, trap bar, ruck, portage, force relative, etc.) sont déjà couverts par le catalogue de contenu et le moteur depuis des cycles antérieurs. Aucune des deux n'était une lacune de ce cycle.
+
+Voir `DECISIONS.md` (2026-09-19, « reprise après correction explicite ») pour le détail des choix et ce qui reste ouvert.
+
 ## Cycle post-0.32 (suite 2) — Aujourd'hui exploitable, objectifs accessibles en un geste
 
 - **Écran Aujourd'hui enrichi** : la proposition du jour affiche priorité (couleur sémantique), intensité, durée estimée et objectifs servis ; actions rapides autre sport / douleur / sans matériel, ce dernier désormais réellement branché sur le calcul.
