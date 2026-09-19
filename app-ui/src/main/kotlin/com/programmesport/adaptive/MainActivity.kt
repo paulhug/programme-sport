@@ -369,8 +369,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             FlowRow(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Programme Sport", Modifier.padding(vertical=14.dp), style = MaterialTheme.typography.titleSmall)
                 Row {
-                    TextButton({ selectFeature("sync") }) { Text("Synchro") }
-                    TextButton({ selectFeature("assistant") }) { Text("Assistant") }
+                    if (!syncHubOpen) TextButton({ selectFeature("sync") }) { Text("Synchro") }
+                    if (!assistantOpen) TextButton({ selectFeature("assistant") }) { Text("Assistant") }
                     TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
                 }
             }
