@@ -41,7 +41,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     val input=remember(state.entries) { state.input(vm.pack) }
     val calculation=computed(state.entries,withoutEquipment,tick/60000) { Coach.build(vm.pack,input,state.tests,tick,withoutEquipment) }
     val report=calculation.value
-    val activeGoals=remember(state.goals) {state.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
+    val activeGoals=remember(input.goals) {input.goals.filter(Coach::active).sortedWith(compareByDescending<Goal> {it.priority}.thenBy {it.id})}
     val focusedGoalIds=remember(activeGoals,input.settings.coachGoalIds) {
         input.settings.coachGoalIds ?: activeGoals.map {it.id}.toSet()
     }
@@ -176,12 +176,17 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 Empty("${matchingGoals.size} objectif(s) correspondant(s)")
                 matchingGoals.take(limit).forEach { g ->
                     Panel(g.name) {
-                        Text("${goalLabel(g.status)} · priorité ${ProgrammingPriority.from(g.priority).label}")
+                        val parent=state.goalPrograms.find {it.id==g.programId}
+                        val resolved=parent?.let {GoalPrograms.resolve(it,g)}
+                        val effectivePriority=resolved?.priority ?: g.priority
+                        Text("${goalLabel(g.status)} · priorité ${ProgrammingPriority.from(effectivePriority).label}")
+                        if(resolved?.priorityInherited==true) Empty("Priorité héritée du programme « ${parent?.title} ». Un choix ici devient une exception individuelle.")
+                        if(parent!=null && parent.status!=GoalProgramStatus.ACTIVE) Empty("Programme « ${parent.title} » inactif : cet objectif ne pilote pas les séances proposées.")
                         Text(g.target?.let { "Cible ${number(it)} ${g.unit}" } ?: "Amélioration générale, sans cible chiffrée")
                         g.exerciseTarget?.let { Text(it.load.label() + (it.reps?.let { n -> " · $n répétitions" } ?: "") + (it.windowSeconds?.let { n -> " · fenêtre $n s" } ?: "")) }
-                        g.deadline?.let { Text("Échéance ${GoalDates.display(it)}") }
-                        Choose("Priorité de ${g.name}",ProgrammingPriority.from(g.priority).weight.toString(),priorityChoices) { v ->
-                            vm.save("goal",g.id,Codec.json.encodeToString(g.copy(priority=v.toDouble(),modified=System.currentTimeMillis())))
+                        (if(resolved!=null) resolved.deadline else g.deadline)?.let { Text("Échéance ${GoalDates.display(it)}") }
+                        Choose("Priorité de ${g.name}",ProgrammingPriority.from(effectivePriority).weight.toString(),priorityChoices) { v ->
+                            vm.save("goal",g.id,Codec.json.encodeToString(g.copy(priority=v.toDouble(),inheritProgramPriority=false,modified=System.currentTimeMillis())))
                         }
                         Secondary("Historique : ${g.name}") {history=g.id}
                         Secondary("Analyser : ${g.name}") {selectedAnalysis=g.id;section="analysis"}

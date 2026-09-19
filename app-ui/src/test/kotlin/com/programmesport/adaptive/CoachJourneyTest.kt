@@ -62,6 +62,22 @@ class CoachJourneyTest {
         compose.waitUntil(10000) {compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()}
         compose.waitUntil(10000) {compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()}
     }
+    @Test fun ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue() {
+        setup();val vm=vm();val now=System.currentTimeMillis()
+        val goal=vm.state.value.goals.single()
+        val program=GoalProgram("p","Commun",defaultPriority=.5,created=now,modified=now)
+        runBlocking {vm.repo.saveGoalProgram(program,listOf(GoalPrograms.attach(program,goal,now)))}
+        settled {vm.state.value.goalPrograms.size==1}
+        view("Tous mes objectifs")
+        compose.onNodeWithTag("choice-Priorité de Mon 5 km").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick) {it()}
+        compose.onNode(hasText("HAUTE") and hasAnyAncestor(isPopup()))
+            .performSemanticsAction(SemanticsActions.OnClick) {it()}
+        settled {!vm.state.value.goals.single().inheritProgramPriority}
+        assertEquals(1.5,vm.state.value.input(vm.pack).goals.single().priority,0.0)
+        assertEquals(.5,vm.state.value.goalPrograms.single().defaultPriority!!,0.0)
+    }
+
     @Test fun GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities() {
         setup()
         val vm=vm()
