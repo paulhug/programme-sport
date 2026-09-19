@@ -37,7 +37,7 @@ class DetailedBodyJourneyTest {
         runBlocking { vm.repo.reset() }
         compose.waitUntil(15000) { compose.onAllNodesWithTag("shortcut-body").fetchSemanticsNodes().isNotEmpty() && vm.state.value.pain.isEmpty() }
         compose.onNodeWithTag("shortcut-body").performClick()
-        compose.waitForIdle()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("body-layer-detailed").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("body-layer-detailed").performScrollTo().performClick()
         compose.onNodeWithTag("body-front-adducteurs-gauche").performScrollTo().performClick()
         compose.onNodeWithTag("body-selection").assertTextEquals("Sélection : Intérieur de cuisse / adducteurs · Gauche")
@@ -61,6 +61,7 @@ class DetailedBodyJourneyTest {
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.pain.singleOrNull()==p }
         compose.mainClock.advanceTimeBy(5000)
         compose.onNodeWithTag("shortcut-body").performScrollTo().performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("body-layer-detailed").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("body-layer-detailed").performScrollTo().performClick()
         compose.onNodeWithTag("body-front-cuisse-droit").performScrollTo().performClick()
         compose.onNodeWithTag("body-selection").assertTextEquals("Sélection : Cuisse / quadriceps · Droit")
