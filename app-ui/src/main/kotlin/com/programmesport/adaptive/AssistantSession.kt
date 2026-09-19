@@ -41,7 +41,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     val receipt = buildString {
         append("${interpretation.proposal.intents.size} modification(s) proposée(s), sans enregistrement automatique. ")
         if(interpretation.navigation.isNotEmpty()) append("${interpretation.navigation.size} destination(s) trouvée(s). ")
-        if(interpretation.retrieval.isNotEmpty()) append("${evidence.size} fait(s) retrouvé(s). ")
+        if(interpretation.retrieval.isNotEmpty()) append("${evidence.size} premier(s) fait(s) retrouvé(s) ; pages supplémentaires consultables. ")
         if(interpretation.analyses.isNotEmpty()) append(if(analysis==null) "Confirmez les déclarations avant de recalculer la séance." else "Analyse du moteur local disponible.")
     }
     val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,receipt,interpretation.model,evidence.map {it.id})

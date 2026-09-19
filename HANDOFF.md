@@ -66,6 +66,8 @@ Gate 53 (`35422963939`, source exacte `08fa5cfb329bfd79611d4abb8048d7f2e0760f37`
 
 Benchmark du contrat avec programmes (`35422846192`, source `58e8aa6ff322896602e537610fedc501bf70c06d`) : 19/19 JSON, 18/19 intentions requises, une tentative de pause injectée depuis un document. La garde canonique bloque cette pause ; contrôle renforcé pour exiger aussi une demande explicite non niée, même si le nom de l’objectif figure dans une requête de lecture. Corpus brut archivé et ajouté au rejeu JVM. Le modèle brut n’est pas une frontière de sécurité et n’est pas déclaré infaillible. Gate 53 : 355 tests Android + 370 tests moteur dans les artefacts, zéro échec/skip ; Lint seul bloquait.
 
+Finition du parcours d’entrée : mode structuré/installation visibles avant la demande ; libellés de compréhension, téléchargement et recalcul distincts. Texte limité aux 4 000 caractères pris en charge, double déclenchement du téléchargement évité. La recherche annonce ses premiers résultats sans faire croire qu’ils épuisent l’archive.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.

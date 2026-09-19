@@ -28,12 +28,13 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
     var reply by remember { mutableStateOf<AssistantReply?>(null) }
     var cloudOptions by rememberSaveable {mutableStateOf(false)}
     var analysing by remember { mutableStateOf(false) }
+    var processingLabel by remember {mutableStateOf("Compréhension locale…")}
     val rawCount by vm.rawActivityCount.collectAsState()
     val downloaded by vm.localAssistant.downloadBytes.collectAsState()
     var installed by remember { mutableStateOf(vm.localAssistant.installed()) }
     val importModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if(uri != null) scope.launch {
-            analysing = true
+            analysing = true;processingLabel="Vérification du fichier de modèle…"
             try { vm.localAssistant.importModel(uri); installed = vm.localAssistant.installed() }
             catch(e: kotlinx.coroutines.CancellationException) { throw e }
             catch(_: Exception) { vm.message.value = "Modèle non installé : vérifiez le fichier et l’espace libre." }
@@ -43,7 +44,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
     var text by rememberSaveable {mutableStateOf("")}
     var completing by remember {mutableStateOf<Activity?>(null)}
     var proposal by remember {mutableStateOf<AssistantProposal?>(null)}
-    Page("Assistant sportif","Une voie d’entrée vers les mêmes données canoniques ; aucune activité prévue n’est comptée comme réalisée.") {
+    Page("Assistant","Décrivez votre besoin, retrouvez vos informations et préparez vos prochaines séances.") {
         Secondary("Retour",dismiss)
         Secondary("Nouvelle conversation") {if(!analysing) {vm.newAssistantConversation();reply=null;proposal=null;text=""}}
         Secondary("Conversations précédentes") {if(!analysing) {threadsOffset=0;showConversations=!showConversations}}
@@ -59,11 +60,26 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             if(threadsOffset>0) Secondary("Conversations plus récentes") {threadsOffset=(threadsOffset-10).coerceAtLeast(0)}
             if(threads.size>10) Secondary("Conversations plus anciennes") {threadsOffset+=10}
         }
-        Panel("Discussion et déclaration") {
-            Field("Que souhaitez-vous signaler ?",text,{text=it},"Mesure, douleur, activité réalisée ou prévue…")
-            WideButton("Analyser avant d’enregistrer") {
+        Panel("Compréhension locale") {
+            Empty(if(installed) "Modèle local installé. Les propositions sont vérifiées avant toute action." else "Mode de secours structuré. Installez le modèle local pour la compréhension libre.")
+            if(!installed && !analysing) WideButton("Télécharger le modèle local · 3,66 Go") {
                 if(!analysing) scope.launch {
-                    analysing = true
+                    analysing=true;processingLabel="Téléchargement et vérification du modèle…"
+                    try {vm.localAssistant.downloadModel();installed=vm.localAssistant.installed()}
+                    catch(e:kotlinx.coroutines.CancellationException) {throw e}
+                    catch(_:Exception) {vm.message.value="Téléchargement interrompu. Vous pouvez reprendre ou installer le fichier localement."}
+                    finally {analysing=false}
+                }
+            }
+            if(!installed && downloaded>0) Empty("${number(downloaded/1_000_000.0)} Mo reçus · téléchargement reprenable")
+            if(!installed && !analysing) Secondary("Installer un fichier de modèle vérifié") { importModel.launch(arrayOf("application/octet-stream","*/*")) }
+            if(!installed) Empty("Gemma 4 E4B · 3,66 Go · fichier .litertlm du catalogue. Empreinte vérifiée avant installation. Aucun échange de données personnelles.")
+        }
+        Panel("Votre demande") {
+            Field("Que souhaitez-vous faire ?",text,{text=it.take(4000)},"Poser une question, ouvrir un programme, déclarer plusieurs faits…")
+            WideButton("Comprendre ma demande",text.isNotBlank() && !analysing) {
+                if(!analysing) scope.launch {
+                    analysing = true;processingLabel="Compréhension locale…"
                     try {
                         reply = interpretAssistant(vm.repo,state,vm.pack,if(installed) vm.localAssistant else null,text,conversation)
                         historyOffset=0;history=vm.repo.conversation(conversation,13)
@@ -75,7 +91,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                 }
             }
         }
-        if(analysing) { LinearProgressIndicator(Modifier.fillMaxWidth()); Empty("Traitement local…") }
+        if(analysing) { LinearProgressIndicator(Modifier.fillMaxWidth()); Empty(processingLabel) }
         reply?.let { result ->
             Panel("Réponse") {
                 Empty(result.receipt)
@@ -115,27 +131,12 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             if(historyOffset>0) Secondary("Échanges plus récents") {historyOffset=(historyOffset-12).coerceAtLeast(0)}
             if(history.size>12) Secondary("Échanges plus anciens") {historyOffset+=12}
         }
-        Panel("Compréhension locale") {
-            Empty(if(installed) "Modèle local installé. Les propositions sont vérifiées avant toute action." else "Mode de secours structuré. Installez le modèle local pour la compréhension libre.")
-            if(!installed && !analysing) WideButton("Télécharger le modèle local · 3,66 Go") {
-                scope.launch {
-                    analysing=true
-                    try {vm.localAssistant.downloadModel();installed=vm.localAssistant.installed()}
-                    catch(e:kotlinx.coroutines.CancellationException) {throw e}
-                    catch(_:Exception) {vm.message.value="Téléchargement interrompu. Vous pouvez reprendre ou installer le fichier localement."}
-                    finally {analysing=false}
-                }
-            }
-            if(!installed && downloaded>0) Empty("${number(downloaded/1_000_000.0)} Mo reçus · téléchargement reprenable")
-            if(!installed && !analysing) Secondary("Installer un fichier de modèle vérifié") { importModel.launch(arrayOf("application/octet-stream","*/*")) }
-            if(!installed) Empty("Gemma 4 E4B · 3,66 Go · fichier .litertlm du catalogue. Empreinte vérifiée avant installation. Aucun échange de données personnelles.")
-        }
         Secondary(if(cloudOptions) "Masquer les options cloud" else "Cloud désactivé · options et plafond") {cloudOptions=!cloudOptions}
         if(cloudOptions) CloudBudgetPanel(vm)
         Panel("Repères") {
-            Empty("Import automatique · formulaire manuel · mode séance · Assistant : quatre entrées, un seul journal.")
+            Empty("Vos déclarations rejoignent le même journal que les formulaires et les imports, après votre confirmation.")
             Empty("L’analyse de base fonctionne hors ligne. Les informations ambiguës restent à confirmer ou à préciser.")
-            Empty("Activités canoniques : ${state.activities.size} · observations brutes conservées : ${rawCount}")
+            if(state.settings.interfaceLevel=="expert") Empty("Activités enregistrées : ${state.activities.size} · observations sources conservées : ${rawCount}")
         }
         val conflicts=state.activities.filter {it.reviewState==ReviewState.TO_REVIEW}
         if(conflicts.isNotEmpty()) Panel("Conflits à arbitrer") {
@@ -176,7 +177,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             text="";proposal=null
             val confirmedReply=reply
             if(confirmedReply!=null) scope.launch {
-                analysing=true
+                analysing=true;processingLabel="Recalcul local après confirmation…"
                 reply=confirmedReply.copy(receipt="Déclarations confirmées et enregistrées dans le journal local.")
                 try { reply=completeAssistantReply(vm.repo,vm.pack,confirmedReply);historyOffset=0;history=vm.repo.conversation(conversation,13) }
                 catch(e:kotlinx.coroutines.CancellationException) {throw e}
