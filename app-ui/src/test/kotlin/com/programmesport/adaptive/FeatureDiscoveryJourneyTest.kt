@@ -56,7 +56,11 @@ class FeatureDiscoveryJourneyTest {
         compose.waitForIdle()
         capture("accueil-sombre")
         compose.onNodeWithTag("shortcut-tests").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Rechercher un test").fetchSemanticsNodes().isNotEmpty() }
+        try {
+            compose.waitUntil(15000) { compose.onAllNodesWithText("Rechercher un test").fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("Rechercher un test never appeared after shortcut-tests click.\n" + compose.onRoot().printToString(), e)
+        }
         val tests = vm.pack.tests.filter { it.guided?.mode?.isRun == true }
         assertEquals(8, tests.size)
         for (test in tests) {
@@ -74,7 +78,11 @@ class FeatureDiscoveryJourneyTest {
     fun BodyShortcutSelectsTheBackWithoutInventingAPainRecord() {
         val vm = ready()
         compose.onNodeWithTag("shortcut-body").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("body-view-back").fetchSemanticsNodes().isNotEmpty() }
+        try {
+            compose.waitUntil(15000) { compose.onAllNodesWithTag("body-view-back").fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("body-view-back never appeared after shortcut-body click.\n" + compose.onRoot().printToString(), e)
+        }
         compose.onNodeWithTag("body-view-back").performScrollTo().performClick()
         compose.onNodeWithTag("body-back-dos-central").performScrollTo().performClick()
         compose.onNodeWithTag("body-selection").assertTextContains("Sélection : Dos · Central")
