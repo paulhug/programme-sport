@@ -2,7 +2,7 @@
 
 Application Android native **Kotlin / Jetpack Compose**, moteur déterministe, Room/SQLCipher, **offline/local-first**. Android 14 minimum. Aucun calendrier hebdomadaire imposé, aucune dette après refus/repos, aucune donnée inventée.
 
-**Commencer par [HANDOFF.md](HANDOFF.md).** Candidat bêta courant : **0.31.0/code41**, cycle programmes d’objectifs, Assistant et activité canonique. Dernière bêta utilisateur publiée : **0.30.0/code40**. L'import Git et les outils de sauvegarde ne constituent pas une bêta.
+**Commencer par [HANDOFF.md](HANDOFF.md).** Dernière bêta publiée : **[0.31.0/code41](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta)**, programmes d’objectifs, Assistant et activité canonique. APK signé avec le certificat historique ; preuves du gate et du build dans [le bilan de livraison](docs/evidence/beta-0.31.json).
 
 ## Reprendre sans ancien fil de conversation
 

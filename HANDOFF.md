@@ -1,8 +1,8 @@
-# HANDOFF — reprise technique, 18 septembre 2026
+# HANDOFF — reprise technique, 19 septembre 2026
 
 ## État recommandé
 
-**Dernière base applicative publiée : 0.30.0/code40**, tag **`v0.30.0-beta`**. **Candidat en validation : 0.31.0/code41** sur `cycle/programmes-assistant-canonique`, consacré aux programmes d’objectifs, à l’Assistant et à l’activité canonique. Tant que son gate, son APK signé et sa Release ne sont pas terminés, reprendre la base publiée 0.30.
+**Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.
 
 **État de reprise stable du workflow GitHub : tag `checkpoint-github-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-github-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git, import non destructif et contrôle des Releases. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
 
@@ -10,7 +10,7 @@
 
 **Cycle 0.30 livré sur `main` et figé par `v0.30.0-beta`.** Il cumule la sélection multi-objectifs, la périodisation et les arbitrages, la reprise depuis le réalisé, la charge anatomique, l'audit de complétude, l'accessibilité, la pagination, les diagnostics de connecteurs, la preuve du pack embarqué et la reprise progressive 70/80/90 confirmée par le réalisé.
 
-**Cycle 0.31 candidat.** Programmes d’objectifs multiples avec héritage et exceptions, modification groupée et historique ; Assistant hors ligne multi-intentions avec confirmation ; activités prévues sans crédit ; observations brutes, fusion canonique, provenance par champ et arbitrage des conflits sans moyenne. Le gate et la livraison finale doivent encore être consignés avant de déclarer ce candidat publié.
+**Cycle 0.31 livré.** Programmes d’objectifs multiples avec héritage et exceptions, modification groupée et historique ; Assistant hors ligne multi-intentions avec confirmation ; activités prévues sans crédit ; observations brutes, fusion canonique, provenance par champ et arbitrage des conflits sans moyenne. Gate complet et build signé réussis ; preuves dans `docs/evidence/beta-0.31.json`. APK SHA-256 : `bb33b21a9cfa0caa63f81c82731d3f0feec0a42f75238ece35c74512618abd19`.
 
 ## Lecture autonome et cahier de référence
 
@@ -52,15 +52,17 @@ Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_
 
 ## Prochain point de reprise exact
 
-### Revue du candidat 0.31
+### Reprise après livraison 0.31
 
-Branche de reprise : `cycle/programmes-assistant-canonique`. La bêta stable précédente reste `v0.30.0-beta`. Ne pas remplacer les corrections du candidat par le checkpoint stable.
+Source compilée et taguée : `eac0c6a66e3a52cb638b9255065208be51e7eefd` (`v0.31.0-beta`). Les commits suivants de documentation ne changent pas le binaire.
 
-Revue appliquée : transmission de la priorité/échéance héritées au moteur, exceptions conservées dans les quatre formulaires, activités prévues/annulées exclues de la progression, provenance par champ et conflits conservés lors des fusions successives, réalisation prévue confirmée dans le formulaire avec date réelle, conservation de la lignée lors des corrections manuelles. L’Assistant exige une intensité explicite avant de créer une douleur et utilise la même interruption des séances/tests que le formulaire. Une heure invalide reste à corriger et « demain » conserve le jour attendu.
+[Gate complet](https://github.com/paulhug/programme-sport/actions/runs/35407014418) réussi : tests moteur, connecteurs et Android/Robolectric, assemblage Debug, Lint Debug, audit du dépôt sans détection et 26 tests Python. [Build signé](https://github.com/paulhug/programme-sport/actions/runs/35407074463) réussi : Lint Preview, signature historique, applicationId Preview, version 0.31.0/code41 et contenu contrôlés. L’archive téléchargée et le fichier publié ont la même empreinte SHA-256. Les sept entrées de secrets de signature présentes dans les logs sont masquées ; aucune valeur de signature publiée.
 
-Le gate n°20 a échoué sur des parcours UI intermittents (RunningPrograms puis Coach/RunningBenchmark lors du second passage). Les assertions restent actives ; journalisation complète des exceptions ajoutée pour diagnostiquer une éventuelle récidive. Gates n°21/22 lancés pendant la revue : ils ne couvrent pas les derniers changements. Exiger un gate complet sur le commit final avant construction signée et publication.
+Revue livrée : héritage transmis au moteur, exceptions individuelles dans tous les formulaires, activités prévues/annulées exclues de la progression, provenance par champ et conflits conservés lors des fusions successives, réalisation confirmée dans le formulaire, lignée conservée lors des corrections. L’Assistant exige les précisions manquantes, valide le RPE, conserve « demain », applique les intentions dans leur ordre et interrompt les séances/tests lors d’un signalement de douleur.
 
-26 tests Python réussis ; audit local de l’historique : 1433 couples chemin/blob, aucune détection. Ces contrôles ne remplacent pas les tests Android ni les essais physiques.
+Des délais intermittents de parcours UI ont été observés sur des candidats précédents ; les gates 21, 22 et 23 ont réussi, puis le gate 25 a validé le commit final. Aucune assertion supprimée. Les essais physiques restent ouverts et distincts du gate automatisé.
+
+Infrastructure acquise : utiliser les secrets GitHub Actions existants, ne pas recréer de clé ni réouvrir la configuration sans nécessité. Continuer les prochains lots de développement selon le cahier des charges, avec prochaine bêta seulement après nouveautés substantielles.
 
 Après la bêta : poursuivre uniquement les exigences encore ouvertes, notamment essais sur gros historiques/appareil, intégrations réellement accessibles et pack distant signé. Google/Samsung Calendar reste reporté. Aucune promesse Strava/Samsung sans accès réel. Les futures bêtas restent cumulatives et substantielles ; les tests exécutés restent toujours séparés des essais physiques ouverts.
 

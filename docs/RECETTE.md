@@ -8,7 +8,7 @@ Ouvrir Programmes d’objectifs, créer deux programmes et rattacher plusieurs o
 
 ## Parcours Assistant et activités futures
 
-Déclarer dans une phrase une mesure, une douleur avec intensité et deux activités prévues. Relire avant confirmation. Les activités prévues doivent apparaître sans volume, fatigue ni progression, puis n’être comptées qu’après « Réalisée ». Essayer ensuite « Mets l’objectif 20 tractions en pause » : un nom unique est modifié ; un nom ambigu ou absent ne l’est pas.
+Déclarer dans une phrase une mesure, une douleur avec intensité et deux activités prévues. Relire avant confirmation. Les activités prévues doivent apparaître sans volume, fatigue ni progression, puis n’être comptées qu’après « Réalisée » et confirmation de la date et des faits dans le formulaire. Essayer ensuite « Mets l’objectif 20 tractions en pause » : un nom unique est modifié ; un nom ambigu ou absent ne l’est pas.
 
 ## Parcours activité canonique
 
