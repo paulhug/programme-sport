@@ -7,6 +7,16 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `bounded prompt retrieves a named old goal beyond the first page`() {
+        val goals=(0..150).map {i->Goal("g$i",if(i==150) "Jonglage précis" else "Tractions $i",null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)}
+        val request=AssistantOrchestrator.request("Mets mon objectif Jonglage précis en pause",goals,emptyList(),emptyList(),emptyList(),now,ZoneOffset.UTC)
+        val json=Codec.json.parseToJsonElement(request).let {it as kotlinx.serialization.json.JsonObject}
+        val selected=json.getValue("canonical_goals") as kotlinx.serialization.json.JsonArray
+        assertEquals(40,selected.size)
+        assertTrue(selected.first().toString().contains("g150"))
+        assertEquals("151",json.getValue("canonical_goal_count").toString())
+    }
+
     @Test fun `mixed diagnostic refusal never proposes a mutation or prescription`() {
         val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"report_pain","arguments":{"zone":"unknown"}},{"name":"analyse_training","arguments":{"query":"diagnostic"}},{"name":"refuse","arguments":{"reason":"Pas de diagnostic certain."}}]}""")
         val result=AssistantOrchestrator.bind("Est-ce une tendinite ?",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")

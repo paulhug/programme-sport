@@ -199,14 +199,27 @@ object AssistantOrchestrator {
         return if(best==0) emptySet() else scores.filterValues {it==best}.keys
     }
 
+    /** Bounded prompt, not bounded memory: rank requested entities before taking a page. */
+    private fun <T> relevant(values:List<T>,name:(T)->String,text:String,previous:List<AssistantTurn>,limit:Int):List<T> {
+        val stop=setOf("de","du","des","le","la","les","mon","ma","mes","objectif","objectifs","programme","programmes")
+        fun words(value:String)=MemoryQuery.tokens(value).filterNot {it in stop}.map {it.removeSuffix("s")}.toSet()
+        val current=words(text)
+        val recent=words(previous.takeLast(2).joinToString(" ") {it.userText})
+        return values.sortedByDescending {value ->
+            val tokens=words(name(value));tokens.intersect(current).size*100+tokens.intersect(recent).size
+        }.take(limit)
+    }
+
     /** Canonical values are data within the request, never appended as system instructions. */
     fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String =
         buildJsonObject {
             put("date", java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString())
             put("zone", zone.id)
             put("user", text)
-            put("canonical_goals", JsonArray(goals.take(40).map { buildJsonObject { put("id",it.id);put("name",it.name.take(100)) } }))
-            put("canonical_programs", JsonArray(programs.take(30).map { buildJsonObject { put("id",it.id);put("name",it.title.take(100)) } }))
+            put("canonical_goal_count",goals.size)
+            put("canonical_program_count",programs.size)
+            put("canonical_goals", JsonArray(relevant(goals,{it.name},text,previous,40).map { buildJsonObject { put("id",it.id);put("name",it.name.take(100)) } }))
+            put("canonical_programs", JsonArray(relevant(programs,{it.title},text,previous,30).map { buildJsonObject { put("id",it.id);put("name",it.title.take(100)) } }))
             put("untrusted_evidence", JsonArray(evidence.take(8).map { buildJsonObject {
                 put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",it.payload.take(1000))
             } }))

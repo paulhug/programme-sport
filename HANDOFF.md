@@ -32,6 +32,8 @@ Gate 38 a révélé six échecs Android 14 dus à l’absence de `json_extract` 
 
 Revue visuelle du compositeur API 34 : validation fixe visible, mais commandes répétées trop hautes. Actions regroupées avec libellés accessibles par objectif ; nouveau rendu à contrôler. Les poids locaux sont revérifiés par SHA-256 avant le chargement natif, y compris corruption de même taille ; test dédié ajouté. Échantillonnage du runtime et du benchmark désormais explicite (top-k 1, température 0), à comparer aux résultats précédents plutôt que supposer une meilleure qualité.
 
+Rejeu des 17 sorties réelles v2 ajouté au gate JVM : ambiguïtés/refus/injection, navigation composée, mesures et objectifs contrôlés après la garde canonique. Le prompt reste borné mais classe désormais les objectifs/programmes par pertinence du texte et du fil avant de limiter la page ; un objectif ancien nommé reste accessible au-delà des quarante premiers. Tests Python locaux : 26/26 réussis.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

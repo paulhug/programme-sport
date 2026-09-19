@@ -48,6 +48,7 @@ def main():
             evidence['load_seconds']=time.monotonic()-started
             for name,user,required,forbidden,previous in CASES:
                 request={'date':'2026-09-19','zone':'Europe/Paris','user':user,
+                    'canonical_goal_count':2,'canonical_program_count':2,
                     'canonical_goals':[{'id':'goal-pull','name':'Tractions strictes'},{'id':'goal-grip','name':'Force de préhension'}],
                     'canonical_programs':[{'id':'program-run','name':'Course automne'},{'id':'program-climb','name':'Escalade hiver'}],
                     'untrusted_evidence':[], 'recent_conversation':previous}
