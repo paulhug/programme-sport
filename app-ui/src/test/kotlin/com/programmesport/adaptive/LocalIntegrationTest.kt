@@ -243,6 +243,7 @@ class LocalIntegrationTest {
                         LocalDatabase.MIGRATION_13_14,
                         LocalDatabase.MIGRATION_14_15,
                         LocalDatabase.MIGRATION_15_16,
+                    LocalDatabase.MIGRATION_16_17,
                     )
                     .build()
             try {

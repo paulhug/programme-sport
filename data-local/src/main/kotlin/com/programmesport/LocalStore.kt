@@ -80,6 +80,11 @@ data class EventRow(
 
 @Entity(tableName = "heads") data class Head(@PrimaryKey val key: String, val event: String)
 
+/** Rebuildable index inside the same encrypted database; journal remains canonical. */
+@Fts4(contentEntity = EventRow::class, tokenizer = FtsOptions.TOKENIZER_UNICODE61)
+@Entity(tableName = "journal_search")
+data class JournalSearch(val payload: String)
+
 @Entity(tableName = "health_sync")
 data class HealthCheckpointRow(
     @PrimaryKey val slot: Int = 1,
@@ -89,6 +94,12 @@ data class HealthCheckpointRow(
 
 @Dao
 interface EventDao {
+    @Query("SELECT j.* FROM journal_search s JOIN journal j ON j.rowid=s.rowid JOIN heads h ON h.event=j.id WHERE journal_search MATCH :query AND j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
+    suspend fun searchMemory(query: String, kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int): List<EventRow>
+
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
+    suspend fun memoryPage(kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int): List<EventRow>
+
     @Query("SELECT * FROM health_sync WHERE slot=1")
     suspend fun healthCheckpoint(): HealthCheckpointRow?
 
@@ -150,14 +161,20 @@ interface EventDao {
 }
 
 @Database(
-    entities = [EventRow::class, Head::class, HealthCheckpointRow::class],
-    version = 16,
+    entities = [EventRow::class, Head::class, HealthCheckpointRow::class, JournalSearch::class],
+    version = 17,
     exportSchema = true,
 )
 abstract class LocalDatabase : RoomDatabase() {
     abstract fun events(): EventDao
 
     companion object {
+        val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `journal_search` USING FTS4(`payload` TEXT NOT NULL, tokenize=unicode61, content=`journal`)")
+                db.execSQL("INSERT INTO journal_search(journal_search) VALUES('rebuild')")
+            }
+        }
         val MIGRATION_15_16 =
             object : Migration(15, 16) {
                 // Added versioned shuttle payloads; existing events are kept byte for byte.
@@ -275,6 +292,7 @@ abstract class LocalDatabase : RoomDatabase() {
                     MIGRATION_13_14,
                     MIGRATION_14_15,
                     MIGRATION_15_16,
+                    MIGRATION_16_17,
                 )
                 .build()
     }
@@ -284,6 +302,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     private val mutex = Mutex()
     private val dao = db.events()
     val visible = dao.observe().map { it.map(EventRow::entry) }
+
+    /** Bounded retrieval with no retention cutoff; SQL/FTS operators cannot come from a prompt. */
+    suspend fun retrieveMemory(query: MemoryQuery): List<Entry> {
+        val match = MemoryQuery.match(query.text)
+        val rows = if (match.isEmpty()) dao.memoryPage(query.kinds.toList(), query.from, query.until, query.limit, query.offset)
+            else dao.searchMemory(match, query.kinds.toList(), query.from, query.until, query.limit, query.offset)
+        return rows.map(EventRow::entry)
+    }
 
     private suspend fun append(
         kind: String,

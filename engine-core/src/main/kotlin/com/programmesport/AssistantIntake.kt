@@ -105,7 +105,7 @@ object AssistantIntake {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
                 is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, intent.intensity, now,
-                    "Déclaré via assistant", emptySet(), perceivedKind = "douleur/blessure déclarée")
+                    "Déclaré via assistant", setOf("zone"), note = "Douleur/blessure déclarée ; aucun diagnostic déduit.")
                 is AssistantIntent.PlannedActivity -> Activity(id(), intent.sport, intent.at ?: now, zone.id,
                     rpe = null, sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now)),
                     context = if (intent.light) "light" else "normal", state = ActivityState.PLANNED)

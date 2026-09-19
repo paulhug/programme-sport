@@ -42,6 +42,7 @@ class UpgradeTest {
     @Test fun versionFourteenKeepsStrengthScoresOnUpgrade() = upgrade(14)
 
     @Test fun versionFifteenKeepsRunningJournalOnUpgrade() = upgrade(15)
+    @Test fun versionSixteenKeepsJournalAndBuildsSearchIndex() = upgrade(16)
 
     private fun upgrade(oldVersion: Int) = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
@@ -193,6 +194,7 @@ class UpgradeTest {
                     LocalDatabase.MIGRATION_13_14,
                     LocalDatabase.MIGRATION_14_15,
                     LocalDatabase.MIGRATION_15_16,
+                    LocalDatabase.MIGRATION_16_17,
                 )
                 .build()
         try {
@@ -232,7 +234,7 @@ class UpgradeTest {
             assertEquals(90, restored.timer!!.seconds)
             if (oldVersion == 3) assertNull(restored.workTimer)
             else assertEquals(123, restored.workTimer!!.frozen)
-            assertEquals(16, db.openHelper.readableDatabase.version)
+            assertEquals(17, db.openHelper.readableDatabase.version)
             assertTrue(restored.plan.steps.all { it.suggestion == null })
             assertTrue(restored.plan.steps.all { it.adjustment == null })
             if (oldVersion >= 7) assertEquals("EDIT_RESULT", restored.corrections.single().kind)

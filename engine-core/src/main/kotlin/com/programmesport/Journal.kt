@@ -11,6 +11,7 @@ object Journal {
             "observation",
             "goal",
             "goal_program",
+            "assistant_turn",
             "pain",
             "equipment",
             "settings",
@@ -60,6 +61,11 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "assistant_turn" -> {
+                            val t = Codec.json.decodeFromString<AssistantTurn>(e.payload)
+                            require(t.id == e.entity && t.conversation.isNotBlank() && t.userText.length in 1..4000 &&
+                                t.answer.length <= 16000 && t.model.length in 1..200 && t.evidenceIds.size <= 100)
+                        }
                         "health_deletion" -> {
                             val d = Codec.json.decodeFromString<HealthDeletionReceipt>(e.payload)
                             require(
