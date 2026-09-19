@@ -179,7 +179,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 if(report==null) Empty(calculation.error ?: "Recalcul de la trajectoire…")
                 report?.sessions.orEmpty().forEachIndexed { index,item ->
                     Panel("${index+1} · ${item.plan.name}") {
-                        Text("Priorité ${item.priority.label} · intensité ${item.intensity}",style=MaterialTheme.typography.titleSmall)
+                        Text("Priorité ${item.priority.label} · intensité ${item.intensity}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
                         Text("${item.stability} · environ ${item.estimatedMinutes} min")
                         Text("Objectifs : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}")
                         Text("Qualités : ${vm.pack.qualities.filter { it.id in item.qualities }.joinToString { it.name }}")
@@ -233,6 +233,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         Choose("Priorité de ${g.name}",ProgrammingPriority.from(effectivePriority).weight.toString(),priorityChoices) { v ->
                             vm.save("goal",g.id,Codec.json.encodeToString(g.copy(priority=v.toDouble(),inheritProgramPriority=false,modified=System.currentTimeMillis())))
                         }
+                        WideButton("Feuille de route : ${g.name}") { activeGoalRoadmapId = g.id }
                         Secondary("Historique : ${g.name}") {history=g.id}
                         Secondary("Analyser : ${g.name}") {selectedAnalysis=g.id;section="analysis"}
                         Secondary("Modifier : ${g.name}") { editing=g.id }

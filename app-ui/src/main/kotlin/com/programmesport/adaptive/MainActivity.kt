@@ -758,6 +758,7 @@ fun Today(
 ) {
     val scope = rememberCoroutineScope()
     var declined by rememberSaveable { mutableStateOf(false) }
+    var withoutEquipment by rememberSaveable { mutableStateOf(false) }
     var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -766,9 +767,9 @@ fun Today(
         }
     }
     val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
-    val calculation = computed(state.entries,declined,tick/60000) {
+    val calculation = computed(state.entries,declined,withoutEquipment,tick/60000) {
         val input=state.input(vm.pack).copy(declined=declined)
-        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to Coach.build(vm.pack,input,state.tests,tick)
+        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to Coach.build(vm.pack,input,state.tests,tick,withoutEquipment)
     }
     val rec=calculation.value?.first
     val trajectory=calculation.value?.second
@@ -784,10 +785,30 @@ fun Today(
                 Empty(
                     "Votre historique est vide. La prise de repères construit des références actuelles ; les charges des anciens programmes ne sont pas utilisées comme performances."
                 )
-            trajectory?.sessions?.firstOrNull()?.plan?.let { p ->
+            trajectory?.sessions?.firstOrNull()?.let { item ->
+                val p = item.plan
                 Text(p.name, style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    "Priorité ${item.priority.label} · intensité ${item.intensity} · environ ${item.estimatedMinutes} min",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Tokens.priorityColor(item.priority),
+                )
+                Text(
+                    "Objectifs servis : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 p.reasons.forEach { Text("• $it") }
                 WideButton("Voir la séance complète", !busy) { preview(p) }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                AssistChip(onClick = add, label = { Text("Autre sport aujourd’hui") })
+                AssistChip(onClick = pain, label = { Text("Douleur / restriction") })
+                AssistChip(
+                    onClick = { withoutEquipment = !withoutEquipment },
+                    label = { Text(if (withoutEquipment) "Rétablir mon matériel" else "Sans matériel") },
+                )
             }
             Secondary(
                 if (declined) "Revoir les propositions" else "Aujourd’hui, je préfère me reposer"
