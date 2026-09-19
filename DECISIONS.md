@@ -57,3 +57,15 @@ Cette règle doit rester active dans toutes les futures conversations Work et ne
 - Chaque objectif sélectionné conserve sa propre phase à l'intérieur d'une trajectoire commune. Les seuils d'échéance reprennent le cahier V1.9.1 : développement `>21 j`, spécifique `8–21 j`, allègement `4–7 j`, fraîcheur `1–3 j`, échéance le jour même, réexamen après la date.
 - La phase ne fabrique aucune dose. Elle classe ou filtre seulement les prescriptions complètes déjà produites par le moteur et compatibles avec les données réelles. À 0–3 jours, seul le travail difficile servant directement l'objectif est bloqué dans ce premier lot ; les interférences anatomiques plus larges restent au lot fatigue/asymétries.
 - Une échéance passée ne prouve ni réussite, ni échec, ni performance. L'objectif reste conservé jusqu'à une décision explicite.
+
+## 2026-09-19 — architecture Assistant principal, sécurité et méga-bêta
+
+- Le prochain grand cycle est régi par `docs/DIRECTIVE-MEGA-BETA-90.md`. La prochaine livraison vise un saut fonctionnel d'environ 55 % à ~90 % du projet et représente le volume de travail d'environ 8 à 15 grosses bêtas habituelles, sans gonflement artificiel des lots.
+- L'Assistant principal est un LLM local orchestrateur. Son nom utilisateur est différé ; le code reste neutre. Il interroge des assistants/compétences spécialisés qui partagent une mémoire canonique commune.
+- Le meilleur modèle local réellement adapté au projet doit être choisi par benchmark qualité/fiabilité/performance, pas par taille minimale. Le modèle doit rester interchangeable.
+- Mémoire persistante locale sans limite temporelle arbitraire par défaut ; retrieval/indexation plutôt que chargement intégral dans le contexte LLM.
+- Une instruction en langage naturel, un prompt, un document ou une donnée externe ne constitue jamais une autorisation de sécurité. Suppression/export de données sensibles et sorties cloud sensibles nécessitent une validation sécurisée indépendante du LLM.
+- Le cloud IA est facultatif, désactivé par défaut, distinct de la synchronisation. Avant une requête cloud payante, le coût estimé doit être affiché et les plafonds de dépense respectés. Même activé, le cloud n'autorise pas implicitement l'envoi de données sensibles.
+- Interface Simple / Avancée / Experte et profondeur d'analyse sont deux axes différents. Le moteur d'analyse s'adapte aux objectifs et à la qualité des données, sans créer trois moteurs.
+- Priorité d'intégration données : Samsung Health direct si possible, Health Connect en complément/fallback, Strava, puis fusion canonique multi-sources. Les autorisations utilisateur réelles/partenariat ne doivent pas bloquer le développement réalisable sans elles.
+- Knowledge Packs locaux : versionnés, sourcés, licenciés, signés, auditables et réversibles ; connaissance documentaire distincte des règles actives du moteur.
