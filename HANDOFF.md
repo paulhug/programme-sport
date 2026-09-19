@@ -12,9 +12,26 @@
 
 **Cycle 0.31 livré.** Programmes d’objectifs multiples avec héritage et exceptions, modification groupée et historique ; Assistant hors ligne multi-intentions avec confirmation ; activités prévues sans crédit ; observations brutes, fusion canonique, provenance par champ et arbitrage des conflits sans moyenne. Gate complet et build signé réussis ; preuves dans `docs/evidence/beta-0.31.json`. APK SHA-256 : `bb33b21a9cfa0caa63f81c82731d3f0feec0a42f75238ece35c74512618abd19`.
 
+## Directive du prochain grand cycle
+
+**Le prochain cycle est exceptionnellement un cycle long vers une méga-bêta visant environ 90 % du projet.** Lire et appliquer intégralement **`docs/DIRECTIVE-MEGA-BETA-90.md` avant tout nouveau développement**.
+
+Principes de reprise obligatoires :
+- aucune petite bêta intermédiaire ;
+- volume fonctionnel attendu comparable à environ 8–15 grosses bêtas habituelles, sans surévaluer les micro-lots ;
+- ne pas interrompre l'utilisateur pour les états d'avancement, commits, tests, gates, correctifs ou tâches GitHub ;
+- autonomie technique élargie pour tout ce qui est raisonnable, réversible et non sensible ;
+- corriger d'abord les défauts 0.31 constatés, puis poursuivre simultanément l'Assistant principal/LLM local, multi-assistants, mémoire longue, sécurité/Privacy Gateway, UX/UI, Knowledge Packs, Samsung Health/Health Connect/Strava et la suite logique du cahier des charges ;
+- local par défaut ; cloud IA facultatif et distinct de la synchronisation ;
+- afficher le coût estimé avant une requête cloud payante et respecter les plafonds configurés ;
+- aucune donnée sensible supprimée/exportée/envoyée au cloud sur simple instruction conversationnelle ;
+- prochaine livraison uniquement lorsqu'elle constitue réellement un saut majeur proche de la cible ~90 %, hors blocage nécessitant réellement l'utilisateur.
+
+Le nom public de l'Assistant principal reste volontairement non figé (Jarvis / Hercule / Charles-Xavier / autre). Le code doit employer un nom neutre. Le modèle local et le fournisseur cloud ne sont pas figés : les choisir par benchmark qualité/sécurité selon la directive.
+
 ## Lecture autonome et cahier de référence
 
-Lire dans l'ordre `README.md`, ce fichier, `CHANGELOG.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `docs/GIT-WORKFLOW.md`, `docs/BILAN.md`, `docs/OUTILLAGE-REPRISE-2026-09-18.md`, `docs/COUVERTURE.md` et `docs/ARCHITECTURE.md` (ADR).
+Lire dans l'ordre `README.md`, ce fichier, `docs/DIRECTIVE-MEGA-BETA-90.md`, `CHANGELOG.md`, `DECISIONS.md`, `KNOWN_ISSUES.md`, `docs/GIT-WORKFLOW.md`, `docs/BILAN.md`, `docs/OUTILLAGE-REPRISE-2026-09-18.md`, `docs/COUVERTURE.md` et `docs/ARCHITECTURE.md` (ADR).
 
 Référence : **Cahier_des_charges_V1_9_1_FINAL_CERTIFIE_ChatGPT_Work.docx**, complet dans `docs/specification/`, avec complément **Directives-complementaires-Coach-multisport.md**, extension analytique Coach et directive Android 14 minimum. Les instructions actuelles de l'utilisateur priment. Les documents historiques restent dans `docs/releases/`; leurs mentions d'absence de Git ou leurs anciens points de reprise ne remplacent pas ce fichier. Le fil de conversation n'est pas nécessaire pour comprendre l'état technique, les décisions, les limites et la suite.
 
@@ -62,7 +79,7 @@ Revue livrée : héritage transmis au moteur, exceptions individuelles dans tous
 
 Des délais intermittents de parcours UI ont été observés sur des candidats précédents ; les gates 21, 22 et 23 ont réussi, puis le gate 25 a validé le commit final. Aucune assertion supprimée. Les essais physiques restent ouverts et distincts du gate automatisé.
 
-Infrastructure acquise : utiliser les secrets GitHub Actions existants, ne pas recréer de clé ni réouvrir la configuration sans nécessité. Continuer les prochains lots de développement selon le cahier des charges, avec prochaine bêta seulement après nouveautés substantielles.
+Infrastructure acquise : utiliser les secrets GitHub Actions existants, ne pas recréer de clé ni réouvrir la configuration sans nécessité. **La suite immédiate est le cycle long défini dans `docs/DIRECTIVE-MEGA-BETA-90.md`, pas une petite bêta incrémentale.**
 
 Après la bêta : poursuivre uniquement les exigences encore ouvertes, notamment essais sur gros historiques/appareil, intégrations réellement accessibles et pack distant signé. Google/Samsung Calendar reste reporté. Aucune promesse Strava/Samsung sans accès réel. Les futures bêtas restent cumulatives et substantielles ; les tests exécutés restent toujours séparés des essais physiques ouverts.
 
