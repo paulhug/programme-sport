@@ -18,6 +18,8 @@ val priorityChoices = linkedMapOf("1.5" to "HAUTE", "1.0" to "MOYENNE", "0.5" to
 @Composable
 fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan) -> Unit,
                 activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit) {
+    var revealDetails by rememberSaveable { mutableStateOf(false) }
+    val detailed = state.settings.interfaceLevel != "simple" || revealDetails
     var section by rememberSaveable { mutableStateOf("trajectory") }
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
     var creating by rememberSaveable { mutableStateOf<String?>(null) }
@@ -75,9 +77,14 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     }
                     Empty("Vous pouvez sélectionner plusieurs objectifs de natures différentes. Ils restent distincts dans le journal mais alimentent une seule trajectoire.")
                 }
+                if(state.settings.interfaceLevel=="expert") Panel("Traçabilité de l’analyse") {
+                    Empty("${state.entries.size} révisions visibles · pack ${vm.pack.version} · calcul local")
+                    Empty("Les propositions, les activités réalisées et les signaux de récupération restent distincts.")
+                }
                 Text("Prochains entraînements",style=MaterialTheme.typography.titleLarge)
                 Empty("L’ordre est glissant. Les étapes suivantes dépendent du réalisé et de la récupération ; aucune semaine fixe ni séance à rattraper.")
-                report?.periodization?.takeIf {it.isNotEmpty()}?.let { rows ->
+                if(!detailed) Secondary("Afficher les explications détaillées") { revealDetails=true }
+                if(detailed) report?.periodization?.takeIf {it.isNotEmpty()}?.let { rows ->
                     Panel("Périodisation conditionnelle") {
                         rows.forEach {row ->
                             Text("${row.goal.name} · ${row.label}",style=MaterialTheme.typography.titleSmall)
@@ -86,7 +93,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         Empty("Ces états sont recalculés depuis les échéances et le réalisé. Ils ne forment ni des semaines fixes ni une prédiction de récupération.")
                     }
                 }
-                report?.arbitrations?.takeIf {it.isNotEmpty()}?.let { rows ->
+                if(detailed) report?.arbitrations?.takeIf {it.isNotEmpty()}?.let { rows ->
                     Panel("Arbitrages entre objectifs") {
                         rows.forEach {row ->
                             Text(row.label,style=MaterialTheme.typography.titleSmall)
@@ -104,7 +111,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         Empty("Seules les activités réellement enregistrées sont utilisées. Une interruption ne crée ni séance à rattraper ni capacité supposée.")
                     }
                 }
-                report?.anatomy?.let { anatomy ->
+                if(detailed) report?.anatomy?.let { anatomy ->
                     if(anatomy.zones.isNotEmpty() || anatomy.asymmetryNotices.isNotEmpty()) Panel("Charge anatomique et côtés") {
                         anatomy.zones.take(8).forEach { row ->
                             Text("${BodyLocation.zones[row.zone] ?: row.zone} · ${row.status}",style=MaterialTheme.typography.titleSmall)
@@ -114,7 +121,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         anatomy.limitations.forEach { Empty(it) }
                     }
                 }
-                report?.coverage?.takeIf {it.isNotEmpty()}?.let { rows -> Panel("Couverture des prescriptions") {
+                if(detailed) report?.coverage?.takeIf {it.isNotEmpty()}?.let { rows -> Panel("Couverture des prescriptions") {
                     rows.forEach { row ->
                         Text("${row.goal.name} · ${row.status}",style=MaterialTheme.typography.titleSmall)
                         Text("${row.completePlans}/${row.compatiblePlans} proposition(s) complète(s) compatible(s)")

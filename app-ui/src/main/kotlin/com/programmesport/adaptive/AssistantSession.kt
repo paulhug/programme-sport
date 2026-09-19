@@ -1,0 +1,61 @@
+package com.programmesport.adaptive
+
+import com.programmesport.*
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+
+internal data class AssistantReply(val interpretation: AssistantInterpretation, val evidence: List<Entry>,
+    val analysis: CoachTrajectory?, val receipt: String)
+
+/** All side effects stay in trusted application code. Model prose is never an execution receipt. */
+internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack: Pack,
+    backend: LocalLanguageBackend?, text: String, conversation: String): AssistantReply {
+    require(text.isNotBlank() && text.length <= 4000)
+    val now = System.currentTimeMillis()
+    val zone = ZoneId.systemDefault()
+    val recent = repo.retrieveMemory(MemoryQuery(kinds=setOf("assistant_turn"),limit=20))
+        .mapNotNull { runCatching { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.getOrNull() }
+        .filter { it.conversation == conversation }.sortedBy { it.at }.takeLast(4)
+    val initialEvidence = repo.retrieveMemory(MemoryQuery.fromNaturalText(text.take(1000),zone))
+    val interpretation = if (backend == null) {
+        AssistantInterpretation(AssistantIntake.parse(text,now,zone,state.goals))
+    } else {
+        val request = AssistantOrchestrator.request(text,state.goals,state.goalPrograms,initialEvidence,recent,now,zone)
+        try {
+            val plan = AssistantOrchestrator.decode(backend.interpret(ContentPack.assistantInstructions(),request))
+            AssistantOrchestrator.bind(text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId)
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) {
+            // Do not expose native exception messages, prompt fragments or model output in logs/UI.
+            AssistantInterpretation(AssistantProposal(text,emptyList(),listOf("La réponse locale n’a pas pu être validée. Reformulez ou utilisez un formulaire.")),model=backend.modelId)
+        }
+    }
+    val evidence = interpretation.retrieval.flatMap { repo.retrieveMemory(it) }.distinctBy { it.id }.take(30)
+    // New pain/activities must be confirmed before they can influence a prescription.
+    val analysis = if(interpretation.analyses.isNotEmpty() && interpretation.proposal.intents.isEmpty())
+        withContext(Dispatchers.Default) { Coach.build(pack,state.input(pack),state.tests,now) } else null
+    val receipt = buildString {
+        append("${interpretation.proposal.intents.size} modification(s) proposée(s), sans enregistrement automatique. ")
+        if(interpretation.navigation.isNotEmpty()) append("${interpretation.navigation.size} destination(s) trouvée(s). ")
+        if(interpretation.retrieval.isNotEmpty()) append("${evidence.size} fait(s) retrouvé(s). ")
+        if(interpretation.analyses.isNotEmpty()) append(if(analysis==null) "Confirmez les déclarations avant de recalculer la séance." else "Analyse du moteur local disponible.")
+    }
+    val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,receipt,interpretation.model,evidence.map {it.id})
+    repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
+    return AssistantReply(interpretation,evidence,analysis,receipt)
+}
+
+internal fun memoryLabel(entry: Entry): String = runCatching {
+    when(entry.kind) {
+        "pain" -> Codec.json.decodeFromString<Pain>(entry.payload).let { "${it.zone} · ${it.side} · ${if(it.status=="resolved") "résolue" else "signalée"} · ${it.intensity?.let { n -> "$n/10" } ?: "intensité inconnue"}" }
+        "goal" -> Codec.json.decodeFromString<Goal>(entry.payload).let { "${it.name} · ${goalLabel(it.status)}" }
+        "goal_program" -> Codec.json.decodeFromString<GoalProgram>(entry.payload).title
+        "activity" -> Codec.json.decodeFromString<Activity>(entry.payload).let { "${it.sport} · ${it.distanceM?.let { n -> "$n m" } ?: "distance inconnue"} · ${if(it.state==ActivityState.COMPLETED) "réalisée" else "non réalisée"}" }
+        else -> "${entry.kind} · donnée du journal"
+    }
+}.getOrDefault("Donnée historique")

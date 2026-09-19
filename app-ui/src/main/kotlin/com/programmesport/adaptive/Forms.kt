@@ -722,6 +722,7 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
 @Composable
 fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
     var theme by rememberSaveable { mutableStateOf(old.theme) }
+    var interfaceLevel by rememberSaveable { mutableStateOf(old.interfaceLevel) }
     var pace by rememberSaveable {
         mutableStateOf(old.easyPace?.let(PaceInput::minutesText) ?: "")
     }
@@ -729,6 +730,9 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
     var availability by rememberJsonDraft(old.availability)
     var error by remember { mutableStateOf(false) }
     FormDialog("Préférences", dismiss) {
+        Choose("Niveau de détail", interfaceLevel,
+            linkedMapOf("simple" to "Simple", "advanced" to "Avancé", "expert" to "Expert")) { interfaceLevel = it }
+        Empty("Le niveau change les détails affichés. L’analyse, la sécurité et votre historique restent complets.")
         Choose(
             "Apparence",
             theme,
@@ -774,6 +778,7 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
                 save(
                     old.copy(
                         theme = theme,
+                        interfaceLevel = interfaceLevel,
                         easyPace = p,
                         keepScreen = keep,
                         availability = availability,

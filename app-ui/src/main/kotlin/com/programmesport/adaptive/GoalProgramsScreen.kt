@@ -10,8 +10,8 @@ import com.programmesport.*
 import java.util.UUID
 
 @Composable
-fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit) {
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String? = null) {
+    var selectedId by rememberSaveable(initialId) { mutableStateOf(initialId) }
     var editing by remember { mutableStateOf<GoalProgram?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
     if (creating) GoalProgramComposer(state, vm.pack, { creating = false }) { program, goals ->

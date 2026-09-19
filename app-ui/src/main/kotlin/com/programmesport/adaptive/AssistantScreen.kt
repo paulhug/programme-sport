@@ -1,5 +1,9 @@
 package com.programmesport.adaptive
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.launch
+import java.util.UUID
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -9,7 +13,21 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.*
 
 @Composable
-fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit) {
+fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(AssistantNavigation)->Unit = {}) {
+    val scope = rememberCoroutineScope()
+    val conversation = rememberSaveable { UUID.randomUUID().toString() }
+    var reply by remember { mutableStateOf<AssistantReply?>(null) }
+    var analysing by remember { mutableStateOf(false) }
+    var installed by remember { mutableStateOf(vm.localAssistant.installed()) }
+    val importModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if(uri != null) scope.launch {
+            analysing = true
+            try { vm.localAssistant.importModel(uri); installed = vm.localAssistant.installed() }
+            catch(e: kotlinx.coroutines.CancellationException) { throw e }
+            catch(_: Exception) { vm.message.value = "Modèle non installé : vérifiez le fichier et l’espace libre." }
+            finally { analysing = false }
+        }
+    }
     var text by rememberSaveable {mutableStateOf("")}
     var completing by remember {mutableStateOf<Activity?>(null)}
     var proposal by remember {mutableStateOf<AssistantProposal?>(null)}
@@ -18,10 +36,48 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit) {
         Panel("Discussion et déclaration") {
             Field("Que souhaitez-vous signaler ?",text,{text=it},"Mesure, douleur, activité réalisée ou prévue…")
             WideButton("Analyser avant d’enregistrer") {
-                runCatching {AssistantIntake.parse(text,System.currentTimeMillis(),goals=state.goals)}
-                    .onSuccess {proposal=it}
-                    .onFailure {vm.message.value="Déclaration trop longue ou invalide"}
+                if(!analysing) scope.launch {
+                    analysing = true
+                    try {
+                        reply = interpretAssistant(vm.repo,state,vm.pack,if(installed) vm.localAssistant else null,text,conversation)
+                        proposal = reply!!.interpretation.proposal.takeIf { it.intents.isNotEmpty() || it.issues.isNotEmpty() }
+                    } catch(e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch(_: Exception) { vm.message.value = "Analyse indisponible : votre texte est conservé." }
+                    finally { analysing = false }
+                }
             }
+        }
+        if(analysing) { LinearProgressIndicator(Modifier.fillMaxWidth()); Empty("Traitement local…") }
+        reply?.let { result ->
+            Panel("Réponse") {
+                Empty(result.receipt)
+                result.interpretation.questions.forEach { Empty(it) }
+                result.interpretation.navigation.forEach { destination ->
+                    val title = when(destination.kind) {
+                        "program" -> state.goalPrograms.find {it.id==destination.id}?.title ?: "Programme"
+                        "goal" -> state.goals.find {it.id==destination.id}?.name ?: "Objectif"
+                        else -> destination.kind
+                    }
+                    Secondary("Ouvrir · $title") { navigate(destination) }
+                }
+                result.analysis?.let { report ->
+                    report.notices.forEach { Empty(it) }
+                    report.relationships.take(8).forEach { Empty(it) }
+                    report.sessions.take(3).forEach { session -> Empty("${session.plan.name} · ${session.estimatedMinutes} min · ${session.reasons.joinToString(" ; ")}") }
+                    Secondary("Voir les séances complètes") { navigate(AssistantNavigation("coach")) }
+                }
+            }
+            if(result.evidence.isNotEmpty()) Panel("Mémoire retrouvée") {
+                result.evidence.forEach { entry ->
+                    Text(memoryLabel(entry),style=MaterialTheme.typography.bodyMedium)
+                    Empty("${date(entry.at)} · source : journal local · référence ${entry.entity.take(12)}")
+                }
+            }
+        }
+        Panel("Compréhension locale") {
+            Empty(if(installed) "Modèle local installé. Les propositions sont vérifiées avant toute action." else "Mode de secours structuré. Installez le modèle local pour la compréhension libre.")
+            if(!installed && !analysing) Secondary("Installer un fichier de modèle vérifié") { importModel.launch(arrayOf("application/octet-stream","*/*")) }
+            if(!installed) Empty("Gemma 4 E4B · 3,66 Go · fichier .litertlm du catalogue. Empreinte vérifiée avant installation. Aucun échange de données personnelles.")
         }
         Panel("Repères") {
             Empty("Import automatique · formulaire manuel · mode séance · Assistant : quatre entrées, un seul journal.")

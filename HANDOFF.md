@@ -1,5 +1,17 @@
 # HANDOFF — reprise technique, 19 septembre 2026
 
+## Cycle long actif — ne pas confondre avec une livraison
+
+Reprendre **`cycle/mega-beta-90`**, pas le tag bêta pour poursuivre le travail en cours. La dernière bêta livrée reste 0.31 ; aucun nouveau tag/APK n’a été publié dans ce cycle.
+
+Éléments en développement : composition transactionnelle multi-objectifs (brouillon, ordre, rattachement, exceptions), intensité de douleur inconnue conservée, mémoire FTS4 externe au journal chiffré (schéma 17), contrat strict d’outils lié aux identifiants canoniques, gateway de confirmation, comparaison réelle CPU Gemma/Qwen, runtime Android LiteRT-LM 0.16.0, intégration de discussion/recherche/navigation et détails Simple/Avancé/Expert.
+
+**Ce n’est pas encore la méga-bêta.** Finaliser notamment : benchmark/choix du modèle et parcours d’installation, compréhension et récupération multi-tour, revue sécurité du parcours complet, cloud facultatif avec budget durable/authentification, Knowledge Packs, intégrations Samsung/Strava, performance longue durée et couverture du cahier. Les modes UI ne modifient pas les calculs.
+
+Preuves : gate 28 (`35417100337`) n’avait plus qu’une erreur de déclaration JUnit de mémoire, corrigée ensuite. Préparation des dépendances du runtime (`35417658735`, source `ead69715e2f82bf581b9ded3c5aed5920e4a2790`) réussie ; verrous/empreintes relus, aucun ancien checksum remplacé, schéma 17 récupéré. Les compilations suivantes doivent utiliser la vérification stricte sans régénération des verrous. Benchmark comparatif (`35417100125`) : résultats Gemma obtenus, Qwen encore à analyser. Ne pas déduire une performance téléphone des runners CPU. Le runtime désactive ses logs natifs et ne reçoit ni outil ni autorisation.
+
+Le backend reste un candidat interchangeable. Import de poids exclusivement après vérification taille/SHA-256 dans le stockage privé exclu des sauvegardes. La gateway cloud actuelle est une base mémoire volatile : **ne pas activer de dépenses cloud** avant journal de budget persistant et authentification séparée.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

@@ -518,6 +518,8 @@ data class Settings(
     val coachPreferenceAt: Long? = null,
     /** null keeps the legacy behaviour (all active goals); an explicit set may contain several goals. */
     val coachGoalIds: Set<String>? = null,
+    /** Presentation only. Never changes computation, safety or source retention. */
+    val interfaceLevel: String = "advanced",
 )
 
 @Serializable

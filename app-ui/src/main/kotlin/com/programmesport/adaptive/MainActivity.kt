@@ -105,43 +105,45 @@ class MainActivity : ComponentActivity() {
             val colors =
                 if (dark)
                     darkColorScheme(
-                        primary = Color(0xFFA5D6BF),
-                        onPrimary = Color(0xFF073827),
-                        primaryContainer = Color(0xFF244E3E),
-                        onPrimaryContainer = Color(0xFFC5EBD5),
-                        secondary = Color(0xFFB8CFC4),
-                        onSecondary = Color(0xFF243D31),
-                        secondaryContainer = Color(0xFF2D4439),
-                        onSecondaryContainer = Color(0xFFD1E8DB),
-                        surface = Color(0xFF111916),
-                        surfaceContainerLow = Color(0xFF1A2620),
-                        surfaceContainer = Color(0xFF1F2C25),
-                        surfaceContainerHigh = Color(0xFF29362E),
-                        surfaceContainerHighest = Color(0xFF344139),
-                        onSurface = Color(0xFFE2EBE3),
-                        onSurfaceVariant = Color(0xFFBDCBBF),
-                        outline = Color(0xFF84978A),
-                        outlineVariant = Color(0xFF3D5043),
-                        background = Color(0xFF111916),
+                        primary = Color(0xFFADC6FF),
+                        tertiary = Color(0xFFFFBF78), onTertiary = Color(0xFF432B00),
+                        onPrimary = Color(0xFF102E60),
+                        primaryContainer = Color(0xFF254579),
+                        onPrimaryContainer = Color(0xFFD9E2FF),
+                        secondary = Color(0xFF86D6C3),
+                        onSecondary = Color(0xFF00382E),
+                        secondaryContainer = Color(0xFF005145),
+                        onSecondaryContainer = Color(0xFFA3F2DF),
+                        surface = Color(0xFF121820),
+                        surfaceContainerLow = Color(0xFF1B222C),
+                        surfaceContainer = Color(0xFF202833),
+                        surfaceContainerHigh = Color(0xFF2A323E),
+                        surfaceContainerHighest = Color(0xFF343D49),
+                        onSurface = Color(0xFFE2E8F1),
+                        onSurfaceVariant = Color(0xFFBCC8D8),
+                        outline = Color(0xFF8D99AA),
+                        outlineVariant = Color(0xFF414D5D),
+                        background = Color(0xFF121820),
                     )
                 else
                     lightColorScheme(
-                        primary = Color(0xFF216554),
+                        primary = Color(0xFF285DA8),
+                        tertiary = Color(0xFF835000), onTertiary = Color.White,
                         onPrimary = Color.White,
-                        primaryContainer = Color(0xFFCCEBDD),
-                        onPrimaryContainer = Color(0xFF133D2E),
-                        secondary = Color(0xFF49645B),
-                        secondaryContainer = Color(0xFFDCEBDF),
-                        onSecondaryContainer = Color(0xFF263F32),
-                        surface = Color(0xFFF7F9F6),
-                        surfaceContainerLow = Color(0xFFF0F5EF),
-                        surfaceContainer = Color(0xFFE8F0E7),
-                        surfaceContainerHigh = Color(0xFFE0EADD),
-                        surfaceContainerHighest = Color(0xFFD8E3D5),
-                        onSurface = Color(0xFF17221B),
-                        onSurfaceVariant = Color(0xFF44554A),
-                        outlineVariant = Color(0xFFBDCEBF),
-                        background = Color(0xFFF7F9F6),
+                        primaryContainer = Color(0xFFD9E5FF),
+                        onPrimaryContainer = Color(0xFF102C52),
+                        secondary = Color(0xFF146B5A),
+                        secondaryContainer = Color(0xFFC6F1E4),
+                        onSecondaryContainer = Color(0xFF00382C),
+                        surface = Color(0xFFF8F9FD),
+                        surfaceContainerLow = Color(0xFFF0F3F9),
+                        surfaceContainer = Color(0xFFE9EEF6),
+                        surfaceContainerHigh = Color(0xFFE1E8F2),
+                        surfaceContainerHighest = Color(0xFFD9E2EE),
+                        onSurface = Color(0xFF18212D),
+                        onSurfaceVariant = Color(0xFF465469),
+                        outlineVariant = Color(0xFFBCC9DB),
+                        background = Color(0xFFF8F9FD),
                     )
             DisposableEffect(
                 state.live?.id,
@@ -282,6 +284,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var testsOpen by rememberSaveable { mutableStateOf(false) }
     var programsOpen by rememberSaveable { mutableStateOf(false) }
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
+    var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
     var assistantOpen by rememberSaveable { mutableStateOf(false) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false }
@@ -297,6 +300,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         testsOpen = false
         programsOpen = false
         goalProgramsOpen = false
+        assistantProgramId = null
         assistantOpen = false
         history = false
         routeOpen = false
@@ -344,6 +348,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         topBar = {
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Programme Sport", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                TextButton({ selectFeature("assistant") }) { Text("Assistant") }
                 TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
             }
         },
@@ -428,11 +433,17 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 }
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
-                    AssistantScreen(vm,state,{assistantOpen=false})
+                    AssistantScreen(vm,state,{assistantOpen=false}) { destination ->
+                        when(destination.kind) {
+                            "program" -> { selectFeature("goal-projects"); assistantProgramId=destination.id }
+                            "goal" -> { selectFeature("coach"); goal=state.goals.find {it.id==destination.id}; if(goal!=null) modal="goal" }
+                            else -> selectFeature(destination.kind)
+                        }
+                    }
                 }
             } else if (goalProgramsOpen) {
                 screenStates.SaveableStateProvider("goal-programs") {
-                    GoalProgramsScreen(vm,state,{goalProgramsOpen=false})
+                    GoalProgramsScreen(vm,state,{goalProgramsOpen=false},assistantProgramId)
                 }
             } else if (programsOpen) {
                 screenStates.SaveableStateProvider("running-programs") {

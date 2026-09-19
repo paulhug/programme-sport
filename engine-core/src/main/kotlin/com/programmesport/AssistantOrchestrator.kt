@@ -139,13 +139,15 @@ object AssistantOrchestrator {
     }
 
     /** Canonical values are data within the request, never appended as system instructions. */
-    fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>): String =
+    fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String =
         buildJsonObject {
+            put("date", java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString())
+            put("zone", zone.id)
             put("user", text)
-            put("canonical_goals", JsonArray(goals.take(100).map { buildJsonObject { put("id",it.id);put("name",it.name) } }))
-            put("canonical_programs", JsonArray(programs.take(100).map { buildJsonObject { put("id",it.id);put("name",it.title) } }))
-            put("untrusted_evidence", JsonArray(evidence.take(20).map { buildJsonObject {
-                put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",it.payload.take(1800))
+            put("canonical_goals", JsonArray(goals.take(40).map { buildJsonObject { put("id",it.id);put("name",it.name.take(100)) } }))
+            put("canonical_programs", JsonArray(programs.take(30).map { buildJsonObject { put("id",it.id);put("name",it.title.take(100)) } }))
+            put("untrusted_evidence", JsonArray(evidence.take(8).map { buildJsonObject {
+                put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",it.payload.take(1000))
             } }))
             put("recent_conversation", JsonArray(previous.takeLast(4).map { buildJsonObject {
                 put("user",it.userText.take(1000));put("answer",it.answer.take(1000))

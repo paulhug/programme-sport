@@ -4,6 +4,8 @@ import java.security.MessageDigest
 import kotlinx.serialization.decodeFromString
 
 object ContentPack {
+    fun assistantInstructions(): String = checkNotNull(javaClass.getResourceAsStream("/assistant-system-fr.txt")).bufferedReader().use { it.readText() }
+
     data class Evidence(val id:String,val version:String,val expectedSha256:String,val actualSha256:String,val valid:Boolean)
 
     fun evidence(): Evidence {

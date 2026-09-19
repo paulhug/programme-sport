@@ -93,6 +93,8 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
+    internal val localAssistant = LocalAssistantRuntime(app)
+    private val assistantGateway = AssistantGateway()
     val routeController = RouteController(viewModelScope, app.cacheDir)
     val pack = ContentPack.load()
     val repo = (app as SportApplication).repo
@@ -158,6 +160,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun confirmAssistant(proposal: AssistantProposal, done: () -> Unit = {}) = run {
+        val request = GatewayRequest(AssistantOperation.WRITE_LOCAL,
+            AssistantGateway.digest(proposal.toString().toByteArray()), DataSensitivity.HEALTH)
+        val permit = assistantGateway.approveReviewed(request, false)
+        check(assistantGateway.consume(request, permit)) { "Confirmation expirée : relisez la proposition." }
         val count=repo.confirmAssistant(proposal,pack)
         message.value="$count information(s) enregistrée(s) dans les données principales"
         done()
