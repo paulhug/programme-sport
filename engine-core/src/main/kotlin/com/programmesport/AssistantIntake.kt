@@ -45,7 +45,7 @@ object AssistantIntake {
         else -> "unknown"
     }
     private val fat = Regex("(?:masse\\s+grasse|graisse)\\s+(?:est\\s+de\\s+|[:=]\\s*)?(\\d+(?:[.,]\\d+)?)\\s*(kg|%)", RegexOption.IGNORE_CASE)
-    private val pain = Regex("(?:douleur|blessure|mal)\\s+(?:à|a|au|dans)\\s+(?:(?:la|le)\\s+|l['’])?([a-zà-ÿ-]+)\\s*(gauche|droite|droit)?", RegexOption.IGNORE_CASE)
+    private val pain = Regex("(?:douleur|blessure|mal)\\s*(?:(?:à|a|au|dans|d['’])\\s+)?(?:(?:la|le)\\s+|l['’])?([a-zà-ÿ-]+)\\s*(gauche|droite|droit)?", RegexOption.IGNORE_CASE)
     private val runDistance = Regex("(?:fait|couru|réalisé)\\s+(?:un\\s+)?(\\d+(?:[.,]\\d+)?)\\s*km", RegexOption.IGNORE_CASE)
     private val rpe = Regex("rpe\\s*(?:de|[:=])?\\s*(\\d+(?:[.,]\\d+)?)", RegexOption.IGNORE_CASE)
     private val hour = Regex("(?:à|a)\\s*(\\d{1,2})\\s*h(?:\\s*(\\d{1,2}))?", RegexOption.IGNORE_CASE)
@@ -53,6 +53,26 @@ object AssistantIntake {
     private val goalStatus = Regex("(?:mets?|passe)\\s+(?:l['’]objectif\\s+)?(.+?)\\s+(en pause|en maintien|comme (?:terminé|termine)|terminé|termine)(?:[.;]|$)", RegexOption.IGNORE_CASE)
     private val goalPriority = Regex("priorité\\s+(faible|moyenne|haute)\\s+(?:pour|sur)\\s+(?:l['’]objectif\\s+)?([^.;]+)", RegexOption.IGNORE_CASE)
     private val painIntensity = Regex("(?:intensité\\s*)?(10|[0-9])\\s*/\\s*10", RegexOption.IGNORE_CASE)
+
+    fun isGreetingOrHelp(text: String): Boolean {
+        val trimmed = text.trim().lowercase()
+        val tokens = MemoryQuery.tokens(trimmed)
+        if (tokens.isEmpty()) return false
+        val greetings = setOf("bonjour", "salut", "coucou", "bonsoir", "hello", "hi", "hey", "merci", "aide", "help", "rebonjour", "yo")
+        val politeModifiers = setOf("beaucoup", "bien", "infiniment", "a", "à", "toi", "vous", "merci", "tous")
+        if (tokens.size <= 4 && tokens.all { it in greetings || it in politeModifiers }) return true
+        if (tokens.size <= 6 && tokens.first() in greetings && tokens.any { it in setOf("ca", "va", "comment", "toi", "vous", "bien", "journee", "soiree", "monde") }) return true
+        if (trimmed in setOf("aide", "aidez-moi", "aide moi", "help", "comment ça marche", "comment ca marche", "que peux-tu faire", "que sais-tu faire", "qui es-tu", "qui es tu", "menu", "options", "bonjour !", "salut !")) return true
+        return false
+    }
+
+    fun greetingResponse(text: String): String {
+        val trimmed = text.trim().lowercase()
+        if (trimmed.contains("merci")) {
+            return "Avec plaisir ! Je reste disponible pour ajuster vos séances ou enregistrer vos ressentis."
+        }
+        return "Bonjour ! Je suis votre assistant Sport & Santé. Vous pouvez me poser une question, déclarer une séance réalisée (« j’ai couru 8 km en 42 min »), signaler une douleur (« mal à l’épaule droite ») ou demander d’adapter vos entraînements."
+    }
 
     fun parse(text: String, now: Long, zone: ZoneId = ZoneId.systemDefault(), goals: List<Goal> = emptyList()): AssistantProposal {
         require(text.length in 1..4000)
@@ -78,8 +98,12 @@ object AssistantIntake {
             if(effort!=null && (!effort.isFinite() || effort !in 0.0..10.0)) issues += "Le RPE doit être compris entre 0 et 10."
             intents += AssistantIntent.CompletedActivity("run",distance,effort)
         }
-        val future = text.contains("je compte", true) || text.contains("prévu", true) || text.contains("vais faire", true)
-        if (future && (text.contains("musculation", true) || text.contains("séance de muscu", true)))
+        val future = text.contains("je compte", true) || text.contains("prévu", true) || text.contains("vais faire", true) ||
+            text.contains("besoin d", true) || text.contains("souhaite", true) || text.contains("aimerais", true) || text.contains("séance", true)
+        val strengthSport = text.contains("musculation", true) || text.contains("séance de muscu", true) ||
+            text.contains("traction", true) || text.contains("pompe", true) || text.contains("squat", true) ||
+            text.contains("renforcement", true) || text.contains("gainage", true)
+        if (future && strengthSport)
             intents += AssistantIntent.PlannedActivity("strength", null, text.contains("petite", true) || text.contains("légère", true))
         if (future && (text.contains("courir", true) || text.contains("course", true))) {
             val at = hour.find(text)?.let { m ->
@@ -118,7 +142,8 @@ object AssistantIntake {
             matches.size!=1
         }
         intents.removeAll(invalidUpdates.toSet())
-        if (intents.isEmpty()) issues += "Aucune donnée structurée suffisamment fiable n’a été reconnue."
+        val isGreeting = isGreetingOrHelp(text)
+        if (intents.isEmpty() && !isGreeting) issues += "Aucune donnée structurée suffisamment fiable n’a été reconnue."
         return AssistantProposal(text, intents.distinct(), issues.distinct())
     }
 

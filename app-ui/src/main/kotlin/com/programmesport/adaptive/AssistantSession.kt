@@ -20,13 +20,30 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     val zone = ZoneId.systemDefault()
     val recent = repo.conversation(conversation,4)
     val initialEvidence = repo.retrieveMemory(MemoryQuery.fromNaturalText(text.take(1000),zone))
-    val interpretation = if (backend == null) {
+    val isGreeting = AssistantIntake.isGreetingOrHelp(text)
+    val interpretation = if (isGreeting) {
+        val greeting = AssistantIntake.greetingResponse(text)
+        AssistantInterpretation(
+            proposal = AssistantProposal(text, emptyList(), emptyList()),
+            questions = listOf(greeting),
+            explanation = greeting,
+            model = "assistant-greeter"
+        )
+    } else if (backend == null) {
         AssistantInterpretation(AssistantIntake.parse(text,now,zone,state.goals))
     } else {
         val request = AssistantOrchestrator.request(text,state.goals,state.goalPrograms,initialEvidence,recent,now,zone)
         try {
             val plan = AssistantOrchestrator.decode(backend.interpret(ContentPack.assistantInstructions(),request))
             AssistantOrchestrator.bind(text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId,recent)
+        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+            val deterministic = AssistantIntake.parse(text, now, zone, state.goals)
+            val fallbackNotice = "Délai de réflexion dépassé (25 s). Compréhension déterministe locale appliquée."
+            AssistantInterpretation(
+                proposal = deterministic.copy(issues = deterministic.issues + fallbackNotice),
+                explanation = fallbackNotice,
+                model = "${backend.modelId}-timeout-fallback"
+            )
         } catch (e: CancellationException) { throw e }
         catch (_: Throwable) {
             // Never crash, never leave the user without an answer: deterministic fallback
@@ -44,7 +61,9 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     val analysis = if(interpretation.analyses.isNotEmpty() && interpretation.proposal.intents.isEmpty())
         withContext(Dispatchers.Default) { Coach.build(pack,state.input(pack),state.tests,now) } else null
     val knowledge = interpretation.knowledgeQueries.flatMap { KnowledgePacks.search(KnowledgePacks.embedded(),it) }.distinctBy {it.document.id}.take(8)
-    val receipt = buildString {
+    val receipt = if (isGreeting) {
+        AssistantIntake.greetingResponse(text)
+    } else buildString {
         append("${interpretation.proposal.intents.size} modification(s) proposée(s), sans enregistrement automatique. ")
         if(interpretation.navigation.isNotEmpty()) append("${interpretation.navigation.size} destination(s) trouvée(s). ")
         if(interpretation.retrieval.isNotEmpty()) append("${evidence.size} premier(s) fait(s) retrouvé(s) ; pages supplémentaires consultables. ")

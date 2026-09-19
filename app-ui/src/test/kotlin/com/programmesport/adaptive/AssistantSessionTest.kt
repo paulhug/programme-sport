@@ -58,4 +58,64 @@ class AssistantSessionTest {
             assertEquals(1,current.count {it.kind=="assistant_turn"})
         } finally {db.close()}
     }
+
+    @Test fun `bonjour greeting does not invoke heavy backend and returns friendly greeting`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            var backendInvoked = false
+            val backend = object : LocalLanguageBackend {
+                override val modelId = "test-backend"
+                override suspend fun interpret(system: String, request: String): String {
+                    backendInvoked = true
+                    error("Backend should not be called for greeting")
+                }
+            }
+            val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), backend, "bonjour", "conversation")
+            assertFalse("Backend must not be invoked for greeting", backendInvoked)
+            assertEquals("assistant-greeter", reply.interpretation.model)
+            assertTrue("Intents must be empty", reply.interpretation.proposal.intents.isEmpty())
+            assertTrue("Issues must be empty", reply.interpretation.proposal.issues.isEmpty())
+            assertTrue("Receipt should contain greeting", reply.receipt.contains("Bonjour"))
+        } finally { db.close() }
+    }
+
+    @Test fun `backend timeout falls back to deterministic parsing without crashing`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            val timingOutBackend = object : LocalLanguageBackend {
+                override val modelId = "slow-backend"
+                override suspend fun interpret(system: String, request: String): String {
+                    throw kotlinx.coroutines.TimeoutCancellationException("Timed out", null)
+                }
+            }
+            val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), timingOutBackend, "J'ai mal à l'épaule gauche", "conversation")
+            assertTrue("Should fall back on timeout", reply.interpretation.model.contains("timeout-fallback"))
+            assertEquals(1, reply.interpretation.proposal.intents.size)
+            val pain = reply.interpretation.proposal.intents.filterIsInstance<AssistantIntent.PainReport>().first()
+            assertEquals("épaule", pain.zone)
+            assertEquals("gauche", pain.side)
+        } finally { db.close() }
+    }
+
+    @Test fun `backend out of memory falls back to deterministic parsing without crashing`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            val oomBackend = object : LocalLanguageBackend {
+                override val modelId = "oom-backend"
+                override suspend fun interpret(system: String, request: String): String {
+                    throw OutOfMemoryError("Native memory allocation failed")
+                }
+            }
+            val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), oomBackend, "J'ai couru 10 km rpe 7", "conversation")
+            assertTrue("Should fall back on OOM", reply.interpretation.model.contains("fallback"))
+            assertEquals(1, reply.interpretation.proposal.intents.size)
+            val run = reply.interpretation.proposal.intents.filterIsInstance<AssistantIntent.CompletedActivity>().first()
+            assertEquals("run", run.sport)
+            assertEquals(10000.0, run.distanceM!!, 0.01)
+        } finally { db.close() }
+    }
 }
+

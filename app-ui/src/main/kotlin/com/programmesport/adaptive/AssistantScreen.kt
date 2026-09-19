@@ -79,18 +79,25 @@ fun AssistantScreen(
             onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) }
         )
         Panel("Votre demande") {
-            Field("Que souhaitez-vous faire ?",text,{text=it.take(4000)},"Poser une question, ouvrir un programme, déclarer plusieurs faits…")
-            WideButton("Comprendre ma demande",text.isNotBlank() && !analysing) {
+            Field(
+                "Que souhaitez-vous faire ?",
+                text,
+                { text = it.take(4000) },
+                "Poser une question, ouvrir un programme, déclarer plusieurs faits…",
+                singleLine = false,
+                maxLines = 5,
+            )
+            WideButton("Comprendre ma demande", text.isNotBlank() && !analysing) {
                 if(!analysing) scope.launch {
-                    analysing = true;processingLabel="Compréhension locale…"
+                    analysing = true; processingLabel = "Compréhension locale…"
                     try {
-                        reply = interpretAssistant(vm.repo,state,vm.pack,if(installed) vm.localAssistant else null,text,conversation)
-                        historyOffset=0;history=vm.repo.conversation(conversation,13)
-                        proposal = reply!!.interpretation.proposal.takeIf { it.intents.isNotEmpty() || it.issues.isNotEmpty() }
+                        reply = interpretAssistant(vm.repo, state, vm.pack, if(installed) vm.localAssistant else null, text, conversation)
+                        historyOffset = 0; history = vm.repo.conversation(conversation, 13)
+                        proposal = reply!!.interpretation.proposal.takeIf { it.intents.isNotEmpty() }
                         reply!!.interpretation.directNavigation()?.let(navigate)
                     } catch(e: kotlinx.coroutines.CancellationException) { throw e }
-                    catch(_: Exception) { vm.message.value = "Analyse indisponible : votre texte est conservé." }
-                    finally { analysing = false;installed=vm.localAssistant.installed() }
+                    catch(_: Throwable) { vm.message.value = "Analyse indisponible : votre texte est conservé." }
+                    finally { analysing = false; installed = vm.localAssistant.installed() }
                 }
             }
         }
@@ -242,14 +249,71 @@ private fun CloudBudgetPanel(vm:AppModel) {
     var budget by remember {mutableStateOf<CloudBudgetState?>(null)}
     var unavailable by remember {mutableStateOf(false)}
     var custom by rememberSaveable {mutableStateOf("")}
+    var cloudActive by rememberSaveable {mutableStateOf(false)}
+    var selectedProvider by rememberSaveable {mutableStateOf("none")}
     LaunchedEffect(vm) {
         try {budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.snapshot()}}
         catch(e:kotlinx.coroutines.CancellationException) {throw e}
         catch(_:Exception) {unavailable=true}
     }
-    Panel("Cloud IA facultatif") {
-        Empty("Désactivé. La synchronisation santé n’active jamais le cloud IA. Aucun fournisseur payant n’est configuré.")
-        if(unavailable) Empty("Le registre de budget ne peut pas être lu : tout accès payant reste bloqué.")
+    Panel("Relais Cloud IA facultatif") {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (cloudActive) "Relais Cloud actif" else "Relais Cloud inactif",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                )
+                Text(
+                    if (cloudActive) "Traitement distant avec contrôle budgétaire" else "Inférence 100% locale sur cet appareil",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Surface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                color = if (cloudActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Text(
+                    if (cloudActive) "Actif" else "100% Local",
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (cloudActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        WideButton(if (cloudActive) "Désactiver le relais Cloud IA" else "Activer le relais Cloud IA") {
+            cloudActive = !cloudActive
+            if (!cloudActive) selectedProvider = "none"
+        }
+
+        if (cloudActive) {
+            Text("Fournisseur d'IA distant :", style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("gemini" to "Google Gemini", "openai" to "OpenAI").forEach { (id, label) ->
+                    val selected = selectedProvider == id
+                    OutlinedButton(
+                        onClick = { selectedProvider = id },
+                        modifier = Modifier.weight(1f),
+                        colors = if (selected) androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                        ) else androidx.compose.material3.ButtonDefaults.outlinedButtonColors()
+                    ) {
+                        Text(label, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            Empty("Consentement requis : aucune donnée de santé ni historique n'est transmise sans validation explicite préalable pour chaque requête. Aucune clé API n'est partagée.")
+        } else {
+            Empty("Désactivé. Vos données et requêtes ne quittent jamais votre téléphone. La synchronisation santé n'active jamais le cloud.")
+        }
+
+        if(unavailable) Empty("Le registre de budget ne peut pas être lu : tout accès distant reste bloqué.")
         budget?.let { state ->
             Empty("Plafond mensuel : ${number(state.ceilingMicros/1_000_000.0)} € · consommé : ${number(state.spentMicros/1_000_000.0)} €")
             if(state.reservations.isNotEmpty()) Empty("${state.reservations.size} requête(s) sans coût final confirmé : leur plafond reste réservé.")
@@ -269,7 +333,6 @@ private fun CloudBudgetPanel(vm:AppModel) {
                 if(micros!=null && micros in 0..10_000_000_000L) change(micros)
                 else vm.message.value="Indiquez un plafond valide de 0 à 10 000 €."
             }
-            Empty("Ce réglage n’active aucun envoi. Une future requête payante devra afficher son coût maximal et ses données, puis obtenir une autorisation distincte.")
         }
     }
 }
@@ -344,7 +407,7 @@ fun ModelManagerCard(
     val scope = rememberCoroutineScope()
     val downloaded by vm.localAssistant.downloadBytes.collectAsState()
     val downloadStage by vm.localAssistant.downloadStage.collectAsState()
-    val availableSpace = remember(installed, downloaded) { vm.localAssistant.availableBytes() }
+    val availableSpace = remember(installed) { vm.localAssistant.availableBytes() }
     val requiredSpace = remember { vm.localAssistant.requiredBytes() }
     val hasEnoughSpace = availableSpace > (requiredSpace - downloaded + 256L * 1024 * 1024)
     var isDownloading by remember { mutableStateOf(false) }

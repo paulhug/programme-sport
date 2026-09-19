@@ -965,8 +965,8 @@ fun Today(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 WideButton("Ouvrir le centre de synchro", onClick = { navigate("sync") })
-                Secondary("Synchroniser Health Connect", !busy) {
-                    scope.launch {
+                Secondary("Synchroniser Health Connect") {
+                    if (!busy) scope.launch {
                         try {
                             vm.health.refresh()
                         } catch (_: Exception) {}

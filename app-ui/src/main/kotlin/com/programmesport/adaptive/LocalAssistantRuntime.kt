@@ -167,6 +167,16 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         }
     }
 
+    private fun isLowMemory(): Boolean {
+        return try {
+            val rt = Runtime.getRuntime()
+            val availableHeap = rt.maxMemory() - rt.totalMemory() + rt.freeMemory()
+            availableHeap < 96 * 1024 * 1024L
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     private fun getOrInitEngine(modelFile: File): Engine {
         cachedEngine?.let { return it }
         Engine.setNativeMinLogSeverity(LogSeverity.INFINITY)
@@ -184,6 +194,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
 
     override suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
+            require(!isLowMemory()) { "Mémoire vive insuffisante pour exécuter l'inférence locale en toute sécurité." }
             kotlinx.coroutines.withTimeout(25_000L) {
                 require(installed()) { "Modèle local absent." }
                 val modelFile = File(directory, selected.sha256 + ".litertlm")
@@ -194,17 +205,24 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                     error("Modèle altéré : réinstallation nécessaire.")
                 }
                 require(system.length <= 12000 && request.length <= 24000)
-                val engine = getOrInitEngine(modelFile)
-                coroutineContext.ensureActive()
-                val convConfig = ConversationConfig(
-                    systemInstruction = Contents.of(system),
-                    automaticToolCalling = false,
-                    maxOutputToken = 1024,
-                    samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
-                    thinkingConfig = ThinkingConfig(enableThinking = false)
-                )
-                engine.createConversation(convConfig).use { conversation ->
-                    conversation.sendMessage(request).toString().also { require(it.length <= 32000) }
+                try {
+                    val engine = getOrInitEngine(modelFile)
+                    coroutineContext.ensureActive()
+                    val convConfig = ConversationConfig(
+                        systemInstruction = Contents.of(system),
+                        automaticToolCalling = false,
+                        maxOutputToken = 1024,
+                        samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
+                        thinkingConfig = ThinkingConfig(enableThinking = false)
+                    )
+                    engine.createConversation(convConfig).use { conversation ->
+                        conversation.sendMessage(request).toString().also { require(it.length <= 32000) }
+                    }
+                } catch (t: Throwable) {
+                    if (t is OutOfMemoryError || t is Error) {
+                        releaseEngine()
+                    }
+                    throw t
                 }
             }
         }
