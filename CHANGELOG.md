@@ -16,7 +16,9 @@ Fait suite au second retour physique (crash « bonjour » persistant avant 12 Go
 - **Feuille de route : allure chiffrée obligatoire pour la course** : tout objectif de course chronométré (distance nommée du catalogue ou totalement personnalisée) affiche désormais sa durée et son allure cible (`m:ss/km`), jamais une simple mention « course facile ».
 - **Tests** : isolation/échec propre du runtime local sans modèle installé, gestion des conversations (renommage/archivage sans perte, suppression complète d'une longue conversation), allure chiffrée sur objectif nommé et objectif personnalisé.
 
-Limites explicites : la containment du crash par isolation de processus, la réduction mémoire et les tests ajoutés sont vérifiés par le gate CI (JVM/Robolectric) ; la température, l'autonomie et le comportement mémoire réels restent à confirmer sur Galaxy physique, comme documenté dans `docs/RECETTE-MEGA-BETA.md`. `release_go` reste inchangé tant que cette confirmation physique n'a pas eu lieu.
+Gate complet réussi : [run 35465542980](https://github.com/paulhug/programme-sport/actions/runs/35465542980) sur `claude/programme-sport-handoff-jjr9go`, source `18447ba3d6c87690b03447ac2089389358d8a631` (compile, suite de tests applicatifs, assemblage Debug, Lint Debug 0 erreur, audit historique 0 signalement, 26 tests Python, OSV 127+134 sans avis).
+
+Limites explicites : la containment du crash par isolation de processus, la réduction mémoire et les tests ajoutés sont vérifiés par ce gate CI (JVM/Robolectric) ; la température, l'autonomie et le comportement mémoire réels restent à confirmer sur Galaxy physique, comme documenté dans `docs/RECETTE-MEGA-BETA.md`. Aucun build signé ni essai physique n'a été fait dans ce cycle. `release_go` reste inchangé tant que cette confirmation physique n'a pas eu lieu.
 
 ## Cycle post-0.32 — stabilisation Assistant local, feuille de route adaptative et synchro
 

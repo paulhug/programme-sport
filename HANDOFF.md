@@ -14,7 +14,7 @@ Travail réalisé dans ce cycle, détaillé dans `DECISIONS.md` (2026-09-19) et 
 
 **Restent ouverts dans ce cycle** (non traités, à ne pas déclarer résolus) : refonte visuelle complète/nouveau design system (au-delà de l'écran Assistant), généralisation de l'affichage détaillé séries/répétitions/charge dans la feuille de route pour les objectifs de force, écrans Aujourd'hui/Objectif/navigation globale.
 
-**Validation** : voir la section « Historique des validations et builds CI » plus bas pour le run de gate exact et son résultat sur cette branche.
+**Validation** : gate CI complet réussi — [run 35465542980](https://github.com/paulhug/programme-sport/actions/runs/35465542980) sur `claude/programme-sport-handoff-jjr9go`, source `18447ba3d6c87690b03447ac2089389358d8a631` (`BUILD SUCCESSFUL`, 12 min 33 s, 152 tâches). Compile, l'ensemble de la suite de tests applicatifs (content, engine-core, connectors, app-ui — historiquement 807 tests, augmentée des nouveaux tests de ce cycle), l'assemblage Debug et Lint Debug sans erreur, l'audit de l'historique Git (1 845 paires chemin/blob, aucun signalement), 26 tests Python et les audits OSV runtime (127) et outillage (134) sans avis. Ce run a nécessité trois itérations pour corriger des erreurs de compilation Kotlin (assignation `Message.data`, smart cast cross-module sur `Goal.target`) et une validation de journal manquante (`conversation_meta` absent de `Journal.kinds`) ; ces trois corrections sont incluses dans les commits de ce cycle. **Aucun build signé ni essai physique n'a été fait dans ce cycle : c'est la prochaine étape avant toute nouvelle Release.**
 
 ## Méga-bêta 0.32.0 publiée — retour physique invalide la stabilité utilisateur
 
