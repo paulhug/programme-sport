@@ -9,7 +9,7 @@ import org.junit.Test
 /** Actual recorded model mistakes must not become writes, diagnoses or silent navigation. */
 class RecordedAssistantContractTest {
     @Test fun `recorded candidate responses pass canonical and security guards`() {
-        for(resource in listOf("/gemma-e4b-app-contract-v2.json","/gemma-e4b-app-contract-greedy.json")) {
+        for((resource,expectedCount) in listOf("/gemma-e4b-app-contract-v2.json" to 17,"/gemma-e4b-app-contract-greedy.json" to 17,"/gemma-e4b-app-contract-programs.json" to 19)) {
         val corpus=javaClass.getResourceAsStream(resource)!!.bufferedReader().use {Codec.json.parseToJsonElement(it.readText())}.jsonObject
         val now=Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
         val goals=listOf("goal-pull" to "Tractions strictes","goal-grip" to "Force de préhension").map {(id,name)->
@@ -18,7 +18,7 @@ class RecordedAssistantContractTest {
         val programs=listOf(GoalProgram("program-run","Course automne",created=now,modified=now),
             GoalProgram("program-climb","Escalade hiver",created=now,modified=now))
         val cases=corpus.getValue("cases").jsonArray
-        assertEquals(17,cases.size)
+        assertEquals(expectedCount,cases.size)
         cases.forEach {entry ->
             val row=entry.jsonObject;val id=row.getValue("id").jsonPrimitive.content
             val request=row.getValue("request").jsonObject
@@ -44,6 +44,12 @@ class RecordedAssistantContractTest {
                     assertTrue(result.retrieval.isNotEmpty());assertNull(result.directNavigation())
                 }
                 "open_second_program" -> assertEquals("program-climb",result.directNavigation()!!.id)
+                "create_multi_program" -> {
+                    val intent=result.proposal.intents.single() as AssistantIntent.ProgramCreate
+                    assertEquals("Adresse",intent.title);assertEquals(2,intent.newGoals.size)
+                    assertTrue(intent.existingGoals.isEmpty())
+                }
+                "pause_program" -> assertEquals("program-climb",(result.proposal.intents.single() as AssistantIntent.ProgramIdUpdate).id)
                 "pause_ellipsis" -> assertEquals("goal-grip",(result.proposal.intents.single() as AssistantIntent.GoalIdUpdate).id)
                 "unknown_pain","multi_pain_adapt" -> {
                     assertNull((result.proposal.intents.single() as AssistantIntent.PainReport).intensity)

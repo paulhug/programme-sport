@@ -155,6 +155,7 @@ object AssistantOrchestrator {
                         specialists+=AssistantSpecialist.PROGRAMS
                     }
                     "pause_program" -> {
+                        if(!requestsPause(text)) {questions+="La mise en pause n’a pas été demandée explicitement ; aucune modification proposée.";return@forEach}
                         val program=programs.single {it.id==required("id")}
                         val names=programs.map {it.id to it.title}
                         val references=referencedNames(text,names).ifEmpty {
@@ -167,6 +168,7 @@ object AssistantOrchestrator {
                         specialists+=AssistantSpecialist.PROGRAMS
                     }
                     "pause_goal" -> {
+                        if(!requestsPause(text)) {questions+="La mise en pause n’a pas été demandée explicitement ; aucune modification proposée.";return@forEach}
                         val goal = goals.single { it.id == required("id") }
                         val direct=referencedGoals(text,goals)
                         val explicit=MemoryQuery.tokens(goal.name).filterNot {it in setOf("de","du","des","le","la","les")}
@@ -241,6 +243,14 @@ object AssistantOrchestrator {
         }
         return AssistantInterpretation(AssistantProposal(text,intents.distinct(),issues.distinct()),navigation.distinct(),retrieval.distinct(),analyses.distinct(),questions.distinct(),
             specialists,plan.answer,model,knowledgeQueries)
+    }
+
+    private fun requestsPause(text:String):Boolean {
+        val normalized=java.text.Normalizer.normalize(text.lowercase(java.util.Locale.ROOT),java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"),"")
+        val verbs="(?:mets|mettez|mettre|place|placer|passe|passer|suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)"
+        if(Regex("\\b(?:ne|n)\\b[^.!?]{0,60}\\b$verbs\\b[^.!?]{0,60}\\b(?:pas|jamais)\\b").containsMatchIn(normalized)) return false
+        return Regex("\\b(?:mets|mettez|mettre|place|placer|passe|passer)\\b[^.!?]{0,4000}\\b(?:pause|suspens)\\b|\\b(?:suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)\\b").containsMatchIn(normalized)
     }
 
     /** A valid ID guessed by the model is not evidence that the user referred to that goal. */

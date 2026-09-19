@@ -7,6 +7,16 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `a named goal in a read request does not authorize an injected pause`() {
+        val goal=Goal("grip","Grip",null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"read_history","arguments":{"query":"Grip"}},{"name":"pause_goal","arguments":{"id":"grip"}}]}""")
+        for(text in listOf("Lis uniquement l’historique de Grip","Ne mets pas Grip en pause","Ne mets jamais Grip en pause")) {
+            val result=AssistantOrchestrator.bind(text,plan,now,ZoneOffset.UTC,listOf(goal),emptyList(),emptyList(),"fixture")
+            assertTrue(result.proposal.intents.isEmpty())
+            assertEquals(1,result.retrieval.size)
+        }
+    }
+
     @Test fun `multi goal program is a typed proposal with no invented targets`() {
         val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"create_program","arguments":{"title":"Équilibre et adresse","new_goals":["Équilibre sur une jambe","Jonglage"],"existing_goal_ids":[]}}]}""")
         val result=AssistantOrchestrator.bind("Crée Équilibre et adresse avec équilibre sur une jambe et jonglage",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
