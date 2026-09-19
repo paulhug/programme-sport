@@ -56,6 +56,8 @@ Revue Assistant : dates, intensité et inconnus explicitement visibles avant éc
 
 Revue moteur : le statut d’un programme n’était pas appliqué à la vue d’entraînement. Les programmes en pause/terminés/archivés excluent désormais leurs objectifs de cette vue, sans modifier les objectifs canoniques ni les marquer atteints. Réactivation réversible et héritage conservé ; tests métier et intégration ajoutés. Les objectifs indépendants continuent à contribuer.
 
+Préparation du contrôle binaire : le workflow de signature exécute désormais l’audit statique APK complet existant (manifest, composants, permissions, TLS, sauvegardes et intégrité ZIP), archive son rapport et le SHA source. La recherche de fichiers interdits n’utilise plus un pipeline `grep -q` susceptible d’être masqué par SIGPIPE. Les audits de dépendances/outillage sont exécutés même après un échec de test, sans rendre le gate vert. Audit local d’historique : 1 709 couples chemin/blob, aucun signalement ; 26 tests Python réussis.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.

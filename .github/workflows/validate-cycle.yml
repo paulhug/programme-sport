@@ -58,6 +58,7 @@ jobs:
           --dependency-verification=strict
           --no-daemon
       - name: Audit du dépôt et tests d’outillage
+        if: ${{ !cancelled() }}
         run: |
           python3 tools/check_repository.py --history
           python3 -m unittest discover -s tools -p 'test_*.py'

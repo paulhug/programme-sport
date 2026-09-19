@@ -187,8 +187,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('apk', type=Path)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--aapt2', type=Path)
     args = parser.parse_args()
-    aapt = Path(os.environ['ANDROID_HOME']) / 'build-tools/36.0.0/aapt2'
+    aapt = args.aapt2 or Path(os.environ['ANDROID_HOME']) / 'build-tools/36.0.0/aapt2'
     report = audit(args.apk, aapt)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')

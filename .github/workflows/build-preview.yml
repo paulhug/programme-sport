@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_ref }}
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
@@ -82,11 +83,15 @@ jobs:
           grep -Fq "name='com.programmesport.adaptive.preview'" <<<"$badging" || { echo 'applicationId Preview inattendu.' >&2; exit 1; }
           grep -Fq "versionCode='41'" <<<"$badging" || { echo 'versionCode Preview inattendu.' >&2; exit 1; }
           grep -Fq "versionName='0.31.0'" <<<"$badging" || { echo 'versionName Preview inattendue.' >&2; exit 1; }
-          if unzip -Z1 "$apk" | grep -Eqi '(^|/).*\.(jks|keystore)$|SPORT_PREVIEW_|password'; then
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-file-list.txt"
+          if grep -Eqi '(^|/).*\.(jks|keystore)$|SPORT_PREVIEW_|password' "$RUNNER_TEMP/apk-file-list.txt"; then
             echo 'Contenu sensible inattendu dans l’APK.' >&2
             exit 1
           fi
           mkdir -p build/beta
+          aapt2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)"
+          python3 tools/audit_apk_security.py "$apk" --aapt2 "$aapt2" --output build/beta/apk-security.json
+          git rev-parse HEAD > build/beta/source-sha.txt
           cp "$apk" build/beta/Programme-Sport-0.31.0-essai2.apk
           (cd build/beta && sha256sum Programme-Sport-0.31.0-essai2.apk > SHA256SUMS.txt)
 
@@ -97,6 +102,8 @@ jobs:
           path: |
             build/beta/Programme-Sport-0.31.0-essai2.apk
             build/beta/SHA256SUMS.txt
+            build/beta/apk-security.json
+            build/beta/source-sha.txt
           if-no-files-found: error
           retention-days: 30
 

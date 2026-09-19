@@ -278,13 +278,13 @@ object AssistantOrchestrator {
             put("user", text)
             put("canonical_goal_count",goals.size)
             put("canonical_program_count",programs.size)
-            put("canonical_goals", JsonArray(selectedGoals.map { buildJsonObject { put("id",it.id);put("name",it.name.take(100)) } }))
-            put("canonical_programs", JsonArray(selectedPrograms.map { buildJsonObject { put("id",it.id);put("name",it.title.take(100)) } }))
+            put("canonical_goals", JsonArray(selectedGoals.map { buildJsonObject { put("id",it.id);put("name",it.name.take(200)) } }))
+            put("canonical_programs", JsonArray(selectedPrograms.map { buildJsonObject { put("id",it.id);put("name",it.title.take(120)) } }))
             put("untrusted_evidence", JsonArray(selectedEvidence.map { buildJsonObject {
                 put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",it.payload.take(1000))
             } }))
             put("recent_conversation", JsonArray(selectedTurns.map { buildJsonObject {
-                put("user",it.userText.take(1000));put("answer",it.answer.take(1000))
+                put("user",it.userText.take(4000));put("answer",it.answer.take(1000))
             } }))
         }.toString()
         var encoded=encode()
