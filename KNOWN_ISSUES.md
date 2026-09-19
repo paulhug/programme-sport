@@ -22,8 +22,9 @@ Les tests sur appareil physique réel ont invalidé la stabilité utilisateur et
 - **Reprise d'une conversation existante** : gestion complète des conversations ajoutée (liste, ouverture, renommage, archivage volontaire, suppression volontaire), sans perte des échanges déjà enregistrés.
 - Non testé physiquement : fluidité réelle du scroll sur de longues conversations (50-100 messages), comportement après rotation/mise en arrière-plan prolongée sur appareil réel.
 
-### C. Expérience utilisateur et interface graphique (UX/UI) — encore largement ouvert
-- **Refonte visuelle complète et nouveau design system** : non traité dans ce cycle au-delà de l'écran Assistant (bulles de conversation plus denses que les grandes cartes empilées). Aucun token de couleur/typographie centralisé n'a été introduit ; la palette et la densité des autres écrans (Aujourd'hui, Objectifs, navigation globale) restent à reprendre.
+### C. Expérience utilisateur et interface graphique (UX/UI) — partiellement traité, refonte structurelle encore ouverte
+- **Palette et densité** : la couleur primaire du thème est passée du bleu dominant à un corail énergique (secondaire sarcelle et tertiaire ambre conservés), et les composants de mise en page partagés `Panel`/`Page` ont des marges, rayons et espacements réduits — effet appliqué automatiquement à tous les écrans qui les utilisent, y compris Aujourd'hui/Objectifs. Ce n'est **pas** la refonte complète demandée : aucun fichier de tokens documenté, aucune revue de hiérarchie visuelle ou de navigation.
+- **Refonte visuelle complète et nouveau design system** : reste ouvert. Aucune revue de la structure de navigation, de l'écran Aujourd'hui ni de l'écran Objectif n'a été faite dans ce cycle.
 
 ### D. Plans d'entraînement visualisables — course traitée, force/répétitions restent ouvertes
 - **Allure chiffrée pour la course** : toute cible de course chronométrée (distance nommée du catalogue ou personnalisée) affiche désormais sa durée et son allure cible en `m:ss/km` dans la feuille de route adaptative (`AdaptiveRoadmapEngine`, déjà existante depuis le cycle précédent pour la structure en phases/jalons). Une prescription ne doit plus jamais se limiter à « course facile ».
