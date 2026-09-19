@@ -20,9 +20,9 @@ data class MemoryQuery(
     }
     companion object {
         val allowedKinds = setOf("goal", "goal_program", "pain", "activity", "observation", "test", "benchmark", "assistant_turn", "raw_activity", "decision")
-        fun tokens(text: String): List<String> = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        fun tokens(text: String, limit:Int = 20): List<String> = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)
             .replace(Regex("\\p{M}+"), "").split(Regex("[^a-z0-9]+"))
-            .filter { it.isNotBlank() }.distinct().take(20)
+            .filter { it.isNotBlank() }.distinct().take(limit.coerceIn(1,4000))
         fun match(text: String): String = tokens(text).joinToString(" AND ") { "\"$it\"" }
 
         fun fromNaturalText(text: String, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),

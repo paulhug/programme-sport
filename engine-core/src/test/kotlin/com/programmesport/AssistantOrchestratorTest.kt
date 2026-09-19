@@ -7,6 +7,23 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `late references in long sentences remain bound and context stays bounded`() {
+        val prefix=(1..35).joinToString(" ") {"information$it"}
+        val text="$prefix puis ouvre Jonglage précis"
+        val goals=(0..150).map {i->Goal("g$i",if(i==150) "Jonglage précis" else "Objectif $i "+"x".repeat(200),null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)}
+        val programs=(0..100).map {GoalProgram("p$it","Programme $it "+"x".repeat(200),created=now,modified=now)}
+        val previous=(0..3).map {AssistantTurn("t$it","c",now,"a".repeat(1000),"b".repeat(1000),"fixture")}
+        val evidence=(0..7).map {Entry("e$it","entity$it","pain",now,now,"UTC","x".repeat(1000))}
+        val request=AssistantOrchestrator.request(text,goals,programs,evidence,previous,now,ZoneOffset.UTC)
+        assertTrue(request.length<=24000)
+        val selected=(Codec.json.parseToJsonElement(request) as kotlinx.serialization.json.JsonObject).getValue("canonical_goals") as kotlinx.serialization.json.JsonArray
+        assertTrue(selected.first().toString().contains("g150"))
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"navigate","arguments":{"kind":"goal","id":"g150"}}]}""")
+        val result=AssistantOrchestrator.bind(text,plan,now,ZoneOffset.UTC,goals,programs,emptyList(),"fixture")
+        assertEquals("g150",result.navigation.single().id)
+        assertEquals(20,MemoryQuery.tokens(prefix).size)
+    }
+
     @Test fun `program pause binds the named program and rejects a guessed id`() {
         val programs=listOf(GoalProgram("p1","Escalade hiver",created=now,modified=now),GoalProgram("p2","Course été",created=now,modified=now))
         val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"pause_program","arguments":{"id":"p1"}}]}""")

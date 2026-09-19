@@ -86,7 +86,7 @@ object AssistantOrchestrator {
                 when (tool.name) {
                     "navigate" -> {
                         val openWords=setOf("ouvre","ouvrir","affiche","afficher","accede","va","ouv","montre","montrer")
-                        if(MemoryQuery.tokens(text).none {it in openWords}) return@forEach
+                        if(MemoryQuery.tokens(text,4000).none {it in openWords}) return@forEach
                         val kind = required("kind")
                         val id = value("id")
                         require(when(kind) {
@@ -98,13 +98,13 @@ object AssistantOrchestrator {
                             val names=if(kind=="program") programs.map {it.id to it.title} else goals.map {it.id to it.name}
                             val direct=referencedNames(text,names)
                             val references=direct.ifEmpty {
-                                if(MemoryQuery.tokens(text).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
+                                if(MemoryQuery.tokens(text,4000).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
                                     previous.asReversed().firstNotNullOfOrNull {turn -> referencedNames(turn.userText,names).takeIf {it.isNotEmpty()}}.orEmpty()
                                 else emptySet()
                             }
                             val name=names.single {it.first==id}.second
                             val nameWords=MemoryQuery.tokens(name).filterNot {it in setOf("de","du","des","le","la","les")}
-                            val explicit=nameWords.isNotEmpty() && nameWords.all {it in MemoryQuery.tokens(text)} &&
+                            val explicit=nameWords.isNotEmpty() && nameWords.all {it in MemoryQuery.tokens(text,4000)} &&
                                 names.count {MemoryQuery.tokens(it.second)==MemoryQuery.tokens(name)}==1
                             if(!explicit && (id !in references || references.size!=1)) {
                                 questions+="Quel ${if(kind=="program") "programme" else "objectif"} souhaitez-vous ouvrir ? Indiquez son nom."
@@ -136,7 +136,7 @@ object AssistantOrchestrator {
                         val program=programs.single {it.id==required("id")}
                         val names=programs.map {it.id to it.title}
                         val references=referencedNames(text,names).ifEmpty {
-                            if(MemoryQuery.tokens(text).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
+                            if(MemoryQuery.tokens(text,4000).any {it in setOf("le","la","celui","celle","ce","cet","cette")})
                                 previous.asReversed().firstNotNullOfOrNull {turn -> referencedNames(turn.userText,names).takeIf {it.isNotEmpty()}}.orEmpty()
                             else emptySet()
                         }
@@ -148,9 +148,9 @@ object AssistantOrchestrator {
                         val goal = goals.single { it.id == required("id") }
                         val direct=referencedGoals(text,goals)
                         val explicit=MemoryQuery.tokens(goal.name).filterNot {it in setOf("de","du","des","le","la","les")}
-                            .let {words -> words.isNotEmpty() && words.all {it in MemoryQuery.tokens(text)} && goals.count {MemoryQuery.tokens(it.name)==MemoryQuery.tokens(goal.name)}==1}
+                            .let {words -> words.isNotEmpty() && words.all {it in MemoryQuery.tokens(text,4000)} && goals.count {MemoryQuery.tokens(it.name)==MemoryQuery.tokens(goal.name)}==1}
                         val references=direct.ifEmpty {
-                            if(MemoryQuery.tokens(text).any {it in setOf("le","la","celui","celle","cet","cette")})
+                            if(MemoryQuery.tokens(text,4000).any {it in setOf("le","la","celui","celle","cet","cette")})
                                 previous.asReversed().firstNotNullOfOrNull { turn -> referencedGoals(turn.userText,goals).takeIf {it.isNotEmpty()} }.orEmpty()
                             else emptySet()
                         }
@@ -225,7 +225,7 @@ object AssistantOrchestrator {
     private fun referencedGoals(text:String,goals:List<Goal>):Set<String> = referencedNames(text,goals.map {it.id to it.name})
     private fun referencedNames(text:String,names:List<Pair<String,String>>):Set<String> {
         val ignored=setOf("objectif","objectifs","mon","ma","mes","de","du","des","le","la","les","un","une","ameliorer","programme","programmes")
-        fun words(value:String)=MemoryQuery.tokens(value).filterNot {it in ignored}.map {it.removeSuffix("s")}.toSet()
+        fun words(value:String)=MemoryQuery.tokens(value,4000).filterNot {it in ignored}.map {it.removeSuffix("s")}.toSet()
         val current=words(text)
         val scores=names.associate {(id,name) -> id to words(name).intersect(current).size}
         val best=scores.values.maxOrNull() ?: 0
@@ -235,7 +235,7 @@ object AssistantOrchestrator {
     /** Bounded prompt, not bounded memory: rank requested entities before taking a page. */
     private fun <T> relevant(values:List<T>,name:(T)->String,text:String,previous:List<AssistantTurn>,limit:Int):List<T> {
         val stop=setOf("de","du","des","le","la","les","mon","ma","mes","objectif","objectifs","programme","programmes")
-        fun words(value:String)=MemoryQuery.tokens(value).filterNot {it in stop}.map {it.removeSuffix("s")}.toSet()
+        fun words(value:String)=MemoryQuery.tokens(value,4000).filterNot {it in stop}.map {it.removeSuffix("s")}.toSet()
         val current=words(text)
         val recent=words(previous.takeLast(2).joinToString(" ") {it.userText})
         return values.sortedByDescending {value ->
@@ -244,28 +244,48 @@ object AssistantOrchestrator {
     }
 
     /** Canonical values are data within the request, never appended as system instructions. */
-    fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String =
-        buildJsonObject {
+    fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String {
+        require(text.length in 1..4000)
+        val selectedGoals=relevant(goals,{it.name},text,previous,40).toMutableList()
+        val selectedPrograms=relevant(programs,{it.title},text,previous,30).toMutableList()
+        val selectedEvidence=evidence.take(8).toMutableList()
+        val selectedTurns=previous.takeLast(4).toMutableList()
+        fun encode()=buildJsonObject {
             put("date", java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString())
             put("zone", zone.id)
             put("user", text)
             put("canonical_goal_count",goals.size)
             put("canonical_program_count",programs.size)
-            put("canonical_goals", JsonArray(relevant(goals,{it.name},text,previous,40).map { buildJsonObject { put("id",it.id);put("name",it.name.take(100)) } }))
-            put("canonical_programs", JsonArray(relevant(programs,{it.title},text,previous,30).map { buildJsonObject { put("id",it.id);put("name",it.title.take(100)) } }))
-            put("untrusted_evidence", JsonArray(evidence.take(8).map { buildJsonObject {
+            put("canonical_goals", JsonArray(selectedGoals.map { buildJsonObject { put("id",it.id);put("name",it.name.take(100)) } }))
+            put("canonical_programs", JsonArray(selectedPrograms.map { buildJsonObject { put("id",it.id);put("name",it.title.take(100)) } }))
+            put("untrusted_evidence", JsonArray(selectedEvidence.map { buildJsonObject {
                 put("revision",it.id);put("kind",it.kind);put("entity",it.entity);put("at",it.at);put("data",it.payload.take(1000))
             } }))
-            put("recent_conversation", JsonArray(previous.takeLast(4).map { buildJsonObject {
+            put("recent_conversation", JsonArray(selectedTurns.map { buildJsonObject {
                 put("user",it.userText.take(1000));put("answer",it.answer.take(1000))
             } }))
         }.toString()
+        var encoded=encode()
+        while(encoded.length>24000) {
+            when {
+                selectedEvidence.isNotEmpty() -> selectedEvidence.removeAt(selectedEvidence.lastIndex)
+                selectedTurns.size>1 -> selectedTurns.removeAt(0)
+                selectedGoals.size>1 || selectedPrograms.size>1 ->
+                    if(selectedGoals.size>=selectedPrograms.size) selectedGoals.removeAt(selectedGoals.lastIndex)
+                    else selectedPrograms.removeAt(selectedPrograms.lastIndex)
+                selectedTurns.isNotEmpty() -> selectedTurns.clear()
+                else -> error("La demande dépasse la capacité du contexte local.")
+            }
+            encoded=encode()
+        }
+        return encoded
+    }
 }
 
 /** Automatic navigation is reserved for a single unambiguous read-only destination. */
 fun AssistantInterpretation.directNavigation(): AssistantNavigation? = navigation.singleOrNull()?.takeIf {
     proposal.intents.isEmpty() && proposal.issues.isEmpty() && questions.isEmpty() &&
-        MemoryQuery.tokens(proposal.original).any {it in setOf("ouvre","ouvrir","affiche","afficher","accede","va","ouv")} &&
-        MemoryQuery.tokens(proposal.original).none {it in setOf("historique","retrouve","mesures","et")} &&
+        MemoryQuery.tokens(proposal.original,4000).any {it in setOf("ouvre","ouvrir","affiche","afficher","accede","va","ouv")} &&
+        MemoryQuery.tokens(proposal.original,4000).none {it in setOf("historique","retrouve","mesures","et")} &&
         retrieval.isEmpty() && analyses.isEmpty() && knowledgeQueries.isEmpty()
 }

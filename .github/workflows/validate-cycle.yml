@@ -30,9 +30,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.source_ref || github.ref }}
+          ref: ${{ github.event.inputs.source_ref || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Identifier les sources réellement testées
+        run: |
+          mkdir -p build/reports/validation
+          git rev-parse HEAD > build/reports/validation/source-sha.txt
+          git diff --exit-code
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -63,6 +68,7 @@ jobs:
         with:
           name: validation-evidence
           path: |
+            build/reports/validation/source-sha.txt
             data-local/schemas/**/*.json
             app-ui/build/reports/tests/**
             app-ui/build/test-results/**
