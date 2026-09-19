@@ -60,21 +60,13 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             if(threadsOffset>0) Secondary("Conversations plus récentes") {threadsOffset=(threadsOffset-10).coerceAtLeast(0)}
             if(threads.size>10) Secondary("Conversations plus anciennes") {threadsOffset+=10}
         }
-        Panel("Compréhension locale") {
-            Empty(if(installed) "Modèle local installé. Les propositions sont vérifiées avant toute action." else "Mode de secours structuré. Installez le modèle local pour la compréhension libre.")
-            if(!installed && !analysing) WideButton("Télécharger le modèle local · 3,66 Go") {
-                if(!analysing) scope.launch {
-                    analysing=true;processingLabel="Téléchargement et vérification du modèle…"
-                    try {vm.localAssistant.downloadModel();installed=vm.localAssistant.installed()}
-                    catch(e:kotlinx.coroutines.CancellationException) {throw e}
-                    catch(_:Exception) {vm.message.value="Téléchargement interrompu. Vous pouvez reprendre ou installer le fichier localement."}
-                    finally {analysing=false}
-                }
-            }
-            if(!installed && downloaded>0) Empty("${number(downloaded/1_000_000.0)} Mo reçus · téléchargement reprenable")
-            if(!installed && !analysing) Secondary("Installer un fichier de modèle vérifié") { importModel.launch(arrayOf("application/octet-stream","*/*")) }
-            if(!installed) Empty("Gemma 4 E4B · 3,66 Go · fichier .litertlm du catalogue. Empreinte vérifiée avant installation. Aucun échange de données personnelles.")
-        }
+        ModelManagerCard(
+            vm = vm,
+            installed = installed,
+            analysing = analysing,
+            onInstallChange = { installed = it },
+            onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) }
+        )
         Panel("Votre demande") {
             Field("Que souhaitez-vous faire ?",text,{text=it.take(4000)},"Poser une question, ouvrir un programme, déclarer plusieurs faits…")
             WideButton("Comprendre ma demande",text.isNotBlank() && !analysing) {
@@ -329,3 +321,183 @@ internal fun AssistantMemoryPanel(repo:Repository,query:MemoryQuery) {
         }
     }
 }
+
+@Composable
+fun ModelManagerCard(
+    vm: AppModel,
+    installed: Boolean,
+    analysing: Boolean,
+    onInstallChange: (Boolean) -> Unit,
+    onImportRequest: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val downloaded by vm.localAssistant.downloadBytes.collectAsState()
+    val downloadStage by vm.localAssistant.downloadStage.collectAsState()
+    val availableSpace = remember(installed, downloaded) { vm.localAssistant.availableBytes() }
+    val requiredSpace = remember { vm.localAssistant.requiredBytes() }
+    val hasEnoughSpace = availableSpace > (requiredSpace - downloaded + 256L * 1024 * 1024)
+    var isDownloading by remember { mutableStateOf(false) }
+    var downloadJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+    Panel("Moteur IA Local & Intégrité") {
+        if (installed) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Gemma 4 E4B installé", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    Text("Taille : 3,66 Go · Empreinte vérifiée", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Surface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Text(
+                        "SHA-256 Vérifié",
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+            Empty("Inférence 100 % sur l'appareil. Vos messages et journaux ne quittent jamais ce téléphone.")
+            Secondary("Supprimer le modèle local (libérer 3,66 Go)") {
+                if (vm.localAssistant.deleteModel()) {
+                    onInstallChange(false)
+                    vm.message.value = "Modèle supprimé : 3,66 Go libérés."
+                }
+            }
+        } else {
+            val availableGb = availableSpace / (1024.0 * 1024.0 * 1024.0)
+            val requiredGb = requiredSpace / (1024.0 * 1024.0 * 1024.0)
+            val percent = if (requiredSpace > 0) ((downloaded * 100) / requiredSpace).toInt().coerceIn(0, 100) else 0
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Stockage requis : ${number(requiredGb)} Go", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    "Disponible : ${number(availableGb)} Go",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (hasEnoughSpace) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                )
+            }
+
+            if (!hasEnoughSpace) {
+                Surface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.errorContainer
+                ) {
+                    Text(
+                        "Espace insuffisant pour installer le modèle. Veuillez libérer au moins ${(requiredGb - availableGb + 0.3).coerceAtLeast(0.1).let { number(it) }} Go.",
+                        modifier = Modifier.padding(8.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+
+            if (isDownloading || downloaded > 0) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(
+                            if (downloadStage == "verifying") "Vérification cryptographique SHA-256…"
+                            else "Téléchargement : $percent %",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                        )
+                        Text(
+                            "${number(downloaded / 1_000_000.0)} Mo / ${number(requiredSpace / 1_000_000.0)} Mo",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    if (downloadStage == "verifying") {
+                        LinearProgressIndicator(Modifier.fillMaxWidth())
+                    } else {
+                        LinearProgressIndicator(
+                            progress = { percent / 100f },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (isDownloading) {
+                        Button(
+                            onClick = {
+                                downloadJob?.cancel()
+                                isDownloading = false
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("Suspendre")
+                        }
+                    } else {
+                        Button(
+                            onClick = {
+                                if (hasEnoughSpace) {
+                                    isDownloading = true
+                                    downloadJob = scope.launch {
+                                        try {
+                                            vm.localAssistant.downloadModel()
+                                            onInstallChange(vm.localAssistant.installed())
+                                        } catch (e: kotlinx.coroutines.CancellationException) {
+                                            throw e
+                                        } catch (_: Exception) {
+                                            vm.message.value = "Téléchargement interrompu. Vous pouvez reprendre à tout moment."
+                                        } finally {
+                                            isDownloading = false
+                                            onInstallChange(vm.localAssistant.installed())
+                                        }
+                                    }
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            enabled = hasEnoughSpace
+                        ) {
+                            Text(if (downloaded > 0) "Reprendre le téléchargement" else "Démarrer le téléchargement")
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            downloadJob?.cancel()
+                            isDownloading = false
+                            vm.localAssistant.deleteModel()
+                            onInstallChange(false)
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Annuler & Effacer")
+                    }
+                }
+            } else {
+                WideButton(
+                    text = "Télécharger Gemma 4 E4B (3,66 Go)",
+                    enabled = hasEnoughSpace && !analysing
+                ) {
+                    isDownloading = true
+                    downloadJob = scope.launch {
+                        try {
+                            vm.localAssistant.downloadModel()
+                            onInstallChange(vm.localAssistant.installed())
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            vm.message.value = "Téléchargement interrompu. Vous pouvez reprendre à tout moment."
+                        } finally {
+                            isDownloading = false
+                            onInstallChange(vm.localAssistant.installed())
+                        }
+                    }
+                }
+            }
+
+            Secondary("Importer un fichier .litertlm vérifié") {
+                onImportRequest()
+            }
+            Empty("Empreinte SHA-256 officielle vérifiée : 0b2a8980ce... Aucun compte requis.")
+        }
+    }
+}
+

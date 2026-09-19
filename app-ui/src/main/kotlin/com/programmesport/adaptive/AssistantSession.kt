@@ -28,9 +28,14 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
             val plan = AssistantOrchestrator.decode(backend.interpret(ContentPack.assistantInstructions(),request))
             AssistantOrchestrator.bind(text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId,recent)
         } catch (e: CancellationException) { throw e }
-        catch (_: Exception) {
-            // Do not expose native exception messages, prompt fragments or model output in logs/UI.
-            AssistantInterpretation(AssistantProposal(text,emptyList(),listOf("La réponse locale n’a pas pu être validée. Reformulez ou utilisez un formulaire.")),model=backend.modelId)
+        catch (_: Throwable) {
+            // Never crash, never leave the user without an answer: deterministic fallback
+            val deterministic = AssistantIntake.parse(text, now, zone, state.goals)
+            val fallbackNotice = "Compréhension déterministe utilisée (modèle local indisponible ou différé)."
+            AssistantInterpretation(
+                deterministic.copy(notices = deterministic.notices + fallbackNotice),
+                model = "${backend.modelId}-fallback"
+            )
         }
     }
     val evidence = interpretation.retrieval.flatMap { repo.retrieveMemory(it) }.distinctBy { it.id }.take(30)

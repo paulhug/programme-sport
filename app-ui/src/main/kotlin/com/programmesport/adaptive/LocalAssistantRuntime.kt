@@ -29,13 +29,45 @@ internal object LocalModelCatalogue {
 }
 
 /** No credentials, cloud API, repository or tool callbacks enter the inference runtime. */
+/** No credentials, cloud API, repository or tool callbacks enter the inference runtime. */
 internal class LocalAssistantRuntime(private val context: Context) : LocalLanguageBackend {
     private val mutex = Mutex()
     val downloadBytes = MutableStateFlow(0L)
+    val downloadStage = MutableStateFlow(if (installed()) "installed" else "idle")
     private val directory get() = File(context.noBackupFilesDir, "assistant-models").apply { mkdirs() }
     private val selected get() = LocalModelCatalogue.candidates.first()
+    private val receiptFile get() = File(directory, selected.sha256 + ".receipt")
     override val modelId get() = selected.id
+
+    private var cachedEngine: Engine? = null
+
     fun installed(): Boolean = File(directory, selected.sha256 + ".litertlm").let { it.isFile && it.length() == selected.bytes }
+    fun availableBytes(): Long = directory.usableSpace
+    fun requiredBytes(): Long = selected.bytes
+
+    fun onTrimMemory(level: Int) {
+        releaseEngine()
+    }
+
+    fun releaseEngine() {
+        try {
+            cachedEngine?.close()
+        } catch (_: Throwable) {}
+        cachedEngine = null
+    }
+
+    fun deleteModel(): Boolean {
+        releaseEngine()
+        val target = File(directory, selected.sha256 + ".litertlm")
+        val partial = File(directory, selected.sha256 + ".part")
+        val receipt = receiptFile
+        val deleted = target.delete()
+        partial.delete()
+        receipt.delete()
+        downloadBytes.value = 0L
+        downloadStage.value = "idle"
+        return deleted
+    }
 
     /** SAF grants read access only to the explicitly selected file. Atomic install after full hash. */
     suspend fun importModel(uri: Uri) = mutex.withLock {
@@ -43,6 +75,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
             val model = selected
             require(directory.usableSpace > model.bytes + 256L * 1024 * 1024) { "Espace libre insuffisant pour installer le modèle." }
             val temporary = File(directory, "install.tmp")
+            downloadStage.value = "verifying"
             try {
                 val digest = MessageDigest.getInstance("SHA-256")
                 var size = 0L
@@ -65,6 +98,11 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                 require(size == model.bytes && hash == model.sha256) { "Empreinte du modèle incorrecte : installation refusée." }
                 val target = File(directory, model.sha256 + ".litertlm")
                 check(temporary.renameTo(target)) { "Installation du modèle interrompue." }
+                receiptFile.writeText("${model.sha256}:${model.bytes}:${target.lastModified()}")
+                downloadStage.value = "installed"
+            } catch (e: Exception) {
+                downloadStage.value = "error"
+                throw e
             } finally { temporary.delete() }
         }
     }
@@ -72,73 +110,100 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
     /** Explicit user download of pinned public weights; no user text or journal is transmitted. */
     suspend fun downloadModel() = mutex.withLock {
         withContext(Dispatchers.IO) {
-            val model=selected
-            val partial=File(directory,model.sha256+".part")
+            val model = selected
+            val partial = File(directory, model.sha256 + ".part")
             require(partial.length() <= model.bytes)
-            require(directory.usableSpace > model.bytes-partial.length()+256L*1024*1024) { "Espace libre insuffisant." }
-            var url=URL("https://huggingface.co/${model.repository}/resolve/${model.revision}/${model.filename}")
-            var connection: HttpURLConnection?=null
+            require(directory.usableSpace > model.bytes - partial.length() + 256L * 1024 * 1024) { "Espace libre insuffisant." }
+            downloadStage.value = "downloading"
+            var url = URL("https://huggingface.co/${model.repository}/resolve/${model.revision}/${model.filename}")
+            var connection: HttpURLConnection? = null
             try {
-                var redirects=0
-                while(partial.length()<model.bytes) {
-                    require(url.protocol=="https" && (url.host=="huggingface.co" || url.host.endsWith(".huggingface.co") || url.host.endsWith(".hf.co")))
-                    val c=url.openConnection() as HttpURLConnection
-                    connection=c;c.instanceFollowRedirects=false;c.connectTimeout=30000;c.readTimeout=120000
-                    if(partial.length()>0) c.setRequestProperty("Range","bytes=${partial.length()}-")
-                    val code=c.responseCode
-                    if(code in setOf(301,302,303,307,308)) {
-                        require(++redirects<=6)
-                        url=URL(url,requireNotNull(c.getHeaderField("Location")));c.disconnect();continue
+                var redirects = 0
+                while (partial.length() < model.bytes) {
+                    require(url.protocol == "https" && (url.host == "huggingface.co" || url.host.endsWith(".huggingface.co") || url.host.endsWith(".hf.co")))
+                    val c = url.openConnection() as HttpURLConnection
+                    connection = c; c.instanceFollowRedirects = false; c.connectTimeout = 30000; c.readTimeout = 120000
+                    if (partial.length() > 0) c.setRequestProperty("Range", "bytes=${partial.length()}-")
+                    val code = c.responseCode
+                    if (code in setOf(301, 302, 303, 307, 308)) {
+                        require(++redirects <= 6)
+                        url = URL(url, requireNotNull(c.getHeaderField("Location"))); c.disconnect(); continue
                     }
-                    require(code==200 || code==206)
-                    val append=code==206
-                    if(append) require(c.getHeaderField("Content-Range")?.startsWith("bytes ${partial.length()}-")==true)
-                    var size=if(append) partial.length() else 0L
-                    c.inputStream.use {input -> FileOutputStream(partial,append).use {output ->
-                        val buffer=ByteArray(1024*1024)
-                        while(true) {
+                    require(code == 200 || code == 206)
+                    val append = code == 206
+                    if (append) require(c.getHeaderField("Content-Range")?.startsWith("bytes ${partial.length()}-") == true)
+                    var size = if (append) partial.length() else 0L
+                    downloadBytes.value = size
+                    c.inputStream.use { input -> FileOutputStream(partial, append).use { output ->
+                        val buffer = ByteArray(1024 * 1024)
+                        while (true) {
                             coroutineContext.ensureActive()
-                            val n=input.read(buffer);if(n<0) break
-                            size+=n;require(size<=model.bytes)
-                            output.write(buffer,0,n);downloadBytes.value=size
+                            val n = input.read(buffer); if (n < 0) break
+                            size += n; require(size <= model.bytes)
+                            output.write(buffer, 0, n); downloadBytes.value = size
                         }
                         output.fd.sync()
                     } }
                     break
                 }
-                require(partial.length()==model.bytes)
-                val digest=MessageDigest.getInstance("SHA-256")
-                partial.inputStream().use {input ->
-                    val buffer=ByteArray(1024*1024)
-                    while(true) {coroutineContext.ensureActive();val n=input.read(buffer);if(n<0) break;digest.update(buffer,0,n)}
+                require(partial.length() == model.bytes)
+                downloadStage.value = "verifying"
+                val digest = MessageDigest.getInstance("SHA-256")
+                partial.inputStream().use { input ->
+                    val buffer = ByteArray(1024 * 1024)
+                    while (true) { coroutineContext.ensureActive(); val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
                 }
-                if(digest.digest().joinToString("") {"%02x".format(it)} != model.sha256) {
-                    partial.delete();error("Empreinte incorrecte.")
+                if (digest.digest().joinToString("") { "%02x".format(it) } != model.sha256) {
+                    partial.delete(); error("Empreinte incorrecte.")
                 }
-                check(partial.renameTo(File(directory,model.sha256+".litertlm")))
-            } finally {connection?.disconnect()}
+                val target = File(directory, model.sha256 + ".litertlm")
+                check(partial.renameTo(target))
+                receiptFile.writeText("${model.sha256}:${model.bytes}:${target.lastModified()}")
+                downloadStage.value = "installed"
+            } catch (e: Exception) {
+                downloadStage.value = "error"
+                throw e
+            } finally { connection?.disconnect() }
         }
+    }
+
+    private fun getOrInitEngine(modelFile: File): Engine {
+        cachedEngine?.let { return it }
+        Engine.setNativeMinLogSeverity(LogSeverity.INFINITY)
+        val config = EngineConfig(
+            modelPath = modelFile.absolutePath,
+            backend = Backend.CPU(),
+            maxNumTokens = 2048,
+            cacheDir = ":nocache"
+        )
+        val engine = Engine(config)
+        engine.initialize()
+        cachedEngine = engine
+        return engine
     }
 
     override suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
-            require(installed()) { "Modèle local absent." }
-            val modelFile=File(directory,selected.sha256+".litertlm")
-            if(!verifyModelFile(modelFile,selected.bytes,selected.sha256)) {
-                modelFile.delete()
-                error("Modèle altéré : réinstallation nécessaire.")
-            }
-            require(system.length <= 12000 && request.length <= 24000)
-            // Disable native logs, including error details that could contain a prompt fragment.
-            Engine.setNativeMinLogSeverity(LogSeverity.INFINITY)
-            Engine(EngineConfig(File(directory, selected.sha256 + ".litertlm").absolutePath,
-                backend = Backend.CPU(), maxNumTokens = 8192, cacheDir = ":nocache")).use { engine ->
-                engine.initialize()
+            kotlinx.coroutines.withTimeout(25_000L) {
+                require(installed()) { "Modèle local absent." }
+                val modelFile = File(directory, selected.sha256 + ".litertlm")
+                if (!verifyModelWithReceipt(modelFile, selected.bytes, selected.sha256, receiptFile)) {
+                    releaseEngine()
+                    modelFile.delete()
+                    receiptFile.delete()
+                    error("Modèle altéré : réinstallation nécessaire.")
+                }
+                require(system.length <= 12000 && request.length <= 24000)
+                val engine = getOrInitEngine(modelFile)
                 coroutineContext.ensureActive()
-                engine.createConversation(ConversationConfig(systemInstruction = Contents.of(system),
-                    automaticToolCalling = false, maxOutputToken = 1024,
-                    samplerConfig = SamplerConfig(topK=1,topP=1.0,temperature=0.0),
-                    thinkingConfig = ThinkingConfig(enableThinking = false))).use { conversation ->
+                val convConfig = ConversationConfig(
+                    systemInstruction = Contents.of(system),
+                    automaticToolCalling = false,
+                    maxOutputToken = 1024,
+                    samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
+                    thinkingConfig = ThinkingConfig(enableThinking = false)
+                )
+                engine.createConversation(convConfig).use { conversation ->
                     conversation.sendMessage(request).toString().also { require(it.length <= 32000) }
                 }
             }

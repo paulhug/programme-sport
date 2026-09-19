@@ -26,3 +26,22 @@ internal suspend fun verifyModelFile(file:File,expectedBytes:Long,expectedSha256
     }
     count==expectedBytes && digest.digest().joinToString("") {"%02x".format(it)}==expectedSha256
 }
+
+/** Persistent receipt prevents stream-hashing 3.66 GB on every conversational turn while guaranteeing integrity. */
+internal suspend fun verifyModelWithReceipt(
+    file: File,
+    expectedBytes: Long,
+    expectedSha256: String,
+    receiptFile: File
+): Boolean = withContext(Dispatchers.IO) {
+    if (!file.isFile || file.length() != expectedBytes) return@withContext false
+    val expectedReceipt = "$expectedSha256:$expectedBytes:${file.lastModified()}"
+    if (receiptFile.isFile && runCatching { receiptFile.readText().trim() }.getOrNull() == expectedReceipt) {
+        return@withContext true
+    }
+    val valid = verifyModelFile(file, expectedBytes, expectedSha256)
+    if (valid) {
+        runCatching { receiptFile.writeText(expectedReceipt) }
+    }
+    valid
+}

@@ -287,10 +287,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
     var assistantOpen by rememberSaveable { mutableStateOf(false) }
+    var syncHubOpen by rememberSaveable { mutableStateOf(false) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false }
     BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
     BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false }
+    BackHandler(enabled = syncHubOpen && detailId == null) { syncHubOpen = false }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
@@ -303,12 +305,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         goalProgramsOpen = false
         assistantProgramId = null
         assistantOpen = false
+        syncHubOpen = false
         history = false
         routeOpen = false
         coachOpen = false
         when (feature) {
             "coach" -> coachOpen = true
             "assistant" -> assistantOpen = true
+            "sync" -> syncHubOpen = true
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
             "programs" -> programsOpen = true
@@ -348,10 +352,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         }
     Scaffold(
         topBar = {
-            FlowRow(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            FlowRow(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Programme Sport", Modifier.padding(vertical=14.dp), style = MaterialTheme.typography.titleSmall)
-                TextButton({ selectFeature("assistant") }) { Text("Assistant") }
-                TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
+                Row {
+                    TextButton({ selectFeature("sync") }) { Text("Synchro") }
+                    TextButton({ selectFeature("assistant") }) { Text("Assistant") }
+                    TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
+                }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -377,6 +384,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                             programsOpen = false
                             goalProgramsOpen = false
                             assistantOpen = false
+                            syncHubOpen = false
                             coachOpen = false
                             if (i == 2) librarySection = "exercises"
                         },
@@ -442,6 +450,16 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                             else -> selectFeature(destination.kind)
                         }
                     }
+                }
+            } else if (syncHubOpen) {
+                screenStates.SaveableStateProvider("sync-hub") {
+                    SyncHubScreen(
+                        vm = vm,
+                        state = state,
+                        dismiss = { syncHubOpen = false },
+                        onOpenHealthConnect = { syncHubOpen = false; modal = "health-connect" },
+                        onOpenFileImport = { syncHubOpen = false; modal = "file-import" },
+                    )
                 }
             } else if (goalProgramsOpen) {
                 screenStates.SaveableStateProvider("goal-programs") {

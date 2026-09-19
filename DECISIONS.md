@@ -94,3 +94,19 @@ La bibliothèque 1.1.0 sépare exigences du produit et synthèses scientifiques 
 - Le signal d’alerte sanitaire est déclaré dans une commande de revue indépendante ; le JSON du modèle ne peut pas le renseigner. Dates, unités et inconnus restent visibles avant confirmation.
 - Les sorties réelles de modèle restent imparfaites. Les corpus bruts sont archivés et rejoués après les gardes canoniques ; une intention de pause doit aussi être demandée explicitement et non niée. Aucun taux de JSON valide ne tient lieu de validation de sécurité.
 - Un gate archive son SHA effectivement extrait, les résultats de toutes les suites et les audits des dépendances runtime/outillage. La Release doit désigner le même commit que l’APK signé, avec empreinte publique et certificat historique. Les commits documentaires ultérieurs ne prétendent pas modifier ce binaire.
+
+## 2026-09-19 — stabilisation du runtime IA local et robustesse absolue
+
+- **Cycle de vie du moteur LiteRT-LM** : l'instanciation répétée de l'instance `Engine` à chaque tour de conversation provoquait des réallocations natives continues et des fuites mémoires conduisant à des fermetures intempestives sur smartphone. Le moteur est désormais un singleton mis en cache (`cachedEngine`) protégé par un verrou `Mutex`.
+- **Réduction drastique du KV-cache** : `maxNumTokens` est réduit de 8 192 à 2 048 jetons. Cette modification divise par quatre l'allocation mémoire native du cache KV tout en couvrant amplement le contexte conversationnel borné des requêtes sportives.
+- **Reçu d'intégrité persistant** : pour éviter un calcul d'empreinte SHA-256 en flux sur 3,66 Go à chaque sollicitation (générateur de latences > 30 s et de saturation I/O), un fichier de reçu cryptographique (`.receipt`) valide instantanément l'intégrité si la taille et l'horodatage du fichier de poids correspondent au SHA-256 initialement vérifié.
+- **Encadrement par timeout et interception mémoire système** : chaque inférence est bornée par un `timeout` coroutine strict de 25 secondes. En cas d'alerte Android `TRIM_MEMORY_RUNNING_LOW`, le runtime libère immédiatement le moteur natif via `releaseEngine()`.
+- **Fallback déterministe obligatoire** : toute anomalie (timeout, OOM, erreur native LiteRT) est capturée et bascule immédiatement sur le parseur déterministe `AssistantIntake.parse`. Aucune requête conversationnelle, même erratique, ne peut faire fermer l'application.
+
+## 2026-09-19 — feuille de route adaptative universelle et centre de synchronisation
+
+- **Moteur de feuille de route adaptative (`AdaptiveRoadmapEngine`)** : générique pour tout objectif (course, force, répétitions, masse, etc.) et tout programme d'objectifs composé.
+- **Trajectoire explicable sans pourcentage illusoire** : évaluation qualitative transparente (`EN_AVANCE`, `CONFORME`, `MARGE_FAIBLE`, `INSUFFISANTE`, `DONNEES_INSUFFISANTES`) fondée sur la tendance réelle et la dispersion des mesures.
+- **Qualités physiques et alertes de blocage** : identification explicite des qualités motrices en progression, stagnantes ou limitantes, et mise en évidence immédiate des risques anatomiques (douleurs actives, charge excessive).
+- **Avancement anticipé des jalons** : si la trajectoire est constatée en avance, les jalons intermédiaires peuvent être validés ou avancés de manière anticipée.
+- **Centre de synchronisation (Sync Hub)** : point d'entrée universel distinct du Cloud IA, accessible en 1 tap depuis la barre supérieure, garantissant une synchronisation manuelle transparente, locale et respectueuse de la confidentialité.

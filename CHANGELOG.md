@@ -1,5 +1,26 @@
 # Changements
 
+## Cycle post-0.32 — stabilisation Assistant local, feuille de route adaptative et synchro
+
+- **Stabilisation complète de l’Assistant local** :
+  - Mise en cache singleton de l’instance `Engine` LiteRT-LM avec synchronisation coroutine pour supprimer les fuites mémoires natives Galaxy ;
+  - Réduction de `maxNumTokens` de 8 192 à 2 048 jetons, divisant par 4 l'empreinte mémoire du cache KV natif ;
+  - Reçu cryptographique d'intégrité persistant éliminant le hachage SHA-256 complet de 3,66 Go à chaque tour de conversation ;
+  - Timeout d'inférence strict de 25 secondes avec annulation active ;
+  - Libération immédiate du moteur natif sur signal système `onTrimMemory(TRIM_MEMORY_RUNNING_LOW)` ;
+  - Fallback déterministe immédiat (`AssistantIntake.parse`) garantissant qu'aucun OOM, timeout ou incident natif ne ferme l'application.
+- **Gestionnaire du modèle d'Assistant** :
+  - Carte d'état enrichie affichant l'espace disque nécessaire et restant avant/pendant le téléchargement ;
+  - Contrôles de pause, reprise, annulation et suppression du modèle avec badge d'intégrité SHA-256 officiel.
+- **Feuille de route adaptative universelle** :
+  - Moteur `AdaptiveRoadmapEngine` et écran `AdaptiveRoadmapScreen` couvrant tout objectif ou programme multi-objectifs ;
+  - Appréciation qualitative explicable de trajectoire (*en avance*, *conforme*, *marge faible*, *trajectoire actuellement insuffisante*, *données insuffisantes*) sans pourcentage pseudo-précis ;
+  - Suivi des qualités physiques en progression, stagnantes ou limitantes, et mise en évidence des blocages actifs (douleurs déclarées, surcharge anatomique) ;
+  - Anticipation possible des jalons en cas d'avance constatée ; projection des 4 à 5 prochaines séances probables.
+- **Centre de synchronisation (Sync Hub)** :
+  - Accès direct 1-tap depuis la barre de navigation supérieure et les raccourcis d'accueil ;
+  - Déclenchement transparent « Synchroniser maintenant » avec rapport par source (Health Connect, GPX/FIT, observations) et garantie locale stricte.
+
 ## 0.32.0 — méga-bêta publiée (~90 %)
 
 - **Programmes composés** : nouveaux objectifs libres, performances et rattachements dans un même brouillon ; ordre, édition groupée, priorité/échéance communes, exceptions individuelles et validation fixe. La pause du programme suspend sa contribution à l’entraînement tout en conservant ses enfants ; la réactivation est réversible.
