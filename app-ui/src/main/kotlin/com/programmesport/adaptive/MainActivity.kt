@@ -788,12 +788,15 @@ fun Today(
             trajectory?.sessions?.firstOrNull()?.let { item ->
                 val p = item.plan
                 Text(p.name, style = MaterialTheme.typography.headlineSmall)
-                Text(
-                    "Priorité ${item.priority.label} · intensité ${item.intensity} · environ ${item.estimatedMinutes} min",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Tokens.priorityColor(item.priority),
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Priorité ${item.priority.label} · environ ${item.estimatedMinutes} min",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Tokens.priorityColor(item.priority),
+                    )
+                    IntensityBadge(item.intensity)
+                }
                 Text(
                     "Objectifs servis : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}",
                     style = MaterialTheme.typography.bodySmall,

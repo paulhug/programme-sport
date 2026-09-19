@@ -2,9 +2,10 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.*
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -179,7 +180,10 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 if(report==null) Empty(calculation.error ?: "Recalcul de la trajectoire…")
                 report?.sessions.orEmpty().forEachIndexed { index,item ->
                     Panel("${index+1} · ${item.plan.name}") {
-                        Text("Priorité ${item.priority.label} · intensité ${item.intensity}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Text("Priorité ${item.priority.label}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
+                            IntensityBadge(item.intensity)
+                        }
                         Text("${item.stability} · environ ${item.estimatedMinutes} min")
                         Text("Objectifs : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}")
                         Text("Qualités : ${vm.pack.qualities.filter { it.id in item.qualities }.joinToString { it.name }}")
