@@ -37,7 +37,7 @@ class GoalProgramComposerJourneyTest {
             compose.onNodeWithText("Ajouter au brouillon").assertIsDisplayed().performClick()
         }
         assertNull(saved)
-        click("Monter · Grip")
+        compose.onNodeWithContentDescription("Monter · Grip").performScrollTo().performClick()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("1. Grip").performScrollTo().assertExists()
         compose.onNodeWithText("3. Mobilité").performScrollTo().assertExists()

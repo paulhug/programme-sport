@@ -123,6 +123,11 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
     override suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
             require(installed()) { "Modèle local absent." }
+            val modelFile=File(directory,selected.sha256+".litertlm")
+            if(!verifyModelFile(modelFile,selected.bytes,selected.sha256)) {
+                modelFile.delete()
+                error("Modèle altéré : réinstallation nécessaire.")
+            }
             require(system.length <= 12000 && request.length <= 24000)
             // Disable native logs, including error details that could contain a prompt fragment.
             Engine.setNativeMinLogSeverity(LogSeverity.INFINITY)
@@ -132,6 +137,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                 coroutineContext.ensureActive()
                 engine.createConversation(ConversationConfig(systemInstruction = Contents.of(system),
                     automaticToolCalling = false, maxOutputToken = 1024,
+                    samplerConfig = SamplerConfig(topK=1,topP=1.0,temperature=0.0),
                     thinkingConfig = ThinkingConfig(enableThinking = false))).use { conversation ->
                     conversation.sendMessage(request).toString().also { require(it.length <= 32000) }
                 }

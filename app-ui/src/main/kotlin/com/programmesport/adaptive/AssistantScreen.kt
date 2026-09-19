@@ -37,7 +37,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             try { vm.localAssistant.importModel(uri); installed = vm.localAssistant.installed() }
             catch(e: kotlinx.coroutines.CancellationException) { throw e }
             catch(_: Exception) { vm.message.value = "Modèle non installé : vérifiez le fichier et l’espace libre." }
-            finally { analysing = false }
+            finally { analysing = false;installed=vm.localAssistant.installed() }
         }
     }
     var text by rememberSaveable {mutableStateOf("")}
@@ -71,7 +71,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                         reply!!.interpretation.directNavigation()?.let(navigate)
                     } catch(e: kotlinx.coroutines.CancellationException) { throw e }
                     catch(_: Exception) { vm.message.value = "Analyse indisponible : votre texte est conservé." }
-                    finally { analysing = false }
+                    finally { analysing = false;installed=vm.localAssistant.installed() }
                 }
             }
         }

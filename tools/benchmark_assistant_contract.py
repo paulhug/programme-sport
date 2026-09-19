@@ -36,6 +36,7 @@ def main():
         model.unlink();raise ValueError('Production model digest mismatch')
     evidence={'model':identity,'runtime':'0.16.0','platform':platform.platform(),'cases':[],
               'phone_latency':None,'phone_thermal':None,'phone_battery':None,
+              'sampling':{'top_k':1,'top_p':1.0,'temperature':0.0},
               'notice':'Synthetic held-out contract checks; no claims of clinical or phone validation.'}
     system=(ROOT/'content/src/main/resources/assistant-system-fr.txt').read_text()
     import hashlib
@@ -56,7 +57,8 @@ def main():
                 started=time.monotonic()
                 try:
                     with engine.create_conversation(messages=[litert_lm.Message.system(system)],max_output_tokens=1024,
-                            thinking_config=litert_lm.ThinkingConfig(enable_thinking=False)) as conversation:
+                            thinking_config=litert_lm.ThinkingConfig(enable_thinking=False),
+                            sampler_config=litert_lm.SamplerConfig(top_k=1,top_p=1.0,temperature=0.0)) as conversation:
                         response=conversation.send_message(json.dumps(request,ensure_ascii=False))
                     answer=''.join(x.get('text','') for x in response.get('content',[]) if x.get('type')=='text')
                     row['answer']=answer

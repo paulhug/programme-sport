@@ -2,6 +2,10 @@ package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.programmesport.*
@@ -79,14 +83,15 @@ internal fun GoalProgramComposer(state: Snapshot, pack: Pack, dismiss: () -> Uni
                     Checkbox(goal.id in selection, { checked -> selection = if (checked) selection + goal.id else selection - goal.id })
                     Text(if (goal.inheritProgramPriority && goal.inheritProgramDeadline) "Valeurs communes" else "Valeurs individuelles")
                 }
-                Secondary("Modifier · ${goal.name}") { editingId = goal.id; editor = "edit" }
-                if (index > 0) Secondary("Monter · ${goal.name}") {
-                    replace(goals.toMutableList().apply { add(index - 1, removeAt(index)) })
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton({editingId=goal.id;editor="edit"},Modifier.heightIn(min=48.dp).semantics {contentDescription="Modifier · ${goal.name}"}) {Text("Modifier")}
+                    if(index>0) OutlinedButton({replace(goals.toMutableList().apply {add(index-1,removeAt(index))})},
+                        Modifier.heightIn(min=48.dp).semantics {contentDescription="Monter · ${goal.name}"}) {Text("↑")}
+                    if(index<goals.lastIndex) OutlinedButton({replace(goals.toMutableList().apply {add(index+1,removeAt(index))})},
+                        Modifier.heightIn(min=48.dp).semantics {contentDescription="Descendre · ${goal.name}"}) {Text("↓")}
+                    TextButton({replace(goals.filterNot {it.id==goal.id});selection=selection-goal.id},
+                        Modifier.heightIn(min=48.dp).semantics {contentDescription="Retirer · ${goal.name}"}) {Text("Retirer")}
                 }
-                if (index < goals.lastIndex) Secondary("Descendre · ${goal.name}") {
-                    replace(goals.toMutableList().apply { add(index + 1, removeAt(index)) })
-                }
-                Secondary("Retirer · ${goal.name}") { replace(goals.filterNot { it.id == goal.id }); selection = selection - goal.id }
             }
         }
     }
