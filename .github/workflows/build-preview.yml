@@ -6,7 +6,7 @@ on:
       source_ref:
         description: Branche, tag ou commit à construire
         required: true
-        default: main
+        default: cycle/mega-beta-90
 
 permissions:
   contents: read
@@ -92,15 +92,19 @@ jobs:
           aapt2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)"
           python3 tools/audit_apk_security.py "$apk" --aapt2 "$aapt2" --output build/beta/apk-security.json
           git rev-parse HEAD > build/beta/source-sha.txt
+          cp "$apk" build/beta/Programme-Sport-0.32.0-mega-beta.apk
           cp "$apk" build/beta/Programme-Sport-0.32.0-essai2.apk
-          (cd build/beta && sha256sum Programme-Sport-0.32.0-essai2.apk > SHA256SUMS.txt)
+          cp "$apk" build/beta/Programme-Sport-0.32.0.apk
+          (cd build/beta && sha256sum Programme-Sport-0.32.0-mega-beta.apk Programme-Sport-0.32.0-essai2.apk Programme-Sport-0.32.0.apk > SHA256SUMS.txt)
 
       - name: Publier les artefacts vérifiés
         uses: actions/upload-artifact@v4
         with:
           name: programme-sport-0.32.0-beta
           path: |
+            build/beta/Programme-Sport-0.32.0-mega-beta.apk
             build/beta/Programme-Sport-0.32.0-essai2.apk
+            build/beta/Programme-Sport-0.32.0.apk
             build/beta/SHA256SUMS.txt
             build/beta/apk-security.json
             build/beta/source-sha.txt
