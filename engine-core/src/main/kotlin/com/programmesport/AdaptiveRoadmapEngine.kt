@@ -21,7 +21,7 @@ object AdaptiveRoadmapEngine {
         val review = bestSeries.review
 
         val startingPoint = buildStartingPoint(goal, review, now)
-        val target = buildTarget(goal)
+        val target = buildTarget(pack, goal)
         val missingData = buildMissingData(goal, review, input, now)
 
         val progressFraction = review.observedProgress ?: 0.0
@@ -188,14 +188,45 @@ object AdaptiveRoadmapEngine {
         )
     }
 
-    private fun buildTarget(goal: Goal): RoadmapTarget {
+    /** "5:13/km" from a target time and a known distance. Never a bare "course facile":
+     *  a running prescription keeps a figure or an explicit range. */
+    private fun paceLabel(secondsPerKm: Double): String {
+        val whole = secondsPerKm.roundToInt().coerceAtLeast(1)
+        val minutes = whole / 60
+        val seconds = whole % 60
+        return "$minutes:${seconds.toString().padStart(2, '0')}/km"
+    }
+
+    private fun durationLabel(totalSeconds: Double): String {
+        val whole = totalSeconds.roundToInt().coerceAtLeast(1)
+        val hours = whole / 3600
+        val minutes = (whole % 3600) / 60
+        val seconds = whole % 60
+        return if (hours > 0) "${hours}h${minutes.toString().padStart(2, '0')}"
+        else "${minutes}min${if (seconds > 0) seconds.toString().padStart(2, '0') else ""}"
+    }
+
+    /** Meters for any running time-goal: freely-typed custom distances, and named presets
+     *  (5 km, 10 km, semi, marathon…) whose distance lives on their TestProtocol in the pack.
+     *  Reuses the canonical resolver so a metric naming edge case is fixed once, not twice. */
+    private fun raceDistanceMeters(pack: Pack, goal: Goal): Double? =
+        RunningGoals.protocol(pack, goal)?.guided
+            ?.takeIf { it.mode == BenchmarkMode.RUN_TIME }?.distanceM
+
+    private fun buildTarget(pack: Pack, goal: Goal): RoadmapTarget {
         val spec = goal.exerciseTarget
+        val raceMeters = raceDistanceMeters(pack, goal)
         val desc = when {
             spec != null -> {
                 "${spec.exercise} · ${spec.measure.label}" +
                     (spec.reps?.let { " · $it reps" } ?: "") +
                     (spec.windowSeconds?.let { " · fenêtre ${it}s" } ?: "") +
                     (if (spec.perSide) " · par côté" else "")
+            }
+            raceMeters != null && raceMeters > 0 && goal.target != null && goal.target > 0 -> {
+                val km = raceMeters / 1000.0
+                val secondsPerKm = goal.target / km
+                "${number(km)} km en ${durationLabel(goal.target)} · allure cible ${paceLabel(secondsPerKm)}"
             }
             goal.target != null -> "${goal.target} ${goal.unit}"
             else -> "Amélioration continue (sans cible chiffrée)"

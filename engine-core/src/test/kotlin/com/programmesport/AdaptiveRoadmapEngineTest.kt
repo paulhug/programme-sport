@@ -66,6 +66,24 @@ class AdaptiveRoadmapEngineTest {
     }
 
     @Test
+    fun `running goal target always carries a numeric pace, never a bare 'course facile'`() {
+        val goal = runGoal()
+        val roadmap = AdaptiveRoadmapEngine.buildForGoal(pack, goal, input(), emptyList(), emptyList(), null, now)
+
+        // 1 500 s for 5 km = 300 s/km = 5:00/km, matching the user's own 21,1 km/1 h 50 -> 5:13/km example.
+        assertTrue("expected a numeric pace, got: ${roadmap.target.description}", roadmap.target.description.contains("5:00/km"))
+        assertTrue(roadmap.target.description.contains("25min"))
+    }
+
+    @Test
+    fun `custom distance goal also carries a numeric pace target`() {
+        val goal = runGoal().copy(metric = "run_custom_21097_seconds", target = 6600.0, name = "Semi-marathon en 1h50")
+        val roadmap = AdaptiveRoadmapEngine.buildForGoal(pack, goal, input(), emptyList(), emptyList(), null, now)
+
+        assertTrue("expected 5:13/km, got: ${roadmap.target.description}", roadmap.target.description.contains("5:13/km"))
+    }
+
+    @Test
     fun `strength goal adapts milestones and session families to resistance training`() {
         val goal = pullupGoal()
         val roadmap = AdaptiveRoadmapEngine.buildForGoal(pack, goal, input(), emptyList(), emptyList(), null, now)
