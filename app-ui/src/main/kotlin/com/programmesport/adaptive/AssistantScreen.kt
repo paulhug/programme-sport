@@ -46,6 +46,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                         reply = interpretAssistant(vm.repo,state,vm.pack,if(installed) vm.localAssistant else null,text,conversation)
                         history=vm.repo.conversation(conversation)
                         proposal = reply!!.interpretation.proposal.takeIf { it.intents.isNotEmpty() || it.issues.isNotEmpty() }
+                        reply!!.interpretation.directNavigation()?.let(navigate)
                     } catch(e: kotlinx.coroutines.CancellationException) { throw e }
                     catch(_: Exception) { vm.message.value = "Analyse indisponible : votre texte est conservé." }
                     finally { analysing = false }
@@ -72,6 +73,11 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                     Secondary("Voir les séances complètes") { navigate(AssistantNavigation("coach")) }
                 }
             }
+            result.insights.forEach { insight -> Panel(insight.title) {
+                insight.lines.forEach {Empty(it)}
+                if(state.settings.interfaceLevel=="expert" && insight.evidence.isNotEmpty())
+                    Empty("Références canoniques : ${insight.evidence.joinToString(", ")}")
+            } }
             result.knowledge.forEach { hit -> Panel(hit.document.title) {
                 Text(hit.document.text)
                 hit.references.forEach { source -> Empty("${source.source} · ${source.evidence} · revue ${source.reviewed}\n${source.limits}") }
@@ -144,7 +150,7 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
             vm.saveActivity(confirmed) {completing=null}
         }
     }
-    proposal?.let {p -> AssistantReviewDialog(p,{proposal=null}) {
+    proposal?.let {p -> AssistantReviewDialog(p,state.goals,{proposal=null}) {
         vm.confirmAssistant(p,reply?.turn?.id) {
             text="";proposal=null
             val confirmedReply=reply
@@ -161,10 +167,10 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
 }
 
 @Composable
-private fun AssistantReviewDialog(proposal:AssistantProposal,dismiss:()->Unit,confirm:()->Unit) {
+private fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,dismiss:()->Unit,confirm:()->Unit) {
     FormDialog("J’ai compris",dismiss) {
         proposal.intents.forEach {intent ->
-            Text("• ${intentLabel(intent)}",style=MaterialTheme.typography.bodyMedium)
+            Text("• ${intentLabel(intent,goals)}",style=MaterialTheme.typography.bodyMedium)
         }
         proposal.issues.forEach {Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)}
         if(proposal.intents.isEmpty()) Empty("Rien ne sera enregistré. Utilisez un formulaire ou reformulez sans perdre le texte actuel.")
@@ -178,12 +184,13 @@ private fun AssistantReviewDialog(proposal:AssistantProposal,dismiss:()->Unit,co
     }
 }
 
-private fun intentLabel(intent:AssistantIntent):String=when(intent) {
-    is AssistantIntent.GoalIdUpdate -> "Objectif ${intent.id} · ${goalLabel(intent.status)}"
+private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(intent) {
+    is AssistantIntent.GoalIdUpdate -> "Objectif ${goals.find {it.id==intent.id}?.name ?: intent.id} · ${goalLabel(intent.status)}"
     is AssistantIntent.Measurement -> "${intent.metric} : ${number(intent.value)} ${intent.unit}"
     is AssistantIntent.PainReport -> "Douleur déclarée : ${intent.zone} ${intent.side} · sans diagnostic"
     is AssistantIntent.PlannedActivity -> "${if(intent.sport=="run") "Course" else "Musculation"} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
     is AssistantIntent.CompletedActivity -> "${if(intent.sport=="run") "Course" else intent.sport} réalisée${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: ""}${intent.rpe?.let {" · RPE ${number(it)}"} ?: ""}"
+    is AssistantIntent.FreeGoal -> "Nouvel objectif libre : ${intent.name}${intent.target?.let { " · ${number(it)} ${intent.unit}" } ?: " · sans cible chiffrée"}"
     is AssistantIntent.GoalStatement -> "Nouvel objectif proposé : ${intent.text}"
     is AssistantIntent.GoalUpdate -> "Modifier l’objectif « ${intent.query} »"+
         (intent.status?.let {" · ${goalLabel(it)}"} ?: "")+

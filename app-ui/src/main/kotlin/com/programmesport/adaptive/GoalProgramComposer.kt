@@ -24,7 +24,7 @@ internal fun GoalProgramComposer(state: Snapshot, pack: Pack, dismiss: () -> Uni
     val baseline = remember(baselineEncoded) { Codec.json.decodeFromString<List<Goal>>(baselineEncoded) }
     val goals = remember(encoded) { Codec.json.decodeFromString<List<Goal>>(encoded) }
     fun replace(values: List<Goal>) { encoded = Codec.json.encodeToString(values) }
-    var selection by remember { mutableStateOf(setOf<String>()) }
+    var selection by rememberSaveable { mutableStateOf(setOf<String>()) }
     var editor by rememberSaveable { mutableStateOf<String?>(null) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var batch by rememberSaveable { mutableStateOf(false) }

@@ -10,7 +10,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
 internal data class AssistantReply(val interpretation: AssistantInterpretation, val evidence: List<Entry>,
-    val analysis: CoachTrajectory?, val receipt: String, val knowledge: List<KnowledgeHit>, val turn: AssistantTurn)
+    val analysis: CoachTrajectory?, val receipt: String, val knowledge: List<KnowledgeHit>, val turn: AssistantTurn, val insights: List<AssistantInsight> = emptyList())
 
 /** All side effects stay in trusted application code. Model prose is never an execution receipt. */
 internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack: Pack,
@@ -26,7 +26,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
         val request = AssistantOrchestrator.request(text,state.goals,state.goalPrograms,initialEvidence,recent,now,zone)
         try {
             val plan = AssistantOrchestrator.decode(backend.interpret(ContentPack.assistantInstructions(),request))
-            AssistantOrchestrator.bind(text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId)
+            AssistantOrchestrator.bind(text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId,recent)
         } catch (e: CancellationException) { throw e }
         catch (_: Exception) {
             // Do not expose native exception messages, prompt fragments or model output in logs/UI.
@@ -46,7 +46,8 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     }
     val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,receipt,interpretation.model,evidence.map {it.id})
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
-    return AssistantReply(interpretation,evidence,analysis,receipt,knowledge,turn)
+    return AssistantReply(interpretation,evidence,analysis,receipt,knowledge,turn,
+        withContext(Dispatchers.Default) {assistantInsights(state,pack,interpretation,analysis,now)})
 }
 
 internal fun memoryLabel(entry: Entry): String = runCatching {
@@ -62,8 +63,8 @@ internal fun memoryLabel(entry: Entry): String = runCatching {
 /** Called only after the canonical transaction succeeded, never on a model's assertion. */
 internal suspend fun completeAssistantReply(repo: Repository, pack: Pack, reply: AssistantReply): AssistantReply {
     val now=System.currentTimeMillis()
+    val current=Snapshot(repo.current(),true)
     val analysis=if(reply.interpretation.analyses.isNotEmpty()) {
-        val current=Snapshot(repo.current(),true)
         withContext(Dispatchers.Default) {Coach.build(pack,current.input(pack),current.tests,now)}
     } else null
     val receipt="Déclarations confirmées et enregistrées dans le journal local."+
@@ -71,5 +72,6 @@ internal suspend fun completeAssistantReply(repo: Repository, pack: Pack, reply:
     val turn=reply.turn.copy(answer=receipt,confirmed=true)
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
     return reply.copy(receipt=receipt,analysis=analysis,turn=turn,
+        insights=withContext(Dispatchers.Default) {assistantInsights(current,pack,reply.interpretation,analysis,now)},
         interpretation=reply.interpretation.copy(proposal=reply.interpretation.proposal.copy(intents=emptyList())))
 }

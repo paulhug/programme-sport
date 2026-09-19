@@ -7,6 +7,34 @@ import org.junit.Test
 
 class AssistantOrchestratorTest {
     private val now = Instant.parse("2026-09-19T12:00:00Z").toEpochMilli()
+    @Test fun `model guessing canonical ids cannot turn an unresolved pronoun into mutations`() {
+        val goals=listOf("Grip","Tractions").mapIndexed {i,name->Goal("g$i",name,null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)}
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"pause_goal","arguments":{"id":"g0"}},{"name":"pause_goal","arguments":{"id":"g1"}}]}""")
+        val unclear=AssistantOrchestrator.bind("Mets-le en pause",plan,now,ZoneOffset.UTC,goals,emptyList(),emptyList(),"fixture")
+        assertTrue(unclear.proposal.intents.isEmpty());assertTrue(unclear.questions.isNotEmpty())
+        val previous=listOf(AssistantTurn("t","c",now-1,"Parlons de Grip","Une destination trouvée","fixture"))
+        val resolved=AssistantOrchestrator.bind("Mets-le en pause",plan.copy(tools=plan.tools.take(1)),now,ZoneOffset.UTC,goals,emptyList(),emptyList(),"fixture",previous)
+        assertEquals("g0",(resolved.proposal.intents.single() as AssistantIntent.GoalIdUpdate).id)
+        assertEquals("genou",AssistantIntake.canonicalPainZone("genou droit"))
+    }
+
+    @Test fun `free goals and measurements retain unknown targets and canonical units`() {
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"create_goal","arguments":{"name":"Jonglage","target":null,"unit":null}},{"name":"record_measurement","arguments":{"metric":"weight","value":82,"unit":"kg","date":"2026-09-18"}}]}""")
+        val result=AssistantOrchestrator.bind("Deux déclarations",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
+        assertTrue(result.proposal.issues.isEmpty())
+        val values=AssistantIntake.materialize(result.proposal,now,ZoneOffset.UTC)
+        val goal=values.filterIsInstance<Goal>().single()
+        assertNull(goal.target);assertNull(goal.quality)
+        val measure=values.filterIsInstance<Observation>().single()
+        assertEquals("weight",measure.metric);assertEquals("kg",measure.unit)
+        assertEquals(Instant.parse("2026-09-18T00:00:00Z").toEpochMilli(),measure.at)
+    }
+    @Test fun `a changed goal cannot be overwritten by a stale language proposal`() {
+        val goal=Goal("g","Grip",null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)
+        val proposal=AssistantProposal("pause",listOf(AssistantIntent.GoalIdUpdate(goal.id,GoalStatus.PAUSED,goal)),emptyList())
+        assertThrows(IllegalArgumentException::class.java) {AssistantIntake.materialize(proposal,now,ZoneOffset.UTC,goals=listOf(goal.copy(name="Grip corrigé")))}
+    }
+
     @Test fun `model cannot request arbitrary network or attach permission fields`() {
         for (json in listOf(
             """{"tools":[{"name":"fetch","arguments":{"url":"https://example.org"}}]}""",

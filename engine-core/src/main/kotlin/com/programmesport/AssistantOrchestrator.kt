@@ -35,8 +35,10 @@ data class AssistantInterpretation(
 /** Parse and bind a language proposal to canonical identifiers before any application action. */
 object AssistantOrchestrator {
     val toolNames = setOf("report_pain", "log_activity", "plan_activity", "navigate", "pause_goal",
-        "read_history", "read_knowledge", "analyse_training", "ask", "refuse")
+        "read_history", "read_knowledge", "analyse_training", "record_measurement", "create_goal", "ask", "refuse")
     private val schemas = mapOf(
+        "record_measurement" to setOf("metric","value","unit","date"),
+        "create_goal" to setOf("name","target","unit","lower_is_better"),
         "report_pain" to setOf("zone", "intensity", "date", "side"),
         "log_activity" to setOf("sport", "distance_m", "date", "rpe"),
         "plan_activity" to setOf("sport", "date"),
@@ -58,7 +60,7 @@ object AssistantOrchestrator {
     }
 
     fun bind(text: String, plan: AssistantLanguagePlan, now: Long, zone: ZoneId,
-        goals: List<Goal>, programs: List<GoalProgram>, activities: List<Activity>, model: String): AssistantInterpretation {
+        goals: List<Goal>, programs: List<GoalProgram>, activities: List<Activity>, model: String, previous: List<AssistantTurn> = emptyList()): AssistantInterpretation {
         require(text.length in 1..4000)
         val intents = mutableListOf<AssistantIntent>()
         val navigation = mutableListOf<AssistantNavigation>()
@@ -72,6 +74,9 @@ object AssistantOrchestrator {
             fun value(key: String) = tool.arguments[key]?.jsonPrimitive?.contentOrNull
             fun required(key: String) = requireNotNull(value(key)?.takeIf { it.isNotBlank() })
             fun date(): LocalDate? = value("date")?.let(LocalDate::parse)
+            fun observedDate(): LocalDate? = date()?.also {
+                require(!it.isAfter(java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()))
+            }
             try {
                 when (tool.name) {
                     "navigate" -> {
@@ -85,17 +90,44 @@ object AssistantOrchestrator {
                         navigation += AssistantNavigation(kind, id)
                         specialists += AssistantSpecialist.NAVIGATION
                     }
+                    "record_measurement" -> {
+                        val metric=required("metric");val unit=required("unit")
+                        val units=mapOf("weight" to "kg","fat" to "kg","fat_pct" to "%","muscle" to "kg","water" to "kg","waist" to "cm","rhr" to "bpm","hrv" to "ms","sleep" to "h","steps" to "pas")
+                        require(units[metric]==unit)
+                        val number=required("value").toDouble()
+                        require(number.isFinite() && number>=0 && (metric!="weight" || number>0))
+                        require(unit!="%" || number<=100)
+                        intents+=AssistantIntent.Measurement(metric,number,unit,observedDate()?.atStartOfDay(zone)?.toInstant()?.toEpochMilli())
+                        specialists+=setOf(AssistantSpecialist.HEALTH,AssistantSpecialist.PROVENANCE)
+                    }
+                    "create_goal" -> {
+                        val name=required("name");require(name.length<=200)
+                        val target=value("target")?.toDouble();val unit=value("unit") ?: ""
+                        require(target==null || target.isFinite() && target>=0 && unit.isNotBlank())
+                        val lower=value("lower_is_better")?.let {requireNotNull(it.toBooleanStrictOrNull())}
+                        intents+=AssistantIntent.FreeGoal(name,target,unit,lower)
+                        specialists+=AssistantSpecialist.PROGRAMS
+                    }
                     "pause_goal" -> {
                         val goal = goals.single { it.id == required("id") }
-                        // Binding is by canonical ID, not fuzzy names, in the language path.
-                        intents += AssistantIntent.GoalIdUpdate(goal.id, GoalStatus.PAUSED)
+                        val direct=referencedGoals(text,goals)
+                        val explicit=MemoryQuery.tokens(goal.name).filterNot {it in setOf("de","du","des","le","la","les")}
+                            .let {words -> words.isNotEmpty() && words.all {it in MemoryQuery.tokens(text)}}
+                        val references=direct.ifEmpty {
+                            if(MemoryQuery.tokens(text).any {it in setOf("le","la","celui","celle","cet","cette")})
+                                previous.asReversed().firstNotNullOfOrNull { turn -> referencedGoals(turn.userText,goals).takeIf {it.isNotEmpty()} }.orEmpty()
+                            else emptySet()
+                        }
+                        if(!explicit && (goal.id !in references || references.size!=1)) {
+                            questions+="Quel objectif souhaitez-vous mettre en pause ? Indiquez son nom."
+                        } else intents += AssistantIntent.GoalIdUpdate(goal.id, GoalStatus.PAUSED,goal)
                         specialists += AssistantSpecialist.PROGRAMS
                     }
                     "report_pain" -> {
                         val intensity = value("intensity")?.let { requireNotNull(it.toIntOrNull()) }
                         require(intensity == null || intensity in 0..10)
                         intents += AssistantIntent.PainReport(required("zone"), value("side") ?: "unknown", intensity,
-                            date()?.atStartOfDay(zone)?.toInstant()?.toEpochMilli())
+                            observedDate()?.atStartOfDay(zone)?.toInstant()?.toEpochMilli())
                         specialists += setOf(AssistantSpecialist.HEALTH, AssistantSpecialist.SPORT, AssistantSpecialist.RECOVERY)
                     }
                     "log_activity" -> {
@@ -104,7 +136,7 @@ object AssistantOrchestrator {
                         val effort = value("rpe")?.let { requireNotNull(it.toDoubleOrNull()) }
                         require(distance == null || distance.isFinite() && distance > 0)
                         require(effort == null || effort.isFinite() && effort in 0.0..10.0)
-                        val day = date()
+                        val day = observedDate()
                         val matches = activities.filter { a -> a.state == ActivityState.COMPLETED && a.sport == sport && day != null &&
                             java.time.Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate() == day &&
                             (distance == null || a.distanceM?.let { kotlin.math.abs(it-distance) <= distance*.05 } == true) }
@@ -140,8 +172,18 @@ object AssistantOrchestrator {
                 }
             } catch (_: Exception) { issues += "Proposition « ${tool.name} » invalide : aucune exécution automatique." }
         }
-        return AssistantInterpretation(AssistantProposal(text,intents,issues),navigation,retrieval,analyses,questions,
+        return AssistantInterpretation(AssistantProposal(text,intents.distinct(),issues.distinct()),navigation.distinct(),retrieval.distinct(),analyses.distinct(),questions.distinct(),
             specialists,plan.answer,model,knowledgeQueries)
+    }
+
+    /** A valid ID guessed by the model is not evidence that the user referred to that goal. */
+    private fun referencedGoals(text:String,goals:List<Goal>):Set<String> {
+        val ignored=setOf("objectif","objectifs","mon","ma","mes","de","du","des","le","la","les","un","une","ameliorer")
+        fun words(value:String)=MemoryQuery.tokens(value).filterNot {it in ignored}.map {it.removeSuffix("s")}.toSet()
+        val current=words(text)
+        val scores=goals.associate {goal -> goal.id to words(goal.name).intersect(current).size}
+        val best=scores.values.maxOrNull() ?: 0
+        return if(best==0) emptySet() else scores.filterValues {it==best}.keys
     }
 
     /** Canonical values are data within the request, never appended as system instructions. */
@@ -159,4 +201,12 @@ object AssistantOrchestrator {
                 put("user",it.userText.take(1000));put("answer",it.answer.take(1000))
             } }))
         }.toString()
+}
+
+/** Automatic navigation is reserved for a single unambiguous read-only destination. */
+fun AssistantInterpretation.directNavigation(): AssistantNavigation? = navigation.singleOrNull()?.takeIf {
+    proposal.intents.isEmpty() && proposal.issues.isEmpty() && questions.isEmpty() &&
+        MemoryQuery.tokens(proposal.original).any {it in setOf("ouvre","ouvrir","affiche","afficher","accede","va","ouv")} &&
+        MemoryQuery.tokens(proposal.original).none {it in setOf("historique","retrouve","mesures","et")} &&
+        retrieval.isEmpty() && analyses.isEmpty() && knowledgeQueries.isEmpty()
 }

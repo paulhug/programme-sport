@@ -6,13 +6,14 @@ import java.time.ZoneId
 import java.util.UUID
 
 sealed interface AssistantIntent {
-    data class Measurement(val metric: String, val value: Double, val unit: String) : AssistantIntent
+    data class Measurement(val metric: String, val value: Double, val unit: String, val at: Long? = null) : AssistantIntent
     data class PainReport(val zone: String, val side: String, val intensity: Int?, val at: Long? = null) : AssistantIntent
     data class PlannedActivity(val sport: String, val at: Long?, val light: Boolean) : AssistantIntent
     data class CompletedActivity(val sport: String, val distanceM: Double?, val rpe: Double?, val at: Long? = null,
         val canonicalId: String? = null, val dateOnly: Boolean = false) : AssistantIntent
-    data class GoalIdUpdate(val id: String, val status: GoalStatus) : AssistantIntent
+    data class GoalIdUpdate(val id: String, val status: GoalStatus, val expected: Goal? = null) : AssistantIntent
     data class GoalStatement(val text: String) : AssistantIntent
+    data class FreeGoal(val name: String, val target: Double?, val unit: String, val lowerIsBetter: Boolean?) : AssistantIntent
     data class GoalUpdate(val query: String, val status: GoalStatus? = null, val priority: Double? = null) : AssistantIntent
 }
 
@@ -27,7 +28,7 @@ data class AssistantProposal(
 /** Offline deterministic baseline. A future language layer may propose text, never bypass this review. */
 object AssistantIntake {
     internal fun canonicalPainZone(value: String): String {
-        val key = MemoryQuery.tokens(value).joinToString("_")
+        val key = MemoryQuery.tokens(value).filterNot {it in setOf("gauche","droite","droit","bilateral","central")}.joinToString("_")
         return when(key) {
             "epaule", "shoulder" -> "epaule"
             "avant_bras" -> "avant_bras"
@@ -57,7 +58,7 @@ object AssistantIntake {
         val issues = mutableListOf<String>()
         fat.find(text)?.let { m ->
             val value = m.groupValues[1].replace(',', '.').toDouble()
-            if (value > 0) intents += AssistantIntent.Measurement("body_fat", value, m.groupValues[2])
+            if (value > 0) intents += AssistantIntent.Measurement(if(m.groupValues[2]=="kg") "fat" else "fat_pct", value, m.groupValues[2])
         }
         pain.findAll(text).forEach { m ->
             val clause=text.substring(0,m.range.first).substringAfterLast('.').substringAfterLast(';')
@@ -124,7 +125,7 @@ object AssistantIntake {
         val currentGoals=goals.associateBy {it.id}.toMutableMap()
         return proposal.intents.map { intent ->
             when (intent) {
-                is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
+                is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, intent.at ?: now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
                 is AssistantIntent.PainReport -> Pain(id(), canonicalPainZone(intent.zone), canonicalPainSide(intent.side), intent.intensity, intent.at ?: now,
                     "Déclaré via assistant", setOf("zone"), note = "Douleur/blessure déclarée ; aucun diagnostic déduit.")
@@ -135,14 +136,17 @@ object AssistantIntake {
                     Activity(intent.canonicalId ?: id(), intent.sport, intent.at ?: now, zone.id, distanceM = intent.distanceM, rpe = intent.rpe,
                         context = if(intent.dateOnly) "Date déclarée ; heure inconnue" else "normal",
                         sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now))), receivedAt = now)
+                is AssistantIntent.FreeGoal -> Goal(id(),intent.name,null,"custom_progress",intent.target,intent.unit,1.0,null,GoalStatus.ACTIVE,now,now,lowerIsBetter=intent.lowerIsBetter)
                 is AssistantIntent.GoalStatement -> GoalDrafts.parse(requireNotNull(pack) {"Pack requis pour créer un objectif."},intent.text,now)
                     .singleOrNull()?.goal ?: error("Objectif à préciser dans le formulaire structuré.")
                 is AssistantIntent.GoalUpdate -> matchingGoals(intent.query,currentGoals.values.toList()).single().let {goal ->
                     goal.copy(status=intent.status ?: goal.status,priority=intent.priority ?: goal.priority,
                         inheritProgramPriority=if(intent.priority!=null) false else goal.inheritProgramPriority,modified=now).also {currentGoals[it.id]=it}
                 }
-                is AssistantIntent.GoalIdUpdate -> requireNotNull(currentGoals[intent.id]).copy(status=intent.status,modified=now)
-                    .also {currentGoals[it.id]=it}
+                is AssistantIntent.GoalIdUpdate -> requireNotNull(currentGoals[intent.id]).let { current ->
+                    require(intent.expected==null || current==intent.expected) {"L’objectif a changé depuis l’aperçu : relancez l’analyse."}
+                    current.copy(status=intent.status,modified=now).also {currentGoals[it.id]=it}
+                }
             }
         }
 
