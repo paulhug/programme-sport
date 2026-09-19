@@ -24,13 +24,15 @@ object GoalPrograms {
             program.title.isNotBlank() &&
             program.title.length <= 120 &&
             (program.description?.length ?: 0) <= 2000 &&
+            program.goalOrder.distinct().size == program.goalOrder.size &&
             program.defaultPriority?.let { it.isFinite() && it in 0.5..1.5 } != false &&
             listOfNotNull(program.created, program.modified, program.defaultDeadline)
                 .all { it in -62135596800000L..253402300799999L }
 
     fun children(program: GoalProgram, goals: List<Goal>): List<Goal> =
         goals.filter { it.programId == program.id }
-            .sortedWith(compareByDescending<Goal> { resolve(program, it).priority }
+            .sortedWith(compareBy<Goal> { program.goalOrder.indexOf(it.id).takeIf { index -> index >= 0 } ?: Int.MAX_VALUE }
+                .thenByDescending { resolve(program, it).priority }
                 .thenBy { resolve(program, it).deadline ?: Long.MAX_VALUE }
                 .thenBy { it.id })
 

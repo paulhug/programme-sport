@@ -456,6 +456,7 @@ data class GoalProgram(
     val defaultDeadline: Long? = null,
     val created: Long,
     val modified: Long,
+    val goalOrder: List<String> = emptyList(),
 )
 
 @Serializable

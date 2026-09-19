@@ -69,6 +69,10 @@ Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_
 
 ## Prochain point de reprise exact
 
+### Cycle méga-bêta en développement
+
+Branche de travail : `cycle/mega-beta-90`, issue de `main` au commit `eea517491e0ce6ed587cabdda65a9c2a9b63ee1b`. Aucune nouvelle bêta publiée. Premier chantier : composition transactionnelle d’un programme avec objectifs nouveaux/existants, ordre persistant, exceptions groupées et validation fixe. Validation applicative à exécuter via GitHub Actions : le téléchargement Gradle local reste inaccessible. Continuer ensuite la directive entière ; ce chantier seul ne constitue pas la méga-bêta.
+
 ### Reprise après livraison 0.31
 
 Source compilée et taguée : `eac0c6a66e3a52cb638b9255065208be51e7eefd` (`v0.31.0-beta`). Les commits suivants de documentation ne changent pas le binaire.

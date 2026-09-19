@@ -4,6 +4,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GoalProgramsTest {
+    @Test fun `explicit program order survives priority changes and unknown retired ids`() {
+        val ordered = program.copy(goalOrder = listOf("retired", "b", "a"))
+        val goals = listOf(goal("a").copy(priority = 1.5), goal("b").copy(priority = .5), goal("c"))
+        assertEquals(listOf("b", "a", "c"), GoalPrograms.children(ordered, goals).map { it.id })
+        assertFalse(GoalPrograms.valid(ordered.copy(goalOrder = listOf("a", "a"))))
+    }
+
     private val now = 1_800_000_000_000L
     private val program = GoalProgram("p", "Préparation sélection", defaultPriority = 1.4, defaultDeadline = now + 1000, created = now, modified = now)
     private fun goal(id: String, programId: String? = "p") = Goal(id,id,"grip","metric",10.0,"rep",1.0,null,GoalStatus.ACTIVE,now,now,programId=programId)

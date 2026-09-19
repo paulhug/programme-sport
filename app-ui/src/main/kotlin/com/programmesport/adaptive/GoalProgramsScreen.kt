@@ -13,6 +13,10 @@ import java.util.UUID
 fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit) {
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<GoalProgram?>(null) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    if (creating) GoalProgramComposer(state, vm.pack, { creating = false }) { program, goals ->
+        vm.saveGoalProgram(program, goals) { creating = false; selectedId = program.id }
+    }
     val selected = state.goalPrograms.find { it.id == selectedId }
     if (editing != null) {
         GoalProgramForm(editing, { editing = null }) { program, applyPriority, applyDeadline ->
@@ -36,8 +40,7 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit) {
                 (p.active.takeIf {it>0}?.let {" · $it actif(s)"} ?: "")) {selectedId=program.id}
         }
         WideButton("Créer un programme") {
-            val now=System.currentTimeMillis()
-            editing=GoalProgram(UUID.randomUUID().toString(),"",created=now,modified=now)
+            creating = true
         }
     }
 }
@@ -95,7 +98,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
 }
 
 @Composable
-private fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<String>,dismiss:()->Unit,save:(List<Goal>)->Unit) {
+internal fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<String>,dismiss:()->Unit,save:(List<Goal>)->Unit) {
     var priority by rememberSaveable {mutableStateOf("")}
     var deadline by rememberSaveable {mutableStateOf("")}
     var editPriority by rememberSaveable {mutableStateOf(false)}
@@ -153,7 +156,7 @@ private fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram,
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ProgramDateField(label:String,value:String,change:(String)->Unit) {
+internal fun ProgramDateField(label:String,value:String,change:(String)->Unit) {
     var open by rememberSaveable {mutableStateOf(false)}
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Box(Modifier.weight(1f)) {Field(label,value,change,"JJ/MM/AAAA")}

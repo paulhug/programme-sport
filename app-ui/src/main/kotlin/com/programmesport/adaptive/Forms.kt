@@ -86,7 +86,7 @@ fun Choose(label: String, value: String, options: Map<String, String>, onChange:
 }
 
 @Composable
-fun FormDialog(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun FormDialog(title: String, onDismiss: () -> Unit, actions: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             Modifier.fillMaxWidth().fillMaxHeight(.93f).padding(12.dp),
@@ -103,6 +103,7 @@ fun FormDialog(title: String, onDismiss: () -> Unit, content: @Composable Column
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     content = content,
                 )
+                actions?.let { HorizontalDivider(); it() }
             }
         }
     }
