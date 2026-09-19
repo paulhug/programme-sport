@@ -153,8 +153,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
-    fun saveGoalProgram(program: GoalProgram, goals: List<Goal>, done: () -> Unit = {}) = run {
-        repo.saveGoalProgram(program, goals)
+    fun saveGoalProgram(program: GoalProgram, goals: List<Goal>, expectedGoals: Map<String, Goal?>? = null, done: () -> Unit = {}) = run {
+        repo.saveGoalProgram(program, goals, expectedGoals)
         message.value = "Programme d’objectifs enregistré"
         done()
     }

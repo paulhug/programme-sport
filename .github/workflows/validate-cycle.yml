@@ -44,6 +44,7 @@ jobs:
       - name: Tests, assemblage et Lint
         run: >-
           gradle
+          :content:test
           :engine-core:test
           :connectors:test
           :app-ui:testDebugUnitTest

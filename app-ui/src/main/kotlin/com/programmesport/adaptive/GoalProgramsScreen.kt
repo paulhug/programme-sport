@@ -14,8 +14,8 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
     var selectedId by rememberSaveable(initialId) { mutableStateOf(initialId) }
     var editing by remember { mutableStateOf<GoalProgram?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
-    if (creating) GoalProgramComposer(state, vm.pack, { creating = false }) { program, goals ->
-        vm.saveGoalProgram(program, goals) { creating = false; selectedId = program.id }
+    if (creating) GoalProgramComposer(state, vm.pack, { creating = false }) { program, goals, expected ->
+        vm.saveGoalProgram(program, goals, expected) { creating = false; selectedId = program.id }
     }
     val selected = state.goalPrograms.find { it.id == selectedId }
     if (editing != null) {

@@ -382,7 +382,10 @@ fun ProfileScreen(
 ) {
     var healthOpen by rememberSaveable { mutableStateOf(false) }
     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
+    var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
+    if(knowledgeOpen) { KnowledgeScreen {knowledgeOpen=false}; return }
     Page("Votre profil", "Préférences, santé et données.") {
+        FeatureTile("Connaissances et sources", "Comprendre les règles, consulter leurs limites", action={knowledgeOpen=true})
         FeatureTile("Carte corporelle", "Voir le corps, vos douleurs et restrictions", action = body)
         Panel {
             WideButton("Préférences et disponibilités", onClick = settings)

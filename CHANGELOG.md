@@ -128,3 +128,14 @@ Suivi Health Connect au premier plan, curseurs séparés et aperçu persistant c
 Deux points de reprise ont été enregistrés pendant ce développement. La livraison vérifiée et ses preuves sont conservées séparément du point de travail non validé.
 
 Les bilans historiques et les corrections cumulatives sont dans `docs/releases`, `docs/COUVERTURE.md` et les ADR de `docs/ARCHITECTURE.md`. Aucun ancien engagement du cahier des charges n’est annulé.
+
+## Cycle méga-bêta — développement, non livré
+
+- Composition multi-objectifs en brouillon, ordre et exceptions ; contrôle des modifications concurrentes.
+- Intensité de douleur facultative et localisation normalisée sans inventer les données absentes.
+- Mémoire historique indexée, propositions d’assistant local, références canoniques, navigation et confirmations applicatives.
+- Runtime local à poids vérifiés ; comparaisons synthétiques CPU archivées, validation téléphone non revendiquée.
+- Niveaux de détail Simple/Avancé/Expert et palette multicolore.
+- Pack documentaire hors ligne, métadonnées de sources, recherche, vérification de mises à jour signées et retour à la version précédente ; aucun canal distant configuré.
+
+Aucune petite bêta publiée. Ces éléments restent soumis au gate du cycle et ne constituent pas à eux seuls la cible ~90 %.

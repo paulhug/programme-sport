@@ -12,7 +12,7 @@ import java.util.UUID
 /** Draft only: the canonical journal is updated once, on final confirmation. */
 @Composable
 internal fun GoalProgramComposer(state: Snapshot, pack: Pack, dismiss: () -> Unit,
-    save: (GoalProgram, List<Goal>) -> Unit) {
+    save: (GoalProgram, List<Goal>, Map<String, Goal?>) -> Unit) {
     val id = rememberSaveable { UUID.randomUUID().toString() }
     val created = rememberSaveable { System.currentTimeMillis() }
     var title by rememberSaveable { mutableStateOf("") }
@@ -20,6 +20,8 @@ internal fun GoalProgramComposer(state: Snapshot, pack: Pack, dismiss: () -> Uni
     var priority by rememberSaveable { mutableStateOf("1.0") }
     var deadline by rememberSaveable { mutableStateOf("") }
     var encoded by rememberSaveable { mutableStateOf("[]") }
+    var baselineEncoded by rememberSaveable { mutableStateOf("[]") }
+    val baseline = remember(baselineEncoded) { Codec.json.decodeFromString<List<Goal>>(baselineEncoded) }
     val goals = remember(encoded) { Codec.json.decodeFromString<List<Goal>>(encoded) }
     fun replace(values: List<Goal>) { encoded = Codec.json.encodeToString(values) }
     var selection by remember { mutableStateOf(setOf<String>()) }
@@ -43,7 +45,7 @@ internal fun GoalProgramComposer(state: Snapshot, pack: Pack, dismiss: () -> Uni
                 require(goals.none { current[it.id]?.programId?.let { p -> p != id } == true }) {
                     "Un objectif appartient maintenant à un autre programme. Retirez-le du brouillon."
                 }
-                save(program, goals)
+                save(program, goals, goals.associate { goal -> goal.id to baseline.find { it.id==goal.id } })
             } catch (e: IllegalArgumentException) { error = e.message ?: "Vérifiez les valeurs." }
         }
     }) {
@@ -57,6 +59,7 @@ internal fun GoalProgramComposer(state: Snapshot, pack: Pack, dismiss: () -> Uni
         Secondary("Qualité physique") { editingId = null; editor = "general" }
         state.goals.filter { it.programId == null && goals.none { g -> g.id == it.id } }.forEach { goal ->
             Secondary("Rattacher · ${goal.name}") {
+                baselineEncoded = Codec.json.encodeToString(baseline.filterNot { it.id==goal.id } + goal)
                 replace(goals + goal.copy(programId = id, modified = System.currentTimeMillis()))
             }
         }

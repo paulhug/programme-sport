@@ -29,18 +29,19 @@ data class AssistantInterpretation(
     val specialists: Set<AssistantSpecialist> = emptySet(),
     val explanation: String = "",
     val model: String = "deterministic-fallback",
+    val knowledgeQueries: List<String> = emptyList(),
 )
 
 /** Parse and bind a language proposal to canonical identifiers before any application action. */
 object AssistantOrchestrator {
     val toolNames = setOf("report_pain", "log_activity", "plan_activity", "navigate", "pause_goal",
-        "read_history", "analyse_training", "ask", "refuse")
+        "read_history", "read_knowledge", "analyse_training", "ask", "refuse")
     private val schemas = mapOf(
         "report_pain" to setOf("zone", "intensity", "date", "side"),
         "log_activity" to setOf("sport", "distance_m", "date", "rpe"),
         "plan_activity" to setOf("sport", "date"),
         "navigate" to setOf("kind", "id"), "pause_goal" to setOf("id"),
-        "read_history" to setOf("query"), "analyse_training" to setOf("query"),
+        "read_history" to setOf("query"), "read_knowledge" to setOf("query"), "analyse_training" to setOf("query"),
         "ask" to setOf("question"), "refuse" to setOf("reason"),
     )
 
@@ -63,6 +64,7 @@ object AssistantOrchestrator {
         val navigation = mutableListOf<AssistantNavigation>()
         val retrieval = mutableListOf<MemoryQuery>()
         val analyses = mutableListOf<String>()
+        val knowledgeQueries = mutableListOf<String>()
         val questions = mutableListOf<String>()
         val issues = mutableListOf<String>()
         val specialists = mutableSetOf<AssistantSpecialist>()
@@ -124,6 +126,10 @@ object AssistantOrchestrator {
                         retrieval += MemoryQuery.fromNaturalText(required("query"),zone)
                         specialists += AssistantSpecialist.PROVENANCE
                     }
+                    "read_knowledge" -> {
+                        knowledgeQueries += required("query")
+                        specialists += AssistantSpecialist.KNOWLEDGE
+                    }
                     "analyse_training" -> {
                         analyses += required("query")
                         specialists += setOf(AssistantSpecialist.SPORT, AssistantSpecialist.RECOVERY, AssistantSpecialist.PROGRESS, AssistantSpecialist.MOBILITY)
@@ -135,7 +141,7 @@ object AssistantOrchestrator {
             } catch (_: Exception) { issues += "Proposition « ${tool.name} » invalide : aucune exécution automatique." }
         }
         return AssistantInterpretation(AssistantProposal(text,intents,issues),navigation,retrieval,analyses,questions,
-            specialists,plan.answer,model)
+            specialists,plan.answer,model,knowledgeQueries)
     }
 
     /** Canonical values are data within the request, never appended as system instructions. */

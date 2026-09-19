@@ -367,11 +367,22 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** Program and child edits are one journal transaction; partial bulk edits are impossible. */
-    suspend fun saveGoalProgram(program: GoalProgram, goals: List<Goal>) = mutex.withLock {
+    suspend fun saveGoalProgram(program: GoalProgram, goals: List<Goal>, expectedGoals: Map<String, Goal?>? = null) = mutex.withLock {
         require(GoalPrograms.valid(program))
         require(goals.map { it.id }.distinct().size == goals.size)
         require(goals.all { it.programId == null || it.programId == program.id })
         db.withTransaction {
+            if (expectedGoals != null) {
+                require(dao.head("goal_program:${program.id}") == null) { "Ce programme a déjà été créé." }
+                require(expectedGoals.keys == goals.map { it.id }.toSet())
+                expectedGoals.forEach { (id, expected) ->
+                    val current = dao.head("goal:$id")
+                    require(if(expected == null) current == null else current != null && !current.deleted &&
+                        Codec.json.decodeFromString<Goal>(current.payload) == expected) {
+                        "Un objectif a changé depuis le brouillon : retirez-le puis rattachez sa version actuelle."
+                    }
+                }
+            }
             append("goal_program", program.id, Codec.json.encodeToString(program), program.modified)
             goals.forEach { append("goal", it.id, Codec.json.encodeToString(it), it.modified) }
         }

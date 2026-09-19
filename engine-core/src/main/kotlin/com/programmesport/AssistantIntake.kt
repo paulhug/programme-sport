@@ -26,8 +26,23 @@ data class AssistantProposal(
 
 /** Offline deterministic baseline. A future language layer may propose text, never bypass this review. */
 object AssistantIntake {
+    internal fun canonicalPainZone(value: String): String {
+        val key = MemoryQuery.tokens(value).joinToString("_")
+        return when(key) {
+            "epaule", "shoulder" -> "epaule"
+            "avant_bras" -> "avant_bras"
+            else -> if(key in BodyLocation.zones) key else value
+        }
+    }
+    internal fun canonicalPainSide(value: String): String = when(value.lowercase()) {
+        "droite", "droit", "right" -> "droit"
+        "gauche", "left" -> "gauche"
+        "bilateral", "bilatéral", "both" -> "bilateral"
+        "central" -> "central"
+        else -> "unknown"
+    }
     private val fat = Regex("(?:masse\\s+grasse|graisse)\\s+(?:est\\s+de\\s+|[:=]\\s*)?(\\d+(?:[.,]\\d+)?)\\s*(kg|%)", RegexOption.IGNORE_CASE)
-    private val pain = Regex("(?:douleur|blessure)\\s+(?:à|a|au|dans)\\s+l['’]?([a-zà-ÿ-]+)\\s*(gauche|droite)?", RegexOption.IGNORE_CASE)
+    private val pain = Regex("(?:douleur|blessure|mal)\\s+(?:à|a|au|dans)\\s+(?:(?:la|le)\\s+|l['’])?([a-zà-ÿ-]+)\\s*(gauche|droite|droit)?", RegexOption.IGNORE_CASE)
     private val runDistance = Regex("(?:fait|couru|réalisé)\\s+(?:un\\s+)?(\\d+(?:[.,]\\d+)?)\\s*km", RegexOption.IGNORE_CASE)
     private val rpe = Regex("rpe\\s*(?:de|[:=])?\\s*(\\d+(?:[.,]\\d+)?)", RegexOption.IGNORE_CASE)
     private val hour = Regex("(?:à|a)\\s*(\\d{1,2})\\s*h(?:\\s*(\\d{1,2}))?", RegexOption.IGNORE_CASE)
@@ -106,7 +121,7 @@ object AssistantIntake {
             when (intent) {
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
-                is AssistantIntent.PainReport -> Pain(id(), intent.zone, intent.side, intent.intensity, intent.at ?: now,
+                is AssistantIntent.PainReport -> Pain(id(), canonicalPainZone(intent.zone), canonicalPainSide(intent.side), intent.intensity, intent.at ?: now,
                     "Déclaré via assistant", setOf("zone"), note = "Douleur/blessure déclarée ; aucun diagnostic déduit.")
                 is AssistantIntent.PlannedActivity -> Activity(id(), intent.sport, intent.at ?: now, zone.id,
                     rpe = null, sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now)),

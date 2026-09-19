@@ -67,6 +67,10 @@ fun AssistantScreen(vm:AppModel,state:Snapshot,dismiss:()->Unit, navigate:(Assis
                     Secondary("Voir les séances complètes") { navigate(AssistantNavigation("coach")) }
                 }
             }
+            result.knowledge.forEach { hit -> Panel(hit.document.title) {
+                Text(hit.document.text)
+                hit.references.forEach { source -> Empty("${source.source} · ${source.evidence} · revue ${source.reviewed}\n${source.limits}") }
+            } }
             if(result.evidence.isNotEmpty()) Panel("Mémoire retrouvée") {
                 result.evidence.forEach { entry ->
                     Text(memoryLabel(entry),style=MaterialTheme.typography.bodyMedium)

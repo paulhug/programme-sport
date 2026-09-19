@@ -1,0 +1,298 @@
+{
+  "id": "programme-sport-knowledge-fr",
+  "version": "1.0.0",
+  "reviewed": "2026-09-19",
+  "changelog": "Socle documentaire séparé des règles de prescription.",
+  "references": [
+    {
+      "id": "spec",
+      "title": "Cahier des charges V1.9.1 et directive méga-bêta",
+      "source": "Documentation du projet",
+      "published": "2026",
+      "reviewed": "2026-09-19",
+      "evidence": "Exigence logicielle ; ne constitue pas une preuve clinique",
+      "licence": "Documentation privée du projet ; redistribution non autorisée par ce pack",
+      "limits": "Ces fiches expliquent les règles du produit, sans recommander une dose individuelle."
+    },
+    {
+      "id": "ffm",
+      "title": "Fitness-Fatigue Models: Conceptual Issues",
+      "source": "Imbach et al., Sports Medicine - Open",
+      "published": "2022",
+      "reviewed": "2026-09-19",
+      "evidence": "Revue conceptuelle",
+      "licence": "Lien bibliographique et synthèse originale ; article non redistribué",
+      "limits": "Cette revue ne valide pas les coefficients ni une prédiction individuelle du moteur.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35239054/"
+    }
+  ],
+  "documents": [
+    {
+      "id": "quality-fatigue",
+      "title": "Stimulation et fatigue",
+      "domain": "sport",
+      "text": "Une activité peut satisfaire une qualité tout en augmentant sa fatigue. Le moteur conserve ces deux traces séparément. La couverture estimée n’est pas une mesure de progression.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "charge",
+        "fatigue",
+        "stimulation"
+      ]
+    },
+    {
+      "id": "missing",
+      "title": "Une donnée inconnue reste inconnue",
+      "domain": "provenance",
+      "text": "Une durée, intensité, charge ou permission absente n’est pas remplacée par zéro ni par une moyenne inventée. La portée de l’analyse est limitée aux faits disponibles.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "inconnu",
+        "intensité",
+        "donnée"
+      ]
+    },
+    {
+      "id": "history",
+      "title": "Historique et corrections",
+      "domain": "provenance",
+      "text": "Une correction crée une nouvelle révision. Les faits précédents restent auditables ; les calculs dérivés peuvent être reconstruits. Une douleur résolue ne devient pas une interdiction permanente.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "historique",
+        "correction",
+        "douleur"
+      ]
+    },
+    {
+      "id": "multi",
+      "title": "Plusieurs objectifs ensemble",
+      "domain": "programmes",
+      "text": "La trajectoire commune tient compte des priorités, échéances et compatibilités. Le statut et l’historique de chaque objectif restent distincts. Aucun objectif n’est effacé lors d’un changement de priorité.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "objectifs",
+        "programme",
+        "priorité"
+      ]
+    },
+    {
+      "id": "planned",
+      "title": "Prévu et réalisé",
+      "domain": "sport",
+      "text": "Une activité prévue n’accorde ni volume ni crédit d’entraînement. Seul le réalisé confirmé entre dans les calculs de charge et de progression.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "prévu",
+        "activité",
+        "réalisé"
+      ]
+    },
+    {
+      "id": "rest",
+      "title": "Un jour sans entraînement",
+      "domain": "récupération",
+      "text": "Le temps avance dans les horloges du moteur sans créer de dette. Le prochain entraînement dépend du contexte actuel ; les séances manquées ne s’empilent pas.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "repos",
+        "dette",
+        "interruption"
+      ]
+    },
+    {
+      "id": "warmup",
+      "title": "Échauffement et travail",
+      "domain": "sport",
+      "text": "Les séries d’échauffement sont distinguées du travail. Chaque séance proposée doit détailler sa préparation et ses doses ; un intitulé vague ne suffit pas.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "échauffement",
+        "série",
+        "préparation"
+      ]
+    },
+    {
+      "id": "equipment",
+      "title": "Matériel réel",
+      "domain": "sport",
+      "text": "Les charges proposées doivent correspondre au matériel confirmé. Une masse de barre inconnue reste inconnue ; un palier intermédiaire absent n’est pas inventé.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "matériel",
+        "charge",
+        "barre"
+      ]
+    },
+    {
+      "id": "transfers",
+      "title": "Transferts entre sports",
+      "domain": "sport",
+      "text": "Les crédits indirects sont partiels. La natation ou le vélo peuvent contribuer à l’aérobie sans remplacer indéfiniment l’exposition spécifique à la course. Les coefficients restent des paramètres logiciels explicites.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "natation",
+        "vélo",
+        "course",
+        "transfert"
+      ]
+    },
+    {
+      "id": "grip",
+      "title": "Grip et tirage",
+      "domain": "sport",
+      "text": "Le moteur traite le grip et le tirage comme des qualités liées mais distinctes. Une activité d’escalade peut contribuer aux deux, avec une fatigue locale propre.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "grip",
+        "traction",
+        "escalade"
+      ]
+    },
+    {
+      "id": "mobility",
+      "title": "Mobilité et tronc",
+      "domain": "mobilité",
+      "text": "Les blocs de mobilité et de tronc possèdent leurs objectifs et leur suivi. Une partie non réalisée reste non réalisée, sans transformer toute la séance en échec.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "mobilité",
+        "tronc",
+        "amplitude"
+      ]
+    },
+    {
+      "id": "measured",
+      "title": "Mesuré, déclaré et estimé",
+      "domain": "provenance",
+      "text": "Les mesures importées, déclarations manuelles et estimations gardent leur provenance. Une estimation ne doit pas devenir une mesure observée dans l’historique.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "mesure",
+        "estimation",
+        "source"
+      ]
+    },
+    {
+      "id": "projection",
+      "title": "Projections conditionnelles",
+      "domain": "progression",
+      "text": "Une projection exige des points comparables et une tendance suffisamment stable. Elle reste conditionnelle et incertaine ; en cas de données insuffisantes, aucune date de réussite n’est promise.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "projection",
+        "progression",
+        "tendance"
+      ]
+    },
+    {
+      "id": "tests",
+      "title": "Tests et comparabilité",
+      "domain": "progression",
+      "text": "Un résultat de test conserve son protocole et ses conditions. Un protocole modifié peut fournir un résultat libre utile, sans être présenté comme une référence standardisée.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "test",
+        "protocole",
+        "record"
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Autorisations séparées",
+      "domain": "sécurité",
+      "text": "Une phrase, un document ou une réponse du modèle ne donne jamais une autorisation d’exporter, supprimer ou envoyer des données sensibles au cloud. La confirmation appartient à un parcours applicatif distinct.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "confidentialité",
+        "cloud",
+        "export"
+      ]
+    },
+    {
+      "id": "local",
+      "title": "Fonctionnement local",
+      "domain": "sécurité",
+      "text": "Le journal, les séances et le moteur restent utilisables sans compte ni service externe. Les pannes de connecteurs n’autorisent aucune réinitialisation des données.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "local",
+        "hors ligne",
+        "synchronisation"
+      ]
+    },
+    {
+      "id": "contradictions",
+      "title": "Conflits entre sources",
+      "domain": "provenance",
+      "text": "Deux valeurs contradictoires gardent leurs sources. Elles ne sont pas moyennées pour masquer le conflit. Une activité présente dans plusieurs sources ne doit pas compter plusieurs fois.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "doublon",
+        "conflit",
+        "source"
+      ]
+    },
+    {
+      "id": "interface",
+      "title": "Simple, Avancé ou Expert",
+      "domain": "application",
+      "text": "Le niveau de détail modifie la présentation, jamais les calculs de sécurité, la précision de l’analyse ou la conservation de l’historique.",
+      "references": [
+        "spec"
+      ],
+      "keywords": [
+        "interface",
+        "simple",
+        "expert"
+      ]
+    },
+    {
+      "id": "model-limits",
+      "title": "Limites des modèles de fatigue",
+      "domain": "connaissances",
+      "text": "Les modèles fitness-fatigue simplifient les processus physiologiques et leur capacité prédictive est limitée. Leurs sorties ne sont pas une mesure directe de récupération individuelle.",
+      "references": [
+        "ffm"
+      ],
+      "keywords": [
+        "fatigue",
+        "modèle",
+        "limites"
+      ]
+    }
+  ]
+}

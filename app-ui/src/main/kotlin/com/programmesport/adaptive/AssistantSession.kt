@@ -10,7 +10,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
 internal data class AssistantReply(val interpretation: AssistantInterpretation, val evidence: List<Entry>,
-    val analysis: CoachTrajectory?, val receipt: String)
+    val analysis: CoachTrajectory?, val receipt: String, val knowledge: List<KnowledgeHit>)
 
 /** All side effects stay in trusted application code. Model prose is never an execution receipt. */
 internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack: Pack,
@@ -39,6 +39,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     // New pain/activities must be confirmed before they can influence a prescription.
     val analysis = if(interpretation.analyses.isNotEmpty() && interpretation.proposal.intents.isEmpty())
         withContext(Dispatchers.Default) { Coach.build(pack,state.input(pack),state.tests,now) } else null
+    val knowledge = interpretation.knowledgeQueries.flatMap { KnowledgePacks.search(KnowledgePacks.embedded(),it) }.distinctBy {it.document.id}.take(8)
     val receipt = buildString {
         append("${interpretation.proposal.intents.size} modification(s) proposée(s), sans enregistrement automatique. ")
         if(interpretation.navigation.isNotEmpty()) append("${interpretation.navigation.size} destination(s) trouvée(s). ")
@@ -47,7 +48,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     }
     val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,receipt,interpretation.model,evidence.map {it.id})
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
-    return AssistantReply(interpretation,evidence,analysis,receipt)
+    return AssistantReply(interpretation,evidence,analysis,receipt,knowledge)
 }
 
 internal fun memoryLabel(entry: Entry): String = runCatching {

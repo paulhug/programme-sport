@@ -96,4 +96,20 @@ class AssistantProgramIntegrationTest {
             assertEquals(7.0,values.getValue("b").rpe!!,0.0)
         } finally {db.close()}
     }
+    @Test fun `stale composer cannot overwrite a changed goal or partially create its program`(): Unit = runBlocking {
+        val db=database();val repo=Repository(db,clock)
+        try {
+            val goal=Goal("g","Grip",null,"custom_progress",null,"",1.0,null,GoalStatus.ACTIVE,now,now)
+            repo.put("goal",goal.id,Codec.json.encodeToString(goal))
+            repo.put("goal",goal.id,Codec.json.encodeToString(goal.copy(name="Grip corrigé",modified=now+1)))
+            val program=GoalProgram("p","Programme",created=now,modified=now)
+            var rejected=false
+            try {repo.saveGoalProgram(program,listOf(goal.copy(programId="p")),mapOf("g" to goal))}
+            catch(_:IllegalArgumentException) {rejected=true}
+            assertTrue(rejected)
+            val snapshot=Snapshot(repo.visible.first(),true)
+            assertTrue(snapshot.goalPrograms.isEmpty())
+            assertEquals("Grip corrigé",snapshot.goals.single().name)
+        } finally {db.close()}
+    }
 }
