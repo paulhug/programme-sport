@@ -93,6 +93,23 @@ data class HealthCheckpointRow(
     val encrypted: String?,
 )
 
+/** Rebuildable metadata, never an independent source of user facts. No SQLite JSON extension required. */
+@Entity(tableName="journal_metadata",indices=[Index(value=["conversation"])])
+data class JournalMetadata(@PrimaryKey val event:String,val conversation:String?=null,
+    val excerpt:String?=null,val routeName:String?=null,val distanceM:Double?=null,val computedAt:Long?=null) {
+    companion object {
+        fun from(event:String,kind:String,payload:String):JournalMetadata? = when(kind) {
+            "route" -> Codec.json.decodeFromString<RunningRoute>(payload).let {
+                JournalMetadata(event,routeName=it.name,distanceM=it.distanceM,computedAt=it.computedAt)
+            }
+            "assistant_turn" -> Codec.json.decodeFromString<AssistantTurn>(payload).let {
+                JournalMetadata(event,conversation=it.conversation,excerpt=it.userText.take(120))
+            }
+            else -> null
+        }
+    }
+}
+
 data class ConversationSummary(val id:String,val updatedAt:Long,val turnCount:Int,val excerpt:String)
 
 data class RouteSummary(val id:String,val name:String,val distanceM:Double,val computedAt:Long)
@@ -105,13 +122,13 @@ interface EventDao {
     @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='raw_activity'")
     fun observeRawCount(): Flow<Int>
 
-    @Query("SELECT j.entity AS id, json_extract(j.payload, '$.name') AS name, json_extract(j.payload, '$.distanceM') AS distanceM, json_extract(j.payload, '$.computedAt') AS computedAt FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='route' ORDER BY j.at DESC,j.entity LIMIT :limit OFFSET :offset")
+    @Query("SELECT j.entity AS id, m.routeName AS name, m.distanceM AS distanceM, m.computedAt AS computedAt FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='route' ORDER BY j.at DESC,j.entity LIMIT :limit OFFSET :offset")
     fun observeRouteSummaries(limit:Int,offset:Int): Flow<List<RouteSummary>>
 
-    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND json_extract(j.payload, '$.conversation')=:conversation ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND m.conversation=:conversation ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
     suspend fun conversationPage(conversation: String, limit: Int, offset: Int): List<EventRow>
 
-    @Query("SELECT json_extract(j.payload, '$.conversation') AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, SUBSTR(MIN(json_extract(j.payload, '$.userText')),1,120) AS excerpt FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' GROUP BY json_extract(j.payload, '$.conversation') ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
+    @Query("SELECT m.conversation AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, MIN(m.excerpt) AS excerpt FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' GROUP BY m.conversation ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
     suspend fun conversationSummaries(limit:Int,offset:Int): List<ConversationSummary>
 
     @Query("SELECT j.* FROM journal_search s JOIN journal j ON j.rowid=s.rowid JOIN heads h ON h.event=j.id WHERE journal_search MATCH :query AND j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
@@ -171,6 +188,10 @@ interface EventDao {
     )
     suspend fun page(limit: Int, offset: Int): List<EventRow>
 
+    @Insert suspend fun metadata(row:JournalMetadata)
+
+    @Query("DELETE FROM journal_metadata") suspend fun clearMetadata()
+
     @Insert suspend fun insert(row: EventRow)
 
     @Upsert suspend fun head(row: Head)
@@ -181,14 +202,27 @@ interface EventDao {
 }
 
 @Database(
-    entities = [EventRow::class, Head::class, HealthCheckpointRow::class, JournalSearch::class],
-    version = 17,
+    entities = [EventRow::class, Head::class, HealthCheckpointRow::class, JournalSearch::class, JournalMetadata::class],
+    version = 18,
     exportSchema = true,
 )
 abstract class LocalDatabase : RoomDatabase() {
     abstract fun events(): EventDao
 
     companion object {
+        val MIGRATION_17_18 = object:Migration(17,18) {
+            override fun migrate(db:SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `journal_metadata` (`event` TEXT NOT NULL, `conversation` TEXT, `excerpt` TEXT, `routeName` TEXT, `distanceM` REAL, `computedAt` INTEGER, PRIMARY KEY(`event`))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_journal_metadata_conversation` ON `journal_metadata` (`conversation`)")
+                db.query("SELECT j.id,j.kind,j.payload FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN ('route','assistant_turn')").use {cursor ->
+                    while(cursor.moveToNext()) {
+                        val row=requireNotNull(JournalMetadata.from(cursor.getString(0),cursor.getString(1),cursor.getString(2)))
+                        db.execSQL("INSERT INTO journal_metadata(event,conversation,excerpt,routeName,distanceM,computedAt) VALUES(?,?,?,?,?,?)",
+                            arrayOf(row.event,row.conversation,row.excerpt,row.routeName,row.distanceM,row.computedAt))
+                    }
+                }
+            }
+        }
         val MIGRATION_16_17 = object : Migration(16, 17) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS `journal_search` USING FTS4(`payload` TEXT NOT NULL, tokenize=unicode61, content=`journal`)")
@@ -313,6 +347,7 @@ abstract class LocalDatabase : RoomDatabase() {
                     MIGRATION_14_15,
                     MIGRATION_15_16,
                     MIGRATION_16_17,
+                    MIGRATION_17_18,
                 )
                 .build()
     }
@@ -382,6 +417,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             "Données invalides : vérifier la saisie"
         }
         dao.insert(EventRow.from(e))
+                if(!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let {dao.metadata(it)}
         dao.head(Head("$kind:$entity", e.id))
         return e
     }
@@ -1123,11 +1159,13 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
         }
         db.withTransaction {
+            dao.clearMetadata()
             dao.clearHeads()
             dao.clearEvents()
             invalidateHealthCheckpoint()
             ordered.forEach { e ->
                 dao.insert(EventRow.from(e))
+                if(!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let {dao.metadata(it)}
                 dao.head(Head("${e.kind}:${e.entity}", e.id))
             }
         }
@@ -1135,6 +1173,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     suspend fun reset() = mutex.withLock {
         db.withTransaction {
+            dao.clearMetadata()
             dao.clearHeads()
             dao.clearEvents()
             invalidateHealthCheckpoint()

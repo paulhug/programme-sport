@@ -13,7 +13,7 @@ object Codec {
 
 object Versions {
     const val ENGINE = "0.29.0"
-    const val DB = 17
+    const val DB = 18
     const val PARAMS = "cdc-1.9.1-1"
 }
 

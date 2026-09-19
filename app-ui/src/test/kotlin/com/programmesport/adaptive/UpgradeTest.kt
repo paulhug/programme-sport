@@ -44,6 +44,8 @@ class UpgradeTest {
     @Test fun versionFifteenKeepsRunningJournalOnUpgrade() = upgrade(15)
     @Test fun versionSixteenKeepsJournalAndBuildsSearchIndex() = upgrade(16)
 
+    @Test fun versionSeventeenKeepsConversationAndBuildsPortableMetadata() = upgrade(17)
+
     private fun upgrade(oldVersion: Int) = runBlocking {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val name = "published-upgrade.db"
@@ -176,6 +178,13 @@ class UpgradeTest {
             old.execSQL(
                 "INSERT INTO health_sync(slot,revision,encrypted) VALUES(1,'previous-revision','opaque-encrypted-checkpoint')"
             )
+        if(oldVersion>=17) {
+            val turn=AssistantTurn("old-turn","old-thread",1000,"Question conservée","Reçu conservé","fixture")
+            old.execSQL("INSERT INTO journal(id,entity,kind,at,recorded,zone,payload,deleted,source,schema) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                arrayOf<Any>("turn-event",turn.id,"assistant_turn",1000,1000,"UTC",Codec.json.encodeToString(AssistantTurn.serializer(),turn),0,"manual",oldVersion))
+            old.execSQL("INSERT INTO heads(`key`,event) VALUES('assistant_turn:old-turn','turn-event')")
+            old.execSQL("INSERT INTO journal_search(journal_search) VALUES('rebuild')")
+        }
         old.version = oldVersion
         old.close()
         val db =
@@ -195,6 +204,7 @@ class UpgradeTest {
                     LocalDatabase.MIGRATION_14_15,
                     LocalDatabase.MIGRATION_15_16,
                     LocalDatabase.MIGRATION_16_17,
+                    LocalDatabase.MIGRATION_17_18,
                 )
                 .build()
         try {
@@ -234,7 +244,13 @@ class UpgradeTest {
             assertEquals(90, restored.timer!!.seconds)
             if (oldVersion == 3) assertNull(restored.workTimer)
             else assertEquals(123, restored.workTimer!!.frozen)
-            assertEquals(17, db.openHelper.readableDatabase.version)
+            assertEquals(18, db.openHelper.readableDatabase.version)
+            if(oldVersion>=17) {
+                val repo=Repository(db)
+                assertEquals("Question conservée",repo.conversation("old-thread").single().userText)
+                assertEquals(1,repo.conversations().single().turnCount)
+                assertEquals("old-turn",repo.retrieveMemory(MemoryQuery("conservée",kinds=setOf("assistant_turn"))).single().entity)
+            }
             assertTrue(restored.plan.steps.all { it.suggestion == null })
             assertTrue(restored.plan.steps.all { it.adjustment == null })
             if (oldVersion >= 7) assertEquals("EDIT_RESULT", restored.corrections.single().kind)

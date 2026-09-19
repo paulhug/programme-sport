@@ -28,6 +28,8 @@ Passerelle cloud reliée au registre durable : réservation atomique avant autor
 
 Benchmark applicatif v2 (run `35420130286`, source `9faa925f25970c894803d38100071aa9e6a89ecc`) : 17/17 JSON valides, mais références ambiguës et omission de recherche persistent ; un refus médical est combiné à tort à signalement/analyse. Réponses brutes archivées. Nouvelle garde : refus prioritaire sans mutation/prescription ; récupération en lecture seule d’une clause explicite de recherche omise. Exemples du prompt renforcés, pas de validation de qualité revendiquée. Temps CPU de cette exécution ~50–65 s/cas, RSS ~6,5 Go : aucune extrapolation au téléphone.
 
+Gate 38 a révélé six échecs Android 14 dus à l’absence de `json_extract` dans SQLite. Correction : schéma 18 avec projection de métadonnées reconstruite depuis les faits canoniques (parcours/conversations), alimentée dans les mêmes transactions et reconstruite à la restauration ; aucune dépendance à JSON1. Le journal est conservé octet pour octet. Tests pagination étendus API 34/36 et migration 17→18 avec reprise/recherche du fil. Schéma Room 18 à récupérer de l’artefact du prochain gate.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

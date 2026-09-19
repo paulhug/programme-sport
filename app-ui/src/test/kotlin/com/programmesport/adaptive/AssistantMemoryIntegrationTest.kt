@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk=[36], application=TestSportApplication::class)
+@Config(sdk=[34,36], application=TestSportApplication::class)
 class AssistantMemoryIntegrationTest {
     @Test fun `conversation pages retain old turns and resume only the chosen thread`() = runBlocking {
         val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
@@ -40,6 +40,12 @@ class AssistantMemoryIntegrationTest {
             assertEquals(13,threads.map {it.id}.distinct().size)
             assertEquals(27,threads.single {it.id=="old-thread"}.turnCount)
             assertEquals("thread-11",threads.first().id)
+            val backup=repo.backup()
+            repo.reset()
+            assertTrue(repo.conversations().isEmpty())
+            repo.restore(backup)
+            assertEquals(27,repo.conversations(0,100).single {it.id=="old-thread"}.turnCount)
+            assertEquals("Question 0",repo.conversation("old-thread",12,24).first().userText)
         } finally {db.close()}
     }
 
