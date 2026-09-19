@@ -228,7 +228,13 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         val parent=state.goalPrograms.find {it.id==g.programId}
                         val resolved=parent?.let {GoalPrograms.resolve(it,g)}
                         val effectivePriority=resolved?.priority ?: g.priority
-                        Text("${goalLabel(g.status)} · priorité ${ProgrammingPriority.from(effectivePriority).label}")
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${goalLabel(g.status)} · priorité")
+                            Text(
+                                ProgrammingPriority.from(effectivePriority).label,
+                                color = Tokens.priorityColor(ProgrammingPriority.from(effectivePriority)),
+                            )
+                        }
                         if(resolved?.priorityInherited==true) Empty("Priorité héritée du programme « ${parent?.title} ». Un choix ici devient une exception individuelle.")
                         if(parent!=null && parent.status!=GoalProgramStatus.ACTIVE) Empty("Programme « ${parent.title} » inactif : cet objectif ne pilote pas les séances proposées.")
                         Text(g.target?.let { "Cible ${number(it)} ${g.unit}" } ?: "Amélioration générale, sans cible chiffrée")

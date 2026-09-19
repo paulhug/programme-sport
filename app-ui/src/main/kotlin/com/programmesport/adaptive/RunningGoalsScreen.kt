@@ -1,9 +1,13 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.util.UUID
 import kotlinx.serialization.encodeToString
@@ -63,7 +67,14 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
             if (goals.isEmpty()) Empty("Aucun objectif pour cette épreuve.")
             goals.forEach { goal ->
                 Text(goal.name, style = MaterialTheme.typography.titleMedium)
-                Text("${goalLabel(goal.status)} · priorité ${ProgrammingPriority.from(goal.priority).label}")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${goalLabel(goal.status)} · priorité")
+                    Text(
+                        ProgrammingPriority.from(goal.priority).label,
+                        color = Tokens.priorityColor(ProgrammingPriority.from(goal.priority)),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 goal.deadline?.let { Empty("Échéance choisie : ${GoalDates.display(it)}") }
                 RunningGoalFacts(goal, vm.pack, state.tests)
                 Secondary("Modifier : ${goal.name}") { editing = goal.id }

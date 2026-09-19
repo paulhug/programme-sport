@@ -382,7 +382,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     i,
                     title ->
                     NavigationBarItem(
-                        selected = tab == i,
+                        selected = tab == i && !coachOpen,
                         onClick = {
                             if (i == 3 && tab != 3) {
                                 routeOriginTab = tab.takeIf { it != 3 } ?: 0
@@ -406,6 +406,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         label = { Text(title, maxLines = 1) },
                     )
                 }
+                NavigationBarItem(
+                    selected = coachOpen,
+                    onClick = { selectFeature("coach") },
+                    icon = { Text("◈", fontSize = 23.sp) },
+                    label = { Text("Objectifs", maxLines = 1) },
+                    modifier = Modifier.testTag("nav-objectifs"),
+                )
             }
         },
     ) { padding ->

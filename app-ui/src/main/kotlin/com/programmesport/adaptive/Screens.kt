@@ -40,10 +40,14 @@ fun OverviewProgressScreen(
                 .sortedByDescending { it.modified }
                 .forEach { g ->
                     Text(g.name, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "${goalLabel(g.status)} · priorité ${ProgrammingPriority.from(g.priority).label}" +
-                            (g.target?.takeIf { RunningGoals.protocol(pack, g) == null }?.let { " · cible ${number(it)} ${g.unit}" } ?: "")
-                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                        Text("${goalLabel(g.status)} · priorité")
+                        Text(
+                            ProgrammingPriority.from(g.priority).label,
+                            color = Tokens.priorityColor(ProgrammingPriority.from(g.priority)),
+                        )
+                        g.target?.takeIf { RunningGoals.protocol(pack, g) == null }?.let { Text("· cible ${number(it)} ${g.unit}") }
+                    }
                     g.baseline?.let {
                         Empty(
                             "Référence initiale : ${number(it)} ${g.unit}" +

@@ -113,9 +113,24 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
                     Checkbox(goal.id in selected,{checked -> selected=if(checked) selected+goal.id else selected-goal.id})
                     Column(Modifier.weight(1f)) {
                         Text(goal.name,style=MaterialTheme.typography.titleSmall)
-                        Empty("${goalLabel(goal.status)} · ${ProgrammingPriority.from(resolved.priority).label}"+
-                            (resolved.deadline?.let {" · ${GoalDates.display(it)}"} ?: "")+
-                            (if(resolved.priorityInherited || resolved.deadlineInherited) " · héritage actif" else " · exception"))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                            Text(
+                                goalLabel(goal.status),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                "· ${ProgrammingPriority.from(resolved.priority).label}",
+                                color = Tokens.priorityColor(ProgrammingPriority.from(resolved.priority)),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text(
+                                (resolved.deadline?.let {"· ${GoalDates.display(it)}"} ?: "")+
+                                    (if(resolved.priorityInherited || resolved.deadlineInherited) " · héritage actif" else " · exception"),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
                     TextButton({ goalRoadmapId = goal.id }) { Text("Feuille de route") }
                 }
