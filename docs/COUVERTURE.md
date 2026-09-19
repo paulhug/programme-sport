@@ -1,6 +1,23 @@
-> État au 18 septembre 2026 : maintenance interne 0.29.1 validée, sans extension de la couverture fonctionnelle 0.29 ci-dessous. Remédiation d’outillage et libellé de tri terminés ; prochain lot normatif/périodisation ouvert. Voir `BILAN.md` et `../HANDOFF.md`.
+# Couverture cumulative — cycle méga-bêta en développement
 
-# Couverture cumulative — bêta 0.29.0
+État du 19 septembre 2026 : la dernière livraison reste **0.31.0/code41**. Les sections historiques ci-dessous sont datées implicitement par leur version ; elles ne constituent pas une preuve pour le candidat courant. Les limites actuelles figurent dans `../KNOWN_ISSUES.md` et le SHA de reprise dans `../HANDOFF.md`.
+
+## Extension actuelle, sans déclaration de livraison
+
+| Domaine | Extension du cycle | Preuve / limite actuelle |
+| --- | --- | --- |
+| Programme multi-objectifs | Composition libre, rattachement, ordre, exceptions, brouillon, validation fixe ; création conversationnelle et pause de programme | Parcours natifs API 34/36 et tests transactionnels ; nouveaux outils conversationnels en gate |
+| Orchestrateur local | Contrat JSON typé, contexte court, neuf compétences, navigation canonique, propositions confirmées | Quatre modèles comparés sur CPU ; sorties réelles rejouées ; essai téléphone ouvert |
+| Mémoire | FTS4 du journal chiffré, métadonnées portables, dates/distances, anciens fils et pages de faits | Migration Room 18 et tests API 34/36 ; aucune rétention arbitraire ; recherche lexicale |
+| Sécurité | Validation système indépendante pour actions sensibles ; pas d’outil réseau générique pour le LLM | Tests des permis, rejouabilité et expiration ; biométrie/Keystore physiques ouverts |
+| Cloud facultatif | Réservations/plafond chiffrés durables, refus par défaut, consentement Santé séparé | Transport et activation utilisateur non livrés ; aucun coût engagé |
+| UI | Niveaux de détail indépendants du moteur, accès Assistant, palette contrastée, formulaires et historique lisibles | Captures du compositeur relues ; tests UI ; polices/accessibilité téléphone ouvertes |
+| Connaissances | 35 fiches versionnées avec sources, dates, licences, limites ; magasin signé/rollback | Bibliothèque embarquée ; canal distant et éditeur non configurés |
+| Intégrations | Health Connect réel conservé ; import TCX, rapprochement idempotent et conflits explicites | Samsung direct/OAuth Strava externes non activés ; aucun connecteur fictif |
+| Gros historiques | Projections ciblées, parcours et conversations paginés, recherche ancienne | Calcul sportif encore en mémoire ; performance matérielle non mesurée |
+| Livraison | Aucun changement d’identité ni de certificat ; commits réguliers | Pas de nouvelle bêta avant gate exact et APK signé vérifié |
+
+Aucun pourcentage de conformité n’est déduit du nombre de commits ou de tests. Les exigences V1 ouvertes ci-dessous ne sont pas annulées par ces extensions.
 
 Référence de travail : cahier des charges **1.9.1**, lu intégralement avant le prompt de lancement, puis prompt lu intégralement. Cet inventaire ne remplace pas la matrice exhaustive des paragraphes de la V1. La hiérarchie du cahier des charges demeure applicable : les formulations anciennes supplantées ne sont pas réintroduites.
 

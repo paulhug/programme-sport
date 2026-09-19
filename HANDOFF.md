@@ -50,6 +50,8 @@ Composition conversationnelle : un outil typé peut proposer un programme avec p
 
 Les recherches de mémoire possèdent désormais leurs pages indépendantes de vingt faits, avec accès aux résultats plus anciens/récents et filtres visibles ; aucune limite d’ancienneté ni chargement de toute l’archive. Parcours Compose API 34/36 ajouté.
 
+Gate suivant (`35422394096`, déclencheur `4df83638ea94508faff660afaa8a4ea15b02e08d`) : 351/352 tests Android réussis ; le parcours Coach cherchait le raccourci avant la recomposition d’accueil. Attente explicite de sa présence ajoutée, contrôle d’ouverture et assertions métier conservés. La pause de programme et le rollback des déclarations ambiguës ont passé les tests de ce run. Rejouer le gate complet sur le dernier SHA, audit OSV non exécuté après cet échec.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.

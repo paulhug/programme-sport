@@ -56,6 +56,7 @@ class CoachJourneyTest {
         settled {vm.state.value.goals.size==1}
         // The same preview label exists on Home. Assert Coach navigation itself before its async report.
         // Invoke the accessibility click to avoid a coordinate race as the Home report finishes layout.
+        compose.waitUntil(15000) {compose.onAllNodesWithTag("shortcut-coach").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("shortcut-coach").performScrollTo()
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
         compose.waitUntil(10000) {compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()}
