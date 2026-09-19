@@ -2,7 +2,7 @@
 
 ## Cycle long en cours — isolation du crash Assistant, fil de discussion, allure chiffrée
 
-**Branche de travail de ce cycle : `claude/programme-sport-handoff-jjr9go`** (fusion de `main` et de `cycle/mega-beta-90`, qui avaient divergé — voir « Fusion des deux lignes de développement » plus bas). Ni `main` ni `cycle/mega-beta-90` n'ont encore reçu ce travail ; GitHub reste la source de vérité et cette branche doit être fusionnée avant qu'une nouvelle Release ne soit taguée.
+**Branche de travail de ce cycle : `claude/programme-sport-handoff-jjr9go`.** `main` n'avait reçu que des commits documentaires après la 0.32 tandis que `cycle/mega-beta-90` portait les vrais correctifs du premier retour physique (singleton moteur, feuille de route adaptative, Sync Hub) sans que les deux lignes ne soient fusionnées entre elles ; cette branche fusionne les deux avant de poursuivre. Ni `main` ni `cycle/mega-beta-90` n'ont encore reçu ce travail ; GitHub reste la source de vérité et cette branche doit être fusionnée avant qu'une nouvelle Release ne soit taguée.
 
 Répond au second retour physique consigné plus bas (`cycle/mega-beta-90`, commit `1af7144`) : crash « bonjour » persistant avant 12 Go, crash juste après une réponse complexe à 12 Go, ergonomie « 1 message/1 réponse » rejetée, plan d'entraînement non visualisable.
 

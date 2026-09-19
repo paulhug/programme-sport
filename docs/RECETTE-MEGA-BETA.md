@@ -28,6 +28,14 @@ Ces constats constituent le point d'entrée prioritaire pour la suite du dévelo
 
 ---
 
+## Cycle suivant (branche `claude/programme-sport-handoff-jjr9go`) — à recetter en priorité
+
+Réponses de code aux quatre points ci-dessus, vérifiées par le gate CI (JVM/Robolectric) mais jamais sur appareil réel — c'est l'objet de cette prochaine recette :
+
+1. **Isolation du crash** : ouvrir l'Assistant, télécharger/importer le modèle, envoyer « bonjour » puis une requête complexe multi-intentions (douleur + activité + objectif). Vérifier que l'application ne se ferme jamais, même si l'Assistant échoue et repasse en repli déterministe (message d'erreur visible avec bouton « Réessayer », pas de perte du texte saisi). Noter la RAM/température observées : elles ne sont plus prétendues résolues par ce cycle, seule l'absence de fermeture de l'application l'est.
+2. **Fil de discussion** : envoyer 5, puis 10, puis 20 messages dans une même conversation ; vérifier le défilement, la génération annulable (bouton Arrêter), la fermeture/réouverture de l'application avec reprise de la conversation, le renommage, l'archivage et la suppression d'une conversation depuis « Fils ».
+3. **Allure de course** : créer un objectif de course chronométré (ex. semi-marathon 1 h 50) et vérifier que la feuille de route affiche une allure cible chiffrée (m:ss/km), jamais une mention vague.
+
 ## Parcours intégrés à essayer sur téléphone (hors anomalies constatées ci-dessus)
 
 1. **Programme complet** : créer un programme avec plusieurs objectifs libres, une performance d’exercice et un objectif existant ; réordonner, conserver une exception, quitter/revenir au brouillon, puis valider depuis le bouton fixe. Modifier une priorité individuelle héritée. Mettre le programme en pause puis le réactiver : les enfants restent conservés et leur participation au Coach suit le programme.
