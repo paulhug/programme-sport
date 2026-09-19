@@ -24,6 +24,8 @@ Gate 34 (`35419227494`, source `27f84edf1f7f20b099fa068ed296066243845413`) réus
 
 Conversations : sélecteur des anciens fils et pages de douze échanges, sans plafond de conservation ; reprendre un fil rétablit uniquement son contexte. Test d’intégration de pagination/isolement ajouté. Présentation : résumé des spécialistes selon le niveau choisi (Santé toujours intégrale), options cloud repliées, barre supérieure adaptable. Quinze paires de couleurs opaques du thème contrôlées dans `docs/evidence/ui-contrast.json` ; ce contrôle ne couvre pas les transparences ni les essais de grandes polices sur téléphone. Gate 38 sur `ac0b65560b6d46f35ff7ae76655837cc1f2e33dc` couvre les correctifs de compilation précédents, exécution encore en cours lors de cette mise à jour.
 
+Passerelle cloud reliée au registre durable : réservation atomique avant autorisation de transport, défaut/corruption refusés, redémarrage toujours cloud désactivé, consentement Santé explicite distinct de la preuve système. Aucun transport payant ajouté. Recherche documentaire du journal : mois français, dates ISO, hier/avant-hier et mesures de poids/VFC normalisés avant la limite de mots ; requêtes SQL toujours paramétrées. Tests ajoutés, prochain gate requis.
+
 ## État recommandé
 
 **Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Reprendre ce tag ; `main` intègre le cycle et la documentation de livraison sans réécriture d’historique.

@@ -69,6 +69,22 @@ class AssistantOrchestratorTest {
         assertEquals(1,result.questions.size)
         assertEquals(1,result.proposal.issues.size)
     }
+    @Test fun `memory recognizes calendar month exact date and measured kinds without retention cutoff`() {
+        val month=MemoryQuery.fromNaturalText("Retrouve mes mesures de poids en février 2018",ZoneOffset.UTC)
+        assertEquals("weight",month.text)
+        assertEquals(setOf("observation"),month.kinds)
+        assertEquals(Instant.parse("2018-02-01T00:00:00Z").toEpochMilli(),month.from)
+        assertEquals(Instant.parse("2018-03-01T00:00:00Z").toEpochMilli()-1,month.until)
+        val exact=MemoryQuery.fromNaturalText("mes courses du 2018-02-04",ZoneOffset.UTC)
+        assertEquals("run",exact.text)
+        assertEquals(setOf("activity"),exact.kinds)
+        assertEquals(Instant.parse("2018-02-04T00:00:00Z").toEpochMilli(),exact.from)
+        assertEquals(86400000L,exact.until-exact.from+1)
+        val yesterday=MemoryQuery.fromNaturalText("douleurs avant hier",ZoneOffset.UTC,Instant.parse("2026-09-19T12:00:00Z").toEpochMilli())
+        assertEquals("",yesterday.text)
+        assertEquals(Instant.parse("2026-09-17T00:00:00Z").toEpochMilli(),yesterday.from)
+    }
+
     @Test fun `historical memory query preserves an old year and unknown dates remain unbounded`() {
         val q = MemoryQuery.fromNaturalText("Retrouve ma blessure de la cheville en 2018", ZoneOffset.UTC)
         assertEquals(setOf("pain"), q.kinds)

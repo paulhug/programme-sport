@@ -1,5 +1,10 @@
 # Changements
 
+### Cycle méga-bêta — garde cloud durable et recherche datée (non livré)
+- Le registre chiffré porte désormais les réservations de la passerelle ; redémarrage fermé et consentement Santé séparé.
+- Recherche du journal par mois/date/jour relatif et vocabulaire des mesures, sans limite d’ancienneté.
+
+
 ### Cycle méga-bêta — mémoire consultable et lisibilité (non livré)
 - Reprise des conversations précédentes et pagination des échanges conservés, sans suppression de l’historique.
 - Résumés spécialisés repliables selon le niveau de détail ; informations Santé conservées intégralement.

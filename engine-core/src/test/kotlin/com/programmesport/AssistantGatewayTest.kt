@@ -12,6 +12,34 @@ class AssistantGatewayTest {
     private fun request(op: AssistantOperation, cost: Long = 0) = GatewayRequest(op,
         AssistantGateway.digest("synthetic fixture".toByteArray()), DataSensitivity.HEALTH, endpoint, cost)
 
+    private class Store:CloudBudgetStore {
+        var state=CloudBudgetState()
+        override fun read()=state
+        override fun compareAndSet(expectedRevision:String,next:CloudBudgetState):Boolean {
+            if(state.revision!=expectedRevision) return false
+            state=next;return true
+        }
+    }
+    @Test fun `cloud requires durable budget and separate health consent across restarts`() {
+        assertThrows(IllegalArgumentException::class.java) {
+            AssistantGateway(clock).configureCloud(Long.MAX_VALUE,1,1000,setOf(endpoint))
+        }
+        val store=Store()
+        val gateway=AssistantGateway(clock,CloudBudgetLedger(store,clock))
+        gateway.configureCloud(Long.MAX_VALUE,1,1000,setOf(endpoint))
+        val first=request(AssistantOperation.CLOUD,700)
+        assertNull(gateway.approveReviewed(first,true))
+        val permit=gateway.approveReviewed(first,true,healthCloudConsent=true)!!
+        assertTrue(gateway.consume(first,permit))
+        assertEquals(1,store.state.reservations.size)
+        val restarted=AssistantGateway(clock,CloudBudgetLedger(store,clock))
+        assertEquals(GatewayDecision.CLOUD_DISABLED,restarted.inspect(first))
+        restarted.configureCloud(Long.MAX_VALUE,1,1000,setOf(endpoint))
+        assertEquals(GatewayDecision.BUDGET_EXCEEDED,restarted.inspect(first))
+        gateway.settle(permit,500)
+        assertEquals(GatewayDecision.REQUIRE_SYSTEM_AUTH,restarted.inspect(first.copy(maximumCostMicros=500)))
+    }
+
     @Test fun `prompt cannot grant export permission and a reviewed permit cannot be replayed`() {
         val gateway = AssistantGateway(clock)
         val request = request(AssistantOperation.EXPORT)
@@ -31,12 +59,12 @@ class AssistantGatewayTest {
     }
 
     @Test fun `cloud remains off even with system authentication and requests reserve concurrent budget`() {
-        val gateway = AssistantGateway(clock)
+        val gateway = AssistantGateway(clock,CloudBudgetLedger(Store(),clock))
         val first = request(AssistantOperation.CLOUD, 700)
-        assertNull(gateway.approveReviewed(first, true))
+        assertNull(gateway.approveReviewed(first, true, healthCloudConsent=true))
         gateway.configureCloud(clock.millis() + 100_000, 3, 1000, setOf(endpoint))
-        val p1 = gateway.approveReviewed(first, true)!!
-        val p2 = gateway.approveReviewed(first, true)!!
+        val p1 = gateway.approveReviewed(first, true, healthCloudConsent=true)!!
+        val p2 = gateway.approveReviewed(first, true, healthCloudConsent=true)!!
         assertTrue(gateway.consume(first, p1))
         assertFalse(gateway.consume(first, p2))
         gateway.settle(p1, 500)

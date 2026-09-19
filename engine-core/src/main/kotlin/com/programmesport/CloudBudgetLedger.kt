@@ -34,7 +34,7 @@ class CloudBudgetLedger(private val store: CloudBudgetStore, private val clock: 
         val id=UUID.randomUUID().toString()
         update { state ->
             val reserved=state.reservations.values.fold(0L) {a,r->Math.addExact(a,r.maximumMicros)}
-            require(maximumMicros<=state.ceilingMicros-state.spentMicros-reserved) {"Plafond cloud atteint."}
+            require(maximumMicros<=Math.subtractExact(Math.subtractExact(state.ceilingMicros,state.spentMicros),reserved)) {"Plafond cloud atteint."}
             require(state.reservations.size<1000) {"Des requêtes sans résultat confirmé doivent être vérifiées."}
             state.copy(reservations=state.reservations+(id to CloudReservation(state.period,maximumMicros)))
         }

@@ -107,7 +107,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         conversationPreferences.edit().putString("current",id).apply()
         assistantConversation.value=id
     }
-    private val assistantGateway = AssistantGateway()
+    private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
     val routeController = RouteController(viewModelScope, app.cacheDir)
     val pack = ContentPack.load()
     val repo = (app as SportApplication).repo

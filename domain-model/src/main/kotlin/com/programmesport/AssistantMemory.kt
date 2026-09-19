@@ -23,18 +23,42 @@ data class MemoryQuery(
             .filter { it.isNotBlank() }.distinct().take(20)
         fun match(text: String): String = tokens(text).joinToString(" AND ") { "\"$it\"" }
 
-        fun fromNaturalText(text: String, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): MemoryQuery {
-            val words = tokens(text)
-            val year = words.singleOrNull { it.matches(Regex("(?:19|20)\\d{2}")) }?.toInt()
-            val pain = words.any { it in setOf("douleur", "douleurs", "blessure", "blessures", "restriction") }
-            val ignored = setOf("je", "j", "ma", "mon", "mes", "le", "la", "les", "l", "de", "du", "des", "a", "au", "aux", "en", "et", "un", "une", "d", "est", "sont", "depuis", "pour", "sur", "dans", "avec", "moi", "mes", "retrouve", "montre", "historique", "derniers", "dernieres", "derniere", "derniere", "blessure", "blessures", "douleur", "douleurs", "restriction")
-            val query = words.filterNot { it in ignored || it == year?.toString() }.map {
-                when(it) { "course", "courses", "courir" -> "run"; "velo", "cyclisme" -> "bike"; "natation", "nager" -> "swim"; else -> it }
+        fun fromNaturalText(text: String, zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
+            now: Long = System.currentTimeMillis()): MemoryQuery {
+            require(text.length<=1000)
+            // Date extraction precedes the bounded FTS term selection: old dates are never
+            // lost because a user introduces their question with a long sentence.
+            val normalized=Normalizer.normalize(text.lowercase(Locale.ROOT),Normalizer.Form.NFD).replace(Regex("\\p{M}+"),"")
+            val allWords=normalized.split(Regex("[^a-z0-9]+" )).filter {it.isNotBlank()}.distinct()
+            val year=allWords.singleOrNull {it.matches(Regex("(?:19|20)\\d{2}"))}?.toInt()
+            val months=listOf("janvier","fevrier","mars","avril","mai","juin","juillet","aout","septembre","octobre","novembre","decembre")
+            val month=allWords.singleOrNull {it in months}?.let {months.indexOf(it)+1}
+            val iso=Regex("\\b(?:19|20)\\d{2}-\\d{2}-\\d{2}\\b").find(normalized)?.value
+            val exact=iso?.let {runCatching {java.time.LocalDate.parse(it)}.getOrNull()}
+            val today=java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+            val day=exact ?: when {
+                "hier" in allWords -> today.minusDays(if("avant" in allWords) 2 else 1)
+                "aujourd" in allWords && "hui" in allWords -> today
+                else -> null
+            }
+            val start=day ?: year?.let {java.time.LocalDate.of(it,month ?: 1,1)}
+            val end=when {day!=null -> day.plusDays(1);start!=null && month!=null -> start.plusMonths(1);start!=null -> start.plusYears(1);else -> null}
+            val pain=allWords.any {it in setOf("douleur","douleurs","blessure","blessures","restriction")}
+            val observation=allWords.any {it in setOf("poids","mesure","mesures","hrv","vfc")}
+            val activity=allWords.any {it in setOf("course","courses","courir","velo","cyclisme","natation","nager","activite","activites")}
+            val ignored=setOf("je","j","ma","mon","mes","le","la","les","l","de","du","des","a","au","aux","en","et","un","une","d","est","sont","depuis","pour","sur","dans","avec","moi","retrouve","retrouver","montre","montrez","affiche","afficher","historique","derniers","dernieres","dernier","derniere","blessure","blessures","douleur","douleurs","restriction","peux","tu","vous","pouvez","me","mesure","mesures","activite","activites")
+            val dateWords=buildSet {
+                year?.let {add(it.toString())}
+                if(month!=null && year!=null) add(months[month-1])
+                if(exact!=null) addAll(tokens(iso!!))
+                if(day!=null && exact==null) addAll(setOf("avant","hier","aujourd","hui"))
+            }
+            val query=allWords.filterNot {it in ignored || it in dateWords}.take(20).map {
+                when(it) {"course","courses","courir" -> "run";"velo","cyclisme" -> "bike";"natation","nager" -> "swim";"poids" -> "weight";"vfc" -> "hrv";else -> it}
             }.joinToString(" ")
-            return MemoryQuery(query,
-                kinds = if (pain) setOf("pain") else MemoryQuery().kinds,
-                from = year?.let { java.time.LocalDate.of(it,1,1).atStartOfDay(zone).toInstant().toEpochMilli() } ?: -62135596800000L,
-                until = year?.let { java.time.LocalDate.of(it+1,1,1).atStartOfDay(zone).toInstant().toEpochMilli()-1 } ?: 253402300799999L)
+            return MemoryQuery(query,kinds=when {pain -> setOf("pain");observation -> setOf("observation");activity -> setOf("activity");else -> MemoryQuery().kinds},
+                from=start?.atStartOfDay(zone)?.toInstant()?.toEpochMilli() ?: -62135596800000L,
+                until=if("depuis" in allWords) 253402300799999L else end?.atStartOfDay(zone)?.toInstant()?.toEpochMilli()?.minus(1) ?: 253402300799999L)
         }
     }
 }
