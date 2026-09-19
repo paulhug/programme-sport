@@ -1,8 +1,8 @@
-# Bilan — candidat Programme Sport 0.31.0
+# Bilan — bêta Programme Sport 0.31.0 publiée
 
 **0.31.0 / code 41** regroupe plus de dix lots depuis la bêta 0.30 : programmes d’objectifs, valeurs communes héritables, exceptions et modification groupée ; Assistant hors ligne multi-intentions avec confirmation ; activités prévues sans crédit ; données brutes, activité canonique, provenance par champ, déduplication et arbitrage des conflits sans moyenne. L’identité Preview et le certificat historique restent inchangés, sans migration destructive ni nouvelle dépendance structurante.
 
-Le gate GitHub Actions complet et la construction signée sont les conditions de publication. Le résultat exact, le nombre de tests et l’empreinte APK sont consignés dans `HANDOFF.md` et la Release après réussite ; aucun essai physique n’est inventé. Les essais Galaxy, Health Connect réel, Doze, SQLCipher/Keystore matériel et Play Protect restent ouverts.
+Le gate GitHub Actions complet et la construction signée ont réussi sur le commit `eac0c6a66e3a52cb638b9255065208be51e7eefd`. La Release `v0.31.0-beta` contient l’APK signé et son empreinte SHA-256 ; les preuves sont consignées dans `HANDOFF.md` et `docs/evidence/beta-0.31.json`. Aucun essai physique n’est inventé. Les essais Galaxy, Health Connect réel, Doze, SQLCipher/Keystore matériel et Play Protect restent ouverts.
 
 ---
 
