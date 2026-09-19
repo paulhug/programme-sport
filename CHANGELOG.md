@@ -20,6 +20,10 @@
 - **Centre de synchronisation (Sync Hub)** :
   - Accès direct 1-tap depuis la barre de navigation supérieure et les raccourcis d'accueil ;
   - Déclenchement transparent « Synchroniser maintenant » avec rapport par source (Health Connect, GPX/FIT, observations) et garantie locale stricte.
+- **Accès rapides et parcours UI validés** :
+  - Repositionnement de la Carte corporelle et des Tests guidés en 2e rangée pour garantir la visibilité 1-tap immédiate sans défilement sur mobile ;
+  - Validation à 100 % des 359 tests UI Robolectric / Compose (`DetailedBodyJourneyTest`, `FeatureDiscoveryJourneyTest`) ;
+  - Gate complet CI validé à 100 % (run 35453160115, 807 tests applicatifs, 0 erreur Lint, 0 finding) et APK signé Preview assemblé (run 35453952990, SHA-256 `919126b08e59b3654743d9b576224deb5c633950c9d3a6ded97baa593f8516a4`).
 
 ## 0.32.0 — méga-bêta publiée (~90 %)
 

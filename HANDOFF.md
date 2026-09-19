@@ -76,6 +76,10 @@ Gate complet `35424661998`, source exacte `19bac9f1f989e46eb0341402223de9b30a614
 
 Build signé `35424833059` sur la source exacte `19bac9f1f989e46eb0341402223de9b30a614fe0` : Lint Preview, signature avec le certificat historique Preview (SHA-256 `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`), applicationId `com.programmesport.adaptive.preview`, versionCode `42`, versionName `0.32.0`. APK produit : `Programme-Sport-0.32.0-essai2.apk`, 90 382 661 octets, SHA-256 `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Audit statique APK validé (153 entrées, aucun secret, en-têtes ZIP standard, intégrité CRC vérifiée). Secrets de signature masqués dans les logs (7 entrées masquées, 0 non masquée).
 
+**Cycle de stabilisation post-0.32 validé** sur `cycle/mega-beta-90` (source exacte `b5639981d82bd79de00137caaae84e68fa64601f`) :
+- Gate complet [35453160115](https://github.com/paulhug/programme-sport/actions/runs/35453160115) réussi à 100 % : 807 tests applicatifs (359 app-ui dont `DetailedBodyJourneyTest` et `FeatureDiscoveryJourneyTest` intégralement corrigés, 72 connectors, 3 content, 373 engine-core), assemblage Debug, Lint Debug (0 erreur, 8 avertissements), 26 tests d'outillage Python, audit de l'historique 0 finding.
+- Build signé [35453952990](https://github.com/paulhug/programme-sport/actions/runs/35453952990) réussi : Lint Preview, signature avec le certificat historique Preview (`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`), applicationId `com.programmesport.adaptive.preview`, versionCode `42`, versionName `0.32.0`. APK produit : `Programme-Sport-0.32.0-essai2.apk`, 90 579 269 octets, SHA-256 `919126b08e59b3654743d9b576224deb5c633950c9d3a6ded97baa593f8516a4`. Audit statique APK validé (22 contrôles stricts réussis, aucun secret, en-têtes ZIP standard, intégrité CRC vérifiée). Preuves archivées dans `docs/evidence/beta-0.32-post.json`.
+
 Benchmark CPU réel : quatre candidats comparés ; Gemma 4 E4B retenu pour la recette locale. Contrat étendu `35422846192` : 19 JSON valides, 18/19 intentions requises. Une recherche composée omise est récupérée en lecture seule ; la pause injectée depuis un document est bloquée par la garde applicative. Les trois corpus réels sont rejoués par les tests JVM. Poids épinglés de 3,66 Go, téléchargement/import et hash avant chargement, aucun outil réseau ni autorisation transmis au modèle. Preuves consignées dans `docs/evidence/beta-0.32.json`.
 
 ### Limites explicites
@@ -153,13 +157,15 @@ Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_
 
 ## Prochain point de reprise exact
 
-### Reprise après livraison de la méga-bêta 0.32
+### Reprise après livraison de la méga-bêta 0.32 et stabilisation post-0.32
 
-Source compilée et taguée : `19bac9f1f989e46eb0341402223de9b30a614fe0` (`v0.32.0-beta`). Les commits de documentation associés complètent le lot.
+Branche active : `cycle/mega-beta-90`. Source compilée et validée : `b5639981d82bd79de00137caaae84e68fa64601f`.
 
-[Gate complet](https://github.com/paulhug/programme-sport/actions/runs/35424661998) réussi : 807 tests applicatifs, tests Python, assemblage Debug, Lint Debug (0 erreur, 8 avertissements examinés), audits OSV runtime (127) et outillage résolu (134) sans avis. [Build signé](https://github.com/paulhug/programme-sport/actions/runs/35424833059) réussi : Lint Preview, signature historique, applicationId Preview, version 0.32.0/code42, intégrité ZIP et audit statique validés. L’archive téléchargée et le fichier publié ont la même empreinte SHA-256 (`e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`). Secrets de signature masqués dans les logs ; aucune valeur sensible publiée.
+[Gate complet 35453160115](https://github.com/paulhug/programme-sport/actions/runs/35453160115) réussi à 100 % : 807 tests applicatifs (359 app-ui, 72 connectors, 3 content, 373 engine-core), assemblage Debug, Lint Debug (0 erreur, 8 avertissements examinés), audit de l’historique sans signalement, 26 tests Python, OSV runtime (127) et outillage résolu (134) sans avis.
 
-Recette et essais physiques : suivre `docs/RECETTE-MEGA-BETA.md`. Les essais Galaxy, Health Connect réel sur appareil, Doze/arrêt forcé, SQLCipher/Keystore natif et Play Protect restent ouverts (`release_go=false`).
+[Build signé 35453952990](https://github.com/paulhug/programme-sport/actions/runs/35453952990) réussi : Lint Preview, signature historique, applicationId Preview, version 0.32.0/code42, intégrité ZIP et audit statique validés (22 contrôles OK). L’APK signé produit est `Programme-Sport-0.32.0-essai2.apk`, 90 579 269 octets, SHA-256 `919126b08e59b3654743d9b576224deb5c633950c9d3a6ded97baa593f8516a4`. Preuves archivées dans `docs/evidence/beta-0.32-post.json`.
+
+Recette et essais physiques : suivre `docs/RECETTE-MEGA-BETA.md`. Les essais Galaxy (Gemma 4 E4B local sans freeze/crash, test du timeout 25s, reçu .receipt, mémoire basse), Health Connect réel sur appareil, Doze/arrêt forcé, SQLCipher/Keystore natif et Play Protect restent ouverts (`release_go=false`).
 
 Prochaines étapes vers la version 1.0 :
 - essais réels Galaxy et Health Connect sur appareil physique selon `docs/RECETTE-MEGA-BETA.md` ;

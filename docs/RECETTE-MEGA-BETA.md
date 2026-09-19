@@ -1,6 +1,8 @@
 # Recette de la méga-bêta 0.32
 
-Bêta 0.32.0/code42 publiée : [Release v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Source validée : `19bac9f1f989e46eb0341402223de9b30a614fe0`. Gate complet : `35424661998` (807 tests, Lint 0/8, OSV 127+134 sans avis). Build signé : `35424833059`. APK SHA-256 : `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Preuves dans `docs/evidence/beta-0.32.json`. Les essais physiques sur téléphone restent à exécuter (`release_go=false`).
+Bêta 0.32.0/code42 publiée : [Release v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Source validée : `19bac9f1f989e46eb0341402223de9b30a614fe0`. Gate complet : `35424661998` (807 tests, Lint 0/8, OSV 127+134 sans avis). Build signé : `35424833059`. APK SHA-256 : `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Preuves dans `docs/evidence/beta-0.32.json`.
+
+**Cycle de stabilisation post-0.32 validé** : source `b5639981d82bd79de00137caaae84e68fa64601f` sur `cycle/mega-beta-90`. Gate complet [35453160115](https://github.com/paulhug/programme-sport/actions/runs/35453160115) réussi à 100 % (807 tests, Lint 0/8, audit historique 0 finding). Build signé [35453952990](https://github.com/paulhug/programme-sport/actions/runs/35453952990) réussi avec le certificat historique Preview : APK `Programme-Sport-0.32.0-essai2.apk` (90 579 269 octets, SHA-256 `919126b08e59b3654743d9b576224deb5c633950c9d3a6ded97baa593f8516a4`, 22 vérifications d'audit statique réussies). Preuves archivées dans `docs/evidence/beta-0.32-post.json`. Les essais physiques sur téléphone restent à exécuter (`release_go=false`).
 
 ## Parcours intégrés à essayer sur téléphone
 

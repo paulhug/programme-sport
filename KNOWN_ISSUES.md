@@ -37,5 +37,6 @@ Dernière bêta publiée : **0.32.0/code42**. Le cycle **`cycle/mega-beta-90`** 
 ## Limites sportives et physiques ouvertes
 
 - Les tests JVM et unitaires Kotlin/Python sont validés à 100%. La validation finale sur matériel réel (Galaxy, Health Connect Android 14, Doze mode) doit être rejouée après le build CI pour confirmer la résolution définitive des freezes constatés en 0.32.
+- Le cycle de stabilisation post-0.32 est entièrement validé par le gate complet CI (run 35453160115, 807 tests) et l'APK signé Preview est assemblé (run 35453952990, SHA-256 `919126b08e59b3654743d9b576224deb5c633950c9d3a6ded97baa593f8516a4`).
 
 Références : `HANDOFF.md`, `DECISIONS.md`, `CHANGELOG.md`, `docs/DIRECTIVE-MEGA-BETA-90.md`.
