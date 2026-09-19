@@ -1,4 +1,21 @@
-# Bilan — bêta Programme Sport 0.31.0 publiée
+# Bilan — méga-bêta Programme Sport 0.32.0 publiée
+
+**0.32.0 / code 42** concrétise le cycle long méga-bêta vers ~90 % du projet :
+- compositeur transactionnel multi-objectifs avec brouillon unifié, ordre persistant, rattachements, exceptions individuelles explicites, pause et réactivation sans altération des enfants ;
+- Assistant principal local LiteRT-LM orchestrateur, modèle Gemma 4 E4B interchangeable vérifié par SHA-256, 9 compétences canoniques partageant le journal chiffré, navigation par nom et propositions conversationnelles de programmes ;
+- revue fiable des demandes multi-intentions avec conservation des inconnus et dates, déclarations sanitaires manuelles indépendantes du modèle ;
+- mémoire FTS4 sans limite temporelle arbitraire, recherche par date et distance, pagination des faits anciens, métadonnées portables Android 14 et migrations Room jusqu'au schéma 18 ;
+- import TCX réel avec prévisualisation, idempotence, fusion canonique champ par champ et refus transactionnel des fusions ambiguës ;
+- bibliothèque documentaire hors ligne de 35 fiches sourcées, versionnées et licenciées, stockage signé et rollback sans altération du moteur ;
+- présentation Simple / Avancée / Experte sans divergence du moteur d'analyse, confirmation système indépendante pour export/restauration/effacement, registre de confidentialité cloud désactivé par défaut.
+
+Le gate complet `35424661998` et la construction signée `35424833059` ont validé le commit source `19bac9f1f989e46eb0341402223de9b30a614fe0` : 807 tests applicatifs, tests d'outillage Python, assemblage Debug, Lint Debug (0 erreur, 8 avertissements examinés), audits OSV runtime (127 coordonnées) et outillage résolu (134 coordonnées) sans avis. L'APK `Programme-Sport-0.32.0-essai2.apk` est signé avec le certificat historique Preview (SHA-256 `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`), son empreinte SHA-256 est `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`, l'audit statique complet a réussi et les secrets de signature sont masqués. La Release `v0.32.0-beta` est publiée avec ses assets vérifiés ; les preuves sont consignées dans `docs/evidence/beta-0.32.json`.
+
+Limites maintenues et essais ouverts : les essais physiques Galaxy, Health Connect réel sur appareil, Doze, Keystore matériel et Play Protect restent ouverts (`release_go=false`). Samsung direct requiert un accès partenaire SDK ; Strava OAuth et cloud IA payant restent non activés.
+
+---
+
+## Archive — bêta Programme Sport 0.31.0 publiée
 
 **0.31.0 / code 41** regroupe plus de dix lots depuis la bêta 0.30 : programmes d’objectifs, valeurs communes héritables, exceptions et modification groupée ; Assistant hors ligne multi-intentions avec confirmation ; activités prévues sans crédit ; données brutes, activité canonique, provenance par champ, déduplication et arbitrage des conflits sans moyenne. L’identité Preview et le certificat historique restent inchangés, sans migration destructive ni nouvelle dépendance structurante.
 

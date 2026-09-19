@@ -1,6 +1,6 @@
 # Changements
 
-## 0.32.0 — candidat du cycle long, livraison en validation
+## 0.32.0 — méga-bêta publiée (~90 %)
 
 - **Programmes composés** : nouveaux objectifs libres, performances et rattachements dans un même brouillon ; ordre, édition groupée, priorité/échéance communes, exceptions individuelles et validation fixe. La pause du programme suspend sa contribution à l’entraînement tout en conservant ses enfants ; la réactivation est réversible.
 - **Assistant principal local** : modèle Gemma 4 E4B interchangeable via LiteRT-LM, téléchargement reprenable/import privé vérifié, contexte court borné, neuf compétences partageant le journal, navigation par nom et propositions conversationnelles de programmes. Le mode structuré reste disponible sans poids téléchargés.
@@ -11,7 +11,7 @@
 - **Connaissances hors ligne** : 35 fiches originales par domaines, avec références, licences, versions, dates de revue et limites ; stockage de packs signés et rollback sans changement implicite des règles sportives.
 - **Lisibilité** : palette sémantique contrastée, accès Assistant, hiérarchie des formulaires, niveaux Simple/Avancé/Expert indépendants des calculs et accès progressif aux explications.
 - **Infrastructure de confidentialité cloud** : plafond et réservations chiffrés, atomiques et propres à l’appareil ; redémarrage fermé, consentement Santé séparé. Aucun fournisseur/transport payant activé.
-- **Livraison contrôlée** : SHA exact extrait par le gate, audits runtime et outillage résolu, tests moteur/connecteurs/Android/UI/migrations/gros historiques, Lint, audit du dépôt et de l’APK signé avec le certificat historique. Les preuves finales sont ajoutées après leur réussite.
+- **Livraison contrôlée** : SHA exact extrait par le gate (`19bac9f1f989e46eb0341402223de9b30a614fe0`), audits runtime (127) et outillage résolu (134), 807 tests applicatifs, Lint (0 erreur, 8 avertissements examinés), audit statique complet et APK signé avec le certificat historique. Version Android **0.32.0/code42** ; gate complet et build signé réussis ; [APK publié](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Preuves dans `docs/evidence/beta-0.32.json`.
 
 Limites : performances et authentification physiques Galaxy à recetter ; Samsung direct, OAuth Strava, cloud payant, canal documentaire distant et synchronisation multi-appareils non activés. Le benchmark CPU ne constitue pas une mesure téléphone ni une garantie de compréhension exhaustive. Aucun pourcentage de conformité n’est déduit du volume de code.
 

@@ -1,8 +1,8 @@
 # HANDOFF — reprise technique, 19 septembre 2026
 
-## Cycle long — candidat final, publication non encore effectuée
+## Méga-bêta 0.32.0 publiée — cycle long (~90 % du projet)
 
-Branche **`cycle/mega-beta-90`**. Candidat **0.32.0/code42**, moteur **0.32.0**, Room **18**, Knowledge Library **1.1.0**. La dernière bêta publiée reste 0.31 tant que les preuves de livraison ci-dessous ne sont pas complétées. Aucun tag intermédiaire à créer.
+Branche **`cycle/mega-beta-90`**. Version **0.32.0/code42**, moteur **0.32.0**, Room **18**, Knowledge Library **1.1.0**. Dernière bêta publiée : **0.32.0/code42**, tag **`v0.32.0-beta`**, source compilée **`19bac9f1f989e46eb0341402223de9b30a614fe0`**. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
 
 Le cycle intègre désormais :
 - compositeur transactionnel multi-objectifs avec brouillon, ordre, rattachements, exceptions et validation fixe ; pause/réactivation propagées à la vue d’entraînement sans altérer les enfants ;
@@ -13,15 +13,13 @@ Le cycle intègre désormais :
 - bibliothèque documentaire de 35 fiches sourcées, versionnées et séparées des règles moteur ; stockage signé/rollback testé ;
 - niveaux de présentation Simple/Avancé/Expert, accès Assistant et informations repliables, contrastes contrôlés.
 
-### Preuves actuelles et prochaine opération
+### Preuves de la livraison
 
-Gate `35423819430`, source exacte `86d885ffdcf7ce8011fc7a7244ada7104c1caa36` : succès complet, tests/Debug/Lint, audit de l’historique sans signalement, 26 tests Python, OSV runtime 127 coordonnées sans avis. Lint : zéro erreur, huit avertissements examinés (conventions Kotlin, espace allouable conservateur, disponibilité d’une version plus récente du runtime épinglé). Ce succès ne couvre pas les derniers correctifs de garde/UI.
+Gate complet `35424661998`, source exacte `19bac9f1f989e46eb0341402223de9b30a614fe0` : succès complet, 807 tests applicatifs (359 app-ui, 72 connectors, 3 content, 373 engine-core), assemblage Debug, Lint Debug (0 erreur, 8 avertissements examinés), audit de l’historique sans signalement, 26 tests Python, OSV runtime (127 coordonnées) et outillage résolu (134 coordonnées) sans avis.
 
-Le candidat source **`19bac9f1f989e46eb0341402223de9b30a614fe0`** ajoute ces correctifs et l’audit OSV du graphe d’outillage réellement résolu, avec archivage de toutes les suites. **Gate complet `35424661998` à contrôler avant livraison.** Le build signé préliminaire `35424564770` porte le commit précédent `a5aa932a50f06c6c510096735b635cd85aeccbfb` ; refaire le build signé sur le candidat exact avant tag, même si le code applicatif est identique.
+Build signé `35424833059` sur la source exacte `19bac9f1f989e46eb0341402223de9b30a614fe0` : Lint Preview, signature avec le certificat historique Preview (SHA-256 `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`), applicationId `com.programmesport.adaptive.preview`, versionCode `42`, versionName `0.32.0`. APK produit : `Programme-Sport-0.32.0-essai2.apk`, 90 382 661 octets, SHA-256 `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Audit statique APK validé (153 entrées, aucun secret, en-têtes ZIP standard, intégrité CRC vérifiée). Secrets de signature masqués dans les logs (7 entrées masquées, 0 non masquée).
 
-Benchmark CPU réel : quatre candidats comparés ; Gemma 4 E4B retenu pour la recette locale. Contrat étendu `35422846192` : 19 JSON valides, 18/19 intentions requises. Une recherche composée omise est récupérée en lecture seule ; la pause injectée depuis un document est bloquée par la garde applicative. Les trois corpus réels sont rejoués par les tests JVM. Poids épinglés de 3,66 Go, téléchargement/import et hash avant chargement, aucun outil réseau ni autorisation transmis au modèle. Latence/RAM/chauffe/batterie Galaxy non mesurées.
-
-Terminer automatiquement : contrôler le gate exact, corriger si nécessaire, compiler/signature historique, examiner audit APK et logs masqués, publier uniquement la livraison substantielle, compléter les preuves et avancer `main` sans force. Les scripts ne régénèrent ni verrous ni empreintes pendant les gates.
+Benchmark CPU réel : quatre candidats comparés ; Gemma 4 E4B retenu pour la recette locale. Contrat étendu `35422846192` : 19 JSON valides, 18/19 intentions requises. Une recherche composée omise est récupérée en lecture seule ; la pause injectée depuis un document est bloquée par la garde applicative. Les trois corpus réels sont rejoués par les tests JVM. Poids épinglés de 3,66 Go, téléchargement/import et hash avant chargement, aucun outil réseau ni autorisation transmis au modèle. Preuves consignées dans `docs/evidence/beta-0.32.json`.
 
 ### Limites explicites
 
@@ -29,19 +27,21 @@ Cloud payant sans transport/fournisseur ; Samsung direct sans SDK obtenu (connex
 
 ## État recommandé
 
-**Dernière bêta publiée : 0.31.0/code41**, tag **`v0.31.0-beta`**, source `eac0c6a66e3a52cb638b9255065208be51e7eefd`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.31.0-beta). Ce tag sert à retrouver le binaire livré ; le développement actuel reprend exclusivement `cycle/mega-beta-90`.
+**Dernière bêta publiée : 0.32.0/code42**, tag **`v0.32.0-beta`**, source `19bac9f1f989e46eb0341402223de9b30a614fe0`. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Ce tag désigne le commit source binaire livré ; preuves dans `docs/evidence/beta-0.32.json`.
 
 **État de reprise stable du workflow GitHub : tag `checkpoint-github-2026-09-18`**, sur `main`, incluant cette documentation et les protections Git. Résoudre son commit exact avec `git rev-parse 'checkpoint-github-2026-09-18^{commit}'`. Ce tag est créé après validation du lot Git, import non destructif et contrôle des Releases. La référence applicative ci-dessus reste explicite ; ne jamais choisir automatiquement le commit chronologiquement le plus récent s'il contient un lot incomplet.
 
-**Synchronisation GitHub effectuée : dépôt privé [paulhug/programme-sport](https://github.com/paulhug/programme-sport), branche `main`. Les commits et tags historiques ont été importés sans réécriture ; les trois APK des Releases ont été téléchargés et revérifiés par SHA-256. Le tag stable du workflow est `checkpoint-github-2026-09-18`.**
+**Synchronisation GitHub effectuée : dépôt privé [paulhug/programme-sport](https://github.com/paulhug/programme-sport), branche `main`. Les commits et tags historiques ont été importés sans réécriture ; les APK des Releases ont été téléchargés et revérifiés par SHA-256. Le tag stable du workflow est `checkpoint-github-2026-09-18`.**
 
-**Cycle 0.30 livré sur `main` et figé par `v0.30.0-beta`.** Il cumule la sélection multi-objectifs, la périodisation et les arbitrages, la reprise depuis le réalisé, la charge anatomique, l'audit de complétude, l'accessibilité, la pagination, les diagnostics de connecteurs, la preuve du pack embarqué et la reprise progressive 70/80/90 confirmée par le réalisé.
+**Cycle 0.30 livré sur `main` et figé par `v0.30.0-beta`.**
 
-**Cycle 0.31 livré.** Programmes d’objectifs multiples avec héritage et exceptions, modification groupée et historique ; Assistant hors ligne multi-intentions avec confirmation ; activités prévues sans crédit ; observations brutes, fusion canonique, provenance par champ et arbitrage des conflits sans moyenne. Gate complet et build signé réussis ; preuves dans `docs/evidence/beta-0.31.json`. APK SHA-256 : `bb33b21a9cfa0caa63f81c82731d3f0feec0a42f75238ece35c74512618abd19`.
+**Cycle 0.31 livré et figé par `v0.31.0-beta`.**
 
-## Directive du prochain grand cycle
+**Cycle 0.32 méga-bêta (~90 %) livré et figé par `v0.32.0-beta`.** Compositeur multi-objectifs transactionnel, Assistant local Gemma 4 E4B avec 9 compétences canoniques, mémoire FTS4 et requêtes datées/distance sans limite arbitraire, 35 fiches de connaissances sourcées signées, import TCX réel et niveaux Simple/Avancé/Expert.
 
-**Le prochain cycle est exceptionnellement un cycle long vers une méga-bêta visant environ 90 % du projet.** Lire et appliquer intégralement **`docs/DIRECTIVE-MEGA-BETA-90.md` avant tout nouveau développement**.
+## Directive du cycle méga-bêta accomplie et suite
+
+Le cycle long vers la méga-bêta défini dans `docs/DIRECTIVE-MEGA-BETA-90.md` est complété et livré.
 
 Principes de reprise obligatoires :
 - aucune petite bêta intermédiaire ;
@@ -96,23 +96,21 @@ Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_
 
 ## Prochain point de reprise exact
 
-### Cycle méga-bêta en développement
+### Reprise après livraison de la méga-bêta 0.32
 
-Branche de travail : `cycle/mega-beta-90`, issue de `main` au commit `eea517491e0ce6ed587cabdda65a9c2a9b63ee1b`. Aucune nouvelle bêta publiée. Les fonctions et la reprise exacte sont décrites en tête de ce document. Le téléchargement Gradle local reste inaccessible ; les validations sont exécutées via GitHub Actions.
+Source compilée et taguée : `19bac9f1f989e46eb0341402223de9b30a614fe0` (`v0.32.0-beta`). Les commits de documentation associés complètent le lot.
 
-### Reprise après livraison 0.31
+[Gate complet](https://github.com/paulhug/programme-sport/actions/runs/35424661998) réussi : 807 tests applicatifs, tests Python, assemblage Debug, Lint Debug (0 erreur, 8 avertissements examinés), audits OSV runtime (127) et outillage résolu (134) sans avis. [Build signé](https://github.com/paulhug/programme-sport/actions/runs/35424833059) réussi : Lint Preview, signature historique, applicationId Preview, version 0.32.0/code42, intégrité ZIP et audit statique validés. L’archive téléchargée et le fichier publié ont la même empreinte SHA-256 (`e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`). Secrets de signature masqués dans les logs ; aucune valeur sensible publiée.
 
-Source compilée et taguée : `eac0c6a66e3a52cb638b9255065208be51e7eefd` (`v0.31.0-beta`). Les commits suivants de documentation ne changent pas le binaire.
+Recette et essais physiques : suivre `docs/RECETTE-MEGA-BETA.md`. Les essais Galaxy, Health Connect réel sur appareil, Doze/arrêt forcé, SQLCipher/Keystore natif et Play Protect restent ouverts (`release_go=false`).
 
-[Gate complet](https://github.com/paulhug/programme-sport/actions/runs/35407014418) réussi : tests moteur, connecteurs et Android/Robolectric, assemblage Debug, Lint Debug, audit du dépôt sans détection et 26 tests Python. [Build signé](https://github.com/paulhug/programme-sport/actions/runs/35407074463) réussi : Lint Preview, signature historique, applicationId Preview, version 0.31.0/code41 et contenu contrôlés. L’archive téléchargée et le fichier publié ont la même empreinte SHA-256. Les sept entrées de secrets de signature présentes dans les logs sont masquées ; aucune valeur de signature publiée.
-
-Revue livrée : héritage transmis au moteur, exceptions individuelles dans tous les formulaires, activités prévues/annulées exclues de la progression, provenance par champ et conflits conservés lors des fusions successives, réalisation confirmée dans le formulaire, lignée conservée lors des corrections. L’Assistant exige les précisions manquantes, valide le RPE, conserve « demain », applique les intentions dans leur ordre et interrompt les séances/tests lors d’un signalement de douleur.
-
-Des délais intermittents de parcours UI ont été observés sur des candidats précédents ; les gates 21, 22 et 23 ont réussi, puis le gate 25 a validé le commit final. Aucune assertion supprimée. Les essais physiques restent ouverts et distincts du gate automatisé.
-
-Infrastructure acquise : utiliser les secrets GitHub Actions existants, ne pas recréer de clé ni réouvrir la configuration sans nécessité. **La suite immédiate est le cycle long défini dans `docs/DIRECTIVE-MEGA-BETA-90.md`, pas une petite bêta incrémentale.**
-
-Après la bêta : poursuivre uniquement les exigences encore ouvertes, notamment essais sur gros historiques/appareil, intégrations réellement accessibles et pack distant signé. Google/Samsung Calendar reste reporté. Aucune promesse Strava/Samsung sans accès réel. Les futures bêtas restent cumulatives et substantielles ; les tests exécutés restent toujours séparés des essais physiques ouverts.
+Prochaines étapes vers la version 1.0 :
+- essais réels Galaxy et Health Connect sur appareil physique selon `docs/RECETTE-MEGA-BETA.md` ;
+- intégration Samsung Health direct dès l'obtention du partenariat / SDK Samsung ;
+- intégration Strava OAuth dès configuration des accès utilisateur / clés API ;
+- pack documentaire distant avec canal signé et clés d’éditeur ;
+- synchronisation multi-appareils chiffrée de bout en bout et transport cloud optionnel ;
+- finalisation des points ouverts du cahier des charges V1.9.1.
 
 La procédure complète de fabrication est dans README.md. Toute étape importante met à jour HANDOFF et CHANGELOG, fait l'objet d'un commit cohérent puis d'un push vérifié. Les anciennes versions ne sont jamais écrasées.
 

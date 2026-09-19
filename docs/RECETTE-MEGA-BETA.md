@@ -1,6 +1,6 @@
-# Recette du candidat méga-bêta 0.32
+# Recette de la méga-bêta 0.32
 
-Ce document prépare la recette ; il ne certifie ni publication ni réussite des essais physiques. Le gate et le SHA d’APK doivent être complétés après vérification.
+Bêta 0.32.0/code42 publiée : [Release v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Source validée : `19bac9f1f989e46eb0341402223de9b30a614fe0`. Gate complet : `35424661998` (807 tests, Lint 0/8, OSV 127+134 sans avis). Build signé : `35424833059`. APK SHA-256 : `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Preuves dans `docs/evidence/beta-0.32.json`. Les essais physiques sur téléphone restent à exécuter (`release_go=false`).
 
 ## Parcours intégrés à essayer sur téléphone
 

@@ -1,0 +1,59 @@
+{
+  "version": "0.32.0",
+  "version_code": 42,
+  "source_commit": "19bac9f1f989e46eb0341402223de9b30a614fe0",
+  "tag": "v0.32.0-beta",
+  "release": "https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta",
+  "gate": {
+    "url": "https://github.com/paulhug/programme-sport/actions/runs/35424661998",
+    "conclusion": "success",
+    "checks": [
+      "content:test",
+      "engine-core:test",
+      "connectors:test",
+      "app-ui:testDebugUnitTest",
+      "app-ui:assembleDebug",
+      "app-ui:lintDebug",
+      "repository audit",
+      "26 Python tests",
+      "OSV runtime 127 coordinates",
+      "OSV tooling 134 coordinates"
+    ],
+    "tests_total": 807,
+    "tests_failed": 0,
+    "tests_skipped": 0,
+    "lint_errors": 0,
+    "lint_warnings": 8
+  },
+  "signed_build": {
+    "url": "https://github.com/paulhug/programme-sport/actions/runs/35424833059",
+    "conclusion": "success",
+    "application_id": "com.programmesport.adaptive.preview",
+    "certificate_sha256": "df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f",
+    "masked_signing_log_entries": 7,
+    "unmasked_signing_log_entries": 0
+  },
+  "apk": {
+    "name": "Programme-Sport-0.32.0-essai2.apk",
+    "sha256": "e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac",
+    "bytes": 90382661,
+    "release_digest_matches": true
+  },
+  "artifact_zip_sha256": "137d9812aecb613b44250c4f6287fbb20d47ff76cc8550bbd28acfd1dac1ee1d",
+  "artifact_entries": [
+    "Programme-Sport-0.32.0-essai2.apk",
+    "SHA256SUMS.txt",
+    "apk-security.json",
+    "source-sha.txt"
+  ],
+  "apk_security_audit": {
+    "passed": true,
+    "entries": 153,
+    "min_sdk": 34,
+    "target_sdk": 37,
+    "standard_headers": true,
+    "crc_verified": true
+  },
+  "physical_tests": "not executed for this beta",
+  "release_go": false
+}
