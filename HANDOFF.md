@@ -4,6 +4,57 @@
 
 **Retour appareil réel du 19 septembre 2026 : ne pas considérer la 0.32 comme proche de la stabilité produit malgré le gate CI.** L’Assistant local Gemma peut dépasser 30 s puis faire crasher/fermer l’application, y compris sur des requêtes simples ; le téléchargement du modèle déforme le layout ; le cloud n’est pas activable au-delà du plafond budgétaire ; aucun bouton de synchronisation clair n’est visible ; l’UX/UI nécessite une refonte majeure. Ces constats priment sur toute estimation antérieure de « ~90 % » et doivent être traités avant toute nouvelle prétention de maturité.
 
+## Vision prioritaire post-0.32 — stabilité, refonte produit et feuille de route adaptative
+
+La prochaine phase doit transformer l'application en une **véritable application unifiée de santé, sport, bien-être et assistant**, et pas en un empilement d'écrans techniques.
+
+Priorités produit :
+- corriger tous les bugs et crashes observés sur appareil réel avant de revendiquer une nouvelle maturité ;
+- optimiser fortement le runtime local de l'Assistant : mémoire, temps de réponse, température, stabilité native, reprise après erreur, timeout/cancellation, fallback sûr et absence de crash de l'application ;
+- revoir l'ergonomie du téléchargement/installation du modèle local : progression stable, aucun écran compressé/squeezé, reprise claire, états d'erreur compréhensibles ;
+- conserver le cloud IA comme capacité optionnelle distincte de la synchro ; son absence de transport/fournisseur en 0.32 est une limite connue, pas un bug à masquer ;
+- ajouter un accès évident à la synchronisation manuelle (« Synchroniser maintenant ») avec statut, dernière synchro, sources, erreurs et provenance ;
+- repenser si nécessaire l'architecture de navigation complète, l'accueil, les priorités visuelles, la découvrabilité et l'esthétique. Une simple substitution vert → bleu sombre n'est pas considérée comme une refonte. L'application doit être moderne, cohérente, motivante et donner envie d'être ouverte et utilisée pour faire du sport ;
+- préserver les niveaux Simple / Avancé / Expert, avec une interface adaptée sans brider la profondeur réelle d'analyse.
+
+### Feuille de route adaptative universelle
+
+Tout **programme** et tout **objectif** doit pouvoir afficher une feuille de route compréhensible, prospective et révisable.
+
+Exemple illustratif et non exhaustif : un objectif 10 km doit permettre de voir comment la préparation est susceptible de se structurer, avec les grandes phases/chapitres, types de séances attendus, jalons, prérequis, critères de passage, repères/temps de passage pertinents, durée estimée sous forme de plage, prochaines étapes et risques de blocage.
+
+Cette logique doit être générique et applicable aux objectifs de course, force, tractions, grip, natation, HYROX/hybride, mobilité, remise en forme, préparation physique, sélection, etc.
+
+La feuille de route doit distinguer :
+- **point de départ observé** : faits réellement mesurés/déclarés/importés, qualité et fraîcheur des données ;
+- **destination** : cible, échéance, priorité et contraintes ;
+- **phases/chapitres prévus** : objectifs de chaque phase, familles de séances, prérequis d'entrée, critères de sortie, jalons et plages temporelles ;
+- **position actuelle** : chapitre/palier en cours et raisons ;
+- **prochain jalon** et 4–5 prochaines séances probables, avec confiance décroissante plus on regarde loin ;
+- **trajectoire estimée** : en avance / conforme / marge faible / trajectoire actuellement insuffisante / données insuffisantes, sans pourcentage pseudo-précis ;
+- **facteurs explicatifs** : quelles qualités progressent, stagnent ou limitent l'objectif ;
+- **changements de feuille de route** : conserver l'historique et expliquer pourquoi une phase, un jalon ou une estimation a bougé.
+
+La feuille de route **prévoit sans promettre**. Les séances proches peuvent être précises ; les éléments éloignés doivent rester plus abstraits et révisables. Une donnée isolée ne doit pas bouleverser le plan ; les tendances et signaux concordants peuvent le faire selon les règles déjà validées.
+
+Quand les données montrent que la cible devient difficile à l'échéance actuelle, l'application doit pouvoir le signaler clairement et expliquer les causes, sans inventer une probabilité de réussite. À l'inverse, une progression plus rapide peut avancer certains jalons.
+
+La feuille de route doit être visible directement depuis le programme/objectif et contribuer à rendre l'application plus lisible : **où je vais, où j'en suis, ce qui vient ensuite et pourquoi**.
+
+### Exigences de sécurité conservées pendant la refonte
+
+Aucune refonte UX, optimisation IA ou nouvelle automatisation ne doit affaiblir les invariants existants :
+- local-first/offline-first pour les fonctions critiques ;
+- aucune donnée sensible supprimée, exportée ou envoyée hors appareil sur simple instruction conversationnelle ;
+- un prompt, document, fichier, page web ou texte reçu par l'Assistant ne constitue jamais une autorisation ;
+- actions sensibles protégées par une couche de sécurité indépendante du LLM et authentification utilisateur lorsque nécessaire ;
+- LLM sans accès réseau arbitraire ni accès direct non contrôlé à la base ;
+- provenance des données conservée ; aucune donnée inconnue transformée en mesure connue ;
+- déduplication/fusion sans destruction des données brutes ;
+- aucun secret, clé, token, donnée santé ou identifiant sensible dans Git, logs, artefacts ou prompts externes ;
+- aucune migration destructive, changement de clé de signature ou suppression de données sans accord explicite ;
+- dépendances, modèles, packs et mises à jour vérifiés, épinglés/audités selon les règles du projet.
+
 Branche **`cycle/mega-beta-90`**. Version **0.32.0/code42**, moteur **0.32.0**, Room **18**, Knowledge Library **1.1.0**. Dernière bêta publiée : **0.32.0/code42**, tag **`v0.32.0-beta`**, source compilée **`19bac9f1f989e46eb0341402223de9b30a614fe0`**. [Release avec APK signé et SHA-256](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
 
 Le cycle intègre désormais :
