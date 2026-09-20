@@ -163,3 +163,30 @@ Avant de passer à la production de l'APK signé, les trois points demandés ont
 **Décision finale** : le gate CI Robolectric/Compose reste rouge pour une cause d'infrastructure distincte, documentée et non résolue malgré trois hypothèses raisonnées. Conformément à l'instruction reçue, ce point n'a pas été retenté une quatorzième fois et ne bloque pas la production de la méga-bêta 0.33.0/code43 ; il reste un incident ouvert, séparé, à traiter avec un accès direct au runner (voir les quatre pistes ci-dessus).
 
 **Treizième run, directement sur le commit de version** : par exhaustivité, le run [`35495489611`](https://github.com/paulhug/programme-sport/actions/runs/35495489611) a ensuite été exécuté directement sur le commit `c55e625` (incrément de version 0.33.0/code43 lui-même, un simple changement de `versionCode`/`versionName` dans trois fichiers non liés aux tests) : échec identique, même test (`FeatureDiscoveryJourneyTest`), même exception (`ComposeTimeoutException` après 15 s), 6 échecs sur 366 tests, 133/133 tâches actionnables par ailleurs réussies. Confirme une treizième fois, sur le commit qui sera effectivement livré, que le motif ne dépend d'aucun contenu de ce cycle. Aucune quatorzième tentative n'a été lancée.
+
+## Nouveau constat (20 septembre 2026, cycle 0.35) — un gate Debug vert n'implique pas un build Preview vert
+
+Sans rapport avec le motif Robolectric ci-dessus (déjà clos, cache de build), un nouveau cas
+distinct : le gate `validate-cycle.yml` (run [35518710698](https://github.com/paulhug/programme-sport/actions/runs/35518710698),
+commit `993c2d1`) a réussi entièrement, y compris `:app-ui:compileDebugKotlin`. Le build signé
+suivant sur le **même commit** (run [35519543036](https://github.com/paulhug/programme-sport/actions/runs/35519543036))
+a échoué à `:app-ui:compilePreviewKotlin` : `Unresolved reference 'padding'` dans
+`SettingsScreen.kt`, où `Modifier.padding(...)` était utilisé sans que
+`androidx.compose.foundation.layout.padding` soit importé.
+
+**Vérifié comme un bug réel** : l'import manquait bel et bien dans le fichier livré, corrigé par
+un commit dédié. **Ce qui reste inexpliqué** : pourquoi `compileDebugKotlin` (mêmes sources, même
+fichier, même import manquant) a réussi sur ce commit alors que `compilePreviewKotlin` — dont le
+type de build hérite du type `debug` par `initWith(getByName("debug"))` dans
+`app-ui/build.gradle.kts` — a échoué. Aucune différence de classpath identifiée entre les deux
+types de build qui expliquerait un symbole résolu dans l'un et pas dans l'autre. Piste non
+explorée faute de temps ce cycle : le message d'erreur mentionne
+`org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork`, une mécanique de
+compilation Kotlin plus récente (Build Tools API) qui pourrait se comporter différemment d'un
+type de build à l'autre.
+
+**Conséquence pratique retenue** : un gate `validate-cycle.yml` vert ne suffit plus à garantir
+qu'un build signé (`build-preview.yml`) réussira. Avant de déclarer un cycle prêt pour la
+production de l'APK, les deux workflows doivent être vérifiés indépendamment — ce qui était déjà
+la pratique de fait (le build signé suit toujours le gate), mais qui doit désormais être compris
+comme une nécessité, pas une redondance.
