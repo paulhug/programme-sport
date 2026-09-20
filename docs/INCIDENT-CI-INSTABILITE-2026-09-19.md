@@ -232,3 +232,37 @@ cycle) a réussi entièrement en 11 min 42 s. Traité comme un flake d'exécutio
 nouveau motif à investiguer : une seule tentative de re-run, conformément à la règle déjà en place
 (« flake n'est pas une cause racine, un re-run confirme, il ne remplace pas un diagnostic »),
 aucune modification de code en réponse.
+
+## Cycle 0.37 — la divergence Debug/Preview reste inexpliquée, mais son coût est ramené au banc local
+
+Ce cycle n'apporte **aucune explication nouvelle** à la divergence Debug/Preview des cycles 0.35
+et 0.36. La règle reste entière : ne jamais publier une prerelease sur la seule foi d'un gate
+`validate-cycle.yml` vert.
+
+Un point de fait mérite toutefois d'être consigné, parce qu'il contredit une lecture tentante du
+phénomène. Le cycle 0.37 a produit trois erreurs de compilation dans `app-ui` :
+
+| Erreur | Où elle a été vue |
+| --- | --- |
+| `when` non exhaustif sur `AssistantIntent` (`AssistantScreen.kt`) | gate Debug, run [35541193561](https://github.com/paulhug/programme-sport/actions/runs/35541193561) |
+| `Missing return statement` (`NativeInferenceEngine.kt`) | même run |
+| `Unresolved reference 'Snapshot'` (`ProgramsHubScreen.kt`) | gate Debug, run [35541704280](https://github.com/paulhug/programme-sport/actions/runs/35541704280) |
+
+**Les trois ont été rejetées par le gate Debug, normalement.** La compilation Debug n'est donc pas
+globalement plus permissive que la compilation Preview : il serait faux d'en conclure que le gate
+« ne compile pas vraiment » `app-ui`. Ce qui s'est produit en 0.35 et 0.36 reste une anomalie
+spécifique à ces deux commits, pas une propriété générale du gate.
+
+La vraie leçon de ce cycle est ailleurs, et elle était visible depuis le début : `app-ui` n'étant
+pas compilé localement, **toute** erreur triviale de cette couche attend la CI — divergence ou
+pas. Trois classes sont désormais détectées en une seconde sans SDK Android
+(`tools/check_compose_imports.py`, `tools/check_sealed_when.py`), chacune validée contre le défaut
+réel de l'historique qu'elle vise. Cela ne remplace pas le compilateur et ne lève aucune des
+règles ci-dessus ; cela retire seulement deux tours de CI au coût d'un import oublié.
+
+### Une anomalie d'exécution, pas un échec
+
+Le run [35542205532](https://github.com/paulhug/programme-sport/actions/runs/35542205532) est
+resté plus de vingt-cinq minutes sans progression observable, sur un commit déjà dépassé. Annulé
+puis relancé, même motif qu'au cycle 0.35 (run intermédiaire annulé après plus de cinquante
+minutes). Ce n'est pas un échec de code, et aucune modification n'a été faite en réponse.

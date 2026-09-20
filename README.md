@@ -23,6 +23,8 @@ Configurer `JAVA_HOME`, `SPORT_TEST_JAVA_HOME`, `ANDROID_HOME`, `SPORT_GRADLE_BI
 
 ```sh
 python3 -m unittest discover -s tools -p 'test_*.py'
+python3 tools/check_compose_imports.py     # symboles non importes / imports qui ne resolvent pas (app-ui)
+python3 tools/check_sealed_when.py         # `when` non exhaustif sur une hierarchie scellee
 python3 tools/check_repository.py --history
 python3 tools/build_isolated.py :engine-core:test :connectors:testDebugUnitTest :app-ui:testDebugUnitTest :app-ui:assemblePreview :app-ui:lintPreview :toolingInventory --no-build-cache --rerun-tasks
 python3 tools/audit_dependencies.py --output docs/evidence/dependency-advisories
