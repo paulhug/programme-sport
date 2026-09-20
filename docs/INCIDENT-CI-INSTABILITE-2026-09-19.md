@@ -1,5 +1,46 @@
 # Instabilité du gate CI `validate-cycle.yml` — 19-20 septembre 2026
 
+> **RÉSOLU le 20 septembre 2026.** Cause racine trouvée : trois appels
+> `performClick()` **sans `performScrollTo()`** préalable sur une tuile d'accès rapide de
+> l'écran Aujourd'hui (`FeatureDiscoveryJourneyTest` ×2, `DetailedBodyJourneyTest` ×1).
+> Quand la tuile se trouve hors du champ visible, Compose clique à son centre calculé,
+> c'est-à-dire en dehors de la zone affichée : le clic ne déclenche rien, l'écran de départ
+> reste affiché et aucune erreur n'est levée — **exactement** le symptôme documenté plus bas
+> (« la tuile cliquée est toujours visible, aucun message d'erreur n'est affiché »).
+>
+> Cela explique aussi l'apparition du motif à `cad5c80` : ce commit ajoutait un `Row` et un
+> badge d'intensité **dans l'écran Aujourd'hui lui-même**, allongeant la page et faisant
+> passer les tuiles sous la ligne de flottaison. L'antériorité constatée était réelle, mais la
+> conclusion « sans rapport avec les écrans qui échouent » était fausse : le commit ne touchait
+> pas les écrans *cibles*, il touchait l'écran *de départ*, d'où partait le clic.
+>
+> Le non-déterminisme s'explique de même : selon l'ordre d'exécution et le SDK de la matrice,
+> la position de défilement au moment du clic variait, donc le sous-ensemble de tests touchés
+> changeait à chaque run sans que le code change.
+>
+> **Correctif** : `performScrollTo().performClick()` sur les trois appels concernés.
+> **Preuve** : [run 35507425921](https://github.com/paulhug/programme-sport/actions/runs/35507425921)
+> sur le commit `096e374` — `BUILD SUCCESSFUL`, 152/152 tâches actionnables, `:app-ui:testDebugUnitTest`
+> réussi, Lint Debug 0 erreur, audit d'historique 0 signalement, 26 tests Python, OSV runtime (127)
+> et outillage (134) sans avis. **Premier gate entièrement vert après treize échecs consécutifs**,
+> et ce alors que le même run intègre un lot de modifications important (navigation, insets,
+> modales, Assistant).
+>
+> Pourquoi les trois hypothèses précédentes ont échoué : elles cherchaient toutes une cause
+> d'*infrastructure* (tas JVM, `forkEvery`, synchronisation) alors que le défaut était dans
+> l'instrumentation de test elle-même. Le dump de l'arbre de sémantique disait pourtant la
+> vérité dès le commit `6812d50` — l'écran de départ intact, la tuile visible, aucune erreur —
+> mais il a été lu comme « le clic n'a pas eu d'effet, donc le framework est en cause » plutôt
+> que « le clic n'a pas atteint sa cible ». Les réglages `maxHeapSize`/`forkEvery` sont conservés
+> (défensifs, sans effet comportemental) mais n'ont jamais eu de rapport avec ce problème.
+>
+> **Reste à confirmer** : un seul run vert ne clôt pas formellement un motif qui était
+> non déterministe. Les prochains runs de ce cycle valent confirmation.
+
+---
+
+## Historique de l'investigation (conservé)
+
 Document autonome destiné à un traitement séparé de ce point précis, indépendamment du reste du cycle produit. Résumé aussi dans `KNOWN_ISSUES.md` (section 3) et `HANDOFF.md` ; ce fichier porte le détail complet, preuve par preuve.
 
 ## Constat

@@ -1,81 +1,93 @@
-# HANDOFF — reprise technique et passation Claude Code, 19 septembre 2026
+# HANDOFF — reprise technique et passation Claude Code
 
-## Cycle long en cours — isolation du crash Assistant, fil de discussion, allure chiffrée
+## Cycle en cours — stabilisation 0.34.0/code44 après le retour de recette Galaxy sur la 0.33.0
 
-**Branche de travail de ce cycle : `claude/programme-sport-handoff-jjr9go`.** `main` n'avait reçu que des commits documentaires après la 0.32 tandis que `cycle/mega-beta-90` portait les vrais correctifs du premier retour physique (singleton moteur, feuille de route adaptative, Sync Hub) sans que les deux lignes ne soient fusionnées entre elles ; cette branche fusionne les deux avant de poursuivre. Ni `main` ni `cycle/mega-beta-90` n'ont encore reçu ce travail ; GitHub reste la source de vérité et cette branche doit être fusionnée avant qu'une nouvelle Release ne soit taguée.
+**Branche de travail : `claude/programme-sport-handoff-jjr9go`.** `main` et `cycle/mega-beta-90`
+n'ont toujours pas reçu ce travail ; GitHub reste la source de vérité.
 
-Répond au second retour physique consigné plus bas (`cycle/mega-beta-90`, commit `1af7144`) : crash « bonjour » persistant avant 12 Go, crash juste après une réponse complexe à 12 Go, ergonomie « 1 message/1 réponse » rejetée, plan d'entraînement non visualisable.
+La méga-bêta 0.33.0 a échoué sa recette physique. Dix points ont été signalés. Ce cycle les traite
+comme **un lot unique de stabilisation**, pas comme une série de correctifs d'interface.
 
-Travail réalisé dans ce cycle, détaillé dans `DECISIONS.md` (2026-09-19) et `CHANGELOG.md` :
-1. **Isolation du moteur IA local dans un processus dédié** (`InferenceService` sur `:inference`, IPC `Messenger` via `RemoteInferenceClient`/`NativeInferenceEngine`) : un crash natif ou un arrêt mémoire système sur ce processus ne peut plus faire fermer l'application — cause racine retenue pour les deux crashs constatés, qu'aucun `try/catch` Kotlin ne pouvait intercepter puisqu'ils ne sont pas des exceptions JVM. Contrôle préalable de mémoire système, budget mémoire natif réduit.
-2. **Assistant refondu en fil de discussion persistant** (écran de conversation type messagerie, gestion complète des conversations — nouvelle/liste/renommer/archiver/supprimer — sans migration Room, type de journal générique `conversation_meta`).
-3. **Allure chiffrée obligatoire sur les objectifs de course** dans la feuille de route adaptative (`m:ss/km`, distance nommée ou personnalisée).
-4. **Identité visuelle corail/sarcelle/ambre** remplaçant la palette bleu dominant (couleur primaire du thème, boutons, bulles de conversation) et **densification des composants partagés `Panel`/`Page`** (marges et rayons réduits) pour atténuer l'effet de grandes cartes vides empilées sur tous les écrans qui les utilisent.
-5. **Écran Aujourd'hui refondu en centre opérationnel** : priorité (couleur sémantique), intensité, durée estimée et objectifs servis affichés pour la proposition du jour ; actions rapides autre sport/douleur/sans matériel, ce dernier réellement branché sur le calcul (`Coach.build(..., withoutEquipment)`).
-6. **Objectifs accessibles en un geste** : bouton « Feuille de route » ajouté sur chaque objectif du Coach multisport ; navigation de l'Assistant vers un objectif ouvre sa feuille de route plutôt que son formulaire de modification.
-7. **Début de design system documenté** : `Tokens.priorityColor` (nouveau fichier `DesignTokens.kt`) centralise la couleur de priorité, réutilisée par Aujourd'hui et le Coach.
-8. **Audit du code existant** : l'affichage détaillé séries/répétitions/charge/repos/tempo/RIR pour les objectifs de force (`Step.label()`/`PlanDialog`) et l'horizon des prochaines séances existaient déjà avant ce cycle — confirmés par lecture du code, non réécrits.
-9. Tests ajoutés : isolation/échec propre sans modèle installé, gestion des conversations, allure chiffrée. Voir `KNOWN_ISSUES.md` pour l'état détaillé, point par point, de ce qui est traité par le code contre ce qui reste à confirmer sur Galaxy physique.
+### Méthode : diagnostiquer avant de modifier
 
-**Suite après correction explicite de l'utilisateur** : le report ci-dessus (« volontairement non entrepris ») a été rejeté comme clôture prématurée — un cycle long ne s'arrête pas à un lot vérifié, il continue jusqu'à une transformation réellement substantielle. Repris et poursuivi dans la foulée (détail dans `DECISIONS.md`, 2026-09-19, « reprise après correction explicite ») :
-10. **Navigation** : le Coach multisport (objectifs) est désormais un sixième élément permanent de la barre de navigation inférieure (« Objectifs »), plus seulement une tuile d'accès rapide ; les boutons Synchro/Assistant de la barre supérieure se masquent quand l'écran correspondant est déjà ouvert.
-11. **Design system étendu** : `Tokens.priorityColor` couvre désormais aussi la liste des objectifs du Coach, le programme d'objectifs, les objectifs de course et l'écran Progrès (pas seulement Aujourd'hui/Coach). Toujours partiel (typographie/espacements pas systématisés) — le chantier continue, il n'est pas déclaré clos.
-12. **Aujourd'hui moins chargé** : les trois panneaux « Construire une référence »/« Course à pied »/« Ce que vous avez fait » sont regroupés en un seul panneau « Plus d'outils », sans changer un seul bouton ni une seule action.
-13. **Contrôle thermique de l'inférence locale** : refus explicite de toute nouvelle inférence au-delà de `PowerManager.THERMAL_STATUS_SEVERE`, en plus du contrôle mémoire déjà en place — même chemin d'erreur ordinaire, jamais un crash.
+Les dix points ont d'abord été ramenés à **six défauts structurels**, chacun avec une cause racine
+vérifiée dans le code — `docs/DIAGNOSTIC-RECETTE-0.33.md`. Deux constats ont changé le plan :
 
-**Revue systématique finale du produit (20 septembre 2026)**, hors dépendance au gate CI instable — recherche ciblée de fonctionnalités décoratives, d'échecs silencieux et d'incohérences de navigation :
-14. **Faux bouton d'activation du relais Cloud IA corrigé** : le panneau « Relais Cloud IA facultatif » affichait un bouton « Activer »/choix de fournisseur (Gemini/OpenAI) entièrement décoratifs — état Compose local sans aucun appel à `AssistantGateway.configureCloud`, affichant « Actif » alors que rien ne changeait réellement. Remplacé par un état honnête, conforme à la convention `ConnectorStatus` déjà en place pour Samsung/Strava.
-15. **Synchronisation Health Connect silencieuse corrigée** et **navigation fantôme corrigée** (aucun des 5 onglets d'origine ne reste sélectionné quand un écran de recouvrement est ouvert) — détail dans `DECISIONS.md`, 2026-09-20.
-16. **Nouvelle version signée 0.33.0/code43** pour cette production : voir plus bas.
+- Les points **5 et 6** n'étaient pas deux bugs mais **un seul chaînon manquant** : aucun outil
+  conversationnel ne pouvait porter « distance + chrono », et tout objectif créé par l'Assistant
+  était forcé à `metric = "custom_progress"`, donc invisible pour le moteur de feuille de route.
+  Le « Course prévue » observé venait du modèle, qui avait bien tourné et avait choisi le seul
+  outil disponible pour une course future : **le défaut était dans le contrat, pas dans le modèle.**
+- Les points **3, 7, 8 et 10** tenaient à des **primitives partagées** (un `Row` sans stratégie de
+  débordement, un `FormDialog` figé à 93 % de hauteur, un bouton désactivé sans raison rattachée),
+  pas aux écrans où ils ont été constatés.
 
-**Instabilité CI investiguée en profondeur, traitée comme incident distinct et non bloquant** : treize gates CI consécutifs ont échoué sur le même motif (`ComposeTimeoutException` sur une navigation ordinaire, sous-ensemble de tests touchés différent à chaque run), **déjà présent avant tout changement de ce sous-cycle** et **jamais lié au code applicatif livré** (confirmé par lecture des treize traces d'échec, y compris les deux runs sur la version 0.33.0/code43 elle-même). Trois hypothèses distinctes testées et infirmées par preuve : synchronisation de test insuffisante, pression mémoire du fork JVM (`maxHeapSize`), accumulation d'état natif Robolectric (`forkEvery`). Une quatrième tentative de rerun pur n'a pas non plus donné de run vert. Détail complet, preuves et pistes de reprise dans `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`. **Validation alternative indépendante mise en place** : `benchmark-assistant-contract.yml` (workflow existant du dépôt, déclenché sur cette branche), qui exécute le véritable moteur LiteRT-LM avec le modèle de production sur 20 scénarios de contrat réalistes, entièrement indépendant de Robolectric. Conformément à l'instruction reçue, ce point n'est plus retenté sans preuve nouvelle et ne bloque plus la production de la méga-bêta.
+### Un banc de vérification local, qui change la méthode de travail
 
-**Validation** : dernier gate CI **complet et entièrement vert** avant l'apparition de cette instabilité : [35468201182](https://github.com/paulhug/programme-sport/actions/runs/35468201182) sur `claude/programme-sport-handoff-jjr9go`, source `58c49877aece6f0b7dae7a877134d78ab5e61e29`. Compile, l'ensemble de la suite de tests applicatifs (content, engine-core, connectors, app-ui — historiquement 807 tests), l'assemblage Debug et Lint Debug sans erreur, l'audit de l'historique Git, 26 tests Python et les audits OSV runtime (127) et outillage (134) sans avis. Chaque commit de ce cycle (navigation/design system/revue systématique/version 0.33.0) a été validé par CI : **compilation, tests JVM purs (`content`/`engine-core`/`connectors`), assemblage Debug, Lint Debug et audits sécurité/dépendances/git confirmés à chaque fois** (13/13 runs), mais aucun de ces runs n'est entièrement vert à cause de l'instabilité Robolectric/Compose décrite ci-dessus, indépendante de ces commits.
+`tools/local-jvm-harness/` compile et exécute les suites de `domain-model`, `content` et
+`engine-core` **hors Gradle**, en ~12 s. Maven Central est accessible depuis l'environnement de
+développement, même si `dl.google.com` et `downloads.gradle.org` restent bloqués par la politique
+d'égress. Toute la couche moteur se vérifie donc avant commit — au lieu de coûter un run CI par
+hypothèse, ce qui avait mené à treize runs rouges consécutifs sur le cycle précédent.
 
-## Production de la méga-bêta 0.33.0/code43
+**Limite à ne jamais présenter autrement : `app-ui` n'est pas couvert.** Compose et Robolectric
+exigent le SDK Android ; le gate CI reste la seule validation de cette couche.
 
-**Nouvelle version** : `versionCode` 42→43, `versionName` 0.32.0→0.33.0 (`app-ui/build.gradle.kts`), pour garantir une empreinte SHA-256 distincte de la bêta 0.32.0/code42 déjà publiée. Même certificat de signature Preview, même `applicationId`. `build-preview.yml` et `tools/package_delivery.py` mis à jour en conséquence (voir `DECISIONS.md`, 2026-09-20).
+### Ce que ce cycle corrige, par défaut structurel
 
-**Absence de migration destructive** : la table Room `journal` (schéma version 18, inchangé depuis le début de ce cycle) stocke tous les types d'événements de façon générique ; aucune nouvelle entité, colonne ou migration n'a été nécessaire. L'installation de 0.33.0 par-dessus 0.32.0 ne doit provoquer aucune perte de données (à confirmer sur Galaxy, scénario « Persistance » de la recette).
+1. **Diagnostic du moteur (point 1)** — sept conditions distinctes produisaient le même message
+   opaque parce qu'un `catch` unique jetait la cause. Chaque échange porte désormais un rapport
+   persistant (moteur, modèle, raison du repli, latence), affiché en badge : « Gemma local · 4,2 s »
+   ou « Repli déterministe · mémoire insuffisante ». **C'est ce badge qui tranchera la recette.**
+2. **Politique mémoire (point 1b)** — le garde exigeait 4 002 Mio disponibles en comparant
+   l'allocation attendue à la **taille du fichier** de poids, que LiteRT-LM mappe au lieu de
+   l'allouer. Sur un Galaxy sain la condition n'était quasiment jamais remplie : c'est la cause la
+   plus probable du repli systématique constaté. Remplacée par une fonction pure testée
+   (`InferenceMemoryPolicy`) fondée sur le working set réel et `MemoryInfo.threshold`.
+3. **Objectif de course de bout en bout (points 5 et 6)** — intent canonique, outil
+   `create_running_goal`, règle déterministe générique, construction unique de la métrique, allure
+   affichée dans la revue avant confirmation, feuille de route ouverte après confirmation.
+4. **Réponse contre reçu (point 4)** — la réponse en langage naturel est affichée et persistée ; le
+   compte rendu technique passe sous un « Détail » replié ; la salutation n'est plus émise deux fois.
+5. **Insets IME (point 2)** — `targetSdk 37` impose l'edge-to-edge, `adjustResize` n'a plus d'effet
+   et `imePadding()` n'existait nulle part. Barre de saisie et fil suivent désormais le clavier.
+6. **Primitives partagées (points 3, 7, 8, 10)** — navigation ramenée à cinq destinations avec un
+   « Plus » explicite, menu de débordement dans l'Assistant, modales à la taille de leur contenu,
+   règle « aucun bouton essentiel grisé sans raison affichée à côté de lui ».
 
-**Vérification explicite du contenu de la transformation avant production** (0.33.0 n'est pas un simple renommage de 0.32.0) :
+**Apparence (point 9)** : le sélecteur Système/Clair/Sombre existait et persistait ; le thème de
+plateforme était figé en clair (aucun `values-night`, `windowLightStatusBar` en dur). Thème nuit
+ajouté, fond de fenêtre et icônes de barres système pilotés par le mode réellement choisi.
 
-| Transformation demandée | Vérifiée dans le code | Où |
-| --- | --- | --- |
-| Fil de discussion Assistant réellement persistant | Oui | `ChatThread`/écran de conversation type messagerie, historique complet chargé et affiché (point 2 ci-dessus) |
-| Reprise/continuation de conversation | Oui | `repo.conversation()` (pagination), liste des conversations, chargement du contexte historique canonique |
-| Stabilité mémoire IA locale améliorée | Oui | Isolation processus `:inference` (`InferenceService`/`RemoteInferenceClient`), contrôle mémoire système avant inférence |
-| Protections thermiques | Oui | Refus explicite de nouvelle inférence au-delà de `PowerManager.THERMAL_STATUS_SEVERE` (point 13) |
-| Assistant connecté aux actions réelles du moteur | Oui | `AppModel.confirmAssistant()` → `Repository.confirmAssistant()`, `AssistantGateway` (tiers de consentement HEALTH/MEDICAL) |
-| Écran Aujourd'hui redessiné | Oui | Centre opérationnel : priorité, intensité, durée, objectifs servis, actions rapides branchées (point 5) |
-| Navigation revue | Oui | Objectifs en 6ᵉ élément permanent, boutons Synchro/Assistant masqués si déjà ouverts, onglet fantôme corrigé (points 10, 15) |
-| Design system cohérent | Partiel, assumé | `Tokens.priorityColor`/`intensityContainerColor` centralisés et réutilisés sur les écrans concernés ; pas étendu artificiellement aux ~115 fichiers restants (risque non justifié, instruction reçue) |
-| Objectifs/trajectoires réellement exploitables | Oui | Feuille de route adaptative accessible en un geste depuis chaque objectif du Coach |
-| Plan d'entraînement visible pour objectifs de course | Oui | Allure chiffrée obligatoire (`m:ss/km`), feuille de route dédiée |
-| Prescriptions détaillées séries/reps/charge/repos/tempo/RPE-RIR | Oui (préexistant, confirmé) | `Step.label()`/`PlanDialog`, champs Tempo/RIR du Builder |
-| Horizon des prochaines séances | Oui (préexistant, confirmé) | « Prochains entraînements » du Coach |
-| Corrections de la revue systématique finale | Oui | Cloud IA (faux bouton retiré), Health Connect (échec silencieux corrigé), navigation fantôme (points 14–15) |
-| Absence de faux boutons/fonctions décoratives | Oui | Revue ciblée du 20 septembre : seul cas trouvé était le relais Cloud IA, corrigé (point 14) |
+### Incident CI résolu — cause racine trouvée
 
-**Build signé — publié en prerelease GitHub, résultat vérifié** :
+Treize gates consécutifs échouaient sur `ComposeTimeoutException`. **Cause réelle : trois
+`performClick()` sans `performScrollTo()`** sur une tuile de l'écran Aujourd'hui. Hors champ, le
+clic tombe à côté de sa cible : rien ne se passe, aucune erreur n'est levée, l'écran de départ
+reste affiché — exactement le symptôme documenté. Cela explique aussi l'apparition du motif à
+`cad5c80`, commit qui allongeait précisément l'écran Aujourd'hui. Les trois hypothèses précédentes
+(tas JVM, `forkEvery`, synchronisation) cherchaient une cause d'infrastructure là où le défaut
+était dans l'instrumentation de test. Détail : `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
 
-**Release officielle : [v0.33.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.33.0-beta)**, publiée automatiquement par [build-preview.yml, run n°20](https://github.com/paulhug/programme-sport/actions/runs/35502239480) (`publish_release=true`), premier build produit depuis l'ajout de cette règle durable (voir `DECISIONS.md`, 2026-09-20, « publication automatique en prerelease GitHub »). **Source construite : commit `fb00746a8665eea88ad22e9826d070defad68128`** — vérifié à la fois par le `head_sha` du run GitHub Actions et par `git rev-parse HEAD` exécuté à l'intérieur du job lui-même (`source-sha.txt`), les deux concordent exactement. C'est le HEAD de la branche au moment de ce build, incluant l'intégralité du cycle final (revue systématique, incrément de version, documentation complète, et la règle de publication automatique elle-même).
+### Validation
 
-- **Empreinte SHA-256 de l'APK publié** (identique pour les trois noms de fichier, jointe dans `SHA256SUMS.txt` de la Release) : `a4dd979b24d2c90fe0bb8583e39534ec29b313da5b98fb53f0ba596e2042ad6c` — **distincte** de l'empreinte de la bêta 0.32.0/code42 déjà publiée (`7ee347a312dca426f419da025ee5cb7ac6b25c18269ec1fdef5f1c0e947b40d9`), conformément à l'exigence de ne pas livrer un APK renommé mais identique.
-- **Certificat de signature** : vérifié conforme à l'empreinte historique attendue `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` (même clé Preview que 0.32.0, aucun changement de clé).
-- **applicationId** : `com.programmesport.adaptive.preview` (vérifié dans le manifeste extrait de l'APK signé).
-- **versionCode/versionName** : `43`/`0.33.0` (vérifiés dans le manifeste extrait de l'APK signé, pas seulement dans le code source).
-- **Audit sécurité statique de l'APK** (`tools/audit_apk_security.py`) : 22/22 contrôles réussis, aucun échec.
-- **Contenu sensible** : contrôle explicite de l'archive APK pour l'absence de keystore/mot de passe/secret — passé.
-- **Aucun second APK reconstruit pour la Release** : le binaire publié est exactement celui produit et vérifié par ce même run (certificat, `applicationId`, version, contenu, audit — voir ci-dessus), copié tel quel dans la Release, pas rebuild séparé.
-- **Contenu de la Release** : APK signé (3 noms de fichier identiques, compatibilité avec la convention 0.32.0), `SHA256SUMS.txt`, `apk-security.json`, `source-sha.txt`, notes de Release avec provenance complète (commit, run CI, certificat, version) et changelog extrait automatiquement de `CHANGELOG.md`.
-- **Où récupérer l'APK** : directement sur la page de la [Release v0.33.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.33.0-beta) — publique pour quiconque a accès au dépôt, pas besoin d'une session Actions pour la voir comme c'était le cas pour un simple Artifact de run.
-- **Installation par-dessus 0.32.0** : même `applicationId`, même certificat de signature, aucune migration Room destructive (voir ci-dessus) — l'installation par-dessus l'existant est attendue sans perte de données ; seule la vérification réelle sur l'appareil (scénario « Persistance » de `docs/RECETTE-MEGA-BETA.md`) reste à faire.
+**Gate CI entièrement vert — le premier après treize échecs** :
+[run 35507425921](https://github.com/paulhug/programme-sport/actions/runs/35507425921), commit
+`096e374`. `BUILD SUCCESSFUL`, 152/152 tâches actionnables, `:app-ui:testDebugUnitTest` réussi,
+assemblage Debug, Lint Debug 0 erreur, audit d'historique 0 signalement, 26 tests Python, audits
+OSV runtime (127) et outillage (134) sans avis. Côté banc local : **425 tests moteur verts**
+(389 avant ce cycle).
 
-**Historique des essais de build sur ce cycle** (tous réussis, tous sur le même code applicatif — seule la documentation/l'outillage CI a évolué entre eux) :
-- [Run 18](https://github.com/paulhug/programme-sport/actions/runs/35496546959) : commit `063043b` (avant les derniers commits de documentation), Artifact seulement.
-- [Run 19](https://github.com/paulhug/programme-sport/actions/runs/35497052785) : commit `d19a547`, Artifact seulement, SHA-256 `32b29838...bd7e263`.
-- **Run 20 (ci-dessus) : commit `fb00746`, publié en Release — celui qui fait foi.** Sa propre empreinte SHA-256 diffère de celle du run 19 malgré un code applicatif inchangé entre les deux : les builds Android signés ne sont pas garantis bit-à-bit reproductibles d'une exécution Gradle à l'autre (métadonnées d'empaquetage/horodatage) ; seule l'empreinte du run réellement publié en Release compte pour la vérification d'intégrité sur l'appareil.
+Un seul run vert ne clôt pas formellement un motif qui était non déterministe : les runs suivants
+de ce cycle valent confirmation.
+
+### Statut
+
+- **Version** : 0.34.0/code44 (`versionCode` 43→44), même certificat Preview, même `applicationId`.
+- **Aucune migration destructive** : les nouveaux champs d'`AssistantTurn` ont des valeurs par
+  défaut, schéma Room 18 inchangé. Installation par-dessus la 0.33.0 attendue sans perte.
+- **`release_go=false`** : rien n'est déclaré résolu tant que la recette physique n'a pas eu lieu.
+  Suivre `docs/RECETTE-MEGA-BETA.md` (5 scénarios, calqués sur les dix points signalés).
 
 ## Méga-bêta 0.32.0 publiée — retour physique invalide la stabilité utilisateur
 

@@ -1,15 +1,44 @@
 # Limites, anomalies et essais ouverts
 
-Dernière version **publiée** sur GitHub : **0.33.0/code43** (release `v0.33.0-beta`, prerelease), branche `claude/programme-sport-handoff-jjr9go` — provenance exacte, empreinte SHA-256 et détail des validations dans `HANDOFF.md`. La 0.32.0/code42 (release `v0.32.0-beta`) reste disponible comme version précédente publiée.
-Statut global : **`release_go=false`**. L'application n'est pas stable pour un usage réel en conditions physiques ; c'est l'objet de la prochaine recette (voir `docs/RECETTE-MEGA-BETA.md`, 4 scénarios).
+Dernière version **publiée** : **0.34.0/code44** — lot de stabilisation répondant au retour de
+recette Galaxy qui invalide la 0.33.0. Provenance exacte et empreinte dans `HANDOFF.md`.
+Statut global : **`release_go=false`**. La 0.34.0 doit être recettée avant toute prétention de
+maturité ; aucun des points ci-dessous n'est déclaré résolu sur la seule foi du code.
 
-## Statut de la méga-bêta 0.33.0/code43, catégorie par catégorie
+## Statut des dix points du retour Galaxy (20 septembre 2026)
 
-- **Corrigé ce cycle** (code changé, compile, vérifié par le gate CI hors le sous-ensemble Robolectric instable) : navigation (Objectifs en barre inférieure, onglets fantômes), design system étendu (6 écrans), écran Aujourd'hui consolidé, contrôle thermique de l'inférence locale, synchronisation Health Connect silencieuse, faux bouton d'activation Cloud IA.
-- **Validé automatiquement** (gate `validate-cycle.yml`, treize exécutions sur ce cycle) : compilation de tous les modules, tests JVM purs `content`/`engine-core`/`connectors` (aucun échec sur aucun run), assemblage Debug, Lint Debug, audit de l'historique Git, tests Python (26), audits OSV runtime (127) et outillage (134) — sans avis. Le sous-ensemble Robolectric/Compose d'`app-ui` échoue de façon non déterministe sur un motif pré-existant et documenté séparément (voir plus bas).
-- **Validé sur environnement alternatif** : `benchmark-assistant-contract.yml` — le véritable moteur LiteRT-LM avec le modèle de production, exécuté sur 20 scénarios de contrat réalistes (création/pause de programme, mesure, navigation, ambiguïté, douleur, injection de prompt malveillante, refus d'export non sécurisé, non-invention d'effort), entièrement indépendant de Robolectric.
-- **Restant uniquement à tester sur Galaxy** : les 4 scénarios de `docs/RECETTE-MEGA-BETA.md` (Assistant, objectif course, Aujourd'hui/navigation, persistance) — chauffe et fluidité réelles, absence de crash sur appareil physique, installation par-dessus l'ancienne bêta sans perte de données.
-- **Incident CI externe encore ouvert** : le gate Robolectric/Compose d'`app-ui` reste rouge pour une cause d'infrastructure non résolue, documentée en détail et à part dans `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`. Confirmé indépendant du code applicatif de ce cycle sur les treize exécutions observées.
+Diagnostic complet et causes racines : `docs/DIAGNOSTIC-RECETTE-0.33.md`. Les dix points se
+ramènent à six défauts structurels ; « corrigé » signifie ici *corrigé dans le code et vérifié
+par le gate CI*, jamais *confirmé sur appareil*.
+
+| # | Point | État | À vérifier en recette |
+| --- | --- | --- | --- |
+| 1 | Gemma installé mais non utilisé | Cause racine trouvée et corrigée : le garde mémoire exigeait 4 002 Mio disponibles en se fondant sur la **taille du fichier** de poids, que LiteRT-LM mappe au lieu de l'allouer. Politique recalibrée et testée. | **Le badge sous chaque réponse doit afficher « Gemma local ».** S'il affiche « Repli déterministe », il en donne désormais la raison exacte : c'est cette raison qu'il faut relever. |
+| 1b | Diagnostic du moteur | Ajouté : moteur, modèle, raison du repli et latence, persistés par échange. | Que le badge soit lisible et que la raison affichée corresponde au comportement constaté. |
+| 2 | Clavier masquant le fil | Corrigé : insets IME consommés (edge-to-edge imposé par targetSdk 37). | Saisie multi-lignes, clavier Samsung **et** Gboard, rotation, reprise du défilement manuel. |
+| 3 | Layout cassé, « Outils » vertical | Corrigé : navigation ramenée à 5 destinations, actions secondaires en menu de débordement, barre supérieure allégée. | Largeur réelle du Galaxy, et au moins une autre taille d'écran. |
+| 4 | Fil affichant des reçus et doublons | Corrigé : réponse en langage naturel d'abord, reçu replié, salutation émise une seule fois. | Que les réponses se lisent comme une conversation, y compris après réouverture d'un fil. |
+| 5 | « 23 km en 1 h 45 » mal compris | Corrigé à la racine : aucun outil conversationnel ne pouvait porter distance + chrono, et tout objectif créé par l'Assistant était forcé à `custom_progress`. | Que la revue affiche distance, chrono **et allure (4:34/km)** avant confirmation. |
+| 6 | Plan d'entraînement inatteignable | Corrigé : l'objectif créé est désormais résolvable par le moteur, et confirmer ouvre directement la feuille de route. | Le parcours complet : demande → revue → confirmation → objectif → feuille de route → séances. |
+| 7 | Modale « J'ai compris » géante | Corrigé dans la primitive partagée : la hauteur épouse le contenu. | Que **toutes** les modales de l'application soient à la taille de leur contenu. |
+| 8 | « Tout enregistrer » grisé sans raison | Corrigé : la raison est affichée à côté du bouton. | Qu'aucun bouton désactivé ne reste muet, ailleurs aussi. |
+| 9 | Apparence Système/Clair/Sombre | Le sélecteur existait et persistait ; le thème de plateforme était figé en clair. Thème nuit ajouté, barres système pilotées par le mode choisi. | Que Clair et Sombre s'appliquent vraiment, y compris fond de fenêtre et barre d'état, en contradiction avec le thème du téléphone. |
+| 10 | Ergonomie encore insuffisante | Partiellement traité : navigation, densité des modales, hiérarchie du fil. Le design system reste partiel et le chantier n'est pas déclaré clos. | Impression d'ensemble : est-ce enfin une application mobile cohérente ? |
+
+## Incident CI — résolu
+
+Treize gates consécutifs échouaient sur `ComposeTimeoutException`. Cause racine trouvée le
+20 septembre : trois `performClick()` sans `performScrollTo()` sur une tuile hors champ. Le clic
+tombait à côté de sa cible, sans erreur. Premier gate entièrement vert au run 35507425921.
+Détail et explication de l'échec des trois hypothèses précédentes :
+`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
+
+## Banc de vérification local
+
+`tools/local-jvm-harness/` compile et teste `domain-model`, `content` et `engine-core` hors
+Gradle en ~12 s (Maven Central reste accessible alors que `dl.google.com` et
+`downloads.gradle.org` sont bloqués). **`app-ui` n'est pas couvert** : Compose/Robolectric exigent
+le SDK Android, le gate CI reste la seule validation de cette couche.
 
 ## Points hérités du premier retour physique, à reconfirmer
 

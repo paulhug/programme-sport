@@ -90,8 +90,8 @@ jobs:
           grep -Fq "$EXPECTED_CERT_SHA256" <<<"$cert_report" || { echo 'Empreinte du certificat Preview inattendue.' >&2; exit 1; }
           badging="$($aapt dump badging "$apk" | head -n 1)"
           grep -Fq "name='com.programmesport.adaptive.preview'" <<<"$badging" || { echo 'applicationId Preview inattendu.' >&2; exit 1; }
-          grep -Fq "versionCode='43'" <<<"$badging" || { echo 'versionCode Preview inattendu.' >&2; exit 1; }
-          grep -Fq "versionName='0.33.0'" <<<"$badging" || { echo 'versionName Preview inattendue.' >&2; exit 1; }
+          grep -Fq "versionCode='44'" <<<"$badging" || { echo 'versionCode Preview inattendu.' >&2; exit 1; }
+          grep -Fq "versionName='0.34.0'" <<<"$badging" || { echo 'versionName Preview inattendue.' >&2; exit 1; }
           unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-file-list.txt"
           if grep -Eqi '(^|/).*\.(jks|keystore)$|SPORT_PREVIEW_|password' "$RUNNER_TEMP/apk-file-list.txt"; then
             echo 'Contenu sensible inattendu dans l’APK.' >&2
@@ -101,10 +101,10 @@ jobs:
           aapt2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)"
           python3 tools/audit_apk_security.py "$apk" --aapt2 "$aapt2" --output build/beta/apk-security.json
           git rev-parse HEAD > build/beta/source-sha.txt
-          cp "$apk" build/beta/Programme-Sport-0.33.0-mega-beta.apk
-          cp "$apk" build/beta/Programme-Sport-0.33.0-essai2.apk
-          cp "$apk" build/beta/Programme-Sport-0.33.0.apk
-          (cd build/beta && sha256sum Programme-Sport-0.33.0-mega-beta.apk Programme-Sport-0.33.0-essai2.apk Programme-Sport-0.33.0.apk > SHA256SUMS.txt)
+          cp "$apk" build/beta/Programme-Sport-0.34.0-mega-beta.apk
+          cp "$apk" build/beta/Programme-Sport-0.34.0-essai2.apk
+          cp "$apk" build/beta/Programme-Sport-0.34.0.apk
+          (cd build/beta && sha256sum Programme-Sport-0.34.0-mega-beta.apk Programme-Sport-0.34.0-essai2.apk Programme-Sport-0.34.0.apk > SHA256SUMS.txt)
           echo '--- source-sha.txt ---'
           cat build/beta/source-sha.txt
           echo '--- SHA256SUMS.txt ---'
@@ -113,11 +113,11 @@ jobs:
       - name: Publier les artefacts vérifiés
         uses: actions/upload-artifact@v4
         with:
-          name: programme-sport-0.33.0-beta
+          name: programme-sport-0.34.0-beta
           path: |
-            build/beta/Programme-Sport-0.33.0-mega-beta.apk
-            build/beta/Programme-Sport-0.33.0-essai2.apk
-            build/beta/Programme-Sport-0.33.0.apk
+            build/beta/Programme-Sport-0.34.0-mega-beta.apk
+            build/beta/Programme-Sport-0.34.0-essai2.apk
+            build/beta/Programme-Sport-0.34.0.apk
             build/beta/SHA256SUMS.txt
             build/beta/apk-security.json
             build/beta/source-sha.txt

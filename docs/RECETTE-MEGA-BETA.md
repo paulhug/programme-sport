@@ -1,58 +1,82 @@
-# Recette de la méga-bêta 0.33.0/code43 — 4 scénarios, pas 80 micro-tests
+# Recette de la bêta 0.34.0/code44 — vérifier les dix points du retour Galaxy
 
-Bêta courante à recetter : **0.33.0/code43**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la recette 0.32.0 ci-dessous, conservée en historique. Provenance exacte, empreinte SHA-256 et détail des validations automatiques : voir `HANDOFF.md` (section « Statut d'exécution ») et `CHANGELOG.md`.
+Bêta à recetter : **0.34.0/code44**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la
+recette 0.33.0, conservée en historique plus bas. Causes racines de chaque point :
+`docs/DIAGNOSTIC-RECETTE-0.33.md`. État point par point : `KNOWN_ISSUES.md`.
 
-Chaque scénario regroupe plusieurs vérifications ponctuelles en un seul parcours réaliste. Le but n'est pas de cocher des cases isolées mais de vivre l'app comme un utilisateur réel le ferait sur une session complète.
+Chaque scénario reprend **exactement** un ou plusieurs constats du retour du 20 septembre. Le but
+est de dire, pour chacun, « corrigé » ou « toujours là », pas de cocher des cases.
 
-## Scénario 1 — Assistant (conversation complète)
+## Scénario 1 — Gemma est-il réellement utilisé ? (points 1 et 1b)
 
-1. Ouvrir l'Assistant (bouton « Assistant » de la barre supérieure, accessible depuis n'importe quel écran).
-2. Envoyer « bonjour ».
-3. Envoyer une question complexe combinant plusieurs informations (ex. « j'ai mal au genou droit depuis hier, adapte ma séance de la semaine et dis-moi où j'en suis sur mon objectif semi-marathon »).
-4. Enchaîner plusieurs échanges à la suite (5 à 10 messages) sans quitter l'écran.
-5. Remonter dans le fil pour relire un échange précédent.
-6. Fermer l'application complètement (pas juste mettre en arrière-plan), la relancer, rouvrir l'Assistant.
-7. Reprendre la même conversation (liste des fils, puis l'ouvrir) et vérifier que l'historique complet est toujours là, dans l'ordre.
-8. Pendant tout le scénario : surveiller l'absence de fermeture inattendue de l'application, la fluidité du défilement, et la chauffe/le ralentissement de l'appareil pendant l'inférence.
+1. Vérifier dans Assistant → menu ⋮ → « Outils et modèle » que le modèle est installé.
+2. Envoyer « bonjour », puis une question de fond (ex. « comment structurer ma semaine ? »).
+3. **Sous chaque réponse, lire le badge.** Il indique désormais le moteur réellement utilisé :
+   - « **Gemma local · N s** » → le modèle a répondu. C'est le résultat attendu.
+   - « **Repli déterministe · <raison>** » → le modèle n'a pas été utilisé, et la raison est
+     nommée (mémoire insuffisante, surchauffe, modèle absent, modèle altéré, moteur non démarré,
+     moteur interrompu, délai dépassé, réponse refusée). **Relever cette raison mot pour mot.**
+   - « Réponse directe » sur un simple bonjour est normal : la salutation ne sollicite pas le modèle.
+4. Enchaîner 5 à 10 échanges. Surveiller chauffe, latence et surtout toute fermeture de l'application.
 
-**Ce que ça vérifie** : fil de discussion persistant, reprise de conversation, isolation du moteur IA local (un incident du moteur ne doit jamais fermer l'application), protection thermique, Assistant connecté aux données réelles (la réponse doit refléter le genou signalé et l'objectif semi-marathon existant, pas une réponse générique).
+**Ce que ça tranche** : le point 1 n'est réglé que si une conversation réelle de plusieurs échanges
+affiche « Gemma local ». Si le badge affiche un repli, sa raison dit exactement quoi corriger —
+c'est précisément ce qui manquait en 0.33.
 
-## Scénario 2 — Objectif course (semi-marathon 21,1 km en 1h50)
+## Scénario 2 — Le clavier (point 2)
 
-1. Créer un objectif de course chronométré : semi-marathon, cible 1h50.
-2. Ouvrir la feuille de route de cet objectif.
-3. Vérifier qu'un plan d'entraînement réel apparaît, pas une case vide ni un texte générique.
-4. Vérifier que l'allure cible est **chiffrée** (m:ss/km, ex. « 5:13/km »), jamais une mention vague type « course facile ».
-5. Vérifier la liste des prochaines séances probables et leurs justifications (« pourquoi cette séance »).
-6. Signaler une contrainte (ex. douleur, ou « sans matériel » depuis Aujourd'hui) et vérifier que la proposition du jour s'adapte réellement (changement visible de séance ou de justification, pas juste un message).
+1. Ouvrir l'Assistant et commencer à écrire un message **long, sur plusieurs lignes**.
+2. Vérifier pendant la frappe : le champ reste visible, le texte saisi reste visible, le dernier
+   échange reste visible au-dessus du clavier.
+3. Remonter volontairement dans l'historique pendant que le clavier est ouvert : l'application ne
+   doit **pas** vous ramener de force en bas.
+4. Fermer puis rouvrir le clavier, faire pivoter l'écran.
+5. Refaire avec l'autre clavier (Samsung et Gboard).
 
-**Ce que ça vérifie** : plan d'entraînement visible et chiffré pour la course, horizon des prochaines séances, explications « pourquoi », adaptation réelle aux contraintes signalées.
+## Scénario 3 — Objectif de course et plan, de bout en bout (points 5, 6, 7, 8)
 
-## Scénario 3 — Aujourd'hui / navigation
+1. Dans l'Assistant, envoyer **« Bonjour, je veux un programme d'entraînement pour courir 23 km en 1 h 45. »**
+2. La réponse doit dire en français ce qui a été compris, **allure 4:34/km comprise** — pas
+   « 0 modification(s) proposée(s) », pas « Course prévue ».
+3. Ouvrir la revue. Elle doit tenir dans une fenêtre **à la taille de son contenu**, et afficher
+   champ par champ : type, distance 23 km, temps cible 1 h 45, allure 4:34/km, plan demandé.
+4. Si « Tout enregistrer » est grisé, la raison doit être écrite **juste à côté du bouton**.
+5. Confirmer. L'application doit ouvrir directement la **feuille de route** de cet objectif.
+6. Sur cette feuille de route, vérifier : objectif, distance, chrono, allure, phases, prochaines
+   séances probables, détail des séances, progression, adaptations, et les « pourquoi ».
+7. Signaler ensuite une contrainte (douleur, ou « sans matériel » depuis Aujourd'hui) et vérifier
+   que la proposition du jour change réellement.
 
-1. Parcourir les 6 destinations de la barre de navigation inférieure (Aujourd'hui, Progrès, Exercices, Carte, Profil, **Objectifs** — nouveau).
-2. Sur Aujourd'hui : vérifier la proposition du jour (priorité colorée, intensité, durée, objectifs servis), les actions rapides (autre sport, douleur, sans matériel), et le panneau « Plus d'outils » regroupé.
-3. Vérifier qu'aucun onglet de la barre inférieure ne reste marqué comme actif quand on est en fait sur l'Assistant, les Tests, un Programme ou la Synchronisation (pas de navigation fantôme).
-4. Ouvrir le panneau Assistant sur le profil/Aujourd'hui et vérifier qu'il n'y a **aucun bouton qui prétend faire quelque chose sans effet réel** — en particulier le panneau « Relais Cloud IA » doit clairement indiquer qu'aucun relais n'est disponible, sans bouton « Activer » trompeur.
-5. Vérifier la cohérence visuelle générale (palette corail, densité, couleurs de priorité identiques sur Aujourd'hui/Coach/Programmes/Progrès).
+## Scénario 4 — Navigation et apparence (points 3, 9, 10)
 
-**Ce que ça vérifie** : navigation refondue, écran Aujourd'hui opérationnel, cohérence du design system, absence de faux boutons/fonctions décoratives (corrigé dans ce cycle).
+1. Parcourir les **cinq** destinations de la barre inférieure : Aujourd'hui, Objectifs, Assistant,
+   Progrès, Plus. Aucun libellé ne doit être tronqué ni écrit verticalement.
+2. Ouvrir « Plus » : Exercices, Carte corporelle, Profil, Synchronisation, Tests guidés,
+   Programmes, Programmes d'objectifs, Parcours doivent tous s'y trouver et s'ouvrir.
+3. Dans l'Assistant, vérifier la barre du haut : retour, titre, « Nouveau », menu ⋮. Le menu
+   contient « Fils de discussion » et « Outils et modèle ». **Plus aucun texte vertical.**
+4. Profil → Préférences → **Apparence** : essayer successivement Système, Clair, Sombre.
+   Chaque choix doit s'appliquer immédiatement **et contredire le thème du téléphone** quand on
+   choisit Clair ou Sombre — y compris le fond d'écran de l'application et la barre d'état.
+   Fermer et relancer l'application : le choix doit être conservé.
+5. Impression d'ensemble : densité, hiérarchie, cartes vides, placement des actions.
 
-## Scénario 4 — Persistance après redémarrage
+## Scénario 5 — Persistance après redémarrage
 
-1. Utiliser l'app normalement : quelques échanges Assistant, un objectif modifié, une activité ajoutée.
-2. Fermer complètement l'application (pas arrière-plan — la tuer depuis les applications récentes).
-3. La relancer.
-4. Vérifier que les conversations, les objectifs, les programmes et les données ajoutées juste avant sont **tous** présents, sans perte ni doublon.
-5. Vérifier que l'installation s'est faite **par-dessus** l'ancienne bêta sans demande de désinstallation ni écran de bienvenue « première installation ».
-
-**Ce que ça vérifie** : persistance réelle du journal local, migrations Room sans perte de données, mise à jour non destructive.
+1. Quelques échanges Assistant, un objectif modifié, une activité ajoutée.
+2. Tuer l'application depuis les applications récentes, la relancer.
+3. Conversations, objectifs, programmes et données ajoutées : tous présents, sans perte ni doublon.
+4. Les réponses relues dans un fil rouvert doivent rester des **réponses**, pas des reçus techniques.
+5. L'installation par-dessus la 0.33.0 se fait sans désinstallation ni écran de première installation.
 
 ## Ce qui reste explicitement hors de cette recette
 
-- **Relais Cloud IA** : non disponible dans cette version (aucun transport ni fournisseur configuré) — le scénario 3 vérifie que l'app le dit clairement, pas qu'il fonctionne.
-- **Samsung Health direct / Strava OAuth** : non configurés ; Health Connect et les imports GPX/FIT/TCX restent les voies réelles.
-- **Mesures matérielles précises** (latence exacte, autonomie, chauffe chiffrée) : à observer qualitativement pendant le scénario 1, sans chiffre attendu de ce cycle.
+- **Relais Cloud IA** : toujours indisponible (aucun transport ni fournisseur configuré). L'app doit
+  le dire clairement, sans bouton trompeur.
+- **Samsung Health direct / Strava OAuth** : non configurés ; Health Connect et les imports
+  GPX/FIT/TCX restent les voies réelles.
+- **Mesures matérielles chiffrées** (latence exacte, autonomie, chauffe en degrés) : observées
+  qualitativement pendant le scénario 1, sans chiffre attendu de ce cycle.
 
 ---
 

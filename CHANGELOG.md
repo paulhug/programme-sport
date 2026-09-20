@@ -1,5 +1,51 @@
 # Changements
 
+## Cycle de stabilisation 0.34 — retour de recette Galaxy sur la 0.33.0
+
+Lot unique de stabilisation UX/runtime, en réponse au retour de recette physique qui invalide la
+méga-bêta 0.33.0. Les dix points signalés ont d'abord été ramenés à **six défauts structurels**
+(`docs/DIAGNOSTIC-RECETTE-0.33.md`) plutôt que traités comme des correctifs d'écrans indépendants.
+
+**Outillage rendu possible d'abord** : `tools/local-jvm-harness/` compile et teste les trois modules
+Kotlin purs (`domain-model`, `content`, `engine-core`) hors Gradle, en ~12 s. Maven Central est
+accessible depuis l'environnement de développement même si `dl.google.com` et `downloads.gradle.org`
+sont bloqués. Toute la couche moteur est donc désormais vérifiable avant commit, au lieu de coûter
+un run CI par hypothèse. `app-ui` (Compose/Robolectric) reste tributaire du gate.
+
+- **Assistant : on voit enfin quel moteur répond** (point 1). Sept conditions distinctes
+  produisaient le même message « modèle local indisponible ou différé » parce qu'un `catch`
+  unique jetait la cause. Chaque échange porte maintenant un rapport de moteur persistant
+  (moteur, modèle, raison, latence), affiché en badge : « Gemma local · 4,2 s » ou « Repli
+  déterministe · mémoire insuffisante ».
+- **Garde mémoire recalibré** (point 1b). L'ancien garde exigeait 4 002 Mio de RAM disponible en
+  comparant l'allocation attendue à la **taille du fichier** de poids, que LiteRT-LM *mappe* au
+  lieu de l'allouer. Sur un Galaxy sain la condition n'était quasiment jamais remplie : c'est la
+  cause du repli déterministe systématique constaté. Remplacé par une politique fondée sur le
+  working set réel et sur `MemoryInfo.threshold`, testée dans les deux sens.
+- **Objectif de course compris de bout en bout** (points 5 et 6). « je veux un programme pour
+  courir 23 km en 1 h 45 » donne distance, chrono, **allure 4:34/km**, un objectif canonique que
+  le moteur sait résoudre, et l'ouverture directe de sa feuille de route après confirmation. La
+  chaîne était rompue en deux endroits : aucun outil conversationnel ne pouvait porter
+  « distance + chrono », et tout objectif créé par l'Assistant était forcé à
+  `metric = "custom_progress"`, donc invisible pour la feuille de route.
+- **Le fil répond au lieu de compter** (point 4). La réponse en langage naturel est affichée et
+  persistée ; le compte rendu technique passe sous un « Détail » replié. La salutation n'est plus
+  affichée deux fois.
+- **Clavier** (point 2). `targetSdk 37` impose l'edge-to-edge : `adjustResize` n'a plus d'effet et
+  l'application doit consommer les insets elle-même. La barre de saisie et le fil suivent
+  désormais le clavier, sans annuler une remontée volontaire dans l'historique.
+- **Navigation mobile repensée** (points 3 et 10). Cinq destinations au lieu de six, les écrans
+  moins fréquents derrière « Plus » plutôt que supprimés ; barre supérieure allégée ; actions
+  secondaires de l'Assistant en menu de débordement (fin du « Outils » écrit verticalement).
+- **Modales à la taille de leur contenu** (point 7) et **aucun bouton essentiel grisé sans raison
+  affichée à côté de lui** (point 8) — corrigés dans les primitives partagées, donc partout.
+- **Apparence Système / Clair / Sombre** (point 9). Le sélecteur existait et persistait ; le thème
+  de plateforme était figé en clair. Thème nuit ajouté, fond de fenêtre et icônes de barres
+  système pilotés par le mode réellement choisi.
+- **Tests de non-régression** sur les cas exacts du retour Galaxy, côté moteur et côté interface.
+
+`release_go` reste `false` : ce lot doit être confirmé par une nouvelle recette physique.
+
 ## Méga-bêta 0.33.0/code43 — revue systématique, correctifs et production
 
 Phase finale de validation et de production suivant la suite 3 ci-dessous. Trois défauts réels trouvés par revue systématique du produit (indépendamment du gate CI) et corrigés :

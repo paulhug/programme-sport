@@ -196,6 +196,52 @@ Cette autorisation globale ne réduit aucune barrière de sécurité du produit 
 - **Nouvelle version 0.33.0/code43** : `versionCode` 42→43, `versionName` 0.32.0→0.33.0, pour garantir une empreinte SHA-256 distincte de la bêta 0.32.0/code42 déjà publiée. `build-preview.yml` et `tools/package_delivery.py` mis à jour en conséquence (mêmes vérifications strictes, nouvelles valeurs attendues). Même certificat de signature Preview (`SPORT_PREVIEW_KEYSTORE_BASE64`), même `applicationId`.
 - **Absence de migration destructive** : la table Room `journal` (schéma version 18, inchangé depuis le début de ce cycle) stocke tous les types d'événements de façon générique ; aucune nouvelle entité, colonne ou migration n'a été nécessaire pour ce cycle (y compris pour le type `conversation_meta`, déjà ajouté lors d'un cycle antérieur sans migration de schéma). L'installation de 0.33.0 par-dessus 0.32.0 ne doit provoquer aucune perte de données.
 
+## 2026-09-20 — cycle de stabilisation 0.34 : six défauts structurels, pas dix correctifs
+
+- **Méthode imposée avant toute modification** : les dix points du retour Galaxy ont d'abord été
+  ramenés à six défauts structurels avec cause racine vérifiée dans le code
+  (`docs/DIAGNOSTIC-RECETTE-0.33.md`). Les points 5 et 6 se sont révélés être **un seul** chaînon
+  manquant ; les points 3, 7, 8 et 10 tenaient tous à des **primitives partagées**. Corriger écran
+  par écran aurait reproduit les mêmes défauts au prochain ajout.
+- **Banc de vérification local** (`tools/local-jvm-harness/`) : Maven Central étant accessible
+  même si `dl.google.com` et `downloads.gradle.org` sont bloqués, les trois modules Kotlin purs se
+  compilent et se testent hors Gradle en ~12 s avec `kotlin-compiler-embeddable`. Cela change la
+  méthode de travail : la couche moteur se vérifie avant commit au lieu de coûter un run CI par
+  hypothèse. **`app-ui` reste hors de portée** (SDK Android requis) : le gate demeure la seule
+  validation de Compose/Robolectric et ne doit pas être présenté autrement.
+- **Politique mémoire d'inférence** : un garde dimensionné sur la taille du fichier de poids est
+  une erreur de catégorie, LiteRT-LM mappant ces pages au lieu de les allouer. La décision est
+  extraite en fonction pure (`InferenceMemoryPolicy`) pour être testée avec des valeurs réelles,
+  et calibrée sur le working set anonyme et `MemoryInfo.threshold`. Principe retenu : **puisque
+  l'isolation du processus `:inference` contient déjà un échec, un garde paranoïaque n'achète
+  aucune sécurité supplémentaire — il garantit seulement que le modèle ne sert jamais.**
+- **Un repli n'efface jamais sa cause** : toute indisponibilité du modèle local passe par une
+  exception typée portant une raison, propagée à travers l'IPC, persistée avec l'échange et
+  affichée. Un message générique d'indisponibilité est désormais considéré comme un défaut.
+- **Réponse et reçu sont deux choses distinctes**, séparées jusqu'au stockage. Le fil montre ce que
+  l'assistant dit ; le compte rendu technique est secondaire et replié. Un reçu ne tient jamais
+  lieu de réponse, y compris après confirmation et après réouverture d'une conversation.
+- **Objectif de course canonique** : une distance devient une métrique en **un seul endroit**
+  (`RunningGoals.timedGoal`), métrique du catalogue quand elle existe, personnalisée sinon.
+  Conformément à la règle normative d'extensibilité, la détection est générique — par exclusion
+  des autres sports plutôt que par liste de formulations — et « 23 km en 1 h 45 » est un cas de
+  test, jamais une limite fonctionnelle. Aucun chrono n'est inventé ; une allure plus rapide que
+  tout record du monde est signalée pour vérification, jamais corrigée ni rejetée silencieusement.
+- **Aucun bouton essentiel désactivé sans raison affichée à côté de lui** : règle transverse,
+  portée par une primitive partagée plutôt que par chaque écran.
+- **Navigation mobile** : cinq destinations maximum dans la barre inférieure. Ce qui n'y tient pas
+  va derrière un « Plus » explicite, jamais comprimé jusqu'à tronquer les libellés. Les indices
+  numériques d'onglets sont restés inchangés pour que la refonte ne déplace aucune logique.
+- **Incident CI clos** : cause racine `performClick()` sans `performScrollTo()`. Leçon retenue et
+  applicable au-delà de ce cas : le dump de sémantique disait la vérité dès le premier jour
+  (« écran de départ intact, tuile visible, aucune erreur ») ; il a été interprété comme un défaut
+  du framework alors qu'il décrivait un clic qui n'atteignait pas sa cible. Les trois hypothèses
+  d'infrastructure successives cherchaient une cause à un endroit que la preuve disponible
+  n'accusait pas. **Ne pas retenir une cause qui n'explique pas la totalité du symptôme observé.**
+- **Aucune migration destructive** : les nouveaux champs d'`AssistantTurn` (`receipt`,
+  `engineReport`) ont des valeurs par défaut, donc les échanges déjà stockés se décodent sans
+  changement de schéma Room (version 18 inchangée), selon la mécanique `kind` déjà en place.
+
 ## 2026-09-20 — publication automatique en prerelease GitHub pour toute bêta de recette utilisateur
 
 - **Règle durable** : `build-preview.yml` distingue désormais explicitement deux usages par un input booléen `publish_release` (défaut `false`) :
