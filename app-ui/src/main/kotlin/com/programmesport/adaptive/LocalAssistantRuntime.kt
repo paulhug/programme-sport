@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import android.content.Context
 import android.net.Uri
 import com.programmesport.AssistantFallbackReason
+import com.programmesport.InferenceBudget
+import com.programmesport.InferenceBudgets
 import com.programmesport.InferenceMemoryPolicy
 import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.LocalLanguageBackend
@@ -200,6 +202,12 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         }
     }
 
+    /**
+     * Which memory profile the local model runs under. Read at each turn rather than captured,
+     * so changing it in Settings takes effect on the next reply instead of at the next launch.
+     */
+    var budget: InferenceBudget = InferenceBudgets.default
+
     override suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
             if (!installed()) throw LocalInferenceUnavailable(
@@ -208,8 +216,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
             (memoryVerdict() as? MemoryVerdict.Refuse)?.let {
                 throw LocalInferenceUnavailable(it.reason, it.message)
             }
-            kotlinx.coroutines.withTimeout(28_000L) {
-                remoteClient.interpret(system, request)
+            // The budget owns the deadline: a profile that asks for more context is allowed to
+            // take longer, instead of being failed by a timeout fixed for another profile.
+            kotlinx.coroutines.withTimeout(budget.turnTimeoutMs + 10_000L) {
+                remoteClient.interpret(system, request, budget)
             }
         }
     }
@@ -222,6 +232,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
      * instead of answering the question it actually asked. `timeoutMs` defaults far above the
      * production budget so a slow-but-working model is distinguishable from a stuck one.
      */
-    suspend fun rawSmokeTest(prompt: String, timeoutMs: Long = 90_000L): RawInferenceMetrics =
-        remoteClient.rawInfer(prompt, timeoutMs)
+    suspend fun rawSmokeTest(
+        prompt: String,
+        timeoutMs: Long = 90_000L,
+        budget: InferenceBudget = this.budget,
+    ): RawInferenceMetrics = remoteClient.rawInfer(prompt, timeoutMs, budget)
 }

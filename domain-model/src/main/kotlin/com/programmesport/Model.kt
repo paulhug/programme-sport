@@ -531,6 +531,14 @@ data class Settings(
      *  bêta still turns it on, and it stays reachable under "Détail" either way — only the
      *  out-of-the-box default moved. */
     val assistantDiagnosticsVisible: Boolean = false,
+    /** Which [InferenceBudget] the local model runs under. Hard-coded until cycle 0.37, which
+     *  left no way to tell "this model is too large for this phone" apart from "our budgets make
+     *  it too large" — the question the 0.36 recette actually asked. */
+    val inferenceBudgetId: String = "equilibre",
+    /** Developer-grade diagnostics: engines, fallback reasons, memory, runtime, logs, raw
+     *  measurements. Separate from [assistantDiagnosticsVisible], which only governs the inline
+     *  badge: the recette asked for two distinct levels, not one dial with two names. */
+    val developerDiagnosticsEnabled: Boolean = false,
 )
 
 @Serializable

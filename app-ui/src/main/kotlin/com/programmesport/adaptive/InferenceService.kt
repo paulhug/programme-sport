@@ -10,6 +10,7 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import com.programmesport.Codec
+import com.programmesport.InferenceBudgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +36,7 @@ internal object InferenceProtocol {
     const val KEY_ERROR = "error"
     const val KEY_PROMPT = "prompt"
     const val KEY_TIMEOUT_MS = "timeout_ms"
+    const val KEY_BUDGET = "budget"
     const val KEY_METRICS = "metrics"
     /** Name of the AssistantFallbackReason that caused the failure, so the UI can report the
      *  real cause instead of a single opaque "modèle local indisponible". */
@@ -58,9 +60,10 @@ class InferenceService : Service() {
             val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
             val prompt = data?.getString(InferenceProtocol.KEY_PROMPT).orEmpty()
             val timeoutMs = data?.getLong(InferenceProtocol.KEY_TIMEOUT_MS) ?: 90_000L
+            val budget = InferenceBudgets.byId(data?.getString(InferenceProtocol.KEY_BUDGET))
             val replyTo = message.replyTo
             scope.launch {
-                val metrics = engine.rawInfer(prompt, timeoutMs)
+                val metrics = engine.rawInfer(prompt, timeoutMs, budget)
                 runCatching {
                     val reply = Message.obtain(null, InferenceProtocol.MSG_RAW_RESULT)
                     reply.setData(Bundle().apply {
@@ -76,10 +79,13 @@ class InferenceService : Service() {
             val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
             val system = data?.getString(InferenceProtocol.KEY_SYSTEM).orEmpty()
             val request = data?.getString(InferenceProtocol.KEY_REQUEST).orEmpty()
+            val budget = InferenceBudgets.byId(data?.getString(InferenceProtocol.KEY_BUDGET))
+            val timeoutMs = data?.getLong(InferenceProtocol.KEY_TIMEOUT_MS)?.takeIf { it > 0 }
+                ?: budget.turnTimeoutMs
             val replyTo = message.replyTo
             scope.launch {
                 try {
-                    val text = engine.interpret(system, request)
+                    val text = engine.interpret(system, request, budget, timeoutMs)
                     runCatching {
                         val reply = Message.obtain(null, InferenceProtocol.MSG_RESULT)
                         reply.setData(Bundle().apply {

@@ -66,8 +66,13 @@ fun SettingsScreen(
                 )
             }
             Empty("Le moteur déterministe reste la source de vérité dans les deux cas ; désactiver n'arrête que les tentatives Gemma.")
+            Choose(
+                "Profil mémoire du modèle",
+                settings.inferenceBudgetId,
+                InferenceBudgets.all.associate { it.id to it.title },
+            ) { choice -> update { copy(inferenceBudgetId = choice) } }
+            Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
             Secondary("Ouvrir l'Assistant · outils et modèle", openAssistantTools)
-            Secondary("Test brut du modèle · diagnostic isolé", openRawModelSmokeTest)
         }
 
         Panel("Intégrations et synchronisation") {
@@ -85,19 +90,41 @@ fun SettingsScreen(
             TextButton(openReset) { Text("Réinitialiser toutes les données locales") }
         }
 
+        // Two levels, as the 0.36 recette asked: the normal interface stays human, and the
+        // engine/runtime/memory detail lives behind an explicit developer mode instead of
+        // leaking into the screens everyone uses.
         Panel("Diagnostics bêta") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(
-                    checked = settings.assistantDiagnosticsVisible,
-                    onCheckedChange = { checked -> update { copy(assistantDiagnosticsVisible = checked) } },
-                    modifier = Modifier.testTag("settings-diagnostics-visible"),
+                    checked = settings.developerDiagnosticsEnabled,
+                    onCheckedChange = { checked -> update { copy(developerDiagnosticsEnabled = checked) } },
+                    modifier = Modifier.testTag("settings-developer-diagnostics"),
                 )
                 Text(
-                    if (settings.assistantDiagnosticsVisible) "Badge moteur affiché sous chaque réponse"
-                    else "Badge moteur replié dans « Détail »",
+                    if (settings.developerDiagnosticsEnabled) "Mode développeur actif"
+                    else "Mode développeur désactivé · interface normale",
                     Modifier.padding(start = 12.dp),
                 )
             }
+            Empty(
+                "Activé, il expose moteurs, raisons de repli, mémoire, runtime, journaux et mesures " +
+                    "dans les écrans normaux. Désactivé, ces détails restent disponibles ici."
+            )
+            if (settings.developerDiagnosticsEnabled) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(
+                        checked = settings.assistantDiagnosticsVisible,
+                        onCheckedChange = { checked -> update { copy(assistantDiagnosticsVisible = checked) } },
+                        modifier = Modifier.testTag("settings-diagnostics-visible"),
+                    )
+                    Text(
+                        if (settings.assistantDiagnosticsVisible) "Badge moteur affiché sous chaque réponse"
+                        else "Badge moteur replié dans « Détail »",
+                        Modifier.padding(start = 12.dp),
+                    )
+                }
+            }
+            WideButton("Test brut du modèle · diagnostic isolé", onClick = openRawModelSmokeTest)
             Secondary("Informations de diagnostic", openDiagnostics)
         }
 

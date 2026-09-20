@@ -39,6 +39,50 @@ data class RawInferenceMetrics(
     val processPssBeforeKb: Long = 0,
     val processPssAfterKb: Long = 0,
     val processPssPeakKb: Long = 0,
+
+    // --- Cycle 0.37 : instrumentation bas niveau demandée par la recette 0.36 ---
+    // Tous ces champs ont une valeur par défaut : un rapport produit par une version
+    // antérieure se relit sans migration (Codec.json, ignoreUnknownKeys = false).
+
+    /** PID du processus `:inference` observé pendant ce test. */
+    val inferencePid: Int = 0,
+    /** Vrai si le processus a dû être créé pour ce test (démarrage à froid complet). */
+    val inferenceProcessStarted: Boolean = false,
+    /** Le processus est mort pendant le test : ni un délai, ni une erreur du modèle. */
+    val processDied: Boolean = false,
+    /** Autopsies rendues par Android pour ce processus, la plus récente d'abord. */
+    val processExits: List<InferenceProcessExit> = emptyList(),
+
+    val modelPath: String? = null,
+    val modelSizeBytes: Long = 0,
+    /** Premiers octets du fichier en hexadécimal : dit si c'est bien un .litertlm. */
+    val modelFormatMagic: String? = null,
+    /** `null` quand le contrôle n'a pas pu être fait, pas quand il a échoué. */
+    val modelFormatRecognised: Boolean? = null,
+    /** Un cache de graphe était présent avant ce chargement. */
+    val modelCacheHit: Boolean? = null,
+    val modelCacheBytes: Long = 0,
+
+    /** Mesurable seulement si le runtime expose la génération jeton par jeton. */
+    val timeToFirstTokenMs: Long? = null,
+
+    val engineConfigSummary: String? = null,
+    val nativeHeapAllocatedBytes: Long = 0,
+    val javaHeapUsedBytes: Long = 0,
+    val javaHeapMaxBytes: Long = 0,
+    val nativePssKb: Long = 0,
+    val dalvikPssKb: Long = 0,
+    /** Empreinte résidente et pic historique, lus dans /proc/self/status. */
+    val processRssKb: Long = 0,
+    val processRssPeakKb: Long = 0,
+
+    val systemTotalRamBytes: Long = 0,
+    val systemLowMemoryThresholdBytes: Long = 0,
+    val systemLowMemory: Boolean = false,
+    val thermalStatusAtEnd: String = "inconnu",
+
+    /** Extrait des journaux du processus d'inférence, natif compris. */
+    val nativeLogTail: String? = null,
 )
 
 /**
@@ -56,17 +100,69 @@ object RawInferenceReport {
         else estimatedTokens * 1000.0 / generationDurationMs
 
     fun format(m: RawInferenceMetrics): String = buildString {
+        val verdict = InferenceDiagnosis.classify(m)
         appendLine("Test brut du modèle local — isolé du moteur sportif")
+        appendLine()
+        appendLine("VERDICT : ${verdict.suspectLabel} (${verdict.confidenceLabel})")
+        verdict.evidence.forEach { appendLine("  · $it") }
+        appendLine("  → ${verdict.recommendation}")
+        appendLine()
+        appendLine("— Requête —")
         appendLine("Invite : ${m.prompt}")
         appendLine("Modèle : ${m.modelTitle} (${m.modelId})")
-        appendLine("Moteur déjà chaud : ${if (m.engineWasAlreadyWarm) "oui" else "non"}")
+        m.modelPath?.let { appendLine("Fichier : $it") }
+        if (m.modelSizeBytes > 0) appendLine("Taille du modèle : ${bytesToMb(m.modelSizeBytes)}")
+        m.modelFormatMagic?.let {
+            appendLine(
+                "Signature du fichier : $it" +
+                    when (m.modelFormatRecognised) {
+                        true -> " (format reconnu)"
+                        false -> " (FORMAT NON RECONNU)"
+                        null -> " (non vérifiable)"
+                    }
+            )
+        }
+        m.engineConfigSummary?.let { appendLine("Configuration du moteur : $it") }
+        appendLine(
+            "Cache de graphe : " + when (m.modelCacheHit) {
+                true -> "présent (${bytesToMb(m.modelCacheBytes)})"
+                false -> "absent — ce chargement est donc un démarrage à froid complet"
+                null -> "non vérifiable"
+            }
+        )
+        appendLine()
+        appendLine("— Processus d'inférence —")
+        appendLine("PID : ${if (m.inferencePid > 0) m.inferencePid.toString() else "inconnu"}")
+        appendLine("Processus créé pour ce test : ${oui(m.inferenceProcessStarted)}")
+        appendLine("Moteur déjà chaud : ${oui(m.engineWasAlreadyWarm)}")
+        appendLine("Processus mort pendant le test : ${oui(m.processDied)}")
+        if (m.processExits.isEmpty()) {
+            appendLine("Autopsies rendues par Android : aucune pour ce processus.")
+        } else {
+            appendLine("Autopsies rendues par Android (la plus récente d'abord) :")
+            m.processExits.forEach { exit ->
+                appendLine("  · ${exit.reasonLabel} (motif ${exit.reason}, statut ${exit.status})")
+                if (exit.importanceLabel != "inconnu") appendLine("    importance : ${exit.importanceLabel}")
+                if (exit.pssKb > 0 || exit.rssKb > 0)
+                    appendLine("    PSS ${kbToMb(exit.pssKb)} · RSS ${kbToMb(exit.rssKb)} au moment de la mort")
+                if (exit.description.isNotBlank()) appendLine("    description : ${exit.description}")
+            }
+        }
+        appendLine()
+        appendLine("— Chronologie —")
         appendLine("Chargement du modèle : ${if (m.engineWasAlreadyWarm) "0 ms (déjà chargé)" else "${m.loadDurationMs} ms"}")
+        appendLine(
+            "Temps jusqu'au premier jeton : " +
+                (m.timeToFirstTokenMs?.let { "$it ms" } ?: "non mesurable (génération non exposée jeton par jeton)")
+        )
         appendLine("Génération : ${m.generationDurationMs} ms")
         appendLine("Durée totale : ${m.totalDurationMs} ms (budget ${m.timeoutBudgetMs} ms)")
-        appendLine("Délai dépassé : ${if (m.timedOut) "oui" else "non"}")
+        appendLine("Délai dépassé : ${oui(m.timedOut)}")
         appendLine("Motif exact de terminaison : ${m.terminationReason}")
         m.errorClass?.let { appendLine("Classe d'erreur : $it") }
         m.errorMessage?.let { appendLine("Message d'erreur : $it") }
+        appendLine()
+        appendLine("— Débit —")
         appendLine("Caractères reçus : ${m.responseCharacters}")
         appendLine("Jetons estimés (≈4 caractères/jeton, approximation) : ${m.estimatedTokens}")
         appendLine(
@@ -77,19 +173,41 @@ object RawInferenceReport {
             "Benchmark natif de la librairie : " +
                 (m.nativeBenchmarkReport ?: "indisponible (non exposé ou non activé dans cette version)")
         )
-        appendLine("État thermique au démarrage : ${m.thermalStatusAtStart}")
+        appendLine()
+        appendLine("— Mémoire —")
         appendLine(
             "RAM système disponible avant/après : ${bytesToMb(m.systemAvailableRamBeforeBytes)} / " +
                 bytesToMb(m.systemAvailableRamAfterBytes)
         )
+        if (m.systemTotalRamBytes > 0) appendLine("RAM totale de l'appareil : ${bytesToMb(m.systemTotalRamBytes)}")
+        if (m.systemLowMemoryThresholdBytes > 0)
+            appendLine("Seuil de pression mémoire du système : ${bytesToMb(m.systemLowMemoryThresholdBytes)}")
+        appendLine("Système en pression mémoire : ${oui(m.systemLowMemory)}")
         appendLine(
-            "RAM du processus d'inférence (PSS) avant/après/pic : ${kbToMb(m.processPssBeforeKb)} / " +
+            "PSS du processus d'inférence avant/après/pic : ${kbToMb(m.processPssBeforeKb)} / " +
                 "${kbToMb(m.processPssAfterKb)} / ${kbToMb(m.processPssPeakKb)}"
         )
+        if (m.nativePssKb > 0 || m.dalvikPssKb > 0)
+            appendLine("Dont natif / Dalvik : ${kbToMb(m.nativePssKb)} / ${kbToMb(m.dalvikPssKb)}")
+        if (m.processRssKb > 0 || m.processRssPeakKb > 0)
+            appendLine("RSS actuel / pic historique : ${kbToMb(m.processRssKb)} / ${kbToMb(m.processRssPeakKb)}")
+        if (m.nativeHeapAllocatedBytes > 0) appendLine("Tas natif alloué : ${bytesToMb(m.nativeHeapAllocatedBytes)}")
+        if (m.javaHeapMaxBytes > 0)
+            appendLine("Tas Java utilisé / maximum : ${bytesToMb(m.javaHeapUsedBytes)} / ${bytesToMb(m.javaHeapMaxBytes)}")
         appendLine()
-        appendLine("Réponse brute du modèle (aucune analyse, aucun filtrage) :")
+        appendLine("— Thermique —")
+        appendLine("État au démarrage / à la fin : ${m.thermalStatusAtStart} / ${m.thermalStatusAtEnd}")
+        m.nativeLogTail?.takeIf { it.isNotBlank() }?.let {
+            appendLine()
+            appendLine("— Journaux du processus d'inférence —")
+            appendLine(it.trimEnd())
+        }
+        appendLine()
+        appendLine("— Réponse brute du modèle (aucune analyse, aucun filtrage) —")
         append(m.rawResponse ?: "(aucune réponse)")
     }
+
+    private fun oui(value: Boolean): String = if (value) "oui" else "non"
 }
 
 /** The three prompts the Galaxy recette named explicitly: a greeting, a plain general question,

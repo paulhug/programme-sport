@@ -103,6 +103,9 @@ fun AssistantScreen(
         analysing = true; processingLabel = "Compréhension locale…"
         generationJob = scope.launch {
             try {
+                // Read at each turn rather than captured once: changing the memory profile in
+                // Settings takes effect on the next reply, not at the next launch.
+                vm.localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 val result = interpretAssistant(vm.repo, state, vm.pack, if (installed) vm.localAssistant else null, prompt, conversation)
                 reply = result
                 pendingUserText = null

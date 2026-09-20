@@ -135,6 +135,42 @@ class RecetteGalaxyRegressionTest {
             vm.state.value.settings.assistantDiagnosticsVisible,
         )
     }
+
+    /** Cycle 0.37, point 6 : deux niveaux distincts. L'interface normale reste humaine ; les
+     *  détails moteur/runtime/mémoire n'apparaissent que si le mode développeur est demandé. */
+    @Test fun `developer diagnostics are off by default and gate the engine badge toggle`() {
+        val vm = ready()
+        assertFalse(
+            "developer mode must not be the out-of-the-box experience",
+            vm.state.value.settings.developerDiagnosticsEnabled,
+        )
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("more-Paramètres").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("settings-diagnostics-visible").assertDoesNotExist()
+        compose.onNodeWithTag("settings-developer-diagnostics").assertExists().performClick()
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            vm.state.value.settings.developerDiagnosticsEnabled
+        }
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithTag("settings-diagnostics-visible").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    /** Cycle 0.37, P0 : le profil mémoire est un choix persisté, pas une constante du code —
+     *  c'est ce qui permet de distinguer « ce modèle est trop gros » de « nos budgets le
+     *  rendent trop gros » (docs/DIAGNOSTIC-RUNTIME-IA-0.37.md). */
+    @Test fun `the inference memory profile is an explicit persisted choice`() {
+        val vm = ready()
+        assertEquals(InferenceBudgets.default.id, vm.state.value.settings.inferenceBudgetId)
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("more-Paramètres").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("choice-Profil mémoire du modèle").assertExists()
+    }
 }
 
 /**

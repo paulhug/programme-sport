@@ -13,6 +13,7 @@ import android.os.Messenger
 import android.os.RemoteException
 import com.programmesport.AssistantFallbackReason
 import com.programmesport.Codec
+import com.programmesport.InferenceBudget
 import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.RawInferenceMetrics
 import java.util.UUID
@@ -58,7 +59,11 @@ internal class RemoteInferenceClient(private val context: Context) {
     }
     private val incomingMessenger = Messenger(incomingHandler)
 
+    /** Set by the connection callbacks; read by [rawInfer] so a death becomes a report. */
+    @Volatile private var lastProcessDeath: Long = 0L
+
     private fun failAllPending(cause: AssistantFallbackReason, reason: String) {
+        if (cause == AssistantFallbackReason.ENGINE_PROCESS_LOST) lastProcessDeath = System.currentTimeMillis()
         val keys = pending.keys.toList()
         keys.forEach { key -> pending.remove(key)?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
         val rawKeys = pendingRaw.keys.toList()
@@ -101,7 +106,18 @@ internal class RemoteInferenceClient(private val context: Context) {
             val deferred = CompletableDeferred<Unit>()
             connecting = deferred
             val started = runCatching {
-                context.bindService(Intent(context, InferenceService::class.java), connection, Context.BIND_AUTO_CREATE)
+                // BIND_AUTO_CREATE alone leaves the inference process classified as an ordinary
+                // *service* while the activity using it is in the foreground. That process holds
+                // the largest allocation on the device (the mmap'd weights), which makes it the
+                // low-memory killer's first pick — the best-supported explanation for the
+                // "moteur interrompu" reported at every recette since 0.34
+                // (docs/DIAGNOSTIC-RUNTIME-IA-0.37.md, défaut A). BIND_IMPORTANT raises it to
+                // the client's own importance, which is exactly what this flag is for.
+                context.bindService(
+                    Intent(context, InferenceService::class.java),
+                    connection,
+                    Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT,
+                )
             }.getOrDefault(false)
             if (!started) {
                 connecting = null
@@ -117,7 +133,7 @@ internal class RemoteInferenceClient(private val context: Context) {
         }
     }
 
-    suspend fun interpret(system: String, request: String): String {
+    suspend fun interpret(system: String, request: String, budget: InferenceBudget): String {
         ensureBound()
         val messenger = remote ?: throw LocalInferenceUnavailable(
             AssistantFallbackReason.ENGINE_START_FAILED, "Moteur d'inférence local indisponible.",
@@ -132,6 +148,8 @@ internal class RemoteInferenceClient(private val context: Context) {
             putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
             putString(InferenceProtocol.KEY_SYSTEM, system)
             putString(InferenceProtocol.KEY_REQUEST, request)
+            putString(InferenceProtocol.KEY_BUDGET, budget.id)
+            putLong(InferenceProtocol.KEY_TIMEOUT_MS, budget.turnTimeoutMs)
         })
         try {
             messenger.send(message)
@@ -148,12 +166,31 @@ internal class RemoteInferenceClient(private val context: Context) {
         }
     }
 
-    /** See [NativeInferenceEngine.rawInfer]: unlike [interpret], this never throws for a model
-     *  failure — timeout, crash or refusal all come back as data inside [RawInferenceMetrics].
-     *  It can still throw for a genuine IPC failure (process never replied at all), which the
-     *  smoke test UI reports as a distinct, honest outcome rather than folding it into the
-     *  model's own metrics. */
-    suspend fun rawInfer(prompt: String, timeoutMs: Long): RawInferenceMetrics {
+    /**
+     * Raw smoke test. Unlike [interpret], a failure of the model is data, not an exception.
+     *
+     * Until this cycle that held only on the service side: when the `:inference` process *died*,
+     * this method threw and the smoke-test screen showed a bare error — so the single most
+     * informative case produced no measurements at all
+     * (`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`, défaut F). A death now produces a full report
+     * carrying Android's own post-mortem, which is what tells "killed by the system" apart from
+     * "crashed natively".
+     */
+    suspend fun rawInfer(prompt: String, timeoutMs: Long, budget: InferenceBudget): RawInferenceMetrics {
+        val startedAt = System.currentTimeMillis()
+        return try {
+            requestRawInfer(prompt, timeoutMs, budget)
+        } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException && lastProcessDeath < startedAt) throw t
+            deathReport(prompt, timeoutMs, budget, startedAt, t)
+        }
+    }
+
+    private suspend fun requestRawInfer(
+        prompt: String,
+        timeoutMs: Long,
+        budget: InferenceBudget,
+    ): RawInferenceMetrics {
         ensureBound()
         val messenger = remote ?: throw LocalInferenceUnavailable(
             AssistantFallbackReason.ENGINE_START_FAILED, "Moteur d'inférence local indisponible.",
@@ -168,6 +205,7 @@ internal class RemoteInferenceClient(private val context: Context) {
             putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
             putString(InferenceProtocol.KEY_PROMPT, prompt)
             putLong(InferenceProtocol.KEY_TIMEOUT_MS, timeoutMs)
+            putString(InferenceProtocol.KEY_BUDGET, budget.id)
         })
         try {
             messenger.send(message)
@@ -182,7 +220,54 @@ internal class RemoteInferenceClient(private val context: Context) {
         } finally {
             pendingRaw.remove(requestId)
         }
-        return Codec.json.decodeFromString(json)
+        return Codec.json.decodeFromString<RawInferenceMetrics>(json).copy(
+            processExits = InferenceProcessForensics.exits(context),
+            nativeLogTail = InferenceProcessForensics.logTail(),
+        )
+    }
+
+    /**
+     * The report for a run the inference process did not survive. Every figure that can still be
+     * read from *this* process is filled in; the rest stays at its default rather than being
+     * invented, and the verdict is computed from what Android says about the death.
+     */
+    private fun deathReport(
+        prompt: String,
+        timeoutMs: Long,
+        budget: InferenceBudget,
+        startedAt: Long,
+        cause: Throwable,
+    ): RawInferenceMetrics {
+        val exits = InferenceProcessForensics.exits(context, since = startedAt - 5_000L)
+        val died = exits.isNotEmpty() || lastProcessDeath >= startedAt
+        val selected = assistantSelectedModel()
+        val modelFile = assistantModelFile(context)
+        val system = InferenceProcessProbes.systemMemory(context)
+        return RawInferenceMetrics(
+            prompt = prompt,
+            modelId = selected.id,
+            modelTitle = selected.title,
+            engineWasAlreadyWarm = false,
+            loadDurationMs = 0,
+            generationDurationMs = 0,
+            totalDurationMs = System.currentTimeMillis() - startedAt,
+            timeoutBudgetMs = timeoutMs,
+            timedOut = cause is kotlinx.coroutines.TimeoutCancellationException,
+            terminationReason = if (died) "ERROR" else "TIMEOUT",
+            errorClass = cause.javaClass.name,
+            errorMessage = cause.message ?: cause.javaClass.simpleName,
+            processDied = died,
+            processExits = exits,
+            modelPath = modelFile.absolutePath,
+            modelSizeBytes = runCatching { modelFile.length() }.getOrDefault(0L),
+            engineConfigSummary = "profil ${budget.title} · maxNumTokens ${budget.maxNumTokens} · " +
+                "maxOutputToken ${budget.maxOutputToken}",
+            systemAvailableRamAfterBytes = system?.availMem ?: 0L,
+            systemTotalRamBytes = system?.totalMem ?: 0L,
+            systemLowMemoryThresholdBytes = system?.threshold ?: 0L,
+            systemLowMemory = system?.lowMemory ?: false,
+            nativeLogTail = InferenceProcessForensics.logTail(),
+        )
     }
 
     /** Called on memory pressure and on ViewModel clear: frees the whole isolated process. */

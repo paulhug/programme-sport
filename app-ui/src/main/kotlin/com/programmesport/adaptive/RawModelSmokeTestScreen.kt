@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
+import com.programmesport.InferenceBudgets
+import com.programmesport.InferenceDiagnosis
 import com.programmesport.RawInferenceMetrics
 import com.programmesport.RawInferencePrompts
 import com.programmesport.RawInferenceReport
@@ -18,6 +20,12 @@ import kotlinx.coroutines.launch
  * A prompt goes straight to [LocalAssistantRuntime.rawSmokeTest] — no deterministic parser, no
  * goal extraction, no journal write, no business action — so a real device run tells us whether
  * the model itself is unusable, decoupled from every layer this screen deliberately bypasses.
+ *
+ * Cycle 0.37 answers what the 0.36 run could not: the process died before the model ever
+ * replied, and a death produced no report at all. It now produces a full one, carrying Android's
+ * own post-mortem, and the memory profile is a choice — so "this model is too large for this
+ * phone" can be told apart from "our budgets make it too large"
+ * (`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`).
  */
 @Composable
 fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
@@ -25,6 +33,7 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     var promptChoice by rememberSaveable { mutableStateOf("greeting") }
     var customPrompt by rememberSaveable { mutableStateOf("") }
+    var budgetId by rememberSaveable { mutableStateOf(InferenceBudgets.default.id) }
     var running by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<RawInferenceMetrics?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
@@ -37,6 +46,7 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
         "custom" to "Invite personnalisée…",
     )
     val effectivePrompt = if (promptChoice == "custom") customPrompt else promptOptions.getValue(promptChoice)
+    val budget = InferenceBudgets.byId(budgetId)
 
     Page(
         "Test brut du modèle",
@@ -53,12 +63,25 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
             }
         }
 
+        Panel("Profil mémoire") {
+            Choose(
+                "Budget accordé au modèle",
+                budgetId,
+                InferenceBudgets.all.associate { it.id to it.title },
+            ) { budgetId = it }
+            Empty(budget.description)
+            Empty(
+                "Fenêtre de contexte ${budget.maxNumTokens} jetons · réponse ${budget.maxOutputToken} jetons. " +
+                    "Relancer la même invite sous deux profils différents dit si l'échec vient de la taille " +
+                    "du modèle ou du budget qu'on lui accorde."
+            )
+        }
+
         Panel("Exécution") {
             Empty(
-                "Budget de 90 secondes (bien au-delà des 28 s de production) pour distinguer un " +
-                    "modèle lent d'un modèle réellement bloqué. Le moteur peut être appelé même si " +
-                    "la mémoire ou la température seraient normalement refusées par l'Assistant : " +
-                    "ce test observe le modèle, pas notre logique de refus."
+                "Budget de 90 secondes, bien au-delà de la production, pour distinguer un modèle lent " +
+                    "d'un modèle réellement bloqué. Ni le garde mémoire ni le garde thermique de " +
+                    "l'Assistant ne s'appliquent : ce test observe le modèle, pas notre logique de refus."
             )
             WideButton(
                 if (running) "Test en cours…" else "Lancer le test",
@@ -71,7 +94,7 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
                 copied = false
                 scope.launch {
                     try {
-                        result = vm.localAssistant.rawSmokeTest(prompt)
+                        result = vm.localAssistant.rawSmokeTest(prompt, budget = budget)
                     } catch (t: Throwable) {
                         failure = t.message ?: t.javaClass.simpleName
                     } finally {
@@ -88,7 +111,16 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
         }
 
         result?.let { metrics ->
-            Panel("Résultat") {
+            val verdict = InferenceDiagnosis.classify(metrics)
+            // The verdict leads, and the full measurements follow it: the recette asked for a
+            // factual result that decides between "fix the pipeline" and "change model", not
+            // another page of numbers to interpret by hand.
+            Panel("Verdict") {
+                Text("${verdict.suspectLabel} · ${verdict.confidenceLabel}", style = MaterialTheme.typography.titleMedium)
+                verdict.evidence.forEach { Empty("• $it") }
+                Text(verdict.recommendation)
+            }
+            Panel("Rapport complet") {
                 val report = RawInferenceReport.format(metrics)
                 SelectionContainer { Text(report, Modifier.testTag("raw-smoke-report")) }
                 Secondary("Copier le résultat") {
