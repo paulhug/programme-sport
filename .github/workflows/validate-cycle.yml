@@ -58,6 +58,7 @@ jobs:
           toolingInventory
           --dependency-verification=strict
           --no-daemon
+          --no-build-cache
       - name: Audit du dépôt et tests d’outillage
         if: ${{ !cancelled() }}
         run: |

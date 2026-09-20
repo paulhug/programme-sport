@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           gradle :app-ui:lintPreview :app-ui:assemblePreview toolingInventory \
-            --dependency-verification=strict --no-daemon
+            --dependency-verification=strict --no-daemon --no-build-cache
 
       - name: Contrôler identité, signature et contenu
         shell: bash

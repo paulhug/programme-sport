@@ -52,6 +52,47 @@
 > plusieurs runs verts consécutifs, pas un seul. La conclusion « résolu » tirée du premier run
 > vert était prématurée et est corrigée ici.
 
+> ---
+>
+> ## Seconde cause, et probablement la principale : le cache de build Gradle servait des classes périmées
+>
+> Le [run 35510195479](https://github.com/paulhug/programme-sport/actions/runs/35510195479), lancé
+> sur le commit `2cf144b`, a échoué en signalant :
+>
+> ```
+> RunningProgramsJourneyTest.kt:41
+> androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+> ```
+>
+> **Or ce code n'existe pas dans `2cf144b`.** Le commit précédent avait justement remplacé cette
+> attente de 10 000 ms par deux attentes de 15 000 ms ; à la ligne 41 de ce commit se trouve un
+> commentaire. La chaîne « 10000 » n'apparaît nulle part dans ce fichier à ce commit. Le test
+> exécuté **n'était donc pas le test committé**.
+>
+> Le seul mécanisme qui explique cela : le cache de build Gradle (`~/.gradle/caches/build-cache-1`),
+> restauré par `gradle/actions/setup-gradle`, a rendu une sortie de tâche périmée pour
+> `:app-ui:compileDebugUnitTestKotlin`.
+>
+> **Cela reconsidère toute l'investigation précédente.** Si les résultats du gate ne sont pas
+> fiablement liés au commit testé, alors :
+> - un run vert ne prouve pas que le code du commit compile ni passe (le build signé a d'ailleurs
+>   rejeté, sur le même code, une référence à `kotlinx.coroutines` non déclarée par `engine-core`
+>   que deux gates verts avaient laissée passer) ;
+> - le constat « le motif est indépendant du code de ce cycle » s'explique trivialement : le code
+>   exécuté n'était pas nécessairement celui du cycle ;
+> - les trois hypothèses d'infrastructure (tas JVM, `forkEvery`, synchronisation) cherchaient une
+>   cause dans le runtime des tests alors que le problème était en amont, dans ce qui était
+>   exécuté.
+>
+> **Correctif** : `--no-build-cache` ajouté à `validate-cycle.yml` et `build-preview.yml`. La
+> procédure locale documentée dans `README.md` utilisait déjà `--no-build-cache --rerun-tasks` ;
+> les workflows CI, eux, ne le faisaient pas. C'est précisément cet écart qui a permis à des
+> sorties périmées d'être servies.
+>
+> **Statut** : deux causes distinctes identifiées et corrigées (clic hors champ ; cache de build
+> servant des classes périmées). La clôture reste conditionnée à plusieurs runs verts consécutifs
+> avec le cache désactivé.
+
 ---
 
 ## Historique de l'investigation (conservé)
