@@ -55,10 +55,18 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
                 model = "assistant-greeter",
             )
         }
-        backend == null -> {
+        backend == null || !state.settings.localAssistantEnabled -> {
+            // Audit (retour de recette 0.34) : un modèle de plusieurs Go qui n'apporte, sur cet
+            // appareil, que ce que le moteur déterministe sait déjà faire — au prix d'un
+            // processus qui meurt ou dépasse son délai — ne justifie pas d'être maintenu coûte
+            // que coûte. Désactiver l'IA locale est un choix de premier ordre, pas un
+            // contournement : aucune tentative de démarrage du moteur n'a lieu, le moteur
+            // déterministe répond seul, et la raison exacte reste visible dans le diagnostic.
+            val reason = if (backend == null) AssistantFallbackReason.MODEL_NOT_INSTALLED
+                else AssistantFallbackReason.LOCAL_MODEL_DISABLED
             report = AssistantEngineReport(
-                AssistantEngine.DETERMINISTIC, "", AssistantFallbackReason.MODEL_NOT_INSTALLED,
-                AssistantEngineDiagnosis.explanation(AssistantFallbackReason.MODEL_NOT_INSTALLED),
+                AssistantEngine.DETERMINISTIC, backend?.modelId.orEmpty(), reason,
+                AssistantEngineDiagnosis.explanation(reason),
             )
             AssistantInterpretation(AssistantIntake.parse(text,now,zone,state.goals))
         }

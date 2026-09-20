@@ -27,8 +27,15 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
             vm.saveGoalProgram(program, changed) { editing = null; selectedId = program.id }
         }
     }
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     if (selected != null) {
-        GoalProgramDetail(vm,state,selected,{selectedId=null},{editing=selected})
+        GoalProgramDetail(vm,state,selected,{selectedId=null},{editing=selected},{deleting=selected.id})
+        deleting?.let { id -> Confirm(
+            "Supprimer ce programme ?",
+            "Les objectifs qui en font partie sont conservés, avec leurs activités et résultats ; seul le regroupement en programme disparaît.",
+            "Supprimer le programme",
+            { deleting = null },
+        ) { vm.delete("goal_program", id); deleting = null; selectedId = null } }
         return
     }
     Page("Programmes d’objectifs", "Regroupez plusieurs performances, compétences et capacités sans créer un second moteur.") {
@@ -46,7 +53,7 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
 }
 
 @Composable
-private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,back:()->Unit,edit:()->Unit) {
+private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,back:()->Unit,edit:()->Unit,delete:()->Unit) {
     var selected by rememberSaveable(program.id) { mutableStateOf(setOf<String>()) }
     var batch by rememberSaveable { mutableStateOf(false) }
     var history by remember {mutableStateOf<List<GoalProgramRevision>?>(null)}
@@ -104,6 +111,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
             program.defaultDeadline?.let {Empty("Échéance commune : ${GoalDates.display(it)}")}
             Secondary("Modifier le programme",edit)
             Secondary("Historique des modifications") {vm.run {history=vm.repo.goalProgramHistory(program.id)}}
+            Secondary("Supprimer ce programme",delete)
         }
         Panel("Objectifs") {
             if(children.isEmpty()) Empty("Aucun objectif rattaché.")

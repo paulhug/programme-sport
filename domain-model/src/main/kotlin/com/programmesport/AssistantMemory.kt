@@ -80,6 +80,7 @@ enum class AssistantEngine { LOCAL_MODEL, DETERMINISTIC, GREETING, CLOUD }
 enum class AssistantFallbackReason {
     NONE,
     MODEL_NOT_INSTALLED,
+    LOCAL_MODEL_DISABLED,
     SYSTEM_MEMORY_LOW,
     DEVICE_TOO_HOT,
     MODEL_FILE_ALTERED,

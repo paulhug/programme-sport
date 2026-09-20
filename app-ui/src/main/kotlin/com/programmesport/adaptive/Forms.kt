@@ -790,7 +790,7 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
         Choose(
             "Apparence",
             theme,
-            linkedMapOf("system" to "Suivre l’appareil", "light" to "Clair", "dark" to "Sombre"),
+            linkedMapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre"),
         ) {
             theme = it
         }

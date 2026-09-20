@@ -520,6 +520,14 @@ data class Settings(
     val coachGoalIds: Set<String>? = null,
     /** Presentation only. Never changes computation, safety or source retention. */
     val interfaceLevel: String = "advanced",
+    /** User choice to use the local model at all. The deterministic engine is always the
+     *  source of truth regardless of this value; turning it off simply stops every attempt to
+     *  start Gemma, for a device where it only produces ENGINE_PROCESS_LOST/TIMEOUT. */
+    val localAssistantEnabled: Boolean = true,
+    /** Whether the engine badge ("Gemma local · 4,2 s" / "Repli déterministe · …") shows inline
+     *  under every reply. True by default during the bêta, where it is what a recette checks;
+     *  the reason stays reachable under "Détail" either way, never lost, only less prominent. */
+    val assistantDiagnosticsVisible: Boolean = true,
 )
 
 @Serializable

@@ -393,7 +393,11 @@ private fun AssistantBubble(item: ChatItem.AssistantMessage, state: Snapshot, re
                 // the technical receipt ("0 modification(s) proposée(s)…").
                 Text(item.text, style = MaterialTheme.typography.bodyMedium)
 
-                EngineBadge(item.report)
+                // Useful during the bêta — it is what a recette checks — but not the point of
+                // the product. Settings > Diagnostics bêta can turn this into the secondary,
+                // foldable information it should become once the model choice has settled:
+                // moved into "Détail" below rather than removed, so it is still one tap away.
+                if (state.settings.assistantDiagnosticsVisible) EngineBadge(item.report)
 
                 val result = item.rich
                 if (result != null) {
@@ -423,8 +427,10 @@ private fun AssistantBubble(item: ChatItem.AssistantMessage, state: Snapshot, re
                 }
 
                 // Technical detail stays available, but below and folded: it is a receipt, not
-                // an answer.
-                val hasDetails = item.receipt.isNotBlank() || item.report.detail.isNotBlank()
+                // an answer. When the badge above is hidden (Diagnostics bêta désactivés), it
+                // moves in here instead of disappearing — always one tap away, never lost.
+                val badgeHidden = !state.settings.assistantDiagnosticsVisible
+                val hasDetails = item.receipt.isNotBlank() || item.report.detail.isNotBlank() || badgeHidden
                 if (hasDetails) {
                     TextButton({ showDetails = !showDetails }, contentPadding = PaddingValues(0.dp)) {
                         Text(
@@ -433,6 +439,7 @@ private fun AssistantBubble(item: ChatItem.AssistantMessage, state: Snapshot, re
                         )
                     }
                     if (showDetails) {
+                        if (badgeHidden) EngineBadge(item.report)
                         if (item.receipt.isNotBlank()) Empty(item.receipt)
                         if (item.report.detail.isNotBlank()) Empty(item.report.detail)
                         if (!item.confirmed && item.receipt.isNotBlank()) Empty("Non confirmé : rien n'a été enregistré.")

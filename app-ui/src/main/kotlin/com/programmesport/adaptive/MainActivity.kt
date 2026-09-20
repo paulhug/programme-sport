@@ -210,9 +210,10 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
         ) {
             Text("Tout le reste", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
             listOf(
+                Triple("⚙", "Paramètres", "Apparence, IA, données et diagnostics") to { onFeature("settings") },
                 Triple("☷", "Exercices", "Bibliothèque et matériel") to { onTab(2) },
                 Triple("⌖", "Carte corporelle", "Zones, douleurs et charge") to { onTab(3) },
-                Triple("○", "Profil", "Préférences, apparence et sauvegarde") to { onTab(4) },
+                Triple("○", "Profil", "Douleurs, mesures et carte corporelle") to { onTab(4) },
                 Triple("⇄", "Synchronisation", "Health Connect, imports et provenance") to { onFeature("sync") },
                 Triple("◇", "Tests guidés", "Repères et protocoles") to { onFeature("tests") },
                 Triple("▤", "Programmes", "Séances construites et modèles") to { onFeature("programs") },
@@ -357,12 +358,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var syncHubOpen by rememberSaveable { mutableStateOf(false) }
     var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false; coachRoadmapId = null }
     BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
     BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false; assistantInitialPrompt = "" }
     BackHandler(enabled = syncHubOpen && detailId == null) { syncHubOpen = false }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
+    BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
     var moreOpen by rememberSaveable { mutableStateOf(false) }
     // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
@@ -385,6 +388,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         assistantOpen = false
         syncHubOpen = false
         coachOpen = false
+        settingsOpen = false
         moreOpen = false
         if (target == 2) librarySection = "exercises"
     }
@@ -403,6 +407,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         routeOpen = false
         coachOpen = false
         coachRoadmapId = null
+        settingsOpen = false
         when (feature) {
             "coach" -> coachOpen = true
             "assistant" -> assistantOpen = true
@@ -420,6 +425,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             "routes" -> showRoutes(null)
             "progress" -> tab = 1
             "profile" -> tab = 4
+            "settings" -> settingsOpen = true
         }
     }
     val openAssistantWithPrompt: (String) -> Unit = { prompt ->
@@ -594,6 +600,31 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             } else if (goalProgramsOpen) {
                 screenStates.SaveableStateProvider("goal-programs") {
                     GoalProgramsScreen(vm,state,{goalProgramsOpen=false},assistantProgramId)
+                }
+            } else if (settingsOpen) {
+                screenStates.SaveableStateProvider("settings") {
+                    var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
+                    if (diagnosticsOpen) {
+                        DiagnosticsScreen { diagnosticsOpen = false }
+                    } else {
+                        SettingsScreen(
+                            vm = vm,
+                            state = state,
+                            dismiss = { settingsOpen = false },
+                            openAssistantTools = { selectFeature("assistant") },
+                            openGoals = { selectFeature("coach") },
+                            openPrograms = { selectFeature("goal-projects") },
+                            openSync = { selectFeature("sync") },
+                            openDiagnostics = { diagnosticsOpen = true },
+                            openAdvancedPreferences = { modal = "settings" },
+                            openBackup = { modal = "backup-password" },
+                            openCsvExport = { modal = "csv-export" },
+                            openRestore = {
+                                import.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                            },
+                            openReset = { modal = "reset" },
+                        )
+                    }
                 }
             } else if (programsOpen) {
                 screenStates.SaveableStateProvider("running-programs") {

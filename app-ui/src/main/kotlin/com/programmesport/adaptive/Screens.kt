@@ -386,6 +386,7 @@ fun ProfileScreen(
 ) {
     var healthOpen by rememberSaveable { mutableStateOf(false) }
     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
+    var deletingPain by rememberSaveable { mutableStateOf<String?>(null) }
     var activityImportOpen by rememberSaveable { mutableStateOf(false) }
     if(activityImportOpen) { ActivityFileImportScreen(vm) {activityImportOpen=false}; return }
     var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
@@ -425,6 +426,7 @@ fun ProfileScreen(
                                 )
                         }
                         Secondary("Modifier ce signalement") { editPain(p) }
+                        Secondary("Supprimer ce signalement") { deletingPain = p.id }
                     }
             }
         AppLockSettingsPanel()
@@ -458,6 +460,12 @@ fun ProfileScreen(
     }
     if (healthOpen) HealthConnectScreen(vm.health) { healthOpen = false }
     if (diagnosticsOpen) DiagnosticsScreen { diagnosticsOpen = false }
+    deletingPain?.let { id -> Confirm(
+        "Supprimer ce signalement ?",
+        "La donnée reste dans le journal pour la provenance, mais disparaît de cet écran et des calculs.",
+        "Supprimer le signalement",
+        { deletingPain = null },
+    ) { vm.delete("pain", id); deletingPain = null } }
 }
 
 @Composable

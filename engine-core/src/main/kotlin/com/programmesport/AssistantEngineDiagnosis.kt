@@ -38,6 +38,7 @@ object AssistantEngineDiagnosis {
     fun label(reason: AssistantFallbackReason): String = when (reason) {
         AssistantFallbackReason.NONE -> "Modèle local"
         AssistantFallbackReason.MODEL_NOT_INSTALLED -> "Modèle non installé"
+        AssistantFallbackReason.LOCAL_MODEL_DISABLED -> "IA locale désactivée"
         AssistantFallbackReason.SYSTEM_MEMORY_LOW -> "Mémoire insuffisante"
         AssistantFallbackReason.DEVICE_TOO_HOT -> "Appareil en surchauffe"
         AssistantFallbackReason.MODEL_FILE_ALTERED -> "Modèle altéré"
@@ -55,6 +56,8 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.NONE -> "Réponse produite par le modèle local, sur l'appareil."
         AssistantFallbackReason.MODEL_NOT_INSTALLED ->
             "Le modèle local n'est pas installé : téléchargez-le depuis Outils pour obtenir des réponses rédigées."
+        AssistantFallbackReason.LOCAL_MODEL_DISABLED ->
+            "L'IA locale est désactivée dans Paramètres. Le moteur déterministe répond seul, sans solliciter le modèle."
         AssistantFallbackReason.SYSTEM_MEMORY_LOW ->
             "La mémoire disponible était insuffisante au moment de la demande. Fermez quelques applications puis réessayez."
         AssistantFallbackReason.DEVICE_TOO_HOT ->
