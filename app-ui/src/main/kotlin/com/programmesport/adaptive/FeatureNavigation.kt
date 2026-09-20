@@ -17,7 +17,10 @@ private val features = listOf(
     Feature("body", "Carte corporelle", "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions"),
     Feature("sync", "Centre de synchronisation", "Synchroniser maintenant · Health Connect, fichiers GPX/FIT et traçabilité"),
     Feature("goal-projects", "Programmes d’objectifs", "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
-    Feature("programs", "Programme de course adaptatif", "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
+    // Identifiant aligné sur ce que cette tuile ouvre réellement. « programs » désigne
+    // désormais le carrefour Programmes (TrainingPrograms) ; ce raccourci-ci mène au programme
+    // de course adaptatif, qui est l'une de ses entrées.
+    Feature("running-program", "Programme de course adaptatif", "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
     Feature("equipment", "Matériel et charges", "Minimum et maximum, haltères, machines et barre"),
     Feature("roadmap", "Feuille de route adaptative", "Phases, jalons prévisionnels, qualités limitantes et risques"),
     Feature("builder", "Composer une séance", "Musculation et renforcement · exercices, séries et charges"),

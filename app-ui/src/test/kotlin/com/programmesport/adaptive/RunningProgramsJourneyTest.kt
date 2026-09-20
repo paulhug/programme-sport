@@ -36,8 +36,8 @@ class RunningProgramsJourneyTest {
             vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390)))
             vm.repo.put("goal","goal-5k",Codec.json.encodeToString(Goal("goal-5k","5 km en progression","run","run_5k_seconds",1080.0,"s",1.5,null,GoalStatus.ACTIVE,now,now)))
         }
-        compose.waitUntil(15000){compose.onAllNodesWithTag("shortcut-programs").fetchSemanticsNodes().isNotEmpty() && vm.state.value.goals.size==1}
-        compose.onNodeWithTag("shortcut-programs").performScrollTo().performClick()
+        compose.waitUntil(15000){compose.onAllNodesWithTag("shortcut-running-program").fetchSemanticsNodes().isNotEmpty() && vm.state.value.goals.size==1}
+        compose.onNodeWithTag("shortcut-running-program").performScrollTo().performClick()
         // This screen builds a whole adaptive program before it composes, and it was the only
         // wait in the suite budgeted at 10 s instead of 15 s. Waiting for the screen's own marker
         // first — then for its content — also says which of the two never appeared, instead of
