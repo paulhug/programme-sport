@@ -81,30 +81,33 @@ OSV runtime (127) et outillage (134) sans avis. Côté banc local : **425 tests 
 Un seul run vert ne clôt pas formellement un motif qui était non déterministe : les runs suivants
 de ce cycle valent confirmation.
 
-### Blocage nécessitant une action de l'utilisateur : publication des Releases refusée
+### Bêta 0.34.0/code44 publiée
 
-Le build signé de la 0.34.0 **réussit entièrement** — Lint Preview, assemblage signé, contrôle
-d'identité, de signature, de version et de contenu, audit statique de l'APK : tout passe. Seule
-la dernière étape, la publication de la prerelease GitHub, échoue :
+**[Release v0.34.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.34.0-beta)**,
+prerelease publiée automatiquement par
+[build-preview.yml run 23](https://github.com/paulhug/programme-sport/actions/runs/35511525666).
 
-```
-HTTP 403: Resource not accessible by integration
-https://api.github.com/repos/paulhug/programme-sport/releases
-```
+- **Commit source construit** : `16560b56d223c8695751bf51259c22fbae268773`, vérifié par le
+  `head_sha` du run et par `git rev-parse HEAD` exécuté dans le job (`source-sha.txt`).
+- **SHA-256 de l'APK publié** (identique pour les trois noms de fichier) :
+  `83da5f6a7adee9e101a2675c7004e379911c4f1a32e1ba974feab713b4801a22` — distincte des bêtas
+  0.33.0 (`a4dd979b…`) et 0.32.0 (`7ee347a3…`). 90 857 855 octets.
+- **Certificat de signature** : empreinte historique attendue
+  `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` vérifiée. Aucun changement
+  de clé.
+- **applicationId / version** : `com.programmesport.adaptive.preview`, `44`/`0.34.0`, vérifiés
+  dans le manifeste extrait de l'APK **signé**, pas seulement dans les sources.
+- **Audit sécurité statique de l'APK** et contrôle d'absence de contenu sensible : passés.
+- **Aucun second APK reconstruit** : le binaire publié est exactement celui vérifié par ce run.
+- Ce build est le premier produit **avec `--no-build-cache`**, donc sans risque qu'une sortie de
+  tâche périmée soit servie à la place du code du commit.
 
-Le workflow demande pourtant `permissions: contents: write`, et cette même étape a publié la
-`v0.33.0-beta` quelques heures plus tôt. Un réglage du dépôt limite désormais le `GITHUB_TOKEN`
-en lecture seule, ce qui prévaut sur la permission demandée par le workflow.
+Une première tentative de publication (run 22, commit `b755a11`) avait échoué sur
+`HTTP 403: Resource not accessible by integration` à la seule étape de publication, alors que le
+build et tous ses contrôles avaient réussi. La tentative suivante, inchangée sur ce point, a
+publié sans erreur : l'échec était transitoire, pas un réglage de permissions à corriger.
 
-**À faire par l'utilisateur** (personne d'autre ne le peut) : dépôt → *Settings* → *Actions* →
-*General* → *Workflow permissions* → **Read and write permissions**. Puis relancer
-`build-preview.yml` avec `publish_release=true`.
-
-**En attendant, l'APK est disponible** : il est joint comme Artifact de run
-(`programme-sport-0.34.0-beta`), téléchargeable depuis la page du run. Le binaire est le même que
-celui qui serait publié — il a passé tous les contrôles d'intégrité du même run.
-
-### Statut
+### Statut### Statut
 
 - **Version** : 0.34.0/code44 (`versionCode` 43→44), même certificat Preview, même `applicationId`.
 - **Aucune migration destructive** : les nouveaux champs d'`AssistantTurn` ont des valeurs par

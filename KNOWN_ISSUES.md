@@ -1,7 +1,10 @@
 # Limites, anomalies et essais ouverts
 
-Dernière version **publiée** : **0.34.0/code44** — lot de stabilisation répondant au retour de
-recette Galaxy qui invalide la 0.33.0. Provenance exacte et empreinte dans `HANDOFF.md`.
+Dernière version **publiée** : **0.34.0/code44** —
+[Release v0.34.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.34.0-beta),
+lot de stabilisation répondant au retour de recette Galaxy qui invalide la 0.33.0. Source
+`16560b5`, SHA-256 `83da5f6a7adee9e101a2675c7004e379911c4f1a32e1ba974feab713b4801a22`.
+Provenance complète dans `HANDOFF.md`.
 Statut global : **`release_go=false`**. La 0.34.0 doit être recettée avant toute prétention de
 maturité ; aucun des points ci-dessous n'est déclaré résolu sur la seule foi du code.
 
