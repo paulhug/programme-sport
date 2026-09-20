@@ -116,6 +116,7 @@ class CoachJourneyTest {
         capture("priority-menu")
         compose.onNode(hasText("HAUTE") and hasAnyAncestor(isPopup())).performClick()
         settled {vm.state.value.goals.first {it.id==goal.id}.priority==1.5}
+        click("Autres actions : Mes tractions strictes")
         click("Mettre en pause : Mes tractions strictes")
         settled {vm.state.value.goals.first {it.id==goal.id}.status==GoalStatus.PAUSED}
         click("Réactiver : Mes tractions strictes")

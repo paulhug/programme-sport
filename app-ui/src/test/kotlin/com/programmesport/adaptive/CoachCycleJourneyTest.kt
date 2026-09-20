@@ -56,6 +56,7 @@ class CoachCycleJourneyTest {
         val goal=vm().state.value.goals.first {it.exerciseTarget?.exercise=="pullup"}
         assertEquals(15.0,goal.target!!,0.0)
         field("Rechercher un objectif","tractions")
+        click("Autres actions : ${goal.name}")
         click("Mettre en pause : ${goal.name}")
         settled {vm().state.value.goals.first {it.id==goal.id}.status==GoalStatus.PAUSED}
         choose("Filtrer les objectifs",goalLabel(GoalStatus.PAUSED))

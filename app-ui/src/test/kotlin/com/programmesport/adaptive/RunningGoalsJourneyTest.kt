@@ -78,6 +78,7 @@ class RunningGoalsJourneyTest {
         assertEquals(ShuttleBenchmark.result(13,5).total.toDouble(),vm.state.value.goals.single { it.metric=="leger_20m_shuttles" }.target!!,0.0)
         compose.onNodeWithText("Cible : 3:30:00").assertExists()
         capture("suivi-objectifs")
+        click("Autres actions : ${goal.name}")
         click("Modifier : ${goal.name}")
         field("Temps visé · facultatif","3:20:00")
         click("Enregistrer l’objectif")

@@ -64,6 +64,7 @@ class GoalLifecycleJourneyTest {
         val custom=vm.state.value.goals.single{it.name=="Course personnelle"}
         assertEquals(7500.0,RunningGoals.customDistance(custom)!!,0.0)
         assertEquals(2400.0,custom.target!!,0.0)
+        click("Autres actions : Course personnelle")
         click("Mettre en pause : Course personnelle")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.PAUSED} }
         click("Réactiver : Course personnelle")

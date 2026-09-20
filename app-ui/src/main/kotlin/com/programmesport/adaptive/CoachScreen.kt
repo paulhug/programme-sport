@@ -36,6 +36,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     var sort by rememberSaveable { mutableStateOf("priority") }
     var limit by rememberSaveable { mutableIntStateOf(20) }
     var selectedAnalysis by rememberSaveable { mutableStateOf<String?>(null) }
+    var expandedGoalActions by rememberSaveable { mutableStateOf<String?>(null) }
     var runGoals by rememberSaveable { mutableStateOf(false) }
     var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
     LaunchedEffect(initialRoadmapId) {
@@ -244,13 +245,22 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                             vm.save("goal",g.id,Codec.json.encodeToString(g.copy(priority=v.toDouble(),inheritProgramPriority=false,modified=System.currentTimeMillis())))
                         }
                         WideButton("Feuille de route : ${g.name}") { activeGoalRoadmapId = g.id }
-                        Secondary("Historique : ${g.name}") {history=g.id}
-                        Secondary("Analyser : ${g.name}") {selectedAnalysis=g.id;section="analysis"}
-                        Secondary("Modifier : ${g.name}") { editing=g.id }
-                        Secondary(if(Coach.active(g)) "Mettre en pause : ${g.name}" else "Réactiver : ${g.name}") {
-                            vm.save("goal",g.id,Codec.json.encodeToString(g.copy(status=if(Coach.active(g)) GoalStatus.PAUSED else GoalStatus.ACTIVE,modified=System.currentTimeMillis())))
+                        // Cinq actions par objectif, sur une liste qui peut en compter vingt,
+                        // pesaient autant à l'écran que la trajectoire elle-même (recette 0.36,
+                        // point 5 : "nombre d'actions visibles simultanément"). Repliées derrière
+                        // un tap plutôt que supprimées : rien ne devient moins accessible.
+                        TextButton({ expandedGoalActions = if(expandedGoalActions==g.id) null else g.id }, contentPadding = PaddingValues(0.dp)) {
+                            Text(if(expandedGoalActions==g.id) "Masquer les actions : ${g.name}" else "Autres actions : ${g.name}", style = MaterialTheme.typography.labelSmall)
                         }
-                        Secondary("Supprimer : ${g.name}") { deleting=g.id }
+                        if(expandedGoalActions==g.id) {
+                            Secondary("Historique : ${g.name}") {history=g.id}
+                            Secondary("Analyser : ${g.name}") {selectedAnalysis=g.id;section="analysis"}
+                            Secondary("Modifier : ${g.name}") { editing=g.id }
+                            Secondary(if(Coach.active(g)) "Mettre en pause : ${g.name}" else "Réactiver : ${g.name}") {
+                                vm.save("goal",g.id,Codec.json.encodeToString(g.copy(status=if(Coach.active(g)) GoalStatus.PAUSED else GoalStatus.ACTIVE,modified=System.currentTimeMillis())))
+                            }
+                            Secondary("Supprimer : ${g.name}") { deleting=g.id }
+                        }
                     }
                 }
                 if(matchingGoals.size>limit) Secondary("Afficher 20 objectifs de plus") {limit+=20}
