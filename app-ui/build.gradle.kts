@@ -20,8 +20,8 @@ android {
         applicationId = "com.programmesport.adaptive"
         minSdk = 34
         targetSdk = 37
-        versionCode = 46
-        versionName = "0.36.0"
+        versionCode = 47
+        versionName = "0.37.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
  signingConfigs {

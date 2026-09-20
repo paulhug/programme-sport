@@ -96,8 +96,17 @@ jobs:
           grep -Fq "$EXPECTED_CERT_SHA256" <<<"$cert_report" || { echo 'Empreinte du certificat Preview inattendue.' >&2; exit 1; }
           badging="$($aapt dump badging "$apk" | head -n 1)"
           grep -Fq "name='com.programmesport.adaptive.preview'" <<<"$badging" || { echo 'applicationId Preview inattendu.' >&2; exit 1; }
-          grep -Fq "versionCode='46'" <<<"$badging" || { echo 'versionCode Preview inattendu.' >&2; exit 1; }
-          grep -Fq "versionName='0.36.0'" <<<"$badging" || { echo 'versionName Preview inattendue.' >&2; exit 1; }
+          # Version attendue lue dans la source de vérité plutôt que dans une constante du
+          # workflow. Le contrôle garde tout son sens — le binaire signé porte bien ce que les
+          # sources déclarent — sans une valeur à rééditer à chaque cycle, qui passait en
+          # silence si on oubliait de la changer et échouait à tort si on ne changeait que l'une
+          # des deux.
+          expected_code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -n 1)"
+          expected_name="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -n 1)"
+          test -n "$expected_code" && test -n "$expected_name" || { echo 'Version introuvable dans app-ui/build.gradle.kts.' >&2; exit 1; }
+          grep -Fq "versionCode='${expected_code}'" <<<"$badging" || { echo "versionCode Preview inattendu (attendu ${expected_code})." >&2; exit 1; }
+          grep -Fq "versionName='${expected_name}'" <<<"$badging" || { echo "versionName Preview inattendue (attendue ${expected_name})." >&2; exit 1; }
+          version_name="$expected_name"
           unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-file-list.txt"
           if grep -Eqi '(^|/).*\.(jks|keystore)$|SPORT_PREVIEW_|password' "$RUNNER_TEMP/apk-file-list.txt"; then
             echo 'Contenu sensible inattendu dans l’APK.' >&2
@@ -107,10 +116,14 @@ jobs:
           aapt2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)"
           python3 tools/audit_apk_security.py "$apk" --aapt2 "$aapt2" --output build/beta/apk-security.json
           git rev-parse HEAD > build/beta/source-sha.txt
-          cp "$apk" build/beta/Programme-Sport-0.36.0-mega-beta.apk
-          cp "$apk" build/beta/Programme-Sport-0.36.0-essai2.apk
-          cp "$apk" build/beta/Programme-Sport-0.36.0.apk
-          (cd build/beta && sha256sum Programme-Sport-0.36.0-mega-beta.apk Programme-Sport-0.36.0-essai2.apk Programme-Sport-0.36.0.apk > SHA256SUMS.txt)
+          # Un seul APK, nommé pour ce qu'il est. Jusqu'au cycle 0.36 la Release portait trois
+          # copies du même binaire (-mega-beta, -essai2, nom simple), ce qui obligeait à choisir
+          # entre des fichiers identiques — signalé par la recette 0.37. La version vient du
+          # manifeste de l'APK signé, non d'une constante du workflow : celle-ci était restée à
+          # 0.36.0 et aurait dû être modifiée à chaque cycle.
+          installer="build/beta/Programme-Sport-${version_name}-a-installer.apk"
+          cp "$apk" "$installer"
+          (cd build/beta && sha256sum "$(basename "$installer")" > SHA256SUMS.txt)
           echo '--- source-sha.txt ---'
           cat build/beta/source-sha.txt
           echo '--- SHA256SUMS.txt ---'
@@ -119,11 +132,9 @@ jobs:
       - name: Publier les artefacts vérifiés
         uses: actions/upload-artifact@v4
         with:
-          name: programme-sport-0.36.0-beta
+          name: programme-sport-beta
           path: |
-            build/beta/Programme-Sport-0.36.0-mega-beta.apk
-            build/beta/Programme-Sport-0.36.0-essai2.apk
-            build/beta/Programme-Sport-0.36.0.apk
+            build/beta/*.apk
             build/beta/SHA256SUMS.txt
             build/beta/apk-security.json
             build/beta/source-sha.txt
@@ -148,6 +159,12 @@ jobs:
 
           {
             echo "## Programme Sport ${version_name} (code ${version_code}) — bêta de recette utilisateur"
+            echo
+            echo "### À installer"
+            echo
+            echo "\`Programme-Sport-${version_name}-a-installer.apk\` — c'est le seul APK de cette Release, et c'est celui à installer."
+            echo
+            echo "Les autres fichiers joints ne s'installent pas : ce sont les preuves d'intégrité (empreintes, audit de sécurité, commit source)."
             echo
             echo "Publiée automatiquement après réussite du build signé et des contrôles d'intégrité (aucun second APK reconstruit pour cette Release : binaire identique à celui vérifié par ce même run)."
             echo
