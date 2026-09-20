@@ -21,7 +21,10 @@ class LocalInferenceUnavailable(
 object AssistantEngineDiagnosis {
     fun classify(error: Throwable): AssistantFallbackReason = when {
         error is LocalInferenceUnavailable -> error.reason
-        error is kotlinx.coroutines.TimeoutCancellationException -> AssistantFallbackReason.TIMEOUT
+        // engine-core does not depend on kotlinx-coroutines (see its build.gradle.kts), so the
+        // timeout type is matched by name instead of being imported. The caller in app-ui also
+        // catches it explicitly, so this branch is a safety net, not the primary path.
+        error.javaClass.name.endsWith("TimeoutCancellationException") -> AssistantFallbackReason.TIMEOUT
         // A JVM OOM in the UI process is rare now that the engine is isolated, but when it
         // happens it is a memory condition, not an unknown one.
         error is OutOfMemoryError -> AssistantFallbackReason.SYSTEM_MEMORY_LOW

@@ -15,6 +15,12 @@ moteur, au lieu d'attendre un run CI par hypothèse.
 ./test.sh    # exécute les suites JUnit
 ```
 
+Le classpath reproduit **exactement** ce que chaque module déclare dans son `build.gradle.kts`
+— kotlin-stdlib et kotlinx-serialization, rien d'autre. Ne jamais y ajouter une bibliothèque « pour
+que ça compile » : une version antérieure incluait kotlinx-coroutines, ce qui a laissé passer une
+référence non déclarée que le build signé a rejetée (run 35510192339). Le banc doit être au moins
+aussi strict que Gradle, jamais plus permissif.
+
 Limites, à ne jamais présenter autrement :
 - **`app-ui` n'est pas couvert** : Compose/Robolectric exigent le SDK Android. Le gate CI reste
   la seule validation de cette couche.

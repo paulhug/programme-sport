@@ -8,7 +8,11 @@ H="$(cd "$(dirname "$0")" && pwd)"
 SRC="$(cd "$H/../.." && pwd)"
 L=$H/libs
 OUT=$H/out
-DEPS=$(ls $L/kotlin-stdlib-*.jar $L/kotlinx-serialization-json-jvm-*.jar $L/kotlinx-serialization-core-jvm-*.jar $L/kotlinx-coroutines-core-jvm-*.jar $L/annotations-*.jar | tr '\n' ':')
+# Exactly what the Gradle modules declare: kotlin-stdlib + kotlinx-serialization, and NOTHING
+# else. Coroutines are deliberately absent — domain-model, content and engine-core do not depend
+# on them, and putting them here once let an undeclared reference compile locally while the real
+# build rejected it (signed build 35510192339).
+DEPS=$(ls $L/kotlin-stdlib-*.jar $L/kotlinx-serialization-json-jvm-*.jar $L/kotlinx-serialization-core-jvm-*.jar $L/annotations-*.jar | tr '\n' ':')
 TESTDEPS="$DEPS$L/junit-4.13.2.jar:$L/hamcrest-core-1.3.jar:"
 COMPILER="$L/kotlin-compiler-embeddable-2.4.20.jar:$L/kotlin-stdlib-2.4.20.jar:$L/kotlin-script-runtime-2.4.20.jar:$L/kotlin-reflect-2.4.20.jar:$L/annotations-26.0.2.jar:$L/kotlinx-coroutines-core-jvm-1.10.2.jar"
 kc() { java -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
