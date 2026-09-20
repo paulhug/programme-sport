@@ -89,9 +89,16 @@
 > les workflows CI, eux, ne le faisaient pas. C'est précisément cet écart qui a permis à des
 > sorties périmées d'être servies.
 >
-> **Statut** : deux causes distinctes identifiées et corrigées (clic hors champ ; cache de build
-> servant des classes périmées). La clôture reste conditionnée à plusieurs runs verts consécutifs
-> avec le cache désactivé.
+> **Premier gate exécuté avec `--no-build-cache`** :
+> [run 35512062463](https://github.com/paulhug/programme-sport/actions/runs/35512062463) sur
+> `8dbd33b` — **vert**. Le build signé publié l'a également été avec ce réglage
+> ([run 35511525666](https://github.com/paulhug/programme-sport/actions/runs/35511525666)).
+>
+> **Statut** : deux causes distinctes identifiées et corrigées — un clic hors champ, et un cache
+> de build servant des classes périmées. La seconde est la plus grave, parce qu'elle rendait tous
+> les résultats précédents douteux, dans les deux sens. La clôture formelle demande encore
+> plusieurs runs verts consécutifs avec le cache désactivé ; deux sont acquis (le gate et le
+> build signé).
 
 ---
 

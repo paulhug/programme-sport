@@ -78,8 +78,18 @@ assemblage Debug, Lint Debug 0 erreur, audit d'historique 0 signalement, 26 test
 OSV runtime (127) et outillage (134) sans avis. Côté banc local : **425 tests moteur verts**
 (389 avant ce cycle).
 
-Un seul run vert ne clôt pas formellement un motif qui était non déterministe : les runs suivants
-de ce cycle valent confirmation.
+**Deux causes distinctes ont été trouvées, pas une.** La seconde est la plus grave : le cache de
+build Gradle servait des classes compilées périmées, si bien que le gate n'exécutait pas
+nécessairement le code du commit testé. Preuve directe : un run a échoué en citant une ligne et un
+délai qui n'existaient plus dans le commit testé. Cela rendait tous les résultats antérieurs
+douteux **dans les deux sens** — c'est d'ailleurs ce qui avait laissé passer, sur deux gates verts,
+une référence à `kotlinx.coroutines` non déclarée par `engine-core` que le build signé a rejetée.
+`--no-build-cache` est désormais appliqué aux deux workflows, comme le faisait déjà la procédure
+locale documentée dans `README.md`.
+
+Gate final : [run 35512062463](https://github.com/paulhug/programme-sport/actions/runs/35512062463)
+sur `8dbd33b`, **premier exécuté avec le cache désactivé — vert**. La clôture formelle de
+l'incident demande encore plusieurs runs verts consécutifs dans ces conditions.
 
 ### Bêta 0.34.0/code44 publiée
 
