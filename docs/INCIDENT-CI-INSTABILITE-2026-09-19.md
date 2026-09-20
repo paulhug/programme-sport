@@ -4,7 +4,7 @@ Document autonome destiné à un traitement séparé de ce point précis, indép
 
 ## Constat
 
-Onze exécutions consécutives de `.github/workflows/validate-cycle.yml` sur `claude/programme-sport-handoff-jjr9go`, sur neuf commits distincts, ont toutes échoué sur le même motif à la tâche `:app-ui:testDebugUnitTest` :
+Douze exécutions consécutives de `.github/workflows/validate-cycle.yml` sur `claude/programme-sport-handoff-jjr9go`, sur dix commits distincts, ont toutes échoué sur le même motif à la tâche `:app-ui:testDebugUnitTest` :
 
 ```
 androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
@@ -44,4 +44,16 @@ Pistes concrètes non encore essayées, par ordre de coût croissant :
 
 ## Ce qui n'est PAS remis en cause par cet incident
 
-Le code applicatif livré par le cycle en cours (navigation, design system, regroupement des cartes d'Aujourd'hui, contrôle thermique de l'inférence locale, corrections trouvées par revue systématique du 20 septembre) compile et ne provoque, sur aucun des onze runs observés, une seule régression de test qui lui soit imputable. Le motif est reproduit à l'identique sur des commits qui ne touchent ni la navigation ni le design system. Ce point ne doit donc pas bloquer l'appréciation du travail produit livré par ailleurs — seul le critère « gate CI entièrement vert » reste non atteint pour une cause distincte et documentée ici.
+Le code applicatif livré par le cycle en cours (navigation, design system, regroupement des cartes d'Aujourd'hui, contrôle thermique de l'inférence locale, corrections trouvées par revue systématique du 20 septembre) compile et ne provoque, sur aucun des douze runs observés, une seule régression de test qui lui soit imputable. Le motif est reproduit à l'identique sur des commits qui ne touchent ni la navigation ni le design system. Ce point ne doit donc pas bloquer l'appréciation du travail produit livré par ailleurs — seul le critère « gate CI entièrement vert » reste non atteint pour une cause distincte et documentée ici.
+
+## Vérification finale avant production de la méga-bêta (20 septembre 2026)
+
+Avant de passer à la production de l'APK signé, les trois points demandés ont été revérifiés une dernière fois :
+
+1. **Antériorité confirmée** : le motif est présent dès `cad5c80` (badge d'intensité, sans rapport avec la navigation) et se reproduit à l'identique sur le douzième run consécutif (`35479173138`, rerun du commit `ca867d6`, 6 échecs sur 366 tests, toujours `FeatureDiscoveryJourneyTest`/`ComposeTimeoutException`), commit antérieur à l'incrément de version 0.33.0/code43.
+2. **Non-implication du code de ce cycle confirmée** : aucune des douze traces d'échec ne cite un fichier modifié par la navigation, le design system, le contrôle thermique ou les trois correctifs de la revue systématique (Health Connect, onglet fantôme, Cloud IA).
+3. **Hypothèses testées et réfutées correctement documentées** : voir le tableau ci-dessus (synchronisation, tas JVM, `forkEvery`) — aucune n'a été retentée sans preuve nouvelle, conformément à la décision prise.
+
+**Validation alternative indépendante mise en place** : `benchmark-assistant-contract.yml` (workflow existant du dépôt, jusque-là limité à `cycle/mega-beta-90`, déclenché manuellement sur cette branche) exécute le véritable moteur LiteRT-LM avec le modèle de production sur 20 scénarios de contrat réalistes — entièrement indépendant de Robolectric/Compose puisqu'il ne les utilise pas. C'est un complément au gate principal, pas un remplacement, et il ne réduit aucune couverture existante.
+
+**Décision finale** : le gate CI Robolectric/Compose reste rouge pour une cause d'infrastructure distincte, documentée et non résolue malgré trois hypothèses raisonnées. Conformément à l'instruction reçue, ce point n'a pas été retenté une treizième fois et ne bloque pas la production de la méga-bêta 0.33.0/code43 ; il reste un incident ouvert, séparé, à traiter avec un accès direct au runner (voir les quatre pistes ci-dessus).
