@@ -11,6 +11,8 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
+import com.programmesport.AssistantFallbackReason
+import com.programmesport.LocalInferenceUnavailable
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CompletableDeferred
@@ -39,16 +41,21 @@ internal class RemoteInferenceClient(private val context: Context) {
                 deferred?.complete(data?.getString(InferenceProtocol.KEY_TEXT).orEmpty())
             InferenceProtocol.MSG_ERROR ->
                 deferred?.completeExceptionally(
-                    RuntimeException(data?.getString(InferenceProtocol.KEY_ERROR) ?: "Inférence locale indisponible.")
+                    LocalInferenceUnavailable(
+                        data?.getString(InferenceProtocol.KEY_REASON)
+                            ?.let { name -> AssistantFallbackReason.entries.firstOrNull { it.name == name } }
+                            ?: AssistantFallbackReason.UNKNOWN,
+                        data?.getString(InferenceProtocol.KEY_ERROR) ?: "Inférence locale indisponible.",
+                    )
                 )
         }
         true
     }
     private val incomingMessenger = Messenger(incomingHandler)
 
-    private fun failAllPending(reason: String) {
+    private fun failAllPending(cause: AssistantFallbackReason, reason: String) {
         val keys = pending.keys.toList()
-        keys.forEach { key -> pending.remove(key)?.completeExceptionally(RuntimeException(reason)) }
+        keys.forEach { key -> pending.remove(key)?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
     }
 
     private val connection = object : ServiceConnection {
@@ -59,16 +66,24 @@ internal class RemoteInferenceClient(private val context: Context) {
 
         override fun onServiceDisconnected(name: ComponentName?) {
             remote = null
-            failAllPending("Le moteur d'inférence local s'est arrêté (mémoire ou système). Nouvel essai possible.")
+            failAllPending(
+                AssistantFallbackReason.ENGINE_PROCESS_LOST,
+                "Le moteur d'inférence local s'est arrêté (mémoire ou système). Nouvel essai possible.",
+            )
         }
 
         override fun onBindingDied(name: ComponentName?) {
             remote = null
-            failAllPending("Liaison au moteur d'inférence local perdue. Nouvel essai possible.")
+            failAllPending(
+                AssistantFallbackReason.ENGINE_PROCESS_LOST,
+                "Liaison au moteur d'inférence local perdue. Nouvel essai possible.",
+            )
         }
 
         override fun onNullBinding(name: ComponentName?) {
-            connecting?.completeExceptionally(RuntimeException("Moteur d'inférence local indisponible."))
+            connecting?.completeExceptionally(
+                LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Moteur d'inférence local indisponible.")
+            )
         }
     }
 
@@ -83,7 +98,9 @@ internal class RemoteInferenceClient(private val context: Context) {
             }.getOrDefault(false)
             if (!started) {
                 connecting = null
-                error("Impossible de démarrer le moteur d'inférence local.")
+                throw LocalInferenceUnavailable(
+                    AssistantFallbackReason.ENGINE_START_FAILED, "Impossible de démarrer le moteur d'inférence local.",
+                )
             }
             try {
                 withTimeout(10_000L) { deferred.await() }
@@ -95,7 +112,9 @@ internal class RemoteInferenceClient(private val context: Context) {
 
     suspend fun interpret(system: String, request: String): String {
         ensureBound()
-        val messenger = remote ?: error("Moteur d'inférence local indisponible.")
+        val messenger = remote ?: throw LocalInferenceUnavailable(
+            AssistantFallbackReason.ENGINE_START_FAILED, "Moteur d'inférence local indisponible.",
+        )
         val requestId = UUID.randomUUID().toString()
         val deferred = CompletableDeferred<String>()
         pending[requestId] = deferred
@@ -111,7 +130,9 @@ internal class RemoteInferenceClient(private val context: Context) {
             messenger.send(message)
         } catch (e: RemoteException) {
             pending.remove(requestId)
-            error("Moteur d'inférence local indisponible.")
+            throw LocalInferenceUnavailable(
+                AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local indisponible.", e,
+            )
         }
         return try {
             deferred.await()
@@ -124,6 +145,6 @@ internal class RemoteInferenceClient(private val context: Context) {
     fun release() {
         runCatching { context.unbindService(connection) }
         remote = null
-        failAllPending("Moteur d'inférence local libéré.")
+        failAllPending(AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local libéré.")
     }
 }

@@ -56,7 +56,12 @@ class EquipmentRangeJourneyTest {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
             vm.state.value.equipment.any { it.id == machine.id && it.confirmed }
         }
-        compose.onNodeWithText("Exercices").performClick()
+        // The bottom bar holds five destinations since the mobile navigation rework; Exercices
+        // is still tab 2, reached through the "Plus" sheet.
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Exercices").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("more-Exercices").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("open-equipment").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("open-equipment").performClick()
         click(machine.name + " · confirmé")
         compose.onNodeWithText("Charge minimale affichée (kg)").assertTextContains("10")
@@ -81,7 +86,7 @@ class EquipmentRangeJourneyTest {
         // Let the save snackbar finish before tapping the control it may cover.
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        compose.onNodeWithText("Aujourd’hui").performClick()
+        compose.onNodeWithTag("nav-today").performClick()
         click("Prendre des repères sur un exercice")
         compose.waitUntil(10000) {
             compose

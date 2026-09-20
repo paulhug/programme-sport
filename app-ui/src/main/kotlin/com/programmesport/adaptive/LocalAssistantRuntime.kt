@@ -2,7 +2,12 @@ package com.programmesport.adaptive
 
 import android.content.Context
 import android.net.Uri
+import com.programmesport.AssistantFallbackReason
+import com.programmesport.InferenceMemoryPolicy
+import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.LocalLanguageBackend
+import com.programmesport.MemoryVerdict
+import com.programmesport.SystemMemorySnapshot
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -166,26 +171,41 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         }
     }
 
-    /** System-wide headroom, not just JVM heap: the native engine runs in another process,
-     *  so what matters is whether the OS is likely to low-memory-kill it, not this process's
-     *  own heap. Checked before even starting that process. */
-    private fun systemMemoryHeadroomInsufficient(): Boolean {
+    /**
+     * Reads what the OS says about memory. The decision itself is [InferenceMemoryPolicy], a
+     * pure function in engine-core, so it is unit-tested with realistic device figures instead
+     * of being trusted inside an Android class.
+     *
+     * The 0.33 rule required `availMem >= model file size + 512 MB` (~4 GiB) and therefore
+     * refused the local model on a perfectly healthy phone — the cause of the "compréhension
+     * déterministe" reported during the recette. See docs/DIAGNOSTIC-RECETTE-0.33.md, defect B.
+     */
+    private fun memoryVerdict(): MemoryVerdict {
+        val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+            ?: return MemoryVerdict.Allow
         return try {
-            val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
-                ?: return false
             val info = android.app.ActivityManager.MemoryInfo()
             activityManager.getMemoryInfo(info)
-            info.lowMemory || info.availMem < selected.bytes + 512L * 1024 * 1024
+            InferenceMemoryPolicy.decide(
+                SystemMemorySnapshot(
+                    availableBytes = info.availMem,
+                    totalBytes = info.totalMem,
+                    lowMemoryThresholdBytes = info.threshold,
+                    systemLowMemory = info.lowMemory,
+                )
+            )
         } catch (_: Throwable) {
-            false
+            MemoryVerdict.Allow
         }
     }
 
     override suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
-            require(installed()) { "Modèle local absent." }
-            require(!systemMemoryHeadroomInsufficient()) {
-                "Mémoire système insuffisante pour l'inférence locale en toute sécurité."
+            if (!installed()) throw LocalInferenceUnavailable(
+                AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
+            )
+            (memoryVerdict() as? MemoryVerdict.Refuse)?.let {
+                throw LocalInferenceUnavailable(it.reason, it.message)
             }
             kotlinx.coroutines.withTimeout(28_000L) {
                 remoteClient.interpret(system, request)

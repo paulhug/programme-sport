@@ -25,6 +25,9 @@ internal object InferenceProtocol {
     const val KEY_REQUEST = "request"
     const val KEY_TEXT = "text"
     const val KEY_ERROR = "error"
+    /** Name of the AssistantFallbackReason that caused the failure, so the UI can report the
+     *  real cause instead of a single opaque "modèle local indisponible". */
+    const val KEY_REASON = "reason"
 }
 
 /**
@@ -62,6 +65,11 @@ class InferenceService : Service() {
                         reply.setData(Bundle().apply {
                             putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
                             putString(InferenceProtocol.KEY_ERROR, t.message ?: t.javaClass.simpleName)
+                            putString(
+                                InferenceProtocol.KEY_REASON,
+                                (t as? com.programmesport.LocalInferenceUnavailable)?.reason?.name
+                                    ?: com.programmesport.AssistantFallbackReason.ENGINE_START_FAILED.name,
+                            )
                         })
                         replyTo?.send(reply)
                     }

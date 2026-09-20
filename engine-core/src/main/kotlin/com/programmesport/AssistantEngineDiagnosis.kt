@@ -1,0 +1,82 @@
+package com.programmesport
+
+/**
+ * Raised when the local model cannot be used for a turn, carrying *why*.
+ *
+ * Until 0.33 every such failure — no model, memory guard, thermal guard, altered weights,
+ * failed bind, dead `:inference` process, rejected model output — surfaced as the same opaque
+ * sentence "modèle local indisponible ou différé", because a single `catch (_: Throwable)`
+ * discarded the cause. A tester had no way to tell whether Gemma had even been attempted.
+ */
+class LocalInferenceUnavailable(
+    val reason: AssistantFallbackReason,
+    message: String,
+    cause: Throwable? = null,
+) : Exception(message, cause)
+
+/**
+ * Turns whatever went wrong into a reportable reason and a sentence the user can act on.
+ * Kept pure and in the engine module so the mapping is unit-tested rather than trusted.
+ */
+object AssistantEngineDiagnosis {
+    fun classify(error: Throwable): AssistantFallbackReason = when {
+        error is LocalInferenceUnavailable -> error.reason
+        error is kotlinx.coroutines.TimeoutCancellationException -> AssistantFallbackReason.TIMEOUT
+        // A JVM OOM in the UI process is rare now that the engine is isolated, but when it
+        // happens it is a memory condition, not an unknown one.
+        error is OutOfMemoryError -> AssistantFallbackReason.SYSTEM_MEMORY_LOW
+        // Orchestrator guards: the model answered, but its JSON failed validation.
+        error is IllegalArgumentException || error is kotlinx.serialization.SerializationException ->
+            AssistantFallbackReason.MODEL_OUTPUT_REJECTED
+        else -> AssistantFallbackReason.UNKNOWN
+    }
+
+    /** Short label for the badge shown on a turn. */
+    fun label(reason: AssistantFallbackReason): String = when (reason) {
+        AssistantFallbackReason.NONE -> "Modèle local"
+        AssistantFallbackReason.MODEL_NOT_INSTALLED -> "Modèle non installé"
+        AssistantFallbackReason.SYSTEM_MEMORY_LOW -> "Mémoire insuffisante"
+        AssistantFallbackReason.DEVICE_TOO_HOT -> "Appareil en surchauffe"
+        AssistantFallbackReason.MODEL_FILE_ALTERED -> "Modèle altéré"
+        AssistantFallbackReason.ENGINE_START_FAILED -> "Moteur non démarré"
+        AssistantFallbackReason.ENGINE_PROCESS_LOST -> "Moteur interrompu"
+        AssistantFallbackReason.TIMEOUT -> "Délai dépassé"
+        AssistantFallbackReason.MODEL_OUTPUT_REJECTED -> "Réponse du modèle refusée"
+        AssistantFallbackReason.GREETING_FAST_PATH -> "Réponse directe"
+        AssistantFallbackReason.UNKNOWN -> "Cause inconnue"
+    }
+
+    /** What to tell the user, and what a tester should check next. */
+    fun explanation(reason: AssistantFallbackReason): String = when (reason) {
+        AssistantFallbackReason.NONE -> "Réponse produite par le modèle local, sur l'appareil."
+        AssistantFallbackReason.MODEL_NOT_INSTALLED ->
+            "Le modèle local n'est pas installé : téléchargez-le depuis Outils pour obtenir des réponses rédigées."
+        AssistantFallbackReason.SYSTEM_MEMORY_LOW ->
+            "La mémoire disponible était insuffisante au moment de la demande. Fermez quelques applications puis réessayez."
+        AssistantFallbackReason.DEVICE_TOO_HOT ->
+            "L'appareil était en surchauffe : l'inférence locale est suspendue le temps qu'il refroidisse."
+        AssistantFallbackReason.MODEL_FILE_ALTERED ->
+            "L'empreinte du fichier de modèle ne correspond plus : réinstallez-le depuis Outils."
+        AssistantFallbackReason.ENGINE_START_FAILED ->
+            "Le moteur local n'a pas pu démarrer. Réessayez ; si cela persiste, réinstallez le modèle."
+        AssistantFallbackReason.ENGINE_PROCESS_LOST ->
+            "Le moteur local s'est arrêté pendant la génération (mémoire ou système). L'application n'a pas été affectée."
+        AssistantFallbackReason.TIMEOUT ->
+            "Le modèle local a dépassé le délai imparti pour ce message."
+        AssistantFallbackReason.MODEL_OUTPUT_REJECTED ->
+            "La réponse du modèle n'a pas passé les contrôles de sécurité : elle n'a pas été appliquée."
+        AssistantFallbackReason.GREETING_FAST_PATH ->
+            "Réponse directe, sans solliciter le modèle local."
+        AssistantFallbackReason.UNKNOWN ->
+            "Le modèle local n'a pas pu être utilisé pour ce message."
+    }
+
+    /** One line for the thread: engine, model and reason, checkable during a recette. */
+    fun badge(report: AssistantEngineReport): String = when (report.engine) {
+        AssistantEngine.LOCAL_MODEL ->
+            "Gemma local" + report.latencyMs.takeIf { it > 0 }?.let { " · ${it / 1000.0} s".replace('.', ',') }.orEmpty()
+        AssistantEngine.CLOUD -> "Relais cloud · ${report.modelId}"
+        AssistantEngine.GREETING -> "Réponse directe"
+        AssistantEngine.DETERMINISTIC -> "Repli déterministe · ${label(report.reason).lowercase()}"
+    }
+}

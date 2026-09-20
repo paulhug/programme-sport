@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -88,26 +89,76 @@ fun Choose(label: String, value: String, options: Map<String, String>, onChange:
     }
 }
 
+/**
+ * A dialog sized by its content.
+ *
+ * Until 0.33 this imposed `fillMaxHeight(.93f)` on *every* modal, so a one-line review such as
+ * "Course prévue" filled almost the whole screen — point 7 of the Galaxy recette. The defect was
+ * in this shared primitive, not in any one caller, so it is fixed once here: the surface now
+ * wraps its content and only starts scrolling when it would exceed [maxHeightFraction].
+ */
 @Composable
-fun FormDialog(title: String, onDismiss: () -> Unit, actions: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun FormDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    actions: (@Composable ColumnScope.() -> Unit)? = null,
+    maxHeightFraction: Float = .9f,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Dialog(onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            Modifier.fillMaxWidth().fillMaxHeight(.93f).padding(12.dp),
-            shape = MaterialTheme.shapes.extraLarge,
-        ) {
-            Column(Modifier.padding(18.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                    TextButton(onDismiss) { Text("Fermer") }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
+            Surface(
+                Modifier.fillMaxWidth().heightIn(max = maxHeight * maxHeightFraction),
+                shape = MaterialTheme.shapes.extraLarge,
+            ) {
+                Column(Modifier.padding(18.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 2)
+                        TextButton(onDismiss) { Text("Fermer") }
+                    }
+                    HorizontalDivider()
+                    Column(
+                        Modifier.weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState())
+                            .imePadding()
+                            .padding(top = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        content = content,
+                    )
+                    actions?.let { HorizontalDivider(); it() }
                 }
-                HorizontalDivider()
-                Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    content = content,
-                )
-                actions?.let { HorizontalDivider(); it() }
             }
+        }
+    }
+}
+
+/**
+ * A primary action that always says why it cannot be used.
+ *
+ * Point 8 of the Galaxy recette: "Ne jamais laisser un bouton essentiel grisé sans dire
+ * pourquoi." The reason is rendered next to the button, not somewhere above in a scrolling area
+ * where it can be off screen.
+ */
+@Composable
+fun ExplainedAction(
+    label: String,
+    blockedBecause: List<String>,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Button(
+            onClick,
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("action-$label"),
+            enabled = blockedBecause.isEmpty(),
+        ) { Text(label) }
+        blockedBecause.forEach {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("blocked-reason"),
+            )
         }
     }
 }

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.programmesport.adaptive
 
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -5,6 +7,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.launch
 import java.util.UUID
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -15,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
@@ -25,7 +31,10 @@ import com.programmesport.*
  *  session, carried alongside as [rich]. */
 private sealed interface ChatItem {
     data class UserMessage(val key: String, val text: String, val at: Long) : ChatItem
-    data class AssistantMessage(val key: String, val text: String, val at: Long, val confirmed: Boolean, val rich: AssistantReply?) : ChatItem
+    data class AssistantMessage(
+        val key: String, val text: String, val at: Long, val confirmed: Boolean,
+        val receipt: String, val report: AssistantEngineReport, val rich: AssistantReply?,
+    ) : ChatItem
 }
 
 @Composable
@@ -72,6 +81,20 @@ fun AssistantScreen(
     }
     var completing by remember { mutableStateOf<Activity?>(null) }
     var proposal by remember { mutableStateOf<AssistantProposal?>(null) }
+    // When the user asked for a training plan, confirming the goal should land on that plan
+    // rather than leaving them to find it — point 6 of the Galaxy recette: the whole path
+    // demande -> compréhension -> confirmation -> objectif -> feuille de route must connect.
+    var awaitingRoadmapFor by remember { mutableStateOf<RunningGoalRequest?>(null) }
+    LaunchedEffect(awaitingRoadmapFor, state.goals) {
+        val pending = awaitingRoadmapFor ?: return@LaunchedEffect
+        val created = state.goals.lastOrNull { goal ->
+            goal.unit == "s" && goal.target == pending.targetSeconds && Coach.active(goal)
+        }
+        if (created != null) {
+            awaitingRoadmapFor = null
+            navigate(AssistantNavigation("goal", created.id))
+        }
+    }
 
     fun send(prompt: String) {
         if (prompt.isBlank() || analysing) return
@@ -104,7 +127,8 @@ fun AssistantScreen(
         buildList<ChatItem> {
             history.forEach { turn ->
                 add(ChatItem.UserMessage("u-${turn.id}", turn.userText, turn.at))
-                add(ChatItem.AssistantMessage("a-${turn.id}", turn.answer, turn.at, turn.confirmed, reply?.takeIf { it.turn.id == turn.id }))
+                add(ChatItem.AssistantMessage("a-${turn.id}", turn.answer, turn.at, turn.confirmed,
+                    turn.receipt, turn.engineReport, reply?.takeIf { it.turn.id == turn.id }))
             }
         }
     }
@@ -166,6 +190,8 @@ fun AssistantScreen(
         }
     }
     proposal?.let { p -> AssistantReviewDialog(p, state.goals, { proposal = null }) { reviewed ->
+        awaitingRoadmapFor = reviewed.intents.filterIsInstance<AssistantIntent.RunningGoal>()
+            .firstOrNull { it.planRequested && it.request.targetSeconds != null }?.request
         vm.confirmAssistant(reviewed, reply?.turn?.id) {
             text = ""; proposal = null
             val confirmedReply = reply
@@ -181,19 +207,42 @@ fun AssistantScreen(
     }}
 }
 
+/**
+ * Five text controls competed for one row until 0.33 ("← Retour", the title, "Nouveau",
+ * "Fils", "Outils"). A Row has no overflow strategy: it compresses its children until the text
+ * wraps one letter per line, which is exactly the vertical "Outils" reported on the Galaxy.
+ * Secondary actions now live in an overflow menu, so the bar holds at any width.
+ */
 @Composable
 private fun AssistantTopBar(dismiss: () -> Unit, onNewConversation: () -> Unit, onOpenConversations: () -> Unit, onToggleTools: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TextButton(dismiss) { Text("← Retour") }
-        Text("Assistant", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-        Row {
-            TextButton(onNewConversation) { Text("Nouveau") }
-            TextButton(onOpenConversations) { Text("Fils") }
-            TextButton(onToggleTools) { Text("Outils") }
+        TextButton(dismiss, modifier = Modifier.testTag("assistant-back")) { Text("←") }
+        Text(
+            "Assistant",
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            maxLines = 1,
+        )
+        TextButton(onNewConversation, modifier = Modifier.testTag("assistant-new")) { Text("Nouveau") }
+        Box {
+            TextButton({ menu = true }, modifier = Modifier.testTag("assistant-menu")) { Text("⋮") }
+            DropdownMenu(menu, { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text("Fils de discussion") },
+                    onClick = { menu = false; onOpenConversations() },
+                    modifier = Modifier.testTag("assistant-threads"),
+                )
+                DropdownMenuItem(
+                    text = { Text("Outils et modèle") },
+                    onClick = { menu = false; onToggleTools() },
+                    modifier = Modifier.testTag("assistant-tools"),
+                )
+            }
         }
     }
 }
@@ -257,6 +306,13 @@ private fun ChatThread(
         }
     }
     LaunchedEffect(totalCount) {
+        if (stickToBottom && totalCount > 0) listState.animateScrollToItem((totalCount - 1).coerceAtLeast(0))
+    }
+    // The input bar grows by the keyboard height, so this list shrinks; nothing re-scrolls it on
+    // its own, which left the last exchange hidden behind the keyboard. Following the IME here
+    // keeps the latest message visible without overriding a deliberate scroll into the history.
+    val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(imeBottom) {
         if (stickToBottom && totalCount > 0) listState.animateScrollToItem((totalCount - 1).coerceAtLeast(0))
     }
     if (items.isEmpty() && !analysing && pendingUserText == null) {
@@ -329,13 +385,21 @@ private fun ErrorBubble(onRetry: () -> Unit) {
 @Composable
 private fun AssistantBubble(item: ChatItem.AssistantMessage, state: Snapshot, repo: Repository, navigate: (AssistantNavigation) -> Unit) {
     val clipboard = LocalClipboardManager.current
+    var showDetails by rememberSaveable(item.key) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp)) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp).widthIn(max = 340.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The answer, in plain French, first and on its own. Until 0.33 this slot held
+                // the technical receipt ("0 modification(s) proposée(s)…").
                 Text(item.text, style = MaterialTheme.typography.bodyMedium)
+
+                EngineBadge(item.report)
+
                 val result = item.rich
                 if (result != null) {
-                    result.interpretation.questions.forEach { Empty(it) }
+                    // A question is only rendered when it adds something the answer does not
+                    // already say, so a greeting can never appear twice.
+                    result.interpretation.questions.filter { it.trim() != item.text.trim() }.forEach { Empty(it) }
                     result.interpretation.navigation.forEach { destination ->
                         val title = when (destination.kind) {
                             "program" -> state.goalPrograms.find { it.id == destination.id }?.title ?: "Programme"
@@ -357,32 +421,80 @@ private fun AssistantBubble(item: ChatItem.AssistantMessage, state: Snapshot, re
                     } }
                     result.interpretation.retrieval.forEachIndexed { index, query -> key(result.turn.id, index) { AssistantMemoryPanel(repo, query) } }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton({ clipboard.setText(AnnotatedString(item.text)) }) { Text("Copier", style = MaterialTheme.typography.labelSmall) }
-                    if (!item.confirmed) Text("non confirmé", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                // Technical detail stays available, but below and folded: it is a receipt, not
+                // an answer.
+                val hasDetails = item.receipt.isNotBlank() || item.report.detail.isNotBlank()
+                if (hasDetails) {
+                    TextButton({ showDetails = !showDetails }, contentPadding = PaddingValues(0.dp)) {
+                        Text(
+                            if (showDetails) "Masquer le détail" else "Détail",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                    if (showDetails) {
+                        if (item.receipt.isNotBlank()) Empty(item.receipt)
+                        if (item.report.detail.isNotBlank()) Empty(item.report.detail)
+                        if (!item.confirmed && item.receipt.isNotBlank()) Empty("Non confirmé : rien n'a été enregistré.")
+                    }
+                }
+                TextButton({ clipboard.setText(AnnotatedString(item.text)) }, contentPadding = PaddingValues(0.dp)) {
+                    Text("Copier", style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
     }
 }
 
+/**
+ * Which engine actually answered, on every turn. Point 1 of the Galaxy recette: a tester must
+ * be able to see whether Gemma ran, and when it did not, exactly why — instead of a single
+ * opaque "modèle local indisponible ou différé".
+ */
+@Composable
+private fun EngineBadge(report: AssistantEngineReport) {
+    val container = if (report.usedLocalModel) MaterialTheme.colorScheme.secondaryContainer
+        else MaterialTheme.colorScheme.surfaceVariant
+    val content = if (report.usedLocalModel) MaterialTheme.colorScheme.onSecondaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(shape = RoundedCornerShape(8.dp), color = container, modifier = Modifier.testTag("engine-badge")) {
+        Text(
+            AssistantEngineDiagnosis.badge(report),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = content,
+        )
+    }
+}
+
+/**
+ * targetSdk 37 means the platform enforces edge-to-edge: the window no longer resizes, so the
+ * manifest's `adjustResize` has no effect and the app must consume `WindowInsets.ime` itself.
+ * Without `imePadding()` the field sat behind the keyboard — point 2 of the Galaxy recette.
+ */
 @Composable
 private fun ChatInputBar(text: String, onTextChange: (String) -> Unit, enabled: Boolean, onSend: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).navigationBarsPadding(),
+            // union() takes the larger of the two insets, so the bar clears the keyboard when it
+            // is open and the navigation bar when it is not — never both stacked.
+            Modifier.fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedTextField(
                 value = text,
                 onValueChange = onTextChange,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("assistant-input"),
                 placeholder = { Text("Écrire un message…") },
                 minLines = 1,
-                maxLines = 5,
+                // A multi-line draft must stay readable without pushing the send button off
+                // screen; beyond this the field scrolls internally.
+                maxLines = 4,
             )
-            FilledIconButton(onClick = onSend, enabled = enabled && text.isNotBlank()) {
+            FilledIconButton(onClick = onSend, enabled = enabled && text.isNotBlank(), modifier = Modifier.testTag("assistant-send")) {
                 Text("➤")
             }
         }
@@ -474,24 +586,79 @@ private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> 
 internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,dismiss:()->Unit,confirm:(AssistantProposal)->Unit) {
     var reviewed by remember(proposal) {mutableStateOf(proposal)}
     FormDialog("J’ai compris",dismiss) {
+        if (reviewed.intents.isEmpty()) {
+            Empty("Rien ne sera enregistré : je n'ai rien extrait d'assez sûr de votre message.")
+            proposal.issues.forEach { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            Secondary("Reformuler") { dismiss() }
+            return@FormDialog
+        }
         reviewed.intents.forEachIndexed {index,intent ->
-            Text("• ${intentLabel(intent,goals)}",style=MaterialTheme.typography.bodyMedium)
+            // Compact, field-by-field rendering of what was actually extracted, so the review
+            // states the facts instead of a single opaque line (points 5 and 7 of the recette).
+            ExtractedFacts(intent, goals)
             if (intent is AssistantIntent.PainReport) {
                 FilterChip(intent.redFlag,{
                     reviewed=reviewed.copy(intents=reviewed.intents.mapIndexed {i,value ->
                         if(i==index) intent.copy(redFlag=!intent.redFlag) else value
                     })
-                },label={Text("Signal d’alerte pour cette douleur : thorax, malaise, signe neurologique ou douleur brutale sévère")})
+                },label={Text("Signal d’alerte : thorax, malaise, signe neurologique ou douleur brutale sévère")})
                 if(intent.redFlag) Empty("Interrompez l’effort et demandez une évaluation médicale. En urgence en France : 15 ou 112.")
             }
         }
-        proposal.issues.forEach {Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall)}
-        if(proposal.intents.isEmpty()) Empty("Rien ne sera enregistré. Utilisez un formulaire ou reformulez sans perdre le texte actuel.")
-        else {
-            Empty("La provenance restera « déclaré via assistant ». Vous pourrez corriger les données depuis leurs écrans habituels.")
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(dismiss,Modifier.weight(1f)) {Text("Modifier")}
-                Button({confirm(reviewed)},Modifier.weight(1f),enabled=proposal.issues.isEmpty()) {Text("Tout enregistrer")}
+        Empty("La provenance restera « déclaré via assistant ». Vous pourrez corriger ces données depuis leurs écrans habituels.")
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(dismiss,Modifier.weight(1f)) {Text("Modifier")}
+            ExplainedAction("Tout enregistrer", proposal.issues, Modifier.weight(1f)) { confirm(reviewed) }
+        }
+    }
+}
+
+/** One compact block per intent: every field that was extracted, and an explicit mention of
+ *  what is missing rather than a silent blank. */
+@Composable
+private fun ExtractedFacts(intent: AssistantIntent, goals: List<Goal>) {
+    val rows: List<Pair<String, String>> = when (intent) {
+        is AssistantIntent.RunningGoal -> {
+            val request = intent.request
+            val km = java.math.BigDecimal.valueOf(request.distanceM / 1000)
+                .stripTrailingZeros().toPlainString().replace('.', ',')
+            listOf(
+                "Type" to "Objectif de course chronométré",
+                "Distance" to "$km km",
+                "Temps cible" to (request.targetSeconds?.let { RunningGoals.durationLabel(it) } ?: "non précisé"),
+                "Allure cible" to (request.secondsPerKm?.let { RunningGoals.paceLabel(it) } ?: "calculable dès que le temps sera précisé"),
+                "Plan d’entraînement" to if (intent.planRequested) "demandé" else "non demandé",
+            )
+        }
+        is AssistantIntent.PainReport -> listOf(
+            "Type" to "Douleur déclarée",
+            "Zone" to intent.zone,
+            "Côté" to (intent.side.takeIf { it != "unknown" } ?: "non précisé"),
+            "Intensité" to (intent.intensity?.let { "$it/10" } ?: "non précisée"),
+        )
+        is AssistantIntent.CompletedActivity -> listOf(
+            "Type" to "Séance réalisée",
+            "Sport" to assistantSportLabel(intent.sport),
+            "Distance" to (intent.distanceM?.let { "${number(it / 1000)} km" } ?: "non précisée"),
+            "RPE" to (intent.rpe?.let { number(it) } ?: "non précisé"),
+        )
+        is AssistantIntent.PlannedActivity -> listOf(
+            "Type" to "Séance prévue",
+            "Sport" to assistantSportLabel(intent.sport),
+            "Quand" to (intent.at?.let(::date) ?: "non précisé"),
+        )
+        is AssistantIntent.Measurement -> listOf(
+            "Type" to "Mesure déclarée",
+            intent.metric to "${number(intent.value)} ${intent.unit}",
+            "Date" to (intent.at?.let(::date) ?: "maintenant"),
+        )
+        else -> listOf("Proposition" to intentLabel(intent, goals))
+    }
+    Panel {
+        rows.forEach { (label, value) ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
             }
         }
     }
@@ -509,6 +676,9 @@ private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(int
     is AssistantIntent.PlannedActivity -> "${assistantSportLabel(intent.sport)} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
     is AssistantIntent.CompletedActivity -> "${assistantSportLabel(intent.sport)} réalisée · ${intent.at?.let(::date) ?: "maintenant"}${if(intent.dateOnly) " · heure inconnue" else ""}${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: " · distance inconnue"}${intent.rpe?.let {" · RPE ${number(it)}"} ?: " · RPE inconnu"}"
     is AssistantIntent.FreeGoal -> "Nouvel objectif libre : ${intent.name}${intent.target?.let { " · ${number(it)} ${intent.unit}" } ?: " · sans cible chiffrée"}"
+    is AssistantIntent.RunningGoal -> "Objectif de course : ${number(intent.request.distanceM / 1000)} km" +
+        (intent.request.targetSeconds?.let { " en ${RunningGoals.durationLabel(it)} · allure ${RunningGoals.paceLabel(intent.request.secondsPerKm!!)}" }
+            ?: " · sans chrono cible")
     is AssistantIntent.GoalStatement -> "Nouvel objectif proposé : ${intent.text}"
     is AssistantIntent.GoalUpdate -> "Modifier l’objectif « ${intent.query} »"+
         (intent.status?.let {" · ${goalLabel(it)}"} ?: "")+

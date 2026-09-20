@@ -76,7 +76,11 @@ class AssistantSessionTest {
             assertEquals("assistant-greeter", reply.interpretation.model)
             assertTrue("Intents must be empty", reply.interpretation.proposal.intents.isEmpty())
             assertTrue("Issues must be empty", reply.interpretation.proposal.issues.isEmpty())
-            assertTrue("Receipt should contain greeting", reply.receipt.contains("Bonjour"))
+            // The greeting is the reply now, not a receipt: a receipt is a technical summary
+            // and must never stand in for what the assistant says (defect D of the diagnosis).
+            assertTrue("The reply should be the greeting", reply.turn.answer.contains("Bonjour"))
+            assertEquals("A greeting has no technical receipt", "", reply.turn.receipt)
+            assertEquals(AssistantEngine.GREETING, reply.turn.engineReport.engine)
         } finally { db.close() }
     }
 
@@ -94,7 +98,11 @@ class AssistantSessionTest {
                 }
             }
             val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), timingOutBackend, "J'ai mal à l'épaule gauche", "conversation")
-            assertTrue("Should fall back on timeout", reply.interpretation.model.contains("timeout-fallback"))
+            // The precise cause now lives on the turn's engine report rather than being encoded
+            // in a model-name suffix, so a tester can read it on the device (point 1).
+            assertTrue("Should fall back on timeout", reply.interpretation.model.contains("fallback"))
+            assertEquals(AssistantEngine.DETERMINISTIC, reply.turn.engineReport.engine)
+            assertEquals(AssistantFallbackReason.TIMEOUT, reply.turn.engineReport.reason)
             assertEquals(1, reply.interpretation.proposal.intents.size)
             val pain = reply.interpretation.proposal.intents.filterIsInstance<AssistantIntent.PainReport>().first()
             assertEquals("épaule", pain.zone)
@@ -114,6 +122,7 @@ class AssistantSessionTest {
             }
             val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), oomBackend, "J'ai couru 10 km rpe 7", "conversation")
             assertTrue("Should fall back on OOM", reply.interpretation.model.contains("fallback"))
+            assertEquals(AssistantEngine.DETERMINISTIC, reply.turn.engineReport.engine)
             assertEquals(1, reply.interpretation.proposal.intents.size)
             val run = reply.interpretation.proposal.intents.filterIsInstance<AssistantIntent.CompletedActivity>().first()
             assertEquals("run", run.sport)

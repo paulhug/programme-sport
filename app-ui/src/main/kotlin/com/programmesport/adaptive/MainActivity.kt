@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -148,6 +149,20 @@ class MainActivity : ComponentActivity() {
                         outlineVariant = Color(0xFFBCC9DB),
                         background = Color(0xFFF8F9FD),
                     )
+            // The platform theme is resolved from resource qualifiers, so it follows the *system*
+            // mode only. When the user overrides it (Clair/Sombre), the window background and the
+            // system bar icons would stay in the other mode and the choice would look ignored —
+            // point 9 of the Galaxy recette. Both are therefore driven by the effective mode.
+            SideEffect {
+                window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(colors.background.toArgb()))
+                window.insetsController?.setSystemBarsAppearance(
+                    if (dark) 0 else
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                            android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                )
+            }
             DisposableEffect(
                 state.live?.id,
                 state.liveBenchmark?.id,
@@ -173,6 +188,54 @@ class MainActivity : ComponentActivity() {
                             contentHolder.SaveableStateProvider("sport-content") {
                                 SportApp(vm, state)
                             }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Everything that left the bottom bar stays one tap away here, grouped and labelled in full.
+ * A phone bar holds five destinations legibly; the rest belongs behind an explicit "Plus"
+ * rather than being squeezed until labels truncate (point 3 of the Galaxy recette).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onFeature: (String) -> Unit) {
+    ModalBottomSheet(onDismissRequest = dismiss) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text("Tout le reste", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
+            listOf(
+                Triple("☷", "Exercices", "Bibliothèque et matériel") to { onTab(2) },
+                Triple("⌖", "Carte corporelle", "Zones, douleurs et charge") to { onTab(3) },
+                Triple("○", "Profil", "Préférences, apparence et sauvegarde") to { onTab(4) },
+                Triple("⇄", "Synchronisation", "Health Connect, imports et provenance") to { onFeature("sync") },
+                Triple("◇", "Tests guidés", "Repères et protocoles") to { onFeature("tests") },
+                Triple("▤", "Programmes", "Séances construites et modèles") to { onFeature("programs") },
+                Triple("◆", "Programmes d’objectifs", "Objectifs regroupés") to { onFeature("goal-projects") },
+                Triple("⌁", "Parcours", "Itinéraires de course et vélo") to { onFeature("routes") },
+            ).forEach { (item, action) ->
+                val (glyph, title, subtitle) = item
+                Surface(
+                    onClick = action,
+                    modifier = Modifier.fillMaxWidth().testTag("more-$title"),
+                    color = MaterialTheme.colorScheme.surface,
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Text(glyph, fontSize = 22.sp)
+                        Column {
+                            Text(title, style = MaterialTheme.typography.bodyLarge)
+                            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
@@ -301,7 +364,32 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
+    var moreOpen by rememberSaveable { mutableStateOf(false) }
+    // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
+    // switching tab clears every overlay and detail state. Kept as one function so the bar and
+    // the "Plus" sheet cannot drift apart.
+    val goToTab: (Int) -> Unit = { target ->
+        if (target == 3 && tab != 3) {
+            routeOriginTab = tab.takeIf { it != 3 } ?: 0
+            if (routePlanJson != null) vm.routeController.invalidate()
+            routePlanJson = null
+        }
+        tab = target
+        detailId = null
+        routeOpen = target == 3
+        chosenPlanJson = null
+        history = false
+        testsOpen = false
+        programsOpen = false
+        goalProgramsOpen = false
+        assistantOpen = false
+        syncHubOpen = false
+        coachOpen = false
+        moreOpen = false
+        if (target == 2) librarySection = "exercises"
+    }
     val selectFeature: (String) -> Unit = { feature ->
+        moreOpen = false
         modal = null
         chosenPlanJson = null
         detailId = null
@@ -366,47 +454,39 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         }
     Scaffold(
         topBar = {
-            FlowRow(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Programme Sport", Modifier.padding(vertical=14.dp), style = MaterialTheme.typography.titleSmall)
-                Row {
-                    if (!syncHubOpen) TextButton({ selectFeature("sync") }) { Text("Synchro") }
-                    if (!assistantOpen) TextButton({ selectFeature("assistant") }) { Text("Assistant") }
-                    TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
-                }
+            // Five controls competed for one row (title + Synchro + Assistant + Rechercher, on
+            // top of each screen's own actions). Assistant and Synchro are one tap away from the
+            // bottom bar, so the top bar now keeps only what is global: the title and search.
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Programme Sport",
+                    Modifier.weight(1f).padding(vertical = 14.dp),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                )
+                if (!syncHubOpen) TextButton({ selectFeature("sync") }, Modifier.testTag("top-sync")) { Text("Synchro") }
+                TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
+            // Six destinations plus five top-bar controls did not fit a phone: "Aujourd'hui" was
+            // truncated and the items were cramped (point 3). The bar is reduced to five, and the
+            // less frequent screens move behind "Plus" rather than being removed. The numeric
+            // `tab` indices are deliberately unchanged — Exercices, Carte and Profil are still
+            // tabs 2, 3 and 4, simply reached through the sheet, so no navigation logic moves.
             val overlayOpen = coachOpen || assistantOpen || testsOpen || programsOpen || goalProgramsOpen || syncHubOpen
             NavigationBar {
-                listOf("Aujourd’hui", "Progrès", "Exercices", "Carte", "Profil").forEachIndexed {
-                    i,
-                    title ->
-                    NavigationBarItem(
-                        selected = tab == i && !overlayOpen,
-                        onClick = {
-                            if (i == 3 && tab != 3) {
-                                routeOriginTab = tab.takeIf { it != 3 } ?: 0
-                                if (routePlanJson != null) vm.routeController.invalidate()
-                                routePlanJson = null
-                            }
-                            tab = i
-                            detailId = null
-                            routeOpen = i == 3
-                            chosenPlanJson = null
-                            history = false
-                            testsOpen = false
-                            programsOpen = false
-                            goalProgramsOpen = false
-                            assistantOpen = false
-                            syncHubOpen = false
-                            coachOpen = false
-                            if (i == 2) librarySection = "exercises"
-                        },
-                        icon = { Text(listOf("◷", "↗", "☷", "⌖", "○")[i], fontSize = 23.sp) },
-                        label = { Text(title, maxLines = 1) },
-                    )
-                }
+                NavigationBarItem(
+                    selected = tab == 0 && !overlayOpen,
+                    onClick = { goToTab(0) },
+                    icon = { Text("◷", fontSize = 23.sp) },
+                    label = { Text("Aujourd’hui", maxLines = 1) },
+                    modifier = Modifier.testTag("nav-today"),
+                )
                 NavigationBarItem(
                     selected = coachOpen,
                     onClick = { selectFeature("coach") },
@@ -414,9 +494,36 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     label = { Text("Objectifs", maxLines = 1) },
                     modifier = Modifier.testTag("nav-objectifs"),
                 )
+                NavigationBarItem(
+                    selected = assistantOpen,
+                    onClick = { selectFeature("assistant") },
+                    icon = { Text("✦", fontSize = 23.sp) },
+                    label = { Text("Assistant", maxLines = 1) },
+                    modifier = Modifier.testTag("nav-assistant"),
+                )
+                NavigationBarItem(
+                    selected = tab == 1 && !overlayOpen,
+                    onClick = { goToTab(1) },
+                    icon = { Text("↗", fontSize = 23.sp) },
+                    label = { Text("Progrès", maxLines = 1) },
+                    modifier = Modifier.testTag("nav-progress"),
+                )
+                NavigationBarItem(
+                    selected = moreOpen,
+                    onClick = { moreOpen = true },
+                    icon = { Text("○", fontSize = 23.sp) },
+                    label = { Text("Plus", maxLines = 1) },
+                    modifier = Modifier.testTag("nav-more"),
+                )
             }
         },
     ) { padding ->
+        if (moreOpen) MoreDestinationsSheet(
+            dismiss = { moreOpen = false },
+            onTab = goToTab,
+            onFeature = selectFeature,
+        )
+
         Box(Modifier.padding(padding)) {
             if (!state.loaded) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

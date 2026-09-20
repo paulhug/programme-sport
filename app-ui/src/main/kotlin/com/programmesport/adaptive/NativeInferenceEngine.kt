@@ -9,6 +9,8 @@ import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.LogSeverity
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
+import com.programmesport.AssistantFallbackReason
+import com.programmesport.LocalInferenceUnavailable
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -35,6 +37,9 @@ internal class NativeInferenceEngine(private val context: Context) {
         cachedEngine = null
     }
 
+    /** Heap of *this* isolated process only. The system-level check that decides whether the
+     *  engine may start at all lives in LocalAssistantRuntime, where InferenceMemoryPolicy is
+     *  applied; this one only catches a heap already exhausted inside the engine process. */
     private fun isLowMemory(): Boolean = try {
         val rt = Runtime.getRuntime()
         val availableHeap = rt.maxMemory() - rt.totalMemory() + rt.freeMemory()
@@ -70,17 +75,27 @@ internal class NativeInferenceEngine(private val context: Context) {
 
     suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
-            require(!isLowMemory()) { "Mémoire vive insuffisante pour exécuter l'inférence locale en toute sécurité." }
-            require(!isThermalCritical()) { "Appareil en surchauffe : inférence locale temporairement suspendue pour laisser le système refroidir." }
+            if (isLowMemory()) throw LocalInferenceUnavailable(
+                AssistantFallbackReason.SYSTEM_MEMORY_LOW,
+                "Mémoire vive insuffisante pour exécuter l'inférence locale en toute sécurité.",
+            )
+            if (isThermalCritical()) throw LocalInferenceUnavailable(
+                AssistantFallbackReason.DEVICE_TOO_HOT,
+                "Appareil en surchauffe : inférence locale temporairement suspendue pour laisser le système refroidir.",
+            )
             val selected = assistantSelectedModel()
             val modelFile = assistantModelFile(context)
             val receiptFile = assistantReceiptFile(context)
-            require(modelFile.isFile && modelFile.length() == selected.bytes) { "Modèle local absent." }
+            if (!modelFile.isFile || modelFile.length() != selected.bytes) throw LocalInferenceUnavailable(
+                AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
+            )
             if (!verifyModelWithReceipt(modelFile, selected.bytes, selected.sha256, receiptFile)) {
                 releaseEngine()
                 modelFile.delete()
                 receiptFile.delete()
-                error("Modèle altéré : réinstallation nécessaire.")
+                throw LocalInferenceUnavailable(
+                    AssistantFallbackReason.MODEL_FILE_ALTERED, "Modèle altéré : réinstallation nécessaire.",
+                )
             }
             require(system.length <= 12000 && request.length <= 24000)
             try {

@@ -55,7 +55,7 @@ class FeatureDiscoveryJourneyTest {
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.settings.theme == "dark" }
         compose.waitForIdle()
         capture("accueil-sombre")
-        compose.onNodeWithTag("shortcut-tests").performClick()
+        compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
         try {
             compose.waitUntil(15000) { compose.onAllNodesWithText("Rechercher un test").fetchSemanticsNodes().isNotEmpty() }
         } catch (e: ComposeTimeoutException) {
@@ -77,7 +77,7 @@ class FeatureDiscoveryJourneyTest {
     @Test
     fun BodyShortcutSelectsTheBackWithoutInventingAPainRecord() {
         val vm = ready()
-        compose.onNodeWithTag("shortcut-body").performClick()
+        compose.onNodeWithTag("shortcut-body").performScrollTo().performClick()
         try {
             compose.waitUntil(15000) { compose.onAllNodesWithTag("body-view-back").fetchSemanticsNodes().isNotEmpty() }
         } catch (e: ComposeTimeoutException) {

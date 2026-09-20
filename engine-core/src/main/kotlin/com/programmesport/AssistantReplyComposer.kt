@@ -1,0 +1,104 @@
+package com.programmesport
+
+/**
+ * Splits what the assistant says from what it did.
+ *
+ * Until 0.33 the thread displayed the technical receipt — "0 modification(s) proposée(s), sans
+ * enregistrement automatique" — because that string was stored in `AssistantTurn.answer` and
+ * rendered as the reply. The model's own sentence existed (`AssistantLanguagePlan.answer`,
+ * carried into `AssistantInterpretation.explanation`) but was never shown and never persisted.
+ *
+ * [reply] is what belongs in the bubble: a sentence in plain French. [receipt] is the technical
+ * summary, shown afterwards and secondary. Both are pure functions of the interpretation, so
+ * the wording is unit-tested rather than assembled inside a composable.
+ */
+object AssistantReplyComposer {
+
+    /** The natural-language answer shown in the thread. Never a counter, never a receipt. */
+    fun reply(interpretation: AssistantInterpretation, greeting: String? = null): String {
+        if (greeting != null) return greeting
+        val modelProse = interpretation.explanation.trim()
+        if (modelProse.isNotEmpty() && !looksTechnical(modelProse)) return modelProse
+        return describe(interpretation)
+    }
+
+    /** A fallback notice is not an answer; it belongs to the diagnostic, not to the reply. */
+    private fun looksTechnical(text: String): Boolean =
+        text.startsWith("Compréhension déterministe") || text.startsWith("Délai de réflexion") ||
+            Regex("^\\d+ modification").containsMatchIn(text)
+
+    /**
+     * Describes in plain French what was understood, when no usable model prose is available.
+     * This is what the deterministic path now answers instead of a bare counter.
+     */
+    fun describe(interpretation: AssistantInterpretation): String {
+        val intents = interpretation.proposal.intents
+        if (intents.isEmpty()) {
+            return interpretation.questions.firstOrNull()
+                ?: "Je n'ai pas réussi à en tirer quelque chose d'assez sûr pour vous le proposer. " +
+                "Reformulez ou passez par le formulaire : votre texte est conservé."
+        }
+        val sentences = intents.mapNotNull(::sentence)
+        val head = when (sentences.size) {
+            0 -> "J'ai compris votre demande."
+            1 -> sentences.single()
+            else -> "J'ai compris plusieurs choses : " + sentences.joinToString(" ; ")
+        }
+        return head + " " + closing(interpretation)
+    }
+
+    private fun closing(interpretation: AssistantInterpretation): String {
+        val issues = interpretation.proposal.issues
+        return when {
+            issues.isNotEmpty() -> "Il me manque encore quelque chose avant d'enregistrer : " +
+                issues.joinToString(" ") + " Rien n'est enregistré pour l'instant."
+            else -> "Rien n'est enregistré tant que vous n'avez pas confirmé."
+        }
+    }
+
+    private fun sentence(intent: AssistantIntent): String? = when (intent) {
+        is AssistantIntent.RunningGoal -> {
+            val request = intent.request
+            val km = java.math.BigDecimal.valueOf(request.distanceM / 1000)
+                .stripTrailingZeros().toPlainString().replace('.', ',')
+            val target = request.targetSeconds
+            if (target != null)
+                "Vous visez $km km en ${RunningGoals.durationLabel(target)}, soit une allure de " +
+                    "${RunningGoals.paceLabel(request.secondsPerKm!!)}." +
+                    if (intent.planRequested) " Je peux construire la feuille de route correspondante." else ""
+            else "Vous visez $km km, sans chrono cible pour l'instant."
+        }
+        is AssistantIntent.PainReport ->
+            "Vous signalez une douleur ${intent.zone}" +
+                (intent.side.takeIf { it != "unknown" }?.let { " $it" } ?: "") +
+                (intent.intensity?.let { ", intensité $it/10" } ?: ", sans intensité précisée") + "."
+        is AssistantIntent.CompletedActivity ->
+            "Vous avez fait une séance de ${sportLabel(intent.sport)}" +
+                (intent.distanceM?.let { ", ${java.math.BigDecimal.valueOf(it / 1000).stripTrailingZeros().toPlainString().replace('.', ',')} km" } ?: "") + "."
+        is AssistantIntent.PlannedActivity -> "Vous prévoyez une séance de ${sportLabel(intent.sport)}."
+        is AssistantIntent.Measurement -> "Vous déclarez ${intent.metric} à ${intent.value} ${intent.unit}."
+        is AssistantIntent.FreeGoal -> "Vous voulez un nouvel objectif : ${intent.name}."
+        is AssistantIntent.GoalStatement -> "Vous voulez un nouvel objectif : ${intent.text}."
+        is AssistantIntent.ProgramCreate -> "Vous voulez créer le programme « ${intent.title} »."
+        is AssistantIntent.GoalUpdate -> "Vous voulez modifier l'objectif « ${intent.query} »."
+        is AssistantIntent.GoalIdUpdate, is AssistantIntent.ProgramIdUpdate -> null
+    }
+
+    private fun sportLabel(sport: String) = when (sport) {
+        "run" -> "course"; "bike" -> "vélo"; "swim" -> "natation"; "walk" -> "marche"
+        "strength" -> "renforcement"; "mobility" -> "mobilité"; else -> sport
+    }
+
+    /** The technical summary, shown under the reply rather than in place of it. */
+    fun receipt(interpretation: AssistantInterpretation, evidenceCount: Int, analysisAvailable: Boolean): String {
+        val parts = mutableListOf<String>()
+        val proposed = interpretation.proposal.intents.size
+        if (proposed > 0) parts += "$proposed modification(s) proposée(s), sans enregistrement automatique."
+        if (interpretation.navigation.isNotEmpty()) parts += "${interpretation.navigation.size} destination(s) trouvée(s)."
+        if (interpretation.retrieval.isNotEmpty()) parts += "$evidenceCount fait(s) retrouvé(s) ; pages supplémentaires consultables."
+        if (interpretation.analyses.isNotEmpty()) parts +=
+            if (analysisAvailable) "Analyse du moteur local disponible."
+            else "Confirmez les déclarations avant de recalculer la séance."
+        return parts.joinToString(" ")
+    }
+}

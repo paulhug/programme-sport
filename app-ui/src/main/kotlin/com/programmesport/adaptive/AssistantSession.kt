@@ -20,60 +20,91 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     val zone = ZoneId.systemDefault()
     val recent = repo.conversation(conversation,4)
     val initialEvidence = repo.retrieveMemory(MemoryQuery.fromNaturalText(text.take(1000),zone))
-    val isGreeting = AssistantIntake.isGreetingOrHelp(text)
-    val interpretation = if (isGreeting) {
-        val greeting = AssistantIntake.greetingResponse(text)
-        AssistantInterpretation(
-            proposal = AssistantProposal(text, emptyList(), emptyList()),
-            questions = listOf(greeting),
-            explanation = greeting,
-            model = "assistant-greeter"
-        )
-    } else if (backend == null) {
-        AssistantInterpretation(AssistantIntake.parse(text,now,zone,state.goals))
-    } else {
-        val request = AssistantOrchestrator.request(text,state.goals,state.goalPrograms,initialEvidence,recent,now,zone)
-        try {
-            val plan = AssistantOrchestrator.decode(backend.interpret(ContentPack.assistantInstructions(),request))
-            AssistantOrchestrator.bind(text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId,recent)
-        } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
-            val deterministic = AssistantIntake.parse(text, now, zone, state.goals)
-            val fallbackNotice = "Délai de réflexion dépassé (25 s). Compréhension déterministe locale appliquée."
-            AssistantInterpretation(
-                proposal = deterministic.copy(issues = deterministic.issues + fallbackNotice),
-                explanation = fallbackNotice,
-                model = "${backend.modelId}-timeout-fallback"
+    val greeting = if (AssistantIntake.isGreetingOrHelp(text)) AssistantIntake.greetingResponse(text) else null
+
+    var report = AssistantEngineReport(AssistantEngine.DETERMINISTIC, backend?.modelId.orEmpty())
+    val interpretation = when {
+        greeting != null -> {
+            report = AssistantEngineReport(
+                AssistantEngine.GREETING, backend?.modelId.orEmpty(), AssistantFallbackReason.GREETING_FAST_PATH,
+                AssistantEngineDiagnosis.explanation(AssistantFallbackReason.GREETING_FAST_PATH),
             )
-        } catch (e: CancellationException) { throw e }
-        catch (_: Throwable) {
-            // Never crash, never leave the user without an answer: deterministic fallback
-            val deterministic = AssistantIntake.parse(text, now, zone, state.goals)
-            val fallbackNotice = "Compréhension déterministe utilisée (modèle local indisponible ou différé)."
+            // The greeting is carried once, by the reply. Until 0.33 it was ALSO pushed into
+            // `questions`, which the thread renders under the bubble — hence the duplicated
+            // "Bonjour ! Je suis votre assistant…" reported during the recette.
             AssistantInterpretation(
-                proposal = deterministic.copy(issues = deterministic.issues + fallbackNotice),
-                explanation = fallbackNotice,
-                model = "${backend.modelId}-fallback"
+                proposal = AssistantProposal(text, emptyList(), emptyList()),
+                explanation = greeting,
+                model = "assistant-greeter",
             )
         }
+        backend == null -> {
+            report = AssistantEngineReport(
+                AssistantEngine.DETERMINISTIC, "", AssistantFallbackReason.MODEL_NOT_INSTALLED,
+                AssistantEngineDiagnosis.explanation(AssistantFallbackReason.MODEL_NOT_INSTALLED),
+            )
+            AssistantInterpretation(AssistantIntake.parse(text,now,zone,state.goals))
+        }
+        else -> {
+            val request = AssistantOrchestrator.request(text,state.goals,state.goalPrograms,initialEvidence,recent,now,zone)
+            val startedAt = System.currentTimeMillis()
+            try {
+                val plan = AssistantOrchestrator.decode(backend.interpret(ContentPack.assistantInstructions(),request))
+                val bound = AssistantOrchestrator.bind(
+                    text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId,recent)
+                report = AssistantEngineReport(
+                    AssistantEngine.LOCAL_MODEL, backend.modelId, AssistantFallbackReason.NONE,
+                    AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),
+                    latencyMs = System.currentTimeMillis() - startedAt,
+                )
+                bound
+            } catch (e: CancellationException) {
+                // A real cancellation (the user pressed Arrêter) must propagate; only a timeout
+                // of our own withTimeout is treated as a fallback.
+                if (e !is kotlinx.coroutines.TimeoutCancellationException) throw e
+                val reason = AssistantFallbackReason.TIMEOUT
+                report = fallbackReport(backend.modelId, reason, System.currentTimeMillis() - startedAt)
+                AssistantInterpretation(
+                    proposal = AssistantIntake.parse(text,now,zone,state.goals),
+                    model = "${backend.modelId}-fallback",
+                )
+            } catch (t: Throwable) {
+                // Never crash and never leave the user without an answer — but never hide the
+                // cause either. Seven distinct conditions used to collapse into one opaque
+                // sentence; each is now classified, stored on the turn and shown in the thread.
+                val reason = AssistantEngineDiagnosis.classify(t)
+                report = fallbackReport(backend.modelId, reason, System.currentTimeMillis() - startedAt)
+                AssistantInterpretation(
+                    proposal = AssistantIntake.parse(text,now,zone,state.goals),
+                    model = "${backend.modelId}-fallback",
+                )
+            }
+        }
     }
+
     val evidence = interpretation.retrieval.flatMap { repo.retrieveMemory(it) }.distinctBy { it.id }.take(30)
     // New pain/activities must be confirmed before they can influence a prescription.
     val analysis = if(interpretation.analyses.isNotEmpty() && interpretation.proposal.intents.isEmpty())
         withContext(Dispatchers.Default) { Coach.build(pack,state.input(pack),state.tests,now) } else null
     val knowledge = interpretation.knowledgeQueries.flatMap { KnowledgePacks.search(KnowledgePacks.embedded(),it) }.distinctBy {it.document.id}.take(8)
-    val receipt = if (isGreeting) {
-        AssistantIntake.greetingResponse(text)
-    } else buildString {
-        append("${interpretation.proposal.intents.size} modification(s) proposée(s), sans enregistrement automatique. ")
-        if(interpretation.navigation.isNotEmpty()) append("${interpretation.navigation.size} destination(s) trouvée(s). ")
-        if(interpretation.retrieval.isNotEmpty()) append("${evidence.size} premier(s) fait(s) retrouvé(s) ; pages supplémentaires consultables. ")
-        if(interpretation.analyses.isNotEmpty()) append(if(analysis==null) "Confirmez les déclarations avant de recalculer la séance." else "Analyse du moteur local disponible.")
-    }
-    val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,receipt,interpretation.model,evidence.map {it.id})
+
+    // Two distinct texts, stored separately: `answer` is the sentence the thread shows,
+    // `receipt` the technical summary rendered under it and collapsed by default.
+    val answer = AssistantReplyComposer.reply(interpretation, greeting)
+    val receipt = if (greeting != null) "" else
+        AssistantReplyComposer.receipt(interpretation, evidence.size, analysis != null)
+    val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,answer,interpretation.model,
+        evidence.map {it.id},receipt=receipt,engineReport=report)
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
     return AssistantReply(interpretation,evidence,analysis,receipt,knowledge,turn,
         withContext(Dispatchers.Default) {assistantInsights(state,pack,interpretation,analysis,now)})
 }
+
+private fun fallbackReport(modelId: String, reason: AssistantFallbackReason, latencyMs: Long) =
+    AssistantEngineReport(
+        AssistantEngine.DETERMINISTIC, modelId, reason,
+        AssistantEngineDiagnosis.explanation(reason), latencyMs,
+    )
 
 internal fun memoryLabel(entry: Entry): String = runCatching {
     when(entry.kind) {
@@ -94,7 +125,9 @@ internal suspend fun completeAssistantReply(repo: Repository, pack: Pack, reply:
     } else null
     val receipt="Déclarations confirmées et enregistrées dans le journal local."+
         if(analysis!=null) " Analyse recalculée avec ces déclarations." else ""
-    val turn=reply.turn.copy(answer=receipt,confirmed=true)
+    // Keep the natural-language reply: confirming must not replace what the assistant said with
+    // a receipt, otherwise re-opening the conversation shows receipts again (defect D).
+    val turn=reply.turn.copy(receipt=receipt,confirmed=true)
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
     return reply.copy(receipt=receipt,analysis=analysis,turn=turn,
         insights=withContext(Dispatchers.Default) {assistantInsights(current,pack,reply.interpretation,analysis,now)},
