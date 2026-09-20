@@ -191,14 +191,17 @@ class RecetteGalaxyRegressionTest {
         compose.onNodeWithTag("nav-more").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Programmes").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("more-Programmes").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Programmes").fetchSemanticsNodes().isNotEmpty() }
+        // On attend une marque propre au carrefour, pas le mot « Programmes » : celui-ci est
+        // déjà le titre de la ligne de la feuille « Plus », donc l'attente serait satisfaite
+        // avant même d'avoir navigué.
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("program-adaptive").fetchSemanticsNodes().isNotEmpty() }
         ProgramFamily.entries.forEach { family ->
-            compose.onAllNodesWithText(family.title).fetchSemanticsNodes().isNotEmpty()
+            compose.onNodeWithText(family.title).performScrollTo().assertExists()
         }
         // The adaptive plan and the two free-session routes are offered whatever the state.
-        compose.onNodeWithTag("program-adaptive").assertExists()
-        compose.onNodeWithTag("program-builder").assertExists()
-        compose.onNodeWithTag("program-ask").assertExists()
+        compose.onNodeWithTag("program-adaptive").performScrollTo().assertExists()
+        compose.onNodeWithTag("program-builder").performScrollTo().assertExists()
+        compose.onNodeWithTag("program-ask").performScrollTo().assertExists()
     }
 
     /** Cycle 0.37, P0 : le profil mémoire est un choix persisté, pas une constante du code —
