@@ -62,3 +62,6 @@ docs/evidence/**/*.diff
 docs/evidence/**/*logcat*.txt
 docs/evidence/**/*.env
 docs/evidence/**/*.ini
+tools/local-jvm-harness/libs/
+tools/local-jvm-harness/out/
+tools/local-jvm-harness/.log
