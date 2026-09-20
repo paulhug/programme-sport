@@ -16,6 +16,9 @@ sealed interface AssistantIntent {
     data class GoalIdUpdate(val id: String, val status: GoalStatus, val expected: Goal? = null) : AssistantIntent
     data class GoalStatement(val text: String) : AssistantIntent
     data class FreeGoal(val name: String, val target: Double?, val unit: String, val lowerIsBetter: Boolean?) : AssistantIntent
+    /** Timed running target carried in canonical units, so it can be materialised into a goal
+     *  the roadmap engine is able to resolve. See RunningGoalRequest. */
+    data class RunningGoal(val request: RunningGoalRequest, val planRequested: Boolean = false) : AssistantIntent
     data class GoalUpdate(val query: String, val status: GoalStatus? = null, val priority: Double? = null) : AssistantIntent
 }
 
@@ -53,6 +56,17 @@ object AssistantIntake {
     private val goalStatus = Regex("(?:mets?|passe)\\s+(?:l['’]objectif\\s+)?(.+?)\\s+(en pause|en maintien|comme (?:terminé|termine)|terminé|termine)(?:[.;]|$)", RegexOption.IGNORE_CASE)
     private val goalPriority = Regex("priorité\\s+(faible|moyenne|haute)\\s+(?:pour|sur)\\s+(?:l['’]objectif\\s+)?([^.;]+)", RegexOption.IGNORE_CASE)
     private val painIntensity = Regex("(?:intensité\\s*)?(10|[0-9])\\s*/\\s*10", RegexOption.IGNORE_CASE)
+    /** Asking for a goal or a training plan, as opposed to logging a single future outing. */
+    private val wantsGoalOrPlan = Regex(
+        "\\bobjectif\\b|\\bprogramme\\b|\\bplan\\b|\\bpreparer\\b|\\bpreparation\\b|\\bentrainement\\b|" +
+            "\\bje veux\\b|\\bje voudrais\\b|\\bj aimerais\\b|\\bje vise\\b|\\bje souhaite\\b|\\barriver a\\b|\\betre capable\\b",
+        RegexOption.IGNORE_CASE)
+    /** Explicitly asking to see the plan/roadmap, not only to record the goal. */
+    private val wantsPlan = Regex("\\bprogramme\\b|\\bplan\\b|\\bpreparer\\b|\\bpreparation\\b|\\bentrainement\\b|\\bfeuille de route\\b",
+        RegexOption.IGNORE_CASE)
+
+    private fun withoutAccents(text: String) = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}+"), "")
 
     fun isGreetingOrHelp(text: String): Boolean {
         val trimmed = text.trim().lowercase()
@@ -98,6 +112,18 @@ object AssistantIntake {
             if(effort!=null && (!effort.isFinite() || effort !in 0.0..10.0)) issues += "Le RPE doit être compris entre 0 et 10."
             intents += AssistantIntent.CompletedActivity("run",distance,effort)
         }
+        // A timed running target ("courir 23 km en 1 h 45", "semi-marathon en 1 h 50") is a GOAL,
+        // not a planned outing. Until 0.33 no rule produced one, so such a request could only be
+        // read as plan_activity -> "Course prévue" (docs/DIAGNOSTIC-RECETTE-0.33.md, defect C).
+        val flattened = withoutAccents(text)
+        val runningGoal = if (wantsGoalOrPlan.containsMatchIn(flattened)) RunningGoalPhrases.parse(text) else null
+        if (runningGoal != null) {
+            intents += AssistantIntent.RunningGoal(runningGoal, planRequested = wantsPlan.containsMatchIn(flattened))
+            if (runningGoal.targetSeconds == null)
+                issues += "Temps cible non précisé : indiquez un chrono (par exemple « en 1 h 45 ») pour obtenir une allure et un plan chiffrés."
+            else if (runningGoal.implausiblyFast) issues +=
+                "Le chrono indiqué donne une allure de ${RunningGoals.paceLabel(runningGoal.secondsPerKm!!)}, plus rapide que tout record du monde : vérifiez le temps saisi."
+        }
         val future = text.contains("je compte", true) || text.contains("prévu", true) || text.contains("vais faire", true) ||
             text.contains("besoin d", true) || text.contains("souhaite", true) || text.contains("aimerais", true) || text.contains("séance", true)
         val strengthSport = text.contains("musculation", true) || text.contains("séance de muscu", true) ||
@@ -105,7 +131,7 @@ object AssistantIntake {
             text.contains("renforcement", true) || text.contains("gainage", true)
         if (future && strengthSport)
             intents += AssistantIntent.PlannedActivity("strength", null, text.contains("petite", true) || text.contains("légère", true))
-        if (future && (text.contains("courir", true) || text.contains("course", true))) {
+        if (runningGoal == null && future && (text.contains("courir", true) || text.contains("course", true))) {
             val at = hour.find(text)?.let { m ->
                 val h=m.groupValues[1].toInt()
                 val minute=m.groupValues[2].ifBlank { "0" }.toInt()
@@ -183,6 +209,8 @@ object AssistantIntake {
                         context = if(intent.dateOnly) "Date déclarée ; heure inconnue" else "normal",
                         sources = listOf(Source(Origin.ASSISTANT, "Assistant", at = now))), receivedAt = now)
                 is AssistantIntent.FreeGoal -> Goal(id(),intent.name,null,"custom_progress",intent.target,intent.unit,1.0,null,GoalStatus.ACTIVE,now,now,lowerIsBetter=intent.lowerIsBetter)
+                is AssistantIntent.RunningGoal -> RunningGoals.timedGoal(
+                    requireNotNull(pack) {"Pack requis pour créer un objectif de course."},intent.request,now,id())
                 is AssistantIntent.GoalStatement -> GoalDrafts.parse(requireNotNull(pack) {"Pack requis pour créer un objectif."},intent.text,now)
                     .singleOrNull()?.goal ?: error("Objectif à préciser dans le formulaire structuré.")
                 is AssistantIntent.GoalUpdate -> matchingGoals(intent.query,currentGoals.values.toList()).single().let {goal ->

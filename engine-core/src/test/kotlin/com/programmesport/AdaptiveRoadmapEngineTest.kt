@@ -72,7 +72,10 @@ class AdaptiveRoadmapEngineTest {
 
         // 1 500 s for 5 km = 300 s/km = 5:00/km, matching the user's own 21,1 km/1 h 50 -> 5:13/km example.
         assertTrue("expected a numeric pace, got: ${roadmap.target.description}", roadmap.target.description.contains("5:00/km"))
-        assertTrue(roadmap.target.description.contains("25min"))
+        // Durations are now formatted by RunningGoals.durationLabel, shared with the assistant
+        // review, so "25 min" reads the same wherever it appears.
+        assertTrue("expected a readable duration, got: ${roadmap.target.description}",
+            roadmap.target.description.contains("25 min"))
     }
 
     @Test

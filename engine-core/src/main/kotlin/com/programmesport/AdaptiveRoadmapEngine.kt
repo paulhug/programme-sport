@@ -188,23 +188,12 @@ object AdaptiveRoadmapEngine {
         )
     }
 
-    /** "5:13/km" from a target time and a known distance. Never a bare "course facile":
-     *  a running prescription keeps a figure or an explicit range. */
-    private fun paceLabel(secondsPerKm: Double): String {
-        val whole = secondsPerKm.roundToInt().coerceAtLeast(1)
-        val minutes = whole / 60
-        val seconds = whole % 60
-        return "$minutes:${seconds.toString().padStart(2, '0')}/km"
-    }
+    /** Pace and duration are formatted by RunningGoals, which is also what the assistant
+     *  review and the goal drafts use: one implementation, so a pace can never be written
+     *  two different ways in the product. */
+    private fun paceLabel(secondsPerKm: Double): String = RunningGoals.paceLabel(secondsPerKm)
 
-    private fun durationLabel(totalSeconds: Double): String {
-        val whole = totalSeconds.roundToInt().coerceAtLeast(1)
-        val hours = whole / 3600
-        val minutes = (whole % 3600) / 60
-        val seconds = whole % 60
-        return if (hours > 0) "${hours}h${minutes.toString().padStart(2, '0')}"
-        else "${minutes}min${if (seconds > 0) seconds.toString().padStart(2, '0') else ""}"
-    }
+    private fun durationLabel(totalSeconds: Double): String = RunningGoals.durationLabel(totalSeconds)
 
     /** Meters for any running time-goal: freely-typed custom distances, and named presets
      *  (5 km, 10 km, semi, marathon…) whose distance lives on their TestProtocol in the pack.

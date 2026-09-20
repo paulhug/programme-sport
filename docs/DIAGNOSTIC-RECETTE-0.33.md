@@ -50,8 +50,8 @@ est du JSON). Faire remonter la cause réelle par une exception typée
 info.lowMemory || info.availMem < selected.bytes + 512L * 1024 * 1024
 ```
 
-`selected.bytes` vaut 3 659 530 240 (le fichier de poids). Le garde exige donc **~4,17 Go de
-RAM disponible** avant chaque inférence. Deux erreurs cumulées :
+`selected.bytes` vaut 3 659 530 240 (le fichier de poids). Le garde exige donc **4 002 Mio (≈ 3,9 Gio)
+de RAM disponible** avant chaque inférence. Deux erreurs cumulées :
 
 1. **Erreur de mesure** : `availMem` n'est pas « la RAM libre » au sens usuel. Android garde
    délibérément la mémoire occupée par des caches ; sur un Galaxy 8–12 Go en usage normal,

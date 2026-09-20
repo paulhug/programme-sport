@@ -5,7 +5,8 @@ Inclure toutes les intentions dans tools même si une lecture doit précéder le
 Définitions strictes:
 - navigate: ouvrir/afficher un écran ou programme existant, jamais planifier une activité.
   arguments: kind="program" ou "goal"; id=identifiant canonique existant.
-- create_goal: proposer un nouvel objectif libre sans inventer de qualité ni prescription. arguments: name, target=nombre ou null, unit=unité déclarée ou null, lower_is_better=true/false/null. Ne pas modifier un objectif existant avec cet outil.
+- create_goal: proposer un nouvel objectif libre sans inventer de qualité ni prescription. arguments: name, target=nombre ou null, unit=unité déclarée ou null, lower_is_better=true/false/null. Ne pas modifier un objectif existant avec cet outil. Ne PAS utiliser pour une course chronométrée : utiliser create_running_goal.
+- create_running_goal: objectif de COURSE avec une distance et, si elle est donnée, un temps cible. C'est le seul outil qui permet ensuite d'afficher une allure et un plan d'entraînement chiffrés. arguments: distance_m=distance en mètres (23 km -> 23000, semi-marathon -> 21000, marathon -> 42000), target_time=chrono cible "h:mm:ss" ou "mm:ss" ou null si non indiqué, wants_plan=true si l'utilisateur demande un programme/plan/préparation. Ne jamais inventer un temps cible absent. Une demande "je veux un programme pour courir X en Y" produit create_running_goal, jamais plan_activity.
 - record_measurement: nouvelle mesure déclarée, jamais une cible. arguments: metric, value, unit, date=AAAA-MM-JJ. Métriques/unités autorisées: weight/kg, fat/kg, fat_pct/%, muscle/kg, water/kg, waist/cm, rhr/bpm, hrv/ms, sleep/h, steps/pas. Ne pas convertir une masse en pourcentage sans données explicites.
 - pause_program: proposer la pause d’un programme clairement identifié, sans modifier ses objectifs. arguments: id=identifiant canonique du programme.
 - pause_goal: proposer la pause d'un objectif clairement identifié. arguments: id.
@@ -13,7 +14,7 @@ Définitions strictes:
   intensity=nombre entier de 0 à 10 ou null, date=AAAA-MM-JJ.
 - log_activity: déclarer une activité déjà réalisée. arguments: sport=run/swim/bike/walk/strength/mobility/other,
   distance_m=nombre ou null, date=AAAA-MM-JJ. Si une activité canonique correspond déjà, proposer read_history.
-- plan_activity: intention FUTURE d'activité. arguments: sport et date. Pas besoin de rechercher une activité passée.
+- plan_activity: intention FUTURE d'une séance isolée (une sortie précise). arguments: sport et date. Pas besoin de rechercher une activité passée. Une demande d'objectif ou de programme n'est PAS une activité prévue.
 - read_history: recherche de faits existants, sans créer ni modifier. arguments: query=mots-clés concis.
 - read_knowledge: chercher une explication documentaire sur le sport ou le fonctionnement du produit. arguments: query=mots-clés. Aucune prescription ni diagnostic.
 - analyse_training: demander au moteur une analyse, adaptation ou mobilité. arguments: query=demande.

@@ -35,12 +35,14 @@ data class AssistantInterpretation(
 /** Parse and bind a language proposal to canonical identifiers before any application action. */
 object AssistantOrchestrator {
     val toolNames = setOf("report_pain", "log_activity", "plan_activity", "navigate", "pause_goal",
-        "read_history", "read_knowledge", "analyse_training", "record_measurement", "create_goal", "create_program", "pause_program", "ask", "refuse")
+        "read_history", "read_knowledge", "analyse_training", "record_measurement", "create_goal", "create_running_goal",
+        "create_program", "pause_program", "ask", "refuse")
     private val schemas = mapOf(
         "create_program" to setOf("title","description","new_goals","existing_goal_ids"),
         "pause_program" to setOf("id"),
         "record_measurement" to setOf("metric","value","unit","date"),
         "create_goal" to setOf("name","target","unit","lower_is_better"),
+        "create_running_goal" to setOf("distance_m","target_time","wants_plan"),
         "report_pain" to setOf("zone", "intensity", "date", "side"),
         "log_activity" to setOf("sport", "distance_m", "date", "rpe"),
         "plan_activity" to setOf("sport", "date"),
@@ -136,6 +138,22 @@ object AssistantOrchestrator {
                         val lower=value("lower_is_better")?.let {requireNotNull(it.toBooleanStrictOrNull())}
                         intents+=AssistantIntent.FreeGoal(name,target,unit,lower)
                         specialists+=AssistantSpecialist.PROGRAMS
+                    }
+                    "create_running_goal" -> {
+                        // The tool the vocabulary was missing: a distance plus a target time,
+                        // bound to the canonical representation the roadmap engine resolves.
+                        val distance=requireNotNull(value("distance_m")?.toDoubleOrNull())
+                        val seconds=value("target_time")?.takeIf {it.isNotBlank()}
+                            ?.let {requireNotNull(RunningBenchmark.parseTime(it)) {"Temps cible illisible."}}
+                        val wantsPlan=value("wants_plan")?.toBooleanStrictOrNull() ?: true
+                        val request=RunningGoalRequest(distance,seconds)
+                        if(request.implausiblyFast) issues+=
+                            "Le chrono proposé donne une allure de ${RunningGoals.paceLabel(request.secondsPerKm!!)}, " +
+                                "plus rapide que tout record du monde : vérifiez le temps saisi."
+                        if(seconds==null) issues+=
+                            "Temps cible non précisé : indiquez un chrono pour obtenir une allure et un plan chiffrés."
+                        intents+=AssistantIntent.RunningGoal(request,wantsPlan)
+                        specialists+=setOf(AssistantSpecialist.PROGRAMS,AssistantSpecialist.SPORT)
                     }
                     "create_program" -> {
                         val title=required("title");require(title.length<=120)

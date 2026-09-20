@@ -69,10 +69,50 @@ data class MemoryQuery(
     }
 }
 
+/** Which engine actually produced a turn. Recorded per turn so a tester can tell, on the
+ *  device, whether the local model was really used instead of inferring it from prose. */
+@Serializable
+enum class AssistantEngine { LOCAL_MODEL, DETERMINISTIC, GREETING, CLOUD }
+
+/** Why the local model was not used. Each value maps to exactly one verifiable condition;
+ *  UNKNOWN exists only so an unforeseen failure is still reported rather than swallowed. */
+@Serializable
+enum class AssistantFallbackReason {
+    NONE,
+    MODEL_NOT_INSTALLED,
+    SYSTEM_MEMORY_LOW,
+    DEVICE_TOO_HOT,
+    MODEL_FILE_ALTERED,
+    ENGINE_START_FAILED,
+    ENGINE_PROCESS_LOST,
+    TIMEOUT,
+    MODEL_OUTPUT_REJECTED,
+    GREETING_FAST_PATH,
+    UNKNOWN,
+}
+
+/** Diagnostic attached to every assistant turn: which engine ran, and if the local model did
+ *  not, why exactly. Persisted with the turn (all fields defaulted, so previously stored turns
+ *  still decode and no Room migration is needed). */
+@Serializable
+data class AssistantEngineReport(
+    val engine: AssistantEngine = AssistantEngine.DETERMINISTIC,
+    val modelId: String = "",
+    val reason: AssistantFallbackReason = AssistantFallbackReason.NONE,
+    val detail: String = "",
+    val latencyMs: Long = 0,
+) {
+    val usedLocalModel: Boolean get() = engine == AssistantEngine.LOCAL_MODEL
+}
+
+/** [answer] is the natural-language reply shown in the thread; [receipt] is the technical
+ *  summary of what was proposed. They are stored separately so re-opening a conversation shows
+ *  the reply, not the receipt — see docs/DIAGNOSTIC-RECETTE-0.33.md, defect D. */
 @Serializable
 data class AssistantTurn(val id: String, val conversation: String, val at: Long,
     val userText: String, val answer: String, val model: String,
-    val evidenceIds: List<String> = emptyList(), val confirmed: Boolean = false)
+    val evidenceIds: List<String> = emptyList(), val confirmed: Boolean = false,
+    val receipt: String = "", val engineReport: AssistantEngineReport = AssistantEngineReport())
 
 /** User-chosen metadata for a conversation thread; the thread itself stays defined by its
  *  turns. Stored as an ordinary journal entry (kind "conversation_meta") so no schema
