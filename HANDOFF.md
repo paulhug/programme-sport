@@ -81,6 +81,29 @@ OSV runtime (127) et outillage (134) sans avis. Côté banc local : **425 tests 
 Un seul run vert ne clôt pas formellement un motif qui était non déterministe : les runs suivants
 de ce cycle valent confirmation.
 
+### Blocage nécessitant une action de l'utilisateur : publication des Releases refusée
+
+Le build signé de la 0.34.0 **réussit entièrement** — Lint Preview, assemblage signé, contrôle
+d'identité, de signature, de version et de contenu, audit statique de l'APK : tout passe. Seule
+la dernière étape, la publication de la prerelease GitHub, échoue :
+
+```
+HTTP 403: Resource not accessible by integration
+https://api.github.com/repos/paulhug/programme-sport/releases
+```
+
+Le workflow demande pourtant `permissions: contents: write`, et cette même étape a publié la
+`v0.33.0-beta` quelques heures plus tôt. Un réglage du dépôt limite désormais le `GITHUB_TOKEN`
+en lecture seule, ce qui prévaut sur la permission demandée par le workflow.
+
+**À faire par l'utilisateur** (personne d'autre ne le peut) : dépôt → *Settings* → *Actions* →
+*General* → *Workflow permissions* → **Read and write permissions**. Puis relancer
+`build-preview.yml` avec `publish_release=true`.
+
+**En attendant, l'APK est disponible** : il est joint comme Artifact de run
+(`programme-sport-0.34.0-beta`), téléchargeable depuis la page du run. Le binaire est le même que
+celui qui serait publié — il a passé tous les contrôles d'intégrité du même run.
+
 ### Statut
 
 - **Version** : 0.34.0/code44 (`versionCode` 43→44), même certificat Preview, même `applicationId`.
