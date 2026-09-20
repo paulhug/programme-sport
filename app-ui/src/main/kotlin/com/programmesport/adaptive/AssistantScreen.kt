@@ -521,8 +521,6 @@ private fun CloudBudgetPanel(vm:AppModel) {
     var budget by remember {mutableStateOf<CloudBudgetState?>(null)}
     var unavailable by remember {mutableStateOf(false)}
     var custom by rememberSaveable {mutableStateOf("")}
-    var cloudActive by rememberSaveable {mutableStateOf(false)}
-    var selectedProvider by rememberSaveable {mutableStateOf("none")}
     LaunchedEffect(vm) {
         try {budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.snapshot()}}
         catch(e:kotlinx.coroutines.CancellationException) {throw e}
@@ -536,54 +534,32 @@ private fun CloudBudgetPanel(vm:AppModel) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (cloudActive) "Relais Cloud actif" else "Relais Cloud inactif",
+                    "Relais Cloud non disponible",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                 )
                 Text(
-                    if (cloudActive) "Traitement distant avec contrôle budgétaire" else "Inférence 100% locale sur cet appareil",
+                    "Inférence 100% locale sur cet appareil",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Surface(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                color = if (cloudActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+                color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Text(
-                    if (cloudActive) "Actif" else "100% Local",
+                    "100% Local",
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (cloudActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
 
-        WideButton(if (cloudActive) "Désactiver le relais Cloud IA" else "Activer le relais Cloud IA") {
-            cloudActive = !cloudActive
-            if (!cloudActive) selectedProvider = "none"
-        }
-
-        if (cloudActive) {
-            Text("Fournisseur d'IA distant :", style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("gemini" to "Google Gemini", "openai" to "OpenAI").forEach { (id, label) ->
-                    val selected = selectedProvider == id
-                    OutlinedButton(
-                        onClick = { selectedProvider = id },
-                        modifier = Modifier.weight(1f),
-                        colors = if (selected) androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer
-                        ) else androidx.compose.material3.ButtonDefaults.outlinedButtonColors()
-                    ) {
-                        Text(label, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-            Empty("Consentement requis : aucune donnée de santé ni historique n'est transmise sans validation explicite préalable pour chaque requête. Aucune clé API n'est partagée.")
-        } else {
-            Empty("Désactivé. Vos données et requêtes ne quittent jamais votre téléphone. La synchronisation santé n'active jamais le cloud.")
-        }
+        Empty(
+            "Aucun fournisseur ni transport distant n'est configuré dans cette version : le relais Cloud IA ne peut pas être activé pour l'instant, quel que soit le plafond réglé ci-dessous. Vos données et vos requêtes ne quittent jamais votre téléphone ; la synchronisation santé n'active jamais le cloud."
+        )
 
         if(unavailable) Empty("Le registre de budget ne peut pas être lu : tout accès distant reste bloqué.")
         budget?.let { state ->

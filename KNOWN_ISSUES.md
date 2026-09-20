@@ -37,7 +37,7 @@ Les tests sur appareil physique réel ont invalidé la stabilité utilisateur et
 
 ## 2. Connecteurs et synchronisation
 
-- **Cloud IA** : désactivé par défaut, sans transport ni fournisseur payant configuré. Registre chiffré et passerelle étanches.
+- **Cloud IA** : désactivé par défaut, sans transport ni fournisseur payant configuré. Registre chiffré et passerelle étanches. **Corrigé (revue systématique du 20 septembre 2026)** : le panneau « Relais Cloud IA facultatif » de l'Assistant affichait jusque-là un bouton « Activer »/sélecteur Gemini/OpenAI purement décoratif — un `rememberSaveable` local sans aucun appel à `AssistantGateway.configureCloud`, affichant « Actif »/« Traitement distant » alors que rien ne changeait réellement (toujours 100% local). Remplacé par un état honnête et non interactif expliquant qu'aucun relais n'est disponible dans cette version. Le réglage du plafond budgétaire (`CloudBudgetLedger`), réel et fonctionnel, est conservé.
 - **Samsung direct & Strava OAuth** : SDK officiel Samsung Health et clés Strava non embarqués ; Health Connect et imports GPX/FIT/TCX restent les voies physiques réelles.
 - **Centre de synchronisation (Sync Hub)** : présent localement, mais synchronisation multi-appareils non livrée.
 
