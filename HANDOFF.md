@@ -2,17 +2,18 @@
 
 ## PASSATION — à lire en premier
 
-**État au 20 septembre 2026.** Le cycle de stabilisation 0.34.0 est **clos**. La bêta est
-publiée et partiellement recettée sur appareil. Le cycle suivant n'est **pas commencé** : son
-objet est cadré plus bas.
+**État au 20 septembre 2026.** Le cycle 0.35 (retour de recette Galaxy sur la 0.34.0 : IA locale
+optionnelle, suivi conversationnel, contradiction de confirmation, Paramètres, cycle de vie des
+données, passage UX/UI) est **clos**. La bêta est produite ; **pas encore recettée sur appareil
+physique**, exactement comme à chaque clôture de cycle avant l'essai Galaxy suivant.
 
 | | |
 | --- | --- |
 | Branche de travail | `claude/programme-sport-handoff-jjr9go` — **source de vérité** |
 | Dernier commit | voir `git log -1` ; arbre propre et poussé au moment de la clôture |
-| Version | 0.34.0 / code 44 |
-| Bêta publiée | [v0.34.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.34.0-beta), source `16560b5`, SHA-256 `83da5f6a7adee9e101a2675c7004e379911c4f1a32e1ba974feab713b4801a22` |
-| Gate CI | [run 35512062463](https://github.com/paulhug/programme-sport/actions/runs/35512062463) — vert |
+| Version | 0.35.0 / code 45 |
+| Bêta publiée | {{BUILD_SIGNE_RESULTAT_0_35}} |
+| Gate CI | {{GATE_CI_0_35}} |
 | Statut produit | **`release_go=false`** |
 
 `main` et `cycle/mega-beta-90` n'ont **toujours pas** reçu ce travail. GitHub reste la source de
@@ -20,13 +21,14 @@ vérité. Une fusion vers `main` reste à décider ; elle n'a pas été faite da
 
 ### Ce qu'il faut savoir avant de toucher au code
 
-Trois choses, apprises à leurs dépens par les cycles précédents.
+Quatre choses, apprises à leurs dépens par les cycles précédents.
 
 **1. Un banc de vérification local existe — servez-vous-en.** `tools/local-jvm-harness/` compile
 et teste `domain-model`, `content` et `engine-core` hors Gradle en ~12 s (Maven Central est
 accessible depuis l'environnement de développement, alors que `dl.google.com` et
-`downloads.gradle.org` sont bloqués — donc pas de build Android local). **425 tests verts** à la
-clôture.
+`downloads.gradle.org` sont bloqués — donc pas de build Android local). **433 tests verts** à la
+clôture de ce cycle (425 à la clôture de la 0.34.0, +8 : contradiction de confirmation, suivi
+conversationnel).
 
 ```sh
 ./tools/local-jvm-harness/fetch.sh   # une fois
@@ -51,31 +53,37 @@ reconduire la conclusion « le motif est indépendant du code » sans vérifier 
 structurels avec cause racine vérifiée dans le code, avant d'écrire quoi que ce soit. Dix points
 signalés s'étaient réduits à six défauts, dont deux ne tenaient qu'à des primitives partagées.
 
+**4. Ne pas fabriquer une provenance vérifiée qui ne l'est pas.** Le cycle 0.35 a envisagé d'ajouter
+un second modèle IA local plus léger, et y a renoncé : `huggingface.co` est hors de la politique
+d'égress de cet environnement de développement, donc aucun SHA-256/dépôt/révision ne peut y être
+vérifié depuis ici. Publier une entrée de catalogue non vérifiée aurait violé la règle déjà en
+place pour les dépendances et modèles. Un accès permettant de vérifier une empreinte est un
+préalable réel, pas un détail — voir `DECISIONS.md`, 2026-09-20.
+
 ### Point de reprise : le prochain cycle
 
-Deux sujets, dans cet ordre de dépendance.
+**A. Assistant local — le moteur est toujours tenté mais n'aboutit pas.** Non retouché ce cycle
+faute d'accès à un appareil pour instrumenter la cause exacte de la mort du processus
+(`ENGINE_PROCESS_LOST`, `TIMEOUT`). Traité autrement : `Settings.localAssistantEnabled` permet de
+s'en passer complètement sans perdre l'essentiel de la valeur conversationnelle, désormais portée
+par le moteur déterministe (`FollowUpQueries`). Si un accès à un appareil réel ou à un service
+capable de vérifier un second modèle (SHA-256, dépôt, révision) devient possible, une variante plus
+légère de Gemma ou une solution AICore reste l'option la plus prometteuse — voir `DECISIONS.md`.
 
-**A. Assistant local — le moteur est tenté mais n'aboutit pas.** Le verrou mémoire est levé et le
-diagnostic est lisible sur l'appareil ; reste `ENGINE_PROCESS_LOST` puis `TIMEOUT`. Détail,
-pistes et raisonnement : section « Retour de recette physique 0.34.0 », point 1. Le point 3 de
-cette même section (question conversationnelle de suivi non comprise) en dépend directement.
+**B. Chantier UX/UI — entamé, pas achevé.** Ce cycle a appliqué une échelle d'espacement plus
+généreuse aux primitives partagées (`Panel`/`Page`, donc quasiment tous les écrans) et allégé le
+texte de Paramètres, mais **aucune vérification visuelle réelle n'a eu lieu** : cet environnement
+de développement ne peut ni rendre, ni photographier l'application. Une passe plus profonde
+(typographie à plusieurs échelles, densité par écran, divulgation progressive fine dans les
+formulaires) reste à faire, idéalement avec un moyen de voir le résultat avant de le livrer —
+capture d'écran fournie par l'utilisateur après la recette Galaxy, par exemple.
 
-**B. Chantier UX/UI global — demandé, non commencé.** Objectif formulé par l'utilisateur : une
-interface **plus simple et plus élégante, « premium »**, tout en restant **professionnelle et
-riche fonctionnellement**. Les deux moitiés comptent : simplifier ne doit pas amputer la
-profondeur d'analyse, qui est la valeur du produit.
+**C. Mesures et observations : créables, jamais modifiables ni supprimables.** Identifié pendant
+l'audit du cycle de vie des données de ce cycle (`DECISIONS.md`), non traité — la portée du cycle
+était déjà large. Contrairement aux objectifs/programmes/douleurs, il n'existe aujourd'hui aucun
+écran listant les mesures passées pour les corriger ou les retirer.
 
-Entrées concrètes déjà connues pour ce chantier, toutes détaillées plus bas :
-- un **véritable espace Paramètres** (aujourd'hui à trois niveaux : Plus → Profil → Préférences —
-  régression introduite par la refonte de navigation de la 0.34.0) ;
-- **Apparence** libellée **Système** / Clair / Sombre (le sélecteur existe, la première valeur
-  s'appelle « Suivre l'appareil » et l'ensemble est enfoui) ;
-- **gestion complète des objectifs et programmes** : modification, archive et suppression réunies
-  et cohérentes — les statuts existent, la suppression de programme n'existe pas ;
-- **réinitialisation des données de test**, sans affaiblir la protection de l'effacement réel ;
-- poursuite du design system, resté volontairement partiel (`Tokens`, 6 usages).
-
-Contraintes à ne pas perdre de vue pendant ce chantier : niveaux Simple / Avancé / Expert
+Contraintes à ne pas perdre de vue pour ces trois sujets : niveaux Simple / Avancé / Expert
 (`DECISIONS.md`), invariants de sécurité et de provenance, aucune migration destructive, et la
 règle normative d'extensibilité — un exemple utilisateur est un cas de test, jamais une limite
 fonctionnelle.
@@ -87,6 +95,99 @@ plans, lots, corrections, tests, builds, Git/GitHub, documentation. Interrompre 
 uniquement pour les neuf cas listés — authentification externe, engagement financier, suppression
 irréversible de données utilisateur, sortie de données sensibles, secrets, clé de signature,
 réécriture destructive d'historique, action juridique, blocage impossible sans lui.
+
+---
+
+## Cycle CLOS — 0.35.0/code45, retour de recette Galaxy sur la 0.34.0
+
+**Branche de travail : `claude/programme-sport-handoff-jjr9go`.** Lot cohérent UX + gestion des
+données + stratégie IA, en réponse explicite au retour de recette physique sur la 0.34.0. Traité
+comme un lot unique, pas comme une série de correctifs indépendants — même méthode que le cycle
+0.34.
+
+### Ce que ce cycle corrige, par point du retour de recette
+
+1. **Audit du moteur IA local (point A du retour).** Gemma continue de produire
+   `ENGINE_PROCESS_LOST` puis `TIMEOUT` sans réponse exploitable sur Galaxy. Cause profonde toujours
+   non établie — aucun accès à l'appareil pour l'instrumenter. Décision retenue : ne pas chercher à
+   le maintenir coûte que coûte. `Settings.localAssistantEnabled` (nouveau réglage, Paramètres →
+   Assistant et IA) fait de l'IA locale un choix explicite plutôt qu'un mode qui échoue en silence ;
+   désactivée, aucune tentative de démarrage n'a lieu (`AssistantSession.interpretAssistant`, nouveau
+   garde avant le chemin modèle) et le moteur déterministe répond seul.
+2. **Suivi conversationnel sans le modèle (point C).** « Si actuellement je suis à 6 min/km,
+   combien de temps me faudrait-il pour atteindre cet objectif ? », posée juste après la création
+   d'un objectif, n'était pas comprise : `AssistantIntake.parse` est sans état. Nouveau module
+   `FollowUpQueries` (engine-core) : résout « cet objectif » depuis l'état réel — l'objectif de
+   course actif le plus récemment modifié dans `state.goals` — plutôt qu'en relisant le texte des
+   tours précédents, et répond par un calcul arithmétique (temps à l'allure indiquée comparé à
+   l'allure cible), jamais une prévision d'entraînement qui inventerait une probabilité.
+3. **Contradiction d'état à la confirmation.** Après confirmation, le fil continuait d'afficher
+   « Rien n'est enregistré tant que vous n'avez pas confirmé » alors que le détail, actualisé
+   séparément, disait déjà « Déclarations confirmées et enregistrées ». `AssistantReplyComposer
+   .confirmed()` remplace uniquement cette clause finale devenue fausse ; ce qui a été compris reste
+   affiché, y compris à la relecture d'une conversation (le correctif touche `AssistantTurn.answer`
+   lui-même, pas seulement le receipt, donc le tour persisté est correct, pas seulement l'état en
+   mémoire pendant la confirmation).
+4. **Un véritable espace Paramètres (point D).** `SettingsScreen.kt`, atteignable depuis « Plus » en
+   un tap (nouvelle tuile en tête de liste), six sections extensibles : Apparence (thème appliqué
+   directement sur la page, libellé « Système » au lieu de « Suivre l'appareil »), Assistant et IA,
+   Intégrations et synchronisation, Gestion des données, Diagnostics bêta, Informations. L'ancien
+   `SettingsForm` reste accessible comme « Préférences avancées » ; `ProfileScreen` n'a pas été
+   modifié — rien n'est supprimé, uniquement réorganisé.
+5. **Cycle de vie complet des objectifs et programmes (point E).** Modification/pause/archive
+   existaient déjà (statuts `GoalStatus`/`GoalProgramStatus`) ; seule la suppression de programme
+   manquait. Ajoutée sur le même modèle que la suppression d'objectif déjà en place
+   (`Repository.delete("goal_program", id)`, tombstone générique, confirmation avant destruction) :
+   les objectifs enfants sont conservés et redeviennent indépendants
+   (`GoalPrograms.trainingGoals` traitait déjà un `programId` orphelin ainsi — vérifié par test, pas
+   seulement supposé). Audit des autres objets créés par l'utilisateur : les signalements de douleur
+   n'avaient aucune suppression, seulement une modification — corrigé de la même façon
+   (`Repository.delete("pain", id)`). Les mesures/observations restent un point ouvert (voir
+   « Point de reprise » plus haut).
+6. **Réinitialisation des données de test (point F).** `vm.reset()` n'a pas changé de comportement
+   ni de protection ; il est désormais atteignable depuis Paramètres → Gestion des données plutôt
+   qu'enfoui dans Profil. La suppression individuelle d'un objectif/programme de test (point 5)
+   couvre le cas d'usage principal sans avoir à tout effacer.
+7. **Apparence, libellé et accès (point G).** « Suivre l'appareil » renommé « Système » (dans le
+   nouveau réglage direct et dans les Préférences avancées) ; accessible en un tap depuis Paramètres
+   plutôt qu'au bout du chemin du point D.
+8. **Diagnostic moteur rendu secondaire/activable.** Demande explicite : les informations
+   techniques comme « Repli déterministe · moteur interrompu » sont utiles pendant la bêta mais ne
+   doivent pas rester l'élément principal de l'expérience. `Settings.assistantDiagnosticsVisible`
+   contrôle si le badge s'affiche sous chaque réponse ou se replie dans « Détail » —
+   jamais perdu, seulement moins central une fois le choix de moteur stabilisé.
+9. **Passage UX/UI, par les primitives partagées (point H, partiel).** Même méthode que la refonte
+   de navigation 0.34.0 : `Tokens.Spacing` (nouveau, `DesignTokens.kt`) change `Panel` et `Page` —
+   utilisées par la quasi-totalité des écrans — en un seul endroit (coins 16→20dp, marges 14→16dp,
+   espacement interne 8→10dp, espacement entre sections 12→16dp) plutôt que de retoucher des écrans
+   un par un. `SettingsScreen` a été délibérément allégé de son propre texte explicatif redondant.
+   **Limite honnête** : aucune vérification visuelle réelle n'a eu lieu, cet environnement de
+   développement n'ayant aucun moyen de rendre ou photographier l'application. Une passe plus
+   profonde (typographie, densité par écran, divulgation progressive) reste à faire avec un moyen de
+   voir le résultat.
+
+### Validation
+
+**Banc local** : 433 tests verts (425 à la clôture de la 0.34.0), dont 8 nouveaux tests ciblés sur
+les cas exacts du retour de recette (contradiction de confirmation persistée, suivi conversationnel
+avec allure actuelle et cible, IA locale désactivée qui n'appelle jamais le modèle — vérifié par un
+faux moteur qui échoue si on l'appelle).
+
+**Gate CI** : {{GATE_CI_0_35}}
+
+**Tests Robolectric ajoutés** (`RecetteGalaxyRegressionTest.kt`) : écran Paramètres atteignable
+depuis « Plus » avec bascule IA locale persistée ; suppression de programme conservant ses
+objectifs comme indépendants ; suppression de signalement de douleur retirant l'entrée de
+l'instantané courant.
+
+### Bêta 0.35.0/code45
+
+{{BUILD_SIGNE_RESULTAT_0_35}}
+
+**Aucune migration destructive** : `Settings` gagne deux champs (`localAssistantEnabled`,
+`assistantDiagnosticsVisible`) à valeurs par défaut ; le journal reste du JSON générique par type
+`kind`, aucun changement de schéma Room (version 18 inchangée). Installation par-dessus la 0.34.0
+attendue sans perte.
 
 ---
 
@@ -217,9 +318,12 @@ publié sans erreur : l'échec était transitoire, pas un réglage de permission
 
 ## Retour de recette physique 0.34.0 — constats et état vérifié dans le code
 
+> **Traité dans le cycle 0.35** (voir plus haut, « Cycle CLOS — 0.35.0/code45 ») — dans le code
+> et par le banc local/gate CI, **pas encore confirmé sur Galaxy physique**. Section conservée
+> intacte pour la traçabilité des constats d'origine.
+
 Constats rapportés après essai sur Galaxy de la bêta 0.34.0/code44. Pour chacun : ce qui a été
-observé, puis **ce que dit le code**, vérifié dans cette session. Aucun de ces points n'a été
-traité — ils constituent l'entrée du prochain cycle. `release_go` reste `false`.
+observé, puis **ce que dit le code**, vérifié dans cette session. `release_go` reste `false`.
 
 ### 1. Gemma : « moteur interrompu » puis « délai dépassé »
 
@@ -419,8 +523,8 @@ Les essais sur appareil réel ont révélé les blocages critiques suivants :
 
 ## Ordre de lecture recommandé (prochain agent)
 
-1. **`HANDOFF.md`** (ce document) — en commençant par « Passation » et « Retour de recette
-   physique 0.34.0 », qui sont l'état courant ; le reste est historique ;
+1. **`HANDOFF.md`** (ce document) — en commençant par « Passation » et « Cycle CLOS —
+   0.35.0/code45 », qui sont l'état courant ; le reste est historique ;
 2. **`KNOWN_ISSUES.md`** — état point par point, ce qui est corrigé vs ce qui attend l'appareil ;
 3. **`docs/DIAGNOSTIC-RECETTE-0.33.md`** — méthode de diagnostic et six défauts structurels du
    cycle précédent ; à lire avant de rouvrir un de ces sujets ;
