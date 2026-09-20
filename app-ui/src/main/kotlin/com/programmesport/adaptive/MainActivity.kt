@@ -254,7 +254,11 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
             MoreDestinationGroup(
                 "Corps et suivi",
                 listOf(
-                    MoreDestination("⌖", "Carte corporelle", "Zones, douleurs et charge") { onTab(3) },
+                    // Cette entrée ouvrait l'onglet 3, c'est-à-dire le planificateur de
+                    // parcours — déjà atteignable par « Parcours » juste au-dessus. Son libellé
+                    // et son sous-titre décrivaient pourtant la carte corporelle. Elle ouvre
+                    // maintenant ce qu'elle annonce ; le doublon disparaît.
+                    MoreDestination("⌖", "Carte corporelle", "Zones, douleurs et charge") { onFeature("body") },
                     MoreDestination("○", "Profil", "Douleurs, mesures et carte corporelle") { onTab(4) },
                 ),
             )

@@ -24,6 +24,19 @@ import org.robolectric.annotation.GraphicsMode
 class UiJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    /**
+     * Depuis la refonte de navigation de la 0.34, « Exercices », « Carte » et « Profil » ne sont
+     * plus des onglets de la barre inférieure : ils vivent derrière « Plus ». Ces parcours
+     * naviguaient encore par les anciens libellés, qui n'existent nulle part dans l'interface
+     * actuelle. Ils passent désormais par la feuille, comme un utilisateur.
+     */
+    private fun openFromMore(tag: String) {
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
     private fun ready() {
         // Reset the actual screen model: Robolectric may retain an AndroidViewModel factory
         // whose Application differs from ApplicationProvider's next test instance.
@@ -66,7 +79,7 @@ class UiJourneyTest {
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
         compose.onNodeWithText("Votre progression").assertExists()
         screenshot("02-progression")
-        compose.onNodeWithText("Profil", useUnmergedTree = true).performClick()
+        openFromMore("more-Profil")
         compose.onNodeWithText("Votre profil").assertExists()
         screenshot("03-profil")
     }
@@ -82,9 +95,9 @@ class UiJourneyTest {
         kotlinx.coroutines.runBlocking {
             model.repo.put("equipment", saved.id, Codec.json.encodeToString(saved))
         }
-        compose.onNodeWithText("Profil", useUnmergedTree = true).performClick()
+        openFromMore("more-Profil")
         compose.onNodeWithText("Matériel disponible").assertDoesNotExist()
-        compose.onNodeWithText("Exercices", useUnmergedTree = true).performClick()
+        openFromMore("more-Exercices")
         compose.onNodeWithTag("open-equipment").performClick()
         compose.onNodeWithText("Matériel disponible").assertIsDisplayed()
         compose.onNodeWithText("Rechercher un matériel").performTextInput(saved.name)
@@ -104,7 +117,7 @@ class UiJourneyTest {
             compose.onAllNodesWithText("Enregistrer").fetchSemanticsNodes().isEmpty()
         }
         compose.onNodeWithText("Aujourd’hui", useUnmergedTree = true).performClick()
-        compose.onNodeWithText("Exercices", useUnmergedTree = true).performClick()
+        openFromMore("more-Exercices")
         compose.onNodeWithText("Rechercher un matériel").assertTextContains(saved.name)
         org.junit.Assert.assertEquals(
             listOf(10.0, 12.5, 15.0, 17.5),
@@ -219,7 +232,7 @@ class UiJourneyTest {
     @Test
     fun dedicatedMapTabShowsIgnLayersAndGpxWithoutOpeningASession() {
         ready()
-        compose.onNodeWithText("Carte", useUnmergedTree = true).performClick()
+        openFromMore("more-Parcours")
         compose.onNodeWithText("Carte et parcours").assertExists()
         compose.onNodeWithText("Importer un fichier GPX").assertIsDisplayed()
         compose.onNodeWithText("Plan IGN").performScrollTo().assertIsDisplayed()
@@ -443,7 +456,7 @@ class UiJourneyTest {
     @Test
     fun lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise() {
         ready()
-        compose.onNodeWithText("Exercices", useUnmergedTree = true).performClick()
+        openFromMore("more-Exercices")
         compose.onNodeWithTag("open-glossary").performClick()
         val input = compose.onNodeWithText("Rechercher un terme ou une abréviation")
         input.performTextInput("anteversion")
@@ -467,7 +480,7 @@ class UiJourneyTest {
     @Test
     fun mapMakesAllThreeTravelModesDiscoverable() {
         ready()
-        compose.onNodeWithText("Carte", useUnmergedTree = true).performClick()
+        openFromMore("more-Parcours")
         compose.onNodeWithTag("travel-WALK").assertIsDisplayed().performClick()
         compose.onNodeWithTag("travel-WALK").assertIsSelected()
         compose.onNodeWithText("Allure prévue (min/km)").performScrollTo().performTextInput("12")
@@ -484,7 +497,7 @@ class UiJourneyTest {
     @Test
     fun decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity() {
         ready()
-        compose.onNodeWithText("Carte", useUnmergedTree = true).performClick()
+        openFromMore("more-Parcours")
         compose.onNodeWithText("Allure prévue (min/km)").performScrollTo().performTextInput("5,5")
         compose.onNodeWithText("5 min 30 s pour parcourir 1 km").assertExists()
         screenshot("13-allure-minutes")
@@ -503,7 +516,7 @@ class UiJourneyTest {
     @Test
     fun preferencesSaveDecimalMinutesAndReopenTheSamePace() {
         ready()
-        compose.onNodeWithText("Profil", useUnmergedTree = true).performClick()
+        openFromMore("more-Profil")
         compose.onNodeWithText("Préférences et disponibilités").performScrollTo().performClick()
         compose
             .onNodeWithText("Allure facile actuelle (min/km)")

@@ -24,6 +24,15 @@ import org.robolectric.annotation.GraphicsMode
 class EncryptedBackupIntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    /** Voir UiJourneyTest.openFromMore : « Profil » n'est plus un onglet depuis la 0.34. */
+    private fun openFromMore(tag: String) {
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
+
     private fun idle(model: AppModel) {
         compose.waitUntil(20000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
@@ -112,7 +121,7 @@ class EncryptedBackupIntegrationTest {
 
     @Test
     fun csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery() {
-        compose.onNodeWithText("Profil", useUnmergedTree = true).performClick()
+        openFromMore("more-Profil")
         compose.onNodeWithText("Exporter un CSV non chiffré").performScrollTo().performClick()
         compose.onNodeWithText("Exporter un CSV non chiffré ?").assertExists()
         compose.onNodeWithText("Annuler").performClick()

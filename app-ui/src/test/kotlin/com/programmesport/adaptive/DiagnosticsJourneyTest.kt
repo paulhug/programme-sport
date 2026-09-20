@@ -28,6 +28,15 @@ import org.robolectric.annotation.GraphicsMode
 class DiagnosticsJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    /** Voir UiJourneyTest.openFromMore : « Profil » n'est plus un onglet depuis la 0.34. */
+    private fun openFromMore(tag: String) {
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
+
     @Test
     fun reportIsOpenedFromProfileCopiedOnlyByChoiceAndNeverIncludesTheJournal() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
@@ -58,7 +67,7 @@ class DiagnosticsJourneyTest {
                     model.state.value.loaded
             }
             val before = runBlocking { model.repo.backup().entries }
-            compose.onNodeWithText("Profil", useUnmergedTree = true).performClick()
+            openFromMore("more-Profil")
             compose.onNodeWithText("Informations de diagnostic").performScrollTo().performClick()
             compose.waitUntil(15000) {
                 compose.onAllNodesWithTag("diagnostics-report").fetchSemanticsNodes().isNotEmpty()

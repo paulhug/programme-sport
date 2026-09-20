@@ -26,6 +26,14 @@ import org.robolectric.annotation.GraphicsMode
 class SecurityAudit027IntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
+    /** Voir UiJourneyTest.openFromMore : « Carte » n'est plus un onglet depuis la 0.34. */
+    private fun openFromMore(tag: String) {
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        compose.waitForIdle()
+    }
+
     @Test fun aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         val points = List(20000) { GeoPoint(50.123456789 + it * 0.000001, 3.123456789) }
@@ -34,7 +42,7 @@ class SecurityAudit027IntegrationTest {
             segments = listOf(points), imported = true, closed = false)
         assertTrue(RouteMath.valid(route))
         compose.runOnIdle { vm.routeController.showImported(listOf(route)) }
-        compose.onNodeWithText("Carte", useUnmergedTree=true).performClick()
+        openFromMore("more-Parcours")
         compose.onNodeWithText("Exporter le tracé GPX").performScrollTo().performClick()
         val state = Bundle()
         compose.runOnIdle { Instrumentation().callActivityOnSaveInstanceState(compose.activity, state) }
