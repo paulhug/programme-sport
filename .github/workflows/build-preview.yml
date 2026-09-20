@@ -49,6 +49,10 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/preview.keystore"
           test -s "$RUNNER_TEMP/preview.keystore"
 
+      - name: Symboles non importés (app-ui)
+        shell: bash
+        run: python3 tools/check_compose_imports.py
+
       - name: Lint et assemblage signé
         shell: bash
         env:

@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Detecte les symboles Compose/AndroidX utilises sans leur import dans :app-ui.
+
+Pourquoi cet outil existe
+-------------------------
+Le banc local (tools/local-jvm-harness) ne couvre pas :app-ui — Compose et
+Robolectric exigent le SDK Android, inaccessible depuis l'environnement de
+developpement. Deux cycles de suite (0.35 puis 0.36), un import manquant a
+donc traverse un gate `validate-cycle.yml` vert et n'a ete rejete que par le
+build signe `build-preview.yml`, sur un fichier et un symbole differents a
+chaque fois :
+
+  * 0.35 : SettingsScreen.kt        -> `Unresolved reference 'padding'`
+  * 0.36 : RawModelSmokeTestScreen.kt -> `Unresolved reference 'rememberSaveable'`
+
+Dans les deux cas l'erreur etait reelle et triviale, mais coutait un cycle de
+build signe complet pour etre vue. Ce controle la rend visible en moins d'une
+seconde, sans SDK Android.
+
+Methode
+-------
+Aucun resolveur de types n'est disponible ici, donc le controle ne devine
+rien : il apprend du code qui compile deja. Les imports presents dans
+l'ensemble des fichiers de :app-ui forment un corpus verifie de
+correspondances `nom simple -> import complet`. Un fichier qui *utilise* un de
+ces noms comme appel (`nom(`, `nom {`, `.nom(`) sans disposer de l'import
+correspondant est signale.
+
+Ce choix a deux consequences assumees :
+
+  * Aucun faux positif sur un nom inconnu du corpus : le controle se tait sur
+    ce qu'il n'a jamais vu importer. Il ne remplace pas le compilateur.
+  * Les symboles declares par le projet lui-meme (meme package, ou declaration
+    locale au fichier) ne sont jamais signales.
+
+Le controle est volontairement restreint aux paquets `androidx.` / `kotlinx.` /
+`kotlin.` / `com.google.` : les symboles du projet se resolvent par package et
+n'ont jamais produit ce defaut.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from collections import defaultdict
+
+# Paquets dont un import manquant provoque exactement le defaut vise.
+WATCHED_PREFIXES = ("androidx.", "kotlinx.", "kotlin.", "com.google.")
+
+IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+(?:\.\*)?)(?:\s+as\s+([A-Za-z0-9_]+))?\s*$")
+# Declarations de haut niveau ou locales qui rendent un nom disponible sans import.
+DECL_RE = re.compile(
+    r"^\s*(?:@\w+\s+)*(?:public\s+|private\s+|internal\s+|protected\s+)?"
+    r"(?:expect\s+|actual\s+|inline\s+|suspend\s+|operator\s+|infix\s+|tailrec\s+|external\s+)*"
+    r"(?:fun|val|var|class|object|interface|enum\s+class|annotation\s+class|typealias|data\s+class|sealed\s+class|sealed\s+interface)"
+    r"(?:\s*<[^>]*>)?\s+([A-Za-z_][A-Za-z0-9_]*)"
+)
+PACKAGE_RE = re.compile(r"^\s*package\s+([A-Za-z0-9_.]+)")
+
+# Noms trop ambigus pour etre juges par une heuristique textuelle : ce sont
+# aussi des membres courants de types du projet ou de la stdlib, et les
+# signaler produirait du bruit sans jamais attraper le defaut vise.
+AMBIGUOUS = {
+    "value", "values", "copy", "to", "get", "set", "invoke", "component1",
+    "let", "also", "run", "apply", "with", "toString", "equals", "hashCode",
+    "size", "first", "last", "map", "filter", "forEach", "contains", "isEmpty",
+    "plus", "minus", "times", "div", "rem", "compareTo", "iterator", "close",
+}
+
+
+def strip_comments_and_strings(source: str) -> str:
+    """Retire commentaires et litteraux pour ne pas juger du texte libre.
+
+    Un nom cite dans un commentaire ou un message utilisateur n'est pas une
+    utilisation ; le signaler produirait un faux positif a chaque explication
+    redigee au-dessus du code concerne — ce que ce fichier fait lui-meme.
+    """
+    out = []
+    i, n = 0, len(source)
+    while i < n:
+        c = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+        if c == "/" and nxt == "/":
+            while i < n and source[i] != "\n":
+                i += 1
+        elif c == "/" and nxt == "*":
+            i += 2
+            depth = 1
+            while i < n and depth:
+                if source.startswith("/*", i):
+                    depth += 1
+                    i += 2
+                elif source.startswith("*/", i):
+                    depth -= 1
+                    i += 2
+                else:
+                    i += 1
+            out.append(" ")
+        elif source.startswith('"""', i):
+            i += 3
+            while i < n and not source.startswith('"""', i):
+                i += 1
+            i += 3
+            out.append(' "" ')
+        elif c == '"':
+            i += 1
+            while i < n and source[i] != '"':
+                if source[i] == "\\":
+                    i += 1
+                i += 1
+            i += 1
+            out.append(' "" ')
+        elif c == "'":
+            i += 1
+            while i < n and source[i] != "'":
+                if source[i] == "\\":
+                    i += 1
+                i += 1
+            i += 1
+            out.append(" '' ")
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def find_import_requiring_use(code: str, name: str) -> int | None:
+    """Position de la premiere utilisation de `name` qui exigerait un import.
+
+    Trois formes seulement comptent, et le prefixe qualifie decide :
+
+      * `name(` ou `name {` sans prefixe  -> appel de plus haut niveau ;
+      * `Recepteur.name(` avec un recepteur unique capitalise -> extension
+        (`Modifier.padding(...)`), qui exige bien l'import ;
+      * `paquet.sous.name(` -> nom pleinement qualifie, qui n'en exige aucun.
+
+    Un recepteur unique en minuscule (`points.drop(1)`) est une variable
+    locale, donc un appel de membre : il ne dit rien sur les imports.
+    """
+    pattern = re.compile(
+        r"(?<![A-Za-z0-9_.])((?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)*)" + re.escape(name) + r"\s*[({]"
+    )
+    for match in pattern.finditer(code):
+        segments = [part.strip() for part in match.group(1).split(".") if part.strip()]
+        if len(segments) >= 2:
+            continue  # nom pleinement qualifie
+        if len(segments) == 1 and not segments[0][0].isupper():
+            continue  # appel de membre sur une variable
+        return match.start()
+    return None
+
+
+def kotlin_files(root: str):
+    for base, _dirs, names in os.walk(root):
+        for name in sorted(names):
+            if name.endswith(".kt"):
+                yield os.path.join(base, name)
+
+
+def parse_file(path: str):
+    with open(path, encoding="utf-8") as handle:
+        raw = handle.read()
+    imports, aliases, star_packages = {}, set(), set()
+    package = ""
+    for line in raw.splitlines():
+        pkg = PACKAGE_RE.match(line)
+        if pkg:
+            package = pkg.group(1)
+            continue
+        match = IMPORT_RE.match(line)
+        if not match:
+            continue
+        target, alias = match.group(1), match.group(2)
+        if target.endswith(".*"):
+            star_packages.add(target[:-2])
+            continue
+        simple = target.rsplit(".", 1)[-1]
+        imports[simple] = target
+        if alias:
+            aliases.add(alias)
+    return raw, package, imports, aliases, star_packages
+
+
+def main() -> int:
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
+    ui_root = os.path.normpath(os.path.join(root, "app-ui", "src"))
+    if not os.path.isdir(ui_root):
+        print(f"repertoire introuvable : {ui_root}", file=sys.stderr)
+        return 2
+
+    parsed = {path: parse_file(path) for path in kotlin_files(ui_root)}
+
+    # Corpus verifie : chaque nom simple deja importe quelque part, avec les
+    # imports complets observes pour ce nom (plusieurs si le nom est partage).
+    corpus: dict[str, set[str]] = defaultdict(set)
+    for _raw, _package, imports, _aliases, _stars in parsed.values():
+        for simple, target in imports.items():
+            if target.startswith(WATCHED_PREFIXES):
+                corpus[simple].add(target)
+
+    # Noms declares par le projet : jamais signales, ou qu'ils soient.
+    project_declarations: set[str] = set()
+    for module in ("app-ui", "engine-core", "domain-model", "content", "data-local", "connectors"):
+        module_src = os.path.normpath(os.path.join(root, module, "src", "main"))
+        if not os.path.isdir(module_src):
+            continue
+        for path in kotlin_files(module_src):
+            with open(path, encoding="utf-8") as handle:
+                for line in handle:
+                    decl = DECL_RE.match(line)
+                    if decl:
+                        project_declarations.add(decl.group(1))
+
+    watched = {name for name in corpus if name not in AMBIGUOUS and name not in project_declarations}
+
+    findings = []
+    for path, (raw, _package, imports, aliases, stars) in sorted(parsed.items()):
+        code = strip_comments_and_strings(raw)
+        local_declarations = {
+            decl.group(1) for decl in (DECL_RE.match(line) for line in code.splitlines()) if decl
+        }
+        for name in sorted(watched):
+            if name in imports or name in aliases or name in local_declarations:
+                continue
+            if any(target.rsplit(".", 1)[0] in stars for target in corpus[name]):
+                continue
+            hit = find_import_requiring_use(code, name)
+            if hit is None:
+                continue
+            line_no = code[:hit].count("\n") + 1
+            findings.append(
+                (os.path.relpath(path, root), line_no, name, sorted(corpus[name]))
+            )
+
+    if not findings:
+        total = len(parsed)
+        print(f"check_compose_imports : OK — {total} fichiers, {len(watched)} symboles surveilles.")
+        return 0
+
+    print("check_compose_imports : symboles utilises sans import\n")
+    for relative, line_no, name, targets in findings:
+        print(f"  {relative}:{line_no}  '{name}' utilise sans import")
+        for target in targets:
+            print(f"      import attendu : {target}")
+    print(f"\n{len(findings)} signalement(s).")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
