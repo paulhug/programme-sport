@@ -95,6 +95,21 @@ class RecetteGalaxyRegressionTest {
         }
         assertEquals("light", vm.state.value.settings.theme)
     }
+
+    /** Point 3 du retour de recette 0.34 : un véritable espace Paramètres, atteignable depuis
+     *  "Plus" en un tap, plutôt qu'à trois niveaux (Plus → Profil → Préférences). */
+    @Test fun `settings is reachable from Plus and its toggles persist`() {
+        val vm = ready()
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("more-Paramètres").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("settings-local-ai").assertExists().performClick()
+        compose.waitUntil(15000) {
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes(); !vm.state.value.settings.localAssistantEnabled
+        }
+        assertFalse("disabling local AI is a first-class, persisted choice", vm.state.value.settings.localAssistantEnabled)
+    }
 }
 
 /**
@@ -148,5 +163,122 @@ class AssistantThreadContentTest {
         assertEquals(AssistantEngine.DETERMINISTIC, stored.engineReport.engine)
         assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, stored.engineReport.reason)
         assertTrue(AssistantEngineDiagnosis.badge(stored.engineReport).contains("Repli déterministe"))
+    }
+
+    /**
+     * Retour de recette 0.34 : après confirmation, le fil disait toujours "rien n'est
+     * enregistré" pendant que le détail, mis à jour séparément, disait déjà l'inverse.
+     */
+    @Test fun `confirming clears the contradiction between the reply and the receipt`() = repo { repository ->
+        val pack = ContentPack.load()
+        val reply = interpretAssistant(
+            repository, Snapshot(emptyList(), true), pack, null,
+            "je veux un programme pour courir 23 km en 1 h 45", "conv-4",
+        )
+        assertTrue(
+            "the pending sentence must be present before confirmation",
+            reply.turn.answer.contains(AssistantReplyComposer.AWAITING_CONFIRMATION),
+        )
+        val confirmed = completeAssistantReply(repository, pack, reply)
+        assertFalse(
+            "the contradiction reported after 0.34 : must no longer claim nothing is saved",
+            confirmed.turn.answer.contains("Rien n'est enregistré"),
+        )
+        assertTrue("the receipt says it is confirmed", confirmed.turn.receipt.contains("confirmées et enregistrées"))
+        assertTrue("what was understood survives the swap", confirmed.turn.answer.contains("23 km"))
+        val stored = repository.conversation("conv-4").single { it.id == confirmed.turn.id }
+        assertEquals(
+            "the persisted turn (reopening the conversation) must match, not just the in-memory reply",
+            confirmed.turn.answer, stored.answer,
+        )
+    }
+
+    /**
+     * Retour de recette 0.34 : "si actuellement je suis à 6 min/km, combien de temps me
+     * faudrait-il pour atteindre cet objectif ?" n'était pas compris après la création de
+     * l'objectif — résolu ici depuis l'état réel, sans dépendre du modèle.
+     */
+    @Test fun `a follow-up about the goal just created is answered without the model`() = repo { repository ->
+        val pack = ContentPack.load()
+        val goal = RunningGoals.timedGoal(
+            pack, RunningGoalPhrases.parse("je veux courir 23 km en 1 h 45")!!, System.currentTimeMillis(), "g-1",
+        )
+        repository.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal))
+        val state = Snapshot(repository.current(), true)
+        val reply = interpretAssistant(
+            repository, state, pack, null,
+            "si actuellement je suis à 6 min/km, combien de temps me faudrait-il pour atteindre cet objectif ?",
+            "conv-5",
+        )
+        assertEquals(AssistantFallbackReason.FOLLOW_UP_FAST_PATH, reply.turn.engineReport.reason)
+        assertTrue("current pace stated", reply.turn.answer.contains("6:00/km"))
+        assertTrue("compared against the real target", reply.turn.answer.contains("4:34/km"))
+        assertEquals("no technical receipt for a direct answer", "", reply.turn.receipt)
+    }
+
+    /** Audit du coût/bénéfice de Gemma : désactiver l'IA locale ne doit jamais tenter le modèle. */
+    @Test fun `disabling local AI never attempts the model`() = repo { repository ->
+        repository.put(
+            "settings", "preferences",
+            Codec.json.encodeToString(Settings.serializer(), Settings(localAssistantEnabled = false)),
+        )
+        val state = Snapshot(repository.current(), true)
+        val neverCalled = object : LocalLanguageBackend {
+            override val modelId = "fake-model"
+            override suspend fun interpret(system: String, request: String): String =
+                error("le modele ne doit jamais etre tente pendant que l'IA locale est desactivee")
+        }
+        val reply = interpretAssistant(repository, state, ContentPack.load(), neverCalled, "j'ai couru 8 km hier", "conv-6")
+        assertEquals(AssistantEngine.DETERMINISTIC, reply.turn.engineReport.engine)
+        assertEquals(AssistantFallbackReason.LOCAL_MODEL_DISABLED, reply.turn.engineReport.reason)
+    }
+}
+
+/**
+ * Point 4 du retour de recette 0.34 : la suppression de programme n'existait pas, et les
+ * signalements de douleur n'avaient aucune suppression. Vérifie que la primitive générique de
+ * suppression (tombstone) se comporte correctement pour ces deux nouveaux appels : l'objet
+ * disparaît de l'instantané courant, et un objectif dont le programme est supprimé redevient
+ * un objectif indépendant plutôt que de casser.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = TestSportApplication::class)
+class DataLifecycleDeletionTest {
+    private fun repo(block: suspend (Repository) -> Unit) = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(
+            ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java,
+        ).build()
+        try { block(Repository(db)) } finally { db.close() }
+    }
+
+    @Test fun `deleting a program keeps its goals as independent, active goals`() = repo { repository ->
+        val now = System.currentTimeMillis()
+        val goal = Goal("g-1", "10 km", null, "custom_progress", null, "", 1.0, null, GoalStatus.ACTIVE, now, now, programId = "p-1")
+        val program = GoalProgram("p-1", "Programme de test", null, created = now, modified = now, goalOrder = listOf(goal.id))
+        repository.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal))
+        repository.put("goal_program", program.id, Codec.json.encodeToString(GoalProgram.serializer(), program))
+        assertEquals(1, Snapshot(repository.current(), true).goalPrograms.size)
+
+        repository.delete("goal_program", program.id)
+
+        val after = Snapshot(repository.current(), true)
+        assertTrue("the program is gone from the current snapshot", after.goalPrograms.isEmpty())
+        val survivingGoal = after.goals.single { it.id == goal.id }
+        assertEquals("the goal itself is untouched, not deleted", GoalStatus.ACTIVE, survivingGoal.status)
+        assertTrue(
+            "an orphaned goal must resolve as independent, not crash",
+            GoalPrograms.trainingGoals(after.goalPrograms, after.goals).any { it.id == goal.id },
+        )
+    }
+
+    @Test fun `deleting a pain report removes it from the current snapshot`() = repo { repository ->
+        val now = System.currentTimeMillis()
+        val pain = Pain("pain-1", "genou", "droit", 4, now, "Déclaré via assistant", setOf("zone"))
+        repository.put("pain", pain.id, Codec.json.encodeToString(Pain.serializer(), pain))
+        assertEquals(1, Snapshot(repository.current(), true).pain.size)
+
+        repository.delete("pain", pain.id)
+
+        assertTrue(Snapshot(repository.current(), true).pain.isEmpty())
     }
 }

@@ -248,11 +248,11 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
 fun Panel(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(Spacing.panelCorner),
         colors =
             CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(Spacing.panelPadding), verticalArrangement = Arrangement.spacedBy(Spacing.panelGap)) {
             title?.let {
                 Text(
                     it,
@@ -272,7 +272,7 @@ fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rem
         Modifier.fillMaxSize()
             .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.pageGap),
     ) {
         Text(
             title,

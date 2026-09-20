@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import kotlinx.serialization.encodeToString
@@ -55,56 +56,42 @@ fun SettingsScreen(
                 Switch(
                     checked = settings.localAssistantEnabled,
                     onCheckedChange = { checked -> update { copy(localAssistantEnabled = checked) } },
+                    modifier = Modifier.testTag("settings-local-ai"),
                 )
                 Text(
-                    if (settings.localAssistantEnabled) "IA locale activée" else "IA locale désactivée",
+                    if (settings.localAssistantEnabled) "IA locale activée" else "IA locale désactivée · réponses déterministes",
                     Modifier.padding(start = 12.dp),
                 )
             }
-            Empty(
-                if (settings.localAssistantEnabled)
-                    "Le modèle local est tenté quand il est installé. En cas d'échec, le moteur déterministe répond toujours, sans jamais laisser la conversation sans réponse."
-                else
-                    "Aucune tentative de démarrage du modèle local : le moteur déterministe répond seul. Réactivez à tout moment sans réinstaller le modèle."
-            )
-            Empty("Le moteur déterministe reste la source de vérité pour tous les calculs sportifs, que l'IA locale soit activée ou non.")
+            Empty("Le moteur déterministe reste la source de vérité dans les deux cas ; désactiver n'arrête que les tentatives Gemma.")
             Secondary("Ouvrir l'Assistant · outils et modèle", openAssistantTools)
         }
 
         Panel("Intégrations et synchronisation") {
-            Empty("Health Connect, imports GPX/FIT/TCX/Strava, provenance des données.")
+            Empty("Health Connect, imports GPX/FIT/TCX, provenance des données.")
             WideButton("Ouvrir la synchronisation", onClick = openSync)
-            Connectors.status.forEach { c -> Text("${c.title} · ${c.message}", style = MaterialTheme.typography.bodySmall) }
         }
 
         Panel("Gestion des données") {
-            Empty("Objectifs et programmes : modifier, mettre en pause, archiver ou supprimer, avec confirmation avant destruction.")
             WideButton("Gérer les objectifs", onClick = openGoals)
             Secondary("Gérer les programmes d'objectifs", openPrograms)
-            Empty("Disponibilités par sport, allure facile, niveau de détail affiché.")
-            Secondary("Préférences avancées", openAdvancedPreferences)
-            Empty(
-                "La sauvegarde chiffrée protège vos données personnelles et de santé avec un mot de passe que vous seul détenez ; sans lui, elle est irrécupérable."
-            )
+            Secondary("Préférences avancées · disponibilités, allure, niveau de détail", openAdvancedPreferences)
             Secondary("Créer une sauvegarde chiffrée", openBackup)
             Secondary("Exporter un CSV non chiffré", openCsvExport)
             Secondary("Vérifier et restaurer une sauvegarde", openRestore)
-            Empty(
-                "Avant d'entrer vos véritables données : supprimez individuellement un objectif ou un programme de test ci-dessus, ou réinitialisez tout ci-dessous."
-            )
             TextButton(openReset) { Text("Réinitialiser toutes les données locales") }
         }
 
         Panel("Diagnostics bêta") {
-            Empty("Informations techniques utiles pendant la bêta : moteur ayant répondu, latence, état mémoire.")
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(
                     checked = settings.assistantDiagnosticsVisible,
                     onCheckedChange = { checked -> update { copy(assistantDiagnosticsVisible = checked) } },
+                    modifier = Modifier.testTag("settings-diagnostics-visible"),
                 )
                 Text(
                     if (settings.assistantDiagnosticsVisible) "Badge moteur affiché sous chaque réponse"
-                    else "Badge moteur masqué, repliable dans « Détail »",
+                    else "Badge moteur replié dans « Détail »",
                     Modifier.padding(start = 12.dp),
                 )
             }
