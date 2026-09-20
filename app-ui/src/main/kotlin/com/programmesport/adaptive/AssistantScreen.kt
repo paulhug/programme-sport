@@ -675,6 +675,12 @@ private fun ExtractedFacts(intent: AssistantIntent, goals: List<Goal>) {
 }
 
 private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(intent) {
+    is AssistantIntent.AdaptedSessionRequest -> "Séance adaptée demandée" +
+        (if (intent.sameDay) " pour aujourd'hui" else "") +
+        " · contraintes : " + intent.constraints.joinToString {
+            (BodyLocation.zones[it.zone] ?: it.zone) + (it.side.takeIf { side -> side != "unknown" }?.let { side -> " $side" } ?: "")
+        }.ifBlank { "aucune" } +
+        " · aucune écriture au journal"
     is AssistantIntent.ProgramCreate -> "Créer le programme « ${intent.title} »"+
         (intent.description?.let {" · $it"} ?: "")+
         " · Nouveaux objectifs sans cible chiffrée : ${intent.newGoals.joinToString().ifEmpty {"aucun"}}"+

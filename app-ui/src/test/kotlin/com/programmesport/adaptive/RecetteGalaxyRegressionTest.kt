@@ -176,10 +176,28 @@ class RecetteGalaxyRegressionTest {
         compose.onNodeWithTag("nav-more").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
         listOf(
-            "more-Paramètres", "more-Exercices", "more-Programmes", "more-Programmes d’objectifs",
+            "more-Paramètres", "more-Exercices", "more-Programmes",
             "more-Tests guidés", "more-Parcours", "more-Carte corporelle", "more-Profil",
             "more-Synchronisation",
         ).forEach { tag -> compose.onNodeWithTag(tag).assertExists() }
+    }
+
+    /** Cycle 0.37, point 3 : une seule famille PROGRAMMES, ses trois usages nommés, et les deux
+     *  anciennes destinations toujours atteignables — « Programmes d'objectifs » depuis le
+     *  carrefour plutôt que comme une seconde entrée aux deux mots près identique. */
+    @Test fun `the Programmes hub names the three usages and keeps every plan reachable`() {
+        ready()
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Programmes").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("more-Programmes").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Programmes").fetchSemanticsNodes().isNotEmpty() }
+        ProgramFamily.entries.forEach { family ->
+            compose.onAllNodesWithText(family.title).fetchSemanticsNodes().isNotEmpty()
+        }
+        // The adaptive plan and the two free-session routes are offered whatever the state.
+        compose.onNodeWithTag("program-adaptive").assertExists()
+        compose.onNodeWithTag("program-builder").assertExists()
+        compose.onNodeWithTag("program-ask").assertExists()
     }
 
     /** Cycle 0.37, P0 : le profil mémoire est un choix persisté, pas une constante du code —

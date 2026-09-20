@@ -389,7 +389,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             AssistantFallbackReason.ENGINE_START_FAILED,
             "Le moteur local traite déjà une demande.",
         )
-        try {
+        return try {
             applyLogSeverity(verbose = false)
             if (isLowMemory()) throw LocalInferenceUnavailable(
                 AssistantFallbackReason.SYSTEM_MEMORY_LOW,

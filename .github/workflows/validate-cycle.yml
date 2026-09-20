@@ -63,6 +63,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           python3 tools/check_compose_imports.py
+          python3 tools/check_sealed_when.py
           python3 tools/check_repository.py --history
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 tools/audit_dependencies.py --output build/reports/dependency-advisories

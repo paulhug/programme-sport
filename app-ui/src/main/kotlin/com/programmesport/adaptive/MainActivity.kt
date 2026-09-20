@@ -243,8 +243,10 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
                 "Entraînement",
                 listOf(
                     MoreDestination("☷", "Exercices", "Bibliothèque et matériel") { onTab(2) },
-                    MoreDestination("▤", "Programmes", "Séances construites et modèles") { onFeature("programs") },
-                    MoreDestination("◆", "Programmes d’objectifs", "Objectifs regroupés") { onFeature("goal-projects") },
+                    // One PROGRAMMES entry, as the 0.37 recette asked. Two destinations whose
+                    // names differed by two words, and whose subtitles described neither
+                    // accurately, are now one hub that names the three usages (TrainingPrograms).
+                    MoreDestination("▤", "Programmes", "Plan adaptatif, plans d’objectif, séance libre") { onFeature("programs") },
                     MoreDestination("◇", "Tests guidés", "Repères et protocoles") { onFeature("tests") },
                     MoreDestination("⌁", "Parcours", "Itinéraires de course et vélo") { onFeature("routes") },
                 ),
@@ -384,6 +386,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var equipmentFromCalibration by rememberSaveable { mutableStateOf(false) }
     var testsOpen by rememberSaveable { mutableStateOf(false) }
     var programsOpen by rememberSaveable { mutableStateOf(false) }
+    // Cycle 0.37: the single PROGRAMMES entry point. `programsOpen` keeps its meaning —
+    // the adaptive running programme — and is now reached through the hub rather than
+    // being one of two similarly-named destinations in "Plus".
+    var programsHubOpen by rememberSaveable { mutableStateOf(false) }
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
     var assistantInitialPrompt by rememberSaveable { mutableStateOf("") }
@@ -397,6 +403,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false; assistantInitialPrompt = "" }
     BackHandler(enabled = syncHubOpen && detailId == null) { syncHubOpen = false }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
+    BackHandler(enabled = programsHubOpen && detailId == null && !programsOpen) { programsHubOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
@@ -417,6 +424,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         history = false
         testsOpen = false
         programsOpen = false
+        programsHubOpen = false
         goalProgramsOpen = false
         assistantOpen = false
         syncHubOpen = false
@@ -432,6 +440,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         detailId = null
         testsOpen = false
         programsOpen = false
+        programsHubOpen = false
         goalProgramsOpen = false
         assistantProgramId = null
         assistantOpen = false
@@ -451,7 +460,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             "sync" -> syncHubOpen = true
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
-            "programs" -> programsOpen = true
+            "programs" -> programsHubOpen = true
+            "running-program" -> programsOpen = true
             "body" -> modal = "body"
             "equipment" -> { librarySection = "equipment"; tab = 2 }
             "builder" -> modal = "builder"
@@ -517,7 +527,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             // less frequent screens move behind "Plus" rather than being removed. The numeric
             // `tab` indices are deliberately unchanged — Exercices, Carte and Profil are still
             // tabs 2, 3 and 4, simply reached through the sheet, so no navigation logic moves.
-            val overlayOpen = coachOpen || assistantOpen || testsOpen || programsOpen || goalProgramsOpen || syncHubOpen
+            val overlayOpen = coachOpen || assistantOpen || testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || syncHubOpen
             NavigationBar {
                 NavigationBarItem(
                     selected = tab == 0 && !overlayOpen,
@@ -666,6 +676,25 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             } else if (programsOpen) {
                 screenStates.SaveableStateProvider("running-programs") {
                     RunningProgramsScreen(vm, state, { programsOpen = false }, { programsOpen = false; testsOpen = true }, showPlan)
+                }
+            } else if (programsHubOpen) {
+                screenStates.SaveableStateProvider("programs-hub") {
+                    ProgramsHubScreen(state, { programsHubOpen = false }) { entry ->
+                        programsHubOpen = false
+                        when (entry.destination) {
+                            // A plan d'objectif opens on its own roadmap rather than on the
+                            // generic one: the entry already knows which goal it stands for.
+                            "roadmap" -> {
+                                coachRoadmapId = entry.destinationId
+                                coachOpen = true
+                            }
+                            "goal-projects" -> {
+                                assistantProgramId = entry.destinationId
+                                goalProgramsOpen = true
+                            }
+                            else -> selectFeature(entry.destination)
+                        }
+                    }
                 }
             } else if (testsOpen) {
                 screenStates.SaveableStateProvider("benchmarks") {
