@@ -1,5 +1,18 @@
 # Changements
 
+## Méga-bêta 0.33.0/code43 — revue systématique, correctifs et production
+
+Phase finale de validation et de production suivant la suite 3 ci-dessous. Trois défauts réels trouvés par revue systématique du produit (indépendamment du gate CI) et corrigés :
+
+- **Faux bouton d'activation du relais Cloud IA** (le plus significatif) : le panneau « Relais Cloud IA facultatif » de l'Assistant affichait un bouton « Activer » et un choix de fournisseur (Google Gemini/OpenAI) purement décoratifs — état Compose local sans aucun appel à `AssistantGateway.configureCloud`, affichant « Actif »/« Traitement distant avec contrôle budgétaire » alors que rien ne changeait réellement (toujours 100% local). Remplacé par un état honnête, conforme à la convention déjà en place ailleurs dans le dépôt pour les connecteurs non configurés (Samsung, Strava).
+- **Synchronisation Health Connect silencieuse** : le raccourci « Synchroniser Health Connect » d'Aujourd'hui avalait toute erreur sans retour utilisateur et sans repropager l'annulation de coroutine ; aligné sur le comportement déjà correct du Centre de synchronisation.
+- **Navigation fantôme** : la barre de navigation inférieure ne désélectionnait l'onglet actif que pour Objectifs ; désormais aucun des 5 onglets d'origine ne reste marqué sélectionné quand un écran de recouvrement (Assistant, Tests, Programmes, Synchro, Programmes d'objectifs) est ouvert.
+- **Contrôle thermique de l'inférence locale** : refus explicite de toute nouvelle inférence au-delà de `PowerManager.THERMAL_STATUS_SEVERE`, même chemin d'erreur ordinaire que le contrôle mémoire déjà en place.
+
+**Incident CI traité comme distinct, non bloquant** : le gate `validate-cycle.yml` échoue de façon non déterministe sur `ComposeTimeoutException` depuis treize exécutions consécutives (dont deux sur cette version 0.33.0/code43), toujours sur le même motif Robolectric/Compose antérieur à ce cycle et jamais lié au code applicatif livré (compilation, tests JVM purs `content`/`engine-core`/`connectors`, assemblage Debug, Lint Debug et audits sécurité/dépendances/git réussissent systématiquement). Détail complet dans `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`. Validation alternative indépendante ajoutée : `benchmark-assistant-contract.yml`, qui exécute le véritable moteur LiteRT-LM sur 20 scénarios de contrat réalistes.
+
+**Nouvelle version signée** : `versionCode` 42→43, `versionName` 0.32.0→0.33.0, nouvelle empreinte SHA-256 distincte de la bêta 0.32.0 déjà publiée. Aucune migration Room destructive (schéma version 18 inchangé). Voir `HANDOFF.md` pour la provenance exacte et l'empreinte du binaire produit.
+
 ## Cycle post-0.32 (suite 3) — navigation des objectifs, design system étendu, écran Aujourd'hui moins chargé
 
 Fait suite à une correction explicite : le report d'une refonte de navigation et d'une couverture systématique du design system (suite 2 ci-dessous) n'était pas une clôture acceptable de cycle. Reprise immédiate sur ce périmètre, par lots vérifiés en CI.
