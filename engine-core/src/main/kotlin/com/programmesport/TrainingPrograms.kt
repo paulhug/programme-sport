@@ -69,6 +69,9 @@ object TrainingPrograms {
     /** Statuses that mean the goal is being trained for right now. */
     private val LIVE = setOf(GoalStatus.ACTIVE, GoalStatus.MAINTAIN)
 
+    /** Running metrics of the content pack share this prefix (`run_5k_seconds`, `run_10k_…`). */
+    private const val RUNNING_METRIC_PREFIX = "run_"
+
     /**
      * A goal produces a *plan d'objectif* once it names a result to reach. Without a target it
      * is a direction, which is what the adaptive plan already serves — so it is deliberately not
@@ -93,6 +96,20 @@ object TrainingPrograms {
             else "Séances proposées au jour le jour selon votre forme et vos contraintes.",
             destination = "coach",
         )
+
+        // Le programme de course adaptatif dérive les prochaines séances de l'objectif de course
+        // actif : c'est un plan adaptatif, spécialisé. Il n'était atteignable que par
+        // « Plus → Programmes » avant ce cycle ; l'inscrire ici le garde à un tap au lieu de le
+        // laisser derrière les seuls Tests guidés.
+        if (goals.any { it.status in LIVE && it.metric.startsWith(RUNNING_METRIC_PREFIX) }) {
+            entries += ProgramEntry(
+                family = ProgramFamily.ADAPTIVE_PLAN,
+                id = "running",
+                title = "Prochaines séances de course",
+                subtitle = "Endurance, spécifique, appuis et mobilité, dérivés de votre objectif de course.",
+                destination = "running-program",
+            )
+        }
 
         val livePrograms = programs.filter { it.status == GoalProgramStatus.ACTIVE }
         livePrograms.sortedBy { it.title }.forEach { program ->

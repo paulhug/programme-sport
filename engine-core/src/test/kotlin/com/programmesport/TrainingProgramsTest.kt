@@ -88,6 +88,23 @@ class TrainingProgramsTest {
         assertTrue(entries.none { it.family == ProgramFamily.GOAL_PLAN })
     }
 
+    @Test fun `the running sessions view stays one tap away when a running goal is live`() {
+        val withRunning = TrainingPrograms.overview(listOf(goal("g1")), emptyList(), now)
+        assertEquals(
+            listOf("coach", "running-program"),
+            withRunning.filter { it.family == ProgramFamily.ADAPTIVE_PLAN }.map { it.destination },
+        )
+    }
+
+    @Test fun `it is not offered when no running goal is live`() {
+        val strengthGoal = goal("g1").copy(metric = "pullups_reps", quality = "strength")
+        val entries = TrainingPrograms.overview(listOf(strengthGoal), emptyList(), now)
+        assertEquals(
+            listOf("coach"),
+            entries.filter { it.family == ProgramFamily.ADAPTIVE_PLAN }.map { it.destination },
+        )
+    }
+
     @Test fun `free sessions are always available, plan or no plan`() {
         val free = TrainingPrograms.overview(emptyList(), emptyList(), now)
             .filter { it.family == ProgramFamily.FREE_SESSION }
