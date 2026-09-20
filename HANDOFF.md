@@ -12,7 +12,7 @@ physique**, exactement comme à chaque clôture de cycle avant l'essai Galaxy su
 | Branche de travail | `claude/programme-sport-handoff-jjr9go` — **source de vérité** |
 | Dernier commit | voir `git log -1` ; arbre propre et poussé au moment de la clôture |
 | Version | 0.35.0 / code 45 |
-| Bêta publiée | {{BUILD_SIGNE_RESULTAT_0_35}} |
+| Bêta publiée | [v0.35.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.35.0-beta), source `14c7da6fc038bebbc2e45e19a4e8949b4c644c22`, SHA-256 `493f391c9d792f40cd8d875d3ba8c780cd641a8fdfa2300a95d880d4d8be1601` |
 | Gate CI | [run 35518710698](https://github.com/paulhug/programme-sport/actions/runs/35518710698) — vert (14 min 30 s) |
 | Statut produit | **`release_go=false`** |
 
@@ -182,7 +182,16 @@ l'instantané courant.
 
 ### Bêta 0.35.0/code45
 
-{{BUILD_SIGNE_RESULTAT_0_35}}
+**[Release v0.35.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.35.0-beta)**, prerelease publiée automatiquement par [build-preview.yml run 25](https://github.com/paulhug/programme-sport/actions/runs/35520739531).
+
+- **Commit source construit** : `14c7da6fc038bebbc2e45e19a4e8949b4c644c22`, vérifié à la fois par le `head_sha` du run et par `git rev-parse HEAD` exécuté dans le job (`source-sha.txt`) — les deux concordent, et correspondent au HEAD exact de la branche au moment du build.
+- **SHA-256 de l'APK publié** (identique pour les trois noms de fichier) : `493f391c9d792f40cd8d875d3ba8c780cd641a8fdfa2300a95d880d4d8be1601` — distincte de la 0.34.0/code44 (`83da5f6a…4801a22`) et de toutes les bêtas précédentes.
+- **Certificat de signature** : empreinte historique attendue `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` vérifiée. Aucun changement de clé.
+- **applicationId / version** : `com.programmesport.adaptive.preview`, `45`/`0.35.0`, vérifiés dans le manifeste extrait de l'APK **signé**.
+- **Audit sécurité statique de l'APK** : 22/22 contrôles réussis. Contrôle d'absence de contenu sensible dans l'archive : passé.
+- **Aucun second APK reconstruit** : le binaire publié est exactement celui vérifié par ce run.
+
+**Un essai précédent sur ce même cycle a échoué et a été corrigé avant publication** : le premier build ([run 24](https://github.com/paulhug/programme-sport/actions/runs/35519543036), commit `993c2d1`) a rejeté `SettingsScreen.kt` — `Unresolved reference 'padding'`, un import manquant réel — alors que le gate `validate-cycle.yml` sur ce même commit avait réussi, y compris la compilation de ce même fichier côté Debug. Corrigé (commit `14c7da6`), reconfirmé vert sur les deux workflows indépendamment avant de publier. Détail de la divergence Debug/Preview non élucidée : `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
 
 **Aucune migration destructive** : `Settings` gagne deux champs (`localAssistantEnabled`,
 `assistantDiagnosticsVisible`) à valeurs par défaut ; le journal reste du JSON générique par type

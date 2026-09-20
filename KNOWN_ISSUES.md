@@ -1,9 +1,10 @@
 # Limites, anomalies et essais ouverts
 
-Dernière version **produite** : **0.35.0/code45**, cycle en cours — voir `HANDOFF.md` pour la
-provenance exacte et l'empreinte du binaire dès qu'il est publié. Dernière version **publiée** :
-[Release v0.34.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.34.0-beta),
-source `16560b5`, SHA-256 `83da5f6a7adee9e101a2675c7004e379911c4f1a32e1ba974feab713b4801a22`.
+Dernière version **publiée** : **0.35.0/code45** —
+[Release v0.35.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.35.0-beta),
+source `14c7da6`, SHA-256 `493f391c9d792f40cd8d875d3ba8c780cd641a8fdfa2300a95d880d4d8be1601`.
+Provenance complète dans `HANDOFF.md`. La 0.34.0/code44 (`v0.34.0-beta`) reste disponible comme
+version précédente publiée.
 Statut global : **`release_go=false`**. Le cycle 0.35 traite les points ouverts par le retour de
 recette Galaxy sur la 0.34.0 (tableau ci-dessous, colonne « État vérifié dans le code ») ; aucun
 n'est déclaré résolu sur la seule foi du code tant qu'il n'a pas été confirmé sur Galaxy physique.
