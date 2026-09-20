@@ -46,6 +46,7 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.TIMEOUT -> "Délai dépassé"
         AssistantFallbackReason.MODEL_OUTPUT_REJECTED -> "Réponse du modèle refusée"
         AssistantFallbackReason.GREETING_FAST_PATH -> "Réponse directe"
+        AssistantFallbackReason.FOLLOW_UP_FAST_PATH -> "Suivi compris directement"
         AssistantFallbackReason.UNKNOWN -> "Cause inconnue"
     }
 
@@ -70,6 +71,8 @@ object AssistantEngineDiagnosis {
             "La réponse du modèle n'a pas passé les contrôles de sécurité : elle n'a pas été appliquée."
         AssistantFallbackReason.GREETING_FAST_PATH ->
             "Réponse directe, sans solliciter le modèle local."
+        AssistantFallbackReason.FOLLOW_UP_FAST_PATH ->
+            "Question résolue directement par le moteur déterministe, à partir de vos objectifs enregistrés."
         AssistantFallbackReason.UNKNOWN ->
             "Le modèle local n'a pas pu être utilisé pour ce message."
     }

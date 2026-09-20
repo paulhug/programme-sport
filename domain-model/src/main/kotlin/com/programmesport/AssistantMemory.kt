@@ -88,6 +88,7 @@ enum class AssistantFallbackReason {
     TIMEOUT,
     MODEL_OUTPUT_REJECTED,
     GREETING_FAST_PATH,
+    FOLLOW_UP_FAST_PATH,
     UNKNOWN,
 }
 

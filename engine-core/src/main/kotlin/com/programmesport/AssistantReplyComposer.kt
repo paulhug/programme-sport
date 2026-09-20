@@ -47,14 +47,35 @@ object AssistantReplyComposer {
         return head + " " + closing(interpretation)
     }
 
+    /** The exact trailing sentence [describe] appends while a proposal still awaits confirmation.
+     *  Kept as a constant so [confirmed] can find and replace it — see its doc. */
+    const val AWAITING_CONFIRMATION = "Rien n'est enregistré tant que vous n'avez pas confirmé."
+
     private fun closing(interpretation: AssistantInterpretation): String {
         val issues = interpretation.proposal.issues
         return when {
             issues.isNotEmpty() -> "Il me manque encore quelque chose avant d'enregistrer : " +
                 issues.joinToString(" ") + " Rien n'est enregistré pour l'instant."
-            else -> "Rien n'est enregistré tant que vous n'avez pas confirmé."
+            else -> AWAITING_CONFIRMATION
         }
     }
+
+    /**
+     * Rewrites a persisted [AssistantTurn.answer] once its proposal has actually been confirmed
+     * and written to the journal.
+     *
+     * Until this fix, confirming left [AssistantTurn.answer] untouched — deliberately, so
+     * reopening a conversation would not replace the assistant's sentence with a bare receipt
+     * (defect D, 0.34). But when that sentence ends with [AWAITING_CONFIRMATION], leaving it
+     * untouched produces exactly the contradiction reported after 0.34: the bubble still reads
+     * "rien n'est enregistré" while the receipt underneath, updated separately, already says
+     * "confirmées et enregistrées" — both shown at once, about the same turn. Swapping only the
+     * trailing clause keeps the rest of the sentence (what was understood) intact.
+     */
+    fun confirmed(answer: String): String =
+        if (answer.endsWith(AWAITING_CONFIRMATION))
+            answer.removeSuffix(AWAITING_CONFIRMATION) + "C'est enregistré dans le journal local."
+        else answer
 
     private fun sentence(intent: AssistantIntent): String? = when (intent) {
         is AssistantIntent.RunningGoal -> {

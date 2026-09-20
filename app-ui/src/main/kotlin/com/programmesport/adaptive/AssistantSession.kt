@@ -21,9 +21,26 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     val recent = repo.conversation(conversation,4)
     val initialEvidence = repo.retrieveMemory(MemoryQuery.fromNaturalText(text.take(1000),zone))
     val greeting = if (AssistantIntake.isGreetingOrHelp(text)) AssistantIntake.greetingResponse(text) else null
+    // Resolved from domain state (the goal itself), not from re-reading past turns: a follow-up
+    // like "à ce rythme, combien de temps pour atteindre cet objectif ?" is answerable without
+    // the model, and must stay answerable when the model does not (docs/DIAGNOSTIC-RECETTE-0.33.md
+    // and the 0.34 recette, where the local engine did not produce a usable reply on device).
+    val followUp = if (greeting == null) FollowUpQueries.resolve(text, pack, state.goals) else null
 
     var report = AssistantEngineReport(AssistantEngine.DETERMINISTIC, backend?.modelId.orEmpty())
     val interpretation = when {
+        followUp != null -> {
+            report = AssistantEngineReport(
+                AssistantEngine.GREETING, backend?.modelId.orEmpty(), AssistantFallbackReason.FOLLOW_UP_FAST_PATH,
+                AssistantEngineDiagnosis.explanation(AssistantFallbackReason.FOLLOW_UP_FAST_PATH),
+            )
+            AssistantInterpretation(
+                proposal = AssistantProposal(text, emptyList(), emptyList()),
+                navigation = followUp.goalId?.let { listOf(AssistantNavigation("goal", it)) } ?: emptyList(),
+                explanation = followUp.sentence,
+                model = "assistant-followup",
+            )
+        }
         greeting != null -> {
             report = AssistantEngineReport(
                 AssistantEngine.GREETING, backend?.modelId.orEmpty(), AssistantFallbackReason.GREETING_FAST_PATH,
@@ -91,7 +108,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     // Two distinct texts, stored separately: `answer` is the sentence the thread shows,
     // `receipt` the technical summary rendered under it and collapsed by default.
     val answer = AssistantReplyComposer.reply(interpretation, greeting)
-    val receipt = if (greeting != null) "" else
+    val receipt = if (greeting != null || followUp != null) "" else
         AssistantReplyComposer.receipt(interpretation, evidence.size, analysis != null)
     val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,answer,interpretation.model,
         evidence.map {it.id},receipt=receipt,engineReport=report)
@@ -126,8 +143,12 @@ internal suspend fun completeAssistantReply(repo: Repository, pack: Pack, reply:
     val receipt="Déclarations confirmées et enregistrées dans le journal local."+
         if(analysis!=null) " Analyse recalculée avec ces déclarations." else ""
     // Keep the natural-language reply: confirming must not replace what the assistant said with
-    // a receipt, otherwise re-opening the conversation shows receipts again (defect D).
-    val turn=reply.turn.copy(receipt=receipt,confirmed=true)
+    // a receipt, otherwise re-opening the conversation shows receipts again (defect D). But the
+    // sentence itself may end on "rien n'est enregistré tant que vous n'avez pas confirmé" — now
+    // false — which contradicted this very receipt when both were shown together (defect
+    // reported after 0.34). Only that trailing clause is swapped; the rest of the answer stands.
+    val answer=AssistantReplyComposer.confirmed(reply.turn.answer)
+    val turn=reply.turn.copy(answer=answer,receipt=receipt,confirmed=true)
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at)
     return reply.copy(receipt=receipt,analysis=analysis,turn=turn,
         insights=withContext(Dispatchers.Default) {assistantInsights(current,pack,reply.interpretation,analysis,now)},

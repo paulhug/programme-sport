@@ -77,6 +77,25 @@ class AssistantReplyComposerTest {
         val reply = AssistantReplyComposer.reply(interpretationOf("xyzzy"))
         assertTrue(reply.contains("votre texte est conservé") || reply.contains("Reformulez"))
     }
+
+    /** Reported after 0.34: the primary bubble kept saying "rien n'est enregistré" after the
+     *  user had confirmed, while the receipt underneath, updated separately, already said the
+     *  opposite — both shown about the same turn. */
+    @Test fun `confirming swaps the awaiting-confirmation clause, not the whole answer`() {
+        val answer = AssistantReplyComposer.reply(interpretationOf("je veux un programme pour courir 23 km en 1 h 45"))
+        assertTrue(answer.endsWith(AssistantReplyComposer.AWAITING_CONFIRMATION))
+        val confirmed = AssistantReplyComposer.confirmed(answer)
+        assertFalse("the contradiction: must no longer claim nothing is saved", confirmed.contains("Rien n'est enregistré"))
+        assertTrue("what was understood must survive the swap", confirmed.contains("23 km"))
+        assertTrue(confirmed.contains("4:34/km"))
+        assertTrue(confirmed.endsWith("C'est enregistré dans le journal local."))
+    }
+
+    @Test fun `confirming an answer with no awaiting clause leaves it untouched`() {
+        // Nothing was understood: `describe` returns early without appending any closing clause.
+        val reply = AssistantReplyComposer.reply(interpretationOf("xyzzy"))
+        assertEquals(reply, AssistantReplyComposer.confirmed(reply))
+    }
 }
 
 /** Point 1: the thread must say which engine answered, and why, in a checkable way. */
