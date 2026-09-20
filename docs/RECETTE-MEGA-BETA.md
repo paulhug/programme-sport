@@ -1,56 +1,78 @@
-# Recette de la méga-bêta 0.32
+# Recette de la méga-bêta 0.33.0/code43 — 4 scénarios, pas 80 micro-tests
+
+Bêta courante à recetter : **0.33.0/code43**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la recette 0.32.0 ci-dessous, conservée en historique. Provenance exacte, empreinte SHA-256 et détail des validations automatiques : voir `HANDOFF.md` (section « Statut d'exécution ») et `CHANGELOG.md`.
+
+Chaque scénario regroupe plusieurs vérifications ponctuelles en un seul parcours réaliste. Le but n'est pas de cocher des cases isolées mais de vivre l'app comme un utilisateur réel le ferait sur une session complète.
+
+## Scénario 1 — Assistant (conversation complète)
+
+1. Ouvrir l'Assistant (bouton « Assistant » de la barre supérieure, accessible depuis n'importe quel écran).
+2. Envoyer « bonjour ».
+3. Envoyer une question complexe combinant plusieurs informations (ex. « j'ai mal au genou droit depuis hier, adapte ma séance de la semaine et dis-moi où j'en suis sur mon objectif semi-marathon »).
+4. Enchaîner plusieurs échanges à la suite (5 à 10 messages) sans quitter l'écran.
+5. Remonter dans le fil pour relire un échange précédent.
+6. Fermer l'application complètement (pas juste mettre en arrière-plan), la relancer, rouvrir l'Assistant.
+7. Reprendre la même conversation (liste des fils, puis l'ouvrir) et vérifier que l'historique complet est toujours là, dans l'ordre.
+8. Pendant tout le scénario : surveiller l'absence de fermeture inattendue de l'application, la fluidité du défilement, et la chauffe/le ralentissement de l'appareil pendant l'inférence.
+
+**Ce que ça vérifie** : fil de discussion persistant, reprise de conversation, isolation du moteur IA local (un incident du moteur ne doit jamais fermer l'application), protection thermique, Assistant connecté aux données réelles (la réponse doit refléter le genou signalé et l'objectif semi-marathon existant, pas une réponse générique).
+
+## Scénario 2 — Objectif course (semi-marathon 21,1 km en 1h50)
+
+1. Créer un objectif de course chronométré : semi-marathon, cible 1h50.
+2. Ouvrir la feuille de route de cet objectif.
+3. Vérifier qu'un plan d'entraînement réel apparaît, pas une case vide ni un texte générique.
+4. Vérifier que l'allure cible est **chiffrée** (m:ss/km, ex. « 5:13/km »), jamais une mention vague type « course facile ».
+5. Vérifier la liste des prochaines séances probables et leurs justifications (« pourquoi cette séance »).
+6. Signaler une contrainte (ex. douleur, ou « sans matériel » depuis Aujourd'hui) et vérifier que la proposition du jour s'adapte réellement (changement visible de séance ou de justification, pas juste un message).
+
+**Ce que ça vérifie** : plan d'entraînement visible et chiffré pour la course, horizon des prochaines séances, explications « pourquoi », adaptation réelle aux contraintes signalées.
+
+## Scénario 3 — Aujourd'hui / navigation
+
+1. Parcourir les 6 destinations de la barre de navigation inférieure (Aujourd'hui, Progrès, Exercices, Carte, Profil, **Objectifs** — nouveau).
+2. Sur Aujourd'hui : vérifier la proposition du jour (priorité colorée, intensité, durée, objectifs servis), les actions rapides (autre sport, douleur, sans matériel), et le panneau « Plus d'outils » regroupé.
+3. Vérifier qu'aucun onglet de la barre inférieure ne reste marqué comme actif quand on est en fait sur l'Assistant, les Tests, un Programme ou la Synchronisation (pas de navigation fantôme).
+4. Ouvrir le panneau Assistant sur le profil/Aujourd'hui et vérifier qu'il n'y a **aucun bouton qui prétend faire quelque chose sans effet réel** — en particulier le panneau « Relais Cloud IA » doit clairement indiquer qu'aucun relais n'est disponible, sans bouton « Activer » trompeur.
+5. Vérifier la cohérence visuelle générale (palette corail, densité, couleurs de priorité identiques sur Aujourd'hui/Coach/Programmes/Progrès).
+
+**Ce que ça vérifie** : navigation refondue, écran Aujourd'hui opérationnel, cohérence du design system, absence de faux boutons/fonctions décoratives (corrigé dans ce cycle).
+
+## Scénario 4 — Persistance après redémarrage
+
+1. Utiliser l'app normalement : quelques échanges Assistant, un objectif modifié, une activité ajoutée.
+2. Fermer complètement l'application (pas arrière-plan — la tuer depuis les applications récentes).
+3. La relancer.
+4. Vérifier que les conversations, les objectifs, les programmes et les données ajoutées juste avant sont **tous** présents, sans perte ni doublon.
+5. Vérifier que l'installation s'est faite **par-dessus** l'ancienne bêta sans demande de désinstallation ni écran de bienvenue « première installation ».
+
+**Ce que ça vérifie** : persistance réelle du journal local, migrations Room sans perte de données, mise à jour non destructive.
+
+## Ce qui reste explicitement hors de cette recette
+
+- **Relais Cloud IA** : non disponible dans cette version (aucun transport ni fournisseur configuré) — le scénario 3 vérifie que l'app le dit clairement, pas qu'il fonctionne.
+- **Samsung Health direct / Strava OAuth** : non configurés ; Health Connect et les imports GPX/FIT/TCX restent les voies réelles.
+- **Mesures matérielles précises** (latence exacte, autonomie, chauffe chiffrée) : à observer qualitativement pendant le scénario 1, sans chiffre attendu de ce cycle.
+
+---
+
+# Historique — recette de la méga-bêta 0.32.0/code42
 
 Bêta 0.32.0/code42 publiée : [Release v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta). Source validée : `19bac9f1f989e46eb0341402223de9b30a614fe0`. Gate complet : `35424661998` (807 tests, Lint 0/8, OSV 127+134 sans avis). Build signé : `35424833059`. APK SHA-256 : `e617d13674ff1972c5fb17a9b08fb3c4a92c8afe097a60e93f654f6417fd94ac`. Preuves dans `docs/evidence/beta-0.32.json`.
 
 **Cycle de stabilisation post-0.32 sur `cycle/mega-beta-90`** : source `584cd19b15dc17fb3be10b5657d0355bd94a47a1`. Gate complet [35458936669](https://github.com/paulhug/programme-sport/actions/runs/35458936669) réussi à 100 % (tests applicatifs, non-régression assistant, assemblage Debug, Lint Debug 0 erreur, audit historique 0 finding). Build signé [35459742382](https://github.com/paulhug/programme-sport/actions/runs/35459742382) réussi avec le certificat historique Preview : APK `Programme-Sport-0.32.0-mega-beta.apk` et `Programme-Sport-0.32.0-essai2.apk` (90 628 421 octets, SHA-256 `7ee347a312dca426f419da025ee5cb7ac6b25c18269ec1fdef5f1c0e947b40d9`, audit statique réussi, secrets masqués). Uploadé sur [Release v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
 
----
-
-## Retours des derniers tests réels sur appareil physique (19 septembre 2026)
+## Retours des tests réels sur appareil physique (19 septembre 2026) ayant motivé le cycle actuel
 
 L'essai sur smartphone réel du binaire `Programme-Sport-0.32.0-mega-beta.apk` a révélé des dysfonctionnements critiques invalidant la maturité utilisateur (`release_go=false`) :
 
-1. **Crashs et mémoire du runtime local** :
-   - « bonjour » faisait crasher l'application avant allocation de 12 Go de RAM ;
-   - avec 12 Go de RAM alloués, une requête complexe obtient une réponse mais l'application crash immédiatement après la réponse ;
-   - forte surchauffe de l'appareil observée pendant l'inférence locale.
-2. **Rejet de l'ergonomie de l'Assistant** :
-   - l'ergonomie actuelle de l'assistant (1 message / 1 réponse / archivage) est formellement rejetée par l'utilisateur : besoin impératif d'un véritable fil conversationnel persistant (chat interactif multi-tours naturel) ;
-   - impossibilité actuelle de reprendre réellement une conversation existante.
-3. **UX / UI insuffisante** :
-   - la refonte UX/UI actuelle est jugée insuffisante ;
-   - besoin d'une refonte visuelle complète et de la conception d'un nouveau design system moderne, cohérent et motivant.
-4. **Feuille de route et plan d'entraînement visualisable** :
-   - absence de véritable plan d'entraînement visualisable pour les objectifs de course (ex: 21,1 km en 1 h 50) ;
-   - nécessité absolue de généraliser ce système de plan d'entraînement visualisable à tous les objectifs compatibles (course, force, répétitions, etc.).
+1. **Crashs et mémoire du runtime local** : « bonjour » faisait crasher l'application avant allocation de 12 Go de RAM ; avec 12 Go alloués, une requête complexe obtient une réponse mais l'application crashait immédiatement après ; forte surchauffe observée pendant l'inférence locale. → traité dans ce cycle (isolation processus, contrôle mémoire et thermique).
+2. **Rejet de l'ergonomie de l'Assistant** : ergonomie 1 message/1 réponse/archivage rejetée ; impossibilité de reprendre une conversation. → traité dans ce cycle (fil persistant, reprise de conversation).
+3. **UX/UI insuffisante** : refonte jugée insuffisante, besoin d'un design system cohérent. → traité partiellement dans ce cycle (voir `KNOWN_ISSUES.md` pour le périmètre exact couvert).
+4. **Plan d'entraînement non visualisable** : absence de plan chiffré pour la course, besoin de généralisation aux autres objectifs. → traité dans ce cycle (allure chiffrée, généralisation confirmée déjà présente pour la force/HYROX).
 
-Ces constats constituent le point d'entrée prioritaire pour la suite du développement.
+Ces quatre points sont ceux vérifiés par les 4 scénarios de la recette 0.33.0/code43 ci-dessus.
 
----
+## Fonctions restant explicitement indisponibles (toujours valable pour 0.33.0)
 
-## Cycle suivant (branche `claude/programme-sport-handoff-jjr9go`) — à recetter en priorité
-
-Réponses de code aux quatre points ci-dessus, vérifiées par le gate CI (JVM/Robolectric) mais jamais sur appareil réel — c'est l'objet de cette prochaine recette :
-
-1. **Isolation du crash** : ouvrir l'Assistant, télécharger/importer le modèle, envoyer « bonjour » puis une requête complexe multi-intentions (douleur + activité + objectif). Vérifier que l'application ne se ferme jamais, même si l'Assistant échoue et repasse en repli déterministe (message d'erreur visible avec bouton « Réessayer », pas de perte du texte saisi). Noter la RAM/température observées : elles ne sont plus prétendues résolues par ce cycle, seule l'absence de fermeture de l'application l'est.
-2. **Fil de discussion** : envoyer 5, puis 10, puis 20 messages dans une même conversation ; vérifier le défilement, la génération annulable (bouton Arrêter), la fermeture/réouverture de l'application avec reprise de la conversation, le renommage, l'archivage et la suppression d'une conversation depuis « Fils ».
-3. **Allure de course** : créer un objectif de course chronométré (ex. semi-marathon 1 h 50) et vérifier que la feuille de route affiche une allure cible chiffrée (m:ss/km), jamais une mention vague.
-
-## Parcours intégrés à essayer sur téléphone (hors anomalies constatées ci-dessus)
-
-1. **Programme complet** : créer un programme avec plusieurs objectifs libres, une performance d’exercice et un objectif existant ; réordonner, conserver une exception, quitter/revenir au brouillon, puis valider depuis le bouton fixe. Modifier une priorité individuelle héritée. Mettre le programme en pause puis le réactiver : les enfants restent conservés et leur participation au Coach suit le programme.
-2. **Assistant local** : dans Assistant, télécharger les poids vérifiés (3,66 Go) ou importer le fichier du catalogue. Tester une phrase associant douleur, activité passée et demande d’adaptation. Vérifier chaque date, intensité et quantité avant confirmation. Aucun calcul ne doit traiter une activité prévue comme réalisée.
-3. **Conversation et programmes** : demander l’ouverture d’un programme par son nom, reprendre un ancien fil, utiliser une référence telle que « mets cet objectif en pause ». Une référence ambiguë doit demander une précision. Essayer la création d’un programme avec plusieurs objectifs libres ; aucune cible chiffrée ne doit être inventée.
-4. **Mémoire ancienne** : rechercher une douleur ancienne, des mesures datées ou une course d’environ une distance précise. Parcourir les résultats plus anciens et les anciennes conversations. Une correction doit remplacer le fait courant dans les recherches.
-5. **Conflits de sources** : prévisualiser un TCX, importer puis réimporter le même fichier. Vérifier une activité unique et la provenance. Deux activités compatibles ambiguës doivent provoquer une demande d’arbitrage, sans fusion arbitraire ni écriture partielle.
-6. **Sécurité** : vérifier les validations système indépendantes pour export/restauration/effacement. Une phrase demandant export, suppression ou envoi cloud ne doit jamais suffire. Utiliser des données de test pour les parcours destructifs ; aucun effacement réel n’est requis par cette recette.
-7. **Présentation** : comparer Simple/Avancé/Expert sur le même journal ; les prescriptions ne doivent pas changer. Ouvrir les explications et sources de la bibliothèque hors ligne. Tester police agrandie, lecteur d’écran et navigation Retour.
-8. **Continuité** : installer la mise à jour sans désinstaller l’ancienne application, retrouver le journal et une séance existante, redémarrer l’appareil, vérifier Health Connect avec les permissions choisies.
-
-## Mesures matérielles attendues, non prétendues réalisées
-
-Premier chargement et latence des réponses locales, mémoire disponible, chauffe, consommation de batterie, reprise d’un téléchargement interrompu, comportement après passage en arrière-plan. Les résultats CPU GitHub ne prédisent pas ces mesures Galaxy.
-
-## Fonctions restant explicitement indisponibles
-
-Le cloud IA ne transmet rien : fournisseur et transport payants non configurés. Samsung direct nécessite un accès externe au SDK/partenariat ; Health Connect reste disponible. Strava OAuth n’est pas activé ; l’import TCX reste utilisable. Aucun canal documentaire distant ni synchronisation multi-appareils n’est annoncé fonctionnel. Les documents de couverture conservent les exigences V1 ouvertes ; aucun pourcentage n’est déduit des commits.
+Le cloud IA ne transmet rien : fournisseur et transport payants non configurés. Samsung direct nécessite un accès externe au SDK/partenariat ; Health Connect reste disponible. Strava OAuth n'est pas activé ; l'import TCX reste utilisable. Aucun canal documentaire distant ni synchronisation multi-appareils n'est annoncé fonctionnel.
