@@ -96,6 +96,10 @@ jobs:
           cp "$apk" build/beta/Programme-Sport-0.33.0-essai2.apk
           cp "$apk" build/beta/Programme-Sport-0.33.0.apk
           (cd build/beta && sha256sum Programme-Sport-0.33.0-mega-beta.apk Programme-Sport-0.33.0-essai2.apk Programme-Sport-0.33.0.apk > SHA256SUMS.txt)
+          echo '--- source-sha.txt ---'
+          cat build/beta/source-sha.txt
+          echo '--- SHA256SUMS.txt ---'
+          cat build/beta/SHA256SUMS.txt
 
       - name: Publier les artefacts vérifiés
         uses: actions/upload-artifact@v4
