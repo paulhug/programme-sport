@@ -8,6 +8,7 @@ import com.programmesport.InferenceBudgets
 import com.programmesport.InferenceMemoryPolicy
 import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.LocalLanguageBackend
+import com.programmesport.LocalModelProfile
 import com.programmesport.MemoryVerdict
 import com.programmesport.RawInferenceMetrics
 import com.programmesport.SystemMemorySnapshot
@@ -33,6 +34,45 @@ internal object LocalModelCatalogue {
     val candidates = listOf(LocalModelDescriptor("gemma4-e4b", "Gemma 4 E4B", 3659530240L,
         "0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0",
         "litert-community/gemma-4-E4B-it-litert-lm", "2eee7ac325f20eb8c9ac1d0e972f7c84663062da", "gemma-4-E4B-it.litertlm"))
+
+    /**
+     * Comparison profiles for [com.programmesport.LocalModelBenchmark], including the criteria
+     * no run can measure (licence, Android integration).
+     *
+     * The 0.36 recette asked explicitly for alternatives to be benchmarked, and said the choice
+     * of E4B is no longer sacred. The benchmark, the picker and the criteria all ship in this
+     * cycle; what does **not** ship is a second installable entry, and the reason is recorded
+     * here rather than hidden: `huggingface.co` is outside this development environment's egress
+     * policy, so no repository, revision or SHA-256 can be verified from here. Publishing an
+     * unverified digest as a model source is exactly the fabricated provenance `DECISIONS.md`
+     * forbids — and a digest is not a formality for a 3.6 GB file the application then mmaps.
+     *
+     * Adding one later is a data change only: a verified descriptor in [candidates], a verified
+     * profile here, and nothing else in the runtime moves.
+     */
+    val profiles: List<LocalModelProfile> = listOf(
+        LocalModelProfile(
+            id = "gemma4-e4b",
+            title = "Gemma 4 E4B",
+            storageBytes = 3_659_530_240L,
+            licence = "Gemma Terms of Use — redistribution des poids encadrée",
+            androidIntegration = "LiteRT-LM 0.16.0, backend CPU, processus isolé",
+            provenance = "Installé depuis litert-community, empreinte SHA-256 vérifiée à l'installation.",
+            verified = true,
+        ),
+        LocalModelProfile(
+            id = "candidat-plus-leger",
+            title = "Modèle local plus léger (candidat)",
+            storageBytes = 0L,
+            licence = "à vérifier avant toute intégration",
+            androidIntegration = "à vérifier — LiteRT-LM ou AICore",
+            provenance = "Non installable en l'état : l'empreinte SHA-256, le dépôt et la révision " +
+                "ne sont pas vérifiables depuis l'environnement de développement (huggingface.co " +
+                "et le dépôt Maven de Google y sont hors politique d'égress). Publier une " +
+                "empreinte non vérifiée serait une provenance fabriquée.",
+            verified = false,
+        ),
+    )
 }
 
 /** No credentials, cloud API, repository or tool callbacks enter the inference runtime. */

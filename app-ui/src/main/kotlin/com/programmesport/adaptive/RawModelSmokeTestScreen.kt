@@ -10,6 +10,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import com.programmesport.InferenceBudgets
 import com.programmesport.InferenceDiagnosis
+import com.programmesport.LocalModelBenchmark
+import com.programmesport.LocalModelBenchmarkRun
 import com.programmesport.RawInferenceMetrics
 import com.programmesport.RawInferencePrompts
 import com.programmesport.RawInferenceReport
@@ -38,6 +40,9 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
     var result by remember { mutableStateOf<RawInferenceMetrics?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
     var copied by remember { mutableStateOf(false) }
+    // Every run of this session accumulates, so stability is a count rather than an impression
+    // and speed is a median rather than the one attempt someone remembers.
+    val runs = remember { mutableStateListOf<LocalModelBenchmarkRun>() }
 
     val promptOptions = linkedMapOf(
         "greeting" to RawInferencePrompts.GREETING,
@@ -94,7 +99,9 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
                 copied = false
                 scope.launch {
                     try {
-                        result = vm.localAssistant.rawSmokeTest(prompt, budget = budget)
+                        val metrics = vm.localAssistant.rawSmokeTest(prompt, budget = budget)
+                        result = metrics
+                        runs += LocalModelBenchmarkRun(metrics.modelId, budget.id, prompt, metrics)
                     } catch (t: Throwable) {
                         failure = t.message ?: t.javaClass.simpleName
                     } finally {
@@ -128,6 +135,18 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
                     copied = true
                 }
                 if (copied) Empty("Résultat copié.")
+            }
+        }
+
+        if (runs.size > 1) {
+            Panel("Comparatif de cette session") {
+                val comparison = LocalModelBenchmark.format(
+                    LocalModelBenchmark.summarise(runs.toList()),
+                    LocalModelCatalogue.profiles,
+                )
+                SelectionContainer { Text(comparison, Modifier.testTag("raw-smoke-comparison")) }
+                Secondary("Copier le comparatif") { clipboard.setText(AnnotatedString(comparison)) }
+                TextButton({ runs.clear() }) { Text("Repartir de zéro") }
             }
         }
     }
