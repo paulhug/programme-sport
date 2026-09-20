@@ -400,7 +400,13 @@ private fun AssistantBubble(item: ChatItem.AssistantMessage, state: Snapshot, re
                 // the product. Settings > Diagnostics bêta can turn this into the secondary,
                 // foldable information it should become once the model choice has settled:
                 // moved into "Détail" below rather than removed, so it is still one tap away.
-                if (state.settings.assistantDiagnosticsVisible) EngineBadge(item.report)
+                // Deux niveaux, pas un seul : le badge n'apparaît que si le mode développeur
+                // est actif ET que le badge est demandé. Sans cette conjonction, une
+                // installation qui avait activé le badge en 0.36 continuerait de le montrer
+                // dans l'interface normale, ce que le mode développeur existe à empêcher.
+                val badgeVisible = state.settings.developerDiagnosticsEnabled &&
+                    state.settings.assistantDiagnosticsVisible
+                if (badgeVisible) EngineBadge(item.report)
 
                 val result = item.rich
                 if (result != null) {
@@ -432,7 +438,7 @@ private fun AssistantBubble(item: ChatItem.AssistantMessage, state: Snapshot, re
                 // Technical detail stays available, but below and folded: it is a receipt, not
                 // an answer. When the badge above is hidden (Diagnostics bêta désactivés), it
                 // moves in here instead of disappearing — always one tap away, never lost.
-                val badgeHidden = !state.settings.assistantDiagnosticsVisible
+                val badgeHidden = !badgeVisible
                 val hasDetails = item.receipt.isNotBlank() || item.report.detail.isNotBlank() || badgeHidden
                 if (hasDetails) {
                     TextButton({ showDetails = !showDetails }, contentPadding = PaddingValues(0.dp)) {
