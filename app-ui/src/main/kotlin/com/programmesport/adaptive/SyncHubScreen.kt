@@ -181,6 +181,59 @@ fun SyncHubScreen(
             }
         }
 
+        // Cycle 0.37, point 4. "Non configuré" était vrai et inutile : une source bloquée par
+        // un tiers et une source qui attend un geste de l'utilisateur ne sont pas la même
+        // situation, et les confondre fait passer une intégration bloquée pour une
+        // intégration inachevée. Le registre nomme le blocage exact et qui peut le lever.
+        Panel("Toutes les sources de données") {
+            Overline("Utilisables")
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.panelGap)) {
+                ConnectorRegistry.usable().forEach { connector ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(connector.title, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                connector.readiness.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(
+                            connector.capability,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (connector.blocker.isNotBlank()) Text(
+                            connector.blocker,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+            GroupDivider()
+            Overline("En attente d'un élément extérieur")
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.panelGap)) {
+                ConnectorRegistry.blockedExternally().forEach { connector ->
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(connector.title, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                connector.readiness.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(
+                            connector.blocker,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
         // Data Provenance Breakdown
         Panel("Traçabilité et intégrité des données") {
             val manualCount = state.activities.count { it.sources.any { s -> s.origin == Origin.MANUAL } } +

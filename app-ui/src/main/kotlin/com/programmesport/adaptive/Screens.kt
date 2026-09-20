@@ -430,11 +430,15 @@ fun ProfileScreen(
                     }
             }
         AppLockSettingsPanel()
+        // Une seule source de vérité sur l'état des connecteurs (ConnectorRegistry), lue ici
+        // comme dans le Centre de synchronisation : deux listes divergentes disaient déjà des
+        // choses différentes de la même intégration.
         Panel("Connexions") {
-            Connectors.status.forEach { c ->
-                Text(c.title, fontWeight = FontWeight.SemiBold)
-                Empty(c.message)
-                if (c.id == "health_connect")
+            ConnectorRegistry.all.forEach { connector ->
+                Text(connector.title, fontWeight = FontWeight.SemiBold)
+                Empty(connector.capability)
+                if (connector.blocker.isNotBlank()) Empty(connector.blocker)
+                if (connector.id == "health_connect")
                     Secondary("Configurer Health Connect") { healthOpen = true }
             }
         }
