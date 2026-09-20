@@ -57,9 +57,21 @@ Travail réalisé dans ce cycle, détaillé dans `DECISIONS.md` (2026-09-19) et 
 | Corrections de la revue systématique finale | Oui | Cloud IA (faux bouton retiré), Health Connect (échec silencieux corrigé), navigation fantôme (points 14–15) |
 | Absence de faux boutons/fonctions décoratives | Oui | Revue ciblée du 20 septembre : seul cas trouvé était le relais Cloud IA, corrigé (point 14) |
 
-**Build signé** :
+**Build signé — résultat vérifié** :
 
-{{BUILD_SIGNE_RESULTAT}}
+[Build signé n°19](https://github.com/paulhug/programme-sport/actions/runs/35497052785) réussi sur `claude/programme-sport-handoff-jjr9go`. **Source construite : commit `d19a5472ecaf70e402b5d49fdcc291f1cc43fcbe`** — vérifié à la fois par le `head_sha` du run GitHub Actions et par `git rev-parse HEAD` exécuté à l'intérieur du job lui-même (`source-sha.txt`), les deux concordent exactement. Ce commit est le HEAD exact de la branche au moment du build, incluant les 21 commits de ce cycle final (revue systématique, incrément de version, documentation complète).
+
+- **Empreinte SHA-256 de l'APK** (identique pour les trois noms de fichier produits) : `32b2983815f6f9275d1c76fc9fa3e3306fb8b497151d4c9e64985cb16bd7e263` — **distincte** de l'empreinte de la bêta 0.32.0/code42 déjà publiée (`7ee347a312dca426f419da025ee5cb7ac6b25c18269ec1fdef5f1c0e947b40d9`), conformément à l'exigence de ne pas livrer un APK renommé mais identique.
+- **Certificat de signature** : vérifié conforme à l'empreinte historique attendue `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` (même clé Preview que 0.32.0, aucun changement de clé).
+- **applicationId** : `com.programmesport.adaptive.preview` (vérifié dans le manifeste extrait de l'APK signé).
+- **versionCode/versionName** : `43`/`0.33.0` (vérifiés dans le manifeste extrait de l'APK signé, pas seulement dans le code source).
+- **Audit sécurité statique de l'APK** (`tools/audit_apk_security.py`) : 22/22 contrôles réussis, aucun échec.
+- **Contenu sensible** : contrôle explicite de l'archive APK pour l'absence de keystore/mot de passe/secret — passé.
+- **Fichiers produits** (contenu identique, 3 noms pour compatibilité avec la convention 0.32.0) : `Programme-Sport-0.33.0-mega-beta.apk`, `Programme-Sport-0.33.0-essai2.apk`, `Programme-Sport-0.33.0.apk`.
+- **Où récupérer l'APK** : artefact `programme-sport-0.33.0-beta` du [run 35497052785](https://github.com/paulhug/programme-sport/actions/runs/35497052785) (onglet Artifacts en bas de la page du run), téléchargement direct depuis un navigateur connecté au dépôt — l'environnement de développement sandboxé utilisé pour produire ce build n'a pas d'accès réseau sortant vers le stockage Azure Blob Storage de GitHub (politique d'égress de l'environnement), donc ce n'est pas moi qui peux le télécharger ni le publier en pièce jointe d'une Release GitHub depuis cette session ; c'est une limitation d'environnement de développement, pas un doute sur l'intégrité du build lui-même (empreinte, certificat et contenu déjà vérifiés ci-dessus par le pipeline CI, indépendamment de ce téléchargement).
+- **Installation par-dessus 0.32.0** : même `applicationId`, même certificat de signature, aucune migration Room destructive (voir ci-dessus) — l'installation par-dessus l'existant est attendue sans perte de données ; seule la vérification réelle sur l'appareil (scénario « Persistance » de `docs/RECETTE-MEGA-BETA.md`) reste à faire.
+
+Historique : les deux premiers essais de build ([run 18](https://github.com/paulhug/programme-sport/actions/runs/35496546959)) avaient réussi sur un commit légèrement antérieur (`063043b`, avant les derniers commits de documentation) ; le run 19 ci-dessus reconstruit sur le HEAD final exact et est celui qui fait foi.
 
 ## Méga-bêta 0.32.0 publiée — retour physique invalide la stabilité utilisateur
 
