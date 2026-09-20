@@ -7,9 +7,18 @@ on:
         description: Branche, tag ou commit à construire
         required: true
         default: cycle/mega-beta-90
+      publish_release:
+        description: >-
+          Publier automatiquement ce build comme prerelease GitHub (recette
+          utilisateur), une fois le build signé et les contrôles d'intégrité
+          réussis. Laisser sur false pour un build interne/checkpoint : celui-ci
+          continue à ne produire qu'un Artifact de run, jamais une Release.
+        required: true
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-preview:
@@ -114,6 +123,54 @@ jobs:
             build/beta/source-sha.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publier la prerelease GitHub (recette utilisateur)
+        if: ${{ inputs.publish_release == true }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk="$(find app-ui/build/outputs/apk/preview -name '*.apk' -type f -print -quit)"
+          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          badging="$($aapt dump badging "$apk" | head -n 1)"
+          version_name="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<<"$badging")"
+          version_code="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<<"$badging")"
+          test -n "$version_name" || { echo 'versionName introuvable dans le manifeste.' >&2; exit 1; }
+          source_sha="$(cat build/beta/source-sha.txt)"
+          tag="v${version_name}-beta"
+
+          {
+            echo "## Programme Sport ${version_name} (code ${version_code}) — bêta de recette utilisateur"
+            echo
+            echo "Publiée automatiquement après réussite du build signé et des contrôles d'intégrité (aucun second APK reconstruit pour cette Release : binaire identique à celui vérifié par ce même run)."
+            echo
+            echo "**Provenance**"
+            echo "- Commit source construit : \`${source_sha}\`"
+            echo "- Branche/réf demandée : \`${{ inputs.source_ref }}\`"
+            echo "- Run CI : ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- Certificat Preview vérifié : \`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f\`"
+            echo "- applicationId : \`com.programmesport.adaptive.preview\`"
+            echo "- versionCode/versionName vérifiés dans le manifeste de l'APK signé : \`${version_code}\`/\`${version_name}\`"
+            echo "- Empreintes SHA-256 exactes : voir SHA256SUMS.txt joint à cette Release"
+            echo "- Audit sécurité statique de l'APK : voir apk-security.json joint"
+            echo
+            echo "**Changelog**"
+            echo
+            awk '/^## /{if (found) exit; found=1} found' CHANGELOG.md
+          } > "$RUNNER_TEMP/release-notes.md"
+
+          assets=(build/beta/*.apk build/beta/SHA256SUMS.txt build/beta/apk-security.json build/beta/source-sha.txt)
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+          fi
+          gh release create "$tag" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Programme Sport ${version_name} (code ${version_code}) — bêta" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --target "$source_sha" \
+            --prerelease
 
       - name: Effacer la clé éphémère
         if: always()
