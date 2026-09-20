@@ -13,7 +13,7 @@ physique**, exactement comme à chaque clôture de cycle avant l'essai Galaxy su
 | Dernier commit | voir `git log -1` ; arbre propre et poussé au moment de la clôture |
 | Version | 0.35.0 / code 45 |
 | Bêta publiée | {{BUILD_SIGNE_RESULTAT_0_35}} |
-| Gate CI | {{GATE_CI_0_35}} |
+| Gate CI | [run 35518710698](https://github.com/paulhug/programme-sport/actions/runs/35518710698) — vert (14 min 30 s) |
 | Statut produit | **`release_go=false`** |
 
 `main` et `cycle/mega-beta-90` n'ont **toujours pas** reçu ce travail. GitHub reste la source de
@@ -173,7 +173,7 @@ les cas exacts du retour de recette (contradiction de confirmation persistée, s
 avec allure actuelle et cible, IA locale désactivée qui n'appelle jamais le modèle — vérifié par un
 faux moteur qui échoue si on l'appelle).
 
-**Gate CI** : {{GATE_CI_0_35}}
+**Gate CI** : [run 35518710698](https://github.com/paulhug/programme-sport/actions/runs/35518710698) sur `993c2d16e6bb9792b2fc6e6acc919d8311b6eeb1`, **vert** en 14 min 30 s (compilation, lint, l'ensemble de la suite de tests applicatifs y compris les huit tests ajoutés ce cycle, audit de l'historique, tests Python, audits OSV). Un run précédent sur un commit intermédiaire (`840e561`) a été annulé après plus de 50 minutes sans progression observable — anomalie d'exécution, pas un échec réel : le run relancé sur le même code a réussi en un temps normal.
 
 **Tests Robolectric ajoutés** (`RecetteGalaxyRegressionTest.kt`) : écran Paramètres atteignable
 depuis « Plus » avec bascule IA locale persistée ; suppression de programme conservant ses
