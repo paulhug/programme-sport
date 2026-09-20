@@ -377,12 +377,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
+            val overlayOpen = coachOpen || assistantOpen || testsOpen || programsOpen || goalProgramsOpen || syncHubOpen
             NavigationBar {
                 listOf("Aujourd’hui", "Progrès", "Exercices", "Carte", "Profil").forEachIndexed {
                     i,
                     title ->
                     NavigationBarItem(
-                        selected = tab == i && !coachOpen,
+                        selected = tab == i && !overlayOpen,
                         onClick = {
                             if (i == 3 && tab != 3) {
                                 routeOriginTab = tab.takeIf { it != 3 } ?: 0
@@ -983,7 +984,12 @@ fun Today(
                     if (!busy) scope.launch {
                         try {
                             vm.health.refresh()
-                        } catch (_: Exception) {}
+                            vm.message.value = "Synchronisation Health Connect terminée."
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            vm.message.value = "Synchronisation interrompue : vérifiez les autorisations."
+                        }
                     }
                 }
             }
