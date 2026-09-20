@@ -1,31 +1,36 @@
 # Limites, anomalies et essais ouverts
 
-Dernière version **publiée** : **0.34.0/code44** —
+Dernière version **produite** : **0.35.0/code45**, cycle en cours — voir `HANDOFF.md` pour la
+provenance exacte et l'empreinte du binaire dès qu'il est publié. Dernière version **publiée** :
 [Release v0.34.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.34.0-beta),
-lot de stabilisation répondant au retour de recette Galaxy qui invalide la 0.33.0. Source
-`16560b5`, SHA-256 `83da5f6a7adee9e101a2675c7004e379911c4f1a32e1ba974feab713b4801a22`.
-Provenance complète dans `HANDOFF.md`.
-Statut global : **`release_go=false`**. La 0.34.0 a été **partiellement recettée** sur Galaxy :
-plusieurs corrections sont confirmées sur appareil, d'autres points restent ouverts et de
-nouveaux sont apparus (tableau ci-dessous). Aucun point n'est déclaré résolu sur la seule foi du
-code.
+source `16560b5`, SHA-256 `83da5f6a7adee9e101a2675c7004e379911c4f1a32e1ba974feab713b4801a22`.
+Statut global : **`release_go=false`**. Le cycle 0.35 traite les points ouverts par le retour de
+recette Galaxy sur la 0.34.0 (tableau ci-dessous, colonne « État vérifié dans le code ») ; aucun
+n'est déclaré résolu sur la seule foi du code tant qu'il n'a pas été confirmé sur Galaxy physique.
 
-## Retour de recette physique de la 0.34.0 — points ouverts
+## Retour de recette physique de la 0.34.0 — traité dans le cycle 0.35, à reconfirmer sur Galaxy
 
-Constats après essai sur Galaxy de la 0.34.0. **Aucun n'est traité** : ils constituent l'entrée
-du prochain cycle. Analyse complète et état vérifié dans le code : `HANDOFF.md`, section
-« Retour de recette physique 0.34.0 ».
+Constats après essai sur Galaxy de la 0.34.0. Chaque point a une correction dans le code de ce
+cycle ; **aucun n'est confirmé sur appareil**. Analyse complète : `HANDOFF.md`, section
+« Retour de recette physique 0.34.0 » et « Cycle 0.35 ». Scénarios de recette :
+`docs/RECETTE-MEGA-BETA.md`.
 
-| # | Constat | État vérifié dans le code |
+| # | Constat | Traité dans le cycle 0.35 |
 | --- | --- | --- |
-| A | Gemma : « moteur interrompu » puis « délai dépassé » | Le diagnostic 0.34.0 fonctionne et le garde mémoire ne bloque plus — le moteur est tenté. Mais le processus `:inference` meurt (`ENGINE_PROCESS_LOST`) ou dépasse 28 s (`TIMEOUT`). L'application ne se ferme pas : la containment tient. **Cause de la mort du processus non établie.** |
-| B | 23 km en 1 h 45 → 4:34/km compris | **Confirmé sur appareil.** Le chaînon conversation → objectif canonique → allure chiffrée fonctionne, y compris sans Gemma. |
-| C | Question de suivi (6:00/km → objectif) non comprise | Lacune structurelle : `AssistantIntake.parse` est sans état. Le contexte conversationnel n'existe que dans le chemin modèle, qui n'aboutit pas (point A). **A et C sont liés.** |
-| D | Pas de véritable espace Paramètres | Les réglages existent, à trois niveaux : Plus → Profil → Préférences. **Régression introduite par la refonte de navigation de la 0.34.0** (Profil était un onglet). |
-| E | Gestion incomplète objectifs/programmes | Les six statuts d'objectif et les quatre d'un programme existent, mais seulement dans les formulaires d'édition ; la suppression d'objectif est un bouton séparé ; **la suppression de programme n'existe pas**. |
-| F | Réinitialiser les données de test | `vm.reset()` existe (Plus → Profil → Effacer le journal local), protégée par authentification. Enfouie, et présentée comme un effacement définitif plutôt qu'une remise à zéro d'essai. **Ne pas affaiblir la protection.** |
-| G | Apparence : Système / Clair / Sombre | Le sélecteur existe avec ces trois valeurs, mais la première est libellée « Suivre l'appareil » et l'ensemble est au fond du chemin du point D. Le mécanisme (thème nuit, barres système) est en place. |
-| H | Chantier UX/UI global demandé | Interface plus simple et « premium », sans perdre la richesse fonctionnelle. **Non commencé** ; cadrage dans `HANDOFF.md`, section « Passation ». |
+| A | Gemma : « moteur interrompu » puis « délai dépassé » | **Cause de la mort du processus toujours non établie** — aucun accès à un appareil réel pour l'instrumenter. Traité autrement : `Settings.localAssistantEnabled` fait de l'IA locale un choix explicite plutôt qu'un mode qui échoue silencieusement ; désactivée, aucune tentative de démarrage n'a lieu et le moteur déterministe répond seul (point C ci-dessous comblant l'essentiel de la valeur conversationnelle perdue). |
+| B | 23 km en 1 h 45 → 4:34/km compris | Déjà confirmé sur appareil en 0.34.0 ; aucune régression attendue (non retouché ce cycle). |
+| C | Question de suivi (6:00/km → objectif) non comprise | **Corrigé dans le code, testé, non confirmé sur appareil.** `FollowUpQueries` résout « cet objectif » depuis l'état réel (l'objectif de course actif le plus récemment modifié), répond par un calcul d'allure sans dépendre du modèle. |
+| D | Pas de véritable espace Paramètres | **Corrigé.** `SettingsScreen`, atteignable depuis « Plus » en un tap, six sections extensibles (Apparence, Assistant et IA, Intégrations, Gestion des données, Diagnostics bêta, Informations). L'ancien chemin reste accessible, rien n'est supprimé. |
+| E | Gestion incomplète objectifs/programmes | **Corrigé.** Suppression de programme ajoutée (même mécanisme que la suppression d'objectif déjà en place) ; objectifs enfants conservés et rendus indépendants. Modification/pause/archive existaient déjà. |
+| F | Réinitialiser les données de test | **Reconnu, non changé.** `vm.reset()` reste la seule remise à zéro complète, désormais atteignable depuis Paramètres → Gestion des données. La suppression individuelle d'un objectif ou d'un programme de test (point E) couvre le cas d'usage principal sans affaiblir la protection de l'effacement complet. |
+| G | Apparence : Système / Clair / Sombre | **Corrigé.** Libellé « Suivre l'appareil » renommé « Système » (dans le nouveau réglage direct de Paramètres et dans les Préférences avancées) ; réglage désormais accessible en un tap. |
+| H | Chantier UX/UI global demandé | **Partiellement traité, honnêtement limité.** Échelle d'espacement plus généreuse appliquée aux primitives partagées (`Panel`/`Page`, donc la quasi-totalité des écrans) ; diagnostic moteur rendu secondaire/activable ; Paramètres allégé de son propre texte explicatif. Une refonte visuelle plus profonde (typographie, densité par écran) n'a pas été tentée : cet environnement de développement n'a aucun moyen de rendre ou photographier l'application pour vérifier un résultat visuel avant de le livrer. |
+
+**Audit complémentaire du cycle 0.35, hors des huit points ci-dessus** : les signalements de
+douleur n'avaient aucune suppression (seulement une modification) — corrigé sur le même modèle que
+E. Les mesures/observations (poids, etc.) restent créables mais toujours ni modifiables ni
+supprimables après coup : identifié, non traité dans ce cycle (portée déjà large), signalé comme
+point de reprise dans `HANDOFF.md`.
 
 ---
 

@@ -1,48 +1,114 @@
-# Recette de la bêta 0.34.0/code44 — vérifier les dix points du retour Galaxy
+# Recette de la bêta 0.35.0/code45 — retour de recette Galaxy sur la 0.34.0
 
-Bêta à recetter : **0.34.0/code44**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la
-recette 0.33.0, conservée en historique plus bas. Causes racines de chaque point :
-`docs/DIAGNOSTIC-RECETTE-0.33.md`. État point par point : `KNOWN_ISSUES.md`.
+Bêta à recetter : **0.35.0/code45**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la
+recette 0.34.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`.
+Analyse complète : `HANDOFF.md`.
 
-Chaque scénario reprend **exactement** un ou plusieurs constats du retour du 20 septembre. Le but
-est de dire, pour chacun, « corrigé » ou « toujours là », pas de cocher des cases.
+Chaque scénario reprend un ou plusieurs constats du retour de recette sur la 0.34.0. Le but est de
+dire, pour chacun, « corrigé » ou « toujours là », pas de cocher des cases. **Aucun de ces
+scénarios n'a encore été exécuté sur Galaxy** : tout est corrigé dans le code et vérifié par le
+gate CI/le banc local, rien n'est confirmé sur appareil.
 
-> ## Résultats de la recette 0.34.0 déjà obtenus
->
-> Cette recette a été **partiellement exécutée** sur Galaxy. Résultats connus à ce jour :
->
-> - **Scénario 1 (Assistant / moteur)** — *toujours là, mais diagnostiqué*. Le badge affiche
->   « moteur interrompu » puis « délai dépassé » : le modèle est désormais **tenté** (le garde
->   mémoire ne bloque plus) mais n'aboutit pas, et l'application ne se ferme pas. C'est un progrès
->   de diagnostic, pas une correction du moteur.
-> - **Scénario 3 (objectif de course)** — *corrigé, confirmé sur appareil*. « 23 km en 1 h 45 »
->   donne bien l'allure **4:34/km**.
-> - **Suivi conversationnel** — *non couvert par cette recette, et défaillant* : la question de
->   suivi sur le passage de 6:00/km à l'allure cible n'est pas comprise. À ajouter comme scénario
->   à part entière au prochain cycle.
-> - **Scénario 4 (navigation et apparence)** — *partiellement régressé* : les réglages, dont
->   Apparence, se retrouvent à trois niveaux (Plus → Profil → Préférences) après la refonte de la
->   barre. Un véritable espace Paramètres est demandé.
-> - **Scénarios 2 (clavier) et 5 (persistance)** — non rapportés ; restent à exécuter.
->
-> Détail et état vérifié dans le code : `HANDOFF.md`, section « Retour de recette physique
-> 0.34.0 », et `KNOWN_ISSUES.md`.
+## Scénario 1 — Assistant : le moteur choisi, et un vrai suivi conversationnel
 
-## Scénario 1 — Gemma est-il réellement utilisé ? (points 1 et 1b)
+1. Ouvrir Paramètres → Assistant et IA. Vérifier que la bascule « IA locale » est présente et que
+   son état (activée/désactivée) est clairement expliqué.
+2. IA locale activée, modèle installé : envoyer « bonjour », puis « comment structurer ma
+   semaine ? ». Sous chaque réponse, lire le badge (« Gemma local · N s » ou « Repli déterministe
+   · raison »). Si repli, la raison doit être exacte et vérifiable.
+3. **Désactiver l'IA locale**, redémarrer la conversation, reposer la même question : le badge doit
+   afficher « Repli déterministe » avec, dans le détail, la raison « IA locale désactivée ». Aucun
+   délai d'attente anormal ne doit survenir : aucune tentative de démarrage n'a lieu.
+4. Dans l'Assistant, envoyer **« Bonjour, je veux un programme d'entraînement pour courir 23 km en
+   1 h 45. »** Vérifier l'allure **4:34/km** dans la réponse, puis confirmer.
+5. **Enchaîner immédiatement** : « Si actuellement je suis à 6 min/km, combien de temps me
+   faudrait-il pour atteindre cet objectif ? » La réponse doit citer l'allure actuelle (6:00/km), le
+   temps que prendrait la distance à cette allure, et l'allure cible (4:34/km) — sans passer par
+   Gemma si l'IA locale est désactivée.
 
-1. Vérifier dans Assistant → menu ⋮ → « Outils et modèle » que le modèle est installé.
-2. Envoyer « bonjour », puis une question de fond (ex. « comment structurer ma semaine ? »).
-3. **Sous chaque réponse, lire le badge.** Il indique désormais le moteur réellement utilisé :
-   - « **Gemma local · N s** » → le modèle a répondu. C'est le résultat attendu.
-   - « **Repli déterministe · <raison>** » → le modèle n'a pas été utilisé, et la raison est
-     nommée (mémoire insuffisante, surchauffe, modèle absent, modèle altéré, moteur non démarré,
-     moteur interrompu, délai dépassé, réponse refusée). **Relever cette raison mot pour mot.**
-   - « Réponse directe » sur un simple bonjour est normal : la salutation ne sollicite pas le modèle.
-4. Enchaîner 5 à 10 échanges. Surveiller chauffe, latence et surtout toute fermeture de l'application.
+**Ce que ça tranche** : le point A (moteur) et le point C (suivi) du retour précédent. Un badge
+« IA locale désactivée » qui répond quand même correctement à la question de suivi confirme que le
+moteur déterministe porte désormais une vraie valeur conversationnelle, pas seulement un repli.
 
-**Ce que ça tranche** : le point 1 n'est réglé que si une conversation réelle de plusieurs échanges
-affiche « Gemma local ». Si le badge affiche un repli, sa raison dit exactement quoi corriger —
-c'est précisément ce qui manquait en 0.33.
+## Scénario 2 — Pas de contradiction après confirmation
+
+1. Reprendre la demande d'objectif du scénario 1 (ou une nouvelle). Avant de confirmer, lire la
+   réponse principale : elle doit dire que rien n'est enregistré tant que la confirmation n'a pas
+   eu lieu.
+2. Confirmer (« Tout enregistrer »).
+3. **Relire immédiatement la même bulle** : la phrase principale doit maintenant dire que c'est
+   enregistré — plus jamais « rien n'est enregistré ». Ouvrir « Détail » : le texte y confirme
+   « Déclarations confirmées et enregistrées ». Les deux doivent concorder.
+4. Fermer la conversation, la rouvrir : la réponse relue doit toujours dire que c'est enregistré,
+   jamais revenir à « rien n'est enregistré ».
+
+## Scénario 3 — Paramètres, un véritable espace
+
+1. Depuis n'importe quel écran, ouvrir « Plus » : une tuile **Paramètres** doit apparaître en tête
+   de liste, distincte de « Profil ».
+2. Ouvrir Paramètres. Vérifier les six sections : Apparence, Assistant et IA, Intégrations et
+   synchronisation, Gestion des données, Diagnostics bêta, Informations.
+3. Apparence : choisir Système, Clair puis Sombre directement depuis cette page (pas besoin
+   d'ouvrir un sous-écran). Chaque choix s'applique immédiatement et contredit le thème du
+   téléphone pour Clair/Sombre. Fermer et relancer l'application : le choix est conservé.
+4. Diagnostics bêta : désactiver la bascule « Badge moteur ». Retourner dans l'Assistant : le badge
+   ne doit plus apparaître sous les réponses, mais rester consultable dans « Détail ».
+
+## Scénario 4 — Gestion des objectifs et programmes de test
+
+1. Créer un objectif et un programme manifestement de test.
+2. Depuis Paramètres → Gestion des données → Gérer les programmes d'objectifs, ouvrir le programme
+   de test et le supprimer. Une confirmation doit apparaître avant la suppression.
+3. Vérifier que l'objectif qui appartenait à ce programme existe toujours, de façon indépendante
+   (pas supprimé avec le programme).
+4. Depuis Paramètres → Gérer les objectifs (Coach), supprimer l'objectif de test lui-même, avec
+   confirmation.
+5. Sur l'écran Profil, ouvrir un signalement de douleur de test et le supprimer via le nouveau
+   bouton « Supprimer ce signalement ».
+6. Si besoin d'une remise à zéro complète : Paramètres → Gestion des données → « Réinitialiser
+   toutes les données locales », avec authentification et confirmation.
+
+## Scénario 5 — Impression d'ensemble
+
+1. Parcourir Aujourd'hui, Objectifs, Assistant, Progrès, Plus, puis Paramètres : la densité, les
+   marges et les coins des cartes doivent paraître un peu plus aérés qu'en 0.34.0 (échelle
+   d'espacement révisée), sans qu'aucune fonctionnalité n'ait disparu.
+2. Paramètres en particulier : chaque section doit se lire d'un coup d'œil, sans paragraphe
+   explicatif redondant avec le libellé du bouton qui suit.
+3. Noter toute impression de complexité technique restante (c'est attendu, et reste le sujet d'un
+   futur chantier visuel plus profond, non tenté ce cycle faute de moyen de vérifier un rendu réel
+   depuis cet environnement de développement).
+
+## Ce qui reste explicitement hors de cette recette
+
+- **Relais Cloud IA** : toujours indisponible (aucun transport ni fournisseur configuré).
+- **Samsung Health direct / Strava OAuth** : non configurés ; Health Connect et les imports
+  GPX/FIT/TCX restent les voies réelles.
+- **Modifier ou supprimer une mesure/observation déjà enregistrée** : identifié pendant l'audit de
+  ce cycle, non traité — reste créable uniquement, reporté au prochain cycle.
+- **Clavier et persistance après redémarrage** (scénarios 2 et 5 de la recette 0.34.0,
+  ci-dessous) : non retouchés ce cycle, supposés stables, mais pas revérifiés — à rejouer par
+  prudence lors de la recette Galaxy.
+
+---
+
+# Historique — recette de la méga-bêta 0.34.0/code44
+
+> Retouchée dans le cycle 0.35 : scénarios 2 (clavier) et 5 (persistance) toujours valables tels
+> quels et à rejouer ; les autres sont remplacés par les scénarios ci-dessus.
+
+## Résultats de la recette 0.34.0 obtenus sur Galaxy
+
+- **Scénario 1 (Assistant / moteur)** — *toujours là, mais diagnostiqué*. Le badge affiche
+  « moteur interrompu » puis « délai dépassé » : le modèle est désormais **tenté** (le garde
+  mémoire ne bloque plus) mais n'aboutit pas, et l'application ne se ferme pas.
+- **Scénario 3 (objectif de course)** — *corrigé, confirmé sur appareil*. « 23 km en 1 h 45 »
+  donne bien l'allure **4:34/km**.
+- **Suivi conversationnel** — *défaillant, traité dans le cycle 0.35* (voir scénario 1 ci-dessus).
+- **Scénario 4 (navigation et apparence)** — *partiellement régressé, traité dans le cycle 0.35*
+  (voir scénario 3 ci-dessus) : les réglages se retrouvaient à trois niveaux.
+- **Scénarios 2 (clavier) et 5 (persistance)** — non rapportés ; restent à exécuter, portés dans la
+  recette 0.35 ci-dessus.
 
 ## Scénario 2 — Le clavier (point 2)
 
@@ -54,50 +120,14 @@ c'est précisément ce qui manquait en 0.33.
 4. Fermer puis rouvrir le clavier, faire pivoter l'écran.
 5. Refaire avec l'autre clavier (Samsung et Gboard).
 
-## Scénario 3 — Objectif de course et plan, de bout en bout (points 5, 6, 7, 8)
-
-1. Dans l'Assistant, envoyer **« Bonjour, je veux un programme d'entraînement pour courir 23 km en 1 h 45. »**
-2. La réponse doit dire en français ce qui a été compris, **allure 4:34/km comprise** — pas
-   « 0 modification(s) proposée(s) », pas « Course prévue ».
-3. Ouvrir la revue. Elle doit tenir dans une fenêtre **à la taille de son contenu**, et afficher
-   champ par champ : type, distance 23 km, temps cible 1 h 45, allure 4:34/km, plan demandé.
-4. Si « Tout enregistrer » est grisé, la raison doit être écrite **juste à côté du bouton**.
-5. Confirmer. L'application doit ouvrir directement la **feuille de route** de cet objectif.
-6. Sur cette feuille de route, vérifier : objectif, distance, chrono, allure, phases, prochaines
-   séances probables, détail des séances, progression, adaptations, et les « pourquoi ».
-7. Signaler ensuite une contrainte (douleur, ou « sans matériel » depuis Aujourd'hui) et vérifier
-   que la proposition du jour change réellement.
-
-## Scénario 4 — Navigation et apparence (points 3, 9, 10)
-
-1. Parcourir les **cinq** destinations de la barre inférieure : Aujourd'hui, Objectifs, Assistant,
-   Progrès, Plus. Aucun libellé ne doit être tronqué ni écrit verticalement.
-2. Ouvrir « Plus » : Exercices, Carte corporelle, Profil, Synchronisation, Tests guidés,
-   Programmes, Programmes d'objectifs, Parcours doivent tous s'y trouver et s'ouvrir.
-3. Dans l'Assistant, vérifier la barre du haut : retour, titre, « Nouveau », menu ⋮. Le menu
-   contient « Fils de discussion » et « Outils et modèle ». **Plus aucun texte vertical.**
-4. Profil → Préférences → **Apparence** : essayer successivement Système, Clair, Sombre.
-   Chaque choix doit s'appliquer immédiatement **et contredire le thème du téléphone** quand on
-   choisit Clair ou Sombre — y compris le fond d'écran de l'application et la barre d'état.
-   Fermer et relancer l'application : le choix doit être conservé.
-5. Impression d'ensemble : densité, hiérarchie, cartes vides, placement des actions.
-
 ## Scénario 5 — Persistance après redémarrage
 
 1. Quelques échanges Assistant, un objectif modifié, une activité ajoutée.
 2. Tuer l'application depuis les applications récentes, la relancer.
 3. Conversations, objectifs, programmes et données ajoutées : tous présents, sans perte ni doublon.
 4. Les réponses relues dans un fil rouvert doivent rester des **réponses**, pas des reçus techniques.
-5. L'installation par-dessus la 0.33.0 se fait sans désinstallation ni écran de première installation.
-
-## Ce qui reste explicitement hors de cette recette
-
-- **Relais Cloud IA** : toujours indisponible (aucun transport ni fournisseur configuré). L'app doit
-  le dire clairement, sans bouton trompeur.
-- **Samsung Health direct / Strava OAuth** : non configurés ; Health Connect et les imports
-  GPX/FIT/TCX restent les voies réelles.
-- **Mesures matérielles chiffrées** (latence exacte, autonomie, chauffe en degrés) : observées
-  qualitativement pendant le scénario 1, sans chiffre attendu de ce cycle.
+5. L'installation par-dessus la version précédente se fait sans désinstallation ni écran de
+   première installation.
 
 ---
 
