@@ -7,8 +7,8 @@ Provenance complète dans `HANDOFF.md`. La 0.34.0/code44 (`v0.34.0-beta`) reste 
 version précédente publiée. Le cycle 0.36 (0.36.0/code46) est en cours de clôture dans `HANDOFF.md`
 au moment où ce fichier est écrit — sa propre bêta n'est pas encore publiée ici tant que le gate
 CI et le build signé ne sont pas confirmés indépendamment.
-Statut global : **`release_go=false`**. Le cycle 0.35 traite les points ouverts par le retour de
-recette Galaxy sur la 0.34.0 (tableau ci-dessous, colonne « État vérifié dans le code ») ; aucun
+Statut global : **`release_go=false`**. Le cycle 0.36 traite les points ouverts par le retour de
+recette Galaxy sur la 0.35 (tableau ci-dessous, colonne « Traité dans le cycle 0.36 ») ; aucun
 n'est déclaré résolu sur la seule foi du code tant qu'il n'a pas été confirmé sur Galaxy physique.
 
 ## Retour de recette physique de la 0.35 — traité dans le cycle 0.36, à reconfirmer sur Galaxy
