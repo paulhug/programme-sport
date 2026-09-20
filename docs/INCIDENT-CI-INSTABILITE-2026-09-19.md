@@ -260,9 +260,22 @@ pas. Trois classes sont désormais détectées en une seconde sans SDK Android
 réel de l'historique qu'elle vise. Cela ne remplace pas le compilateur et ne lève aucune des
 règles ci-dessus ; cela retire seulement deux tours de CI au coût d'un import oublié.
 
-### Une anomalie d'exécution, pas un échec
+### Deux runs annulés à tort — erreur de mesure du temps, pas anomalie d'exécution
 
-Le run [35542205532](https://github.com/paulhug/programme-sport/actions/runs/35542205532) est
-resté plus de vingt-cinq minutes sans progression observable, sur un commit déjà dépassé. Annulé
-puis relancé, même motif qu'au cycle 0.35 (run intermédiaire annulé après plus de cinquante
-minutes). Ce n'est pas un échec de code, et aucune modification n'a été faite en réponse.
+Les runs [35542205532](https://github.com/paulhug/programme-sport/actions/runs/35542205532) et
+[35542550673](https://github.com/paulhug/programme-sport/actions/runs/35542550673) ont été
+annulés au motif qu'ils semblaient bloqués dans l'étape « Tests, assemblage et Lint ». **C'était
+faux.** Les deux tournaient depuis moins de dix minutes, soit un temps normal pour une suite
+Robolectric complète (le gate vert de la 0.36 a pris 14 min 52 s au total).
+
+L'erreur venait de la mesure du temps écoulé, pas de la CI : les attentes avaient été lancées en
+arrière-plan et rendaient la main immédiatement, si bien que plusieurs interrogations successives
+de l'API ont été prises pour plusieurs minutes d'attente chacune. Rien dans les deux runs ne
+ressemblait à l'anomalie du cycle 0.35 (un run réellement resté plus de cinquante minutes sans
+progression).
+
+Consigné ici parce que la conclusion inverse aurait été coûteuse : croire à une anomalie
+d'exécution récurrente aurait conduit à chercher une cause inexistante dans le code du cycle, et
+à continuer d'annuler des runs sains. **Règle pratique retenue : avant de conclure qu'un run est
+bloqué, comparer son `started_at` à l'horloge réelle, et lui accorder au moins vingt minutes dans
+l'étape de tests.**

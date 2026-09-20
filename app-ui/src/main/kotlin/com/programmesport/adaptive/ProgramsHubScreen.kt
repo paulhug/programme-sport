@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.programmesport.ProgramEntry
@@ -30,13 +32,18 @@ fun ProgramsHubScreen(
     dismiss: () -> Unit,
     navigate: (ProgramEntry) -> Unit,
 ) {
-    val entries = TrainingPrograms.overview(
-        goals = state.goals,
-        programs = state.goalPrograms,
-        now = System.currentTimeMillis(),
-        activitiesRecorded = state.activities.size,
-    )
-    val byFamily = TrainingPrograms.byFamily(entries)
+    // « Maintenant » est capturé une fois pour l'écran : le relire à chaque recomposition
+    // ferait varier les échéances affichées sans qu'aucune donnée n'ait changé.
+    val now = rememberSaveable { System.currentTimeMillis() }
+    val entries = remember(state.goals, state.goalPrograms, state.activities.size, now) {
+        TrainingPrograms.overview(
+            goals = state.goals,
+            programs = state.goalPrograms,
+            now = now,
+            activitiesRecorded = state.activities.size,
+        )
+    }
+    val byFamily = remember(entries) { TrainingPrograms.byFamily(entries) }
 
     Page("Programmes", "Trois façons de vous entraîner, selon ce que vous cherchez.") {
         Secondary("Retour", dismiss)
