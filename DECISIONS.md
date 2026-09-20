@@ -2,6 +2,51 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-09-20 — cycle 0.37
+
+- **Un appel natif bloquant ne vit pas sur un dispatcher de coroutines.** `sendMessage` est un
+  appel JNI que l'annulation coopérative ne peut pas interrompre : placé sous
+  `withTimeoutOrNull` sur `Dispatchers.Default`, il rendait le délai inopérant, laissait le
+  mutex pris et immobilisait un thread du pool. Le travail natif s'exécute désormais sur un
+  exécuteur dédié, le budget s'applique à l'attente du résultat, et un dépassement **abandonne**
+  le thread au lieu de l'attendre. Un processus isolé est fait pour être jetable ; c'est ce qui
+  rend cet abandon acceptable.
+- **Ne jamais fermer un moteur dont un appel natif est encore en vol.** Après abandon, la
+  référence est lâchée et le processus recyclé ; appeler `close()` depuis un autre thread serait
+  un plante natif.
+- **Un verdict de diagnostic est calculé, jamais rédigé.** `InferenceDiagnosis.classify` est une
+  fonction pure testée avec des chiffres réalistes : la règle qui décide « arrêter d'investir
+  dans ce modèle » doit être reproductible, non rediscutée à partir d'une capture d'écran.
+- **Un motif rendu par Android prime sur toute inférence de notre part.** L'autopsie de processus
+  (`getHistoricalProcessExitReasons`) est la première source consultée ; nos propres déductions
+  ne servent qu'à défaut.
+- **Une mesure manquante ne doit jamais empêcher un rapport d'aboutir.** Chaque sonde rend une
+  valeur neutre plutôt que de lever.
+- **Toujours pas de second modèle au catalogue**, pour la raison inchangée depuis le cycle 0.35 :
+  `huggingface.co` et le dépôt Maven de Google sont hors politique d'égress, donc aucune
+  empreinte n'y est vérifiable. Le candidat est décrit comme non installable, avec son blocage
+  exact — jamais avec une empreinte inventée.
+- **Un conflit de synchronisation n'est jamais résolu automatiquement.** `SyncCore` sépare
+  détection et arbitrage ; les deux versions sont conservées et l'arbitrage doit retenir l'une
+  des deux. Un élément abandonné après reprises reste listé : le retirer perdrait silencieusement
+  un fait que la source a bien proposé.
+- **Un connecteur indisponible nomme son blocage et qui peut le lever.** « Non configuré » était
+  vrai et inutile : une intégration bloquée par un tiers et une intégration qui attend un geste
+  de l'utilisateur ne sont pas la même situation.
+- **Le système de design est une décision unique, pas une suite de retouches.** Le thème ne
+  portait qu'une palette ; typographie, formes et densité vivent désormais dans
+  `DesignSystem.kt`. Corollaire assumé : aucune de ces décisions n'a pu être jugée à l'œil depuis
+  cet environnement, et chacune a donc été choisie pour être vérifiable dans le code.
+- **Une taxonomie se décide en engine-core, pas écran par écran.** C'est en la laissant à
+  l'interface que deux destinations ont fini par se ressembler tout en faisant des choses
+  différentes.
+- **Un contrôle d'intégrité ne compare pas à une constante qu'il faut maintenir.** Les versions
+  attendues sont lues dans `app-ui/build.gradle.kts` : une valeur recopiée passe en silence quand
+  on oublie de la changer.
+- **Un détecteur statique se valide contre un défaut réel de l'historique**, pas seulement sur
+  des cas construits. Les trois contrôles ajoutés ce cycle l'ont été ; l'un d'eux a d'ailleurs
+  laissé passer, dans sa première version, exactement le défaut qu'il visait.
+
 ## 2026-09-18 — historique Git et sauvegarde permanente
 
 - GitHub doit être la source de vérité technique après synchronisation vérifiée. Le dépôt est privé. Les données de santé et les secrets restent hors dépôt.

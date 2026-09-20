@@ -2,112 +2,173 @@
 
 ## PASSATION — à lire en premier
 
-**État au 20 septembre 2026.** Le cycle 0.36 (retour de recette Galaxy sur la 0.35 : smoke test
-d'inférence brute pour mesurer Gemma directement, badge de diagnostic masqué par défaut, feuille
-« Plus » hiérarchisée, densité des actions objectif réduite) est **clos**. La bêta est produite ;
-**pas encore recettée sur appareil physique**, exactement comme à chaque clôture de cycle avant
-l'essai Galaxy suivant.
+**État au 20 septembre 2026.** Le cycle **0.37** — cycle de refonte demandé explicitement par le
+retour de recette Galaxy sur la 0.36 — est en cours de clôture.
 
 | | |
 | --- | --- |
 | Branche de travail | `claude/programme-sport-handoff-jjr9go` — **source de vérité** |
-| Dernier commit | voir `git log -1` ; arbre propre et poussé au moment de la clôture |
-| Version | 0.36.0 / code 46 |
-| Bêta publiée | [v0.36.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.36.0-beta), source `ad93875b1e42a9127d0397128a7725ce8cedbcbb`, SHA-256 `34acbd016aa23ab9e141b4d606e82914065483da5a3beb90d3c266aa7010a4d0` |
-| Gate CI | [run 35527083579](https://github.com/paulhug/programme-sport/actions/runs/35527083579) — vert (14 min 52 s) |
+| Version | 0.37.0 / code 47 |
 | Statut produit | **`release_go=false`** |
+| Diagnostic du runtime IA | `docs/DIAGNOSTIC-RUNTIME-IA-0.37.md` |
+| Recette | `docs/RECETTE-MEGA-BETA.md` — **le scénario 1 tranche une question ouverte depuis la 0.33** |
 
-`main` et `cycle/mega-beta-90` n'ont **toujours pas** reçu ce travail. GitHub reste la source de
-vérité. Une fusion vers `main` reste à décider ; elle n'a pas été faite dans ce cycle.
+`main` et `cycle/mega-beta-90` n'ont toujours pas reçu ce travail. GitHub reste la source de
+vérité.
 
 ### Ce qu'il faut savoir avant de toucher au code
 
-Cinq choses, apprises à leurs dépens par les cycles précédents.
-
 **1. Un banc de vérification local existe — servez-vous-en.** `tools/local-jvm-harness/` compile
 et teste `domain-model`, `content` et `engine-core` hors Gradle en ~12 s (Maven Central est
-accessible depuis l'environnement de développement, alors que `dl.google.com` et
-`downloads.gradle.org` sont bloqués — donc pas de build Android local). **437 tests verts** à la
-clôture de ce cycle (433 à la clôture de la 0.35, +4 : estimation de jetons et formatage du
-rapport du smoke test).
+accessible ; `dl.google.com`, `maven.google.com` et `huggingface.co` sont bloqués — donc pas de
+build Android local, pas de téléchargement de modèle, et **pas de vérification de l'API de
+LiteRT-LM depuis ici**).
 
 ```sh
 ./tools/local-jvm-harness/fetch.sh   # une fois
 ./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh
+python3 tools/check_compose_imports.py && python3 tools/check_sealed_when.py
+python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
-Sa limite est absolue et ne doit jamais être présentée autrement : **`app-ui` n'est pas couvert**
-(Compose/Robolectric exigent le SDK Android). Ne jamais ajouter une bibliothèque à son classpath
-« pour que ça compile » : une version antérieure y avait mis kotlinx-coroutines et a laissé
-passer une référence non déclarée que le build signé a rejetée.
+Sa limite reste absolue : **`app-ui` n'est pas compilé**. Ne jamais élargir son classpath « pour
+que ça compile » : une version antérieure y avait mis kotlinx-coroutines et a laissé passer une
+référence non déclarée que le build signé a rejetée.
 
-**2. Un gate CI vert ne prouvait pas que le code du commit compile.** Le cache de build Gradle
-servait des sorties de tâches périmées : un run a échoué en citant une ligne et un délai qui
-n'existaient plus dans le commit testé, et deux gates verts ont accepté du code qui ne compilait
-pas. `--no-build-cache` est désormais appliqué aux deux workflows. Lire
-`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md` **avant** d'interpréter un résultat CI, et ne pas
-reconduire la conclusion « le motif est indépendant du code » sans vérifier ce qui a réellement
-été exécuté.
+**2. Trois contrôles statiques compensent en partie cette limite — c'est nouveau en 0.37.** La
+règle permanente n°5 constatait, sans l'expliquer, qu'un import manquant traversait un gate vert
+et n'était vu que par le build signé. Le phénomène n'avait rien de mystérieux : `app-ui` n'étant
+pas compilé localement, **toute** erreur triviale de cette couche attendait la CI. Trois classes
+sont désormais détectées en une seconde, et **chaque détecteur a été validé contre le défaut réel
+de l'historique**, pas seulement sur des cas construits :
 
-**3. Diagnostiquer avant de modifier.** La méthode qui a fonctionné en 0.34.0 est consignée dans
-`docs/DIAGNOSTIC-RECETTE-0.33.md` : ramener une liste de symptômes à un petit nombre de défauts
-structurels avec cause racine vérifiée dans le code, avant d'écrire quoi que ce soit. Dix points
-signalés s'étaient réduits à six défauts, dont deux ne tenaient qu'à des primitives partagées.
+| Contrôle | Défaut réel sur lequel il a été validé |
+| --- | --- |
+| `tools/check_compose_imports.py` | `padding` (0.35), `rememberSaveable` (0.36), `Snapshot` importé du mauvais paquet (0.37) |
+| `tools/check_sealed_when.py` | `when` non exhaustif sur `AssistantIntent` dans `AssistantScreen.kt` (0.37) |
 
-**4. Ne pas fabriquer une provenance vérifiée qui ne l'est pas.** Le cycle 0.35 a envisagé d'ajouter
-un second modèle IA local plus léger, et y a renoncé : `huggingface.co` est hors de la politique
-d'égress de cet environnement de développement, donc aucun SHA-256/dépôt/révision ne peut y être
-vérifié depuis ici. Publier une entrée de catalogue non vérifiée aurait violé la règle déjà en
-place pour les dépendances et modèles. Un accès permettant de vérifier une empreinte est un
-préalable réel, pas un détail — voir `DECISIONS.md`, 2026-09-20.
+Ce cycle en a tout de même payé deux tours de CI avant de les écrire. **Les lancer avant chaque
+commit touchant `app-ui`.**
 
-**5. Un gate `validate-cycle.yml` vert ne garantit toujours pas un build `build-preview.yml`
-vert — règle définitive, pas une précaution ponctuelle.** Deux cycles de suite (0.35 puis 0.36),
-un import manquant a compilé en Debug et échoué en Preview, sur deux fichiers et deux symboles
-différents à chaque fois (`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`). Toujours inexpliqué.
-**Ne jamais publier une prerelease sur la seule foi d'un gate vert** : déclencher aussi
-`build-preview.yml` et vérifier son propre résultat avant de considérer un cycle prêt.
+**3. Un gate CI vert ne prouvait pas que le code du commit compile.** Le cache de build Gradle
+servait des sorties périmées. `--no-build-cache` est appliqué aux deux workflows. Lire
+`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md` **avant** d'interpréter un résultat CI.
 
-### Point de reprise : le prochain cycle
+**4. Diagnostiquer avant de modifier.** Méthode consignée dans
+`docs/DIAGNOSTIC-RECETTE-0.33.md`, appliquée de nouveau en 0.37
+(`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`) : ramener les symptômes à un petit nombre de défauts
+structurels, chacun avec une cause racine **vérifiée dans le code**, avant d'écrire.
 
-**A. Assistant local — l'outillage de mesure existe désormais, la décision factuelle reste à
-prendre sur appareil.** Le cycle 0.36 a ajouté un smoke test d'inférence brute (Paramètres →
-Assistant et IA → « Test brut du modèle ») qui isole le modèle de tout le reste du pipeline, avec
-un budget de 90 s et des mesures détaillées (chargement, génération, motif exact de terminaison,
-RAM/PSS). **Il n'a pas encore été exécuté sur un appareil réel** — aucun accès physique depuis cet
-environnement de développement. Le prochain cycle doit commencer par faire tourner ce test sur
-Galaxy et lire son résultat : COMPLETED avec une réponse cohérente indique un problème de
-pipeline (service/lifecycle/timeout) à corriger ; TIMEOUT ou ERROR même isolé indique que le
-modèle lui-même est en cause, et qu'il faut alors benchmarker une alternative plus légère plutôt
-que continuer à investir dans Gemma 4 E4B.
+**5. Ne pas fabriquer une provenance vérifiée qui ne l'est pas.** `huggingface.co` est hors
+politique d'égress : aucune empreinte de modèle n'y est vérifiable. C'est la seule raison pour
+laquelle le catalogue ne compte toujours qu'un modèle installable, et cette raison est écrite en
+clair dans `LocalModelCatalogue.profiles`.
 
-**B. Chantier UX/UI — avancé une deuxième fois, toujours pas la refonte demandée.** Ce cycle a
-masqué le badge moteur par défaut, hiérarchisé la feuille « Plus » et replié les actions
-secondaires par objectif. **Toujours aucune vérification visuelle réelle** : cet environnement de
-développement ne peut ni rendre ni photographier l'application, donc chaque changement de ce
-cycle a été choisi pour être vérifiable dans le code (regroupement, repli, changement de défaut)
-plutôt que pour son rendu. Un vrai système de design cohérent (typographie à plusieurs échelles,
-densité par écran, animations, refonte des cartes), demandé explicitement à deux reprises
-maintenant, reste entièrement à faire — et devrait commencer par un moyen de voir le résultat
-avant de le livrer, par exemple des captures d'écran fournies par l'utilisateur après la recette.
+**6. Un gate `validate-cycle.yml` vert ne garantit pas un `build-preview.yml` vert.** Deux cycles
+de suite (0.35, 0.36) un import manquant a compilé en Debug et échoué en Preview. Toujours
+inexpliqué. **Ne jamais publier une prerelease sur la seule foi d'un gate vert.**
 
-**C. Mesures et observations : créables, jamais modifiables ni supprimables.** Identifié pendant
-l'audit du cycle de vie des données du cycle 0.35 (`DECISIONS.md`), toujours non traité — la
-portée de chaque cycle depuis était déjà large. Contrairement aux objectifs/programmes/douleurs,
-il n'existe toujours aucun écran listant les mesures passées pour les corriger ou les retirer.
+### Point de reprise : ce que la recette 0.37 doit trancher
 
-Contraintes à ne pas perdre de vue pour ces trois sujets : niveaux Simple / Avancé / Expert
-(`DECISIONS.md`), invariants de sécurité et de provenance, aucune migration destructive, et la
-règle normative d'extensibilité — un exemple utilisateur est un cas de test, jamais une limite
-fonctionnelle.
+**A. Le verdict du runtime IA — scénario 1, le plus important.** Le test brut rend désormais un
+VERDICT nommé parmi les neuf hypothèses que la recette demandait de distinguer, calculé à partir
+des mesures (autopsie du processus par Android incluse) et non rédigé à la main. Trois essais
+suffisent : Équilibré, puis un second essai immédiat (avant la 0.37 il était condamné d'avance,
+le mutex restant pris par l'appel natif du premier), puis Prudent. La réponse à « garder ou
+remplacer Gemma » sort de ces trois rapports.
+
+> **Correction d'une règle antérieure.** Le point de reprise A de la 0.36 prévoyait deux issues,
+> « COMPLETED » ou « TIMEOUT/ERROR ». La recette en a produit une troisième, non anticipée : le
+> processus meurt avant de conclure, donc aucune mesure n'est rendue. Ne pas reconduire cette
+> dichotomie.
+
+**B. Le rendu visuel — la seule chose que ce cycle n'a pas pu vérifier.** Le système de design
+existe désormais réellement (avant la 0.37, le thème n'était qu'une palette, ce qui explique que
+trois recettes aient demandé une refonte et reçu des ajustements). Mais cet environnement ne peut
+ni rendre ni photographier l'application : chaque décision a été choisie pour être vérifiable
+dans le code — une échelle, une primitive, un libellé — et **aucune n'a été jugée à l'œil**. Des
+captures d'écran après recette débloqueraient la passe suivante, et c'est le seul moyen de le
+faire.
+
+**C. Migrer `HealthSynchronizer` sur `SyncCore`.** Non fait délibérément : composant qui
+fonctionne et largement testé, le réécrire dans ce cycle aurait été un risque de régression réel
+pour aucun gain visible par l'utilisateur. Le noyau est l'architecture déclarée pour la suite.
+
+**D. Mesures et observations : créables, toujours ni modifiables ni supprimables.** Identifié au
+cycle 0.35, non traité depuis — la portée de chaque cycle était déjà large.
 
 ### Gouvernance
 
-L'autonomie de développement est pré-approuvée (voir « Gouvernance permanente », plus bas) :
-plans, lots, corrections, tests, builds, Git/GitHub, documentation. Interrompre l'utilisateur
-uniquement pour les neuf cas listés — authentification externe, engagement financier, suppression
-irréversible de données utilisateur, sortie de données sensibles, secrets, clé de signature,
-réécriture destructive d'historique, action juridique, blocage impossible sans lui.
+L'autonomie de développement est pré-approuvée (voir « Gouvernance permanente », plus bas).
+Interrompre l'utilisateur uniquement pour les neuf cas listés.
+
+---
+
+## Cycle 0.37 — refonte
+
+Retour de recette Galaxy sur la 0.36 : « La 0.36 ne constitue toujours pas le saut qualitatif
+attendu. Je ne veux plus d'une succession de petites retouches. » Avec autorisation explicite de
+revoir l'organisation, la navigation, le système de design et l'architecture IA.
+
+### P0 — l'IA locale
+
+Le test brut ajouté en 0.36 échouait lui aussi, parfois avant les 90 s accordées, avec « le
+processus d'inférence local s'est arrêté ». Cette formulation n'existe qu'à un endroit du code :
+`RemoteInferenceClient.onServiceDisconnected`. Ce n'est donc **ni un délai dépassé ni une erreur
+du modèle**, mais la mort du processus `:inference` : le modèle n'a jamais eu l'occasion de
+répondre, et l'accuser aurait été une conclusion non étayée.
+
+Six défauts structurels, cause racine vérifiée dans le code pour chacun
+(`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`) :
+
+| Défaut | Correction |
+| --- | --- |
+| A — processus lié par `BIND_AUTO_CREATE` seul, donc classé simple service alors qu'il porte la plus grosse empreinte de l'appareil | `BIND_IMPORTANT` |
+| B — le délai ne pouvait pas expirer : `sendMessage` est un appel JNI bloquant, l'annulation est coopérative, donc le mutex restait pris et **toute tentative suivante était condamnée quel que soit le modèle** | exécuteur natif dédié ; budget appliqué à l'attente du résultat ; thread enlisé abandonné, pas attendu |
+| C — `cacheDir = ":nocache"` : préparation complète du graphe de 3,66 Go à chaque démarrage à froid | répertoire de cache réel sous `codeCacheDir`, présence et taille mesurées |
+| D — aucune autopsie du processus mort | `getHistoricalProcessExitReasons` : motif exact, PSS et RSS à la mort, importance |
+| E — `LogSeverity.INFINITY` réduisait au silence toute trace native | sévérité adaptée au contexte, extrait de journal joint au rapport |
+| F — une mort du processus ne produisait aucune mesure | rapport complet portant l'autopsie |
+
+Au-dessus : `InferenceDiagnosis.classify`, fonction pure (19 tests), rend un verdict parmi les
+neuf hypothèses listées par la recette. `InferenceBudget` (trois profils persistés) rend
+mesurable la distinction « ce modèle est trop gros » / « nos budgets le rendent trop gros ».
+`LocalModelBenchmark` agrège les essais sur les dix critères demandés — stabilité en décompte de
+morts du processus, vitesse en médiane des seules réussites.
+
+**Ce qui n'a pas pu être fait, et pourquoi** : aucune seconde entrée installable au catalogue.
+`huggingface.co` et le dépôt Maven de Google sont hors politique d'égress, donc aucun dépôt,
+révision ou SHA-256 n'y est vérifiable. Publier une empreinte non vérifiée pour un fichier de
+3,6 Go que l'application mappe ensuite serait la provenance fabriquée que `DECISIONS.md`
+interdit. Le candidat figure au comparatif comme non installable, blocage écrit en clair.
+
+### Rôle du LLM face au moteur
+
+La phrase donnée en exemple par la recette produisait **un seul** signalement sur deux. Une
+contrainte à moitié entendue est pire qu'aucune : le moteur aurait adapté autour de la hanche
+tout en programmant l'épaule. `PainPhrases` lit l'énumération entière ; `AdaptedSessionRequest`
+porte la demande d'adaptation ; le prompt système énonce la répartition des rôles.
+
+### Système de design
+
+Le thème s'écrivait `MaterialTheme(colorScheme = colors)` — une palette et rien d'autre.
+Typographie, formes et densité restaient les valeurs par défaut de Material 3 : voilà pourquoi
+trois recettes ont demandé une refonte et reçu des ajustements, et pourquoi le seul geste
+disponible était de retoucher les écrans un par un. `DesignSystem.kt` décide l'ensemble en un
+endroit, avec des primitives réutilisables (`Metric`, `Overline`, `SectionHeader`, `ListRow`,
+`EmptyState`, `GroupDivider`).
+
+### Programmes, synchronisation, diagnostics, Release
+
+Voir `CHANGELOG.md`, section « Cycle 0.37 », et le tableau point par point de `KNOWN_ISSUES.md`.
+
+### Validation
+
+**Banc local** : 510 tests moteur verts (437 à la clôture de la 0.36). **Outillage** : 50 tests
+Python (36). Deux tours de gate CI ont rejeté des erreurs réelles de compilation dans `app-ui`
+avant que les contrôles statiques correspondants ne soient écrits.
+
+---
 
 ---
 

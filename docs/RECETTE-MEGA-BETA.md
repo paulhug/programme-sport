@@ -1,4 +1,98 @@
-# Recette de la bêta 0.36.0/code46 — retour de recette Galaxy sur la 0.35
+# Recette de la bêta 0.37.0/code47 — cycle de refonte
+
+Bêta à recetter : **0.37.0/code47**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la
+recette 0.36.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`.
+Analyse complète : `HANDOFF.md`. Cause racine du runtime IA :
+`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`.
+
+Chaque scénario reprend un ou plusieurs points du retour de recette sur la 0.36. Le but est de
+dire, pour chacun, « corrigé » ou « toujours là », pas de cocher des cases. **Aucun de ces
+scénarios n'a encore été exécuté sur Galaxy.**
+
+## Scénario 1 — Le verdict du runtime IA (le plus important de cette recette)
+
+Ce scénario tranche une question ouverte depuis la 0.33. Tout le reste peut attendre ; pas lui.
+
+1. Paramètres → Diagnostics bêta → « Test brut du modèle · diagnostic isolé ».
+2. Profil mémoire : laisser **Équilibré**. Invite : « Bonjour, comment vas-tu ? ». Lancer.
+3. **Lire le VERDICT en haut du rapport**, puis copier le rapport complet (bouton « Copier le
+   résultat ») et le joindre au retour. Le verdict nomme l'une des hypothèses suivantes, et le
+   rapport porte les faits qui l'appuient :
+
+   | Verdict | Ce que cela signifie | Suite |
+   | --- | --- | --- |
+   | Modèle fonctionnel | Le modèle répond correctement et assez vite | Le problème est en aval, dans notre pipeline |
+   | Inférence réellement lente | Il répond, trop lentement pour une conversation | Comparer un modèle plus léger |
+   | Modèle trop gros | Le système l'a tué alors qu'il occupait une part démesurée de la RAM | Changer de modèle |
+   | Processus tué par Android | Tué sans être démesuré | La priorité de processus relevée ce cycle devrait le corriger : refaire l'essai |
+   | Plante natif du runtime | Le runtime plante, ce n'est pas la mémoire | Lire les journaux joints au rapport |
+   | Mémoire native épuisée | L'allocation a échoué dans le processus | Reprendre au profil Prudent |
+   | Configuration / backend / IPC | Notre paramétrage, pas le modèle | Corriger le paramétrage |
+
+4. **Deuxième essai, même invite, sans quitter l'écran.** Avant la 0.37, un deuxième essai était
+   condamné d'avance : le mutex restait pris par l'appel natif du premier. S'il aboutit
+   maintenant — même lentement — c'est ce défaut-là qui est corrigé.
+5. **Troisième essai avec le profil « Prudent ».** Si l'Équilibré échoue et que le Prudent
+   réussit, la conclusion est « nos budgets le rendaient trop gros », pas « ce modèle est
+   inadapté ». Le panneau « Comparatif de cette session » apparaît dès le deuxième essai et
+   résume les trois.
+6. Joindre le comparatif copié.
+
+## Scénario 2 — L'Assistant comprend une contrainte double
+
+1. Assistant. Écrire exactement : « J'ai mal à la hanche et à l'épaule gauche mais j'aimerais
+   quand même m'entraîner aujourd'hui. »
+2. Attendu, **même si l'IA locale est désactivée** : deux douleurs signalées — hanche, et épaule
+   **gauche** — et une demande de séance adaptée pour aujourd'hui. Avant la 0.37, seule la hanche
+   était entendue.
+3. Vérifier que la revue affiche les deux zones avant confirmation.
+
+## Scénario 3 — Programmes : trois usages, un seul endroit
+
+1. Plus → **Programmes** (il n'y a plus qu'une entrée : « Programmes d'objectifs » n'est plus une
+   seconde destination aux deux mots près identique).
+2. Attendu : trois sections nommées et expliquées — Plan adaptatif, Plan d'objectif, Séance
+   libre.
+3. Vérifier qu'un objectif appartenant à un programme n'apparaît **pas** deux fois.
+4. Ouvrir une entrée de chaque famille et vérifier qu'elle mène où son libellé l'annonce.
+
+## Scénario 4 — L'interface ne parle plus comme un développeur
+
+1. Écran Aujourd'hui. Attendu : la séance du jour est ce que l'œil trouve en premier — son nom,
+   sa durée en gros chiffre, intensité et priorité en second plan.
+2. « Pourquoi cette séance ? » replie le raisonnement du moteur ; il reste accessible.
+3. Chercher « LiteRT-LM », « RAG » ou « 100% Local » : ces mots ne doivent plus apparaître dans
+   l'interface normale.
+4. Plus : les destinations sont des lignes compactes, pas de grandes cartes.
+5. **Impression générale demandée** : l'application donne-t-elle l'impression d'un produit sportif
+   haut de gamme, ou encore d'un outil technique ? Des captures d'écran seraient très utiles :
+   l'environnement de développement ne peut ni rendre ni photographier l'application, donc aucune
+   décision visuelle de ce cycle n'a pu être jugée à l'œil.
+
+## Scénario 5 — Deux niveaux de diagnostic
+
+1. Paramètres → Diagnostics bêta. Attendu : « Mode développeur désactivé · interface normale ».
+2. Avec le mode désactivé, l'Assistant ne doit afficher aucun badge moteur.
+3. Activer le mode développeur : la bascule du badge moteur apparaît alors seulement.
+
+## Scénario 6 — Sources de données : un état honnête
+
+1. Plus → Synchronisation → « Toutes les sources de données ».
+2. Attendu : deux groupes — utilisables, et en attente d'un élément extérieur. Chaque source
+   indisponible doit nommer son blocage exact (Samsung : programme partenaire ; Strava :
+   identifiants OAuth ; cloud : transport et clé).
+3. Vérifier que Profil → Connexions dit la même chose que cet écran. Avant la 0.37, les deux
+   listes étaient distinctes et pouvaient diverger.
+
+## Scénario 7 — Release
+
+1. Sur la page de la Release : attendu, **un seul APK**, nommé
+   `Programme-Sport-0.37.0-a-installer.apk`, et des notes qui ouvrent sur « À installer ».
+2. Les autres fichiers joints sont les preuves d'intégrité et ne s'installent pas.
+
+---
+
+# Historique — recette de la bêta 0.36.0/code46
 
 Bêta à recetter : **0.36.0/code46**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la
 recette 0.35.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`.

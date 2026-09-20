@@ -1,6 +1,34 @@
 # Limites, anomalies et essais ouverts
 
-Dernière version **publiée** : **0.36.0/code46** —
+Version **en préparation** : **0.37.0/code47** — cycle de refonte, non encore publié à la
+rédaction de cette ligne ; la provenance de la bêta est inscrite dans `HANDOFF.md` dès sa
+publication.
+
+## Retour de recette physique de la 0.36 — traité dans le cycle 0.37, à reconfirmer sur Galaxy
+
+Constats après essai sur Galaxy de la 0.36.0. Analyse complète : `HANDOFF.md`, section
+« Cycle 0.37 », et `docs/DIAGNOSTIC-RUNTIME-IA-0.37.md` pour la cause racine du runtime IA.
+Scénarios de recette : `docs/RECETTE-MEGA-BETA.md`.
+
+| # | Constat | Traité dans le cycle 0.37 |
+| --- | --- | --- |
+| 1 | Le test brut du modèle échoue lui aussi, parfois avant les 90 s, avec « le processus d'inférence local s'est arrêté » | **Diagnostiqué, six causes racines corrigées, non confirmé sur appareil.** Le message identifie son origine : `onServiceDisconnected`. Ce n'est donc ni un délai ni une erreur du modèle, mais la mort du processus `:inference`. Corrections : `BIND_IMPORTANT` (le processus n'était plus prioritaire que le client), exécuteur natif dédié (le délai ne pouvait pas expirer, et le mutex restait pris — toute tentative suivante était condamnée), cache de graphe rétabli, autopsie `getHistoricalProcessExitReasons`, journaux natifs rendus audibles, rapport produit même en cas de mort du processus. |
+| 2 | Impossible de distinguer les neuf hypothèses (modèle trop gros, runtime, configuration, fichier, processus tué, mémoire native, IPC, backend, lenteur) | **Corrigé dans le code, testé.** `InferenceDiagnosis.classify` rend un verdict parmi ces hypothèses, calculé à partir des mesures et non rédigé. 19 tests fixent la règle avec des chiffres réalistes. |
+| 3 | Le choix de Gemma E4B n'est plus sacré : benchmarker des alternatives | **Outillage livré, une étape bloquée.** `InferenceBudget` (trois profils mémoire persistés) et `LocalModelBenchmark` (dix critères, stabilité en décompte de morts, vitesse en médiane des réussites) permettent la comparaison sur appareil. **Bloqué** : aucune seconde entrée installable, car `huggingface.co` et le dépôt Maven de Google sont hors de la politique d'égress de l'environnement de développement — aucune empreinte SHA-256 n'y est vérifiable, et en publier une non vérifiée serait une provenance fabriquée. |
+| 4 | Rôle attendu du LLM : comprendre, le moteur construit | **Corrigé côté déterministe.** La phrase exemple de la recette produisait un seul signalement sur deux. `PainPhrases` lit l'énumération entière ; `AdaptedSessionRequest` porte la demande d'adaptation ; le prompt système énonce la répartition des rôles. |
+| 5 | Refonte UX/UI, pas une couche de peinture | **Système de design livré, rendu non vérifié.** Le thème n'était qu'une palette : typographie, formes et densité restaient les valeurs par défaut de Material 3 — la raison pour laquelle trois recettes ont demandé une refonte et reçu des ajustements. `DesignSystem.kt` décide l'ensemble en un endroit, avec des primitives (`Metric`, `Overline`, `ListRow`, `EmptyState`, …). **Limite inchangée** : cet environnement ne peut ni rendre ni photographier l'application ; chaque décision est vérifiable dans le code, aucune n'a été jugée à l'œil. |
+| 6 | « Programmes » et « Programmes d'objectifs » semblent redondants | **Corrigé.** Audit d'abord : ce ne sont pas des doublons, mais aucun n'est nommé pour ce qu'il fait, et un troisième usage n'était jamais appelé programme. Défaut de taxonomie, pas de modèle de données — aucun changement de schéma. `TrainingPrograms` nomme les trois familles ; un objectif porté par un programme n'est plus listé deux fois. |
+| 7 | Peu de progrès perceptible sur la synchronisation | **Noyau livré, transport toujours bloqué.** `SyncCore` (idempotence, reprise, conflits sans destruction, état lisible) est commun à toute source. `ConnectorRegistry` nomme le blocage exact de chaque source indisponible. `HealthSynchronizer` n'est pas migré : composant qui fonctionne et largement testé, le réécrire dans ce cycle aurait été un risque de régression pour aucun gain visible. |
+| 8 | « Plus » reste une liste de grosses cartes | **Corrigé.** Lignes compactes (`ListRow`) au lieu de cartes ; une carte annonce une surface propre, une entrée de menu n'est pas cela. |
+| 9 | Diagnostics : deux niveaux demandés | **Corrigé.** `developerDiagnosticsEnabled` sépare l'interface normale du mode développeur ; les diagnostics restent entiers mais ne débordent plus. |
+| 10 | Release : trois fichiers identiques | **Corrigé.** Un seul APK, `Programme-Sport-<version>-a-installer.apk`, nommé pour ce qu'il est ; les preuves d'intégrité restent séparées. |
+
+Aucun de ces points n'est déclaré résolu sur la seule foi du code tant qu'il n'a pas été confirmé
+sur Galaxy physique. **`release_go=false`.**
+
+---
+
+Version précédemment **publiée** : **0.36.0/code46** —
 [Release v0.36.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.36.0-beta),
 source `ad93875`, SHA-256 `34acbd016aa23ab9e141b4d606e82914065483da5a3beb90d3c266aa7010a4d0`.
 Provenance complète dans `HANDOFF.md`. La 0.35.0/code45 (`v0.35.0-beta`) reste disponible comme

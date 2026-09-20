@@ -1,5 +1,118 @@
 # Changements
 
+## Cycle 0.37 — refonte : diagnostic bas niveau de l'IA locale, système de design, taxonomie des programmes, noyau de synchronisation
+
+La recette Galaxy de la 0.36 demandait un cycle de refonte substantiel plutôt qu'une nouvelle
+série de retouches, avec l'autorisation explicite de revoir l'organisation, la navigation, le
+système de design et l'architecture IA.
+
+### P0 — cesser de tourner autour du problème de l'IA locale
+
+Le test brut ajouté en 0.36 a échoué lui aussi, parfois avant les 90 s accordées, avec « le
+processus d'inférence local s'est arrêté ». Cette formulation n'existe qu'à un endroit du code :
+`RemoteInferenceClient.onServiceDisconnected`. Ce n'est donc ni un délai dépassé ni une erreur du
+modèle, mais la mort du processus `:inference` — une troisième issue que la règle de décision de
+la 0.36 n'avait pas prévue. Le modèle n'a jamais eu l'occasion de répondre.
+
+Diagnostic complet, cause racine vérifiée dans le code pour chacun des six défauts :
+`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`.
+
+- **Priorité du processus.** Le processus portant les poids du modèle était lié par
+  `BIND_AUTO_CREATE` seul, donc classé comme simple service pendant que son client est au premier
+  plan — alors qu'il détient la plus grosse empreinte mémoire de l'appareil. `BIND_IMPORTANT`
+  aligne son importance sur celle du client.
+- **Le délai du test brut ne pouvait pas expirer.** `sendMessage` est un appel JNI bloquant et
+  l'annulation de coroutine est coopérative. Le mutex englobant restait donc pris : toute
+  tentative suivante était condamnée quel que soit le modèle, ce qui explique la séquence
+  « moteur interrompu puis délai dépassé » observée deux fois. Le travail natif passe sur un
+  exécuteur dédié, le budget s'applique à l'attente du résultat, et un dépassement abandonne le
+  thread enlisé au lieu de l'attendre.
+- **Cache de graphe rétabli.** `cacheDir = ":nocache"` faisait repayer la préparation complète
+  d'un modèle de 3,66 Go à chaque démarrage à froid.
+- **Autopsie du processus.** `getHistoricalProcessExitReasons` rend le motif exact — LOW_MEMORY,
+  CRASH_NATIVE, SIGNALED, EXCESSIVE_RESOURCE_USAGE — avec PSS et RSS au moment de la mort. C'est
+  l'instrument qui sépare « tué par le système » de « planté nativement », indistinguables
+  jusqu'ici.
+- **Journaux natifs rendus audibles.** `LogSeverity.INFINITY` réduisait au silence toute trace
+  native ; un extrait de journal est désormais joint au rapport.
+- **Une mort du processus produit enfin un rapport.** Le cas le plus informatif était le seul à
+  ne produire aucune mesure.
+- **Verdict calculé, pas rédigé.** `InferenceDiagnosis.classify` traduit les faits en un verdict
+  parmi les hypothèses que la recette demandait de distinguer : modèle trop gros, runtime,
+  configuration, fichier/format, processus tué par Android, mémoire native, IPC/cycle de vie,
+  backend matériel, lenteur réelle.
+- **Profils mémoire.** `InferenceBudget` (Prudent / Équilibré / Complet, persisté) rend enfin
+  mesurable la question posée : « ce modèle est trop gros pour ce téléphone » se distingue de
+  « nos budgets le rendent trop gros ».
+- **Comparatif de modèles.** `LocalModelBenchmark` agrège les essais successifs sur les dix
+  critères demandés. La stabilité est un décompte de morts du processus, la vitesse une médiane
+  sur les seules réussites. Aucune seconde entrée installable n'est ajoutée au catalogue :
+  `huggingface.co` et le dépôt Maven de Google sont hors de la politique d'égress de
+  l'environnement de développement, donc aucune empreinte SHA-256 n'y est vérifiable, et publier
+  une empreinte non vérifiée serait une provenance fabriquée. Le candidat figure au comparatif
+  comme non installable, avec le blocage exact.
+
+### Rôle du LLM face au moteur déterministe
+
+La phrase donnée en exemple par la recette — « J'ai mal à la hanche et à l'épaule gauche mais
+j'aimerais quand même m'entraîner aujourd'hui » — produisait **un seul** signalement (hanche).
+L'épaule était perdue et la demande de s'entraîner quand même n'était représentée nulle part. Une
+contrainte à moitié entendue est pire qu'aucune : le moteur aurait adapté autour de la hanche
+tout en programmant l'épaule. `PainPhrases` lit l'énumération entière ; `AdaptedSessionRequest`
+porte la demande d'adaptation. Le prompt système énonce désormais la répartition des rôles.
+
+### Refonte UX/UI
+
+Le thème s'écrivait `MaterialTheme(colorScheme = colors)` — une palette, et rien d'autre.
+Typographie, formes et densité restaient les valeurs par défaut de Material 3, ce qui explique
+que trois recettes aient demandé une refonte et reçu des ajustements. `DesignSystem.kt` décide
+maintenant en un seul endroit la typographie (avec des styles propres aux chiffres, sujet réel
+d'une application sportive), les formes, le rythme et les primitives : `Metric`, `Overline`,
+`SectionHeader`, `ListRow`, `EmptyState`, `GroupDivider`. La feuille « Plus » passe de grandes
+cartes à des lignes ; l'écran Aujourd'hui met la séance du jour au premier plan et replie le
+raisonnement ; trois badges qui nommaient notre implémentation (« LiteRT-LM / RAG »,
+« Universelle », « 100% Local ») disent enfin quelque chose à l'utilisateur.
+
+### Programmes : une famille, trois usages
+
+Audit avant de changer les termes. « Programmes » et « Programmes d'objectifs » ne sont pas des
+doublons, mais aucun n'est nommé pour ce qu'il fait, et un troisième usage existe sans jamais
+être appelé un programme. Défaut de taxonomie, pas de modèle de données : aucun changement de
+schéma. `TrainingPrograms` nomme une fois les trois familles — plan adaptatif, plan d'objectif,
+séance libre — et l'écran ne fait que les rendre. Un objectif porté par un programme n'est plus
+listé deux fois.
+
+### Synchronisation
+
+`SyncCore` possède ce qui est identique pour toute source : idempotence, ordonnancement, reprise
+avec recul exponentiel plafonné, déduplication, détection de conflit, état lisible. Les
+invariants du projet y sont des tests : la provenance ne se perd jamais, un conflit ne détruit
+rien, un élément abandonné reste listé. `ConnectorRegistry` remplace une liste d'états qui
+existait en double et nomme, pour chaque source indisponible, le blocage exact et qui peut le
+lever.
+
+### Diagnostics à deux niveaux
+
+`developerDiagnosticsEnabled` sépare l'interface normale du mode développeur. Les diagnostics
+détaillés restent entiers, mais ne débordent plus sur les écrans que tout le monde utilise.
+
+### Release
+
+Un seul APK, `Programme-Sport-0.37.0-a-installer.apk`, au lieu de trois copies du même binaire.
+Les preuves d'intégrité restent des fichiers séparés. Les contrôles de version ne comparent plus
+à des constantes recopiées dans trois fichiers mais à `app-ui/build.gradle.kts`.
+
+### Outillage : trois classes de défaut ramenées au banc local
+
+`app-ui` n'est pas compilé localement, donc trois familles d'erreurs triviales ne se voyaient
+qu'au gate CI, plusieurs minutes plus tard — la règle permanente n°5 du HANDOFF constatait le
+phénomène sans l'expliquer. Chacune est désormais détectée en une seconde, et chaque détecteur a
+été **validé contre le défaut réel de l'historique**, pas seulement sur des cas construits :
+
+- symbole utilisé sans son import (`tools/check_compose_imports.py`) ;
+- `when` non exhaustif sur une hiérarchie scellée (`tools/check_sealed_when.py`) ;
+- import interne visant le bon nom dans le mauvais paquet.
+
 ## Cycle 0.36 — retour de recette Galaxy sur la 0.35 : mesurer Gemma directement, hiérarchiser l'UX
 
 Les deux points bloquants du cycle précédent restaient ouverts après essai sur Galaxy de la
