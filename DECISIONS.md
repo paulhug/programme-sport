@@ -252,3 +252,54 @@ Cette autorisation globale ne réduit aucune barrière de sécurité du produit 
 - **Idempotence** : rejouer le workflow avec `publish_release=true` sur le même cycle remplace proprement la Release et son tag existants plutôt que d'échouer.
 - **Permissions** : `contents: write` (au lieu de `read`), strictement nécessaire pour que le `GITHUB_TOKEN` du job crée la Release via `gh` CLI ; aucune élévation de portée au-delà de ce besoin.
 - **Application immédiate à la 0.33.0/code43** : plutôt que de republier l'archive du run précédent ([35497052785](https://github.com/paulhug/programme-sport/actions/runs/35497052785), déjà entièrement vérifiée mais dont le fichier n'est pas récupérable depuis cet environnement de développement sandboxé — Azure Blob Storage hors politique d'égress), le workflow a été redéclenché une fois avec `publish_release=true` sur le même commit source : un seul build, immédiatement suivi de la publication de ce même binaire fraîchement vérifié, conformément à la contrainte « pas de second APK pour la Release ». Résultat exact (tag, empreinte SHA-256 de ce run) consigné dans `HANDOFF.md`.
+
+## 2026-09-20 — cycle 0.35 : IA locale optionnelle plutôt que maintenue coûte que coûte
+
+- **Le moteur déterministe est la source de vérité, l'IA locale une capacité optionnelle.** Après
+  deux cycles où Gemma n'a produit aucune réponse exploitable sur Galaxy (`ENGINE_PROCESS_LOST`,
+  `TIMEOUT`), la question posée n'était plus « comment le faire marcher » mais « ce modèle
+  apporte-t-il assez, pour son coût, par rapport au moteur déterministe ». Réponse retenue :
+  `Settings.localAssistantEnabled` fait de l'IA locale un choix de premier ordre côté utilisateur.
+  Aucune régression de fonctionnalité n'en résulte, précisément parce que le chaînon manquant
+  (suivi conversationnel) a été comblé côté déterministe dans le même lot — voir plus bas.
+- **Ne pas fabriquer une seconde entrée de catalogue de modèle sans provenance vérifiée.** L'ajout
+  d'un modèle plus léger a été envisagé (demande explicite), mais `LocalModelCatalogue` épingle un
+  triplet dépôt/révision/SHA-256 que ce cycle ne peut pas vérifier : `huggingface.co` est hors de la
+  politique d'égress de cet environnement de développement. Publier un second descriptif non vérifié
+  violerait la règle déjà en place pour les dépendances et modèles (voir gouvernance permanente,
+  plus bas). L'architecture reste prête (`candidates` est une liste) ; l'entrée elle-même attend un
+  accès permettant de vérifier son empreinte.
+- **Suivi conversationnel résolu depuis l'état, pas depuis le texte.** `FollowUpQueries` répond à
+  « combien de temps pour atteindre cet objectif ? » en cherchant l'objectif de course actif le plus
+  récemment modifié dans `state.goals`, jamais en relisant les tours précédents. Plus robuste (une
+  conversation rouverte des jours plus tard résout toujours correctement), et cohérent avec le reste
+  du moteur qui traite le journal, pas la prose, comme source de vérité.
+- **Une réponse arithmétique, jamais une prévision d'entraînement.** La question du retour de
+  recette peut se lire comme « combien de temps cette distance prendrait à cette allure » (calculable
+  exactement) ou « combien de temps d'entraînement pour progresser jusqu'à l'allure cible »
+  (une prévision, qui inventerait une probabilité de réussite — interdit par les invariants du
+  produit). Seule la première lecture est implémentée ; la feuille de route reste le bon endroit pour
+  la seconde, avec ses propres garde-fous déjà en place.
+- **Contradiction de confirmation : ne remplacer que la clause devenue fausse.** `completeAssistantReply`
+  préservait déjà la réponse en langage naturel pour éviter de la remplacer par un reçu à la
+  réouverture d'une conversation (défaut D, 0.33). Mais quand cette réponse se terminait par « rien
+  n'est enregistré tant que vous n'avez pas confirmé », la préserver intégralement après confirmation
+  la rendait fausse. `AssistantReplyComposer.confirmed()` isole cette seule clause finale et la
+  remplace ; le reste de la phrase — ce qui a été compris — n'est jamais touché.
+- **Espace Paramètres construit comme un hub, pas une réécriture.** `SettingsScreen` réutilise les
+  dialogues et callbacks déjà existants (`SettingsForm`, `modal="backup-password"`, etc.) plutôt que
+  de dupliquer leur logique : il ajoute un point d'entrée cohérent, il ne remplace rien qui
+  fonctionnait déjà. `ProfileScreen` reste inchangé par choix : dupliquer un raccourci vers les
+  mêmes préférences est un moindre risque que retirer des chemins existants pendant un lot déjà
+  large, et la consigne du cycle est explicite — simplifier l'accès, ne rien supprimer.
+- **Suppression de programme : même primitive que la suppression d'objectif, pas un nouveau
+  mécanisme.** `Repository.delete(kind, id)` est déjà générique et déjà utilisé pour `"goal"`,
+  `"activity"`, `"route"` ; l'étendre à `"goal_program"` et `"pain"` ne demande aucun nouveau code de
+  stockage. Un objectif dont le programme est supprimé redevient un objectif indépendant
+  (`GoalPrograms.trainingGoals` traite déjà un `programId` orphelin ainsi) : vérifié par test, pas
+  seulement supposé.
+- **Primitives partagées plutôt qu'écrans retouchés un par un**, pour la même raison que la refonte
+  de navigation 0.34.0 : `Tokens.Spacing` change `Panel`/`Page`, utilisées par la quasi-totalité des
+  écrans, en un seul endroit. Une réécriture visuelle plus profonde (typographie, densité par écran,
+  divulgation progressive fine) reste hors de portée d'un cycle sans accès à un rendu réel pour
+  vérifier le résultat — honnêtement consigné comme tel plutôt que revendiqué sans preuve.

@@ -1,5 +1,59 @@
 # Changements
 
+## Cycle 0.35 — retour de recette Galaxy sur la 0.34.0 : IA locale optionnelle, Paramètres, cycle de vie des données, UX
+
+Lot cohérent UX + gestion des données + stratégie IA, en réponse au retour de recette physique sur
+la 0.34.0 (le suivi conversationnel, la contradiction d'état, l'absence d'espace Paramètres, la
+gestion incomplète des données et la demande d'un passage UX/UI global). Traité comme un seul lot,
+pas comme une série de correctifs indépendants.
+
+- **Audit du moteur IA local, et un vrai choix plutôt qu'un maintien coûte que coûte.** Sur Galaxy,
+  Gemma continue de produire « Repli déterministe · moteur interrompu » puis « délai dépassé » sans
+  réponse exploitable. `Settings.localAssistantEnabled` en fait un réglage de premier ordre
+  (Paramètres → Assistant et IA) : désactivé, aucune tentative de démarrage du modèle n'a lieu, et
+  le moteur déterministe — désormais capable de suivi conversationnel — répond seul. Le catalogue de
+  modèles reste une liste (architecture prête pour une variante plus légère ou un second modèle),
+  mais aucune entrée non vérifiée n'a été ajoutée : cet environnement de développement n'a pas
+  d'accès réseau vers huggingface.co pour vérifier un second SHA-256.
+- **L'Assistant comprend enfin une vraie question de suivi, sans le modèle.** « Si actuellement je
+  suis à 6 min/km, combien de temps me faudrait-il pour atteindre cet objectif ? », posée juste
+  après la création d'un objectif de course, était incomprise : le parseur déterministe est sans
+  état. `FollowUpQueries` résout « cet objectif » depuis l'état réel (l'objectif de course actif le
+  plus récemment modifié) plutôt qu'en relisant le texte des tours précédents, et répond par un
+  calcul arithmétique — temps à l'allure indiquée comparé à l'allure cible — jamais une prévision
+  d'entraînement, ce qui inventerait une probabilité.
+- **Contradiction d'état à la confirmation, corrigée.** Après confirmation, le fil continuait
+  d'afficher « Rien n'est enregistré tant que vous n'avez pas confirmé » alors que le détail,
+  actualisé séparément, disait déjà « Déclarations confirmées et enregistrées ». Seule la clause
+  finale devenue fausse est remplacée ; ce qui a été compris reste affiché, y compris à la relecture
+  d'une conversation.
+- **Un véritable espace Paramètres**, à un tap de « Plus » plutôt qu'à trois niveaux
+  (Plus → Profil → Préférences). Sections extensibles : Apparence (thème appliqué directement,
+  libellé « Système »), Assistant et IA, Intégrations et synchronisation, Gestion des données,
+  Diagnostics bêta, Informations. Rien n'est supprimé des anciens chemins ; ils restent accessibles.
+- **Cycle de vie complet des objectifs et programmes.** La suppression de programme, seule action
+  manquante (modification/pause/archive existaient déjà), est ajoutée sur le même modèle que la
+  suppression d'objectif : confirmation, objectifs enfants conservés et rendus indépendants plutôt
+  que perdus. Audit des autres objets créés par l'utilisateur : les signalements de douleur
+  n'avaient aucune suppression, seulement une modification — corrigé de la même façon.
+- **Diagnostic moteur rendu secondaire/activable.** Le badge « Repli déterministe · … » sous chaque
+  réponse, utile pendant la bêta mais pas destiné à rester l'élément principal, est maintenant
+  contrôlé par un réglage (Paramètres → Diagnostics bêta) : affiché en ligne par défaut, ou replié
+  dans « Détail » sans jamais disparaître.
+- **Passage UX/UI, par les primitives partagées plutôt qu'écran par écran** (même méthode que la
+  refonte de navigation 0.34.0, qui a explicitement validé cette approche pour ce code) : `Panel` et
+  `Page`, utilisées par la quasi-totalité des écrans, adoptent une échelle d'espacement plus
+  généreuse (`Tokens.Spacing`, coins 16→20dp, marges 14→16dp), et l'écran Paramètres a été
+  délibérément allégé de son propre texte explicatif redondant.
+- **Tests de non-régression** sur les cas exacts du retour Galaxy : contradiction de confirmation
+  (y compris sur le tour persisté), question de suivi résolue sans modèle, IA locale désactivée qui
+  n'appelle jamais le modèle, écran Paramètres atteignable avec bascules persistantes, suppression
+  de programme et de signalement de douleur.
+
+`release_go` reste `false` : ce lot est validé par le gate CI et le banc local, mais aucun de ces
+points n'a encore été confirmé sur Galaxy physique. Voir `KNOWN_ISSUES.md` et
+`docs/RECETTE-MEGA-BETA.md`.
+
 ## Cycle de stabilisation 0.34 — retour de recette Galaxy sur la 0.33.0
 
 Lot unique de stabilisation UX/runtime, en réponse au retour de recette physique qui invalide la
