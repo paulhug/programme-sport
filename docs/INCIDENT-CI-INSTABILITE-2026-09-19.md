@@ -191,6 +191,25 @@ production de l'APK, les deux workflows doivent être vérifiés indépendamment
 la pratique de fait (le build signé suit toujours le gate), mais qui doit désormais être compris
 comme une nécessité, pas une redondance.
 
+## Deuxième occurrence indépendante de la divergence Debug/Preview (20 septembre 2026, cycle 0.36)
+
+Même motif exact, sur un autre fichier et un autre symbole : `validate-cycle.yml` (run
+[35526106421](https://github.com/paulhug/programme-sport/actions/runs/35526106421), commit
+`4645f38`) a réussi entièrement, y compris `:app-ui:compileDebugKotlin` sur
+`RawModelSmokeTestScreen.kt`. Le build signé suivant, sur le **même commit** (run
+[35526766395](https://github.com/paulhug/programme-sport/actions/runs/35526766395)), a échoué à
+`:app-ui:compilePreviewKotlin` : `Unresolved reference 'rememberSaveable'`, import
+`androidx.compose.runtime.saveable.rememberSaveable` manquant.
+
+Bug réel, corrigé (commit `ad93875`). Mais la coïncidence avec le cas de `SettingsScreen.kt`
+ci-dessus devient significative : **deux cycles de suite**, un import manquant compile en Debug
+et échoue en Preview, sur des symboles et des fichiers différents à chaque fois. Cela pointe vers
+un facteur systémique — pas vers deux malchances indépendantes — sans qu'il ait été identifié.
+Piste toujours non explorée faute de temps : le `BuildToolsApiCompilationWork` mentionné plus
+haut. Tant qu'elle ne l'est pas, la règle retenue plus haut (vérifier les deux workflows
+indépendamment, jamais l'un sans l'autre) doit être considérée comme **définitive pour ce projet**,
+pas comme une précaution ponctuelle.
+
 ## Nouvelle occurrence isolée (20 septembre 2026, cycle 0.36) — flake reconfirmé, pas de nouveau motif
 
 Le gate sur le commit intermédiaire `165831a` (run
