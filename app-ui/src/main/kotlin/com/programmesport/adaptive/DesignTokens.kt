@@ -17,20 +17,6 @@ import com.programmesport.ProgrammingPriority
  * (see MainActivity's colorScheme) rather than introducing a second, disconnected set of
  * colors: priority/intensity are semantic roles on top of the same identity, not a new palette.
  */
-/**
- * Shared spacing/shape scale for the two primitives every screen is built from (`Panel`,
- * `Page` in MainActivity.kt). One coherent, slightly more generous scale here changes the whole
- * application's density at once — the pattern this codebase already uses for navigation and
- * form-height fixes (`docs/DIAGNOSTIC-RECETTE-0.33.md`, défaut F) — rather than retouching
- * dozens of individual screens, which would drift back out of sync at the next one.
- */
-object Spacing {
-    val panelCorner = 20.dp
-    val panelPadding = 16.dp
-    val panelGap = 10.dp
-    val pageGap = 16.dp
-}
-
 object Tokens {
     @Composable
     fun priorityColor(priority: ProgrammingPriority): Color = when (priority) {

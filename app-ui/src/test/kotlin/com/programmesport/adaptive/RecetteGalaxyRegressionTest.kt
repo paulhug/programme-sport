@@ -159,6 +159,29 @@ class RecetteGalaxyRegressionTest {
         }
     }
 
+    /** Cycle 0.37, point 2 : l'interface normale ne nomme plus notre implémentation. Le badge
+     *  « LiteRT-LM / RAG » sur l'écran d'accueil était exactement ce que la recette appelait
+     *  « une interface de développeur ». */
+    @Test fun `the normal interface never names the inference runtime`() {
+        ready()
+        listOf("LiteRT-LM", "RAG", "100% Local").forEach { jargon ->
+            compose.onAllNodesWithText(jargon).assertCountEquals(0)
+        }
+    }
+
+    /** Cycle 0.37, point 2 : la feuille « Plus » n'est plus une liste de grandes cartes, mais
+     *  les neuf destinations restent atteignables en un tap, avec les mêmes testTags. */
+    @Test fun `every destination of the Plus sheet is still one tap away`() {
+        ready()
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        listOf(
+            "more-Paramètres", "more-Exercices", "more-Programmes", "more-Programmes d’objectifs",
+            "more-Tests guidés", "more-Parcours", "more-Carte corporelle", "more-Profil",
+            "more-Synchronisation",
+        ).forEach { tag -> compose.onNodeWithTag(tag).assertExists() }
+    }
+
     /** Cycle 0.37, P0 : le profil mémoire est un choix persisté, pas une constante du code —
      *  c'est ce qui permet de distinguer « ce modèle est trop gros » de « nos budgets le
      *  rendent trop gros » (docs/DIAGNOSTIC-RUNTIME-IA-0.37.md). */

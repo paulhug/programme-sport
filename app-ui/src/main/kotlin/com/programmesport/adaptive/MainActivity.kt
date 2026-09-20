@@ -178,7 +178,11 @@ class MainActivity : ComponentActivity() {
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
             }
-            MaterialTheme(colorScheme = colors) {
+            // Until cycle 0.37 this read `MaterialTheme(colorScheme = colors)` — a palette and
+            // nothing else, so type, shape and density stayed Material defaults and the
+            // application looked like a default Android application whatever colours it wore.
+            // That is why three recettes in a row asked for a redesign and got adjustments.
+            MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
                 CompositionLocalProvider(LocalAppLock provides lockControls) {
                     // A reset/restore invalidates all old forms; a simple app lock preserves them.
                     key(dataEpoch) {
@@ -195,50 +199,26 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/**
- * Everything that left the bottom bar stays one tap away here, grouped and labelled in full.
- * A phone bar holds five destinations legibly; the rest belongs behind an explicit "Plus"
- * rather than being squeezed until labels truncate (point 3 of the Galaxy recette).
- */
+/** A phone bar holds five destinations legibly; the rest belongs behind an explicit "Plus"
+ *  rather than being squeezed until labels truncate (point 3 of the Galaxy recette). */
 private class MoreDestination(val glyph: String, val title: String, val subtitle: String, val action: () -> Unit)
 
 /**
- * Nine destinations of equal visual weight was the recette's own complaint about this sheet
- * (cycle 0.36, point 2 : "L'écran Plus ne doit notamment pas être simplement neuf grandes cartes
- * ayant toutes le même poids visuel"). Paramètres — the one destination every other setting now
- * lives behind — gets its own row above a divider; the rest are grouped by what they are for,
- * each group under a small label, so scanning the sheet means reading three short lists instead
- * of one long one. Nothing was removed: same nine destinations, same one tap each.
+ * Everything that left the bottom bar stays one tap away here.
+ *
+ * Cycle 0.36 grouped these nine destinations and labelled the groups, but kept them as full
+ * cards — and the 0.36 recette came back with the same complaint: "largement une liste de
+ * grosses cartes". A card announces something worth its own surface; a menu entry is not that.
+ * They are rows now ([ListRow]), so the sheet is read as three short lists rather than scrolled
+ * through, and rarely-used destinations stop carrying the same visual weight as important ones.
+ * Same nine destinations, same testTags, one tap each.
  */
 @Composable
 private fun MoreDestinationGroup(label: String, items: List<MoreDestination>) {
-    Text(
-        label,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
-    )
-    items.forEach { MoreDestinationRow(it) }
-}
-
-@Composable
-private fun MoreDestinationRow(item: MoreDestination) {
-    Surface(
-        onClick = item.action,
-        modifier = Modifier.fillMaxWidth().testTag("more-${item.title}"),
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(12.dp),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text(item.glyph, fontSize = 22.sp)
-            Column {
-                Text(item.title, style = MaterialTheme.typography.bodyLarge)
-                Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+    Overline(label, Modifier.padding(top = 14.dp, bottom = 6.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.rowGap)) {
+        items.forEach { item ->
+            ListRow(item.glyph, item.title, item.subtitle, Modifier.testTag("more-${item.title}"), item.action)
         }
     }
 }
@@ -248,14 +228,17 @@ private fun MoreDestinationRow(item: MoreDestination) {
 private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onFeature: (String) -> Unit) {
     ModalBottomSheet(onDismissRequest = dismiss) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.rowGap),
         ) {
-            Text("Tout le reste", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
-            MoreDestinationRow(
-                MoreDestination("⚙", "Paramètres", "Apparence, IA, données et diagnostics") { onFeature("settings") }
-            )
-            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+            Text("Tout le reste", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 6.dp))
+            // Settings sits alone above the divider: it is the one destination every other
+            // setting now lives behind, so it is not one entry among nine.
+            ListRow(
+                "⚙", "Paramètres", "Apparence, IA, données et diagnostics",
+                Modifier.testTag("more-Paramètres"),
+            ) { onFeature("settings") }
+            GroupDivider()
             MoreDestinationGroup(
                 "Entraînement",
                 listOf(
@@ -297,7 +280,6 @@ fun Panel(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
                     it,
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
                 )
             }
             content()
@@ -305,21 +287,33 @@ fun Panel(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
+/**
+ * Every screen's frame. The title block is deliberately set as a unit — heading tight against
+ * its subtitle, then a larger gap before the content — so a page announces itself once instead
+ * of repeating its own name inside the first card.
+ */
 @Composable
 fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Spacing.pageMargin, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.pageGap),
     ) {
-        Text(
-            title,
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-        subtitle?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
+            Text(
+                title,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            subtitle?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         content()
         Spacer(Modifier.height(24.dp))
     }
@@ -968,31 +962,66 @@ fun Today(
             .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH))
             .replaceFirstChar { it.uppercase() },
     ) {
+        // The session of the day is the reason this screen exists, so it is what the eye lands
+        // on: its name at headline weight, its duration as a figure, and the rest demoted. The
+        // engine's own message and the reasons behind the choice are still here — folded, not
+        // removed, per the "simplicité en surface, puissance en profondeur" this cycle adopts.
         Panel {
-            Text(rec?.message ?: calculation.error ?: "Calcul des propositions…", style = MaterialTheme.typography.titleLarge)
-            if (state.activities.isEmpty())
-                Empty(
-                    "Votre historique est vide. La prise de repères construit des références actuelles ; les charges des anciens programmes ne sont pas utilisées comme performances."
+            val session = trajectory?.sessions?.firstOrNull()
+            if (session == null) {
+                Text(
+                    rec?.message ?: calculation.error ?: "Calcul des propositions…",
+                    style = MaterialTheme.typography.titleMedium,
                 )
-            trajectory?.sessions?.firstOrNull()?.let { item ->
-                val p = item.plan
+                if (state.activities.isEmpty()) EmptyState(
+                    "◷",
+                    "Votre historique est vide",
+                    "La prise de repères construit des références actuelles. Les charges des anciens " +
+                        "programmes ne sont jamais utilisées comme performances.",
+                    "Faire un test guidé",
+                ) { navigate("tests") }
+            } else {
+                val p = session.plan
+                Overline("Séance du jour")
                 Text(p.name, style = MaterialTheme.typography.headlineSmall)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "Priorité ${item.priority.label} · environ ${item.estimatedMinutes} min",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Tokens.priorityColor(item.priority),
-                    )
-                    IntensityBadge(item.intensity)
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Metric("${session.estimatedMinutes}", "min")
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
+                        IntensityBadge(session.intensity)
+                        Text(
+                            "Priorité ${session.priority.label}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Tokens.priorityColor(session.priority),
+                        )
+                    }
                 }
                 Text(
-                    "Objectifs servis : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}",
+                    session.goals.joinToString { it.name }.ifBlank { "Entretien général" },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                p.reasons.forEach { Text("• $it") }
                 WideButton("Voir la séance complète", !busy) { preview(p) }
+                if (p.reasons.isNotEmpty()) {
+                    var whyOpen by rememberSaveable { mutableStateOf(false) }
+                    // Same wording as CoachScreen's own disclosure, deliberately: it is the same
+                    // gesture. The two screens are mutually exclusive branches, so they are never
+                    // composed together, but this file already carries a comment about a label
+                    // shared between Home and Coach biting a test — hence the tag.
+                    TextButton({ whyOpen = !whyOpen }, Modifier.testTag("today-why")) {
+                        Text(if (whyOpen) "Masquer le raisonnement" else "Pourquoi cette séance ?")
+                    }
+                    if (whyOpen) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        rec?.message?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        p.reasons.forEach {
+                            Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 AssistChip(onClick = add, label = { Text("Autre sport aujourd’hui") })
@@ -1034,7 +1063,7 @@ fun Today(
                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
                     ) {
                         Text(
-                            "LiteRT-LM / RAG",
+                            "Hors ligne",
                             Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1084,7 +1113,7 @@ fun Today(
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                     ) {
                         Text(
-                            "Universelle",
+                            "Tous sports",
                             Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -1149,7 +1178,7 @@ fun Today(
                         color = MaterialTheme.colorScheme.secondaryContainer,
                     ) {
                         Text(
-                            "100% Local",
+                            "Sur l'appareil",
                             Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
