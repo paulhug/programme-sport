@@ -104,7 +104,7 @@ class RecetteGalaxyRegressionTest {
         compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("more-Paramètres").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("settings-local-ai").assertExists().performClick()
+        compose.onNodeWithTag("settings-local-ai").assertExists().performScrollTo().performClick()
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes(); !vm.state.value.settings.localAssistantEnabled
         }
@@ -120,7 +120,7 @@ class RecetteGalaxyRegressionTest {
         compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("more-Paramètres").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Test brut du modèle · diagnostic isolé").performClick()
+        compose.onNodeWithText("Test brut du modèle · diagnostic isolé").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Test brut du modèle").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("choice-Invite à envoyer").assertExists()
         compose.onNodeWithText("Lancer le test").assertExists()
@@ -149,7 +149,7 @@ class RecetteGalaxyRegressionTest {
         compose.onNodeWithTag("more-Paramètres").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("settings-diagnostics-visible").assertDoesNotExist()
-        compose.onNodeWithTag("settings-developer-diagnostics").assertExists().performClick()
+        compose.onNodeWithTag("settings-developer-diagnostics").assertExists().performScrollTo().performClick()
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
             vm.state.value.settings.developerDiagnosticsEnabled
@@ -157,6 +157,7 @@ class RecetteGalaxyRegressionTest {
         compose.waitUntil(15000) {
             compose.onAllNodesWithTag("settings-diagnostics-visible").fetchSemanticsNodes().isNotEmpty()
         }
+        compose.onNodeWithTag("settings-diagnostics-visible").performScrollTo().assertExists()
     }
 
     /** Cycle 0.37, point 2 : l'interface normale ne nomme plus notre implémentation. Le badge
@@ -210,7 +211,7 @@ class RecetteGalaxyRegressionTest {
         compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("more-Paramètres").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("choice-Profil mémoire du modèle").assertExists()
+        compose.onNodeWithTag("choice-Profil mémoire du modèle").performScrollTo().assertExists()
     }
 }
 

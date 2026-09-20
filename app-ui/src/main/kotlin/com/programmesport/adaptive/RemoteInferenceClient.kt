@@ -180,8 +180,16 @@ internal class RemoteInferenceClient(private val context: Context) {
         val startedAt = System.currentTimeMillis()
         return try {
             requestRawInfer(prompt, timeoutMs, budget)
+        } catch (t: kotlinx.coroutines.TimeoutCancellationException) {
+            // Notre propre budget a expiré : c'est un résultat, pas une annulation. Le confondre
+            // avec la cancellation ci-dessous ramènerait le cas le plus fréquent à un message
+            // d'erreur nu, ce que ce cycle corrige précisément.
+            deathReport(prompt, timeoutMs, budget, startedAt, t)
+        } catch (t: kotlinx.coroutines.CancellationException) {
+            // Annulation venue de l'extérieur (écran quitté, portée annulée) : la laisser
+            // remonter, l'avaler casserait la concurrence structurée.
+            throw t
         } catch (t: Throwable) {
-            if (t is kotlinx.coroutines.CancellationException && lastProcessDeath < startedAt) throw t
             deathReport(prompt, timeoutMs, budget, startedAt, t)
         }
     }
