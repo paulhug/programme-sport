@@ -42,7 +42,7 @@ SEALED_RE = re.compile(
 )
 MEMBER_RE = re.compile(
     r"^\s*(?:@\w+\s+)*(?:public\s+|internal\s+|private\s+|protected\s+)?"
-    r"(?:data\s+|value\s+|sealed\s+)?(?:class|object|interface)\s+([A-Za-z_][A-Za-z0-9_]*)"
+    r"(?:data\s+|value\s+|sealed\s+|abstract\s+|open\s+)?(?:class|object|interface)\s+([A-Za-z_][A-Za-z0-9_]*)"
 )
 IS_LABEL_RE = re.compile(r"\bis\s+(?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)*([A-Za-z_][A-Za-z0-9_]*)")
 ELSE_RE = re.compile(r"(?<![A-Za-z0-9_])else\s*->")

@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.programmesport.ProgramEntry
 import com.programmesport.ProgramFamily
-import com.programmesport.Snapshot
 import com.programmesport.TrainingPrograms
 
 /**

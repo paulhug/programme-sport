@@ -52,7 +52,8 @@ IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+(?:\.\*)?)(?:\s+as\s+([A-Za
 # Declarations de haut niveau ou locales qui rendent un nom disponible sans import.
 DECL_RE = re.compile(
     r"^\s*(?:@\w+\s+)*(?:public\s+|private\s+|internal\s+|protected\s+)?"
-    r"(?:expect\s+|actual\s+|inline\s+|suspend\s+|operator\s+|infix\s+|tailrec\s+|external\s+)*"
+    r"(?:expect\s+|actual\s+|inline\s+|suspend\s+|operator\s+|infix\s+|tailrec\s+|external\s+"
+    r"|abstract\s+|open\s+|final\s+|lateinit\s+|const\s+|override\s+)*"
     r"(?:fun|val|var|class|object|interface|enum\s+class|annotation\s+class|typealias|data\s+class|sealed\s+class|sealed\s+interface)"
     r"(?:\s*<[^>]*>)?\s+([A-Za-z_][A-Za-z0-9_]*)"
 )
@@ -151,6 +152,28 @@ def find_import_requiring_use(code: str, name: str) -> int | None:
     return None
 
 
+def internal_import_verdict(target: str, top_level_packages: dict) -> tuple[bool, list]:
+    """(resolu, paquets connus) pour un import interne au projet.
+
+    Seuls les types de premier niveau sont juges : un import de membre imbrique
+    ou d'entree d'enumeration ne se resout pas par le releve des declarations,
+    et le signaler produirait du bruit. Le paquet compte autant que le nom —
+    viser le bon nom dans le mauvais paquet ne compile pas, et c'est la forme
+    exacte du defaut qui a motive ce controle (cycle 0.37, ProgramsHubScreen
+    important `com.programmesport.Snapshot`, declare dans
+    `com.programmesport.adaptive`).
+    """
+    if not target.startswith("com.programmesport."):
+        return True, []
+    tail = target[len("com.programmesport."):]
+    if "." in tail.removeprefix("adaptive."):
+        return True, []
+    simple = target.rsplit(".", 1)[-1]
+    declared_package = target.rsplit(".", 1)[0]
+    known = sorted(top_level_packages.get(simple, set()))
+    return declared_package in known, known
+
+
 def kotlin_files(root: str):
     for base, _dirs, names in os.walk(root):
         for name in sorted(names):
@@ -199,22 +222,48 @@ def main() -> int:
             if target.startswith(WATCHED_PREFIXES):
                 corpus[simple].add(target)
 
-    # Noms declares par le projet : jamais signales, ou qu'ils soient.
+    # Noms declares par le projet : jamais signales, ou qu'ils soient. Les declarations de
+    # premier niveau sont relevees a part, car ce sont les seules qu'un import du projet peut
+    # viser (voir la verification des imports internes plus bas).
     project_declarations: set[str] = set()
+    # Nom de premier niveau -> paquets ou il est declare. Le paquet compte : un import interne
+    # qui vise le bon nom dans le mauvais paquet ne se resout pas, et c'est exactement la forme
+    # qu'a prise le defaut du cycle 0.37.
+    top_level_packages: dict[str, set[str]] = defaultdict(set)
     for module in ("app-ui", "engine-core", "domain-model", "content", "data-local", "connectors"):
         module_src = os.path.normpath(os.path.join(root, module, "src", "main"))
         if not os.path.isdir(module_src):
             continue
         for path in kotlin_files(module_src):
+            package = ""
             with open(path, encoding="utf-8") as handle:
                 for line in handle:
+                    pkg = PACKAGE_RE.match(line)
+                    if pkg:
+                        package = pkg.group(1)
+                        continue
                     decl = DECL_RE.match(line)
                     if decl:
                         project_declarations.add(decl.group(1))
+                        if not line[0].isspace():
+                            top_level_packages[decl.group(1)].add(package)
 
     watched = {name for name in corpus if name not in AMBIGUOUS and name not in project_declarations}
 
     findings = []
+    unresolved_imports = []
+
+    # Un import interne qui ne designe rien est la troisieme forme du meme defaut : il ne se
+    # voyait qu'au gate CI (cycle 0.37, ProgramsHubScreen.kt importait `com.programmesport
+    # .Snapshot`, declare dans `com.programmesport.adaptive`). Seuls les types de premier niveau
+    # sont verifies : un import de membre imbrique ou d'entree d'enumeration ne se resout pas
+    # par ce releve, et le signaler produirait du bruit.
+    for path, (_raw, _package, imports, _aliases, _stars) in sorted(parsed.items()):
+        for _simple, target in imports.items():
+            resolved, known = internal_import_verdict(target, top_level_packages)
+            if not resolved:
+                unresolved_imports.append((os.path.relpath(path, root), target, known))
+
     for path, (raw, _package, imports, aliases, stars) in sorted(parsed.items()):
         code = strip_comments_and_strings(raw)
         local_declarations = {
@@ -233,17 +282,31 @@ def main() -> int:
                 (os.path.relpath(path, root), line_no, name, sorted(corpus[name]))
             )
 
-    if not findings:
+    if not findings and not unresolved_imports:
         total = len(parsed)
         print(f"check_compose_imports : OK — {total} fichiers, {len(watched)} symboles surveilles.")
         return 0
+
+    if unresolved_imports:
+        print("check_compose_imports : import interne qui ne designe aucune declaration\n")
+        for relative, target, known in unresolved_imports:
+            print(f"  {relative}  import {target}")
+            for package in known:
+                print(f"      declare dans : {package}")
+            if not known:
+                print("      aucune declaration de premier niveau de ce nom dans le projet")
+        print()
+
+    if not findings:
+        print(f"{len(unresolved_imports)} signalement(s).")
+        return 1
 
     print("check_compose_imports : symboles utilises sans import\n")
     for relative, line_no, name, targets in findings:
         print(f"  {relative}:{line_no}  '{name}' utilise sans import")
         for target in targets:
             print(f"      import attendu : {target}")
-    print(f"\n{len(findings)} signalement(s).")
+    print(f"\n{len(findings) + len(unresolved_imports)} signalement(s).")
     return 1
 
 

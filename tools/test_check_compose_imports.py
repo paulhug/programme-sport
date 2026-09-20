@@ -9,7 +9,11 @@ parce que chacune produisait un faux positif pendant sa mise au point.
 
 import unittest
 
-from check_compose_imports import find_import_requiring_use, strip_comments_and_strings
+from check_compose_imports import (
+    find_import_requiring_use,
+    internal_import_verdict,
+    strip_comments_and_strings,
+)
 
 
 class FindImportRequiringUse(unittest.TestCase):
@@ -56,6 +60,42 @@ class StripCommentsAndStrings(unittest.TestCase):
     def test_code_after_a_comment_is_still_seen(self):
         code = strip_comments_and_strings("// note\nColumn { Text(\"x\") }")
         self.assertIsNotNone(find_import_requiring_use(code, "Column"))
+
+
+class InternalImportVerdict(unittest.TestCase):
+    """Cycle 0.37, ProgramsHubScreen.kt : `Unresolved reference 'Snapshot'`.
+
+    Le nom existait bien dans le projet — dans un autre paquet. Une premiere
+    version de ce controle, qui ne verifiait que le nom, laissait donc passer
+    exactement le defaut qu'elle visait.
+    """
+
+    packages = {
+        "Snapshot": {"com.programmesport.adaptive"},
+        "TrainingPrograms": {"com.programmesport"},
+    }
+
+    def test_the_right_name_in_the_wrong_package_does_not_resolve(self):
+        resolved, known = internal_import_verdict("com.programmesport.Snapshot", self.packages)
+        self.assertFalse(resolved)
+        self.assertEqual(["com.programmesport.adaptive"], known)
+
+    def test_the_right_name_in_the_right_package_resolves(self):
+        resolved, _ = internal_import_verdict("com.programmesport.adaptive.Snapshot", self.packages)
+        self.assertTrue(resolved)
+
+    def test_an_unknown_name_is_reported_with_no_candidate_package(self):
+        resolved, known = internal_import_verdict("com.programmesport.Inexistant", self.packages)
+        self.assertFalse(resolved)
+        self.assertEqual([], known)
+
+    def test_a_nested_member_import_is_out_of_scope_rather_than_wrongly_flagged(self):
+        resolved, _ = internal_import_verdict("com.programmesport.AssistantIntent.PainReport", self.packages)
+        self.assertTrue(resolved)
+
+    def test_imports_outside_the_project_are_not_judged_here(self):
+        resolved, _ = internal_import_verdict("androidx.compose.material3.Text", self.packages)
+        self.assertTrue(resolved)
 
 
 if __name__ == "__main__":
