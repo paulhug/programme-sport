@@ -1,6 +1,6 @@
 # Limites, anomalies et essais ouverts
 
-Dernière version **publiée** sur GitHub : **0.32.0/code42** (release `v0.32.0-beta`). Bêta **produite dans ce cycle, pas encore publiée en Release** : **0.33.0/code43**, branche `claude/programme-sport-handoff-jjr9go` — provenance exacte, empreinte SHA-256 et détail des validations dans `HANDOFF.md`.
+Dernière version **publiée** sur GitHub : **0.33.0/code43** (release `v0.33.0-beta`, prerelease), branche `claude/programme-sport-handoff-jjr9go` — provenance exacte, empreinte SHA-256 et détail des validations dans `HANDOFF.md`. La 0.32.0/code42 (release `v0.32.0-beta`) reste disponible comme version précédente publiée.
 Statut global : **`release_go=false`**. L'application n'est pas stable pour un usage réel en conditions physiques ; c'est l'objet de la prochaine recette (voir `docs/RECETTE-MEGA-BETA.md`, 4 scénarios).
 
 ## Statut de la méga-bêta 0.33.0/code43, catégorie par catégorie
