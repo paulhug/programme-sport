@@ -2,18 +2,19 @@
 
 ## PASSATION — à lire en premier
 
-**État au 20 septembre 2026.** Le cycle 0.35 (retour de recette Galaxy sur la 0.34.0 : IA locale
-optionnelle, suivi conversationnel, contradiction de confirmation, Paramètres, cycle de vie des
-données, passage UX/UI) est **clos**. La bêta est produite ; **pas encore recettée sur appareil
-physique**, exactement comme à chaque clôture de cycle avant l'essai Galaxy suivant.
+**État au 20 septembre 2026.** Le cycle 0.36 (retour de recette Galaxy sur la 0.35 : smoke test
+d'inférence brute pour mesurer Gemma directement, badge de diagnostic masqué par défaut, feuille
+« Plus » hiérarchisée, densité des actions objectif réduite) est **clos**. La bêta est produite ;
+**pas encore recettée sur appareil physique**, exactement comme à chaque clôture de cycle avant
+l'essai Galaxy suivant.
 
 | | |
 | --- | --- |
 | Branche de travail | `claude/programme-sport-handoff-jjr9go` — **source de vérité** |
 | Dernier commit | voir `git log -1` ; arbre propre et poussé au moment de la clôture |
-| Version | 0.35.0 / code 45 |
-| Bêta publiée | [v0.35.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.35.0-beta), source `14c7da6fc038bebbc2e45e19a4e8949b4c644c22`, SHA-256 `493f391c9d792f40cd8d875d3ba8c780cd641a8fdfa2300a95d880d4d8be1601` |
-| Gate CI | [run 35518710698](https://github.com/paulhug/programme-sport/actions/runs/35518710698) — vert (14 min 30 s) |
+| Version | 0.36.0 / code 46 |
+| Bêta publiée | [v0.36.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.36.0-beta), source `ad93875b1e42a9127d0397128a7725ce8cedbcbb`, SHA-256 `34acbd016aa23ab9e141b4d606e82914065483da5a3beb90d3c266aa7010a4d0` |
+| Gate CI | [run 35527083579](https://github.com/paulhug/programme-sport/actions/runs/35527083579) — vert (14 min 52 s) |
 | Statut produit | **`release_go=false`** |
 
 `main` et `cycle/mega-beta-90` n'ont **toujours pas** reçu ce travail. GitHub reste la source de
@@ -21,14 +22,14 @@ vérité. Une fusion vers `main` reste à décider ; elle n'a pas été faite da
 
 ### Ce qu'il faut savoir avant de toucher au code
 
-Quatre choses, apprises à leurs dépens par les cycles précédents.
+Cinq choses, apprises à leurs dépens par les cycles précédents.
 
 **1. Un banc de vérification local existe — servez-vous-en.** `tools/local-jvm-harness/` compile
 et teste `domain-model`, `content` et `engine-core` hors Gradle en ~12 s (Maven Central est
 accessible depuis l'environnement de développement, alors que `dl.google.com` et
-`downloads.gradle.org` sont bloqués — donc pas de build Android local). **433 tests verts** à la
-clôture de ce cycle (425 à la clôture de la 0.34.0, +8 : contradiction de confirmation, suivi
-conversationnel).
+`downloads.gradle.org` sont bloqués — donc pas de build Android local). **437 tests verts** à la
+clôture de ce cycle (433 à la clôture de la 0.35, +4 : estimation de jetons et formatage du
+rapport du smoke test).
 
 ```sh
 ./tools/local-jvm-harness/fetch.sh   # une fois
@@ -60,28 +61,40 @@ vérifié depuis ici. Publier une entrée de catalogue non vérifiée aurait vio
 place pour les dépendances et modèles. Un accès permettant de vérifier une empreinte est un
 préalable réel, pas un détail — voir `DECISIONS.md`, 2026-09-20.
 
+**5. Un gate `validate-cycle.yml` vert ne garantit toujours pas un build `build-preview.yml`
+vert — règle définitive, pas une précaution ponctuelle.** Deux cycles de suite (0.35 puis 0.36),
+un import manquant a compilé en Debug et échoué en Preview, sur deux fichiers et deux symboles
+différents à chaque fois (`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`). Toujours inexpliqué.
+**Ne jamais publier une prerelease sur la seule foi d'un gate vert** : déclencher aussi
+`build-preview.yml` et vérifier son propre résultat avant de considérer un cycle prêt.
+
 ### Point de reprise : le prochain cycle
 
-**A. Assistant local — le moteur est toujours tenté mais n'aboutit pas.** Non retouché ce cycle
-faute d'accès à un appareil pour instrumenter la cause exacte de la mort du processus
-(`ENGINE_PROCESS_LOST`, `TIMEOUT`). Traité autrement : `Settings.localAssistantEnabled` permet de
-s'en passer complètement sans perdre l'essentiel de la valeur conversationnelle, désormais portée
-par le moteur déterministe (`FollowUpQueries`). Si un accès à un appareil réel ou à un service
-capable de vérifier un second modèle (SHA-256, dépôt, révision) devient possible, une variante plus
-légère de Gemma ou une solution AICore reste l'option la plus prometteuse — voir `DECISIONS.md`.
+**A. Assistant local — l'outillage de mesure existe désormais, la décision factuelle reste à
+prendre sur appareil.** Le cycle 0.36 a ajouté un smoke test d'inférence brute (Paramètres →
+Assistant et IA → « Test brut du modèle ») qui isole le modèle de tout le reste du pipeline, avec
+un budget de 90 s et des mesures détaillées (chargement, génération, motif exact de terminaison,
+RAM/PSS). **Il n'a pas encore été exécuté sur un appareil réel** — aucun accès physique depuis cet
+environnement de développement. Le prochain cycle doit commencer par faire tourner ce test sur
+Galaxy et lire son résultat : COMPLETED avec une réponse cohérente indique un problème de
+pipeline (service/lifecycle/timeout) à corriger ; TIMEOUT ou ERROR même isolé indique que le
+modèle lui-même est en cause, et qu'il faut alors benchmarker une alternative plus légère plutôt
+que continuer à investir dans Gemma 4 E4B.
 
-**B. Chantier UX/UI — entamé, pas achevé.** Ce cycle a appliqué une échelle d'espacement plus
-généreuse aux primitives partagées (`Panel`/`Page`, donc quasiment tous les écrans) et allégé le
-texte de Paramètres, mais **aucune vérification visuelle réelle n'a eu lieu** : cet environnement
-de développement ne peut ni rendre, ni photographier l'application. Une passe plus profonde
-(typographie à plusieurs échelles, densité par écran, divulgation progressive fine dans les
-formulaires) reste à faire, idéalement avec un moyen de voir le résultat avant de le livrer —
-capture d'écran fournie par l'utilisateur après la recette Galaxy, par exemple.
+**B. Chantier UX/UI — avancé une deuxième fois, toujours pas la refonte demandée.** Ce cycle a
+masqué le badge moteur par défaut, hiérarchisé la feuille « Plus » et replié les actions
+secondaires par objectif. **Toujours aucune vérification visuelle réelle** : cet environnement de
+développement ne peut ni rendre ni photographier l'application, donc chaque changement de ce
+cycle a été choisi pour être vérifiable dans le code (regroupement, repli, changement de défaut)
+plutôt que pour son rendu. Un vrai système de design cohérent (typographie à plusieurs échelles,
+densité par écran, animations, refonte des cartes), demandé explicitement à deux reprises
+maintenant, reste entièrement à faire — et devrait commencer par un moyen de voir le résultat
+avant de le livrer, par exemple des captures d'écran fournies par l'utilisateur après la recette.
 
 **C. Mesures et observations : créables, jamais modifiables ni supprimables.** Identifié pendant
-l'audit du cycle de vie des données de ce cycle (`DECISIONS.md`), non traité — la portée du cycle
-était déjà large. Contrairement aux objectifs/programmes/douleurs, il n'existe aujourd'hui aucun
-écran listant les mesures passées pour les corriger ou les retirer.
+l'audit du cycle de vie des données du cycle 0.35 (`DECISIONS.md`), toujours non traité — la
+portée de chaque cycle depuis était déjà large. Contrairement aux objectifs/programmes/douleurs,
+il n'existe toujours aucun écran listant les mesures passées pour les corriger ou les retirer.
 
 Contraintes à ne pas perdre de vue pour ces trois sujets : niveaux Simple / Avancé / Expert
 (`DECISIONS.md`), invariants de sécurité et de provenance, aucune migration destructive, et la
@@ -95,6 +108,95 @@ plans, lots, corrections, tests, builds, Git/GitHub, documentation. Interrompre 
 uniquement pour les neuf cas listés — authentification externe, engagement financier, suppression
 irréversible de données utilisateur, sortie de données sensibles, secrets, clé de signature,
 réécriture destructive d'historique, action juridique, blocage impossible sans lui.
+
+---
+
+## Cycle CLOS — 0.36.0/code46, retour de recette Galaxy sur la 0.35
+
+**Branche de travail : `claude/programme-sport-handoff-jjr9go`.** Les deux points bloquants du
+retour de recette Galaxy sur la 0.35 (valeur réelle de l'IA locale, niveau d'UX) restaient
+ouverts : « comment tu vas ? » et une question de douleur produisaient toujours `Repli
+déterministe · délai dépassé`, et Paramètres/Plus restaient fonctionnels sans être la refonte
+haut de gamme demandée. Traité comme un lot unique.
+
+### Ce que ce cycle corrige, par point du retour de recette
+
+1. **Cesser de diagnostiquer Gemma par l'intermédiaire de l'Assistant (point 1).** Nouveau smoke
+   test d'inférence brute (`RawInferenceMetrics`/`RawInferenceReport` en engine-core,
+   `NativeInferenceEngine.rawInfer` côté runtime), atteignable depuis Paramètres → Assistant et
+   IA → « Test brut du modèle ». Invite → moteur natif directement : aucun `AssistantIntake`,
+   aucun `FollowUpQueries`, aucune écriture de journal, et ni le garde mémoire ni le garde
+   thermique de `interpret()` ne s'appliquent — ce sont eux-mêmes une part du pipeline que ce
+   test existe à auditer. Budget de 90 s (contre 28 s en production) pour distinguer un modèle
+   lent d'un modèle réellement bloqué. Mesure et affiche : modèle chargé, moteur déjà chaud ou
+   non, durée de chargement, durée de génération, durée totale, motif exact de terminaison
+   (COMPLETED/TIMEOUT/ERROR/MODEL_NOT_INSTALLED/MODEL_FILE_ALTERED), réponse brute complète,
+   caractères et jetons estimés (≈4 caractères/jeton, explicitement une approximation),
+   jetons/seconde estimés, benchmark natif de litertlm-android si la bibliothèque l'expose
+   (accédé par réflexion — voir `DECISIONS.md` pour pourquoi), état thermique, RAM système et RAM
+   du processus d'inférence (PSS) avant/après/pic. **Ce test ne recommande rien lui-même** : il
+   produit le résultat factuel qui doit trancher entre « corriger le pipeline » et « arrêter de
+   maintenir Gemma coûte que coûte », comme demandé explicitement — la décision elle-même attend
+   toujours un run sur un appareil réel (voir « Point de reprise » plus haut).
+2. **Diagnostic moteur : le défaut change, pas le mécanisme (point 2, suite).** Le cycle 0.35
+   avait déjà replié le badge moteur derrière `Settings.assistantDiagnosticsVisible`, mais avec un
+   défaut à `true` : sur Galaxy, le badge restait donc visible par défaut, exactement ce que la
+   recette venait de signaler une deuxième fois comme faisant partie de « l'expérience utilisateur
+   normale ». Le défaut passe à `false` ; la bascule, le repli dans « Détail » et la persistance
+   du choix sont inchangés.
+3. **La feuille « Plus » n'est plus neuf destinations à poids visuel identique.** Restructurée en
+   Paramètres isolé au-dessus d'un séparateur, puis trois groupes étiquetés (Entraînement, Corps
+   et suivi, Système). Mêmes neuf destinations, mêmes `testTag`, un tap partout comme avant.
+4. **Moins d'actions visibles simultanément par objectif.** Les six actions par carte objectif de
+   « Tous mes objectifs » (feuille de route, historique, analyser, modifier, pause/réactiver,
+   supprimer) — jusqu'à vingt fois répétées sur la liste complète — se réduisent à un bouton
+   principal et un lien « Autres actions : nom » qui déplie les cinq autres. Même geste de
+   divulgation progressive que « Détail » (Assistant, 0.33) et « Pourquoi cette séance ? »
+   (Coach) : réutilisation d'un motif déjà validé, pas une nouvelle convention.
+5. **Limite honnête, inchangée depuis la 0.35.** Cet environnement de développement ne peut
+   toujours ni rendre ni photographier l'application. Le système de design cohérent demandé avant
+   toute passe visuelle (typographie à plusieurs échelles, densité par écran, animations, refonte
+   des cartes) reste un chantier ouvert, pas traité par ce cycle — voir « Point de reprise ».
+
+### Validation
+
+**Banc local** : 437 tests verts (433 à la clôture de la 0.35), dont 4 nouveaux ciblés sur
+l'estimation de jetons et le formatage du rapport du smoke test (`RawInferenceMetricsTest.kt`,
+engine-core — la partie testable sans SDK Android).
+
+**Gate CI** : [run 35527083579](https://github.com/paulhug/programme-sport/actions/runs/35527083579)
+sur `ad93875b1e42a9127d0397128a7725ce8cedbcbb`, **vert** en 14 min 52 s. Un run précédent sur un
+commit intermédiaire (`165831a`) avait échoué sur un seul test parmi 362
+(`RunningProgramsJourneyTest`, fichier non touché par ce cycle, `ComposeTimeoutException` — flake
+reconfirmé par un re-run réussi sur du code identique) : voir
+`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
+
+**Tests Robolectric ajoutés** (`RecetteGalaxyRegressionTest.kt`) : le smoke test brut est
+atteignable depuis Paramètres avec ses trois invites de recette ; le badge de diagnostic est
+masqué par défaut. Quatre parcours existants (`CoachJourneyTest`, `RunningGoalsJourneyTest`,
+`GoalLifecycleJourneyTest`, `CoachCycleJourneyTest`) mis à jour pour déplier « Autres actions »
+avant de cliquer une action désormais repliée.
+
+### Bêta 0.36.0/code46
+
+**[Release v0.36.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.36.0-beta)**, prerelease publiée automatiquement par [build-preview.yml run 27](https://github.com/paulhug/programme-sport/actions/runs/35527084424).
+
+- **Commit source construit** : `ad93875b1e42a9127d0397128a7725ce8cedbcbb`, vérifié à la fois par le `head_sha` du run, par `git rev-parse HEAD` exécuté dans le job (`source-sha.txt`) et par le `target_commitish` de la Release elle-même — les trois concordent.
+- **SHA-256 de l'APK publié** (identique pour les trois noms de fichier) : `34acbd016aa23ab9e141b4d606e82914065483da5a3beb90d3c266aa7010a4d0` — distincte de la 0.35.0/code45 (`493f391c…4d8be1601`) et de toutes les bêtas précédentes.
+- **Certificat de signature** : empreinte historique attendue `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` vérifiée. Aucun changement de clé.
+- **applicationId / version** : `com.programmesport.adaptive.preview`, `46`/`0.36.0`, vérifiés dans le manifeste extrait de l'APK **signé**.
+- **Aucun second APK reconstruit** : le binaire publié est exactement celui vérifié par ce run.
+
+**Deux essais précédents sur ce même cycle ont échoué et ont été corrigés avant publication** :
+1. Le premier build signé ([run 35526766395](https://github.com/paulhug/programme-sport/actions/runs/35526766395), commit `4645f38`) a rejeté `RawModelSmokeTestScreen.kt` — `Unresolved reference 'rememberSaveable'`, un import manquant réel (`androidx.compose.runtime.saveable.rememberSaveable`) — alors que le gate `validate-cycle.yml` sur ce même commit avait réussi, y compris la compilation de ce même fichier côté Debug. **Deuxième occurrence indépendante de la divergence Debug/Preview déjà documentée en 0.35** (fichier et symbole différents à chaque fois) : voir `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`, désormais traitée comme une règle définitive, pas une précaution ponctuelle.
+2. Un gate intermédiaire (commit `165831a`) a échoué sur un flake `ComposeTimeoutException` sans rapport avec le code de ce cycle — voir « Validation » plus haut.
+
+Corrigé (commit `ad93875`), reconfirmé vert sur les deux workflows indépendamment avant de publier.
+
+**Aucune migration destructive** : aucun nouveau champ persistant sauf la nouvelle valeur par
+défaut de `Settings.assistantDiagnosticsVisible` (champ déjà existant depuis la 0.35, seul son
+défaut change) ; aucun changement de schéma Room (version 18 inchangée). Installation par-dessus
+la 0.35.0 attendue sans perte.
 
 ---
 
@@ -533,7 +635,7 @@ Les essais sur appareil réel ont révélé les blocages critiques suivants :
 ## Ordre de lecture recommandé (prochain agent)
 
 1. **`HANDOFF.md`** (ce document) — en commençant par « Passation » et « Cycle CLOS —
-   0.35.0/code45 », qui sont l'état courant ; le reste est historique ;
+   0.36.0/code46 », qui sont l'état courant ; le reste est historique ;
 2. **`KNOWN_ISSUES.md`** — état point par point, ce qui est corrigé vs ce qui attend l'appareil ;
 3. **`docs/DIAGNOSTIC-RECETTE-0.33.md`** — méthode de diagnostic et six défauts structurels du
    cycle précédent ; à lire avant de rouvrir un de ces sujets ;
