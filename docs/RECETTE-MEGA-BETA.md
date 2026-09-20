@@ -7,6 +7,27 @@ recette 0.33.0, conservée en historique plus bas. Causes racines de chaque poin
 Chaque scénario reprend **exactement** un ou plusieurs constats du retour du 20 septembre. Le but
 est de dire, pour chacun, « corrigé » ou « toujours là », pas de cocher des cases.
 
+> ## Résultats de la recette 0.34.0 déjà obtenus
+>
+> Cette recette a été **partiellement exécutée** sur Galaxy. Résultats connus à ce jour :
+>
+> - **Scénario 1 (Assistant / moteur)** — *toujours là, mais diagnostiqué*. Le badge affiche
+>   « moteur interrompu » puis « délai dépassé » : le modèle est désormais **tenté** (le garde
+>   mémoire ne bloque plus) mais n'aboutit pas, et l'application ne se ferme pas. C'est un progrès
+>   de diagnostic, pas une correction du moteur.
+> - **Scénario 3 (objectif de course)** — *corrigé, confirmé sur appareil*. « 23 km en 1 h 45 »
+>   donne bien l'allure **4:34/km**.
+> - **Suivi conversationnel** — *non couvert par cette recette, et défaillant* : la question de
+>   suivi sur le passage de 6:00/km à l'allure cible n'est pas comprise. À ajouter comme scénario
+>   à part entière au prochain cycle.
+> - **Scénario 4 (navigation et apparence)** — *partiellement régressé* : les réglages, dont
+>   Apparence, se retrouvent à trois niveaux (Plus → Profil → Préférences) après la refonte de la
+>   barre. Un véritable espace Paramètres est demandé.
+> - **Scénarios 2 (clavier) et 5 (persistance)** — non rapportés ; restent à exécuter.
+>
+> Détail et état vérifié dans le code : `HANDOFF.md`, section « Retour de recette physique
+> 0.34.0 », et `KNOWN_ISSUES.md`.
+
 ## Scénario 1 — Gemma est-il réellement utilisé ? (points 1 et 1b)
 
 1. Vérifier dans Assistant → menu ⋮ → « Outils et modèle » que le modèle est installé.

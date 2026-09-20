@@ -44,7 +44,11 @@ un run CI par hypothèse. `app-ui` (Compose/Robolectric) reste tributaire du gat
   système pilotés par le mode réellement choisi.
 - **Tests de non-régression** sur les cas exacts du retour Galaxy, côté moteur et côté interface.
 
-`release_go` reste `false` : ce lot doit être confirmé par une nouvelle recette physique.
+`release_go` reste `false`. **Recette physique partielle depuis effectuée** : l'objectif de course
+chiffré (4:34/km) est confirmé sur appareil, le diagnostic de moteur fonctionne et le garde
+mémoire ne bloque plus — mais le moteur local n'aboutit toujours pas (« moteur interrompu » puis
+« délai dépassé »), le suivi conversationnel n'est pas compris, et la refonte de navigation a
+éloigné les réglages. Points ouverts dans `KNOWN_ISSUES.md`, analyse dans `HANDOFF.md`.
 
 ## Méga-bêta 0.33.0/code43 — revue systématique, correctifs et production
 

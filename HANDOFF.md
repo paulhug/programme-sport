@@ -1,6 +1,96 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-## Cycle en cours — stabilisation 0.34.0/code44 après le retour de recette Galaxy sur la 0.33.0
+## PASSATION — à lire en premier
+
+**État au 20 septembre 2026.** Le cycle de stabilisation 0.34.0 est **clos**. La bêta est
+publiée et partiellement recettée sur appareil. Le cycle suivant n'est **pas commencé** : son
+objet est cadré plus bas.
+
+| | |
+| --- | --- |
+| Branche de travail | `claude/programme-sport-handoff-jjr9go` — **source de vérité** |
+| Dernier commit | voir `git log -1` ; arbre propre et poussé au moment de la clôture |
+| Version | 0.34.0 / code 44 |
+| Bêta publiée | [v0.34.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.34.0-beta), source `16560b5`, SHA-256 `83da5f6a7adee9e101a2675c7004e379911c4f1a32e1ba974feab713b4801a22` |
+| Gate CI | [run 35512062463](https://github.com/paulhug/programme-sport/actions/runs/35512062463) — vert |
+| Statut produit | **`release_go=false`** |
+
+`main` et `cycle/mega-beta-90` n'ont **toujours pas** reçu ce travail. GitHub reste la source de
+vérité. Une fusion vers `main` reste à décider ; elle n'a pas été faite dans ce cycle.
+
+### Ce qu'il faut savoir avant de toucher au code
+
+Trois choses, apprises à leurs dépens par les cycles précédents.
+
+**1. Un banc de vérification local existe — servez-vous-en.** `tools/local-jvm-harness/` compile
+et teste `domain-model`, `content` et `engine-core` hors Gradle en ~12 s (Maven Central est
+accessible depuis l'environnement de développement, alors que `dl.google.com` et
+`downloads.gradle.org` sont bloqués — donc pas de build Android local). **425 tests verts** à la
+clôture.
+
+```sh
+./tools/local-jvm-harness/fetch.sh   # une fois
+./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh
+```
+
+Sa limite est absolue et ne doit jamais être présentée autrement : **`app-ui` n'est pas couvert**
+(Compose/Robolectric exigent le SDK Android). Ne jamais ajouter une bibliothèque à son classpath
+« pour que ça compile » : une version antérieure y avait mis kotlinx-coroutines et a laissé
+passer une référence non déclarée que le build signé a rejetée.
+
+**2. Un gate CI vert ne prouvait pas que le code du commit compile.** Le cache de build Gradle
+servait des sorties de tâches périmées : un run a échoué en citant une ligne et un délai qui
+n'existaient plus dans le commit testé, et deux gates verts ont accepté du code qui ne compilait
+pas. `--no-build-cache` est désormais appliqué aux deux workflows. Lire
+`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md` **avant** d'interpréter un résultat CI, et ne pas
+reconduire la conclusion « le motif est indépendant du code » sans vérifier ce qui a réellement
+été exécuté.
+
+**3. Diagnostiquer avant de modifier.** La méthode qui a fonctionné en 0.34.0 est consignée dans
+`docs/DIAGNOSTIC-RECETTE-0.33.md` : ramener une liste de symptômes à un petit nombre de défauts
+structurels avec cause racine vérifiée dans le code, avant d'écrire quoi que ce soit. Dix points
+signalés s'étaient réduits à six défauts, dont deux ne tenaient qu'à des primitives partagées.
+
+### Point de reprise : le prochain cycle
+
+Deux sujets, dans cet ordre de dépendance.
+
+**A. Assistant local — le moteur est tenté mais n'aboutit pas.** Le verrou mémoire est levé et le
+diagnostic est lisible sur l'appareil ; reste `ENGINE_PROCESS_LOST` puis `TIMEOUT`. Détail,
+pistes et raisonnement : section « Retour de recette physique 0.34.0 », point 1. Le point 3 de
+cette même section (question conversationnelle de suivi non comprise) en dépend directement.
+
+**B. Chantier UX/UI global — demandé, non commencé.** Objectif formulé par l'utilisateur : une
+interface **plus simple et plus élégante, « premium »**, tout en restant **professionnelle et
+riche fonctionnellement**. Les deux moitiés comptent : simplifier ne doit pas amputer la
+profondeur d'analyse, qui est la valeur du produit.
+
+Entrées concrètes déjà connues pour ce chantier, toutes détaillées plus bas :
+- un **véritable espace Paramètres** (aujourd'hui à trois niveaux : Plus → Profil → Préférences —
+  régression introduite par la refonte de navigation de la 0.34.0) ;
+- **Apparence** libellée **Système** / Clair / Sombre (le sélecteur existe, la première valeur
+  s'appelle « Suivre l'appareil » et l'ensemble est enfoui) ;
+- **gestion complète des objectifs et programmes** : modification, archive et suppression réunies
+  et cohérentes — les statuts existent, la suppression de programme n'existe pas ;
+- **réinitialisation des données de test**, sans affaiblir la protection de l'effacement réel ;
+- poursuite du design system, resté volontairement partiel (`Tokens`, 6 usages).
+
+Contraintes à ne pas perdre de vue pendant ce chantier : niveaux Simple / Avancé / Expert
+(`DECISIONS.md`), invariants de sécurité et de provenance, aucune migration destructive, et la
+règle normative d'extensibilité — un exemple utilisateur est un cas de test, jamais une limite
+fonctionnelle.
+
+### Gouvernance
+
+L'autonomie de développement est pré-approuvée (voir « Gouvernance permanente », plus bas) :
+plans, lots, corrections, tests, builds, Git/GitHub, documentation. Interrompre l'utilisateur
+uniquement pour les neuf cas listés — authentification externe, engagement financier, suppression
+irréversible de données utilisateur, sortie de données sensibles, secrets, clé de signature,
+réécriture destructive d'historique, action juridique, blocage impossible sans lui.
+
+---
+
+## Cycle CLOS — stabilisation 0.34.0/code44 après le retour de recette Galaxy sur la 0.33.0
 
 **Branche de travail : `claude/programme-sport-handoff-jjr9go`.** `main` et `cycle/mega-beta-90`
 n'ont toujours pas reçu ce travail ; GitHub reste la source de vérité.
@@ -125,6 +215,120 @@ publié sans erreur : l'échec était transitoire, pas un réglage de permission
 - **`release_go=false`** : rien n'est déclaré résolu tant que la recette physique n'a pas eu lieu.
   Suivre `docs/RECETTE-MEGA-BETA.md` (5 scénarios, calqués sur les dix points signalés).
 
+## Retour de recette physique 0.34.0 — constats et état vérifié dans le code
+
+Constats rapportés après essai sur Galaxy de la bêta 0.34.0/code44. Pour chacun : ce qui a été
+observé, puis **ce que dit le code**, vérifié dans cette session. Aucun de ces points n'a été
+traité — ils constituent l'entrée du prochain cycle. `release_go` reste `false`.
+
+### 1. Gemma : « moteur interrompu » puis « délai dépassé »
+
+**Observé** : le badge de diagnostic affiche successivement « Repli déterministe · moteur
+interrompu », puis « Repli déterministe · délai dépassé ».
+
+**Ce que cela établit** — et c'est la première fois qu'on peut le dire :
+- **Le diagnostic ajouté en 0.34.0 fonctionne.** On ne lit plus « modèle local indisponible ou
+  différé » : on lit la cause réelle, et elle change d'un essai à l'autre.
+- **Le garde mémoire n'est plus le blocage.** Ni « mémoire insuffisante » ni « modèle non
+  installé » n'apparaissent : la recalibration de `InferenceMemoryPolicy` a bien levé le verrou
+  qui empêchait Gemma d'être tenté. C'était la cause du repli systématique en 0.33.0.
+- **La containment tient.** L'application ne se ferme pas, conformément à l'isolation du
+  processus `:inference` livrée en 0.33.0.
+
+**Ce que cela ne résout pas — le vrai sujet du prochain cycle** : le moteur est maintenant
+*tenté* mais n'aboutit pas.
+- `ENGINE_PROCESS_LOST` (« moteur interrompu ») est émis par `RemoteInferenceClient` sur
+  `onServiceDisconnected`/`onBindingDied` : le processus `:inference` **est mort** pendant le
+  travail — arrêt par le low-memory killer du système, ou échec natif de LiteRT-LM.
+- `TIMEOUT` (« délai dépassé ») vient du `withTimeout(28_000)` de `LocalAssistantRuntime` :
+  l'inférence n'a pas rendu de réponse en 28 s.
+
+Pistes, par ordre de coût : instrumenter la mémoire réellement consommée par le processus
+`:inference` (`Debug.MemoryInfo` côté service, journalisé dans le rapport de moteur) pour savoir
+si la mort vient de la pression mémoire ou du natif ; réduire encore `maxNumTokens` /
+`maxOutputToken` et mesurer l'effet sur la latence ; envisager un backend GPU/NNAPI plutôt que
+`Backend.CPU()` ; relever le timeout seulement une fois la cause de la mort connue — un timeout
+plus long sur un moteur qui meurt ne fait que retarder le repli.
+
+### 2. L'objectif de course est correctement compris — point 5 confirmé sur appareil
+
+**Observé** : « 23 km en 1 h 45 » est compris, avec l'allure **4:34/km**, par le moteur
+déterministe. C'est la confirmation sur appareil du chaînon rétabli en 0.34.0
+(`RunningGoalPhrases` → `AssistantIntent.RunningGoal` → `RunningGoals.timedGoal`). Le fait que
+cela marche **sans** Gemma est le comportement voulu : la règle déterministe n'est pas un
+pis-aller, c'est le socle hors-ligne.
+
+### 3. La question conversationnelle de suivi n'est pas comprise
+
+**Observé** : après la création de l'objectif, la question de suivi sur le passage de 6:00/km à
+l'allure cible n'est pas comprise.
+
+**Ce que dit le code** : c'est une lacune réelle et structurelle, pas un réglage.
+`AssistantIntake.parse` est **sans état** — il analyse une phrase isolée, sans aucun accès aux
+tours précédents ni aux objectifs existants autrement que pour les apparier par nom. Le contexte
+conversationnel n'existe que dans le chemin modèle : `AssistantOrchestrator.request(...)` reçoit
+bien `previous: List<AssistantTurn>`. Or Gemma n'aboutit pas (point 1) — **tout retombe donc sur
+un parseur qui ne sait pas ce qui vient d'être dit.**
+
+Conséquence à retenir pour le prochain cycle : les points 1 et 3 sont **liés**. Tant que le
+moteur local n'aboutit pas, aucune question de suivi ne sera comprise, sauf à donner au chemin
+déterministe une mémoire de conversation minimale (dernier objectif créé, dernière allure
+évoquée) — ce qui est faisable et testable sur le banc local, indépendamment de Gemma.
+
+### 4. Il manque un véritable espace Paramètres
+
+**Observé** : pas d'espace Paramètres identifiable.
+
+**Ce que dit le code** : les réglages existent mais sont enfouis à **trois niveaux** —
+*Plus → Profil → Préférences* (`ProfileScreen` déclenche `modal = "settings"` →
+`SettingsForm`). **Et c'est une régression que j'ai introduite en 0.34.0** : avant la refonte de
+navigation, Profil était un onglet de la barre inférieure ; il est maintenant derrière « Plus ».
+En corrigeant l'encombrement de la barre (point 3 du retour précédent), j'ai éloigné les
+réglages. À traiter comme tel : ce n'est pas une fonctionnalité manquante, c'est une
+arborescence à revoir.
+
+### 5. Gestion incomplète des objectifs et programmes
+
+**Observé** : il manque une gestion complète modification / archive / suppression.
+
+**Ce que dit le code**, précisément — les briques existent mais sont dispersées et incomplètes :
+- Objectifs : les six statuts (`ACTIVE`, `MAINTAIN`, `PAUSED`, `COMPLETE`, `ABANDONED`,
+  `ARCHIVED`) **sont** proposés, mais seulement à l'intérieur du formulaire d'édition. La
+  suppression existe comme bouton séparé dans la liste du Coach (`CoachScreen`), avec
+  confirmation. Rien ne réunit ces actions en un endroit cohérent.
+- Programmes : le changement d'état, archive comprise, est dans le formulaire d'édition
+  (`GoalProgramsScreen`). **Aucune suppression de programme n'est exposée** — c'est un manque
+  réel, pas une question de découvrabilité.
+
+### 6. Réinitialiser les données de test
+
+**Observé** : besoin de pouvoir réinitialiser les données de test.
+
+**Ce que dit le code** : `vm.reset()` existe, atteignable par *Plus → Profil → Effacer le journal
+local*, protégée par authentification (`protectedAction`) et par une confirmation explicite. Deux
+écarts avec le besoin exprimé : elle est enfouie au même endroit que les réglages (point 4), et
+elle est présentée comme un effacement définitif du journal, pas comme une remise à zéro de jeu
+d'essai. **Ne pas affaiblir la protection** en la rendant plus accessible : c'est une suppression
+irréversible de données utilisateur.
+
+### 7. Apparence : Système / Clair / Sombre
+
+**Observé** : Apparence doit proposer Système / Clair / Sombre.
+
+**Ce que dit le code** : le sélecteur existe déjà avec exactement ces trois valeurs
+(`Forms.kt`, `Choose("Apparence", …)`), mais la première est libellée **« Suivre l'appareil »** et
+non « Système », et l'ensemble est au fond du même chemin à trois niveaux que le point 4. Le
+mécanisme livré en 0.34.0 (thème `values-night`, barres système pilotées par le mode choisi) est
+en place ; c'est le libellé et l'emplacement qui sont en cause, pas la fonction.
+
+### 8. Nouveau chantier UX/UI global demandé
+
+**Demande** : une interface plus simple et plus élégante — « premium » — tout en restant
+professionnelle et riche fonctionnellement. Ce chantier **n'est pas commencé** : il constitue
+l'objet du prochain cycle. Cadrage en fin de document, section « Passation ».
+
+---
+
 ## Méga-bêta 0.32.0 publiée — retour physique invalide la stabilité utilisateur
 
 **Retour appareil réel du 19 septembre 2026 : ne pas considérer la 0.32 comme proche de la stabilité produit malgré le gate CI.** L’Assistant local Gemma peut dépasser 30 s puis faire crasher/fermer l’application, y compris sur des requêtes simples ; le téléchargement du modèle déforme le layout ; le cloud n’est pas activable au-delà du plafond budgétaire ; aucun bouton de synchronisation clair n’est visible ; l’UX/UI nécessite une refonte majeure. Ces constats priment sur toute estimation antérieure de « ~90 % » et doivent être traités avant toute nouvelle prétention de maturité.
@@ -180,12 +384,14 @@ Aucune refonte UX, optimisation IA ou nouvelle automatisation ne doit affaiblir 
 - aucune migration destructive, changement de clé de signature ou suppression de données sans accord explicite ;
 - dépendances, modèles, packs et mises à jour vérifiés, épinglés/audités selon les règles du projet.
 
-## Statut d'exécution & Passation à Claude Code
+## Statut d'exécution de la 0.32 — HISTORIQUE, ne plus utiliser comme point de reprise
 
-Le développement est transféré à **Claude Code**.  
-Ce document consigne l'état exact du projet, les derniers commits, la branche active, les builds et tests, les bugs critiques constatés lors des derniers essais physiques réels de l'utilisateur, et les points précis où reprendre les développements.
+> **Section historique.** Les valeurs ci-dessous décrivent le cycle 0.32 et sont **périmées** :
+> branche, commits et APK ne sont plus ceux du projet. L'état courant est en haut de ce
+> document, et le point de reprise est la section « Passation ». Conservée pour la traçabilité
+> des livraisons, pas comme consigne.
 
-- **Branche active** : `cycle/mega-beta-90`
+- **Branche active (à l'époque)** : `cycle/mega-beta-90`
 - **Dernier commit de code stabilisé** : `584cd19b15dc17fb3be10b5657d0355bd94a47a1`
 - **Derniers commits documentaires et de validation** : `23c71707dc384adb3ffaadc79a2020b94fe293ac` et le commit de passation associé à cette mise à jour.
 - **Derniers APKs signés produits** : Build signé [35459742382](https://github.com/paulhug/programme-sport/actions/runs/35459742382) sur `cycle/mega-beta-90` avec certificat Preview historique (`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`). APKs `Programme-Sport-0.32.0-mega-beta.apk`, `Programme-Sport-0.32.0-essai2.apk` et `Programme-Sport-0.32.0.apk` (90 628 421 octets, SHA-256 `7ee347a312dca426f419da025ee5cb7ac6b25c18269ec1fdef5f1c0e947b40d9`). Disponibles sur la release GitHub [v0.32.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.32.0-beta).
@@ -193,7 +399,10 @@ Ce document consigne l'état exact du projet, les derniers commits, la branche a
 
 ---
 
-## Retours des derniers tests physiques réels (19 septembre 2026)
+## Retours des tests physiques du 19 septembre 2026 (bêta 0.32.0) — HISTORIQUE
+
+> Constats qui ont motivé les cycles 0.33 et 0.34. Le retour courant est celui de la 0.34.0,
+> plus haut.
 
 Les essais sur appareil réel ont révélé les blocages critiques suivants :
 
@@ -208,24 +417,30 @@ Les essais sur appareil réel ont révélé les blocages critiques suivants :
 
 ---
 
-## Ordre de lecture recommandé pour Claude Code (prochain agent)
+## Ordre de lecture recommandé (prochain agent)
 
-Le prochain agent reprenant le développement doit lire impérativement les fichiers suivants dans cet ordre :
-
-1. **`HANDOFF.md`** (ce document : état exact, builds, tests, points de reprise) ;
-2. **`KNOWN_ISSUES.md`** (liste détaillée des anomalies et dysfonctionnements réels) ;
-3. **`docs/RECETTE-MEGA-BETA.md`** (recette physique et résultats des essais réels) ;
-4. **`DECISIONS.md`** (décisions d'architecture, règles normatives transversales et gouvernance permanente de développement) ;
-5. **`docs/DIRECTIVE-MEGA-BETA-90.md`** (ou `DIRECTIVE-MEGA-BETA-90.md` à la racine : directive du cycle méga-bêta) ;
-6. **`README.md`** (guide de build local, commandes Gradle et vérification de dépendances) ;
-7. **`CHANGELOG.md`** (historique des évolutions livrées) ;
-8. **`docs/GIT-WORKFLOW.md`** (politique de commits, branches et workflows GitHub Actions).
+1. **`HANDOFF.md`** (ce document) — en commençant par « Passation » et « Retour de recette
+   physique 0.34.0 », qui sont l'état courant ; le reste est historique ;
+2. **`KNOWN_ISSUES.md`** — état point par point, ce qui est corrigé vs ce qui attend l'appareil ;
+3. **`docs/DIAGNOSTIC-RECETTE-0.33.md`** — méthode de diagnostic et six défauts structurels du
+   cycle précédent ; à lire avant de rouvrir un de ces sujets ;
+4. **`docs/RECETTE-MEGA-BETA.md`** — scénarios de recette physique ;
+5. **`DECISIONS.md`** — décisions d'architecture, règles normatives et gouvernance permanente ;
+6. **`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`** — pourquoi le gate a menti pendant treize
+   runs ; indispensable avant d'interpréter un résultat CI ;
+7. **`tools/local-jvm-harness/README.md`** — banc de vérification local et sa limite ;
+8. **`docs/DIRECTIVE-MEGA-BETA-90.md`** — directive de cycle long, toujours normative ;
+9. **`README.md`**, **`CHANGELOG.md`**, **`docs/GIT-WORKFLOW.md`**.
 
 ---
 
-## Endroit précis où reprendre les développements
+## Chantiers prioritaires du cycle 0.32 — HISTORIQUE
 
-Claude Code doit reprendre directement sur la branche **`cycle/mega-beta-90`** selon les 4 chantiers prioritaires :
+> **Section historique.** Ces quatre chantiers ont été traités par les cycles 0.33 et 0.34 ; la
+> branche citée n'est plus la branche de travail. Le point de reprise réel est la section
+> « Passation », en haut de ce document. Conservée pour comprendre d'où vient le produit.
+
+Sur la branche de l'époque **`cycle/mega-beta-90`**, les 4 chantiers prioritaires étaient :
 
 ### 1. Diagnostic et stabilisation du runtime IA local (LiteRT-LM / Gemma)
 - Investiguer le crash post-inférence : pourquoi l'application crash juste après avoir généré la réponse sur une requête complexe avec 12 Go de RAM (gestion du cycle de vie coroutine, libération mémoire C++, déchargement de tenseurs ou fuite de contexte JNI/LiteRT).
@@ -309,7 +524,10 @@ Android natif Kotlin/Compose, offline/local-first, moteur déterministe, Room16,
 
 Signature privée : le workflow reçoit `SPORT_PREVIEW_KEYSTORE_BASE64`, `SPORT_PREVIEW_STORE_PASSWORD`, `SPORT_PREVIEW_KEY_ALIAS` et `SPORT_PREVIEW_KEY_PASSWORD` uniquement comme secrets GitHub Actions, sans valeur dans Git ni dans les artefacts. Les keystores, valeurs OAuth/API/Strava, mots de passe et sauvegardes utilisateur restent hors GitHub. Aucun secret ne doit être publié pour rendre la reprise artificiellement autonome et aucune nouvelle clé ne doit remplacer la clé historique.
 
-## Prochain point de reprise exact
+## Point de reprise de la 0.32 — HISTORIQUE
+
+> **Section historique**, conservée pour la provenance de la 0.32. Le point de reprise courant
+> est la section « Passation », en haut de ce document.
 
 ### Reprise après livraison de la méga-bêta 0.32
 
