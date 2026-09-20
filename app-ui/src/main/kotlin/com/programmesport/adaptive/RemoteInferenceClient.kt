@@ -19,6 +19,8 @@ import com.programmesport.RawInferenceMetrics
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
@@ -228,9 +230,16 @@ internal class RemoteInferenceClient(private val context: Context) {
         } finally {
             pendingRaw.remove(requestId)
         }
+        // `logTail()` lance `logcat` et `exits()` interroge ActivityManager : deux opérations
+        // d'entrée-sortie. Cette fonction est appelée depuis un `rememberCoroutineScope()`,
+        // donc sur le thread principal — les y laisser produirait des à-coups, voire un ANR
+        // sur un appareil lent, précisément pendant qu'on diagnostique la lenteur.
+        val forensics = withContext(Dispatchers.IO) {
+            InferenceProcessForensics.exits(context) to InferenceProcessForensics.logTail()
+        }
         return Codec.json.decodeFromString<RawInferenceMetrics>(json).copy(
-            processExits = InferenceProcessForensics.exits(context),
-            nativeLogTail = InferenceProcessForensics.logTail(),
+            processExits = forensics.first,
+            nativeLogTail = forensics.second,
         )
     }
 
@@ -239,14 +248,19 @@ internal class RemoteInferenceClient(private val context: Context) {
      * read from *this* process is filled in; the rest stays at its default rather than being
      * invented, and the verdict is computed from what Android says about the death.
      */
-    private fun deathReport(
+    private suspend fun deathReport(
         prompt: String,
         timeoutMs: Long,
         budget: InferenceBudget,
         startedAt: Long,
         cause: Throwable,
     ): RawInferenceMetrics {
-        val exits = InferenceProcessForensics.exits(context, since = startedAt - 5_000L)
+        // Même raison que ci-dessus : autopsie, journaux et taille de fichier sont des
+        // entrées-sorties, et cet appel vient du thread principal.
+        val (exits, logTail) = withContext(Dispatchers.IO) {
+            InferenceProcessForensics.exits(context, since = startedAt - 5_000L) to
+                InferenceProcessForensics.logTail()
+        }
         val died = exits.isNotEmpty() || lastProcessDeath >= startedAt
         val selected = assistantSelectedModel()
         val modelFile = assistantModelFile(context)
@@ -274,7 +288,7 @@ internal class RemoteInferenceClient(private val context: Context) {
             systemTotalRamBytes = system?.totalMem ?: 0L,
             systemLowMemoryThresholdBytes = system?.threshold ?: 0L,
             systemLowMemory = system?.lowMemory ?: false,
-            nativeLogTail = InferenceProcessForensics.logTail(),
+            nativeLogTail = logTail,
         )
     }
 
