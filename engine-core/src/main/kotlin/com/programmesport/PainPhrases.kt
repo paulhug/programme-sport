@@ -1,0 +1,155 @@
+package com.programmesport
+
+/**
+ * Reads every constrained body zone out of one sentence, and whether the person still wants to
+ * train despite them.
+ *
+ * The 0.37 recette set out what the local model is for and what the deterministic engine is for,
+ * with one example: *« J'ai mal à la hanche et à l'épaule gauche mais j'aimerais quand même
+ * m'entraîner aujourd'hui. »* — the model understands the constraints, the engine builds or
+ * adapts, the model explains.
+ *
+ * Run against that exact sentence, the parser in place produced **one** pain report (`hanche`)
+ * and nothing else: its rule required each zone to carry its own `douleur`/`mal` keyword, so a
+ * coordinated second zone was silently dropped, and the request to train anyway was not
+ * represented at all. Half-heard constraints are worse than none — the engine would have
+ * adapted around the hip and programmed the shoulder.
+ *
+ * This module therefore reads the whole enumeration, and it matters beyond the model being
+ * unavailable today: the deterministic engine is the source of business truth either way, so
+ * what it hears is what will be acted on.
+ */
+data class PainMention(
+    val zone: String,
+    val side: String,
+    val intensity: Int? = null,
+)
+
+data class PainStatement(
+    val mentions: List<PainMention>,
+    /** The person wants a session anyway — an adaptation request, not a reason to refuse. */
+    val wantsToTrainAnyway: Boolean,
+    /** Today specifically, as opposed to an unspecified future session. */
+    val sameDay: Boolean,
+)
+
+object PainPhrases {
+
+    private val TRIGGER = Regex(
+        "\\b(?:douleurs?|blessures?|mal|gene|genes|tendinite|courbatures?|contracture|elongation|entorse)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** Words that end the enumeration: what follows is no longer a list of painful zones. */
+    private val STOP = Regex(
+        "\\b(?:mais|cependant|pourtant|neanmoins|toutefois|par\\s+contre|donc|alors)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private val SIDE = Regex("\\b(gauche|droite|droit|bilateral|les\\s+deux)\\b", RegexOption.IGNORE_CASE)
+
+    private val INTENSITY = Regex("(10|[0-9])\\s*/\\s*10")
+
+    /** Negation or hypothetical: the previous parser already refused these, and so does this one. */
+    private val NEGATION = setOf(
+        "pas", "plus", "sans", "aucune", "aucun", "jamais", "si", "ancienne", "ancien", "historique", "avant",
+    )
+
+    private val WANTS_TO_TRAIN = Regex(
+        "\\b(?:m\\s*entrainer|entrainement|seance|faire\\s+du\\s+sport|bouger|courir|nager|pedaler|" +
+            "travailler|m\\s*entrainner)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private val ANYWAY = Regex(
+        "\\b(?:quand\\s+meme|malgre|tout\\s+de\\s+meme|quand\\s+m\\s*eme|meme\\s+si|adapter|adaptee?|allege|" +
+            "alleger|autre\\s+chose)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
+    private val SAME_DAY = Regex("\\b(?:aujourd\\s*hui|ce\\s+matin|cet\\s+apres[\\s-]?midi|ce\\s+soir|maintenant)\\b",
+        RegexOption.IGNORE_CASE)
+
+    private fun flatten(text: String): String =
+        java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .replace('’', ' ')
+            .replace('\'', ' ')
+
+    private fun canonicalSide(raw: String?): String = when (raw?.lowercase()?.trim()) {
+        "gauche" -> "gauche"
+        "droite", "droit" -> "droit"
+        "bilateral", "les deux" -> "bilateral"
+        else -> "unknown"
+    }
+
+    /**
+     * Zone names as people write them, mapped onto the canonical zones of [BodyLocation].
+     * Only a canonical zone is ever emitted: that is what stops "quand même m'entraîner" from
+     * being read as a body part once the enumeration is split on "et".
+     */
+    private val SYNONYMS = mapOf(
+        "epaules" to "epaule", "epaule" to "epaule",
+        "genoux" to "genou", "genou" to "genou",
+        "chevilles" to "cheville", "cheville" to "cheville", "pied" to "cheville", "pieds" to "cheville",
+        "hanches" to "hanche", "hanche" to "hanche", "bassin" to "hanche",
+        "cuisses" to "cuisse", "cuisse" to "cuisse", "quadriceps" to "cuisse",
+        "mollets" to "mollet", "mollet" to "mollet",
+        "dos" to "dos", "lombaires" to "dos", "reins" to "dos",
+        "nuque" to "nuque", "cou" to "nuque", "cervicales" to "nuque",
+        "coude" to "coude", "coudes" to "coude",
+        "poignet" to "poignet", "poignets" to "poignet", "main" to "poignet", "mains" to "poignet",
+        "bras" to "bras",
+        "tibia" to "tibia", "tibias" to "tibia",
+        "ischios" to "ischios", "ischio" to "ischios",
+        "adducteurs" to "adducteurs",
+        "fessiers" to "fessiers", "fessier" to "fessiers",
+        "thorax" to "thorax", "pectoraux" to "thorax",
+        "abdos" to "abdos", "abdominaux" to "abdos", "ventre" to "abdos",
+    )
+
+    private fun canonicalZone(word: String): String? {
+        val key = word.lowercase().trim()
+        SYNONYMS[key]?.let { return it }
+        return key.takeIf { it in BodyLocation.zones }
+    }
+
+    fun parse(text: String): PainStatement {
+        val flat = flatten(text)
+        val intensity = INTENSITY.find(flat)?.groupValues?.get(1)?.toIntOrNull()
+        val mentions = linkedMapOf<Pair<String, String>, PainMention>()
+
+        TRIGGER.findAll(flat).forEach { trigger ->
+            // Everything before the trigger, within the same clause, decides whether this is a
+            // real complaint or a denial/recollection — same rule the previous parser applied.
+            // The clause must also stop at a contrastive conjunction, or the denial in
+            // "Pas mal au genou mais douleur à l'épaule" would swallow the complaint that
+            // follows it — which it did, until this line.
+            val preceding = flat.substring(0, trigger.range.first)
+                .substringAfterLast('.').substringAfterLast(';').substringAfterLast(',')
+            val before = STOP.findAll(preceding).lastOrNull()
+                ?.let { preceding.substring(it.range.last + 1) } ?: preceding
+            if (MemoryQuery.tokens(before).any { it in NEGATION }) return@forEach
+
+            val rest = flat.substring(trigger.range.last + 1)
+            val segment = STOP.find(rest)?.let { rest.substring(0, it.range.first) } ?: rest
+            val clause = segment.substringBefore('.').substringBefore(';')
+
+            // The enumeration: "à la hanche et à l'épaule gauche", "au genou, à la cheville".
+            clause.split(Regex("\\bet\\b|\\bainsi que\\b|\\bpuis\\b|,")).forEach { part ->
+                val side = canonicalSide(SIDE.find(part)?.groupValues?.get(1))
+                val zone = MemoryQuery.tokens(part).firstNotNullOfOrNull { canonicalZone(it) } ?: return@forEach
+                mentions.putIfAbsent(zone to side, PainMention(zone, side, intensity))
+            }
+        }
+
+        val wantsTraining = WANTS_TO_TRAIN.containsMatchIn(flat)
+        return PainStatement(
+            mentions = mentions.values.toList(),
+            // "I want to train" only counts as training *anyway* when it is set against the
+            // constraint: an unqualified wish, with no pain reported, is an ordinary request.
+            wantsToTrainAnyway = wantsTraining && mentions.isNotEmpty() && ANYWAY.containsMatchIn(flat),
+            sameDay = SAME_DAY.containsMatchIn(flat),
+        )
+    }
+}

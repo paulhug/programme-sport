@@ -69,7 +69,13 @@ class AssistantGreetingAndSafetyTest {
         // Pain should be recognized even without 'à l'
         val painIntents = proposal.intents.filterIsInstance<AssistantIntent.PainReport>()
         assertEquals("Should extract exactly 1 pain report", 1, painIntents.size)
-        assertEquals("épaule", painIntents[0].zone)
+        // Cycle 0.37: l'intention porte désormais la zone canonique de BodyLocation, et non le
+        // mot brut de la phrase. La normalisation avait lieu plus tard, à la matérialisation ;
+        // la faire ici garantit qu'une zone émise est toujours une zone connue du modèle
+        // corporel — c'est ce qui empêche un fragment de phrase d'être pris pour une zone
+        // lorsqu'une énumération est découpée (PainPhrases). Le libellé accentué reste celui
+        // montré à l'utilisateur, via BodyLocation.zones.
+        assertEquals("epaule", painIntents[0].zone)
         assertEquals("gauche", painIntents[0].side)
 
         // Planned strength session should be recognized
@@ -84,12 +90,14 @@ class AssistantGreetingAndSafetyTest {
 
     @Test
     fun testPainReportWithoutPreposition() {
+        // Zones et côtés canoniques : voir la note de testMultiIntentComplexPrompt. "droite"
+        // se canonise en "droit", comme le faisait déjà canonicalPainSide à l'enregistrement.
         val cases = listOf(
-            "douleur épaule gauche" to Pair("épaule", "gauche"),
-            "douleur à l'épaule gauche" to Pair("épaule", "gauche"),
+            "douleur épaule gauche" to Pair("epaule", "gauche"),
+            "douleur à l'épaule gauche" to Pair("epaule", "gauche"),
             "blessure genou droit" to Pair("genou", "droit"),
             "mal au dos" to Pair("dos", "unknown"),
-            "douleur cheville droite 7/10" to Pair("cheville", "droite")
+            "douleur cheville droite 7/10" to Pair("cheville", "droit")
         )
         for ((input, expected) in cases) {
             val proposal = AssistantIntake.parse(input, now, zone)

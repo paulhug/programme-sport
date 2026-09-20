@@ -78,6 +78,15 @@ object AssistantReplyComposer {
         else answer
 
     private fun sentence(intent: AssistantIntent): String? = when (intent) {
+        is AssistantIntent.AdaptedSessionRequest -> {
+            val zones = intent.constraints.joinToString(", ") { mention ->
+                (BodyLocation.zones[mention.zone] ?: mention.zone) +
+                    (mention.side.takeIf { it != "unknown" }?.let { " $it" } ?: "")
+            }
+            "Vous souhaitez vous entraîner " + (if (intent.sameDay) "aujourd'hui" else "malgré tout") +
+                (if (zones.isBlank()) "" else " en tenant compte de : $zones") +
+                ". Je construis une séance qui évite ces zones plutôt que de renoncer à la séance."
+        }
         is AssistantIntent.RunningGoal -> {
             val request = intent.request
             val km = java.math.BigDecimal.valueOf(request.distanceM / 1000)
@@ -90,7 +99,8 @@ object AssistantReplyComposer {
             else "Vous visez $km km, sans chrono cible pour l'instant."
         }
         is AssistantIntent.PainReport ->
-            "Vous signalez une douleur ${intent.zone}" +
+            // The intent carries the canonical zone key; a person is shown its label.
+            "Vous signalez une douleur : ${BodyLocation.zones[intent.zone] ?: intent.zone}" +
                 (intent.side.takeIf { it != "unknown" }?.let { " $it" } ?: "") +
                 (intent.intensity?.let { ", intensité $it/10" } ?: ", sans intensité précisée") + "."
         is AssistantIntent.CompletedActivity ->

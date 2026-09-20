@@ -20,6 +20,16 @@ sealed interface AssistantIntent {
      *  the roadmap engine is able to resolve. See RunningGoalRequest. */
     data class RunningGoal(val request: RunningGoalRequest, val planRequested: Boolean = false) : AssistantIntent
     data class GoalUpdate(val query: String, val status: GoalStatus? = null, val priority: Double? = null) : AssistantIntent
+    /**
+     * "I hurt here and here, but I would still like to train today."
+     *
+     * Not a refusal and not a plain session request: an explicit ask to *adapt* around declared
+     * constraints. The 0.37 recette named this as the division of labour between the two engines
+     * — the language layer understands the constraints, the deterministic engine builds around
+     * them, the language layer explains the result. Carrying it as an intent is what lets the
+     * deterministic engine do its half when the model is unavailable.
+     */
+    data class AdaptedSessionRequest(val constraints: List<PainMention>, val sameDay: Boolean) : AssistantIntent
 }
 
 data class AssistantProposal(
@@ -96,14 +106,15 @@ object AssistantIntake {
             val value = m.groupValues[1].replace(',', '.').toDouble()
             if (value > 0) intents += AssistantIntent.Measurement(if(m.groupValues[2]=="kg") "fat" else "fat_pct", value, m.groupValues[2])
         }
-        pain.findAll(text).forEach { m ->
-            val clause=text.substring(0,m.range.first).substringAfterLast('.').substringAfterLast(';')
-                .substringAfterLast(',').substringAfterLast(" mais ")
-            val words=MemoryQuery.tokens(clause)
-            // The fallback does not infer resolution, hypothetical pain or quoted history.
-            if(words.any {it in setOf("pas","plus","sans","aucune","jamais","si","ancienne","ancien","historique")}) return@forEach
-            val intensity=painIntensity.find(text)?.groupValues?.get(1)?.toIntOrNull()
-            intents += AssistantIntent.PainReport(m.groupValues[1].lowercase(), m.groupValues[2].ifBlank { "unknown" }.lowercase(), intensity)
+        // Every constrained zone of the sentence, not only the one carrying the pain keyword:
+        // "mal à la hanche et à l'épaule gauche" used to yield the hip alone, and the engine
+        // would then have adapted around the hip while programming the shoulder (PainPhrases).
+        val painStatement = PainPhrases.parse(text)
+        painStatement.mentions.forEach { mention ->
+            intents += AssistantIntent.PainReport(mention.zone, mention.side, mention.intensity)
+        }
+        if (painStatement.wantsToTrainAnyway) {
+            intents += AssistantIntent.AdaptedSessionRequest(painStatement.mentions, painStatement.sameDay)
         }
         runDistance.find(text)?.let { m ->
             val distance=m.groupValues[1].replace(',', '.').toDouble() * 1000.0
@@ -197,6 +208,10 @@ object AssistantIntake {
             }
             listOf(when (intent) {
                 is AssistantIntent.ProgramCreate -> error("Programme traité séparément")
+                // Nothing to record: asking for an adapted session changes what the engine
+                // *proposes*, never what the journal holds. The constraints it carries are
+                // already recorded as their own PainReport entries.
+                is AssistantIntent.AdaptedSessionRequest -> error("Demande d'adaptation : aucune écriture au journal")
                 is AssistantIntent.Measurement -> Observation(id(), intent.metric, intent.value, intent.unit, intent.at ?: now, zone.id,
                     Source(Origin.ASSISTANT, "Assistant", at = now), "declared")
                 is AssistantIntent.PainReport -> Pain(id(), canonicalPainZone(intent.zone), canonicalPainSide(intent.side), intent.intensity, intent.at ?: now,
