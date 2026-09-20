@@ -303,3 +303,70 @@ Cette autorisation globale ne réduit aucune barrière de sécurité du produit 
   écrans, en un seul endroit. Une réécriture visuelle plus profonde (typographie, densité par écran,
   divulgation progressive fine) reste hors de portée d'un cycle sans accès à un rendu réel pour
   vérifier le résultat — honnêtement consigné comme tel plutôt que revendiqué sans preuve.
+
+## 2026-09-20 — cycle 0.36 : mesurer Gemma directement plutôt que continuer à le deviner
+
+Retour de recette Galaxy sur la 0.35 : les deux points ouverts par le cycle précédent
+(valeur réelle de l'IA locale, niveau d'UX) restaient bloquants — « comment tu vas ? » et une
+question de douleur produisaient toujours `Repli déterministe · délai dépassé` sur l'appareil.
+
+- **Isoler la question « le modèle marche-t-il ? » de la question « notre pipeline marche-t-il ? »
+  ».** Un smoke test (`NativeInferenceEngine.rawInfer`, `RawInferenceMetrics`/`RawInferenceReport`
+  en engine-core) envoie l'invite directement au moteur natif — sans `AssistantIntake`, sans
+  `FollowUpQueries`, sans écriture de journal, sans les refus mémoire/thermique de
+  `interpret()` — avec un budget de 90 s (contre 28 s en production) pour distinguer un modèle
+  lent d'un modèle réellement bloqué. Sans ce test, un échec reste ambigu entre « Gemma est
+  inadapté » et « notre service/lifecycle/timeout l'empêche de répondre » ; avec lui, la
+  prochaine recette peut trancher entre les deux au lieu de continuer à deviner.
+- **Un rapport de mesures, jamais une décision produit.** Le smoke test ne décide rien lui-même
+  (ne recommande pas d'abandonner ou de garder Gemma) : il rapporte des faits — durée de
+  chargement, durée de génération, motif exact de terminaison, réponse brute, RAM système et PSS
+  du processus avant/après/pic — pour que la décision A/B demandée par la recette (« corriger le
+  pipeline » vs « arrêter de maintenir Gemma coûte que coûte ») se prenne sur un résultat de test
+  réel sur Galaxy, pas sur une nouvelle hypothèse non vérifiée depuis cet environnement de
+  développement (toujours sans accès à un appareil).
+- **Réflexion, jamais un appel direct, pour le benchmark natif optionnel de litertlm-android.**
+  La bibliothèque expose apparemment un accesseur `getBenchmarkInfo()` (temps d'initialisation,
+  temps jusqu'au premier jeton, jetons/s) derrière un indicateur natif `enable_benchmark` non
+  exposé par `EngineConfig` en Kotlin — constaté par recherche documentaire, jamais vérifié par
+  compilation locale (aucun SDK Android dans cet environnement). Coder en dur contre une
+  signature non vérifiée aurait risqué de casser le build signé, comme le bug d'import manquant
+  du cycle 0.35. La réflexion isole ce best-effort : s'il existe, il enrichit le rapport ; sinon,
+  le smoke test se rabat silencieusement sur ses propres mesures horloge murale et son estimation
+  de jetons (≈4 caractères/jeton, explicitement labellisée comme approximation, jamais présentée
+  comme une mesure exacte).
+- **Timeout du smoke test : protège l'appelant, ne prétend pas interrompre l'appel natif bloquant.**
+  `NativeInferenceEngine.interpret()` n'a jamais eu de mécanisme pour préempter un appel natif
+  bloquant en cours ; seul l'appelant (côté UI, via IPC) cesse d'attendre après son propre délai.
+  `rawInfer()` hérite délibérément de la même limite plutôt que d'en prétendre une plus forte : le
+  budget de 90 s protège l'écran (délai raisonnable avant d'afficher un échec), pas le processus
+  `:inference` lui-même. Documenté explicitement dans le code pour qu'un futur cycle ne présente
+  pas ce budget comme une garantie qu'il n'est pas.
+- **IA locale diagnostiquée sans redevenir la voie par défaut de découverte.** Le smoke test est
+  volontairement dans Paramètres → Assistant et IA, jamais dans le fil de discussion normal : il
+  sert à mesurer, pas à converser, et ne doit pas redevenir une nouvelle façon d'exposer un badge
+  technique à un utilisateur qui n'a rien demandé.
+- **`assistantDiagnosticsVisible` : le défaut change, le mécanisme non.** Affiché par défaut depuis
+  le cycle 0.35, le badge moteur a été signalé une deuxième fois comme faisant toujours partie de
+  l'expérience normale plutôt que d'être un diagnostic bêta secondaire. Le réglage lui-même
+  (bascule dans Paramètres, repli dans « Détail ») fonctionnait déjà comme prévu ; seul son défaut
+  était mal choisi. Corrigé sans toucher au mécanisme : un utilisateur qui veut voir le badge le
+  réactive en un tap, mais ne le voit plus sans l'avoir demandé.
+- **Densité des actions repliée par primitive partagée, pas par écran.** Les six actions par carte
+  objectif (feuille de route, historique, analyser, modifier, pause/réactiver, supprimer) sont
+  repliées derrière un bouton « Autres actions : nom » par carte — même geste que le bouton
+  « Détail » déjà en place dans l'Assistant (0.33) et « Pourquoi cette séance ? » déjà en place
+  dans le Coach : la divulgation progressive de ce cycle réutilise un motif déjà validé plutôt que
+  d'en inventer un nouveau. Rien n'est supprimé ; les quatre parcours Robolectric qui cliquaient
+  ces actions directement ont été mis à jour pour d'abord déplier la carte.
+- **La feuille « Plus » se hiérarchise par regroupement, pas par suppression.** Neuf destinations à
+  poids visuel identique (point 2 de la recette 0.36) deviennent Paramètres isolé au-dessus d'un
+  séparateur, puis trois groupes étiquetés (Entraînement, Corps et suivi, Système). Mêmes
+  `testTag`, même nombre de destinations, un tap de plus nulle part.
+- **Limite honnête inchangée depuis le cycle 0.35** : cet environnement de développement ne peut
+  toujours ni rendre ni photographier l'application. Les changements de ce cycle sont donc choisis
+  pour être vérifiables dans le code (regroupement, repli, changement de défaut) plutôt que pour
+  une refonte visuelle (typographie à plusieurs échelles, système de couleurs, animations) qui ne
+  pourrait pas être vérifiée avant publication — la demande explicite d'un système de design
+  cohérent avant tout reste donc un chantier ouvert, pas traité par ce cycle, et consigné comme
+  tel dans `HANDOFF.md` plutôt que revendiqué à tort.

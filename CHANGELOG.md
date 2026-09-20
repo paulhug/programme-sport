@@ -1,5 +1,41 @@
 # Changements
 
+## Cycle 0.36 — retour de recette Galaxy sur la 0.35 : mesurer Gemma directement, hiérarchiser l'UX
+
+Les deux points bloquants du cycle précédent restaient ouverts après essai sur Galaxy de la
+0.35.0 : la valeur réelle de l'IA locale (toujours « Repli déterministe · délai dépassé », même
+pour un simple « comment tu vas ? ») et le niveau d'UX (Paramètres et Plus fonctionnels, mais pas
+la refonte haut de gamme demandée). Traité comme un seul lot.
+
+- **Smoke test d'inférence brute, isolé de tout le moteur sportif.** Nouvel écran (Paramètres →
+  Assistant et IA → « Test brut du modèle ») qui envoie une invite directement au moteur natif —
+  aucun parseur déterministe, aucune extraction d'objectif, aucun journal, aucune action métier —
+  avec un budget de 90 s (contre 28 s en production) pour distinguer un modèle lent d'un modèle
+  réellement bloqué. Mesure et affiche : modèle chargé, durée de chargement, durée de génération,
+  durée totale, motif exact de terminaison, réponse brute complète, caractères/jetons
+  estimés (≈4 caractères/jeton, explicitement une approximation), jetons/seconde estimés,
+  benchmark natif de la bibliothèque si elle l'expose, RAM système et RAM du processus
+  d'inférence (PSS) avant/après/pic. Ce test ne décide pas lui-même de garder ou remplacer Gemma :
+  il donne le résultat factuel — modèle inadapté ou pipeline défaillant — dont la prochaine
+  recette a besoin pour trancher, comme demandé explicitement.
+- **Le badge moteur technique n'est plus l'expérience normale.** `assistantDiagnosticsVisible`
+  passe à `false` par défaut (il était affiché par défaut depuis la 0.35, et a été signalé une
+  deuxième fois comme trop présent). Le réglage et le repli dans « Détail » existaient déjà et
+  n'ont pas changé : seul le point de départ change, en un tap dans Paramètres pour qui veut le
+  réactiver.
+- **La feuille « Plus » n'est plus neuf destinations à poids visuel identique.** Paramètres reste
+  isolé en tête, séparé par un trait des trois groupes désormais étiquetés : Entraînement, Corps
+  et suivi, Système. Mêmes neuf destinations, mêmes raccourcis, uniquement regroupées.
+- **Moins d'actions visibles à la fois sur chaque objectif.** Les six actions par carte objectif
+  (feuille de route, historique, analyser, modifier, pause/réactiver, supprimer) — jusqu'à vingt
+  fois répétées sur la liste complète — se réduisent à une action principale visible et un « Autres
+  actions » qui déplie les cinq autres, le même geste de divulgation progressive que l'Assistant
+  et le Coach utilisent déjà ailleurs.
+- **Limite honnête, inchangée depuis la 0.35** : cet environnement de développement ne peut
+  toujours ni rendre ni photographier l'application. Le système de design cohérent demandé avant
+  toute passe visuelle (typographie à plusieurs échelles, animations, refonte des cartes) reste un
+  chantier ouvert, consigné comme tel dans `HANDOFF.md`.
+
 ## Cycle 0.35 — retour de recette Galaxy sur la 0.34.0 : IA locale optionnelle, Paramètres, cycle de vie des données, UX
 
 Lot cohérent UX + gestion des données + stratégie IA, en réponse au retour de recette physique sur

@@ -1,13 +1,90 @@
-# Recette de la bêta 0.35.0/code45 — retour de recette Galaxy sur la 0.34.0
+# Recette de la bêta 0.36.0/code46 — retour de recette Galaxy sur la 0.35
 
-Bêta à recetter : **0.35.0/code45**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la
-recette 0.34.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`.
+Bêta à recetter : **0.36.0/code46**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la
+recette 0.35.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`.
 Analyse complète : `HANDOFF.md`.
 
-Chaque scénario reprend un ou plusieurs constats du retour de recette sur la 0.34.0. Le but est de
+Chaque scénario reprend un ou plusieurs constats du retour de recette sur la 0.35. Le but est de
 dire, pour chacun, « corrigé » ou « toujours là », pas de cocher des cases. **Aucun de ces
 scénarios n'a encore été exécuté sur Galaxy** : tout est corrigé dans le code et vérifié par le
 gate CI/le banc local, rien n'est confirmé sur appareil.
+
+## Scénario 1 — Smoke test brut du modèle : le modèle ou le pipeline ?
+
+1. Modèle local installé. Ouvrir Paramètres → Assistant et IA → « Test brut du modèle ·
+   diagnostic isolé ».
+2. Lire l'avertissement : ce test envoie l'invite directement au moteur, sans passer par
+   l'Assistant. Choisir l'invite « Bonjour, comment vas-tu ? » et lancer le test.
+3. Attendre jusqu'à 90 secondes. Lire le résultat : modèle chargé, durée de chargement, durée de
+   génération, motif exact de terminaison (COMPLETED / TIMEOUT / ERROR / MODEL_NOT_INSTALLED /
+   MODEL_FILE_ALTERED), réponse brute, jetons estimés, RAM système et RAM du processus (PSS)
+   avant/après/pic.
+4. Répéter avec les invites « Quelle est la capitale de la France ? » et la question de
+   raisonnement sportif (« Si je cours 5 km en 30 minutes, quelle est mon allure moyenne ? »).
+5. Copier le résultat (bouton « Copier le résultat ») et le conserver : c'est la pièce qui manquait
+   pour trancher entre « le modèle est inadapté » (échec ou réponse incohérente même isolé) et
+   « notre pipeline empêche le modèle de répondre » (le smoke test réussit là où l'Assistant
+   échoue).
+
+**Ce que ça tranche** : le point 1 du retour de recette 0.35. Ce scénario ne dit pas lui-même
+« garder Gemma » ou « le remplacer » — il fournit le résultat factuel nécessaire à cette décision.
+
+## Scénario 2 — Le badge moteur ne s'impose plus par défaut
+
+1. Sur une installation neuve (ou après réinitialisation), ouvrir l'Assistant et poser une
+   question. Sous la réponse, **aucun badge moteur ne doit apparaître** par défaut.
+2. Ouvrir « Détail » : le badge (« Gemma local · N s » ou « Repli déterministe · raison ») doit y
+   rester consultable, jamais perdu.
+3. Paramètres → Diagnostics bêta → activer « Badge moteur » : revenir dans l'Assistant, poser une
+   nouvelle question, vérifier que le badge s'affiche désormais directement sous la réponse.
+4. Désactiver à nouveau : le badge redisparaît de la vue directe.
+
+## Scénario 3 — La feuille « Plus » est hiérarchisée
+
+1. Depuis n'importe quel écran, ouvrir « Plus ». Vérifier que **Paramètres** apparaît seul en tête,
+   séparé par un trait des destinations suivantes.
+2. Vérifier trois groupes étiquetés : **Entraînement** (Exercices, Programmes, Programmes
+   d'objectifs, Tests guidés, Parcours), **Corps et suivi** (Carte corporelle, Profil),
+   **Système** (Synchronisation).
+3. Vérifier que chacune des neuf destinations reste atteignable en un tap, comme avant.
+
+## Scénario 4 — Moins d'actions visibles par objectif
+
+1. Ouvrir Objectifs → « Tous mes objectifs » avec au moins deux objectifs existants.
+2. Sur une carte objectif, vérifier qu'un seul bouton principal (« Feuille de route ») est visible
+   par défaut, suivi d'un lien « Autres actions : <nom> ».
+3. Toucher « Autres actions » : Historique, Analyser, Modifier, Mettre en pause/Réactiver et
+   Supprimer apparaissent. Toucher « Masquer les actions » : ils se replient à nouveau.
+4. Vérifier qu'aucune des cinq actions n'a disparu — seulement repliée.
+
+## Scénario 5 — Impression d'ensemble
+
+1. Parcourir Aujourd'hui, Objectifs, Assistant, Progrès, Plus, puis Paramètres : aucune
+   fonctionnalité ne doit avoir disparu depuis la 0.35.0.
+2. Noter si l'application se rapproche de « simplicité en surface, puissance en profondeur » ou si
+   l'impression technique domine encore — un système de design cohérent appliqué globalement
+   (typographie à plusieurs échelles, animations, refonte des cartes) reste un chantier non tenté
+   ce cycle, faute de moyen de vérifier un rendu réel depuis cet environnement de développement.
+
+## Ce qui reste explicitement hors de cette recette
+
+- **Relais Cloud IA** : toujours indisponible (aucun transport ni fournisseur configuré).
+- **Samsung Health direct / Strava OAuth** : non configurés ; Health Connect et les imports
+  GPX/FIT/TCX restent les voies réelles.
+- **Modifier ou supprimer une mesure/observation déjà enregistrée** : identifié pendant l'audit du
+  cycle 0.35, toujours non traité.
+- **Système de design cohérent appliqué globalement** (typographie à plusieurs échelles, densité
+  par écran, animations) : demandé explicitement, non tenté ce cycle — voir Scénario 5 ci-dessus.
+- **Clavier et persistance après redémarrage** (scénarios 2 et 5 de la recette 0.34.0, en
+  historique plus bas) : non retouchés depuis, supposés stables, mais pas revérifiés — à rejouer
+  par prudence lors de la recette Galaxy.
+
+---
+
+# Historique — recette de la bêta 0.35.0/code45
+
+> Retouchée dans le cycle 0.36 : remplacée par les cinq scénarios ci-dessus. Conservée intacte
+> pour la traçabilité.
 
 ## Scénario 1 — Assistant : le moteur choisi, et un vrai suivi conversationnel
 

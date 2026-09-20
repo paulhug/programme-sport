@@ -4,10 +4,25 @@ Dernière version **publiée** : **0.35.0/code45** —
 [Release v0.35.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.35.0-beta),
 source `14c7da6`, SHA-256 `493f391c9d792f40cd8d875d3ba8c780cd641a8fdfa2300a95d880d4d8be1601`.
 Provenance complète dans `HANDOFF.md`. La 0.34.0/code44 (`v0.34.0-beta`) reste disponible comme
-version précédente publiée.
+version précédente publiée. Le cycle 0.36 (0.36.0/code46) est en cours de clôture dans `HANDOFF.md`
+au moment où ce fichier est écrit — sa propre bêta n'est pas encore publiée ici tant que le gate
+CI et le build signé ne sont pas confirmés indépendamment.
 Statut global : **`release_go=false`**. Le cycle 0.35 traite les points ouverts par le retour de
 recette Galaxy sur la 0.34.0 (tableau ci-dessous, colonne « État vérifié dans le code ») ; aucun
 n'est déclaré résolu sur la seule foi du code tant qu'il n'a pas été confirmé sur Galaxy physique.
+
+## Retour de recette physique de la 0.35 — traité dans le cycle 0.36, à reconfirmer sur Galaxy
+
+Constats après essai sur Galaxy de la 0.35.0 : les deux points bloquants du cycle précédent
+restaient ouverts — « comment tu vas ? » et une question de douleur produisaient toujours
+`Repli déterministe · délai dépassé`, et Paramètres/Plus restaient fonctionnels sans être la
+refonte haut de gamme demandée. Analyse complète : `HANDOFF.md`, section « Cycle CLOS —
+0.36.0/code46 ». Scénarios de recette : `docs/RECETTE-MEGA-BETA.md`.
+
+| # | Constat | Traité dans le cycle 0.36 |
+| --- | --- | --- |
+| 1 | Diagnostiquer Gemma via l'Assistant ne dit pas si le modèle ou le pipeline est en cause | **Corrigé dans le code, testé, non confirmé sur appareil.** Nouveau smoke test isolé (`RawInferenceMetrics`/`RawInferenceReport`, `NativeInferenceEngine.rawInfer`), atteignable depuis Paramètres → Assistant et IA : invite brute → moteur natif, sans parseur déterministe ni journal, budget de 90 s, mesure chargement/génération/motif exact de terminaison/réponse brute/jetons estimés/RAM et PSS avant-après-pic. Ne tranche pas lui-même entre garder ou remplacer Gemma — fournit le résultat factuel dont la prochaine recette a besoin pour trancher. |
+| 2 | UX/UI encore trop proche d'un outil technique | **Partiellement traité, honnêtement limité (même limite que le cycle 0.35).** Badge moteur masqué par défaut (`assistantDiagnosticsVisible=false`) ; feuille « Plus » regroupée par catégorie au lieu de neuf destinations à poids égal ; six actions par objectif repliées derrière « Autres actions ». Un système de design cohérent appliqué globalement (typographie, densité par écran, animations) n'a pas été tenté : cet environnement de développement ne peut toujours ni rendre ni photographier l'application. |
 
 ## Retour de recette physique de la 0.34.0 — traité dans le cycle 0.35, à reconfirmer sur Galaxy
 
