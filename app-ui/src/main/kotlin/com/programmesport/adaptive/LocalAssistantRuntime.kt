@@ -7,6 +7,7 @@ import com.programmesport.InferenceMemoryPolicy
 import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.LocalLanguageBackend
 import com.programmesport.MemoryVerdict
+import com.programmesport.RawInferenceMetrics
 import com.programmesport.SystemMemorySnapshot
 import java.io.File
 import java.io.FileOutputStream
@@ -212,4 +213,15 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
             }
         }
     }
+
+    /**
+     * Galaxy recette, point 1: before touching the Assistant pipeline again, find out whether
+     * Gemma itself works at all. Deliberately bypasses [memoryVerdict] and the 28 s production
+     * timeout — both are part of *our* pipeline, not the model, and applying them here would
+     * just reproduce the same "Repli déterministe · délai dépassé" the recette already reported
+     * instead of answering the question it actually asked. `timeoutMs` defaults far above the
+     * production budget so a slow-but-working model is distinguishable from a stuck one.
+     */
+    suspend fun rawSmokeTest(prompt: String, timeoutMs: Long = 90_000L): RawInferenceMetrics =
+        remoteClient.rawInfer(prompt, timeoutMs)
 }

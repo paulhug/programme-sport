@@ -200,6 +200,49 @@ class MainActivity : ComponentActivity() {
  * A phone bar holds five destinations legibly; the rest belongs behind an explicit "Plus"
  * rather than being squeezed until labels truncate (point 3 of the Galaxy recette).
  */
+private class MoreDestination(val glyph: String, val title: String, val subtitle: String, val action: () -> Unit)
+
+/**
+ * Nine destinations of equal visual weight was the recette's own complaint about this sheet
+ * (cycle 0.36, point 2 : "L'écran Plus ne doit notamment pas être simplement neuf grandes cartes
+ * ayant toutes le même poids visuel"). Paramètres — the one destination every other setting now
+ * lives behind — gets its own row above a divider; the rest are grouped by what they are for,
+ * each group under a small label, so scanning the sheet means reading three short lists instead
+ * of one long one. Nothing was removed: same nine destinations, same one tap each.
+ */
+@Composable
+private fun MoreDestinationGroup(label: String, items: List<MoreDestination>) {
+    Text(
+        label,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
+    )
+    items.forEach { MoreDestinationRow(it) }
+}
+
+@Composable
+private fun MoreDestinationRow(item: MoreDestination) {
+    Surface(
+        onClick = item.action,
+        modifier = Modifier.fillMaxWidth().testTag("more-${item.title}"),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(item.glyph, fontSize = 22.sp)
+            Column {
+                Text(item.title, style = MaterialTheme.typography.bodyLarge)
+                Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onFeature: (String) -> Unit) {
@@ -209,37 +252,33 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text("Tout le reste", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
-            listOf(
-                Triple("⚙", "Paramètres", "Apparence, IA, données et diagnostics") to { onFeature("settings") },
-                Triple("☷", "Exercices", "Bibliothèque et matériel") to { onTab(2) },
-                Triple("⌖", "Carte corporelle", "Zones, douleurs et charge") to { onTab(3) },
-                Triple("○", "Profil", "Douleurs, mesures et carte corporelle") to { onTab(4) },
-                Triple("⇄", "Synchronisation", "Health Connect, imports et provenance") to { onFeature("sync") },
-                Triple("◇", "Tests guidés", "Repères et protocoles") to { onFeature("tests") },
-                Triple("▤", "Programmes", "Séances construites et modèles") to { onFeature("programs") },
-                Triple("◆", "Programmes d’objectifs", "Objectifs regroupés") to { onFeature("goal-projects") },
-                Triple("⌁", "Parcours", "Itinéraires de course et vélo") to { onFeature("routes") },
-            ).forEach { (item, action) ->
-                val (glyph, title, subtitle) = item
-                Surface(
-                    onClick = action,
-                    modifier = Modifier.fillMaxWidth().testTag("more-$title"),
-                    color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Row(
-                        Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
-                        Text(glyph, fontSize = 22.sp)
-                        Column {
-                            Text(title, style = MaterialTheme.typography.bodyLarge)
-                            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
+            MoreDestinationRow(
+                MoreDestination("⚙", "Paramètres", "Apparence, IA, données et diagnostics") { onFeature("settings") }
+            )
+            HorizontalDivider(Modifier.padding(vertical = 10.dp))
+            MoreDestinationGroup(
+                "Entraînement",
+                listOf(
+                    MoreDestination("☷", "Exercices", "Bibliothèque et matériel") { onTab(2) },
+                    MoreDestination("▤", "Programmes", "Séances construites et modèles") { onFeature("programs") },
+                    MoreDestination("◆", "Programmes d’objectifs", "Objectifs regroupés") { onFeature("goal-projects") },
+                    MoreDestination("◇", "Tests guidés", "Repères et protocoles") { onFeature("tests") },
+                    MoreDestination("⌁", "Parcours", "Itinéraires de course et vélo") { onFeature("routes") },
+                ),
+            )
+            MoreDestinationGroup(
+                "Corps et suivi",
+                listOf(
+                    MoreDestination("⌖", "Carte corporelle", "Zones, douleurs et charge") { onTab(3) },
+                    MoreDestination("○", "Profil", "Douleurs, mesures et carte corporelle") { onTab(4) },
+                ),
+            )
+            MoreDestinationGroup(
+                "Système",
+                listOf(
+                    MoreDestination("⇄", "Synchronisation", "Health Connect, imports et provenance") { onFeature("sync") },
+                ),
+            )
         }
     }
 }
@@ -604,14 +643,18 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             } else if (settingsOpen) {
                 screenStates.SaveableStateProvider("settings") {
                     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
+                    var rawSmokeTestOpen by rememberSaveable { mutableStateOf(false) }
                     if (diagnosticsOpen) {
                         DiagnosticsScreen { diagnosticsOpen = false }
+                    } else if (rawSmokeTestOpen) {
+                        RawModelSmokeTestScreen(vm) { rawSmokeTestOpen = false }
                     } else {
                         SettingsScreen(
                             vm = vm,
                             state = state,
                             dismiss = { settingsOpen = false },
                             openAssistantTools = { selectFeature("assistant") },
+                            openRawModelSmokeTest = { rawSmokeTestOpen = true },
                             openGoals = { selectFeature("coach") },
                             openPrograms = { selectFeature("goal-projects") },
                             openSync = { selectFeature("sync") },

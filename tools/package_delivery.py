@@ -15,7 +15,7 @@ from check_repository import private_path, scan_content, allowed_fixtures
 import xml.etree.ElementTree as E
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '0.35.0'
+VERSION = '0.36.0'
 INTERNAL = os.environ.get('SPORT_INTERNAL_CHECKPOINT') == '1'
 OUT = Path(os.environ.get('SPORT_DELIVERY_DIR', str(ROOT.parent / 'deliverables')))
 OUT.mkdir(exist_ok=True)
@@ -87,7 +87,7 @@ manifest = subprocess.check_output([str(sdk / 'aapt2'), 'dump', 'badging', str(a
 expected_signing = json.loads((ROOT / 'docs/preview-signing.json').read_text())
 if expected_signing['certificate_sha256'] not in signature:
     raise SystemExit('Preview certificate differs from the saved development identity')
-if "package: name='com.programmesport.adaptive.preview'" not in manifest or "versionName='0.35.0'" not in manifest or "versionCode='45'" not in manifest:
+if "package: name='com.programmesport.adaptive.preview'" not in manifest or "versionName='0.36.0'" not in manifest or "versionCode='46'" not in manifest:
     raise SystemExit('Wrong APK variant or version')
 security = audit(apk, sdk / 'aapt2')
 (evidence / 'apk-security.json').write_text(json.dumps(security, ensure_ascii=False, indent=2) + '\n')

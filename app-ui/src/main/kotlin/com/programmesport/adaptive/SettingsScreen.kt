@@ -26,6 +26,7 @@ fun SettingsScreen(
     state: Snapshot,
     dismiss: () -> Unit,
     openAssistantTools: () -> Unit,
+    openRawModelSmokeTest: () -> Unit,
     openGoals: () -> Unit,
     openPrograms: () -> Unit,
     openSync: () -> Unit,
@@ -66,6 +67,7 @@ fun SettingsScreen(
             }
             Empty("Le moteur déterministe reste la source de vérité dans les deux cas ; désactiver n'arrête que les tentatives Gemma.")
             Secondary("Ouvrir l'Assistant · outils et modèle", openAssistantTools)
+            Secondary("Test brut du modèle · diagnostic isolé", openRawModelSmokeTest)
         }
 
         Panel("Intégrations et synchronisation") {

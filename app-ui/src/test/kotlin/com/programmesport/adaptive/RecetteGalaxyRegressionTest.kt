@@ -110,6 +110,31 @@ class RecetteGalaxyRegressionTest {
         }
         assertFalse("disabling local AI is a first-class, persisted choice", vm.state.value.settings.localAssistantEnabled)
     }
+
+    /** Cycle 0.36, point 1 : le smoke test brut doit être atteignable depuis Paramètres et
+     *  proposer les trois invites de la recette, indépendamment de tout appel réel au moteur
+     *  natif (non exercé ici : voir RawInferenceMetricsTest côté engine-core pour la mesure). */
+    @Test fun `the raw model smoke test is reachable from settings with its three canned prompts`() {
+        ready()
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("more-Paramètres").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Test brut du modèle · diagnostic isolé").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Test brut du modèle").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("choice-Invite à envoyer").assertExists()
+        compose.onNodeWithText("Lancer le test").assertExists()
+    }
+
+    /** Cycle 0.36, point 2 : le badge moteur est replié par défaut — l'expérience normale ne
+     *  montre plus "Repli déterministe" sans que quelqu'un l'ait explicitement demandé. */
+    @Test fun `the engine diagnostic badge is hidden by default`() {
+        val vm = ready()
+        assertFalse(
+            "diagnostics default must stay off so the normal experience is not the beta one",
+            vm.state.value.settings.assistantDiagnosticsVisible,
+        )
+    }
 }
 
 /**

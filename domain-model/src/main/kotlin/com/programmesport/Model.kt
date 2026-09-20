@@ -525,9 +525,12 @@ data class Settings(
      *  start Gemma, for a device where it only produces ENGINE_PROCESS_LOST/TIMEOUT. */
     val localAssistantEnabled: Boolean = true,
     /** Whether the engine badge ("Gemma local · 4,2 s" / "Repli déterministe · …") shows inline
-     *  under every reply. True by default during the bêta, where it is what a recette checks;
-     *  the reason stays reachable under "Détail" either way, never lost, only less prominent. */
-    val assistantDiagnosticsVisible: Boolean = true,
+     *  under every reply. False by default since cycle 0.36: shown by default in 0.35, it was
+     *  reported back as still being the normal user experience rather than the secondary,
+     *  beta-only detail it was meant to become. Mechanism unchanged — Settings > Diagnostics
+     *  bêta still turns it on, and it stays reachable under "Détail" either way — only the
+     *  out-of-the-box default moved. */
+    val assistantDiagnosticsVisible: Boolean = false,
 )
 
 @Serializable
