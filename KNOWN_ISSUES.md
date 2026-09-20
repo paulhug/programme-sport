@@ -25,13 +25,17 @@ par le gate CI*, jamais *confirmé sur appareil*.
 | 9 | Apparence Système/Clair/Sombre | Le sélecteur existait et persistait ; le thème de plateforme était figé en clair. Thème nuit ajouté, barres système pilotées par le mode choisi. | Que Clair et Sombre s'appliquent vraiment, y compris fond de fenêtre et barre d'état, en contradiction avec le thème du téléphone. |
 | 10 | Ergonomie encore insuffisante | Partiellement traité : navigation, densité des modales, hiérarchie du fil. Le design system reste partiel et le chantier n'est pas déclaré clos. | Impression d'ensemble : est-ce enfin une application mobile cohérente ? |
 
-## Incident CI — résolu
+## Incident CI — cause principale trouvée, clôture non prononcée
 
-Treize gates consécutifs échouaient sur `ComposeTimeoutException`. Cause racine trouvée le
-20 septembre : trois `performClick()` sans `performScrollTo()` sur une tuile hors champ. Le clic
+Treize gates consécutifs échouaient sur `ComposeTimeoutException`. Cause principale identifiée le
+20 septembre : trois `performClick()` sans `performScrollTo()` sur une tuile hors champ — le clic
 tombait à côté de sa cible, sans erreur. Premier gate entièrement vert au run 35507425921.
-Détail et explication de l'échec des trois hypothèses précédentes :
-`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
+
+**Le run suivant a toutefois de nouveau échoué**, avec **un seul** test sur 366 au lieu de 2 à 7 :
+une attente budgétée à 10 s là où le reste de la suite en accorde 15, sur un écran lourd à
+composer. Corrigée séparément. L'amplitude du problème est donc passée de 2-7 échecs à 1, puis à 0
+sous réserve de confirmation : **la clôture demande plusieurs runs verts consécutifs, pas un seul.**
+Détail : `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
 
 ## Banc de vérification local
 

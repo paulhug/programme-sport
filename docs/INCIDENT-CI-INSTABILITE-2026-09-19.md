@@ -1,6 +1,6 @@
 # Instabilité du gate CI `validate-cycle.yml` — 19-20 septembre 2026
 
-> **RÉSOLU le 20 septembre 2026.** Cause racine trouvée : trois appels
+> **CAUSE PRINCIPALE TROUVÉE ET CORRIGÉE le 20 septembre 2026 — pas encore close.** Trois appels
 > `performClick()` **sans `performScrollTo()`** préalable sur une tuile d'accès rapide de
 > l'écran Aujourd'hui (`FeatureDiscoveryJourneyTest` ×2, `DetailedBodyJourneyTest` ×1).
 > Quand la tuile se trouve hors du champ visible, Compose clique à son centre calculé,
@@ -34,8 +34,23 @@
 > que « le clic n'a pas atteint sa cible ». Les réglages `maxHeapSize`/`forkEvery` sont conservés
 > (défensifs, sans effet comportemental) mais n'ont jamais eu de rapport avec ce problème.
 >
-> **Reste à confirmer** : un seul run vert ne clôt pas formellement un motif qui était
-> non déterministe. Les prochains runs de ce cycle valent confirmation.
+> **Mise à jour après le run suivant — la cause n'était pas unique.** Le
+> [run 35508414183](https://github.com/paulhug/programme-sport/actions/runs/35508414183) (commit
+> `dc809ca`, qui ne change que des numéros de version et de la documentation) a de nouveau
+> échoué, mais avec **un seul test en échec sur 366** au lieu de 2 à 7 :
+> `RunningProgramsJourneyTest`, sur un `waitUntil` qui **disposait déjà** de `performScrollTo()`.
+>
+> Le correctif de défilement explique donc la grande majorité des échecs, pas leur totalité.
+> Le cas résiduel est différent : c'était la seule attente de la suite budgétée à **10 s** au
+> lieu de 15 s, et elle attendait deux textes d'un coup sur un écran qui construit tout un
+> programme adaptatif avant de se composer — un simple dépassement de délai sur un runner chargé,
+> sans moyen de savoir lequel des deux textes manquait. Attente portée à 15 s, conditions
+> séparées, et message d'échec explicite.
+>
+> **Ce qui est établi** : la cause principale est identifiée et corrigée, et l'amplitude du
+> problème est passée de 2-7 échecs à 1. **Ce qui ne l'est pas** : la clôture. Elle demande
+> plusieurs runs verts consécutifs, pas un seul. La conclusion « résolu » tirée du premier run
+> vert était prématurée et est corrigée ici.
 
 ---
 

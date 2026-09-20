@@ -38,9 +38,24 @@ class RunningProgramsJourneyTest {
         }
         compose.waitUntil(15000){compose.onAllNodesWithTag("shortcut-programs").fetchSemanticsNodes().isNotEmpty() && vm.state.value.goals.size==1}
         compose.onNodeWithTag("shortcut-programs").performScrollTo().performClick()
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Programme de course adaptatif").fetchSemanticsNodes().isNotEmpty() &&
-                compose.onAllNodesWithText("Le travail spécifique attend un résultat standardisé de cette épreuve.").fetchSemanticsNodes().isNotEmpty()
+        // This screen builds a whole adaptive program before it composes, and it was the only
+        // wait in the suite budgeted at 10 s instead of 15 s. Waiting for the screen's own marker
+        // first — then for its content — also says which of the two never appeared, instead of
+        // reporting a bare timeout (run 35508414183).
+        try {
+            compose.waitUntil(15000) {
+                compose.onAllNodesWithText("Programme de course adaptatif").fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("The adaptive program screen never appeared after the shortcut click.\n" + compose.onRoot().printToString(), e)
+        }
+        try {
+            compose.waitUntil(15000) {
+                compose.onAllNodesWithText("Le travail spécifique attend un résultat standardisé de cette épreuve.")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("The screen appeared but its specific-work notice never did.\n" + compose.onRoot().printToString(), e)
         }
         compose.onNodeWithText("Programme de course adaptatif").assertExists()
         compose.onNodeWithText("Endurance facile · Course · 5 km").assertExists()
