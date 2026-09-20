@@ -190,3 +190,26 @@ qu'un build signé (`build-preview.yml`) réussira. Avant de déclarer un cycle 
 production de l'APK, les deux workflows doivent être vérifiés indépendamment — ce qui était déjà
 la pratique de fait (le build signé suit toujours le gate), mais qui doit désormais être compris
 comme une nécessité, pas une redondance.
+
+## Nouvelle occurrence isolée (20 septembre 2026, cycle 0.36) — flake reconfirmé, pas de nouveau motif
+
+Le gate sur le commit intermédiaire `165831a` (run
+[35525423918](https://github.com/paulhug/programme-sport/actions/runs/35525423918)) a échoué sur
+un seul test parmi 362 : `RunningProgramsJourneyTest.AdaptiveProgramIsReachableShows…`,
+`ComposeTimeoutException` après 10 000 ms — un fichier non modifié par ce cycle
+(`RunningProgramsJourneyTest.kt`/`RunningProgramsScreen.kt`). Le délai de 10 s ne correspond à
+aucun `compose.waitUntil(...)` explicite du test (les deux appels du fichier sont budgétés à
+15 000 ms depuis un correctif antérieur, run `35508414183`) : la valeur correspond au délai par
+défaut interne de synchronisation Compose (`waitForIdle()`) déclenché par
+`performScrollTo().performClick()` avant même le premier `waitUntil` du test, pas à un défaut du
+test lui-même.
+
+Compilation entièrement réussie (`domain-model`, `content`, `engine-core`, `app-ui` — y compris
+tous les fichiers de ce cycle : `RawInferenceMetrics.kt`, `NativeInferenceEngine.kt`,
+`RawModelSmokeTestScreen.kt`, etc.) ; seul ce test isolé a échoué. Un second run
+([35526106421](https://github.com/paulhug/programme-sport/actions/runs/35526106421)) sur le
+commit final `4645f38` (identique pour ce fichier, plus les changements `CoachScreen.kt` de ce
+cycle) a réussi entièrement en 11 min 42 s. Traité comme un flake d'exécution ponctuel, pas un
+nouveau motif à investiguer : une seule tentative de re-run, conformément à la règle déjà en place
+(« flake n'est pas une cause racine, un re-run confirme, il ne remplace pas un diagnostic »),
+aucune modification de code en réponse.
