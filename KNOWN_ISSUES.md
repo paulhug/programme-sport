@@ -1,7 +1,15 @@
 # Limites, anomalies et essais ouverts
 
-Dernière version publiée sur GitHub : **0.32.0/code42** (release `v0.32.0-beta`, builds signés sur la branche `cycle/mega-beta-90`).
-Statut global : **`release_go=false`**. L'application n'est pas stable pour un usage réel en conditions physiques.
+Dernière version **publiée** sur GitHub : **0.32.0/code42** (release `v0.32.0-beta`). Bêta **produite dans ce cycle, pas encore publiée en Release** : **0.33.0/code43**, branche `claude/programme-sport-handoff-jjr9go` — provenance exacte, empreinte SHA-256 et détail des validations dans `HANDOFF.md`.
+Statut global : **`release_go=false`**. L'application n'est pas stable pour un usage réel en conditions physiques ; c'est l'objet de la prochaine recette (voir `docs/RECETTE-MEGA-BETA.md`, 4 scénarios).
+
+## Statut de la méga-bêta 0.33.0/code43, catégorie par catégorie
+
+- **Corrigé ce cycle** (code changé, compile, vérifié par le gate CI hors le sous-ensemble Robolectric instable) : navigation (Objectifs en barre inférieure, onglets fantômes), design system étendu (6 écrans), écran Aujourd'hui consolidé, contrôle thermique de l'inférence locale, synchronisation Health Connect silencieuse, faux bouton d'activation Cloud IA.
+- **Validé automatiquement** (gate `validate-cycle.yml`, treize exécutions sur ce cycle) : compilation de tous les modules, tests JVM purs `content`/`engine-core`/`connectors` (aucun échec sur aucun run), assemblage Debug, Lint Debug, audit de l'historique Git, tests Python (26), audits OSV runtime (127) et outillage (134) — sans avis. Le sous-ensemble Robolectric/Compose d'`app-ui` échoue de façon non déterministe sur un motif pré-existant et documenté séparément (voir plus bas).
+- **Validé sur environnement alternatif** : `benchmark-assistant-contract.yml` — le véritable moteur LiteRT-LM avec le modèle de production, exécuté sur 20 scénarios de contrat réalistes (création/pause de programme, mesure, navigation, ambiguïté, douleur, injection de prompt malveillante, refus d'export non sécurisé, non-invention d'effort), entièrement indépendant de Robolectric.
+- **Restant uniquement à tester sur Galaxy** : les 4 scénarios de `docs/RECETTE-MEGA-BETA.md` (Assistant, objectif course, Aujourd'hui/navigation, persistance) — chauffe et fluidité réelles, absence de crash sur appareil physique, installation par-dessus l'ancienne bêta sans perte de données.
+- **Incident CI externe encore ouvert** : le gate Robolectric/Compose d'`app-ui` reste rouge pour une cause d'infrastructure non résolue, documentée en détail et à part dans `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`. Confirmé indépendant du code applicatif de ce cycle sur les treize exécutions observées.
 
 ## Points hérités du premier retour physique, à reconfirmer
 
