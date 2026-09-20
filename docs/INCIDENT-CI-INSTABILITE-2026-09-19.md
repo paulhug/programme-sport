@@ -4,7 +4,7 @@ Document autonome destiné à un traitement séparé de ce point précis, indép
 
 ## Constat
 
-Douze exécutions consécutives de `.github/workflows/validate-cycle.yml` sur `claude/programme-sport-handoff-jjr9go`, sur dix commits distincts, ont toutes échoué sur le même motif à la tâche `:app-ui:testDebugUnitTest` :
+Treize exécutions consécutives de `.github/workflows/validate-cycle.yml` sur `claude/programme-sport-handoff-jjr9go`, sur onze commits distincts, ont toutes échoué sur le même motif à la tâche `:app-ui:testDebugUnitTest` :
 
 ```
 androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 15000 ms
@@ -18,7 +18,7 @@ Le motif fonctionnel est toujours le même : un test Robolectric/Compose clique 
 1. **Le motif est antérieur à ce cycle de développement.** La première occurrence observée est sur le commit `cad5c80e70ad6f97569342b8c171b63cfcca2283`, dont le diff ne touche que `DesignTokens.kt`/`CoachScreen.kt`/`MainActivity.kt` pour l'ajout d'un badge de couleur d'intensité — sans rapport avec les écrans qui échouent (BenchmarkHub, BodyMap, RunningGoalsScreen, RunningProgramsScreen).
 2. **Le sous-ensemble de tests touchés change à chaque exécution**, sur le **même commit** rejoué à l'identique : 3, 4, 6 ou 7 échecs selon le run, toujours parmi le même petit groupe de parcours (`FeatureDiscoveryJourneyTest`, `DetailedBodyJourneyTest`, `RunningGoalsJourneyTest`, `RunningProgramsJourneyTest`), jamais un test lié à un changement de code réel de ce cycle.
 3. **Le dump de l'arbre de sémantique au moment de l'échec** (obtenu en instrumentant temporairement les tests pour appeler `compose.onRoot().printToString()` sur timeout — voir commit `6812d50`) montre que l'application est simplement restée sur l'écran de départ : la tuile cliquée est toujours visible, aucun message d'erreur n'est affiché, aucune exception applicative n'est levée. Ce n'est pas un écran qui met du temps à apparaître ; c'est un clic qui semble n'avoir eu aucun effet dans la fenêtre d'observation du test.
-4. **Aucune erreur de compilation Kotlin** n'a été rencontrée sur ces onze runs : `BUILD FAILED` provient uniquement de `> There were failing tests`, jamais d'une erreur de compilation. Toutes les tâches de compilation, lint, assemblage et audit qui précèdent `testDebugUnitTest` réussissent systématiquement.
+4. **Aucune erreur de compilation Kotlin** n'a été rencontrée sur ces treize runs : `BUILD FAILED` provient uniquement de `> There were failing tests`, jamais d'une erreur de compilation. Toutes les tâches de compilation, lint, assemblage et audit qui précèdent `testDebugUnitTest` réussissent systématiquement (133/133 tâches actionnables exécutées avec succès sur le treizième run, run `35495489611`).
 
 ## Hypothèses testées et infirmées, dans l'ordre
 
