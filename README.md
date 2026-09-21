@@ -2,9 +2,9 @@
 
 Application Android native **Kotlin / Jetpack Compose**, moteur déterministe, Room/SQLCipher, **offline/local-first**. Android 14 minimum. Aucun calendrier hebdomadaire imposé, aucune dette après refus/repos, aucune donnée inventée.
 
-**Commencer par [HANDOFF.md](HANDOFF.md).** Dernière bêta publiée : **[0.34.0/code44](https://github.com/paulhug/programme-sport/releases/tag/v0.34.0-beta)**, lot de stabilisation répondant au retour de recette Galaxy sur la 0.33.0. APK signé avec le certificat historique ; provenance et empreinte dans `HANDOFF.md`, état point par point dans `KNOWN_ISSUES.md`.
+**Commencer par [HANDOFF.md](HANDOFF.md).** Dernière bêta publiée : **[0.37.0/code47](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta)** — un seul APK, clairement désigné comme celui à installer ; provenance et empreinte dans `HANDOFF.md`, état point par point dans `KNOWN_ISSUES.md`. Cycle en cours : **0.38.0/code48**.
 
-`release_go=false` : la 0.34.0 a été partiellement recettée sur appareil et plusieurs points restent ouverts. Voir `HANDOFF.md`, section « Retour de recette physique 0.34.0 ».
+`release_go=false` : aucune recette physique de la 0.38 n'a eu lieu. Voir `HANDOFF.md`, section « Point de reprise ».
 
 ## Reprendre sans ancien fil de conversation
 
