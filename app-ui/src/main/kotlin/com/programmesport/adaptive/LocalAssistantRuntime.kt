@@ -248,6 +248,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
      */
     var budget: InferenceBudget = InferenceBudgets.default
 
+    /** Ce que le pipeline doit connaitre pour dimensionner la requete (AssistantPromptBudget). */
+    override val contextBudget: InferenceBudget get() = budget
+
     override suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
             if (!installed()) throw LocalInferenceUnavailable(

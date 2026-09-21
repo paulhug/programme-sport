@@ -415,11 +415,20 @@ internal class NativeInferenceEngine(private val context: Context) {
             }
             require(system.length <= 12000 && request.length <= 24000)
             try {
-                val engine = runNative(timeoutMs) { getOrInitEngine(modelFile, budget) }
+                // Le budget couvre le TOUR, pas chaque etape. Il etait applique deux fois —
+                // une au chargement, une a la generation — donc le service pouvait travailler
+                // jusqu'a 2 x turnTimeoutMs pendant que le client, lui, abandonnait a
+                // turnTimeoutMs + 10 s. Consequences observees a chaque recette depuis la
+                // 0.34 : l'utilisateur voit « delai depasse », le thread natif continue, et le
+                // tour SUIVANT echoue sur `tryLock` avec « le moteur traite deja une demande ».
+                // rawInfer faisait deja le calcul correct ; interpret ne le faisait pas.
+                val deadline = System.nanoTime() + timeoutMs * 1_000_000L
+                fun remaining(): Long = ((deadline - System.nanoTime()) / 1_000_000L).coerceAtLeast(1_000L)
+                val engine = runNative(remaining()) { getOrInitEngine(modelFile, budget) }
                     ?: throw LocalInferenceUnavailable(
                         AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas fini de se charger à temps.",
                     )
-                val answer = runNative(timeoutMs) { generate(engine, system, request, budget) }
+                val answer = runNative(remaining()) { generate(engine, system, request, budget) }
                     ?: throw LocalInferenceUnavailable(
                         AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas répondu dans le délai imparti.",
                     )

@@ -6,6 +6,17 @@ import kotlinx.serialization.decodeFromString
 object ContentPack {
     fun assistantInstructions(): String = checkNotNull(javaClass.getResourceAsStream("/assistant-system-fr.txt")).bufferedReader().use { it.readText() }
 
+    /**
+     * Instructions du mode conversation — court, sans outils, sans JSON.
+     *
+     * Existe parce que les instructions d'extraction ci-dessus depassent deux mille jetons :
+     * les envoyer pour « Bonjour, comment vas-tu ? » consommait le budget du tour en
+     * prechauffe avant le premier jeton de reponse, sur un appareil qui en genere onze par
+     * seconde. Voir [com.programmesport.AssistantPromptMode].
+     */
+    fun assistantConversationInstructions(): String =
+        checkNotNull(javaClass.getResourceAsStream("/assistant-conversation-fr.txt")).bufferedReader().use { it.readText() }
+
     data class Evidence(val id:String,val version:String,val expectedSha256:String,val actualSha256:String,val valid:Boolean)
 
     fun evidence(): Evidence {

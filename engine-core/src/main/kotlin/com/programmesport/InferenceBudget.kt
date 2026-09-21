@@ -44,20 +44,31 @@ object InferenceBudgets {
     val PRUDENT = InferenceBudget(
         id = "prudent",
         title = "Prudent",
-        description = "Contexte et réponse réduits. À utiliser quand le moteur local est instable " +
-            "ou que l'appareil dispose de peu de mémoire.",
-        maxNumTokens = 512,
-        maxOutputToken = 256,
+        description = "Fenêtre et réponse les plus courtes que les instructions de l'assistant " +
+            "acceptent encore. À utiliser quand le moteur local est instable ou que l'appareil " +
+            "dispose de peu de mémoire.",
+        maxNumTokens = 2560,
+        maxOutputToken = 320,
         turnTimeoutMs = 45_000,
     )
 
-    /** The 0.33–0.36 working point, kept as the default so a cycle change is not two changes. */
+    /**
+     * Réglage par défaut.
+     *
+     * La fenêtre valait 1536 jetons depuis la 0.33 — moins que les seules instructions système
+     * de l'Assistant, avant même la requête et avant de réserver la sortie. Aucun message ne
+     * pouvait donc tenir dans le contexte, quel que soit le délai accordé : c'est la cause
+     * mécanique du repli déterministe systématique que trois recettes ont signalé pendant que
+     * le test brut, lui, répondait. `AssistantPromptBudgetTest` vérifie désormais que chaque
+     * profil peut contenir les vraies instructions plus une vraie question.
+     */
     val BALANCED = InferenceBudget(
         id = "equilibre",
         title = "Équilibré",
-        description = "Réglage historique de l'application : contexte de 1536 jetons, réponse de 768.",
-        maxNumTokens = 1536,
-        maxOutputToken = 768,
+        description = "Contexte de 3072 jetons, réponse de 512. Tient les instructions de " +
+            "l'assistant, votre message et le contexte de conversation.",
+        maxNumTokens = 3072,
+        maxOutputToken = 512,
         turnTimeoutMs = 60_000,
     )
 
@@ -67,7 +78,7 @@ object InferenceBudgets {
         title = "Complet",
         description = "Contexte étendu pour des conversations plus longues. Demande nettement plus " +
             "de mémoire : à n'utiliser qu'une fois le moteur local stable sur l'appareil.",
-        maxNumTokens = 4096,
+        maxNumTokens = 6144,
         maxOutputToken = 1024,
         turnTimeoutMs = 120_000,
     )

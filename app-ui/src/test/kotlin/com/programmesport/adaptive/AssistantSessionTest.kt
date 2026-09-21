@@ -59,28 +59,117 @@ class AssistantSessionTest {
         } finally {db.close()}
     }
 
-    @Test fun `bonjour greeting does not invoke heavy backend and returns friendly greeting`() = runBlocking {
+    @Test fun `a greeting is answered by the model itself when the model works`() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try {
             val repo = Repository(db)
-            var backendInvoked = false
+            var seenSystem = ""
             val backend = object : LocalLanguageBackend {
                 override val modelId = "test-backend"
                 override suspend fun interpret(system: String, request: String): String {
-                    backendInvoked = true
-                    error("Backend should not be called for greeting")
+                    seenSystem = system
+                    return "Bonjour ! Je vais bien, merci. Comment s'est passée votre séance d'hier ?"
                 }
             }
+            val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), backend, "Bonjour, comment vas-tu ?", "conversation")
+            // Critère 12 de la recette 0.37 : « la réponse affichée dans l'Assistant doit
+            // réellement provenir du LLM lorsque celui-ci fonctionne ». La voie rapide qui
+            // renvoyait un texte figé sans consulter le modèle est devenue un repli.
+            assertEquals(AssistantEngine.LOCAL_MODEL, reply.turn.engineReport.engine)
+            assertTrue("La réponse doit être celle du modèle", reply.turn.answer.contains("Comment s'est passée"))
+            assertTrue("Une salutation n'a pas de reçu technique", reply.turn.receipt.isEmpty())
+            // Et elle part avec les instructions courtes, pas les deux mille jetons d'outils.
+            assertFalse("Le mode conversation n'envoie pas le vocabulaire d'outils", seenSystem.contains("report_pain"))
+            assertTrue(seenSystem.length < ContentPack.assistantInstructions().length / 3)
+        } finally { db.close() }
+    }
+
+    @Test fun `a general knowledge question is answered by the model, not by the parser`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            val backend = object : LocalLanguageBackend {
+                override val modelId = "test-backend"
+                override suspend fun interpret(system: String, request: String) = "La capitale de la France est Paris."
+            }
+            val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), backend, "Quelle est la capitale de la France ?", "conversation")
+            assertEquals(AssistantEngine.LOCAL_MODEL, reply.turn.engineReport.engine)
+            assertEquals("La capitale de la France est Paris.", reply.turn.answer)
+            assertTrue(reply.interpretation.proposal.intents.isEmpty())
+        } finally { db.close() }
+    }
+
+    @Test fun `the model answering in prose instead of JSON still gets its sentence shown`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            val backend = object : LocalLanguageBackend {
+                override val modelId = "test-backend"
+                // Message déclaratif -> mode extraction, mais le modèle répond en texte.
+                override suspend fun interpret(system: String, request: String) =
+                    "C'est noté, je retiens cette séance tranquille au parc."
+            }
+            val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), backend, "Hier soir séance tranquille au parc", "conversation")
+            assertEquals(AssistantEngine.LOCAL_MODEL, reply.turn.engineReport.engine)
+            assertTrue(reply.turn.answer.contains("séance tranquille"))
+        } finally { db.close() }
+    }
+
+    @Test fun `a fenced JSON plan is no longer a lost turn`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            val backend = object : LocalLanguageBackend {
+                override val modelId = "test-backend"
+                override suspend fun interpret(system: String, request: String) =
+                    "```json\n{\"tools\":[{\"name\":\"report_pain\",\"arguments\":{\"zone\":\"épaule\",\"side\":\"gauche\"}}],\"answer\":\"Je note cette douleur à l'épaule gauche.\"}\n```"
+            }
+            val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), backend, "J'ai mal à l'épaule gauche", "conversation")
+            assertEquals(AssistantEngine.LOCAL_MODEL, reply.turn.engineReport.engine)
+            val pain = reply.interpretation.proposal.intents.filterIsInstance<AssistantIntent.PainReport>().single()
+            assertEquals("epaule", pain.zone)
+            assertTrue(reply.turn.answer.contains("épaule gauche"))
+        } finally { db.close() }
+    }
+
+    @Test fun `the request sent to the model fits the active context window`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            var seen = 0
+            val backend = object : LocalLanguageBackend {
+                override val modelId = "test-backend"
+                override val contextBudget = InferenceBudgets.BALANCED
+                override suspend fun interpret(system: String, request: String): String {
+                    // Le défaut de la 0.37 : la requête était plafonnée à 24 000 caractères
+                    // quelle que soit la fenêtre, qui valait 1536 jetons.
+                    seen = AssistantPromptBudget.tokensFor(system.length + request.length)
+                    return "{\"tools\":[],\"answer\":\"ok\"}"
+                }
+            }
+            val goals = (1..60).map { Goal("goal-$it", "Objectif numéro $it", null, "custom_progress", null, "", 1.0, null, GoalStatus.ACTIVE, 1L, 1L) }
+            val entries = goals.map {
+                Entry(it.id, it.id, "goal", 1L, 1L, "Europe/Paris", Codec.json.encodeToString(Goal.serializer(), it))
+            }
+            interpretAssistant(repo, Snapshot(entries, true), ContentPack.load(), backend, "Enregistre une séance de renforcement", "conversation")
+            assertTrue("Prompt de $seen jetons envoyé dans une fenêtre de ${InferenceBudgets.BALANCED.maxNumTokens}",
+                seen + InferenceBudgets.BALANCED.maxOutputToken <= InferenceBudgets.BALANCED.maxNumTokens)
+        } finally { db.close() }
+    }
+
+    @Test fun `a greeting still gets an answer when the model fails`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            val backend = object : LocalLanguageBackend {
+                override val modelId = "dead-backend"
+                override suspend fun interpret(system: String, request: String): String =
+                    throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_PROCESS_LOST, "processus perdu")
+            }
             val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), backend, "bonjour", "conversation")
-            assertFalse("Backend must not be invoked for greeting", backendInvoked)
-            assertEquals("assistant-greeter", reply.interpretation.model)
-            assertTrue("Intents must be empty", reply.interpretation.proposal.intents.isEmpty())
-            assertTrue("Issues must be empty", reply.interpretation.proposal.issues.isEmpty())
-            // The greeting is the reply now, not a receipt: a receipt is a technical summary
-            // and must never stand in for what the assistant says (defect D of the diagnosis).
-            assertTrue("The reply should be the greeting", reply.turn.answer.contains("Bonjour"))
-            assertEquals("A greeting has no technical receipt", "", reply.turn.receipt)
-            assertEquals(AssistantEngine.GREETING, reply.turn.engineReport.engine)
+            assertEquals(AssistantEngine.DETERMINISTIC, reply.turn.engineReport.engine)
+            assertEquals(AssistantFallbackReason.ENGINE_PROCESS_LOST, reply.turn.engineReport.reason)
+            assertTrue("La voie rapide reste le filet de sécurité", reply.turn.answer.contains("Bonjour"))
         } finally { db.close() }
     }
 

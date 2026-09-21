@@ -10,6 +10,16 @@ import kotlinx.serialization.json.*
 interface LocalLanguageBackend {
     val modelId: String
     suspend fun interpret(system: String, request: String): String
+
+    /**
+     * Le profil de memoire sous lequel le modele tourne en ce moment.
+     *
+     * Expose ici parce que la taille de la requete envoyee doit se deduire de la fenetre de
+     * contexte reelle ([AssistantPromptBudget]) : jusqu'a la 0.37 la requete etait plafonnee a
+     * 24 000 caracteres quelle que soit cette fenetre, qui valait 1536 jetons. Une valeur par
+     * defaut est fournie pour que les doublures de test restent de simples objets anonymes.
+     */
+    val contextBudget: InferenceBudget get() = InferenceBudgets.default
 }
 
 enum class AssistantSpecialist { SPORT, HEALTH, PROGRAMS, RECOVERY, PROVENANCE, NAVIGATION, PROGRESS, MOBILITY, KNOWLEDGE }
@@ -51,10 +61,26 @@ object AssistantOrchestrator {
         "ask" to setOf("question"), "refuse" to setOf("reason"),
     )
 
+    /**
+     * Le plan contenu dans [response], ou `null` si le modele n'a pas ecrit de JSON du tout.
+     *
+     * Rendre `null` plutot que de lever est ce qui permet a une reponse en prose pure d'etre
+     * affichee telle quelle au lieu de declencher un repli deterministe muet : la prose reste
+     * une phrase, jamais un accuse d'execution.
+     */
+    fun decodeOrNull(response: String): AssistantLanguagePlan? {
+        require(response.length <= 32000)
+        val envelope = AssistantPlanEnvelope.extract(response) ?: return null
+        return decode(envelope)
+    }
+
     fun decode(response: String): AssistantLanguagePlan {
         require(response.length <= 32000)
-        InputLimits.json(response, 64000)
-        val plan = Codec.json.decodeFromString<AssistantLanguagePlan>(response)
+        // L'enveloppe est retrouvee avant validation : une cloture Markdown ou une phrase
+        // d'introduction ne doit pas couter un tour entier (AssistantPlanEnvelope).
+        val payload = AssistantPlanEnvelope.extract(response) ?: response
+        InputLimits.json(payload, 64000)
+        val plan = Codec.json.decodeFromString<AssistantLanguagePlan>(payload)
         require(plan.tools.size <= 16 && plan.answer.length <= 8000)
         plan.tools.forEach { tool ->
             require(tool.name in toolNames && tool.arguments.keys.all { it in schemas.getValue(tool.name) })
@@ -305,8 +331,15 @@ object AssistantOrchestrator {
     }
 
     /** Canonical values are data within the request, never appended as system instructions. */
-    fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): String {
+    /**
+     * @param characterBudget taille maximale de la requete encodee. Valeur par defaut
+     *   historique ; l'appelant passe desormais ce que [AssistantPromptBudget] deduit du
+     *   profil actif, faute de quoi la requete peut depasser a elle seule la fenetre de
+     *   contexte du modele — le defaut qui empechait l'Assistant de repondre en 0.37.
+     */
+    fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault(), characterBudget: Int = 24000): String {
         require(text.length in 1..4000)
+        require(characterBudget >= AssistantPromptBudget.MINIMUM_USABLE_REQUEST_CHARACTERS)
         val selectedGoals=relevant(goals,{it.name},text,previous,40).toMutableList()
         val selectedPrograms=relevant(programs,{it.title},text,previous,30).toMutableList()
         val selectedEvidence=evidence.take(8).toMutableList()
@@ -327,7 +360,7 @@ object AssistantOrchestrator {
             } }))
         }.toString()
         var encoded=encode()
-        while(encoded.length>24000) {
+        while(encoded.length>characterBudget) {
             when {
                 selectedEvidence.isNotEmpty() -> selectedEvidence.removeAt(selectedEvidence.lastIndex)
                 selectedTurns.size>1 -> selectedTurns.removeAt(0)
@@ -336,11 +369,49 @@ object AssistantOrchestrator {
                     else selectedPrograms.removeAt(selectedPrograms.lastIndex)
                 selectedTurns.isNotEmpty() -> selectedTurns.clear()
                 else -> error("La demande dépasse la capacité du contexte local.")
+                // Volontairement une erreur et non une troncature silencieuse : amputer le
+                // message de l'utilisateur lui ferait croire qu'il a été lu en entier.
             }
             encoded=encode()
         }
         return encoded
     }
+}
+
+/**
+ * Requete du mode conversation : ce dont une reponse parlee a besoin, et rien de plus.
+ *
+ * Ni catalogue d'objectifs, ni journal, ni identifiants canoniques — ils n'existent que pour
+ * ancrer des appels d'outils, et le mode conversation n'en emet aucun. Les laisser couterait
+ * des centaines de jetons de prechauffe par tour, ce qui est precisement ce qui empechait
+ * l'Assistant de repondre sur l'appareil.
+ */
+fun assistantConversationRequest(
+    text: String,
+    previous: List<AssistantTurn>,
+    now: Long = System.currentTimeMillis(),
+    zone: ZoneId = ZoneId.systemDefault(),
+    characterBudget: Int = 4000,
+): String {
+    require(text.length in 1..4000)
+    require(characterBudget >= AssistantPromptBudget.MINIMUM_USABLE_REQUEST_CHARACTERS)
+    val turns = previous.takeLast(4).toMutableList()
+    fun encode() = buildJsonObject {
+        put("date", java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString())
+        put("user", text)
+        put("recent_conversation", JsonArray(turns.map {
+            buildJsonObject { put("user", it.userText.take(600)); put("answer", it.answer.take(600)) }
+        }))
+    }.toString()
+    var encoded = encode()
+    while (encoded.length > characterBudget && turns.isNotEmpty()) {
+        turns.removeAt(0)
+        encoded = encode()
+    }
+    // Le message de l'utilisateur n'est jamais ampute : s'il ne tient pas seul, l'appelant
+    // doit le savoir plutot que de recevoir une reponse a une question tronquee.
+    require(encoded.length <= characterBudget) { "La demande dépasse la capacité du contexte local." }
+    return encoded
 }
 
 /** Automatic navigation is reserved for a single unambiguous read-only destination. */

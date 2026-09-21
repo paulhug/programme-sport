@@ -48,6 +48,7 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.MODEL_OUTPUT_REJECTED -> "Réponse du modèle refusée"
         AssistantFallbackReason.GREETING_FAST_PATH -> "Réponse directe"
         AssistantFallbackReason.FOLLOW_UP_FAST_PATH -> "Suivi compris directement"
+        AssistantFallbackReason.CONTEXT_TOO_SMALL -> "Fenêtre de contexte trop courte"
         AssistantFallbackReason.UNKNOWN -> "Cause inconnue"
     }
 
@@ -76,6 +77,11 @@ object AssistantEngineDiagnosis {
             "Réponse directe, sans solliciter le modèle local."
         AssistantFallbackReason.FOLLOW_UP_FAST_PATH ->
             "Question résolue directement par le moteur déterministe, à partir de vos objectifs enregistrés."
+        AssistantFallbackReason.CONTEXT_TOO_SMALL ->
+            "Le profil de mémoire choisi réserve une fenêtre trop courte pour les instructions " +
+                "d'extraction : le modèle a rédigé la réponse, et la lecture des données à " +
+                "enregistrer a été faite par le moteur déterministe. Choisissez un profil plus " +
+                "large dans Paramètres pour que le modèle fasse les deux."
         AssistantFallbackReason.UNKNOWN ->
             "Le modèle local n'a pas pu être utilisé pour ce message."
     }

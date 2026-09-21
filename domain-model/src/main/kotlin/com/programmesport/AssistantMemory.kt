@@ -90,6 +90,10 @@ enum class AssistantFallbackReason {
     MODEL_OUTPUT_REJECTED,
     GREETING_FAST_PATH,
     FOLLOW_UP_FAST_PATH,
+    /** La fenêtre de contexte du profil actif ne peut pas contenir les instructions d'outils
+     *  plus le message : le modèle a répondu en conversation, l'extraction est restée
+     *  déterministe. Nommée plutôt que subie — voir AssistantPromptBudget. */
+    CONTEXT_TOO_SMALL,
     UNKNOWN,
 }
 

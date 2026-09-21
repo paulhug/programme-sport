@@ -28,81 +28,129 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     val followUp = if (greeting == null) FollowUpQueries.resolve(text, pack, state.goals) else null
 
     var report = AssistantEngineReport(AssistantEngine.DETERMINISTIC, backend?.modelId.orEmpty())
+    val modelUsable = backend != null && state.settings.localAssistantEnabled
+    // Analyse deterministe faite d'emblee, et pas seulement en cas d'echec : c'est elle qui
+    // porte les ecritures proposees, et c'est elle qui decide du mode envoye au modele
+    // (AssistantPromptRouting). Le modele n'est plus une alternative au moteur, il en est la
+    // couche de langage — la repartition que la recette 0.37 a demandee explicitement.
+    val deterministic = AssistantIntake.parse(text, now, zone, state.goals)
     val interpretation = when {
-        followUp != null -> {
-            report = AssistantEngineReport(
-                AssistantEngine.GREETING, backend?.modelId.orEmpty(), AssistantFallbackReason.FOLLOW_UP_FAST_PATH,
-                AssistantEngineDiagnosis.explanation(AssistantFallbackReason.FOLLOW_UP_FAST_PATH),
-            )
-            AssistantInterpretation(
-                proposal = AssistantProposal(text, emptyList(), emptyList()),
-                navigation = followUp.goalId?.let { listOf(AssistantNavigation("goal", it)) } ?: emptyList(),
-                explanation = followUp.sentence,
-                model = "assistant-followup",
-            )
-        }
-        greeting != null -> {
-            report = AssistantEngineReport(
-                AssistantEngine.GREETING, backend?.modelId.orEmpty(), AssistantFallbackReason.GREETING_FAST_PATH,
-                AssistantEngineDiagnosis.explanation(AssistantFallbackReason.GREETING_FAST_PATH),
-            )
-            // The greeting is carried once, by the reply. Until 0.33 it was ALSO pushed into
-            // `questions`, which the thread renders under the bubble — hence the duplicated
-            // "Bonjour ! Je suis votre assistant…" reported during the recette.
-            AssistantInterpretation(
-                proposal = AssistantProposal(text, emptyList(), emptyList()),
-                explanation = greeting,
-                model = "assistant-greeter",
-            )
-        }
-        backend == null || !state.settings.localAssistantEnabled -> {
-            // Audit (retour de recette 0.34) : un modèle de plusieurs Go qui n'apporte, sur cet
-            // appareil, que ce que le moteur déterministe sait déjà faire — au prix d'un
-            // processus qui meurt ou dépasse son délai — ne justifie pas d'être maintenu coûte
-            // que coûte. Désactiver l'IA locale est un choix de premier ordre, pas un
-            // contournement : aucune tentative de démarrage du moteur n'a lieu, le moteur
-            // déterministe répond seul, et la raison exacte reste visible dans le diagnostic.
+        !modelUsable -> {
+            // Audit (retour de recette 0.34) : desactiver l'IA locale est un choix de premier
+            // ordre, pas un contournement. Aucune tentative de demarrage n'a lieu, le moteur
+            // deterministe repond seul, et la raison exacte reste visible dans le diagnostic.
             val reason = if (backend == null) AssistantFallbackReason.MODEL_NOT_INSTALLED
                 else AssistantFallbackReason.LOCAL_MODEL_DISABLED
             report = AssistantEngineReport(
                 AssistantEngine.DETERMINISTIC, backend?.modelId.orEmpty(), reason,
                 AssistantEngineDiagnosis.explanation(reason),
             )
-            AssistantInterpretation(AssistantIntake.parse(text,now,zone,state.goals))
+            // Les voies rapides ne servent plus qu'ici : sans modele, une salutation ou un
+            // suivi merite toujours une phrase, mais ce n'est plus une raison de priver
+            // l'utilisateur du modele quand celui-ci fonctionne (critere 12 de la recette).
+            when {
+                followUp != null -> AssistantInterpretation(
+                    proposal = AssistantProposal(text, emptyList(), emptyList()),
+                    navigation = followUp.goalId?.let { listOf(AssistantNavigation("goal", it)) } ?: emptyList(),
+                    explanation = followUp.sentence,
+                    model = "assistant-followup",
+                )
+                greeting != null -> AssistantInterpretation(
+                    proposal = AssistantProposal(text, emptyList(), emptyList()),
+                    explanation = greeting,
+                    model = "assistant-greeter",
+                )
+                else -> AssistantInterpretation(deterministic)
+            }
         }
         else -> {
-            val request = AssistantOrchestrator.request(text,state.goals,state.goalPrograms,initialEvidence,recent,now,zone)
+            val model = requireNotNull(backend)
+            val budget = model.contextBudget
+            val requested = AssistantPromptRouting.modeFor(text, deterministic.intents.size)
+            val toolInstructions = ContentPack.assistantInstructions()
+            val toolBudget = AssistantPromptBudget.requestCharacterBudget(budget, toolInstructions.length)
+            // Un profil trop etroit pour les instructions d'outils ne produit plus un delai
+            // depasse : il produit un tour de conversation, une extraction deterministe et une
+            // cause nommee. Voir AssistantFallbackReason.CONTEXT_TOO_SMALL.
+            val downgraded = requested == AssistantPromptMode.EXTRACTION &&
+                !AssistantPromptBudget.fits(budget, toolInstructions.length)
+            val mode = if (downgraded) AssistantPromptMode.CONVERSATION else requested
             val startedAt = System.currentTimeMillis()
             try {
-                val plan = AssistantOrchestrator.decode(backend.interpret(ContentPack.assistantInstructions(),request))
-                val bound = AssistantOrchestrator.bind(
-                    text,plan,now,zone,state.goals,state.goalPrograms,state.activities,backend.modelId,recent)
-                report = AssistantEngineReport(
-                    AssistantEngine.LOCAL_MODEL, backend.modelId, AssistantFallbackReason.NONE,
-                    AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),
-                    latencyMs = System.currentTimeMillis() - startedAt,
-                )
-                bound
+                if (mode == AssistantPromptMode.CONVERSATION) {
+                    val instructions = ContentPack.assistantConversationInstructions()
+                    val request = assistantConversationRequest(
+                        text, recent, now, zone,
+                        AssistantPromptBudget.requestCharacterBudget(budget, instructions.length),
+                    )
+                    val spoken = model.interpret(instructions, request)
+                    // Le modele parle ; il n'ecrit pas. Les intentions restent celles du moteur
+                    // deterministe, donc une phrase ne peut jamais devenir une ecriture — et
+                    // c'est pourquoi un plan rendu ici n'est jamais lie : seule sa phrase est
+                    // reprise, jamais ses outils.
+                    val spokenPlan = runCatching { AssistantOrchestrator.decodeOrNull(spoken) }.getOrNull()
+                    val prose = spokenPlan?.answer?.takeIf { it.isNotBlank() }
+                        ?: AssistantPlanEnvelope.prose(spoken)
+                        ?: throw LocalInferenceUnavailable(
+                            AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
+                            "Le modèle local n'a produit aucun texte exploitable.",
+                        )
+                    report = AssistantEngineReport(
+                        AssistantEngine.LOCAL_MODEL, model.modelId,
+                        if (downgraded) AssistantFallbackReason.CONTEXT_TOO_SMALL else AssistantFallbackReason.NONE,
+                        AssistantEngineDiagnosis.explanation(
+                            if (downgraded) AssistantFallbackReason.CONTEXT_TOO_SMALL else AssistantFallbackReason.NONE),
+                        latencyMs = System.currentTimeMillis() - startedAt,
+                    )
+                    AssistantInterpretation(
+                        proposal = deterministic,
+                        explanation = prose.take(4000),
+                        model = model.modelId,
+                    )
+                } else {
+                    val request = AssistantOrchestrator.request(
+                        text, state.goals, state.goalPrograms, initialEvidence, recent, now, zone, toolBudget)
+                    val raw = model.interpret(toolInstructions, request)
+                    val plan = AssistantOrchestrator.decodeOrNull(raw)
+                    report = AssistantEngineReport(
+                        AssistantEngine.LOCAL_MODEL, model.modelId, AssistantFallbackReason.NONE,
+                        AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),
+                        latencyMs = System.currentTimeMillis() - startedAt,
+                    )
+                    if (plan == null) {
+                        // Le modele a repondu en prose alors qu'un plan etait demande. Sa phrase
+                        // vaut mieux qu'une description generee : elle est affichee, et les
+                        // ecritures proposees restent celles du moteur deterministe.
+                        val prose = AssistantPlanEnvelope.prose(raw)
+                            ?: throw LocalInferenceUnavailable(
+                                AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
+                                "Le modèle local n'a produit aucun texte exploitable.",
+                            )
+                        AssistantInterpretation(
+                            proposal = deterministic,
+                            explanation = prose.take(4000),
+                            model = model.modelId,
+                        )
+                    } else {
+                        AssistantOrchestrator.bind(
+                            text, plan, now, zone, state.goals, state.goalPrograms, state.activities,
+                            model.modelId, recent)
+                    }
+                }
             } catch (e: CancellationException) {
-                // A real cancellation (the user pressed Arrêter) must propagate; only a timeout
-                // of our own withTimeout is treated as a fallback.
+                // Une vraie annulation (l'utilisateur a appuye sur Arreter) doit remonter ;
+                // seul un depassement de notre propre withTimeout devient un repli.
                 if (e !is kotlinx.coroutines.TimeoutCancellationException) throw e
-                val reason = AssistantFallbackReason.TIMEOUT
-                report = fallbackReport(backend.modelId, reason, System.currentTimeMillis() - startedAt)
-                AssistantInterpretation(
-                    proposal = AssistantIntake.parse(text,now,zone,state.goals),
-                    model = "${backend.modelId}-fallback",
-                )
+                report = fallbackReport(model.modelId, AssistantFallbackReason.TIMEOUT,
+                    System.currentTimeMillis() - startedAt)
+                deterministicOrFastPath(text, deterministic, greeting, followUp, model.modelId)
             } catch (t: Throwable) {
-                // Never crash and never leave the user without an answer — but never hide the
-                // cause either. Seven distinct conditions used to collapse into one opaque
-                // sentence; each is now classified, stored on the turn and shown in the thread.
-                val reason = AssistantEngineDiagnosis.classify(t)
-                report = fallbackReport(backend.modelId, reason, System.currentTimeMillis() - startedAt)
-                AssistantInterpretation(
-                    proposal = AssistantIntake.parse(text,now,zone,state.goals),
-                    model = "${backend.modelId}-fallback",
-                )
+                // Ne jamais planter et ne jamais laisser l'utilisateur sans reponse — mais ne
+                // jamais masquer la cause non plus : chaque condition est classee, stockee sur
+                // le tour et visible dans le fil.
+                report = fallbackReport(model.modelId, AssistantEngineDiagnosis.classify(t),
+                    System.currentTimeMillis() - startedAt)
+                deterministicOrFastPath(text, deterministic, greeting, followUp, model.modelId)
             }
         }
     }
@@ -115,14 +163,46 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
 
     // Two distinct texts, stored separately: `answer` is the sentence the thread shows,
     // `receipt` the technical summary rendered under it and collapsed by default.
-    val answer = AssistantReplyComposer.reply(interpretation, greeting)
-    val receipt = if (greeting != null || followUp != null) "" else
-        AssistantReplyComposer.receipt(interpretation, evidence.size, analysis != null)
+    // `greeting` n'est plus passe ici : il ecraserait la phrase du modele quand celui-ci a
+    // repondu a « Bonjour, comment vas-tu ? », ce que la recette 0.37 demande explicitement
+    // d'obtenir. Les voies rapides posent deja leur texte dans `explanation` quand elles
+    // servent, c'est-a-dire quand le modele n'a pas abouti.
+    val answer = AssistantReplyComposer.reply(interpretation)
+    // Un accuse technique ne s'affiche que s'il y a quelque chose a acquitter. Une reponse
+    // conversationnelle ne propose rien, ne retrouve rien et ne calcule rien : lui coller
+    // « 0 modification proposee » etait le defaut D de la 0.33 par un autre chemin.
+    val receipt = AssistantReplyComposer.receipt(interpretation, evidence.size, analysis != null)
     val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,answer,interpretation.model,
         evidence.map {it.id},receipt=receipt,engineReport=report)
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
     return AssistantReply(interpretation,evidence,analysis,receipt,knowledge,turn,
         withContext(Dispatchers.Default) {assistantInsights(state,pack,interpretation,analysis,now)})
+}
+
+/**
+ * Ce que l'Assistant repond quand le modele n'a pas abouti : la voie rapide si elle
+ * s'applique, l'analyse deterministe sinon. Le modele reste nomme dans l'identifiant afin que
+ * le fil distingue « pas de modele » de « le modele a echoue ».
+ */
+private fun deterministicOrFastPath(
+    text: String,
+    deterministic: AssistantProposal,
+    greeting: String?,
+    followUp: FollowUpQueries.Answer?,
+    modelId: String,
+): AssistantInterpretation = when {
+    followUp != null -> AssistantInterpretation(
+        proposal = AssistantProposal(text, emptyList(), emptyList()),
+        navigation = followUp.goalId?.let { listOf(AssistantNavigation("goal", it)) } ?: emptyList(),
+        explanation = followUp.sentence,
+        model = "$modelId-fallback",
+    )
+    greeting != null -> AssistantInterpretation(
+        proposal = AssistantProposal(text, emptyList(), emptyList()),
+        explanation = greeting,
+        model = "$modelId-fallback",
+    )
+    else -> AssistantInterpretation(deterministic, model = "$modelId-fallback")
 }
 
 private fun fallbackReport(modelId: String, reason: AssistantFallbackReason, latencyMs: Long) =
