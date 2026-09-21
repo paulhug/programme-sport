@@ -1,6 +1,12 @@
 package com.programmesport.adaptive
 
 import androidx.compose.ui.test.*
+// `ComposeTestRule` vit dans `androidx.compose.ui.test.junit4`, pas dans
+// `androidx.compose.ui.test` : l'import etoile des parcours ne le couvre pas. C'est le seul
+// symbole de ce fichier dans ce cas, et `check_compose_imports` ne pouvait pas le savoir — il
+// ne surveille que les noms deja importes ailleurs dans le projet, et celui-ci ne l'etait nulle
+// part. Il l'est maintenant, donc le prochain oubli sera signale au banc local.
+import androidx.compose.ui.test.junit4.ComposeTestRule
 
 /**
  * Attendre une condition, et si elle n'arrive pas, dire ce qu'il y avait à l'écran.

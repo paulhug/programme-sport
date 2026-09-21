@@ -121,6 +121,15 @@ de l'historique**, pas seulement sur des cas construits :
 Ce cycle en a tout de même payé deux tours de CI avant de les écrire. **Les lancer avant chaque
 commit touchant `app-ui`.**
 
+**Leur angle mort, constaté en 0.38.** `check_compose_imports` ne surveille que les noms *déjà
+importés quelque part* dans le projet : c'est ce qui lui permet de travailler sans classpath.
+Un fichier neuf qui emploie un type qu'aucun autre n'importe est donc hors de sa portée —
+`JourneySupport.kt` a coûté un tour pour `ComposeTestRule`, qui vit dans
+`androidx.compose.ui.test.junit4` et non dans `androidx.compose.ui.test`. Une fois le bon import
+écrit, le nom entre dans le corpus et le prochain oubli sera signalé. Conséquence pratique :
+**relire à la main les imports d'un fichier `app-ui` entièrement nouveau**, le contrôle ne le
+fera pas pour vous.
+
 **3. Un gate CI vert ne prouvait pas que le code du commit compile.** Le cache de build Gradle
 servait des sorties périmées. `--no-build-cache` est appliqué aux deux workflows. Lire
 `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md` **avant** d'interpréter un résultat CI.
