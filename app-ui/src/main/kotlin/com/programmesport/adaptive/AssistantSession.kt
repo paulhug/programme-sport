@@ -193,18 +193,22 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
 /**
  * La proposition a soumettre a la revue quand c'est le MODELE qui a repondu.
  *
- * « Aucune donnee structurée suffisamment fiable n'a ete reconnue » est la facon dont le
- * moteur deterministe dit qu'il n'a rien trouve. C'est une information utile quand c'est LUI
- * qui repond ; ce n'en est pas une derriere « Quelle est la capitale de la France ? ». La
- * laisser passer ferait apparaitre une revue de confirmation sur un message de conversation,
- * puisque `requiresConfirmation` se declenche sur la moindre remarque.
+ * [AssistantIntake.NOTHING_RECOGNISED] est la facon dont le moteur deterministe dit qu'il n'a
+ * rien trouve. C'est une information utile quand c'est LUI qui repond ; ce n'en est pas une
+ * derriere « Quelle est la capitale de la France ? ». La laisser passer ferait apparaitre une
+ * revue de confirmation sur un message de conversation, puisque `requiresConfirmation` se
+ * declenche sur la moindre remarque.
  *
- * Les intentions reellement reconnues, elles, sont conservees : elles restent la seule voie
- * d'ecriture, et une phrase du modele ne peut jamais en tenir lieu.
+ * **Seule celle-la est retiree.** Un RPE hors bornes, un objectif introuvable ou un chrono
+ * invraisemblable restent vrais quel que soit le repondant : les filtrer ferait disparaitre
+ * un avertissement legitime derriere une phrase du modele. Les intentions reconnues sont
+ * conservees telles quelles — elles restent la seule voie d'ecriture.
  */
-private fun spokenProposal(text: String, deterministic: AssistantProposal): AssistantProposal =
-    if (deterministic.intents.isEmpty()) AssistantProposal(text, emptyList(), emptyList())
-    else deterministic
+private fun spokenProposal(text: String, deterministic: AssistantProposal): AssistantProposal {
+    val issues = deterministic.issues.filterNot { it == AssistantIntake.NOTHING_RECOGNISED }
+    return if (issues == deterministic.issues) deterministic
+    else deterministic.copy(original = text, issues = issues)
+}
 
 /**
  * Ce que l'Assistant repond quand le modele n'a pas abouti : la voie rapide si elle

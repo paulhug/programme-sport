@@ -98,6 +98,17 @@ object AssistantIntake {
         return "Bonjour ! Je suis votre assistant Sport & Santé. Vous pouvez me poser une question, déclarer une séance réalisée (« j’ai couru 8 km en 42 min »), signaler une douleur (« mal à l’épaule droite ») ou demander d’adapter vos entraînements."
     }
 
+    /**
+     * Ce que le moteur deterministe dit quand il n'a rien reconnu.
+     *
+     * Nomme parce que c'est la seule remarque qui perd son sens quand c'est le MODELE qui
+     * repond : derriere « Quelle est la capitale de la France ? », elle declencherait une
+     * revue de confirmation sur un message de conversation. Toutes les autres remarques —
+     * un RPE hors bornes, un objectif introuvable — restent valables quel que soit le
+     * repondant, et ne doivent jamais etre filtrees.
+     */
+    const val NOTHING_RECOGNISED = "Aucune donnée structurée suffisamment fiable n’a été reconnue."
+
     fun parse(text: String, now: Long, zone: ZoneId = ZoneId.systemDefault(), goals: List<Goal> = emptyList()): AssistantProposal {
         require(text.length in 1..4000)
         val intents = mutableListOf<AssistantIntent>()
@@ -180,7 +191,7 @@ object AssistantIntake {
         }
         intents.removeAll(invalidUpdates.toSet())
         val isGreeting = isGreetingOrHelp(text)
-        if (intents.isEmpty() && !isGreeting) issues += "Aucune donnée structurée suffisamment fiable n’a été reconnue."
+        if (intents.isEmpty() && !isGreeting) issues += NOTHING_RECOGNISED
         return AssistantProposal(text, intents.distinct(), issues.distinct())
     }
 
