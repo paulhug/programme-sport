@@ -92,7 +92,7 @@ LiteRT-LM depuis ici**).
 ./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh
 python3 tools/check_compose_imports.py && python3 tools/check_sealed_when.py
 python3 tools/check_workflow_refs.py && python3 tools/check_destinations.py
-python3 tools/check_internal_exposure.py
+python3 tools/check_modal_routes.py && python3 tools/check_internal_exposure.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
@@ -113,6 +113,7 @@ de l'historique**, pas seulement sur des cas construits :
 | `tools/check_sealed_when.py` | `when` non exhaustif sur `AssistantIntent` dans `AssistantScreen.kt` (0.37) |
 | `tools/check_workflow_refs.py` | `default: cycle/mega-beta-90` sur `source_ref` (0.35 et 0.36, trouvé en 0.37) |
 | `tools/check_destinations.py` | « settings » routé sans être déclaré, donc introuvable par la recherche (0.36) ; absence de branche `else` |
+| `tools/check_modal_routes.py` | « health-connect » et « file-import » posés sur `modal` sans aucune branche : les deux actions du Centre de synchronisation n'ouvraient rien (0.37, trouvé en 0.38) |
 | `tools/check_internal_exposure.py` | `DataManagementScreen` public exposant un type `internal` (0.38) |
 
 Ce cycle en a tout de même payé deux tours de CI avant de les écrire. **Les lancer avant chaque
@@ -246,6 +247,14 @@ celui qui était demandé.
   renseignée en RIR seul ne comptait pour rien dans la référence de travail.
 - `NavigationRoutesTest` : le seul test qui touchait la feuille « Plus » vérifiait que les
   entrées existent, jamais ce qu'elles ouvrent.
+- Le Centre de synchronisation, livré en 0.37, ne menait nulle part : ses deux boutons posaient
+  une valeur de `modal` qu'aucune branche ne traitait, donc refermaient l'écran sans rien
+  ouvrir. Un `when` sans `else` n'échoue pas — il ne fait rien. C'est la troisième occurrence
+  en trois cycles d'un routage par chaîne qui avale silencieusement une valeur ;
+  `tools/check_modal_routes.py` ferme cette famille-là.
+- Le même écran affichait « Synchronisation terminée avec succès » sans que rien n'ait été lu,
+  et l'oubliait à sa fermeture. `SyncRun` consigne ce qui s'est réellement produit, et une
+  simple vérification ne peut structurellement plus produire « terminée ».
 
 ### Ce qui n'a pas été fait, et pourquoi
 
@@ -255,6 +264,14 @@ vocabulaire, le réécrire serait un risque de régression pour aucun gain visib
 connecteurs qui bénéficieraient du noyau demandent des identifiants que seul l'utilisateur peut
 créer. Le catalogue de modèles ne gagne toujours aucune seconde entrée installable, pour la
 raison écrite en clair dans `LocalModelCatalogue.profiles`.
+
+Ce que la synchronisation a gagné de concret, en revanche, ne demandait aucun identifiant : ses
+deux actions ouvrent enfin un écran, et son compte rendu dit ce qui s'est réellement produit au
+lieu d'annoncer un succès. `SyncRun` est volontairement écrit dans le vocabulaire de
+`ConnectorRegistry`, pour qu'un deuxième connecteur n'ait pas à en inventer un troisième. Un
+connecteur qui apporte réellement des données — un import de fichier, par exemple — peut
+consigner son propre `SyncRun` sans rien changer d'autre ; c'est le point d'entrée naturel du
+prochain cycle sur ce sujet.
 
 ## Cycle 0.37 — refonte
 

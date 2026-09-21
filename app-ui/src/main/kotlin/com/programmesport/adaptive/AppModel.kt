@@ -72,6 +72,13 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 
     val benchmarks = values<BenchmarkRun>("benchmark")
 
+    /**
+     * Ce que chaque source a réellement produit la dernière fois. Un compte rendu par source :
+     * l'identifiant du connecteur sert de clé, donc le journal ne grossit pas d'une entrée par
+     * appui sur « Synchroniser maintenant ».
+     */
+    val syncRuns = values<SyncRun>("sync_run")
+
     val liveBenchmark
         get() = benchmarks.firstOrNull { it.finished == null }
 
@@ -255,6 +262,17 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val erased = repo.deleteCategory(categoryId)
         dataEpoch.value++
         message.value = "$erased entrée(s) effacée(s) sur cet appareil"
+    }
+
+    /**
+     * Consigne ce qu'une tentative de synchronisation a réellement produit.
+     *
+     * Volontairement hors de [run] : la synchronisation gère déjà son propre indicateur
+     * d'activité, et un compte rendu perdu parce qu'une autre opération occupait le verrou
+     * ramènerait le défaut corrigé — un écran qui oublie ce qui vient de se passer.
+     */
+    internal suspend fun recordSyncRun(entry: SyncRun) {
+        repo.put("sync_run", entry.connectorId, Codec.json.encodeToString(entry), entry.at)
     }
 
     /** Archive ou désarchive un objectif : il quitte les propositions sans quitter l'historique. */

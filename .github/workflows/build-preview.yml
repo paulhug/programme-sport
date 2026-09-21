@@ -77,6 +77,7 @@ jobs:
           python3 tools/check_sealed_when.py
           python3 tools/check_workflow_refs.py
           python3 tools/check_destinations.py
+          python3 tools/check_modal_routes.py
           python3 tools/check_internal_exposure.py
 
       - name: Lint et assemblage signé

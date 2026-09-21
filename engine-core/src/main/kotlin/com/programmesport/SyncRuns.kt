@@ -40,6 +40,13 @@ enum class SyncRunOutcome(val label: String) {
     /** La source a refusé : autorisation manquante ou retirée. Pas une panne. */
     REFUSED("autorisation requise"),
 
+    /**
+     * La source n'est pas installée, ou pas disponible sur cet appareil. Ni un échec, ni un
+     * refus : il n'y a rien à autoriser tant qu'elle est absente, et le dire évite d'envoyer
+     * quelqu'un chercher une autorisation qui n'existe pas.
+     */
+    UNAVAILABLE("source indisponible"),
+
     /** La tentative a échoué. Le journal local n'est pas affecté. */
     FAILED("échec"),
 }
@@ -77,6 +84,8 @@ object SyncRuns {
                 "Vérifié $moment · ${run.itemsSeen} changement(s) à relire avant enregistrement"
             SyncRunOutcome.REFUSED ->
                 "Dernière tentative $moment · " + run.detail.ifBlank { "autorisation requise" }
+            SyncRunOutcome.UNAVAILABLE ->
+                "Dernière tentative $moment · " + run.detail.ifBlank { "source indisponible sur cet appareil" }
             SyncRunOutcome.FAILED ->
                 "Dernière tentative $moment · " + run.detail.ifBlank { "échec ; le journal local n'est pas affecté" }
         }
@@ -96,6 +105,29 @@ object SyncRuns {
             minutes < 48 * 60 -> "hier"
             else -> "il y a ${minutes / (24 * 60)} jour(s)"
         }
+    }
+
+    /**
+     * Ce qu'une tentative a produit, déduit de ce qui a été observé — et de rien d'autre.
+     *
+     * Écrit ici, en données brutes plutôt qu'avec les types du connecteur, pour une raison de
+     * fond : c'est la règle de provenance du projet qui est en jeu, et elle doit être lisible
+     * et testée sans Android. Une actualisation qui ne lit rien ne peut pas produire
+     * [SyncRunOutcome.COMPLETED] : celui-ci reste réservé au moment où des éléments entrent
+     * réellement au journal, après relecture. L'écran précédent affichait « Synchronisation
+     * terminée avec succès » dès que le bouton avait été pressé.
+     */
+    fun outcomeOf(
+        available: Boolean,
+        granted: Boolean,
+        pendingChanges: Int,
+        failed: Boolean = false,
+    ): SyncRunOutcome = when {
+        failed -> SyncRunOutcome.FAILED
+        !available -> SyncRunOutcome.UNAVAILABLE
+        !granted -> SyncRunOutcome.REFUSED
+        pendingChanges > 0 -> SyncRunOutcome.NEEDS_REVIEW
+        else -> SyncRunOutcome.NOTHING_NEW
     }
 
     /** Le compte rendu le plus récent d'une source, ou `null` s'il n'y en a jamais eu. */

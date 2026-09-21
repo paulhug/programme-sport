@@ -62,4 +62,39 @@ class SyncRunsTest {
     @Test fun `an unknown outcome degrades to a failure rather than to a success`() {
         assertEquals(SyncRunOutcome.FAILED, SyncRun("x", now, "INVENTÉ").outcome)
     }
+
+    /**
+     * Le cœur du défaut corrigé : une actualisation qui ne lit rien ne peut pas produire
+     * « terminée ». L'écran précédent l'affichait dès que le bouton avait été pressé.
+     */
+    @Test fun `refreshing never on its own claims that data was imported`() {
+        val outcomes = listOf(
+            SyncRuns.outcomeOf(available = true, granted = true, pendingChanges = 0),
+            SyncRuns.outcomeOf(available = true, granted = true, pendingChanges = 7),
+            SyncRuns.outcomeOf(available = true, granted = false, pendingChanges = 0),
+            SyncRuns.outcomeOf(available = false, granted = false, pendingChanges = 0),
+            SyncRuns.outcomeOf(available = true, granted = true, pendingChanges = 3, failed = true),
+        )
+        assertFalse(outcomes.contains(SyncRunOutcome.COMPLETED))
+        assertEquals(
+            listOf(
+                SyncRunOutcome.NOTHING_NEW,
+                SyncRunOutcome.NEEDS_REVIEW,
+                SyncRunOutcome.REFUSED,
+                SyncRunOutcome.UNAVAILABLE,
+                SyncRunOutcome.FAILED,
+            ),
+            outcomes,
+        )
+    }
+
+    /**
+     * Une source absente n'est pas une source qui refuse : envoyer quelqu'un chercher une
+     * autorisation qui n'existe pas est une impasse, pas une aide.
+     */
+    @Test fun `an absent source is not described as a refusal`() {
+        val sentence = SyncRuns.sentence(run(SyncRunOutcome.UNAVAILABLE), now)
+        assertTrue(sentence, sentence.contains("indisponible"))
+        assertFalse(sentence, sentence.contains("autorisation"))
+    }
 }

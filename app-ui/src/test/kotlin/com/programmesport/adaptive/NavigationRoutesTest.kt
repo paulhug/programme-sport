@@ -120,8 +120,9 @@ class NavigationRoutesTest {
 
     @Test fun `Plus opens the profile`() = assertMoreEntryOpens("more-Profil", "Préférences, santé et données")
 
+    /** Le sous-titre, comme au-dessus : « Synchronisation » est aussi le début du titre. */
     @Test fun `Plus opens synchronisation`() =
-        assertMoreEntryOpens("more-Synchronisation", "Centre de Synchronisation")
+        assertMoreEntryOpens("more-Synchronisation", "Vos sources locales, ce qu'elles ont apporté et quand")
 
     /**
      * Le chercheur de fonctions est la seconde porte vers les mêmes écrans. Une refonte qui
@@ -146,5 +147,43 @@ class NavigationRoutesTest {
         ready()
         compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
         awaitText("Tests physiques")
+    }
+
+    /**
+     * Même angle mort que « Carte corporelle », dans sa forme la plus discrète.
+     *
+     * Le Centre de synchronisation posait `modal = "health-connect"` et
+     * `modal = "file-import"`, deux valeurs qu'aucune branche du `when (modal)` ne traitait.
+     * Ses deux seules actions refermaient donc le centre sans rien ouvrir, pendant tout le
+     * cycle 0.37. Un `when` sans `else` n'échoue pas : il ne fait rien. `check_modal_routes`
+     * ferme la porte à la compilation ; ces deux tests la ferment à l'exécution.
+     */
+    private fun openSyncHub() {
+        ready()
+        openMore()
+        compose.onNodeWithTag("more-Synchronisation").performScrollTo().performClick()
+        awaitText("Vos sources locales")
+    }
+
+    @Test fun `the sync hub actually opens Health Connect`() {
+        openSyncHub()
+        compose.onNodeWithText("Ouvrir Health Connect").performScrollTo().performClick()
+        awaitText("Import manuel facultatif")
+    }
+
+    @Test fun `the sync hub actually opens the file import`() {
+        openSyncHub()
+        compose.onNodeWithText("Importer un fichier d'activité").performScrollTo().performClick()
+        awaitText("Fichiers TCX, dont les exports Strava")
+    }
+
+    /**
+     * L'écran affichait « Synchronisation terminée avec succès » dès la pression du bouton,
+     * et « Prêt à synchroniser » une minute après. Tant qu'aucune tentative n'a eu lieu, il
+     * doit le dire.
+     */
+    @Test fun `the sync hub does not claim a synchronisation that never happened`() {
+        openSyncHub()
+        compose.onNodeWithTag("sync-last-run").assertTextContains("Jamais synchronisé depuis cet appareil.")
     }
 }

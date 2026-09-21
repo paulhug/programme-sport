@@ -989,6 +989,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 vm.save("pain", p.id, Codec.json.encodeToString(p), p.at) { modal = null; painSpotId = null }
             }
         "navigate" -> FeatureFinder({ modal = null }, selectFeature)
+        // Ces deux destinations étaient posées par le Centre de synchronisation depuis le
+        // cycle 0.37 et n'étaient traitées nulle part : ses deux seules actions fermaient
+        // l'écran et n'ouvraient rien. Le `when` ne porte pas d'`else` — une valeur non
+        // traitée n'échoue donc pas, elle ne fait rien, ce qui est la forme la plus discrète
+        // d'une destination inaccessible. Health Connect n'était atteignable que par Profil.
+        "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }) { modal = null }
+        "file-import" -> ActivityFileImportScreen(vm) { modal = null }
         "body" -> BodyOverview(state, { modal = null }, { spot ->
             pain = null
             painSpotId = spot?.id

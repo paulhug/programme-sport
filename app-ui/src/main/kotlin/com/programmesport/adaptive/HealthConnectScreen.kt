@@ -55,8 +55,17 @@ class HealthPrivacyActivity : ComponentActivity() {
     }
 }
 
+/**
+ * @param recordRun consigne ce que la confirmation a réellement fait entrer au journal.
+ *   C'est le seul chemin qui produit [SyncRunOutcome.COMPLETED] : une simple actualisation
+ *   regarde, elle n'importe pas. Voir [SyncHubScreen].
+ */
 @Composable
-fun HealthConnectScreen(importer: HealthImporter, dismiss: () -> Unit) {
+fun HealthConnectScreen(
+    importer: HealthImporter,
+    recordRun: suspend (SyncRun) -> Unit = {},
+    dismiss: () -> Unit,
+) {
     val state by importer.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -116,7 +125,27 @@ fun HealthConnectScreen(importer: HealthImporter, dismiss: () -> Unit) {
                 )
             }
         },
-        confirm = { choices -> scope.launch { importer.confirm(choices) } },
+        confirm = { choices ->
+            scope.launch {
+                val before = importer.state.value.review
+                val expected = before?.let { it.records.size + it.deletions.size } ?: 0
+                importer.confirm(choices)
+                // Consigné seulement si la confirmation a tenu : l'importeur signale une erreur
+                // dans son propre état, et un compte rendu « terminée » posé malgré elle
+                // reproduirait exactement le défaut corrigé au Centre de synchronisation.
+                val after = importer.state.value
+                recordRun(
+                    SyncRun(
+                        connectorId = "health_connect",
+                        at = System.currentTimeMillis(),
+                        outcomeName = if (after.error) SyncRunOutcome.FAILED.name
+                            else SyncRunOutcome.COMPLETED.name,
+                        detail = if (after.error) "import interrompu ; le journal reste cohérent" else "",
+                        itemsSeen = expected,
+                    )
+                )
+            }
+        },
         disconnect = {
             scope.launch {
                 automatic.disable()

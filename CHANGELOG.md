@@ -106,6 +106,24 @@ progressive.
   `internal`, défaut qui a coûté un tour de CI.
 - **Le résumé d'un run en échec** porte désormais les erreurs du compilateur et les tests en
   échec, en dernière étape, donc lisibles sans dérouler le journal.
+- **Le Centre de synchronisation ne menait nulle part.** Ses deux seules actions — « Gérer
+  Health Connect » et « Importer un fichier » — posaient `modal = "health-connect"` et
+  `modal = "file-import"`, deux valeurs qu'aucune branche ne traitait. Elles refermaient donc
+  l'écran sans rien ouvrir, pendant tout le cycle 0.37. Un `when` sans `else` n'échoue pas : il
+  ne fait rien. `tools/check_modal_routes.py` compare les valeurs que le code pose sur `modal`
+  aux branches qui les traitent, et deux parcours vérifient à l'exécution que ces deux boutons
+  ouvrent bien leur écran.
+- **« Synchronisation terminée avec succès » était affiché sans que rien n'ait été lu.** La
+  date venait d'une variable locale posée à l'heure courante dès la pression du bouton, et
+  disparaissait à la fermeture de l'écran : rouvrir le centre affichait « Prêt à synchroniser »
+  une minute après. Le message annonçait un succès y compris quand une autorisation manquait,
+  ou quand Health Connect était absent de l'appareil — la forme la plus directe de ce que la
+  règle de provenance interdit. `SyncRun` consigne dans le journal ce qui s'est réellement
+  produit (terminée, rien de nouveau, changements à relire, autorisation requise, source
+  indisponible, échec) ; une simple vérification ne peut structurellement pas produire
+  « terminée », réservé au moment où des éléments entrent au journal après relecture.
+- **L'import de fichiers annonçait « GPX / FIT ».** L'écran ne lit que du TCX ; les traces GPX
+  sont des parcours, traités par le planificateur, pas des activités réalisées.
 
 ## Cycle 0.37 — refonte : diagnostic bas niveau de l'IA locale, système de design, taxonomie des programmes, noyau de synchronisation
 

@@ -1,19 +1,53 @@
 package com.programmesport.adaptive
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.*
 import kotlinx.coroutines.launch
 
+/**
+ * Centre de synchronisation : d'où viennent les données, et ce que la dernière tentative a
+ * réellement produit.
+ *
+ * ## Les deux défauts corrigés au cycle 0.38
+ *
+ * **Une affirmation non mesurée.** « Dernière synchro » venait d'une variable locale de
+ * l'écran, posée à l'heure courante dès la pression du bouton, et le message annonçait
+ * « Synchronisation terminée avec succès » quel que soit le résultat — y compris quand rien
+ * n'avait été lu faute d'autorisation, et y compris quand Health Connect était absent de
+ * l'appareil. L'information disparaissait de surcroît à la fermeture de l'écran : rouvrir le
+ * centre affichait « Prêt à synchroniser » une minute après. Ce que la tentative a produit
+ * vient désormais de [SyncRuns.outcomeOf] — donc de ce qui a été observé — et vit dans le
+ * journal, sous `sync_run`.
+ *
+ * Une actualisation ne peut pas produire [SyncRunOutcome.COMPLETED] : elle regarde, elle
+ * n'importe pas. « Terminée » est réservé au moment où des éléments entrent réellement au
+ * journal, après relecture, dans l'écran Health Connect.
+ *
+ * **Le poids visuel.** L'écran empilait des rectangles arrondis teintés de poids identique,
+ * chacun avec son fond, son coin et son alpha : exactement ce que la recette appelait « une
+ * succession de gros rectangles Material ». Il utilise maintenant les primitives communes
+ * ([Panel], [Overline], [Metric], [GroupDivider]) et hiérarchise : ce qui est actif se lit
+ * d'abord, la traçabilité chiffrée ensuite, l'inventaire des sources en dernier.
+ */
 @Composable
 fun SyncHubScreen(
     vm: AppModel,
@@ -23,251 +57,183 @@ fun SyncHubScreen(
     onOpenFileImport: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val healthState by vm.health.state.collectAsStateWithLifecycle()
     var isSyncing by remember { mutableStateOf(false) }
-    var syncFeedback by remember { mutableStateOf<String?>(null) }
-    var lastSyncTimestamp by remember { mutableStateOf<Long?>(null) }
+    // Recalculé à chaque nouvelle version du journal : consigner un compte rendu remplace
+    // l'entrée de même identifiant, donc le NOMBRE d'entrées, lui, ne bouge pas.
+    val now = remember(state, isSyncing) { System.currentTimeMillis() }
 
-    LaunchedEffect(Unit) {
-        vm.health.refresh()
-    }
+    LaunchedEffect(Unit) { vm.health.refresh() }
+
+    val healthRun = SyncRuns.latest(state.syncRuns, "health_connect")
 
     Page(
-        title = "Centre de Synchronisation",
-        subtitle = "Centralisez et synchronisez vos données sport et santé locales sans aucun transfert cloud."
+        title = "Centre de synchronisation",
+        subtitle = "Vos sources locales, ce qu'elles ont apporté et quand. Rien ne quitte cet appareil.",
     ) {
         Secondary("Retour", dismiss)
 
-        // Main Action Card: Synchroniser maintenant
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "Synchronisation globale",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                        val lastSyncText = lastSyncTimestamp?.let { "Dernière synchro : ${GoalDates.display(it)}" }
-                            ?: "Prêt à synchroniser"
-                        Text(
-                            text = lastSyncText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                        )
-                    }
-                    if (isSyncing) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(28.dp),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = {
-                        scope.launch {
-                            isSyncing = true
-                            syncFeedback = null
-                            try {
-                                vm.health.refresh()
-                                lastSyncTimestamp = System.currentTimeMillis()
-                                syncFeedback = "Synchronisation terminée avec succès."
-                            } catch (e: kotlinx.coroutines.CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                syncFeedback = "Synchronisation interrompue : vérifiez les autorisations."
-                            } finally {
-                                isSyncing = false
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    enabled = !isSyncing,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Text(if (isSyncing) "Synchronisation en cours…" else "Synchroniser maintenant")
-                }
-
-                syncFeedback?.let { msg ->
-                    Text(
-                        text = msg,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-        }
-
-        // Active Sources Overview
-        Panel("Sources de données actives") {
-            // Source 1: Health Connect
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Health Connect (Montres & Capteurs)", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                        Text(if (healthState.access?.availability == HealthAvailability.AVAILABLE) "Disponible" else "Non détecté", style = MaterialTheme.typography.labelSmall)
-                    }
-                    Text(
-                        "Activités, fréquence cardiaque, pas et sommeil importés directement depuis le système Android.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onOpenHealthConnect) {
-                            Text("Gérer Health Connect")
-                        }
-                    }
-                }
-            }
-
-            // Source 2: Fichiers d'activités (GPX, FIT, TCX)
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Fichiers d'activités (GPX / FIT)", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                        Text("${state.activities.size} activité(s)", style = MaterialTheme.typography.labelSmall)
-                    }
-                    Text(
-                        "Importez vos traces GPS et enregistrements de capteurs bruts sans intermédiaire.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = onOpenFileImport) {
-                            Text("Importer un fichier")
-                        }
-                    }
-                }
-            }
-
-            // Source 3: Saisies manuelles
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-            ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Saisies manuelles & Tests", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                        Text("${state.observations.size} relevé(s)", style = MaterialTheme.typography.labelSmall)
-                    }
-                    Text(
-                        "Relevés de repères, tests de performance, douleurs et bilans saisis dans l'application.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        // Cycle 0.37, point 4. "Non configuré" était vrai et inutile : une source bloquée par
-        // un tiers et une source qui attend un geste de l'utilisateur ne sont pas la même
-        // situation, et les confondre fait passer une intégration bloquée pour une
-        // intégration inachevée. Le registre nomme le blocage exact et qui peut le lever.
-        Panel("Toutes les sources de données") {
-            Overline("Utilisables")
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.panelGap)) {
-                ConnectorRegistry.usable().forEach { connector ->
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(connector.title, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                connector.readiness.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Text(
-                            connector.capability,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (connector.blocker.isNotBlank()) Text(
-                            connector.blocker,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
-            GroupDivider()
-            Overline("En attente d'un élément extérieur")
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.panelGap)) {
-                ConnectorRegistry.blockedExternally().forEach { connector ->
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(connector.title, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                connector.readiness.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Text(
-                            connector.blocker,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-        }
-
-        // Data Provenance Breakdown
-        Panel("Traçabilité et intégrité des données") {
-            val manualCount = state.activities.count { it.sources.any { s -> s.origin == Origin.MANUAL } } +
-                state.observations.count { it.source.origin == Origin.MANUAL }
-            val healthCount = state.activities.count { it.sources.any { s -> s.name.contains("health", ignoreCase = true) } } +
-                state.observations.count { it.source.name.contains("health", ignoreCase = true) }
-            val importCount = state.activities.count { it.sources.any { s -> s.origin == Origin.IMPORTED } } +
-                state.observations.count { it.source.origin == Origin.IMPORTED }
-
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Origine Health Connect :", style = MaterialTheme.typography.bodySmall)
-                Text("$healthCount entrée(s)", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Origine Fichiers importés :", style = MaterialTheme.typography.bodySmall)
-                Text("$importCount entrée(s)", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Origine Saisie manuelle :", style = MaterialTheme.typography.bodySmall)
-                Text("$manualCount entrée(s)", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodySmall)
-            }
-
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f),
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        Panel(elevated = true) {
+            Overline("Health Connect")
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Garantie locale : Vos données de santé et de performance restent cloisonnées sur cet appareil. Elles ne sont jamais partagées, ni transmises à des modèles d'IA distants.",
-                    modifier = Modifier.padding(10.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    SyncRuns.sentence(healthRun, now),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.testTag("sync-last-run"),
                 )
+                if (isSyncing) CircularProgressIndicator(Modifier.size(22.dp))
             }
+            WideButton(
+                if (isSyncing) "Vérification en cours…" else "Vérifier maintenant",
+                enabled = !isSyncing,
+            ) {
+                scope.launch {
+                    isSyncing = true
+                    try {
+                        vm.recordSyncRun(checkHealthConnect(vm))
+                    } finally {
+                        isSyncing = false
+                    }
+                }
+            }
+            if (healthRun?.outcome == SyncRunOutcome.NEEDS_REVIEW)
+                Secondary("Relire les ${healthRun.itemsSeen} changement(s)", onOpenHealthConnect)
+            else Secondary("Ouvrir Health Connect", onOpenHealthConnect)
+            Empty(
+                "Vérifier lit ce que la source expose ; rien n'entre au journal avant votre relecture."
+            )
         }
+
+        Panel("Ce que contient votre journal") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                Metric("${state.activities.size}", label = "Activités")
+                Metric("${state.observations.size}", label = "Relevés")
+                Metric("${state.tests.size}", label = "Tests")
+            }
+            GroupDivider()
+            Overline("Origine")
+            val manual = state.activities.count { a -> a.sources.any { it.origin == Origin.MANUAL } } +
+                state.observations.count { it.source.origin == Origin.MANUAL }
+            val imported = state.activities.count { a -> a.sources.any { it.origin == Origin.IMPORTED } } +
+                state.observations.count { it.source.origin == Origin.IMPORTED }
+            val fromHealth = state.activities.count { a ->
+                a.sources.any { it.name.contains("health", ignoreCase = true) }
+            } + state.observations.count { it.source.name.contains("health", ignoreCase = true) }
+            Provenance("Health Connect", fromHealth)
+            Provenance("Fichiers importés", imported)
+            Provenance("Saisie manuelle", manual)
+            Empty(
+                "L'origine de chaque entrée est conservée. Une donnée inconnue n'est jamais transformée en mesure connue."
+            )
+        }
+
+        Panel("Ajouter des données") {
+            // TCX seulement, et le dire : l'écran d'import ne lit que ce format, et
+            // l'ancienne carte annonçait « GPX / FIT » — les traces GPX sont des parcours,
+            // traités par le planificateur, pas des activités réalisées.
+            ListRow("", "Importer un fichier d'activité", "Fichier TCX exporté par une montre ou par Strava", icon = SportIcons.Archive, onClick = onOpenFileImport)
+            ListRow("", "Health Connect", "Pas, sommeil, fréquence cardiaque et séances, par catégories", icon = SportIcons.Sync, onClick = onOpenHealthConnect)
+        }
+
+        // Cycle 0.37, point 4. « Non configuré » était vrai et inutile : une source bloquée par
+        // un tiers et une source qui attend un geste de l'utilisateur ne sont pas la même
+        // situation, et les confondre fait passer une intégration bloquée pour une intégration
+        // inachevée. Le registre nomme le blocage exact et qui peut le lever.
+        Panel("Toutes les sources") {
+            Overline("Utilisables")
+            ConnectorRegistry.usable().forEach { ConnectorLine(it, usable = true) }
+            GroupDivider()
+            Overline("En attente d'un élément extérieur")
+            ConnectorRegistry.blockedExternally().forEach { ConnectorLine(it, usable = false) }
+        }
+    }
+}
+
+/**
+ * Regarde ce que Health Connect expose, et rend le compte rendu de ce qui a été observé.
+ *
+ * Séparé de la composition pour une raison de fond, pas de style : c'est ici que se décide ce
+ * que l'application affirme à la personne. Un bloc noyé dans un `onClick` de vingt lignes est
+ * précisément la forme sous laquelle « Synchronisation terminée avec succès » avait pu être
+ * écrit sans que rien ne soit lu.
+ *
+ * Ne produit jamais [SyncRunOutcome.COMPLETED] : actualiser regarde, cela n'importe rien. Voir
+ * [SyncRuns.outcomeOf].
+ */
+private suspend fun checkHealthConnect(vm: AppModel): SyncRun {
+    val outcome = try {
+        vm.health.refresh()
+        val access = vm.health.state.value.access
+        val review = vm.health.state.value.review
+        SyncRuns.outcomeOf(
+            available = access?.availability == HealthAvailability.AVAILABLE,
+            granted = access?.granted.orEmpty().isNotEmpty(),
+            pendingChanges = review?.let { it.records.size + it.deletions.size } ?: 0,
+        )
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        SyncRunOutcome.FAILED
+    }
+    val review = vm.health.state.value.review
+    return SyncRun(
+        connectorId = "health_connect",
+        at = System.currentTimeMillis(),
+        outcomeName = outcome.name,
+        detail = when (outcome) {
+            SyncRunOutcome.REFUSED ->
+                "aucune catégorie autorisée ; ouvrez Health Connect pour en accorder une"
+            SyncRunOutcome.UNAVAILABLE -> "Health Connect n'est pas disponible sur cet appareil"
+            else -> ""
+        },
+        itemsSeen = review?.let { it.records.size + it.deletions.size } ?: 0,
+    )
+}
+
+/** Une origine et son nombre d'entrées, alignés pour être comparés d'un regard. */
+@Composable
+private fun Provenance(label: String, count: Int) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            "$count",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * Une source du registre : son nom, son état, ce qu'elle fait, et — si elle ne le fait pas —
+ * ce qui manque exactement.
+ */
+@Composable
+private fun ConnectorLine(connector: ConnectorDescriptor, usable: Boolean) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(Spacing.rowGap)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(connector.title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                connector.readiness.label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (usable) Text(
+            connector.capability,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (connector.blocker.isNotBlank()) Text(
+            connector.blocker,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (usable) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
