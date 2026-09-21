@@ -99,12 +99,19 @@ fun EntityActionsSheet(
     }
 }
 
-/** Libellé d'état affiché sous le nom, pour que la feuille dise d'où l'on part. */
+/**
+ * Libellé d'état affiché sous le nom, pour que la feuille dise d'où l'on part.
+ *
+ * `GoalStatus` compte six valeurs, pas cinq : `ABANDONED` existe et n'est pas `ARCHIVED`.
+ * Les énumérer toutes plutôt que de fermer sur un `else` : une valeur ajoutée demain doit
+ * faire échouer la compilation ici, pas s'afficher sous un libellé qui ne la décrit pas.
+ */
 private fun statusLabel(status: GoalStatus): String = when (status) {
     GoalStatus.ACTIVE -> "Actif"
     GoalStatus.MAINTAIN -> "En maintien"
     GoalStatus.PAUSED -> "En pause"
     GoalStatus.COMPLETE -> "Terminé"
+    GoalStatus.ABANDONED -> "Abandonné"
     GoalStatus.ARCHIVED -> "Archivé"
 }
 
