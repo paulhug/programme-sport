@@ -1,6 +1,18 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); kotlin("plugin.serialization") }
 tasks.withType<Test>().configureEach {
- testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+ // "started" en plus du format complet : un test qui NE REND PAS LA MAIN ne produit aucune
+ // ligne, donc un job bloque ne dit pas lequel. Le journal du gate est deja capture et sa fin
+ // reproduite verbatim par la derniere etape du workflow : le dernier test demarre y suffit a
+ // nommer le coupable. ~830 lignes pour 415 tests x 2 configurations, en echange d'un
+ // diagnostic qui coutait jusqu'ici un runner entier pour rien.
+ testLogging {
+  exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+  events("started", "failed")
+ }
+ // Un blocage doit echouer, pas consommer les six heures du job par defaut. Le gate complet
+ // tient en une quinzaine de minutes ; quarante laissent de la marge a un runner lent sans
+ // laisser un interblocage tourner jusqu'au soir.
+ timeout.set(java.time.Duration.ofMinutes(40))
  providers.environmentVariable("SPORT_TEST_JAVA_HOME").orNull?.let { executable = "$it/bin/java" }
  // 366 Robolectric tests x 2 SDK configs (34, 36) in NATIVE graphics mode in a single fork;
  // Gradle's small default heap risks enough GC pressure under CI load to stall the Compose
