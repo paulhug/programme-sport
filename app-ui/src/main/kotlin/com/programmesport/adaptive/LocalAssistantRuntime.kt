@@ -279,5 +279,6 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         prompt: String,
         timeoutMs: Long = 90_000L,
         budget: InferenceBudget = this.budget,
-    ): RawInferenceMetrics = remoteClient.rawInfer(prompt, timeoutMs, budget)
+        system: String? = null,
+    ): RawInferenceMetrics = remoteClient.rawInfer(prompt, timeoutMs, budget, system)
 }

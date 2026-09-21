@@ -83,6 +83,24 @@ data class RawInferenceMetrics(
 
     /** Extrait des journaux du processus d'inférence, natif compris. */
     val nativeLogTail: String? = null,
+
+    // --- Cycle 0.38 : la taille de l'entrée, qui était la cause et n'était pas mesurée ---
+
+    /**
+     * Instructions système envoyées avec l'invite, s'il y en avait.
+     *
+     * Le test brut de la 0.37 envoyait une invite nue et concluait « le modèle fonctionne » ;
+     * l'Assistant, lui, envoyait les instructions d'extraction — plus de deux mille jetons —
+     * dans une fenêtre de contexte de 1536, et échouait systématiquement. Les deux mesures ne
+     * portaient donc pas sur la même chose, et rien dans le rapport ne le disait.
+     */
+    val systemCharacters: Int = 0,
+    val promptCharacters: Int = 0,
+    /** Fenêtre déclarée par le profil, pour comparer l'entrée à ce qui peut la contenir. */
+    val contextWindowTokens: Int = 0,
+    val outputBudgetTokens: Int = 0,
+    /** Ce que le test envoyait réellement : invite nue, ou un des deux prompts de production. */
+    val promptKind: String = "brut",
 )
 
 /**
@@ -109,6 +127,24 @@ object RawInferenceReport {
         appendLine()
         appendLine("— Requête —")
         appendLine("Invite : ${m.prompt}")
+        appendLine("Nature de l'envoi : ${RawInferencePrompts.Kind.byId(m.promptKind).label}")
+        if (m.contextWindowTokens > 0) {
+            val entry = AssistantPromptBudget.tokensFor(m.systemCharacters + m.promptCharacters)
+            appendLine(
+                "Entrée : ~$entry jetons (" + m.systemCharacters + " car. d'instructions + " +
+                    m.promptCharacters + " car. d'invite)"
+            )
+            appendLine(
+                "Fenêtre du profil : ${m.contextWindowTokens} jetons, dont " +
+                    "${m.outputBudgetTokens} réservés à la réponse"
+            )
+            val room = m.contextWindowTokens - m.outputBudgetTokens - entry
+            appendLine(
+                if (room < 0)
+                    "L'ENTRÉE NE TIENT PAS : il manque ${-room} jetons. Aucun délai ne peut rattraper cela."
+                else "Marge restante : $room jetons."
+            )
+        }
         appendLine("Modèle : ${m.modelTitle} (${m.modelId})")
         m.modelPath?.let { appendLine("Fichier : $it") }
         if (m.modelSizeBytes > 0) appendLine("Taille du modèle : ${bytesToMb(m.modelSizeBytes)}")
@@ -217,5 +253,33 @@ object RawInferencePrompts {
     const val GREETING = "Bonjour, comment vas-tu ?"
     const val GENERAL = "Quelle est la capitale de la France ?"
     const val SPORT_REASONING = "Si je cours 5 kilomètres en 30 minutes, quelle est mon allure moyenne en minutes par kilomètre ?"
-    val all = listOf(GREETING, GENERAL, SPORT_REASONING)
+    /** Les six messages que la recette 0.38 impose de faire passer de bout en bout. */
+    const val FOLLOW_UP = "Et sur 10 kilomètres, ça donnerait quoi ?"
+    const val CONSTRAINED_SESSION =
+        "J'ai mal à la hanche et à l'épaule gauche mais je veux quand même m'entraîner aujourd'hui."
+    val all = listOf(GREETING, GENERAL, SPORT_REASONING, FOLLOW_UP, CONSTRAINED_SESSION)
+
+    /** Ce que le test brut envoie : rien de plus que l'invite, ou l'un des deux modes réels. */
+    enum class Kind(val id: String, val label: String, val explanation: String) {
+        BARE(
+            "brut", "Invite nue",
+            "Aucune instruction système. Mesure le modèle seul — c'est ce que faisait le test " +
+                "de la 0.37, et c'est pourquoi il réussissait pendant que l'Assistant échouait.",
+        ),
+        CONVERSATION(
+            "conversation", "Prompt de conversation",
+            "Les instructions réellement envoyées pour un message qui n'écrit rien. Courtes : " +
+                "c'est le mode qui rend « Bonjour » et une question générale répondus par le modèle.",
+        ),
+        EXTRACTION(
+            "extraction", "Prompt d'extraction",
+            "Les instructions réellement envoyées pour un message qui touche au journal, " +
+                "vocabulaire d'outils compris. C'est le prompt le plus lourd de l'application : " +
+                "s'il échoue alors que l'invite nue passe, la cause est sa taille, pas le modèle.",
+        );
+
+        companion object {
+            fun byId(id: String?): Kind = entries.firstOrNull { it.id == id } ?: BARE
+        }
+    }
 }

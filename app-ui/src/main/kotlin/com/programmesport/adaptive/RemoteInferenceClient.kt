@@ -178,10 +178,15 @@ internal class RemoteInferenceClient(private val context: Context) {
      * carrying Android's own post-mortem, which is what tells "killed by the system" apart from
      * "crashed natively".
      */
-    suspend fun rawInfer(prompt: String, timeoutMs: Long, budget: InferenceBudget): RawInferenceMetrics {
+    suspend fun rawInfer(
+        prompt: String,
+        timeoutMs: Long,
+        budget: InferenceBudget,
+        system: String? = null,
+    ): RawInferenceMetrics {
         val startedAt = System.currentTimeMillis()
         return try {
-            requestRawInfer(prompt, timeoutMs, budget)
+            requestRawInfer(prompt, timeoutMs, budget, system)
         } catch (t: kotlinx.coroutines.TimeoutCancellationException) {
             // Notre propre budget a expiré : c'est un résultat, pas une annulation. Le confondre
             // avec la cancellation ci-dessous ramènerait le cas le plus fréquent à un message
@@ -200,6 +205,7 @@ internal class RemoteInferenceClient(private val context: Context) {
         prompt: String,
         timeoutMs: Long,
         budget: InferenceBudget,
+        system: String? = null,
     ): RawInferenceMetrics {
         ensureBound()
         val messenger = remote ?: throw LocalInferenceUnavailable(
@@ -216,6 +222,7 @@ internal class RemoteInferenceClient(private val context: Context) {
             putString(InferenceProtocol.KEY_PROMPT, prompt)
             putLong(InferenceProtocol.KEY_TIMEOUT_MS, timeoutMs)
             putString(InferenceProtocol.KEY_BUDGET, budget.id)
+            putString(InferenceProtocol.KEY_SYSTEM, system.orEmpty())
         })
         try {
             messenger.send(message)
@@ -284,6 +291,10 @@ internal class RemoteInferenceClient(private val context: Context) {
             modelSizeBytes = runCatching { modelFile.length() }.getOrDefault(0L),
             engineConfigSummary = "profil ${budget.title} · maxNumTokens ${budget.maxNumTokens} · " +
                 "maxOutputToken ${budget.maxOutputToken}",
+            systemCharacters = 0,
+            promptCharacters = prompt.length,
+            contextWindowTokens = budget.maxNumTokens,
+            outputBudgetTokens = budget.maxOutputToken,
             systemAvailableRamAfterBytes = system?.availMem ?: 0L,
             systemTotalRamBytes = system?.totalMem ?: 0L,
             systemLowMemoryThresholdBytes = system?.threshold ?: 0L,

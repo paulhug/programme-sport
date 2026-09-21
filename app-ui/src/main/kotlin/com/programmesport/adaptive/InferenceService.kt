@@ -61,9 +61,11 @@ class InferenceService : Service() {
             val prompt = data?.getString(InferenceProtocol.KEY_PROMPT).orEmpty()
             val timeoutMs = data?.getLong(InferenceProtocol.KEY_TIMEOUT_MS) ?: 90_000L
             val budget = InferenceBudgets.byId(data?.getString(InferenceProtocol.KEY_BUDGET))
+            // Vide sur un test « invite nue » : l'absence d'instructions est une mesure en soi.
+            val system = data?.getString(InferenceProtocol.KEY_SYSTEM)?.takeIf { it.isNotBlank() }
             val replyTo = message.replyTo
             scope.launch {
-                val metrics = engine.rawInfer(prompt, timeoutMs, budget)
+                val metrics = engine.rawInfer(prompt, timeoutMs, budget, system)
                 runCatching {
                     val reply = Message.obtain(null, InferenceProtocol.MSG_RAW_RESULT)
                     reply.setData(Bundle().apply {

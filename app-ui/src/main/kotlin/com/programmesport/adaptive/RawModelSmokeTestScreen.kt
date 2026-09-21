@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
+import com.programmesport.AssistantPromptBudget
+import com.programmesport.ContentPack
 import com.programmesport.InferenceBudgets
 import com.programmesport.InferenceDiagnosis
 import com.programmesport.LocalModelBenchmark
@@ -36,6 +38,9 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
     var promptChoice by rememberSaveable { mutableStateOf("greeting") }
     var customPrompt by rememberSaveable { mutableStateOf("") }
     var budgetId by rememberSaveable { mutableStateOf(InferenceBudgets.default.id) }
+    // Cycle 0.38 : ce que le test envoie réellement. La 0.37 n'envoyait qu'une invite nue —
+    // c'est pourquoi elle réussissait pendant que l'Assistant échouait sur le même appareil.
+    var kindId by rememberSaveable { mutableStateOf(RawInferencePrompts.Kind.BARE.id) }
     var running by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<RawInferenceMetrics?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
@@ -48,10 +53,18 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
         "greeting" to RawInferencePrompts.GREETING,
         "general" to RawInferencePrompts.GENERAL,
         "sport" to RawInferencePrompts.SPORT_REASONING,
+        "followup" to RawInferencePrompts.FOLLOW_UP,
+        "constrained" to RawInferencePrompts.CONSTRAINED_SESSION,
         "custom" to "Invite personnalisée…",
     )
     val effectivePrompt = if (promptChoice == "custom") customPrompt else promptOptions.getValue(promptChoice)
     val budget = InferenceBudgets.byId(budgetId)
+    val kind = RawInferencePrompts.Kind.byId(kindId)
+    val systemInstructions = when (kind) {
+        RawInferencePrompts.Kind.BARE -> null
+        RawInferencePrompts.Kind.CONVERSATION -> ContentPack.assistantConversationInstructions()
+        RawInferencePrompts.Kind.EXTRACTION -> ContentPack.assistantInstructions()
+    }
 
     Page(
         "Test brut du modèle",
@@ -66,6 +79,24 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
             } else {
                 Empty(promptOptions.getValue(promptChoice))
             }
+        }
+
+        Panel("Ce qui est envoyé avec l'invite") {
+            Choose(
+                "Instructions système",
+                kindId,
+                RawInferencePrompts.Kind.entries.associate { it.id to it.label },
+            ) { kindId = it }
+            Empty(kind.explanation)
+            val entry = AssistantPromptBudget.tokensFor((systemInstructions?.length ?: 0) + effectivePrompt.length)
+            val room = budget.maxNumTokens - budget.maxOutputToken - entry
+            Metric("$entry", "jetons", "Entrée estimée")
+            Empty(
+                if (room < 0)
+                    "Cette entrée NE TIENT PAS dans la fenêtre du profil choisi : il manque ${-room} jetons. " +
+                        "Le test le dira, et aucun délai ne peut rattraper cela."
+                else "Marge restante dans la fenêtre : $room jetons."
+            )
         }
 
         Panel("Profil mémoire") {
@@ -88,6 +119,11 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
                     "d'un modèle réellement bloqué. Ni le garde mémoire ni le garde thermique de " +
                     "l'Assistant ne s'appliquent : ce test observe le modèle, pas notre logique de refus."
             )
+            Empty(
+                "Pour trancher « le modèle ou le pipeline » : lancer la même invite en « Invite nue » " +
+                    "puis en « Prompt d'extraction ». Deux résultats différents désignent la taille de " +
+                    "ce qu'on envoie, pas le modèle."
+            )
             WideButton(
                 if (running) "Test en cours…" else "Lancer le test",
                 enabled = !running && effectivePrompt.isNotBlank(),
@@ -99,7 +135,9 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
                 copied = false
                 scope.launch {
                     try {
-                        val metrics = vm.localAssistant.rawSmokeTest(prompt, budget = budget)
+                        val metrics = vm.localAssistant
+                            .rawSmokeTest(prompt, budget = budget, system = systemInstructions)
+                            .copy(promptKind = kind.id)
                         result = metrics
                         runs += LocalModelBenchmarkRun(metrics.modelId, budget.id, prompt, metrics)
                     } catch (t: Throwable) {

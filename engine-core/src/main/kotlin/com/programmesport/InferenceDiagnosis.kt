@@ -87,6 +87,7 @@ enum class InferenceSuspect(val label: String) {
     NATIVE_MEMORY_EXHAUSTION("Mémoire native épuisée"),
     HARDWARE_BACKEND("Incompatibilité matérielle ou de backend"),
     RUNTIME_CONFIGURATION("Configuration du runtime en cause"),
+    PROMPT_EXCEEDS_WINDOW("Entrée plus grande que la fenêtre de contexte"),
     IPC_OR_LIFECYCLE("Bug IPC, service ou cycle de vie"),
     GENUINELY_SLOW("Inférence réellement lente, mais fonctionnelle"),
     MODEL_HEALTHY("Modèle fonctionnel sur cet appareil"),
@@ -139,6 +140,30 @@ object InferenceDiagnosis {
     fun classify(m: RawInferenceMetrics): InferenceVerdict {
         val evidence = mutableListOf<String>()
         val exit = m.processExits.maxByOrNull { it.timestamp }
+
+        // 0. L'entrée tient-elle seulement dans la fenêtre ? Verdict ajouté au cycle 0.38,
+        // parce que c'était la cause réelle et qu'aucune mesure ne la nommait : le test brut
+        // envoyait une dizaine de jetons et réussissait, l'Assistant en envoyait plus de deux
+        // mille dans une fenêtre de 1536 et échouait, et les deux rapports se ressemblaient.
+        // Placé avant tout le reste : quand l'entrée ne tient pas, rien de ce qui suit ne
+        // décrit le modèle.
+        if (m.contextWindowTokens > 0) {
+            val entryTokens = AssistantPromptBudget.tokensFor(m.systemCharacters + m.promptCharacters)
+            val room = m.contextWindowTokens - m.outputBudgetTokens - entryTokens
+            if (room < 0) {
+                evidence += "Entrée estimée à $entryTokens jetons " +
+                    "(${m.systemCharacters} caractères d'instructions + ${m.promptCharacters} d'invite)."
+                evidence += "Fenêtre du profil : ${m.contextWindowTokens} jetons, dont " +
+                    "${m.outputBudgetTokens} réservés à la réponse."
+                evidence += "Il manque ${-room} jetons."
+                return verdict(
+                    InferenceSuspect.PROMPT_EXCEEDS_WINDOW, DiagnosisConfidence.ESTABLISHED, evidence,
+                    "Ce n'est pas le modèle : ce qu'on lui envoie ne tient pas dans la fenêtre qu'on lui " +
+                        "accorde, et aucun délai ne peut rattraper cela. Choisir un profil plus large, " +
+                        "ou raccourcir les instructions envoyées.",
+                )
+            }
+        }
 
         // 1. A bad model file invalidates everything measured afterwards.
         if (m.terminationReason == "MODEL_NOT_INSTALLED" || m.terminationReason == "MODEL_FILE_ALTERED") {

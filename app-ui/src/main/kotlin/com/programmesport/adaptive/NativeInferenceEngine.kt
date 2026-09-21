@@ -177,12 +177,17 @@ internal class NativeInferenceEngine(private val context: Context) {
      * timeout or a native failure, comes back as data inside [RawInferenceMetrics] so a tester
      * always gets a report, not another opaque failure.
      */
-    suspend fun rawInfer(prompt: String, timeoutMs: Long, budget: InferenceBudget): RawInferenceMetrics {
+    suspend fun rawInfer(
+        prompt: String,
+        timeoutMs: Long,
+        budget: InferenceBudget,
+        system: String? = null,
+    ): RawInferenceMetrics {
         // A wedged engine used to make every later attempt hang on a mutex that could not be
         // released. Saying so immediately is both faster and truthful.
         if (!mutex.tryLock()) return busyMetrics(prompt, timeoutMs, budget)
         try {
-            return measuredRawInfer(prompt, timeoutMs, budget)
+            return measuredRawInfer(prompt, timeoutMs, budget, system)
         } finally {
             mutex.unlock()
         }
@@ -226,6 +231,7 @@ internal class NativeInferenceEngine(private val context: Context) {
         prompt: String,
         timeoutMs: Long,
         budget: InferenceBudget,
+        system: String? = null,
     ): RawInferenceMetrics {
         applyLogSeverity(verbose = true)
         val selected = assistantSelectedModel()
@@ -272,7 +278,10 @@ internal class NativeInferenceEngine(private val context: Context) {
                 } else {
                     val genStart = System.nanoTime()
                     val remaining = (timeoutMs - loadDurationMs).coerceAtLeast(1_000L)
-                    val outcome = runNative(remaining) { generate(engine, null, prompt, budget) }
+                    // Cycle 0.38 : le test peut désormais envoyer les instructions réelles de
+                    // la production. Le test de la 0.37 n'envoyait qu'une invite nue, donc ne
+                    // mesurait jamais la préchauffe qui bloquait l'Assistant.
+                    val outcome = runNative(remaining) { generate(engine, system, prompt, budget) }
                     generationDurationMs = (System.nanoTime() - genStart) / 1_000_000L
                     if (outcome == null) {
                         timedOut = true
@@ -333,6 +342,10 @@ internal class NativeInferenceEngine(private val context: Context) {
             modelCacheHit = cacheBytes > 0,
             modelCacheBytes = cacheBytes,
             engineConfigSummary = configSummary(budget),
+            systemCharacters = system?.length ?: 0,
+            promptCharacters = prompt.length,
+            contextWindowTokens = budget.maxNumTokens,
+            outputBudgetTokens = budget.maxOutputToken,
             nativeHeapAllocatedBytes = InferenceProcessProbes.nativeHeapAllocatedBytes(),
             javaHeapUsedBytes = InferenceProcessProbes.javaHeapUsedBytes(),
             javaHeapMaxBytes = InferenceProcessProbes.javaHeapMaxBytes(),
