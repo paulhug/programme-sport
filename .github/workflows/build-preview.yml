@@ -31,6 +31,26 @@ jobs:
           ref: ${{ inputs.source_ref }}
           persist-credentials: false
 
+      - name: Identifier les sources réellement construites
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Meme raison que dans validate-cycle.yml : ce que le run a reellement extrait doit
+          # etre lisible la ou on lit son resultat. Les notes de Release le consignaient deja,
+          # mais seulement apres coup, sur un build qui a reussi.
+          version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -1)"
+          code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -1)"
+          {
+            echo "### Sources réellement construites"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Référence demandée | \`${{ inputs.source_ref }}\` |"
+            echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
+            echo "| Sujet | $(git log -1 --pretty=%s) |"
+            echo "| Version du module app-ui | $version / code $code |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
