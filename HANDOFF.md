@@ -2,16 +2,37 @@
 
 ## PASSATION — à lire en premier
 
-**État au 20 septembre 2026.** Le cycle **0.37** — cycle de refonte demandé explicitement par le
-retour de recette Galaxy sur la 0.36 — est en cours de clôture.
+**État au 21 septembre 2026.** Le cycle **0.37** — cycle de refonte demandé explicitement par le
+retour de recette Galaxy sur la 0.36 — est clos côté code : gate vert, build signé vert,
+prerelease publiée et vérifiée. Reste la recette physique sur Galaxy.
 
 | | |
 | --- | --- |
 | Branche de travail | `claude/programme-sport-handoff-jjr9go` — **source de vérité** |
 | Version | 0.37.0 / code 47 |
-| Statut produit | **`release_go=false`** |
+| Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
+| Bêta à installer | [v0.37.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta) · un seul APK : `Programme-Sport-0.37.0-a-installer.apk` |
 | Diagnostic du runtime IA | `docs/DIAGNOSTIC-RUNTIME-IA-0.37.md` |
 | Recette | `docs/RECETTE-MEGA-BETA.md` — **le scénario 1 tranche une question ouverte depuis la 0.33** |
+
+### Provenance vérifiée de la bêta 0.37.0
+
+Première bêta de ce projet dont le gate a **prouvablement** porté sur son propre arbre : le
+résumé du run affiche la référence demandée et le commit obtenu, et les deux coïncident.
+
+| | |
+| --- | --- |
+| Commit source | `424e191cbf45114b5a09f6ea5863e148dfd4b765` |
+| Gate `validate-cycle.yml` | [run 35556987709](https://github.com/paulhug/programme-sport/actions/runs/35556987709) — **vert**, 387 tests, `BUILD SUCCESSFUL in 12m 52s` |
+| Build signé `build-preview.yml` | [run 35558425668](https://github.com/paulhug/programme-sport/actions/runs/35558425668) — **vert**, toutes étapes, clé éphémère effacée |
+| Empreinte SHA-256 de l'APK | `6a7e2d86d6fbdc5efe4e63e39fa6226c58a6b3d83edcb96302fec1ec13c0eca4` (`SHA256SUMS.txt` porte le calcul du build lui-même) |
+| Certificat Preview vérifié | `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` |
+| applicationId | `com.programmesport.adaptive.preview` |
+| versionCode / versionName lus dans le manifeste signé | `47` / `0.37.0` |
+
+Les deux workflows ont été lancés avec l'empreinte complète en `source_ref`. **Une empreinte
+courte est refusée par `actions/checkout`** : l'échec tient en quinze secondes et n'apparaît pas
+comme tel dans la liste des runs.
 
 `main` et `cycle/mega-beta-90` n'ont toujours pas reçu ce travail. GitHub reste la source de
 vérité.

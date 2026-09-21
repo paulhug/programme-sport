@@ -4,6 +4,21 @@ Version **en préparation** : **0.37.0/code47** — cycle de refonte, non encore
 rédaction de cette ligne ; la provenance de la bêta est inscrite dans `HANDOFF.md` dès sa
 publication.
 
+## Bêta 0.37.0 publiée — ce qui est vérifié et ce qui ne l'est pas
+
+Publiée le 21 septembre 2026 : [v0.37.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta),
+un seul APK `Programme-Sport-0.37.0-a-installer.apk` depuis le commit
+`424e191cbf45114b5a09f6ea5863e148dfd4b765`.
+
+**Vérifié par la CI** : gate vert (387 tests) et build signé vert sur ce même commit, signature,
+identité et contenu de l'APK contrôlés, empreintes publiées. C'est la première bêta dont le gate
+a prouvablement porté sur son propre arbre — les précédentes validaient `cycle/mega-beta-90`
+(voir plus bas).
+
+**Non vérifié, et c'est l'objet de la recette** : tout ce qui demande l'appareil. Le verdict du
+runtime IA sur Gemma, la chauffe, la mémoire réelle, le ressenti de la refonte UX, Health Connect
+réel, Doze et arrêt forcé, Play Protect. `release_go` reste `false`.
+
 ## Retour de recette physique de la 0.36 — traité dans le cycle 0.37, à reconfirmer sur Galaxy
 
 Constats après essai sur Galaxy de la 0.36.0. Analyse complète : `HANDOFF.md`, section
