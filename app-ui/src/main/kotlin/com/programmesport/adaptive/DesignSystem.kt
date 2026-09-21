@@ -282,38 +282,17 @@ fun ListRow(
  */
 @Composable
 fun EmptyState(
-    glyph: String,
-    title: String,
-    body: String,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-) = EmptyStateContent(null, glyph, title, body, actionLabel, onAction)
-
-/** Même état vide, annoncé par une icône dessinée plutôt qu'un glyphe (voir [SportIcons]). */
-@Composable
-fun EmptyState(
     icon: ImageVector,
     title: String,
     body: String,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
-) = EmptyStateContent(icon, "", title, body, actionLabel, onAction)
-
-@Composable
-private fun EmptyStateContent(
-    icon: ImageVector?,
-    glyph: String,
-    title: String,
-    body: String,
-    actionLabel: String?,
-    onAction: (() -> Unit)?,
 ) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.headingGap),
     ) {
-        if (icon != null) Icon(icon, null, Modifier.size(28.dp), MaterialTheme.colorScheme.onSurfaceVariant)
-        else Text(glyph, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, null, Modifier.size(28.dp), MaterialTheme.colorScheme.onSurfaceVariant)
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (actionLabel != null && onAction != null) WideButton(actionLabel, onClick = onAction)

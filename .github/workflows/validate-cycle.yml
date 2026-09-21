@@ -94,13 +94,15 @@ jobs:
           python3 tools/audit_dependencies.py --tooling-inventory build/reports/tooling-coordinates.tsv --output build/reports/tooling-advisories
 
       - name: Ce qui a échoué, en clair
-        # Placee en DERNIERE etape, deliberement. Un echec de compilation ou de test etait
-        # jusqu'ici invisible sans derouler des centaines de lignes de journal, dont la quasi
-        # totalite sont des avertissements de depreciation ; et l'artefact qui porte les
-        # rapports n'est pas telechargeable depuis l'environnement de developpement. En
-        # dernier, ce recapitulatif est toujours dans les cinquante dernieres lignes du
-        # journal, donc lisible sans le derouler. Relire un echec ne doit pas couter plus cher
-        # que de le corriger.
+        # Derniere etape du job, deliberement : ce recapitulatif tient alors dans les dernieres
+        # lignes du journal et se lit sans le derouler. C'est sa raison d'etre — l'artefact qui
+        # porte les rapports n'est pas telechargeable depuis l'environnement de developpement,
+        # et le journal complet est aux neuf dixiemes des avertissements de depreciation.
+        #
+        # La fin du journal Gradle est reproduite VERBATIM plutot que filtree : une premiere
+        # version filtrait sur des motifs choisis a l'avance et a laisse passer exactement
+        # l'erreur qu'elle devait montrer, parce que le compilateur Kotlin ne la presentait pas
+        # sous la forme attendue. Un filtre ne peut montrer que ce qu'on a su prevoir.
         if: ${{ failure() }}
         run: |
           log=build/reports/validation/gradle.log
@@ -110,13 +112,11 @@ jobs:
               echo "Aucune sortie Gradle : l'echec precede la compilation."
             else
               echo "--- Erreurs du compilateur Kotlin ---"
-              grep -E '^(e: |.*Kotlin compiler error|.*EXPOSED_|.*Location: )' "$log" | head -40 \
-                || echo "(aucune)"
+              grep -E '^e: |error:' "$log" | head -30 || true
               echo "--- Tests en echec ---"
-              grep -E '(FAILED$|tests completed)' "$log" | head -40 || echo "(aucun)"
-              echo "--- Causes rapportees par Gradle ---"
-              grep -E '^(FAILURE|\* What went wrong|Execution failed|   > |> )' "$log" | head -20 \
-                || echo "(aucune)"
+              grep -E '(> .* FAILED$|tests completed)' "$log" | head -40 || true
+              echo "--- Fin du journal Gradle, verbatim ---"
+              tail -n 60 "$log"
             fi
             echo "===== FIN DU RECAPITULATIF ====="
           } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

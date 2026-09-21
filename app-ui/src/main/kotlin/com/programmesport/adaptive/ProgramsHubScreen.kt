@@ -61,7 +61,7 @@ fun ProgramsHubScreen(
                     // Only ever reachable for GOAL_PLAN: the other two families always offer
                     // something. Saying what is missing beats an empty panel.
                     EmptyState(
-                        "◇",
+                        SportIcons.Goals,
                         "Aucun plan d'objectif pour l'instant",
                         "Un objectif devient un plan dès qu'il porte un résultat à atteindre ou une " +
                             "échéance. Sans cela, c'est le plan adaptatif qui vous suit.",
@@ -71,14 +71,15 @@ fun ProgramsHubScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.rowGap)) {
                         items.forEach { entry ->
                             ListRow(
-                                glyph = when (entry.family) {
-                                    ProgramFamily.ADAPTIVE_PLAN -> "◈"
-                                    ProgramFamily.GOAL_PLAN -> "◆"
-                                    ProgramFamily.FREE_SESSION -> "＋"
-                                },
+                                glyph = "",
                                 title = entry.title,
                                 subtitle = entry.subtitle.takeIf { it.isNotBlank() },
                                 modifier = Modifier.testTag("program-${entry.id}"),
+                                icon = when (entry.family) {
+                                    ProgramFamily.ADAPTIVE_PLAN -> SportIcons.Programs
+                                    ProgramFamily.GOAL_PLAN -> SportIcons.Goals
+                                    ProgramFamily.FREE_SESSION -> SportIcons.Edit
+                                },
                             ) { navigate(entry) }
                         }
                     }
