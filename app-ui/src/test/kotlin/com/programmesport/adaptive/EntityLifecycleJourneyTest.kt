@@ -42,8 +42,21 @@ class EntityLifecycleJourneyTest {
         vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal))
     }
 
+    /**
+     * Le Coach s'ouvre sur « Trajectoire actuelle » ; la liste complète des objectifs, et donc
+     * leurs actions, vit sous « Tous mes objectifs ». Passer par le sélecteur plutôt que par un
+     * état interne : c'est le geste que fait la personne.
+     */
     private fun openGoalActions(vm: AppModel, name: String) {
         compose.onNodeWithTag("nav-objectifs").performClick()
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("choice-Vue du Coach").performScrollTo().performClick()
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Tous mes objectifs").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodesWithText("Tous mes objectifs").onLast().performClick()
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Gérer : $name", substring = true).fetchSemanticsNodes().isNotEmpty()
         }

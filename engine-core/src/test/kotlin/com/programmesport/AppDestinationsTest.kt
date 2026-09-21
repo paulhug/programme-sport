@@ -36,6 +36,17 @@ class AppDestinationsTest {
         }
     }
 
+    @Test fun `the words the search field itself suggests actually find something`() {
+        // Le champ propose « Ex. : poids, Cooper, corps, sauvegarde » depuis toujours, et
+        // « corps » ne trouvait rien : il n'est pas contenu dans « corporelle ».
+        fun finds(query: String) = AppDestinations.all.any {
+            AppDestinations.haystack(it).lowercase().contains(query)
+        }
+        listOf("corps", "poids", "cooper").forEach {
+            assertTrue("« $it » doit trouver une destination", finds(it))
+        }
+    }
+
     @Test fun `an unknown identifier resolves to nothing rather than to something else`() {
         assertNull(AppDestinations.byId("carte-corporelle"))
         assertNull(AppDestinations.byId(""))

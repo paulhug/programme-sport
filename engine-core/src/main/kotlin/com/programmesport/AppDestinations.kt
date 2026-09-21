@@ -42,8 +42,12 @@ object AppDestinations {
             "Déclarer plusieurs informations, confirmer puis adapter les données existantes"),
         Destination("tests", "Course et tests",
             "Luc Léger, Cooper, 5, 10, 15, 21, 30 et 42 km · objectifs, préparation et résultats"),
+        // « corps » n'est pas contenu dans « corporelle » : le champ de recherche propose
+        // pourtant cet exemple depuis toujours, et ne trouvait rien. Les mots-clés existent
+        // pour ces cas-là.
         Destination("body", "Carte corporelle",
-            "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions"),
+            "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions",
+            keywords = "corps douleur zone blessure"),
         Destination("sync", "Centre de synchronisation",
             "Synchroniser maintenant · Health Connect, fichiers GPX/FIT et traçabilité"),
         Destination("goal-projects", "Programmes d’objectifs",
@@ -59,7 +63,8 @@ object AppDestinations {
         Destination("builder", "Composer une séance",
             "Musculation et renforcement · exercices, séries et charges"),
         Destination("routes", "Carte et parcours",
-            "Boucles, terrains à proximité, fractionné et navettes"),
+            "Boucles, terrains à proximité, fractionné et navettes",
+            keywords = "itineraire trajet course a pied velo"),
         Destination("progress", "Suivre ma progression",
             "Journal, graphiques, course et marche chargée"),
         Destination("profile", "Profil et données",

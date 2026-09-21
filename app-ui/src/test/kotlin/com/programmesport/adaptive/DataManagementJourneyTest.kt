@@ -66,9 +66,13 @@ class DataManagementJourneyTest {
     }
 
     @Test fun `an empty category offers nothing to erase`() {
+        // Les conversations sont le seul choix sûr ici : rien dans ce parcours n'en crée, là
+        // où matériel et repères peuvent exister au premier lancement. Proposer d'effacer ce
+        // qui n'existe pas était une des raisons pour lesquelles l'écran précédent
+        // n'apprenait rien à personne.
         ready()
         openDataManagement()
-        compose.onNodeWithText("Effacer : Parcours et matériel").assertDoesNotExist()
+        compose.onNodeWithText("Effacer : Conversations de l'Assistant").assertDoesNotExist()
     }
 
     /**
