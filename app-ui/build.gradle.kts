@@ -1,3 +1,7 @@
+// `java` designe l'extension Gradle du projet dans un script Kotlin DSL, et masque donc le
+// paquet du meme nom : `java.time.Duration` ne resout pas. L'import leve l'ambiguite.
+import java.time.Duration
+
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); kotlin("plugin.serialization") }
 tasks.withType<Test>().configureEach {
  // "started" en plus du format complet : un test qui NE REND PAS LA MAIN ne produit aucune
@@ -19,7 +23,7 @@ tasks.withType<Test>().configureEach {
  // Un blocage doit echouer, pas consommer les six heures du job par defaut. Le gate complet
  // tient en une quinzaine de minutes ; quarante laissent de la marge a un runner lent sans
  // laisser un interblocage tourner jusqu'au soir.
- timeout.set(java.time.Duration.ofMinutes(40))
+ timeout.set(Duration.ofMinutes(40))
  providers.environmentVariable("SPORT_TEST_JAVA_HOME").orNull?.let { executable = "$it/bin/java" }
  // 366 Robolectric tests x 2 SDK configs (34, 36) in NATIVE graphics mode in a single fork;
  // Gradle's small default heap risks enough GC pressure under CI load to stall the Compose

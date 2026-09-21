@@ -28,6 +28,7 @@ python3 tools/check_sealed_when.py         # `when` non exhaustif sur une hierar
 python3 tools/check_workflow_refs.py      # reference par defaut sur un workflow declenche a la main
 python3 tools/check_destinations.py       # destinations declarees et destinations reellement routees
 python3 tools/check_modal_routes.py       # `modal = "x"` sans branche : une action qui n'ouvre rien
+python3 tools/check_gradle_scripts.py     # reference `java.*` masquee par l'extension Gradle
 python3 tools/check_internal_exposure.py  # declaration publique exposant un type `internal`
 python3 tools/check_repository.py --history
 python3 tools/build_isolated.py :engine-core:test :connectors:testDebugUnitTest :app-ui:testDebugUnitTest :app-ui:assemblePreview :app-ui:lintPreview :toolingInventory --no-build-cache --rerun-tasks

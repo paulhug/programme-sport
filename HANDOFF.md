@@ -92,7 +92,8 @@ LiteRT-LM depuis ici**).
 ./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh
 python3 tools/check_compose_imports.py && python3 tools/check_sealed_when.py
 python3 tools/check_workflow_refs.py && python3 tools/check_destinations.py
-python3 tools/check_modal_routes.py && python3 tools/check_internal_exposure.py
+python3 tools/check_modal_routes.py && python3 tools/check_gradle_scripts.py
+python3 tools/check_internal_exposure.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
@@ -114,6 +115,7 @@ de l'historique**, pas seulement sur des cas construits :
 | `tools/check_workflow_refs.py` | `default: cycle/mega-beta-90` sur `source_ref` (0.35 et 0.36, trouvé en 0.37) |
 | `tools/check_destinations.py` | « settings » routé sans être déclaré, donc introuvable par la recherche (0.36) ; absence de branche `else` |
 | `tools/check_modal_routes.py` | « health-connect » et « file-import » posés sur `modal` sans aucune branche : les deux actions du Centre de synchronisation n'ouvraient rien (0.37, trouvé en 0.38) |
+| `tools/check_gradle_scripts.py` | `java.time.Duration` dans un `.gradle.kts`, où `java` est l'extension Gradle et masque le paquet (0.38) |
 | `tools/check_internal_exposure.py` | `DataManagementScreen` public exposant un type `internal` (0.38) |
 
 Ce cycle en a tout de même payé deux tours de CI avant de les écrire. **Les lancer avant chaque

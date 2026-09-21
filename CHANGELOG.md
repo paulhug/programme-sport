@@ -124,6 +124,15 @@ progressive.
   « terminée », réservé au moment où des éléments entrent au journal après relecture.
 - **L'import de fichiers annonçait « GPX / FIT ».** L'écran ne lit que du TCX ; les traces GPX
   sont des parcours, traités par le planificateur, pas des activités réalisées.
+- **`tools/check_gradle_scripts.py`.** Dans un script Gradle Kotlin DSL, `java` désigne
+  l'extension du projet et masque le paquet du même nom : `java.time.Duration` ne compile pas.
+  Ce cycle a payé un tour de CI complet pour cette ligne. Les scripts Gradle partagent la limite
+  du reste d'`app-ui` — ils ne sont pas compilés par le banc local, donc la moindre erreur
+  triviale attend la CI.
+- **Un test bloqué ne disait pas lequel.** Gradle ne journalise que les tests terminés : celui
+  qui ne rend pas la main est précisément le seul qui n'apparaît nulle part, et le job aurait
+  tourné jusqu'aux six heures du délai par défaut. L'événement « started » est désormais
+  journalisé, et la tâche de test porte un délai de quarante minutes.
 
 ## Cycle 0.37 — refonte : diagnostic bas niveau de l'IA locale, système de design, taxonomie des programmes, noyau de synchronisation
 
