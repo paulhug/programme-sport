@@ -129,6 +129,24 @@ class AssistantOrchestratorTest {
         assertThrows(IllegalArgumentException::class.java) {AssistantIntake.materialize(proposal,now,ZoneOffset.UTC,goals=listOf(goal.copy(name="Grip corrigé")))}
     }
 
+    @Test fun `the model cannot introduce a body zone the application does not know`() {
+        // La silhouette, les zones adjacentes et les libelles sont tous indexes sur
+        // BodyLocation : une zone ecrite autrement est enregistree mais ne se retrouve jamais.
+        // Le vocabulaire reste donc possede par ce moteur, pas par le modele.
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"report_pain","arguments":{"zone":"le moral"}}]}""")
+        val result=AssistantOrchestrator.bind("J’ai mal au moral",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
+        assertTrue(result.proposal.intents.isEmpty())
+        assertTrue(result.proposal.issues.single().contains("non reconnue"))
+    }
+
+    @Test fun `an accented zone from the model is stored under its canonical key`() {
+        val plan=AssistantOrchestrator.decode("""{"tools":[{"name":"report_pain","arguments":{"zone":"épaule","side":"gauche"}}]}""")
+        val result=AssistantOrchestrator.bind("J’ai mal à l’épaule gauche",plan,now,ZoneOffset.UTC,emptyList(),emptyList(),emptyList(),"fixture")
+        val pain=result.proposal.intents.single() as AssistantIntent.PainReport
+        assertEquals("epaule",pain.zone)
+        assertTrue(BodyLocation.zones.containsKey(pain.zone))
+    }
+
     @Test fun `model cannot request arbitrary network or attach permission fields`() {
         for (json in listOf(
             """{"tools":[{"name":"fetch","arguments":{"url":"https://example.org"}}]}""",

@@ -100,6 +100,7 @@ object PainPhrases {
         "coude" to "coude", "coudes" to "coude",
         "poignet" to "poignet", "poignets" to "poignet", "main" to "poignet", "mains" to "poignet",
         "bras" to "bras",
+        "avantbras" to "avant_bras",
         "tibia" to "tibia", "tibias" to "tibia",
         "ischios" to "ischios", "ischio" to "ischios",
         "adducteurs" to "adducteurs",
@@ -112,6 +113,26 @@ object PainPhrases {
         val key = word.lowercase().trim()
         SYNONYMS[key]?.let { return it }
         return key.takeIf { it in BodyLocation.zones }
+    }
+
+    /**
+     * The canonical zone behind a free-form word — accents, plural and article included — or
+     * `null` when it names no zone this application knows.
+     *
+     * Exposed because the model's `report_pain` tool call goes through the same vocabulary. A
+     * zone the body map does not know is written but never found again: the silhouette, the
+     * adjacency table and the labels are all keyed on [BodyLocation.zones]. So the vocabulary
+     * stays owned by this deterministic layer, and the model cannot introduce a zone into the
+     * journal by spelling one differently.
+     */
+    fun zoneOf(raw: String): String? {
+        val flat = flatten(raw).lowercase().trim()
+        // Une cle canonique telle quelle d'abord : `avant_bras` et `other` ne survivent pas a
+        // une decoupe en mots, et ce sont pourtant les deux valeurs que l'interface elle-meme
+        // produit.
+        if (flat in BodyLocation.zones) return flat
+        flat.replace(Regex("[\\s-]+"), "_").takeIf { it in BodyLocation.zones }?.let { return it }
+        return MemoryQuery.tokens(flat).firstNotNullOfOrNull { canonicalZone(it) }
     }
 
     fun parse(text: String): PainStatement {

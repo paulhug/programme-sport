@@ -1,6 +1,7 @@
 package com.programmesport
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -81,5 +82,30 @@ class PainPhrasesTest {
     @Test fun `left and right of the same zone stay distinct constraints`() {
         val statement = PainPhrases.parse("Douleur au genou droit et au genou gauche.")
         assertEquals(listOf("droit", "gauche"), statement.mentions.map { it.side })
+    }
+
+    // `zoneOf` est le vocabulaire que le moteur deterministe impose aussi aux appels d'outil du
+    // modele : une zone hors de BodyLocation est ecrite mais ne se retrouve jamais, puisque la
+    // silhouette, les zones adjacentes et les libelles sont tous indexes sur ces cles.
+
+    @Test fun `accents and plurals resolve to the canonical zone`() {
+        assertEquals("epaule", PainPhrases.zoneOf("épaule"))
+        assertEquals("epaule", PainPhrases.zoneOf("Épaules"))
+        assertEquals("cheville", PainPhrases.zoneOf("pieds"))
+    }
+
+    @Test fun `an article or a short phrase does not prevent resolution`() {
+        assertEquals("genou", PainPhrases.zoneOf("le genou"))
+        assertEquals("dos", PainPhrases.zoneOf("bas du dos"))
+    }
+
+    @Test fun `every canonical zone resolves to itself`() {
+        BodyLocation.zones.keys.forEach { assertEquals(it, PainPhrases.zoneOf(it)) }
+    }
+
+    @Test fun `a word that names no zone is refused rather than invented`() {
+        assertNull(PainPhrases.zoneOf("unknown"))
+        assertNull(PainPhrases.zoneOf("moral"))
+        assertNull(PainPhrases.zoneOf(""))
     }
 }

@@ -204,9 +204,20 @@ object AssistantOrchestrator {
                     "report_pain" -> {
                         val intensity = value("intensity")?.let { requireNotNull(it.toIntOrNull()) }
                         require(intensity == null || intensity in 0..10)
-                        intents += AssistantIntent.PainReport(required("zone"), value("side") ?: "unknown", intensity,
-                            observedDate()?.atStartOfDay(zone)?.toInstant()?.toEpochMilli())
-                        specialists += setOf(AssistantSpecialist.HEALTH, AssistantSpecialist.SPORT, AssistantSpecialist.RECOVERY)
+                        // La zone est ramenee au vocabulaire canonique de BodyLocation, sur
+                        // lequel la carte corporelle, les zones adjacentes et les libelles sont
+                        // indexes. Une zone ecrite autrement est enregistree mais ne se retrouve
+                        // jamais : plutot que de l'ecrire, on le dit. Le vocabulaire reste ainsi
+                        // possede par le moteur deterministe, pas par le modele.
+                        val declared = required("zone")
+                        val canonical = PainPhrases.zoneOf(declared)
+                        if (canonical == null) {
+                            issues += "Zone « " + declared + " » non reconnue : rien n'est enregistre pour cette douleur."
+                        } else {
+                            intents += AssistantIntent.PainReport(canonical, value("side") ?: "unknown", intensity,
+                                observedDate()?.atStartOfDay(zone)?.toInstant()?.toEpochMilli())
+                            specialists += setOf(AssistantSpecialist.HEALTH, AssistantSpecialist.SPORT, AssistantSpecialist.RECOVERY)
+                        }
                     }
                     "log_activity" -> {
                         val sport = required("sport")
