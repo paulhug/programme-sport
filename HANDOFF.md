@@ -28,6 +28,7 @@ LiteRT-LM depuis ici**).
 ./tools/local-jvm-harness/fetch.sh   # une fois
 ./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh
 python3 tools/check_compose_imports.py && python3 tools/check_sealed_when.py
+python3 tools/check_workflow_refs.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
@@ -46,6 +47,7 @@ de l'historique**, pas seulement sur des cas construits :
 | --- | --- |
 | `tools/check_compose_imports.py` | `padding` (0.35), `rememberSaveable` (0.36), `Snapshot` importé du mauvais paquet (0.37) |
 | `tools/check_sealed_when.py` | `when` non exhaustif sur `AssistantIntent` dans `AssistantScreen.kt` (0.37) |
+| `tools/check_workflow_refs.py` | `default: cycle/mega-beta-90` sur `source_ref` (0.35 et 0.36, trouvé en 0.37) |
 
 Ce cycle en a tout de même payé deux tours de CI avant de les écrire. **Les lancer avant chaque
 commit touchant `app-ui`.**
@@ -64,9 +66,24 @@ politique d'égress : aucune empreinte de modèle n'y est vérifiable. C'est la 
 laquelle le catalogue ne compte toujours qu'un modèle installable, et cette raison est écrite en
 clair dans `LocalModelCatalogue.profiles`.
 
-**6. Un gate `validate-cycle.yml` vert ne garantit pas un `build-preview.yml` vert.** Deux cycles
-de suite (0.35, 0.36) un import manquant a compilé en Debug et échoué en Preview. Toujours
-inexpliqué. **Ne jamais publier une prerelease sur la seule foi d'un gate vert.**
+**6. Toujours lancer un workflow avec une référence explicite, et vérifier laquelle il a extraite.**
+La « divergence Debug/Preview » des cycles 0.35 et 0.36 n'existait pas : les deux workflows
+portaient `default: cycle/mega-beta-90` sur leur entrée `source_ref`, branche restée en 0.32.0.
+Un dispatch omettant l'entrée validait donc cet arbre-là, sans erreur — et le `head_sha` affiché
+par l'interface est celui de la branche d'où part le dispatch, pas celui du code extrait. Les
+gates « verts » des bêtas 0.35 et 0.36 n'ont jamais porté sur leur code. Les valeurs par défaut
+sont retirées, `tools/check_workflow_refs.py` empêche leur retour, et `validate-cycle.yml` écrit
+maintenant dans le log et dans le résumé du run le commit réellement extrait et la version
+d'`app-ui`. **Lire ce résumé avant de croire un résultat.** Preuves :
+`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
+
+Deux conséquences pratiques qui restent :
+
+  · un gate vert et un build signé restent deux exécutions distinctes, et c'est le build signé
+    qui produit l'APK livré : **ne jamais publier une prerelease sur la seule foi d'un gate** ;
+  · `actions/checkout` refuse une **empreinte courte** (`e9551bb`) : passer les 40 caractères.
+    Cette erreur a coûté deux runs à ce cycle, elle échoue en quinze secondes sans message
+    explicite dans la liste des runs.
 
 ### Point de reprise : ce que la recette 0.37 doit trancher
 
@@ -249,7 +266,7 @@ avant de cliquer une action désormais repliée.
 - **Aucun second APK reconstruit** : le binaire publié est exactement celui vérifié par ce run.
 
 **Deux essais précédents sur ce même cycle ont échoué et ont été corrigés avant publication** :
-1. Le premier build signé ([run 35526766395](https://github.com/paulhug/programme-sport/actions/runs/35526766395), commit `4645f38`) a rejeté `RawModelSmokeTestScreen.kt` — `Unresolved reference 'rememberSaveable'`, un import manquant réel (`androidx.compose.runtime.saveable.rememberSaveable`) — alors que le gate `validate-cycle.yml` sur ce même commit avait réussi, y compris la compilation de ce même fichier côté Debug. **Deuxième occurrence indépendante de la divergence Debug/Preview déjà documentée en 0.35** (fichier et symbole différents à chaque fois) : voir `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`, désormais traitée comme une règle définitive, pas une précaution ponctuelle.
+1. Le premier build signé ([run 35526766395](https://github.com/paulhug/programme-sport/actions/runs/35526766395), commit `4645f38`) a rejeté `RawModelSmokeTestScreen.kt` — `Unresolved reference 'rememberSaveable'`, un import manquant réel (`androidx.compose.runtime.saveable.rememberSaveable`) — alors que le gate `validate-cycle.yml` sur ce même commit avait réussi, y compris la compilation de ce même fichier côté Debug. **Deuxième occurrence indépendante de la divergence Debug/Preview déjà documentée en 0.35** (fichier et symbole différents à chaque fois) : voir `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`, désormais expliquée : ce gate-là validait `cycle/mega-beta-90` (0.32.0), pas `4645f38`. Voir la règle permanente n°6.
 2. Un gate intermédiaire (commit `165831a`) a échoué sur un flake `ComposeTimeoutException` sans rapport avec le code de ce cycle — voir « Validation » plus haut.
 
 Corrigé (commit `ad93875`), reconfirmé vert sur les deux workflows indépendamment avant de publier.
@@ -354,7 +371,7 @@ l'instantané courant.
 - **Audit sécurité statique de l'APK** : 22/22 contrôles réussis. Contrôle d'absence de contenu sensible dans l'archive : passé.
 - **Aucun second APK reconstruit** : le binaire publié est exactement celui vérifié par ce run.
 
-**Un essai précédent sur ce même cycle a échoué et a été corrigé avant publication** : le premier build ([run 24](https://github.com/paulhug/programme-sport/actions/runs/35519543036), commit `993c2d1`) a rejeté `SettingsScreen.kt` — `Unresolved reference 'padding'`, un import manquant réel — alors que le gate `validate-cycle.yml` sur ce même commit avait réussi, y compris la compilation de ce même fichier côté Debug. Corrigé (commit `14c7da6`), reconfirmé vert sur les deux workflows indépendamment avant de publier. Détail de la divergence Debug/Preview non élucidée : `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
+**Un essai précédent sur ce même cycle a échoué et a été corrigé avant publication** : le premier build ([run 24](https://github.com/paulhug/programme-sport/actions/runs/35519543036), commit `993c2d1`) a rejeté `SettingsScreen.kt` — `Unresolved reference 'padding'`, un import manquant réel — alors que le gate `validate-cycle.yml` sur ce même commit avait réussi, y compris la compilation de ce même fichier côté Debug. Corrigé (commit `14c7da6`), reconfirmé vert sur les deux workflows indépendamment avant de publier. Cause de cette « divergence Debug/Preview » établie depuis : le gate validait une autre branche (`docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`, règle permanente n°6).
 
 **Aucune migration destructive** : `Settings` gagne deux champs (`localAssistantEnabled`,
 `assistantDiagnosticsVisible`) à valeurs par défaut ; le journal reste du JSON générique par type

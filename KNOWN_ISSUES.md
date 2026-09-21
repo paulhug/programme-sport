@@ -108,6 +108,17 @@ composer. Corrigée séparément. L'amplitude du problème est donc passée de 2
 sous réserve de confirmation : **la clôture demande plusieurs runs verts consécutifs, pas un seul.**
 Détail : `docs/INCIDENT-CI-INSTABILITE-2026-09-19.md`.
 
+**Seconde cause, trouvée le 21 septembre 2026 — celle qui rendait les résultats illisibles.** Les
+deux workflows déclenchés à la main portaient `default: cycle/mega-beta-90` sur leur entrée
+`source_ref`. Un dispatch qui omettait l'entrée validait donc cette branche — restée en
+`versionName = "0.32.0"` — sans la moindre erreur, et l'interface affichait quand même le commit
+d'où partait le dispatch. Vérifié deux fois dans les logs de checkout bruts (runs 35518710698 et
+35527083579). Conséquences : la « divergence Debug/Preview » des cycles 0.35 et 0.36 n'a jamais
+existé, **la bêta 0.36 n'a jamais été validée**, et les 34 tests « inexpliqués » du cycle 0.37
+étaient rouges depuis le commit `80516a8` sans qu'aucun gate ne les ait jamais exécutés.
+Valeurs par défaut retirées ; `tools/check_workflow_refs.py` empêche leur retour ; le commit
+réellement extrait est désormais écrit dans le log et le résumé du run.
+
 ## Banc de vérification local
 
 `tools/local-jvm-harness/` compile et teste `domain-model`, `content` et `engine-core` hors

@@ -113,6 +113,32 @@ phénomène sans l'expliquer. Chacune est désormais détectée en une seconde, 
 - `when` non exhaustif sur une hiérarchie scellée (`tools/check_sealed_when.py`) ;
 - import interne visant le bon nom dans le mauvais paquet.
 
+### Le gate ne validait pas le code du cycle
+
+Cherchée jusqu'au bout, la cause des 34 tests « qui passaient encore ce matin » n'est pas dans le
+code applicatif : les deux workflows déclenchés à la main portaient `default: cycle/mega-beta-90`
+sur leur entrée `source_ref`. Un dispatch omettant l'entrée validait donc cette branche, restée en
+`versionName = "0.32.0"` — sans erreur, et avec le commit d'origine affiché malgré tout dans
+l'interface, puisque le `head_sha` d'un run est celui de la branche d'où part le dispatch.
+
+Vérifié deux fois dans les logs de checkout bruts : le gate « vert » de la 0.35 (run 35518710698)
+et celui de la bêta 0.36 (run 35527083579) portaient tous deux sur `cycle/mega-beta-90`. Il s'ensuit
+que la « divergence Debug/Preview » des cycles 0.35 et 0.36 n'a jamais existé — deux compilateurs
+n'ont jamais divergé, ils n'ont jamais lu le même fichier — et que **la bêta 0.36 n'a jamais été
+validée**.
+
+- valeurs par défaut retirées des deux workflows : un dispatch sans référence échoue désormais ;
+- `validate-cycle.yml` écrit dans le log **et** dans le résumé du run la référence demandée, le
+  commit réellement extrait, son sujet et la version d'`app-ui` ;
+- `tools/check_workflow_refs.py` (6 tests) interdit qu'une entrée de référence reprenne un défaut,
+  validé contre le défaut réel.
+
+Les quatre défauts que ce gate masquait sont corrigés : le repli « Autres actions » manquait à
+`RunningGoalsScreen` alors que ses tests le cliquaient ; la feuille « Plus » ne défilait pas ; la
+revue de l'Assistant affiche un tableau champ par champ depuis la 0.36 et son test citait encore
+l'ancienne phrase ; le parseur rend désormais l'identifiant canonique de zone — et le modèle passe
+par le même vocabulaire, une zone inconnue produisant un avertissement plutôt qu'une écriture.
+
 ## Cycle 0.36 — retour de recette Galaxy sur la 0.35 : mesurer Gemma directement, hiérarchiser l'UX
 
 Les deux points bloquants du cycle précédent restaient ouverts après essai sur Galaxy de la

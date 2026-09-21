@@ -415,3 +415,37 @@ question de douleur produisaient toujours `Repli déterministe · délai dépass
   pourrait pas être vérifiée avant publication — la demande explicite d'un système de design
   cohérent avant tout reste donc un chantier ouvert, pas traité par ce cycle, et consigné comme
   tel dans `HANDOFF.md` plutôt que revendiqué à tort.
+
+## 2026-09-21 — un workflow ne prend plus de référence par défaut
+
+**Constat.** `validate-cycle.yml` et `build-preview.yml` portaient `default: cycle/mega-beta-90`
+sur leur entrée `source_ref`. `required: true` n'empêche rien lorsqu'une valeur par défaut existe :
+un dispatch qui omet l'entrée valide cette branche. Elle n'avait pas bougé depuis le 19 septembre
+et portait encore `versionName = "0.32.0"`.
+
+**Décision.** Aucune valeur par défaut sur une entrée qui désigne un arbre. Un dispatch incomplet
+doit échouer, pas choisir à notre place. `tools/check_workflow_refs.py` fixe la règle pour les
+workflows à venir.
+
+**Corollaire.** Ce qu'un run a réellement extrait doit être lisible là où on lit son résultat —
+dans le log et le résumé du run — et non déposé dans un artifact que personne n'ouvre. C'est la
+seule raison pour laquelle deux cycles ont pu conclure à une « divergence Debug/Preview »
+inexistante : l'information qui l'aurait démentie existait déjà, dans
+`build/reports/validation/source-sha.txt`, et n'a jamais été regardée.
+
+**Ce que cela ne change pas.** Un gate et un build signé restent deux exécutions distinctes, et
+c'est le build signé qui produit l'APK livré : la règle « ne jamais publier une prerelease sur la
+seule foi d'un gate vert » demeure, avec une justification différente.
+
+## 2026-09-21 — le vocabulaire des zones corporelles appartient au moteur déterministe
+
+**Constat.** L'appel d'outil `report_pain` écrivait dans le journal la zone telle que le modèle
+l'avait orthographiée. La silhouette, la table des zones adjacentes et les libellés sont tous
+indexés sur les clés de `BodyLocation` : une douleur enregistrée sous « épaule » plutôt que
+`epaule` existait, mais ne se retrouvait jamais.
+
+**Décision.** Une seule fonction, `PainPhrases.zoneOf`, ramène une zone écrite librement à sa clé
+canonique, et le parseur déterministe comme l'appel d'outil du modèle y passent. Une zone non
+reconnue ne produit aucune intention : elle produit un avertissement affiché avant confirmation.
+Le modèle ne peut donc pas introduire une zone dans le journal en l'écrivant autrement — même
+règle que partout ailleurs dans ce projet : aucune donnée inconnue transformée en mesure connue.
