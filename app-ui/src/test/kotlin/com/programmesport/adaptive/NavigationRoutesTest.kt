@@ -1,0 +1,150 @@
+package com.programmesport.adaptive
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Retour de recette 0.37, point 8 : « Chaque entrée doit ouvrir exactement le bon écran. »
+ *
+ * ## Pourquoi ce fichier
+ *
+ * « Carte corporelle » a ouvert « Parcours » pendant deux cycles. Le défaut n'était pas
+ * subtil : l'entrée appelait `onTab(3)`, c'est-à-dire le planificateur d'itinéraires, alors
+ * que son libellé et son sous-titre décrivaient la silhouette. Il a survécu parce que le seul
+ * test qui touchait cette feuille vérifiait que les **entrées existent** — leurs testTags —
+ * jamais ce qu'elles ouvrent. Un libellé peut donc désigner n'importe quoi sans qu'une suite
+ * verte s'en aperçoive.
+ *
+ * Ces tests ferment cet angle mort : chaque destination est ouverte, puis identifiée par un
+ * texte que **seul** l'écran attendu produit. Le titre de page convient, à condition de ne pas
+ * être le libellé de l'entrée elle-même : « Programmes » ouvre un écran intitulé
+ * « Programmes », donc on vérifie son sous-titre, faute de quoi le test passerait même si
+ * l'entrée n'ouvrait rien du tout.
+ *
+ * ## La règle, pour les cycles suivants
+ *
+ * Une refonte de navigation ne doit rendre aucune destination inatteignable. Ajouter une
+ * entrée sans ajouter sa ligne ici recrée exactement l'angle mort qui a coûté deux cycles.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.LEGACY)
+class NavigationRoutesTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun ready(): AppModel {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        runBlocking { vm.repo.reset() }
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded
+        }
+        return vm
+    }
+
+    private fun awaitText(marker: String) = compose.waitUntil(20000) {
+        compose.onAllNodesWithText(marker, substring = true).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun openMore() {
+        compose.onNodeWithTag("nav-more").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Une destination de la feuille « Plus », et le texte qui prouve qu'on y est arrivé. */
+    private fun assertMoreEntryOpens(tag: String, marker: String) {
+        ready()
+        openMore()
+        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        awaitText(marker)
+    }
+
+    @Test fun `the bottom bar opens Today`() {
+        ready()
+        compose.onNodeWithTag("nav-today").performClick()
+        awaitText("À votre rythme")
+    }
+
+    @Test fun `the bottom bar opens the goals trajectory`() {
+        ready()
+        compose.onNodeWithTag("nav-objectifs").performClick()
+        awaitText("Une trajectoire commune à vos objectifs")
+    }
+
+    @Test fun `the bottom bar opens the assistant`() {
+        ready()
+        compose.onNodeWithTag("nav-assistant").performClick()
+        compose.waitUntil(20000) {
+            compose.onAllNodesWithTag("assistant-input").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test fun `the bottom bar opens progress`() {
+        ready()
+        compose.onNodeWithTag("nav-progress").performClick()
+        awaitText("Les mesures observées restent distinctes des estimations")
+    }
+
+    @Test fun `Plus opens settings`() = assertMoreEntryOpens("more-Paramètres", "Apparence, Assistant, intégrations")
+
+    @Test fun `Plus opens the exercise library`() =
+        assertMoreEntryOpens("more-Exercices", "fiches consultables sans connexion")
+
+    /** Le sous-titre, pas le titre : « Programmes » ouvre un écran du même nom, donc vérifier
+     *  le titre passerait même si l'entrée n'ouvrait rien. */
+    @Test fun `Plus opens the programmes hub`() =
+        assertMoreEntryOpens("more-Programmes", "Trois façons de vous entraîner")
+
+    @Test fun `Plus opens guided tests`() = assertMoreEntryOpens("more-Tests guidés", "Tests physiques")
+
+    @Test fun `Plus opens routes`() = assertMoreEntryOpens("more-Parcours", "Préparer une sortie")
+
+    /**
+     * Le défaut nommé par la recette : cette entrée ouvrait le planificateur de parcours.
+     * Le marqueur choisi est propre à la carte corporelle et absent de l'écran Parcours.
+     */
+    @Test fun `Plus opens the body map and not the route planner`() {
+        ready()
+        openMore()
+        compose.onNodeWithTag("more-Carte corporelle").performScrollTo().performClick()
+        awaitText("Cette carte ne mesure pas la fatigue musculaire")
+        compose.onAllNodesWithText("Préparer une sortie", substring = true).assertCountEquals(0)
+    }
+
+    @Test fun `Plus opens the profile`() = assertMoreEntryOpens("more-Profil", "Préférences, santé et données")
+
+    @Test fun `Plus opens synchronisation`() =
+        assertMoreEntryOpens("more-Synchronisation", "Centre de Synchronisation")
+
+    /**
+     * Le chercheur de fonctions est la seconde porte vers les mêmes écrans. Une refonte qui
+     * renomme un identifiant d'un côté et pas de l'autre y est invisible — c'est précisément ce
+     * qui s'était produit pour « running-program ».
+     */
+    @Test fun `the feature finder opens the body map`() {
+        ready()
+        compose.onNodeWithTag("find-feature").performClick()
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement("corps")
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Carte corporelle").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onAllNodesWithText("Carte corporelle").onFirst().performClick()
+        awaitText("Cette carte ne mesure pas la fatigue musculaire")
+    }
+
+    @Test fun `the quick access shortcut for tests opens the tests screen`() {
+        ready()
+        compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
+        awaitText("Tests physiques")
+    }
+}

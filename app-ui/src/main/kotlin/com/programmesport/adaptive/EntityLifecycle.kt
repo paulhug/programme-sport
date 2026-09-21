@@ -1,0 +1,227 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.programmesport.Goal
+import com.programmesport.GoalLifecycle
+import com.programmesport.GoalProgram
+import com.programmesport.GoalProgramStatus
+import com.programmesport.GoalStatus
+
+/**
+ * Le cycle de vie d'un élément — modifier, mettre en pause, archiver, supprimer — écrit une
+ * seule fois, pour tous les écrans qui en listent.
+ *
+ * ## Pourquoi un composant commun
+ *
+ * « Modifier / Archiver / Supprimer : toujours non livré de façon évidente », demandé depuis
+ * plusieurs cycles. Deux raisons distinctes, toutes deux visibles dans le code :
+ *
+ *  1. **Ce n'était pas découvrable.** Les actions existaient, repliées derrière un lien
+ *     « Autres actions » ajouté en 0.36, dans une liste où chaque ligne portait déjà son
+ *     libellé complet. Les chercher était le geste normal, pas l'exception.
+ *  2. **Archiver n'existait pas.** Entre « mettre en pause » (temporaire) et « supprimer »
+ *     (définitif) il n'y avait rien, alors que `GoalStatus.ARCHIVED` était dans le modèle
+ *     depuis longtemps et que le moteur le respectait déjà.
+ *
+ * S'y ajoute une leçon du cycle précédent : `CoachScreen` et `RunningGoalsScreen` listent les
+ * mêmes objectifs avec les mêmes actions, et une correction appliquée à l'un avait été oubliée
+ * sur l'autre. Deux écrans jumeaux qui se comportent différemment est un défaut de structure,
+ * pas d'attention. Ils appellent désormais le même composant : diverger demanderait un effort.
+ */
+data class LifecycleAction(
+    val label: String,
+    val detail: String,
+    val glyph: String,
+    val testTag: String,
+    val destructive: Boolean = false,
+    val onClick: () -> Unit,
+)
+
+/**
+ * Feuille d'actions d'un élément : son nom, son état, puis une action par ligne.
+ *
+ * Le contenu défile, comme toute feuille de cette application : une feuille modale n'ouvre pas
+ * toujours assez haut sur un téléphone, et sans défilement la dernière action — la plus rare,
+ * donc souvent la plus recherchée — devient hors d'atteinte plutôt que simplement plus bas.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EntityActionsSheet(
+    title: String,
+    subtitle: String,
+    actions: List<LifecycleAction>,
+    dismiss: () -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = dismiss) {
+        Column(
+            Modifier.fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.pageMargin)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.rowGap),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = Spacing.headingGap),
+            )
+            actions.forEach { action ->
+                ListRow(
+                    action.glyph,
+                    action.label,
+                    action.detail,
+                    Modifier.testTag(action.testTag),
+                    action.onClick,
+                )
+            }
+        }
+    }
+}
+
+/** Libellé d'état affiché sous le nom, pour que la feuille dise d'où l'on part. */
+private fun statusLabel(status: GoalStatus): String = when (status) {
+    GoalStatus.ACTIVE -> "Actif"
+    GoalStatus.MAINTAIN -> "En maintien"
+    GoalStatus.PAUSED -> "En pause"
+    GoalStatus.COMPLETE -> "Terminé"
+    GoalStatus.ARCHIVED -> "Archivé"
+}
+
+private fun statusLabel(status: GoalProgramStatus): String = when (status) {
+    GoalProgramStatus.ACTIVE -> "Actif"
+    GoalProgramStatus.PAUSED -> "En pause"
+    GoalProgramStatus.COMPLETE -> "Terminé"
+    GoalProgramStatus.ARCHIVED -> "Archivé"
+}
+
+/**
+ * Les quatre actions d'un objectif, dans l'ordre où on les cherche : la plus courante en
+ * premier, la définitive en dernier.
+ *
+ * La confirmation de suppression et sa phrase de conséquences viennent de
+ * [GoalLifecycle.deletionConsequences], donc du moteur : deux écrans ne peuvent pas décrire
+ * différemment le même geste.
+ */
+@Composable
+fun GoalActionsSheet(
+    vm: AppModel,
+    goal: Goal,
+    programs: List<GoalProgram>,
+    dismiss: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    var confirmingDeletion by rememberSaveable { mutableStateOf(false) }
+    val paused = goal.status == GoalStatus.PAUSED
+    val archived = goal.status == GoalStatus.ARCHIVED
+    EntityActionsSheet(
+        goal.name,
+        "Objectif · ${statusLabel(goal.status)}",
+        listOf(
+            LifecycleAction("Modifier", "Nom, cible, échéance et priorité", "✎", "goal-action-edit") {
+                dismiss(); onEdit()
+            },
+            if (paused)
+                LifecycleAction("Réactiver", "Revient dans les propositions du moteur", "▶", "goal-action-resume") {
+                    vm.setGoalStatus(goal, GoalStatus.ACTIVE); dismiss()
+                }
+            else
+                LifecycleAction("Mettre en pause", "Suspendu temporairement ; rien n'est perdu", "❚❚", "goal-action-pause") {
+                    vm.setGoalStatus(goal, GoalStatus.PAUSED); dismiss()
+                },
+            if (archived)
+                LifecycleAction("Désarchiver", "Redevient un objectif actif", "▲", "goal-action-unarchive") {
+                    vm.archiveGoal(goal, archived = false); dismiss()
+                }
+            else
+                LifecycleAction("Archiver", "Quitte les propositions et les objectifs suivis, reste consultable", "▾", "goal-action-archive") {
+                    vm.archiveGoal(goal, archived = true); dismiss()
+                },
+            LifecycleAction("Supprimer", "Définitif : l'objectif disparaît, votre journal est conservé", "✕", "goal-action-delete", destructive = true) {
+                confirmingDeletion = true
+            },
+        ),
+        dismiss,
+    )
+    if (confirmingDeletion) Confirm(
+        "Supprimer « ${goal.name} » ?",
+        GoalLifecycle.deletionConsequences(goal, programs),
+        "Supprimer définitivement",
+        { confirmingDeletion = false },
+    ) {
+        vm.deleteGoal(goal.id)
+        confirmingDeletion = false
+        dismiss()
+    }
+}
+
+/** Les mêmes quatre actions pour un programme d'objectifs. */
+@Composable
+fun GoalProgramActionsSheet(
+    vm: AppModel,
+    program: GoalProgram,
+    goals: List<Goal>,
+    dismiss: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    var confirmingDeletion by rememberSaveable { mutableStateOf(false) }
+    val paused = program.status == GoalProgramStatus.PAUSED
+    val archived = program.status == GoalProgramStatus.ARCHIVED
+    EntityActionsSheet(
+        program.title,
+        "Programme · ${statusLabel(program.status)} · ${goals.count { it.programId == program.id }} objectif(s)",
+        listOf(
+            LifecycleAction("Modifier", "Titre, description, priorité et échéance par défaut", "✎", "program-action-edit") {
+                dismiss(); onEdit()
+            },
+            if (paused)
+                LifecycleAction("Réactiver", "Ses objectifs reviennent dans les propositions", "▶", "program-action-resume") {
+                    vm.setProgramStatus(program, GoalProgramStatus.ACTIVE); dismiss()
+                }
+            else
+                LifecycleAction("Mettre en pause", "Ses objectifs sortent des propositions, sans être modifiés", "❚❚", "program-action-pause") {
+                    vm.setProgramStatus(program, GoalProgramStatus.PAUSED); dismiss()
+                },
+            if (archived)
+                LifecycleAction("Désarchiver", "Redevient un programme actif", "▲", "program-action-unarchive") {
+                    vm.setProgramStatus(program, GoalProgramStatus.ACTIVE); dismiss()
+                }
+            else
+                LifecycleAction("Archiver", "Sort des listes courantes, reste consultable", "▾", "program-action-archive") {
+                    vm.setProgramStatus(program, GoalProgramStatus.ARCHIVED); dismiss()
+                },
+            LifecycleAction("Supprimer", "Définitif : le programme disparaît, ses objectifs restent", "✕", "program-action-delete", destructive = true) {
+                confirmingDeletion = true
+            },
+        ),
+        dismiss,
+    )
+    if (confirmingDeletion) Confirm(
+        "Supprimer « ${program.title} » ?",
+        GoalLifecycle.deletionConsequences(program, goals),
+        "Supprimer définitivement",
+        { confirmingDeletion = false },
+    ) {
+        vm.deleteGoalProgram(program.id)
+        confirmingDeletion = false
+        dismiss()
+    }
+}

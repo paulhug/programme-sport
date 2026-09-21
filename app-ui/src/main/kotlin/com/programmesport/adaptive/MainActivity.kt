@@ -659,10 +659,22 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 screenStates.SaveableStateProvider("settings") {
                     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
                     var rawSmokeTestOpen by rememberSaveable { mutableStateOf(false) }
+                    var dataManagementOpen by rememberSaveable { mutableStateOf(false) }
                     if (diagnosticsOpen) {
                         DiagnosticsScreen { diagnosticsOpen = false }
                     } else if (rawSmokeTestOpen) {
                         RawModelSmokeTestScreen(vm) { rawSmokeTestOpen = false }
+                    } else if (dataManagementOpen) {
+                        DataManagementScreen(
+                            vm, state, protectedAction,
+                            back = { dataManagementOpen = false },
+                            openBackup = { modal = "backup-password" },
+                            openCsvExport = { modal = "csv-export" },
+                            openRestore = {
+                                import.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+                            },
+                            openReset = { modal = "reset" },
+                        )
                     } else {
                         SettingsScreen(
                             vm = vm,
@@ -681,6 +693,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 import.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                             },
                             openReset = { modal = "reset" },
+                            openDataManagement = { dataManagementOpen = true },
                         )
                     }
                 }

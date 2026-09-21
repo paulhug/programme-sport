@@ -27,15 +27,15 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
             vm.saveGoalProgram(program, changed) { editing = null; selectedId = program.id }
         }
     }
-    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    // Même feuille de cycle de vie que pour un objectif : modifier, pause, archiver,
+    // supprimer, au même endroit et avec les mêmes mots (EntityLifecycle). La suppression
+    // passe par `deleteGoalProgram`, qui détache ses objectifs dans la même transaction —
+    // sans quoi ils gardaient un `programId` orphelin et disparaissaient de la vue
+    // d'entraînement tout en existant encore.
+    var managing by rememberSaveable { mutableStateOf(false) }
     if (selected != null) {
-        GoalProgramDetail(vm,state,selected,{selectedId=null},{editing=selected},{deleting=selected.id})
-        deleting?.let { id -> Confirm(
-            "Supprimer ce programme ?",
-            "Les objectifs qui en font partie sont conservés, avec leurs activités et résultats ; seul le regroupement en programme disparaît.",
-            "Supprimer le programme",
-            { deleting = null },
-        ) { vm.delete("goal_program", id); deleting = null; selectedId = null } }
+        GoalProgramDetail(vm,state,selected,{selectedId=null}) { managing = true }
+        if (managing) GoalProgramActionsSheet(vm, selected, state.goals, { managing = false }) { editing = selected }
         return
     }
     Page("Programmes d’objectifs", "Regroupez plusieurs performances, compétences et capacités sans créer un second moteur.") {
@@ -53,7 +53,7 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
 }
 
 @Composable
-private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,back:()->Unit,edit:()->Unit,delete:()->Unit) {
+private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,back:()->Unit,manage:()->Unit) {
     var selected by rememberSaveable(program.id) { mutableStateOf(setOf<String>()) }
     var batch by rememberSaveable { mutableStateOf(false) }
     var history by remember {mutableStateOf<List<GoalProgramRevision>?>(null)}
@@ -109,9 +109,8 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
             if(program.status!=GoalProgramStatus.ACTIVE) Empty("Les objectifs de ce programme sont conservés mais ne pilotent pas les propositions d’entraînement. Réactivez le programme pour les reprendre.")
             program.defaultPriority?.let {Empty("Priorité commune : ${ProgrammingPriority.from(it).label}")}
             program.defaultDeadline?.let {Empty("Échéance commune : ${GoalDates.display(it)}")}
-            Secondary("Modifier le programme",edit)
             Secondary("Historique des modifications") {vm.run {history=vm.repo.goalProgramHistory(program.id)}}
-            Secondary("Supprimer ce programme",delete)
+            Secondary("Gérer ce programme",manage)
         }
         Panel("Objectifs") {
             if(children.isEmpty()) Empty("Aucun objectif rattaché.")

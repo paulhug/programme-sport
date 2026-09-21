@@ -36,6 +36,7 @@ fun SettingsScreen(
     openCsvExport: () -> Unit,
     openRestore: () -> Unit,
     openReset: () -> Unit,
+    openDataManagement: () -> Unit,
 ) {
     val settings = state.settings
     fun update(change: Settings.() -> Settings) {
@@ -80,14 +81,16 @@ fun SettingsScreen(
             WideButton("Ouvrir la synchronisation", onClick = openSync)
         }
 
+        // Sauvegarde, export, effacement sélectif et remise à zéro vivent désormais dans un
+        // écran qui dit ce qui est stocké et combien, au lieu de six liens dont le dernier —
+        // « Réinitialiser toutes les données locales » — était un simple TextButton en bas de
+        // panneau. La recette 0.37 déclare cet écran bloquant : voir DataManagementScreen.
         Panel("Gestion des données") {
-            WideButton("Gérer les objectifs", onClick = openGoals)
+            WideButton("Ouvrir la gestion des données", onClick = openDataManagement)
+            Empty("Ce qui est enregistré sur cet appareil, sauvegardes, effacement par catégorie et remise à zéro.")
+            Secondary("Gérer les objectifs", openGoals)
             Secondary("Gérer les programmes d'objectifs", openPrograms)
             Secondary("Préférences avancées · disponibilités, allure, niveau de détail", openAdvancedPreferences)
-            Secondary("Créer une sauvegarde chiffrée", openBackup)
-            Secondary("Exporter un CSV non chiffré", openCsvExport)
-            Secondary("Vérifier et restaurer une sauvegarde", openRestore)
-            TextButton(openReset) { Text("Réinitialiser toutes les données locales") }
         }
 
         // Two levels, as the 0.36 recette asked: the normal interface stays human, and the

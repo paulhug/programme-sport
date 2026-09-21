@@ -26,7 +26,6 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
     var creating by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
-    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     var drafts by rememberSaveable { mutableStateOf(false) }
     var history by rememberSaveable { mutableStateOf<String?>(null) }
@@ -36,7 +35,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     var sort by rememberSaveable { mutableStateOf("priority") }
     var limit by rememberSaveable { mutableIntStateOf(20) }
     var selectedAnalysis by rememberSaveable { mutableStateOf<String?>(null) }
-    var expandedGoalActions by rememberSaveable { mutableStateOf<String?>(null) }
+    var managing by rememberSaveable { mutableStateOf<String?>(null) }
     var runGoals by rememberSaveable { mutableStateOf(false) }
     var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
     LaunchedEffect(initialRoadmapId) {
@@ -245,22 +244,13 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                             vm.save("goal",g.id,Codec.json.encodeToString(g.copy(priority=v.toDouble(),inheritProgramPriority=false,modified=System.currentTimeMillis())))
                         }
                         WideButton("Feuille de route : ${g.name}") { activeGoalRoadmapId = g.id }
-                        // Cinq actions par objectif, sur une liste qui peut en compter vingt,
-                        // pesaient autant à l'écran que la trajectoire elle-même (recette 0.36,
-                        // point 5 : "nombre d'actions visibles simultanément"). Repliées derrière
-                        // un tap plutôt que supprimées : rien ne devient moins accessible.
-                        TextButton({ expandedGoalActions = if(expandedGoalActions==g.id) null else g.id }, contentPadding = PaddingValues(0.dp)) {
-                            Text(if(expandedGoalActions==g.id) "Masquer les actions : ${g.name}" else "Autres actions : ${g.name}", style = MaterialTheme.typography.labelSmall)
-                        }
-                        if(expandedGoalActions==g.id) {
-                            Secondary("Historique : ${g.name}") {history=g.id}
-                            Secondary("Analyser : ${g.name}") {selectedAnalysis=g.id;section="analysis"}
-                            Secondary("Modifier : ${g.name}") { editing=g.id }
-                            Secondary(if(Coach.active(g)) "Mettre en pause : ${g.name}" else "Réactiver : ${g.name}") {
-                                vm.save("goal",g.id,Codec.json.encodeToString(g.copy(status=if(Coach.active(g)) GoalStatus.PAUSED else GoalStatus.ACTIVE,modified=System.currentTimeMillis())))
-                            }
-                            Secondary("Supprimer : ${g.name}") { deleting=g.id }
-                        }
+                        // Les lectures restent en clair — on les fait souvent, elles ne changent
+                        // rien. Le cycle de vie (modifier, pause, archiver, supprimer) part dans
+                        // la feuille commune : il était replié derrière « Autres actions », donc
+                        // à chercher, et archiver n'existait nulle part. Voir EntityLifecycle.
+                        Secondary("Historique : ${g.name}") {history=g.id}
+                        Secondary("Analyser : ${g.name}") {selectedAnalysis=g.id;section="analysis"}
+                        Secondary("Gérer : ${g.name}") { managing=g.id }
                     }
                 }
                 if(matchingGoals.size>limit) Secondary("Afficher 20 objectifs de plus") {limit+=20}
@@ -300,7 +290,12 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
             old.metric.startsWith("general_") -> GeneralGoalForm(old,vm.pack,dismiss,save)
             else -> GoalForm(old,vm.pack,dismiss,save) }
     } }
-    deleting?.let { id -> Confirm("Supprimer cet objectif ?","Les activités et résultats déjà enregistrés seront conservés.","Supprimer l’objectif",{deleting=null}) { vm.delete("goal",id);deleting=null } }
+    // Une seule implémentation du cycle de vie pour les deux écrans jumeaux qui listent les
+    // objectifs : la 0.37 avait corrigé l'un et oublié l'autre, ce qui est un défaut de
+    // structure, pas d'attention.
+    managing?.let { id -> state.goals.find { it.id == id }?.let { goal ->
+        GoalActionsSheet(vm, goal, state.goalPrograms, { managing = null }) { editing = goal.id }
+    } }
 }
 
 @Composable

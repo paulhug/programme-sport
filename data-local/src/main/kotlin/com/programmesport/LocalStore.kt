@@ -679,6 +679,91 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /**
+     * Supprime un objectif **et** les références qui le désignent, dans la même transaction.
+     *
+     * [delete] seul posait une pierre tombale sur l'entrée visée et laissait l'identifiant dans
+     * le `goalOrder` de son programme et dans les objectifs suivis du coach : l'objectif était
+     * invisible mais toujours cité. Le calcul de ce qu'il faut réécrire est une fonction pure
+     * ([GoalLifecycle.deletingGoal]), testée à part ; ici on ne fait que l'appliquer.
+     */
+    suspend fun deleteGoal(id: String) = mutex.withLock {
+        require(id.isNotBlank() && id.length <= 200)
+        db.withTransaction {
+            val now = clock.millis()
+            val programs = dao.currentKinds(listOf("goal_program"))
+                .mapNotNull { runCatching { Codec.json.decodeFromString<GoalProgram>(it.payload) }.getOrNull() }
+            val settings = dao.head("settings:preferences")?.takeUnless { it.deleted }
+                ?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
+            val cleanup = GoalLifecycle.deletingGoal(id, programs, settings.coachGoalIds, now)
+            cleanup.programs.forEach { append("goal_program", it.id, Codec.json.encodeToString(it), now) }
+            cleanup.focusedGoalIds?.let {
+                append("settings", "preferences", Codec.json.encodeToString(settings.copy(coachGoalIds = it)), now)
+            }
+            append("goal", id, "null", now, deleted = true)
+        }
+    }
+
+    /**
+     * Supprime un programme et détache ses objectifs, dans la même transaction.
+     *
+     * Sans le détachement, les objectifs gardaient un `programId` orphelin et
+     * [GoalPrograms.trainingGoals] les masquait : ils existaient encore, sans être atteignables
+     * nulle part. Supprimer un classeur ne supprime pas ce qu'il contient.
+     */
+    suspend fun deleteGoalProgram(id: String) = mutex.withLock {
+        require(id.isNotBlank() && id.length <= 200)
+        db.withTransaction {
+            val now = clock.millis()
+            val goals = dao.currentKinds(listOf("goal"))
+                .mapNotNull { runCatching { Codec.json.decodeFromString<Goal>(it.payload) }.getOrNull() }
+            GoalLifecycle.deletingProgram(id, goals, now).goals.forEach {
+                append("goal", it.id, Codec.json.encodeToString(it), now)
+            }
+            append("goal_program", id, "null", now, deleted = true)
+        }
+    }
+
+    /**
+     * Efface une catégorie entière du journal, en posant une pierre tombale sur chaque entrée.
+     *
+     * Répond à « effacer les données de test sans désinstaller l'application » : créer des
+     * objectifs et des programmes fictifs pour tester, puis devoir choisir entre les garder
+     * pour toujours et tout perdre, n'était pas un choix raisonnable à proposer.
+     *
+     * Les `kind`s viennent de [DataInventory], jamais de l'appelant : un écran ne peut donc pas
+     * effacer une catégorie qui n'existe pas, ni les réglages, que ce chemin ne touche jamais.
+     * L'appelant reste tenu de passer par la couche d'authentification indépendante du modèle.
+     *
+     * @return le nombre d'entrées effacées.
+     */
+    suspend fun deleteCategory(categoryId: String): Int = mutex.withLock {
+        val category = requireNotNull(DataInventory.categories.firstOrNull { it.id == categoryId }) {
+            "Catégorie de données inconnue."
+        }
+        db.withTransaction {
+            val now = clock.millis()
+            val targets = dao.currentKinds(category.kinds.toList())
+            targets.forEach { append(it.kind, it.entity, "null", now, deleted = true) }
+            targets.size
+        }
+    }
+
+    /** Archive un objectif : il quitte les propositions et la sélection du coach, sans partir. */
+    suspend fun archiveGoal(goal: Goal, archived: Boolean = true) = mutex.withLock {
+        db.withTransaction {
+            val now = clock.millis()
+            val settings = dao.head("settings:preferences")?.takeUnless { it.deleted }
+                ?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
+            val (updated, cleanup) = if (archived) GoalLifecycle.archivingGoal(goal, settings.coachGoalIds, now)
+                else GoalLifecycle.reactivating(goal, now) to GoalLifecycle.Cleanup()
+            cleanup.focusedGoalIds?.let {
+                append("settings", "preferences", Codec.json.encodeToString(settings.copy(coachGoalIds = it)), now)
+            }
+            append("goal", updated.id, Codec.json.encodeToString(updated), now)
+        }
+    }
+
     /** One committed snapshot, independent of when the UI receives Room's invalidation. */
     suspend fun conversations(offset:Int=0,limit:Int=11): List<ConversationSummary> = mutex.withLock {
         require(offset>=0 && limit in 1..100)

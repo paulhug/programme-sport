@@ -226,6 +226,62 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Supprimé de l’affichage ; correction conservée dans le journal"
     }
 
+    /**
+     * Supprime un objectif et les références qui le désignent.
+     *
+     * [delete] posait une pierre tombale sur la seule entrée visée : l'identifiant restait dans
+     * le `goalOrder` de son programme et dans les objectifs suivis du coach. Le nettoyage est
+     * transactionnel côté dépôt (`Repository.deleteGoal`), le calcul est pur
+     * (`GoalLifecycle.deletingGoal`).
+     */
+    fun deleteGoal(id: String) = run {
+        repo.deleteGoal(id)
+        message.value = "Objectif supprimé ; vos séances et mesures sont conservées"
+    }
+
+    /** Supprime un programme et détache ses objectifs, qui redeviennent des objectifs libres. */
+    fun deleteGoalProgram(id: String) = run {
+        repo.deleteGoalProgram(id)
+        message.value = "Programme supprimé ; ses objectifs restent, désormais libres"
+    }
+
+    /**
+     * Efface une catégorie entière de données locales.
+     *
+     * Appelé uniquement depuis l'écran Gestion des données, après l'authentification système
+     * indépendante du modèle : aucun texte reçu par l'Assistant n'atteint ce chemin.
+     */
+    fun deleteCategory(categoryId: String) = run {
+        val erased = repo.deleteCategory(categoryId)
+        dataEpoch.value++
+        message.value = "$erased entrée(s) effacée(s) sur cet appareil"
+    }
+
+    /** Archive ou désarchive un objectif : il quitte les propositions sans quitter l'historique. */
+    fun archiveGoal(goal: Goal, archived: Boolean) = run {
+        repo.archiveGoal(goal, archived)
+        message.value = if (archived) "Objectif archivé" else "Objectif réactivé"
+    }
+
+    fun setGoalStatus(goal: Goal, status: GoalStatus) = run {
+        repo.put("goal", goal.id, Codec.json.encodeToString(goal.copy(status = status, modified = System.currentTimeMillis())))
+        message.value = when (status) {
+            GoalStatus.PAUSED -> "Objectif mis en pause"
+            GoalStatus.ACTIVE -> "Objectif réactivé"
+            else -> "Objectif mis à jour"
+        }
+    }
+
+    fun setProgramStatus(program: GoalProgram, status: GoalProgramStatus) = run {
+        repo.put("goal_program", program.id, Codec.json.encodeToString(program.copy(status = status, modified = System.currentTimeMillis())))
+        message.value = when (status) {
+            GoalProgramStatus.PAUSED -> "Programme mis en pause"
+            GoalProgramStatus.ARCHIVED -> "Programme archivé"
+            GoalProgramStatus.ACTIVE -> "Programme réactivé"
+            else -> "Programme mis à jour"
+        }
+    }
+
     fun benchmarkClock() =
         BenchmarkClock(
             System.currentTimeMillis(),
