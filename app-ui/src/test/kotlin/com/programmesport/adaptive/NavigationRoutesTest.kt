@@ -140,7 +140,12 @@ class NavigationRoutesTest {
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Carte corporelle").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onAllNodesWithText("Carte corporelle").onFirst().performClick()
+        // `onLast`, pas `onFirst` : le chercheur est un dialogue, donc une seconde fenêtre
+        // sémantique par-dessus celle de l'activité. « Carte corporelle » est aussi le titre du
+        // dialogue qui s'ouvre ensuite et le libellé d'une tuile ailleurs dans l'application ;
+        // viser le premier nœud, c'est viser la fenêtre du dessous, dont le dialogue masque
+        // les clics. Tout le reste de cette suite utilise déjà `onLast` pour cette raison.
+        compose.onAllNodesWithText("Carte corporelle").onLast().performClick()
         awaitText("Cette carte ne mesure pas la fatigue musculaire")
     }
 

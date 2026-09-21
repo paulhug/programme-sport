@@ -40,13 +40,31 @@ fun ComposeTestRule.awaitOrDump(
     }
 }
 
-/** L'écran au moment de l'échec, tronqué pour rester lisible dans un récapitulatif de CI. */
-fun ComposeTestRule.screen(): String {
-    val tree = try {
-        onRoot().printToString()
-    } catch (unreadable: Exception) {
-        return "Arbre sémantique illisible : ${unreadable.message}"
+/**
+ * L'écran au moment de l'échec, tronqué pour rester lisible dans un récapitulatif de CI.
+ *
+ * **Toutes les fenêtres, pas `onRoot()`.** Dès qu'un dialogue ou une feuille modale est
+ * ouvert, il y a deux arbres sémantiques — la fenêtre de l'activité et celle du dialogue — et
+ * `onRoot()` échoue alors sur « Expected exactly '1' node but found '2' ». Le premier jet de
+ * ce fichier faisait exactement cela : il remplaçait le message de l'attente par sa propre
+ * erreur, et détruisait le diagnostic qu'il devait produire. Or les parcours qui échouent sont
+ * précisément ceux qui ouvrent un dialogue ou une feuille.
+ *
+ * Et `Throwable`, pas `Exception` : Compose signale ces situations par `AssertionError`, qui
+ * n'est pas une `Exception`. Une capture trop étroite laissait l'erreur remonter à la place du
+ * message utile. Un outil de diagnostic ne doit jamais pouvoir masquer ce qu'il diagnostique.
+ */
+fun ComposeTestRule.screen(): String = try {
+    val roots = onAllNodes(isRoot())
+    val windows = roots.fetchSemanticsNodes().size
+    (0 until windows).joinToString("\n") { index ->
+        "— fenêtre ${index + 1} sur $windows —\n" + truncate(roots[index].printToString())
     }
+} catch (unreadable: Throwable) {
+    "Arbre sémantique illisible : ${unreadable.message}"
+}
+
+private fun truncate(tree: String): String {
     val lines = tree.lines()
     return if (lines.size <= DUMP_LINES) tree
     else lines.take(DUMP_LINES).joinToString("\n") + "\n… ${lines.size - DUMP_LINES} ligne(s) de plus."
