@@ -17,6 +17,239 @@ appareil.
 | Diagnostic du runtime IA | `docs/DIAGNOSTIC-RUNTIME-IA-0.37.md` (0.37) puis la section « Cycle 0.38 » ci-dessous |
 | Recette | `docs/RECETTE-MEGA-BETA.md` |
 
+### CHECKPOINT DE FIN DE SESSION — 21 septembre 2026
+
+Écrit pour qu'une session qui ne connaît rien de la précédente reprenne **uniquement depuis
+GitHub**. Tout ce qui suit est vérifiable dans le dépôt ou dans la Release ; rien ne dépend d'un
+historique de conversation.
+
+#### Coordonnées exactes
+
+| | |
+| --- | --- |
+| Branche | `claude/dreamy-ride-lzuhsy` (locale et distante identiques) |
+| Version | `0.38.0`, `versionCode = 48` (`app-ui/build.gradle.kts`) |
+| Release | [`v0.38.0-beta`](https://github.com/paulhug/programme-sport/releases/tag/v0.38.0-beta), prerelease |
+| APK à installer | `Programme-Sport-0.38.0-a-installer.apk` — **le seul APK de la Release** |
+| Commit construit ET validé | `792c6adbce859b7cfba2cffd55717ba672d79f4d` |
+| applicationId | `com.programmesport.adaptive.preview` |
+| Certificat Preview | `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` |
+| Preuves jointes | `SHA256SUMS.txt`, `apk-security.json`, `source-sha.txt` |
+
+**Le commit de tête de la branche est plus récent que le commit validé.** Les commits qui
+suivent `792c6ad` ne touchent **que des fichiers `.md`** (passation, notes de version, limites
+connues). Le gate vert et l'APK portent sur `792c6ad` ; aucun code n'a changé depuis. Le
+vérifier avant de supposer autre chose : `git diff --stat 792c6ad..HEAD`.
+
+#### État CI et tests réellement exécutés
+
+- **Gate `validate-cycle.yml`, run 134 sur `792c6ad` : succès.** `app-ui` : 418 tests exécutés,
+  0 échec (Robolectric, SDK 34 et 36). Les modules moteur, connecteurs et contenu passent dans
+  le même run. Outillage Python : 94 tests.
+- **Build signé `build-preview.yml`, run 29 sur `792c6ad` : succès**, contrôles d'identité, de
+  signature et de contenu de l'APK inclus, puis publication de la prerelease.
+- **Banc local** (`tools/local-jvm-harness/`) : 593 tests verts en ~12 s sur `domain-model`,
+  `content`, `engine-core`. **Il ne compile pas `app-ui`** — limite structurelle, voir plus bas.
+- Sept contrôles statiques verts : `check_compose_imports`, `check_sealed_when`,
+  `check_workflow_refs`, `check_destinations`, `check_modal_routes`, `check_gradle_scripts`,
+  `check_internal_exposure`.
+
+**Ce que cela ne dit pas** : tout ce qui précède est de la validation JVM/CI. **Rien n'a été
+exécuté ni observé sur un appareil Android réel.** Voir « à trancher sur Galaxy ».
+
+#### Ce qui est réellement terminé (code + tests, validé en CI)
+
+- **Cycle de vie objectifs et programmes** : modifier, mettre en pause, archiver, désarchiver,
+  supprimer, dans une feuille d'actions commune (`app-ui/.../EntityLifecycle.kt`), à un tap de
+  la liste, sur les **deux** écrans qui listent des objectifs. Suppression avec confirmation
+  énonçant les conséquences, et nettoyage transactionnel des références
+  (`engine-core/.../GoalLifecycle.kt`).
+- **Paramètres → Gestion des données** (`app-ui/.../DataManagementScreen.kt`) : inventaire
+  chiffré par catégorie, effacement par catégorie, remise à zéro complète, chaque effacement
+  derrière l'authentification système indépendante du modèle.
+- **Effort ressenti** : `engine-core/.../EffortScale.kt`. RPE expliqué comme le RIR l'était,
+  correspondance `RPE ≈ 10 − RIR`, saisie non redondante, valeur déduite marquée comme déduite
+  et jamais enregistrée comme une déclaration.
+- **Routage des destinations** : liste unique (`engine-core/.../AppDestinations.kt`), branche
+  `else` explicite, et `NavigationRoutesTest` ouvre chaque destination en l'identifiant par un
+  texte que seul l'écran attendu produit.
+- **Comptes rendus de synchronisation** : `engine-core/.../SyncRuns.kt` + écriture dans le
+  journal (`kind = "sync_run"`), consommé par le Centre de synchronisation et par l'écran
+  Health Connect.
+
+#### Partiellement implémenté — ne pas lire comme terminé
+
+- **Refonte UX/UI** : intégralement écrite (système de design, `SportIcons`, palette, hiérarchie
+  des écrans) et **jamais jugée à l'œil**. Cet environnement ne rend ni ne photographie
+  l'application. « Perceptible au premier lancement » est exactement la question ouverte.
+- **Assistant ↔ Gemma** : la cause mécanique du repli est corrigée et testée, mais le
+  comportement complet de bout en bout sur appareil n'est pas vérifié. Voir ci-dessous.
+- **Mesures et observations** : créables, effaçables **en bloc** par catégorie depuis la gestion
+  des données ; **ni modifiables ni supprimables à l'unité**. Identifié au cycle 0.35, toujours
+  ouvert.
+
+#### Préparatoire ou sans consommateur — architecture présente, fonction non utilisable
+
+- **`SyncCore` / `SyncQueue`** (`engine-core/.../SyncCore.kt`) : complet et testé, **aucun
+  consommateur**. Le seul connecteur implémenté (Health Connect) porte déjà un mécanisme
+  équivalent dans son propre vocabulaire. Ce n'est pas un oubli, c'est un arbitrage documenté ;
+  le réécrire serait un risque de régression pour aucun gain visible.
+- **Second modèle local installable** : aucun. `LocalModelCatalogue` ne propose qu'un candidat
+  installable ; les autres portent `provenance = "Non installable en l'état"`. Raison :
+  `huggingface.co` et le Maven Google sont hors de la politique de sortie réseau, donc aucune
+  empreinte SHA-256 ne peut être vérifiée depuis ici, et publier une empreinte non vérifiée
+  serait une provenance inventée — ce que les règles du projet interdisent.
+- **Connecteurs autres que Health Connect et fichiers** : `ConnectorRegistry` nomme pour chacun
+  le blocage exact et qui peut le lever (identifiants utilisateur, accord d'un tiers). Aucun
+  n'est fonctionnel.
+
+#### État par sujet demandé
+
+**Gemma / Assistant.** Le modèle **fonctionne** : la recette 0.37 sur Galaxy l'a établi en test
+brut — chargé, réponse correcte, génération terminée, 8,7 à 12,8 s, jusqu'à 11 jetons/s. Ce qui
+empêchait l'Assistant de répondre était **en aval, dans le pipeline** : la fenêtre de contexte
+était plus petite que le prompt (profil Équilibré à 1536 jetons contre plus de 2 000 jetons
+d'instructions système seules). Corrigé, avec quatre autres défauts du même pipeline. **Le
+comportement complet dans l'Assistant reste à valider sur appareil** : les six messages imposés,
+avec le badge moteur affichant « Gemma local ».
+
+**Benchmark des modèles locaux.** Conservé et outillé (`LocalModelBenchmark`, écran de test
+brut). Le test brut envoie désormais **les instructions réelles de la production**, et son
+rapport porte la taille de l'entrée, la fenêtre du profil et la marge restante — c'est ce qui
+permet de distinguer modèle / runtime / pipeline en deux essais, au lieu de conclure « le modèle
+fonctionne » sur une invite nue. Verdict `PROMPT_EXCEEDS_WINDOW` placé avant tous les autres.
+**Le comparatif chiffré entre E4B et une alternative plus légère n'a pas pu être produit** :
+aucune seconde entrée installable, pour la raison ci-dessus. Les anciennes autopsies Android
+montrant des **morts de processus pour pression mémoire** à plusieurs niveaux de RSS restent au
+dossier et **ne sont pas invalidées** par le fait que le modèle ait ensuite répondu : la décision
+finale demande des mesures sur appareil.
+
+**Synchronisation / `SyncRun` / Health Connect / imports.** Health Connect est le seul connecteur
+réel : lecture par catégories autorisées, aperçu avant enregistrement, confirmation explicite.
+`SyncRun` consigne ce qui s'est **réellement** produit (terminée, rien de nouveau, changements à
+relire, autorisation requise, source indisponible, échec) ; une simple vérification ne peut
+structurellement pas produire « terminée », réservé au moment où des éléments entrent au journal
+après relecture. Imports de fichiers : **TCX seulement** pour les activités ; les traces GPX sont
+des parcours, traitées par le planificateur, pas des activités réalisées.
+
+**Modifier / archiver / supprimer.** Terminé et testé, voir plus haut. C'était le point déclaré
+bloquant depuis plusieurs cycles.
+
+**Reset des données de test.** Terminé : `Paramètres → Gestion des données`, effacement par
+catégorie et remise à zéro, sans désinstaller. Un test vérifie que confirmer la boîte de dialogue
+**seule** n'écrit rien — la barrière est l'authentification système, pas le dialogue.
+
+**RPE / RIR.** Terminé, voir plus haut.
+
+#### Régressions trouvées et corrigées pendant ce cycle
+
+- **Le Centre de synchronisation ne menait nulle part.** Ses deux seules actions posaient
+  `modal = "health-connect"` et `modal = "file-import"`, deux valeurs qu'**aucune branche ne
+  traitait** : elles refermaient l'écran sans rien ouvrir, pendant tout le cycle 0.37. Health
+  Connect n'était atteignable que par Profil.
+- **Le même écran annonçait un faux succès.** « Synchronisation terminée avec succès » dès la
+  pression du bouton, quel que soit le résultat, y compris autorisation manquante ou Health
+  Connect absent — et l'information disparaissait à la fermeture de l'écran.
+- **L'import de fichiers annonçait « GPX / FIT »** alors qu'il ne lit que du TCX.
+- **Plusieurs parcours UI anciens pilotaient encore une navigation obsolète** : le repli
+  « Autres actions », supprimé ce cycle parce qu'il cachait précisément ce que la recette
+  réclamait. Ils passent par la feuille commune et par le `testTag` de l'action plutôt que par
+  son libellé.
+
+#### Bugs connus, limitations, sécurité
+
+- Aucun bug fonctionnel connu et non corrigé à la clôture. Les limites réelles sont listées dans
+  `KNOWN_ISSUES.md` ; les plus importantes sont celles du dessus (refonte non jugée à l'œil,
+  Assistant non validé sur appareil, `SyncCore` sans consommateur, mesures non éditables à
+  l'unité).
+- **Aucun problème de sécurité ouvert identifié.** Les invariants du projet tiennent et sont
+  testés : aucune écriture déclenchée par une phrase du modèle (l'analyse déterministe porte
+  seule les écritures proposées) ; actions sensibles derrière une authentification système
+  indépendante du modèle ; provenance conservée, aucune donnée inconnue transformée en mesure
+  connue ; aucun secret, clé, jeton ni donnée de santé au dépôt, dans les journaux ou les
+  artefacts (`check_repository.py --history` passe sur l'historique atteignable).
+- **Écart connu dans les notes de la Release**, sans effet sur le binaire : elles sont figées au
+  moment du build (`792c6ad`) et annoncent une journalisation de l'événement Gradle « started »
+  qui a été retirée depuis, et ne mentionnent pas les deux dernières trouvailles du cycle. Le
+  `CHANGELOG.md` du dépôt fait foi et le dit explicitement.
+
+#### Décisions d'architecture et d'UX prises ce cycle
+
+Les dix entrées datées du 21 septembre 2026 dans `DECISIONS.md` en portent le raisonnement
+complet — les cinq premières en tête de fichier, les cinq autres en fin de fichier, ajoutées au
+fil du cycle. En résumé :
+
+- Le modèle comprend et parle ; **le moteur déterministe calcule et décide**. Une phrase du
+  modèle ne peut jamais devenir une écriture.
+- La tolérance de décodage porte sur **l'enveloppe** d'une réponse, jamais sur son contenu :
+  noms d'outils, clés d'arguments et types restent validés.
+- Le vocabulaire des zones corporelles appartient au moteur déterministe, pas au modèle.
+- **Tout routage par chaîne est soit exhaustif par construction, soit couvert par un contrôle
+  statique** qui compare les valeurs émises aux valeurs traitées. Un `when` de routage sans
+  `else` est un défaut en soi.
+- **Un écran n'affirme que ce qui a été mesuré, et s'en souvient.** La règle de provenance ne
+  s'applique pas qu'aux mesures de santé : une phrase d'interface qui affirme un résultat est
+  une donnée, et doit avoir une provenance.
+- UX : une seule feuille d'actions pour le cycle de vie, partagée par les écrans jumeaux ; les
+  groupes se posent sur le fond de page au lieu d'empiler des cartes de même valeur ; icônes
+  dessinées en vecteurs ; le jargon runtime reste derrière le mode développeur.
+
+#### Enseignements de méthode, à ne pas réapprendre
+
+1. **Quand un symptôme survit à plusieurs cycles de corrections justes, la mesure qui disculpe un
+   composant ne mesure pas la même chose que celle qui l'accuse.** Le test brut (≈10 jetons) et
+   l'Assistant (≈2 000) donnaient des verdicts opposés avec des rapports d'apparence identique.
+   C'est ce qui a coûté trois cycles.
+2. **L'état partagé entre tests produit de faux symptômes, et ils ont l'air aléatoires.**
+   `AppLockJourneyTest` activait le verrou de l'application — c'est son sujet — et laissait la
+   préférence active. Elle survit d'un test à l'autre dans une même JVM, et le contrôleur
+   verrouille au moindre doute. Tout ce qui tournait ensuite dans le même fork démarrait sur
+   l'écran de verrouillage. `forkEvery = 40` n'exposait qu'une partie des classes, et laquelle
+   dépendait du **nombre** de classes — donc de ce qu'on venait d'ajouter. Six tours de CI pour
+   le nommer. **Règle : un test qui modifie un réglage d'appareil le remet comme il l'a trouvé.**
+3. **Une attente qui échoue doit dire ce qu'il y avait à l'écran.** `JourneySupport.awaitOrDump`
+   joint les textes et les repères de test de **toutes** les fenêtres (dialogues et feuilles
+   comprises). C'est ce qui a fait lire « Programme Sport verrouillé » au lieu de continuer à
+   deviner. Corollaire appris à ses dépens : un outil de diagnostic ne doit jamais pouvoir
+   masquer ce qu'il diagnostique — `onRoot()` échoue dès qu'un dialogue est ouvert, et Compose
+   signale cela par une `AssertionError`, qui n'est pas une `Exception`.
+4. **Le message affiché en bas d'écran est là où l'on clique ensuite.** Enchaîner deux actions
+   sans attendre que le message se referme fait cliquer dans le message : le clic ne lève rien,
+   et l'attente suivante expire quinze secondes plus tard sur un écran d'apparence normale.
+   `vm.message` redevient nul quand il se referme : c'est la source de vérité.
+5. **Les routages par chaîne ont déjà avalé trois valeurs en silence** en trois cycles
+   (« running-program », « settings », puis « health-connect » et « file-import »).
+   `check_destinations.py` et `check_modal_routes.py` ferment cette famille, et chacun est validé
+   sur le défaut réel qu'il aurait attrapé, reproduit tel quel dans ses tests.
+
+#### À trancher physiquement sur Galaxy — rien de tout cela n'est vérifié
+
+`docs/RECETTE-MEGA-BETA.md`, scénarios 0 à 7. Les points qui décident de la suite :
+
+1. **L'Assistant répond-il réellement avec Gemma ?** Les six messages imposés ; badge moteur
+   « Gemma local » attendu. Si non, le test brut en mode « Prompt de conversation » dit
+   immédiatement de quel côté chercher.
+2. **La refonte se voit-elle au premier lancement ?** Seule question que ce cycle ne peut pas
+   instruire du tout.
+3. **Le Centre de synchronisation** (scénario 7, nouveau) : les deux boutons ouvrent-ils bien
+   leur écran, le compte rendu survit-il à la fermeture de l'écran, et ne dit-il jamais
+   « terminée » après une simple vérification.
+4. Cycle de vie complet d'un objectif fictif, puis effacement par catégorie.
+5. Chauffe, mémoire réelle (RSS/PSS), Health Connect réel, Doze, arrêt forcé, Play Protect.
+
+**`release_go` reste `false` tant que cette recette n'est pas terminée.** La 0.38.0 est une bêta
+de recette, pas une version stable.
+
+#### Où reprendre, très précisément
+
+1. `git checkout claude/dreamy-ride-lzuhsy && git pull` — c'est la source de vérité.
+2. Lire ce checkpoint, puis `KNOWN_ISSUES.md` (limites), puis « Ce qu'il faut savoir avant de
+   toucher au code » ci-dessous (banc local, contrôles statiques, leurs angles morts).
+3. Installer `Programme-Sport-0.38.0-a-installer.apk` depuis la Release et **dérouler
+   `docs/RECETTE-MEGA-BETA.md`, scénarios 0 à 7**. Le cycle suivant part de ce retour.
+4. Ne rien conclure sur Gemma sans le test brut : il tranche modèle / runtime / pipeline en deux
+   essais, et c'est la leçon la plus chère de l'historique de ce projet.
+
 ### Ce que la 0.38 a tranché, et qui change la lecture de tout ce qui précède
 
 La recette 0.37 a établi sur Galaxy que **Gemma fonctionne** : chargé, réponse correcte,

@@ -2,9 +2,9 @@
 
 Application Android native **Kotlin / Jetpack Compose**, moteur déterministe, Room/SQLCipher, **offline/local-first**. Android 14 minimum. Aucun calendrier hebdomadaire imposé, aucune dette après refus/repos, aucune donnée inventée.
 
-**Commencer par [HANDOFF.md](HANDOFF.md).** Dernière bêta publiée : **[0.37.0/code47](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta)** — un seul APK, clairement désigné comme celui à installer ; provenance et empreinte dans `HANDOFF.md`, état point par point dans `KNOWN_ISSUES.md`. Cycle en cours : **0.38.0/code48**.
+**Commencer par [HANDOFF.md](HANDOFF.md), section « CHECKPOINT DE FIN DE SESSION ».** Dernière bêta publiée : **[0.38.0/code48](https://github.com/paulhug/programme-sport/releases/tag/v0.38.0-beta)** — un seul APK à installer, `Programme-Sport-0.38.0-a-installer.apk`, construit depuis le commit `792c6adbce859b7cfba2cffd55717ba672d79f4d` après un gate vert sur ce même commit. Provenance et empreintes dans la Release et dans `HANDOFF.md` ; état point par point dans `KNOWN_ISSUES.md`.
 
-`release_go=false` : aucune recette physique de la 0.38 n'a eu lieu. Voir `HANDOFF.md`, section « Point de reprise ».
+`release_go=false` : **aucune recette physique de la 0.38 n'a eu lieu.** Tout ce qui est dit « corrigé » l'est au sens du code et de la CI, pas de l'appareil. Les scénarios à dérouler : [docs/RECETTE-MEGA-BETA.md](docs/RECETTE-MEGA-BETA.md), 0 à 7.
 
 ## Reprendre sans ancien fil de conversation
 

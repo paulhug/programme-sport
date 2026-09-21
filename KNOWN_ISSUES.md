@@ -61,6 +61,35 @@ Tout ce qui demande l'appareil.
   vérifiable, et publier une empreinte non vérifiée serait une provenance fabriquée.
 - **Transitions et animations** : aucune. Le mouvement n'a pas été abordé.
 
+### Trouvé pendant la clôture de la session, documenté et non corrigé
+
+- **Les notes de la Release `v0.38.0-beta` sont en léger décalage avec le dépôt.** Elles sont
+  générées au moment du build, donc figées sur le `CHANGELOG.md` du commit `792c6ad` : elles
+  annoncent une journalisation de l'événement Gradle « started » qui a été retirée depuis (ses
+  huit cents lignes chassaient du récapitulatif les messages des tests en échec), et ne
+  mentionnent pas les deux dernières trouvailles du cycle. **Aucun effet sur le binaire livré**,
+  qui est bien celui construit et vérifié par ce run. Le `CHANGELOG.md` du dépôt fait foi et
+  signale l'écart. Non corrigé ici parce que réécrire des notes de Release publiées n'était pas
+  nécessaire à la sauvegarde ni à la reprise du projet ; à régénérer si la Release est
+  republiée.
+
+### Limites de l'outillage de validation — à connaître avant de s'y fier
+
+- **Le banc local ne compile pas `app-ui`.** `tools/local-jvm-harness/` couvre `domain-model`,
+  `content` et `engine-core` en ~12 s. Toute erreur d'`app-ui`, même triviale, attend la CI :
+  ~4 min pour un échec de compilation, ~17 min pour un échec de test. Ne **jamais** élargir son
+  classpath « pour que ça compile » : une version antérieure y avait mis kotlinx-coroutines et a
+  laissé passer une référence non déclarée que le build signé a rejetée.
+- **`check_compose_imports` a un angle mort par construction** : il ne surveille que les noms
+  déjà importés ailleurs dans le projet — c'est ce qui lui permet de travailler sans classpath.
+  Un fichier entièrement neuf qui emploie un type qu'aucun autre n'importe lui est invisible.
+  Conséquence pratique : **relire à la main les imports d'un fichier `app-ui` neuf**.
+- **L'état partagé entre classes de test peut produire de faux symptômes.** Les tests tournent
+  par lots de quarante classes dans une même JVM (`forkEvery = 40`) ; un réglage d'appareil
+  écrit par un test survit aux suivants du même lot, et le lot qui contient une classe donnée
+  dépend du **nombre** de classes. Un test qui modifie un réglage d'appareil doit le remettre
+  comme il l'a trouvé. Détail et exemple vécu : `HANDOFF.md`, « Enseignements de méthode ».
+
 ## Bêta 0.37.0 — ce qui avait été vérifié
 
 Publiée le 21 septembre 2026 : [v0.37.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta),

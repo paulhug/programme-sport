@@ -1,8 +1,10 @@
 # Recette de la bêta 0.38.0/code48
 
-Bêta à recetter : **0.38.0/code48**, branche `claude/dreamy-ride-lzuhsy`. Remplace la recette
-0.37.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`. Analyse
-complète : `HANDOFF.md`.
+Bêta à recetter : **0.38.0/code48**, [`v0.38.0-beta`](https://github.com/paulhug/programme-sport/releases/tag/v0.38.0-beta),
+branche `claude/dreamy-ride-lzuhsy`. APK à installer : `Programme-Sport-0.38.0-a-installer.apk`
+— c'est le seul de la Release ; les autres fichiers sont les preuves d'intégrité. Remplace la
+recette 0.37.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`.
+Analyse complète : `HANDOFF.md`, section « CHECKPOINT DE FIN DE SESSION ».
 
 Le retour de recette de la 0.37 a établi un fait décisif : **le modèle fonctionne**. Ce cycle en
 a tiré la conséquence et trouvé ce qui l'empêchait d'être utilisé — la fenêtre de contexte du

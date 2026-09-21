@@ -561,3 +561,29 @@ qui affirme un résultat est une donnée comme une autre, et doit avoir une prov
 **Corollaire.** Un compte rendu de synchronisation est un état d'intégration, pas une donnée
 personnelle : il rejoint les `kind`s préservés par l'effacement par catégorie, sans quoi effacer
 ses parcours ferait réapparaître « jamais synchronisé » sur une source à jour.
+
+## 2026-09-21 — un test qui modifie un réglage d'appareil le remet comme il l'a trouvé
+
+**Constat.** `AppLockJourneyTest` active le verrouillage de l'application — c'est son sujet — et
+laissait la préférence `device-lock` active en partant. Cette préférence survit d'une classe de
+test à l'autre dans une même JVM, et `AppLockController` est délibérément défensif : au moindre
+doute il verrouille. Tout ce qui tournait ensuite dans le même lot démarrait donc sur l'écran
+« Programme Sport verrouillé » et attendait quinze secondes une barre de navigation qui
+n'existait pas.
+
+Le symptôme avait l'air aléatoire, et c'est ce qui l'a rendu coûteux : `forkEvery = 40` fait
+repartir une JVM neuve toutes les quarante classes, donc seules les classes du même lot étaient
+touchées — et lesquelles dépendait du **nombre** de classes, c'est-à-dire de ce qu'on venait
+d'ajouter. Les suites qui « échouaient au hasard » tombaient en réalité du mauvais côté d'une
+frontière déplacée à chaque commit. Six tours de CI pour la nommer.
+
+**Décision.** Un test qui modifie un réglage d'appareil — préférence partagée, verrou, mode,
+autorisation simulée — le remet comme il l'a trouvé, dans un `@After`, et de préférence aussi
+dans un `@Before`. La règle vaut pour tout état qui n'est pas porté par le journal local, lequel
+est déjà réinitialisé par `repo.reset()` au début de chaque parcours.
+
+**Corollaire, qui a autant compté.** Une attente de test qui échoue doit dire **ce qu'il y avait
+à l'écran**. `ComposeTimeoutException` seul ne dit rien, et treize échecs identiques à la lecture
+ne se distinguent pas. `JourneySupport.awaitOrDump` joint les textes et les repères de test de
+toutes les fenêtres, dialogues et feuilles modales compris — sans quoi l'outil échoue lui-même
+dès qu'un dialogue est ouvert, et masque ce qu'il devait diagnostiquer.
