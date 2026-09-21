@@ -26,7 +26,9 @@ class AssistantReviewJourneyTest {
         compose.onNodeWithText("Intensité").assertExists()
         compose.onNodeWithText("non précisée").assertExists()
         assertNull(confirmed)
-        compose.onNodeWithText("Signal d’alerte pour cette douleur",substring=true).performScrollTo()
+        // Le libellé de la puce a été réécrit en 0.36 pour énumérer ce qui constitue un signal
+        // d'alerte, au lieu de renvoyer à « cette douleur ». Le test citait encore l'ancien.
+        compose.onNodeWithText("Signal d’alerte :",substring=true).performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {it()}
         compose.onNodeWithText("Interrompez l’effort",substring=true).performScrollTo().assertExists()
         assertNull(confirmed)
