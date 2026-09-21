@@ -7,7 +7,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,6 +24,16 @@ import org.robolectric.annotation.Config
 )
 class AppLockJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    /**
+     * Ce test active le verrou de l'appareil : c'est son sujet. La préférence qui le porte
+     * survit d'un test à l'autre dans une même JVM, et `AppLockController` verrouille au
+     * moindre doute — bonne politique pour un verrou, désastreuse pour les tests voisins, qui
+     * démarraient alors sur « Programme Sport verrouillé ». Voir [releaseDeviceLock].
+     */
+    @Before fun unlockedAtStart() = releaseDeviceLock()
+
+    @After fun unlockedAtEnd() = releaseDeviceLock()
 
     @Test
     fun BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft() {

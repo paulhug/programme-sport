@@ -75,10 +75,13 @@ class GoalLifecycleJourneyTest {
         // La suppression passe par la feuille commune et un dialogue qui dit ce qui part ET ce
         // qui reste — ce que la recette 0.38 exigeait. Le bouton porte désormais le caractère
         // définitif de l'action.
-        click("Gérer : Course personnelle")
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("goal-action-delete").fetchSemanticsNodes().isNotEmpty() }
+        // Même raison que plus haut : « Objectif réactivé » s'affiche encore en bas d'écran,
+        // là où le bouton « Gérer » vient d'être amené. openGoalSheet attend qu'il se referme.
+        compose.openGoalSheet(vm, "Course personnelle", "goal-action-delete")
         compose.onNodeWithTag("goal-action-delete").performScrollTo().performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Supprimer définitivement").fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("le dialogue de confirmation de suppression") {
+            compose.onAllNodesWithText("Supprimer définitivement").fetchSemanticsNodes().isNotEmpty()
+        }
         capture("suppression")
         compose.onNodeWithText("Supprimer définitivement").assertIsDisplayed().performClick()
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==8 }

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.*
 // `ComposeTestRule` vit dans `androidx.compose.ui.test.junit4`, pas dans
 // `androidx.compose.ui.test` : l'import etoile des parcours ne le couvre pas.
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.test.core.app.ApplicationProvider
 
 /**
  * Attendre une condition, et si elle n'arrive pas, dire ce qu'il y avait à l'écran.
@@ -92,7 +93,7 @@ private fun readable(tree: String): String {
  * `GoalLifecycleJourneyTest`. `vm.message` redevient nul quand le message est refermé : c'est
  * la source de vérité, plus fiable que la liste des libellés possibles.
  */
-fun ComposeTestRule.manageGoal(vm: AppModel, name: String, actionTag: String) {
+fun ComposeTestRule.openGoalSheet(vm: AppModel, name: String, actionTag: String) {
     awaitOrDump("le message précédent refermé avant d'ouvrir « Gérer : $name »") {
         vm.message.value == null
     }
@@ -103,8 +104,45 @@ fun ComposeTestRule.manageGoal(vm: AppModel, name: String, actionTag: String) {
     awaitOrDump("la feuille d'actions ouverte sur « $name », avec $actionTag") {
         onAllNodesWithTag(actionTag).fetchSemanticsNodes().isNotEmpty()
     }
+}
+
+/**
+ * Ouvre la feuille et déclenche l'action, pour les actions qui referment la feuille.
+ *
+ * La suppression ne passe pas par ici : elle ouvre un dialogue de confirmation au lieu de
+ * refermer, donc elle utilise [openGoalSheet] puis conduit son dialogue elle-même.
+ */
+fun ComposeTestRule.manageGoal(vm: AppModel, name: String, actionTag: String) {
+    openGoalSheet(vm, name, actionTag)
     onNodeWithTag(actionTag).performScrollTo().performClick()
     awaitOrDump("la feuille refermée après $actionTag") {
         onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty()
     }
+}
+
+/**
+ * Remet la préférence de verrouillage de l'appareil à son état d'origine : déverrouillé.
+ *
+ * ## Le défaut que ceci corrige
+ *
+ * `AppLockJourneyTest` active le verrou — c'est son sujet — et le laissait actif. Cette
+ * préférence (`device-lock`, écrite avec `commit()`) survit d'un test à l'autre dans une même
+ * JVM. Tout ce qui tournait ensuite dans le même fork démarrait donc sur l'écran
+ * « Programme Sport verrouillé », et attendait quinze secondes une barre de navigation qui
+ * n'existait pas. `AppLockController` est volontairement défensif — au moindre doute il
+ * verrouille — ce qui est la bonne politique pour un verrou et la pire pour un test voisin.
+ *
+ * Cela explique une apparence de fragilité aléatoire qui a occupé plusieurs tours de CI :
+ * `forkEvery = 40` fait repartir une JVM neuve toutes les quarante classes, donc seules les
+ * classes tombant dans le même fork que celle-ci étaient touchées, et lesquelles dépendait du
+ * nombre de classes — c'est-à-dire de ce qu'on venait d'ajouter.
+ *
+ * **La règle** : un test qui modifie un réglage d'appareil le remet comme il l'a trouvé.
+ */
+fun releaseDeviceLock() {
+    ApplicationProvider.getApplicationContext<android.app.Application>()
+        .getSharedPreferences("device-lock", 0)
+        .edit()
+        .clear()
+        .commit()
 }

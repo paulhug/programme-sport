@@ -121,6 +121,16 @@ de l'historique**, pas seulement sur des cas construits :
 Ce cycle en a tout de même payé deux tours de CI avant de les écrire. **Les lancer avant chaque
 commit touchant `app-ui`.**
 
+**Un test qui modifie un réglage d'appareil le remet comme il l'a trouvé.** Constaté en 0.38,
+après six tours de CI. `AppLockJourneyTest` activait le verrou — c'est son sujet — et laissait
+la préférence `device-lock` active. Elle survit d'un test à l'autre dans une même JVM, et
+`AppLockController` verrouille au moindre doute : tout ce qui tournait ensuite dans le même fork
+démarrait sur « Programme Sport verrouillé » et attendait quinze secondes une barre de
+navigation qui n'existait pas. `forkEvery = 40` faisait repartir une JVM neuve toutes les
+quarante classes, donc seules les classes du même fork étaient touchées — et lesquelles dépendait
+du nombre de classes, c'est-à-dire de ce qu'on venait d'ajouter. D'où une apparence de fragilité
+aléatoire qui n'en était pas une.
+
 **Leur angle mort, constaté en 0.38.** `check_compose_imports` ne surveille que les noms *déjà
 importés quelque part* dans le projet : c'est ce qui lui permet de travailler sans classpath.
 Un fichier neuf qui emploie un type qu'aucun autre n'importe est donc hors de sa portée —

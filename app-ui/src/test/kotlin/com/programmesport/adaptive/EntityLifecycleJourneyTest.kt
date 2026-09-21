@@ -61,13 +61,7 @@ class EntityLifecycleJourneyTest {
             compose.onAllNodesWithText("Tous mes objectifs").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithText("Tous mes objectifs").onLast().performClick()
-        compose.awaitOrDump("« Gérer : $name » listé sous Tous mes objectifs") {
-            compose.onAllNodesWithText("Gérer : $name", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText("Gérer : $name").performScrollTo().performClick()
-        compose.awaitOrDump("la feuille d'actions ouverte sur « $name »") {
-            compose.onAllNodesWithTag("goal-action-delete").fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.openGoalSheet(vm, name, "goal-action-delete")
     }
 
     /**
@@ -147,13 +141,7 @@ class EntityLifecycleJourneyTest {
             compose.onAllNodesWithText("Mes objectifs de course").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithText("Mes objectifs de course").onLast().performScrollTo().performClick()
-        compose.awaitOrDump("« Gérer : ${goal.name} » listé sur l'écran Objectifs de course") {
-            compose.onAllNodesWithText("Gérer : ${goal.name}", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText("Gérer : ${goal.name}").performScrollTo().performClick()
-        compose.awaitOrDump("la feuille d'actions ouverte depuis l'écran jumeau") {
-            compose.onAllNodesWithTag("goal-action-archive").fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.openGoalSheet(vm, goal.name, "goal-action-archive")
         listOf("goal-action-edit", "goal-action-pause", "goal-action-archive", "goal-action-delete")
             .forEach { compose.onNodeWithTag(it).assertExists() }
     }
