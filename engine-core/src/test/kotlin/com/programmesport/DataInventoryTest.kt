@@ -25,7 +25,7 @@ class DataInventoryTest {
         val written = listOf(
             "goal", "goal_program", "activity", "raw_activity", "session", "decision",
             "observation", "pain", "test", "benchmark", "route", "equipment",
-            "assistant_turn", "conversation_meta", "settings",
+            "assistant_turn", "conversation_meta", "settings", "sync_run",
         ).map { entry(it) }
         assertEquals(emptySet<String>(), DataInventory.uncategorisedKinds(written))
     }

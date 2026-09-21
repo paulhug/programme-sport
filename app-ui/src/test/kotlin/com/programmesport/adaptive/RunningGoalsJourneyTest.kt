@@ -21,6 +21,19 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RunningGoalsJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    /**
+     * Le cycle de vie d'un objectif vit dans la feuille commune depuis le cycle 0.38 : « Gérer »
+     * l'ouvre, chaque action y porte son propre testTag, et la feuille se referme sur l'action.
+     * Piloter par le tag plutôt que par le libellé évite de recasser ces parcours à chaque
+     * reformulation. Voir EntityLifecycle.
+     */
+    private fun manageGoal(name: String, actionTag: String) {
+        click("Gérer : $name")
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(actionTag).performScrollTo().performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty() }
+    }
+
     private fun click(text:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
         compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
@@ -78,8 +91,7 @@ class RunningGoalsJourneyTest {
         assertEquals(ShuttleBenchmark.result(13,5).total.toDouble(),vm.state.value.goals.single { it.metric=="leger_20m_shuttles" }.target!!,0.0)
         compose.onNodeWithText("Cible : 3:30:00").assertExists()
         capture("suivi-objectifs")
-        click("Autres actions : ${goal.name}")
-        click("Modifier : ${goal.name}")
+        manageGoal(goal.name, "goal-action-edit")
         field("Temps visé · facultatif","3:20:00")
         click("Enregistrer l’objectif")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.goals.any { it.id==goal.id && it.target==12000.0 } }

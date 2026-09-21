@@ -21,6 +21,19 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GoalLifecycleJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    /**
+     * Le cycle de vie d'un objectif vit dans la feuille commune depuis le cycle 0.38 : « Gérer »
+     * l'ouvre, chaque action y porte son propre testTag, et la feuille se referme sur l'action.
+     * Piloter par le tag plutôt que par le libellé évite de recasser ces parcours à chaque
+     * reformulation. Voir EntityLifecycle.
+     */
+    private fun manageGoal(name: String, actionTag: String) {
+        click("Gérer : $name")
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(actionTag).performScrollTo().performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty() }
+    }
+
     private fun click(s:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
         compose.onAllNodesWithText(s).onLast().performScrollTo().performClick()
@@ -64,18 +77,23 @@ class GoalLifecycleJourneyTest {
         val custom=vm.state.value.goals.single{it.name=="Course personnelle"}
         assertEquals(7500.0,RunningGoals.customDistance(custom)!!,0.0)
         assertEquals(2400.0,custom.target!!,0.0)
-        click("Autres actions : Course personnelle")
-        click("Mettre en pause : Course personnelle")
+        manageGoal("Course personnelle", "goal-action-pause")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.PAUSED} }
-        click("Réactiver : Course personnelle")
+        manageGoal("Course personnelle", "goal-action-resume")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.ACTIVE} }
         runBlocking {
             val a=Activity("retained-run","run",System.currentTimeMillis(),"Europe/Paris",duration=1800,distanceM=4000.0,sources=emptyList())
             vm.repo.put("activity",a.id,Codec.json.encodeToString(Activity.serializer(),a))
         }
-        click("Supprimer : Course personnelle")
+        // La suppression passe par la feuille commune et un dialogue qui dit ce qui part ET ce
+        // qui reste — ce que la recette 0.38 exigeait. Le bouton porte désormais le caractère
+        // définitif de l'action.
+        click("Gérer : Course personnelle")
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("goal-action-delete").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("goal-action-delete").performScrollTo().performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Supprimer définitivement").fetchSemanticsNodes().isNotEmpty() }
         capture("suppression")
-        compose.onNodeWithText("Supprimer l’objectif").assertIsDisplayed().performClick()
+        compose.onNodeWithText("Supprimer définitivement").assertIsDisplayed().performClick()
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==8 }
         runBlocking {
             val backup=vm.repo.backup()

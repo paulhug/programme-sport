@@ -74,7 +74,12 @@ object DataInventory {
     )
 
     /** Réglages, préférences et états d'intégration : jamais effacés par catégorie. */
-    val preservedKinds: Set<String> = setOf("settings", "health_sync", "sync_state", "coach_prefs")
+    val preservedKinds: Set<String> = setOf(
+        "settings", "health_sync", "sync_state", "coach_prefs",
+        // Compte rendu de synchronisation : un état d'intégration, pas une donnée personnelle.
+        // L'effacer ferait réapparaître « jamais synchronisé » sur une source à jour.
+        "sync_run",
+    )
 
     /**
      * `kind`s présents dans [entries] qu'aucune catégorie ne revendique et que [preservedKinds]

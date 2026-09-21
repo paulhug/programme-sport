@@ -23,6 +23,19 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CoachJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    /**
+     * Le cycle de vie d'un objectif vit dans la feuille commune depuis le cycle 0.38 : « Gérer »
+     * l'ouvre, chaque action y porte son propre testTag, et la feuille se referme sur l'action.
+     * Piloter par le tag plutôt que par le libellé évite de recasser ces parcours à chaque
+     * reformulation. Voir EntityLifecycle.
+     */
+    private fun manageGoal(name: String, actionTag: String) {
+        click("Gérer : $name")
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag(actionTag).performScrollTo().performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty() }
+    }
+
     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun settled(test:()->Boolean) { compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm().busy.value && test() } }
     private fun click(text:String) {
@@ -116,10 +129,9 @@ class CoachJourneyTest {
         capture("priority-menu")
         compose.onNode(hasText("HAUTE") and hasAnyAncestor(isPopup())).performClick()
         settled {vm.state.value.goals.first {it.id==goal.id}.priority==1.5}
-        click("Autres actions : Mes tractions strictes")
-        click("Mettre en pause : Mes tractions strictes")
+        manageGoal("Mes tractions strictes", "goal-action-pause")
         settled {vm.state.value.goals.first {it.id==goal.id}.status==GoalStatus.PAUSED}
-        click("Réactiver : Mes tractions strictes")
+        manageGoal("Mes tractions strictes", "goal-action-resume")
         settled {vm.state.value.goals.first {it.id==goal.id}.status==GoalStatus.ACTIVE}
         view("Analyse et progression")
         compose.onNodeWithTag("choice-Objectif analysé").performScrollTo().performClick()
