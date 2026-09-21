@@ -3,14 +3,16 @@
 ## PASSATION — à lire en premier
 
 **État au 21 septembre 2026.** Le cycle **0.38** répond au retour de recette de la 0.37 et au
-mandat d'autonomie produit qui l'accompagnait. Il est en cours de validation ; la provenance
-de la bêta sera inscrite ici dès sa publication, comme pour la 0.37.
+mandat d'autonomie produit qui l'accompagnait. La bêta est publiée et attend la recette sur
+appareil.
 
 | | |
 | --- | --- |
 | Branche de travail | `claude/dreamy-ride-lzuhsy` — **source de vérité** |
 | Version | 0.38.0 / code 48 |
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
+| Bêta à tester | [v0.38.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.38.0-beta) — un seul APK : `Programme-Sport-0.38.0-a-installer.apk` |
+| Commit construit | `792c6adbce859b7cfba2cffd55717ba672d79f4d`, gate vert sur ce même commit (418 tests, 0 échec) |
 | Bêta précédente | [v0.37.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta) |
 | Diagnostic du runtime IA | `docs/DIAGNOSTIC-RUNTIME-IA-0.37.md` (0.37) puis la section « Cycle 0.38 » ci-dessous |
 | Recette | `docs/RECETTE-MEGA-BETA.md` |

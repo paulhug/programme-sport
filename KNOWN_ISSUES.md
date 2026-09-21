@@ -1,7 +1,10 @@
 # Limites, anomalies et essais ouverts
 
-Version **en préparation** : **0.38.0/code48** — non encore publiée à la rédaction de cette
-ligne ; la provenance de la bêta est inscrite dans `HANDOFF.md` dès sa publication.
+Version publiée pour la recette : **0.38.0/code48**, bêta `v0.38.0-beta`, construite depuis le
+commit `792c6adbce859b7cfba2cffd55717ba672d79f4d` après un gate vert sur ce même commit
+(418 tests, 0 échec). Un seul APK installable dans la Release :
+`Programme-Sport-0.38.0-a-installer.apk`. `release_go` reste `false` : c'est une bêta de
+recette, pas une version stable.
 
 ## Ce que le cycle 0.38 a corrigé, et ce qu'il n'a pas pu vérifier
 

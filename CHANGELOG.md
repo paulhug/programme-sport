@@ -131,8 +131,24 @@ progressive.
   triviale attend la CI.
 - **Un test bloqué ne disait pas lequel.** Gradle ne journalise que les tests terminés : celui
   qui ne rend pas la main est précisément le seul qui n'apparaît nulle part, et le job aurait
-  tourné jusqu'aux six heures du délai par défaut. L'événement « started » est désormais
-  journalisé, et la tâche de test porte un délai de quarante minutes.
+  tourné jusqu'aux six heures du délai par défaut. La tâche de test porte désormais un délai de
+  quarante minutes, qui transforme un blocage en échec — donc en rapports de test lisibles.
+  *(Les notes de la Release 0.38.0-bêta, figées au moment du build, annoncent en plus une
+  journalisation de l'événement « started ». Elle a existé le temps d'un tour, puis a été
+  retirée : ses huit cents lignes chassaient du récapitulatif les messages des tests en échec.
+  Les messages viennent maintenant des rapports JUnit XML.)*
+- **Un test qui verrouillait l'appareil ne le déverrouillait pas.** `AppLockJourneyTest` active
+  le verrou — c'est son sujet — et laissait la préférence active. Elle survit d'un test à
+  l'autre dans une même JVM, et `AppLockController` verrouille au moindre doute : tout ce qui
+  tournait ensuite dans le même fork démarrait sur l'écran de verrouillage et attendait une
+  barre de navigation qui n'existait pas. `forkEvery = 40` n'exposait qu'une partie des classes,
+  et laquelle dépendait du nombre de classes : d'où une apparence de fragilité aléatoire qui
+  n'en était pas une, et six tours de CI pour la nommer. Règle écrite dans `HANDOFF.md` : un
+  test qui modifie un réglage d'appareil le remet comme il l'a trouvé.
+- **Une attente qui échoue dit maintenant ce qu'il y avait à l'écran.** Un
+  `ComposeTimeoutException` seul ne dit rien. `JourneySupport` joint les textes et les repères
+  de test de toutes les fenêtres — dialogues et feuilles compris — et c'est ce qui a permis de
+  lire « Programme Sport verrouillé » au lieu de continuer à deviner.
 
 ## Cycle 0.37 — refonte : diagnostic bas niveau de l'IA locale, système de design, taxonomie des programmes, noyau de synchronisation
 
