@@ -121,6 +121,26 @@ automatiques, mais la vérification humaine reste utile après une refonte de na
    Paramètres sont trouvés dans les deux cas.
 3. Vérifier qu'aucune destination connue n'est devenue inatteignable.
 
+## Scénario 7 — Le Centre de synchronisation dit ce qui s'est réellement passé
+
+Ce scénario est nouveau : l'audit de ce cycle a trouvé que les deux seules actions de cet
+écran, livrées au cycle précédent, ne l'ouvraient sur rien du tout.
+
+1. Plus → **Synchronisation**. Attendu, avant toute tentative : « Jamais synchronisé depuis cet
+   appareil. » — et non « Prêt à synchroniser ».
+2. **Ouvrir Health Connect** doit ouvrir Health Connect. **Importer un fichier d'activité** doit
+   ouvrir l'écran d'import. Aucune des deux ne doit simplement refermer le centre.
+3. Revenir au centre, puis **Vérifier maintenant**, sans avoir accordé la moindre autorisation
+   Health Connect. Attendu : le compte rendu dit ce qui s'est passé — « autorisation requise »
+   si le service est présent, « source indisponible » s'il ne l'est pas. **Il ne doit en aucun
+   cas dire « terminée » ni annoncer un succès.**
+4. Quitter l'écran, aller ailleurs, revenir. Attendu : le compte rendu est toujours là, avec son
+   « il y a N minutes ». C'est le point qui échouait : l'information ne survivait pas à la
+   fermeture de l'écran.
+5. Si Health Connect est présent et des catégories accordées : accorder, vérifier, puis
+   confirmer un import. « Terminée » ne doit apparaître **qu'après** cette confirmation, jamais
+   après une simple vérification.
+
 ---
 
 # Historique — recette de la bêta 0.37.0/code47
