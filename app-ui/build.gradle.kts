@@ -5,6 +5,13 @@ tasks.withType<Test>().configureEach {
  // reproduite verbatim par la derniere etape du workflow : le dernier test demarre y suffit a
  // nommer le coupable. ~830 lignes pour 415 tests x 2 configurations, en echange d'un
  // diagnostic qui coutait jusqu'ici un runner entier pour rien.
+ //
+ // RECTIFICATIF, pour que la raison d'etre de ce reglage reste exacte : le run 126 qui l'a
+ // motive N'ETAIT PAS bloque. Son etape de test tournait depuis 15 min 30 quand elle a ete
+ // annulee, contre ~14 min pour le run precedent — une minute et demie d'ecart, pas dix. La
+ // comparaison avait ete faite entre la duree d'une ETAPE et celle d'un JOB complet. Le
+ // reglage reste utile pour la raison ci-dessus, mais il n'a corrige aucun blocage reel : ce
+ // fichier ne doit pas laisser croire qu'il en existait un.
  testLogging {
   exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
   events("started", "failed")
