@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
@@ -19,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +69,15 @@ object Spacing {
     val panelCorner = 18.dp
     val panelPadding = 16.dp
     val panelGap = 12.dp
-    val pageGap = 20.dp
+    /**
+     * Entre deux groupes d'une page.
+     *
+     * Passé de 20 à 28 dp au cycle 0.38 : depuis que `Panel` est plat, c'est cet écart — et
+     * plus le bord d'une carte — qui dit où un groupe finit et où le suivant commence. Vingt
+     * points suffisaient à séparer deux cartes ; ils ne suffisent pas à séparer deux blocs de
+     * texte posés sur le même fond.
+     */
+    val pageGap = 28.dp
     val pageMargin = 16.dp
 
     /** Between a section heading and its content: tighter than between sections. */
@@ -229,6 +240,7 @@ fun ListRow(
     title: String,
     subtitle: String? = null,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -242,7 +254,11 @@ fun ListRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(glyph, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            // Une icône dessinée quand l'appelant en fournit une, le glyphe typographique
+            // sinon : la conversion se fait écran par écran sans casser ceux qui restent
+            // (SportIcons explique pourquoi les glyphes s'en vont).
+            if (icon != null) Icon(icon, null, Modifier.size(22.dp), MaterialTheme.colorScheme.primary)
+            else Text(glyph, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
             Column(Modifier.widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 subtitle?.let {
@@ -271,12 +287,33 @@ fun EmptyState(
     body: String,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+) = EmptyStateContent(null, glyph, title, body, actionLabel, onAction)
+
+/** Même état vide, annoncé par une icône dessinée plutôt qu'un glyphe (voir [SportIcons]). */
+@Composable
+fun EmptyState(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) = EmptyStateContent(icon, "", title, body, actionLabel, onAction)
+
+@Composable
+private fun EmptyStateContent(
+    icon: ImageVector?,
+    glyph: String,
+    title: String,
+    body: String,
+    actionLabel: String?,
+    onAction: (() -> Unit)?,
 ) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.headingGap),
     ) {
-        Text(glyph, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (icon != null) Icon(icon, null, Modifier.size(28.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+        else Text(glyph, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(title, style = MaterialTheme.typography.titleMedium)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (actionLabel != null && onAction != null) WideButton(actionLabel, onClick = onAction)

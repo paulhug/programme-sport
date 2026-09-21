@@ -123,7 +123,7 @@ class EntityLifecycleJourneyTest {
         val vm = ready()
         // Construit par le moteur plutôt qu'à la main : c'est la seule façon d'être sûr que
         // `RunningGoals.protocol` le reconnaît, donc que l'écran l'affiche.
-        val goal = RunningGoals.timedGoal(vm.pack, RunningGoalRequest(10_000.0, 3_000L), 1L, "r1")
+        val goal = RunningGoals.timedGoal(vm.pack, RunningGoalRequest(10_000.0, 3_000.0), 1L, "r1")
         runBlocking { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
         compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Mes objectifs de course").fetchSemanticsNodes().isNotEmpty() }

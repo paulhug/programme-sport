@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.Goal
@@ -48,7 +49,7 @@ import com.programmesport.GoalStatus
 data class LifecycleAction(
     val label: String,
     val detail: String,
-    val glyph: String,
+    val icon: ImageVector,
     val testTag: String,
     val destructive: Boolean = false,
     val onClick: () -> Unit,
@@ -86,10 +87,11 @@ fun EntityActionsSheet(
             )
             actions.forEach { action ->
                 ListRow(
-                    action.glyph,
+                    "",
                     action.label,
                     action.detail,
                     Modifier.testTag(action.testTag),
+                    action.icon,
                     action.onClick,
                 )
             }
@@ -136,26 +138,26 @@ fun GoalActionsSheet(
         goal.name,
         "Objectif · ${statusLabel(goal.status)}",
         listOf(
-            LifecycleAction("Modifier", "Nom, cible, échéance et priorité", "✎", "goal-action-edit") {
+            LifecycleAction("Modifier", "Nom, cible, échéance et priorité", SportIcons.Edit, "goal-action-edit") {
                 dismiss(); onEdit()
             },
             if (paused)
-                LifecycleAction("Réactiver", "Revient dans les propositions du moteur", "▶", "goal-action-resume") {
+                LifecycleAction("Réactiver", "Revient dans les propositions du moteur", SportIcons.Resume, "goal-action-resume") {
                     vm.setGoalStatus(goal, GoalStatus.ACTIVE); dismiss()
                 }
             else
-                LifecycleAction("Mettre en pause", "Suspendu temporairement ; rien n'est perdu", "❚❚", "goal-action-pause") {
+                LifecycleAction("Mettre en pause", "Suspendu temporairement ; rien n'est perdu", SportIcons.Pause, "goal-action-pause") {
                     vm.setGoalStatus(goal, GoalStatus.PAUSED); dismiss()
                 },
             if (archived)
-                LifecycleAction("Désarchiver", "Redevient un objectif actif", "▲", "goal-action-unarchive") {
+                LifecycleAction("Désarchiver", "Redevient un objectif actif", SportIcons.Unarchive, "goal-action-unarchive") {
                     vm.archiveGoal(goal, archived = false); dismiss()
                 }
             else
-                LifecycleAction("Archiver", "Quitte les propositions et les objectifs suivis, reste consultable", "▾", "goal-action-archive") {
+                LifecycleAction("Archiver", "Quitte les propositions et les objectifs suivis, reste consultable", SportIcons.Archive, "goal-action-archive") {
                     vm.archiveGoal(goal, archived = true); dismiss()
                 },
-            LifecycleAction("Supprimer", "Définitif : l'objectif disparaît, votre journal est conservé", "✕", "goal-action-delete", destructive = true) {
+            LifecycleAction("Supprimer", "Définitif : l'objectif disparaît, votre journal est conservé", SportIcons.Delete, "goal-action-delete", destructive = true) {
                 confirmingDeletion = true
             },
         ),
@@ -189,26 +191,26 @@ fun GoalProgramActionsSheet(
         program.title,
         "Programme · ${statusLabel(program.status)} · ${goals.count { it.programId == program.id }} objectif(s)",
         listOf(
-            LifecycleAction("Modifier", "Titre, description, priorité et échéance par défaut", "✎", "program-action-edit") {
+            LifecycleAction("Modifier", "Titre, description, priorité et échéance par défaut", SportIcons.Edit, "program-action-edit") {
                 dismiss(); onEdit()
             },
             if (paused)
-                LifecycleAction("Réactiver", "Ses objectifs reviennent dans les propositions", "▶", "program-action-resume") {
+                LifecycleAction("Réactiver", "Ses objectifs reviennent dans les propositions", SportIcons.Resume, "program-action-resume") {
                     vm.setProgramStatus(program, GoalProgramStatus.ACTIVE); dismiss()
                 }
             else
-                LifecycleAction("Mettre en pause", "Ses objectifs sortent des propositions, sans être modifiés", "❚❚", "program-action-pause") {
+                LifecycleAction("Mettre en pause", "Ses objectifs sortent des propositions, sans être modifiés", SportIcons.Pause, "program-action-pause") {
                     vm.setProgramStatus(program, GoalProgramStatus.PAUSED); dismiss()
                 },
             if (archived)
-                LifecycleAction("Désarchiver", "Redevient un programme actif", "▲", "program-action-unarchive") {
+                LifecycleAction("Désarchiver", "Redevient un programme actif", SportIcons.Unarchive, "program-action-unarchive") {
                     vm.setProgramStatus(program, GoalProgramStatus.ACTIVE); dismiss()
                 }
             else
-                LifecycleAction("Archiver", "Sort des listes courantes, reste consultable", "▾", "program-action-archive") {
+                LifecycleAction("Archiver", "Sort des listes courantes, reste consultable", SportIcons.Archive, "program-action-archive") {
                     vm.setProgramStatus(program, GoalProgramStatus.ARCHIVED); dismiss()
                 },
-            LifecycleAction("Supprimer", "Définitif : le programme disparaît, ses objectifs restent", "✕", "program-action-delete", destructive = true) {
+            LifecycleAction("Supprimer", "Définitif : le programme disparaît, ses objectifs restent", SportIcons.Delete, "program-action-delete", destructive = true) {
                 confirmingDeletion = true
             },
         ),

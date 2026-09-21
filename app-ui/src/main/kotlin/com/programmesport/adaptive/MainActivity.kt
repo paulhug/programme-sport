@@ -108,46 +108,59 @@ class MainActivity : ComponentActivity() {
                 // Coral primary + teal secondary + amber tertiary: a distinctive sport/energy
                 // identity, not another blue-on-dark reskin (see DECISIONS.md, 2026-09-19).
                 if (dark)
+                    // Cycle 0.38 — « je dois encore chercher pour voir les différences ».
+                    // Le fond était un bleu-gris clair (#121820) surmonté de cartes à peine
+                    // plus claires : l'écran entier se lisait comme un empilement de
+                    // rectangles de la même valeur, ce qui est exactement le reproche.
+                    // Le fond descend au quasi-noir, les surfaces ne montent que de quelques
+                    // points, et le contraste du texte augmente : la hiérarchie vient de la
+                    // typographie et de l'espace, pas d'un dégradé de gris.
                     darkColorScheme(
-                        primary = Color(0xFFFFB4A0),
-                        tertiary = Color(0xFFFFBF78), onTertiary = Color(0xFF432B00),
-                        onPrimary = Color(0xFF5F1600),
-                        primaryContainer = Color(0xFF7D2C10),
-                        onPrimaryContainer = Color(0xFFFFDBCE),
-                        secondary = Color(0xFF86D6C3),
-                        onSecondary = Color(0xFF00382E),
-                        secondaryContainer = Color(0xFF005145),
-                        onSecondaryContainer = Color(0xFFA3F2DF),
-                        surface = Color(0xFF121820),
-                        surfaceContainerLow = Color(0xFF1B222C),
-                        surfaceContainer = Color(0xFF202833),
-                        surfaceContainerHigh = Color(0xFF2A323E),
-                        surfaceContainerHighest = Color(0xFF343D49),
-                        onSurface = Color(0xFFE2E8F1),
-                        onSurfaceVariant = Color(0xFFBCC8D8),
-                        outline = Color(0xFF8D99AA),
-                        outlineVariant = Color(0xFF414D5D),
-                        background = Color(0xFF121820),
+                        primary = Color(0xFFFF7847),
+                        onPrimary = Color(0xFF2A0A00),
+                        primaryContainer = Color(0xFF6B2409),
+                        onPrimaryContainer = Color(0xFFFFE2D6),
+                        tertiary = Color(0xFFFFC46B), onTertiary = Color(0xFF3A2500),
+                        secondary = Color(0xFF5EE0BE),
+                        onSecondary = Color(0xFF00291F),
+                        secondaryContainer = Color(0xFF004537),
+                        onSecondaryContainer = Color(0xFFA8F5DE),
+                        surface = Color(0xFF07080A),
+                        surfaceContainerLow = Color(0xFF101114),
+                        surfaceContainer = Color(0xFF15171B),
+                        surfaceContainerHigh = Color(0xFF1C1E23),
+                        surfaceContainerHighest = Color(0xFF24272D),
+                        onSurface = Color(0xFFF2F4F7),
+                        onSurfaceVariant = Color(0xFF9AA2AF),
+                        outline = Color(0xFF6B7280),
+                        outlineVariant = Color(0xFF272A30),
+                        background = Color(0xFF07080A),
                     )
                 else
+                    // Même raisonnement en clair : fond papier franc plutôt que gris bleuté,
+                    // encre noire plutôt que gris ardoise, et des surfaces qui se distinguent
+                    // de quelques points seulement. Un écran clair se lit alors comme une page
+                    // imprimée — titres, chiffres, filets — et non comme des cartes grises
+                    // posées sur un gris à peine différent.
                     lightColorScheme(
-                        primary = Color(0xFFB3401C),
-                        tertiary = Color(0xFF835000), onTertiary = Color.White,
+                        primary = Color(0xFFC03A12),
                         onPrimary = Color.White,
-                        primaryContainer = Color(0xFFFFDBCE),
+                        primaryContainer = Color(0xFFFFE2D6),
                         onPrimaryContainer = Color(0xFF3A0900),
-                        secondary = Color(0xFF146B5A),
-                        secondaryContainer = Color(0xFFC6F1E4),
-                        onSecondaryContainer = Color(0xFF00382C),
-                        surface = Color(0xFFF8F9FD),
-                        surfaceContainerLow = Color(0xFFF0F3F9),
-                        surfaceContainer = Color(0xFFE9EEF6),
-                        surfaceContainerHigh = Color(0xFFE1E8F2),
-                        surfaceContainerHighest = Color(0xFFD9E2EE),
-                        onSurface = Color(0xFF18212D),
-                        onSurfaceVariant = Color(0xFF465469),
-                        outlineVariant = Color(0xFFBCC9DB),
-                        background = Color(0xFFF8F9FD),
+                        tertiary = Color(0xFF7A4600), onTertiary = Color.White,
+                        secondary = Color(0xFF0E6151),
+                        secondaryContainer = Color(0xFFCCF3E7),
+                        onSecondaryContainer = Color(0xFF002D24),
+                        surface = Color(0xFFFFFFFF),
+                        surfaceContainerLow = Color(0xFFF7F7F8),
+                        surfaceContainer = Color(0xFFF1F2F4),
+                        surfaceContainerHigh = Color(0xFFEAECEF),
+                        surfaceContainerHighest = Color(0xFFE2E5E9),
+                        onSurface = Color(0xFF0C0F14),
+                        onSurfaceVariant = Color(0xFF5A6472),
+                        outline = Color(0xFF8B94A1),
+                        outlineVariant = Color(0xFFE2E5E9),
+                        background = Color(0xFFFFFFFF),
                     )
             // The platform theme is resolved from resource qualifiers, so it follows the *system*
             // mode only. When the user overrides it (Clair/Sombre), the window background and the
@@ -201,7 +214,12 @@ class MainActivity : ComponentActivity() {
 
 /** A phone bar holds five destinations legibly; the rest belongs behind an explicit "Plus"
  *  rather than being squeezed until labels truncate (point 3 of the Galaxy recette). */
-private class MoreDestination(val glyph: String, val title: String, val subtitle: String, val action: () -> Unit)
+private class MoreDestination(
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val title: String,
+    val subtitle: String,
+    val action: () -> Unit,
+)
 
 /**
  * Everything that left the bottom bar stays one tap away here.
@@ -218,7 +236,7 @@ private fun MoreDestinationGroup(label: String, items: List<MoreDestination>) {
     Overline(label, Modifier.padding(top = 14.dp, bottom = 6.dp))
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.rowGap)) {
         items.forEach { item ->
-            ListRow(item.glyph, item.title, item.subtitle, Modifier.testTag("more-${item.title}"), item.action)
+            ListRow("", item.title, item.subtitle, Modifier.testTag("more-${item.title}"), item.icon, item.action)
         }
     }
 }
@@ -242,20 +260,20 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
             // Settings sits alone above the divider: it is the one destination every other
             // setting now lives behind, so it is not one entry among nine.
             ListRow(
-                "⚙", "Paramètres", "Apparence, IA, données et diagnostics",
-                Modifier.testTag("more-Paramètres"),
+                "", "Paramètres", "Apparence, IA, données et diagnostics",
+                Modifier.testTag("more-Paramètres"), SportIcons.Settings,
             ) { onFeature("settings") }
             GroupDivider()
             MoreDestinationGroup(
                 "Entraînement",
                 listOf(
-                    MoreDestination("☷", "Exercices", "Bibliothèque et matériel") { onTab(2) },
+                    MoreDestination(SportIcons.Library, "Exercices", "Bibliothèque et matériel") { onTab(2) },
                     // One PROGRAMMES entry, as the 0.37 recette asked. Two destinations whose
                     // names differed by two words, and whose subtitles described neither
                     // accurately, are now one hub that names the three usages (TrainingPrograms).
-                    MoreDestination("▤", "Programmes", "Plan adaptatif, plans d’objectif, séance libre") { onFeature("programs") },
-                    MoreDestination("◇", "Tests guidés", "Repères et protocoles") { onFeature("tests") },
-                    MoreDestination("⌁", "Parcours", "Itinéraires de course et vélo") { onFeature("routes") },
+                    MoreDestination(SportIcons.Programs, "Programmes", "Plan adaptatif, plans d’objectif, séance libre") { onFeature("programs") },
+                    MoreDestination(SportIcons.Tests, "Tests guidés", "Repères et protocoles") { onFeature("tests") },
+                    MoreDestination(SportIcons.Routes, "Parcours", "Itinéraires de course et vélo") { onFeature("routes") },
                 ),
             )
             MoreDestinationGroup(
@@ -265,38 +283,80 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
                     // parcours — déjà atteignable par « Parcours » juste au-dessus. Son libellé
                     // et son sous-titre décrivaient pourtant la carte corporelle. Elle ouvre
                     // maintenant ce qu'elle annonce ; le doublon disparaît.
-                    MoreDestination("⌖", "Carte corporelle", "Zones, douleurs et charge") { onFeature("body") },
-                    MoreDestination("○", "Profil", "Douleurs, mesures et carte corporelle") { onTab(4) },
+                    MoreDestination(SportIcons.Body, "Carte corporelle", "Zones, douleurs et charge") { onFeature("body") },
+                    MoreDestination(SportIcons.Profile, "Profil", "Douleurs, mesures et carte corporelle") { onTab(4) },
                 ),
             )
             MoreDestinationGroup(
                 "Système",
                 listOf(
-                    MoreDestination("⇄", "Synchronisation", "Health Connect, imports et provenance") { onFeature("sync") },
+                    MoreDestination(SportIcons.Sync, "Synchronisation", "Health Connect, imports et provenance") { onFeature("sync") },
                 ),
             )
         }
     }
 }
 
+/**
+ * Un groupe de contenu dans une page.
+ *
+ * ## Ce qui change au cycle 0.38, et pourquoi
+ *
+ * `Panel` était une `Card` grise, appelée près de cent cinquante fois. Un écran était donc,
+ * littéralement, un empilement de rectangles gris de la même valeur — le reproche formulé à
+ * trois recettes d'affilée, et resté vrai après la 0.37 : « largement une liste de grosses
+ * cartes », « je dois encore chercher pour voir les différences ».
+ *
+ * Une carte est une promesse : *ceci mérite sa propre surface*. Quand tout en est une, plus
+ * rien ne l'est. Un groupe se pose maintenant **sur le fond de la page**, annoncé par son
+ * titre et séparé par un filet. La hiérarchie vient du texte et de l'espace, comme dans une
+ * page imprimée — ce que font Apple Fitness, Garmin Connect et WHOOP, chacun à sa manière.
+ *
+ * La surface reste disponible, pour ce qui la mérite vraiment : [elevated] la rend, et une
+ * page n'en compte qu'une ou deux — la séance du jour, l'objectif actif. C'est ce contraste
+ * qui les fait exister.
+ *
+ * Aucun appelant n'a eu à changer : la signature est la même, les titres et les testTags
+ * aussi. Un seul endroit décide, comme le veut le système de design.
+ */
 @Composable
-fun Panel(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Spacing.panelCorner),
-        colors =
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-    ) {
-        Column(Modifier.padding(Spacing.panelPadding), verticalArrangement = Arrangement.spacedBy(Spacing.panelGap)) {
-            title?.let {
-                Text(
-                    it,
-                    modifier = Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-            content()
+fun Panel(
+    title: String? = null,
+    elevated: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val body: @Composable ColumnScope.() -> Unit = {
+        title?.let {
+            Text(
+                it,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
+        content()
+    }
+    if (elevated) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(Spacing.panelCorner),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
+            Column(
+                Modifier.padding(Spacing.panelPadding),
+                verticalArrangement = Arrangement.spacedBy(Spacing.panelGap),
+                content = body,
+            )
+        }
+    } else {
+        // Ni carte, ni filet : l'espace sépare. Un filet sous chaque groupe laisserait un
+        // trait orphelin en bas de chaque page, et rétablirait en creux l'empilement qu'on
+        // vient d'enlever. C'est [Spacing.pageGap] qui porte la séparation, et le titre du
+        // groupe qui porte l'annonce.
+        Column(
+            Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.panelGap),
+            content = body,
+        )
     }
 }
 
@@ -514,21 +574,25 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         }
     Scaffold(
         topBar = {
-            // Five controls competed for one row (title + Synchro + Assistant + Rechercher, on
-            // top of each screen's own actions). Assistant and Synchro are one tap away from the
-            // bottom bar, so the top bar now keeps only what is global: the title and search.
+            // Cycle 0.38 : le nom de l'application occupait le haut de CHAQUE écran, au-dessus
+            // du titre de l'écran lui-même. Une personne qui ouvre l'application sait quelle
+            // application elle a ouverte ; ce qu'elle cherche à savoir, c'est où elle est —
+            // et chaque page le dit déjà, en grand, juste en dessous. Cette bande était donc
+            // du décor répété quinze fois, et elle repoussait le vrai titre vers le bas.
+            //
+            // Il reste une rangée fine portant les deux seules actions globales, en icônes :
+            // rien n'est retiré, la place revient au contenu.
             Row(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 4.dp),
+                Modifier.fillMaxWidth().statusBarsPadding().padding(start = 16.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
             ) {
-                Text(
-                    "Programme Sport",
-                    Modifier.weight(1f).padding(vertical = 14.dp),
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                )
-                if (!syncHubOpen) TextButton({ selectFeature("sync") }, Modifier.testTag("top-sync")) { Text("Synchro") }
-                TextButton({ modal = "navigate" }, Modifier.testTag("find-feature")) { Text("Rechercher") }
+                if (!syncHubOpen) IconButton({ selectFeature("sync") }, Modifier.testTag("top-sync")) {
+                    Icon(SportIcons.Sync, "Synchronisation", Modifier.size(22.dp))
+                }
+                IconButton({ modal = "navigate" }, Modifier.testTag("find-feature")) {
+                    Icon(SportIcons.Search, "Rechercher", Modifier.size(22.dp))
+                }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -543,35 +607,35 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 NavigationBarItem(
                     selected = tab == 0 && !overlayOpen,
                     onClick = { goToTab(0) },
-                    icon = { Text("◷", fontSize = 23.sp) },
+                    icon = { Icon(SportIcons.Today, null, Modifier.size(24.dp)) },
                     label = { Text("Aujourd’hui", maxLines = 1) },
                     modifier = Modifier.testTag("nav-today"),
                 )
                 NavigationBarItem(
                     selected = coachOpen,
                     onClick = { selectFeature("coach") },
-                    icon = { Text("◈", fontSize = 23.sp) },
+                    icon = { Icon(SportIcons.Goals, null, Modifier.size(24.dp)) },
                     label = { Text("Objectifs", maxLines = 1) },
                     modifier = Modifier.testTag("nav-objectifs"),
                 )
                 NavigationBarItem(
                     selected = assistantOpen,
                     onClick = { selectFeature("assistant") },
-                    icon = { Text("✦", fontSize = 23.sp) },
+                    icon = { Icon(SportIcons.Assistant, null, Modifier.size(24.dp)) },
                     label = { Text("Assistant", maxLines = 1) },
                     modifier = Modifier.testTag("nav-assistant"),
                 )
                 NavigationBarItem(
                     selected = tab == 1 && !overlayOpen,
                     onClick = { goToTab(1) },
-                    icon = { Text("↗", fontSize = 23.sp) },
+                    icon = { Icon(SportIcons.Progress, null, Modifier.size(24.dp)) },
                     label = { Text("Progrès", maxLines = 1) },
                     modifier = Modifier.testTag("nav-progress"),
                 )
                 NavigationBarItem(
                     selected = moreOpen,
                     onClick = { moreOpen = true },
-                    icon = { Text("○", fontSize = 23.sp) },
+                    icon = { Icon(SportIcons.More, null, Modifier.size(24.dp)) },
                     label = { Text("Plus", maxLines = 1) },
                     modifier = Modifier.testTag("nav-more"),
                 )
@@ -1019,7 +1083,11 @@ fun Today(
         // on: its name at headline weight, its duration as a figure, and the rest demoted. The
         // engine's own message and the reasons behind the choice are still here — folded, not
         // removed, per the "simplicité en surface, puissance en profondeur" this cycle adopts.
-        Panel {
+        //
+        // Cycle 0.38 : c'est LE panneau surélevé de cet écran. Depuis que `Panel` est plat par
+        // défaut, une surface est redevenue une promesse — « ceci mérite son propre plan » — et
+        // la séance du jour est la seule chose de l'écran d'accueil qui la mérite.
+        Panel(elevated = true) {
             val session = trajectory?.sessions?.firstOrNull()
             if (session == null) {
                 Text(
@@ -1027,7 +1095,7 @@ fun Today(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 if (state.activities.isEmpty()) EmptyState(
-                    "◷",
+                    SportIcons.Tests,
                     "Votre historique est vide",
                     "La prise de repères construit des références actuelles. Les charges des anciens " +
                         "programmes ne sont jamais utilisées comme performances.",
