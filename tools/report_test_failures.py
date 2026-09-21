@@ -16,7 +16,7 @@ deux rencontrees dans ce cycle :
 Les rapports JUnit XML, eux, ne contiennent QUE les resultats, et un echec y porte son message
 complet. C'est la source de verite ; le journal n'en etait qu'un reflet.
 
-Le message est tronque a quelques lignes par test : une trace Compose complete fait deux cents
+Le message est tronque a une cinquantaine de lignes par test : une trace Compose complete fait deux cents
 lignes de semantique, et la question a laquelle on repond ici est « lequel, et pourquoi », pas
 « quel etait l'arbre entier ».
 """
@@ -27,7 +27,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MESSAGE_LINES = 6
+MESSAGE_LINES = 55
 
 
 def failures(directory: pathlib.Path) -> list[tuple[str, str, str]]:

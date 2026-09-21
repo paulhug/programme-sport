@@ -26,23 +26,34 @@ class DataManagementJourneyTest {
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         runBlocking { vm.repo.reset() }
-        compose.waitUntil(15000) {
-            compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded
+        compose.awaitOrDump("le journal local rechargé après réinitialisation") { vm.state.value.loaded }
+        compose.awaitOrDump("la barre de navigation dessinée") {
+            compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty()
         }
         return vm
     }
 
     private fun openDataManagement() {
         compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("la feuille « Plus » ouverte") {
+            compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty()
+        }
         // `performScrollTo` avant de cliquer : la feuille « Plus » compte dix destinations et
         // defile ; « Parametres » n'est pas forcement a l'ecran. Le noeud existe dans l'arbre
         // semantique sans etre affiche, donc l'attente au-dessus passe et c'est le clic qui
         // echoue. Les autres parcours de cette feuille defilent tous (voir NavigationRoutesTest).
         compose.onNodeWithTag("more-Paramètres").performScrollTo().performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        // Le marqueur est le sous-titre, pas le titre : « Paramètres » est aussi le libellé de
+        // l'entrée cliquée juste avant, donc attendre ce mot laisserait passer une feuille qui
+        // ne s'est pas fermée.
+        compose.awaitOrDump("l'écran Paramètres ouvert") {
+            compose.onAllNodesWithText("Apparence, Assistant, intégrations", substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Ouvrir la gestion des données").performScrollTo().performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Effacer par catégorie").fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("l'écran Gestion des données ouvert") {
+            compose.onAllNodesWithText("Effacer par catégorie").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test fun `data management is two taps from Plus and names every category`() {

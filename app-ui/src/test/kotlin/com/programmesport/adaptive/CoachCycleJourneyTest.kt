@@ -29,9 +29,13 @@ class CoachCycleJourneyTest {
      */
     private fun manageGoal(name: String, actionTag: String) {
         click("Gérer : $name")
-        compose.waitUntil(15000) { compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("la feuille d'actions ouverte sur « $name », avec $actionTag") {
+            compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag(actionTag).performScrollTo().performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty() }
+        compose.awaitOrDump("la feuille refermée après $actionTag") {
+            compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty()
+        }
     }
 
     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]

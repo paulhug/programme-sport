@@ -49,9 +49,10 @@ class NavigationRoutesTest {
         return vm
     }
 
-    private fun awaitText(marker: String) = compose.waitUntil(20000) {
-        compose.onAllNodesWithText(marker, substring = true).fetchSemanticsNodes().isNotEmpty()
-    }
+    private fun awaitText(marker: String) =
+        compose.awaitOrDump("« $marker » affiché", 20_000) {
+            compose.onAllNodesWithText(marker, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
 
     private fun openMore() {
         compose.onNodeWithTag("nav-more").performClick()

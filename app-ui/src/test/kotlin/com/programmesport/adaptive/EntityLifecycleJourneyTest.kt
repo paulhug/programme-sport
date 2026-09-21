@@ -28,8 +28,12 @@ class EntityLifecycleJourneyTest {
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         runBlocking { vm.repo.reset() }
-        compose.waitUntil(15000) {
-            compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded
+        // Deux attentes plutôt qu'une, avec leurs propres messages : le journal qui ne se
+        // recharge pas et l'écran qui ne se dessine pas sont deux pannes différentes, et une
+        // condition combinée ne dit pas laquelle s'est produite.
+        compose.awaitOrDump("le journal local rechargé après réinitialisation") { vm.state.value.loaded }
+        compose.awaitOrDump("la barre de navigation dessinée") {
+            compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty()
         }
         return vm
     }
@@ -49,19 +53,19 @@ class EntityLifecycleJourneyTest {
      */
     private fun openGoalActions(vm: AppModel, name: String) {
         compose.onNodeWithTag("nav-objectifs").performClick()
-        compose.waitUntil(15000) {
+        compose.awaitOrDump("le sélecteur « Vue du Coach » affiché") {
             compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("choice-Vue du Coach").performScrollTo().performClick()
-        compose.waitUntil(15000) {
+        compose.awaitOrDump("l'option « Tous mes objectifs » dans le sélecteur") {
             compose.onAllNodesWithText("Tous mes objectifs").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodesWithText("Tous mes objectifs").onLast().performClick()
-        compose.waitUntil(15000) {
+        compose.awaitOrDump("« Gérer : $name » listé sous Tous mes objectifs") {
             compose.onAllNodesWithText("Gérer : $name", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Gérer : $name").performScrollTo().performClick()
-        compose.waitUntil(15000) {
+        compose.awaitOrDump("la feuille d'actions ouverte sur « $name »") {
             compose.onAllNodesWithTag("goal-action-delete").fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -139,13 +143,15 @@ class EntityLifecycleJourneyTest {
         val goal = RunningGoals.timedGoal(vm.pack, RunningGoalRequest(10_000.0, 3_000.0), 1L, "r1")
         runBlocking { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
         compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithText("Mes objectifs de course").fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("l'écran des tests, avec « Mes objectifs de course »") {
+            compose.onAllNodesWithText("Mes objectifs de course").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onAllNodesWithText("Mes objectifs de course").onLast().performScrollTo().performClick()
-        compose.waitUntil(15000) {
+        compose.awaitOrDump("« Gérer : ${goal.name} » listé sur l'écran Objectifs de course") {
             compose.onAllNodesWithText("Gérer : ${goal.name}", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Gérer : ${goal.name}").performScrollTo().performClick()
-        compose.waitUntil(15000) {
+        compose.awaitOrDump("la feuille d'actions ouverte depuis l'écran jumeau") {
             compose.onAllNodesWithTag("goal-action-archive").fetchSemanticsNodes().isNotEmpty()
         }
         listOf("goal-action-edit", "goal-action-pause", "goal-action-archive", "goal-action-delete")
