@@ -115,8 +115,12 @@ jobs:
             else
               echo "--- Erreurs du compilateur Kotlin ---"
               grep -E '^e: |error:' "$log" | head -30 || true
-              echo "--- Tests en echec ---"
-              grep -E '(> .* FAILED$|tests completed)' "$log" | head -40 || true
+              echo "--- Tests en echec, avec ce qu'ils ont dit ---"
+              # Lu dans les rapports JUnit XML, pas dans le journal : un echec apparait au fil
+              # de l'execution, souvent des le debut par ordre alphabetique, et la suite le
+              # repousse hors du `tail`. Le run 128 l'a montre — les quatorze noms etaient
+              # lisibles, aucun de leurs messages ne l'etait.
+              python3 tools/report_test_failures.py || true
               echo "--- Fin du journal Gradle, verbatim ---"
               tail -n 60 "$log"
             fi

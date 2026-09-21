@@ -4,22 +4,14 @@ import java.time.Duration
 
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); kotlin("plugin.serialization") }
 tasks.withType<Test>().configureEach {
- // "started" en plus du format complet : un test qui NE REND PAS LA MAIN ne produit aucune
- // ligne, donc un job bloque ne dit pas lequel. Le journal du gate est deja capture et sa fin
- // reproduite verbatim par la derniere etape du workflow : le dernier test demarre y suffit a
- // nommer le coupable. ~830 lignes pour 415 tests x 2 configurations, en echange d'un
- // diagnostic qui coutait jusqu'ici un runner entier pour rien.
- //
- // RECTIFICATIF, pour que la raison d'etre de ce reglage reste exacte : le run 126 qui l'a
- // motive N'ETAIT PAS bloque. Son etape de test tournait depuis 15 min 30 quand elle a ete
- // annulee, contre ~14 min pour le run precedent — une minute et demie d'ecart, pas dix. La
- // comparaison avait ete faite entre la duree d'une ETAPE et celle d'un JOB complet. Le
- // reglage reste utile pour la raison ci-dessus, mais il n'a corrige aucun blocage reel : ce
- // fichier ne doit pas laisser croire qu'il en existait un.
- testLogging {
-  exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-  events("started", "failed")
- }
+ // RETIRE APRES MESURE. L'evenement « started » avait ete ajoute pour nommer un test qui ne
+ // rendrait pas la main. Il a surtout produit huit cents lignes qui ont chasse du `tail -60`
+ // du recapitulatif les messages des quatorze tests en echec du run 128 : on avait leurs noms
+ // et pas leurs causes. Le journal est une ressource partagee, et ce qu'on y ajoute se paie
+ // ailleurs. Les messages viennent desormais des rapports JUnit XML
+ // (tools/report_test_failures.py), qui ne contiennent que des resultats ; et le delai
+ // ci-dessous suffit a transformer un blocage en echec, ce qui produit ces memes rapports.
+ testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
  // Un blocage doit echouer, pas consommer les six heures du job par defaut. Le gate complet
  // tient en une quinzaine de minutes ; quarante laissent de la marge a un runner lent sans
  // laisser un interblocage tourner jusqu'au soir.

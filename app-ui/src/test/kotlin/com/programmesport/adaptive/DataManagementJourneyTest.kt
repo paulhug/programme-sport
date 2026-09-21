@@ -35,7 +35,11 @@ class DataManagementJourneyTest {
     private fun openDataManagement() {
         compose.onNodeWithTag("nav-more").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("more-Paramètres").performClick()
+        // `performScrollTo` avant de cliquer : la feuille « Plus » compte dix destinations et
+        // defile ; « Parametres » n'est pas forcement a l'ecran. Le noeud existe dans l'arbre
+        // semantique sans etre affiche, donc l'attente au-dessus passe et c'est le clic qui
+        // echoue. Les autres parcours de cette feuille defilent tous (voir NavigationRoutesTest).
+        compose.onNodeWithTag("more-Paramètres").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Ouvrir la gestion des données").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Effacer par catégorie").fetchSemanticsNodes().isNotEmpty() }
