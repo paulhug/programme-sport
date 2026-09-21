@@ -19,6 +19,14 @@ Cycle de vie des objectifs et programmes (modifier, pause, archiver, supprimer) 
 découvrable, et suppression nettoyant les références qu'elle laissait derrière elle.
 `Paramètres → Gestion des données` livré, déclaré bloquant par la recette.
 
+Le Centre de synchronisation, livré au cycle 0.37, ne menait nulle part : ses deux seules
+actions posaient sur `modal` une valeur qu'aucune branche ne traitait, donc refermaient
+l'écran sans rien ouvrir. Un `when` sans `else` n'échoue pas — il ne fait rien. Le même écran
+annonçait « Synchronisation terminée avec succès » sans que rien n'ait été lu, y compris quand
+une autorisation manquait, et l'oubliait à sa fermeture. Les deux sont corrigés, et chacun
+porte désormais son garde-fou : `tools/check_modal_routes.py` pour le premier, un compte rendu
+consigné dans le journal pour le second.
+
 ### Non vérifié, et c'est l'objet de la recette
 
 Tout ce qui demande l'appareil.

@@ -511,3 +511,53 @@ canonique, et le parseur déterministe comme l'appel d'outil du modèle y passen
 reconnue ne produit aucune intention : elle produit un avertissement affiché avant confirmation.
 Le modèle ne peut donc pas introduire une zone dans le journal en l'écrivant autrement — même
 règle que partout ailleurs dans ce projet : aucune donnée inconnue transformée en mesure connue.
+
+## 2026-09-21 — un routage par chaîne doit échouer ou être vérifié, jamais se taire
+
+**Constat.** `MainActivity` ouvre ses écrans superposés par une chaîne : `modal = "pain"` d'un
+côté, `when (modal) { "pain" -> … }` de l'autre. Ce `when` est une instruction, donc Kotlin
+n'exige aucune exhaustivité. Le Centre de synchronisation posait `modal = "health-connect"` et
+`modal = "file-import"` ; aucune des deux valeurs n'était traitée. Ses deux seules actions
+refermaient l'écran courant sans en ouvrir aucun, pendant tout le cycle 0.37, sans erreur de
+compilation, sans test rouge, sans message à l'écran.
+
+C'est la troisième occurrence de la même famille en trois cycles : « running-program » ouvrait
+autre chose que ce qu'il annonçait, « settings » était routé sans être déclaré, et maintenant
+deux valeurs routées vers rien. La constante n'est pas l'inattention : c'est qu'un identifiant
+textuel non traité est, en Kotlin, un silence parfaitement légal.
+
+**Décision.** Tout routage par chaîne de ce projet est soit exhaustif par construction, soit
+couvert par un contrôle statique qui compare les valeurs émises aux valeurs traitées.
+`tools/check_destinations.py` le fait pour les destinations, `tools/check_modal_routes.py` pour
+les écrans superposés. Chacun est validé sur le défaut réel qu'il aurait attrapé, reproduit tel
+quel dans ses tests — un contrôle écrit sur un cas imaginaire ne prouve pas qu'il attrape le cas
+réel.
+
+**Corollaire.** Un `when` de routage sans branche `else` est traité comme un défaut en soi, même
+quand toutes les valeurs connues sont couvertes : l'absence d'`else` transforme la prochaine
+valeur oubliée en silence plutôt qu'en message.
+
+## 2026-09-21 — un écran n'affirme que ce qui a été mesuré, et s'en souvient
+
+**Constat.** Le Centre de synchronisation affichait « Synchronisation terminée avec succès » dès
+la pression du bouton, quel que soit le résultat : autorisation manquante, Health Connect absent
+de l'appareil, lecture sans le moindre élément nouveau. La date venait d'une variable locale à
+l'écran, donc disparaissait à sa fermeture — rouvrir le centre affichait « Prêt à synchroniser »
+une minute après.
+
+Les deux défauts n'en font qu'un. Affirmer un succès non mesuré et oublier ce qui a été mesuré
+sont les deux faces du même choix : l'état affiché n'était pas dérivé de ce qui s'était produit.
+
+**Décision.** Ce qu'une tentative a produit est calculé par une fonction pure, à partir des seuls
+faits observés (`SyncRuns.outcomeOf`), et consigné dans le journal local (`kind = "sync_run"`),
+qui est déjà la mémoire durable de l'application. Une simple vérification ne peut
+structurellement pas produire « terminée » : elle regarde, elle n'importe rien. « Terminée » est
+réservé au chemin qui fait réellement entrer des éléments au journal, après relecture.
+
+**Ce que cela généralise.** La règle de provenance du projet — aucune donnée inconnue
+transformée en mesure connue — ne s'applique pas qu'aux mesures de santé. Une phrase d'interface
+qui affirme un résultat est une donnée comme une autre, et doit avoir une provenance.
+
+**Corollaire.** Un compte rendu de synchronisation est un état d'intégration, pas une donnée
+personnelle : il rejoint les `kind`s préservés par l'effacement par catégorie, sans quoi effacer
+ses parcours ferait réapparaître « jamais synchronisé » sur une source à jour.
