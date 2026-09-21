@@ -212,7 +212,7 @@ object AssistantOrchestrator {
                         val declared = required("zone")
                         val canonical = PainPhrases.zoneOf(declared)
                         if (canonical == null) {
-                            issues += "Zone « " + declared + " » non reconnue : rien n'est enregistre pour cette douleur."
+                            issues += "Zone « " + declared + " » non reconnue : rien n'est enregistré pour cette douleur."
                         } else {
                             intents += AssistantIntent.PainReport(canonical, value("side") ?: "unknown", intensity,
                                 observedDate()?.atStartOfDay(zone)?.toInstant()?.toEpochMilli())
