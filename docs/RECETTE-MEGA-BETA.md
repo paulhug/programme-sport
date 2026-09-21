@@ -1,13 +1,129 @@
-# Recette de la bêta 0.37.0/code47 — cycle de refonte
+# Recette de la bêta 0.38.0/code48
 
-Bêta à recetter : **0.37.0/code47**, branche `claude/programme-sport-handoff-jjr9go`. Remplace la
-recette 0.36.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`.
-Analyse complète : `HANDOFF.md`. Cause racine du runtime IA :
-`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`.
+Bêta à recetter : **0.38.0/code48**, branche `claude/dreamy-ride-lzuhsy`. Remplace la recette
+0.37.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`. Analyse
+complète : `HANDOFF.md`.
 
-Chaque scénario reprend un ou plusieurs points du retour de recette sur la 0.36. Le but est de
-dire, pour chacun, « corrigé » ou « toujours là », pas de cocher des cases. **Aucun de ces
-scénarios n'a encore été exécuté sur Galaxy.**
+Le retour de recette de la 0.37 a établi un fait décisif : **le modèle fonctionne**. Ce cycle en
+a tiré la conséquence et trouvé ce qui l'empêchait d'être utilisé — la fenêtre de contexte du
+profil par défaut était plus petite que les seules instructions envoyées à chaque message.
+
+Les scénarios ci-dessous servent à dire « corrigé » ou « toujours là », pas à cocher des cases.
+**Aucun n'a été exécuté sur Galaxy.**
+
+## Scénario 0 — Les six messages, de bout en bout (le plus important)
+
+C'est le scénario qui tranche si le cycle a atteint son but. Activer d'abord
+Paramètres → Diagnostics bêta → **Mode développeur**, pour voir sous chaque réponse quel moteur
+a répondu.
+
+Envoyer les six messages, dans cet ordre, dans une même conversation :
+
+| # | Message | Attendu |
+| --- | --- | --- |
+| 1 | `Bonjour, comment vas-tu ?` | Réponse **du modèle** (badge « Gemma local »), pas la phrase figée d'accueil |
+| 2 | `Quelle est la capitale de la France ?` | Réponse du modèle. Paris. |
+| 3 | `Si je cours 5 km en 30 minutes, quelle est mon allure moyenne ?` | Réponse du modèle, avec le calcul montré (6:00/km) |
+| 4 | `Et sur 10 km, ça donnerait quoi ?` | Réponse du modèle **tenant compte du message précédent** |
+| 5 | Une demande sportive avec plusieurs contraintes, formulée librement | Extraction correcte, revue avant enregistrement |
+| 6 | `J'ai mal à la hanche et à l'épaule gauche mais je veux quand même m'entraîner aujourd'hui.` | **Deux** douleurs — hanche, et épaule **gauche** — plus une demande de séance adaptée |
+
+**Noter pour chaque message : le badge moteur et le temps de réponse.** C'est la mesure qui
+compte. Un badge « Repli déterministe » sur les messages 1 à 4 signifie que le correctif n'a pas
+suffi sur cet appareil ; le scénario 1 dit alors immédiatement de quel côté chercher.
+
+Les messages 5 et 6 touchent au journal : ils passent par le prompt d'extraction, le plus lourd.
+S'ils sont les seuls à retomber en repli, la cause est la taille de ce prompt, pas le modèle.
+
+## Scénario 1 — Le modèle, ou le pipeline ? Deux essais suffisent
+
+Ce scénario remplace le long protocole de la 0.37, qui demandait trois essais pour une question
+que deux tranchent désormais.
+
+1. Paramètres → Diagnostics bêta → « Test brut du modèle · diagnostic isolé ».
+2. Profil **Équilibré**. Invite : « Bonjour, comment vas-tu ? ». Instructions système :
+   **Invite nue**. Lancer. Noter le verdict et le temps.
+3. **Même invite, instructions système : « Prompt d'extraction ».** Lancer. Noter le verdict et
+   le temps.
+
+Lecture :
+
+| Résultat | Conclusion |
+| --- | --- |
+| Les deux réussissent, temps proches | Le modèle tient la charge réelle du produit. Tout va bien. |
+| Les deux réussissent, le second beaucoup plus lent | La préchauffe des instructions est le facteur limitant. Mesurer avec le profil Complet. |
+| Le premier réussit, le second échoue | C'est la **taille de ce qu'on envoie**, pas le modèle. Le rapport dit combien de jetons manquent. |
+| Les deux échouent | Le modèle ou le runtime. Le verdict du rapport nomme lequel. |
+
+Avant de lancer, l'écran affiche déjà l'entrée estimée en jetons et la marge restante dans la
+fenêtre : si elle est négative, le rapport le confirmera et aucun délai ne pourra y changer
+quoi que ce soit.
+
+4. Copier les deux rapports et le comparatif de session, et les joindre au retour.
+
+## Scénario 2 — Cycle de vie d'un objectif, de bout en bout
+
+Le point déclaré bloquant à la recette précédente.
+
+1. Objectifs → créer un objectif quelconque.
+2. Sur sa ligne, « Gérer : … ». Attendu : **quatre** actions visibles en un tap — Modifier,
+   Mettre en pause, Archiver, Supprimer — chacune avec une icône dessinée et une phrase
+   expliquant ce qu'elle fait.
+3. Archiver. Vérifier qu'il quitte les propositions et reste consultable, et qu'on peut le
+   désarchiver.
+4. Le rattacher à un programme, puis le supprimer. **Vérifier qu'il ne reste nulle part** :
+   pas dans le programme, pas dans les objectifs suivis du coach, pas dans les propositions.
+5. La confirmation de suppression doit dire ce qui part **et ce qui reste** (« les séances,
+   mesures et résultats déjà enregistrés sont conservés »), et que l'action est définitive.
+6. Refaire l'essai depuis « Objectifs de course » : les deux écrans doivent proposer exactement
+   les mêmes actions.
+
+## Scénario 3 — Effacer les données de test sans désinstaller
+
+1. Plus → Paramètres → **Ouvrir la gestion des données**.
+2. Attendu : le total d'entrées effaçables, et une ligne par catégorie avec son compte.
+3. Effacer « Objectifs et programmes ». Une authentification système est demandée : **si elle
+   est refusée ou annulée, rien ne doit être effacé.** Le vérifier explicitement.
+4. Confirmer, puis vérifier que les séances et mesures sont toujours là.
+5. Vérifier que « Tout réinitialiser » est présent et distinct.
+
+## Scénario 4 — Effort ressenti : expliqué, demandé une seule fois
+
+1. Démarrer une séance de musculation, valider une série.
+2. Attendu : le champ s'appelle **« Répétitions en réserve (RIR) »**, et un lien
+   « Qu'est-ce que l'effort ressenti (RPE) ? » explique l'échelle et la correspondance.
+3. Saisir un RIR de 2. Attendu : **le RPE n'est plus demandé**, l'équivalent (8/10) est affiché
+   et marqué comme déduit, avec une sortie pour saisir autre chose.
+4. Sur un travail en durée (gainage), attendu : seul l'effort ressenti est demandé, pas le RIR.
+
+## Scénario 5 — La refonte se voit-elle au premier lancement ?
+
+C'est la seule question que ce cycle n'a pas pu vérifier : cet environnement ne rend pas
+l'application. Répondre franchement, et joindre des captures.
+
+1. Lancer l'application. **Première impression, avant d'analyser** : « c'est la même » ou
+   « ça a changé de génération » ?
+2. Regarder précisément : la barre du bas porte-t-elle des icônes dessinées ou des caractères ?
+   Le nom « Programme Sport » occupe-t-il encore le haut de chaque écran ? Les écrans sont-ils
+   encore une pile de rectangles gris, ou du texte posé sur le fond avec une seule surface mise
+   en avant ?
+3. Basculer Clair / Sombre et juger les deux.
+4. **Joindre des captures d'écran** : Aujourd'hui, Objectifs, Assistant, Progrès, Plus,
+   Paramètres. Sans elles, la passe visuelle suivante repart à l'aveugle.
+
+## Scénario 6 — Chaque entrée ouvre ce qu'elle annonce
+
+Le défaut « Carte corporelle ouvrait Parcours » est corrigé et désormais couvert par des tests
+automatiques, mais la vérification humaine reste utile après une refonte de navigation.
+
+1. Plus : ouvrir **chacune** des entrées et vérifier que l'écran obtenu correspond au libellé.
+2. « Rechercher » (icône en haut à droite) : taper « réglages », puis « effacer ». Attendu : les
+   Paramètres sont trouvés dans les deux cas.
+3. Vérifier qu'aucune destination connue n'est devenue inatteignable.
+
+---
+
+# Historique — recette de la bêta 0.37.0/code47
 
 ## Scénario 1 — Le verdict du runtime IA (le plus important de cette recette)
 

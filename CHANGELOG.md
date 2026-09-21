@@ -1,5 +1,112 @@
 # Changements
 
+## Cycle 0.38 — le pipeline de l'Assistant, le cycle de vie des données, et une refonte visible
+
+Retour de recette de la 0.37, avec un mandat d'autonomie produit explicite : auditer
+l'application, trouver les incohérences, les doublons et les parcours compliqués sans attendre
+qu'ils soient signalés, et prendre les décisions UX réversibles nécessaires.
+
+### P0 — le modèle fonctionne, le pipeline ne lui envoyait pas ce qu'il pouvait lire
+
+La recette a établi sur Galaxy que Gemma 4 E4B répond : chargé, réponse correcte, génération
+terminée, 8,7 à 12,8 s, jusqu'à 11 jetons/s. L'Assistant, lui, continuait de retomber sur le
+moteur déterministe. La différence n'était pas le modèle : c'était la taille de ce qu'on lui
+envoyait. Cinq défauts, cause racine vérifiée dans le code pour chacun.
+
+- **La fenêtre de contexte était plus petite que le prompt.** Le profil Équilibré déclarait
+  `maxNumTokens = 1536` ; les seules instructions système pesaient 6 745 caractères, soit plus
+  de deux mille jetons, avant la requête et avant de réserver les 768 jetons de sortie. Aucun
+  message ne pouvait tenir dans le contexte, quel que soit le délai accordé. C'est la cause
+  mécanique du repli systématique, et elle explique pourquoi trois cycles d'ajustement de
+  garde-fous n'ont rien changé. `AssistantPromptBudget` calcule désormais la place réellement
+  disponible ; un test porte sur les vraies valeurs du produit et échoue si un profil ne peut
+  plus contenir les vraies instructions.
+- **Le service accordait deux fois le budget du tour.** Un budget au chargement, un autre à la
+  génération, alors que le client abandonne à `turnTimeoutMs + 10 s`. L'utilisateur voyait
+  « délai dépassé », le thread natif continuait, et le tour suivant échouait sur `tryLock` avec
+  « le moteur traite déjà une demande » — la séquence rapportée à chaque recette depuis la 0.34.
+- **Le décodage n'admettait aucune enveloppe.** Une clôture Markdown ou une phrase d'introduction
+  coûtait le tour entier. `AssistantPlanEnvelope` retrouve l'objet JSON ; la tolérance porte sur
+  l'enveloppe, jamais sur le contenu — noms d'outils, clés d'arguments et types restent validés.
+- **Les voies rapides privaient l'utilisateur du modèle.** « Bonjour, comment vas-tu ? »
+  n'atteignait jamais Gemma. Salutation et suivi deviennent le filet de sécurité, employés quand
+  le modèle n'aboutit pas.
+- **Aucune voie conversationnelle.** Deux modes désormais : conversation (prompt court, texte
+  libre) pour ce qui n'écrit rien, extraction (prompt complet, JSON) pour ce qui touche au
+  journal. Une intention reconnue par le moteur l'emporte toujours sur la forme interrogative.
+
+L'architecture rendue est celle que la recette demande : le modèle comprend et parle, le moteur
+déterministe calcule et décide. L'analyse déterministe tourne à chaque tour et porte seule les
+écritures proposées — une phrase du modèle ne peut donc jamais devenir une écriture.
+
+### Le test brut envoie maintenant ce que l'Assistant envoie
+
+Le test de la 0.37 envoyait une invite nue et concluait « le modèle fonctionne » ; l'Assistant
+envoyait deux mille jetons dans une fenêtre de 1536. Les deux rapports se ressemblaient. Le test
+propose désormais les instructions réelles de la production, et le rapport porte la taille de
+l'entrée, la fenêtre du profil et la marge restante. Nouveau verdict placé avant tous les
+autres : `PROMPT_EXCEEDS_WINDOW`. Deux essais suffisent à trancher « le modèle ou le pipeline ».
+
+### Modifier, mettre en pause, archiver, supprimer
+
+Demandé depuis plusieurs cycles. Deux causes distinctes, toutes deux dans le code : les actions
+existaient mais étaient repliées derrière un lien « Autres actions », donc à chercher ; et
+archiver n'existait nulle part, alors que `GoalStatus.ARCHIVED` était dans le modèle depuis
+longtemps. Une feuille d'actions commune porte les quatre gestes, pour un objectif comme pour un
+programme, à un tap de la liste — et les deux écrans jumeaux qui listent les objectifs appellent
+le même composant, après qu'une correction eut été appliquée à l'un et oubliée sur l'autre.
+
+Supprimer nettoie les références dans la même transaction : l'identifiant quittait le
+`goalOrder` de son programme et les objectifs suivis du coach, et un programme supprimé laissait
+ses objectifs avec un `programId` orphelin — donc invisibles tout en existant encore.
+
+### Paramètres → Gestion des données
+
+Déclaré bloquant par la recette. Un écran dit ce qui est stocké, combien par catégorie, permet
+d'effacer une catégorie — les objectifs et programmes créés pour un essai, par exemple — et
+porte la remise à zéro complète. Chaque effacement passe par l'authentification système
+indépendante du modèle ; un test vérifie que confirmer la boîte de dialogue seule n'écrit rien.
+
+### Effort ressenti : l'expliquer, et cesser de le demander deux fois
+
+Le RIR était expliqué, le RPE ne l'était pas. Les libellés deviennent « Effort ressenti (RPE) »
+et « Répétitions en réserve (RIR) », avec l'échelle, la correspondance et la limite : le RIR n'a
+pas de sens en course ou en circuit. Quand le RIR est renseigné, le RPE n'est plus demandé —
+l'équivalent est affiché, marqué comme déduit, et n'est pas enregistré comme une déclaration.
+
+Au passage, la relation existait déjà, écrite une seule fois et sans nom : ailleurs, une série
+renseignée en RIR seul ne comptait pour rien dans la référence de travail ni dans la reprise
+progressive.
+
+### Refonte visuelle
+
+- `Panel` était une `Card` grise appelée près de cent cinquante fois : un écran était
+  littéralement un empilement de rectangles de la même valeur. Un groupe se pose maintenant sur
+  le fond de la page ; la surface reste disponible pour ce qui la mérite, et une page n'en
+  compte qu'une.
+- Les icônes étaient des caractères typographiques. `SportIcons` en dessine vingt-deux en
+  vecteurs Compose, sans dépendance ni binaire au dépôt.
+- La bande portant le nom de l'application disparaît du haut de chaque écran.
+- La palette : fond quasi noir en sombre, papier franc en clair, contraste du texte augmenté.
+
+### Ce que l'audit a trouvé de lui-même
+
+- **Le routage n'avait pas de branche `else`.** Un identifiant inconnu fermait toutes les
+  surfaces ouvertes et n'en ouvrait aucune, sans un mot — la forme silencieuse de « Carte
+  corporelle ouvre Parcours ». Et deux listes décrivaient les mêmes écrans sans que rien ne
+  vérifie qu'elles s'accordent. `AppDestinations` porte la liste unique ;
+  `tools/check_destinations.py` la confronte au routage réel. Passé sur l'arbre de la 0.36, ce
+  contrôle montre que « settings » y était routé mais pas déclaré : les Paramètres étaient
+  introuvables par le chercheur de fonctions, ce qui explique le reproche « Paramètres doit être
+  évident » formulé à deux recettes.
+- **`NavigationRoutesTest`** ouvre chaque destination et l'identifie par un texte que seul
+  l'écran attendu produit. Le seul test qui touchait la feuille « Plus » vérifiait que les
+  entrées existent, jamais ce qu'elles ouvrent.
+- **`tools/check_internal_exposure.py`** détecte une déclaration publique exposant un type
+  `internal`, défaut qui a coûté un tour de CI.
+- **Le résumé d'un run en échec** porte désormais les erreurs du compilateur et les tests en
+  échec, en dernière étape, donc lisibles sans dérouler le journal.
+
 ## Cycle 0.37 — refonte : diagnostic bas niveau de l'IA locale, système de design, taxonomie des programmes, noyau de synchronisation
 
 La recette Galaxy de la 0.36 demandait un cycle de refonte substantiel plutôt qu'une nouvelle

@@ -2,6 +2,68 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-09-21 — ce qu'on envoie au modèle se budgète, et le budget est testé
+
+L'Assistant a retombé sur le moteur déterministe pendant trois cycles pendant que le test brut
+déclarait le modèle fonctionnel. La cause était que la fenêtre de contexte du profil par défaut
+était plus petite que les seules instructions système. Rien ne l'interdisait, rien ne le
+mesurait, et les deux mesures qui se contredisaient ne portaient pas sur la même chose.
+
+Décision : la place disponible pour une requête se **calcule** à partir du profil actif et de la
+taille réelle des instructions (`AssistantPromptBudget`), jamais d'un plafond écrit à la main ;
+et un test porte sur les **vraies valeurs du produit**, pas sur des constantes recopiées, de
+sorte que rétrécir un profil ou allonger un prompt fait échouer la suite.
+
+Corollaire de méthode, à appliquer au-delà de ce cas : quand un symptôme résiste à plusieurs
+cycles de corrections justes, soupçonner que la mesure qui disculpe un composant ne porte pas
+sur la même chose que celle qui l'accuse.
+
+## 2026-09-21 — le modèle parle, le moteur écrit
+
+Le pipeline choisissait entre le modèle et le moteur déterministe : l'un ou l'autre répondait.
+La recette demande l'inverse — le modèle comprend et converse, le moteur calcule et décide, le
+modèle explique.
+
+Décision : l'analyse déterministe tourne à **chaque** tour et porte **seule** les écritures
+proposées. Ce que le modèle produit est du texte affiché, jamais un accusé d'exécution, y
+compris quand sa phrase est reprise comme réponse. Une conséquence pratique : se tromper de mode
+(conversation au lieu d'extraction) ne peut faire perdre aucune donnée, puisque le moteur a
+analysé le message de toute façon.
+
+## 2026-09-21 — une carte est une promesse
+
+`Panel` rendait une `Card` grise et était appelé près de cent cinquante fois ; trois recettes
+d'affilée ont décrit l'application comme « une succession de gros rectangles ». Une surface
+annonce « ceci mérite son propre plan » ; quand tout en est une, plus rien ne l'est.
+
+Décision : les groupes se posent sur le fond de la page, la surface est réservée à un élément
+par écran (`elevated`), et l'espace sépare — ni carte, ni filet, qui laisserait un trait
+orphelin en bas de chaque page et rétablirait l'empilement en creux.
+
+## 2026-09-21 — deux listes qui doivent coïncider sont une seule liste, ou un contrôle
+
+Les destinations étaient décrites deux fois : titres montrés à l'utilisateur d'un côté, branches
+de routage de l'autre. Rien ne vérifiait l'accord, et le routage n'avait pas de branche `else` :
+un identifiant inconnu ne produisait ni écran ni message. Trois occurrences de cette famille en
+trois cycles, dont « Carte corporelle ouvre Parcours » et des Paramètres introuvables par la
+recherche.
+
+Décision : une liste unique dans le module déterministe, une branche `else` qui rend l'échec
+visible, et un contrôle statique qui confronte la liste au routage réel. Un contrôle n'est
+retenu que s'il **signale un défaut réel de l'historique du dépôt** — celui-ci en signale deux
+sur l'arbre de la 0.36.
+
+## 2026-09-21 — une valeur déduite n'est pas une valeur déclarée
+
+Le formulaire de série demandait le RIR réel puis le RPE réel pour la même fin de série. La
+relation `RPE ≈ 10 − RIR` permet de n'en demander qu'un.
+
+Décision : l'équivalent est **affiché** et marqué comme déduit, et n'est **pas enregistré**. Le
+champ reste vide au journal et le moteur applique la relation à la lecture, en préférant
+toujours une valeur déclarée. Écrire une valeur déduite à la place d'une déclaration ferait
+d'une donnée inconnue une mesure connue.
+
+
 ## 2026-09-20 — cycle 0.37
 
 - **Un appel natif bloquant ne vit pas sur un dispatcher de coroutines.** `sendMessage` est un

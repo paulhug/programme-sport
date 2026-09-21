@@ -1,23 +1,64 @@
 # Limites, anomalies et essais ouverts
 
-Version **en préparation** : **0.37.0/code47** — cycle de refonte, non encore publié à la
-rédaction de cette ligne ; la provenance de la bêta est inscrite dans `HANDOFF.md` dès sa
-publication.
+Version **en préparation** : **0.38.0/code48** — non encore publiée à la rédaction de cette
+ligne ; la provenance de la bêta est inscrite dans `HANDOFF.md` dès sa publication.
 
-## Bêta 0.37.0 publiée — ce qui est vérifié et ce qui ne l'est pas
+## Ce que le cycle 0.38 a corrigé, et ce qu'il n'a pas pu vérifier
+
+### Corrigé, avec cause racine vérifiée dans le code
+
+L'Assistant ne pouvait pas utiliser le modèle local : la fenêtre de contexte du profil par
+défaut (1536 jetons) était plus petite que les seules instructions système de l'Assistant
+(plus de 2 000 jetons), avant la requête et avant de réserver la sortie. Aucun message ne
+pouvait tenir, quel que soit le délai accordé. Quatre autres défauts du même pipeline sont
+corrigés avec lui — budget de tour compté deux fois côté service, décodage JSON sans
+tolérance d'enveloppe, voies rapides court-circuitant le modèle, absence de mode
+conversationnel. Détail : `CHANGELOG.md`, cycle 0.38.
+
+Cycle de vie des objectifs et programmes (modifier, pause, archiver, supprimer) rendu
+découvrable, et suppression nettoyant les références qu'elle laissait derrière elle.
+`Paramètres → Gestion des données` livré, déclaré bloquant par la recette.
+
+### Non vérifié, et c'est l'objet de la recette
+
+Tout ce qui demande l'appareil.
+
+- **L'Assistant répond-il réellement avec Gemma ?** Les six messages imposés. Le badge moteur
+  doit afficher « Gemma local ». Le correctif est mécaniquement fondé — l'entrée ne tenait pas
+  dans la fenêtre, elle y tient maintenant — mais la latence réelle d'un tour d'extraction sur
+  cet appareil n'est pas connue : à onze jetons par seconde, la préchauffe des instructions
+  d'extraction reste le point à surveiller, et c'est ce que le test brut en mode « Prompt
+  d'extraction » mesure désormais.
+- **La refonte visuelle est-elle perceptible ?** Cet environnement ne rend ni ne photographie
+  l'application. Aucune décision visuelle n'a été jugée à l'œil ; toutes sont vérifiables dans
+  le code, aucune n'est vérifiée à l'écran.
+- Chauffe, mémoire réelle, Health Connect réel, Doze et arrêt forcé, Play Protect.
+
+`release_go` reste `false`.
+
+### Limites connues, non traitées dans ce cycle
+
+- **`SyncCore` n'a aucun consommateur.** Le noyau de synchronisation est complet et testé, et
+  reste inutilisé : le seul connecteur implémenté porte déjà un mécanisme équivalent dans son
+  propre vocabulaire, et tous ceux qui bénéficieraient du noyau demandent des identifiants que
+  seul l'utilisateur peut créer. Migrer Health Connect serait un risque de régression réel pour
+  aucun gain visible.
+- **Mesures et observations** : créables, ni modifiables ni supprimables unitairement. Identifié
+  au cycle 0.35. L'effacement par catégorie les couvre en bloc depuis la 0.38.
+- **Un seul modèle installable au catalogue.** `huggingface.co` et le dépôt Maven de Google sont
+  hors politique d'égress de l'environnement de développement : aucune empreinte n'y est
+  vérifiable, et publier une empreinte non vérifiée serait une provenance fabriquée.
+- **Transitions et animations** : aucune. Le mouvement n'a pas été abordé.
+
+## Bêta 0.37.0 — ce qui avait été vérifié
 
 Publiée le 21 septembre 2026 : [v0.37.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta),
-un seul APK `Programme-Sport-0.37.0-a-installer.apk` depuis le commit
-`424e191cbf45114b5a09f6ea5863e148dfd4b765`.
+un seul APK depuis le commit `424e191cbf45114b5a09f6ea5863e148dfd4b765`. Première bêta dont le
+gate a prouvablement porté sur son propre arbre — les précédentes validaient
+`cycle/mega-beta-90` (voir plus bas).
 
-**Vérifié par la CI** : gate vert (387 tests) et build signé vert sur ce même commit, signature,
-identité et contenu de l'APK contrôlés, empreintes publiées. C'est la première bêta dont le gate
-a prouvablement porté sur son propre arbre — les précédentes validaient `cycle/mega-beta-90`
-(voir plus bas).
-
-**Non vérifié, et c'est l'objet de la recette** : tout ce qui demande l'appareil. Le verdict du
-runtime IA sur Gemma, la chauffe, la mémoire réelle, le ressenti de la refonte UX, Health Connect
-réel, Doze et arrêt forcé, Play Protect. `release_go` reste `false`.
+Sa recette a produit le résultat qui a orienté tout le cycle 0.38 : le test brut réussit, donc
+le modèle fonctionne, donc la cause est en aval. Elle l'était.
 
 ## Retour de recette physique de la 0.36 — traité dans le cycle 0.37, à reconfirmer sur Galaxy
 

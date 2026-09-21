@@ -2,40 +2,82 @@
 
 ## PASSATION — à lire en premier
 
-**État au 21 septembre 2026.** Le cycle **0.37** — cycle de refonte demandé explicitement par le
-retour de recette Galaxy sur la 0.36 — est clos côté code : gate vert, build signé vert,
-prerelease publiée et vérifiée. Reste la recette physique sur Galaxy.
+**État au 21 septembre 2026.** Le cycle **0.38** répond au retour de recette de la 0.37 et au
+mandat d'autonomie produit qui l'accompagnait. Il est en cours de validation ; la provenance
+de la bêta sera inscrite ici dès sa publication, comme pour la 0.37.
 
 | | |
 | --- | --- |
-| Branche de travail | `claude/programme-sport-handoff-jjr9go` — **source de vérité** |
-| Version | 0.37.0 / code 47 |
+| Branche de travail | `claude/dreamy-ride-lzuhsy` — **source de vérité** |
+| Version | 0.38.0 / code 48 |
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
-| Bêta à installer | [v0.37.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta) · un seul APK : `Programme-Sport-0.37.0-a-installer.apk` |
-| Diagnostic du runtime IA | `docs/DIAGNOSTIC-RUNTIME-IA-0.37.md` |
-| Recette | `docs/RECETTE-MEGA-BETA.md` — **le scénario 1 tranche une question ouverte depuis la 0.33** |
+| Bêta précédente | [v0.37.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.37.0-beta) |
+| Diagnostic du runtime IA | `docs/DIAGNOSTIC-RUNTIME-IA-0.37.md` (0.37) puis la section « Cycle 0.38 » ci-dessous |
+| Recette | `docs/RECETTE-MEGA-BETA.md` |
 
-### Provenance vérifiée de la bêta 0.37.0
+### Ce que la 0.38 a tranché, et qui change la lecture de tout ce qui précède
 
-Première bêta de ce projet dont le gate a **prouvablement** porté sur son propre arbre : le
-résumé du run affiche la référence demandée et le commit obtenu, et les deux coïncident.
+La recette 0.37 a établi sur Galaxy que **Gemma fonctionne** : chargé, réponse correcte,
+génération terminée, 8,7 à 12,8 s, jusqu'à 11 jetons/s. Le test brut le disait, et il avait
+raison. L'Assistant, au même moment et sur le même appareil, retombait toujours sur le moteur
+déterministe.
 
-| | |
-| --- | --- |
-| Commit source | `424e191cbf45114b5a09f6ea5863e148dfd4b765` |
-| Gate `validate-cycle.yml` | [run 35556987709](https://github.com/paulhug/programme-sport/actions/runs/35556987709) — **vert**, 387 tests, `BUILD SUCCESSFUL in 12m 52s` |
-| Build signé `build-preview.yml` | [run 35558425668](https://github.com/paulhug/programme-sport/actions/runs/35558425668) — **vert**, toutes étapes, clé éphémère effacée |
-| Empreinte SHA-256 de l'APK | `6a7e2d86d6fbdc5efe4e63e39fa6226c58a6b3d83edcb96302fec1ec13c0eca4` (`SHA256SUMS.txt` porte le calcul du build lui-même) |
-| Certificat Preview vérifié | `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` |
-| applicationId | `com.programmesport.adaptive.preview` |
-| versionCode / versionName lus dans le manifeste signé | `47` / `0.37.0` |
+La cause n'était ni le modèle, ni un délai, ni un garde-fou : **la fenêtre de contexte était
+plus petite que le prompt**. Le profil Équilibré déclarait `maxNumTokens = 1536` ; les seules
+instructions système de l'Assistant pesaient 6 745 caractères, soit plus de deux mille jetons,
+avant la requête et avant de réserver les 768 jetons de sortie. Aucun message ne pouvait tenir.
 
-Les deux workflows ont été lancés avec l'empreinte complète en `source_ref`. **Une empreinte
-courte est refusée par `actions/checkout`** : l'échec tient en quinze secondes et n'apparaît pas
-comme tel dans la liste des runs.
+C'est ce qui explique rétrospectivement pourquoi **trois cycles d'ajustement de garde-fous,
+de délais et de priorités de processus n'ont rien changé** : ils corrigeaient des défauts
+réels — ils l'étaient tous — mais aucun n'était celui-là. Et pourquoi le test brut et
+l'Assistant rendaient des verdicts opposés : ils n'envoyaient pas la même chose, et rien dans
+les rapports ne le disait.
 
-`main` et `cycle/mega-beta-90` n'ont toujours pas reçu ce travail. GitHub reste la source de
-vérité.
+**Règle qui en découle, à appliquer avant toute autre hypothèse sur l'IA locale : vérifier
+d'abord que ce qu'on envoie tient dans la fenêtre qu'on accorde.** `AssistantPromptBudget` le
+calcule, `InferenceDiagnosis` rend le verdict `PROMPT_EXCEEDS_WINDOW` avant tous les autres, et
+`AssistantPromptBudgetTest` fait échouer la suite si un profil cesse de pouvoir contenir les
+vraies instructions du produit.
+
+Le test brut peut désormais envoyer les instructions réelles de la production. **Deux essais
+suffisent à trancher « le modèle ou le pipeline »** : même invite en « Invite nue », puis en
+« Prompt d'extraction ». Deux résultats différents désignent la taille de l'envoi ; deux
+résultats identiques désignent le modèle.
+
+### Point de reprise : ce que la recette 0.38 doit trancher
+
+**A. L'Assistant répond-il réellement avec le modèle ?** Les six messages imposés, dans l'ordre.
+Le badge moteur (mode développeur) doit afficher « Gemma local » et non « Repli déterministe »
+pour les quatre premiers. Si ce n'est pas le cas, le test brut en mode « Prompt de
+conversation » dit immédiatement de quel côté chercher.
+
+**B. La refonte visuelle est-elle perceptible au premier lancement ?** C'est la seule chose que
+ce cycle ne peut pas vérifier : cet environnement ne rend ni ne photographie l'application.
+Chaque décision a été choisie pour être vérifiable dans le code — une primitive, une échelle,
+un libellé — et **aucune n'a été jugée à l'œil**. Des captures d'écran après recette
+débloqueraient la passe suivante.
+
+**C. Le cycle de vie et l'effacement.** Créer un objectif fictif, le modifier, le mettre en
+pause, l'archiver, le supprimer ; vérifier qu'il ne reste nulle part. Puis
+Paramètres → Gestion des données → effacer la catégorie « Objectifs et programmes ».
+
+**D. Migrer `HealthSynchronizer` sur `SyncCore`.** Toujours non fait, et toujours délibérément.
+`SyncCore` est complet et testé mais **n'a aucun consommateur** : le seul connecteur implémenté
+porte déjà un mécanisme équivalent, bien testé, dans son propre vocabulaire, et le réécrire
+serait un risque de régression réel pour aucun gain visible. Les connecteurs qui en
+bénéficieraient demandent tous des identifiants que seul l'utilisateur peut créer. C'est
+l'audit honnête du point 9, pas un report de plus.
+
+**E. Mesures et observations : créables, toujours ni modifiables ni supprimables.** Identifié au
+cycle 0.35. L'effacement par catégorie les couvre désormais en bloc ; l'édition unitaire reste
+à faire.
+
+### Gouvernance
+
+L'autonomie de développement est pré-approuvée, et le retour de recette 0.38 l'étend
+explicitement au produit : auditer, trouver les incohérences sans qu'elles soient signalées, et
+prendre les décisions UX réversibles. Interrompre l'utilisateur uniquement pour les neuf cas
+listés plus bas.
 
 ### Ce qu'il faut savoir avant de toucher au code
 
@@ -49,7 +91,8 @@ LiteRT-LM depuis ici**).
 ./tools/local-jvm-harness/fetch.sh   # une fois
 ./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh
 python3 tools/check_compose_imports.py && python3 tools/check_sealed_when.py
-python3 tools/check_workflow_refs.py
+python3 tools/check_workflow_refs.py && python3 tools/check_destinations.py
+python3 tools/check_internal_exposure.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
@@ -69,6 +112,8 @@ de l'historique**, pas seulement sur des cas construits :
 | `tools/check_compose_imports.py` | `padding` (0.35), `rememberSaveable` (0.36), `Snapshot` importé du mauvais paquet (0.37) |
 | `tools/check_sealed_when.py` | `when` non exhaustif sur `AssistantIntent` dans `AssistantScreen.kt` (0.37) |
 | `tools/check_workflow_refs.py` | `default: cycle/mega-beta-90` sur `source_ref` (0.35 et 0.36, trouvé en 0.37) |
+| `tools/check_destinations.py` | « settings » routé sans être déclaré, donc introuvable par la recherche (0.36) ; absence de branche `else` |
+| `tools/check_internal_exposure.py` | `DataManagementScreen` public exposant un type `internal` (0.38) |
 
 Ce cycle en a tout de même payé deux tours de CI avant de les écrire. **Les lancer avant chaque
 commit touchant `app-ui`.**
@@ -141,6 +186,75 @@ L'autonomie de développement est pré-approuvée (voir « Gouvernance permanent
 Interrompre l'utilisateur uniquement pour les neuf cas listés.
 
 ---
+
+## Cycle 0.38 — pipeline de l'Assistant, cycle de vie des données, refonte visible
+
+Retour de recette de la 0.37 : « le test brut isolé de Gemma fonctionne réellement », « le
+problème prioritaire devient le pipeline », et un mandat d'autonomie produit explicite.
+
+### Le chaînon cassé, cinq défauts
+
+| Défaut | Correction |
+| --- | --- |
+| A — la fenêtre de contexte (1536 jetons) était plus petite que les seules instructions système (plus de 2 000 jetons) | `AssistantPromptBudget` ; profils redimensionnés 2560/3072/6144 ; un test porte sur les vraies valeurs |
+| B — le service accordait le budget du tour DEUX fois (chargement puis génération), le client une seule | échéance unique partagée entre les deux étapes |
+| C — `decodeFromString` sur la sortie brute : une clôture Markdown coûtait le tour | `AssistantPlanEnvelope` retrouve l'objet ; la validation du contenu est inchangée |
+| D — salutation et suivi court-circuitaient le modèle | ils deviennent le filet de sécurité, employés quand le modèle n'aboutit pas |
+| E — aucune voie conversationnelle : deux mille jetons d'outils pour répondre « Paris » | deux modes (`AssistantPromptMode`), routage pur et testé |
+
+**Ce qu'il faut retenir pour la suite.** Les défauts corrigés en 0.35, 0.36 et 0.37 étaient
+tous réels. Aucun n'était celui-là. Quand un symptôme résiste à trois cycles de corrections
+justes, l'hypothèse à tester n'est pas une quatrième correction du même genre : c'est que la
+mesure qui disculpe un composant ne porte pas sur la même chose que celle qui l'accuse. Ici, le
+test brut envoyait dix jetons et l'Assistant deux mille ; les deux rapports se ressemblaient.
+
+### Cycle de vie et gestion des données
+
+Une feuille d'actions commune (`EntityLifecycle`) porte modifier, mettre en pause, archiver et
+supprimer, pour un objectif comme pour un programme. Les deux écrans jumeaux qui listent les
+objectifs l'appellent tous les deux — après qu'une correction eut été appliquée à l'un et
+oubliée sur l'autre au cycle précédent.
+
+`Repository.deleteGoal` et `deleteGoalProgram` nettoient les références dans la même
+transaction. Le calcul est pur (`GoalLifecycle`) et testé sur chaque détenteur de référence :
+le `goalOrder` du programme, les objectifs suivis du coach, le `programId` des enfants.
+
+`Paramètres → Gestion des données` (`DataManagementScreen`, `DataInventory`) : ce qui est
+stocké, le compte par catégorie, l'effacement par catégorie et la remise à zéro. Les réglages
+ne sont dans aucune catégorie effaçable, et un `kind` ajouté puis oublié est détecté par un
+test plutôt qu'effacé en silence.
+
+### Refonte visuelle
+
+`Panel` était une `Card` grise appelée près de cent cinquante fois. Elle est plate par défaut ;
+`elevated` reste disponible pour ce qui mérite une surface, et une page n'en compte qu'une.
+`SportIcons` remplace les glyphes typographiques par vingt-deux vecteurs dessinés. La bande
+portant le nom de l'application disparaît. La palette descend au quasi-noir en sombre et au
+papier franc en clair.
+
+**Aucune de ces décisions n'a été jugée à l'œil** : cet environnement ne rend pas
+l'application. Chacune est vérifiable dans le code, et c'est la recette qui dira si l'effet est
+celui qui était demandé.
+
+### Ce que l'audit a trouvé de lui-même
+
+- Le routage des destinations n'avait pas de branche `else` : un identifiant inconnu fermait
+  tout et n'ouvrait rien, sans un mot. Et deux listes décrivaient les mêmes écrans sans que rien
+  ne vérifie qu'elles s'accordent — `AppDestinations` + `tools/check_destinations.py`.
+- Une déclaration publique exposant un type `internal` — `tools/check_internal_exposure.py`.
+- La relation RPE ≈ 10 − RIR existait, écrite une fois et sans nom : ailleurs, une série
+  renseignée en RIR seul ne comptait pour rien dans la référence de travail.
+- `NavigationRoutesTest` : le seul test qui touchait la feuille « Plus » vérifiait que les
+  entrées existent, jamais ce qu'elles ouvrent.
+
+### Ce qui n'a pas été fait, et pourquoi
+
+`SyncCore` reste sans consommateur. C'est l'audit honnête du point 9 : le seul connecteur
+implémenté (Health Connect) porte déjà un mécanisme équivalent et bien testé dans son propre
+vocabulaire, le réécrire serait un risque de régression pour aucun gain visible, et tous les
+connecteurs qui bénéficieraient du noyau demandent des identifiants que seul l'utilisateur peut
+créer. Le catalogue de modèles ne gagne toujours aucune seconde entrée installable, pour la
+raison écrite en clair dans `LocalModelCatalogue.profiles`.
 
 ## Cycle 0.37 — refonte
 
