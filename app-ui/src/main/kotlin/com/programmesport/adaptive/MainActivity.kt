@@ -1618,11 +1618,10 @@ fun ActualForm(
             Text("J’ai effectué exactement la cible")
         }
     if (step.block !in setOf(Block.WARMUP, Block.COOLDOWN)) {
-        Field("RIR réel, facultatif (0–10)", rir, { rir = it }, "Inconnu si vide")
-        Empty(
-            "Après cette série, combien de répétitions propres auriez-vous encore pu faire ? Saisir 3 signifie environ 3 de plus ; 0 signifie aucune. Laissez vide si vous ne savez pas. La cible n’est pas recopiée ici."
-        )
-        Field("RPE réel, facultatif (0–10)", effort, { effort = it }, "Inconnu si vide")
+        // Deux champs pour la même fin de série, l'un après l'autre : le RIR réel puis le
+        // RPE réel. Un seul est demandé maintenant, et le second est déduit quand il peut
+        // l'être — sans être enregistré comme déclaré. Voir SetEffortFields et EffortScale.
+        SetEffortFields(rir, { rir = it }, effort, { effort = it }, repsExpected = step.reps != null)
         Field(
             "Repos avant cette série en secondes · facultatif",
             realRest,

@@ -199,7 +199,8 @@ fun ActivityForm(
         Empty("Fuseau : ${ZoneId.systemDefault().id}")
         Field("Durée en minutes · facultatif", minutes, { minutes = it })
         Field("Distance en kilomètres · facultatif", km, { km = it })
-        Field("RPE de la séance (0–10) · facultatif", rpe, { rpe = it })
+        Field("${EffortScale.RPE_LABEL} pour la séance · facultatif (0–10)", rpe, { rpe = it })
+        EffortHelp("seance")
         if (sport == "ruck") Field("Charge portée en kg · facultatif", carried, { carried = it })
         Choose(
             "Contexte",

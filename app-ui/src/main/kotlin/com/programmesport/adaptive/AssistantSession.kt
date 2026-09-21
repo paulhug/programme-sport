@@ -39,10 +39,19 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
             // Audit (retour de recette 0.34) : desactiver l'IA locale est un choix de premier
             // ordre, pas un contournement. Aucune tentative de demarrage n'a lieu, le moteur
             // deterministe repond seul, et la raison exacte reste visible dans le diagnostic.
-            val reason = if (backend == null) AssistantFallbackReason.MODEL_NOT_INSTALLED
-                else AssistantFallbackReason.LOCAL_MODEL_DISABLED
+            // Le diagnostic nomme la voie qui a REPONDU, pas seulement l'absence de modele :
+            // une salutation rendue sans modele reste une reponse directe, pas un repli. Les
+            // confondre ferait lire « repli deterministe » sur un tour qui n'a rien tente.
+            val reason = when {
+                followUp != null -> AssistantFallbackReason.FOLLOW_UP_FAST_PATH
+                greeting != null -> AssistantFallbackReason.GREETING_FAST_PATH
+                backend == null -> AssistantFallbackReason.MODEL_NOT_INSTALLED
+                else -> AssistantFallbackReason.LOCAL_MODEL_DISABLED
+            }
+            val engine = if (followUp != null || greeting != null) AssistantEngine.GREETING
+                else AssistantEngine.DETERMINISTIC
             report = AssistantEngineReport(
-                AssistantEngine.DETERMINISTIC, backend?.modelId.orEmpty(), reason,
+                engine, backend?.modelId.orEmpty(), reason,
                 AssistantEngineDiagnosis.explanation(reason),
             )
             // Les voies rapides ne servent plus qu'ici : sans modele, une salutation ou un
@@ -103,7 +112,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
                         latencyMs = System.currentTimeMillis() - startedAt,
                     )
                     AssistantInterpretation(
-                        proposal = deterministic,
+                        proposal = spokenProposal(text, deterministic),
                         explanation = prose.take(4000),
                         model = model.modelId,
                     )
@@ -127,7 +136,7 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
                                 "Le modèle local n'a produit aucun texte exploitable.",
                             )
                         AssistantInterpretation(
-                            proposal = deterministic,
+                            proposal = spokenProposal(text, deterministic),
                             explanation = prose.take(4000),
                             model = model.modelId,
                         )
@@ -169,15 +178,33 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     // servent, c'est-a-dire quand le modele n'a pas abouti.
     val answer = AssistantReplyComposer.reply(interpretation)
     // Un accuse technique ne s'affiche que s'il y a quelque chose a acquitter. Une reponse
-    // conversationnelle ne propose rien, ne retrouve rien et ne calcule rien : lui coller
-    // « 0 modification proposee » etait le defaut D de la 0.33 par un autre chemin.
-    val receipt = AssistantReplyComposer.receipt(interpretation, evidence.size, analysis != null)
+    // directe n'en a pas : c'est une phrase, pas une proposition. Le critere est le moteur
+    // qui a repondu, et non plus « est-ce que l'une des deux voies rapides existait » — un
+    // tour rendu par le modele peut desormais porter une salutation resolue en parallele.
+    val receipt = if (report.engine == AssistantEngine.GREETING) "" else
+        AssistantReplyComposer.receipt(interpretation, evidence.size, analysis != null)
     val turn = AssistantTurn(UUID.randomUUID().toString(),conversation,now,text,answer,interpretation.model,
         evidence.map {it.id},receipt=receipt,engineReport=report)
     repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
     return AssistantReply(interpretation,evidence,analysis,receipt,knowledge,turn,
         withContext(Dispatchers.Default) {assistantInsights(state,pack,interpretation,analysis,now)})
 }
+
+/**
+ * La proposition a soumettre a la revue quand c'est le MODELE qui a repondu.
+ *
+ * « Aucune donnee structurée suffisamment fiable n'a ete reconnue » est la facon dont le
+ * moteur deterministe dit qu'il n'a rien trouve. C'est une information utile quand c'est LUI
+ * qui repond ; ce n'en est pas une derriere « Quelle est la capitale de la France ? ». La
+ * laisser passer ferait apparaitre une revue de confirmation sur un message de conversation,
+ * puisque `requiresConfirmation` se declenche sur la moindre remarque.
+ *
+ * Les intentions reellement reconnues, elles, sont conservees : elles restent la seule voie
+ * d'ecriture, et une phrase du modele ne peut jamais en tenir lieu.
+ */
+private fun spokenProposal(text: String, deterministic: AssistantProposal): AssistantProposal =
+    if (deterministic.intents.isEmpty()) AssistantProposal(text, emptyList(), emptyList())
+    else deterministic
 
 /**
  * Ce que l'Assistant repond quand le modele n'a pas abouti : la voie rapide si elle

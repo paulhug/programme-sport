@@ -582,7 +582,7 @@ fun BenchmarkScoreForm(
                     keyboardType = KeyboardType.Number,
                 )
             Field(
-                "Effort ressenti RPE · 0 à 10 · facultatif",
+                "${EffortScale.RPE_LABEL} · 0 à 10 · facultatif",
                 rpe,
                 {
                     rpe = it

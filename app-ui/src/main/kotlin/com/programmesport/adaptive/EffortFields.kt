@@ -4,6 +4,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Modifier
+import com.programmesport.EffortScale
 import com.programmesport.TempoInput
 
 @Composable
@@ -77,4 +80,65 @@ fun TempoFields(exercise: String, value: String, change: (String) -> Unit) {
             "X à la place de la durée de l’effort signifie une intention rapide, avec maîtrise technique. Ne l’ajoutez pas si cette consigne n’est pas adaptée au mouvement."
         )
     }
+}
+
+/**
+ * Aide contextuelle de l'effort ressenti, repliée par défaut.
+ *
+ * Point 7 de la recette : « L'application explique déjà le RIR. Le RPE doit être expliqué de
+ * la même manière. » Trois lettres nues dans une dizaine d'écrans n'expliquent rien, et rien
+ * ne disait où chaque échelle s'applique. Le texte vit dans [EffortScale], donc au même
+ * endroit que la relation entre les deux : un écran ne peut plus l'expliquer autrement qu'un
+ * autre.
+ */
+@Composable
+fun EffortHelp(anchor: String = "effort") {
+    var open by rememberSaveable(anchor) { mutableStateOf(false) }
+    TextButton({ open = !open }, Modifier.testTag("effort-help-$anchor")) {
+        Text(if (open) "Masquer l'explication de l'effort ressenti" else "Qu'est-ce que l'effort ressenti (RPE) ?")
+    }
+    if (open) {
+        EffortScale.rpeExplanation.forEach { Empty(it) }
+        EffortScale.correspondence.forEach { (rpe, meaning) ->
+            Text("RPE ${rpe.toInt()} — $meaning", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/**
+ * Champ d'effort ressenti d'une série de musculation, saisi une seule fois.
+ *
+ * L'écran demandait le RIR réel **puis** le RPE réel, l'un après l'autre, alors qu'ils
+ * décrivent la même fin de série. Quand le RIR est renseigné, le RPE n'est plus demandé : sa
+ * valeur équivalente est affichée, explicitement marquée comme déduite.
+ *
+ * Elle n'est pas enregistrée pour autant : le champ `rpe` du résultat reste vide, et le
+ * moteur applique la même relation à la lecture ([EffortScale.effort]). Écrire une valeur
+ * déduite à la place d'une valeur déclarée ferait d'une donnée inconnue une mesure connue,
+ * ce que la règle de provenance du projet interdit.
+ */
+@Composable
+fun SetEffortFields(
+    rir: String,
+    onRir: (String) -> Unit,
+    rpe: String,
+    onRpe: (String) -> Unit,
+    repsExpected: Boolean,
+) {
+    if (repsExpected) {
+        Field("${EffortScale.RIR_LABEL} · facultatif (0–10)", rir, onRir, "Inconnu si vide")
+        Empty(
+            "Après cette série, combien de répétitions propres auriez-vous encore pu faire ? " +
+                "Saisir 3 signifie environ 3 de plus ; 0 signifie aucune. Laissez vide si vous " +
+                "ne savez pas. La cible n'est pas recopiée ici."
+        )
+    }
+    val declaredRir = rir.trim().toIntOrNull()?.takeIf { it in 0..EffortScale.MAXIMUM_MEANINGFUL_RIR }
+    if (repsExpected && declaredRir != null && rpe.isBlank()) {
+        Empty(EffortScale.derivedLabel(declaredRir))
+        Secondary("Saisir un effort ressenti différent") { onRpe(EffortScale.rpeFromRir(declaredRir).toInt().toString()) }
+    } else {
+        Field("${EffortScale.RPE_LABEL} · facultatif (0–10)", rpe, onRpe, "Inconnu si vide")
+    }
+    EffortHelp(if (repsExpected) "serie" else "duree")
 }

@@ -7,7 +7,11 @@ object WorkReference {
     fun issues(
         e: ExerciseExposure,
         target: Step? = e.target,
-        effortReference: Double? = e.sets.mapNotNull { it.rpe }.maxOrNull(),
+        // Une serie renseignee en RIR seul portait un effort inconnu ici, donc ne comptait
+        // pour rien dans la reference — alors que « RIR 1 » dit exactement la meme chose que
+        // « RPE 9 ». Depuis que l'interface cesse de demander les deux, l'ignorer reviendrait
+        // a perdre l'information.
+        effortReference: Double? = e.sets.mapNotNull { EffortScale.effort(it.rpe, it.rir) }.maxOrNull(),
     ): List<String> {
         val p = e.target ?: return listOf("Prescription de référence absente ou ambiguë.")
         val t = target ?: return listOf("Prescription de référence absente.")
@@ -52,7 +56,8 @@ object WorkReference {
             if (e.sets.any { it.rir?.let { rir -> rir < margin } == true })
                 issues += "Marge insuffisante : au moins $margin répétitions en réserve attendues."
         } else if (
-            effortReference == null || e.sets.any { it.rpe == null || it.rpe!! > effortReference }
+            effortReference == null ||
+                e.sets.any { EffortScale.effort(it.rpe, it.rir).let { effort -> effort == null || effort > effortReference } }
         )
             issues += "Effort réel inconnu ou supérieur à celui de la référence."
         return issues.distinct()
