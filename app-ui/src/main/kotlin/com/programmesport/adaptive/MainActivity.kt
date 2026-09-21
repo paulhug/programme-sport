@@ -540,6 +540,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             "progress" -> tab = 1
             "profile" -> tab = 4
             "settings" -> settingsOpen = true
+            // Sans cette branche, un identifiant inconnu — une destination renommée d'un côté
+            // et pas de l'autre — fermait toutes les surfaces ouvertes et n'en ouvrait aucune,
+            // sans un mot. C'est la forme silencieuse du défaut « Carte corporelle ouvre
+            // Parcours » signalé à la recette. `tools/check_destinations.py` empêche la
+            // divergence ; ceci la rend visible si elle survient quand même.
+            else -> vm.message.value = "Destination inconnue : « $feature »."
         }
     }
     val openAssistantWithPrompt: (String) -> Unit = { prompt ->

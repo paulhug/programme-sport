@@ -66,24 +66,53 @@ jobs:
         with:
           gradle-version: '9.6.0'
       - name: Tests, assemblage et Lint
-        run: >-
-          gradle
-          :content:test
-          :engine-core:test
-          :connectors:test
-          :app-ui:testDebugUnitTest
-          :app-ui:assembleDebug
-          :app-ui:lintDebug
-          toolingInventory
-          --dependency-verification=strict
-          --no-daemon
-          --no-build-cache
+        run: |
+          mkdir -p build/reports/validation
+          set -o pipefail
+          gradle \
+            :content:test \
+            :engine-core:test \
+            :connectors:test \
+            :app-ui:testDebugUnitTest \
+            :app-ui:assembleDebug \
+            :app-ui:lintDebug \
+            toolingInventory \
+            --dependency-verification=strict \
+            --no-daemon \
+            --no-build-cache 2>&1 | tee build/reports/validation/gradle.log
+      - name: Ce qui a échoué, en clair
+        # Un échec de compilation ou de test etait jusqu'ici invisible sans derouler des
+        # centaines de lignes de journal, dont la quasi-totalite sont des avertissements de
+        # depreciation. Le resume du run porte desormais les lignes qui comptent : erreurs du
+        # compilateur Kotlin et tests en echec, avec leur cause. Relire un echec ne doit pas
+        # couter plus cher que de le corriger.
+        if: ${{ failure() }}
+        run: |
+          {
+            echo "### Échecs"
+            echo ""
+            if grep -q '^e: ' build/reports/validation/gradle.log 2>/dev/null; then
+              echo "#### Erreurs de compilation"
+              echo '```'
+              grep '^e: ' build/reports/validation/gradle.log | head -40
+              echo '```'
+            fi
+            if grep -q ' FAILED$' build/reports/validation/gradle.log 2>/dev/null; then
+              echo "#### Tests en échec"
+              echo '```'
+              grep -A 2 ' FAILED$' build/reports/validation/gradle.log | head -120
+              echo '```'
+            fi
+            grep -E '^(FAILURE|\* What went wrong|Execution failed|> )' build/reports/validation/gradle.log 2>/dev/null | head -20
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Audit du dépôt et tests d’outillage
         if: ${{ !cancelled() }}
         run: |
           python3 tools/check_compose_imports.py
           python3 tools/check_sealed_when.py
           python3 tools/check_workflow_refs.py
+          python3 tools/check_destinations.py
+          python3 tools/check_internal_exposure.py
           python3 tools/check_repository.py --history
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 tools/audit_dependencies.py --output build/reports/dependency-advisories

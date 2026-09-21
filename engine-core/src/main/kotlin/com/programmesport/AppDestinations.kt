@@ -1,0 +1,83 @@
+package com.programmesport
+
+/**
+ * Les destinations de l'application, déclarées une fois.
+ *
+ * ## Le défaut trouvé à l'audit du cycle 0.38
+ *
+ * Il y avait deux listes : celle du chercheur de fonctions (`FeatureNavigation.features`,
+ * avec les titres montrés à l'utilisateur) et le `when (feature)` de `MainActivity`, qui
+ * décide ce qui s'ouvre. Rien ne vérifiait qu'elles parlent des mêmes identifiants, et le
+ * `when` n'avait **pas de branche `else`** : un identifiant absent ne produisait ni erreur ni
+ * message, seulement un écran qui ne change pas. Toutes les surfaces ouvertes se fermaient,
+ * l'utilisateur restait où il était, et rien n'indiquait que quoi que ce soit avait échoué.
+ *
+ * C'est la même famille que « Carte corporelle ouvre Parcours », signalée à la recette : une
+ * entrée dont le libellé ne correspond pas à ce qu'elle fait. La 0.37 avait d'ailleurs déjà
+ * renommé un identifiant (`running-program`) pour cette raison, sans rien mettre en place
+ * pour empêcher la prochaine dérive.
+ *
+ * La liste vit donc ici, dans le module déterministe, avec un test qui la fige et un contrôle
+ * statique (`tools/check_destinations.py`) qui compare ces identifiants aux branches réelles
+ * du routage. Deux listes qui doivent coïncider sans que rien ne le vérifie finissent
+ * toujours par diverger.
+ */
+object AppDestinations {
+
+    /**
+     * @param id identifiant de routage, celui que `MainActivity.selectFeature` reçoit
+     * @param keywords mots supplémentaires par lesquels on peut chercher cette destination
+     */
+    data class Destination(
+        val id: String,
+        val title: String,
+        val description: String,
+        val keywords: String = "",
+    )
+
+    val all: List<Destination> = listOf(
+        Destination("coach", "Coach multisport",
+            "Trajectoire actuelle · objectifs, priorités, analyses et projections"),
+        Destination("assistant", "Assistant sportif",
+            "Déclarer plusieurs informations, confirmer puis adapter les données existantes"),
+        Destination("tests", "Course et tests",
+            "Luc Léger, Cooper, 5, 10, 15, 21, 30 et 42 km · objectifs, préparation et résultats"),
+        Destination("body", "Carte corporelle",
+            "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions"),
+        Destination("sync", "Centre de synchronisation",
+            "Synchroniser maintenant · Health Connect, fichiers GPX/FIT et traçabilité"),
+        Destination("goal-projects", "Programmes d’objectifs",
+            "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
+        Destination("programs", "Programmes",
+            "Plan adaptatif, plan lié à un objectif, séance libre"),
+        Destination("running-program", "Programme de course adaptatif",
+            "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
+        Destination("equipment", "Matériel et charges",
+            "Minimum et maximum, haltères, machines et barre", keywords = "poids min max"),
+        Destination("roadmap", "Feuille de route adaptative",
+            "Phases, jalons prévisionnels, qualités limitantes et risques"),
+        Destination("builder", "Composer une séance",
+            "Musculation et renforcement · exercices, séries et charges"),
+        Destination("routes", "Carte et parcours",
+            "Boucles, terrains à proximité, fractionné et navettes"),
+        Destination("progress", "Suivre ma progression",
+            "Journal, graphiques, course et marche chargée"),
+        Destination("profile", "Profil et données",
+            "Santé, Health Connect, sauvegardes et verrouillage"),
+        Destination("settings", "Paramètres",
+            "Apparence, Assistant, intégrations, données et diagnostics",
+            keywords = "reglages preferences gestion des donnees effacer reinitialiser"),
+    )
+
+    val ids: Set<String> = all.map { it.id }.toSet()
+
+    fun byId(id: String): Destination? = all.firstOrNull { it.id == id }
+
+    /** Texte comparé lors d'une recherche : titre, description et mots-clés. */
+    fun haystack(destination: Destination): String =
+        destination.title + " " + destination.description + " " + destination.keywords
+
+    init {
+        require(ids.size == all.size) { "Deux destinations portent le même identifiant." }
+    }
+}

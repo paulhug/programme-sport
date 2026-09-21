@@ -9,25 +9,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 
-private data class Feature(val id: String, val title: String, val description: String)
-private val features = listOf(
-    Feature("coach", "Coach multisport", "Trajectoire actuelle · objectifs, priorités, analyses et projections"),
-    Feature("assistant", "Assistant sportif", "Déclarer plusieurs informations, confirmer puis adapter les données existantes"),
-    Feature("tests", "Course et tests", "Luc Léger, Cooper, 5, 10, 15, 21, 30 et 42 km · objectifs, préparation et résultats"),
-    Feature("body", "Carte corporelle", "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions"),
-    Feature("sync", "Centre de synchronisation", "Synchroniser maintenant · Health Connect, fichiers GPX/FIT et traçabilité"),
-    Feature("goal-projects", "Programmes d’objectifs", "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
-    // Identifiant aligné sur ce que cette tuile ouvre réellement. « programs » désigne
-    // désormais le carrefour Programmes (TrainingPrograms) ; ce raccourci-ci mène au programme
-    // de course adaptatif, qui est l'une de ses entrées.
-    Feature("running-program", "Programme de course adaptatif", "Séances suivantes · endurance, spécifique, appuis, mollets, tronc et mobilité"),
-    Feature("equipment", "Matériel et charges", "Minimum et maximum, haltères, machines et barre"),
-    Feature("roadmap", "Feuille de route adaptative", "Phases, jalons prévisionnels, qualités limitantes et risques"),
-    Feature("builder", "Composer une séance", "Musculation et renforcement · exercices, séries et charges"),
-    Feature("routes", "Carte et parcours", "Boucles, terrains à proximité, fractionné et navettes"),
-    Feature("progress", "Suivre ma progression", "Journal, graphiques, course et marche chargée"),
-    Feature("profile", "Profil et données", "Santé, Health Connect, sauvegardes et verrouillage"),
-)
+/**
+ * Les destinations viennent de [AppDestinations], dans le moteur déterministe.
+ *
+ * Il y avait ici une seconde liste, avec ses propres identifiants, que rien ne comparait au
+ * routage de `MainActivity`. Le cycle 0.37 avait déjà dû en renommer un (`running-program`)
+ * après qu'il eut ouvert autre chose que ce qu'il annonçait. Une seule liste, plus un contrôle
+ * statique qui la confronte aux branches réelles du routage : la dérive redevient impossible
+ * plutôt que rattrapée après coup.
+ */
+private val features = AppDestinations.all
 
 @Composable
 fun FeatureTile(title: String, detail: String, modifier: Modifier = Modifier, action: () -> Unit) {
@@ -62,7 +53,9 @@ fun FeatureFinder(dismiss: () -> Unit, select: (String) -> Unit) {
     FormDialog("Trouver une fonction", dismiss) {
         Field("Que cherchez-vous ?", query, { query = it }, "Ex. : poids, Cooper, corps, sauvegarde")
         val text = searchText(query)
-        val matches = features.filter { searchText(it.title + " " + it.description + if (it.id == "equipment") " poids min max" else "").contains(text) }
+        // Le texte comparé vient d'AppDestinations, mots-clés compris : « réglages » ou
+        // « effacer » doivent trouver les Paramètres, pas seulement le mot exact.
+        val matches = features.filter { searchText(AppDestinations.haystack(it)).contains(text) }
         if (matches.isEmpty()) Empty("Aucun accès correspondant. Essayez course, corps, poids ou sauvegarde.")
         matches.forEach { f -> FeatureTile(f.title, f.description) { select(f.id) } }
     }

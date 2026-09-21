@@ -36,7 +36,7 @@ import com.programmesport.DataInventory
  * effaçable, et un `kind` oublié est détecté par un test plutôt qu'effacé en silence.
  */
 @Composable
-fun DataManagementScreen(
+internal fun DataManagementScreen(
     vm: AppModel,
     state: Snapshot,
     protectedAction: ProtectedActionAuthentication,
