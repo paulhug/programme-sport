@@ -21,23 +21,6 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CoachCycleJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
-    /**
-     * Le cycle de vie d'un objectif vit dans la feuille commune depuis le cycle 0.38 : « Gérer »
-     * l'ouvre, chaque action y porte son propre testTag, et la feuille se referme sur l'action.
-     * Piloter par le tag plutôt que par le libellé évite de recasser ces parcours à chaque
-     * reformulation. Voir EntityLifecycle.
-     */
-    private fun manageGoal(name: String, actionTag: String) {
-        click("Gérer : $name")
-        compose.awaitOrDump("la feuille d'actions ouverte sur « $name », avec $actionTag") {
-            compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag(actionTag).performScrollTo().performClick()
-        compose.awaitOrDump("la feuille refermée après $actionTag") {
-            compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty()
-        }
-    }
-
     private fun vm()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun settled(check:()->Boolean) {compose.waitUntil(15000) {compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm().busy.value && check()}}
     private fun snackGone() {compose.waitUntil(10000) {compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm().message.value==null}}
@@ -73,7 +56,7 @@ class CoachCycleJourneyTest {
         val goal=vm().state.value.goals.first {it.exerciseTarget?.exercise=="pullup"}
         assertEquals(15.0,goal.target!!,0.0)
         field("Rechercher un objectif","tractions")
-        manageGoal(goal.name, "goal-action-pause")
+        compose.manageGoal(vm(), goal.name, "goal-action-pause")
         settled {vm().state.value.goals.first {it.id==goal.id}.status==GoalStatus.PAUSED}
         choose("Filtrer les objectifs",goalLabel(GoalStatus.PAUSED))
         compose.onNodeWithText("1 objectif(s) correspondant(s)").performScrollTo().assertExists()

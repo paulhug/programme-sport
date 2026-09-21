@@ -21,23 +21,6 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GoalLifecycleJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
-    /**
-     * Le cycle de vie d'un objectif vit dans la feuille commune depuis le cycle 0.38 : « Gérer »
-     * l'ouvre, chaque action y porte son propre testTag, et la feuille se referme sur l'action.
-     * Piloter par le tag plutôt que par le libellé évite de recasser ces parcours à chaque
-     * reformulation. Voir EntityLifecycle.
-     */
-    private fun manageGoal(name: String, actionTag: String) {
-        click("Gérer : $name")
-        compose.awaitOrDump("la feuille d'actions ouverte sur « $name », avec $actionTag") {
-            compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag(actionTag).performScrollTo().performClick()
-        compose.awaitOrDump("la feuille refermée après $actionTag") {
-            compose.onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty()
-        }
-    }
-
     private fun click(s:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
         compose.onAllNodesWithText(s).onLast().performScrollTo().performClick()
@@ -81,9 +64,9 @@ class GoalLifecycleJourneyTest {
         val custom=vm.state.value.goals.single{it.name=="Course personnelle"}
         assertEquals(7500.0,RunningGoals.customDistance(custom)!!,0.0)
         assertEquals(2400.0,custom.target!!,0.0)
-        manageGoal("Course personnelle", "goal-action-pause")
+        compose.manageGoal(vm, "Course personnelle", "goal-action-pause")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.PAUSED} }
-        manageGoal("Course personnelle", "goal-action-resume")
+        compose.manageGoal(vm, "Course personnelle", "goal-action-resume")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.ACTIVE} }
         runBlocking {
             val a=Activity("retained-run","run",System.currentTimeMillis(),"Europe/Paris",duration=1800,distanceM=4000.0,sources=emptyList())
