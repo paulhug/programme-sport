@@ -80,31 +80,6 @@ jobs:
             --dependency-verification=strict \
             --no-daemon \
             --no-build-cache 2>&1 | tee build/reports/validation/gradle.log
-      - name: Ce qui a échoué, en clair
-        # Un échec de compilation ou de test etait jusqu'ici invisible sans derouler des
-        # centaines de lignes de journal, dont la quasi-totalite sont des avertissements de
-        # depreciation. Le resume du run porte desormais les lignes qui comptent : erreurs du
-        # compilateur Kotlin et tests en echec, avec leur cause. Relire un echec ne doit pas
-        # couter plus cher que de le corriger.
-        if: ${{ failure() }}
-        run: |
-          {
-            echo "### Échecs"
-            echo ""
-            if grep -q '^e: ' build/reports/validation/gradle.log 2>/dev/null; then
-              echo "#### Erreurs de compilation"
-              echo '```'
-              grep '^e: ' build/reports/validation/gradle.log | head -40
-              echo '```'
-            fi
-            if grep -q ' FAILED$' build/reports/validation/gradle.log 2>/dev/null; then
-              echo "#### Tests en échec"
-              echo '```'
-              grep -A 2 ' FAILED$' build/reports/validation/gradle.log | head -120
-              echo '```'
-            fi
-            grep -E '^(FAILURE|\* What went wrong|Execution failed|> )' build/reports/validation/gradle.log 2>/dev/null | head -20
-          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Audit du dépôt et tests d’outillage
         if: ${{ !cancelled() }}
         run: |
@@ -118,6 +93,33 @@ jobs:
           python3 tools/audit_dependencies.py --output build/reports/dependency-advisories
           python3 tools/audit_dependencies.py --tooling-inventory build/reports/tooling-coordinates.tsv --output build/reports/tooling-advisories
 
+      - name: Ce qui a échoué, en clair
+        # Placee en DERNIERE etape, deliberement. Un echec de compilation ou de test etait
+        # jusqu'ici invisible sans derouler des centaines de lignes de journal, dont la quasi
+        # totalite sont des avertissements de depreciation ; et l'artefact qui porte les
+        # rapports n'est pas telechargeable depuis l'environnement de developpement. En
+        # dernier, ce recapitulatif est toujours dans les cinquante dernieres lignes du
+        # journal, donc lisible sans le derouler. Relire un echec ne doit pas couter plus cher
+        # que de le corriger.
+        if: ${{ failure() }}
+        run: |
+          log=build/reports/validation/gradle.log
+          {
+            echo "===== RECAPITULATIF DE L'ECHEC ====="
+            if [ ! -f "$log" ]; then
+              echo "Aucune sortie Gradle : l'echec precede la compilation."
+            else
+              echo "--- Erreurs du compilateur Kotlin ---"
+              grep -E '^(e: |.*Kotlin compiler error|.*EXPOSED_|.*Location: )' "$log" | head -40 \
+                || echo "(aucune)"
+              echo "--- Tests en echec ---"
+              grep -E '(FAILED$|tests completed)' "$log" | head -40 || echo "(aucun)"
+              echo "--- Causes rapportees par Gradle ---"
+              grep -E '^(FAILURE|\* What went wrong|Execution failed|   > |> )' "$log" | head -20 \
+                || echo "(aucune)"
+            fi
+            echo "===== FIN DU RECAPITULATIF ====="
+          } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
