@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -51,6 +52,7 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var customOpen by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
+    var expandedGoalActions by rememberSaveable { mutableStateOf<String?>(null) }
     val protocol = protocols.first { it.id == selected }
     Page("Objectifs de course", "Un objectif choisi, des repères réellement enregistrés") {
         Secondary("Retour", back)
@@ -77,11 +79,28 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
                 }
                 goal.deadline?.let { Empty("Échéance choisie : ${GoalDates.display(it)}") }
                 RunningGoalFacts(goal, vm.pack, state.tests)
-                Secondary("Modifier : ${goal.name}") { editing = goal.id }
-                Secondary(if (goal.status == GoalStatus.ACTIVE) "Mettre en pause : ${goal.name}" else "Réactiver : ${goal.name}") {
-                    vm.save("goal", goal.id, Codec.json.encodeToString(goal.copy(status = if (goal.status == GoalStatus.ACTIVE) GoalStatus.PAUSED else GoalStatus.ACTIVE, modified = System.currentTimeMillis())))
+                // Même geste que « Tous mes objectifs » (CoachScreen) : les actions
+                // secondaires se replient derrière un tap. Le cycle 0.36 l'avait appliqué là-bas
+                // seulement, alors que c'est ici la même liste d'objectifs, avec les mêmes
+                // actions et les mêmes libellés — deux écrans jumeaux se comportaient donc
+                // différemment. Rien n'est supprimé, seulement replié.
+                TextButton(
+                    { expandedGoalActions = if (expandedGoalActions == goal.id) null else goal.id },
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(
+                        if (expandedGoalActions == goal.id) "Masquer les actions : ${goal.name}"
+                        else "Autres actions : ${goal.name}",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
                 }
-                Secondary("Supprimer : ${goal.name}") { deleting = goal.id }
+                if (expandedGoalActions == goal.id) {
+                    Secondary("Modifier : ${goal.name}") { editing = goal.id }
+                    Secondary(if (goal.status == GoalStatus.ACTIVE) "Mettre en pause : ${goal.name}" else "Réactiver : ${goal.name}") {
+                        vm.save("goal", goal.id, Codec.json.encodeToString(goal.copy(status = if (goal.status == GoalStatus.ACTIVE) GoalStatus.PAUSED else GoalStatus.ACTIVE, modified = System.currentTimeMillis())))
+                    }
+                    Secondary("Supprimer : ${goal.name}") { deleting = goal.id }
+                }
                 HorizontalDivider()
             }
 

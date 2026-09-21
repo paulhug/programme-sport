@@ -19,7 +19,12 @@ class AssistantReviewJourneyTest {
         val proposal=AssistantProposal("Douleur genou",listOf(AssistantIntent.PainReport("genou","droite",null)),emptyList())
         var confirmed:AssistantProposal?=null
         compose.setContent {MaterialTheme {AssistantReviewDialog(proposal,emptyList(),{}) {confirmed=it}}}
-        compose.onNodeWithText("intensité inconnue",substring=true).assertExists()
+        // La revue ne résume plus l'intention en une phrase : elle énumère champ par champ ce
+        // qui a été extrait (ExtractedFacts), et dit explicitement ce qui manque au lieu de
+        // laisser un blanc. Ce test vérifie donc la même propriété — une intensité absente
+        // reste visible avant confirmation — dans les termes que l'écran emploie réellement.
+        compose.onNodeWithText("Intensité").assertExists()
+        compose.onNodeWithText("non précisée").assertExists()
         assertNull(confirmed)
         compose.onNodeWithText("Signal d’alerte pour cette douleur",substring=true).performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {it()}

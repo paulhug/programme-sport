@@ -3,9 +3,13 @@ on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Branche ou commit à valider
+        # Aucune valeur par defaut, deliberement. Une valeur par defaut pointant sur une
+        # branche a fait valider, pendant les cycles 0.35 et 0.36, un arbre qui n'etait pas
+        # celui teste : les runs verts portaient sur cycle/mega-beta-90 (0.32.0), pas sur le
+        # commit du cycle. Sans defaut, un dispatch qui omet la reference echoue au lieu de
+        # valider silencieusement autre chose.
+        description: Branche, tag ou commit a valider (obligatoire, aucune valeur par defaut)
         required: true
-        default: cycle/mega-beta-90
   push:
     branches:
       - 'lot/**'
@@ -38,6 +42,21 @@ jobs:
           mkdir -p build/reports/validation
           git rev-parse HEAD > build/reports/validation/source-sha.txt
           git diff --exit-code
+          # Rendu lisible dans le log et le résumé du run, pas seulement déposé dans un
+          # artifact : c'est parce que cette information n'était visible nulle part qu'une
+          # série de gates verts a pu porter sur un autre arbre que celui du cycle.
+          version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app-ui/build.gradle.kts | head -1)"
+          code="$(sed -n 's/.*versionCode *= *\([0-9][0-9]*\).*/\1/p' app-ui/build.gradle.kts | head -1)"
+          {
+            echo "### Sources réellement validées"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Référence demandée | \`${{ github.event.inputs.source_ref || github.sha }}\` |"
+            echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
+            echo "| Sujet | $(git log -1 --pretty=%s) |"
+            echo "| Version du module app-ui | $version / code $code |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -64,6 +83,7 @@ jobs:
         run: |
           python3 tools/check_compose_imports.py
           python3 tools/check_sealed_when.py
+          python3 tools/check_workflow_refs.py
           python3 tools/check_repository.py --history
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 tools/audit_dependencies.py --output build/reports/dependency-advisories

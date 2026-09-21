@@ -227,8 +227,15 @@ private fun MoreDestinationGroup(label: String, items: List<MoreDestination>) {
 @Composable
 private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onFeature: (String) -> Unit) {
     ModalBottomSheet(onDismissRequest = dismiss) {
+        // Dix lignes, trois intitulés de groupe et un titre : sur un téléphone, la feuille
+        // n'ouvre pas toujours assez haut pour les montrer toutes. Sans défilement propre, les
+        // dernières destinations — « Synchronisation » en particulier — sont hors d'atteinte
+        // plutôt que simplement plus bas. Le contenu défile donc, comme n'importe quelle page.
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp),
+            Modifier.fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.pageMargin)
+                .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.rowGap),
         ) {
             Text("Tout le reste", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 6.dp))

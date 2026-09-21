@@ -105,7 +105,12 @@ class AssistantSessionTest {
             assertEquals(AssistantFallbackReason.TIMEOUT, reply.turn.engineReport.reason)
             assertEquals(1, reply.interpretation.proposal.intents.size)
             val pain = reply.interpretation.proposal.intents.filterIsInstance<AssistantIntent.PainReport>().first()
-            assertEquals("épaule", pain.zone)
+            // Identifiant canonique de zone (BodyLocation), pas le mot tel que tapé : c'est la
+            // clé sur laquelle la carte corporelle, les zones adjacentes et les libellés sont
+            // indexés. Le parseur rendait « épaule », qui ne correspondait à aucune de ces
+            // tables — la douleur était enregistrée mais ne retrouvait jamais sa zone.
+            assertEquals("epaule", pain.zone)
+            assertTrue("La zone doit être une zone connue", BodyLocation.zones.containsKey(pain.zone))
             assertEquals("gauche", pain.side)
         } finally { db.close() }
     }

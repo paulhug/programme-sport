@@ -4,9 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Branche, tag ou commit à construire
+        # Meme raison que dans validate-cycle.yml : pas de valeur par defaut, pour qu'un
+        # dispatch sans reference echoue au lieu de construire un autre arbre.
+        description: Branche, tag ou commit a construire (obligatoire, aucune valeur par defaut)
         required: true
-        default: cycle/mega-beta-90
       publish_release:
         description: >-
           Publier automatiquement ce build comme prerelease GitHub (recette
@@ -54,6 +55,7 @@ jobs:
         run: |
           python3 tools/check_compose_imports.py
           python3 tools/check_sealed_when.py
+          python3 tools/check_workflow_refs.py
 
       - name: Lint et assemblage signé
         shell: bash

@@ -1,5 +1,13 @@
 # Instabilité du gate CI `validate-cycle.yml` — 19-20 septembre 2026
 
+> **SECONDE CAUSE, TROUVÉE LE 21 SEPTEMBRE 2026 — et elle explique la partie restée obscure.**
+> Les workflows déclenchés à la main portaient une valeur par défaut sur `source_ref`
+> (`cycle/mega-beta-90`, restée en 0.32.0). Un dispatch qui omettait la référence validait donc
+> cette branche, sans la moindre erreur et sans que l'interface le montre. Les gates verts des
+> cycles 0.35 et 0.36 portaient sur cet arbre-là, pas sur le code du cycle : la « divergence
+> Debug/Preview » n'a jamais existé, et la bêta 0.36 n'a jamais été validée.
+> Détail, preuves et correctif : section « Cycle 0.37 » en bas de ce document.
+
 > **CAUSE PRINCIPALE TROUVÉE ET CORRIGÉE le 20 septembre 2026 — pas encore close.** Trois appels
 > `performClick()` **sans `performScrollTo()`** préalable sur une tuile d'accès rapide de
 > l'écran Aujourd'hui (`FeatureDiscoveryJourneyTest` ×2, `DetailedBodyJourneyTest` ×1).
@@ -233,14 +241,67 @@ nouveau motif à investiguer : une seule tentative de re-run, conformément à l
 (« flake n'est pas une cause racine, un re-run confirme, il ne remplace pas un diagnostic »),
 aucune modification de code en réponse.
 
-## Cycle 0.37 — la divergence Debug/Preview reste inexpliquée, mais son coût est ramené au banc local
+## Cycle 0.37 — la « divergence Debug/Preview » n'a jamais existé : le gate validait un autre arbre
 
-Ce cycle n'apporte **aucune explication nouvelle** à la divergence Debug/Preview des cycles 0.35
-et 0.36. La règle reste entière : ne jamais publier une prerelease sur la seule foi d'un gate
-`validate-cycle.yml` vert.
+**Cause établie, vérifiée deux fois dans les logs bruts.** Les deux workflows déclenchés à la
+main portaient une valeur par défaut sur leur entrée `source_ref` :
 
-Un point de fait mérite toutefois d'être consigné, parce qu'il contredit une lecture tentante du
-phénomène. Le cycle 0.37 a produit trois erreurs de compilation dans `app-ui` :
+```yaml
+source_ref:
+  description: Branche ou commit à valider
+  required: true
+  default: cycle/mega-beta-90      # ← la cause
+```
+
+`required: true` n'empêche rien lorsqu'une valeur par défaut existe : un dispatch qui n'envoie
+pas l'entrée ne produit aucune erreur, il valide `cycle/mega-beta-90`. Or cette branche n'a pas
+bougé depuis le 19 septembre et porte encore **`versionName = "0.32.0"`, `versionCode = 42`**.
+
+Ce que montrent les logs de checkout, mot pour mot :
+
+| Run | Présenté comme | `ref:` réellement extrait |
+| --- | --- | --- |
+| [35518710698](https://github.com/paulhug/programme-sport/actions/runs/35518710698) (gate vert 0.35, commit `993c2d1`) | validation du cycle 0.35 | `cycle/mega-beta-90` |
+| [35527083579](https://github.com/paulhug/programme-sport/actions/runs/35527083579) (gate vert 0.36, commit `ad93875`) | validation de la bêta 0.36 | `cycle/mega-beta-90` |
+
+Le `head_sha` que l'API associe à ces runs est celui de la branche d'où part le dispatch, pas
+celui de l'arbre extrait : c'est ce qui rendait l'illusion parfaite depuis l'interface.
+
+Tout ce qui paraissait inexplicable s'explique d'un coup :
+
+- **La « divergence Debug/Preview » des cycles 0.35 et 0.36 n'en était pas une.** Le gate ne
+  compilait pas un `SettingsScreen.kt` plus permissif : il compilait un `SettingsScreen.kt`
+  antérieur, qui ne contenait pas l'import manquant. Le build signé, lui, était toujours lancé
+  avec une référence explicite, donc sur le vrai code. Deux compilateurs n'ont jamais divergé —
+  ils n'ont jamais vu le même fichier.
+- **Les 34 tests « qui passaient encore ce matin ».** Ils n'avaient jamais été exécutés sur ce
+  code. Le commit `80516a8` (cycle 0.36) a replié les actions par objectif derrière « Autres
+  actions » dans `CoachScreen` et a mis à jour quatre parcours Robolectric — dont deux,
+  `GoalLifecycleJourneyTest` et `RunningGoalsJourneyTest`, passent en réalité par
+  `RunningGoalsScreen`, qui n'a jamais reçu ce repli. Ces deux tests étaient rouges dès ce
+  commit. Le gate qui les a suivis validait la 0.32.0.
+- **La bêta 0.36 n'a jamais été validée.** Aucun gate n'a porté sur son arbre.
+
+### Correctif
+
+1. La valeur par défaut est retirée des deux workflows. Un dispatch sans référence échoue
+   désormais franchement au lieu de valider autre chose.
+2. `validate-cycle.yml` écrit maintenant dans le log **et** dans le résumé du run la référence
+   demandée, le commit réellement extrait, son sujet et la version du module `app-ui`. Cette
+   information n'existait que dans un artifact, donc personne ne la lisait.
+3. `tools/check_workflow_refs.py` (six tests) interdit qu'une entrée de référence reprenne une
+   valeur par défaut. Validé contre le défaut réel : rendue la version d'avant le correctif, il
+   signale `validate-cycle.yml:8 → default: cycle/mega-beta-90`.
+
+### Ce que cela ne change pas
+
+La règle « ne jamais publier une prerelease sur la seule foi d'un gate vert » reste entière : sa
+justification change, elle ne disparaît pas. Un gate et un build signé restent deux exécutions
+distinctes, et c'est le build signé qui produit l'APK livré.
+
+### Ce que le cycle 0.37 avait consigné avant de connaître la cause
+
+Le cycle a produit trois erreurs de compilation dans `app-ui` :
 
 | Erreur | Où elle a été vue |
 | --- | --- |
@@ -248,10 +309,10 @@ phénomène. Le cycle 0.37 a produit trois erreurs de compilation dans `app-ui` 
 | `Missing return statement` (`NativeInferenceEngine.kt`) | même run |
 | `Unresolved reference 'Snapshot'` (`ProgramsHubScreen.kt`) | gate Debug, run [35541704280](https://github.com/paulhug/programme-sport/actions/runs/35541704280) |
 
-**Les trois ont été rejetées par le gate Debug, normalement.** La compilation Debug n'est donc pas
-globalement plus permissive que la compilation Preview : il serait faux d'en conclure que le gate
-« ne compile pas vraiment » `app-ui`. Ce qui s'est produit en 0.35 et 0.36 reste une anomalie
-spécifique à ces deux commits, pas une propriété générale du gate.
+**Les trois ont été rejetées par le gate Debug, normalement** — parce que ces runs-là, eux,
+étaient lancés avec une référence explicite. Cette observation était le premier indice sérieux
+que le gate compile bel et bien `app-ui` et que l'anomalie était ailleurs que dans le
+compilateur ; elle a été consignée avant que la cause ne soit trouvée, et elle tenait.
 
 La vraie leçon de ce cycle est ailleurs, et elle était visible depuis le début : `app-ui` n'étant
 pas compilé localement, **toute** erreur triviale de cette couche attend la CI — divergence ou
