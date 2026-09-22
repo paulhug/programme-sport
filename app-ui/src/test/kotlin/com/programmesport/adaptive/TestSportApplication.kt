@@ -1,9 +1,14 @@
 package com.programmesport.adaptive
 
 import androidx.room.Room
+import com.programmesport.HealthAccess
+import com.programmesport.HealthAvailability
+import com.programmesport.HealthCategory
 import com.programmesport.HealthGateway
+import com.programmesport.HealthReadResult
+import com.programmesport.HealthWindow
 import com.programmesport.LocalDatabase
-import org.junit.rules.ExternalResource
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * JVM UI tests use Room without Android-native SQLCipher. Production encryption is tested on
@@ -13,46 +18,67 @@ open class TestSportApplication : SportApplication() {
     override fun createDatabase(): LocalDatabase =
         Room.inMemoryDatabaseBuilder(this, LocalDatabase::class.java).build()
 
-    /**
-     * La source de santé posée par [InstalledHealthGateway], ou la vraie source Android.
-     *
-     * Le premier jet passait par une sous-classe d'application nommée dans `@Config`. Elle
-     * n'a jamais été installée : les onze parcours du Centre de synchronisation tournaient
-     * sur le fournisseur réel, qui répond « indisponible » sous Robolectric quel que soit
-     * l'état scripté — trois tours de CI à lire des échecs qui décrivaient autre chose que
-     * leur cause. Une seule application de test, dont le point d'entrée est une variable,
-     * supprime la question.
-     */
-    override fun createHealthGateway(): HealthGateway = installedHealthGateway ?: super.createHealthGateway()
-
-    companion object {
-        @Volatile var installedHealthGateway: HealthGateway? = null
-    }
+    /** Toujours [TestHealthGateway] : un relais unique, dont seule la réponse se change. */
+    override fun createHealthGateway(): HealthGateway = TestHealthGateway
 }
 
 /**
- * Pose une source de santé scriptée **avant** le lancement de l'activité, et la retire après.
+ * La source de santé de toute application de test. **Un relais, pas un remplacement.**
  *
- * L'ordre est la raison d'être de cette règle. Robolectric construit l'application avant que
- * les règles JUnit ne tournent, mais [SportApplication.createHealthGateway] n'est résolu
- * qu'au premier usage — c'est-à-dire au lancement de l'activité, donc dans la règle Compose.
- * Une règle placée **en amont** de celle-ci arrive donc à temps, et un `@Before` non :
+ * ## Pourquoi un relais, et pas une source qu'on installe
  *
- * ```
- * @get:Rule val rules: RuleChain =
- *     RuleChain.outerRule(InstalledHealthGateway(ScriptedHealthGateway)).around(compose)
- * ```
+ * Deux tentatives ont échoué avant celle-ci, et pour la même raison de fond : elles
+ * remplaçaient l'**objet**, donc leur correction dépendait de l'instant où
+ * [SportApplication.createHealthGateway] était résolu — un `by lazy` dont le premier lecteur
+ * est le lancement de l'activité, c'est-à-dire un moment que le test ne choisit pas.
  *
- * Le retrait en fin de test n'est pas une politesse : le bac à sable Robolectric est partagé
- * entre les classes d'une même exécution, et un réglage laissé derrière soi a coûté six tours
- * de CI au cycle 0.38.
+ *  · Une sous-classe d'application nommée dans `@Config` : jamais installée. Les onze
+ *    parcours du Centre de synchronisation ont tourné sur la source réelle, qui répond
+ *    « indisponible » sous Robolectric quel que soit l'état joué.
+ *  · Une variable posée par une règle placée avant la règle Compose : installée, mais pas vue
+ *    partout. Le contrôleur automatique lisait bien la source scriptée — la sonde sans verrou
+ *    répondait `AVAILABLE` — pendant que l'importeur de l'écran en lisait une autre.
+ *
+ * Ici l'objet ne change jamais : [TestSportApplication] le rend toujours, quelle que soit
+ * l'heure à laquelle on le lui demande, et c'est **la réponse** qui est une variable, lue au
+ * moment de l'appel. Il n'y a donc plus d'instant à attraper, plus de seconde instance
+ * possible, et [calls] compte ce que l'application a réellement demandé à sa source — pas ce
+ * qu'un objet de test a reçu de son côté.
+ *
+ * Par défaut : source absente, exactement ce que répondait la source réelle sous Robolectric.
+ * Le reste de la suite ne change donc pas de comportement — elle cesse seulement de dépendre
+ * d'un vernis Health Connect pour l'obtenir.
  */
-class InstalledHealthGateway(private val gateway: HealthGateway) : ExternalResource() {
-    override fun before() {
-        TestSportApplication.installedHealthGateway = gateway
+object TestHealthGateway : HealthGateway {
+    private val absent: suspend () -> HealthAccess = { HealthAccess(HealthAvailability.UNAVAILABLE) }
+
+    /**
+     * Ce que la source répond. Nommé autrement que [access] : une propriété et une fonction de
+     * même nom compilent, et rendent illisible lequel des deux est lu.
+     */
+    @Volatile var respond: suspend () -> HealthAccess = absent
+
+    /**
+     * Combien de fois l'application a réellement interrogé sa source. C'est ce compteur qui
+     * distingue « la source a répondu » de « personne n'a regardé » — sans lui, un verrou de
+     * lecture déjà pris et une source absente produisent le même symptôme.
+     */
+    val calls = AtomicInteger(0)
+
+    fun reset() {
+        respond = absent
+        calls.set(0)
     }
 
-    override fun after() {
-        TestSportApplication.installedHealthGateway = null
+    override suspend fun access(): HealthAccess {
+        // Incrémenté AVANT l'appel : un scénario qui lève une exception a tout de même été
+        // consulté, et le test doit pouvoir le constater.
+        calls.incrementAndGet()
+        return respond.invoke()
     }
+
+    override suspend fun read(categories: Set<HealthCategory>, window: HealthWindow) =
+        HealthReadResult(emptyList())
+
+    override suspend fun disconnect() = Unit
 }

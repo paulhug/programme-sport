@@ -91,13 +91,13 @@ photographie l'application, et n'atteint ni `huggingface.co`, ni `dl.google.com`
   `app-ui` neuf.
 - **Aucun contrôle statique ne remplace le compilateur.** Les neuf contrôles ferment des
   familles précises de défauts, pas la résolution de symboles.
-- **Un point d'injection de test se vérifie, il ne se suppose pas.** Remplacer une dépendance
-  de l'application par une sous-classe nommée dans `@Config(application = …)` n'a pas
-  fonctionné : la sous-classe n'a jamais été installée, et les onze parcours concernés ont
-  tourné sur la dépendance réelle en affichant le symptôme de son état par défaut. Le
-  remplacement passe désormais par une variable de `TestSportApplication`, posée par une règle
-  placée en amont de la règle Compose (`InstalledHealthGateway`), et la classe commence par un
-  parcours sans interface qui constate le câblage.
+- **Un point d'injection de test se vérifie, il ne se suppose pas.** Deux tentatives de
+  remplacer la source de santé de l'application ont échoué avant la bonne : une sous-classe
+  nommée dans `@Config(application = …)`, jamais installée ; puis une variable posée par une
+  règle, installée mais lue par un seul des deux consommateurs. Les deux dépendaient de
+  l'instant où un `by lazy` était résolu. La source de toute application de test est désormais
+  un **relais permanent** (`TestHealthGateway`) dont seule la réponse se règle, et la classe
+  commence par un parcours sans interface qui constate le câblage.
 - **L'état partagé entre classes de test produit de faux symptômes.** Les tests tournent par
   lots de quarante classes dans une même JVM ; un réglage écrit par un test survit aux
   suivants du même lot. Un test qui modifie un réglage partagé le remet comme il l'a trouvé —

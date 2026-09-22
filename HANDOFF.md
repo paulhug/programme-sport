@@ -146,28 +146,35 @@ objectifs actifs, douleurs ouvertes.
    de déclarer un run bloqué : `date -u`, l'heure de départ du job, et la durée habituelle.**
    Trois commandes, et elles valent mieux qu'une impression.
 
-8. **Un point d'injection qui ne s'installe pas rend le même symptôme qu'une source absente.**
-   `SyncCrashRegressionTest` remplaçait la source Health Connect par une sous-classe
-   d'application nommée dans `@Config(application = …)`. Elle n'a **jamais** été installée :
-   le compteur d'appels de la source scriptée est resté à zéro, donc les onze parcours ont
-   tourné sur `AndroidHealthGateway`, qui répond « indisponible » sous Robolectric quel que
-   soit l'état joué. Onze échecs, une seule cause, et aucun message ne la nommait — ils
-   décrivaient tous le symptôme de l'état par défaut.
+8. **Remplacer une dépendance par un objet, c'est dépendre de l'instant où cet objet est
+   demandé — et cet instant ne s'attrape pas.** `SportApplication.createHealthGateway` est
+   résolu par un `by lazy` dont le premier lecteur est le lancement de l'activité. Deux
+   tentatives de remplacement ont échoué là-dessus, pour la même raison de fond.
 
-   Deux règles en sortent.
+   · Une sous-classe d'application nommée dans `@Config(application = …)` : **jamais
+     installée**. Le compteur d'appels est resté à zéro, donc les onze parcours du Centre de
+     synchronisation ont tourné sur `AndroidHealthGateway`, qui répond « indisponible » sous
+     Robolectric quel que soit l'état joué. Onze échecs, une seule cause, et aucun message ne
+     la nommait : ils décrivaient tous le symptôme de l'état par défaut.
+   · Une variable posée par une règle placée en amont de la règle Compose : **installée, mais
+     pas vue partout**. Le contrôleur automatique lisait bien la source scriptée — la sonde
+     sans verrou répondait `AVAILABLE` — pendant que l'importeur de l'écran en lisait une
+     autre, et rendait `UNAVAILABLE` sur le même appel.
 
-   · **Ne pas empiler les sous-classes d'application de test.** `TestSportApplication` est
-     celle dont le fonctionnement est établi par le reste de la suite ; le remplacement passe
-     désormais par une variable qu'elle lit, posée par `InstalledHealthGateway`. Une seule
-     classe, un seul mécanisme.
-   · **L'ordre d'installation est le sujet.** Robolectric construit l'application avant les
-     règles JUnit, mais `createHealthGateway` n'est résolu qu'au lancement de l'activité :
-     une règle placée **en amont** de la règle Compose (`RuleChain.outerRule(…).around(compose)`)
-     arrive à temps, un `@Before` arrive trop tard.
-   · **Un parcours qui dépend d'un câblage le vérifie d'abord, et dans un ordre qui disculpe.**
-     Le test de câblage constate la classe de l'application, puis une sonde sans verrou, puis
-     l'absence de lecture concurrente, puis le compteur d'appels. Chaque constat élimine une
-     explication du suivant.
+   La troisième tentative ne remplace plus l'objet. `TestHealthGateway` **est** la source de
+   toute application de test, à toute heure ; c'est sa **réponse** qui est une variable, lue au
+   moment de l'appel. Il n'y a donc plus d'instant à attraper, plus de seconde instance
+   possible, et le compteur mesure ce que l'application a réellement demandé à sa source.
+
+   La règle générale : **un point d'injection dont la correction dépend d'un instant est un
+   point d'injection fragile.** Préférer un relais permanent dont on change le comportement à
+   un objet qu'on installe au bon moment.
+
+   Et le corollaire de méthode : **un parcours qui dépend d'un câblage le vérifie d'abord, dans
+   un ordre qui disculpe.** Le test de câblage constate la classe de l'application, puis une
+   sonde sans verrou, puis l'absence de lecture concurrente, puis le compteur d'appels de
+   l'importeur lui-même. C'est le troisième constat qui a nommé le défaut de la deuxième
+   tentative ; sans lui, le symptôme était identique à celui de la première.
 9. **Un outil de diagnostic se teste comme le reste.** Le vidage d'écran de `JourneySupport`
    retirait **un** « | » du dessin d'arbre de `printToString`, qui en met un par niveau de
    profondeur : seuls les nœuds de premier niveau survivaient au filtre. Les échecs des runs

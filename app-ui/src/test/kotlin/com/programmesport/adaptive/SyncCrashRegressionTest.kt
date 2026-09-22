@@ -13,9 +13,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.programmesport.HealthAccess
 import com.programmesport.HealthAvailability
 import com.programmesport.HealthCategory
-import com.programmesport.HealthGateway
-import com.programmesport.HealthReadResult
-import com.programmesport.HealthWindow
 import com.programmesport.SyncRunOutcome
 import com.programmesport.SyncRuns
 import kotlinx.coroutines.runBlocking
@@ -27,7 +24,6 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -56,7 +52,7 @@ import org.robolectric.annotation.GraphicsMode
  *  3. Le fournisseur de santé n'était pas remplaçable : toute la suite tournait sur un
  *     fournisseur absent, donc sur un seul des chemins possibles.
  *
- * Les trois sont fermées ici : le fournisseur est scripté ([ScriptedHealthGateway]), chaque
+ * Les trois sont fermées ici : le fournisseur est scripté ([TestHealthGateway]), chaque
  * état d'une source est joué, et l'assertion porte sur ce qui manquait — **l'application est
  * toujours là, et elle dit ce qui s'est réellement passé**.
  */
@@ -64,19 +60,16 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 class SyncCrashRegressionTest {
-    private val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     /**
-     * La source scriptée est posée **avant** la règle Compose, donc avant que l'activité ne
-     * construise le modèle de vue. Voir [InstalledHealthGateway] : c'est le seul moment où
-     * elle arrive à temps, et s'en remettre à une sous-classe d'application nommée dans
-     * `@Config` n'a pas fonctionné — toute la suite a tourné sur le fournisseur réel.
+     * Aucune règle d'installation, et c'est le point : [TestHealthGateway] est **déjà** la
+     * source de toute application de test, à toute heure. Seule sa réponse se règle, et elle
+     * est lue au moment de l'appel — donc un `@Before` suffit, là où deux mécanismes fondés
+     * sur l'instant de résolution du `by lazy` avaient échoué.
      */
-    @get:Rule val rules: RuleChain =
-        RuleChain.outerRule(InstalledHealthGateway(ScriptedHealthGateway)).around(compose)
-
     @Before fun resetGateway() {
-        ScriptedHealthGateway.reset()
+        TestHealthGateway.reset()
     }
 
     /**
@@ -85,7 +78,7 @@ class SyncCrashRegressionTest {
      * l'activité de la classe suivante démarre avant son `@Before`.
      */
     @After fun clearGateway() {
-        ScriptedHealthGateway.reset()
+        TestHealthGateway.reset()
     }
 
     private fun ready(): AppModel {
@@ -126,14 +119,15 @@ class SyncCrashRegressionTest {
      */
     private fun check(vm: AppModel) {
         // Trois tentatives de cinq secondes, pas cinq de quinze. Les bornes comptent : ce
-        // parcours appuie jusqu'à quatre fois par test et douze tests l'emploient ; des
-        // attentes généreuses y transforment un défaut en vingt minutes de CI sans résultat,
-        // c'est-à-dire en un échec qui cache ce qu'il a trouvé.
+        // parcours appuie jusqu'à sept fois dans un même test ; des attentes généreuses y
+        // transforment un défaut en vingt minutes de CI sans résultat, c'est-à-dire en un
+        // échec qui cache ce qu'il a trouvé.
+        var refusal: String? = null
         repeat(3) {
             compose.awaitOrDump("le bouton de vérification au repos", 5_000) {
                 compose.onAllNodesWithText("Vérifier maintenant").fetchSemanticsNodes().isNotEmpty()
             }
-            val before = ScriptedHealthGateway.calls.get()
+            val before = TestHealthGateway.calls.get()
             compose.onNodeWithText("Vérifier maintenant").performScrollTo().performClick()
             try {
                 // Deux conditions, et dans cet ordre : la source a réellement été consultée,
@@ -141,18 +135,26 @@ class SyncCrashRegressionTest {
                 // répondu qu'elle est indisponible » de « on n'a pas regardé », qui est
                 // exactement la confusion que ce cycle corrige dans le produit.
                 compose.awaitOrDump("la source consultée après l'appui", 5_000) {
-                    ScriptedHealthGateway.calls.get() > before
+                    TestHealthGateway.calls.get() > before
                 }
                 compose.awaitOrDump("un compte rendu consigné pour Health Connect", 5_000) {
                     SyncRuns.latest(vm.state.value.syncRuns, "health_connect") != null
                 }
                 return
-            } catch (_: AssertionError) {
+            } catch (refused: AssertionError) {
                 // Lecture concurrente : le produit renonce à écrire plutôt que d'inventer un
-                // compte rendu. On retente, c'est le comportement attendu.
+                // compte rendu. On retente, c'est le comportement attendu. Le motif du dernier
+                // refus est conservé : sans lui, trois attentes distinctes rendent la même
+                // phrase, et le run 141 a coûté un tour à distinguer laquelle avait cédé.
+                // La première ligne seulement : la suite est un vidage d'écran, et le message
+                // final en porte déjà un.
+                refusal = refused.message?.lineSequence()?.firstOrNull()
             }
         }
-        throw AssertionError("aucune vérification aboutie après trois tentatives.\n" + compose.screen())
+        throw AssertionError(
+            "aucune vérification aboutie après trois tentatives.\nDernier refus : $refusal\n" +
+                compose.screen()
+        )
     }
 
     private fun outcome(vm: AppModel) =
@@ -183,7 +185,7 @@ class SyncCrashRegressionTest {
      * sans interface : s'il échoue, le problème n'est pas dans l'écran.
      */
     @Test fun `the application importer really reads the scripted source`() {
-        ScriptedHealthGateway.respond = {
+        TestHealthGateway.respond = {
             HealthAccess(HealthAvailability.AVAILABLE, setOf(HealthCategory.STEPS))
         }
         // Quatre constats, dans cet ordre, parce que chacun disculpe le suivant. Le run 140 a
@@ -203,12 +205,17 @@ class SyncCrashRegressionTest {
             runBlocking { (app as SportApplication).healthAuto.inspectAccess() }.availability,
         )
         val vm = ready()
+        val before = TestHealthGateway.calls.get()
         runBlocking { vm.health.refresh() }
         val state = vm.health.state.value
         assertFalse("aucune lecture concurrente ne doit bloquer ce test", state.skipped)
-        assertTrue("la source scriptée doit avoir été interrogée", ScriptedHealthGateway.calls.get() > 0)
-        assertEquals(HealthAvailability.AVAILABLE, state.access?.availability)
-        assertEquals(setOf(HealthCategory.STEPS), state.access?.granted)
+        assertFalse("la lecture ne doit pas avoir échoué : " + state.message.orEmpty(), state.error)
+        assertTrue(
+            "l'importeur de l'écran doit interroger la source, pas seulement le contrôleur",
+            TestHealthGateway.calls.get() > before,
+        )
+        assertEquals("l'état lu par l'écran", HealthAvailability.AVAILABLE, state.access?.availability)
+        assertEquals("les catégories lues par l'écran", setOf(HealthCategory.STEPS), state.access?.granted)
     }
 
     // ---------------------------------------------------------------------------------------
@@ -260,10 +267,10 @@ class SyncCrashRegressionTest {
             SourceState("autorisation retirée en cours de route", { throw SecurityException("retirée") },
                 SyncRunOutcome.FAILED, "le journal local n'est pas affecté"),
         )
-        ScriptedHealthGateway.respond = states.first().respond
+        TestHealthGateway.respond = states.first().respond
         val vm = openSyncHub()
         states.forEach { state ->
-            ScriptedHealthGateway.respond = state.respond
+            TestHealthGateway.respond = state.respond
             check(vm)
             assertStillAlive()
             // Attendre l'issue plutôt que l'affirmer : `check` rend la main dès qu'un compte
@@ -286,7 +293,7 @@ class SyncCrashRegressionTest {
     @Test fun `checking repeatedly keeps one report per source, not one per tap`() {
         // Chaque vérification remplace le compte rendu de la source : la clé du journal est
         // l'identifiant du connecteur. Quatre appuis, une entrée.
-        ScriptedHealthGateway.respond = { HealthAccess(HealthAvailability.UNAVAILABLE) }
+        TestHealthGateway.respond = { HealthAccess(HealthAvailability.UNAVAILABLE) }
         val vm = openSyncHub()
         repeat(4) { check(vm) }
         assertStillAlive()
@@ -295,11 +302,11 @@ class SyncCrashRegressionTest {
     }
 
     @Test fun `a state that changes between two checks is reflected, not remembered`() {
-        ScriptedHealthGateway.respond = { HealthAccess(HealthAvailability.UNAVAILABLE) }
+        TestHealthGateway.respond = { HealthAccess(HealthAvailability.UNAVAILABLE) }
         val vm = openSyncHub()
         check(vm)
         assertEquals(SyncRunOutcome.UNAVAILABLE, outcome(vm))
-        ScriptedHealthGateway.respond = {
+        TestHealthGateway.respond = {
             HealthAccess(HealthAvailability.AVAILABLE, setOf(HealthCategory.STEPS))
         }
         compose.onNodeWithText("Vérifier maintenant").performScrollTo().performClick()
@@ -312,7 +319,7 @@ class SyncCrashRegressionTest {
     @Test fun `the report survives closing and reopening the screen`() {
         // Le second défaut de la 0.37 : l'information vivait dans une variable locale de
         // l'écran et disparaissait à sa fermeture.
-        ScriptedHealthGateway.respond = { HealthAccess(HealthAvailability.UNAVAILABLE) }
+        TestHealthGateway.respond = { HealthAccess(HealthAvailability.UNAVAILABLE) }
         val vm = openSyncHub()
         check(vm)
         // `nav-today` plutôt que « Retour » : `goToTab` remet `syncHubOpen` à faux, donc la
@@ -355,46 +362,4 @@ class SyncCrashRegressionTest {
             vm.message.value.orEmpty().contains("Échec de l'écriture du compte rendu"))
         assertNotNull("le mode développeur doit avoir sa trace", vm.lastScreenFailure.value)
     }
-}
-
-/**
- * Un fournisseur Health Connect dont le test décide la réponse.
- *
- * Statique par nécessité : Robolectric construit l'application avant que le test puisse la
- * joindre, et la source de santé de l'application est résolue au lancement de l'activité.
- * [InstalledHealthGateway] la pose juste avant, [resetGateway] la remet à l'état par défaut
- * avant chaque test — un réglage laissé derrière soi est ce qui a coûté six tours de CI au
- * cycle 0.38.
- */
-object ScriptedHealthGateway : HealthGateway {
-    private val absent: suspend () -> HealthAccess = { HealthAccess(HealthAvailability.UNAVAILABLE) }
-
-    /**
-     * Combien de fois la source a réellement été interrogée. C'est ce compteur qui distingue
-     * « la source a répondu » de « personne n'a regardé » — sans lui, un verrou de lecture déjà
-     * pris et une source absente produisent le même symptôme, et c'est ce qui a rendu le
-     * premier passage de cette suite illisible.
-     */
-    val calls = java.util.concurrent.atomic.AtomicInteger(0)
-
-    /** Ce que la source répond. Nommé autrement que [access] : une propriété et une fonction
-     *  de même nom compilent, et rendent illisible lequel des deux est lu. */
-    var respond: suspend () -> HealthAccess = absent
-
-    fun reset() {
-        respond = absent
-        calls.set(0)
-    }
-
-    override suspend fun access(): HealthAccess {
-        // Incrémenté AVANT l'appel : un scénario qui lève une exception a tout de même été
-        // consulté, et le test doit pouvoir le constater.
-        calls.incrementAndGet()
-        return respond.invoke()
-    }
-
-    override suspend fun read(categories: Set<HealthCategory>, window: HealthWindow) =
-        HealthReadResult(emptyList())
-
-    override suspend fun disconnect() = Unit
 }
