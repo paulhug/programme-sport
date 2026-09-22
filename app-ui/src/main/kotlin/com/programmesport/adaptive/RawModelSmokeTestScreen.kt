@@ -180,7 +180,7 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
             Panel("Comparatif de cette session") {
                 val comparison = LocalModelBenchmark.format(
                     LocalModelBenchmark.summarise(runs.toList()),
-                    LocalModelCatalogue.profiles,
+                    com.programmesport.LocalModels.profiles,
                 )
                 SelectionContainer { Text(comparison, Modifier.testTag("raw-smoke-comparison")) }
                 Secondary("Copier le comparatif") { clipboard.setText(AnnotatedString(comparison)) }

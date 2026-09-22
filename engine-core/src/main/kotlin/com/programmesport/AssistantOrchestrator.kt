@@ -337,16 +337,18 @@ object AssistantOrchestrator {
      *   profil actif, faute de quoi la requete peut depasser a elle seule la fenetre de
      *   contexte du modele — le defaut qui empechait l'Assistant de repondre en 0.37.
      */
-    fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault(), characterBudget: Int = 24000): String {
+    fun request(text: String, goals: List<Goal>, programs: List<GoalProgram>, evidence: List<Entry>, previous: List<AssistantTurn>, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault(), characterBudget: Int = 24000, athlete: String = ""): String {
         require(text.length in 1..4000)
         require(characterBudget >= AssistantPromptBudget.MINIMUM_USABLE_REQUEST_CHARACTERS)
         val selectedGoals=relevant(goals,{it.name},text,previous,40).toMutableList()
         val selectedPrograms=relevant(programs,{it.title},text,previous,30).toMutableList()
         val selectedEvidence=evidence.take(8).toMutableList()
         val selectedTurns=previous.takeLast(4).toMutableList()
+        var profile = athlete
         fun encode()=buildJsonObject {
             put("date", java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString())
             put("zone", zone.id)
+            if (profile.isNotBlank()) put("profil", profile)
             put("user", text)
             put("canonical_goal_count",goals.size)
             put("canonical_program_count",programs.size)
@@ -364,6 +366,10 @@ object AssistantOrchestrator {
             when {
                 selectedEvidence.isNotEmpty() -> selectedEvidence.removeAt(selectedEvidence.lastIndex)
                 selectedTurns.size>1 -> selectedTurns.removeAt(0)
+                // Le profil passe apres les preuves brutes et l'historique, avant les
+                // identifiants canoniques : ceux-ci ancrent les appels d'outils, et sans eux
+                // le modele proposerait des ecritures sur des objets inexistants.
+                profile.isNotBlank() -> profile = ""
                 selectedGoals.size>1 || selectedPrograms.size>1 ->
                     if(selectedGoals.size>=selectedPrograms.size) selectedGoals.removeAt(selectedGoals.lastIndex)
                     else selectedPrograms.removeAt(selectedPrograms.lastIndex)
@@ -392,12 +398,24 @@ fun assistantConversationRequest(
     now: Long = System.currentTimeMillis(),
     zone: ZoneId = ZoneId.systemDefault(),
     characterBudget: Int = 4000,
+    /**
+     * Le profil sportif compact rendu par [AthleteContext]. Vide quand il n'y a rien a dire.
+     *
+     * C'est ce qui manquait : jusqu'a la 0.38 incluse, ce mode envoyait la date, le message et
+     * les quatre derniers tours — rien d'autre. « Qu'est-ce que tu me conseilles aujourd'hui ? »
+     * partait donc sans un seul objectif, sans une seule seance et sans une seule douleur, alors
+     * que l'application detenait tout cela. L'avantage decisif d'une IA locale est precisement
+     * de ne pas avoir a se le faire redire.
+     */
+    athlete: String = "",
 ): String {
     require(text.length in 1..4000)
     require(characterBudget >= AssistantPromptBudget.MINIMUM_USABLE_REQUEST_CHARACTERS)
     val turns = previous.takeLast(4).toMutableList()
+    var profile = athlete
     fun encode() = buildJsonObject {
         put("date", java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString())
+        if (profile.isNotBlank()) put("profil", profile)
         put("user", text)
         put("recent_conversation", JsonArray(turns.map {
             buildJsonObject { put("user", it.userText.take(600)); put("answer", it.answer.take(600)) }
@@ -406,6 +424,13 @@ fun assistantConversationRequest(
     var encoded = encode()
     while (encoded.length > characterBudget && turns.isNotEmpty()) {
         turns.removeAt(0)
+        encoded = encode()
+    }
+    // Le profil part en dernier : il vaut mieux perdre l'historique de conversation que ce que
+    // la personne est. S'il ne tient toujours pas, il part entier — un profil tronque ferait
+    // raisonner le modele sur une semaine vide.
+    if (encoded.length > characterBudget && profile.isNotBlank()) {
+        profile = ""
         encoded = encode()
     }
     // Le message de l'utilisateur n'est jamais ampute : s'il ne tient pas seul, l'appelant

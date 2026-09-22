@@ -8,8 +8,10 @@ import com.programmesport.InferenceBudgets
 import com.programmesport.InferenceMemoryPolicy
 import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.LocalLanguageBackend
-import com.programmesport.LocalModelProfile
+import com.programmesport.LocalModelCard
+import com.programmesport.LocalModels
 import com.programmesport.MemoryVerdict
+import com.programmesport.ModelTrust
 import com.programmesport.RawInferenceMetrics
 import com.programmesport.SystemMemorySnapshot
 import java.io.File
@@ -25,75 +27,98 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.coroutineContext
 
-/** Model files are public weights, never user data; only catalogue digests can be loaded. */
-internal data class LocalModelDescriptor(val id: String, val title: String, val bytes: Long,
-    val sha256: String, val repository: String, val revision: String, val filename: String)
-
-internal object LocalModelCatalogue {
-    // Comparison candidate, not a claim of phone performance or medical competence.
-    val candidates = listOf(LocalModelDescriptor("gemma4-e4b", "Gemma 4 E4B", 3659530240L,
-        "0b2a8980ce155fd97673d8e820b4d29d9c7d99b8fa6806f425d969b145bd52e0",
-        "litert-community/gemma-4-E4B-it-litert-lm", "2eee7ac325f20eb8c9ac1d0e972f7c84663062da", "gemma-4-E4B-it.litertlm"))
-
-    /**
-     * Comparison profiles for [com.programmesport.LocalModelBenchmark], including the criteria
-     * no run can measure (licence, Android integration).
-     *
-     * The 0.36 recette asked explicitly for alternatives to be benchmarked, and said the choice
-     * of E4B is no longer sacred. The benchmark, the picker and the criteria all ship in this
-     * cycle; what does **not** ship is a second installable entry, and the reason is recorded
-     * here rather than hidden: `huggingface.co` is outside this development environment's egress
-     * policy, so no repository, revision or SHA-256 can be verified from here. Publishing an
-     * unverified digest as a model source is exactly the fabricated provenance `DECISIONS.md`
-     * forbids — and a digest is not a formality for a 3.6 GB file the application then mmaps.
-     *
-     * Adding one later is a data change only: a verified descriptor in [candidates], a verified
-     * profile here, and nothing else in the runtime moves.
-     */
-    val profiles: List<LocalModelProfile> = listOf(
-        LocalModelProfile(
-            id = "gemma4-e4b",
-            title = "Gemma 4 E4B",
-            storageBytes = 3_659_530_240L,
-            licence = "Gemma Terms of Use — redistribution des poids encadrée",
-            androidIntegration = "LiteRT-LM 0.16.0, backend CPU, processus isolé",
-            provenance = "Installé depuis litert-community, empreinte SHA-256 vérifiée à l'installation.",
-            verified = true,
-        ),
-        LocalModelProfile(
-            id = "candidat-plus-leger",
-            title = "Modèle local plus léger (candidat)",
-            storageBytes = 0L,
-            licence = "à vérifier avant toute intégration",
-            androidIntegration = "à vérifier — LiteRT-LM ou AICore",
-            provenance = "Non installable en l'état : l'empreinte SHA-256, le dépôt et la révision " +
-                "ne sont pas vérifiables depuis l'environnement de développement (huggingface.co " +
-                "et le dépôt Maven de Google y sont hors politique d'égress). Publier une " +
-                "empreinte non vérifiée serait une provenance fabriquée.",
-            verified = false,
-        ),
-    )
-}
-
-/** No credentials, cloud API, repository or tool callbacks enter the inference runtime. */
-/** No credentials, cloud API, repository or tool callbacks enter the inference runtime. */
+/**
+ * Le fournisseur de modèle local : installer, vérifier, exécuter — pour **le modèle choisi**,
+ * quel qu'il soit.
+ *
+ * ## Ce que ce cycle change
+ *
+ * Jusqu'à la 0.38, ce fichier ne connaissait qu'un modèle. L'extension `.litertlm`, l'hôte de
+ * téléchargement, la taille et l'empreinte étaient écrits en dur, et le choix se faisait par
+ * `candidates.first()`. « Changer de modèle » n'était donc pas un réglage : c'était une
+ * réécriture, et c'est une des raisons pour lesquelles Gemma E4B a occupé plus d'une dizaine de
+ * bêtas sans jamais être mis en concurrence.
+ *
+ * Tout cela vient désormais de la carte du modèle ([LocalModelCard], catalogue
+ * [com.programmesport.LocalModels]). Ajouter un candidat est un ajout de donnée. Aucune couche
+ * au-dessus — conversation, moteur sportif, persistance, actions, interface — ne sait lequel
+ * est installé : elles voient un [LocalLanguageBackend], et rien d'autre.
+ *
+ * ## Deux façons d'installer, et ce que chacune permet d'affirmer
+ *
+ * [ModelTrust.PINNED] : l'empreinte est dans le code, l'installation la vérifie, un écart
+ * refuse le fichier. Inchangé.
+ *
+ * [ModelTrust.OBSERVED_AT_INSTALL] : l'empreinte n'est pas connue d'avance — elle n'est
+ * calculable nulle part depuis l'environnement de développement, `huggingface.co` y étant hors
+ * politique d'égress. Le fichier est alors téléchargé **depuis le dépôt et la révision
+ * épinglés**, son empreinte est calculée, et **rien n'est activé tant que vous ne l'avez pas
+ * confirmée** en la comparant à celle publiée par le dépôt. Une fois confirmée elle est
+ * épinglée localement et revérifiée à chaque démarrage, exactement comme l'autre.
+ *
+ * La nuance est écrite partout où elle compte : l'application ne prétend pas avoir vérifié une
+ * provenance qu'elle a seulement constatée. C'est ce qui distingue une provenance d'une
+ * provenance fabriquée — et c'est ce qui permet enfin de comparer deux modèles au lieu d'en
+ * défendre un seul.
+ */
 internal class LocalAssistantRuntime(private val context: Context) : LocalLanguageBackend {
     private val mutex = Mutex()
     val downloadBytes = MutableStateFlow(0L)
-    val downloadStage = MutableStateFlow(if (installed()) "installed" else "idle")
+    val downloadStage = MutableStateFlow("idle")
+
+    /** Empreinte constatée, en attente de votre confirmation. Null le reste du temps. */
+    val pendingDigest = MutableStateFlow<String?>(null)
+
+    /** Le modèle choisi, relu à chaque accès : changer de modèle prend effet immédiatement. */
+    val card: LocalModelCard get() = assistantSelectedCard(context)
+
+    override val modelId get() = card.id
+
     private val directory get() = assistantModelDirectory(context)
-    private val selected get() = assistantSelectedModel()
-    private val receiptFile get() = assistantReceiptFile(context)
-    override val modelId get() = selected.id
 
     // The native engine itself never runs in this (UI) process: see NativeInferenceEngine
     // and InferenceService. A native OOM or crash can then only take down the isolated
     // ":inference" process, never the application the user is looking at.
     private val remoteClient by lazy { RemoteInferenceClient(context) }
 
-    fun installed(): Boolean = File(directory, selected.sha256 + ".litertlm").let { it.isFile && it.length() == selected.bytes }
+    init {
+        refreshStage()
+    }
+
+    /**
+     * Plafond absolu d'un téléchargement dont la taille n'est pas épinglée. Il ne remplace pas
+     * la vérification d'empreinte : il borne seulement ce qu'un serveur peut faire écrire sur
+     * le disque avant qu'une empreinte puisse être calculée.
+     */
+    private val unpinnedCeilingBytes = 8L * 1024 * 1024 * 1024
+
+    private val headroomBytes = 256L * 1024 * 1024
+
+    fun refreshStage() {
+        val current = card
+        pendingDigest.value = readPending(current)
+        downloadStage.value = when {
+            assistantModelInstalled(context, current) -> "installed"
+            pendingDigest.value != null -> "awaiting-confirmation"
+            else -> "idle"
+        }
+        if (downloadStage.value != "downloading") downloadBytes.value = 0L
+    }
+
+    /** Choisit un modèle et remet à zéro tout ce qui décrivait le précédent. */
+    fun select(chosen: LocalModelCard) {
+        assistantSelectCard(context, chosen)
+        releaseEngine()
+        refreshStage()
+    }
+
+    fun installed(): Boolean = assistantModelInstalled(context, card)
+
     fun availableBytes(): Long = directory.usableSpace
-    fun requiredBytes(): Long = selected.bytes
+
+    /** La taille attendue si elle est connue, l'annonce du dépôt sinon. Jamais inventée. */
+    fun requiredBytes(): Long =
+        assistantExpectedBytes(context, card) ?: card.approximateBytes
 
     fun onTrimMemory(level: Int) {
         releaseEngine()
@@ -103,24 +128,94 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         remoteClient.release()
     }
 
+    /** Supprime les poids du modèle choisi, ainsi que tout téléchargement partiel ou en attente. */
     fun deleteModel(): Boolean {
         releaseEngine()
-        val target = File(directory, selected.sha256 + ".litertlm")
-        val partial = File(directory, selected.sha256 + ".part")
-        val receipt = receiptFile
-        val deleted = target.delete()
-        partial.delete()
-        receipt.delete()
-        downloadBytes.value = 0L
-        downloadStage.value = "idle"
+        val current = card
+        // Lire le fichier en attente AVANT de supprimer son enregistrement : c'est lui qui
+        // nomme les poids reçus mais pas encore confirmés. Dans l'autre ordre, un fichier de
+        // deux gigaoctets restait orphelin sur le disque, invisible et jamais réutilisé.
+        val orphan = readPending(current)?.let { File(directory, "$it.${extension(current)}") }
+        val deleted = assistantModelFile(context, current)?.delete() ?: false
+        File(directory, "${current.id}.part").delete()
+        assistantPendingFile(context, current).delete()
+        orphan?.delete()
+        assistantReceiptFile(context, current).delete()
+        refreshStage()
         return deleted
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // Installation
+    // -----------------------------------------------------------------------------------------
+
+    private fun extension(model: LocalModelCard) = model.filename.substringAfterLast('.', "bin")
+
+    private fun pendingRecord(model: LocalModelCard) = assistantPendingFile(context, model)
+
+    private fun readPending(model: LocalModelCard): String? = runCatching {
+        pendingRecord(model).takeIf { it.isFile }?.readText()?.substringBefore(':')?.trim()
+            ?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+    }.getOrNull()
+
+    /**
+     * Confirme l'empreinte constatée. C'est **vous** qui l'avez comparée à celle publiée par le
+     * dépôt ; l'application se contente de l'épingler et de la revérifier ensuite.
+     */
+    fun confirmPendingDigest(): Boolean {
+        val current = card
+        val record = pendingRecord(current).takeIf { it.isFile }?.readText()?.trim() ?: return false
+        val digest = record.substringBefore(':')
+        val bytes = record.substringAfter(':', "").toLongOrNull() ?: return false
+        if (!digest.matches(Regex("[0-9a-f]{64}"))) return false
+        val file = File(directory, "$digest.${extension(current)}")
+        if (!file.isFile || file.length() != bytes) return false
+        assistantReceiptFile(context, current).writeText("$digest:$bytes:${file.lastModified()}")
+        pendingRecord(current).delete()
+        refreshStage()
+        return true
+    }
+
+    /** Refuse l'empreinte constatée : le fichier est supprimé, rien n'est activé. */
+    fun rejectPendingDigest() {
+        val current = card
+        readPending(current)?.let { File(directory, "$it.${extension(current)}").delete() }
+        pendingRecord(current).delete()
+        refreshStage()
+    }
+
+    /**
+     * Ce qu'il faut faire d'un fichier complet : le vérifier contre l'empreinte épinglée, ou
+     * le mettre en attente de confirmation. Un seul endroit pour les deux chemins, parce que
+     * c'est la décision de sécurité du fichier et qu'elle ne doit pas être écrite deux fois.
+     */
+    private fun placeCompletedFile(model: LocalModelCard, source: File, digest: String, size: Long) {
+        if (model.sha256 != null) {
+            require(size == model.approximateBytes && digest == model.sha256) {
+                "Empreinte du modèle incorrecte : installation refusée."
+            }
+        }
+        val target = File(directory, "$digest.${extension(model)}")
+        check(source.renameTo(target)) { "Installation du modèle interrompue." }
+        if (model.sha256 != null) {
+            assistantReceiptFile(context, model).writeText("$digest:$size:${target.lastModified()}")
+            downloadStage.value = "installed"
+        } else {
+            // Rien n'est activé ici. Le modèle attend que la personne compare l'empreinte.
+            pendingRecord(model).writeText("$digest:$size")
+            pendingDigest.value = digest
+            downloadStage.value = "awaiting-confirmation"
+        }
     }
 
     /** SAF grants read access only to the explicitly selected file. Atomic install after full hash. */
     suspend fun importModel(uri: Uri) = mutex.withLock {
         withContext(Dispatchers.IO) {
-            val model = selected
-            require(directory.usableSpace > model.bytes + 256L * 1024 * 1024) { "Espace libre insuffisant pour installer le modèle." }
+            val model = card
+            val ceiling = model.sha256?.let { model.approximateBytes } ?: unpinnedCeilingBytes
+            require(directory.usableSpace > ceiling.coerceAtMost(model.approximateBytes) + headroomBytes) {
+                "Espace libre insuffisant pour installer le modèle."
+            }
             val temporary = File(directory, "install.tmp")
             downloadStage.value = "verifying"
             try {
@@ -134,19 +229,19 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                             val n = input.read(buffer)
                             if (n < 0) break
                             size += n
-                            require(size <= model.bytes) { "Ce fichier ne correspond pas au modèle attendu." }
+                            require(size <= ceiling) { "Ce fichier ne correspond pas au modèle attendu." }
                             digest.update(buffer, 0, n)
                             output.write(buffer, 0, n)
                         }
                         output.fd.sync()
                     }
                 }
-                val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                require(size == model.bytes && hash == model.sha256) { "Empreinte du modèle incorrecte : installation refusée." }
-                val target = File(directory, model.sha256 + ".litertlm")
-                check(temporary.renameTo(target)) { "Installation du modèle interrompue." }
-                receiptFile.writeText("${model.sha256}:${model.bytes}:${target.lastModified()}")
-                downloadStage.value = "installed"
+                placeCompletedFile(
+                    model,
+                    temporary,
+                    digest.digest().joinToString("") { "%02x".format(it) },
+                    size,
+                )
             } catch (e: Exception) {
                 downloadStage.value = "error"
                 throw e
@@ -157,17 +252,32 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
     /** Explicit user download of pinned public weights; no user text or journal is transmitted. */
     suspend fun downloadModel() = mutex.withLock {
         withContext(Dispatchers.IO) {
-            val model = selected
-            val partial = File(directory, model.sha256 + ".part")
-            require(partial.length() <= model.bytes)
-            require(directory.usableSpace > model.bytes - partial.length() + 256L * 1024 * 1024) { "Espace libre insuffisant." }
+            val model = card
+            require(model.installable) { "Ce modèle n'est pas installable dans cette version." }
+            val address = requireNotNull(model.downloadUrl()) { "Ce modèle n'a rien à télécharger." }
+            // La taille n'est un plafond exact que lorsque l'empreinte est épinglée. Sinon,
+            // elle est indicative et seul le plafond absolu borne l'écriture sur disque.
+            val ceiling = model.sha256?.let { model.approximateBytes } ?: unpinnedCeilingBytes
+            val partial = File(directory, "${model.id}.part")
+            require(partial.length() <= ceiling)
+            require(directory.usableSpace > model.approximateBytes - partial.length() + headroomBytes) {
+                "Espace libre insuffisant."
+            }
             downloadStage.value = "downloading"
-            var url = URL("https://huggingface.co/${model.repository}/resolve/${model.revision}/${model.filename}")
+            var url = URL(address)
             var connection: HttpURLConnection? = null
             try {
                 var redirects = 0
-                while (partial.length() < model.bytes) {
-                    require(url.protocol == "https" && (url.host == "huggingface.co" || url.host.endsWith(".huggingface.co") || url.host.endsWith(".hf.co")))
+                var complete = false
+                while (!complete) {
+                    // L'hôte autorisé vient de la carte, pas d'une constante : une entrée de
+                    // catalogue ne peut pas faire sortir le téléchargement de son propre domaine.
+                    require(
+                        url.protocol == "https" &&
+                            (url.host == model.host ||
+                                url.host.endsWith(".${model.host}") ||
+                                url.host.endsWith(".hf.co"))
+                    )
                     val c = url.openConnection() as HttpURLConnection
                     connection = c; c.instanceFollowRedirects = false; c.connectTimeout = 30000; c.readTimeout = 120000
                     if (partial.length() > 0) c.setRequestProperty("Range", "bytes=${partial.length()}-")
@@ -186,33 +296,37 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                         while (true) {
                             coroutineContext.ensureActive()
                             val n = input.read(buffer); if (n < 0) break
-                            size += n; require(size <= model.bytes)
+                            size += n; require(size <= ceiling)
                             output.write(buffer, 0, n); downloadBytes.value = size
                         }
                         output.fd.sync()
                     } }
-                    break
+                    complete = true
                 }
-                require(partial.length() == model.bytes)
+                if (model.sha256 != null) require(partial.length() == model.approximateBytes)
+                require(partial.length() > 0) { "Téléchargement vide." }
                 downloadStage.value = "verifying"
                 val digest = MessageDigest.getInstance("SHA-256")
                 partial.inputStream().use { input ->
                     val buffer = ByteArray(1024 * 1024)
                     while (true) { coroutineContext.ensureActive(); val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
                 }
-                if (digest.digest().joinToString("") { "%02x".format(it) } != model.sha256) {
-                    partial.delete(); error("Empreinte incorrecte.")
-                }
-                val target = File(directory, model.sha256 + ".litertlm")
-                check(partial.renameTo(target))
-                receiptFile.writeText("${model.sha256}:${model.bytes}:${target.lastModified()}")
-                downloadStage.value = "installed"
+                placeCompletedFile(
+                    model,
+                    partial,
+                    digest.digest().joinToString("") { "%02x".format(it) },
+                    partial.length(),
+                )
             } catch (e: Exception) {
                 downloadStage.value = "error"
                 throw e
             } finally { connection?.disconnect() }
         }
     }
+
+    // -----------------------------------------------------------------------------------------
+    // Exécution
+    // -----------------------------------------------------------------------------------------
 
     /**
      * Reads what the OS says about memory. The decision itself is [InferenceMemoryPolicy], a
@@ -253,6 +367,11 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
 
     override suspend fun interpret(system: String, request: String): String = mutex.withLock {
         withContext(Dispatchers.Default) {
+            val model = card
+            if (!model.runtime.compiledIn) throw LocalInferenceUnavailable(
+                AssistantFallbackReason.MODEL_NOT_INSTALLED,
+                "Le moteur « ${model.runtime.label} » n'est pas embarqué dans cette version.",
+            )
             if (!installed()) throw LocalInferenceUnavailable(
                 AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
             )
@@ -269,7 +388,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
 
     /**
      * Galaxy recette, point 1: before touching the Assistant pipeline again, find out whether
-     * Gemma itself works at all. Deliberately bypasses [memoryVerdict] and the 28 s production
+     * the model itself works at all. Deliberately bypasses [memoryVerdict] and the production
      * timeout — both are part of *our* pipeline, not the model, and applying them here would
      * just reproduce the same "Repli déterministe · délai dépassé" the recette already reported
      * instead of answering the question it actually asked. `timeoutMs` defaults far above the
@@ -281,4 +400,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         budget: InferenceBudget = this.budget,
         system: String? = null,
     ): RawInferenceMetrics = remoteClient.rawInfer(prompt, timeoutMs, budget, system)
+
+    /** Le catalogue, tel que l'interface doit le présenter. Une donnée, pas une décision. */
+    fun catalogue(): List<LocalModelCard> = LocalModels.all
 }

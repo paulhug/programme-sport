@@ -1,32 +1,121 @@
 package com.programmesport.adaptive
 
 import android.content.Context
+import com.programmesport.LocalModelCard
+import com.programmesport.LocalModels
+import com.programmesport.ModelTrust
 import java.io.File
 
-/** Shared between the UI process (download/import/delete) and the isolated :inference
- *  process (native engine only). Files under noBackupFilesDir are UID-scoped, not
- *  process-scoped, so both processes see the same installed model transparently. */
+/**
+ * Où vivent les modèles locaux, lequel est choisi, et ce qui prouve qu'il est bien celui-là.
+ *
+ * ## Pourquoi c'est un fichier et pas une variable
+ *
+ * Le moteur natif tourne dans le processus isolé `:inference` (voir [InferenceService]), qui
+ * ne partage aucune mémoire avec le processus d'interface. Le modèle choisi doit donc être
+ * lisible **des deux côtés** : les fichiers de `noBackupFilesDir` sont attachés à l'UID, pas au
+ * processus, ce qui en fait le canal le plus simple et le plus robuste — il survit aussi à la
+ * mort du processus d'inférence, qui est un événement normal ici.
+ *
+ * ## Deux niveaux de preuve, et la différence entre les deux
+ *
+ * [ModelTrust.PINNED] : l'empreinte est dans le code. Le reçu est nommé d'après elle, comme
+ * depuis l'origine — **le chemin n'a pas changé, donc une installation existante de Gemma E4B
+ * reste valide après mise à jour** ; aucune migration, aucun téléchargement de 3,6 Go à refaire.
+ *
+ * [ModelTrust.OBSERVED_AT_INSTALL] : l'empreinte n'est connue qu'après téléchargement. Elle est
+ * calculée, affichée, et le modèle n'est activé qu'une fois que **vous** l'avez confirmée. Le
+ * reçu est alors nommé d'après l'identifiant du modèle, puisque l'empreinte n'était pas connue
+ * d'avance. Ensuite, la vérification est la même qu'ailleurs : à chaque démarrage, contre
+ * l'empreinte confirmée.
+ */
 internal fun assistantModelDirectory(context: Context): File =
     File(context.noBackupFilesDir, "assistant-models").apply { mkdirs() }
 
+/** Le fichier qui porte le choix, lisible par les deux processus. */
+private fun selectionFile(context: Context) = File(assistantModelDirectory(context), "selected")
+
 /**
- * The one model this build offers. `candidates` is already a list — architecture-ready for a
- * second entry (a smaller Gemma variant, an AICore-backed option, …) — but this cycle does not
- * add one: doing so would mean pinning a repository/revision/SHA-256 this development
- * environment cannot reach to verify (huggingface.co is outside its egress policy), and
- * publishing an unverified digest as a model source is exactly the kind of unverified provenance
- * `DECISIONS.md` forbids. What *does* ship this cycle: `Settings.localAssistantEnabled` (see
- * [SettingsScreen]) makes the local model a first-class optional choice rather than something to
- * keep running at any cost — audited after the 0.34 recette, where it produced
- * ENGINE_PROCESS_LOST/TIMEOUT on device and no usable reply. Turning it off costs nothing: the
- * deterministic engine, including [com.programmesport.FollowUpQueries], remains the source of
- * truth either way. Adding a second candidate later only needs a verified descriptor here and a
- * picker in Settings; nothing else in this file changes.
+ * Le modèle choisi. Un identifiant inconnu — réglage écrit par une version antérieure, modèle
+ * retiré du catalogue depuis — retombe sur le modèle par défaut plutôt que d'empêcher
+ * l'Assistant de démarrer.
  */
-internal fun assistantSelectedModel(): LocalModelDescriptor = LocalModelCatalogue.candidates.first()
+internal fun assistantSelectedCard(context: Context): LocalModelCard =
+    LocalModels.byId(
+        runCatching { selectionFile(context).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()
+    )
 
-internal fun assistantModelFile(context: Context): File =
-    File(assistantModelDirectory(context), assistantSelectedModel().sha256 + ".litertlm")
+/** Choisit un modèle. Refuse ce que l'application ne peut pas installer : un choix qui ne
+ *  produit rien n'est pas un choix, c'est un écran qui ment. */
+internal fun assistantSelectCard(context: Context, card: LocalModelCard) {
+    require(card.installable) { "Ce modèle n'est pas installable dans cette version." }
+    selectionFile(context).writeText(card.id)
+}
 
-internal fun assistantReceiptFile(context: Context): File =
-    File(assistantModelDirectory(context), assistantSelectedModel().sha256 + ".receipt")
+/** Le reçu d'installation : empreinte, taille, date du fichier tel qu'il a été posé. */
+internal fun assistantReceiptFile(context: Context, card: LocalModelCard): File =
+    File(
+        assistantModelDirectory(context),
+        if (card.trust == ModelTrust.PINNED) "${card.sha256}.receipt" else "${card.id}.receipt",
+    )
+
+/** Le fichier déposé après téléchargement, en attente de confirmation d'empreinte. */
+internal fun assistantPendingFile(context: Context, card: LocalModelCard): File =
+    File(assistantModelDirectory(context), "${card.id}.pending")
+
+/**
+ * L'empreinte contre laquelle ce modèle doit être vérifié : celle du code si elle existe,
+ * sinon celle que vous avez confirmée. `null` quand rien n'est encore confirmé — le modèle est
+ * alors simplement non installé, ce qui est la bonne lecture.
+ */
+internal fun assistantExpectedDigest(context: Context, card: LocalModelCard): String? =
+    card.sha256 ?: runCatching {
+        assistantReceiptFile(context, card).takeIf { it.isFile }
+            ?.readText()?.substringBefore(':')?.trim()?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+    }.getOrNull()
+
+/** Le fichier de poids, ou `null` tant qu'aucune empreinte n'est connue pour ce modèle. */
+internal fun assistantModelFile(context: Context, card: LocalModelCard): File? =
+    assistantExpectedDigest(context, card)
+        ?.let { card.storageName(it) }
+        ?.let { File(assistantModelDirectory(context), it) }
+
+/** La taille attendue : celle du code quand elle est épinglée, celle du reçu sinon. */
+internal fun assistantExpectedBytes(context: Context, card: LocalModelCard): Long? =
+    if (card.trust == ModelTrust.PINNED) card.approximateBytes
+    else runCatching {
+        assistantReceiptFile(context, card).takeIf { it.isFile }
+            ?.readText()?.split(':')?.getOrNull(1)?.trim()?.toLongOrNull()
+    }.getOrNull()
+
+/** Le modèle choisi est-il réellement installé, au sens « un fichier de la bonne taille » ? */
+internal fun assistantModelInstalled(context: Context, card: LocalModelCard): Boolean {
+    if (!card.runtime.requiresModelFile) return false
+    val file = assistantModelFile(context, card) ?: return false
+    val expected = assistantExpectedBytes(context, card) ?: return false
+    return file.isFile && file.length() == expected
+}
+
+/**
+ * Tout ce dont le processus d'inférence a besoin, résolu en une fois : la carte choisie, le
+ * fichier, sa taille attendue, l'empreinte à vérifier et le reçu.
+ *
+ * `null` veut dire « aucun modèle installé », et c'est la seule lecture correcte de l'absence :
+ * les trois sites qui résolvaient ces chemins séparément pouvaient chacun en manquer un.
+ */
+internal data class InstalledModel(
+    val card: LocalModelCard,
+    val file: File,
+    val expectedBytes: Long,
+    val digest: String,
+    val receipt: File,
+)
+
+internal fun assistantInstalledModel(context: Context): InstalledModel? {
+    val card = assistantSelectedCard(context)
+    if (!card.runtime.requiresModelFile) return null
+    val digest = assistantExpectedDigest(context, card) ?: return null
+    val file = File(assistantModelDirectory(context), card.storageName(digest) ?: return null)
+    val bytes = assistantExpectedBytes(context, card) ?: return null
+    return InstalledModel(card, file, bytes, digest, assistantReceiptFile(context, card))
+}

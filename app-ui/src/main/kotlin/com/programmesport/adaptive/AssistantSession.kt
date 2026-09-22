@@ -78,6 +78,22 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
             val requested = AssistantPromptRouting.modeFor(text, deterministic.intents.size)
             val toolInstructions = ContentPack.assistantInstructions()
             val toolBudget = AssistantPromptBudget.requestCharacterBudget(budget, toolInstructions.length)
+            // Le profil sportif permanent : ce que l'application sait deja de la personne,
+            // choisi pour CETTE question et borne. Construit une fois pour les deux modes.
+            // Voir AthleteContext — jusqu'a la 0.38 incluse, le mode conversation ne portait
+            // ni objectif, ni seance, ni douleur, et il fallait donc tout redire a chaque tour.
+            val athleteSources = AthleteSources(
+                goals = state.goals,
+                programs = state.goalPrograms,
+                activities = state.activities,
+                observations = state.observations,
+                pain = state.pain,
+                tests = state.tests,
+                settings = state.settings,
+            )
+            fun athleteFor(share: Int): String =
+                runCatching { AthleteContext.compose(text, athleteSources, share, now, zone) }
+                    .getOrDefault("")
             // Un profil trop etroit pour les instructions d'outils ne produit plus un delai
             // depasse : il produit un tour de conversation, une extraction deterministe et une
             // cause nommee. Voir AssistantFallbackReason.CONTEXT_TOO_SMALL.
@@ -88,9 +104,13 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
             try {
                 if (mode == AssistantPromptMode.CONVERSATION) {
                     val instructions = ContentPack.assistantConversationInstructions()
+                    val conversationBudget =
+                        AssistantPromptBudget.requestCharacterBudget(budget, instructions.length)
                     val request = assistantConversationRequest(
-                        text, recent, now, zone,
-                        AssistantPromptBudget.requestCharacterBudget(budget, instructions.length),
+                        text, recent, now, zone, conversationBudget,
+                        // Un peu plus de la moitie du budget de requete : assez pour un profil
+                        // utile, pas au point d'evincer le message et les tours precedents.
+                        athlete = athleteFor((conversationBudget * 55) / 100),
                     )
                     val spoken = model.interpret(instructions, request)
                     // Le modele parle ; il n'ecrit pas. Les intentions restent celles du moteur
@@ -118,7 +138,10 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
                     )
                 } else {
                     val request = AssistantOrchestrator.request(
-                        text, state.goals, state.goalPrograms, initialEvidence, recent, now, zone, toolBudget)
+                        text, state.goals, state.goalPrograms, initialEvidence, recent, now, zone, toolBudget,
+                        // Part plus modeste en extraction : les identifiants canoniques y sont
+                        // indispensables pour lier une proposition d'ecriture a un objet reel.
+                        athlete = athleteFor((toolBudget * 30) / 100))
                     val raw = model.interpret(toolInstructions, request)
                     val plan = AssistantOrchestrator.decodeOrNull(raw)
                     report = AssistantEngineReport(

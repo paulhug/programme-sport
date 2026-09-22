@@ -1,0 +1,172 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.LocalModels
+import com.programmesport.ModelTrust
+import java.io.File
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/**
+ * Le modèle local est-il réellement interchangeable ?
+ *
+ * Ces tests portent sur la résolution des chemins et sur le modèle de confiance, pas sur le
+ * réseau : rien ici ne télécharge quoi que ce soit. Ils fixent les trois propriétés qui
+ * rendaient l'ancienne implémentation impossible à faire évoluer.
+ *
+ *  1. Le choix est persistant et lisible par le processus d'inférence, qui ne partage aucune
+ *     mémoire avec l'interface.
+ *  2. Une installation Gemma E4B existante reste valide après la mise à jour : le chemin de son
+ *     reçu n'a pas bougé. Redemander 3,66 Go à quelqu'un qui les a déjà serait une régression
+ *     bien plus visible que le défaut corrigé.
+ *  3. Une empreinte constatée n'est jamais présentée comme vérifiée, et rien n'est activé tant
+ *     qu'elle n'est pas confirmée.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], application = TestSportApplication::class)
+class LocalModelProviderTest {
+
+    private val context: Context get() = ApplicationProvider.getApplicationContext()
+    private val directory: File get() = assistantModelDirectory(context)
+
+    @Before @After fun clean() {
+        directory.listFiles()?.forEach { it.delete() }
+    }
+
+    @Test fun `no choice means the default model, not a crash`() {
+        assertEquals(LocalModels.default.id, assistantSelectedCard(context).id)
+    }
+
+    @Test fun `the choice survives, because the inference process must read it too`() {
+        assistantSelectCard(context, LocalModels.GEMMA_E2B)
+        assertEquals(LocalModels.GEMMA_E2B.id, assistantSelectedCard(context).id)
+        // Écrit dans noBackupFilesDir, attaché à l'UID : les deux processus le voient.
+        assertTrue(File(directory, "selected").isFile)
+    }
+
+    @Test fun `a stale identifier falls back instead of blocking the Assistant`() {
+        File(directory, "selected").writeText("modele-retire-du-catalogue")
+        assertEquals(LocalModels.default.id, assistantSelectedCard(context).id)
+    }
+
+    @Test fun `a model this build cannot install is not selectable`() {
+        // Un choix qui ne produit rien n'est pas un choix, c'est un écran qui ment.
+        assertFalse(LocalModels.AICORE.installable)
+        var refused = false
+        try {
+            assistantSelectCard(context, LocalModels.AICORE)
+        } catch (_: IllegalArgumentException) {
+            refused = true
+        }
+        assertTrue("sélectionner un moteur non embarqué doit être refusé", refused)
+    }
+
+    @Test fun `an existing pinned installation stays valid after this refactor`() {
+        // Le reçu d'un modèle épinglé porte toujours le nom de son empreinte, comme avant ce
+        // cycle. Ce test échoue si une version future change ce chemin sans migration.
+        val pinned = LocalModels.GEMMA_E4B
+        val digest = requireNotNull(pinned.sha256)
+        assertEquals("$digest.receipt", assistantReceiptFile(context, pinned).name)
+        assertEquals("$digest.litertlm", assistantModelFile(context, pinned)?.name)
+        assertEquals(pinned.approximateBytes, assistantExpectedBytes(context, pinned))
+    }
+
+    @Test fun `an unpinned model has no place on disk before its digest is known`() {
+        val candidate = LocalModels.GEMMA_E2B
+        assertEquals(ModelTrust.OBSERVED_AT_INSTALL, candidate.trust)
+        assertNull(assistantExpectedDigest(context, candidate))
+        assertNull(assistantModelFile(context, candidate))
+        assertFalse(assistantModelInstalled(context, candidate))
+    }
+
+    @Test fun `a confirmed digest becomes the one verified at every start`() {
+        val candidate = LocalModels.GEMMA_E2B
+        val runtime = LocalAssistantRuntime(context)
+        runtime.select(candidate)
+        val digest = "c".repeat(64)
+        val weights = File(directory, "$digest.litertlm").apply { writeBytes(ByteArray(2048)) }
+        File(directory, "${candidate.id}.pending").writeText("$digest:${weights.length()}")
+        runtime.refreshStage()
+
+        assertEquals("awaiting-confirmation", runtime.downloadStage.value)
+        assertEquals(digest, runtime.pendingDigest.value)
+        assertFalse("rien n'est activé avant la confirmation", runtime.installed())
+
+        assertTrue(runtime.confirmPendingDigest())
+        assertEquals(digest, assistantExpectedDigest(context, candidate))
+        assertEquals(weights.length(), assistantExpectedBytes(context, candidate))
+        assertTrue(runtime.installed())
+        assertEquals("installed", runtime.downloadStage.value)
+        assertNull(runtime.pendingDigest.value)
+    }
+
+    @Test fun `refusing the digest deletes the file and activates nothing`() {
+        val candidate = LocalModels.GEMMA_E2B
+        val runtime = LocalAssistantRuntime(context)
+        runtime.select(candidate)
+        val digest = "d".repeat(64)
+        val weights = File(directory, "$digest.litertlm").apply { writeBytes(ByteArray(1024)) }
+        File(directory, "${candidate.id}.pending").writeText("$digest:${weights.length()}")
+        runtime.refreshStage()
+
+        runtime.rejectPendingDigest()
+        assertFalse("le fichier refusé ne doit pas rester sur le disque", weights.exists())
+        assertFalse(runtime.installed())
+        assertNull(runtime.pendingDigest.value)
+        assertEquals("idle", runtime.downloadStage.value)
+    }
+
+    @Test fun `a pending record whose file is gone cannot be confirmed`() {
+        val candidate = LocalModels.GEMMA_E2B
+        val runtime = LocalAssistantRuntime(context)
+        runtime.select(candidate)
+        File(directory, "${candidate.id}.pending").writeText("${"e".repeat(64)}:4096")
+        assertFalse(runtime.confirmPendingDigest())
+        assertFalse(runtime.installed())
+    }
+
+    @Test fun `a forged pending record is refused rather than trusted`() {
+        val candidate = LocalModels.GEMMA_E2B
+        val runtime = LocalAssistantRuntime(context)
+        runtime.select(candidate)
+        File(directory, "${candidate.id}.pending").writeText("pas-une-empreinte:10")
+        runtime.refreshStage()
+        assertNull(runtime.pendingDigest.value)
+        assertFalse(runtime.confirmPendingDigest())
+    }
+
+    @Test fun `the model identifier the pipeline sees follows the selection`() {
+        // C'est la propriété demandée : rien au-dessus ne connaît le modèle, et changer de
+        // modèle n'exige de réécrire ni la conversation, ni le moteur, ni la persistance.
+        val runtime = LocalAssistantRuntime(context)
+        assertEquals(LocalModels.default.id, runtime.modelId)
+        runtime.select(LocalModels.GEMMA_E2B)
+        assertEquals(LocalModels.GEMMA_E2B.id, runtime.modelId)
+    }
+
+    @Test fun `deleting removes the weights, the partial download and the pending record`() {
+        val candidate = LocalModels.GEMMA_E2B
+        val runtime = LocalAssistantRuntime(context)
+        runtime.select(candidate)
+        val digest = "f".repeat(64)
+        File(directory, "$digest.litertlm").writeBytes(ByteArray(512))
+        File(directory, "${candidate.id}.part").writeBytes(ByteArray(64))
+        File(directory, "${candidate.id}.pending").writeText("$digest:512")
+        runtime.refreshStage()
+
+        runtime.deleteModel()
+        assertFalse(File(directory, "$digest.litertlm").exists())
+        assertFalse(File(directory, "${candidate.id}.part").exists())
+        assertFalse(File(directory, "${candidate.id}.pending").exists())
+        assertFalse(runtime.installed())
+    }
+}

@@ -269,8 +269,8 @@ internal class RemoteInferenceClient(private val context: Context) {
                 InferenceProcessForensics.logTail()
         }
         val died = exits.isNotEmpty() || lastProcessDeath >= startedAt
-        val selected = assistantSelectedModel()
-        val modelFile = assistantModelFile(context)
+        val selected = assistantSelectedCard(context)
+        val modelFile = assistantInstalledModel(context)?.file
         val system = InferenceProcessProbes.systemMemory(context)
         return RawInferenceMetrics(
             prompt = prompt,
@@ -287,8 +287,8 @@ internal class RemoteInferenceClient(private val context: Context) {
             errorMessage = cause.message ?: cause.javaClass.simpleName,
             processDied = died,
             processExits = exits,
-            modelPath = modelFile.absolutePath,
-            modelSizeBytes = runCatching { modelFile.length() }.getOrDefault(0L),
+            modelPath = modelFile?.absolutePath,
+            modelSizeBytes = runCatching { modelFile?.length() ?: 0L }.getOrDefault(0L),
             engineConfigSummary = "profil ${budget.title} · maxNumTokens ${budget.maxNumTokens} · " +
                 "maxOutputToken ${budget.maxOutputToken}",
             systemCharacters = 0,

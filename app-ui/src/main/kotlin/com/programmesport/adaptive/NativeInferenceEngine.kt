@@ -209,7 +209,7 @@ internal class NativeInferenceEngine(private val context: Context) {
         terminationReason: String,
         errorMessage: String? = null,
     ): RawInferenceMetrics {
-        val selected = assistantSelectedModel()
+        val selected = assistantSelectedCard(context)
         return RawInferenceMetrics(
             prompt = prompt,
             modelId = selected.id,
@@ -234,15 +234,19 @@ internal class NativeInferenceEngine(private val context: Context) {
         system: String? = null,
     ): RawInferenceMetrics {
         applyLogSeverity(verbose = true)
-        val selected = assistantSelectedModel()
-        val modelFile = assistantModelFile(context)
-        val receiptFile = assistantReceiptFile(context)
+        // Un seul point de résolution : la carte choisie, son fichier, sa taille attendue, son
+        // empreinte et son reçu viennent ensemble ou pas du tout. Les trois sites qui les
+        // résolvaient séparément pouvaient chacun en manquer un.
+        val installed = assistantInstalledModel(context)
+        val modelFile = installed?.file
 
         val thermalAtStart = InferenceProcessProbes.thermalStatusLabel(context)
         val systemBefore = InferenceProcessProbes.systemMemory(context)
         val pssBefore = InferenceProcessProbes.memoryInfo()?.totalPss?.toLong() ?: 0L
         val cacheBytes = InferenceProcessProbes.directorySizeBytes(graphCacheDir)
-        val (magic, formatRecognised) = InferenceProcessProbes.modelSignature(modelFile)
+        val (magic, formatRecognised) = modelFile
+            ?.let { InferenceProcessProbes.modelSignature(it) }
+            ?: ("" to false)
         var pssAfterLoad = pssBefore
         val totalStart = System.nanoTime()
 
@@ -256,13 +260,13 @@ internal class NativeInferenceEngine(private val context: Context) {
         var timedOut = false
         val warm = cachedEngine != null
 
-        if (!modelFile.isFile || modelFile.length() != selected.bytes) {
+        if (installed == null || !modelFile!!.isFile || modelFile.length() != installed.expectedBytes) {
             terminationReason = "MODEL_NOT_INSTALLED"
             errorMessage = "Modèle local absent."
-        } else if (!verifyModelWithReceipt(modelFile, selected.bytes, selected.sha256, receiptFile)) {
+        } else if (!verifyModelWithReceipt(modelFile, installed.expectedBytes, installed.digest, installed.receipt)) {
             releaseEngine()
             modelFile.delete()
-            receiptFile.delete()
+            installed.receipt.delete()
             terminationReason = "MODEL_FILE_ALTERED"
             errorMessage = "Modèle altéré : réinstallation nécessaire."
         } else {
@@ -412,16 +416,18 @@ internal class NativeInferenceEngine(private val context: Context) {
                 AssistantFallbackReason.DEVICE_TOO_HOT,
                 "Appareil en surchauffe : inférence locale temporairement suspendue pour laisser le système refroidir.",
             )
-            val selected = assistantSelectedModel()
-            val modelFile = assistantModelFile(context)
-            val receiptFile = assistantReceiptFile(context)
-            if (!modelFile.isFile || modelFile.length() != selected.bytes) throw LocalInferenceUnavailable(
+            val installed = assistantInstalledModel(context) ?: throw LocalInferenceUnavailable(
                 AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
             )
-            if (!verifyModelWithReceipt(modelFile, selected.bytes, selected.sha256, receiptFile)) {
+            val modelFile = installed.file
+            if (!modelFile.isFile || modelFile.length() != installed.expectedBytes)
+                throw LocalInferenceUnavailable(
+                    AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
+                )
+            if (!verifyModelWithReceipt(modelFile, installed.expectedBytes, installed.digest, installed.receipt)) {
                 releaseEngine()
                 modelFile.delete()
-                receiptFile.delete()
+                installed.receipt.delete()
                 throw LocalInferenceUnavailable(
                     AssistantFallbackReason.MODEL_FILE_ALTERED, "Modèle altéré : réinstallation nécessaire.",
                 )

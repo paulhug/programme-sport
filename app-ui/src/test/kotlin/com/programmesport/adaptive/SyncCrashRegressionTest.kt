@@ -101,12 +101,43 @@ class SyncCrashRegressionTest {
         return vm
     }
 
-    /** Appuie sur le bouton et attend qu'un compte rendu soit consigné — pas qu'il soit beau. */
+    /**
+     * Appuie sur le bouton et attend qu'un compte rendu soit consigné — pas qu'il soit beau.
+     *
+     * Deux précautions, apprises du premier passage en CI.
+     *
+     *  · Attendre que le bouton porte son libellé au repos avant de cliquer : pendant une
+     *    vérification il affiche « Vérification en cours… », et viser l'ancien libellé échoue
+     *    sur « aucun nœud » quinze secondes plus tard.
+     *  · Réessayer si rien n'a été consigné : le verrou de lecture est partagé avec la
+     *    synchronisation automatique, et une lecture déjà en cours fait — délibérément —
+     *    renoncer à écrire un compte rendu plutôt qu'en inventer un.
+     */
     private fun check(vm: AppModel) {
-        compose.onNodeWithText("Vérifier maintenant").performScrollTo().performClick()
-        compose.awaitOrDump("un compte rendu consigné pour Health Connect") {
-            SyncRuns.latest(vm.state.value.syncRuns, "health_connect") != null
+        repeat(5) {
+            compose.awaitOrDump("le bouton de vérification au repos") {
+                compose.onAllNodesWithText("Vérifier maintenant").fetchSemanticsNodes().isNotEmpty()
+            }
+            val before = ScriptedHealthGateway.calls.get()
+            compose.onNodeWithText("Vérifier maintenant").performScrollTo().performClick()
+            try {
+                // Deux conditions, et dans cet ordre : la source a réellement été consultée,
+                // puis un compte rendu existe. La première seule distingue « la source a
+                // répondu qu'elle est indisponible » de « on n'a pas regardé », qui est
+                // exactement la confusion que ce cycle corrige dans le produit.
+                compose.awaitOrDump("la source consultée après l'appui", 8_000) {
+                    ScriptedHealthGateway.calls.get() > before
+                }
+                compose.awaitOrDump("un compte rendu consigné pour Health Connect", 8_000) {
+                    SyncRuns.latest(vm.state.value.syncRuns, "health_connect") != null
+                }
+                return
+            } catch (_: AssertionError) {
+                // Lecture concurrente : le produit renonce à écrire plutôt que d'inventer un
+                // compte rendu. On retente, c'est le comportement attendu.
+            }
         }
+        throw AssertionError("aucune vérification aboutie après cinq tentatives.\n" + compose.screen())
     }
 
     private fun outcome(vm: AppModel) =
@@ -126,6 +157,30 @@ class SyncCrashRegressionTest {
     }
 
     // ---------------------------------------------------------------------------------------
+    // D'abord : le câblage. Sans lui, tout le reste mesure autre chose.
+    // ---------------------------------------------------------------------------------------
+
+    /**
+     * L'importeur de l'application voit-il bien la source scriptée ?
+     *
+     * Sans ce test, une erreur de câblage rend exactement le même symptôme qu'une source
+     * absente — c'est ce qui a rendu le premier passage de cette suite illisible. Il tourne
+     * sans interface : s'il échoue, le problème n'est pas dans l'écran.
+     */
+    @Test fun `the application importer really reads the scripted source`() {
+        ScriptedHealthGateway.respond = {
+            HealthAccess(HealthAvailability.AVAILABLE, setOf(HealthCategory.STEPS))
+        }
+        val vm = ready()
+        runBlocking { vm.health.refresh() }
+        val state = vm.health.state.value
+        assertTrue("la source scriptée doit avoir été interrogée", ScriptedHealthGateway.calls.get() > 0)
+        assertFalse("aucune lecture concurrente ne doit bloquer ce test", state.skipped)
+        assertEquals(HealthAvailability.AVAILABLE, state.access?.availability)
+        assertEquals(setOf(HealthCategory.STEPS), state.access?.granted)
+    }
+
+    // ---------------------------------------------------------------------------------------
     // Les états d'une source, un par un. Aucun ne doit fermer l'application.
     // ---------------------------------------------------------------------------------------
 
@@ -135,7 +190,7 @@ class SyncCrashRegressionTest {
         check(vm)
         assertStillAlive()
         assertEquals(SyncRunOutcome.UNAVAILABLE, outcome(vm))
-        compose.onNodeWithTag("sync-last-run").assertTextContains("indisponible", substring = true)
+        compose.onNodeWithTag("sync-last-run").assertTextContains("pas disponible", substring = true)
     }
 
     @Test fun `the provider needs an update`() {
@@ -204,6 +259,8 @@ class SyncCrashRegressionTest {
     // ---------------------------------------------------------------------------------------
 
     @Test fun `checking repeatedly keeps one report per source, not one per tap`() {
+        // Chaque vérification remplace le compte rendu de la source : la clé du journal est
+        // l'identifiant du connecteur. Quatre appuis, une entrée.
         ScriptedHealthGateway.respond = { HealthAccess(HealthAvailability.UNAVAILABLE) }
         val vm = openSyncHub()
         repeat(4) { check(vm) }
@@ -286,15 +343,29 @@ class SyncCrashRegressionTest {
 object ScriptedHealthGateway : HealthGateway {
     private val absent: suspend () -> HealthAccess = { HealthAccess(HealthAvailability.UNAVAILABLE) }
 
+    /**
+     * Combien de fois la source a réellement été interrogée. C'est ce compteur qui distingue
+     * « la source a répondu » de « personne n'a regardé » — sans lui, un verrou de lecture déjà
+     * pris et une source absente produisent le même symptôme, et c'est ce qui a rendu le
+     * premier passage de cette suite illisible.
+     */
+    val calls = java.util.concurrent.atomic.AtomicInteger(0)
+
     /** Ce que la source répond. Nommé autrement que [access] : une propriété et une fonction
      *  de même nom compilent, et rendent illisible lequel des deux est lu. */
     var respond: suspend () -> HealthAccess = absent
 
     fun reset() {
         respond = absent
+        calls.set(0)
     }
 
-    override suspend fun access(): HealthAccess = respond.invoke()
+    override suspend fun access(): HealthAccess {
+        // Incrémenté AVANT l'appel : un scénario qui lève une exception a tout de même été
+        // consulté, et le test doit pouvoir le constater.
+        calls.incrementAndGet()
+        return respond.invoke()
+    }
 
     override suspend fun read(categories: Set<HealthCategory>, window: HealthWindow) =
         HealthReadResult(emptyList())

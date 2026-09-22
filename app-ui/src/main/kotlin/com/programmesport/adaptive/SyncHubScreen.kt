@@ -97,7 +97,15 @@ fun SyncHubScreen(
                 scope.launchGuarded(vm, "la vérification") {
                     isSyncing = true
                     try {
-                        vm.recordSyncRun(checkHealthConnect(vm))
+                        // `null` = la lecture n'a pas eu lieu, une autre la tenait. Rien n'est
+                        // consigné dans ce cas : un compte rendu écrit sans avoir regardé est
+                        // une affirmation non mesurée, et « source indisponible » serait un
+                        // diagnostic faux. On le dit, et on n'écrit rien.
+                        val run = checkHealthConnect(vm)
+                        if (run != null) vm.recordSyncRun(run)
+                        else vm.message.value =
+                            "Une lecture est déjà en cours. Réessayez dans un instant ; " +
+                                "le dernier compte rendu est conservé."
                     } finally {
                         isSyncing = false
                     }
@@ -167,11 +175,13 @@ fun SyncHubScreen(
  * Ne produit jamais [SyncRunOutcome.COMPLETED] : actualiser regarde, cela n'importe rien. Voir
  * [SyncRuns.outcomeOf].
  */
-private suspend fun checkHealthConnect(vm: AppModel): SyncRun {
+private suspend fun checkHealthConnect(vm: AppModel): SyncRun? {
     var failure: String? = null
     val outcome = try {
         vm.health.refresh()
         val state = vm.health.state.value
+        // La lecture n'a pas eu lieu : ne rien affirmer. Voir HealthImportState.skipped.
+        if (state.skipped) return null
         val access = state.access
         val review = state.review
         SyncRuns.outcomeOf(
