@@ -129,21 +129,30 @@ objectifs actifs, douleurs ouvertes.
    et le contrôle étendu reproduit les deux erreurs du run à l'identique avant de les fermer.
    L'ensemble « paquets d'extensions seulement » reste réduit à un : l'élargir à un paquet
    contenant des membres ramènerait le bruit qu'on vient d'éviter.
-7. **Un parcours de test généreux en attentes cache son propre résultat.** Le run 138 a tourné
-   trente minutes sans verdict : `SyncCrashRegressionTest.check` réessayait cinq fois avec des
-   attentes de quinze puis huit secondes, soit jusqu'à deux minutes et demie par appui, quatre
-   appuis par test, douze tests. Le budget de reprise avait une raison réelle — le verrou de
-   lecture est partagé avec la synchronisation automatique — mais à ce niveau il transforme un
-   défaut en une heure de CI sans information. **Borner les attentes d'un parcours qui boucle**,
-   et calculer le pire cas avant de pousser : nombre d'appuis × nombre de tests × délai.
+7. **Un parcours de test généreux en attentes peut cacher son propre résultat — et il faut
+   vérifier l'heure avant de conclure qu'il le fait.** `SyncCrashRegressionTest.check`
+   réessayait cinq fois avec des attentes de quinze puis huit secondes, soit jusqu'à deux
+   minutes et demie par appui, quatre appuis par test, douze tests : un pire cas d'une heure,
+   c'est-à-dire un défaut transformé en gate muet. Les attentes sont bornées (trois tentatives
+   de cinq secondes) et les sept états scriptés tiennent désormais dans une seule session.
+
+   **Rectificatif, et c'est la partie qui compte.** J'ai annulé le run 138 en le croyant bloqué
+   depuis trente minutes. Il tournait depuis **quatorze**, et un gate complet en prend
+   normalement quinze à dix-neuf. J'avais comparé des horodatages à une heure supposée au lieu
+   de lire l'horloge. Le run allait aboutir ; l'annuler a coûté son résultat.
+
+   Les deux corrections restent justes — le pire cas était réel, et six tests valent mieux que
+   douze pour la même couverture — mais elles ont été prises pour la mauvaise raison. **Avant
+   de déclarer un run bloqué : `date -u`, l'heure de départ du job, et la durée habituelle.**
+   Trois commandes, et elles valent mieux qu'une impression.
 
 ### Ce que ce cycle a coûté, pour que le suivant ne le repaie pas
 
-Quatre tours de CI, tous sur `app-ui`, que le banc local ne compile pas : deux références
-mortes après une refonte, deux imports manquants dans des fichiers de test neufs, et un
-parcours qui n'en finissait pas. Le premier reste hors de portée d'un contrôle statique ; les
-deux suivants sont désormais attrapés en moins d'une seconde ; le dernier est une règle de
-mesure, pas un contrôle.
+Trois tours de CI perdus, tous sur `app-ui`, que le banc local ne compile pas : deux références
+mortes après une refonte, puis deux imports manquants dans des fichiers de test neufs. Un
+quatrième run a été annulé à tort (voir le rectificatif ci-dessus). Le premier défaut reste
+hors de portée d'un contrôle statique ; les deux suivants sont désormais attrapés en moins
+d'une seconde.
 
 **Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
 les neuf contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,

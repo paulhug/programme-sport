@@ -202,8 +202,8 @@ class SyncCrashRegressionTest {
      *
      * Sept tests distincts seraient plus jolis à lire dans un rapport, et sept fois plus
      * chers : chacun lance `MainActivity` sous Robolectric, ce qui domine largement le coût
-     * de la suite. Le premier passage de cette classe a fait tourner un gate trente minutes
-     * sans rendre de verdict, et un test qui cache son résultat ne vaut pas sa lisibilité.
+     * de la suite. Un test qui allonge le gate au point qu'on doute de son résultat ne vaut
+     * pas sa lisibilité dans un rapport.
      *
      * Rien n'est perdu au diagnostic : chaque assertion nomme l'état concerné, et enchaîner
      * les états dans une même session vérifie en prime ce qu'aucun test isolé ne pouvait
