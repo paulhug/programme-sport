@@ -27,6 +27,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -60,10 +61,19 @@ import org.robolectric.annotation.GraphicsMode
  * toujours là, et elle dit ce qui s'est réellement passé**.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = ScriptedHealthApplication::class)
+@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.LEGACY)
 class SyncCrashRegressionTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+
+    /**
+     * La source scriptée est posée **avant** la règle Compose, donc avant que l'activité ne
+     * construise le modèle de vue. Voir [InstalledHealthGateway] : c'est le seul moment où
+     * elle arrive à temps, et s'en remettre à une sous-classe d'application nommée dans
+     * `@Config` n'a pas fonctionné — toute la suite a tourné sur le fournisseur réel.
+     */
+    @get:Rule val rules: RuleChain =
+        RuleChain.outerRule(InstalledHealthGateway(ScriptedHealthGateway)).around(compose)
 
     @Before fun resetGateway() {
         ScriptedHealthGateway.reset()
@@ -176,11 +186,27 @@ class SyncCrashRegressionTest {
         ScriptedHealthGateway.respond = {
             HealthAccess(HealthAvailability.AVAILABLE, setOf(HealthCategory.STEPS))
         }
+        // Quatre constats, dans cet ordre, parce que chacun disculpe le suivant. Le run 140 a
+        // échoué sur le dernier seul : « la source n'a pas été interrogée » décrit aussi bien
+        // un câblage manquant qu'un verrou déjà pris, et les deux se réparent ailleurs.
+        val app = compose.activity.application
+        assertEquals(
+            "l'application de test doit être celle du @Config",
+            TestSportApplication::class.java.name,
+            app.javaClass.name,
+        )
+        // Sonde sans verrou : `inspectAccess` interroge la source directement, sans passer par
+        // le verrou de lecture partagé. Si elle répond, le câblage est bon.
+        assertEquals(
+            "la source de l'application doit être la source scriptée",
+            HealthAvailability.AVAILABLE,
+            runBlocking { (app as SportApplication).healthAuto.inspectAccess() }.availability,
+        )
         val vm = ready()
         runBlocking { vm.health.refresh() }
         val state = vm.health.state.value
-        assertTrue("la source scriptée doit avoir été interrogée", ScriptedHealthGateway.calls.get() > 0)
         assertFalse("aucune lecture concurrente ne doit bloquer ce test", state.skipped)
+        assertTrue("la source scriptée doit avoir été interrogée", ScriptedHealthGateway.calls.get() > 0)
         assertEquals(HealthAvailability.AVAILABLE, state.access?.availability)
         assertEquals(setOf(HealthCategory.STEPS), state.access?.granted)
     }
@@ -335,9 +361,10 @@ class SyncCrashRegressionTest {
  * Un fournisseur Health Connect dont le test décide la réponse.
  *
  * Statique par nécessité : Robolectric construit l'application avant que le test puisse la
- * joindre, et [SportApplication.healthGateway] est résolu à la construction du modèle de vue.
- * [resetGateway] le remet à l'état par défaut avant chaque test — un réglage laissé derrière
- * soi est ce qui a coûté six tours de CI au cycle 0.38.
+ * joindre, et la source de santé de l'application est résolue au lancement de l'activité.
+ * [InstalledHealthGateway] la pose juste avant, [resetGateway] la remet à l'état par défaut
+ * avant chaque test — un réglage laissé derrière soi est ce qui a coûté six tours de CI au
+ * cycle 0.38.
  */
 object ScriptedHealthGateway : HealthGateway {
     private val absent: suspend () -> HealthAccess = { HealthAccess(HealthAvailability.UNAVAILABLE) }
@@ -370,9 +397,4 @@ object ScriptedHealthGateway : HealthGateway {
         HealthReadResult(emptyList())
 
     override suspend fun disconnect() = Unit
-}
-
-/** L'application de test, avec la base en mémoire et le fournisseur scripté. */
-class ScriptedHealthApplication : TestSportApplication() {
-    override fun createHealthGateway(): HealthGateway = ScriptedHealthGateway
 }

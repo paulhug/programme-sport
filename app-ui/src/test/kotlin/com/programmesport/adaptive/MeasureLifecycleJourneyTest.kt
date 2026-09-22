@@ -1,6 +1,10 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -54,7 +58,13 @@ class MeasureLifecycleJourneyTest {
     ) {
         compose.setContent {
             MaterialTheme {
-                ObservationProgressPanel(listOf(imported), onEdit, onDelete, now, "UTC")
+                // Le panneau vit dans une `Page`, qui défile. Sans conteneur défilant ici,
+                // `performScrollTo` échoue sur « Semantic Node has no parent layout with a
+                // Scroll SemanticsAction » — les quatre parcours de cette liste sont tombés
+                // là-dessus au run 140, et l'erreur ne parlait pas du panneau mais du test.
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    ObservationProgressPanel(listOf(imported), onEdit, onDelete, now, "UTC")
+                }
             }
         }
         compose.onNodeWithText("Consulter les valeurs brutes (1)").performScrollTo().performClick()

@@ -72,8 +72,13 @@ fun ComposeTestRule.screen(): String = try {
 }
 
 private fun readable(tree: String): String {
+    // `trimStart(chars)`, pas deux `removePrefix` : `printToString` dessine l'arbre avec un
+    // « | » par niveau de profondeur, donc `| | Text = …` survivait au filtre en gardant son
+    // second « | » et n'était pas retenu. Seuls les nœuds de premier niveau apparaissaient :
+    // les vidages des runs 139 et 140 montraient six lignes d'un écran qui en portait
+    // quarante, et c'est ce qui a rendu leur lecture si coûteuse.
     val kept = tree.lines()
-        .map { it.trim().removePrefix("|").trim().removePrefix("-").trim() }
+        .map { it.trimStart(' ', '|', '-') }
         .filter { it.startsWith("Text =") || it.startsWith("TestTag =") }
     if (kept.isEmpty()) return "aucun texte ni repère de test dans cette fenêtre."
     return if (kept.size <= DUMP_LINES) kept.joinToString("\n")
