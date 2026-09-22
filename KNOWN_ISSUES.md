@@ -54,6 +54,12 @@ photographie l'application, et n'atteint ni `huggingface.co`, ni `dl.google.com`
 
 ## Limites connues, non traitées dans ce cycle
 
+- **`MeasurementIntake` ne couvre pas encore l'import par lot.** La couche de vraisemblance est
+  écrite, testée et branchée sur la saisie manuelle ; le cas qui l'a motivée — photographier un
+  compte rendu Boditrax — demande un modèle de vision qu'aucune entrée du catalogue ne fournit
+  aujourd'hui. Aucune capture, aucune extraction, aucun écran de validation par lot n'existe, et
+  rien ne prétend le contraire.
+
 - **`SyncCore` n'a toujours aucun consommateur.** Le noyau (idempotence, reprise, conflits sans
   destruction) est complet et testé ; le seul connecteur implémenté porte déjà un mécanisme
   équivalent dans son propre vocabulaire, et le réécrire serait un risque de régression pour

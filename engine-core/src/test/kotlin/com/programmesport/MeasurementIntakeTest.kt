@@ -65,6 +65,22 @@ class MeasurementIntakeTest {
         assertEquals(480.0, proposal.candidate.value, 0.0)
     }
 
+    @Test fun `every metric the entry form offers is known to the intake`() {
+        // Sinon l'application signalerait « mesure inconnue » sur ses propres mesures. Une
+        // fausse alarme répétée est ce qui fait cesser de lire les vraies.
+        val offered = listOf(
+            "weight", "sleep", "rhr", "hrv", "steps", "spo2",
+            "fat", "muscle", "water", "fat_pct", "muscle_pct", "water_pct", "waist",
+            "run_5k_seconds", "pullup_reps", "pushup_reps", "plank_seconds",
+        )
+        offered.forEach { metric ->
+            val doubts = MeasurementIntake.examine(
+                candidate(metric = metric, value = 1.0, unit = "?", source = "saisie manuelle")
+            ).doubts
+            assertFalse("$metric inconnue de l'examen", MeasurementDoubt.UNKNOWN_METRIC in doubts)
+        }
+    }
+
     @Test fun `an unknown metric is flagged rather than guessed`() {
         assertTrue(MeasurementDoubt.UNKNOWN_METRIC in
             MeasurementIntake.examine(candidate(metric = "impedance_phase_angle")).doubts)
@@ -138,5 +154,27 @@ class MeasurementIntakeTest {
         assertTrue(sentence.contains("Boditrax"))
         assertTrue(sentence.contains("à vérifier"))
         assertTrue(sentence.contains("confiance annoncée 50 %"))
+    }
+
+    // ------------------------------------------------------------------------------------
+    // Une remarque qui clignote est une remarque qu'on cesse de lire
+    // ------------------------------------------------------------------------------------
+
+    @Test fun `a prefix of a value being typed is not judged`() {
+        // « 7 » puis « 78 » : tout préfixe d'un nombre positif est plus petit que le nombre
+        // final, donc sous le minimum plausible.
+        assertTrue(MeasurementIntake.looksIncomplete("weight", 7.0))
+        assertFalse(MeasurementIntake.looksIncomplete("weight", 78.0))
+    }
+
+    @Test fun `a value that is too large is always a finished value`() {
+        // Aucun préfixe ne peut dépasser le maximum : la remarque est immédiate, et juste.
+        assertFalse(MeasurementIntake.looksIncomplete("weight", 780.0))
+        assertTrue(MeasurementDoubt.OUT_OF_RANGE in
+            MeasurementIntake.examine(candidate(value = 780.0)).doubts)
+    }
+
+    @Test fun `a metric without a range is never called incomplete`() {
+        assertFalse(MeasurementIntake.looksIncomplete("impedance_phase_angle", 0.0))
     }
 }

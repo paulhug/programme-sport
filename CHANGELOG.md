@@ -99,6 +99,40 @@ exactement, et **ce qui n'a pas tenu est nommé**.
 - Une source garde ses **vingt dernières tentatives** dans son compte rendu. Une intégration
   qui échoue une fois sur deux était jusqu'ici indiscernable d'une intégration qui marche.
 
+### Audit produit mené sans qu'il soit demandé
+
+- **Le badge moteur nommait un modèle en dur.** « Gemma local », écrit en constante : depuis
+  que le modèle est interchangeable, il aurait affiché « Gemma » sous une réponse produite par
+  un autre modèle — alors que ce badge existe pour qu'une recette puisse vérifier **qui** a
+  répondu. Il nomme désormais le modèle du catalogue.
+- **Trois écritures de conversation sans frontière** — archiver, renommer, supprimer — dans la
+  forme exacte qui fermait l'application depuis le Centre de synchronisation.
+  `HealthAutoController.guarded` attrapait par ailleurs `Exception`, pas `Throwable` : la
+  dernière variante du chemin du P0 encore ouverte.
+- **L'effort voyageait sur deux échelles.** Le contexte envoyait tantôt un RIR, tantôt un RPE,
+  qui sont inverses. Il applique désormais la relation du moteur (`RPE ≈ 10 − RIR`) et dit
+  quand une valeur est déduite.
+- **L'import GPX était introuvable là où on le cherche.** Il vit dans le planificateur de
+  parcours ; le Centre de synchronisation le nomme désormais et y conduit, en disant ce que
+  c'est — un parcours à suivre, pas une activité réalisée.
+
+### La couche qui protège le journal d'une valeur lue ailleurs
+
+Demandée pour le futur Boditrax : photographier un compte rendu, en extraire des mesures,
+**sans jamais rien enregistrer automatiquement**. Le modèle de vision n'existe pas dans cette
+application, et faire semblant serait ce que la règle de provenance interdit.
+
+Mais la partie qui protège les données n'en a aucun besoin. `MeasurementIntake` (engine-core,
+pur, vingt tests) : `accept` exige une confirmation **sans valeur par défaut**, une valeur
+invraisemblable est signalée et jamais corrigée en silence, une confiance annoncée à 100 % ne
+dispense pas de confirmer, une lecture automatique confirmée reste une **estimation**, et
+l'incohérence d'une composition corporelle — 30 kg de masse grasse à côté d'un poids de 60 kg —
+ne se voit qu'à plusieurs valeurs.
+
+Elle a un consommateur dès maintenant : la saisie manuelle d'une mesure affiche ces remarques,
+sans bloquer. Rien ne s'affiche tant que la valeur ressemble à une saisie en cours — une
+remarque qui clignote à chaque frappe est une remarque qu'on cesse de lire.
+
 ### Ce que ce cycle n'a pas pu vérifier
 
 Tout ce qui demande l'appareil. Aucun modèle n'a été exécuté, aucune mesure de vitesse ou de

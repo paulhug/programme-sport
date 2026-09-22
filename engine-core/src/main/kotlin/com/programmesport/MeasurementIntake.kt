@@ -93,6 +93,13 @@ object MeasurementIntake {
         "sleep" to 0.0..24.0,
         "steps" to 0.0..200_000.0,
         "spo2" to 50.0..100.0,
+        // Les mesures de performance du formulaire de saisie. Sans elles, l'application
+        // signalerait « mesure inconnue » sur ses propres mesures : une fausse alarme, et une
+        // fausse alarme repetee est ce qui fait cesser de lire les vraies.
+        "run_5k_seconds" to 600.0..10_800.0,
+        "pullup_reps" to 0.0..100.0,
+        "pushup_reps" to 0.0..500.0,
+        "plank_seconds" to 0.0..7_200.0,
     )
 
     /** Unité attendue par mesure connue. Une autre unité n'est pas refusée : elle est signalée. */
@@ -101,6 +108,8 @@ object MeasurementIntake {
         "fat_pct" to "%", "muscle_pct" to "%", "water_pct" to "%",
         "waist" to "cm", "rhr" to "bpm", "hrv" to "ms", "sleep" to "h",
         "steps" to "pas", "spo2" to "%",
+        "run_5k_seconds" to "s", "pullup_reps" to "répétitions",
+        "pushup_reps" to "répétitions", "plank_seconds" to "s",
     )
 
     /** Au-delà, un écart avec la dernière valeur mérite un regard — jamais un refus. */
@@ -110,6 +119,22 @@ object MeasurementIntake {
     )
 
     const val LOW_CONFIDENCE = 0.7
+
+    /**
+     * Vrai quand la valeur ressemble à une saisie **en cours**, pas à une valeur finie.
+     *
+     * Une saisie se tape de gauche à droite : « 7 » puis « 78 ». Tout préfixe d'un nombre
+     * positif est donc plus petit que le nombre final, et sous le minimum plausible. Signaler
+     * une remarque à ce moment-là la fait clignoter à chaque frappe — et une remarque qui
+     * clignote est une remarque qu'on cesse de lire, y compris quand elle a raison.
+     *
+     * Dans l'autre sens, aucun préfixe ne peut dépasser le maximum : une valeur trop grande
+     * est toujours une valeur finie, et mérite sa remarque immédiatement.
+     */
+    fun looksIncomplete(metric: String, value: Double): Boolean {
+        val range = ranges[metric] ?: return false
+        return value.isFinite() && value < range.start
+    }
 
     /**
      * Examine une valeur proposée. Ne l'enregistre pas, ne la corrige pas, ne la refuse pas :

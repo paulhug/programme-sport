@@ -122,7 +122,7 @@ class MeasureLifecycleJourneyTest {
 
     @Test fun `correcting keeps the identifier, so it is a revision and not a duplicate`() {
         var saved: Observation? = null
-        compose.setContent { MaterialTheme { ObservationForm(imported, {}, { saved = it }) } }
+        compose.setContent { MaterialTheme { ObservationForm(imported, emptyList(), {}, { saved = it }) } }
         compose.onNodeWithText("Valeur en kg").performScrollTo().performTextReplacement("83,2")
         compose.onNodeWithText("Enregistrer la mesure").performScrollTo().performClick()
         compose.awaitOrDump("la mesure corrigée") { saved != null }
@@ -134,7 +134,7 @@ class MeasureLifecycleJourneyTest {
         // Une mesure corrigée à la main n'est plus la lecture de l'appareil. Le dire autrement
         // ferait passer une saisie pour une mesure, ce que la règle de provenance interdit.
         var saved: Observation? = null
-        compose.setContent { MaterialTheme { ObservationForm(imported, {}, { saved = it }) } }
+        compose.setContent { MaterialTheme { ObservationForm(imported, emptyList(), {}, { saved = it }) } }
         compose.onNodeWithText("Valeur en kg").performScrollTo().performTextReplacement("83,2")
         compose.onNodeWithText("Enregistrer la mesure").performScrollTo().performClick()
         compose.awaitOrDump("la mesure corrigée") { saved != null }
@@ -143,7 +143,7 @@ class MeasureLifecycleJourneyTest {
     }
 
     @Test fun `the form says what it is about to change`() {
-        compose.setContent { MaterialTheme { ObservationForm(imported, {}, {}) } }
+        compose.setContent { MaterialTheme { ObservationForm(imported, emptyList(), {}, {}) } }
         compose.onNodeWithText("Corriger la mesure").assertIsDisplayed()
         assertNotNull(
             compose.onAllNodesWithText("Samsung Health", substring = true).fetchSemanticsNodes()
@@ -153,7 +153,7 @@ class MeasureLifecycleJourneyTest {
 
     @Test fun `a new measure is still a new measure`() {
         var saved: Observation? = null
-        compose.setContent { MaterialTheme { ObservationForm(null, {}, { saved = it }) } }
+        compose.setContent { MaterialTheme { ObservationForm(null, emptyList(), {}, { saved = it }) } }
         compose.onNodeWithText("Ajouter une mesure").assertIsDisplayed()
         compose.onNodeWithText("Valeur en kg").performScrollTo().performTextInput("79")
         compose.onNodeWithText("Enregistrer la mesure").performScrollTo().performClick()

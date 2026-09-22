@@ -332,7 +332,19 @@ val biaMetrics = setOf("fat", "muscle", "water", "fat_pct", "muscle_pct", "water
  * en silence est exactement ce que la règle de provenance interdit.
  */
 @Composable
-fun ObservationForm(old: Observation? = null, dismiss: () -> Unit, save: (Observation) -> Unit) {
+fun ObservationForm(
+    old: Observation? = null,
+    /**
+     * Les mesures déjà enregistrées, pour comparer à la dernière valeur connue.
+     *
+     * Sert la remarque de vraisemblance ci-dessous : un écart de douze kilos en trois jours
+     * n'est pas refusé — refuser du plausible serait pire — mais il est signalé, parce que
+     * c'est presque toujours une virgule mal placée.
+     */
+    known: List<Observation> = emptyList(),
+    dismiss: () -> Unit,
+    save: (Observation) -> Unit,
+) {
     var metric by rememberSaveable { mutableStateOf(old?.metric ?: "weight") }
     var value by rememberSaveable { mutableStateOf(old?.let { number(it.value) } ?: "") }
     var at by rememberSaveable { mutableStateOf(old?.let { inputDate(it.at) } ?: inputDate()) }
@@ -351,6 +363,25 @@ fun ObservationForm(old: Observation? = null, dismiss: () -> Unit, save: (Observ
             Empty(
                 "La BIA est conservée comme estimation issue d’un appareil. Elle ne détermine pas seule les charges d’entraînement."
             )
+        // Remarque de vraisemblance, non bloquante. Le contrôle vit dans le moteur
+        // ([MeasurementIntake]) parce qu'il servira la même chose à toute valeur venue
+        // d'ailleurs — un fichier, un appareil, une lecture automatique. Il signale, il ne
+        // corrige pas : corriger à la place de quelqu'un, c'est inventer une donnée.
+        val typed = decimal(value)
+        // Rien ne s'affiche tant que la valeur ressemble à une saisie en cours. Voir
+        // [MeasurementIntake.looksIncomplete] : sinon la remarque clignote à chaque frappe,
+        // et une remarque qui clignote est une remarque qu'on cesse de lire.
+        if (typed != null && !MeasurementIntake.looksIncomplete(metric, typed)) {
+            val doubts = MeasurementIntake.examine(
+                MeasurementCandidate(
+                    metric, typed, metrics.getValue(metric).second,
+                    runCatching { parseDate(at) }.getOrDefault(System.currentTimeMillis()),
+                    sourceLabel = context.ifBlank { "saisie manuelle" },
+                ),
+                known,
+            ).doubts
+            doubts.forEach { Empty("À vérifier : ${it.label}.") }
+        }
         if (error) Text("Valeur ou date invalide", color = MaterialTheme.colorScheme.error)
         WideButton("Enregistrer la mesure") {
             try {

@@ -222,7 +222,7 @@ class ObservationProgressJourneyTest {
     @Test
     fun aNewPercentageMeasurementStaysAnEstimateWithItsOwnUnit() {
         var saved: Observation? = null
-        compose.setContent { MaterialTheme { ObservationForm(null, {}, { saved = it }) } }
+        compose.setContent { MaterialTheme { ObservationForm(null, emptyList(), {}, { saved = it }) } }
         choose("Poids", "Masse grasse estimée · taux")
         val field = compose.onNodeWithText("Valeur en %")
         field.performTextInput("101")

@@ -988,7 +988,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 vm.saveActivity(a) { modal = null }
             }
         "observation" ->
-            ObservationForm(observation, { modal = null }) { o ->
+            ObservationForm(observation, state.observations, { modal = null }) { o ->
                 vm.save("observation", o.id, Codec.json.encodeToString(o), o.at) { modal = null }
             }
         "goal" ->
