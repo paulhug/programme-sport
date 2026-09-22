@@ -722,6 +722,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         dismiss = { syncHubOpen = false },
                         onOpenHealthConnect = { syncHubOpen = false; modal = "health-connect" },
                         onOpenFileImport = { syncHubOpen = false; modal = "file-import" },
+                        onOpenRoutes = { selectFeature("routes") },
                     )
                 }
             } else if (goalProgramsOpen) {

@@ -54,6 +54,13 @@ fun SyncHubScreen(
     dismiss: () -> Unit,
     onOpenHealthConnect: () -> Unit,
     onOpenFileImport: () -> Unit,
+    /**
+     * Les traces GPX. Elles sont importables depuis toujours — dans le planificateur de
+     * parcours, où personne venu chercher « importer un fichier » ne va regarder. Le centre
+     * de synchronisation est l'endroit où l'on cherche un import ; l'y nommer coûte une
+     * ligne et évite de conclure que la fonction n'existe pas.
+     */
+    onOpenRoutes: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var isSyncing by remember { mutableStateOf(false) }
@@ -167,6 +174,7 @@ fun SyncHubScreen(
             // traités par le planificateur, pas des activités réalisées.
             ListRow("", "Importer un fichier d'activité", "Fichier TCX exporté par une montre ou par Strava", icon = SportIcons.Archive, onClick = onOpenFileImport)
             ListRow("", "Health Connect", "Pas, sommeil, fréquence cardiaque et séances, par catégories", icon = SportIcons.Sync, onClick = onOpenHealthConnect)
+            ListRow("", "Importer une trace GPX", "Un parcours à suivre, pas une activité réalisée · ouvre la carte", icon = SportIcons.Routes, onClick = onOpenRoutes)
         }
 
         // Cycle 0.37, point 4. « Non configuré » était vrai et inutile : une source bloquée par

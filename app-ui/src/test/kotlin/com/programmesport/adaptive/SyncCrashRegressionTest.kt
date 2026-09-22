@@ -115,8 +115,12 @@ class SyncCrashRegressionTest {
      *    renoncer à écrire un compte rendu plutôt qu'en inventer un.
      */
     private fun check(vm: AppModel) {
-        repeat(5) {
-            compose.awaitOrDump("le bouton de vérification au repos") {
+        // Trois tentatives de cinq secondes, pas cinq de quinze. Les bornes comptent : ce
+        // parcours appuie jusqu'à quatre fois par test et douze tests l'emploient ; des
+        // attentes généreuses y transforment un défaut en vingt minutes de CI sans résultat,
+        // c'est-à-dire en un échec qui cache ce qu'il a trouvé.
+        repeat(3) {
+            compose.awaitOrDump("le bouton de vérification au repos", 5_000) {
                 compose.onAllNodesWithText("Vérifier maintenant").fetchSemanticsNodes().isNotEmpty()
             }
             val before = ScriptedHealthGateway.calls.get()
@@ -126,10 +130,10 @@ class SyncCrashRegressionTest {
                 // puis un compte rendu existe. La première seule distingue « la source a
                 // répondu qu'elle est indisponible » de « on n'a pas regardé », qui est
                 // exactement la confusion que ce cycle corrige dans le produit.
-                compose.awaitOrDump("la source consultée après l'appui", 8_000) {
+                compose.awaitOrDump("la source consultée après l'appui", 5_000) {
                     ScriptedHealthGateway.calls.get() > before
                 }
-                compose.awaitOrDump("un compte rendu consigné pour Health Connect", 8_000) {
+                compose.awaitOrDump("un compte rendu consigné pour Health Connect", 5_000) {
                     SyncRuns.latest(vm.state.value.syncRuns, "health_connect") != null
                 }
                 return
@@ -138,7 +142,7 @@ class SyncCrashRegressionTest {
                 // compte rendu. On retente, c'est le comportement attendu.
             }
         }
-        throw AssertionError("aucune vérification aboutie après cinq tentatives.\n" + compose.screen())
+        throw AssertionError("aucune vérification aboutie après trois tentatives.\n" + compose.screen())
     }
 
     private fun outcome(vm: AppModel) =

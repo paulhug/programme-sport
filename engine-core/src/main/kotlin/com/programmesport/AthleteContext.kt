@@ -325,9 +325,16 @@ object AthleteContext {
         val byExercise = sets.groupBy { it.second.exercise }.entries.take(5)
         val lines = byExercise.map { (exercise, entries) ->
             val best = entries.maxByOrNull { it.second.load.kg ?: 0.0 }!!.second
+            // Un seul chiffre d'effort, obtenu par la même relation que le moteur applique
+            // ([EffortScale.effort]) : envoyer tantôt un RPE, tantôt un RIR ferait raisonner
+            // le modèle sur deux échelles inverses sans le lui dire.
+            val effort = EffortScale.effort(best.rpe, best.rir)
             "$exercise · ${best.load.label()}" +
                 (best.reps?.let { " × $it" } ?: "") +
-                (best.rir?.let { " · RIR $it" } ?: best.rpe?.let { " · RPE ${number(it)}" } ?: "") +
+                (effort?.let {
+                    " · effort ${number(it)}/10" +
+                        if (EffortScale.isDerived(best.rpe, best.rir)) " (déduit du RIR)" else ""
+                } ?: "") +
                 " · ${ago(best.at, now, zone)}"
         }
         return sliceOf("strength", "Charges récentes", 90, lines)

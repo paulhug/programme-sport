@@ -169,6 +169,21 @@ class AthleteContextTest {
             .contains("23 km en 1h45"))
     }
 
+    @Test fun `effort travels on one scale, the engine's, and says when it was derived`() {
+        // Envoyer tantôt un RPE, tantôt un RIR ferait raisonner le modèle sur deux échelles
+        // inverses sans le lui dire. La relation est celle du moteur : RPE ≈ 10 − RIR.
+        val set = SetResult(
+            id = "s1", step = "st", exercise = "Tractions", block = Block.MAIN, ordinal = 1,
+            at = daysAgo(2), load = Load(LoadKind.BODYWEIGHT), reps = 6, rir = 2,
+        )
+        val strength = sources.copy(
+            activities = listOf(run(2, 0.0, 0).copy(distanceM = null, duration = null, sets = listOf(set)))
+        )
+        val context = AthleteContext.compose("quelle charge au squat ?", strength, 4000, now, zone)
+        assertTrue(context.contains("effort 8/10"))
+        assertTrue(context.contains("déduit du RIR"))
+    }
+
     @Test fun `slices are ordered by relevance, most relevant first`() {
         val slices = AthleteContext.build("j'ai mal à la hanche", sources, now, zone)
         assertEquals(slices.map { it.weight }.sortedDescending(), slices.map { it.weight })
