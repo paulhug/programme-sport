@@ -15,6 +15,8 @@ d'aucun modèle en particulier.**
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |
 | Samsung Health | `docs/SAMSUNG-HEALTH.md` — matrice et processus d'accès |
 | Cloud | `docs/CLOUD-AUDIT-0.39.md` — ce qui est réel, ce qui a été retiré |
+| Bêta de ce cycle | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — commit `dbac9bff137dbf4e73ddbf0145a61f569c426b28`, gate vert sur ce commit |
+| Empreinte de l'APK | `63d310a1cbf48e6aa0021e5c288cc28dff2566f1cb6e347b4579eb371b0849f0` |
 | Bêta précédente | [v0.38.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.38.0-beta) |
 
 ### Le P0, et pourquoi aucun test ne l'a vu

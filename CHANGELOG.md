@@ -28,8 +28,9 @@ Non-régression : `tools/check_journal_kinds.py` compare les `kind` écrits en c
 aux écrans un `launchGuarded` / `runGuarded` ; tous les `scope.launch` du Centre de
 synchronisation et de l'écran Health Connect y passent. `SyncCrashRegressionTest` appuie
 réellement sur le bouton, sur une source scriptée : absente, à mettre à jour, sans
-autorisation, sans rien de nouveau, en exception, en `Error`, en `SecurityException`, quatre
-fois de suite, et après fermeture de l'écran.
+autorisation, sans rien de nouveau, en exception, en `Error`, en `SecurityException` — les
+sept états dans une même session, puis quatre appuis de suite, puis après fermeture et
+réouverture de l'écran.
 
 Trois raisons structurelles expliquent qu'aucun test ne l'attrapait : `data-local` n'a pas de
 suite, aucun parcours n'appuyait sur ce bouton, et le fournisseur de santé n'était pas
@@ -54,6 +55,32 @@ des six chemins possibles. Les trois sont fermées.
   Retiré.
 - « GPX/FIT/TCX » annoncé à quatre endroits. FIT n'a jamais eu d'analyseur, et le GPX produit
   des parcours, pas des activités. Corrigé partout, et un test l'interdit désormais.
+
+### Rendre la source de santé réellement remplaçable
+
+C'est la troisième des raisons structurelles ci-dessus, et elle a coûté trois tours de CI à
+elle seule — parce que les deux premières tentatives produisaient exactement le symptôme
+qu'elles devaient lever.
+
+`SportApplication.createHealthGateway` est résolu par un `by lazy` dont le premier lecteur est
+le lancement de l'activité. Remplacer l'**objet** oblige donc à viser cet instant. Une
+sous-classe d'application nommée dans `@Config` n'a jamais été installée : onze parcours ont
+tourné sur la source réelle, qui répond « indisponible » sous Robolectric quel que soit l'état
+joué. Une variable posée par une règle placée avant la règle Compose a été installée, mais vue
+d'un seul des deux consommateurs : le contrôleur automatique lisait la source scriptée pendant
+que l'importeur de l'écran en lisait une autre.
+
+`TestHealthGateway` ne remplace plus rien : il **est** la source de toute application de test,
+à toute heure, et c'est sa réponse qui est une variable, lue au moment de l'appel. Son
+compteur mesure ce que l'application a réellement demandé à sa source. La classe commence par
+un parcours sans interface qui constate le câblage, dans un ordre où chaque constat disculpe le
+suivant — c'est lui qui a nommé le défaut de la deuxième tentative.
+
+Deux outils de diagnostic corrigés au passage, tous deux sur des défauts réels : le vidage
+d'écran des parcours ne retirait qu'un « | » du dessin d'arbre de `printToString`, qui en met
+un par niveau — il montrait six lignes d'un écran qui en portait quarante ; et l'attente de
+vérification conserve désormais le motif du dernier refus, trois attentes distinctes rendant
+jusqu'ici la même phrase.
 
 ### Le modèle local devient une donnée
 

@@ -1,7 +1,16 @@
 # Limites, anomalies et essais ouverts
 
-Version préparée pour la recette : **0.39.0/code49**. `release_go` reste `false` : c'est une
-bêta de recette, pas une version stable.
+Version publiée pour la recette : **0.39.0/code49**, [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta).
+`release_go` reste `false` : c'est une bêta de recette, pas une version stable, et aucune des
+vérifications qui demandent l'appareil n'a eu lieu.
+
+| | |
+| --- | --- |
+| APK à installer | `Programme-Sport-0.39.0-a-installer.apk` — le seul de la Release |
+| Empreinte SHA-256 | `63d310a1cbf48e6aa0021e5c288cc28dff2566f1cb6e347b4579eb371b0849f0` |
+| Commit source | `dbac9bff137dbf4e73ddbf0145a61f569c426b28` |
+| Gate correspondant | [run 142](https://github.com/paulhug/programme-sport/actions/runs/35731029020) — vert sur ce commit exact |
+| Build signé | [run 30](https://github.com/paulhug/programme-sport/actions/runs/35732852556) |
 
 ## Ce que le cycle 0.39 a corrigé
 

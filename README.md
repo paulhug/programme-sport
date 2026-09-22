@@ -2,7 +2,7 @@
 
 Application Android native **Kotlin / Jetpack Compose**, moteur déterministe, Room/SQLCipher, **offline/local-first**. Android 14 minimum. Aucun calendrier hebdomadaire imposé, aucune dette après refus/repos, aucune donnée inventée.
 
-**Commencer par [HANDOFF.md](HANDOFF.md), section « PASSATION ».** Cycle en cours : **0.39.0 / code 49**, branche `claude/youthful-faraday-jfif52`. Dernière bêta **publiée** : [0.38.0/code48](https://github.com/paulhug/programme-sport/releases/tag/v0.38.0-beta) — elle porte le crash corrigé par ce cycle, `Centre de synchronisation → Vérifier maintenant` fermait l'application. Provenance et empreintes dans la Release ; état point par point dans `KNOWN_ISSUES.md`.
+**Commencer par [HANDOFF.md](HANDOFF.md), section « PASSATION ».** Cycle en cours : **0.39.0 / code 49**, branche `claude/youthful-faraday-jfif52`. Dernière bêta **publiée** : [0.39.0/code49](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — un seul APK, `Programme-Sport-0.39.0-a-installer.apk`, construit depuis le commit `dbac9bff137dbf4e73ddbf0145a61f569c426b28`, celui-là même dont le gate est vert. Les trois autres fichiers joints ne s'installent pas : ce sont les preuves d'intégrité. `release_go` reste `false` — c'est une bêta de recette, pas une version stable. Provenance et empreintes dans la Release ; état point par point dans `KNOWN_ISSUES.md`.
 
 `release_go=false` : **aucune recette physique de la 0.39 n'a eu lieu.** Tout ce qui est dit « corrigé » l'est au sens du code et de la CI, pas de l'appareil. Les scénarios à dérouler : [docs/RECETTE-MEGA-BETA.md](docs/RECETTE-MEGA-BETA.md), **A à E**.
 
