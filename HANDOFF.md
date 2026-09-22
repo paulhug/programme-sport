@@ -146,13 +146,45 @@ objectifs actifs, douleurs ouvertes.
    de déclarer un run bloqué : `date -u`, l'heure de départ du job, et la durée habituelle.**
    Trois commandes, et elles valent mieux qu'une impression.
 
+8. **Un point d'injection qui ne s'installe pas rend le même symptôme qu'une source absente.**
+   `SyncCrashRegressionTest` remplaçait la source Health Connect par une sous-classe
+   d'application nommée dans `@Config(application = …)`. Elle n'a **jamais** été installée :
+   le compteur d'appels de la source scriptée est resté à zéro, donc les onze parcours ont
+   tourné sur `AndroidHealthGateway`, qui répond « indisponible » sous Robolectric quel que
+   soit l'état joué. Onze échecs, une seule cause, et aucun message ne la nommait — ils
+   décrivaient tous le symptôme de l'état par défaut.
+
+   Deux règles en sortent.
+
+   · **Ne pas empiler les sous-classes d'application de test.** `TestSportApplication` est
+     celle dont le fonctionnement est établi par le reste de la suite ; le remplacement passe
+     désormais par une variable qu'elle lit, posée par `InstalledHealthGateway`. Une seule
+     classe, un seul mécanisme.
+   · **L'ordre d'installation est le sujet.** Robolectric construit l'application avant les
+     règles JUnit, mais `createHealthGateway` n'est résolu qu'au lancement de l'activité :
+     une règle placée **en amont** de la règle Compose (`RuleChain.outerRule(…).around(compose)`)
+     arrive à temps, un `@Before` arrive trop tard.
+   · **Un parcours qui dépend d'un câblage le vérifie d'abord, et dans un ordre qui disculpe.**
+     Le test de câblage constate la classe de l'application, puis une sonde sans verrou, puis
+     l'absence de lecture concurrente, puis le compteur d'appels. Chaque constat élimine une
+     explication du suivant.
+9. **Un outil de diagnostic se teste comme le reste.** Le vidage d'écran de `JourneySupport`
+   retirait **un** « | » du dessin d'arbre de `printToString`, qui en met un par niveau de
+   profondeur : seuls les nœuds de premier niveau survivaient au filtre. Les échecs des runs
+   139 et 140 montraient donc six lignes d'un écran qui en portait quarante, et laissaient
+   croire à un écran vide — sur les parcours mêmes que ce vidage devait éclairer. Un outil
+   écrit pour rendre les échecs lisibles et jamais vérifié sur un échec réel coûte plus cher
+   que pas d'outil du tout.
+
 ### Ce que ce cycle a coûté, pour que le suivant ne le repaie pas
 
-Trois tours de CI perdus, tous sur `app-ui`, que le banc local ne compile pas : deux références
-mortes après une refonte, puis deux imports manquants dans des fichiers de test neufs. Un
-quatrième run a été annulé à tort (voir le rectificatif ci-dessus). Le premier défaut reste
-hors de portée d'un contrôle statique ; les deux suivants sont désormais attrapés en moins
-d'une seconde.
+Cinq tours de CI perdus, tous sur `app-ui`, que le banc local ne compile pas : deux références
+mortes après une refonte, deux imports manquants dans des fichiers de test neufs, puis deux
+runs sur un point d'injection qui ne s'installait pas. Un sixième run a été annulé à tort
+(voir le rectificatif ci-dessus). Le premier défaut reste hors de portée d'un contrôle
+statique ; les deux suivants sont désormais attrapés en moins d'une seconde ; le dernier est
+fermé par le test de câblage qui ouvre la classe — il tourne sans interface, donc son échec
+ne peut plus être confondu avec celui d'un écran.
 
 **Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
 les neuf contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,
