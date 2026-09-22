@@ -12,6 +12,11 @@ ou « toujours là », pas à cocher des cases. **Aucun n'a été exécuté sur 
 Ordre recommandé : A d'abord (le crash), puis B (le contexte, qui décide de la valeur du
 produit), puis le reste.
 
+> **Le badge moteur a changé de libellé.** Il affichait « Gemma local » en dur ; il nomme
+> désormais le modèle réellement utilisé — « Gemma 4 E4B · local · 8,7 s », « Gemma 4 E2B
+> (plus léger) · local · … ». Les scénarios historiques plus bas parlent encore de « Gemma
+> local » : lire « le nom du modèle choisi, suivi de · local ».
+
 ---
 
 ## Scénario A — Le crash de la 0.38 : « Vérifier maintenant »

@@ -62,8 +62,11 @@ fun HealthAutoSettings(controller: HealthAutoController, dismiss: () -> Unit) {
             scope.launch {
                 try {
                     controller.configure(config)
-                } catch (e: Exception) {
-                    if (e is kotlinx.coroutines.CancellationException) throw e
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    // `Throwable`, pas `Exception` : voir HealthAutoController.guarded.
+                    if (com.programmesport.ScreenFailures.fatal(e)) throw e
                     controller.error.value =
                         "Réglages non appliqués. Réessayez ; votre journal est conservé."
                 }

@@ -86,10 +86,18 @@ object AssistantEngineDiagnosis {
             "Le modèle local n'a pas pu être utilisé pour ce message."
     }
 
-    /** One line for the thread: engine, model and reason, checkable during a recette. */
+    /**
+     * One line for the thread: engine, model and reason, checkable during a recette.
+     *
+     * Le nom du modele vient du catalogue, plus d'une constante. « Gemma local » etait ecrit
+     * en dur : depuis que le modele est interchangeable, ce badge aurait affiche « Gemma »
+     * sous une reponse produite par un autre modele — et ce badge existe precisement pour
+     * qu'une recette puisse verifier QUI a repondu.
+     */
     fun badge(report: AssistantEngineReport): String = when (report.engine) {
         AssistantEngine.LOCAL_MODEL ->
-            "Gemma local" + report.latencyMs.takeIf { it > 0 }?.let { " · ${it / 1000.0} s".replace('.', ',') }.orEmpty()
+            "${LocalModels.byId(report.modelId).title} · local" +
+                report.latencyMs.takeIf { it > 0 }?.let { " · ${it / 1000.0} s".replace('.', ',') }.orEmpty()
         AssistantEngine.CLOUD -> "Relais cloud · ${report.modelId}"
         AssistantEngine.GREETING -> "Réponse directe"
         AssistantEngine.DETERMINISTIC -> "Repli déterministe · ${label(report.reason).lowercase()}"

@@ -120,7 +120,13 @@ class AssistantEngineDiagnosisTest {
 
     @Test fun `the badge distinguishes the local model from the deterministic fallback`() {
         val local = AssistantEngineReport(AssistantEngine.LOCAL_MODEL, "gemma4-e4b", AssistantFallbackReason.NONE, latencyMs = 4200)
-        assertTrue(AssistantEngineDiagnosis.badge(local).startsWith("Gemma local"))
+        // Le badge nomme le modele qui a repondu, depuis le catalogue : ecrit en dur, il
+        // aurait affiche « Gemma » sous une reponse produite par un autre modele, alors que ce
+        // badge existe pour qu'une recette puisse verifier QUI a repondu.
+        assertTrue(AssistantEngineDiagnosis.badge(local).startsWith(LocalModels.default.title))
+        assertTrue(AssistantEngineDiagnosis.badge(local).contains("local"))
+        val lighter = local.copy(modelId = LocalModels.GEMMA_E2B.id)
+        assertTrue(AssistantEngineDiagnosis.badge(lighter).startsWith(LocalModels.GEMMA_E2B.title))
         assertTrue(AssistantEngineDiagnosis.badge(local).contains("4,2 s"))
 
         val fallback = AssistantEngineReport(AssistantEngine.DETERMINISTIC, "gemma4-e4b", AssistantFallbackReason.SYSTEM_MEMORY_LOW)

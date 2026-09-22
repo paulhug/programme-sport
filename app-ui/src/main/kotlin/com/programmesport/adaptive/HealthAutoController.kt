@@ -35,11 +35,26 @@ class HealthAutoController(
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
+    /**
+     * La frontière de ce contrôleur : une tentative qui échoue pose un message, jamais une
+     * fermeture.
+     *
+     * `Throwable`, pas `Exception`, depuis le cycle 0.39. Un fournisseur Health Connect absent,
+     * périmé ou désactivé se manifeste par une `NoClassDefFoundError` ou une
+     * `ExceptionInInitializerError` — des `Error`, qu'un `catch (e: Exception)` laisse passer
+     * jusqu'au fil principal. C'est exactement le chemin par lequel « Vérifier maintenant »
+     * fermait l'application sur la bêta 0.38, et il en restait une variante ici.
+     *
+     * [com.programmesport.ScreenFailures.fatal] garde l'exception : après une
+     * `OutOfMemoryError`, prétendre que la synchronisation continue fausserait le diagnostic.
+     */
     private suspend fun guarded(block: suspend () -> Unit) {
         try {
             block()
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            if (com.programmesport.ScreenFailures.fatal(e)) throw e
             error.value =
                 "Synchronisation indisponible pour le moment. Les séances et la saisie manuelle restent accessibles."
         }

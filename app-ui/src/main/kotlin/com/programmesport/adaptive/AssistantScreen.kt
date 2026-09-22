@@ -553,7 +553,12 @@ private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> 
                         if (thread.id != current || showArchived) TextButton({ onOpen(thread.id) }) { Text("Ouvrir") }
                         TextButton({ renaming = thread.id; renameText = meta.title ?: "" }) { Text("Renommer") }
                         TextButton({
-                            scope.launch { vm.repo.setConversationMeta(thread.id, meta.copy(archived = !meta.archived)); reload++ }
+                            // Trois écritures de conversation, trois `scope.launch` nus : la
+                            // même forme exacte que celle qui fermait l'application depuis le
+                            // Centre de synchronisation. Voir [ScreenAction].
+                            scope.launchGuarded(vm, "l'archivage de la conversation") {
+                                vm.repo.setConversationMeta(thread.id, meta.copy(archived = !meta.archived)); reload++
+                            }
                         }) { Text(if (meta.archived) "Désarchiver" else "Archiver") }
                         TextButton({ confirmingDelete = thread.id }) { Text("Supprimer") }
                     }
@@ -572,7 +577,7 @@ private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ renaming = null }, Modifier.weight(1f)) { Text("Annuler") }
                 Button({
-                    scope.launch {
+                    scope.launchGuarded(vm, "le renommage de la conversation") {
                         val meta = metas[id] ?: ConversationMeta()
                         vm.repo.setConversationMeta(id, meta.copy(title = renameText.trim().ifBlank { null }))
                         renaming = null; reload++
@@ -587,7 +592,7 @@ private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ confirmingDelete = null }, Modifier.weight(1f)) { Text("Annuler") }
                 Button({
-                    scope.launch {
+                    scope.launchGuarded(vm, "la suppression de la conversation") {
                         vm.repo.deleteConversation(id)
                         confirmingDelete = null
                         if (id == current) vm.newAssistantConversation()

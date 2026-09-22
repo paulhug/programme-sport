@@ -66,7 +66,7 @@ fun SettingsScreen(
                     Modifier.padding(start = 12.dp),
                 )
             }
-            Empty("Le moteur déterministe reste la source de vérité dans les deux cas ; désactiver n'arrête que les tentatives Gemma.")
+            Empty("Le moteur déterministe reste la source de vérité dans les deux cas ; désactiver n'arrête que les tentatives du modèle local.")
             Choose(
                 "Profil mémoire du modèle",
                 settings.inferenceBudgetId,
