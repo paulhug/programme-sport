@@ -186,77 +186,71 @@ class SyncCrashRegressionTest {
     }
 
     // ---------------------------------------------------------------------------------------
-    // Les états d'une source, un par un. Aucun ne doit fermer l'application.
+    // Les états d'une source, l'un après l'autre. Aucun ne doit fermer l'application.
     // ---------------------------------------------------------------------------------------
 
-    @Test fun `the source is absent from the device`() {
-        ScriptedHealthGateway.respond = { HealthAccess(HealthAvailability.UNAVAILABLE) }
-        val vm = openSyncHub()
-        check(vm)
-        assertStillAlive()
-        assertEquals(SyncRunOutcome.UNAVAILABLE, outcome(vm))
-        compose.onNodeWithTag("sync-last-run").assertTextContains("pas disponible", substring = true)
-    }
+    /** Un état scripté de la source, l'issue attendue, et un mot que la phrase doit contenir. */
+    private data class SourceState(
+        val name: String,
+        val respond: suspend () -> HealthAccess,
+        val outcome: SyncRunOutcome,
+        val sentenceContains: String,
+    )
 
-    @Test fun `the provider needs an update`() {
-        ScriptedHealthGateway.respond = { HealthAccess(HealthAvailability.UPDATE_REQUIRED) }
+    /**
+     * Les sept états d'une source, dans une seule activité.
+     *
+     * Sept tests distincts seraient plus jolis à lire dans un rapport, et sept fois plus
+     * chers : chacun lance `MainActivity` sous Robolectric, ce qui domine largement le coût
+     * de la suite. Le premier passage de cette classe a fait tourner un gate trente minutes
+     * sans rendre de verdict, et un test qui cache son résultat ne vaut pas sa lisibilité.
+     *
+     * Rien n'est perdu au diagnostic : chaque assertion nomme l'état concerné, et enchaîner
+     * les états dans une même session vérifie en prime ce qu'aucun test isolé ne pouvait
+     * voir — qu'un état n'en contamine pas le suivant.
+     */
+    @Test fun `no state of the source closes the application`() {
+        val states = listOf(
+            SourceState("source absente", { HealthAccess(HealthAvailability.UNAVAILABLE) },
+                SyncRunOutcome.UNAVAILABLE, "pas disponible"),
+            SourceState("fournisseur à mettre à jour", { HealthAccess(HealthAvailability.UPDATE_REQUIRED) },
+                SyncRunOutcome.UNAVAILABLE, "pas disponible"),
+            // Un refus n'est pas une panne : la phrase doit envoyer accorder une autorisation,
+            // pas faire croire que la source est cassée.
+            SourceState("aucune catégorie autorisée", { HealthAccess(HealthAvailability.AVAILABLE, emptySet()) },
+                SyncRunOutcome.REFUSED, "autorisation"),
+            // Le défaut de la 0.37 : « terminée avec succès » sans qu'un élément soit entré au
+            // journal. « Terminée » reste réservé à l'import confirmé.
+            SourceState("rien de nouveau",
+                { HealthAccess(HealthAvailability.AVAILABLE, setOf(HealthCategory.STEPS)) },
+                SyncRunOutcome.NOTHING_NEW, "rien de nouveau"),
+            SourceState("exception du fournisseur", { throw IllegalStateException("fournisseur en panne") },
+                SyncRunOutcome.FAILED, "le journal local n'est pas affecté"),
+            // `NoClassDefFoundError` est une `Error`, pas une `Exception` : c'est ce qu'un
+            // fournisseur Health Connect absent du système produit au premier appel, et le
+            // `catch (_: Exception)` de l'écran la laissait passer jusqu'au fil principal.
+            SourceState("Error du fournisseur", { throw NoClassDefFoundError("HealthConnectClient") },
+                SyncRunOutcome.FAILED, "le journal local n'est pas affecté"),
+            SourceState("autorisation retirée en cours de route", { throw SecurityException("retirée") },
+                SyncRunOutcome.FAILED, "le journal local n'est pas affecté"),
+        )
+        ScriptedHealthGateway.respond = states.first().respond
         val vm = openSyncHub()
-        check(vm)
-        assertStillAlive()
-        assertEquals(SyncRunOutcome.UNAVAILABLE, outcome(vm))
-    }
-
-    @Test fun `no category has been granted`() {
-        ScriptedHealthGateway.respond = { HealthAccess(HealthAvailability.AVAILABLE, emptySet()) }
-        val vm = openSyncHub()
-        check(vm)
-        assertStillAlive()
-        assertEquals(SyncRunOutcome.REFUSED, outcome(vm))
-        // Un refus n'est pas une panne : la phrase doit envoyer accorder une autorisation,
-        // pas faire croire que la source est cassée.
-        compose.onNodeWithTag("sync-last-run").assertTextContains("autorisation", substring = true)
-    }
-
-    @Test fun `the source answers but has nothing new`() {
-        ScriptedHealthGateway.respond = {
-            HealthAccess(HealthAvailability.AVAILABLE, setOf(HealthCategory.STEPS))
+        states.forEach { state ->
+            ScriptedHealthGateway.respond = state.respond
+            check(vm)
+            assertStillAlive()
+            // Attendre l'issue plutôt que l'affirmer : `check` rend la main dès qu'un compte
+            // rendu existe, et il en existe déjà un depuis l'état précédent. C'est la
+            // recomposition qui porte la nouvelle valeur jusqu'à l'écran.
+            compose.awaitOrDump("l'issue attendue pour « ${state.name} »", 8_000) {
+                outcome(vm) == state.outcome
+            }
+            compose.awaitOrDump("la phrase attendue pour « ${state.name} »", 8_000) {
+                compose.onAllNodesWithText(state.sentenceContains, substring = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
         }
-        val vm = openSyncHub()
-        check(vm)
-        assertStillAlive()
-        assertEquals(SyncRunOutcome.NOTHING_NEW, outcome(vm))
-        // Le défaut de la 0.37 : « Synchronisation terminée avec succès » sans qu'un seul
-        // élément soit entré au journal. « Terminée » reste réservé à l'import confirmé.
-        compose.onNodeWithTag("sync-last-run").assertTextContains("rien de nouveau", substring = true)
-    }
-
-    @Test fun `the provider throws an exception`() {
-        ScriptedHealthGateway.respond = { throw IllegalStateException("fournisseur en panne") }
-        val vm = openSyncHub()
-        check(vm)
-        assertStillAlive()
-        assertEquals(SyncRunOutcome.FAILED, outcome(vm))
-        compose.onNodeWithTag("sync-last-run")
-            .assertTextContains("le journal local n'est pas affecté", substring = true)
-    }
-
-    @Test fun `the provider throws an Error, which a catch on Exception would let through`() {
-        // `NoClassDefFoundError` est une `Error`, pas une `Exception` : c'est ce qu'un
-        // fournisseur Health Connect absent du système produit au premier appel, et le
-        // `catch (_: Exception)` de l'écran la laissait passer jusqu'au fil principal.
-        ScriptedHealthGateway.respond = { throw NoClassDefFoundError("HealthConnectClient") }
-        val vm = openSyncHub()
-        check(vm)
-        assertStillAlive()
-        assertEquals(SyncRunOutcome.FAILED, outcome(vm))
-    }
-
-    @Test fun `a security exception from a revoked permission does not close the application`() {
-        ScriptedHealthGateway.respond = { throw SecurityException("autorisation retirée") }
-        val vm = openSyncHub()
-        check(vm)
-        assertStillAlive()
-        assertEquals(SyncRunOutcome.FAILED, outcome(vm))
     }
 
     // ---------------------------------------------------------------------------------------
