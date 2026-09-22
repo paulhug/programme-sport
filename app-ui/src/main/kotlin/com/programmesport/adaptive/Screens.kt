@@ -462,7 +462,7 @@ fun ProfileScreen(
             Secondary("Informations de diagnostic") { diagnosticsOpen = true }
         }
     }
-    if (healthOpen) HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }) { healthOpen = false }
+    if (healthOpen) HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }, vm::reportScreenFailure) { healthOpen = false }
     if (diagnosticsOpen) DiagnosticsScreen { diagnosticsOpen = false }
     deletingPain?.let { id -> Confirm(
         "Supprimer ce signalement ?",

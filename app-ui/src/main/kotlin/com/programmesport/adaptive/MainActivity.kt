@@ -994,7 +994,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         // l'écran et n'ouvraient rien. Le `when` ne porte pas d'`else` — une valeur non
         // traitée n'échoue donc pas, elle ne fait rien, ce qui est la forme la plus discrète
         // d'une destination inaccessible. Health Connect n'était atteignable que par Profil.
-        "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }) { modal = null }
+        "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }, vm::reportScreenFailure) { modal = null }
         "file-import" -> ActivityFileImportScreen(vm) { modal = null }
         "body" -> BodyOverview(state, { modal = null }, { spot ->
             pain = null
@@ -1319,23 +1319,26 @@ fun Today(
                         )
                     }
                 }
+                // Deux corrections, même famille que celles du cycle 0.38 au Centre de
+                // synchronisation, restées ici parce que personne n'avait relu cette carte.
+                //
+                // 1. « GPX/FIT/TCX » : l'import d'activités ne lit que du TCX. FIT n'a aucun
+                //    analyseur, et les traces GPX sont des parcours, traités par le
+                //    planificateur — pas des activités réalisées. Annoncer un format sans
+                //    analyseur envoie quelqu'un chercher une fonction qui n'existe pas.
+                // 2. Le bouton « Synchroniser Health Connect » posait
+                //    « Synchronisation Health Connect terminée » après une simple
+                //    actualisation, quel que soit le résultat : le faux succès exact que le
+                //    cycle 0.38 a corrigé au Centre de synchronisation, survivant dans un
+                //    second écran. Il n'écrivait par ailleurs aucun compte rendu, donc
+                //    l'affirmation disparaissait sans laisser de trace. Retiré plutôt que
+                //    réparé : le Centre de synchronisation fait déjà cela correctement, et
+                //    deux boutons pour la même action dont l'un ment n'est pas un choix.
                 Text(
-                    "Health Connect, imports de fichiers GPX/FIT/TCX et saisies directes. Chiffrement local garanti.",
+                    "Health Connect, import de fichiers TCX et saisies directes. Chiffrement local garanti.",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 WideButton("Ouvrir le centre de synchro", onClick = { navigate("sync") })
-                Secondary("Synchroniser Health Connect") {
-                    if (!busy) scope.launch {
-                        try {
-                            vm.health.refresh()
-                            vm.message.value = "Synchronisation Health Connect terminée."
-                        } catch (e: kotlinx.coroutines.CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            vm.message.value = "Synchronisation interrompue : vérifiez les autorisations."
-                        }
-                    }
-                }
             }
         }
         if (trajectory!=null && trajectory.candidates.size > 1)

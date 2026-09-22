@@ -22,6 +22,13 @@ object Journal {
             "benchmark",
             "route",
             "health_deletion",
+            // Compte rendu de synchronisation. Absent de cet ensemble jusqu'a la 0.38 incluse,
+            // alors que `AppModel.recordSyncRun` l'ecrivait : `append` refusait l'entree par
+            // `require(Journal.validate(...).isEmpty())`, et l'exception remontait jusqu'en haut
+            // du `scope.launch` du Centre de synchronisation. « Verifier maintenant » fermait
+            // donc l'application a chaque pression, quel que soit l'etat de Health Connect.
+            // `tools/check_journal_kinds.py` ferme cette famille de defaut.
+            "sync_run",
         )
 
     fun visible(entries: List<Entry>): List<Entry> =
@@ -237,6 +244,19 @@ object Journal {
                         "benchmark" -> {
                             val r = Codec.json.decodeFromString<BenchmarkRun>(e.payload)
                             require(r.id == e.entity && BenchmarkReducer.valid(r))
+                        }
+                        "sync_run" -> {
+                            val r = Codec.json.decodeFromString<SyncRun>(e.payload)
+                            // L'identifiant du connecteur est la cle : une source ne garde
+                            // qu'un compte rendu, le dernier, et le journal ne grossit pas
+                            // d'une entree par appui sur le bouton.
+                            require(r.connectorId == e.entity && r.connectorId.isNotBlank())
+                            require(r.at in -62135596800000L..253402300799999L)
+                            require(r.itemsSeen >= 0 && r.detail.length <= 400)
+                            // Un nom d'issue inconnu se lirait « echec » a l'affichage sans
+                            // que rien n'ait echoue : une affirmation non mesuree, ce que la
+                            // regle de provenance du projet interdit.
+                            require(SyncRunOutcome.entries.any { it.name == r.outcomeName })
                         }
                     }
             } catch (_: Exception) {

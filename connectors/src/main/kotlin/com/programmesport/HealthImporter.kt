@@ -47,6 +47,11 @@ class HealthImporter(
             mutable.value =
                 old.copy(
                     access = access,
+                    // Une actualisation qui aboutit efface l'echec de la precedente. Sans
+                    // cela l'indicateur est collant : une source reparee continuait d'etre
+                    // presentee comme en panne, et un compte rendu de synchronisation lu sur
+                    // cet indicateur affirmait un echec qui n'avait plus lieu.
+                    error = false,
                     review = if (hasPending) review else null,
                     categories = pending.state.selected,
                     window = pending.state.window,
@@ -63,6 +68,7 @@ class HealthImporter(
         mutable.value =
             old.copy(
                 access = access,
+                error = false,
                 review = if (revoked) null else old.review,
                 message =
                     if (revoked)

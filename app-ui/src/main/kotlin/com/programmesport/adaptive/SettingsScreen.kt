@@ -77,7 +77,7 @@ fun SettingsScreen(
         }
 
         Panel("Intégrations et synchronisation") {
-            Empty("Health Connect, imports GPX/FIT/TCX, provenance des données.")
+            Empty("Health Connect, activités au format TCX, traces GPX pour les parcours, provenance des données.")
             WideButton("Ouvrir la synchronisation", onClick = openSync)
         }
 

@@ -97,4 +97,71 @@ class SyncRunsTest {
         assertTrue(sentence, sentence.contains("indisponible"))
         assertFalse(sentence, sentence.contains("autorisation"))
     }
+
+    // ------------------------------------------------------------------------------------
+    // Le crash P0 de la bêta 0.38, et sa cause racine
+    // ------------------------------------------------------------------------------------
+
+    private fun entry(run: SyncRun) = Entry(
+        id = "event-${run.connectorId}",
+        entity = run.connectorId,
+        kind = "sync_run",
+        at = run.at,
+        recorded = run.at,
+        zone = "UTC",
+        payload = Codec.json.encodeToString(SyncRun.serializer(), run),
+        supersedes = null,
+        deleted = false,
+    )
+
+    @Test fun `a sync report is a journal kind, otherwise writing one kills the application`() {
+        // Le défaut réel, reproduit tel quel. « sync_run » n'était pas dans Journal.kinds :
+        // Repository.append refusait l'entrée par require(Journal.validate(...).isEmpty()),
+        // l'IllegalArgumentException remontait jusqu'en haut du scope.launch du Centre de
+        // synchronisation, et Android fermait l'application. Un appui sur « Vérifier
+        // maintenant » suffisait, quel que soit l'état de Health Connect.
+        assertTrue("sync_run doit être un kind du journal", "sync_run" in Journal.kinds)
+        assertEquals(emptyList<String>(), Journal.validate(listOf(entry(run(SyncRunOutcome.NOTHING_NEW)))))
+    }
+
+    @Test fun `every outcome of a real check can be written to the journal`() {
+        // Les six issues sont produites par du code réel selon l'état de la source ; si une
+        // seule d'entre elles était rejetée, le crash reviendrait dans ce cas-là seulement.
+        SyncRunOutcome.entries.forEach { outcome ->
+            val written = entry(run(outcome, items = if (outcome == SyncRunOutcome.NEEDS_REVIEW) 4 else 0,
+                detail = "détail lisible"))
+            assertEquals("issue $outcome refusée par le journal", emptyList<String>(), Journal.validate(listOf(written)))
+        }
+    }
+
+    @Test fun `the connector id is the entity, so one source keeps one report`() {
+        val mismatched = entry(run(SyncRunOutcome.NOTHING_NEW)).copy(entity = "autre_source")
+        assertTrue(Journal.validate(listOf(mismatched)).isNotEmpty())
+    }
+
+    @Test fun `an unknown outcome name is refused rather than read as a failure`() {
+        // SyncRun.outcome rend FAILED pour un nom inconnu : pratique à l'affichage, mais une
+        // entrée qui affirme « échec » sans qu'un échec ait eu lieu est une affirmation non
+        // mesurée. Elle n'entre pas au journal.
+        val forged = run(SyncRunOutcome.NOTHING_NEW).copy(outcomeName = "SUCCÈS_TOTAL")
+        assertTrue(Journal.validate(listOf(entry(forged))).isNotEmpty())
+    }
+
+    @Test fun `a negative item count is refused`() {
+        assertTrue(Journal.validate(listOf(entry(run(SyncRunOutcome.NEEDS_REVIEW).copy(itemsSeen = -1)))).isNotEmpty())
+    }
+
+    @Test fun `a report cannot carry an unbounded technical message`() {
+        assertTrue(Journal.validate(listOf(entry(run(SyncRunOutcome.FAILED).copy(detail = "x".repeat(401))))).isNotEmpty())
+    }
+
+    @Test fun `a repeated check replaces the previous report instead of piling up`() {
+        // La clé est l'identifiant du connecteur : le journal ne grossit pas d'une entrée par
+        // appui. Vérifié ici sur la forme des entrées, et sur appareil par le parcours UI.
+        val first = entry(run(SyncRunOutcome.REFUSED, minutesAgo = 10))
+        val second = entry(run(SyncRunOutcome.NOTHING_NEW, minutesAgo = 1))
+            .copy(id = "event-2", recorded = first.recorded + 1, supersedes = first.id)
+        assertEquals(emptyList<String>(), Journal.validate(listOf(first, second)))
+        assertEquals(listOf(second), Journal.visible(listOf(first, second)))
+    }
 }

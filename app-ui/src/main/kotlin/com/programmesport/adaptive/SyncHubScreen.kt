@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import kotlinx.coroutines.launch
 
 /**
  * Centre de synchronisation : d'où viennent les données, et ce que la dernière tentative a
@@ -62,7 +61,10 @@ fun SyncHubScreen(
     // l'entrée de même identifiant, donc le NOMBRE d'entrées, lui, ne bouge pas.
     val now = remember(state, isSyncing) { System.currentTimeMillis() }
 
-    LaunchedEffect(Unit) { vm.health.refresh() }
+    // Même une actualisation d'ouverture passe par la frontière : `LaunchedEffect` lance dans
+    // la portée de la composition, et une exception y ferme l'application aussi sûrement que
+    // dans un `onClick`.
+    LaunchedEffect(Unit) { runGuarded(vm, "l'ouverture du centre") { vm.health.refresh() } }
 
     val healthRun = SyncRuns.latest(state.syncRuns, "health_connect")
 
@@ -90,7 +92,9 @@ fun SyncHubScreen(
                 if (isSyncing) "Vérification en cours…" else "Vérifier maintenant",
                 enabled = !isSyncing,
             ) {
-                scope.launch {
+                // `launchGuarded` plutôt que `scope.launch` : c'est ici que la bêta 0.38
+                // fermait l'application. Voir [ScreenAction].
+                scope.launchGuarded(vm, "la vérification") {
                     isSyncing = true
                     try {
                         vm.recordSyncRun(checkHealthConnect(vm))
@@ -164,21 +168,35 @@ fun SyncHubScreen(
  * [SyncRuns.outcomeOf].
  */
 private suspend fun checkHealthConnect(vm: AppModel): SyncRun {
+    var failure: String? = null
     val outcome = try {
         vm.health.refresh()
-        val access = vm.health.state.value.access
-        val review = vm.health.state.value.review
+        val state = vm.health.state.value
+        val access = state.access
+        val review = state.review
         SyncRuns.outcomeOf(
             available = access?.availability == HealthAvailability.AVAILABLE,
             granted = access?.granted.orEmpty().isNotEmpty(),
             pendingChanges = review?.let { it.records.size + it.deletions.size } ?: 0,
+            // L'importeur absorbe lui-meme les exceptions du fournisseur : il pose son
+            // indicateur d'echec et rend la main normalement. Sans le lire, une source qui
+            // leve une exception etait consignee « source indisponible » — un diagnostic
+            // faux, et le genre d'affirmation non mesuree que le cycle 0.38 a corrigee
+            // ailleurs. L'indicateur est fiable depuis qu'une actualisation reussie l'efface.
+            failed = state.error,
         )
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
-    } catch (_: Exception) {
+    } catch (error: Throwable) {
+        // `Throwable`, pas `Exception`. Un fournisseur Health Connect absent, périmé ou
+        // désactivé se manifeste par une `NoClassDefFoundError` ou une
+        // `ExceptionInInitializerError` — des `Error`, qu'un `catch (e: Exception)` laisse
+        // passer. L'échec doit produire un compte rendu, pas une fermeture.
+        if (ScreenFailures.fatal(error)) throw error
+        failure = ScreenFailures.label(error)
         SyncRunOutcome.FAILED
     }
-    val review = vm.health.state.value.review
+    val review = runCatching { vm.health.state.value.review }.getOrNull()
     return SyncRun(
         connectorId = "health_connect",
         at = System.currentTimeMillis(),
@@ -187,6 +205,10 @@ private suspend fun checkHealthConnect(vm: AppModel): SyncRun {
             SyncRunOutcome.REFUSED ->
                 "aucune catégorie autorisée ; ouvrez Health Connect pour en accorder une"
             SyncRunOutcome.UNAVAILABLE -> "Health Connect n'est pas disponible sur cet appareil"
+            SyncRunOutcome.FAILED ->
+                failure?.let { "la source n'a pas répondu ($it) ; le journal local n'est pas affecté" }
+                    ?: "la source n'a pas répondu ; le journal local n'est pas affecté. Réessayez ; " +
+                        "vos données restent disponibles hors connexion."
             else -> ""
         },
         itemsSeen = review?.let { it.records.size + it.deletions.size } ?: 0,

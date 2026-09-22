@@ -20,7 +20,18 @@ open class SportApplication : Application() {
 
     val repo by lazy { Repository(createDatabase()) }
     private val healthGate = kotlinx.coroutines.sync.Mutex()
-    private val healthGateway by lazy { AndroidHealthGateway(this) }
+
+    /**
+     * La source Health Connect réelle. Remplaçable par une sous-classe pour la même raison que
+     * [createDatabase] : sans point d'entrée, les états d'une source de santé — absente,
+     * refusée, en panne — ne sont atteignables que sur un appareil physique.
+     *
+     * C'est ce qui manquait pour voir le crash de « Vérifier maintenant » en JVM : toute la
+     * suite tournait sur un fournisseur absent, donc sur un seul des six chemins possibles.
+     */
+    protected open fun createHealthGateway(): HealthGateway = AndroidHealthGateway(this)
+
+    private val healthGateway by lazy { createHealthGateway() }
     private val healthStore by lazy { EncryptedHealthSyncStore(repo) }
 
     var onTrimMemoryListener: ((Int) -> Unit)? = null
@@ -273,6 +284,28 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     internal suspend fun recordSyncRun(entry: SyncRun) {
         repo.put("sync_run", entry.connectorId, Codec.json.encodeToString(entry), entry.at)
+    }
+
+    /**
+     * La dernière action d'écran qui a échoué, telle que le mode développeur l'affiche.
+     *
+     * Une phrase pour la personne vit dans [message] ; la trace vit ici, et seulement ici.
+     * Elle n'entre pas au journal : un échec d'écran n'est pas une donnée de l'utilisateur, et
+     * y écrire au moment où une écriture vient d'échouer serait la pire idée possible.
+     */
+    val lastScreenFailure = MutableStateFlow<String?>(null)
+
+    /**
+     * Ce que l'application dit quand une action d'écran échoue.
+     *
+     * Appelée par [launchGuarded]. Elle ne fait que rapporter : elle ne réessaie pas, ne
+     * répare pas, et n'affirme pas que l'état est intact au-delà de ce qui est vrai — la phrase
+     * de [ScreenFailures] dit que le journal n'a pas été modifié, ce que garantit le caractère
+     * transactionnel des écritures du dépôt.
+     */
+    internal fun reportScreenFailure(action: String, error: Throwable) {
+        message.value = ScreenFailures.sentence(action, error)
+        lastScreenFailure.value = ScreenFailures.trace(error)
     }
 
     /** Archive ou désarchive un objectif : il quitte les propositions sans quitter l'historique. */

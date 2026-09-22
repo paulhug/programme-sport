@@ -24,7 +24,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
 
 fun healthSystemSettings(context: android.content.Context): android.content.Intent =
     HealthConnectClient.getHealthConnectManageDataIntent(context)
@@ -59,11 +58,16 @@ class HealthPrivacyActivity : ComponentActivity() {
  * @param recordRun consigne ce que la confirmation a réellement fait entrer au journal.
  *   C'est le seul chemin qui produit [SyncRunOutcome.COMPLETED] : une simple actualisation
  *   regarde, elle n'importe pas. Voir [SyncHubScreen].
+ * @param report où va un échec d'action. Sans lui, une exception levée dans l'un des
+ *   `scope.launch` de cet écran remonterait au fil principal et fermerait l'application —
+ *   c'est exactement ce que la bêta 0.38 faisait depuis le Centre de synchronisation, et
+ *   `recordRun` est appelé ici par le même chemin. Voir [runGuarded].
  */
 @Composable
 fun HealthConnectScreen(
     importer: HealthImporter,
     recordRun: suspend (SyncRun) -> Unit = {},
+    report: (String, Throwable) -> Unit = { _, _ -> },
     dismiss: () -> Unit,
 ) {
     val state by importer.state.collectAsStateWithLifecycle()
@@ -77,19 +81,22 @@ fun HealthConnectScreen(
         rememberLauncherForActivityResult(
             PermissionController.createRequestPermissionResultContract()
         ) {
-            scope.launch {
+            scope.launchGuarded(report, "l'actualisation des autorisations") {
                 importer.refresh()
                 automatic.refresh()
             }
         }
-    LaunchedEffect(importer) { importer.refresh() }
+    LaunchedEffect(importer) { runGuarded(report, "l'ouverture de Health Connect") { importer.refresh() } }
     LaunchedEffect(importer, automatic) {
         // Emitted after the shared read lock is released; the completed preview becomes visible.
-        automatic.reader.completed.drop(1).collect { importer.refresh() }
+        runGuarded(report, "l'actualisation de l'aperçu") {
+            automatic.reader.completed.drop(1).collect { importer.refresh() }
+        }
     }
     DisposableEffect(lifecycle, importer) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) scope.launch { importer.refresh() }
+            if (event == Lifecycle.Event.ON_RESUME)
+                scope.launchGuarded(report, "le retour sur l'écran") { importer.refresh() }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
@@ -97,7 +104,7 @@ fun HealthConnectScreen(
     if (automaticOpen) {
         HealthAutoSettings(automatic) {
             automaticOpen = false
-            scope.launch { importer.refresh() }
+            scope.launchGuarded(report, "l'actualisation") { importer.refresh() }
         }
         return
     }
@@ -112,9 +119,9 @@ fun HealthConnectScreen(
                     "Impossible d’ouvrir les autorisations. Vérifiez la disponibilité de Health Connect dans les réglages Android."
             }
         },
-        refresh = { scope.launch { importer.refresh() } },
+        refresh = { scope.launchGuarded(report, "l'actualisation") { importer.refresh() } },
         read = { categories, days ->
-            scope.launch {
+            scope.launchGuarded(report, "la lecture") {
                 importer.read(
                     categories,
                     HealthWindow.recent(
@@ -126,7 +133,7 @@ fun HealthConnectScreen(
             }
         },
         confirm = { choices ->
-            scope.launch {
+            scope.launchGuarded(report, "la confirmation de l'import") {
                 val before = importer.state.value.review
                 val expected = before?.let { it.records.size + it.deletions.size } ?: 0
                 importer.confirm(choices)
@@ -147,7 +154,7 @@ fun HealthConnectScreen(
             }
         },
         disconnect = {
-            scope.launch {
+            scope.launchGuarded(report, "le retrait de l'accès") {
                 automatic.disable()
                 importer.disconnect()
             }
@@ -163,7 +170,7 @@ fun HealthConnectScreen(
             }
         },
         extraError = openingError,
-        resetSync = { scope.launch { importer.resetSync() } },
+        resetSync = { scope.launchGuarded(report, "la réinitialisation du suivi") { importer.resetSync() } },
         automaticSettings = { automaticOpen = true },
     )
 }

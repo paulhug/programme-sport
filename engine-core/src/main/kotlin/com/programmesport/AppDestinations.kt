@@ -48,8 +48,12 @@ object AppDestinations {
         Destination("body", "Carte corporelle",
             "Silhouette avant / arrière · cuisses, adducteurs, douleurs et restrictions",
             keywords = "corps douleur zone blessure"),
+        // « fichiers GPX/FIT » : FIT n'a jamais eu d'analyseur, et le GPX produit des
+        // parcours, pas des activités. Un format annoncé sans analyseur envoie chercher une
+        // fonction qui n'existe pas — le même défaut que la carte d'import du cycle 0.37.
         Destination("sync", "Centre de synchronisation",
-            "Synchroniser maintenant · Health Connect, fichiers GPX/FIT et traçabilité"),
+            "Vérifier les sources · Health Connect, activités TCX, traces GPX et traçabilité",
+            keywords = "synchronisation import fichier tcx gpx health connect samsung"),
         Destination("goal-projects", "Programmes d’objectifs",
             "Regrouper plusieurs objectifs · héritage, exceptions et progression"),
         Destination("programs", "Programmes",
