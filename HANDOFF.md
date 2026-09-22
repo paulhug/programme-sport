@@ -121,6 +121,35 @@ objectifs actifs, douleurs ouvertes.
 5. **`app-ui` n'est pas compilable en local, et une refonte laisse des références derrière
    elle.** Ce cycle a payé un tour de CI pour deux références à une variable supprimée. Après
    toute refonte qui retire un symbole d'`app-ui` : `grep` le symbole avant de pousser.
+6. **Un contrôle statique se répare avec le défaut qui l'a traversé, pas en général.**
+   `check_compose_imports` a laissé passer `onAllNodesWithTag` et `assertFalse` au run 137,
+   pour deux raisons distinctes : `org.junit.` n'était pas surveillé, et un appel sur un
+   receveur en minuscule était lu comme un appel de membre — alors que **tous** les symboles
+   de `androidx.compose.ui.test` sont des extensions. Les deux corrections sont d'une ligne,
+   et le contrôle étendu reproduit les deux erreurs du run à l'identique avant de les fermer.
+   L'ensemble « paquets d'extensions seulement » reste réduit à un : l'élargir à un paquet
+   contenant des membres ramènerait le bruit qu'on vient d'éviter.
+7. **Un parcours de test généreux en attentes cache son propre résultat.** Le run 138 a tourné
+   trente minutes sans verdict : `SyncCrashRegressionTest.check` réessayait cinq fois avec des
+   attentes de quinze puis huit secondes, soit jusqu'à deux minutes et demie par appui, quatre
+   appuis par test, douze tests. Le budget de reprise avait une raison réelle — le verrou de
+   lecture est partagé avec la synchronisation automatique — mais à ce niveau il transforme un
+   défaut en une heure de CI sans information. **Borner les attentes d'un parcours qui boucle**,
+   et calculer le pire cas avant de pousser : nombre d'appuis × nombre de tests × délai.
+
+### Ce que ce cycle a coûté, pour que le suivant ne le repaie pas
+
+Quatre tours de CI, tous sur `app-ui`, que le banc local ne compile pas : deux références
+mortes après une refonte, deux imports manquants dans des fichiers de test neufs, et un
+parcours qui n'en finissait pas. Le premier reste hors de portée d'un contrôle statique ; les
+deux suivants sont désormais attrapés en moins d'une seconde ; le dernier est une règle de
+mesure, pas un contrôle.
+
+**Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
+les neuf contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,
+puis relire à la main les imports de tout fichier `app-ui` **neuf** — le contrôle ne surveille
+que les noms déjà importés ailleurs, donc un type qu'aucun autre fichier n'importe lui reste
+invisible.
 
 ### Ce que la 0.38 a tranché, et qui change la lecture de tout ce qui précède
 
