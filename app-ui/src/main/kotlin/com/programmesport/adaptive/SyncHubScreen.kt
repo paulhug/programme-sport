@@ -160,6 +160,13 @@ fun SyncHubScreen(
             GroupDivider()
             Overline("En attente d'un élément extérieur")
             ConnectorRegistry.blockedExternally().forEach { ConnectorLine(it, usable = false) }
+            // Listées, pas supprimées : quelqu'un qui cherche Strava doit trouver la décision
+            // et sa raison, au lieu de conclure à un oubli et de la redemander au cycle suivant.
+            if (ConnectorRegistry.retired().isNotEmpty()) {
+                GroupDivider()
+                Overline("Écartées par décision")
+                ConnectorRegistry.retired().forEach { ConnectorLine(it, usable = false) }
+            }
         }
     }
 }

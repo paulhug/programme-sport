@@ -451,6 +451,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var activity by rememberJsonDraft<Activity?>(null)
     var goal by rememberJsonDraft<Goal?>(null)
     var pain by rememberJsonDraft<Pain?>(null)
+    // La mesure en cours de correction, ou null pour une saisie neuve. Un brouillon comme les
+    // autres : la boîte de dialogue survit à une rotation sans perdre la valeur saisie.
+    var observation by rememberJsonDraft<Observation?>(null)
     var painSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var librarySection by rememberSaveable { mutableStateOf("exercises") }
     var equipment by rememberJsonDraft<Equipment?>(null)
@@ -867,9 +870,17 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                         goal = it
                                         modal = "goal"
                                     },
-                                    { modal = "observation" },
+                                    {
+                                        observation = null
+                                        modal = "observation"
+                                    },
                                     showExercise,
                                     { testsOpen = true },
+                                    {
+                                        observation = it
+                                        modal = "observation"
+                                    },
+                                    { vm.deleteObservation(it) },
                                 )
                         2 ->
                             LibraryScreen(
@@ -976,7 +987,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 vm.saveActivity(a) { modal = null }
             }
         "observation" ->
-            ObservationForm({ modal = null }) { o ->
+            ObservationForm(observation, { modal = null }) { o ->
                 vm.save("observation", o.id, Codec.json.encodeToString(o), o.at) { modal = null }
             }
         "goal" ->

@@ -20,6 +20,14 @@ fun ProgressScreen(
     measure: () -> Unit,
     exercise: (Exercise) -> Unit,
     tests: () -> Unit = {},
+    /**
+     * Corriger et supprimer une mesure à l'unité. Passés jusqu'à la vue générale plutôt que
+     * laissés à leur valeur par défaut : deux chemins vers le même écran qui n'offrent pas
+     * les mêmes actions est le défaut de structure que le cycle 0.38 a corrigé pour les
+     * objectifs, et le reproduire ici serait le réintroduire ailleurs.
+     */
+    editMeasure: (Observation) -> Unit = {},
+    deleteMeasure: (Observation) -> Unit = {},
 ) {
     var section by rememberSaveable { mutableStateOf("overview") }
     val holder = rememberSaveableStateHolder()
@@ -68,7 +76,7 @@ fun ProgressScreen(
         holder.SaveableStateProvider(section) {
             when (section) {
                 "overview" ->
-                    OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure)
+                    OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure, editMeasure, deleteMeasure)
                 "quality" ->
                     QualityProgressScreen(state, pack, history) { id ->
                         requestedExercise = id

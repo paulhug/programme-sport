@@ -308,6 +308,22 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         lastScreenFailure.value = ScreenFailures.trace(error)
     }
 
+    /**
+     * Supprime une mesure à l'unité.
+     *
+     * Manque identifié au cycle 0.35 et resté ouvert jusqu'ici : les mesures étaient créables,
+     * et ni modifiables ni supprimables autrement qu'en effaçant toute leur catégorie. Une
+     * valeur fausse n'avait donc que deux issues, toutes deux mauvaises.
+     *
+     * `repo.delete` pose une pierre tombale plutôt que d'effacer la ligne : la mesure quitte
+     * les courbes et les tendances, et le journal garde la trace de son existence et de sa
+     * suppression. C'est le même mécanisme que pour une activité ou un objectif.
+     */
+    fun deleteObservation(observation: Observation) = run {
+        repo.delete("observation", observation.id)
+        message.value = "Mesure supprimée"
+    }
+
     /** Archive ou désarchive un objectif : il quitte les propositions sans quitter l'historique. */
     fun archiveGoal(goal: Goal, archived: Boolean) = run {
         repo.archiveGoal(goal, archived)

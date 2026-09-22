@@ -34,6 +34,16 @@ enum class ConnectorReadiness(val label: String) {
 
     /** Architecture prepared, implementation not started. */
     PLANNED("prévu, non implémenté"),
+
+    /**
+     * Retiré de la feuille de route active par une décision de produit, pas par un blocage.
+     *
+     * Existe pour que la différence se lise : un connecteur qui attend un identifiant et un
+     * connecteur qu'on a décidé de ne pas faire ne sont pas la même chose, et les confondre
+     * laisserait croire qu'il suffit d'un geste pour le débloquer. [ConnectorDescriptor.blocker]
+     * porte alors la raison de la décision, pas ce qui manque.
+     */
+    RETIRED("retiré de la feuille de route"),
 }
 
 @Serializable
@@ -65,9 +75,13 @@ object ConnectorRegistry {
         ),
         ConnectorDescriptor(
             id = "files",
-            title = "Fichiers d'activité (GPX, FIT, TCX)",
+            // « GPX, FIT, TCX » : FIT n'a jamais eu d'analyseur dans ce dépôt, et le GPX
+            // produit des parcours pour le planificateur, pas des activités réalisées.
+            // Annoncer un format sans analyseur envoie chercher une fonction qui n'existe pas.
+            title = "Fichiers : activités TCX, traces GPX",
             readinessName = ConnectorReadiness.AVAILABLE.name,
-            capability = "Import d'un fichier exporté par une montre ou une autre application, avec aperçu avant enregistrement.",
+            capability = "Import d'une activité exportée en TCX par une montre ou une autre application, " +
+                "avec aperçu avant enregistrement ; import et export de traces GPX pour les parcours.",
         ),
         ConnectorDescriptor(
             id = "health_connect",
@@ -82,19 +96,30 @@ object ConnectorRegistry {
             id = "samsung",
             title = "Samsung Health (accès direct)",
             readinessName = ConnectorReadiness.NEEDS_THIRD_PARTY.name,
-            capability = "Lecture directe des données Samsung Health, sans passer par Health Connect.",
-            blocker = "Samsung réserve son SDK à un programme partenaire : l'accès doit être accordé par Samsung, " +
-                "il ne dépend ni de l'application ni de vous. Health Connect couvre aujourd'hui la majeure partie " +
-                "de ces données.",
+            capability = "Lecture directe des données Samsung Health, dont celles que Health Connect " +
+                "n'expose pas : score de stress, VO2 max estimée.",
+            // Corrigé ce cycle. L'ancien texte affirmait que l'accès entier dépendait d'un
+            // programme partenaire ; la recherche menée ce cycle dit autre chose, et la
+            // nuance change ce qu'il y a à faire. Détail et sources : docs/SAMSUNG-HEALTH.md.
+            blocker = "Trois choses manquent, et une seule dépend de Samsung. 1) La bibliothèque " +
+                "se distribue en fichier .aar à télécharger depuis developer.samsung.com, hors " +
+                "de portée de l'environnement de développement. 2) Le mode développeur de " +
+                "Samsung Health permet la lecture sans accord préalable, pour développer et " +
+                "tester. 3) Distribuer une application qui l'utilise demande un partenariat " +
+                "Samsung. Health Connect couvre déjà l'essentiel : voir la matrice " +
+                "Samsung Health → Health Connect → Programme Sport.",
         ),
         ConnectorDescriptor(
             id = "strava",
             title = "Strava",
-            readinessName = ConnectorReadiness.NEEDS_CREDENTIALS.name,
+            // Décision de produit du cycle 0.39, pas un blocage technique. Voir DECISIONS.md.
+            readinessName = ConnectorReadiness.RETIRED.name,
             capability = "Import des activités publiées sur Strava.",
-            blocker = "Demande une application enregistrée chez Strava (identifiant et secret client) et un point " +
-                "de redirection OAuth. Le secret ne peut pas être embarqué dans l'application : il suppose un " +
-                "service de votre côté. Aucune de ces valeurs ne peut être créée sans vous.",
+            blocker = "Retiré de la feuille de route. Les données concernées arrivent déjà par " +
+                "Samsung Health et Health Connect ; ajouter Strava créerait des doublons, une " +
+                "seconde autorisation OAuth, des conflits de provenance et une maintenance " +
+                "supplémentaire pour rien. L'import de fichiers reste disponible, et un export " +
+                "Strava au format TCX s'importe déjà.",
         ),
         ConnectorDescriptor(
             id = "cloud",
@@ -130,4 +155,12 @@ object ConnectorRegistry {
                 ConnectorReadiness.PLANNED,
             )
         }
+
+    /**
+     * Sources écartées par décision, pas par blocage.
+     *
+     * Listées plutôt que supprimées : quelqu'un qui cherche Strava doit trouver la décision et
+     * sa raison, au lieu de conclure à un oubli et de la redemander au cycle suivant.
+     */
+    fun retired(): List<ConnectorDescriptor> = all.filter { it.readiness == ConnectorReadiness.RETIRED }
 }

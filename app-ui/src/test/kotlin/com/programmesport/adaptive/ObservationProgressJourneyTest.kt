@@ -90,7 +90,7 @@ class ObservationProgressJourneyTest {
             MaterialTheme {
                 Surface {
                     Page("Progression · données de test") {
-                        ObservationProgressPanel(observations(), now, "UTC")
+                        ObservationProgressPanel(observations(), now = now, zone = "UTC")
                     }
                 }
             }
@@ -129,7 +129,7 @@ class ObservationProgressJourneyTest {
             MaterialTheme {
                 Surface {
                     Page("Progression · données de test") {
-                        ObservationProgressPanel(values, now, "UTC")
+                        ObservationProgressPanel(values, now = now, zone = "UTC")
                     }
                 }
             }
@@ -166,7 +166,7 @@ class ObservationProgressJourneyTest {
             MaterialTheme {
                 Surface {
                     Page("Progression · données de test") {
-                        ObservationProgressPanel(observations(), now, "UTC")
+                        ObservationProgressPanel(observations(), now = now, zone = "UTC")
                     }
                 }
             }
@@ -207,7 +207,7 @@ class ObservationProgressJourneyTest {
             MaterialTheme {
                 Surface {
                     Page("Progression · données de test") {
-                        ObservationProgressPanel(values, now, "UTC")
+                        ObservationProgressPanel(values, now = now, zone = "UTC")
                     }
                 }
             }
@@ -222,7 +222,7 @@ class ObservationProgressJourneyTest {
     @Test
     fun aNewPercentageMeasurementStaysAnEstimateWithItsOwnUnit() {
         var saved: Observation? = null
-        compose.setContent { MaterialTheme { ObservationForm({}, { saved = it }) } }
+        compose.setContent { MaterialTheme { ObservationForm(null, {}, { saved = it }) } }
         choose("Poids", "Masse grasse estimée · taux")
         val field = compose.onNodeWithText("Valeur en %")
         field.performTextInput("101")

@@ -72,9 +72,17 @@ private fun measureDate(at: Long, zone: String, time: Boolean = false): String =
 @Composable
 fun ObservationProgressPanel(
     observations: List<Observation>,
+    /**
+     * Corriger une mesure. Nul quand l'écran appelant n'a pas de quoi le faire — la liste
+     * reste alors consultable, ce qu'elle était avant ce cycle.
+     */
+    onEdit: ((Observation) -> Unit)? = null,
+    /** Supprimer une mesure, après confirmation portée par [ObservationActionsSheet]. */
+    onDelete: ((Observation) -> Unit)? = null,
     now: Long = System.currentTimeMillis(),
     zone: String = ZoneId.systemDefault().id,
 ) {
+    var chosen by remember { mutableStateOf<Observation?>(null) }
     var metric by rememberSaveable { mutableStateOf("weight") }
     var chosenUnit by rememberSaveable { mutableStateOf("kg") }
     var period by rememberSaveable { mutableStateOf("90") }
@@ -270,20 +278,42 @@ fun ObservationProgressPanel(
             Empty(
                 "${metricOptions[metric]} · $unit · $zone · ${series.raw.size} mesures. Les exports complets restent accessibles dans le Profil."
             )
+            val editable = onEdit != null && onDelete != null
+            if (editable) Empty("Touchez une mesure pour la corriger ou la supprimer.")
             series.raw.asReversed().take(visible).forEach { o ->
-                Text(
-                    "${o.value.toString().replace('.', ',')} ${o.unit}",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(measureDate(o.at, zone, true))
-                Empty("${o.source.name} · ${originLabels.getValue(o.source.origin.name)}")
-                if (o.zone != zone) Empty("Fuseau enregistré : ${o.zone}")
-                o.context?.takeIf { it.isNotBlank() }?.let { Empty(it) }
-                HorizontalDivider()
+                val detail = measureDate(o.at, zone, true) +
+                    " · ${o.source.name} · ${originLabels.getValue(o.source.origin.name)}" +
+                    (if (o.zone != zone) " · fuseau ${o.zone}" else "") +
+                    (o.context?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
+                if (editable) {
+                    ListRow(
+                        "",
+                        "${o.value.toString().replace('.', ',')} ${o.unit}",
+                        detail,
+                        Modifier.testTag("measure-${o.id}"),
+                        SportIcons.Edit,
+                    ) { chosen = o }
+                } else {
+                    Text(
+                        "${o.value.toString().replace('.', ',')} ${o.unit}",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(detail)
+                    HorizontalDivider()
+                }
             }
             if (visible < series.raw.size)
                 Secondary("Afficher 30 mesures de plus") { visible += 30 }
         }
+    chosen?.let { target ->
+        ObservationActionsSheet(
+            target,
+            metricOptions[target.metric] ?: target.metric,
+            { chosen = null },
+            onEdit = { onEdit?.invoke(target) },
+            onDelete = { onDelete?.invoke(target) },
+        )
+    }
 }
 
 @Composable

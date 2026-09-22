@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.Goal
+import com.programmesport.Observation
+import com.programmesport.number
 import com.programmesport.GoalLifecycle
 import com.programmesport.GoalProgram
 import com.programmesport.GoalProgramStatus
@@ -230,6 +232,54 @@ fun GoalProgramActionsSheet(
         { confirmingDeletion = false },
     ) {
         vm.deleteGoalProgram(program.id)
+        confirmingDeletion = false
+        dismiss()
+    }
+}
+
+/**
+ * Les deux actions d'une mesure : la corriger, ou la supprimer.
+ *
+ * Ni pause ni archive : une mesure est un fait daté, pas un projet. Lui inventer un cycle de
+ * vie d'objectif ajouterait deux actions sans signification — et un écran qui propose ce qui
+ * n'a pas de sens est aussi trompeur qu'un écran qui cache ce qui en a.
+ *
+ * Identifié au cycle 0.35, resté ouvert jusqu'ici : les mesures étaient créables, et ni
+ * modifiables ni supprimables à l'unité. Une valeur saisie de travers n'avait que deux issues,
+ * fausser toutes les tendances ou effacer la catégorie entière.
+ */
+@Composable
+fun ObservationActionsSheet(
+    observation: Observation,
+    label: String,
+    dismiss: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var confirmingDeletion by rememberSaveable { mutableStateOf(false) }
+    EntityActionsSheet(
+        "$label · ${number(observation.value)} ${observation.unit}",
+        "Mesure · ${date(observation.at)} · ${observation.source.name}",
+        listOf(
+            LifecycleAction("Corriger", "Valeur, date, mesure ou contexte", SportIcons.Edit, "measure-action-edit") {
+                dismiss(); onEdit()
+            },
+            LifecycleAction(
+                "Supprimer", "Définitif : cette mesure quitte vos tendances",
+                SportIcons.Delete, "measure-action-delete", destructive = true,
+            ) { confirmingDeletion = true },
+        ),
+        dismiss,
+    )
+    if (confirmingDeletion) Confirm(
+        "Supprimer cette mesure ?",
+        "${number(observation.value)} ${observation.unit}, enregistrée le ${date(observation.at)} " +
+            "depuis « ${observation.source.name} ». Elle disparaît des courbes, des moyennes et " +
+            "des tendances. Les autres mesures ne bougent pas.",
+        "Supprimer définitivement",
+        { confirmingDeletion = false },
+    ) {
+        onDelete()
         confirmingDeletion = false
         dismiss()
     }

@@ -151,8 +151,8 @@ fun AssistantScreen(
                     onInstallChange = { installed = it },
                     onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) }
                 )
-                Secondary(if (cloudOptions) "Masquer les options cloud" else "Cloud désactivé · options et plafond") { cloudOptions = !cloudOptions }
-                if (cloudOptions) CloudBudgetPanel(vm)
+                Secondary(if (cloudOptions) "Masquer le détail du relais cloud" else "Relais cloud : aucun · voir le détail") { cloudOptions = !cloudOptions }
+                if (cloudOptions) CloudBudgetPanel()
                 Panel("Repères") {
                     Empty("Vos déclarations rejoignent le même journal que les formulaires et les imports, après votre confirmation.")
                     if (state.settings.interfaceLevel == "expert") Empty("Activités enregistrées : ${state.activities.size} · observations sources conservées : ${rawCount}")
@@ -708,73 +708,77 @@ private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(int
         (intent.priority?.let {" · priorité ${ProgrammingPriority.from(it).label}"} ?: "")
 }
 
+/**
+ * Le relais Cloud IA : ce qui existe réellement, et ce qui n'existe pas.
+ *
+ * ## Le faux bouton retiré
+ *
+ * Cette carte annonçait « Relais Cloud non disponible », expliquait qu'aucun fournisseur ni
+ * transport n'était configuré — puis proposait quatre boutons et un champ pour régler un
+ * plafond de dépense mensuel. Le plafond était bien écrit dans un registre chiffré durable,
+ * et **absolument rien ne le lisait** : `AssistantGateway.configureCloud` n'a aucun appelant
+ * de production, donc `inspect` rend `CLOUD_DISABLED` pour toute opération cloud, quel que
+ * soit le plafond. Régler un nombre que personne ne lit est la définition d'un faux bouton,
+ * et l'audit de recette en demandait précisément la suppression.
+ *
+ * ## Ce qui reste, et pourquoi
+ *
+ * Le registre (`CloudBudgetLedger`), le portail d'autorisations (`AssistantGateway`), les
+ * réservations et le règlement des coûts sont implémentés et testés. Ils ne sont pas
+ * décoratifs : ce sont les pièces qu'un transport futur réutilisera telles quelles. Ce qui
+ * manque est nommé ici, et `tools/check_cloud_activation.py` fait échouer la CI si un appel
+ * d'activation apparaît un jour sans décision explicite.
+ */
 @Composable
-private fun CloudBudgetPanel(vm:AppModel) {
-    val scope=rememberCoroutineScope()
-    var budget by remember {mutableStateOf<CloudBudgetState?>(null)}
-    var unavailable by remember {mutableStateOf(false)}
-    var custom by rememberSaveable {mutableStateOf("")}
-    LaunchedEffect(vm) {
-        try {budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.snapshot()}}
-        catch(e:kotlinx.coroutines.CancellationException) {throw e}
-        catch(_:Exception) {unavailable=true}
-    }
-    Panel("Relais Cloud IA facultatif") {
+private fun CloudBudgetPanel() {
+    Panel("Relais Cloud IA") {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Relais Cloud non disponible",
+                    "Aucun relais distant dans cette version",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 )
                 Text(
-                    "Inférence 100% locale sur cet appareil",
+                    "Inférence entièrement sur cet appareil",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Surface(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant
+                color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Text(
-                    "100% Local",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    "Local",
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).testTag("cloud-state"),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-
         Empty(
-            "Aucun fournisseur ni transport distant n'est configuré dans cette version : le relais Cloud IA ne peut pas être activé pour l'instant, quel que soit le plafond réglé ci-dessous. Vos données et vos requêtes ne quittent jamais votre téléphone ; la synchronisation santé n'active jamais le cloud."
+            "Vos messages, votre journal et vos mesures ne quittent jamais ce téléphone. " +
+                "La synchronisation santé n'active jamais de relais distant."
         )
-
-        if(unavailable) Empty("Le registre de budget ne peut pas être lu : tout accès distant reste bloqué.")
-        budget?.let { state ->
-            Empty("Plafond mensuel : ${number(state.ceilingMicros/1_000_000.0)} € · consommé : ${number(state.spentMicros/1_000_000.0)} €")
-            if(state.reservations.isNotEmpty()) Empty("${state.reservations.size} requête(s) sans coût final confirmé : leur plafond reste réservé.")
-            fun change(micros:Long) {scope.launch {
-                try {
-                    budget=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {vm.cloudBudget.setCeiling(micros);vm.cloudBudget.snapshot()}
-                } catch(e:kotlinx.coroutines.CancellationException) {throw e}
-                catch(_:Exception) {unavailable=true;budget=null}
-            }}
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                listOf(0L,5L,10L).forEach { euros -> OutlinedButton({change(euros*1_000_000)}) {Text("$euros €")} }
-            }
-            Field("Plafond personnalisé en euros",custom,{custom=it})
-            Secondary("Enregistrer le plafond") {
-                val amount=custom.replace(',','.').toBigDecimalOrNull()
-                val micros=runCatching {amount?.multiply(java.math.BigDecimal(1_000_000))?.longValueExact()}.getOrNull()
-                if(micros!=null && micros in 0..10_000_000_000L) change(micros)
-                else vm.message.value="Indiquez un plafond valide de 0 à 10 000 €."
-            }
-        }
+        GroupDivider()
+        Overline("Ce qui est prêt")
+        Empty(
+            "Le portail d'autorisations, le registre de dépense chiffré, la réservation des " +
+                "coûts et le consentement explicite pour les données de santé sont écrits et " +
+                "testés. Ils attendent un transport, pas l'inverse."
+        )
+        Overline("Ce qui manque")
+        Empty(
+            "Un fournisseur, un point de terminaison autorisé et des identifiants — trois " +
+                "choses que seule une décision de votre part peut apporter. Aucun réglage de " +
+                "cet écran ne peut les remplacer : c'est pourquoi le plafond de dépense n'y " +
+                "est plus réglable tant qu'aucune dépense n'est possible."
+        )
     }
 }
 

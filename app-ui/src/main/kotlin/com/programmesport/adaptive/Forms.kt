@@ -315,14 +315,34 @@ val metrics =
 
 val biaMetrics = setOf("fat", "muscle", "water", "fat_pct", "muscle_pct", "water_pct")
 
+/**
+ * Saisir une mesure, ou corriger une mesure déjà enregistrée.
+ *
+ * `old` est la seule nouveauté du cycle 0.39, et elle ferme un manque identifié au cycle
+ * 0.35 : les mesures étaient créables, et ni modifiables ni supprimables à l'unité. Une
+ * valeur saisie de travers n'avait alors que deux issues — la laisser fausser toutes les
+ * tendances, ou effacer la catégorie entière.
+ *
+ * **L'identifiant est conservé** : corriger une mesure produit une révision de la même
+ * entrée, pas un doublon. Le journal garde l'ancienne version, comme pour tout le reste.
+ *
+ * **La provenance aussi.** Une mesure importée que l'on corrige à la main devient une
+ * saisie manuelle — le dire serait faux autrement — mais une mesure déjà manuelle garde la
+ * sienne, et une estimation BIA reste une estimation. Une donnée dont l'origine changerait
+ * en silence est exactement ce que la règle de provenance interdit.
+ */
 @Composable
-fun ObservationForm(dismiss: () -> Unit, save: (Observation) -> Unit) {
-    var metric by rememberSaveable { mutableStateOf("weight") }
-    var value by rememberSaveable { mutableStateOf("") }
-    var at by rememberSaveable { mutableStateOf(inputDate()) }
-    var context by rememberSaveable { mutableStateOf("") }
+fun ObservationForm(old: Observation? = null, dismiss: () -> Unit, save: (Observation) -> Unit) {
+    var metric by rememberSaveable { mutableStateOf(old?.metric ?: "weight") }
+    var value by rememberSaveable { mutableStateOf(old?.let { number(it.value) } ?: "") }
+    var at by rememberSaveable { mutableStateOf(old?.let { inputDate(it.at) } ?: inputDate()) }
+    var context by rememberSaveable { mutableStateOf(old?.context.orEmpty()) }
     var error by remember { mutableStateOf(false) }
-    FormDialog("Ajouter une mesure", dismiss) {
+    FormDialog(if (old == null) "Ajouter une mesure" else "Corriger la mesure", dismiss) {
+        if (old != null) Empty(
+            "Mesure enregistrée le ${date(old.at)} · origine ${old.source.name}. " +
+                "La corriger conserve son identifiant : le journal garde la version précédente."
+        )
         Choose("Mesure", metric, metrics.mapValues { it.value.first }) { metric = it }
         Field("Valeur en ${metrics.getValue(metric).second}", value, { value = it })
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
@@ -341,20 +361,34 @@ fun ObservationForm(dismiss: () -> Unit, save: (Observation) -> Unit) {
                 if (metric == "sleep") require(v <= 24)
                 val time = parseDate(at)
                 require(time <= System.currentTimeMillis() + 60000)
+                val unit = metrics.getValue(metric).second
+                val origin = when {
+                    metric in biaMetrics -> Origin.ESTIMATED
+                    // Une mesure corrigée à la main n'est plus la mesure importée : le dire
+                    // autrement ferait passer une saisie pour une lecture d'appareil.
+                    else -> Origin.MANUAL
+                }
+                val corrected = old != null &&
+                    (old.value != v || old.at != time || old.metric != metric || old.unit != unit)
                 save(
                     Observation(
-                        UUID.randomUUID().toString(),
+                        old?.id ?: UUID.randomUUID().toString(),
                         metric,
                         v,
-                        metrics.getValue(metric).second,
+                        unit,
                         time,
                         ZoneId.systemDefault().id,
                         Source(
-                            if (metric in biaMetrics) Origin.ESTIMATED else Origin.MANUAL,
-                            if (context.isBlank()) "saisie manuelle" else context,
+                            origin,
+                            when {
+                                context.isNotBlank() -> context
+                                corrected -> "saisie manuelle · valeur corrigée"
+                                old != null -> old.source.name
+                                else -> "saisie manuelle"
+                            },
                             at = time,
                         ),
-                        context.takeIf { it.isNotBlank() },
+                        context.takeIf { it.isNotBlank() } ?: old?.context,
                     )
                 )
             } catch (_: Exception) {

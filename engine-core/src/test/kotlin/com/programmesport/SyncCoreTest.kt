@@ -1,6 +1,7 @@
 package com.programmesport
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -201,16 +202,37 @@ class ConnectorRegistryTest {
         val samsung = ConnectorRegistry.byId("samsung")!!
         assertEquals(ConnectorReadiness.NEEDS_THIRD_PARTY, samsung.readiness)
         assertTrue(samsung.blocker.contains("Samsung"))
-        val strava = ConnectorRegistry.byId("strava")!!
-        assertEquals(ConnectorReadiness.NEEDS_CREDENTIALS, strava.readiness)
-        assertTrue(strava.blocker.contains("OAuth"))
+        // Le blocage doit dire ce qui dépend de Samsung et ce qui n'en dépend pas : l'ancien
+        // texte faisait tout dépendre d'un programme partenaire, ce qui n'est pas le cas.
+        assertTrue(samsung.blocker.contains("partenariat"))
+        assertTrue(samsung.blocker.contains("développeur"))
     }
 
-    @Test fun `usable and externally blocked partition the registry without overlap`() {
+    @Test fun `a connector set aside by decision is not presented as waiting for something`() {
+        // Décision de produit du cycle 0.39 : plus d'intégration Strava. Ce n'est pas un
+        // blocage, et le présenter comme tel laisserait croire qu'un geste suffirait.
+        val strava = ConnectorRegistry.byId("strava")!!
+        assertEquals(ConnectorReadiness.RETIRED, strava.readiness)
+        assertTrue(strava.blocker.contains("Retiré de la feuille de route"))
+        assertTrue("la décision doit dire ce qui reste possible", strava.blocker.contains("TCX"))
+        assertEquals(listOf("strava"), ConnectorRegistry.retired().map { it.id })
+    }
+
+    @Test fun `usable, blocked and retired partition the registry without overlap`() {
         val usable = ConnectorRegistry.usable().map { it.id }.toSet()
         val blocked = ConnectorRegistry.blockedExternally().map { it.id }.toSet()
+        val retired = ConnectorRegistry.retired().map { it.id }.toSet()
         assertTrue(usable.intersect(blocked).isEmpty())
-        assertEquals(ConnectorRegistry.all.map { it.id }.toSet(), usable + blocked)
+        assertTrue(usable.intersect(retired).isEmpty())
+        assertTrue(blocked.intersect(retired).isEmpty())
+        assertEquals(ConnectorRegistry.all.map { it.id }.toSet(), usable + blocked + retired)
+    }
+
+    @Test fun `no connector announces a file format the application cannot read`() {
+        // FIT n'a jamais eu d'analyseur : l'annoncer envoyait chercher une fonction absente.
+        ConnectorRegistry.all.forEach {
+            assertFalse("${it.id} annonce le FIT", (it.title + it.capability).contains("FIT"))
+        }
     }
 
     @Test fun `identifiers are unique`() {

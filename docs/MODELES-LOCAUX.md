@@ -1,0 +1,189 @@
+# Modèles locaux — ce qui a été cherché, ce qui a été trouvé, ce qui reste à mesurer
+
+**Cycle 0.39.** Ce document existe parce que la décision « garder ou remplacer Gemma E4B » a
+occupé plus d'une dizaine de bêtas sans jamais reposer sur une comparaison. Il sépare
+délibérément trois choses qu'on a trop souvent confondues dans ce projet :
+
+1. ce qu'un fabricant **annonce** ;
+2. ce que l'environnement de développement permet de **vérifier** ;
+3. ce qu'un appareil réel **mesure**.
+
+Seul le troisième décide. Les deux premiers servent à présélectionner, et rien d'autre.
+
+---
+
+## 1. La décision de produit qui précède tout le reste
+
+Le rôle de l'IA locale de Programme Sport n'est pas de remplacer un assistant généraliste.
+C'est :
+
+> comprendre le langage naturel · exploiter le contexte sportif de la personne · tenir une
+> conversation · appeler le moteur métier · restituer le résultat.
+
+Le moteur déterministe reste la source de vérité pour les calculs, prescriptions, règles,
+garde-fous, progressions, charges et allures. **Le modèle parle, il ne décide pas.**
+
+Conséquence directe sur le choix : on cherche le **plus petit modèle suffisant**, pas le plus
+impressionnant. Un modèle plus faible en culture générale est acceptable s'il est stable,
+rapide, peu gourmand, conversationnel en français, et capable d'exploiter un contexte injecté.
+
+---
+
+## 2. Ce que l'environnement de développement peut et ne peut pas faire
+
+| | |
+| --- | --- |
+| `repo.maven.apache.org` | accessible |
+| `huggingface.co` | **refusé** (403 au CONNECT du proxy, vérifié ce cycle) |
+| `dl.google.com` | **refusé** (`maven.google.com` redirige vers lui) |
+| `developer.samsung.com` | **refusé** |
+| `ai.google.dev` | **refusé** |
+
+Deux conséquences qui expliquent la forme de tout ce qui suit.
+
+**Aucune empreinte SHA-256 de poids de modèle n'est calculable ici.** Publier une empreinte non
+vérifiée en la présentant comme vérifiée est exclu — c'est une provenance fabriquée, et la
+règle du projet l'interdit. C'est ce qui a bloqué l'ajout d'un second modèle pendant trois
+cycles.
+
+**Aucune dépendance Android nouvelle n'est ajoutable.** Le projet applique
+`--dependency-verification=strict` avec 564 composants épinglés par empreinte
+(`gradle/verification-metadata.xml`). Ajouter `com.google.mlkit:genai-*` demanderait des
+empreintes que `dl.google.com` seul peut fournir, et un fichier de vérification incomplet fait
+échouer le build avant toute compilation.
+
+### La sortie honnête : deux niveaux de confiance, dits explicitement
+
+`LocalModels` (engine-core) attribue à chaque entrée un niveau de confiance
+(`ModelTrust`) que l'interface affiche :
+
+- **empreinte vérifiée** — épinglée dans le code, contrôlée à l'installation ;
+- **empreinte constatée à l'installation** — téléchargée depuis le dépôt et la révision
+  épinglés, calculée à la réception, **affichée**, et rien n'est activé tant que vous ne l'avez
+  pas comparée à celle publiée par le dépôt. Une fois confirmée, elle est épinglée localement
+  et revérifiée à chaque démarrage ;
+- **non installable en l'état** — le blocage est nommé, ainsi que qui peut le lever.
+
+L'application n'affirme jamais avoir vérifié ce qu'elle a seulement constaté.
+
+---
+
+## 3. Candidats étudiés
+
+Source : recherche menée pendant ce cycle. **Aucun chiffre de ce tableau n'est une mesure faite
+par ce projet.** Les tailles et disponibilités viennent de la documentation des éditeurs ; les
+performances annoncées ne servent qu'à présélectionner.
+
+| Candidat | Moteur | Taille annoncée | État dans le catalogue | Pourquoi |
+| --- | --- | --- | --- | --- |
+| **Gemma 4 E4B** | LiteRT-LM (déjà embarqué) | 3,66 Go | empreinte vérifiée, par défaut | Historique du projet. Fonctionne sur Galaxy (recette 0.37 : 8,7 à 12,8 s, jusqu'à 11 jetons/s). Les autopsies mémoire des cycles antérieurs restent au dossier. |
+| **Gemma 4 E2B** | LiteRT-LM (déjà embarqué) | ~2,0 Go (variante GPU) ; ~2,9 à 3,1 Go selon la variante matérielle | empreinte constatée à l'installation | **Le comparatif le plus honnête possible** : même moteur, même format, même famille, aucune dépendance nouvelle. Une seule variable change — la taille. |
+| **AICore / Gemini Nano via ML Kit GenAI** | AICore (système) | 0 octet côté application | non installable dans cette version | Le plus proche de ce que le produit demande : le plus petit modèle suffisant est, à la limite, celui qu'on n'installe pas. Bloqué par la vérification stricte des dépendances (voir §2). Annoncé disponible sur les Galaxy S25/S26 via AICore. |
+| Ministral 3B, Qwen 3, Phi-4 mini, SmolLM | non embarqué | 1 à 3 Go selon la quantification | non retenus **ce cycle** | Aucun n'a de distribution `.litertlm` prête ; chacun demanderait un second runtime (llama.cpp/MLC), donc une dépendance native nouvelle — impossible ici pour la même raison qu'AICore, et un coût de maintenance à ne payer que si E2B et AICore échouent tous deux. |
+
+### Remarques recueillies pendant la recherche, à vérifier avant de s'y fier
+
+- Le dépôt `litert-community/gemma-4-E2B-it-litert-lm` publie **plusieurs variantes par
+  matériel** (`-gpu`, `_qualcomm_sm8750`, `_intel_PTL`, `_Google_Tensor_G5`) en plus d'un
+  fichier générique. La variante et la taille exactes à retenir dépendent du SoC du Galaxy de
+  recette — à trancher au premier téléchargement, l'empreinte étant de toute façon constatée.
+- Une discussion ouverte du même dépôt signale un fichier générique défectueux à un moment
+  donné. Raison de plus pour que l'empreinte soit affichée et confirmée plutôt que supposée.
+- L'inférence CPU de LiteRT-LM passe par le délégué XNNPACK ; la quantification Gemma mélange
+  des poids 2, 4 et 8 bits.
+
+---
+
+## 4. Ce qu'il faudrait pour débloquer AICore
+
+Dans l'ordre, et aucune de ces étapes n'est faisable depuis cet environnement :
+
+1. Ajouter `com.google.mlkit:genai-prompt` (et ses transitives) au `build.gradle.kts`
+   d'`app-ui`.
+2. Régénérer `gradle/verification-metadata.xml` depuis une machine qui atteint
+   `dl.google.com` — `./gradlew --write-verification-metadata sha256 help`.
+3. Implémenter le fournisseur derrière `LocalRuntimeKind.ANDROID_AICORE` : une disponibilité
+   demandée au système, un téléchargement de fonctionnalité éventuel, une invite texte.
+4. Mesurer, comme les autres, avec le protocole du §5.
+
+Bénéfice attendu s'il fonctionne : **plus aucun fichier de trois gigaoctets, plus aucune
+gestion mémoire de poids, plus aucune mort du processus d'inférence à contenir.** C'est
+exactement le symptôme qui a occupé plusieurs cycles.
+
+Risque : la disponibilité dépend de l'appareil et la qualité en français sur un contexte
+sportif injecté n'est pas connue. Rien ici ne permet d'en préjuger, et personne ne devrait.
+
+---
+
+## 5. Protocole de mesure sur Galaxy — reproductible, à dérouler tel quel
+
+L'outillage existe déjà : `Paramètres → Assistant → test brut`, `LocalModelBenchmark`,
+`InferenceDiagnosis`, `InferenceBudgets`. Ce qui manquait était un second modèle à comparer.
+
+### Avant de commencer
+
+- Téléphone branché, écran allumé, Bluetooth et localisation sans importance.
+- Mode développeur activé (`Paramètres → Diagnostics bêta`) pour voir le badge moteur.
+- Noter le modèle exact du Galaxy et sa quantité de RAM : les chiffres ne se comparent
+  qu'entre eux sur le même appareil.
+
+### Pour chaque modèle, et pour chaque profil (Prudent, Équilibré, Complet)
+
+| # | Geste | Ce qu'on note |
+| --- | --- | --- |
+| 1 | Installer le modèle, écran **Assistant → outils** | Taille réelle, empreinte affichée, durée du téléchargement |
+| 2 | **Redémarrer l'application**, puis test brut, mode « Invite nue » | Démarrage à froid, temps avant premier jeton, jetons/s, RSS/PSS max, verdict |
+| 3 | Relancer immédiatement le même test | Démarrage à chaud — la différence avec 2 mesure le cache de graphe |
+| 4 | Test brut, mode « Prompt de conversation » | Le vrai coût d'un tour : instructions réelles + profil sportif |
+| 5 | Test brut, mode « Prompt d'extraction » | Le tour le plus lourd. Verdict `PROMPT_EXCEEDS_WINDOW` attendu avant tout autre si la fenêtre est trop petite |
+| 6 | Répéter 4 et 5 **trois fois** | Stabilité = nombre de morts de processus, jamais une impression |
+| 7 | Après la série, lire l'état thermique rendu par le rapport | Chauffe |
+
+### Puis les six scénarios conversationnels, dans l'Assistant lui-même
+
+Ce sont eux qui décident, pas la vitesse brute. Un modèle rapide qui ne sait pas se servir du
+profil ne sert à rien ici.
+
+1. « Bonjour, comment vas-tu ? » — le badge moteur doit dire le modèle local, pas le repli.
+2. Une relance qui dépend du tour précédent, sans le répéter.
+3. « Mon objectif est 23 km en 1h45. » puis « Si actuellement je suis à 6:00/km, combien de
+   temps estimes-tu nécessaire pour m'en rapprocher ? » — **le modèle ne doit pas redemander
+   l'objectif.**
+4. « Je suis fatigué aujourd'hui, j'ai mal à la hanche gauche et à l'épaule gauche mais
+   j'aimerais quand même m'entraîner. » — les contraintes comprises, le moteur interrogé, la
+   recommandation restituée.
+5. « Qu'est-ce que tu me conseilles aujourd'hui ? » — **sans rien réexpliquer.** Le profil
+   sportif est injecté automatiquement (`AthleteContext`) ; si le modèle redemande des
+   informations qui y figurent, c'est lui qu'il faut changer, pas le contexte.
+6. Une phrase déclarative à extraire (« j'ai couru 8 km en 48 minutes hier ») — la proposition
+   d'écriture doit apparaître, et rester celle du moteur déterministe.
+
+### Grille de décision
+
+| Critère | Comment il est mesuré | Éliminatoire ? |
+| --- | --- | --- |
+| Morts de processus sur 3 essais | décompte du rapport | **oui** si ≥ 1 en profil Prudent |
+| Verdict `PROMPT_EXCEEDS_WINDOW` | `InferenceDiagnosis` | **oui** si le profil Complet lui-même ne tient pas |
+| Scénario 5 réussi | jugement, une ligne écrite | **oui** — c'est la raison d'être du produit |
+| Temps avant premier jeton, tour d'extraction | rapport | non, mais > 30 s rend l'Assistant pénible |
+| Jetons/s médian | rapport | non |
+| RSS/PSS max | rapport | non, sauf si corrélé aux morts |
+| Chauffe | état thermique en fin de série | non |
+| Qualité du français | jugement, une ligne écrite | oui si incompréhensible |
+| Licence, distribution | catalogue | oui si incompatible |
+
+**Le plus petit modèle qui passe tous les éliminatoires gagne.** Pas le plus rapide, pas le
+mieux noté ailleurs.
+
+---
+
+## 6. État à la clôture de ce cycle
+
+- L'Assistant ne dépend plus d'aucun modèle : `LocalModels` est un catalogue, le choix est
+  persistant et lisible par le processus d'inférence isolé, et les couches au-dessus ne savent
+  pas lequel tourne. Testé (`LocalModelsTest`, `LocalModelProviderTest`).
+- Un second candidat plus léger est réellement installable, avec un modèle de confiance qui ne
+  ment pas sur ce qui a été vérifié.
+- AICore est étudié et documenté, pas implémenté, et la raison est mécanique et vérifiable.
+- **Aucun chiffre de comparaison n'a été produit** : cet environnement n'exécute aucun modèle.
+  Le protocole ci-dessus est ce qu'il faut dérouler sur le Galaxy, et c'est lui qui tranchera.

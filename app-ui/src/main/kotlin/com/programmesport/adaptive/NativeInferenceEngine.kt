@@ -313,6 +313,9 @@ internal class NativeInferenceEngine(private val context: Context) {
         val characters = rawResponse?.length ?: 0
         val estimatedTokens = RawInferenceReport.estimateTokens(characters)
 
+        // La carte du modèle choisi, même quand aucun fichier n'est installé : un rapport qui
+        // ne nomme pas le modèle mesuré ne sert à rien dans un comparatif.
+        val selected = assistantSelectedCard(context)
         return RawInferenceMetrics(
             prompt = prompt,
             modelId = selected.id,
@@ -339,8 +342,8 @@ internal class NativeInferenceEngine(private val context: Context) {
             processPssPeakKb = maxOf(pssBefore, pssAfterLoad, pssAfter),
             inferencePid = InferenceProcessProbes.pid(),
             inferenceProcessStarted = !warm,
-            modelPath = modelFile.absolutePath,
-            modelSizeBytes = modelFile.length(),
+            modelPath = modelFile?.absolutePath,
+            modelSizeBytes = modelFile?.length() ?: 0L,
             modelFormatMagic = magic,
             modelFormatRecognised = formatRecognised,
             modelCacheHit = cacheBytes > 0,

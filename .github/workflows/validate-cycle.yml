@@ -91,6 +91,7 @@ jobs:
           python3 tools/check_gradle_scripts.py
           python3 tools/check_internal_exposure.py
           python3 tools/check_journal_kinds.py
+          python3 tools/check_cloud_activation.py
           python3 tools/check_repository.py --history
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 tools/audit_dependencies.py --output build/reports/dependency-advisories

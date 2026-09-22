@@ -26,13 +26,17 @@ fun OverviewProgressScreen(
     newGoal: () -> Unit,
     editGoal: (Goal) -> Unit,
     measure: () -> Unit,
+    /** Corriger une mesure déjà enregistrée. Identifié au cycle 0.35, livré en 0.39. */
+    editMeasure: (Observation) -> Unit = {},
+    /** Supprimer une mesure à l'unité, après confirmation. */
+    deleteMeasure: (Observation) -> Unit = {},
 ) {
     Page("Votre progression", "Les mesures observées restent distinctes des estimations.") {
         Panel {
             WideButton("Consulter le journal", onClick = history)
             Secondary("Ajouter une mesure", measure)
         }
-        ObservationProgressPanel(state.observations)
+        ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
         Panel("Objectifs") {
             if (state.goals.isEmpty())
                 Empty("Ajoutez un objectif mesurable ou une intention d’entretien.")
