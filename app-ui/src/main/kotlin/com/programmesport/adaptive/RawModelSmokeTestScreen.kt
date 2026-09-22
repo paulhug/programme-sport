@@ -176,6 +176,16 @@ fun RawModelSmokeTestScreen(vm: AppModel, dismiss: () -> Unit) {
             }
         }
 
+        // Comment obtenir un comparatif, dit à l'endroit où l'on en a besoin. Le tableau
+        // agrège par identifiant de modèle : il suffit d'en changer et de relancer la même
+        // invite. Sans cette phrase, la marche à suivre n'existe que dans un document.
+        if (runs.isNotEmpty() && runs.map { it.modelId }.distinct().size == 1)
+            Empty(
+                "Pour comparer deux modèles : Assistant → outils → Modèle local, choisir l'autre " +
+                    "modèle, revenir ici et relancer la même invite avec le même profil. Le " +
+                    "comparatif apparaît dès qu'une seconde série existe."
+            )
+
         if (runs.size > 1) {
             Panel("Comparatif de cette session") {
                 val comparison = LocalModelBenchmark.format(
