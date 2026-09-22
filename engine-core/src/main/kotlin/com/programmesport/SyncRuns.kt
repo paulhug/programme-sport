@@ -51,6 +51,26 @@ enum class SyncRunOutcome(val label: String) {
     FAILED("échec"),
 }
 
+/**
+ * Une tentative passée, réduite à ce qu'il faut pour la relire.
+ *
+ * L'historique vit **dans** le compte rendu de la source plutôt que dans des entrées
+ * distinctes du journal, pour une raison simple : la clé d'une entrée `sync_run` est
+ * l'identifiant du connecteur, ce qui garantit que le journal ne grossit pas d'une ligne par
+ * appui sur un bouton. Garder l'historique à côté annulerait cette propriété ; le garder
+ * dedans, borné, la conserve.
+ */
+@Serializable
+data class SyncRunEvent(
+    val at: Long,
+    val outcomeName: String = SyncRunOutcome.FAILED.name,
+    val itemsSeen: Int = 0,
+    val detail: String = "",
+) {
+    val outcome: SyncRunOutcome
+        get() = SyncRunOutcome.entries.firstOrNull { it.name == outcomeName } ?: SyncRunOutcome.FAILED
+}
+
 @Serializable
 data class SyncRun(
     val connectorId: String,
@@ -59,9 +79,22 @@ data class SyncRun(
     /** Ce qui a été lu, ou ce qui manque. Jamais un message technique. */
     val detail: String = "",
     val itemsSeen: Int = 0,
+    /**
+     * Les tentatives précédentes, de la plus récente à la plus ancienne, bornées à
+     * [SyncRuns.MAX_HISTORY].
+     *
+     * Demandé par la recette : « un historique de synchro compréhensible ». Jusqu'ici une
+     * source ne gardait que sa dernière tentative, donc une intégration qui échoue une fois
+     * sur deux était impossible à distinguer d'une intégration qui marche — le symptôme
+     * disparaissait à la tentative suivante.
+     */
+    val history: List<SyncRunEvent> = emptyList(),
 ) {
     val outcome: SyncRunOutcome
         get() = SyncRunOutcome.entries.firstOrNull { it.name == outcomeName } ?: SyncRunOutcome.FAILED
+
+    /** Le compte rendu courant vu comme une tentative, pour un affichage uniforme. */
+    fun asEvent(): SyncRunEvent = SyncRunEvent(at, outcomeName, itemsSeen, detail)
 }
 
 object SyncRuns {
@@ -133,4 +166,40 @@ object SyncRuns {
     /** Le compte rendu le plus récent d'une source, ou `null` s'il n'y en a jamais eu. */
     fun latest(runs: List<SyncRun>, connectorId: String): SyncRun? =
         runs.filter { it.connectorId == connectorId }.maxByOrNull { it.at }
+
+    /**
+     * Au-delà, l'historique cesse d'aider et commence à peser dans une entrée de journal.
+     * Vingt tentatives suffisent largement à voir un motif — une source qui échoue une fois
+     * sur deux, une autorisation retirée puis rendue.
+     */
+    const val MAX_HISTORY = 20
+
+    /**
+     * Le nouveau compte rendu d'une source, l'ancien versé à l'historique.
+     *
+     * Pure et testée, parce que c'est ici que se décide ce dont l'application se souvient. Une
+     * tentative n'écrase plus la précédente : elle la repousse d'un cran.
+     */
+    fun record(previous: SyncRun?, fresh: SyncRun): SyncRun {
+        require(previous == null || previous.connectorId == fresh.connectorId) {
+            "Un compte rendu ne peut pas reprendre l'historique d'une autre source."
+        }
+        val earlier = previous?.let { listOf(it.asEvent()) + it.history }.orEmpty()
+        return fresh.copy(history = earlier.take(MAX_HISTORY))
+    }
+
+    /**
+     * L'historique tel qu'on le lit : la tentative courante d'abord, puis les précédentes.
+     *
+     * Chaque ligne dit quand et quoi. Rien n'y est agrégé : une moyenne de tentatives ne veut
+     * rien dire, et « 3 échecs sur 5 » invite à conclure là où il faut regarder.
+     */
+    fun timeline(run: SyncRun?, now: Long): List<String> {
+        if (run == null) return emptyList()
+        return (listOf(run.asEvent()) + run.history).map { event ->
+            "${elapsed(event.at, now)} · ${event.outcome.label}" +
+                (if (event.itemsSeen > 0) " · ${event.itemsSeen} élément(s)" else "") +
+                event.detail.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+        }
+    }
 }

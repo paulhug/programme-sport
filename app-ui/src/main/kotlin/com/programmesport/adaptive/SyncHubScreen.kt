@@ -102,7 +102,9 @@ fun SyncHubScreen(
                         // une affirmation non mesurée, et « source indisponible » serait un
                         // diagnostic faux. On le dit, et on n'écrit rien.
                         val run = checkHealthConnect(vm)
-                        if (run != null) vm.recordSyncRun(run)
+                        // L'ancien compte rendu n'est pas écrasé, il descend d'un cran :
+                        // une source qui échoue une fois sur deux doit rester lisible.
+                        if (run != null) vm.recordSyncRun(SyncRuns.record(healthRun, run))
                         else vm.message.value =
                             "Une lecture est déjà en cours. Réessayez dans un instant ; " +
                                 "le dernier compte rendu est conservé."
@@ -117,6 +119,23 @@ fun SyncHubScreen(
             Empty(
                 "Vérifier lit ce que la source expose ; rien n'entre au journal avant votre relecture."
             )
+            // « Un historique de synchro compréhensible », demandé par la recette. Une source
+            // ne gardait que sa dernière tentative : une intégration qui échoue une fois sur
+            // deux était donc indiscernable d'une intégration qui marche.
+            val timeline = SyncRuns.timeline(healthRun, now)
+            if (timeline.size > 1) {
+                GroupDivider()
+                Overline("Tentatives précédentes")
+                timeline.drop(1).take(5).forEach {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("sync-history"),
+                    )
+                }
+                if (timeline.size > 6) Empty("${timeline.size - 6} tentative(s) plus ancienne(s) conservée(s).")
+            }
         }
 
         Panel("Ce que contient votre journal") {

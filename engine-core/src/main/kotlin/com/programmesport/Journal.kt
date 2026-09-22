@@ -257,6 +257,17 @@ object Journal {
                             // que rien n'ait echoue : une affirmation non mesuree, ce que la
                             // regle de provenance du projet interdit.
                             require(SyncRunOutcome.entries.any { it.name == r.outcomeName })
+                            // L'historique vit dans l'entree : il doit donc etre borne ici,
+                            // sinon une source bavarde ferait grossir le journal par un
+                            // chemin detourne — exactement ce que la cle par connecteur
+                            // evite par ailleurs.
+                            require(r.history.size <= SyncRuns.MAX_HISTORY)
+                            require(r.history.all { event ->
+                                event.itemsSeen >= 0 &&
+                                    event.detail.length <= 400 &&
+                                    event.at in -62135596800000L..253402300799999L &&
+                                    SyncRunOutcome.entries.any { it.name == event.outcomeName }
+                            })
                         }
                     }
             } catch (_: Exception) {

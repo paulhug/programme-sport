@@ -9,6 +9,7 @@ parce que chacune produisait un faux positif pendant sa mise au point.
 
 import unittest
 
+import check_compose_imports as checker
 from check_compose_imports import (
     find_import_requiring_use,
     internal_import_verdict,
@@ -100,3 +101,33 @@ class InternalImportVerdict(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExtensionOnlyPackagesTest(unittest.TestCase):
+    """Le defaut reel du cycle 0.39, reproduit tel quel.
+
+    `compose.onAllNodesWithTag(...)` dans un fichier de test neuf : le controle l'ignorait
+    parce que le recepteur est en minuscule, donc lu comme un appel de membre. Ces symboles
+    sont pourtant des extensions, et c'est la forme normale de tous les parcours du depot.
+    Deux occurrences ont traverse le controle et coute un tour de CI de sept minutes.
+    """
+
+    def test_a_lowercase_receiver_still_needs_the_import_for_an_extension_only_package(self) -> None:
+        code = 'compose.onAllNodesWithTag("measure-action-delete").fetchSemanticsNodes()'
+        self.assertIsNone(checker.find_import_requiring_use(code, "onAllNodesWithTag"))
+        self.assertIsNotNone(
+            checker.find_import_requiring_use(code, "onAllNodesWithTag", extension_only=True)
+        )
+
+    def test_an_ordinary_member_call_is_still_ignored(self) -> None:
+        """Sans quoi le controle signalerait chaque appel de methode du projet."""
+        code = "points.drop(1)"
+        self.assertIsNone(checker.find_import_requiring_use(code, "drop"))
+
+    def test_junit_assertions_are_watched(self) -> None:
+        """`assertFalse` manquant a coute le meme tour de CI."""
+        self.assertTrue("org.junit.Assert.assertFalse".startswith(checker.WATCHED_PREFIXES))
+
+    def test_compose_test_is_the_only_extension_only_package(self) -> None:
+        """Elargir cet ensemble a un paquet contenant des membres produirait du bruit."""
+        self.assertEqual(("androidx.compose.ui.test.",), checker.EXTENSION_ONLY_PREFIXES)

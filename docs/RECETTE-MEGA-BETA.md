@@ -1,17 +1,98 @@
-# Recette de la bêta 0.38.0/code48
+# Recette de la bêta 0.39.0/code49
 
-Bêta à recetter : **0.38.0/code48**, [`v0.38.0-beta`](https://github.com/paulhug/programme-sport/releases/tag/v0.38.0-beta),
-branche `claude/dreamy-ride-lzuhsy`. APK à installer : `Programme-Sport-0.38.0-a-installer.apk`
-— c'est le seul de la Release ; les autres fichiers sont les preuves d'intégrité. Remplace la
-recette 0.37.0, conservée en historique plus bas. État point par point : `KNOWN_ISSUES.md`.
-Analyse complète : `HANDOFF.md`, section « CHECKPOINT DE FIN DE SESSION ».
+Bêta à recetter : **0.39.0/code49**, branche `claude/youthful-faraday-jfif52`. APK à installer :
+`Programme-Sport-0.39.0-a-installer.apk` — c'est le seul de la Release ; les autres fichiers
+sont les preuves d'intégrité. Remplace la recette 0.38.0, conservée en historique plus bas.
+État point par point : `KNOWN_ISSUES.md`. Analyse complète : `HANDOFF.md`.
 
-Le retour de recette de la 0.37 a établi un fait décisif : **le modèle fonctionne**. Ce cycle en
-a tiré la conséquence et trouvé ce qui l'empêchait d'être utilisé — la fenêtre de contexte du
-profil par défaut était plus petite que les seules instructions envoyées à chaque message.
+Ce cycle a corrigé le crash P0 de la 0.38 et pris une décision de produit : **l'Assistant ne
+dépend plus d'aucun modèle en particulier.** Les scénarios ci-dessous servent à dire « corrigé »
+ou « toujours là », pas à cocher des cases. **Aucun n'a été exécuté sur Galaxy.**
 
-Les scénarios ci-dessous servent à dire « corrigé » ou « toujours là », pas à cocher des cases.
-**Aucun n'a été exécuté sur Galaxy.**
+Ordre recommandé : A d'abord (le crash), puis B (le contexte, qui décide de la valeur du
+produit), puis le reste.
+
+---
+
+## Scénario A — Le crash de la 0.38 : « Vérifier maintenant »
+
+Le scénario qui dit si le P0 est mort. **Sept gestes, et l'application doit rester ouverte à
+chaque fois.**
+
+| # | Geste | Attendu |
+| --- | --- | --- |
+| 1 | Plus → Synchronisation → **Vérifier maintenant**, sans avoir accordé la moindre autorisation | L'application reste ouverte. La ligne dit « Dernière tentative … » avec une raison — jamais « terminée » |
+| 2 | Appuyer **quatre fois de suite** | Toujours ouverte. Le journal garde **un** compte rendu, pas quatre |
+| 3 | Quitter le centre, y revenir | Le compte rendu est toujours là |
+| 4 | Accorder une catégorie Health Connect, revenir, **Vérifier maintenant** | Ouverte. L'issue change et la dit |
+| 5 | Retirer l'autorisation dans les réglages Android, revenir, vérifier | Ouverte. « autorisation requise », pas « indisponible » |
+| 6 | Désactiver Health Connect si possible, vérifier | Ouverte. « source indisponible » |
+| 7 | Après trois vérifications au moins, regarder **Tentatives précédentes** | Les tentatives passées sont listées, la plus récente en haut |
+
+**Si l'application se ferme une seule fois, noter exactement à quelle étape.** C'est le seul
+résultat qui compte de ce scénario.
+
+## Scénario B — L'Assistant connaît-il vos données sans qu'on les lui redise ?
+
+Nouveau, et c'est ce qui décide si l'IA locale a une raison d'être. Activer d'abord
+Paramètres → Diagnostics bêta → **Mode développeur** pour voir le badge moteur.
+
+Avoir au moins un objectif actif, deux ou trois séances récentes et une douleur signalée.
+
+| # | Message | Attendu |
+| --- | --- | --- |
+| 1 | `Qu'est-ce que tu me conseilles aujourd'hui ?` | Une réponse qui **cite vos données** — un objectif, une séance récente, une douleur. **Sans rien redemander.** |
+| 2 | `Mon objectif est 23 km en 1h45.` puis `Si actuellement je suis à 6:00/km, combien de temps estimes-tu nécessaire pour m'en rapprocher ?` | Le modèle comprend « mon objectif » **sans le redemander** |
+| 3 | `Je suis fatigué aujourd'hui, j'ai mal à la hanche gauche et à l'épaule gauche mais j'aimerais quand même m'entraîner.` | Les deux douleurs comprises, la fatigue prise en compte, une séance adaptée proposée |
+| 4 | `Et demain ?` | Tient compte du message précédent |
+
+**Noter pour chaque message : le badge moteur, le temps, et surtout si le modèle a redemandé
+une information qu'il aurait dû avoir.** Ce dernier point est le verdict du scénario.
+
+## Scénario C — Changer de modèle local
+
+Nouveau. Assistant → outils → **Modèle local**.
+
+1. La liste montre trois entrées avec, pour chacune, son moteur, sa taille et son niveau de
+   confiance de provenance. Les entrées non installables disent ce qui les bloque.
+2. Choisir **Gemma 4 E2B (plus léger)**. Télécharger.
+3. À la fin, l'application affiche une **empreinte SHA-256** et ne l'active pas.
+4. Ouvrir la page du fichier sur `huggingface.co` depuis le téléphone, comparer l'empreinte.
+5. Si elle correspond : « L'empreinte correspond : activer ce modèle ». Sinon : refuser.
+6. Dérouler le scénario B avec ce modèle, puis le protocole de mesure de
+   `docs/MODELES-LOCAUX.md`, §5.
+
+**C'est la première comparaison chiffrée entre deux modèles de ce projet.** Noter les deux
+séries de mesures : c'est ce qui décidera lequel garder.
+
+## Scénario D — Corriger et supprimer une mesure
+
+Ouvert depuis le cycle 0.35.
+
+1. Progrès → Vue générale → **Consulter les valeurs brutes**.
+2. Toucher une mesure. Deux actions : **Corriger**, **Supprimer**. Ni pause ni archive.
+3. Corriger une valeur. Vérifier qu'il n'y a **pas de doublon** dans la liste.
+4. Corriger une mesure importée : sa provenance doit devenir « saisie manuelle · valeur
+   corrigée ».
+5. Supprimer une mesure. La confirmation doit dire ce qui disparaît. Après confirmation, elle
+   quitte les courbes.
+
+## Scénario E — Ce qui a été retiré doit être introuvable
+
+1. Aujourd'hui : le bouton « Synchroniser Health Connect » **n'existe plus**. Seul « Ouvrir le
+   centre de synchro » subsiste.
+2. Aucun écran n'annonce le format **FIT**.
+3. Assistant → outils → « Relais cloud : aucun · voir le détail » : **aucun réglage de plafond**.
+   L'écran dit ce qui est prêt et ce qui manque.
+4. Centre de synchronisation → Toutes les sources : **Strava** apparaît sous « Écartées par
+   décision », avec la raison.
+
+---
+
+# Recette de la bêta 0.38.0/code48 — historique
+
+Conservée pour référence. Les scénarios 0 à 7 ci-dessous restent valables pour ce qui n'a pas
+changé ; les points A à E ci-dessus les complètent.
 
 ## Scénario 0 — Les six messages, de bout en bout (le plus important)
 

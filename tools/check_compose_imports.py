@@ -46,7 +46,21 @@ import sys
 from collections import defaultdict
 
 # Paquets dont un import manquant provoque exactement le defaut vise.
-WATCHED_PREFIXES = ("androidx.", "kotlinx.", "kotlin.", "com.google.")
+#
+# `org.junit.` ajoute au cycle 0.39 : `assertFalse` manquant dans un fichier de test neuf a
+# coute un tour de CI de sept minutes. Les assertions JUnit s'importent une par une dans ce
+# depot, donc un nom absent est exactement le meme defaut que pour Compose.
+WATCHED_PREFIXES = ("androidx.", "kotlinx.", "kotlin.", "com.google.", "org.junit.")
+
+# Paquets dont TOUS les symboles sont des fonctions d'extension ou de haut niveau, jamais des
+# membres d'un type du projet.
+#
+# La regle generale ignore `recepteur.nom(` quand le recepteur est en minuscule : c'est un
+# appel de membre sur une variable locale, et le signaler produirait du bruit a chaque ligne.
+# Pour ces paquets-ci, l'inverse est vrai — `compose.onNodeWithTag(...)` EST une extension, et
+# c'est la forme normale de tous les parcours de ce depot. Deux occurrences dans un fichier de
+# test neuf ont traverse ce controle au cycle 0.39 pour cette raison exacte.
+EXTENSION_ONLY_PREFIXES = ("androidx.compose.ui.test.",)
 
 IMPORT_RE = re.compile(r"^\s*import\s+([A-Za-z0-9_.]+(?:\.\*)?)(?:\s+as\s+([A-Za-z0-9_]+))?\s*$")
 # Declarations de haut niveau ou locales qui rendent un nom disponible sans import.
@@ -126,7 +140,7 @@ def strip_comments_and_strings(source: str) -> str:
     return "".join(out)
 
 
-def find_import_requiring_use(code: str, name: str) -> int | None:
+def find_import_requiring_use(code: str, name: str, extension_only: bool = False) -> int | None:
     """Position de la premiere utilisation de `name` qui exigerait un import.
 
     Trois formes seulement comptent, et le prefixe qualifie decide :
@@ -137,7 +151,9 @@ def find_import_requiring_use(code: str, name: str) -> int | None:
       * `paquet.sous.name(` -> nom pleinement qualifie, qui n'en exige aucun.
 
     Un recepteur unique en minuscule (`points.drop(1)`) est une variable
-    locale, donc un appel de membre : il ne dit rien sur les imports.
+    locale, donc un appel de membre : il ne dit rien sur les imports — sauf si le nom vient
+    d'un paquet qui ne contient que des extensions (`extension_only`), auquel cas
+    `compose.onNodeWithTag(...)` exige bien son import.
     """
     pattern = re.compile(
         r"(?<![A-Za-z0-9_.])((?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)*)" + re.escape(name) + r"\s*[({]"
@@ -146,7 +162,7 @@ def find_import_requiring_use(code: str, name: str) -> int | None:
         segments = [part.strip() for part in match.group(1).split(".") if part.strip()]
         if len(segments) >= 2:
             continue  # nom pleinement qualifie
-        if len(segments) == 1 and not segments[0][0].isupper():
+        if len(segments) == 1 and not segments[0][0].isupper() and not extension_only:
             continue  # appel de membre sur une variable
         return match.start()
     return None
@@ -274,7 +290,10 @@ def main() -> int:
                 continue
             if any(target.rsplit(".", 1)[0] in stars for target in corpus[name]):
                 continue
-            hit = find_import_requiring_use(code, name)
+            extension_only = bool(corpus[name]) and all(
+                target.startswith(EXTENSION_ONLY_PREFIXES) for target in corpus[name]
+            )
+            hit = find_import_requiring_use(code, name, extension_only)
             if hit is None:
                 continue
             line_no = code[:hit].count("\n") + 1

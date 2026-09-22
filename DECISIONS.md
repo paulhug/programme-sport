@@ -2,6 +2,151 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-09-22 — Gemma E4B cesse d'être une contrainte produit
+
+Plus d'une dizaine de bêtas ont été consacrées à faire fonctionner un modèle en particulier.
+La recette 0.37 a établi qu'il génère correctement sur l'appareil ; les autopsies mémoire des
+cycles antérieurs montrent qu'il meurt aussi. Les deux constats tiennent, et aucun des deux ne
+justifie de continuer à le traiter comme la seule option.
+
+Décision : **E4B devient un candidat historique et une référence de comparaison, pas une
+dépendance.** Aucun cycle n'est désormais consacré à réparer spécifiquement ce modèle.
+L'architecture de l'Assistant ne dépend d'aucun modèle : `LocalModels` est un catalogue de
+données, le choix est persistant et lisible par le processus d'inférence isolé, et rien
+au-dessus — conversation, moteur sportif, persistance, actions, interface — ne sait lequel
+tourne. Ajouter un candidat est un ajout de donnée.
+
+Corollaire de sélection : on cherche **le plus petit modèle suffisant**, pas le plus
+impressionnant. Le rôle de l'IA locale est de comprendre, d'exploiter le contexte sportif, de
+converser et d'appeler le moteur déterministe — qui reste la source de vérité de tout calcul.
+Un modèle plus faible en culture générale est acceptable s'il est stable, rapide, peu gourmand
+et capable d'exploiter le contexte injecté. Protocole de mesure : `docs/MODELES-LOCAUX.md`.
+
+## 2026-09-22 — deux niveaux de confiance de provenance, dits explicitement
+
+Le catalogue est resté à un seul modèle pendant trois cycles pour une raison réelle :
+`huggingface.co` est hors de la politique d'égress de l'environnement de développement, donc
+aucune empreinte SHA-256 n'y est calculable, et publier une empreinte non vérifiée en la
+présentant comme vérifiée est une provenance fabriquée.
+
+Décision : plutôt que de choisir entre mentir et rester bloqué, **l'application dit quel niveau
+de confiance elle peut affirmer**. `ModelTrust.PINNED` — empreinte dans le code, vérifiée à
+l'installation. `ModelTrust.OBSERVED_AT_INSTALL` — téléchargée depuis un dépôt et une révision
+épinglés, empreinte calculée à la réception, **affichée**, et rien n'est activé tant que la
+personne ne l'a pas comparée à celle publiée par le dépôt ; une fois confirmée elle est
+épinglée localement et revérifiée à chaque démarrage.
+
+La règle de provenance n'est pas assouplie, elle est rendue explicite : l'application
+n'affirme jamais avoir vérifié ce qu'elle a seulement constaté.
+
+## 2026-09-22 — le contexte sportif est choisi, compact et borné ; jamais la base entière
+
+L'avantage décisif d'une IA locale est d'avoir les données sous la main. Le mode conversation
+envoyait pourtant la date, le message et les quatre derniers tours — rien d'autre.
+
+Décision : un **constructeur de contexte** (`AthleteContext`) choisit, pour chaque question, ce
+qui sert à y répondre, et rien de plus. Le socle part toujours — état actuel, objectifs actifs,
+douleurs ouvertes — parce que « qu'est-ce que tu me conseilles aujourd'hui ? » ne nomme aucune
+de ces familles et en a pourtant besoin. Le reste est appelé par la question.
+
+Deux règles qui en découlent :
+
+- **Accès permanent ne veut pas dire tout envoyer.** Une invite énorme est exactement ce qui a
+  empêché l'Assistant de répondre pendant trois cycles. Le budget est mesuré exactement, pas
+  estimé.
+- **Ce qui n'a pas tenu est nommé.** Un contexte amputé en silence ferait raisonner le modèle
+  sur une semaine vide et présenterait le résultat comme complet — la version discrète du faux
+  succès que ce projet corrige partout ailleurs.
+
+## 2026-09-22 — toute action d'écran a une frontière ; aucun échec ne ferme l'application
+
+Le Centre de synchronisation fermait l'application à chaque appui sur « Vérifier maintenant ».
+La cause racine était une écriture invalide, mais le crash lui-même ne l'était pas : l'action
+vivait dans un `scope.launch` de composition, dont le corps n'est protégé par rien.
+
+Décision : une action d'écran passe par `launchGuarded` / `runGuarded`. Un échec produit une
+phrase pour la personne et une trace bornée pour le mode développeur — jamais une fermeture,
+jamais un silence. `VirtualMachineError` fait exception et n'est pas absorbée : prétendre
+continuer après une `OutOfMemoryError` fausserait le diagnostic mémoire de l'IA locale.
+
+Corollaire : **tout `kind` écrit au journal doit être déclaré dans `Journal.kinds`**, et
+`tools/check_journal_kinds.py` le vérifie. C'est la quatrième famille de défauts par chaîne de
+caractères fermée par un contrôle statique, après les destinations, les routes modales et les
+références de workflow.
+
+## 2026-09-22 — Strava sort de la feuille de route active
+
+Les données qui nous intéressent arrivent déjà par Samsung Health et Health Connect. Ajouter
+Strava apporterait des doublons, une seconde autorisation OAuth, des conflits de provenance et
+une maintenance supplémentaire, pour des données déjà présentes.
+
+Décision : **aucune nouvelle intégration Strava, aucun temps de cycle consacré à Strava.**
+L'abstraction générique de connecteur est conservée — elle sert Health Connect et servira
+Samsung. Le connecteur reste **listé** sous « Écartées par décision », avec la raison : le
+supprimer ferait conclure à un oubli, et la demande reviendrait.
+
+L'import de fichiers n'est pas concerné : un export Strava au format TCX s'importe, et c'est
+l'indépendance vis-à-vis des services tiers qui compte.
+
+## 2026-09-22 — une intégration Samsung directe ne se justifie que par deux données
+
+Recherche menée ce cycle, consignée dans `docs/SAMSUNG-HEALTH.md` et en code testé
+(`SamsungHealthMatrix`). Sur dix-neuf familles de données, six sont déjà lues via Health
+Connect, neuf y sont accessibles sans rien demander à Samsung — dont la composition corporelle
+— et quatre n'existent que dans Samsung Health, dont deux seulement ont une valeur sportive :
+score de stress et VO2 max estimée.
+
+Décision : **lire d'abord ce que Health Connect donne déjà**, et ne demander un partenariat
+Samsung qu'une fois établi sur appareil que ces deux données changent quelque chose. Les
+couches qui ne dépendent d'aucune autorisation sont construites : l'interface de connecteur
+(`HealthGateway`, dont la substituabilité est désormais prouvée par les tests), le mapping, la
+provenance, la priorité des sources, la gestion des conflits.
+
+Aucune implémentation Samsung simulée : un connecteur qui renvoie des mesures inventées est ce
+que la règle de provenance interdit, et ce que les recettes ont appelé « faux boutons ».
+
+## 2026-09-22 — un réglage sans effet possible est un faux bouton, et se retire
+
+L'écran cloud annonçait qu'aucun fournisseur n'était configuré, puis offrait quatre boutons et
+un champ pour régler un plafond de dépense. Le montant partait dans un registre chiffré durable
+que rien ne lisait : `configureCloud` n'a aucun appelant de production.
+
+Décision : un contrôle dont l'effet est structurellement impossible **n'existe pas dans
+l'interface**. Ce qui reste est ce que l'écran devait dire — ce qui est prêt, ce qui manque, et
+qui peut l'apporter. Le registre, le portail et les réservations sont conservés : ils ne sont
+pas décoratifs, ils attendent un transport.
+
+Garde-fou : `tools/check_cloud_activation.py` fait échouer la CI si un appel d'activation
+apparaît dans les sources de production. Le premier envoi de données de santé hors de
+l'appareil doit être une décision visible en revue.
+
+## 2026-09-22 — une mesure est un fait daté, pas un projet
+
+Les mesures étaient créables, et ni modifiables ni supprimables à l'unité depuis le cycle 0.35.
+Une valeur saisie de travers n'avait que deux issues : fausser toutes les tendances, ou effacer
+la catégorie entière.
+
+Décision : une mesure a **deux** actions, corriger et supprimer. Pas de pause, pas d'archive —
+lui inventer le cycle de vie d'un objectif ajouterait deux gestes sans signification, et un
+écran qui propose ce qui n'a pas de sens est aussi trompeur qu'un écran qui cache ce qui en a.
+
+Corriger conserve l'identifiant : c'est une révision, pas un doublon. Et une mesure importée
+corrigée à la main cesse de se présenter comme importée — le dire autrement ferait passer une
+saisie pour une lecture d'appareil.
+
+## 2026-09-22 — une source garde son historique, borné, dans son propre compte rendu
+
+Une source ne gardait que sa dernière tentative. Une intégration qui échoue une fois sur deux
+était donc indiscernable d'une intégration qui marche : le symptôme disparaissait à la
+tentative suivante.
+
+Décision : le compte rendu d'une source porte ses vingt dernières tentatives. **Dans** l'entrée
+plutôt qu'à côté : la clé d'une entrée `sync_run` est l'identifiant du connecteur, ce qui
+garantit que le journal ne grossit pas d'une ligne par appui ; un historique en entrées
+distinctes annulerait cette propriété.
+
+Rien n'y est agrégé. « 3 échecs sur 5 » invite à conclure là où il faut regarder.
+
 ## 2026-09-21 — ce qu'on envoie au modèle se budgète, et le budget est testé
 
 L'Assistant a retombé sur le moteur déterministe pendant trois cycles pendant que le test brut

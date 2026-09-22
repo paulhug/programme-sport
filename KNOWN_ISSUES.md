@@ -1,94 +1,96 @@
 # Limites, anomalies et essais ouverts
 
-Version publiée pour la recette : **0.38.0/code48**, bêta `v0.38.0-beta`, construite depuis le
-commit `792c6adbce859b7cfba2cffd55717ba672d79f4d` après un gate vert sur ce même commit
-(418 tests, 0 échec). Un seul APK installable dans la Release :
-`Programme-Sport-0.38.0-a-installer.apk`. `release_go` reste `false` : c'est une bêta de
-recette, pas une version stable.
+Version préparée pour la recette : **0.39.0/code49**. `release_go` reste `false` : c'est une
+bêta de recette, pas une version stable.
 
-## Ce que le cycle 0.38 a corrigé, et ce qu'il n'a pas pu vérifier
+## Ce que le cycle 0.39 a corrigé
 
-### Corrigé, avec cause racine vérifiée dans le code
+### P0 de la bêta 0.38 — l'application se fermait sur « Vérifier maintenant »
 
-L'Assistant ne pouvait pas utiliser le modèle local : la fenêtre de contexte du profil par
-défaut (1536 jetons) était plus petite que les seules instructions système de l'Assistant
-(plus de 2 000 jetons), avant la requête et avant de réserver la sortie. Aucun message ne
-pouvait tenir, quel que soit le délai accordé. Quatre autres défauts du même pipeline sont
-corrigés avec lui — budget de tour compté deux fois côté service, décodage JSON sans
-tolérance d'enveloppe, voies rapides court-circuitant le modèle, absence de mode
-conversationnel. Détail : `CHANGELOG.md`, cycle 0.38.
+Cause racine vérifiée dans le code, et deux défauts superposés. « sync_run » n'était pas
+déclaré dans `Journal.kinds`, donc `Repository.append` refusait l'écriture du compte rendu par
+`require(Journal.validate(…).isEmpty())` ; et l'action vivait dans un `scope.launch` de
+composition que rien ne protégeait, donc l'exception atteignait le fil principal. Corrigé des
+deux côtés : le `kind` est déclaré et validé, et toute action d'écran passe désormais par une
+frontière qui produit un message au lieu d'une fermeture.
 
-Cycle de vie des objectifs et programmes (modifier, pause, archiver, supprimer) rendu
-découvrable, et suppression nettoyant les références qu'elle laissait derrière elle.
-`Paramètres → Gestion des données` livré, déclaré bloquant par la recette.
+Deux contrôles statiques ferment la famille : `tools/check_journal_kinds.py` (tout `kind`
+écrit doit être déclaré) et, pour un sujet voisin, `tools/check_cloud_activation.py`.
 
-Le Centre de synchronisation, livré au cycle 0.37, ne menait nulle part : ses deux seules
-actions posaient sur `modal` une valeur qu'aucune branche ne traitait, donc refermaient
-l'écran sans rien ouvrir. Un `when` sans `else` n'échoue pas — il ne fait rien. Le même écran
-annonçait « Synchronisation terminée avec succès » sans que rien n'ait été lu, y compris quand
-une autorisation manquait, et l'oubliait à sa fermeture. Les deux sont corrigés, et chacun
-porte désormais son garde-fou : `tools/check_modal_routes.py` pour le premier, un compte rendu
-consigné dans le journal pour le second.
+### Trouvés pendant le cycle, non signalés par la recette
 
-### Non vérifié, et c'est l'objet de la recette
+- Une source Health Connect qui lève une exception était consignée « source indisponible » ;
+  et quand une autre lecture tenait le verrou, le centre consignait « indisponible » sur une
+  source que personne n'avait regardée. Les deux sont corrigés, et le renoncement est devenu
+  observable (`HealthImportState.skipped`).
+- Le bouton « Synchroniser Health Connect » de l'écran Aujourd'hui annonçait
+  « Synchronisation terminée » après une simple actualisation — le faux succès corrigé au
+  cycle 0.38, survivant dans un second écran. Retiré.
+- Le format **FIT** était annoncé à quatre endroits sans qu'aucun analyseur n'existe.
+- L'écran cloud offrait un plafond de dépense réglable dont rien ne lisait la valeur.
 
-Tout ce qui demande l'appareil.
+### Livré, demandé depuis plusieurs cycles
 
-- **L'Assistant répond-il réellement avec Gemma ?** Les six messages imposés. Le badge moteur
-  doit afficher « Gemma local ». Le correctif est mécaniquement fondé — l'entrée ne tenait pas
-  dans la fenêtre, elle y tient maintenant — mais la latence réelle d'un tour d'extraction sur
-  cet appareil n'est pas connue : à onze jetons par seconde, la préchauffe des instructions
-  d'extraction reste le point à surveiller, et c'est ce que le test brut en mode « Prompt
-  d'extraction » mesure désormais.
-- **La refonte visuelle est-elle perceptible ?** Cet environnement ne rend ni ne photographie
-  l'application. Aucune décision visuelle n'a été jugée à l'œil ; toutes sont vérifiables dans
-  le code, aucune n'est vérifiée à l'écran.
-- Chauffe, mémoire réelle, Health Connect réel, Doze et arrêt forcé, Play Protect.
+- **Mesures modifiables et supprimables à l'unité** (ouvert depuis le cycle 0.35).
+- **Historique de synchronisation** : une source garde ses vingt dernières tentatives.
+- **Modèle local interchangeable** et un second candidat plus léger réellement installable.
+- **Contexte sportif permanent** injecté dans les deux modes de l'Assistant.
 
-`release_go` reste `false`.
+## Ce que le cycle 0.39 n'a pas pu vérifier — et c'est l'objet de la recette
 
-### Limites connues, non traitées dans ce cycle
+Tout ce qui demande l'appareil. Cet environnement n'exécute aucun modèle, ne rend ni ne
+photographie l'application, et n'atteint ni `huggingface.co`, ni `dl.google.com`, ni
+`developer.samsung.com`.
 
-- **`SyncCore` n'a aucun consommateur.** Le noyau de synchronisation est complet et testé, et
-  reste inutilisé : le seul connecteur implémenté porte déjà un mécanisme équivalent dans son
-  propre vocabulaire, et tous ceux qui bénéficieraient du noyau demandent des identifiants que
-  seul l'utilisateur peut créer. Migrer Health Connect serait un risque de régression réel pour
-  aucun gain visible.
-- **Mesures et observations** : créables, ni modifiables ni supprimables unitairement. Identifié
-  au cycle 0.35. L'effacement par catégorie les couvre en bloc depuis la 0.38.
-- **Un seul modèle installable au catalogue.** `huggingface.co` et le dépôt Maven de Google sont
-  hors politique d'égress de l'environnement de développement : aucune empreinte n'y est
-  vérifiable, et publier une empreinte non vérifiée serait une provenance fabriquée.
-- **Transitions et animations** : aucune. Le mouvement n'a pas été abordé.
+- **Le crash P0 est-il réellement mort ?** Sept gestes, scénario A de la recette. C'est le seul
+  résultat qui compte.
+- **L'Assistant se sert-il du contexte ?** Scénario B. Le verdict est simple : redemande-t-il
+  une information qu'il aurait dû avoir ?
+- **Le second modèle est-il utilisable ?** Scénario C. Première comparaison chiffrée entre deux
+  modèles de ce projet ; protocole complet dans `docs/MODELES-LOCAUX.md`, §5.
+- Chauffe, mémoire réelle (RSS/PSS), Health Connect réel, Doze, arrêt forcé, Play Protect.
+- **La refonte visuelle est-elle perceptible ?** Toujours la seule chose qu'aucun cycle ne peut
+  instruire depuis ici.
 
-### Trouvé pendant la clôture de la session, documenté et non corrigé
+## Limites connues, non traitées dans ce cycle
 
-- **Les notes de la Release `v0.38.0-beta` sont en léger décalage avec le dépôt.** Elles sont
-  générées au moment du build, donc figées sur le `CHANGELOG.md` du commit `792c6ad` : elles
-  annoncent une journalisation de l'événement Gradle « started » qui a été retirée depuis (ses
-  huit cents lignes chassaient du récapitulatif les messages des tests en échec), et ne
-  mentionnent pas les deux dernières trouvailles du cycle. **Aucun effet sur le binaire livré**,
-  qui est bien celui construit et vérifié par ce run. Le `CHANGELOG.md` du dépôt fait foi et
-  signale l'écart. Non corrigé ici parce que réécrire des notes de Release publiées n'était pas
-  nécessaire à la sauvegarde ni à la reprise du projet ; à régénérer si la Release est
-  republiée.
+- **`SyncCore` n'a toujours aucun consommateur.** Le noyau (idempotence, reprise, conflits sans
+  destruction) est complet et testé ; le seul connecteur implémenté porte déjà un mécanisme
+  équivalent dans son propre vocabulaire, et le réécrire serait un risque de régression pour
+  aucun gain visible. Arbitrage inchangé depuis le cycle 0.37, et toujours assumé.
+- **Neuf familles de données Health Connect ne sont pas lues**, dont la composition corporelle
+  — le terrain des futures mesures Boditrax. Aucune autorisation Samsung n'est nécessaire pour
+  cela : c'est la prochaine étape de plus forte valeur. Détail : `docs/SAMSUNG-HEALTH.md`, §5.
+- **Aucune intégration Samsung directe.** Trois obstacles nommés, un seul dépendant de Samsung.
+  Rien n'est simulé ; chaque ligne de la matrice porte `verifiedOnDevice = false`.
+- **AICore / ML Kit GenAI n'est pas embarqué.** Le projet vérifie l'empreinte de ses 564
+  dépendances et `dl.google.com` est hors politique d'égress : les empreintes de
+  `com.google.mlkit:genai-*` ne sont pas calculables ici. Ce qu'il faudrait :
+  `docs/MODELES-LOCAUX.md`, §4.
+- **Le catalogue de modèles compte un seul candidat à empreinte épinglée.** Le second est en
+  « empreinte constatée à l'installation », et l'application ne prétend pas l'avoir vérifiée.
+- **Transitions et animations** : aucune. Le mouvement n'a toujours pas été abordé.
+- **L'import FIT n'existe pas** et n'est plus annoncé. GPX reste réservé aux parcours, TCX aux
+  activités.
 
-### Limites de l'outillage de validation — à connaître avant de s'y fier
+## Limites de l'outillage de validation — à connaître avant de s'y fier
 
 - **Le banc local ne compile pas `app-ui`.** `tools/local-jvm-harness/` couvre `domain-model`,
   `content` et `engine-core` en ~12 s. Toute erreur d'`app-ui`, même triviale, attend la CI :
-  ~4 min pour un échec de compilation, ~17 min pour un échec de test. Ne **jamais** élargir son
-  classpath « pour que ça compile » : une version antérieure y avait mis kotlinx-coroutines et a
-  laissé passer une référence non déclarée que le build signé a rejetée.
+  ce cycle en a payé un tour, sur deux références à une variable supprimée par une refonte.
+  Ne **jamais** élargir son classpath « pour que ça compile ».
 - **`check_compose_imports` a un angle mort par construction** : il ne surveille que les noms
-  déjà importés ailleurs dans le projet — c'est ce qui lui permet de travailler sans classpath.
-  Un fichier entièrement neuf qui emploie un type qu'aucun autre n'importe lui est invisible.
-  Conséquence pratique : **relire à la main les imports d'un fichier `app-ui` neuf**.
-- **L'état partagé entre classes de test peut produire de faux symptômes.** Les tests tournent
-  par lots de quarante classes dans une même JVM (`forkEvery = 40`) ; un réglage d'appareil
-  écrit par un test survit aux suivants du même lot, et le lot qui contient une classe donnée
-  dépend du **nombre** de classes. Un test qui modifie un réglage d'appareil doit le remettre
-  comme il l'a trouvé. Détail et exemple vécu : `HANDOFF.md`, « Enseignements de méthode ».
+  déjà importés ailleurs dans le projet. Un fichier entièrement neuf qui emploie un type
+  qu'aucun autre n'importe lui est invisible. Relire à la main les imports d'un fichier
+  `app-ui` neuf.
+- **Aucun contrôle statique ne remplace le compilateur.** Les neuf contrôles ferment des
+  familles précises de défauts, pas la résolution de symboles.
+- **L'état partagé entre classes de test produit de faux symptômes.** Les tests tournent par
+  lots de quarante classes dans une même JVM ; un réglage écrit par un test survit aux
+  suivants du même lot. Un test qui modifie un réglage partagé le remet comme il l'a trouvé —
+  y compris un fournisseur scripté statique.
+
+---
 
 ## Bêta 0.37.0 — ce qui avait été vérifié
 

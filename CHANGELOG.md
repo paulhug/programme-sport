@@ -1,5 +1,109 @@
 # Changements
 
+## Cycle 0.39 — l'Assistant cesse de dépendre d'un modèle, et le crash P0 de la 0.38
+
+Retour de recette physique de la 0.38 : `Centre de synchronisation → Vérifier maintenant`
+fermait l'application. Et une décision de produit qui change la suite : Gemma E4B n'est plus
+le modèle à sauver.
+
+### P0 — « Vérifier maintenant » fermait l'application
+
+Cause racine, vérifiée dans le code, et deux défauts superposés.
+
+**L'écriture.** Le cycle 0.38 a livré les comptes rendus de synchronisation :
+`AppModel.recordSyncRun` écrit `repo.put("sync_run", …)`, `DataInventory` protège « sync_run »
+de l'effacement par catégorie, `Snapshot.syncRuns` le relit — et personne n'a ajouté
+« sync_run » à `Journal.kinds`. `Repository.append` termine par
+`require(Journal.validate(…).isEmpty())`, qui refuse tout `kind` absent de cet ensemble.
+Chaque appui jetait donc une `IllegalArgumentException`, quel que soit l'état de Health
+Connect, autorisations accordées ou non.
+
+**La frontière.** L'action vivait dans un `scope.launch` de composition, dont le corps n'est
+protégé par rien : l'exception atteignait le fil principal, et Android fermait le processus.
+Corriger la première fait disparaître ce symptôme ; corriger la seconde fait disparaître la
+famille entière.
+
+Non-régression : `tools/check_journal_kinds.py` compare les `kind` écrits en clair à
+`Journal.kinds` — validé sur le défaut réel, pas sur un cas construit. `ScreenAction.kt` donne
+aux écrans un `launchGuarded` / `runGuarded` ; tous les `scope.launch` du Centre de
+synchronisation et de l'écran Health Connect y passent. `SyncCrashRegressionTest` appuie
+réellement sur le bouton, sur une source scriptée : absente, à mettre à jour, sans
+autorisation, sans rien de nouveau, en exception, en `Error`, en `SecurityException`, quatre
+fois de suite, et après fermeture de l'écran.
+
+Trois raisons structurelles expliquent qu'aucun test ne l'attrapait : `data-local` n'a pas de
+suite, aucun parcours n'appuyait sur ce bouton, et le fournisseur de santé n'était pas
+remplaçable — toute la suite tournait donc sur un fournisseur absent, c'est-à-dire sur un seul
+des six chemins possibles. Les trois sont fermées.
+
+### Trouvés en chemin, même famille
+
+- `checkHealthConnect` attrapait `Exception`, pas `Throwable` : un fournisseur Health Connect
+  absent se manifeste par une `NoClassDefFoundError`, qui passait au travers.
+- Une source qui lève une exception était consignée « source indisponible » : l'importeur
+  absorbe l'exception et rend la main, et son indicateur d'échec n'était pas lu. Il l'est, et
+  une actualisation réussie l'efface — il était collant, donc une source réparée restait
+  présentée comme en panne.
+- L'importeur renonçait **silencieusement** quand une autre lecture tenait le verrou partagé.
+  Le centre consignait alors « indisponible » sur une source que personne n'avait regardée.
+  `HealthImportState.skipped` rend ce renoncement observable, et une vérification qui n'a pas
+  eu lieu n'écrit plus aucun compte rendu.
+- « Synchroniser Health Connect » sur Aujourd'hui posait « Synchronisation terminée » après
+  une simple actualisation, quel que soit le résultat, sans écrire de compte rendu : le faux
+  succès corrigé au cycle 0.38 au Centre de synchronisation, survivant dans un second écran.
+  Retiré.
+- « GPX/FIT/TCX » annoncé à quatre endroits. FIT n'a jamais eu d'analyseur, et le GPX produit
+  des parcours, pas des activités. Corrigé partout, et un test l'interdit désormais.
+
+### Le modèle local devient une donnée
+
+`LocalModels` (engine-core, testé) remplace un choix par `candidates.first()` et six libellés
+d'interface qui nommaient le modèle en dur. Trois entrées : **Gemma 4 E4B** (empreinte
+épinglée, par défaut, installation existante préservée), **Gemma 4 E2B** (plus léger, même
+moteur, aucune dépendance nouvelle, empreinte constatée à l'installation et confirmée par
+vous), et **AICore / ML Kit GenAI** (étudié, non installable, blocage nommé).
+
+Le choix vit dans un fichier de `noBackupFilesDir`, donc lisible par le processus d'inférence
+isolé qui ne partage aucune mémoire avec l'interface. Rien au-dessus ne sait quel modèle
+tourne. Recherche, candidats et protocole de mesure sur Galaxy : `docs/MODELES-LOCAUX.md`.
+
+### Le contexte sportif permanent
+
+Défaut trouvé en lisant le pipeline : le mode conversation envoyait `date`, `user` et les
+quatre derniers tours. « Qu'est-ce que tu me conseilles aujourd'hui ? » partait donc sans un
+seul objectif, sans une seule séance et sans une seule douleur.
+
+`AthleteContext` choisit ce que la question réclame et le rend compact : état actuel et sept
+derniers jours, objectifs actifs, douleurs ouvertes — toujours ; sorties récentes, charges,
+mesures, récupération, disponibilité, repères — selon la question. Le budget est mesuré
+exactement, et **ce qui n'a pas tenu est nommé**.
+
+### Samsung Health, Strava, Cloud
+
+- **Samsung** : matrice en code et documentée. Une intégration directe ne se justifie que par
+  le score de stress et la VO2 max ; neuf familles de données sont accessibles via Health
+  Connect sans rien demander à Samsung, dont la composition corporelle. Le registre disait
+  faux sur le blocage : le mode développeur permet la lecture sans accord, c'est la
+  distribution qui demande un partenariat. `docs/SAMSUNG-HEALTH.md`.
+- **Strava** : retiré de la feuille de route active. Listé sous « Écartées par décision », avec
+  la raison.
+- **Cloud** : audité. Le plafond de dépense réglable est retiré — un nombre que rien ne lit est
+  un faux bouton. `tools/check_cloud_activation.py` interdit désormais une activation qui
+  passerait inaperçue. `docs/CLOUD-AUDIT-0.39.md`.
+
+### Mesures et historique de synchronisation
+
+- Les mesures deviennent **modifiables et supprimables à l'unité** — ouvert depuis le cycle
+  0.35. Corriger conserve l'identifiant ; une mesure importée corrigée à la main cesse de se
+  présenter comme importée.
+- Une source garde ses **vingt dernières tentatives** dans son compte rendu. Une intégration
+  qui échoue une fois sur deux était jusqu'ici indiscernable d'une intégration qui marche.
+
+### Ce que ce cycle n'a pas pu vérifier
+
+Tout ce qui demande l'appareil. Aucun modèle n'a été exécuté, aucune mesure de vitesse ou de
+mémoire produite, aucune ligne de la matrice Samsung constatée. `release_go` reste `false`.
+
 ## Cycle 0.38 — le pipeline de l'Assistant, le cycle de vie des données, et une refonte visible
 
 Retour de recette de la 0.37, avec un mandat d'autonomie produit explicite : auditer

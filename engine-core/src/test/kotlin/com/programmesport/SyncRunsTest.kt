@@ -164,4 +164,87 @@ class SyncRunsTest {
         assertEquals(emptyList<String>(), Journal.validate(listOf(first, second)))
         assertEquals(listOf(second), Journal.visible(listOf(first, second)))
     }
+
+    // ------------------------------------------------------------------------------------
+    // L'historique : « une synchro compréhensible », demandé par la recette
+    // ------------------------------------------------------------------------------------
+
+    @Test fun `a first report has no history, and says so by being empty`() {
+        val first = SyncRuns.record(null, run(SyncRunOutcome.NOTHING_NEW))
+        assertTrue(first.history.isEmpty())
+        assertEquals(1, SyncRuns.timeline(first, now).size)
+    }
+
+    @Test fun `a new attempt pushes the previous one down instead of erasing it`() {
+        // Le défaut : une source ne gardait que sa dernière tentative. Une intégration qui
+        // échoue une fois sur deux était donc indiscernable d'une intégration qui marche —
+        // le symptôme disparaissait à la tentative suivante.
+        val first = SyncRuns.record(null, run(SyncRunOutcome.REFUSED, minutesAgo = 30))
+        val second = SyncRuns.record(first, run(SyncRunOutcome.NOTHING_NEW, minutesAgo = 5))
+        assertEquals(SyncRunOutcome.NOTHING_NEW, second.outcome)
+        assertEquals(1, second.history.size)
+        assertEquals(SyncRunOutcome.REFUSED, second.history.first().outcome)
+    }
+
+    @Test fun `the history is bounded, so the journal cannot grow through it`() {
+        var current = SyncRuns.record(null, run(SyncRunOutcome.FAILED, minutesAgo = 500))
+        repeat(60) { index ->
+            current = SyncRuns.record(current, run(SyncRunOutcome.NOTHING_NEW, minutesAgo = (400 - index).toLong()))
+        }
+        assertEquals(SyncRuns.MAX_HISTORY, current.history.size)
+        assertEquals(emptyList<String>(), Journal.validate(listOf(entry(current))))
+    }
+
+    @Test fun `a history longer than the bound is refused by the journal`() {
+        val forged = run(SyncRunOutcome.NOTHING_NEW).copy(
+            history = (1..SyncRuns.MAX_HISTORY + 1).map {
+                SyncRunEvent(now - it * 60_000L, SyncRunOutcome.FAILED.name)
+            }
+        )
+        assertTrue(Journal.validate(listOf(entry(forged))).isNotEmpty())
+    }
+
+    @Test fun `a forged outcome inside the history is refused too`() {
+        val forged = run(SyncRunOutcome.NOTHING_NEW).copy(
+            history = listOf(SyncRunEvent(now - 60_000L, "SUCCÈS_TOTAL"))
+        )
+        assertTrue(Journal.validate(listOf(entry(forged))).isNotEmpty())
+    }
+
+    @Test fun `the history of another source is never inherited`() {
+        // La clé d'une entrée est l'identifiant du connecteur ; mélanger deux historiques
+        // ferait lire les échecs d'une source sous le nom d'une autre.
+        val other = SyncRuns.record(null, SyncRun("samsung", now - 60_000L, SyncRunOutcome.FAILED.name))
+        assertThrows(IllegalArgumentException::class.java) {
+            SyncRuns.record(other, run(SyncRunOutcome.NOTHING_NEW))
+        }
+    }
+
+    @Test fun `the timeline reads current first, then the previous attempts`() {
+        val first = SyncRuns.record(null, run(SyncRunOutcome.UNAVAILABLE, minutesAgo = 120))
+        val second = SyncRuns.record(first, run(SyncRunOutcome.REFUSED, minutesAgo = 60, detail = "autorisation retirée"))
+        val third = SyncRuns.record(second, run(SyncRunOutcome.NEEDS_REVIEW, minutesAgo = 1, items = 3))
+        val lines = SyncRuns.timeline(third, now)
+        assertEquals(3, lines.size)
+        assertTrue(lines[0].contains("changements à vérifier"))
+        assertTrue(lines[0].contains("3 élément(s)"))
+        assertTrue(lines[1].contains("autorisation requise"))
+        assertTrue(lines[1].contains("autorisation retirée"))
+        assertTrue(lines[2].contains("source indisponible"))
+    }
+
+    @Test fun `the timeline aggregates nothing`() {
+        // Une moyenne de tentatives ne veut rien dire, et « 3 échecs sur 5 » invite à
+        // conclure là où il faut regarder.
+        val first = SyncRuns.record(null, run(SyncRunOutcome.FAILED, minutesAgo = 10))
+        val second = SyncRuns.record(first, run(SyncRunOutcome.FAILED, minutesAgo = 5))
+        SyncRuns.timeline(second, now).forEach {
+            assertFalse(it.contains("sur"))
+            assertFalse(it.contains("%"))
+        }
+    }
+
+    @Test fun `no timeline without a report`() {
+        assertEquals(emptyList<String>(), SyncRuns.timeline(null, now))
+    }
 }
