@@ -2,22 +2,128 @@
 
 ## PASSATION — à lire en premier
 
-**État au 22 septembre 2026.** Le cycle **0.39** corrige le crash P0 rapporté sur la bêta 0.38
-physique, et prend la décision de produit qui change la suite : **l'Assistant ne dépend plus
-d'aucun modèle en particulier.**
+**État au 29 septembre 2026.** Le cycle **0.40** répond à un seul constat physique : sur Galaxy,
+« comment courir un 10 km en 40 min ? » rendait `Repli déterministe · modèle non installé`.
 
 | | |
 | --- | --- |
 | Branche de travail | `claude/youthful-faraday-jfif52` — **source de vérité** |
-| Version | 0.39.0 / code 49 |
+| Version | 0.40.0 / code 50 |
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
-| Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **A à E** |
+| Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **I et J d'abord**, puis A à E |
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |
-| Samsung Health | `docs/SAMSUNG-HEALTH.md` — matrice et processus d'accès |
-| Cloud | `docs/CLOUD-AUDIT-0.39.md` — ce qui est réel, ce qui a été retiré |
-| Bêta de ce cycle | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — commit `dbac9bff137dbf4e73ddbf0145a61f569c426b28`, gate vert sur ce commit |
-| Empreinte de l'APK | `63d310a1cbf48e6aa0021e5c288cc28dff2566f1cb6e347b4579eb371b0849f0` |
-| Bêta précédente | [v0.38.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.38.0-beta) |
+| Bêta précédente | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — publiée, **jamais recettée** |
+
+### Le diagnostic, et pourquoi dix bêtas l'ont manqué
+
+Le badge disait vrai : aucun modèle n'était installé. Ce qu'il ne disait pas, c'est **pourquoi
+l'application se trouvait dans cet état**, et c'est là qu'était le défaut. Trois causes
+superposées, toutes vérifiées dans le code, aucune dans un modèle.
+
+**1. Le téléchargement mourait avec la composition.** `downloadModel()` tournait dans le
+`rememberCoroutineScope()` de `ModelManagerCard`, elle-même à l'intérieur d'un panneau
+repliable de l'écran Assistant. Replier le panneau, ouvrir une autre page, revenir en arrière :
+la composition est oubliée, sa portée annulée, et **3,66 Go en cours de route s'arrêtent sans
+un mot**. Pour qu'une installation aboutisse, il fallait regarder une barre de progression
+pendant vingt minutes sans rien toucher.
+
+**2. Tous les échecs rendaient le même écran.** Un 404, une coupure réseau, un disque plein, un
+serveur qui refuse la reprise, une empreinte fausse : tous écrits `require(condition)` sans
+message, donc tous rendus « Failed requirement. », donc tous affichés comme la même phrase
+indifférenciée. **Un message qui couvre tout ne dit rien** — et c'est celui que la recette
+physique a lu dix bêtas de suite.
+
+**3. Le nom du fichier était une certitude qu'on ne pouvait pas avoir.** Une carte de catalogue
+déclare un nom de fichier ; aucun hébergeur de modèles n'est joignable depuis cet environnement.
+Un nom faux traverse la relecture, les tests, le gate et le build signé, puis rend un 404 sur
+l'appareil — et rien ne dit jamais que le nom était le problème.
+
+Et un piège ouvert par le cycle précédent : le sélecteur de modèles de la 0.39 **n'indiquait pas
+lesquels étaient sur l'appareil**. Choisir une autre entrée faisait basculer l'Assistant en repli
+immédiatement et en silence, alors que le modèle précédent était toujours là.
+
+### Ce que le cycle 0.40 change
+
+| Défaut | Correction |
+| --- | --- |
+| Le téléchargement meurt avec l'écran | La portée vit dans `LocalAssistantRuntime`, donc dans le processus. `startInstall`/`pauseInstall` idempotents, reprise retrouvée au démarrage suivant |
+| Tous les échecs se ressemblent | Chaque refus porte une phrase qui nomme sa cause ; `installError` la montre dans la carte et dans la bannière |
+| Un nom de fichier invérifiable | `RemoteModelListing` (pure, testée) choisit dans la liste réelle que l'appareil demande au dépôt ; le nom déclaré devient une préférence |
+| La carte modèle est cachée | Une bannière permanente tant qu'aucun modèle n'est installé, avec le candidat le moins cher à essayer |
+| Le sélecteur est muet | Chaque candidat dit s'il est sur l'appareil, commencé, ou à télécharger |
+| 3,66 Go pour tout premier essai | Le catalogue descend à 312 Mo ; le recommandé pèse 557 Mo |
+| Une fenêtre trop large empêche le moteur de démarrer | `maxContextTokens` par carte, `InferenceBudgets.clampTo`, et un test qui refuse un modèle incapable de contenir une conversation |
+| Le modèle calculait | `PaceQuestions` convertit distance/durée/allure exactement ; le chiffre part au modèle comme `calcul_verifie` |
+
+### Deux défauts trouvés en écrivant la batterie de tests
+
+Ils comptent plus que leur taille, parce qu'ils disent comment les chercher.
+
+- **« Comment courir un 10 km en 40 min ? » ne créait aucun objectif.** Le déclencheur couvrait
+  « mon objectif », « je vise », « je veux » — jamais la forme interrogative. La même intention,
+  deux formes, deux résultats.
+- **« m'en rapprocher » ne désignait pas l'objectif du tour précédent.** `FollowUpQueries`
+  reconnaissait « cet objectif », « l'atteindre », « y arriver » — pas le rapprochement.
+
+Les deux sont sur des phrases que la recette prescrit **mot pour mot**, et aucun test ne les
+voyait. **Une batterie écrite à partir de la liste du client, et pas à partir du code, trouve ce
+que le code ne dit pas qu'il manque.** C'est la leçon de méthode la plus réutilisable du cycle.
+
+### Ce qui n'a pas été fait, et pourquoi
+
+- **Aucun modèle n'a été exécuté.** Cet environnement n'en exécute aucun, et aucune empreinte
+  n'y est calculable. Rien ici n'affirme qu'un modèle répond bien.
+- **Qwen 3 1.7B écarté faute de preuve d'existence.** Ce serait le candidat le plus intéressant
+  qui manque — une autre famille à une taille utilisable. La recherche confirme
+  `litert-community/Qwen3-0.6B` et `Qwen3-8B` par leur URL, pas le 1.7B. L'inscrire aurait mis
+  dans l'application un bouton rendant un 404 et une provenance affirmée sans preuve.
+- **`SyncRunOutcome.NEEDS_REVIEW` n'est pas exercé par le bouton.** Les six autres issues le
+  sont. Le produire demanderait de semer l'état de synchronisation chiffré ; la correspondance
+  elle-même est testée en pur (`SyncRunsTest`) et le pipeline de relecture a ses propres tests.
+  Coût élevé, gain faible : assumé, et écrit plutôt que tu.
+- **Aucun service de premier plan pour le téléchargement.** Le manifeste retire délibérément
+  `FOREGROUND_SERVICE`. Avec un modèle de 557 Mo, une portée de processus suffit et coûte zéro
+  autorisation nouvelle. À rouvrir seulement si la recette montre des installations tuées en
+  arrière-plan.
+- **La refonte visuelle n'a toujours pas été jugée à l'œil.**
+
+### Enseignements de méthode de ce cycle
+
+1. **Un travail de fond peut être annulé par sa portée.** Le téléchargement était correct :
+   reprise par `Range`, vérification d'empreinte, plafonds, `fsync`. Il était lancé depuis la
+   composition d'un panneau repliable. Aucune relecture du téléchargement n'aurait trouvé le
+   défaut, parce qu'il n'était pas dans le téléchargement. **Quand une opération longue échoue
+   sans trace, regarder qui possède sa portée avant de regarder ce qu'elle fait.**
+2. **Un message qui couvre tout ne dit rien.** Cinq causes distinctes rendaient la même phrase,
+   parce que cinq `require` n'avaient pas de message. Le coût n'est pas cosmétique : c'est dix
+   bêtas pendant lesquelles personne, y compris le développeur, ne pouvait savoir laquelle.
+3. **Ne pas déclarer ce qu'on ne peut pas vérifier — mais ne pas s'arrêter là non plus.** Le
+   réflexe du projet était binaire : soit on épingle une empreinte vérifiée, soit on n'ajoute
+   rien, et cela a bloqué le comparatif trois cycles. La sortie est de déplacer la vérification
+   là où elle est possible : **l'appareil joint le dépôt, lui.** Le nom déclaré devient une
+   préférence, la liste réelle décide, l'empreinte reste constatée et confirmée.
+4. **Une batterie de tests écrite depuis la demande trouve ce que le code cache.** Voir
+   ci-dessus : deux défauts, sur deux phrases prescrites, invisibles à toute relecture.
+5. **Un contrôle statique qui identifie par nom simple doit refuser de deviner.**
+   `check_sealed_when` unissait les valeurs des énumérations homonymes : ajouter une enum `Kind`
+   a fait signaler trois branches manquantes sur un `when` parfaitement complet portant sur une
+   **autre** `Kind`. Il abandonne désormais les noms ambigus et **les annonce** — une couverture
+   perdue doit se voir. L'enum du cycle a été renommée, ce qui rend la surveillance : 56
+   énumérations contre 55.
+6. **Un test qui se fabrique son propre objet vérifie son objet.** Le premier jet de la batterie
+   construisait un `Goal` à la main : il ressemblait à un objectif de course sans en être un,
+   et `FollowUpQueries` ne le retrouvait pas. Les fixtures passent par `RunningGoals.timedGoal`,
+   comme la production.
+
+**Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
+les neuf contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,
+puis relire à la main les imports de tout fichier `app-ui` **neuf** — le contrôle ne surveille
+que les noms déjà importés ailleurs, donc un type qu'aucun autre fichier n'importe lui reste
+invisible.
+
+---
+
+## Cycle 0.39 — le crash P0 et le modèle devenu une donnée
 
 ### Le P0, et pourquoi aucun test ne l'a vu
 
@@ -34,172 +140,30 @@ de l'effacement par catégorie, `Snapshot.syncRuns` le relit — et personne n'a
 protégé par rien : l'`IllegalArgumentException` atteignait le gestionnaire du fil principal, et
 Android fermait le processus.
 
-Trois raisons structurelles expliquent le silence de la suite de tests, et les trois sont
-fermées :
+### Les enseignements du cycle 0.39, conservés
 
-1. `data-local` n'a aucune suite : le trajet `put` → `append` → `Journal.validate` n'est
-   exercé que par les parcours `app-ui`.
-2. Aucun parcours n'appuyait sur ce bouton. `NavigationRoutesTest` ouvrait le centre et
-   vérifiait la phrase « Jamais synchronisé » — l'écran **avant** l'action, jamais l'action.
-3. Le fournisseur de santé n'était pas remplaçable : toute la suite tournait sur un
-   fournisseur absent, donc sur un seul des six chemins possibles.
-
-### La décision de produit : le modèle devient une donnée
-
-Gemma E4B a occupé plus d'une dizaine de bêtas. Il **fonctionne** sur l'appareil (recette 0.37)
-et il **meurt** aussi (autopsies mémoire des cycles antérieurs). Les deux constats tiennent, et
-aucun ne justifie de continuer à le traiter comme la seule option.
-
-`LocalModels` (engine-core, testé) est désormais un catalogue de données. Le choix vit dans un
-fichier de `noBackupFilesDir` — donc lisible par le processus d'inférence isolé, qui ne partage
-aucune mémoire avec l'interface. **Rien au-dessus ne sait quel modèle tourne** : ni la
-conversation, ni le moteur sportif, ni la persistance, ni les actions, ni l'interface.
-
-Trois entrées :
-
-- **Gemma 4 E4B** — empreinte épinglée, par défaut. Chemin du reçu inchangé : une installation
-  existante reste valide, personne ne retélécharge 3,66 Go.
-- **Gemma 4 E2B** — plus léger, **même moteur, aucune dépendance nouvelle**. Empreinte
-  constatée à l'installation, affichée, confirmée par la personne avant activation.
-- **AICore / ML Kit GenAI** — étudié, non installable, blocage nommé.
-
-### Ce qui manquait à l'IA locale, et qui a été livré
-
-Le mode conversation envoyait `date`, `user` et les quatre derniers tours. **Rien d'autre.**
-« Qu'est-ce que tu me conseilles aujourd'hui ? » partait donc sans un seul objectif, sans une
-seule séance, sans une seule douleur — alors que l'application détenait tout cela. C'était
-exactement la friction que l'IA locale existe pour supprimer.
-
-`AthleteContext` (engine-core, pur, testé) choisit ce que la question réclame, le rend compact,
-et **nomme ce qui n'a pas tenu**. Le socle part toujours : état actuel, sept derniers jours,
-objectifs actifs, douleurs ouvertes.
-
-### État par sujet demandé
-
-| Sujet | État |
-| --- | --- |
-| Crash « Vérifier maintenant » | **Corrigé**, cause racine vérifiée, deux contrôles statiques et un parcours de non-régression. Non confirmé sur appareil. |
-| Provider local interchangeable | **Livré et testé.** |
-| Second modèle plus léger | **Installable**, empreinte constatée à l'installation. Aucune mesure produite. |
-| AICore | **Étudié**, non implémenté, blocage mécanique documenté. |
-| Contexte sportif permanent | **Livré et testé**, injecté dans les deux modes. |
-| Moteur de synchronisation | `SyncRun` réel, historique borné de vingt tentatives, renoncement observable. `SyncCore` toujours sans consommateur, arbitrage inchangé. |
-| Samsung Health | **Matrice en code et documentée.** Aucune implémentation, aucun mock. |
-| Strava | **Retiré de la feuille de route**, listé sous « Écartées par décision ». |
-| Imports GPX / TCX | **Conservés**, et FIT n'est plus annoncé nulle part. |
-| Cloud | **Audité**, faux bouton retiré, invariant tenu par un contrôle. |
-| Mesures à l'unité | **Livré** — ouvert depuis le cycle 0.35. |
-
-### Ce qui n'a pas été fait, et pourquoi
-
-- **Aucune mesure de modèle.** Cet environnement n'exécute aucun modèle. Le protocole est prêt
-  (`docs/MODELES-LOCAUX.md`, §5) ; c'est le Galaxy qui tranchera.
-- **Aucune ligne de la matrice Samsung constatée.** `developer.samsung.com` est hors politique
-  d'égress. Chaque ligne porte `verifiedOnDevice = false`.
-- **`SyncCore` toujours sans consommateur.** Le seul connecteur implémenté porte déjà un
-  mécanisme équivalent, bien testé ; le réécrire serait un risque de régression pour aucun gain
-  visible. Arbitrage du cycle 0.37, toujours assumé.
-- **Neuf familles Health Connect non lues**, dont la composition corporelle. C'est la prochaine
-  étape de plus forte valeur, et elle ne demande **aucune** autorisation Samsung.
-- **La refonte visuelle n'a toujours pas été jugée à l'œil.**
-
-### Enseignements de méthode de ce cycle
-
-1. **Un `kind` de journal est un routage par chaîne de caractères comme un autre.** Les
-   destinations, les routes modales, les références de workflow avaient déjà été fermées par
-   un contrôle statique ; les `kind` du journal étaient la quatrième famille, et celle-ci ne
-   se contentait pas de ne rien faire — elle fermait l'application.
+1. **Un `kind` de journal est un routage par chaîne de caractères comme un autre.**
 2. **Un renoncement silencieux devient une affirmation fausse un étage plus haut.**
-   `HealthImporter` renonçait quand le verrou était pris, sans le dire ; le Centre de
-   synchronisation lisait un accès nul et consignait « source indisponible » sur une source que
-   personne n'avait regardée. La règle de provenance ne s'applique pas qu'aux mesures.
-3. **Un test qui ne peut jouer qu'un seul chemin ne mesure presque rien.** La suite entière
-   tournait sur un fournisseur de santé absent. Rendre le fournisseur remplaçable a coûté trois
-   lignes et a ouvert six scénarios.
-4. **Un contrôle qui crie à tort n'est plus lu.** Le premier jet de
-   `check_journal_kinds.py` signalait vingt faux positifs — `StringBuilder.append("notes")`,
-   `put("rpe", …)` d'un objet JSON. Restreindre sa portée aux deux fonctions qui écrivent
-   réellement au journal l'a rendu exact, donc utile.
-5. **`app-ui` n'est pas compilable en local, et une refonte laisse des références derrière
-   elle.** Ce cycle a payé un tour de CI pour deux références à une variable supprimée. Après
-   toute refonte qui retire un symbole d'`app-ui` : `grep` le symbole avant de pousser.
+3. **Un test qui ne peut jouer qu'un seul chemin ne mesure presque rien.**
+4. **Un contrôle qui crie à tort n'est plus lu.**
+5. **`app-ui` n'est pas compilable en local, et une refonte laisse des références derrière elle.**
 6. **Un contrôle statique se répare avec le défaut qui l'a traversé, pas en général.**
-   `check_compose_imports` a laissé passer `onAllNodesWithTag` et `assertFalse` au run 137,
-   pour deux raisons distinctes : `org.junit.` n'était pas surveillé, et un appel sur un
-   receveur en minuscule était lu comme un appel de membre — alors que **tous** les symboles
-   de `androidx.compose.ui.test` sont des extensions. Les deux corrections sont d'une ligne,
-   et le contrôle étendu reproduit les deux erreurs du run à l'identique avant de les fermer.
-   L'ensemble « paquets d'extensions seulement » reste réduit à un : l'élargir à un paquet
-   contenant des membres ramènerait le bruit qu'on vient d'éviter.
-7. **Un parcours de test généreux en attentes peut cacher son propre résultat — et il faut
-   vérifier l'heure avant de conclure qu'il le fait.** `SyncCrashRegressionTest.check`
-   réessayait cinq fois avec des attentes de quinze puis huit secondes, soit jusqu'à deux
-   minutes et demie par appui, quatre appuis par test, douze tests : un pire cas d'une heure,
-   c'est-à-dire un défaut transformé en gate muet. Les attentes sont bornées (trois tentatives
-   de cinq secondes) et les sept états scriptés tiennent désormais dans une seule session.
+7. **Avant de déclarer un run bloqué : `date -u`, l'heure de départ du job, et la durée
+   habituelle.** Le run 138 a été annulé à tort, à quatorze minutes, contre quinze à dix-neuf
+   pour un gate normal.
+8. **Un point d'injection dont la correction dépend d'un instant est un point d'injection
+   fragile.** Préférer un relais permanent dont on change le comportement à un objet qu'on
+   installe au bon moment. Deux tentatives ont échoué avant `TestHealthGateway`.
+9. **Un outil de diagnostic se teste comme le reste.** Le vidage d'écran retirait **un** « | »
+   du dessin d'arbre de `printToString`, qui en met un par niveau : seuls les nœuds de premier
+   niveau survivaient au filtre.
 
-   **Rectificatif, et c'est la partie qui compte.** J'ai annulé le run 138 en le croyant bloqué
-   depuis trente minutes. Il tournait depuis **quatorze**, et un gate complet en prend
-   normalement quinze à dix-neuf. J'avais comparé des horodatages à une heure supposée au lieu
-   de lire l'horloge. Le run allait aboutir ; l'annuler a coûté son résultat.
+---
 
-   Les deux corrections restent justes — le pire cas était réel, et six tests valent mieux que
-   douze pour la même couverture — mais elles ont été prises pour la mauvaise raison. **Avant
-   de déclarer un run bloqué : `date -u`, l'heure de départ du job, et la durée habituelle.**
-   Trois commandes, et elles valent mieux qu'une impression.
+## Historique des cycles antérieurs
 
-8. **Remplacer une dépendance par un objet, c'est dépendre de l'instant où cet objet est
-   demandé — et cet instant ne s'attrape pas.** `SportApplication.createHealthGateway` est
-   résolu par un `by lazy` dont le premier lecteur est le lancement de l'activité. Deux
-   tentatives de remplacement ont échoué là-dessus, pour la même raison de fond.
-
-   · Une sous-classe d'application nommée dans `@Config(application = …)` : **jamais
-     installée**. Le compteur d'appels est resté à zéro, donc les onze parcours du Centre de
-     synchronisation ont tourné sur `AndroidHealthGateway`, qui répond « indisponible » sous
-     Robolectric quel que soit l'état joué. Onze échecs, une seule cause, et aucun message ne
-     la nommait : ils décrivaient tous le symptôme de l'état par défaut.
-   · Une variable posée par une règle placée en amont de la règle Compose : **installée, mais
-     pas vue partout**. Le contrôleur automatique lisait bien la source scriptée — la sonde
-     sans verrou répondait `AVAILABLE` — pendant que l'importeur de l'écran en lisait une
-     autre, et rendait `UNAVAILABLE` sur le même appel.
-
-   La troisième tentative ne remplace plus l'objet. `TestHealthGateway` **est** la source de
-   toute application de test, à toute heure ; c'est sa **réponse** qui est une variable, lue au
-   moment de l'appel. Il n'y a donc plus d'instant à attraper, plus de seconde instance
-   possible, et le compteur mesure ce que l'application a réellement demandé à sa source.
-
-   La règle générale : **un point d'injection dont la correction dépend d'un instant est un
-   point d'injection fragile.** Préférer un relais permanent dont on change le comportement à
-   un objet qu'on installe au bon moment.
-
-   Et le corollaire de méthode : **un parcours qui dépend d'un câblage le vérifie d'abord, dans
-   un ordre qui disculpe.** Le test de câblage constate la classe de l'application, puis une
-   sonde sans verrou, puis l'absence de lecture concurrente, puis le compteur d'appels de
-   l'importeur lui-même. C'est le troisième constat qui a nommé le défaut de la deuxième
-   tentative ; sans lui, le symptôme était identique à celui de la première.
-9. **Un outil de diagnostic se teste comme le reste.** Le vidage d'écran de `JourneySupport`
-   retirait **un** « | » du dessin d'arbre de `printToString`, qui en met un par niveau de
-   profondeur : seuls les nœuds de premier niveau survivaient au filtre. Les échecs des runs
-   139 et 140 montraient donc six lignes d'un écran qui en portait quarante, et laissaient
-   croire à un écran vide — sur les parcours mêmes que ce vidage devait éclairer. Un outil
-   écrit pour rendre les échecs lisibles et jamais vérifié sur un échec réel coûte plus cher
-   que pas d'outil du tout.
-
-### Ce que ce cycle a coûté, pour que le suivant ne le repaie pas
-
-Cinq tours de CI perdus, tous sur `app-ui`, que le banc local ne compile pas : deux références
-mortes après une refonte, deux imports manquants dans des fichiers de test neufs, puis deux
-runs sur un point d'injection qui ne s'installait pas. Un sixième run a été annulé à tort
-(voir le rectificatif ci-dessus). Le premier défaut reste hors de portée d'un contrôle
-statique ; les deux suivants sont désormais attrapés en moins d'une seconde ; le dernier est
-fermé par le test de câblage qui ouvre la classe — il tourne sans interface, donc son échec
-ne peut plus être confondu avec celui d'un écran.
-
-**Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
-les neuf contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,
-puis relire à la main les imports de tout fichier `app-ui` **neuf** — le contrôle ne surveille
-que les noms déjà importés ailleurs, donc un type qu'aucun autre fichier n'importe lui reste
-invisible.
+Ce qui suit est conservé tel quel : chaque section décrit l'état du projet à la clôture de son
+cycle, y compris ses points de reprise, dont certains ont été traités depuis.
 
 ### Ce que la 0.38 a tranché, et qui change la lecture de tout ce qui précède
 

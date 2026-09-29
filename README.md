@@ -2,11 +2,13 @@
 
 Application Android native **Kotlin / Jetpack Compose**, moteur déterministe, Room/SQLCipher, **offline/local-first**. Android 14 minimum. Aucun calendrier hebdomadaire imposé, aucune dette après refus/repos, aucune donnée inventée.
 
-**Commencer par [HANDOFF.md](HANDOFF.md), section « PASSATION ».** Cycle en cours : **0.39.0 / code 49**, branche `claude/youthful-faraday-jfif52`. Dernière bêta **publiée** : [0.39.0/code49](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — un seul APK, `Programme-Sport-0.39.0-a-installer.apk`, construit depuis le commit `dbac9bff137dbf4e73ddbf0145a61f569c426b28`, celui-là même dont le gate est vert. Les trois autres fichiers joints ne s'installent pas : ce sont les preuves d'intégrité. `release_go` reste `false` — c'est une bêta de recette, pas une version stable. Provenance et empreintes dans la Release ; état point par point dans `KNOWN_ISSUES.md`.
+**Commencer par [HANDOFF.md](HANDOFF.md), section « PASSATION ».** Cycle en cours : **0.40.0 / code 50**, branche `claude/youthful-faraday-jfif52`. Dernière bêta **publiée** : [0.39.0/code49](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — un seul APK, `Programme-Sport-0.39.0-a-installer.apk`, depuis le commit `dbac9bff137dbf4e73ddbf0145a61f569c426b28`. Les trois autres fichiers joints ne s'installent pas : ce sont les preuves d'intégrité.
 
-`release_go=false` : **aucune recette physique de la 0.39 n'a eu lieu.** Tout ce qui est dit « corrigé » l'est au sens du code et de la CI, pas de l'appareil. Les scénarios à dérouler : [docs/RECETTE-MEGA-BETA.md](docs/RECETTE-MEGA-BETA.md), **A à E**.
+`release_go=false` : **aucune recette physique n'a eu lieu depuis la 0.38.** Tout ce qui est dit « corrigé » l'est au sens du code et de la CI, pas de l'appareil. Les scénarios à dérouler : [docs/RECETTE-MEGA-BETA.md](docs/RECETTE-MEGA-BETA.md), **I et J d'abord**, puis A à E.
 
-Trois documents nouveaux de ce cycle, à lire avant de reprendre l'IA locale ou les connecteurs : [docs/MODELES-LOCAUX.md](docs/MODELES-LOCAUX.md) (candidats, blocages et protocole de mesure sur Galaxy), [docs/SAMSUNG-HEALTH.md](docs/SAMSUNG-HEALTH.md) (matrice Samsung Health → Health Connect → Programme Sport) et [docs/CLOUD-AUDIT-0.39.md](docs/CLOUD-AUDIT-0.39.md).
+Le cycle 0.40 part d'un seul constat physique — « comment courir un 10 km en 40 min ? » rendait `Repli déterministe · modèle non installé` — et sa réponse n'est dans aucun modèle : **le téléchargement mourait dès qu'on refermait le panneau qui le portait**, tous les échecs rendaient la même phrase, et le nom du fichier était une certitude invérifiable depuis cet environnement. Le catalogue descend par ailleurs de 3,4 Go à 312 Mo, et le candidat recommandé pèse 557 Mo.
+
+Documents à lire avant de reprendre l'IA locale ou les connecteurs : [docs/MODELES-LOCAUX.md](docs/MODELES-LOCAUX.md) (candidats, blocages et protocole de mesure sur Galaxy), [docs/SAMSUNG-HEALTH.md](docs/SAMSUNG-HEALTH.md) (matrice Samsung Health → Health Connect → Programme Sport) et [docs/CLOUD-AUDIT-0.39.md](docs/CLOUD-AUDIT-0.39.md).
 
 ## Reprendre sans ancien fil de conversation
 

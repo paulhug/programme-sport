@@ -1,16 +1,91 @@
 # Limites, anomalies et essais ouverts
 
-Version publiée pour la recette : **0.39.0/code49**, [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta).
+Version publiée pour la recette : **0.40.0/code50**.
 `release_go` reste `false` : c'est une bêta de recette, pas une version stable, et aucune des
 vérifications qui demandent l'appareil n'a eu lieu.
 
-| | |
-| --- | --- |
-| APK à installer | `Programme-Sport-0.39.0-a-installer.apk` — le seul de la Release |
-| Empreinte SHA-256 | `63d310a1cbf48e6aa0021e5c288cc28dff2566f1cb6e347b4579eb371b0849f0` |
-| Commit source | `dbac9bff137dbf4e73ddbf0145a61f569c426b28` |
-| Gate correspondant | [run 142](https://github.com/paulhug/programme-sport/actions/runs/35731029020) — vert sur ce commit exact |
-| Build signé | [run 30](https://github.com/paulhug/programme-sport/actions/runs/35732852556) |
+## Ce que le cycle 0.40 a corrigé
+
+### Le constat physique : « Repli déterministe · modèle non installé »
+
+Le badge disait vrai. Ce qu'il ne disait pas, c'est pourquoi l'application se trouvait dans cet
+état ni comment en sortir — et aucune des trois causes n'était dans un modèle.
+
+- **Le téléchargement mourait avec la composition.** Il vivait dans le
+  `rememberCoroutineScope()` d'une carte placée dans un panneau repliable de l'écran Assistant.
+  Replier le panneau ou quitter l'écran annulait 3,66 Go en cours, sans un mot. La portée vit
+  désormais dans l'application ; quitter l'écran ne fait plus rien, et un téléchargement
+  interrompu est retrouvé et repris au démarrage suivant.
+- **Tous les échecs rendaient la même phrase.** 404, coupure réseau, disque plein, reprise
+  refusée, empreinte fausse : cinq `require` sans message, donc un seul écran indifférencié.
+  Chaque refus porte maintenant une phrase qui nomme sa cause.
+- **Le nom du fichier était une certitude invérifiable depuis cet environnement.** L'appareil
+  demande au dépôt sa liste réelle et choisit dedans ; le nom déclaré est devenu une préférence.
+
+### Trouvés pendant le cycle, non signalés par la recette
+
+- Le sélecteur de modèles de la 0.39 **n'indiquait pas lesquels étaient installés** : choisir
+  une autre entrée éteignait l'Assistant conversationnel en silence, alors que le modèle
+  précédent était toujours sur l'appareil.
+- **« Comment courir un 10 km en 40 min ? » ne créait aucun objectif** — la forme interrogative
+  n'était pas reconnue, alors que « mon objectif est 10 km en 40 min » créait l'objectif et sa
+  feuille de route.
+- **« m'en rapprocher » ne désignait pas l'objectif du tour précédent**, alors que c'est la
+  formulation exacte du second tour que la recette impose.
+- **Aucune conversion distance/durée/allure n'était calculée** : « combien de temps pour 15 km à
+  4:33/km ? » partait au modèle, qui se trompe d'une façon qu'aucun garde-fou ne rattrape.
+- **Demander une fenêtre plus large que celle du fichier de modèle empêche le moteur de
+  démarrer**, et le symptôme s'affichait « moteur non démarré » — indiscernable d'une mort
+  mémoire.
+
+### Livré
+
+- Le catalogue descend à **312 Mo** (Qwen 3 0.6B) ; le candidat recommandé pèse **557 Mo**
+  (Gemma 3 1B), contre 3,4 Go jusqu'ici.
+- Une bannière permanente tant qu'aucun modèle n'est installé, avec le candidat le moins cher à
+  essayer et la progression en cours.
+- `PaceQuestions` : les conversions sont exactes et, quand un modèle répond, le chiffre lui est
+  joint comme fait vérifié.
+
+## Ce que le cycle 0.40 n'a pas pu vérifier — et c'est l'objet de la recette
+
+Tout ce qui demande l'appareil. Cet environnement n'exécute aucun modèle, ne rend ni ne
+photographie l'application, et n'atteint ni `huggingface.co`, ni `dl.google.com`, ni
+`developer.samsung.com`.
+
+- **Une installation de modèle aboutit-elle ?** Scénario I. C'est le seul résultat qui compte
+  de ce cycle : tout le reste de l'Assistant en dépend.
+- **Les sept messages imposés.** Scénario J. Le badge moteur doit nommer le modèle installé.
+- **Le crash P0 est-il réellement mort ?** Scénario A — corrigé au cycle 0.39, **toujours non
+  confirmé sur appareil**, la recette de cette bêta n'ayant pas eu lieu.
+- Chauffe, mémoire réelle (RSS/PSS), Health Connect réel, Doze, arrêt forcé, Play Protect.
+- **La refonte visuelle est-elle perceptible ?** Toujours la seule chose qu'aucun cycle ne peut
+  instruire depuis ici.
+
+## Limites connues, non traitées dans ce cycle
+
+- **Le comparatif n'a pas de Qwen à une taille utilisable.** Ce serait le candidat le plus
+  intéressant qui manque : une autre famille, à une taille qui tienne la conversation. La
+  recherche de ce cycle confirme `litert-community/Qwen3-0.6B` et `Qwen3-8B` par leur URL, pas
+  le 1.7B ; l'inscrire aurait mis dans l'application un bouton rendant un 404.
+- **`SyncRunOutcome.NEEDS_REVIEW` n'est pas exercé par le bouton « Vérifier maintenant ».** Les
+  six autres issues le sont. Le produire demanderait de semer l'état de synchronisation
+  chiffré ; la correspondance elle-même est testée en pur et le pipeline de relecture a ses
+  propres tests. Coût élevé, gain faible.
+- **Le téléchargement n'a pas de service de premier plan.** Le manifeste retire délibérément
+  `FOREGROUND_SERVICE`. Avec un modèle de 557 Mo, une portée de processus suffit et coûte zéro
+  autorisation nouvelle. Si la recette montre des installations tuées en arrière-plan, c'est là
+  qu'il faudra revenir.
+- **La variante déclarée pour Gemma 4 E2B est la variante « gpu » du dépôt**, alors que le
+  moteur s'exécute sur le processeur. S'il refuse de s'ouvrir, c'est la première piste — et
+  Gemma 3 1B est le candidat à essayer à la place.
+
+## Cycle 0.39 — historique
+
+Publiée le 22 septembre 2026 : [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta),
+APK `Programme-Sport-0.39.0-a-installer.apk`, empreinte
+`63d310a1cbf48e6aa0021e5c288cc28dff2566f1cb6e347b4579eb371b0849f0`, depuis le commit
+`dbac9bff137dbf4e73ddbf0145a61f569c426b28`. **Jamais recettée sur appareil.**
 
 ## Ce que le cycle 0.39 a corrigé
 

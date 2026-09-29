@@ -1,5 +1,70 @@
 # Changements
 
+## Cycle 0.40 — l'installation du modèle ne dépendait pas du modèle
+
+Constat physique de la 0.39 : « comment courir un 10 km en 40 min ? » rend `Repli déterministe ·
+modèle non installé`. Le badge disait vrai ; ce qu'il ne disait pas, c'est pourquoi
+l'application se trouvait dans cet état. Aucune des trois causes n'était dans un modèle.
+
+### Le téléchargement mourait avec l'écran
+
+`downloadModel()` tournait dans le `rememberCoroutineScope()` de `ModelManagerCard`, placée dans
+un panneau repliable de l'écran Assistant. Replier le panneau, ouvrir une autre page, revenir en
+arrière : la composition est oubliée, sa portée annulée, et 3,66 Go en cours s'arrêtent sans un
+mot. Il fallait donc regarder une barre de progression vingt minutes durant sans rien toucher.
+
+La portée vit désormais dans `LocalAssistantRuntime`, dont la durée de vie est celle du
+processus. `startInstall`/`pauseInstall` sont idempotents, et un `.part` laissé par une session
+précédente est retrouvé au démarrage suivant : la reprise fonctionnait déjà, c'est l'écran qui
+n'en disait rien.
+
+### Tous les échecs rendaient le même écran
+
+404, coupure réseau, disque plein, reprise refusée, empreinte fausse : cinq `require` sans
+message, donc cinq « Failed requirement. », donc une seule phrase indifférenciée — celle que la
+recette physique a lue dix bêtas de suite. Chaque refus porte maintenant sa cause, et
+`installError` la montre dans la carte comme dans la bannière.
+
+### Le nom du fichier était une certitude qu'on ne pouvait pas avoir
+
+Aucun hébergeur de modèles n'est joignable depuis cet environnement : un nom de fichier faux
+traverse relecture, tests, gate et build signé, puis rend un 404 sur l'appareil.
+`RemoteModelListing` (engine-core, pure) choisit dans la liste réelle que l'appareil demande au
+dépôt ; le nom déclaré devient une préférence. Une empreinte épinglée est exclue de cette
+résolution : elle porte sur un fichier précis.
+
+### Le catalogue va vers le petit
+
+Qwen 3 0.6B (312 Mo, la borne basse) et Gemma 3 1B (557 Mo, recommandé) s'ajoutent — six fois
+moins qu'E4B, qui reste le défaut pour ne pas invalider une installation existante. Qwen 3 1.7B
+a été écarté : son dépôt n'a pas pu être confirmé, et l'inscrire aurait mis dans l'application
+un bouton rendant un 404.
+
+`maxContextTokens` entre dans la carte : un `.litertlm` est construit avec un cache KV fixe, et
+lui demander plus **empêche le moteur de démarrer** — « moteur non démarré », indiscernable
+d'une mort mémoire. `InferenceBudgets.clampTo` ramène le profil au lieu de refuser le modèle, et
+`LocalModelWindowTest` fait échouer la suite si une carte ne peut contenir aucune conversation.
+
+### Le calcul revient au moteur
+
+`PaceQuestions` convertit distance, durée et allure exactement. Quand le modèle répond, le
+résultat lui est joint comme `calcul_verifie` et il explique un bon chiffre ; sinon c'est la
+réponse. 15 km à 4:33/km font 1 h 08 min 15 s, et un petit modèle qui pose cette multiplication
+se trompe d'une façon qu'aucun garde-fou ne rattrape.
+
+### Deux défauts trouvés en écrivant la batterie de la recette
+
+- « Comment courir un 10 km en 40 min ? » ne créait aucun objectif : la forme interrogative
+  n'était pas reconnue.
+- « m'en rapprocher » ne désignait pas l'objectif du tour précédent, alors que c'est la
+  formulation exacte du second tour imposé.
+
+### Outillage
+
+`check_sealed_when` identifiait les familles par nom simple et unissait les homonymes : ajouter
+une enum `Kind` a fait signaler trois branches manquantes sur un `when` complet portant sur une
+autre `Kind`. Il refuse désormais de deviner et annonce les noms qu'il abandonne.
+
 ## Cycle 0.39 — l'Assistant cesse de dépendre d'un modèle, et le crash P0 de la 0.38
 
 Retour de recette physique de la 0.38 : `Centre de synchronisation → Vérifier maintenant`

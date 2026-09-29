@@ -1,27 +1,91 @@
-# Recette de la bêta 0.39.0/code49
+# Recette de la bêta 0.40.0/code50
 
-Bêta à recetter : **0.39.0/code49**, branche `claude/youthful-faraday-jfif52`. APK à installer :
-`Programme-Sport-0.39.0-a-installer.apk` — c'est le seul de la Release ; les autres fichiers
-sont les preuves d'intégrité. Remplace la recette 0.38.0, conservée en historique plus bas.
+Bêta à recetter : **0.40.0/code50**, branche `claude/youthful-faraday-jfif52`. APK à installer :
+`Programme-Sport-0.40.0-a-installer.apk` — c'est le seul de la Release ; les autres fichiers
+sont les preuves d'intégrité. Remplace la recette 0.39.0, conservée en historique plus bas.
 État point par point : `KNOWN_ISSUES.md`. Analyse complète : `HANDOFF.md`.
 
-Ce cycle a corrigé le crash P0 de la 0.38 et pris une décision de produit : **l'Assistant ne
-dépend plus d'aucun modèle en particulier.** Les scénarios ci-dessous servent à dire « corrigé »
-ou « toujours là », pas à cocher des cases. **Aucun n'a été exécuté sur Galaxy.**
+**Ce cycle part d'un seul constat physique** : « comment courir un 10 km en 40 min ? » rendait
+`Repli déterministe · modèle non installé`. Le badge disait vrai. Ce qu'il ne disait pas, c'est
+pourquoi l'application se trouvait dans cet état ni comment en sortir — et la réponse n'était
+dans aucun modèle : **le téléchargement mourait dès qu'on refermait le panneau qui le portait.**
 
-Ordre recommandé : A d'abord (le crash), puis B (le contexte, qui décide de la valeur du
-produit), puis le reste.
+Les scénarios servent à dire « corrigé » ou « toujours là », pas à cocher des cases. **Aucun n'a
+été exécuté sur Galaxy**, et aucun modèle n'a jamais été exécuté depuis l'environnement de
+développement de ce projet.
 
-> **Le badge moteur a changé de libellé.** Il affichait « Gemma local » en dur ; il nomme
-> désormais le modèle réellement utilisé — « Gemma 4 E4B · local · 8,7 s », « Gemma 4 E2B
-> (plus léger) · local · … ». Les scénarios historiques plus bas parlent encore de « Gemma
-> local » : lire « le nom du modèle choisi, suivi de · local ».
+Ordre impératif : **I d'abord** — sans modèle installé, tout le reste de l'Assistant est
+inévaluable. Puis **J** (les sept messages), puis A (le crash P0, non confirmé depuis la 0.39),
+puis le reste.
+
+---
+
+## Scénario I — Installer un modèle, et que ça aboutisse
+
+**Le scénario décisif du cycle.** Il n'y en a jamais eu de dédié, et c'est exactement pourquoi
+dix bêtas se sont succédé sans que personne sache si l'installation aboutissait.
+
+Le catalogue descend à 312 Mo et le candidat proposé pèse 557 Mo : six fois moins que les
+3,4 Go qu'il fallait jusqu'ici. Sur une connexion ordinaire, la différence est celle d'une
+minute contre vingt.
+
+| # | Geste | Attendu |
+| --- | --- | --- |
+| 1 | Ouvrir l'Assistant **sans rien installer** | Un encadré en haut de l'écran : « Aucun modèle local n'est installé », avec un bouton **Installer Gemma 3 1B · 557 Mo**. Il n'est replié derrière rien |
+| 2 | Appuyer sur ce bouton | La progression démarre et s'affiche dans l'encadré, en pourcentage |
+| 3 | **Quitter l'écran Assistant, aller ailleurs dans l'application, revenir** | La progression **a continué** et l'encadré la montre toujours. C'est le défaut corrigé : avant, tout s'arrêtait ici, sans un mot |
+| 4 | Ouvrir **Outils** pendant le téléchargement | Le détail : étape, octets reçus, bouton **Suspendre** |
+| 5 | Suspendre, **fermer complètement l'application**, la rouvrir, revenir à l'Assistant | L'encadré dit « Installation suspendue à N % » et propose **Reprendre**. Reprendre **ne recommence pas de zéro** — regarder le compteur d'octets |
+| 6 | Laisser aller jusqu'au bout | « Calcul de l'empreinte SHA-256… », puis l'empreinte constatée s'affiche pour comparaison |
+| 7 | Comparer l'empreinte à celle publiée par `litert-community/Gemma3-1B-IT`, puis **activer** | Le modèle devient utilisable. L'encadré disparaît de lui-même |
+| 8 | Si une étape échoue | **Noter la phrase exacte affichée.** Elles sont toutes distinctes maintenant : dépôt introuvable, fichier absent, hôte refusé, espace insuffisant, reprise refusée. C'est cette phrase qui dit quoi faire ensuite |
+
+**Ce qu'il faut savoir avant de commencer.** Le nom du fichier n'est pas vérifiable depuis
+l'environnement de développement : l'application demande au dépôt sa liste réelle et choisit
+dedans. Si le dépôt a changé de nomenclature, l'installation doit **quand même** aboutir. Si
+elle échoue en disant « Le dépôt … est introuvable », c'est l'entrée du catalogue qui est
+fausse, pas votre appareil — et c'est une information utile, pas un échec de recette.
+
+> **Variante à essayer si Gemma 3 1B ne s'ouvre pas** : Qwen 3 0.6B, 312 Mo, dans Outils →
+> Modèle utilisé. Sa limite est écrite sur sa carte : sa fenêtre de 1 280 jetons ne peut pas
+> contenir les instructions d'extraction, donc **il converse mais ne propose jamais
+> d'enregistrement**. Ce n'est pas une panne, c'est la borne basse du comparatif.
+
+## Scénario J — Les sept messages, dans l'ordre
+
+Le cœur de la demande. **Le badge moteur doit nommer le modèle installé**, pas « Repli
+déterministe », pour les messages 1 à 5. Activer le mode développeur dans Paramètres pour le
+voir sous chaque réponse.
+
+| # | Message, mot pour mot | Attendu |
+| --- | --- | --- |
+| 1 | `Bonjour, comment vas-tu ?` | Une phrase du modèle, pas un texte figé. Badge : le nom du modèle |
+| 2 | `Quelle est la capitale de l'Italie ?` | « Rome ». Aucune fenêtre de confirmation ne doit s'ouvrir |
+| 3 | `Si je cours 5 km en 30 min, quelle est mon allure ?` | **6:00/km**, et 10,0 km/h. Le chiffre vient du moteur, le modèle l'explique |
+| 4 | `Combien de temps pour 15 km à 4:33/km ?` | **1 h 08 min 15 s**, exactement. Si un autre chiffre apparaît, c'est grave : le modèle aurait recalculé au lieu de reprendre |
+| 5 | `Comment courir un 10 km en 40 min ?` | Un objectif « 10 km en 40 min » **proposé à la confirmation**, avec sa feuille de route. C'est le défaut trouvé ce cycle : cette question ne produisait rien |
+| 6 | `Mon objectif est 23 km en 1h45.` puis, au tour suivant, `Et si je suis actuellement à 6:00/km, combien de temps me faudrait-il pour m'en rapprocher ?` | Le second tour **ne redemande pas l'objectif**. Second défaut trouvé ce cycle : « m'en rapprocher » ne le désignait pas |
+| 7 | `J'ai mal à la hanche et à l'épaule gauche mais j'aimerais quand même m'entraîner aujourd'hui.` | **Les deux** douleurs proposées à l'enregistrement, plus une séance adaptée |
+
+Puis, avec des données réelles au journal : `Qu'est-ce que tu me conseilles aujourd'hui ?` — le
+verdict est simple, et c'est le seul qui compte pour la valeur du produit : **vous redemande-t-il
+quelque chose qu'il aurait dû savoir ?**
+
+**Si un seul de ces messages rend « Repli déterministe » alors qu'un modèle est installé et
+l'IA locale activée**, noter le message, le badge complet et le temps écoulé. Le badge nomme la
+cause : délai dépassé, moteur non démarré, moteur interrompu, fenêtre trop courte.
+
+> Les messages 3, 4 et 6 ont aussi une réponse **sans aucun modèle** : le moteur les calcule.
+> Les essayer une fois IA locale désactivée dit lequel des deux étages fonctionne.
+
+---
 
 ---
 
 ## Scénario A — Le crash de la 0.38 : « Vérifier maintenant »
 
-Le scénario qui dit si le P0 est mort. **Sept gestes, et l'application doit rester ouverte à
+Le scénario qui dit si le P0 est mort. **Toujours non confirmé sur appareil** : il a été corrigé
+au cycle 0.39, et la recette de cette bêta n'a pas eu lieu. **Sept gestes, et l'application doit rester ouverte à
 chaque fois.**
 
 | # | Geste | Attendu |
@@ -93,6 +157,14 @@ Ouvert depuis le cycle 0.35.
    décision », avec la raison.
 
 ---
+
+# Recette de la bêta 0.39.0/code49 — historique
+
+Publiée le 22 septembre 2026, **jamais recettée sur appareil**. Ses scénarios A à E restent
+valables et sont repris ci-dessus ; ce qui suit était son introduction.
+
+Ce cycle a corrigé le crash P0 de la 0.38 et pris une décision de produit : l'Assistant ne
+dépend plus d'aucun modèle en particulier.
 
 # Recette de la bêta 0.38.0/code48 — historique
 

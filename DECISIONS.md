@@ -2,6 +2,50 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-09-29 — Le nom d'un fichier de modèle est une préférence, pas une certitude
+
+**Contexte.** Une entrée de catalogue déclare un dépôt, une révision et un nom de fichier.
+L'environnement de développement de ce projet ne joint aucun hébergeur de modèles : ni `curl`,
+ni la récupération de page de l'agent. Seule la recherche web fonctionne, et elle rend des
+titres, des URL et des extraits.
+
+**Ce que cela autorise à affirmer.** Une URL rendue par un moteur de recherche atteste
+l'existence d'un dépôt. Un nom de fichier cité dans un résumé n'atteste que lui-même. Un nom
+faux ne se voit à aucune relecture, ne fait échouer aucun test, traverse le gate et le build
+signé, puis rend un 404 sur l'appareil — et l'écran affiche « modèle non installé » pour
+toujours sans jamais dire que le nom était le problème.
+
+**Décision.** Le nom déclaré devient une **préférence**. L'application demande au dépôt sa liste
+réelle depuis l'appareil — le seul endroit d'où le dépôt soit joignable — et choisit dedans :
+le nom déclaré s'il existe, sinon le fichier de même extension dont la taille est la plus
+proche de celle annoncée. La décision elle-même est une fonction pure et testée
+(`RemoteModelListing`) ; seul l'appel réseau vit dans `app-ui`.
+
+**Ce que cela ne change pas.** La vérification d'empreinte. Un fichier choisi ainsi reste soumis
+au même contrôle : empreinte épinglée refusée si elle diffère, empreinte constatée montrée pour
+confirmation. **Choisir un fichier n'est pas lui faire confiance.** Une carte à empreinte
+épinglée est d'ailleurs exclue de la résolution : son empreinte porte sur un fichier précis.
+
+**Corollaire, appliqué le jour même.** Un *dépôt* non confirmé n'entre pas au catalogue : aucune
+résolution à l'exécution ne rattrape un dépôt qui n'existe pas. Qwen 3 1.7B, le candidat le plus
+intéressant qui manque, est resté dehors pour cette seule raison, écrite en clair.
+
+## 2026-09-29 — Le téléchargement d'un modèle appartient à l'application, pas à un écran
+
+**Contexte.** Le téléchargement vivait dans le `rememberCoroutineScope()` d'une carte placée
+dans un panneau repliable. Replier le panneau ou quitter l'écran annulait l'opération sans
+trace. Le téléchargement lui-même était correct — reprise par `Range`, empreinte, plafonds,
+`fsync` : aucune relecture de son code n'aurait trouvé le défaut, parce qu'il n'y était pas.
+
+**Décision.** La portée vit dans `LocalAssistantRuntime`, donc dans le processus. Quitter
+l'écran ne fait plus rien ; revenir retrouve la progression.
+
+**Ce qui a été écarté, et pourquoi.** Un service de premier plan serait la réponse canonique
+d'Android à un téléchargement long, mais le manifeste de ce projet retire délibérément
+`FOREGROUND_SERVICE`, et il faudrait aussi `POST_NOTIFICATIONS`. Avec un candidat recommandé de
+557 Mo au lieu de 3,66 Go, une portée de processus suffit et coûte zéro autorisation nouvelle.
+Réversible : à rouvrir si la recette montre des installations tuées en arrière-plan.
+
 ## 2026-09-22 — Gemma E4B cesse d'être une contrainte produit
 
 Plus d'une dizaine de bêtas ont été consacrées à faire fonctionner un modèle en particulier.
