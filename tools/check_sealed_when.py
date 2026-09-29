@@ -115,7 +115,7 @@ def kotlin_files(root: str):
 
 def sealed_families(paths) -> dict[str, set[str]]:
     """Nom de la hierarchie scellee -> noms simples de ses sous-types."""
-    families: dict[str, set[str]] = {}
+    families: dict[str, list[set[str]]] = {}
     for path in paths:
         with open(path, encoding="utf-8") as handle:
             code = strip_comments_and_strings(handle.read())
@@ -125,7 +125,8 @@ def sealed_families(paths) -> dict[str, set[str]]:
             if not sealed:
                 continue
             name = sealed.group(1)
-            members = families.setdefault(name, set())
+            members: set[str] = set()
+            families.setdefault(name, []).append(members)
             # Sous-types declares dans le corps du type scelle.
             if "{" in line:
                 depth = line.count("{") - line.count("}")
@@ -141,7 +142,42 @@ def sealed_families(paths) -> dict[str, set[str]]:
                 member = MEMBER_RE.match(other)
                 if member and re.search(r":\s*" + re.escape(name) + r"\b", other):
                     members.add(member.group(1))
-    return {name: members for name, members in families.items() if len(members) >= 2}
+    return collapse(families)
+
+
+#: Noms declares plusieurs fois avec des valeurs differentes : hors de portee de ce controle,
+#: et annonces comme tels pour que la perte de couverture soit visible, jamais silencieuse.
+AMBIGUOUS: set[str] = set()
+
+
+def collapse(declarations: dict[str, list[set[str]]]) -> dict[str, set[str]]:
+    """Fusionne les declarations d'un meme nom — et abandonne celles qui se contredisent.
+
+    Ce controle identifie une famille par son NOM SIMPLE : il travaille sans classpath, c'est
+    ce qui lui permet de rendre son verdict en une seconde. La consequence est qu'il ne
+    distingue pas deux types homonymes vivant dans deux objets ou deux paquets differents.
+
+    La version precedente unissait leurs valeurs. Deux enumerations `Kind` sans rapport
+    devenaient donc une seule famille portant la somme de leurs valeurs, et **tout** `when`
+    sur l'une des deux etait declare non exhaustif : trois branches manquantes signalees sur
+    un `when` parfaitement complet. C'est le defaut le plus couteux qu'un controle statique
+    puisse avoir — un controle qui crie a tort cesse d'etre lu, et celui-ci garde quatre
+    hierarchies scellees et une cinquantaine d'enumerations bien reelles.
+
+    La regle honnete est donc : quand un nom est declare plusieurs fois avec des valeurs
+    differentes, ce controle ne sait pas de laquelle on parle, et il le dit au lieu de
+    deviner. Les homonymes parfaits — meme nom, memes valeurs, ce qui arrive quand une
+    declaration est lue deux fois — restent surveilles : il n'y a alors rien a confondre.
+    """
+    kept: dict[str, set[str]] = {}
+    for name, variants in declarations.items():
+        first = variants[0]
+        if any(variant != first for variant in variants[1:]):
+            AMBIGUOUS.add(name)
+            continue
+        if len(first) >= 2:
+            kept[name] = first
+    return kept
 
 
 def enum_families(paths) -> dict[str, set[str]]:
@@ -151,7 +187,7 @@ def enum_families(paths) -> dict[str, set[str]]:
     fermante : un corps d'enumeration peut porter des methodes apres le point-virgule, et les
     y inclure inventerait des valeurs qui n'existent pas.
     """
-    families: dict[str, set[str]] = {}
+    families: dict[str, list[set[str]]] = {}
     for path in paths:
         with open(path, encoding="utf-8") as handle:
             code = strip_comments_and_strings(handle.read())
@@ -184,8 +220,8 @@ def enum_families(paths) -> dict[str, set[str]]:
                 for value in re.findall(r"(?:^|,)\s*([A-Z][A-Z0-9_]*)\s*(?=[,({]|$)", body[:cut], re.MULTILINE)
             }
             if values:
-                families.setdefault(name, set()).update(values)
-    return {name: values for name, values in families.items() if len(values) >= 2}
+                families.setdefault(name, []).append(values)
+    return collapse(families)
 
 
 BARE_LABEL_LINE_RE = re.compile(r"^\s*[A-Za-z_][A-Za-z0-9_.]*\s*,\s*$")
@@ -278,6 +314,7 @@ def main() -> int:
         print("aucune source Kotlin trouvee", file=sys.stderr)
         return 2
 
+    AMBIGUOUS.clear()
     families = sealed_families(paths)
     enums = enum_families(paths)
     findings = []
@@ -324,9 +361,18 @@ def main() -> int:
                     )
 
     if not findings:
+        note = ""
+        if AMBIGUOUS:
+            # Une couverture perdue doit se voir. Un controle qui retrecit en silence finit
+            # par donner un feu vert qui ne veut plus rien dire.
+            note = (
+                " Hors de portee, noms declares plusieurs fois : "
+                + ", ".join(sorted(AMBIGUOUS))
+                + "."
+            )
         print(
             f"check_sealed_when : OK — {len(paths)} fichiers, "
-            f"{len(families)} hierarchies scellees et {len(enums)} enumerations surveillees."
+            f"{len(families)} hierarchies scellees et {len(enums)} enumerations surveillees.{note}"
         )
         return 0
 

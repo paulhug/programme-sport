@@ -114,10 +114,33 @@ data class LocalModelCard(
     val rationale: String,
     /** Profil mémoire raisonnable pour un premier essai ; la mesure décide ensuite. */
     val suggestedBudgetId: String = InferenceBudgets.BALANCED.id,
+    /**
+     * La fenêtre de contexte que **ce fichier** accepte, jetons compris.
+     *
+     * Ce n'est pas un réglage : un fichier `.litertlm` est construit avec un cache KV de taille
+     * fixe, écrite dans son nom (`…_ekv4096`, `…_ekv1280`). Demander plus que cela ne produit
+     * pas une réponse tronquée, cela empêche le moteur de démarrer — et l'écran affiche alors
+     * « moteur non démarré », le symptôme que ce projet traque depuis dix bêtas sans jamais
+     * avoir eu de quoi le distinguer d'une panne mémoire.
+     *
+     * Le profil choisi dans les Paramètres est donc **ramené** à cette valeur
+     * ([InferenceBudgets.clampTo]) : un modèle plus petit n'est pas un modèle qu'on interdit,
+     * c'est un modèle à qui on demande moins.
+     */
+    val maxContextTokens: Int = 4096,
+    /**
+     * À proposer en premier à qui n'a encore rien installé. Ce n'est pas le modèle par défaut :
+     * le défaut reste celui dont l'empreinte est épinglée, pour qu'une installation existante
+     * ne devienne jamais « non installée » à la faveur d'une mise à jour.
+     */
+    val recommendedFirstTry: Boolean = false,
 ) {
     init {
         require(id.matches(Regex("[a-z0-9-]{2,40}")))
         require(approximateBytes >= 0)
+        require(maxContextTokens in 512..32_768) {
+            "Fenêtre maximale du fichier hors des bornes admises."
+        }
         require((trust == ModelTrust.PINNED) == (sha256 != null)) {
             "Une empreinte epinglee et la confiance PINNED vont ensemble, ou aucune des deux."
         }
@@ -176,6 +199,11 @@ object LocalModels {
         androidIntegration = "LiteRT-LM 0.16.0, backend CPU, processus isolé",
         rationale = "Candidat historique et référence de comparaison. Plus une contrainte " +
             "produit : l'Assistant ne dépend d'aucun modèle en particulier.",
+        // Déclarée au-dessus du profil le plus large du produit, et c'est délibéré : le
+        // plafond introduit par ce cycle doit protéger les nouveaux candidats, jamais
+        // rétrécir en silence ce qui a déjà été livré et essayé sur l'appareil. Si la
+        // recette établit une fenêtre réelle plus courte, c'est ici qu'elle s'écrit.
+        maxContextTokens = 8192,
     )
 
     /**
@@ -213,6 +241,131 @@ object LocalModels {
         rationale = "Le premier comparatif honnête : même moteur, même format, même famille. " +
             "Une seule variable change — la taille.",
         suggestedBudgetId = InferenceBudgets.BALANCED.id,
+        // Même raison que pour E4B : ne pas rétrécir en silence ce qui existait déjà.
+        maxContextTokens = 8192,
+    )
+
+    /**
+     * Gemma 3 1B IT. Le candidat que ce cycle met en avant, et le changement de fond.
+     *
+     * ## Pourquoi celui-ci, et pourquoi maintenant
+     *
+     * Le symptôme physique qui a rouvert ce cycle n'est pas « le modèle répond mal », c'est
+     * « modèle non installé ». Un modèle qui n'est jamais installé n'a jamais tort : il n'a
+     * jamais été essayé. Or l'application n'offrait, pour tout premier essai, qu'un
+     * téléchargement de **3,66 Go** qui mourait dès que l'écran se refermait.
+     *
+     * 584 Mo, c'est six fois moins. Sur une connexion ordinaire, la différence est celle d'une
+     * minute contre vingt — c'est-à-dire la différence entre une installation qui aboutit et
+     * une installation qu'on recommence. Et l'empreinte résidente qui suit est du même ordre :
+     * le processus qui portait le modèle était le plus gros de l'appareil, donc la première
+     * cible du tueur de mémoire d'Android ; il cesse de l'être.
+     *
+     * ## Ce que ce modèle sait, et ce qu'il ne saura pas
+     *
+     * Un milliard de paramètres ne rédige pas comme un modèle de quatre. Ce produit ne le lui
+     * demande pas : le moteur déterministe reste la source de vérité pour les calculs, les
+     * prescriptions, les règles et les garde-fous. Ce qu'on demande au modèle, c'est de
+     * comprendre une phrase française, de suivre un référent d'un tour à l'autre, d'exploiter
+     * un profil sportif compact et d'expliquer. C'est le pari de ce cycle, et c'est au Galaxy
+     * de le trancher — `docs/MODELES-LOCAUX.md`, §5.
+     *
+     * Son empreinte n'est pas épinglée, pour la raison invariante de ce projet : aucune
+     * empreinte n'est calculable depuis l'environnement de développement.
+     */
+    val GEMMA_3_1B = LocalModelCard(
+        id = "gemma3-1b-it",
+        title = "Gemma 3 1B (recommandé)",
+        runtime = LocalRuntimeKind.LITERT_LM,
+        trust = ModelTrust.OBSERVED_AT_INSTALL,
+        approximateBytes = 584_417_280L,
+        repository = "litert-community/Gemma3-1B-IT",
+        revision = "main",
+        filename = "Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm",
+        host = "huggingface.co",
+        licence = "Gemma Terms of Use — redistribution des poids encadrée",
+        androidIntegration = "LiteRT-LM 0.16.0, même moteur que E4B — aucune dépendance nouvelle",
+        blocker = "Empreinte non épinglée : à confirmer à l'installation en la comparant à " +
+            "celle publiée par le dépôt.",
+        rationale = "Six fois plus léger que E4B : une minute de téléchargement au lieu de " +
+            "vingt, et un processus qui cesse d'être la première cible du tueur de mémoire.",
+        suggestedBudgetId = InferenceBudgets.BALANCED.id,
+        maxContextTokens = 4096,
+        recommendedFirstTry = true,
+    )
+
+    /**
+     * Qwen 3 1.7B. Le palier intermédiaire, et une autre famille.
+     *
+     * Tous les candidats précédents sortaient de la même lignée. Une comparaison entre deux
+     * tailles de Gemma mesure une taille ; une comparaison entre deux familles mesure aussi un
+     * entraînement — et le français, le suivi d'instructions et la production de JSON valide
+     * n'y sont pas les mêmes. C'est la variable que ce catalogue n'avait jamais.
+     *
+     * Fenêtre déclarée volontairement basse : le nom du fichier publié ne dit pas la taille de
+     * son cache KV, et demander plus que ce qu'un fichier accepte **empêche le moteur de
+     * démarrer**. Entre une capacité sous-estimée et un moteur qui refuse de s'ouvrir, ce
+     * projet a assez payé le second.
+     *
+     * Cette prudence a un prix, et il est écrit dans le blocage plutôt que découvert en
+     * recette : à 2 048 jetons, les instructions d'extraction structurée (5 174 caractères) ne
+     * tiennent pas, donc ce modèle converse sans proposer d'écriture. `LocalModelWindowTest`
+     * fait échouer la suite si une carte se trouve dans ce cas sans le dire. Relever la fenêtre
+     * est une modification d'une ligne, le jour où la recette aura mesuré la vraie.
+     */
+    val QWEN3_1_7B = LocalModelCard(
+        id = "qwen3-1-7b",
+        title = "Qwen 3 1.7B",
+        runtime = LocalRuntimeKind.LITERT_LM,
+        trust = ModelTrust.OBSERVED_AT_INSTALL,
+        approximateBytes = 1_000_000_000L,
+        repository = "litert-community/Qwen3-1.7B",
+        revision = "main",
+        filename = "Qwen3_1.7B.litertlm",
+        host = "huggingface.co",
+        licence = "Apache 2.0",
+        androidIntegration = "LiteRT-LM 0.16.0, même moteur — aucune dépendance nouvelle",
+        blocker = "Empreinte non épinglée, et fenêtre déclarée prudemment à 2 048 jetons : " +
+            "trop courte pour l'extraction structurée, ce modèle converse sans proposer " +
+            "d'écriture tant que la recette n'a pas établi la fenêtre réelle du fichier.",
+        rationale = "Une autre famille, pas seulement une autre taille : c'est ce qui permet " +
+            "de mesurer le français et le suivi d'instructions, et pas uniquement la mémoire.",
+        suggestedBudgetId = InferenceBudgets.BALANCED.id,
+        maxContextTokens = 2048,
+    )
+
+    /**
+     * Qwen 3 0.6B. La borne basse, et elle est là pour être mesurée, pas pour être défendue.
+     *
+     * « Cherche le modèle le plus petit qui suffise » n'est pas une question qu'on tranche sur
+     * une fiche : il faut un point en dessous duquel ça ne suffit plus, sinon « suffisant » n'a
+     * pas de sens. 328 Mo, c'est ce point.
+     *
+     * Sa limite est connue d'avance et écrite ici plutôt que découverte en recette : son cache
+     * KV de 1 280 jetons ne peut pas contenir les instructions d'extraction structurée (5 174
+     * caractères, plus de 1 700 jetons). Ce modèle **conversera donc sans jamais proposer
+     * d'écriture** — l'Assistant bascule alors en mode conversation et le dit
+     * ([AssistantFallbackReason.CONTEXT_TOO_SMALL]). Ce n'est pas une panne, c'est une borne,
+     * et la nommer à l'avance vaut mieux que la faire constater.
+     */
+    val QWEN3_0_6B = LocalModelCard(
+        id = "qwen3-0-6b",
+        title = "Qwen 3 0.6B (le plus petit)",
+        runtime = LocalRuntimeKind.LITERT_LM,
+        trust = ModelTrust.OBSERVED_AT_INSTALL,
+        approximateBytes = 328_000_000L,
+        repository = "litert-community/Qwen3-0.6B",
+        revision = "main",
+        filename = "qwen3_0.6b_q4_block32_ekv1280.litertlm",
+        host = "huggingface.co",
+        licence = "Apache 2.0",
+        androidIntegration = "LiteRT-LM 0.16.0, même moteur — aucune dépendance nouvelle",
+        blocker = "Empreinte non épinglée, et fenêtre trop courte pour l'extraction " +
+            "structurée : ce modèle converse, il ne propose pas d'écriture.",
+        rationale = "La borne basse du comparatif. Sans un point où « suffisant » cesse " +
+            "d'être vrai, « le plus petit suffisant » ne veut rien dire.",
+        suggestedBudgetId = InferenceBudgets.PRUDENT.id,
+        maxContextTokens = 1280,
     )
 
     /**
@@ -243,10 +396,28 @@ object LocalModels {
             "pas : zéro octet, zéro gestion mémoire, aucune mort de processus à contenir.",
     )
 
-    val all: List<LocalModelCard> = listOf(GEMMA_E4B, GEMMA_E2B, AICORE)
+    /**
+     * Le catalogue, du plus léger au plus lourd. L'ordre est une décision de produit : le
+     * premier candidat lu est celui qui coûte le moins à essayer, pas celui qui impressionne
+     * le plus — c'est exactement l'inverse de l'ordre des dix bêtas précédentes.
+     */
+    val all: List<LocalModelCard> =
+        listOf(QWEN3_0_6B, GEMMA_3_1B, QWEN3_1_7B, GEMMA_E2B, GEMMA_E4B, AICORE)
 
-    /** Celui utilisé quand aucun choix n'a été fait. Le seul à empreinte épinglée. */
+    /**
+     * Celui utilisé quand aucun choix n'a été fait — et il ne change pas.
+     *
+     * Ce n'est pas le candidat recommandé, et la distinction est délibérée. Le défaut décide
+     * de ce que lit une installation existante : le déplacer ferait lire « modèle non
+     * installé » à qui a déjà 3,66 Go sur son téléphone, c'est-à-dire exactement le défaut que
+     * ce cycle corrige. Le recommandé se propose ; le défaut se subit — on ne déplace pas ce
+     * qui se subit.
+     */
     val default: LocalModelCard = GEMMA_E4B
+
+    /** Ce qu'il faut proposer à qui n'a rien installé : le moins cher à essayer. */
+    val recommended: LocalModelCard = all.firstOrNull { it.recommendedFirstTry && it.installable }
+        ?: default
 
     fun byId(id: String?): LocalModelCard = all.firstOrNull { it.id == id } ?: default
 

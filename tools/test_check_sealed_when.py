@@ -16,10 +16,12 @@ import tempfile
 import unittest
 
 from check_sealed_when import (
+    AMBIGUOUS,
     ELSE_RE,
     ENUM_LABEL_RE,
     IS_LABEL_RE,
     branch_conditions,
+    collapse,
     enum_families,
     main,
     strip_comments_and_strings,
@@ -184,6 +186,68 @@ class Enumerations(unittest.TestCase):
 
     def test_the_real_repository_is_clean(self):
         self.assertEqual(0, main())
+
+
+class Homonyms(unittest.TestCase):
+    """Le defaut reel du cycle 0.40, reproduit avant d'etre ferme.
+
+    Ajouter `PaceQuestions.Conversion` — nomme `Kind` dans son premier jet — a fait signaler
+    trois branches manquantes sur un `when` parfaitement complet de `RawModelSmokeTestScreen`,
+    qui porte sur `RawInferencePrompts.Kind`. Le controle identifie une famille par son nom
+    simple et unissait les valeurs des homonymes : deux enumerations sans rapport devenaient
+    une seule famille portant la somme de leurs valeurs.
+
+    C'est le defaut le plus couteux qu'un controle statique puisse avoir. Un controle qui
+    crie a tort cesse d'etre lu, et celui-ci couvre cinquante-six enumerations reelles.
+    """
+
+    def setUp(self):
+        AMBIGUOUS.clear()
+
+    def test_two_enums_sharing_a_name_are_not_merged(self):
+        merged = collapse({"Kind": [{"BARE", "SPORT"}, {"PACE", "DURATION", "DISTANCE"}]})
+        self.assertNotIn("Kind", merged)
+        self.assertIn("Kind", AMBIGUOUS)
+
+    def test_a_name_declared_once_stays_under_watch(self):
+        merged = collapse({"Kind": [{"BARE", "SPORT"}]})
+        self.assertEqual({"BARE", "SPORT"}, merged["Kind"])
+        self.assertEqual(set(), AMBIGUOUS)
+
+    def test_identical_declarations_are_not_ambiguous(self):
+        # Meme nom, memes valeurs : il n'y a rien a confondre, la surveillance est conservee.
+        merged = collapse({"Kind": [{"A", "B"}, {"A", "B"}]})
+        self.assertEqual({"A", "B"}, merged["Kind"])
+        self.assertEqual(set(), AMBIGUOUS)
+
+    def test_the_full_defect_no_longer_reports(self):
+        """Les deux fichiers du cycle 0.40, tels quels : aucun signalement."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder) / "engine-core" / "src"
+            root.mkdir(parents=True)
+            (root / "Prompts.kt").write_text(
+                "object RawInferencePrompts {\n"
+                "    enum class Kind(val id: String) { BARE(\"bare\"), SPORT(\"sport\") }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (root / "Pace.kt").write_text(
+                "object PaceQuestions {\n"
+                "    enum class Kind { PACE, DURATION, DISTANCE }\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            (root / "Screen.kt").write_text(
+                "fun label(k: RawInferencePrompts.Kind) = when (k) {\n"
+                "    RawInferencePrompts.Kind.BARE -> 1\n"
+                "    RawInferencePrompts.Kind.SPORT -> 2\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            paths = sorted(str(p) for p in root.glob("*.kt"))
+            families = enum_families(paths)
+            self.assertNotIn("Kind", families)
+            self.assertIn("Kind", AMBIGUOUS)
 
 
 if __name__ == "__main__":

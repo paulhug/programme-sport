@@ -66,7 +66,13 @@ fun AssistantScreen(
     var failedText by remember { mutableStateOf<String?>(null) }
     var generationJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val rawCount by vm.rawActivityCount.collectAsState()
+    // L'état du modèle est désormais une donnée vivante de l'application, pas un instantané
+    // pris à l'ouverture de l'écran : une installation qui se termine pendant qu'on discute
+    // doit rendre l'Assistant conversant au message suivant, sans qu'il faille sortir et
+    // revenir. C'est le pendant du téléchargement qui a quitté la composition.
+    val modelStage by vm.localAssistant.downloadStage.collectAsState()
     var installed by remember { mutableStateOf(vm.localAssistant.installed()) }
+    LaunchedEffect(modelStage) { installed = vm.localAssistant.installed() }
     val importModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             analysing = true; processingLabel = "Vérification du fichier de modèle…"
@@ -144,6 +150,8 @@ fun AssistantScreen(
             onOpenConversations = { if (!analysing) showConversations = true },
             onToggleTools = { showTools = !showTools },
         )
+        // Ce que voit quelqu'un dont l'Assistant ne parle pas, sans avoir à chercher.
+        if (!installed) LocalModelStatusBanner(vm) { showTools = true }
         if (showTools) {
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ModelManagerCard(
@@ -854,6 +862,12 @@ internal fun AssistantMemoryPanel(repo:Repository,query:MemoryQuery) {
  * l'empreinte. Un second candidat aurait menti dans six libellés avant même d'être essayé.
  * Tout vient désormais de la carte du modèle choisi ([com.programmesport.LocalModelCard]).
  */
+/** Une taille lisible : les mégaoctets tant qu'on est en dessous du gigaoctet. Un modèle de
+ *  584 Mo affiché « 0,57 Go » perd exactement ce qui le distingue de celui de 3,66 Go. */
+internal fun humanBytes(bytes: Long): String =
+    if (bytes >= 1024L * 1024 * 1024) "${number(bytes / (1024.0 * 1024.0 * 1024.0))} Go"
+    else "${number(bytes / (1024.0 * 1024.0))} Mo"
+
 @Composable
 fun ModelManagerCard(
     vm: AppModel,
@@ -862,54 +876,85 @@ fun ModelManagerCard(
     onInstallChange: (Boolean) -> Unit,
     onImportRequest: () -> Unit
 ) {
-    val scope = rememberCoroutineScope()
     val runtime = vm.localAssistant
     val downloaded by runtime.downloadBytes.collectAsState()
     val downloadStage by runtime.downloadStage.collectAsState()
     val pendingDigest by runtime.pendingDigest.collectAsState()
+    val installError by runtime.installError.collectAsState()
     var chosenId by remember { mutableStateOf(runtime.card.id) }
     val model = remember(chosenId, installed, downloadStage) { runtime.card }
-    val availableSpace = remember(installed, chosenId) { runtime.availableBytes() }
-    val requiredSpace = remember(chosenId, downloadStage) { runtime.requiredBytes() }
+    val availableSpace = remember(installed, chosenId, downloadStage) { runtime.availableBytes() }
+    val requiredSpace = remember(chosenId, downloadStage, downloaded) { runtime.requiredBytes() }
     val hasEnoughSpace = availableSpace > (requiredSpace - downloaded + 256L * 1024 * 1024)
-    var isDownloading by remember { mutableStateOf(false) }
-    var downloadJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val gigabytes = { bytes: Long -> number(bytes / (1024.0 * 1024.0 * 1024.0)) }
+    val busy = downloadStage == "downloading" || downloadStage == "verifying" || downloadStage == "resolving"
 
     Panel("Modèle local") {
-        // Le choix d'abord : c'est la décision de produit de ce cycle. E4B n'est plus « le »
-        // modèle, c'est celui qui est sélectionné par défaut parce que c'est le seul dont
-        // l'empreinte soit épinglée dans le code.
+        // Le choix d'abord : c'est la décision de produit du cycle 0.39. E4B n'est plus « le »
+        // modèle. Ce que la 0.39 oubliait, et que ce cycle ajoute : dire lequel est SUR
+        // L'APPAREIL. Un sélecteur muet là-dessus transforme un choix en repli silencieux.
         Overline("Modèle utilisé")
         com.programmesport.LocalModels.all.forEach { candidate ->
             val current = candidate.id == model.id
+            val here = remember(chosenId, downloadStage, installed) { runtime.installed(candidate) }
+            val started = remember(chosenId, downloadStage, downloaded) { runtime.partialBytes(candidate) }
             val detail = buildString {
-                append(candidate.runtime.label)
-                if (candidate.approximateBytes > 0) append(" · ${gigabytes(candidate.approximateBytes)} Go")
+                append(
+                    when {
+                        here -> "Sur cet appareil"
+                        !candidate.installable -> "Non installable"
+                        started > 0 -> "Commencé : ${humanBytes(started)} reçus"
+                        else -> "À télécharger"
+                    }
+                )
+                if (candidate.approximateBytes > 0) append(" · ${humanBytes(candidate.approximateBytes)}")
                 append(" · ${candidate.trust.label}")
             }
             ListRow(
-                if (current) "●" else "",
-                candidate.title,
+                if (current) "●" else if (here) "·" else "",
+                if (candidate.recommendedFirstTry && !here) "${candidate.title} — le plus rapide à essayer"
+                else candidate.title,
                 detail,
                 icon = SportIcons.Assistant,
                 onClick = {
                     if (candidate.installable && !current) {
                         runtime.select(candidate)
                         chosenId = candidate.id
-                        onInstallChange(runtime.installed())
-                        vm.message.value = "Modèle sélectionné : ${candidate.title}"
+                        val nowInstalled = runtime.installed()
+                        onInstallChange(nowInstalled)
+                        // Dire ce que le choix vient de faire. Basculer vers un modèle absent
+                        // éteint l'Assistant conversationnel : c'est une conséquence, pas un
+                        // détail, et elle doit être annoncée au moment où elle se produit.
+                        vm.message.value = if (nowInstalled)
+                            "${candidate.title} est sur cet appareil : l'Assistant l'utilise dès le prochain message."
+                        else
+                            "${candidate.title} n'est pas installé. Tant qu'il ne l'est pas, l'Assistant répond avec le moteur déterministe."
                     } else if (!candidate.installable) {
                         vm.message.value = candidate.blocker
                     }
                 },
             )
-            if (candidate.blocker.isNotBlank()) Empty(candidate.blocker)
+            if (candidate.blocker.isNotBlank() && candidate.id == model.id) Empty(candidate.blocker)
         }
         GroupDivider()
 
         Overline(model.title)
         Empty(model.rationale)
+
+        installError?.let { failure ->
+            // Ce bloc est la réponse à dix bêtas de « Modèle non installé » sans suite. Il dit
+            // ce qui a échoué, et il ne remplace pas le bouton : reprendre reste possible.
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.errorContainer,
+            ) {
+                Text(
+                    failure,
+                    modifier = Modifier.padding(10.dp).testTag("model-install-error"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+        }
 
         when {
             pendingDigest != null -> {
@@ -954,15 +999,16 @@ fun ModelManagerCard(
                             "${model.title} installé",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            modifier = Modifier.testTag("model-installed"),
                         )
                         Text(
-                            "${gigabytes(requiredSpace)} Go · ${model.trust.label} · exécuté dans un processus isolé",
+                            "${humanBytes(requiredSpace)} · ${model.trust.label} · exécuté dans un processus isolé",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(8.dp),
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
@@ -975,10 +1021,10 @@ fun ModelManagerCard(
                     }
                 }
                 Empty("Inférence 100 % sur l'appareil. Vos messages et journaux ne quittent jamais ce téléphone.")
-                Secondary("Supprimer ce modèle (libérer ${gigabytes(requiredSpace)} Go)") {
+                Secondary("Supprimer ce modèle (libérer ${humanBytes(requiredSpace)})") {
                     if (runtime.deleteModel()) {
                         onInstallChange(false)
-                        vm.message.value = "Modèle supprimé : ${gigabytes(requiredSpace)} Go libérés."
+                        vm.message.value = "Modèle supprimé : ${humanBytes(requiredSpace)} libérés."
                     }
                 }
             }
@@ -990,12 +1036,12 @@ fun ModelManagerCard(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
                         if (model.trust == com.programmesport.ModelTrust.PINNED)
-                            "Stockage requis : ${gigabytes(requiredSpace)} Go"
-                        else "Stockage annoncé : environ ${gigabytes(requiredSpace)} Go",
+                            "Stockage requis : ${humanBytes(requiredSpace)}"
+                        else "Stockage annoncé : environ ${humanBytes(requiredSpace)}",
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Text(
-                        "Disponible : ${gigabytes(availableSpace)} Go",
+                        "Disponible : ${humanBytes(availableSpace)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (hasEnoughSpace) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                     )
@@ -1003,12 +1049,12 @@ fun ModelManagerCard(
 
                 if (!hasEnoughSpace) {
                     Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(8.dp),
                         color = MaterialTheme.colorScheme.errorContainer
                     ) {
                         Text(
                             "Espace insuffisant pour installer le modèle. Libérez au moins " +
-                                "${gigabytes((requiredSpace - availableSpace).coerceAtLeast(0L) + 300L * 1024 * 1024)} Go.",
+                                "${humanBytes((requiredSpace - availableSpace).coerceAtLeast(0L) + 300L * 1024 * 1024)}.",
                             modifier = Modifier.padding(8.dp),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
@@ -1016,34 +1062,27 @@ fun ModelManagerCard(
                     }
                 }
 
-                val startDownload = {
-                    isDownloading = true
-                    downloadJob = scope.launchGuarded(vm, "le téléchargement du modèle") {
-                        try {
-                            runtime.downloadModel()
-                        } finally {
-                            isDownloading = false
-                            onInstallChange(runtime.installed())
-                        }
-                    }
-                }
-
-                if (isDownloading || downloaded > 0) {
+                if (busy || downloaded > 0) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(
-                                if (downloadStage == "verifying") "Calcul de l'empreinte SHA-256…"
-                                else "Téléchargement : $percent %",
+                                when (downloadStage) {
+                                    "resolving" -> "Lecture du dépôt…"
+                                    "verifying" -> "Calcul de l'empreinte SHA-256…"
+                                    "downloading" -> "Téléchargement : $percent %"
+                                    else -> "Téléchargement suspendu : $percent %"
+                                },
                                 style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                                modifier = Modifier.testTag("model-download-stage"),
                             )
                             Text(
-                                "${number(downloaded / 1_000_000.0)} Mo / ${number(requiredSpace / 1_000_000.0)} Mo",
+                                "${humanBytes(downloaded)} / ${humanBytes(requiredSpace)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        if (downloadStage == "verifying") {
+                        if (downloadStage == "verifying" || downloadStage == "resolving") {
                             LinearProgressIndicator(Modifier.fillMaxWidth())
                         } else {
                             LinearProgressIndicator(
@@ -1054,19 +1093,16 @@ fun ModelManagerCard(
                     }
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (isDownloading) {
+                        if (busy) {
                             Button(
-                                onClick = {
-                                    downloadJob?.cancel()
-                                    isDownloading = false
-                                },
+                                onClick = { runtime.pauseInstall() },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Text("Suspendre")
                             }
                         } else {
                             Button(
-                                onClick = { if (hasEnoughSpace) startDownload() },
+                                onClick = { if (hasEnoughSpace) runtime.startInstall() },
                                 modifier = Modifier.weight(1f),
                                 enabled = hasEnoughSpace
                             ) {
@@ -1075,8 +1111,7 @@ fun ModelManagerCard(
                         }
                         OutlinedButton(
                             onClick = {
-                                downloadJob?.cancel()
-                                isDownloading = false
+                                runtime.pauseInstall()
                                 runtime.deleteModel()
                                 onInstallChange(false)
                             },
@@ -1087,10 +1122,15 @@ fun ModelManagerCard(
                     }
                 } else {
                     WideButton(
-                        text = "Télécharger ${model.title} (${gigabytes(requiredSpace)} Go)",
+                        text = "Télécharger ${model.title} (${humanBytes(requiredSpace)})",
                         enabled = hasEnoughSpace && !analysing && model.installable
-                    ) { startDownload() }
+                    ) { runtime.startInstall() }
                 }
+
+                Empty(
+                    "Le téléchargement continue si vous quittez cet écran, et reprend là où il " +
+                        "s'est arrêté s'il est interrompu."
+                )
 
                 Secondary("Importer un fichier .${model.filename.substringAfterLast('.', "bin")} déjà téléchargé") {
                     onImportRequest()
@@ -1104,6 +1144,89 @@ fun ModelManagerCard(
                             "montrée pour comparaison avec celle publiée par ${model.repository}. " +
                             "Aucun compte requis."
                 )
+            }
+        }
+    }
+}
+
+/**
+ * Ce que voit quelqu'un dont l'Assistant ne parle pas — sans avoir à ouvrir un panneau.
+ *
+ * Le constat physique qui a rouvert ce cycle est « `comment courir un 10 km en 40 min ?` →
+ * *Repli déterministe · modèle non installé* ». Cette phrase était exacte, et elle ne menait
+ * nulle part : la carte qui aurait permis d'installer un modèle vivait derrière un bouton
+ * « outils » replié par défaut, et rien à l'écran ne disait qu'elle existait. Un produit qui
+ * connaît sa panne, sait la réparer, et ne le propose pas, n'a pas un problème de modèle.
+ *
+ * Cette bannière ne s'affiche que tant qu'aucun modèle n'est installé, et disparaît d'elle-même
+ * ensuite. Elle propose le candidat le moins cher à essayer, pas le plus impressionnant.
+ */
+@Composable
+private fun LocalModelStatusBanner(vm: AppModel, onOpenTools: () -> Unit) {
+    val runtime = vm.localAssistant
+    val stage by runtime.downloadStage.collectAsState()
+    val received by runtime.downloadBytes.collectAsState()
+    val failure by runtime.installError.collectAsState()
+    val card = runtime.card
+    val target = remember(stage) { runtime.requiredBytes() }
+    val percent = if (target > 0) ((received * 100) / target).toInt().coerceIn(0, 100) else 0
+    val running = stage == "downloading" || stage == "verifying" || stage == "resolving"
+
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+            .testTag("assistant-model-banner"),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                when {
+                    running -> "Installation de ${card.title} : $percent %"
+                    stage == "awaiting-confirmation" -> "${card.title} est reçu et attend votre confirmation d'empreinte."
+                    received > 0 -> "Installation de ${card.title} suspendue à $percent %."
+                    else -> "Aucun modèle local n'est installé."
+                },
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            Text(
+                failure ?: when {
+                    running -> "Vous pouvez quitter cet écran : le téléchargement continue."
+                    stage == "awaiting-confirmation" -> "Ouvrez les outils pour comparer l'empreinte et l'activer."
+                    received > 0 -> "Reprendre repart là où le téléchargement s'est arrêté."
+                    else -> "L'Assistant répond avec le moteur déterministe : il calcule juste, " +
+                        "mais il ne converse pas. Un modèle local rend la conversation possible, " +
+                        "hors ligne, sans qu'aucune donnée quitte ce téléphone."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            if (running) LinearProgressIndicator(
+                progress = { percent / 100f },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!running && stage != "awaiting-confirmation") {
+                    val suggestion = com.programmesport.LocalModels.recommended
+                    Button(
+                        onClick = {
+                            // Reprendre ce qui est commencé ; sinon proposer le moins cher à
+                            // essayer, en le sélectionnant d'abord pour que le bouton installe
+                            // bien ce que son libellé annonce.
+                            if (received <= 0L && runtime.card.id != suggestion.id) runtime.select(suggestion)
+                            runtime.startInstall()
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            if (received > 0) "Reprendre"
+                            else "Installer ${suggestion.title.substringBefore(" (")} · ${humanBytes(suggestion.approximateBytes)}"
+                        )
+                    }
+                }
+                OutlinedButton(onClick = onOpenTools, modifier = Modifier.weight(1f)) {
+                    Text(if (running) "Voir le détail" else "Choisir un autre modèle")
+                }
             }
         }
     }

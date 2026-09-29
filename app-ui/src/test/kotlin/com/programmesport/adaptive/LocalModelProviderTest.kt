@@ -153,6 +153,82 @@ class LocalModelProviderTest {
         assertEquals(LocalModels.GEMMA_E2B.id, runtime.modelId)
     }
 
+    /**
+     * Le défaut qui explique le symptôme physique, pris par le bas.
+     *
+     * Un téléchargement partiel laissé par une session précédente était invisible au
+     * redémarrage : `downloadBytes` repartait à zéro et le bouton annonçait « Démarrer », ce
+     * qui donnait à croire qu'on repartait de rien. La reprise fonctionnait pourtant ; c'est
+     * l'écran qui ne la disait pas.
+     */
+    @Test fun `un telechargement partiel est retrouve au demarrage suivant`() {
+        val candidate = LocalModels.GEMMA_3_1B
+        assistantSelectCard(context, candidate)
+        File(directory, "${candidate.id}.part").writeBytes(ByteArray(4096))
+
+        val runtime = LocalAssistantRuntime(context)
+
+        assertEquals("paused", runtime.downloadStage.value)
+        assertEquals(4096L, runtime.downloadBytes.value)
+        assertEquals(4096L, runtime.partialBytes(candidate))
+    }
+
+    /**
+     * Le piège ouvert par le sélecteur de la 0.39 : choisir un autre modèle éteignait
+     * l'Assistant conversationnel en silence, alors que le précédent était toujours sur
+     * l'appareil et qu'aucun écran ne le disait.
+     */
+    @Test fun `le selecteur sait quels candidats sont sur l'appareil`() {
+        val runtime = LocalAssistantRuntime(context)
+        val installedOne = LocalModels.GEMMA_3_1B
+        val digest = "a".repeat(64)
+        File(directory, "$digest.litertlm").writeBytes(ByteArray(2048))
+        File(directory, "${installedOne.id}.receipt").writeText("$digest:2048:0")
+
+        assertTrue("le modèle posé sur le disque doit être vu", runtime.installed(installedOne))
+        assertFalse("un autre candidat ne doit pas hériter de cet état", runtime.installed(LocalModels.GEMMA_E2B))
+        // Et le modèle choisi, lui, n'est toujours pas installé : les deux notions sont
+        // distinctes, et les confondre est exactement ce qui rendait le choix muet.
+        assertFalse(runtime.installed())
+    }
+
+    @Test fun `changer de modele oublie ce qui decrivait le precedent`() {
+        val runtime = LocalAssistantRuntime(context)
+        runtime.select(LocalModels.GEMMA_3_1B)
+        File(directory, "${LocalModels.GEMMA_3_1B.id}.part").writeBytes(ByteArray(1024))
+        runtime.refreshStage()
+        assertEquals(1024L, runtime.downloadBytes.value)
+
+        runtime.select(LocalModels.GEMMA_E2B)
+
+        assertEquals(LocalModels.GEMMA_E2B.id, runtime.modelId)
+        assertEquals("idle", runtime.downloadStage.value)
+        assertEquals(0L, runtime.downloadBytes.value)
+        // Le partiel de l'autre modèle n'est pas effacé pour autant : revenir dessus doit
+        // reprendre, pas recommencer.
+        assertEquals(1024L, runtime.partialBytes(LocalModels.GEMMA_3_1B))
+    }
+
+    /**
+     * Demander une fenêtre plus large que celle du fichier empêche le moteur de s'ouvrir, et
+     * l'écran affiche alors « moteur non démarré » — indiscernable d'une mort pour pression
+     * mémoire. C'est une des confusions que ce projet paie depuis plusieurs cycles.
+     */
+    @Test fun `le budget envoye au moteur est ramene a ce que le fichier accepte`() {
+        val runtime = LocalAssistantRuntime(context)
+        runtime.budget = com.programmesport.InferenceBudgets.FULL
+
+        runtime.select(LocalModels.QWEN3_0_6B)
+        assertEquals(1280, runtime.contextBudget.maxNumTokens)
+
+        runtime.select(LocalModels.GEMMA_E4B)
+        assertEquals(
+            "un modèle dont la fenêtre suffit garde le profil demandé",
+            com.programmesport.InferenceBudgets.FULL.maxNumTokens,
+            runtime.contextBudget.maxNumTokens,
+        )
+    }
+
     @Test fun `deleting removes the weights, the partial download and the pending record`() {
         val candidate = LocalModels.GEMMA_E2B
         val runtime = LocalAssistantRuntime(context)

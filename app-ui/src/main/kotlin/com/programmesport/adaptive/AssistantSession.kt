@@ -26,6 +26,12 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
     // the model, and must stay answerable when the model does not (docs/DIAGNOSTIC-RECETTE-0.33.md
     // and the 0.34 recette, where the local engine did not produce a usable reply on device).
     val followUp = if (greeting == null) FollowUpQueries.resolve(text, pack, state.goals) else null
+    // Distance, duree, allure : deux grandeurs et une question. Le calcul appartient au moteur,
+    // comme tous les calculs de ce produit. Quand le modele repond, ce resultat lui est donne
+    // comme un fait verifie — il explique un bon chiffre au lieu d'en inventer un. Quand le
+    // modele n'est pas la, c'est la reponse. FollowUpQueries garde la priorite : il connait
+    // les objectifs enregistres, donc il en sait plus sur la meme question.
+    val computed = if (greeting == null && followUp == null) PaceQuestions.resolve(text) else null
 
     var report = AssistantEngineReport(AssistantEngine.DETERMINISTIC, backend?.modelId.orEmpty())
     val modelUsable = backend != null && state.settings.localAssistantEnabled
@@ -44,12 +50,13 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
             // confondre ferait lire « repli deterministe » sur un tour qui n'a rien tente.
             val reason = when {
                 followUp != null -> AssistantFallbackReason.FOLLOW_UP_FAST_PATH
+                computed != null -> AssistantFallbackReason.COMPUTED_ANSWER
                 greeting != null -> AssistantFallbackReason.GREETING_FAST_PATH
                 backend == null -> AssistantFallbackReason.MODEL_NOT_INSTALLED
                 else -> AssistantFallbackReason.LOCAL_MODEL_DISABLED
             }
-            val engine = if (followUp != null || greeting != null) AssistantEngine.GREETING
-                else AssistantEngine.DETERMINISTIC
+            val engine = if (followUp != null || greeting != null || computed != null)
+                AssistantEngine.GREETING else AssistantEngine.DETERMINISTIC
             report = AssistantEngineReport(
                 engine, backend?.modelId.orEmpty(), reason,
                 AssistantEngineDiagnosis.explanation(reason),
@@ -63,6 +70,11 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
                     navigation = followUp.goalId?.let { listOf(AssistantNavigation("goal", it)) } ?: emptyList(),
                     explanation = followUp.sentence,
                     model = "assistant-followup",
+                )
+                computed != null -> AssistantInterpretation(
+                    proposal = AssistantProposal(text, emptyList(), emptyList()),
+                    explanation = computed.sentence,
+                    model = "assistant-calcul",
                 )
                 greeting != null -> AssistantInterpretation(
                     proposal = AssistantProposal(text, emptyList(), emptyList()),
@@ -111,6 +123,11 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
                         // Un peu plus de la moitie du budget de requete : assez pour un profil
                         // utile, pas au point d'evincer le message et les tours precedents.
                         athlete = athleteFor((conversationBudget * 55) / 100),
+                        // Le calcul est deja fait, exactement. Le modele explique ce chiffre ;
+                        // il n'a pas a le retrouver, et il n'a pas le droit d'en proposer un
+                        // autre. C'est la repartition que ce produit s'est donnee : le moteur
+                        // calcule, le modele parle.
+                        computed = computed?.sentence,
                     )
                     val spoken = model.interpret(instructions, request)
                     // Le modele parle ; il n'ecrit pas. Les intentions restent celles du moteur
@@ -175,14 +192,14 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
                 if (e !is kotlinx.coroutines.TimeoutCancellationException) throw e
                 report = fallbackReport(model.modelId, AssistantFallbackReason.TIMEOUT,
                     System.currentTimeMillis() - startedAt)
-                deterministicOrFastPath(text, deterministic, greeting, followUp, model.modelId)
+                deterministicOrFastPath(text, deterministic, greeting, followUp, computed, model.modelId)
             } catch (t: Throwable) {
                 // Ne jamais planter et ne jamais laisser l'utilisateur sans reponse — mais ne
                 // jamais masquer la cause non plus : chaque condition est classee, stockee sur
                 // le tour et visible dans le fil.
                 report = fallbackReport(model.modelId, AssistantEngineDiagnosis.classify(t),
                     System.currentTimeMillis() - startedAt)
-                deterministicOrFastPath(text, deterministic, greeting, followUp, model.modelId)
+                deterministicOrFastPath(text, deterministic, greeting, followUp, computed, model.modelId)
             }
         }
     }
@@ -243,12 +260,18 @@ private fun deterministicOrFastPath(
     deterministic: AssistantProposal,
     greeting: String?,
     followUp: FollowUpQueries.Answer?,
+    computed: PaceQuestions.Answer?,
     modelId: String,
 ): AssistantInterpretation = when {
     followUp != null -> AssistantInterpretation(
         proposal = AssistantProposal(text, emptyList(), emptyList()),
         navigation = followUp.goalId?.let { listOf(AssistantNavigation("goal", it)) } ?: emptyList(),
         explanation = followUp.sentence,
+        model = "$modelId-fallback",
+    )
+    computed != null -> AssistantInterpretation(
+        proposal = AssistantProposal(text, emptyList(), emptyList()),
+        explanation = computed.sentence,
         model = "$modelId-fallback",
     )
     greeting != null -> AssistantInterpretation(

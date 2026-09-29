@@ -90,6 +90,10 @@ enum class AssistantFallbackReason {
     MODEL_OUTPUT_REJECTED,
     GREETING_FAST_PATH,
     FOLLOW_UP_FAST_PATH,
+    /** Distance, durée, allure : deux grandeurs et une question. Le moteur a fait le calcul —
+     *  c'est sa charge, pas celle du modèle, et une conversion exacte vaut mieux qu'une phrase
+     *  bien formée qui se trompe de chiffre. Voir PaceQuestions. */
+    COMPUTED_ANSWER,
     /** La fenêtre de contexte du profil actif ne peut pas contenir les instructions d'outils
      *  plus le message : le modèle a répondu en conversation, l'extraction est restée
      *  déterministe. Nommée plutôt que subie — voir AssistantPromptBudget. */

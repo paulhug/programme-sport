@@ -90,6 +90,36 @@ object InferenceBudgets {
     fun byId(id: String?): InferenceBudget = all.firstOrNull { it.id == id } ?: default
 
     /**
+     * Le même profil, ramené à ce que **le fichier de modèle** accepte.
+     *
+     * Un `.litertlm` est construit avec un cache KV de taille fixe — `…_ekv1280`, `…_ekv4096`.
+     * Lui demander une fenêtre plus large n'abrège pas la réponse : le moteur refuse de
+     * s'ouvrir. L'écran affiche alors « moteur non démarré », qui est indiscernable d'une mort
+     * pour pression mémoire, et c'est une des confusions qui a coûté plusieurs cycles à ce
+     * projet.
+     *
+     * Ramener le profil plutôt que refuser le modèle est le bon arbitrage : un modèle plus
+     * petit n'est pas un modèle qu'on interdit, c'est un modèle à qui on demande moins. La
+     * sortie est réduite dans la même proportion, jamais en dessous de 96 jetons — en deçà,
+     * une réponse utile ne tient pas et il vaut mieux que le profil dise non.
+     *
+     * Ne fait rien quand le profil tient déjà : le cas normal ne doit rien coûter, et surtout
+     * rien changer.
+     */
+    fun clampTo(budget: InferenceBudget, ceiling: Int): InferenceBudget {
+        if (ceiling <= 0 || budget.maxNumTokens <= ceiling) return budget
+        val window = ceiling.coerceAtLeast(128)
+        val output = ((budget.maxOutputToken.toLong() * window) / budget.maxNumTokens)
+            .toInt().coerceIn(96, window - 32)
+        return budget.copy(
+            maxNumTokens = window,
+            maxOutputToken = output,
+            description = budget.description +
+                " Ramené à $window jetons : c'est la fenêtre que ce fichier de modèle accepte.",
+        )
+    }
+
+    /**
      * Budget to try next after a run that did not produce a usable answer, or `null` when
      * nothing lighter remains — in which case the model itself, not our budgets, is what is left
      * to change. Never escalates: a run that already failed is not evidence for asking for more.

@@ -408,14 +408,26 @@ fun assistantConversationRequest(
      * de ne pas avoir a se le faire redire.
      */
     athlete: String = "",
+    /**
+     * Un calcul deja fait par le moteur, exact, que le modele doit expliquer sans le refaire.
+     *
+     * « Combien de temps pour 15 km a 4:33/km ? » vaut 1 h 08 min 15 s. Un petit modele de
+     * langage qui pose cette multiplication se trompe d'une facon qu'aucun garde-fou de ce
+     * produit ne rattrape, parce qu'une phrase fausse est une phrase bien formee. Le chiffre
+     * arrive donc tout calcule, et la repartition annoncee — le moteur calcule, le modele
+     * explique — cesse d'etre une intention pour devenir ce qui part reellement sur le fil.
+     */
+    computed: String? = null,
 ): String {
     require(text.length in 1..4000)
     require(characterBudget >= AssistantPromptBudget.MINIMUM_USABLE_REQUEST_CHARACTERS)
     val turns = previous.takeLast(4).toMutableList()
     var profile = athlete
+    var fact = computed?.take(400).orEmpty()
     fun encode() = buildJsonObject {
         put("date", java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toString())
         if (profile.isNotBlank()) put("profil", profile)
+        if (fact.isNotBlank()) put("calcul_verifie", fact)
         put("user", text)
         put("recent_conversation", JsonArray(turns.map {
             buildJsonObject { put("user", it.userText.take(600)); put("answer", it.answer.take(600)) }
@@ -431,6 +443,13 @@ fun assistantConversationRequest(
     // raisonner le modele sur une semaine vide.
     if (encoded.length > characterBudget && profile.isNotBlank()) {
         profile = ""
+        encoded = encode()
+    }
+    // Le calcul part en tout dernier, apres le profil : c'est la reponse exacte a la question
+    // posee, donc ce qu'il y a de plus cher a perdre. S'il ne tient vraiment pas, l'appelant
+    // dispose toujours de la phrase calculee comme repli.
+    if (encoded.length > characterBudget && fact.isNotBlank()) {
+        fact = ""
         encoded = encode()
     }
     // Le message de l'utilisateur n'est jamais ampute : s'il ne tient pas seul, l'appelant

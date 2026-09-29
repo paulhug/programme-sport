@@ -71,3 +71,93 @@ class AssistantPromptBudgetTest {
         assertTrue("Le budget de requête empiète sur la réponse", total <= budget.maxNumTokens)
     }
 }
+
+/**
+ * Le même invariant, appliqué au **catalogue** et non plus seulement aux profils.
+ *
+ * La 0.38 a découvert que la fenêtre accordée était plus petite que les instructions envoyées,
+ * et en a tiré une règle : vérifier d'abord que ce qu'on envoie tient dans ce qu'on accorde.
+ * Cette règle ne portait que sur les trois profils mémoire. Ce cycle ajoute des modèles dont
+ * la fenêtre est bornée par le **fichier** — `…_ekv1280` ne discute pas — et la règle doit donc
+ * porter aussi sur eux : ajouter au catalogue un modèle qui ne peut par construction contenir
+ * aucune conversation doit faire échouer la suite, pas décevoir une recette.
+ */
+class LocalModelWindowTest {
+
+    private val conversationInstructions = ContentPack.assistantConversationInstructions()
+    private val toolInstructions = ContentPack.assistantInstructions()
+
+    private fun effective(card: LocalModelCard): InferenceBudget =
+        InferenceBudgets.clampTo(InferenceBudgets.byId(card.suggestedBudgetId), card.maxContextTokens)
+
+    @Test fun `tout modele installable peut contenir une vraie conversation`() {
+        LocalModels.installable().forEach { card ->
+            val budget = effective(card)
+            assertNull(
+                "« ${card.title} » ne peut contenir aucune conversation : " +
+                    "fenêtre ${budget.maxNumTokens}, instructions ${conversationInstructions.length} caractères.",
+                AssistantPromptBudget.refusal(budget, conversationInstructions.length),
+            )
+        }
+    }
+
+    /**
+     * L'extraction structurée, elle, n'est PAS exigée de tous : un modèle trop petit pour ses
+     * instructions bascule en conversation et le dit. Ce cas ne vérifie donc pas qu'ils y
+     * arrivent tous — il vérifie que **la carte annonce d'avance** ceux qui n'y arriveront pas,
+     * pour qu'aucune recette n'ait à le découvrir.
+     */
+    @Test fun `un modele trop court pour l'extraction l'annonce dans son blocage`() {
+        LocalModels.installable().forEach { card ->
+            val fits = AssistantPromptBudget.fits(effective(card), toolInstructions.length)
+            if (!fits) {
+                assertTrue(
+                    "« ${card.title} » ne peut pas faire d'extraction structurée et ne le dit " +
+                        "nulle part : blocage = « ${card.blocker} »",
+                    card.blocker.contains("extraction", ignoreCase = true),
+                )
+            }
+        }
+    }
+
+    @Test fun `ramener un profil ne fait rien quand il tient deja`() {
+        val balanced = InferenceBudgets.BALANCED
+        assertEquals(balanced, InferenceBudgets.clampTo(balanced, 4096))
+        assertEquals(balanced, InferenceBudgets.clampTo(balanced, balanced.maxNumTokens))
+    }
+
+    @Test fun `ramener un profil garde une sortie utilisable`() {
+        val reduced = InferenceBudgets.clampTo(InferenceBudgets.FULL, 1280)
+        assertEquals(1280, reduced.maxNumTokens)
+        assertTrue("la sortie doit rester utilisable : ${reduced.maxOutputToken}", reduced.maxOutputToken >= 96)
+        assertTrue(reduced.maxOutputToken < reduced.maxNumTokens)
+        assertTrue(
+            "le profil ramené doit dire qu'il l'a été",
+            reduced.description.contains("Ramené à 1280"),
+        )
+    }
+
+    /** Le recommandé se propose ; le défaut ne bouge pas. Une installation existante en dépend. */
+    @Test fun `le defaut reste le modele a empreinte epinglee`() {
+        assertEquals(ModelTrust.PINNED, LocalModels.default.trust)
+        assertEquals("gemma4-e4b", LocalModels.default.id)
+        assertTrue(LocalModels.recommended.installable)
+        assertTrue(
+            "le recommandé doit être nettement moins cher à essayer que le défaut",
+            LocalModels.recommended.approximateBytes * 3 < LocalModels.default.approximateBytes,
+        )
+    }
+
+    /** Un identifiant en double rendrait `byId` arbitraire et un choix stocké instable. */
+    @Test fun `les identifiants du catalogue sont uniques`() {
+        assertEquals(LocalModels.all.size, LocalModels.all.map { it.id }.toSet().size)
+    }
+
+    /** Une carte installable sans URL est un bouton qui ne peut rien faire. */
+    @Test fun `tout modele installable a une adresse de telechargement`() {
+        LocalModels.installable().forEach { card ->
+            assertTrue("« ${card.title} » n'a pas d'adresse", card.downloadUrl()?.startsWith("https://") == true)
+            assertTrue("« ${card.title} » n'a pas de nom de fichier", card.filename.contains('.'))
+        }
+    }
+}

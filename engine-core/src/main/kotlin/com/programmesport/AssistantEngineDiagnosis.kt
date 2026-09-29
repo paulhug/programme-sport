@@ -48,6 +48,7 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.MODEL_OUTPUT_REJECTED -> "Réponse du modèle refusée"
         AssistantFallbackReason.GREETING_FAST_PATH -> "Réponse directe"
         AssistantFallbackReason.FOLLOW_UP_FAST_PATH -> "Suivi compris directement"
+        AssistantFallbackReason.COMPUTED_ANSWER -> "Calcul du moteur"
         AssistantFallbackReason.CONTEXT_TOO_SMALL -> "Fenêtre de contexte trop courte"
         AssistantFallbackReason.UNKNOWN -> "Cause inconnue"
     }
@@ -77,6 +78,10 @@ object AssistantEngineDiagnosis {
             "Réponse directe, sans solliciter le modèle local."
         AssistantFallbackReason.FOLLOW_UP_FAST_PATH ->
             "Question résolue directement par le moteur déterministe, à partir de vos objectifs enregistrés."
+        AssistantFallbackReason.COMPUTED_ANSWER ->
+            "Conversion entre distance, durée et allure, calculée exactement par le moteur. Ce " +
+                "genre de calcul n'est jamais laissé au modèle : une phrase bien formée qui se " +
+                "trompe de chiffre est plus dangereuse qu'une absence de réponse."
         AssistantFallbackReason.CONTEXT_TOO_SMALL ->
             "Le profil de mémoire choisi réserve une fenêtre trop courte pour les instructions " +
                 "d'extraction : le modèle a rédigé la réponse, et la lecture des données à " +
