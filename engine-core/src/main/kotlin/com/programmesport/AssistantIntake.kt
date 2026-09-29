@@ -66,13 +66,43 @@ object AssistantIntake {
     private val goalStatus = Regex("(?:mets?|passe)\\s+(?:l['’]objectif\\s+)?(.+?)\\s+(en pause|en maintien|comme (?:terminé|termine)|terminé|termine)(?:[.;]|$)", RegexOption.IGNORE_CASE)
     private val goalPriority = Regex("priorité\\s+(faible|moyenne|haute)\\s+(?:pour|sur)\\s+(?:l['’]objectif\\s+)?([^.;]+)", RegexOption.IGNORE_CASE)
     private val painIntensity = Regex("(?:intensité\\s*)?(10|[0-9])\\s*/\\s*10", RegexOption.IGNORE_CASE)
-    /** Asking for a goal or a training plan, as opposed to logging a single future outing. */
+    /**
+     * Demander un objectif ou un plan, par opposition a consigner une sortie a venir.
+     *
+     * **La forme interrogative en faisait partie sans etre reconnue.** « Comment courir un
+     * 10 km en 40 min ? » — la question meme que la recette impose — ne produisait aucune
+     * intention : elle ne contient ni « objectif », ni « je veux », ni aucun des declencheurs
+     * ci-dessus. Le moteur rendait donc « aucune donnee structuree fiable reconnue » sur une
+     * phrase qui porte une distance, un chrono et une demande de methode, pendant que « mon
+     * objectif est 10 km en 40 min » creait l'objectif et sa feuille de route.
+     *
+     * La meme intention exprimee sous deux formes doit aboutir au meme endroit. Le declencheur
+     * couvre donc la question directe (« comment courir/faire/boucler/tenir… ») et la question
+     * de capacite (« comment je peux… », « que faut-il pour… ») ; la reconnaissance elle-meme
+     * reste celle de [RunningGoalPhrases.parse], qui exige une distance exploitable et ne rend
+     * rien sur « comment ca va ».
+     */
     private val wantsGoalOrPlan = Regex(
         "\\bobjectif\\b|\\bprogramme\\b|\\bplan\\b|\\bpreparer\\b|\\bpreparation\\b|\\bentrainement\\b|" +
-            "\\bje veux\\b|\\bje voudrais\\b|\\bj aimerais\\b|\\bje vise\\b|\\bje souhaite\\b|\\barriver a\\b|\\betre capable\\b",
+            "\\bje veux\\b|\\bje voudrais\\b|\\bj aimerais\\b|\\bje vise\\b|\\bje souhaite\\b|\\barriver a\\b|\\betre capable\\b|" +
+            HOW_TO_REACH,
         RegexOption.IGNORE_CASE)
+
+    /**
+     * « Comment courir un 10 km en 40 min ? », « comment je peux faire un marathon en 4h ? »,
+     * « que faut-il pour tenir 5:00/km sur semi ? » : la meme demande que « mon objectif
+     * est… », posee en question. Partagee avec [wantsPlan] parce que demander COMMENT, c'est
+     * demander la methode — donc la feuille de route, pas seulement l'enregistrement.
+     */
+    private const val HOW_TO_REACH =
+        "\\bcomment\\s+(?:je\\s+)?(?:peux|pourrais|puis-je|faire|courir|boucler|tenir|realiser|" +
+            "passer|descendre|ameliorer|progresser|atteindre|m\\W?entrainer)\\b|" +
+            "\\bque\\s+faut-?il\\s+(?:pour|faire)\\b|\\bqu\\W?est-ce\\s+qu\\W?il\\s+faut\\b"
+
     /** Explicitly asking to see the plan/roadmap, not only to record the goal. */
-    private val wantsPlan = Regex("\\bprogramme\\b|\\bplan\\b|\\bpreparer\\b|\\bpreparation\\b|\\bentrainement\\b|\\bfeuille de route\\b",
+    private val wantsPlan = Regex(
+        "\\bprogramme\\b|\\bplan\\b|\\bpreparer\\b|\\bpreparation\\b|\\bentrainement\\b|" +
+            "\\bfeuille de route\\b|" + HOW_TO_REACH,
         RegexOption.IGNORE_CASE)
 
     private fun withoutAccents(text: String) = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)

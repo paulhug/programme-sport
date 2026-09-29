@@ -405,14 +405,26 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         if (model.sha256 != null) return null
         if (model.repository.isBlank() || model.host.isBlank()) return null
         downloadStage.value = "resolving"
-        return runCatching {
+        var fatal: Throwable? = null
+        val found = runCatching {
             val listing = URL("https://${model.host}/api/models/${model.repository}/tree/${model.revision}")
             val c = listing.openConnection() as HttpURLConnection
             try {
                 c.instanceFollowRedirects = true
                 c.connectTimeout = 15_000
                 c.readTimeout = 20_000
-                if (c.responseCode != 200) return@runCatching null
+                val code = c.responseCode
+                if (code == 404) {
+                    // Le dépôt lui-même est introuvable. Le dire ici vaut mieux que de laisser
+                    // le téléchargement rendre un 404 sur un nom de fichier : la personne
+                    // chercherait le fichier alors que c'est l'entrée de catalogue qui est
+                    // fausse, et elle n'a aucun moyen de le savoir.
+                    throw java.io.FileNotFoundException(
+                        "Le dépôt « ${model.repository} » est introuvable. Cette entrée du " +
+                            "catalogue n'est pas installable : choisissez un autre modèle."
+                    )
+                }
+                if (code != 200) return@runCatching null
                 // Un listing est un petit document. Le borner empêche qu'une réponse
                 // inattendue fasse grandir la mémoire de l'interface sans limite.
                 val text = c.inputStream.bufferedReader().use { reader ->
@@ -424,7 +436,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                     RemoteModelListing.parse(text), model.filename, model.approximateBytes,
                 )
             } finally { c.disconnect() }
-        }.getOrNull()
+        }.onFailure { if (it is java.io.FileNotFoundException) fatal = it }.getOrNull()
+        fatal?.let { throw it }
+        return found
     }
 
     /**

@@ -237,7 +237,9 @@ object LocalModels {
         licence = "Gemma Terms of Use — redistribution des poids encadrée",
         androidIntegration = "LiteRT-LM 0.16.0, même moteur que E4B — aucune dépendance nouvelle",
         blocker = "Empreinte non épinglée : à confirmer à l'installation en la comparant à " +
-            "celle publiée par le dépôt.",
+            "celle publiée par le dépôt. Le fichier déclaré est la variante « gpu » du dépôt " +
+            "alors que le moteur de cette version s'exécute sur le processeur : s'il refuse de " +
+            "s'ouvrir, c'est la première piste, et Gemma 3 1B est le candidat à essayer.",
         rationale = "Le premier comparatif honnête : même moteur, même format, même famille. " +
             "Une seule variable change — la taille.",
         suggestedBudgetId = InferenceBudgets.BALANCED.id,
@@ -295,46 +297,6 @@ object LocalModels {
     )
 
     /**
-     * Qwen 3 1.7B. Le palier intermédiaire, et une autre famille.
-     *
-     * Tous les candidats précédents sortaient de la même lignée. Une comparaison entre deux
-     * tailles de Gemma mesure une taille ; une comparaison entre deux familles mesure aussi un
-     * entraînement — et le français, le suivi d'instructions et la production de JSON valide
-     * n'y sont pas les mêmes. C'est la variable que ce catalogue n'avait jamais.
-     *
-     * Fenêtre déclarée volontairement basse : le nom du fichier publié ne dit pas la taille de
-     * son cache KV, et demander plus que ce qu'un fichier accepte **empêche le moteur de
-     * démarrer**. Entre une capacité sous-estimée et un moteur qui refuse de s'ouvrir, ce
-     * projet a assez payé le second.
-     *
-     * Cette prudence a un prix, et il est écrit dans le blocage plutôt que découvert en
-     * recette : à 2 048 jetons, les instructions d'extraction structurée (5 174 caractères) ne
-     * tiennent pas, donc ce modèle converse sans proposer d'écriture. `LocalModelWindowTest`
-     * fait échouer la suite si une carte se trouve dans ce cas sans le dire. Relever la fenêtre
-     * est une modification d'une ligne, le jour où la recette aura mesuré la vraie.
-     */
-    val QWEN3_1_7B = LocalModelCard(
-        id = "qwen3-1-7b",
-        title = "Qwen 3 1.7B",
-        runtime = LocalRuntimeKind.LITERT_LM,
-        trust = ModelTrust.OBSERVED_AT_INSTALL,
-        approximateBytes = 1_000_000_000L,
-        repository = "litert-community/Qwen3-1.7B",
-        revision = "main",
-        filename = "Qwen3_1.7B.litertlm",
-        host = "huggingface.co",
-        licence = "Apache 2.0",
-        androidIntegration = "LiteRT-LM 0.16.0, même moteur — aucune dépendance nouvelle",
-        blocker = "Empreinte non épinglée, et fenêtre déclarée prudemment à 2 048 jetons : " +
-            "trop courte pour l'extraction structurée, ce modèle converse sans proposer " +
-            "d'écriture tant que la recette n'a pas établi la fenêtre réelle du fichier.",
-        rationale = "Une autre famille, pas seulement une autre taille : c'est ce qui permet " +
-            "de mesurer le français et le suivi d'instructions, et pas uniquement la mémoire.",
-        suggestedBudgetId = InferenceBudgets.BALANCED.id,
-        maxContextTokens = 2048,
-    )
-
-    /**
      * Qwen 3 0.6B. La borne basse, et elle est là pour être mesurée, pas pour être défendue.
      *
      * « Cherche le modèle le plus petit qui suffise » n'est pas une question qu'on tranche sur
@@ -367,6 +329,22 @@ object LocalModels {
         suggestedBudgetId = InferenceBudgets.PRUDENT.id,
         maxContextTokens = 1280,
     )
+
+    /**
+     * Le palier manquant, et pourquoi il manque.
+     *
+     * Le comparatif gagnerait un Qwen de taille intermédiaire — autour de 1,7 milliard de
+     * paramètres — : il mesurerait une **famille** à une taille utilisable, alors que le Qwen
+     * de ce catalogue est à la borne basse et que les deux autres entrées sont deux tailles de
+     * la même lignée. C'est la variable la plus intéressante qui reste à ouvrir.
+     *
+     * Il n'y est pas parce que la recherche menée pendant ce cycle n'a pas pu établir qu'un tel
+     * dépôt existe chez `litert-community` : `Qwen3-0.6B` et `Qwen3-8B` y sont confirmés, pas
+     * le 1.7B. Inscrire un dépôt non confirmé aurait mis dans l'application un bouton qui rend
+     * un 404 — exactement le défaut que ce cycle corrige — et une provenance affirmée sans
+     * preuve, ce que `DECISIONS.md` interdit. Un candidat qu'on ne peut pas confirmer ne va pas
+     * au catalogue : il va dans la documentation, avec la raison. Voir `docs/MODELES-LOCAUX.md`.
+     */
 
     /**
      * AICore / Gemini Nano par ML Kit GenAI. Étudié, pas installable, et la raison est écrite.
@@ -402,7 +380,7 @@ object LocalModels {
      * le plus — c'est exactement l'inverse de l'ordre des dix bêtas précédentes.
      */
     val all: List<LocalModelCard> =
-        listOf(QWEN3_0_6B, GEMMA_3_1B, QWEN3_1_7B, GEMMA_E2B, GEMMA_E4B, AICORE)
+        listOf(QWEN3_0_6B, GEMMA_3_1B, GEMMA_E2B, GEMMA_E4B, AICORE)
 
     /**
      * Celui utilisé quand aucun choix n'a été fait — et il ne change pas.

@@ -1,6 +1,6 @@
 # Modèles locaux — ce qui a été cherché, ce qui a été trouvé, ce qui reste à mesurer
 
-**Cycle 0.39.** Ce document existe parce que la décision « garder ou remplacer Gemma E4B » a
+**Cycles 0.39 et 0.40.** Ce document existe parce que la décision « garder ou remplacer Gemma E4B » a
 occupé plus d'une dizaine de bêtas sans jamais reposer sur une comparaison. Il sépare
 délibérément trois choses qu'on a trop souvent confondues dans ce projet :
 
@@ -79,7 +79,27 @@ performances annoncées ne servent qu'à présélectionner.
 | **Gemma 4 E4B** | LiteRT-LM (déjà embarqué) | 3,66 Go | empreinte vérifiée, par défaut | Historique du projet. Fonctionne sur Galaxy (recette 0.37 : 8,7 à 12,8 s, jusqu'à 11 jetons/s). Les autopsies mémoire des cycles antérieurs restent au dossier. |
 | **Gemma 4 E2B** | LiteRT-LM (déjà embarqué) | ~2,0 Go (variante GPU) ; ~2,9 à 3,1 Go selon la variante matérielle | empreinte constatée à l'installation | **Le comparatif le plus honnête possible** : même moteur, même format, même famille, aucune dépendance nouvelle. Une seule variable change — la taille. |
 | **AICore / Gemini Nano via ML Kit GenAI** | AICore (système) | 0 octet côté application | non installable dans cette version | Le plus proche de ce que le produit demande : le plus petit modèle suffisant est, à la limite, celui qu'on n'installe pas. Bloqué par la vérification stricte des dépendances (voir §2). Annoncé disponible sur les Galaxy S25/S26 via AICore. |
-| Ministral 3B, Qwen 3, Phi-4 mini, SmolLM | non embarqué | 1 à 3 Go selon la quantification | non retenus **ce cycle** | Aucun n'a de distribution `.litertlm` prête ; chacun demanderait un second runtime (llama.cpp/MLC), donc une dépendance native nouvelle — impossible ici pour la même raison qu'AICore, et un coût de maintenance à ne payer que si E2B et AICore échouent tous deux. |
+| **Gemma 3 1B IT** | LiteRT-LM (déjà embarqué) | 584 417 280 octets annoncés (`…_q4_ekv4096.litertlm`) | empreinte constatée à l'installation, **recommandé pour un premier essai** | Six fois plus léger qu'E4B. C'est le changement de fond du cycle 0.40 : un modèle jamais installé n'a jamais tort, il n'a jamais été essayé. Dépôt confirmé par la recherche : `litert-community/Gemma3-1B-IT`. |
+| **Qwen 3 0.6B** | LiteRT-LM (déjà embarqué) | ~328 Mo en int4 bloc 32 (`…_ekv1280.litertlm`) | empreinte constatée à l'installation | La borne basse du comparatif, et une autre famille. Sans un point où « suffisant » cesse d'être vrai, « le plus petit suffisant » ne veut rien dire. Sa fenêtre de 1 280 jetons ne peut pas contenir les instructions d'extraction : **il converse, il ne propose pas d'écriture**, et sa carte le dit. Dépôt confirmé : `litert-community/Qwen3-0.6B`. |
+| Ministral 3B, Phi-4 mini, SmolLM | non embarqué | 1 à 3 Go selon la quantification | non retenus | Aucun n'a de distribution `.litertlm` prête ; chacun demanderait un second runtime (llama.cpp/MLC), donc une dépendance native nouvelle — impossible ici pour la même raison qu'AICore, et un coût de maintenance à ne payer que si les entrées ci-dessus échouent toutes. |
+| Qwen 3 **1.7B** | LiteRT-LM | ~1 Go annoncé | **écarté faute de preuve d'existence** | Ce serait le candidat le plus intéressant qui manque : une autre famille **à une taille utilisable**. La recherche de ce cycle confirme `litert-community/Qwen3-0.6B` et `Qwen3-8B`, pas le 1.7B. Inscrire un dépôt non confirmé aurait mis dans l'application un bouton qui rend un 404 — le défaut même que ce cycle corrige — et une provenance affirmée sans preuve. À rouvrir dès qu'un dépôt est constaté. |
+
+### Ce que la recherche du cycle 0.40 a changé — et sa limite de méthode
+
+`huggingface.co` reste hors de portée : ni `curl`, ni l'outil de récupération de page de
+l'agent n'y accèdent, tous deux passant par le même proxy. **Seule la recherche web fonctionne**,
+et elle ne rend que des titres, des URL et des extraits.
+
+La conséquence est précise, et elle décide de ce que ce cycle a le droit d'affirmer. Une URL
+rendue par un moteur de recherche **atteste l'existence d'un dépôt** ; un nom de fichier ou une
+taille cités dans un résumé n'attestent rien d'autre qu'eux-mêmes. Les deux entrées ajoutées
+ici ont leur dépôt confirmé par une URL ; leurs noms de fichier viennent d'extraits et ne sont
+pas confirmés. C'est exactement pourquoi `RemoteModelListing` existe : **le nom déclaré est
+devenu une préférence, et l'appareil — le seul endroit d'où le dépôt soit joignable — choisit
+dans la liste réelle.** Un nom faux ne peut donc plus bloquer une installation.
+
+Et c'est aussi pourquoi Qwen 3 1.7B n'est pas au catalogue : son dépôt, lui, n'est pas confirmé,
+et aucune résolution à l'exécution ne rattrape un dépôt qui n'existe pas.
 
 ### Remarques recueillies pendant la recherche, à vérifier avant de s'y fier
 
@@ -177,7 +197,29 @@ mieux noté ailleurs.
 
 ---
 
-## 6. État à la clôture de ce cycle
+## 6. État à la clôture de ces cycles
+
+### Cycle 0.40 — le modèle n'était pas le problème, l'installation l'était
+
+Le constat physique de la 0.39 est `Repli déterministe · modèle non installé`. Aucune des
+hypothèses de modèle n'était en cause : **le téléchargement mourait avec l'écran**, tous les
+échecs rendaient la même phrase, et le nom de fichier était une certitude que ce dépôt ne
+pouvait pas avoir. Les trois sont corrigés (voir `HANDOFF.md`).
+
+Ce qui en découle pour le choix du modèle :
+
+- Le catalogue descend à **328 Mo**, et le candidat recommandé est à **584 Mo** — six fois
+  moins qu'E4B. Sur une connexion ordinaire, la différence est celle d'une minute contre vingt,
+  c'est-à-dire d'une installation qui aboutit contre une installation qu'on recommence.
+- `maxContextTokens` entre dans la carte : un `.litertlm` est construit avec un cache KV fixe,
+  et lui demander plus **empêche le moteur de démarrer**. Ce symptôme s'affichait « moteur non
+  démarré », indiscernable d'une mort mémoire — une des confusions les plus coûteuses de ce
+  projet. `InferenceBudgets.clampTo` ramène le profil au lieu de refuser le modèle.
+- `LocalModelWindowTest` fait échouer la suite si une carte ne peut contenir aucune
+  conversation. Il a déjà servi : il a attrapé un candidat de ce cycle, dont la limite est
+  écrite dans son blocage plutôt que découverte en recette.
+
+### Cycle 0.39
 
 - L'Assistant ne dépend plus d'aucun modèle : `LocalModels` est un catalogue, le choix est
   persistant et lisible par le processus d'inférence isolé, et les couches au-dessus ne savent

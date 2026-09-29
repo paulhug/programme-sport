@@ -204,6 +204,79 @@ class AssistantSessionTest {
         } finally { db.close() }
     }
 
+    /**
+     * Le calcul appartient au moteur, et il doit REELLEMENT partir avec la question.
+     *
+     * « Combien de temps pour 15 km a 4:33/km ? » vaut 1 h 08 min 15 s. Un petit modele qui
+     * pose cette multiplication se trompe d'une facon qu'aucun garde-fou ne rattrape, parce
+     * qu'une phrase fausse est une phrase bien formee. Le chiffre arrive donc tout calcule.
+     */
+    @Test fun `un calcul verifie accompagne la question envoyee au modele`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            var seenRequest = ""
+            val backend = object : LocalLanguageBackend {
+                override val modelId = "test-backend"
+                override suspend fun interpret(system: String, request: String): String {
+                    seenRequest = request
+                    return "Il vous faudrait 1 h 08 min 15 s."
+                }
+            }
+            val reply = interpretAssistant(
+                repo, Snapshot(emptyList(), true), ContentPack.load(), backend,
+                "Combien de temps pour 15 km à 4:33/km ?", "conversation",
+            )
+            assertEquals(AssistantEngine.LOCAL_MODEL, reply.turn.engineReport.engine)
+            assertTrue("le calcul doit accompagner la question : $seenRequest", seenRequest.contains("calcul_verifie"))
+            assertTrue("et porter le bon chiffre : $seenRequest", seenRequest.contains("1 h 08 min 15 s"))
+        } finally { db.close() }
+    }
+
+    /** Et sans modele, ce calcul EST la reponse — exacte, pas un aveu. */
+    @Test fun `sans modele, le calcul est la reponse`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            val reply = interpretAssistant(
+                repo, Snapshot(emptyList(), true), ContentPack.load(), null,
+                "Si je cours 5 km en 30 min, quelle est mon allure ?", "conversation",
+            )
+            assertEquals(AssistantFallbackReason.COMPUTED_ANSWER, reply.turn.engineReport.reason)
+            assertEquals(AssistantEngine.GREETING, reply.turn.engineReport.engine)
+            assertTrue("la reponse doit porter l'allure : ${reply.turn.answer}", reply.turn.answer.contains("6:00/km"))
+            // Une reponse directe n'est pas une proposition d'ecriture : pas de revue.
+            assertTrue(reply.interpretation.proposal.intents.isEmpty())
+        } finally { db.close() }
+    }
+
+    /**
+     * Le contexte conversationnel impose par la recette : le second tour doit designer
+     * l'objectif du premier sans qu'on le redise.
+     */
+    @Test fun `le second tour emporte le premier dans la requete`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            var seenRequest = ""
+            val backend = object : LocalLanguageBackend {
+                override val modelId = "test-backend"
+                override suspend fun interpret(system: String, request: String): String {
+                    seenRequest = request
+                    return "Compris."
+                }
+            }
+            interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), backend,
+                "Mon objectif est 23 km en 1h45.", "suite")
+            interpretAssistant(repo, Snapshot(repo.visible.first(), true), ContentPack.load(), backend,
+                "Et si je suis actuellement à 6:00/km, combien de temps me faudrait-il pour m'en rapprocher ?", "suite")
+            assertTrue(
+                "le tour precedent doit accompagner le second : $seenRequest",
+                seenRequest.contains("recent_conversation") && seenRequest.contains("23"),
+            )
+        } finally { db.close() }
+    }
+
     @Test fun `backend out of memory falls back to deterministic parsing without crashing`() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try {

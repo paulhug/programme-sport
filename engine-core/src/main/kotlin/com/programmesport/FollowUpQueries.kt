@@ -27,11 +27,25 @@ object FollowUpQueries {
         RegexOption.IGNORE_CASE,
     )
 
-    /** "cet objectif", "l'objectif", "y arriver", "l'atteindre", etc. — not a named goal, which
-     *  `AssistantIntake`'s existing `GoalUpdate` matching already handles by name. */
+    /**
+     * « cet objectif », « l'objectif », « y arriver », « m'en rapprocher »… — pas un objectif
+     * nomme, que le `GoalUpdate` d'`AssistantIntake` traite deja par son nom.
+     *
+     * **« M'en rapprocher » manquait**, et c'est la formulation exacte du second tour que la
+     * recette impose : « Et si je suis actuellement a 6:00/km, combien de temps me faudrait-il
+     * pour m'en rapprocher ? ». La question tombait donc dans l'ensemble vide — pas de suivi,
+     * pas de modele s'il n'est pas installe, et « aucune donnee structuree fiable reconnue »
+     * sur une phrase qui designe pourtant sans ambiguite l'objectif du tour precedent.
+     *
+     * La famille est le rapprochement sous toutes ses formes, pas la phrase signalee : se,
+     * s'en, m'en, l'en rapprocher, l'approcher, en approcher, le tenir, le viser.
+     */
     private val referencesGoal = Regex(
         "cet\\s+objectif|l['’]objectif|\\by\\s+arriver\\b|\\by\\s+parvenir\\b|le\\s+rejoindre|" +
-            "l['’]atteindre|atteindre\\s+(?:ça|ca|cela|ce\\s+but)",
+            "l['’]atteindre|atteindre\\s+(?:ça|ca|cela|ce\\s+but)|" +
+            "(?:m|l|s|t)['’]?en\\s+rapprocher|\\bs['’]en\\s+approcher|\\ben\\s+approcher\\b|" +
+            "\\bme\\s+rapprocher\\b|\\bs['’]y\\s+(?:tenir|preparer|pr[ée]parer)\\b|" +
+            "\\ble\\s+(?:tenir|viser|battre)\\b|\\bce\\s+(?:chrono|temps|but)\\b",
         RegexOption.IGNORE_CASE,
     )
 
