@@ -199,8 +199,6 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         if (running?.isActive == true || downloadBytes.value > 0L) downloadStage.value = "paused"
     }
 
-    val installing: Boolean get() = installJob?.isActive == true
-
     /**
      * Ce qu'on peut honnêtement dire d'un échec d'installation.
      *
