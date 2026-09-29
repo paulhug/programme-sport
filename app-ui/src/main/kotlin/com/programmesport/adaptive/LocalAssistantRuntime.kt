@@ -183,6 +183,11 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                 downloadStage.value = "paused"
                 throw cancelled
             } catch (failure: Throwable) {
+                // `Throwable` pour attraper aussi les `Error` d'un fournisseur absent, mais
+                // jamais une erreur de machine virtuelle : après une `OutOfMemoryError`,
+                // prétendre que l'installation continue fausserait le diagnostic mémoire dont
+                // l'IA locale a précisément besoin. Même règle que ScreenAction.
+                if (com.programmesport.ScreenFailures.fatal(failure)) throw failure
                 downloadStage.value = "error"
                 installError.value = installFailureMessage(failure)
             } finally {
@@ -194,9 +199,12 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
     /** Suspend l'installation. Le `.part` reste : reprendre ne recommence pas de zéro. */
     fun pauseInstall() {
         val running = installJob
+        // L'état se lit AVANT l'annulation : après `cancel`, `isActive` est faux et la
+        // condition ne dirait plus rien de ce qui se passait.
+        val wasRunning = running?.isActive == true
         installJob = null
         running?.cancel()
-        if (running?.isActive == true || downloadBytes.value > 0L) downloadStage.value = "paused"
+        if (wasRunning || downloadBytes.value > 0L) downloadStage.value = "paused"
     }
 
     /**
