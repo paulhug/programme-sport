@@ -5,6 +5,7 @@ package com.programmesport.adaptive
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
 import java.util.UUID
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.DropdownMenu
