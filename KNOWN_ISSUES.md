@@ -64,6 +64,12 @@ temps**, et les deux pour une raison de compte, aucune de code.
 | Artefact du run | téléversement refusé, **zéro artefact** sur le run | Supprimer d'anciens artefacts depuis l'onglet Actions, ou attendre le recalcul du quota (6 à 12 h) |
 | Prerelease GitHub | `HTTP 403: Resource not accessible by integration` sur `POST /releases` | Vérifier **Paramètres du dépôt → Actions → General → Workflow permissions**. Le workflow déclare pourtant `permissions: contents: write`, et la même étape a publié la 0.39.0 le 22 septembre |
 
+**Constaté, pas supposé.** Le gate [146](https://github.com/paulhug/programme-sport/actions/runs/36643041193)
+est **vert** sur la tête de branche — build, tests, Lint, les dix contrôles statiques, les 122
+tests d'outillage, l'audit du dépôt — et il a lui aussi produit **zéro artefact**, à 23:22 UTC
+le 29 septembre. Le quota est donc toujours plein à cette heure-là, et le blocage ne vient ni
+d'un run particulier ni du code.
+
 **Une fois l'un des deux levé, il n'y a rien à corriger dans le code** : relancer
 `build-preview.yml` avec `source_ref = dc30f0b679acf1b7a686b7afb6f9da246baa35f1` (le commit du
 gate 145, vert) et `publish_release = true` suffit à livrer la bêta.
