@@ -129,9 +129,21 @@ jobs:
             fi
             echo "===== FIN DU RECAPITULATIF ====="
           } 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      # Le run 144 a ete rendu ROUGE par cette etape alors que la validation elle-meme etait
+      # verte de bout en bout : « Artifact storage quota has been hit », un plafond de compte
+      # qui n'a rien a voir avec le code. Un faux negatif de cette sorte coute plus cher qu'il
+      # ne rapporte — il transforme chaque run en enquete, et il aurait bloque la construction
+      # de la beta, l'etape de televersement precedant la publication de la Release.
+      #
+      # Le verdict du gate porte donc sur la validation, pas sur le magasin d'artefacts.
+      # L'etape reste visible et reste rouge dans le detail du run : ce qui change est qu'elle
+      # ne decide plus du resultat. La retention est ramenee a quatorze jours, parce que ce
+      # sont ces 1138 fichiers de rapports par run qui remplissent le quota.
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
+          retention-days: 14
           name: validation-evidence
           path: |
             build/reports/validation/source-sha.txt

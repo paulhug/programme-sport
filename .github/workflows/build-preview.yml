@@ -157,8 +157,13 @@ jobs:
           echo '--- SHA256SUMS.txt ---'
           cat build/beta/SHA256SUMS.txt
 
+      # Ce televersement double la Release, il ne la remplace pas : les fichiers joints a une
+      # Release sont stockes ailleurs que les artefacts d'Actions et ne dependent pas de leur
+      # quota. Laisser un plafond de stockage empecher la publication de la beta reviendrait a
+      # perdre le livrable pour sauver sa copie.
       - name: Publier les artefacts vérifiés
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: programme-sport-beta
           path: |
@@ -167,7 +172,7 @@ jobs:
             build/beta/apk-security.json
             build/beta/source-sha.txt
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
 
       - name: Publier la prerelease GitHub (recette utilisateur)
         if: ${{ inputs.publish_release == true }}

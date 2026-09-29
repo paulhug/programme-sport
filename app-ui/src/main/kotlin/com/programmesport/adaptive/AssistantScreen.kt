@@ -896,8 +896,17 @@ fun ModelManagerCard(
         Overline("Modèle utilisé")
         com.programmesport.LocalModels.all.forEach { candidate ->
             val current = candidate.id == model.id
-            val here = remember(chosenId, downloadStage, installed) { runtime.installed(candidate) }
-            val started = remember(chosenId, downloadStage, downloaded) { runtime.partialBytes(candidate) }
+            // `candidate.id` fait partie des clés : un `remember` dans une boucle est
+            // mémorisé par position, ce qui ne tient que tant que la liste ne bouge pas. Le
+            // catalogue est constant aujourd'hui ; en dépendre serait un piège pour le jour
+            // où il ne le sera plus, et ce fichier existe justement parce que le catalogue
+            // est devenu une donnée.
+            val here = remember(candidate.id, chosenId, downloadStage, installed) {
+                runtime.installed(candidate)
+            }
+            val started = remember(candidate.id, chosenId, downloadStage, downloaded) {
+                runtime.partialBytes(candidate)
+            }
             val detail = buildString {
                 append(
                     when {

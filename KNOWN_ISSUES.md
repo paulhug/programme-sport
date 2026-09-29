@@ -52,6 +52,21 @@ Le badge disait vrai. Ce qu'il ne disait pas, c'est pourquoi l'application se tr
 - `PaceQuestions` : les conversions sont exactes et, quand un modèle répond, le chiffre lui est
   joint comme fait vérifié.
 
+## Une limite du compte GitHub, à connaître
+
+Le gate 144 a été rendu **rouge par son dernier pas** alors que la validation était verte de
+bout en bout : `BUILD SUCCESSFUL in 17m 36s`, tous les tests, Lint, les dix contrôles statiques
+et les tests d'outillage. Le message est `Artifact storage quota has been hit` — le quota de
+stockage des artefacts d'Actions du compte est plein.
+
+Ce n'est pas un défaut du code, et **seul le propriétaire du compte peut le lever** : supprimer
+d'anciens artefacts depuis l'onglet Actions, ou attendre le recalcul (6 à 12 h). Deux
+atténuations sont en place côté dépôt : la rétention passe de 30 à 14 jours — ce sont les 1 138
+fichiers de rapports par run qui remplissent le quota — et le téléversement ne décide plus du
+verdict du gate. Il reste visible et reste rouge dans le détail du run ; ce qui change est
+qu'un plafond de stockage ne peut plus faire passer une validation verte pour un échec, ni
+bloquer la construction de la bêta.
+
 ## Ce que le cycle 0.40 n'a pas pu vérifier — et c'est l'objet de la recette
 
 Tout ce qui demande l'appareil. Cet environnement n'exécute aucun modèle, ne rend ni ne
