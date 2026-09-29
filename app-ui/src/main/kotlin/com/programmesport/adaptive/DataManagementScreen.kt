@@ -99,8 +99,16 @@ internal fun DataManagementScreen(
         Panel("Tout réinitialiser") {
             Empty(
                 "Efface l'intégralité du journal local, ses révisions et les caches, et remet " +
-                    "les intégrations à zéro. L'application redevient celle du premier lancement, " +
-                    "sans passer par une désinstallation."
+                    "les intégrations à zéro, sans passer par une désinstallation."
+            )
+            // « L'application redevient celle du premier lancement » était faux d'un détail, et
+            // c'est exactement le genre de détail qu'une recette signale comme un bug : au
+            // premier lancement il n'y a aucun modèle, et la réinitialisation n'en supprime
+            // pas. Le taire aurait fait passer un choix délibéré pour un oubli.
+            Empty(
+                "Le modèle local installé, lui, reste : ce ne sont pas vos données, et le " +
+                    "retélécharger coûterait plusieurs centaines de mégaoctets. Pour le " +
+                    "supprimer, passez par Assistant → outils → Modèle local."
             )
             Secondary("Réinitialiser toutes les données locales", openReset)
         }

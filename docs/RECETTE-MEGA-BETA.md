@@ -157,6 +157,17 @@ Ouvert depuis le cycle 0.35.
 4. Centre de synchronisation → Toutes les sources : **Strava** apparaît sous « Écartées par
    décision », avec la raison.
 
+## Scénario F — Réinitialiser, et savoir ce qui reste
+
+1. Paramètres → Gestion des données → **Tout réinitialiser**, confirmer, s'authentifier.
+2. Le journal est vide, les objectifs et les séances ont disparu, les intégrations sont à zéro.
+3. **Le modèle local reste installé, et c'est voulu** : ce ne sont pas vos données, et le
+   retélécharger coûterait plusieurs centaines de mégaoctets. L'écran le dit désormais — si
+   votre APK affiche encore « l'application redevient celle du premier lancement » sans cette
+   précision, c'est que la correction est postérieure à ce build, pas que le modèle a survécu
+   par accident.
+4. Pour supprimer le modèle : Assistant → outils → Modèle local → « Supprimer ce modèle ».
+
 ---
 
 # Recette de la bêta 0.39.0/code49 — historique
