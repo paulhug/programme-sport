@@ -151,7 +151,8 @@ fun AssistantScreen(
             onToggleTools = { showTools = !showTools },
         )
         // Ce que voit quelqu'un dont l'Assistant ne parle pas, sans avoir à chercher.
-        if (!installed) LocalModelStatusBanner(vm) { showTools = true }
+        if (!installed || !state.settings.localAssistantEnabled)
+            LocalModelStatusBanner(vm, state.settings) { showTools = true }
         if (showTools) {
             Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ModelManagerCard(
@@ -1162,7 +1163,7 @@ fun ModelManagerCard(
  * ensuite. Elle propose le candidat le moins cher à essayer, pas le plus impressionnant.
  */
 @Composable
-private fun LocalModelStatusBanner(vm: AppModel, onOpenTools: () -> Unit) {
+private fun LocalModelStatusBanner(vm: AppModel, settings: Settings, onOpenTools: () -> Unit) {
     val runtime = vm.localAssistant
     val stage by runtime.downloadStage.collectAsState()
     val received by runtime.downloadBytes.collectAsState()
@@ -1171,6 +1172,11 @@ private fun LocalModelStatusBanner(vm: AppModel, onOpenTools: () -> Unit) {
     val target = remember(stage) { runtime.requiredBytes() }
     val percent = if (target > 0) ((received * 100) / target).toInt().coerceIn(0, 100) else 0
     val running = stage == "downloading" || stage == "verifying" || stage == "resolving"
+    // Un modèle installé mais une IA locale éteinte produit exactement le même silence qu'un
+    // modèle absent, pour une cause opposée — et c'est un état qu'on atteint facilement après
+    // dix bêtas décevantes, en éteignant l'interrupteur puis en l'oubliant. Le réglage vit
+    // dans Paramètres, à deux écrans d'ici ; la réponse se donne ici.
+    val disabled = !settings.localAssistantEnabled
 
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -1181,6 +1187,7 @@ private fun LocalModelStatusBanner(vm: AppModel, onOpenTools: () -> Unit) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 when {
+                    disabled -> "L'IA locale est désactivée."
                     running -> "Installation de ${card.title} : $percent %"
                     stage == "awaiting-confirmation" -> "${card.title} est reçu et attend votre confirmation d'empreinte."
                     received > 0 -> "Installation de ${card.title} suspendue à $percent %."
@@ -1191,6 +1198,9 @@ private fun LocalModelStatusBanner(vm: AppModel, onOpenTools: () -> Unit) {
             )
             Text(
                 failure ?: when {
+                    disabled -> "Le moteur déterministe répond seul : il calcule juste, mais il " +
+                        "ne converse pas. Aucune tentative n'est faite vers le modèle local tant " +
+                        "que ce réglage est éteint."
                     running -> "Vous pouvez quitter cet écran : le téléchargement continue."
                     stage == "awaiting-confirmation" -> "Ouvrez les outils pour comparer l'empreinte et l'activer."
                     received > 0 -> "Reprendre repart là où le téléchargement s'est arrêté."
@@ -1206,7 +1216,20 @@ private fun LocalModelStatusBanner(vm: AppModel, onOpenTools: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!running && stage != "awaiting-confirmation") {
+                if (disabled) {
+                    Button(
+                        onClick = {
+                            vm.save(
+                                "settings",
+                                "preferences",
+                                Codec.json.encodeToString(settings.copy(localAssistantEnabled = true)),
+                            )
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Réactiver l'IA locale")
+                    }
+                } else if (!running && stage != "awaiting-confirmation") {
                     val suggestion = com.programmesport.LocalModels.recommended
                     Button(
                         onClick = {
@@ -1225,7 +1248,13 @@ private fun LocalModelStatusBanner(vm: AppModel, onOpenTools: () -> Unit) {
                     }
                 }
                 OutlinedButton(onClick = onOpenTools, modifier = Modifier.weight(1f)) {
-                    Text(if (running) "Voir le détail" else "Choisir un autre modèle")
+                    Text(
+                        when {
+                            disabled -> "Voir le modèle"
+                            running -> "Voir le détail"
+                            else -> "Choisir un autre modèle"
+                        }
+                    )
                 }
             }
         }
