@@ -12,6 +12,7 @@
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
 | Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **I et J d'abord**, puis A à E |
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |
+| Bêta de ce cycle | **construite et vérifiée, non publiée** — les deux voies de livraison sont fermées par des réglages de compte. Voir `KNOWN_ISSUES.md`, première section |
 | Bêta précédente | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — publiée, **jamais recettée** |
 
 ### Le diagnostic, et pourquoi dix bêtas l'ont manqué
@@ -139,9 +140,18 @@ tour n'a été perdu sur une erreur de compilation d'`app-ui`, pour la première
 plusieurs cycles — les dix contrôles statiques et la relecture manuelle des imports de tout
 fichier neuf y sont pour quelque chose, et c'est la seule mesure qui dise s'ils servent.
 
-**Ce qui reste à la charge du propriétaire du compte** : le quota d'artefacts d'Actions est
-plein. Supprimer d'anciens artefacts depuis l'onglet Actions, ou attendre le recalcul (6 à
-12 h). La rétention est ramenée à quatorze jours pour que cela ne se reproduise pas.
+**Ce qui reste à la charge du propriétaire du compte**, et c'est ce qui empêche la livraison :
+le quota d'artefacts d'Actions est plein, **et** la création de Release rend `HTTP 403:
+Resource not accessible by integration`. Les deux voies de livraison de l'APK sont donc
+fermées en même temps, alors que l'APK lui-même est construit, signé et vérifié. Détail et
+remèdes : `KNOWN_ISSUES.md`, première section.
+
+**Le huitième enseignement, et il vient de là.** Le `continue-on-error` posé sur le
+téléversement pour éviter un faux négatif a produit pire : un pas rapporté « success » alors
+qu'il avait échoué, et il fallait compter les artefacts du run par l'API pour le voir. **Rendre
+un échec non bloquant n'autorise pas à le rendre invisible.** Les deux workflows portent
+désormais un pas de verdict explicite : le build signé échoue si l'APK n'est atteignable par
+aucune voie, et le gate écrit un avertissement quand les preuves n'ont pas pu être jointes.
 
 **Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
 les dix contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,

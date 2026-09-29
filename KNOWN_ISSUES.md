@@ -52,6 +52,28 @@ Le badge disait vrai. Ce qu'il ne disait pas, c'est pourquoi l'application se tr
 - `PaceQuestions` : les conversions sont exactes et, quand un modèle répond, le chiffre lui est
   joint comme fait vérifié.
 
+## BLOQUANT — la bêta 0.40.0 est construite et vérifiée, mais **non publiée**
+
+L'APK **existe** : le run [31](https://github.com/paulhug/programme-sport/actions/runs/36641885567)
+l'a compilé, signé, et ses contrôles d'identité, de signature et de contenu sont passés. Il
+n'est atteignable nulle part, parce que **les deux voies de livraison sont fermées en même
+temps**, et les deux pour une raison de compte, aucune de code.
+
+| Voie | Message | Ce qu'il faut faire |
+| --- | --- | --- |
+| Artefact du run | téléversement refusé, **zéro artefact** sur le run | Supprimer d'anciens artefacts depuis l'onglet Actions, ou attendre le recalcul du quota (6 à 12 h) |
+| Prerelease GitHub | `HTTP 403: Resource not accessible by integration` sur `POST /releases` | Vérifier **Paramètres du dépôt → Actions → General → Workflow permissions**. Le workflow déclare pourtant `permissions: contents: write`, et la même étape a publié la 0.39.0 le 22 septembre |
+
+**Une fois l'un des deux levé, il n'y a rien à corriger dans le code** : relancer
+`build-preview.yml` avec `source_ref = dc30f0b679acf1b7a686b7afb6f9da246baa35f1` (le commit du
+gate 145, vert) et `publish_release = true` suffit à livrer la bêta.
+
+Un pas de vérification a été ajouté au workflow : un build signé dont l'APK n'est atteignable
+par aucune voie **échoue désormais en le disant**. Il manquait, et son absence a coûté ce
+build — le `continue-on-error` posé sur le téléversement rapportait « success » dans la liste
+des pas, et il fallait compter les artefacts par l'API pour s'apercevoir qu'il n'y en avait
+aucun. Un échec masqué est pire que le faux négatif qu'on voulait éviter.
+
 ## Une limite du compte GitHub, à connaître
 
 Le gate 144 a été rendu **rouge par son dernier pas** alors que la validation était verte de

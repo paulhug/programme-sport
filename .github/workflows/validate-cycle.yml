@@ -140,6 +140,7 @@ jobs:
       # ne decide plus du resultat. La retention est ramenee a quatorze jours, parce que ce
       # sont ces 1138 fichiers de rapports par run qui remplissent le quota.
       - uses: actions/upload-artifact@v4
+        id: evidence
         if: always()
         continue-on-error: true
         with:
@@ -159,3 +160,20 @@ jobs:
             build/reports/tooling-advisories/*.json
             build/reports/tooling-coordinates.tsv
           if-no-files-found: warn
+
+      # Poursuivre sur un echec de televersement ne doit pas vouloir dire le taire. Le run 31
+      # de `build-preview` a montre le cout exact d'un echec masque : deux voies de livraison
+      # mortes en meme temps, un pas rapporte « success », et il fallait compter les artefacts
+      # par l'API pour s'en apercevoir. Ici les preuves sont un confort, pas le livrable — le
+      # gate reste donc vert — mais leur absence se lit dans le journal.
+      - name: Les preuves ont-elles été jointes ?
+        if: always()
+        shell: bash
+        run: |
+          if [ '${{ steps.evidence.outcome }}' = 'success' ]; then
+            echo 'Preuves de validation jointes au run.'
+          else
+            echo '::warning::Preuves NON jointes (televersement refuse, quota de stockage des'\
+              'artefacts probablement plein). La validation elle-meme n_est pas affectee : son'\
+              'verdict est dans ce journal. Supprimer d_anciens artefacts depuis l_onglet Actions.'
+          fi

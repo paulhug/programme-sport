@@ -163,6 +163,7 @@ jobs:
       # quota. Laisser un plafond de stockage empecher la publication de la beta reviendrait a
       # perdre le livrable pour sauver sa copie.
       - name: Publier les artefacts vérifiés
+        id: artefact
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
@@ -176,7 +177,12 @@ jobs:
           retention-days: 14
 
       - name: Publier la prerelease GitHub (recette utilisateur)
+        id: prerelease
         if: ${{ inputs.publish_release == true }}
+        # Poursuivre pour que la cle ephemere soit effacee et que le pas de verdict
+        # ci-dessous puisse dire, d'une seule phrase, par quelles voies l'APK est atteignable.
+        # Ce pas ne decide donc plus du resultat ; celui d'apres le fait.
+        continue-on-error: true
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -233,3 +239,44 @@ jobs:
         if: always()
         shell: bash
         run: rm -f "$RUNNER_TEMP/preview.keystore"
+
+      # Le pas qui manquait, et son absence a coute un build entier.
+      #
+      # Le run 31 a compile, signe et verifie l'APK, puis a echoue a publier la Release
+      # (HTTP 403) pendant que le televersement de l'artefact echouait de son cote sur le quota
+      # de stockage du compte. Les deux voies de livraison etaient donc mortes en meme temps,
+      # et le `continue-on-error` pose sur l'une d'elles rapportait « success » dans la liste
+      # des pas : il fallait compter les artefacts du run par l'API pour s'apercevoir qu'il n'y
+      # en avait aucun. Un echec masque est pire que le faux negatif qu'on voulait eviter.
+      #
+      # La regle est donc explicite : un build signe dont l'APK n'est atteignable NULLE PART
+      # n'a rien livre, et doit le dire. L'important n'est pas quelle voie a servi, c'est
+      # qu'au moins une ait servi.
+      - name: L'APK est-il réellement atteignable ?
+        if: always()
+        shell: bash
+        run: |
+          artefact='${{ steps.artefact.outcome }}'
+          release='${{ steps.prerelease.outcome }}'
+          echo "Artefact de run : $artefact"
+          echo "Prerelease      : $release (demandee : ${{ inputs.publish_release }})"
+          if [ "$artefact" = 'success' ] || [ "$release" = 'success' ]; then
+            echo 'Au moins une voie de livraison a abouti.'
+            exit 0
+          fi
+          cat >&2 <<'RAISON'
+          L'APK a ete construit, signe et verifie, mais il n'est atteignable par aucune voie.
+
+            · Artefact de run : televersement refuse. Cause habituelle, le quota de stockage
+              des artefacts du compte est plein. Supprimer d'anciens artefacts depuis l'onglet
+              Actions, ou attendre le recalcul (6 a 12 h).
+            · Prerelease : creation refusee. Un « HTTP 403: Resource not accessible by
+              integration » sur POST /releases signifie que le jeton du workflow n'a pas le
+              droit d'ecriture sur le contenu, alors que ce workflow declare
+              `permissions: contents: write`. A verifier en premier :
+              Parametres du depot > Actions > General > Workflow permissions.
+
+          Rien n'est a corriger dans le code : relancer ce workflow une fois l'un des deux
+          leve suffit a livrer la beta.
+          RAISON
+          exit 1
