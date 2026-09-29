@@ -193,8 +193,15 @@ photographie l'application, et n'atteint ni `huggingface.co`, ni `dl.google.com`
   déjà importés ailleurs dans le projet. Un fichier entièrement neuf qui emploie un type
   qu'aucun autre n'importe lui est invisible. Relire à la main les imports d'un fichier
   `app-ui` neuf.
-- **Aucun contrôle statique ne remplace le compilateur.** Les neuf contrôles ferment des
+- **Aucun contrôle statique ne remplace le compilateur.** Les dix contrôles ferment des
   familles précises de défauts, pas la résolution de symboles.
+- **Un contrôle statique qui identifie par nom simple doit refuser de deviner.** Deux
+  énumérations homonymes faisaient signaler trois branches manquantes sur un `when` complet.
+  `check_sealed_when` abandonne désormais les noms ambigus **et les annonce** : une couverture
+  perdue doit se voir.
+- **`check_field_keyboards` ne voit pas une grandeur sans unité dans son libellé.** « Priorité »,
+  « Palier », « Séries à effectuer » lui échappent. Élargir le motif ramènerait des faux
+  positifs sur des champs de recherche et des noms — un contrôle qui crie à tort n'est plus lu.
 - **Un point d'injection de test se vérifie, il ne se suppose pas.** Deux tentatives de
   remplacer la source de santé de l'application ont échoué avant la bonne : une sous-classe
   nommée dans `@Config(application = …)`, jamais installée ; puis une variable posée par une

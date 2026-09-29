@@ -114,9 +114,37 @@ que le code ne dit pas qu'il manque.** C'est la leçon de méthode la plus réut
    construisait un `Goal` à la main : il ressemblait à un objectif de course sans en être un,
    et `FollowUpQueries` ne le retrouvait pas. Les fixtures passent par `RunningGoals.timedGoal`,
    comme la production.
+7. **Un gate rouge n'est pas forcément un code faux — lire l'échec avant de corriger quoi que
+   ce soit.** Le run 144 s'est terminé rouge. La validation, elle, était verte de bout en bout :
+   `BUILD SUCCESSFUL in 17m 36s`, tous les tests d'`app-ui`, Lint, les dix contrôles, les 112
+   tests d'outillage. Le message était `Artifact storage quota has been hit` — un plafond de
+   compte, sur le **dernier** pas du job. Modifier du code sur cette foi aurait été corriger
+   un défaut qui n'existait pas, sur la base d'une croix rouge.
+
+   C'est le même piège que le rectificatif du run 138, sous une autre forme : une impression
+   tirée d'un indicateur, à la place d'une lecture. **Le verdict d'un run se lit dans son
+   journal, pas dans sa couleur.**
+
+   Correction structurelle prise dans la foulée : le téléversement d'artefacts ne décide plus
+   du verdict des deux workflows. Il reste visible et reste rouge dans le détail du run ; ce
+   qui change est qu'un plafond de stockage ne peut plus faire passer une validation verte pour
+   un échec — ni bloquer la bêta, le téléversement précédant la publication de la Release alors
+   que les fichiers joints à une Release sont stockés ailleurs.
+
+### Ce que ce cycle a coûté
+
+Deux gates. Le premier (run 144) a validé le code sans réserve et n'a échoué que sur le quota
+d'artefacts du compte ; le second porte les corrections trouvées pendant qu'il tournait. Aucun
+tour n'a été perdu sur une erreur de compilation d'`app-ui`, pour la première fois depuis
+plusieurs cycles — les dix contrôles statiques et la relecture manuelle des imports de tout
+fichier neuf y sont pour quelque chose, et c'est la seule mesure qui dise s'ils servent.
+
+**Ce qui reste à la charge du propriétaire du compte** : le quota d'artefacts d'Actions est
+plein. Supprimer d'anciens artefacts depuis l'onglet Actions, ou attendre le recalcul (6 à
+12 h). La rétention est ramenée à quatorze jours pour que cela ne se reproduise pas.
 
 **Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
-les neuf contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,
+les dix contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,
 puis relire à la main les imports de tout fichier `app-ui` **neuf** — le contrôle ne surveille
 que les noms déjà importés ailleurs, donc un type qu'aucun autre fichier n'importe lui reste
 invisible.
