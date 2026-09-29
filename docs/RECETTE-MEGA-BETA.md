@@ -25,13 +25,14 @@ puis le reste.
 **Le scénario décisif du cycle.** Il n'y en a jamais eu de dédié, et c'est exactement pourquoi
 dix bêtas se sont succédé sans que personne sache si l'installation aboutissait.
 
-Le catalogue descend à 312 Mo et le candidat proposé pèse 557 Mo : six fois moins que les
-3,4 Go qu'il fallait jusqu'ici. Sur une connexion ordinaire, la différence est celle d'une
-minute contre vingt.
+Le catalogue descend à 312,8 Mo et le candidat proposé pèse 557,3 Mo : six fois moins que les
+3,41 Go qu'il fallait jusqu'ici. Ce sont les chiffres que l'écran affiche, au dixième près —
+si vous en lisez d'autres, notez-les. Sur une connexion ordinaire, la différence est celle
+d'une minute contre vingt.
 
 | # | Geste | Attendu |
 | --- | --- | --- |
-| 1 | Ouvrir l'Assistant **sans rien installer** | Un encadré en haut de l'écran : « Aucun modèle local n'est installé », avec un bouton **Installer Gemma 3 1B · 557 Mo**. Il n'est replié derrière rien |
+| 1 | Ouvrir l'Assistant **sans rien installer** | Un encadré en haut de l'écran : « Aucun modèle local n'est installé », avec un bouton **Installer Gemma 3 1B · 557,3 Mo**. Il n'est replié derrière rien |
 | 2 | Appuyer sur ce bouton | La progression démarre et s'affiche dans l'encadré, en pourcentage |
 | 3 | **Quitter l'écran Assistant, aller ailleurs dans l'application, revenir** | La progression **a continué** et l'encadré la montre toujours. C'est le défaut corrigé : avant, tout s'arrêtait ici, sans un mot |
 | 4 | Ouvrir **Outils** pendant le téléchargement | Le détail : étape, octets reçus, bouton **Suspendre** |
@@ -46,7 +47,7 @@ dedans. Si le dépôt a changé de nomenclature, l'installation doit **quand mê
 elle échoue en disant « Le dépôt … est introuvable », c'est l'entrée du catalogue qui est
 fausse, pas votre appareil — et c'est une information utile, pas un échec de recette.
 
-> **Variante à essayer si Gemma 3 1B ne s'ouvre pas** : Qwen 3 0.6B, 312 Mo, dans Outils →
+> **Variante à essayer si Gemma 3 1B ne s'ouvre pas** : Qwen 3 0.6B, 312,8 Mo, dans Outils →
 > Modèle utilisé. Sa limite est écrite sur sa carte : sa fenêtre de 1 280 jetons ne peut pas
 > contenir les instructions d'extraction, donc **il converse mais ne propose jamais
 > d'enregistrement**. Ce n'est pas une panne, c'est la borne basse du comparatif.
