@@ -141,3 +141,61 @@ class AssistantEngineDiagnosisTest {
         assertEquals("", turn.receipt)
     }
 }
+
+/**
+ * « Un repli déterministe ne doit plus être présenté comme un Assistant conversationnel. »
+ *
+ * La phrase rendue jusqu'ici renvoyait la personne à sa formulation — « Reformulez » — alors
+ * que la cause était connue et ailleurs : aucun modèle installé, ou IA locale désactivée.
+ * Reformuler ne change rien, et le laisser croire fait perdre du temps sur la seule chose qui
+ * ne peut pas être corrigée depuis la barre de saisie.
+ */
+class AssistantWithoutModelTest {
+
+    private fun nothingUnderstood() = AssistantInterpretation(
+        AssistantProposal("une phrase que le moteur ne sait pas lire", emptyList(),
+            listOf(AssistantIntake.NOTHING_RECOGNISED)),
+    )
+
+    private fun understood() = AssistantInterpretation(
+        AssistantProposal(
+            "j'ai mal à l'épaule",
+            listOf(AssistantIntent.PainReport("epaule", "gauche", null, System.currentTimeMillis())),
+            emptyList(),
+        ),
+    )
+
+    @Test fun `sans modele installe, la cause est nommee et l'action aussi`() {
+        val sentence = AssistantReplyComposer.withoutModel(
+            nothingUnderstood(), AssistantFallbackReason.MODEL_NOT_INSTALLED)
+        assertTrue("la cause doit être nommée : $sentence", sentence.contains("n'est pas installé"))
+        assertTrue("et l'action aussi : $sentence", sentence.contains("Outils"))
+        assertTrue(
+            "ne pas renvoyer à la formulation quand ce n'est pas elle : $sentence",
+            !sentence.contains("Reformulez"),
+        )
+    }
+
+    @Test fun `IA locale desactivee est une autre cause, et elle se lit`() {
+        val sentence = AssistantReplyComposer.withoutModel(
+            nothingUnderstood(), AssistantFallbackReason.LOCAL_MODEL_DISABLED)
+        assertTrue(sentence.contains("désactivée"))
+        assertTrue(sentence.contains("Paramètres"))
+    }
+
+    /** Le moteur qui a compris quelque chose n'a pas échoué : s'excuser serait faux. */
+    @Test fun `quand le moteur a compris, il repond ce qu'il a compris`() {
+        val sentence = AssistantReplyComposer.withoutModel(
+            understood(), AssistantFallbackReason.MODEL_NOT_INSTALLED)
+        assertEquals(AssistantReplyComposer.describe(understood()), sentence)
+        assertTrue("aucune excuse sur un tour réussi : $sentence", !sentence.contains("rien pu tirer"))
+    }
+
+    /** Un délai dépassé ou un moteur interrompu ne sont pas cette famille-là. */
+    @Test fun `les autres causes gardent la phrase d'origine`() {
+        assertEquals(
+            AssistantReplyComposer.describe(nothingUnderstood()),
+            AssistantReplyComposer.withoutModel(nothingUnderstood(), AssistantFallbackReason.TIMEOUT),
+        )
+    }
+}

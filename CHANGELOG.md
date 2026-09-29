@@ -59,6 +59,30 @@ se trompe d'une façon qu'aucun garde-fou ne rattrape.
 - « m'en rapprocher » ne désignait pas l'objectif du tour précédent, alors que c'est la
   formulation exacte du second tour imposé.
 
+### Audit IME : un clavier AZERTY pour taper « 12 »
+
+Demandé par la recette (« IME/clavier »). `Field` accepte un `keyboardType` qui vaut `Text` par
+défaut, et la moitié des champs chiffrés de l'application ne le passaient pas : nombre de
+séries, répétitions, repos en secondes, distance en mètres, charge en kg, durée en minutes,
+valeur d'une mesure, allure, dénivelé. Le motif existait pourtant déjà — `EquipmentLoadField` et
+`DecimalField` passaient `Decimal` depuis longtemps. Ce n'était pas une décision, c'était une
+inconstance : la famille exacte qu'un contrôle statique ferme bien.
+
+`tools/check_field_keyboards.py` exige une **décision**, pas une valeur : un libellé qui porte
+une unité ou un comptage doit nommer un `keyboardType`, `Text` compris. C'est ce qui le rend
+juste — les coordonnées du planificateur portent bien une grandeur, mais un signe moins est
+indispensable et aucun clavier numérique de Compose ne l'offre de façon fiable ; elles déclarent
+`Text`, avec la raison en commentaire. Le contrôle a trouvé six champs de plus que la relecture,
+dans l'éditeur de séance en direct, dès son premier passage.
+
+### Le repli déterministe cesse de renvoyer la personne à sa formulation
+
+« Je n'ai pas réussi à en tirer quelque chose d'assez sûr… Reformulez. » La cause est pourtant
+connue et ailleurs : aucun modèle installé, ou IA locale désactivée. Reformuler ne change rien,
+et le laisser croire fait perdre du temps sur la seule chose qui ne peut pas être corrigée depuis
+la barre de saisie. La cause est jointe à la phrase, avec ce qu'il faut faire — et quand le
+moteur a réellement compris quelque chose, il répond ce qu'il a compris sans s'excuser.
+
 ### Outillage
 
 `check_sealed_when` identifiait les familles par nom simple et unissait les homonymes : ajouter

@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
@@ -301,6 +302,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
                             manualChange()
                             sets = it
                         },
+                        keyboardType = KeyboardType.Number,
                     )
                     Field(
                         "Répétitions" + if (e.unilateral) " par côté" else "",
@@ -309,6 +311,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
                             manualChange()
                             reps = it
                         },
+                        keyboardType = KeyboardType.Number,
                     )
                     Field(
                         "Ou durée en secondes" + if (e.unilateral) " par côté" else "",
@@ -317,6 +320,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
                             manualChange()
                             seconds = it
                         },
+                        keyboardType = KeyboardType.Number,
                     )
                     Field(
                         "Ou distance en mètres",
@@ -325,6 +329,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
                             manualChange()
                             distance = it
                         },
+                        keyboardType = KeyboardType.Number,
                     )
                     Field(
                         "Repos en secondes",
@@ -333,6 +338,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
                             manualChange()
                             rest = it
                         },
+                        keyboardType = KeyboardType.Number,
                     )
                     if (reps.isNotBlank() || tempo.isNotBlank())
                         TempoFields(e.id, tempo) {
@@ -351,6 +357,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
                                 manualChange()
                                 pace = it
                             },
+                            keyboardType = KeyboardType.Decimal,
                         )
                         Field(
                             "Limite lente en minutes/km · facultative",
@@ -360,6 +367,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
                                 paceHigh = it
                             },
                             "Vide = même allure ; par exemple 6,5",
+                            KeyboardType.Decimal,
                         )
                     }
                     val loaded =

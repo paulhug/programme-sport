@@ -197,11 +197,16 @@ fun ActivityForm(
         Choose("Discipline", sport, sports) { sport = it }
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
         Empty("Fuseau : ${ZoneId.systemDefault().id}")
-        Field("Durée en minutes · facultatif", minutes, { minutes = it })
-        Field("Distance en kilomètres · facultatif", km, { km = it })
-        Field("${EffortScale.RPE_LABEL} pour la séance · facultatif (0–10)", rpe, { rpe = it })
+        Field("Durée en minutes · facultatif", minutes, { minutes = it },
+            keyboardType = KeyboardType.Number)
+        Field("Distance en kilomètres · facultatif", km, { km = it },
+            keyboardType = KeyboardType.Decimal)
+        Field("${EffortScale.RPE_LABEL} pour la séance · facultatif (0–10)", rpe, { rpe = it },
+            keyboardType = KeyboardType.Decimal)
         EffortHelp("seance")
-        if (sport == "ruck") Field("Charge portée en kg · facultatif", carried, { carried = it })
+        if (sport == "ruck")
+            Field("Charge portée en kg · facultatif", carried, { carried = it },
+                keyboardType = KeyboardType.Decimal)
         Choose(
             "Contexte",
             context,
@@ -356,7 +361,8 @@ fun ObservationForm(
                 "La corriger conserve son identifiant : le journal garde la version précédente."
         )
         Choose("Mesure", metric, metrics.mapValues { it.value.first }) { metric = it }
-        Field("Valeur en ${metrics.getValue(metric).second}", value, { value = it })
+        Field("Valeur en ${metrics.getValue(metric).second}", value, { value = it },
+            keyboardType = KeyboardType.Decimal)
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
         Field("Appareil ou contexte · facultatif", context, { context = it })
         if (metric in biaMetrics)

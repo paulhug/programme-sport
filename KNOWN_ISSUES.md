@@ -32,6 +32,11 @@ Le badge disait vrai. Ce qu'il ne disait pas, c'est pourquoi l'application se tr
   feuille de route.
 - **« m'en rapprocher » ne désignait pas l'objectif du tour précédent**, alors que c'est la
   formulation exacte du second tour que la recette impose.
+- **La moitié des champs chiffrés ouvrait un clavier AZERTY complet** — nombre de séries,
+  repos en secondes, distance en mètres, charge en kg, allure. Le motif correct existait
+  ailleurs dans le même code depuis longtemps.
+- **Le repli déterministe renvoyait à la formulation** (« Reformulez ») alors que la cause était
+  connue : aucun modèle installé.
 - **Aucune conversion distance/durée/allure n'était calculée** : « combien de temps pour 15 km à
   4:33/km ? » partait au modèle, qui se trompe d'une façon qu'aucun garde-fou ne rattrape.
 - **Demander une fenêtre plus large que celle du fichier de modèle empêche le moteur de

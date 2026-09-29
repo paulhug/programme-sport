@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -1692,6 +1693,7 @@ fun ActualForm(
             reps,
             { reps = it },
             "Cible : ${step.reps}",
+            KeyboardType.Number,
         )
     if (step.seconds != null)
         Field(
@@ -1699,10 +1701,14 @@ fun ActualForm(
             seconds,
             { seconds = it },
             "Cible : ${step.seconds}",
+            KeyboardType.Number,
         )
-    if (step.distanceM != null) Field("Distance effectuée en mètres", distance, { distance = it })
+    if (step.distanceM != null)
+        Field("Distance effectuée en mètres", distance, { distance = it },
+            keyboardType = KeyboardType.Number)
     if (step.load.kind !in setOf(LoadKind.BODYWEIGHT, LoadKind.BAND))
-        Field("Charge réellement utilisée · ${step.load.label()}", kg, { kg = it })
+        Field("Charge réellement utilisée · ${step.load.label()}", kg, { kg = it },
+            keyboardType = KeyboardType.Decimal)
     else Text(step.load.label())
     if (existing == null)
         TextButton({
@@ -1723,6 +1729,7 @@ fun ActualForm(
             realRest,
             { realRest = it },
             "Inconnu si non mesuré",
+            KeyboardType.Number,
         )
         Choose(
             "Technique",

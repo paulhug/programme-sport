@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.time.Clock
@@ -525,14 +526,16 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         }
         if (selectedVisible) {
         val e = vm.pack.exercises.first { it.id == selected }
-        Field("Nombre de séries", sets, { sets = it })
-        Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it })
+        Field("Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
+        Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
+            keyboardType = KeyboardType.Number)
         Field(
             "Ou durée en secondes" + (if (e.unilateral) " par côté" else ""),
             seconds,
             { seconds = it },
+            keyboardType = KeyboardType.Number,
         )
-        Field("Repos entre séries en secondes", rest, { rest = it })
+        Field("Repos entre séries en secondes", rest, { rest = it }, keyboardType = KeyboardType.Number)
         TempoFields(e.id, tempo) { tempo = it }
         RirTargetField(rir) { rir = it }
         val loaded =

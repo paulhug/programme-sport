@@ -28,6 +28,32 @@ object AssistantReplyComposer {
             Regex("^\\d+ modification").containsMatchIn(text)
 
     /**
+     * Ce que répond le moteur seul — **en disant pourquoi il est seul**.
+     *
+     * « Un repli déterministe ne doit plus être présenté comme un Assistant conversationnel » :
+     * la phrase rendue jusqu'ici était « Je n'ai pas réussi à en tirer quelque chose d'assez
+     * sûr… Reformulez ». Elle renvoie la personne à sa formulation, alors que la cause est
+     * ailleurs et qu'elle est connue : aucun modèle n'est installé, ou l'IA locale est
+     * désactivée. Reformuler ne changera rien, et le lui laisser croire est le genre de
+     * politesse qui fait perdre dix minutes.
+     *
+     * La cause est donc jointe à la phrase, avec ce qu'il faut faire. Quand le moteur a
+     * réellement compris quelque chose — une douleur, une séance, un objectif — il répond ce
+     * qu'il a compris et rien d'autre : il n'a alors pas échoué, et s'excuser serait faux.
+     */
+    fun withoutModel(interpretation: AssistantInterpretation, reason: AssistantFallbackReason): String {
+        val understood = describe(interpretation)
+        if (interpretation.proposal.intents.isNotEmpty()) return understood
+        val cause = when (reason) {
+            AssistantFallbackReason.MODEL_NOT_INSTALLED,
+            AssistantFallbackReason.LOCAL_MODEL_DISABLED -> AssistantEngineDiagnosis.explanation(reason)
+            else -> return understood
+        }
+        return "Je n'ai rien pu tirer de sûr de cette phrase, et ce n'est probablement pas la " +
+            "faute de votre formulation : $cause"
+    }
+
+    /**
      * Describes in plain French what was understood, when no usable model prose is available.
      * This is what the deterministic path now answers instead of a bare counter.
      */

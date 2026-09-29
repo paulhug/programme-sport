@@ -126,7 +126,10 @@ fun SetEffortFields(
     repsExpected: Boolean,
 ) {
     if (repsExpected) {
-        Field("${EffortScale.RIR_LABEL} · facultatif (0–10)", rir, onRir, "Inconnu si vide")
+        Field(
+            "${EffortScale.RIR_LABEL} · facultatif (0–10)", rir, onRir, "Inconnu si vide",
+            KeyboardType.Decimal,
+        )
         Empty(
             "Après cette série, combien de répétitions propres auriez-vous encore pu faire ? " +
                 "Saisir 3 signifie environ 3 de plus ; 0 signifie aucune. Laissez vide si vous " +
@@ -138,7 +141,10 @@ fun SetEffortFields(
         Empty(EffortScale.derivedLabel(declaredRir))
         Secondary("Saisir un effort ressenti différent") { onRpe(EffortScale.rpeFromRir(declaredRir).toInt().toString()) }
     } else {
-        Field("${EffortScale.RPE_LABEL} · facultatif (0–10)", rpe, onRpe, "Inconnu si vide")
+        Field(
+            "${EffortScale.RPE_LABEL} · facultatif (0–10)", rpe, onRpe, "Inconnu si vide",
+            KeyboardType.Decimal,
+        )
     }
     EffortHelp(if (repsExpected) "serie" else "duree")
 }

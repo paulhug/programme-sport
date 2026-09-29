@@ -258,6 +258,11 @@ fun RoutePlannerScreen(
                             startLabel = "Départ saisi"
                             invalidate()
                         },
+                        // Une coordonnée porte un signe, et aucun clavier numérique de Compose
+                        // ne l'offre de façon fiable : un clavier « nombre » rendrait une
+                        // longitude négative impossible à saisir. Décision déclarée plutôt
+                        // qu'omise — c'est ce que `check_field_keyboards` vérifie.
+                        keyboardType = KeyboardType.Text,
                     )
                     Field(
                         "Longitude du départ",
@@ -267,6 +272,7 @@ fun RoutePlannerScreen(
                             startLabel = "Départ saisi"
                             invalidate()
                         },
+                        keyboardType = KeyboardType.Text,
                     )
                 }
                 if (origin != null) {
@@ -395,6 +401,7 @@ fun RoutePlannerScreen(
                             invalidate()
                         },
                         "Facultatif",
+                        KeyboardType.Number,
                     )
                 if (mode == "ROAD" && travel != "BIKE")
                     Empty(

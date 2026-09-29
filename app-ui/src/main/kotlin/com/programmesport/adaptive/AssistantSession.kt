@@ -81,7 +81,15 @@ internal suspend fun interpretAssistant(repo: Repository, state: Snapshot, pack:
                     explanation = greeting,
                     model = "assistant-greeter",
                 )
-                else -> AssistantInterpretation(deterministic)
+                // Le moteur repond seul, et il dit pourquoi il est seul : renvoyer la
+                // personne a sa formulation quand la cause est « aucun modele installe » lui
+                // fait perdre son temps sur la seule chose qu'elle ne peut pas corriger.
+                else -> AssistantInterpretation(
+                    deterministic,
+                    explanation = AssistantReplyComposer.withoutModel(
+                        AssistantInterpretation(deterministic), reason,
+                    ),
+                )
             }
         }
         else -> {
