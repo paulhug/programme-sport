@@ -54,16 +54,22 @@ Le badge disait vrai. Ce qu'il ne disait pas, c'est pourquoi l'application se tr
 
 ## BLOQUANT — la bêta 0.40.0 est construite et vérifiée, et non publiée
 
-L'APK **existe et il est bon**. Le run [32](https://github.com/paulhug/programme-sport/actions/runs/36687363659)
-l'a compilé depuis `dc30f0b`, signé, et ses contrôles d'identité, de signature et de contenu
-sont passés. Son empreinte est imprimée dans le journal du run :
+Le run [32](https://github.com/paulhug/programme-sport/actions/runs/36687363659) a compilé
+l'APK depuis `dc30f0b`, l'a signé, et ses contrôles d'identité, de signature et de contenu sont
+passés. Son empreinte figure dans le journal du run :
 
 ```
 Programme-Sport-0.40.0-a-installer.apk
 d9f2f35162dfb93af85980a9dd67be17488b7b06fbef3dbe81b87cda5af935d4
 ```
 
-Il n'est atteignable nulle part : les deux voies de livraison sont refusées, pour deux causes
+**Cette empreinte n'est pas celle de la bêta à venir**, et il ne faut pas s'y fier pour vérifier
+un téléchargement. Elle atteste seulement qu'un binaire correct a été produit : ce binaire est
+parti avec le runner, et une reconstruction depuis le même commit donnera un APK équivalent mais
+pas forcément bit à bit identique — l'horodatage de signature suffit à changer l'empreinte. La
+bonne empreinte sera celle du `SHA256SUMS.txt` joint à la Release effectivement publiée.
+
+L'APK n'est atteignable nulle part : les deux voies de livraison sont refusées, pour deux causes
 distinctes et indépendantes. **Lever une seule des deux suffit à livrer la bêta.**
 
 ### Voie 1 — la Release : le jeton du workflow n'a pas `contents: write`
