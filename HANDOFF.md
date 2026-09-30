@@ -12,7 +12,7 @@
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
 | Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **I et J d'abord**, puis A à E |
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |
-| Bêta de ce cycle | **construite et vérifiée, publication en attente** — le 403 était notre défaut (`--target` sur un commit qui n'est plus la tête), corrigé ; voir `KNOWN_ISSUES.md`, première section |
+| Bêta de ce cycle | **construite et vérifiée, non publiée** — le jeton du workflow n'a pas `contents: write` à l'exécution ; réglage de dépôt, voir `KNOWN_ISSUES.md`, première section |
 | Bêta précédente | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — publiée, **jamais recettée** |
 
 ### Le diagnostic, et pourquoi dix bêtas l'ont manqué
@@ -152,28 +152,30 @@ fallait compter les artefacts du run par l'API pour le voir. **Rendre un échec 
 n'autorise pas à le rendre invisible.** Les deux workflows portent désormais un pas de verdict
 explicite.
 
-**Le neuvième, et c'est un rectificatif de diagnostic.** Le `HTTP 403: Resource not accessible
-by integration` sur la création de la Release a d'abord été attribué à un réglage du dépôt, et
-inscrit comme tel dans `KNOWN_ISSUES.md` : « vérifier Workflow permissions ». **C'était faux.**
-`gh release create --target <empreinte>` est refusé quand l'empreinte visée n'est plus la tête
-de la branche, malgré `contents: write` et même avec `write-all`
-([cli/cli#9514](https://github.com/cli/cli/issues/9514)).
+**Le neuvième, et c'est le plus cher payé du cycle : une théorie plausible tenue pour un
+diagnostic.** Le `HTTP 403: Resource not accessible by integration` à la publication de la
+Release a reçu deux explications successives, et la seconde était fausse.
 
-Deux runs le prouvent : la 0.39.0 a visé un commit qui **était** la tête (le suivant est arrivé
-cinq minutes après) et elle est passée ; la 0.40.0 a visé un commit avec trois commits
-au-dessus, et elle a été refusée. La 0.39.0 est donc passée par hasard de calendrier.
+1. D'abord : « le jeton n'a pas le droit d'écriture, voir Workflow permissions ». Juste, mais
+   posé sans preuve.
+2. Puis un rectificatif confiant : `gh release create --target` est refusé quand l'empreinte
+   visée n'est plus la tête de branche ([cli/cli#9514](https://github.com/cli/cli/issues/9514)).
+   Le raisonnement s'appuyait sur une coïncidence réelle — la 0.39.0 avait visé la tête et
+   était passée, la 0.40.0 non et avait échoué — et sur une source qui décrivait exactement le
+   symptôme. Tout concordait. **Et c'était faux.**
+3. Le run 32 a tranché parce que le correctif séparait l'opération en deux appels : le refus
+   tombe dès `POST /git/refs`, un appel entier **avant** `--target`. Le jeton n'a réellement
+   pas `contents: write`. La première lecture était la bonne, abandonnée pour une théorie qui
+   expliquait les mêmes faits sans avoir été testée.
 
-Ce qui rend l'erreur de diagnostic instructive : **le symptôme désignait l'extérieur, et le
-défaut était chez nous.** L'indice était disponible — deux runs, même workflow, même compte,
-résultats opposés — et une différence de compte n'explique pas deux résultats opposés à une
-semaine d'intervalle. Quand un blocage semble externe, la première question reste **« qu'est-ce
-qui a changé de notre côté entre la fois où ça marchait et maintenant ? »** Ici : la discipline,
-bonne, de construire depuis le commit validé par le gate pendant que la branche avance.
+**La règle.** Deux explications peuvent rendre compte des mêmes observations ; une source qui
+décrit le même symptôme n'établit pas qu'il s'agit de la même cause. Ce qui a tranché n'est pas
+un raisonnement mieux mené, c'est un changement de code qui **force l'échec à désigner sa
+cause** — ici, séparer un appel en deux. Devant un symptôme ambigu, l'instrument vaut mieux que
+l'hypothèse, et il coûte moins cher qu'un aller-retour de diagnostic.
 
-Correction : le tag est créé explicitement à l'empreinte exacte, puis la Release est créée sur
-ce tag sans `--target`. La provenance reste au commit près, et un pas relit `targetCommitish`
-après publication — une Release qui pointerait ailleurs serait une provenance fausse, pire
-qu'une absence de Release.
+Corollaire : une coïncidence de calendrier est un indice, jamais une preuve. « La fois où ça
+marchait, X était vrai » ne dit rien tant qu'on n'a pas essayé sans X.
 
 **Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
 les dix contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,

@@ -4,12 +4,16 @@ Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md]
 
 ## 2026-09-30 — Une Release se crée sur un tag posé d'avance, jamais avec `--target`
 
-**Contexte.** `gh release create --target <empreinte>` rend `HTTP 403: Resource not accessible
-by integration` dès que l'empreinte visée n'est plus la tête de la branche, malgré
-`permissions: contents: write` et même avec `write-all` : c'est une limite du jeton d'Actions
-sur ce chemin (cli/cli#9514). La bêta 0.39.0 est passée parce que son commit était encore la
-tête ; la 0.40.0 a été refusée parce que trois commits avaient été poussés au-dessus pendant
-que le build tournait.
+**Contexte.** `gh release create --target <empreinte>` poserait la Release sur la tête de la
+branche si `--target` était simplement retiré, donc potentiellement sur autre chose que ce qui
+vient d'être construit et signé.
+
+> **Note ajoutée après coup.** Cette décision a d'abord été écrite comme le contournement d'une
+> limite du jeton d'Actions sur `--target` (cli/cli#9514). C'était une erreur de diagnostic :
+> le run 32 a montré que le refus tombe dès `POST /git/refs`, donc que le jeton n'a pas
+> `contents: write` du tout. La décision reste bonne pour la raison de provenance ci-dessous,
+> et elle a eu un mérite imprévu — séparer l'opération en deux appels a fait désigner la vraie
+> cause par l'échec lui-même.
 
 **Ce qui n'est pas la solution.** Retirer `--target` tout court : la Release pointerait sur la
 tête de la branche par défaut, donc sur autre chose que ce qui a été construit et signé. Une

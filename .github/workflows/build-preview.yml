@@ -232,30 +232,30 @@ jobs:
           gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" >/dev/null 2>&1 || true
 
           # --------------------------------------------------------------------------------
-          # Le tag d'abord, la Release ensuite — et c'est la correction du run 31.
+          # Le tag d'abord, la Release ensuite, pour deux raisons.
           #
-          # `gh release create --target <empreinte>` rend « HTTP 403: Resource not accessible
-          # by integration » quand l'empreinte visee n'est plus la tete de la branche, et cela
-          # malgre `permissions: contents: write` : c'est une limite du jeton d'Actions sur ce
-          # chemin precis (cli/cli#9514), pas un reglage de depot.
+          # 1. La provenance. `gh release create` sans `--target` poserait la Release sur la
+          #    tete de la branche par defaut, donc potentiellement sur autre chose que ce qui
+          #    vient d'etre construit et signe. Le tag pose a l'empreinte exacte supprime la
+          #    question, et le pas de verification plus bas relit `targetCommitish`.
           #
-          # La 0.39.0 est passee par hasard de calendrier : son commit etait encore la tete
-          # quand le build a tourne. La 0.40.0 a echoue parce qu'elle a ete construite depuis
-          # le commit valide par le gate pendant que la branche avancait — ce qui est
-          # precisement la discipline que ce projet s'impose, et qu'il ne faut donc pas
-          # abandonner pour contourner la limite.
-          #
-          # Creer le tag explicitement a l'empreinte exacte, puis creer la Release SUR ce tag
-          # sans `--target`, garde la provenance au commit pres et n'emprunte plus le chemin
-          # refuse. Chaque sous-etape parle pour elle-meme : un 403 sur la creation du tag et
-          # un 403 sur la Release ne demandent pas la meme chose.
+          # 2. Le diagnostic. Le run 31 rendait un « HTTP 403: Resource not accessible by
+          #    integration » sur la creation de la Release, sans dire lequel des droits
+          #    manquait. En separant les deux appels, le run 32 a montre que le refus tombe des
+          #    `POST /git/refs` — l'ecriture de contenu la plus elementaire qui soit. Ce n'est
+          #    donc ni `--target`, ni la Release : le jeton du workflow n'a pas
+          #    `contents: write` a l'execution, alors que ce fichier le declare.
+          #    C'est un reglage de depot, et lui seul : Parametres > Actions > General >
+          #    Workflow permissions.
           # --------------------------------------------------------------------------------
           echo "Creation du tag $tag sur $source_sha"
           if ! gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
                  -f ref="refs/tags/$tag" -f sha="$source_sha" >/dev/null; then
-            echo "Creation du tag refusee. Le jeton du workflow n'a pas pu ecrire une" >&2
-            echo "reference ; verifier Parametres du depot > Actions > General >" >&2
-            echo "Workflow permissions (lecture et ecriture)." >&2
+            echo "Creation du tag refusee sur POST /git/refs." >&2
+            echo "C'est l'ecriture de contenu la plus elementaire : le jeton du workflow n'a" >&2
+            echo "donc pas 'contents: write' a l'execution, bien que ce fichier le declare." >&2
+            echo "Reglage a corriger : Parametres du depot > Actions > General >" >&2
+            echo "Workflow permissions > Read and write permissions." >&2
             exit 1
           fi
 
@@ -309,13 +309,13 @@ jobs:
             · Artefact de run : televersement refuse. Cause habituelle, le quota de stockage
               des artefacts du compte est plein. Supprimer d'anciens artefacts depuis l'onglet
               Actions, ou attendre le recalcul (6 a 12 h).
-            · Prerelease : creation refusee. Un « HTTP 403: Resource not accessible by
-              integration » sur POST /releases signifie que le jeton du workflow n'a pas le
-              droit d'ecriture sur le contenu, alors que ce workflow declare
-              `permissions: contents: write`. A verifier en premier :
-              Parametres du depot > Actions > General > Workflow permissions.
+            · Prerelease : refusee des la creation du tag (POST /git/refs, HTTP 403), qui
+              est l'ecriture de contenu la plus elementaire. Le jeton du workflow n'a donc pas
+              'contents: write' a l'execution, bien que ce fichier le declare. Corriger dans
+              Parametres du depot > Actions > General > Workflow permissions >
+              Read and write permissions.
 
-          Rien n'est a corriger dans le code : relancer ce workflow une fois l'un des deux
-          leve suffit a livrer la beta.
+          Les deux voies sont independantes : lever UNE SEULE des deux suffit a livrer la
+          beta. Rien n'est a corriger dans le code.
           RAISON
           exit 1
