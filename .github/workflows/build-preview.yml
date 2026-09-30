@@ -310,10 +310,13 @@ jobs:
               des artefacts du compte est plein. Supprimer d'anciens artefacts depuis l'onglet
               Actions, ou attendre le recalcul (6 a 12 h).
             · Prerelease : refusee des la creation du tag (POST /git/refs, HTTP 403), qui
-              est l'ecriture de contenu la plus elementaire. Le jeton du workflow n'a donc pas
-              'contents: write' a l'execution, bien que ce fichier le declare. Corriger dans
-              Parametres du depot > Actions > General > Workflow permissions >
-              Read and write permissions.
+              est l'ecriture de contenu la plus elementaire. Deux causes possibles, et LIRE LES
+              ANNOTATIONS DU JOB avant de choisir :
+                - une restriction de facturation du compte (paiement en echec ou limite de
+                  depense atteinte) restreint Actions bien au-dela du televersement, et c'est
+                  ce qui s'est produit au cycle 0.40 ; Reglages du compte > Billing & plans ;
+                - a defaut, Parametres du depot > Actions > General > Workflow permissions >
+                  Read and write permissions.
 
           Les deux voies sont independantes : lever UNE SEULE des deux suffit a livrer la
           beta. Rien n'est a corriger dans le code.

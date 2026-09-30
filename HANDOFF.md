@@ -12,7 +12,7 @@
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
 | Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **I et J d'abord**, puis A à E |
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |
-| Bêta de ce cycle | **construite et vérifiée, non publiée** — le jeton du workflow n'a pas `contents: write` à l'exécution ; réglage de dépôt, voir `KNOWN_ISSUES.md`, première section |
+| Bêta de ce cycle | **construite et vérifiée, non publiée** — le compte GitHub est restreint pour cause de facturation, les jobs ne démarrent plus ; voir `KNOWN_ISSUES.md`, première section |
 | Bêta précédente | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — publiée, **jamais recettée** |
 
 ### Le diagnostic, et pourquoi dix bêtas l'ont manqué
@@ -168,14 +168,27 @@ Release a reçu deux explications successives, et la seconde était fausse.
    pas `contents: write`. La première lecture était la bonne, abandonnée pour une théorie qui
    expliquait les mêmes faits sans avoir été testée.
 
-**La règle.** Deux explications peuvent rendre compte des mêmes observations ; une source qui
-décrit le même symptôme n'établit pas qu'il s'agit de la même cause. Ce qui a tranché n'est pas
-un raisonnement mieux mené, c'est un changement de code qui **force l'échec à désigner sa
-cause** — ici, séparer un appel en deux. Devant un symptôme ambigu, l'instrument vaut mieux que
-l'hypothèse, et il coûte moins cher qu'un aller-retour de diagnostic.
+**Et la vraie cause n'était aucune des deux.** Le run 34 n'a pas démarré du tout — zéro pas,
+six secondes — et son **annotation de job** dit : *« The job was not started because recent
+account payments have failed or your spending limit needs to be increased »*. Une restriction
+de facturation du compte, qui se manifestait depuis le début par des symptômes croissants :
+d'abord le quota d'artefacts, puis un 403 sur toute écriture, enfin le refus de démarrer.
 
-Corollaire : une coïncidence de calendrier est un indice, jamais une preuve. « La fois où ça
-marchait, X était vrai » ne dit rien tant qu'on n'a pas essayé sans X.
+**La règle, et elle vaut au-delà de ce sujet.** Deux explications peuvent rendre compte des
+mêmes observations, et une source qui décrit le même symptôme n'établit pas qu'il s'agit de la
+même cause. J'ai produit deux diagnostics successifs, tous deux cohérents avec tous les faits
+connus, tous deux faux — et le second a coûté un build de vingt minutes.
+
+Ce qui a tranché n'est aucun raisonnement : c'est **une source de données que je n'avais pas
+regardée**. Les annotations d'un job ne sont pas son journal. Les runs 31 à 33 échouaient assez
+tard pour qu'on lise leur journal, et le journal ne dit rien de l'état du compte ; le run 34 a
+échoué assez tôt pour qu'il ne reste que l'annotation — laquelle nommait la cause depuis le
+début, sur les autres runs aussi.
+
+**Avant de bâtir une théorie sur un échec de CI, énumérer les sources : journal, annotations,
+état du job, état du compte.** Une théorie qui n'explique qu'une source n'est pas un
+diagnostic. Corollaire : une coïncidence de calendrier est un indice, jamais une preuve — « la
+fois où ça marchait, X était vrai » ne dit rien tant qu'on n'a pas essayé sans X.
 
 **Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
 les dix contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,

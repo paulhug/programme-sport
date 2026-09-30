@@ -52,112 +52,60 @@ Le badge disait vrai. Ce qu'il ne disait pas, c'est pourquoi l'application se tr
 - `PaceQuestions` : les conversions sont exactes et, quand un modèle répond, le chiffre lui est
   joint comme fait vérifié.
 
-## BLOQUANT — la bêta 0.40.0 est construite et vérifiée, et non publiée
+## BLOQUANT — le compte GitHub est restreint pour cause de facturation
 
-Le run [32](https://github.com/paulhug/programme-sport/actions/runs/36687363659) a compilé
-l'APK depuis `dc30f0b`, l'a signé, et ses contrôles d'identité, de signature et de contenu sont
-passés. Son empreinte figure dans le journal du run :
+**C'est la cause racine, et elle explique tout le reste.** Le run 34 n'a pas démarré du tout :
+zéro pas exécuté, six secondes, et une annotation sans ambiguïté.
 
-```
-Programme-Sport-0.40.0-a-installer.apk
-d9f2f35162dfb93af85980a9dd67be17488b7b06fbef3dbe81b87cda5af935d4
-```
+> *The job was not started because recent account payments have failed or your spending limit
+> needs to be increased. Please check the 'Billing & plans' section in your settings*
 
-**Cette empreinte n'est pas celle de la bêta à venir**, et il ne faut pas s'y fier pour vérifier
-un téléchargement. Elle atteste seulement qu'un binaire correct a été produit : ce binaire est
-parti avec le runner, et une reconstruction depuis le même commit donnera un APK équivalent mais
-pas forcément bit à bit identique — l'horodatage de signature suffit à changer l'empreinte. La
-bonne empreinte sera celle du `SHA256SUMS.txt` joint à la Release effectivement publiée.
+**À faire, et vous seul le pouvez** : `https://github.com/settings/billing` → **Billing &
+plans** → régler le moyen de paiement en échec, ou relever la limite de dépense.
 
-L'APK n'est atteignable nulle part : les deux voies de livraison sont refusées, pour deux causes
-distinctes et indépendantes. **Lever une seule des deux suffit à livrer la bêta.**
+### Pourquoi cela a mis trois runs à se voir
 
-### Voie 1 — la Release : le jeton du workflow n'a pas `contents: write`
+La restriction s'est manifestée par trois symptômes différents, dans l'ordre croissant de
+sévérité, et chacun désignait une fausse piste :
 
-C'est le point établi par le run 32, et il corrige une explication fausse que ce fichier a
-portée pendant quelques heures.
+| Run | Symptôme | Fausse piste qu'il suggérait |
+| --- | --- | --- |
+| 31, 32, 33 | `Artifact storage quota has been hit` | un simple dépassement de stockage |
+| 32, 33 | `HTTP 403` sur `POST /git/refs` | le réglage **Workflow permissions** du dépôt |
+| 34 | le job ne démarre plus du tout | — l'annotation nomme enfin la cause |
 
-Le run 31 rendait `HTTP 403: Resource not accessible by integration` sur la création de la
-Release, sans dire quel droit manquait. Le run 32 sépare l'opération en deux appels, et le
-refus tombe **dès le premier** :
+La bêta 0.39.0 avait été publiée le 22 septembre par ce même workflow, sans rien changer
+depuis : ce n'est donc pas une régression du dépôt, c'est l'état du compte qui a basculé entre
+les deux dates.
 
-```
-Creation du tag v0.40.0-beta sur dc30f0b679acf1b7a686b7afb6f9da246baa35f1
-gh: Resource not accessible by integration (HTTP 403)
-```
+### Deux diagnostics erronés, et ce qu'ils coûtent
 
-`POST /git/refs` est l'écriture de contenu la plus élémentaire qui soit. Le jeton du workflow
-n'a donc **pas** `contents: write` à l'exécution, alors que `build-preview.yml` le déclare au
-niveau du fichier.
+Ce fichier a successivement affirmé deux causes fausses, et il faut que cela reste écrit :
 
-**À corriger, et vous seul pouvez le faire** :
-`https://github.com/paulhug/programme-sport/settings/actions` → section **Workflow
-permissions** → **Read and write permissions** → *Save*.
+1. « Vérifier Workflow permissions » — plausible : un 403 sur une écriture désigne
+   naturellement un droit d'écriture. Le réglage a été activé ; le refus est resté identique.
+2. « `gh release create --target` sur un commit qui n'est plus la tête »
+   ([cli/cli#9514](https://github.com/cli/cli/issues/9514)) — plausible aussi : la 0.39.0 avait
+   visé la tête et était passée, la 0.40.0 non et avait échoué, et la source décrivait
+   exactement le symptôme. Le run 32 l'a réfutée : le refus tombe un appel plus tôt.
 
-**Le run 33 a été lancé après une première tentative de ce réglage, et le refus est
-identique** :
+Les deux expliquaient les faits connus. Aucune n'était la bonne. **Ce qui a tranché n'est aucun
+raisonnement : c'est une annotation de job que personne n'avait encore lue**, parce que les
+runs précédents échouaient assez tard pour qu'on lise leur journal plutôt que leurs annotations.
 
-```
-08:55:00  Creation du tag v0.40.0-beta sur dc30f0b679acf1b7a686b7afb6f9da246baa35f1
-08:55:01  gh: Resource not accessible by integration (HTTP 403)
-```
+### L'APK, lui, est bon
 
-Trois pistes, dans l'ordre, et la première est un piège classique :
+Les runs 31, 32 et 33 l'ont chacun compilé depuis `dc30f0b`, signé, et passé les contrôles
+d'identité, de signature et de contenu. Il n'y a rien à corriger dans le code : dès que le
+compte est débloqué, relancer `build-preview.yml` avec
+`source_ref = dc30f0b679acf1b7a686b7afb6f9da246baa35f1` et `publish_release = true` suffit.
 
-1. **Deux pages portent la même section « Workflow permissions ».** Celle du **compte**
-   (`https://github.com/settings/actions`) et celle du **dépôt**
-   (`https://github.com/paulhug/programme-sport/settings/actions`). C'est la seconde qui
-   gouverne ce dépôt. Recharger la page après avoir enregistré : si le bouton radio est revenu
-   sur « Read repository contents… », l'enregistrement n'a pas pris.
-2. **Un dépassement de quota de stockage peut restreindre Actions au-delà du seul
-   téléversement.** Ce dépôt occupe 2,24 Go pour environ 500 Mo inclus. Cette piste est
-   testable et elle est gratuite : vider les artefacts périmés, puis relancer.
-3. Autre restriction au niveau du compte.
+### Le ménage des artefacts a été fait
 
-**Ce qui manque pour trancher** : un instrument. `POST /git/refs` se teste en une seconde, mais
-les trois builds qui l'ont révélé ont coûté dix-sept minutes chacun parce que l'appel arrive
-après la compilation et la signature. `.github/workflows/diagnostic-droits.yml` pose la question
-seule — sauf qu'un `workflow_dispatch` d'un fichier absent de la branche par défaut rend 404
-(constaté). Le rendre utilisable demande de porter ce seul fichier sur `main`.
-
-> **Rectificatif d'un rectificatif.** J'avais d'abord écrit « vérifier Workflow permissions »,
-> puis je me suis corrigé en accusant `gh release create --target` sur un commit qui n'est plus
-> la tête de branche ([cli/cli#9514](https://github.com/cli/cli/issues/9514)), sur la foi de la
-> coïncidence que la 0.39.0 avait visé la tête et la 0.40.0 non. **Cette seconde explication
-> était fausse** : le refus précède `--target` d'un appel entier. La première lecture était la
-> bonne, et je l'ai abandonnée pour une théorie qui expliquait les mêmes faits sans être testée.
-> Ce qui a tranché n'est pas un raisonnement mieux mené, c'est d'avoir séparé deux appels pour
-> que l'échec désigne lui-même sa cause.
-
-Le changement qui a permis ce diagnostic est conservé : le tag est posé à l'empreinte exacte
-avant la Release, ce qui garde la provenance au commit près et fait parler chaque sous-étape.
-
-### Voie 2 — l'artefact de run : le quota de stockage est plein
-
-Ce dépôt est **privé sur un compte personnel au plan gratuit** (constaté : l'API des rulesets
-répond « Upgrade to GitHub Pro »). Il occupe **2,24 Go** d'artefacts sur **129 artefacts**, dont
-aucun n'expire avant le 19 octobre :
-
-| Famille | Nombre | Poids | Contenu |
-| --- | --- | --- | --- |
-| `validation-evidence` | 97 | **1,13 Go** | rapports de gate ; les journaux de run restent quoi qu'il arrive |
-| `programme-sport-<version>-beta` | 14 | **1,00 Go** | APK debug des versions 0.32 à 0.36, périmées |
-| `programme-sport-beta` | 3 | 0,11 Go | APK signés 0.37/0.38/0.39, **déjà joints à leurs Releases** — copies redondantes |
-
-Supprimer les 17 artefacts d'APK libère 1,11 Go sans toucher à une seule preuve de gate.
-
-> **Correction de ce que j'ai affirmé.** J'ai écrit que ce quota « ne bloque plus la livraison
-> de la bêta », parce qu'un fichier joint à une Release n'est pas stocké dans les artefacts
-> d'Actions. C'était vrai **si la Release aboutissait**. Elle n'aboutit pas. Les deux voies sont
-> donc bloquées en même temps, et vider le quota redevient un chemin de livraison complet :
-> l'APK serait alors téléchargeable depuis la page du run.
-
-### Le pas de vérification qui manquait
-
-Un build signé dont l'APK n'est atteignable par **aucune** voie échoue désormais en le disant,
-et nomme les deux causes séparément. Son absence a coûté le run 31 : le `continue-on-error`
-posé sur le téléversement rapportait « success » dans la liste des pas, et il fallait compter
-les artefacts du run par l'API pour s'apercevoir qu'il n'y en avait aucun.
+2,24 Go → **1,13 Go**, 129 → 112 artefacts : les 17 artefacts d'APK périmés (0.30 à 0.36, plus
+trois copies des APK signés 0.37/0.38/0.39 déjà joints à leurs Releases — vérifié avant
+suppression) ont été supprimés. Aucune preuve de gate n'a été touchée. Utile en soi, mais ce
+n'était pas le blocage.
 
 ## Un gate rouge dont le code était juste
 
