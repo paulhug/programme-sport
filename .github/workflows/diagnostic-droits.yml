@@ -1,0 +1,66 @@
+name: Diagnostic — droits du jeton de workflow
+
+# Vingt secondes pour repondre a une question qui a coute deux builds de vingt minutes.
+#
+# Les runs 31, 32 et 33 ont compile, signe et verifie l'APK — dix-sept minutes a chaque fois —
+# avant d'echouer sur une ecriture refusee. La question posee tient pourtant en un appel : le
+# jeton du workflow peut-il ecrire une reference dans ce depot ?
+#
+# C'est la lecon la plus chere du cycle 0.40, appliquee a elle-meme : devant un symptome
+# ambigu, construire l'instrument qui fait parler l'echec vaut mieux que raisonner sur des
+# hypotheses qui expliquent toutes les memes faits. Un aller-retour ici coute une demi-minute.
+#
+# Ce workflow n'ecrit rien de durable : il cree une reference jetable, la lit, puis la
+# supprime, et rend un verdict en clair. Il ne fait jamais echouer le run — son objet est de
+# RAPPORTER, pas de bloquer.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  droits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Le jeton peut-il écrire une référence ?
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          ref="refs/tags/diagnostic-droits-${GITHUB_RUN_ID}"
+          echo "Dépôt        : $GITHUB_REPOSITORY"
+          echo "Commit       : $GITHUB_SHA"
+          echo "Référence    : $ref"
+          echo
+
+          code="$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+                    -f ref="$ref" -f sha="$GITHUB_SHA" \
+                    --include 2>&1 | head -n 1 || true)"
+          echo "Réponse de POST /git/refs : $code"
+          echo
+
+          if printf '%s' "$code" | grep -q '20[01]'; then
+            echo '=== VERDICT : le jeton PEUT écrire. ==='
+            echo 'Le réglage Workflow permissions est bien en lecture et écriture.'
+            echo 'La publication de la bêta devrait aboutir.'
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/$ref" >/dev/null 2>&1 \
+              && echo 'Référence jetable supprimée.' \
+              || echo 'ATTENTION : la référence jetable n_a pas pu être supprimée.'
+          else
+            echo '=== VERDICT : le jeton NE PEUT PAS écrire. ==='
+            echo
+            echo 'Un 403 ici signifie que `permissions: contents: write`, pourtant déclaré'
+            echo 'dans ce fichier, n_est pas honoré à l_exécution. Pistes, dans cet ordre :'
+            echo
+            echo '  1. Réglages du dépôt > Actions > General > Workflow permissions :'
+            echo '     « Read and write permissions » doit être coché ET enregistré.'
+            echo '  2. Réglages du COMPTE (pas du dépôt) > Actions : une restriction au niveau'
+            echo '     du compte prime sur le dépôt.'
+            echo '  3. Dépassement de quota de stockage : sur un compte au plan gratuit, un'
+            echo '     dépassement peut restreindre Actions au-delà du seul téléversement.'
+            echo '     Ce dépôt occupe 2,24 Go d_artefacts pour ~500 Mo inclus.'
+          fi
