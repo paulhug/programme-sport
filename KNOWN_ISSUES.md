@@ -90,9 +90,35 @@ gh: Resource not accessible by integration (HTTP 403)
 n'a donc **pas** `contents: write` à l'exécution, alors que `build-preview.yml` le déclare au
 niveau du fichier.
 
-**À corriger, et vous seul pouvez le faire** : dépôt `paulhug/programme-sport` → **Settings** →
-**Actions** → **General** → section **Workflow permissions** → **Read and write permissions** →
-*Save*.
+**À corriger, et vous seul pouvez le faire** :
+`https://github.com/paulhug/programme-sport/settings/actions` → section **Workflow
+permissions** → **Read and write permissions** → *Save*.
+
+**Le run 33 a été lancé après une première tentative de ce réglage, et le refus est
+identique** :
+
+```
+08:55:00  Creation du tag v0.40.0-beta sur dc30f0b679acf1b7a686b7afb6f9da246baa35f1
+08:55:01  gh: Resource not accessible by integration (HTTP 403)
+```
+
+Trois pistes, dans l'ordre, et la première est un piège classique :
+
+1. **Deux pages portent la même section « Workflow permissions ».** Celle du **compte**
+   (`https://github.com/settings/actions`) et celle du **dépôt**
+   (`https://github.com/paulhug/programme-sport/settings/actions`). C'est la seconde qui
+   gouverne ce dépôt. Recharger la page après avoir enregistré : si le bouton radio est revenu
+   sur « Read repository contents… », l'enregistrement n'a pas pris.
+2. **Un dépassement de quota de stockage peut restreindre Actions au-delà du seul
+   téléversement.** Ce dépôt occupe 2,24 Go pour environ 500 Mo inclus. Cette piste est
+   testable et elle est gratuite : vider les artefacts périmés, puis relancer.
+3. Autre restriction au niveau du compte.
+
+**Ce qui manque pour trancher** : un instrument. `POST /git/refs` se teste en une seconde, mais
+les trois builds qui l'ont révélé ont coûté dix-sept minutes chacun parce que l'appel arrive
+après la compilation et la signature. `.github/workflows/diagnostic-droits.yml` pose la question
+seule — sauf qu'un `workflow_dispatch` d'un fichier absent de la branche par défaut rend 404
+(constaté). Le rendre utilisable demande de porter ce seul fichier sur `main`.
 
 > **Rectificatif d'un rectificatif.** J'avais d'abord écrit « vérifier Workflow permissions »,
 > puis je me suis corrigé en accusant `gh release create --target` sur un commit qui n'est plus
