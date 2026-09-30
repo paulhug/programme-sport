@@ -228,12 +228,51 @@ jobs:
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
           fi
+          # Un tag peut survivre a la suppression de sa Release, ou preexister sans Release.
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" >/dev/null 2>&1 || true
+
+          # --------------------------------------------------------------------------------
+          # Le tag d'abord, la Release ensuite — et c'est la correction du run 31.
+          #
+          # `gh release create --target <empreinte>` rend « HTTP 403: Resource not accessible
+          # by integration » quand l'empreinte visee n'est plus la tete de la branche, et cela
+          # malgre `permissions: contents: write` : c'est une limite du jeton d'Actions sur ce
+          # chemin precis (cli/cli#9514), pas un reglage de depot.
+          #
+          # La 0.39.0 est passee par hasard de calendrier : son commit etait encore la tete
+          # quand le build a tourne. La 0.40.0 a echoue parce qu'elle a ete construite depuis
+          # le commit valide par le gate pendant que la branche avancait — ce qui est
+          # precisement la discipline que ce projet s'impose, et qu'il ne faut donc pas
+          # abandonner pour contourner la limite.
+          #
+          # Creer le tag explicitement a l'empreinte exacte, puis creer la Release SUR ce tag
+          # sans `--target`, garde la provenance au commit pres et n'emprunte plus le chemin
+          # refuse. Chaque sous-etape parle pour elle-meme : un 403 sur la creation du tag et
+          # un 403 sur la Release ne demandent pas la meme chose.
+          # --------------------------------------------------------------------------------
+          echo "Creation du tag $tag sur $source_sha"
+          if ! gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
+                 -f ref="refs/tags/$tag" -f sha="$source_sha" >/dev/null; then
+            echo "Creation du tag refusee. Le jeton du workflow n'a pas pu ecrire une" >&2
+            echo "reference ; verifier Parametres du depot > Actions > General >" >&2
+            echo "Workflow permissions (lecture et ecriture)." >&2
+            exit 1
+          fi
+
           gh release create "$tag" "${assets[@]}" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Programme Sport ${version_name} (code ${version_code}) — bêta" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
-            --target "$source_sha" \
             --prerelease
+
+          # Une Release qui pointerait ailleurs que sur le commit construit serait une
+          # provenance fausse — pire qu'une absence de Release. On le verifie.
+          published="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json targetCommitish -q .targetCommitish)"
+          echo "Release publiee sur : $published (attendu : $source_sha)"
+          case "$source_sha" in
+            "$published"*) echo 'Provenance confirmee.' ;;
+            *) echo "La Release ne pointe pas sur le commit construit." >&2; exit 1 ;;
+          esac
 
       - name: Effacer la clé éphémère
         if: always()

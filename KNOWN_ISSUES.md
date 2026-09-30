@@ -52,48 +52,76 @@ Le badge disait vrai. Ce qu'il ne disait pas, c'est pourquoi l'application se tr
 - `PaceQuestions` : les conversions sont exactes et, quand un modèle répond, le chiffre lui est
   joint comme fait vérifié.
 
-## BLOQUANT — la bêta 0.40.0 est construite et vérifiée, mais **non publiée**
+## La bêta 0.40.0 est construite et vérifiée ; sa publication attend un feu vert
 
 L'APK **existe** : le run [31](https://github.com/paulhug/programme-sport/actions/runs/36641885567)
 l'a compilé, signé, et ses contrôles d'identité, de signature et de contenu sont passés. Il
-n'est atteignable nulle part, parce que **les deux voies de livraison sont fermées en même
-temps**, et les deux pour une raison de compte, aucune de code.
+n'est atteignable nulle part parce que les deux voies de livraison ont échoué en même temps.
+**Les deux causes sont maintenant connues, et elles ne sont pas de la même nature.**
 
-| Voie | Message | Ce qu'il faut faire |
+### Rectificatif — le 403 sur la Release était notre défaut, pas un réglage de dépôt
+
+Première lecture, écrite plus haut dans ce fichier il y a une heure : « vérifier Paramètres →
+Actions → Workflow permissions ». **C'était faux, et il n'y a aucun réglage à changer.**
+
+`gh release create --target <empreinte>` rend `HTTP 403: Resource not accessible by integration`
+quand l'empreinte visée **n'est plus la tête de la branche**, et cela malgré
+`permissions: contents: write`. C'est une limite du jeton d'Actions sur ce chemin précis
+([cli/cli#9514](https://github.com/cli/cli/issues/9514)) : elle persiste même avec
+`write-all`, et la même commande passe avec un jeton personnel.
+
+Les deux runs le démontrent :
+
+| Run | Commit visé | Était-il la tête ? | Résultat |
+| --- | --- | --- | --- |
+| 30 — bêta 0.39.0 | `dbac9bf` | **oui** — le commit suivant est arrivé 5 min plus tard | publiée |
+| 31 — bêta 0.40.0 | `dc30f0b` | **non** — trois commits déjà poussés au-dessus | `HTTP 403` |
+
+La 0.39.0 est donc passée par hasard de calendrier. La 0.40.0 a échoué parce qu'elle a été
+construite depuis le commit validé par le gate **pendant que la branche avançait** — c'est-à-dire
+en appliquant exactement la discipline que ce projet s'impose. Il ne faut donc pas abandonner
+cette discipline pour contourner la limite.
+
+**Corrigé dans `build-preview.yml`** : le tag est créé explicitement à l'empreinte exacte
+(`POST /git/refs`), puis la Release est créée **sur ce tag existant, sans `--target`**. La
+provenance reste au commit près, le chemin refusé n'est plus emprunté, et un pas de vérification
+relit `targetCommitish` après publication — une Release qui pointerait ailleurs serait une
+provenance fausse, pire qu'une absence de Release.
+
+### Ce qui reste du côté du compte : le quota d'artefacts
+
+Ce dépôt est **privé sur un compte personnel au plan gratuit** (constaté : l'API des rulesets
+répond « Upgrade to GitHub Pro »), qui inclut **500 Mo** de stockage d'artefacts. Le dépôt en
+occupe **2,24 Go** répartis sur **129 artefacts**, dont aucun n'expire avant le 19 octobre :
+
+| Famille | Nombre | Poids |
 | --- | --- | --- |
-| Artefact du run | téléversement refusé, **zéro artefact** sur le run | Supprimer d'anciens artefacts depuis l'onglet Actions, ou attendre le recalcul du quota (6 à 12 h) |
-| Prerelease GitHub | `HTTP 403: Resource not accessible by integration` sur `POST /releases` | Vérifier **Paramètres du dépôt → Actions → General → Workflow permissions**. Le workflow déclare pourtant `permissions: contents: write`, et la même étape a publié la 0.39.0 le 22 septembre |
+| `validation-evidence` (rapports de gate) | 97 | **1,13 Go** |
+| `programme-sport-<version>-beta` (APK debug des 0.32 à 0.36) | 14 | **1,00 Go** |
+| `programme-sport-beta` (APK signés 0.37, 0.38, 0.39) | 3 | 0,11 Go |
+| bancs de modèles, revues de dépendances | 15 | < 0,01 Go |
 
-**Constaté, pas supposé.** Le gate [146](https://github.com/paulhug/programme-sport/actions/runs/36643041193)
-est **vert** sur la tête de branche — build, tests, Lint, les dix contrôles statiques, les 122
-tests d'outillage, l'audit du dépôt — et il a lui aussi produit **zéro artefact**, à 23:22 UTC
-le 29 septembre. Le quota est donc toujours plein à cette heure-là, et le blocage ne vient ni
-d'un run particulier ni du code.
+**Ce quota ne bloque plus la livraison de la bêta** : un fichier joint à une Release n'est pas
+stocké dans les artefacts d'Actions. Il empêche seulement de joindre les rapports de gate et la
+copie de l'APK, et la rétention est passée de 30 à 14 jours pour que cela se résorbe.
 
-**Une fois l'un des deux levé, il n'y a rien à corriger dans le code** : relancer
-`build-preview.yml` avec `source_ref = dc30f0b679acf1b7a686b7afb6f9da246baa35f1` (le commit du
-gate 145, vert) et `publish_release = true` suffit à livrer la bêta.
+### Le pas de vérification qui manquait
 
-Un pas de vérification a été ajouté au workflow : un build signé dont l'APK n'est atteignable
-par aucune voie **échoue désormais en le disant**. Il manquait, et son absence a coûté ce
-build — le `continue-on-error` posé sur le téléversement rapportait « success » dans la liste
-des pas, et il fallait compter les artefacts par l'API pour s'apercevoir qu'il n'y en avait
-aucun. Un échec masqué est pire que le faux négatif qu'on voulait éviter.
+Un build signé dont l'APK n'est atteignable par **aucune** voie échoue désormais en le disant.
+Son absence a coûté ce build : le `continue-on-error` posé sur le téléversement rapportait
+« success » dans la liste des pas, et il fallait compter les artefacts du run par l'API pour
+s'apercevoir qu'il n'y en avait aucun. Un échec masqué est pire que le faux négatif qu'on
+voulait éviter.
 
-## Une limite du compte GitHub, à connaître
+## Un gate rouge dont le code était juste
 
 Le gate 144 a été rendu **rouge par son dernier pas** alors que la validation était verte de
 bout en bout : `BUILD SUCCESSFUL in 17m 36s`, tous les tests, Lint, les dix contrôles statiques
-et les tests d'outillage. Le message est `Artifact storage quota has been hit` — le quota de
-stockage des artefacts d'Actions du compte est plein.
+et les tests d'outillage. Le message est `Artifact storage quota has been hit`.
 
-Ce n'est pas un défaut du code, et **seul le propriétaire du compte peut le lever** : supprimer
-d'anciens artefacts depuis l'onglet Actions, ou attendre le recalcul (6 à 12 h). Deux
-atténuations sont en place côté dépôt : la rétention passe de 30 à 14 jours — ce sont les 1 138
-fichiers de rapports par run qui remplissent le quota — et le téléversement ne décide plus du
-verdict du gate. Il reste visible et reste rouge dans le détail du run ; ce qui change est
-qu'un plafond de stockage ne peut plus faire passer une validation verte pour un échec, ni
-bloquer la construction de la bêta.
+Le téléversement ne décide donc plus du verdict du gate : un plafond de stockage ne peut plus
+faire passer une validation verte pour un échec. L'étape reste visible, et son échec est
+désormais **écrit dans le journal** au lieu de disparaître.
 
 ## Ce que le cycle 0.40 n'a pas pu vérifier — et c'est l'objet de la recette
 

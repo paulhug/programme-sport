@@ -12,7 +12,7 @@
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
 | Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **I et J d'abord**, puis A à E |
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |
-| Bêta de ce cycle | **construite et vérifiée, non publiée** — les deux voies de livraison sont fermées par des réglages de compte. Voir `KNOWN_ISSUES.md`, première section |
+| Bêta de ce cycle | **construite et vérifiée, publication en attente** — le 403 était notre défaut (`--target` sur un commit qui n'est plus la tête), corrigé ; voir `KNOWN_ISSUES.md`, première section |
 | Bêta précédente | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — publiée, **jamais recettée** |
 
 ### Le diagnostic, et pourquoi dix bêtas l'ont manqué
@@ -140,18 +140,40 @@ tour n'a été perdu sur une erreur de compilation d'`app-ui`, pour la première
 plusieurs cycles — les dix contrôles statiques et la relecture manuelle des imports de tout
 fichier neuf y sont pour quelque chose, et c'est la seule mesure qui dise s'ils servent.
 
-**Ce qui reste à la charge du propriétaire du compte**, et c'est ce qui empêche la livraison :
-le quota d'artefacts d'Actions est plein, **et** la création de Release rend `HTTP 403:
-Resource not accessible by integration`. Les deux voies de livraison de l'APK sont donc
-fermées en même temps, alors que l'APK lui-même est construit, signé et vérifié. Détail et
-remèdes : `KNOWN_ISSUES.md`, première section.
+**Ce qui reste à la charge du propriétaire du compte** : le quota d'artefacts d'Actions est
+plein — 2,24 Go pour 500 Mo inclus sur un dépôt privé en plan gratuit. Cela **n'empêche plus la
+livraison de la bêta**, un fichier joint à une Release n'étant pas stocké dans les artefacts
+d'Actions ; cela empêche seulement de joindre les rapports de gate et la copie de l'APK. Détail
+chiffré par famille d'artefacts : `KNOWN_ISSUES.md`, première section.
 
-**Le huitième enseignement, et il vient de là.** Le `continue-on-error` posé sur le
-téléversement pour éviter un faux négatif a produit pire : un pas rapporté « success » alors
-qu'il avait échoué, et il fallait compter les artefacts du run par l'API pour le voir. **Rendre
-un échec non bloquant n'autorise pas à le rendre invisible.** Les deux workflows portent
-désormais un pas de verdict explicite : le build signé échoue si l'APK n'est atteignable par
-aucune voie, et le gate écrit un avertissement quand les preuves n'ont pas pu être jointes.
+**Le huitième enseignement.** Le `continue-on-error` posé sur le téléversement pour éviter un
+faux négatif a produit pire : un pas rapporté « success » alors qu'il avait échoué, et il
+fallait compter les artefacts du run par l'API pour le voir. **Rendre un échec non bloquant
+n'autorise pas à le rendre invisible.** Les deux workflows portent désormais un pas de verdict
+explicite.
+
+**Le neuvième, et c'est un rectificatif de diagnostic.** Le `HTTP 403: Resource not accessible
+by integration` sur la création de la Release a d'abord été attribué à un réglage du dépôt, et
+inscrit comme tel dans `KNOWN_ISSUES.md` : « vérifier Workflow permissions ». **C'était faux.**
+`gh release create --target <empreinte>` est refusé quand l'empreinte visée n'est plus la tête
+de la branche, malgré `contents: write` et même avec `write-all`
+([cli/cli#9514](https://github.com/cli/cli/issues/9514)).
+
+Deux runs le prouvent : la 0.39.0 a visé un commit qui **était** la tête (le suivant est arrivé
+cinq minutes après) et elle est passée ; la 0.40.0 a visé un commit avec trois commits
+au-dessus, et elle a été refusée. La 0.39.0 est donc passée par hasard de calendrier.
+
+Ce qui rend l'erreur de diagnostic instructive : **le symptôme désignait l'extérieur, et le
+défaut était chez nous.** L'indice était disponible — deux runs, même workflow, même compte,
+résultats opposés — et une différence de compte n'explique pas deux résultats opposés à une
+semaine d'intervalle. Quand un blocage semble externe, la première question reste **« qu'est-ce
+qui a changé de notre côté entre la fois où ça marchait et maintenant ? »** Ici : la discipline,
+bonne, de construire depuis le commit validé par le gate pendant que la branche avance.
+
+Correction : le tag est créé explicitement à l'empreinte exacte, puis la Release est créée sur
+ce tag sans `--target`. La provenance reste au commit près, et un pas relit `targetCommitish`
+après publication — une Release qui pointerait ailleurs serait une provenance fausse, pire
+qu'une absence de Release.
 
 **Avant de pousser, dans cet ordre** : `./tools/local-jvm-harness/build.sh && ./tools/local-jvm-harness/test.sh`,
 les dix contrôles `tools/check_*.py`, `python3 -m unittest discover -s tools -p 'test_*.py'`,

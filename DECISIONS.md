@@ -2,6 +2,29 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-09-30 — Une Release se crée sur un tag posé d'avance, jamais avec `--target`
+
+**Contexte.** `gh release create --target <empreinte>` rend `HTTP 403: Resource not accessible
+by integration` dès que l'empreinte visée n'est plus la tête de la branche, malgré
+`permissions: contents: write` et même avec `write-all` : c'est une limite du jeton d'Actions
+sur ce chemin (cli/cli#9514). La bêta 0.39.0 est passée parce que son commit était encore la
+tête ; la 0.40.0 a été refusée parce que trois commits avaient été poussés au-dessus pendant
+que le build tournait.
+
+**Ce qui n'est pas la solution.** Retirer `--target` tout court : la Release pointerait sur la
+tête de la branche par défaut, donc sur autre chose que ce qui a été construit et signé. Une
+provenance fausse est pire qu'une absence de Release. Et ne construire que depuis la tête de
+branche reviendrait à abandonner la règle — juste, et durement acquise — de ne publier que
+depuis un commit dont le gate est vert.
+
+**Décision.** Le tag est créé explicitement à l'empreinte exacte du commit construit
+(`POST /git/refs`), puis la Release est créée **sur ce tag existant**, sans `--target`. La
+provenance est conservée au commit près, le chemin refusé n'est plus emprunté, et la discipline
+de construire depuis un ancêtre validé survit.
+
+**Garde-fou.** Après publication, `targetCommitish` est relu et comparé à l'empreinte
+construite. Une Release qui pointerait ailleurs fait échouer le build.
+
 ## 2026-09-29 — Le nom d'un fichier de modèle est une préférence, pas une certitude
 
 **Contexte.** Une entrée de catalogue déclare un dépôt, une révision et un nom de fichier.
