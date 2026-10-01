@@ -2,6 +2,67 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-10-01 — Une bêta se construit sur une référence dont la tête EST le commit à livrer
+
+**Contexte.** Cinq runs ont été refusés en `HTTP 403` sur `POST /git/refs` en tentant de créer
+`v0.40.0-beta` sur `dc30f0b`, alors que le build, la signature et tous les contrôles étaient
+verts. Mesure faite, une variable à la fois : le nom de la référence n'y est pour rien, le jeton
+n'y est pour rien — les deux jetons disponibles créent une référence en 201 sur la tête de la
+référence exécutée, et échouent en 403 sur `dc30f0b`.
+
+**La raison, donnée par GitHub lui-même** dans l'en-tête de la réponse :
+`x-accepted-github-permissions: contents=write; contents=write,workflows=write`. La première
+formule suffit quand l'opération n'introduit pas de définition de workflow différente de celle en
+cours d'exécution ; sinon la seconde s'applique. Or `workflows=write` **n'est pas attribuable au
+jeton d'Actions**. Aucun réglage du dépôt ne pouvait débloquer ce chemin.
+
+**Ce qui n'est pas la solution.** Tagger la tête de branche en déclarant `dc30f0b` comme source :
+la provenance serait fausse, et une provenance fausse est pire qu'une absence de Release. Ni
+donner à un jeton personnel la permission `Workflows` : elle autorise à réécrire les chaînes CI du
+dépôt, ce qui est hors de proportion avec « publier une bêta ».
+
+**Décision.** La publication se lance sur une référence dont la **tête est exactement le commit à
+livrer** — une branche technique créée à ce commit quand il n'est plus la tête d'une branche
+existante. Le tag pointe alors la tête de la référence exécutée, aucune divergence de workflow
+n'est introduite, et le jeton d'Actions suffit.
+
+**Effet de bord favorable.** La définition de workflow employée est celle du commit livré, donc
+celle que le gate a validée — et non une version plus récente jamais passée par un gate.
+
+**Garde-fou conservé.** Après publication, `targetCommitish` est relu et comparé au commit
+construit. Vérifié pour la 0.40.0 : tag et `targetCommitish` valent tous deux `dc30f0b`.
+
+**Rétrospective.** La 0.39.0 avait été publiée sans encombre parce qu'elle taggait la tête de sa
+branche. Cette coïncidence avait été relevée dès le run 32 et avait produit un mécanisme faux
+(`--target`, cli/cli#9514). L'indice était bon, le mécanisme non : une coïncidence de calendrier
+est un indice, jamais une preuve, et seule la mesure tranche.
+
+## 2026-10-01 — Un instrument de diagnostic ne doit pas pouvoir se déclencher lui-même
+
+**Contexte.** La sonde de droits, déclenchée par `on: push` avec un filtre `paths`, créait des
+références de tag pour mesurer. **Créer une référence de tag est un événement `push`** : chaque
+essai relançait la sonde. 196 runs en six minutes.
+
+Le filtre `paths` n'a rien retenu, et c'est le point raisonné au lieu d'être mesuré : sur un push
+de tag, `paths` est évalué sur les fichiers du commit pointé, pas sur ceux du push.
+
+**Décision.** Un workflow qui écrit dans le dépôt ne se déclenche jamais sur un événement que ses
+propres écritures peuvent produire. En pratique : `workflow_dispatch`, ou `push` restreint par
+`branches:` — un filtre `branches` exclut les pushes de tags, un filtre `paths` non.
+
+**Deux faits acquis au passage, et qui valent d'être écrits.**
+
+1. **La protection anti-boucle de GitHub ne couvre pas les jetons personnels.** Les références
+   créées par le jeton d'Actions ne déclenchent rien ; celles créées par un PAT déclenchent un
+   run. Toute la boucle a été alimentée par les écritures du secret.
+2. **Une mesure prise pendant sa propre inondation ne vaut rien.** À 23:03 la sonde rendait
+   201/403 selon le commit ; à 23:07, après des centaines d'écritures, 403 partout, témoin
+   compris. Le second résultat aurait fait conclure l'inverse du premier. Un instrument qui
+   perturbe ce qu'il mesure doit être lu avant d'avoir perturbé — donc daté, et borné.
+
+**Dégâts.** Aucun : chaque référence jetable était supprimée par la sonde, le dépôt compte ses
+références attendues, et les Releases antérieures sont intactes.
+
 ## 2026-10-01 — `PROJECT-LAWS.md` est l'unique source canonique des règles du projet
 
 **Contexte.** Les règles permanentes de ce projet ont longtemps vécu dans des directives de

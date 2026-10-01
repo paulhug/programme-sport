@@ -258,7 +258,23 @@ stockage ou une étape de publication.
   X était vrai » ne dit rien tant qu'on n'a pas essayé sans X.
 - **Rendre un échec non bloquant n'autorise pas à le rendre invisible.** Un `continue-on-error`
   sans pas de verdict explicite transforme un faux négatif en échec masqué, ce qui est pire.
-- **Un substitut n'est pas le livrable.** Quand une Release est demandée, un artefact de run
+- **Un substitut n'est pas le livrable.
+
+- **Faire varier une variable à la fois.** Un échec qui dépend de plusieurs paramètres ne se
+  diagnostique pas en raisonnant sur l'ensemble : il se croise. Quatre essais ont tranché ce
+  qu'aucune des quatre théories successives du cycle 0.40 n'avait su nommer.
+- **Lire le corps de la réponse, pas seulement son code.** Un service refuse rarement sans dire
+  ce qu'il exige. L'en-tête ou le corps nomme souvent la permission, la règle ou la limite —
+  l'affirmer sans l'avoir lu est une supposition déguisée en diagnostic.
+- **Un instrument ne doit pas perturber ce qu'il mesure.** Un workflow qui écrit ne se déclenche
+  jamais sur un événement que ses propres écritures produisent, et une mesure prise pendant sa
+  propre saturation ne vaut rien : la datation d'une mesure fait partie de la mesure.
+- **Une permission inattribuable n'est pas une permission mal réglée.** Avant de demander à
+  l'utilisateur de changer un réglage, vérifier que le réglage demandé existe et peut porter ce
+  qu'on lui prête. Trois documents de ce dépôt ont affirmé le contraire pendant trois jours.
+- **Ne jamais faire créer un secret sur la foi d'un diagnostic non mesuré.** Un secret demandé
+  pour rien reste une surface d'attaque, et il faut le dire et proposer sa révocation dès que la
+  cause réelle est connue.** Quand une Release est demandée, un artefact de run
   n'en tient pas lieu.
 
 ---

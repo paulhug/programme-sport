@@ -45,6 +45,15 @@ name: Diagnostic — droits d'écriture des jetons
 # run 34, 404). Tant qu'il n'y est pas, cette sonde ne peut pas etre lancee.
 on:
   workflow_dispatch:
+  push:
+    # `branches:` et NON `paths:`. Un filtre `branches` exclut les pushes de tags, donc les
+    # ecritures de la sonde ne peuvent plus la relancer. `paths` ne protege pas : sur un push de
+    # tag il est evalue sur les fichiers du commit pointe, pas sur ceux du push — c'est ce qui a
+    # produit la boucle de 196 runs.
+    branches:
+      - 'claude/**'
+    paths:
+      - '.github/workflows/diagnostic-droits.yml'
 
 permissions:
   contents: write

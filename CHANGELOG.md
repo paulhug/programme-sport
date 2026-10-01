@@ -99,17 +99,30 @@ pour qu'aucune copie ne puisse diverger. `HANDOFF.md` porte le prérequis en pre
 Une règle qui ne vit que dans une conversation disparaît avec elle. C'était le cas de la
 quasi-totalité de celles-ci.
 
-### Livraison : un vert qui ne livre rien
+### Livraison : cinq refus, et la variable qu'aucun raisonnement n'avait isolée
 
-Le run 35 s'est terminé vert sans publier la Release : la création du tag est refusée au jeton du
-workflow (`HTTP 403` sur `POST /git/refs`), et mon pas de vérification acceptait l'artefact de run
-comme preuve de livraison. Corrigé — quand une Release est demandée, l'artefact n'en tient pas
-lieu et le run échoue. Le workflow lit par ailleurs `secrets.RELEASE_TOKEN` s'il existe, pour
-offrir une seconde voie sans toucher au code.
+La bêta est publiée : [v0.40.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.40.0-beta),
+tag et `targetCommitish` sur `dc30f0b`, un seul APK, SHA-256 `d9f2f351…` recalculé sur le fichier
+servi, certificat et manifeste relus dans le binaire.
 
-**La bêta 0.40.0 n'est donc pas publiée** : elle est construite, signée et vérifiée depuis
-`dc30f0b`, et il manque un droit que seul l'utilisateur peut accorder. Mode opératoire en tête de
-`KNOWN_ISSUES.md`.
+Cinq runs ont été refusés sur le même appel. La cause n'était ni le quota d'artefacts, ni la
+restriction de facturation (réelle, mais sur un seul run), ni une permission mal réglée. Une
+sonde de vingt secondes a croisé le nom de la référence et le commit visé : le nom n'y est pour
+rien, le jeton n'y est pour rien — **créer une référence vers un commit autre que la tête de la
+référence exécutée exige `workflows=write`, qui n'est pas attribuable au jeton d'Actions**.
+Aucun réglage du dépôt ne pouvait donc débloquer ce chemin.
+
+Le contournement ne demande rien : lancer le build sur une référence dont la tête *est* le commit
+à construire. C'est aussi pourquoi la 0.39.0 était passée sans encombre — elle taggait sa tête de
+branche. J'avais relevé la coïncidence et j'en avais tiré le mauvais mécanisme.
+
+Le garde-fou ajouté entre-temps a servi : le run 35 était vert sans rien publier parce que le pas
+de vérification acceptait l'artefact de run comme preuve de livraison. Désormais, quand une
+Release est demandée, l'artefact n'en tient pas lieu — et c'est ce garde-fou qui a rendu l'échec
+du run 36 visible au lieu de le laisser passer pour un succès.
+
+Le secret `RELEASE_TOKEN`, demandé à l'utilisateur sur la foi d'un diagnostic faux, n'a rien
+débloqué. Il peut être révoqué.
 
 ## Cycle 0.39 — l'Assistant cesse de dépendre d'un modèle, et le crash P0 de la 0.38
 
