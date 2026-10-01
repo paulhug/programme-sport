@@ -84,6 +84,9 @@ visé — avec les deux jetons disponibles. Résultat identique pour les deux :
 | `v0.0.0-sonde-…` | tête de la réf exécutée | **201** |
 | `v0.40.0-beta-…` | `dc30f0b` | **403** |
 
+Les mêmes huit essais rejoués **après** la publication rendent **201 partout** : voir plus bas,
+c'est ce qui empêche de clore le mécanisme.
+
 Le nom n'y est pour rien. Le jeton n'y est pour rien. **Créer une référence qui pointe vers un
 commit autre que la tête de la référence exécutée est refusé**, et l'en-tête de la réponse dit
 pourquoi :
@@ -92,12 +95,26 @@ pourquoi :
 x-accepted-github-permissions: contents=write; contents=write,workflows=write
 ```
 
-GitHub accepte `contents=write` **seul** uniquement quand l'opération n'introduit pas de
-définition de workflow différente de celle en cours d'exécution. `dc30f0b` et la tête de branche
-ne portent pas les mêmes fichiers `.github/workflows/`, donc la seconde formule s'applique — et
-`workflows=write` **n'existe pas** parmi les permissions attribuables au jeton d'Actions. Aucun
-réglage du dépôt ne pouvait donc débloquer ce chemin : ce n'était pas une permission mal réglée,
-c'était une permission inattribuable.
+`workflows=write` **n'existe pas** parmi les permissions attribuables au jeton d'Actions. Ce
+n'était donc pas une permission mal réglée mais une permission inattribuable, et aucun réglage du
+dépôt ne pouvait débloquer ce chemin — ce qui condamnait d'avance les trois premiers diagnostics.
+
+**Le mécanisme exact, en revanche, n'est pas entièrement établi, et il faut le dire.** Une
+troisième mesure, prise après la publication, rend **201 sur les huit essais**, y compris ceux qui
+visent `dc30f0b`, avec les deux jetons. La seule chose qui ait changé entre-temps est que
+`v0.40.0-beta` existe désormais **à** `dc30f0b`.
+
+L'explication la mieux soutenue par les trois mesures est donc : la permission `workflows=write`
+est exigée quand la référence créée exposerait, **à sa pointe**, des définitions de workflow qui
+ne sont pas déjà à la pointe d'une référence existante. Avant la publication, aucune référence ne
+pointait `dc30f0b` et ses `.github/workflows/` différaient de ceux de la tête de branche ; depuis,
+le tag les expose, et créer une référence de plus n'introduit rien.
+
+C'est une inférence cohérente avec tout ce qui a été mesuré, pas une certitude : GitHub ne
+documente pas cette règle à ce niveau de détail, et je n'ai pas isolé le cas « commit ancien dont
+les workflows sont identiques ». Ce qui est **mesuré**, et suffit à agir, est plus simple : le
+commit visé était la variable discriminante, et construire sur une référence dont la pointe est ce
+commit lève le refus.
 
 ### Le contournement, qui ne demande rien à personne
 

@@ -10,11 +10,17 @@ verts. Mesure faite, une variable à la fois : le nom de la référence n'y est 
 n'y est pour rien — les deux jetons disponibles créent une référence en 201 sur la tête de la
 référence exécutée, et échouent en 403 sur `dc30f0b`.
 
-**La raison, donnée par GitHub lui-même** dans l'en-tête de la réponse :
-`x-accepted-github-permissions: contents=write; contents=write,workflows=write`. La première
-formule suffit quand l'opération n'introduit pas de définition de workflow différente de celle en
-cours d'exécution ; sinon la seconde s'applique. Or `workflows=write` **n'est pas attribuable au
-jeton d'Actions**. Aucun réglage du dépôt ne pouvait débloquer ce chemin.
+**Ce que GitHub exige**, d'après l'en-tête de sa réponse :
+`x-accepted-github-permissions: contents=write; contents=write,workflows=write`. Or
+`workflows=write` **n'est pas attribuable au jeton d'Actions** : aucun réglage du dépôt ne pouvait
+débloquer ce chemin.
+
+**Le mécanisme exact reste une inférence.** Rejouée après la publication, la sonde rend 201 sur
+les huit essais, `dc30f0b` compris — la seule différence étant que le tag existe maintenant à ce
+commit. L'hypothèse la mieux soutenue est que la permission est exigée quand la référence créée
+exposerait à sa pointe des définitions de workflow absentes de la pointe de toute référence
+existante. Elle est cohérente avec les trois mesures ; elle n'est pas prouvée, et la décision
+ci-dessous ne dépend pas d'elle.
 
 **Ce qui n'est pas la solution.** Tagger la tête de branche en déclarant `dc30f0b` comme source :
 la provenance serait fausse, et une provenance fausse est pire qu'une absence de Release. Ni
