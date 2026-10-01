@@ -185,7 +185,12 @@ jobs:
         continue-on-error: true
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          # Le jeton d'Actions a ete refuse en ecriture (HTTP 403 sur POST /git/refs) aux runs
+          # 32, 33 et 35, y compris apres passage de Workflow permissions en lecture-ecriture.
+          # `RELEASE_TOKEN`, s'il existe, prend le relais : un jeton personnel a portee
+          # `Contents: Read and write` sur ce seul depot n'est pas soumis a cette restriction.
+          # Sans ce secret, le comportement est inchange.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           set -euo pipefail
           apk="$(find app-ui/build/outputs/apk/preview -name '*.apk' -type f -print -quit)"
@@ -297,8 +302,22 @@ jobs:
         run: |
           artefact='${{ steps.artefact.outcome }}'
           release='${{ steps.prerelease.outcome }}'
+          demandee='${{ inputs.publish_release }}'
           echo "Artefact de run : $artefact"
-          echo "Prerelease      : $release (demandee : ${{ inputs.publish_release }})"
+          echo "Prerelease      : $release (demandee : $demandee)"
+
+          # Quand une Release est DEMANDEE, elle est le livrable, et l'artefact de run n'en est
+          # qu'une copie : il ne peut pas en tenir lieu. Le run 35 a ete vert sans Release
+          # publiee parce que cette distinction manquait ici — l'artefact avait abouti, et la
+          # condition s'en contentait. C'est la deuxieme fois dans ce cycle qu'un garde-fou
+          # ecrit pour eviter un faux negatif produit un faux positif : rendre un echec non
+          # bloquant, puis accepter un substitut, reviennent au meme oubli.
+          if [ "$demandee" = 'true' ] && [ "$release" != 'success' ]; then
+            echo 'ECHEC : une Release etait demandee et elle n_a pas ete publiee.' >&2
+            echo "L_artefact de run ($artefact) ne tient pas lieu de Release." >&2
+            echo 'Voir le pas « Publier la prerelease » pour la cause exacte.' >&2
+            exit 1
+          fi
           if [ "$artefact" = 'success' ] || [ "$release" = 'success' ]; then
             echo 'Au moins une voie de livraison a abouti.'
             exit 0
