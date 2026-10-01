@@ -34,6 +34,7 @@ python3 -m unittest discover -s tools -p 'test_*.py'
 python3 tools/check_compose_imports.py     # symboles non importes / imports qui ne resolvent pas (app-ui)
 python3 tools/check_sealed_when.py         # `when` non exhaustif sur une hierarchie scellee
 python3 tools/check_workflow_refs.py      # reference par defaut sur un workflow declenche a la main
+python3 tools/check_workflow_self_trigger.py # workflow capable de se declencher lui-meme sans borne
 python3 tools/check_destinations.py       # destinations declarees et destinations reellement routees
 python3 tools/check_modal_routes.py       # `modal = "x"` sans branche : une action qui n'ouvre rien
 python3 tools/check_gradle_scripts.py     # reference `java.*` masquee par l'extension Gradle

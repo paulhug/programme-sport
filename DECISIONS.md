@@ -52,8 +52,10 @@ essai relançait la sonde. 196 runs en six minutes.
 Le filtre `paths` n'a rien retenu, et c'est le point raisonné au lieu d'être mesuré : sur un push
 de tag, `paths` est évalué sur les fichiers du commit pointé, pas sur ceux du push.
 
-**Décision.** Un workflow qui écrit dans le dépôt ne se déclenche jamais sur un événement que ses
-propres écritures peuvent produire. En pratique : `workflow_dispatch`, ou `push` restreint par
+**Décision, désormais inscrite comme règle permanente** dans `PROJECT-LAWS.md` (loi VIII,
+points 16 à 20) et imposée mécaniquement par `tools/check_workflow_self_trigger.py`, câblé dans
+les deux chaînes CI. Un workflow qui écrit dans le dépôt ne se déclenche jamais sur un
+événement que ses propres écritures peuvent produire. En pratique : `workflow_dispatch`, ou `push` restreint par
 `branches:` — un filtre `branches` exclut les pushes de tags, un filtre `paths` non.
 
 **Deux faits acquis au passage, et qui valent d'être écrits.**

@@ -85,6 +85,14 @@ moteur a réellement compris quelque chose, il répond ce qu'il a compris sans s
 
 ### Outillage
 
+`check_workflow_self_trigger.py` (onzième contrôle) interdit à un workflow de pouvoir se
+déclencher lui-même sans borne : un `push` doit borner les **références** et non seulement les
+chemins — `paths` seul n'exclut aucun push de tag — et un workflow qui peut écrire doit borner sa
+concurrence et autoriser ses branches par liste, non par exclusion. Il refuse la forme exacte qui
+a produit 196 runs en six minutes, et son premier test est cette forme : s'il cesse de passer,
+le contrôle a cessé de protéger de l'incident qui l'a fait écrire.
+
+
 `check_sealed_when` identifiait les familles par nom simple et unissait les homonymes : ajouter
 une enum `Kind` a fait signaler trois branches manquantes sur un `when` complet portant sur une
 autre `Kind`. Il refuse désormais de deviner et annonce les noms qu'il abandonne.

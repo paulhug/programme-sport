@@ -217,6 +217,42 @@ gate complet → etc.
     configurations n'apportent aucune information supplémentaire.
 15. **Garder les matrices complètes** pour les validations qui le justifient.
 
+## Un workflow ne doit jamais pouvoir se déclencher lui-même
+
+Un outil créé pour diagnostiquer la CI **ne doit jamais pouvoir multiplier les runs de façon non
+bornée**. Cette règle a été payée : une sonde de diagnostic des droits a produit **196 runs en six
+minutes** le 1er octobre 2026, parce que créer une référence de tag *est* un événement `push` et
+que la sonde créait des tags pour mesurer.
+
+16. **Par défaut, un workflow temporaire de diagnostic ou de maintenance se déclenche par
+    `workflow_dispatch`**, ou par un déclenchement **explicitement limité à une branche**.
+17. **Avant d'activer un déclencheur `push`, vérifier son comportement** pour chacun des cinq
+    points, et écrire la vérification dans le fichier :
+    - **branches** — lesquelles exactement, et lesquelles sont donc exclues ;
+    - **tags** — un filtre `branches` les exclut tous ; un filtre `paths` n'en exclut **aucun** ;
+    - **commits créés par le workflow lui-même** — toute écriture du workflow peut le relancer ;
+    - **jetons personnels** — la protection anti-boucle de GitHub ne couvre **pas** les PAT : une
+      référence créée par un PAT déclenche un run, celle du jeton d'Actions non. La protection
+      vient donc de la **forme du déclencheur**, jamais du jeton employé ;
+    - **boucles récursives** — l'écriture du workflow peut-elle satisfaire sa propre condition de
+      déclenchement ?
+18. **`paths` ne borne rien.** Sur un push de tag, `paths` est évalué sur les fichiers du commit
+    pointé, pas sur ceux du push. C'est exactement ce qui a laissé passer la boucle.
+19. **Ajouter `concurrency`/`cancel-in-progress` lorsque c'est pertinent** : approprié pour une
+    sonde idempotente et jetable — une mesure récente vaut mieux qu'une ancienne, et une mesure
+    prise pendant une inondation de runs ne vaut rien ; **jamais** pour une publication, qu'on
+    n'interrompt pas à mi-chemin. Un workflow qui peut écrire (`contents: write`) et se déclenche
+    sur `push` **doit** borner sa concurrence.
+20. **Borner par liste d'autorisation, pas par exclusion.** `branches` plutôt que
+    `branches-ignore` : une exclusion laisse passer toute branche future, y compris celles qu'un
+    agent créera.
+
+Ces cinq points ne sont pas facultatifs et ne se remplacent pas par un raisonnement : la boucle de
+196 runs est née d'un `paths` dont le comportement avait été supposé au lieu d'être vérifié.
+
+`tools/check_workflow_self_trigger.py` impose mécaniquement les points 17, 18, 19 et 20, et tourne
+dans les deux chaînes CI. Un contrôle vaut mieux qu'une règle qu'on relit.
+
 ## L'objectif
 
 En régime normal : **quelques gates complets par gros cycle, pas dix à quinze.**

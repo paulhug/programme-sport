@@ -43,6 +43,25 @@ name: Diagnostic — droits d'écriture des jetons
 # Consequence pratique : ce fichier doit etre sur la branche par defaut pour etre dispatchable
 # (un `workflow_dispatch` ne voit que les workflows de la branche par defaut — constate au
 # run 34, 404). Tant qu'il n'y est pas, cette sonde ne peut pas etre lancee.
+# Verification du declencheur `push`, point par point — exigee avant d'en activer un :
+#
+#   branches ................ `claude/**` seulement. Un push sur `main`, `cycle/**` ou `lot/**`
+#                             ne declenche rien.
+#   tags .................... exclus. Un filtre `branches` ne retient aucun push de tag, un push
+#                             de tag n'ayant pas de branche. C'est la borne qui compte ici,
+#                             puisque les ecritures de cette sonde sont precisement des tags.
+#   commits crees par le
+#   workflow lui-meme ....... aucun : la sonde ne commite pas, elle cree des references et les
+#                             supprime. Et une reference de tag est exclue par le point ci-dessus.
+#   jetons personnels ....... la protection anti-boucle de GitHub ne couvre PAS les PAT : les
+#                             references creees par `RELEASE_TOKEN` declenchaient des runs, celles
+#                             du jeton d'Actions non. La protection vient donc de la forme du
+#                             declencheur, jamais du jeton.
+#   boucles recursives ...... structurellement impossibles par les tags ; et si une autre voie
+#                             existait, `concurrency` ci-dessus en borne l'effet.
+#
+# Mesure de controle apres correction : une poussee sur la branche a produit UN run (196 -> 197)
+# et aucune suite, malgre huit references creees et supprimees.
 on:
   workflow_dispatch:
   push:
@@ -57,6 +76,15 @@ on:
 
 permissions:
   contents: write
+
+# Borne le nombre de runs simultanes. `cancel-in-progress: true` est le bon choix ICI parce que
+# la sonde est idempotente et jetable : une mesure plus recente vaut toujours mieux qu'une
+# ancienne, et une mesure prise pendant une inondation de runs ne vaut rien (constate : a 23:03
+# la sonde rendait 201/403 selon le commit, a 23:07 elle rendait 403 partout, temoin compris).
+# Ce ne serait PAS le bon choix pour une publication, qu'on n'interrompt pas a mi-chemin.
+concurrency:
+  group: diagnostic-droits-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   droits:
