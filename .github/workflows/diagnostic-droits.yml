@@ -2,27 +2,34 @@ name: Diagnostic — droits d'écriture des jetons
 
 # Vingt secondes pour repondre a une question qui a coute quatre builds de vingt minutes.
 #
-# Les runs 31, 32, 33, 35 et 36 ont compile, signe et verifie l'APK — dix-sept minutes a
-# chaque fois — avant d'echouer sur une seule ecriture refusee. La question tient pourtant en
-# un appel : quel jeton peut ecrire une reference dans ce depot, et quelle permission lui
-# manque exactement ?
+# PREMIERE MESURE (run 2 de ce workflow). Les deux jetons — celui d'Actions et le secret
+# `RELEASE_TOKEN` — ont cree une reference `refs/tags/diagnostic-droits-*` en 201. Le droit
+# d'ecriture n'a donc JAMAIS ete le blocage, contrairement a ce que trois documents de ce
+# depot ont affirme. Le refus du run 36 portait sur un appel qui differe du mien par deux
+# variables seulement : le NOM de la reference (`v0.40.0-beta`) et le COMMIT vise (`dc30f0b`).
 #
-# C'est la lecon la plus chere du cycle 0.40 appliquee a elle-meme : devant un symptome
-# ambigu, construire l'instrument qui fait parler l'echec vaut mieux que raisonner sur des
-# hypotheses qui expliquent toutes les memes faits.
+# SECONDE MESURE (ce fichier). Quatre references croisent les deux variables, pour qu'aucune
+# des deux ne reste une hypothese :
 #
-# Ce workflow n'ecrit rien de durable : il cree une reference jetable, la lit, la supprime, et
-# rend un verdict en clair. Il ne fait JAMAIS echouer le run — son objet est de RAPPORTER.
+#   nom banal   x commit de la branche  -> temoin, doit reussir
+#   nom banal   x commit dc30f0b        -> isole le commit
+#   nom en v*   x commit de la branche  -> isole le motif de nom
+#   nom en v*   x commit dc30f0b        -> reproduit l'appel refuse, au suffixe pres
 #
-# Declenchement par `push` et non seulement par `workflow_dispatch` : un dispatch ne voit que
-# les workflows presents sur la branche par defaut (constate au run 34, 404), alors qu'un push
-# execute le fichier de la branche poussee. Le filtre `paths` fait qu'il ne tourne que quand
-# ce fichier change — il ne s'ajoute pas a chaque commit de la branche.
+# Et surtout : le CORPS de la reponse est imprime. La premiere sonde ne lisait que le code et
+# les en-tetes, et c'est le corps qui nomme une regle de protection quand il y en a une. Ne
+# pas lire une source disponible est exactement l'erreur que ce workflow existe pour corriger.
 #
-# Ce qu'il ne fait PAS : tenter une ecriture par le protocole git. Cela demanderait de
-# materialiser un jeton dans une URL ou un en-tete de transport, ce qui est precisement la
-# manipulation de secret que les lois du projet interdisent. L'API REST porte le jeton dans un
-# en-tete `Authorization` standard, et c'est elle qui rend l'information decisive ci-dessous.
+# Il n'ecrit rien de durable : chaque reference creee est supprimee. Il ne fait jamais echouer
+# le run — son objet est de RAPPORTER.
+#
+# Declenchement par `push` filtre sur ce seul fichier : un `workflow_dispatch` ne voit que les
+# workflows presents sur la branche par defaut (constate au run 34, 404), alors qu'un push
+# execute le fichier de la branche poussee.
+#
+# Il ne teste pas l'ecriture par le protocole git : cela exigerait de materialiser un jeton
+# dans une URL ou un en-tete de transport. L'API REST le porte dans un `Authorization`
+# standard, et c'est elle qui rend l'information decisive.
 
 on:
   workflow_dispatch:
@@ -37,8 +44,12 @@ jobs:
   droits:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      # Le commit exact de la beta 0.40.0, valide par le gate 145 et construit par les
+      # runs 31, 32, 33, 35 et 36.
+      COMMIT_BETA: dc30f0b679acf1b7a686b7afb6f9da246baa35f1
     steps:
-      - name: Quel jeton peut écrire, et que lui manque-t-il ?
+      - name: Qu'est-ce qui est refusé — le jeton, le nom, ou le commit ?
         shell: bash
         env:
           JETON_ACTIONS: ${{ github.token }}
@@ -46,78 +57,77 @@ jobs:
         run: |
           set -uo pipefail
 
-          # `sonde <etiquette> <jeton>` rapporte, pour un refus, l'en-tete
-          # `x-accepted-github-permissions` : GitHub y nomme lui-meme la permission exigee par
-          # l'appel. C'est ce qu'aucun raisonnement ne peut deviner, et ce que le message
-          # d'erreur ne contient pas — les deux builds perdus de ce cycle l'ont ete faute de
-          # cette seule ligne.
-          sonde() {
-            local nom="$1" jeton="$2"
-            echo "────────────────────────────────────────────────────────────"
-            echo "JETON : $nom"
-            if [ -z "$jeton" ]; then
-              echo "  absent — ce jeton n_est pas configure, rien a sonder."
-              echo
-              return
-            fi
-
-            local qui
-            qui="$(curl -sS -H "Authorization: Bearer $jeton" \
-                     https://api.github.com/user \
-                   | python3 -c 'import json,sys; print(json.load(sys.stdin).get("login","(illisible)"))' 2>/dev/null \
-                   || echo '(illisible)')"
-            echo "  identite rendue par GET /user : $qui"
-
-            local lecture
-            lecture="$(curl -sS -o /dev/null -w '%{http_code}' \
-                        -H "Authorization: Bearer $jeton" \
-                        "https://api.github.com/repos/$GITHUB_REPOSITORY")"
-            echo "  GET /repos/$GITHUB_REPOSITORY : $lecture"
-            if [ "$lecture" = '404' ]; then
-              echo "  → 404 en LECTURE : ce depot n_est pas dans la portee du jeton."
-              echo "    Jeton a portee fine : Repository access > Only select repositories >"
-              echo "    programme-sport. Un 404 ici, et non un 403, est le symptome propre a"
-              echo "    une portee qui n_inclut pas le depot."
-              echo
-              return
-            fi
-
-            local tag entetes code
-            tag="refs/tags/diagnostic-droits-$nom-$GITHUB_RUN_ID"
+          # `essai <jeton> <nom-de-tag> <sha> <ce-que-ca-isole>`
+          essai() {
+            local jeton="$1" tag="$2" sha="$3" isole="$4"
+            local entetes corps code
             entetes="$(mktemp)"
-            code="$(curl -sS -D "$entetes" -o /dev/null -w '%{http_code}' \
+            corps="$(mktemp)"
+            code="$(curl -sS -D "$entetes" -o "$corps" -w '%{http_code}' \
                       -X POST \
                       -H "Authorization: Bearer $jeton" \
                       -H 'Accept: application/vnd.github+json' \
                       "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs" \
-                      -d "{\"ref\":\"$tag\",\"sha\":\"$GITHUB_SHA\"}")"
-            echo "  POST /git/refs : $code"
-
-            grep -i '^x-accepted-github-permissions:' "$entetes" \
-              | sed 's/^/    exige  : /' \
-              || echo '    exige  : (en-tete absent de la reponse)'
-            grep -i '^x-oauth-scopes:' "$entetes" \
-              | sed 's/^/    scopes : /' \
-              || echo '    scopes : (absent — jeton a portee fine, et non classique)'
-            rm -f "$entetes"
-
-            if [ "$code" = '201' ]; then
-              echo "  → CE JETON PEUT ECRIRE."
+                      -d "{\"ref\":\"refs/tags/$tag\",\"sha\":\"$sha\"}")"
+            printf '  %-34s sha %s  → %s   (%s)\n' "$tag" "${sha:0:8}" "$code" "$isole"
+            if [ "$code" != '201' ]; then
+              # Le corps nomme la regle quand un ruleset ou une protection de tag refuse.
+              sed 's/^/      /' "$corps" | head -n 12
+              grep -i '^x-accepted-github-permissions:' "$entetes" | sed 's/^/      /' || true
+            else
               curl -sS -o /dev/null -X DELETE \
                 -H "Authorization: Bearer $jeton" \
-                "https://api.github.com/repos/$GITHUB_REPOSITORY/git/$tag" \
-                && echo "    reference jetable supprimee."
-            else
-              echo "  → refus."
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs/tags/$tag"
+              echo "      créée puis supprimée."
             fi
+            rm -f "$entetes" "$corps"
+          }
+
+          sonde() {
+            local nom="$1" jeton="$2" n="$GITHUB_RUN_ID"
+            echo "────────────────────────────────────────────────────────────"
+            echo "JETON : $nom"
+            if [ -z "$jeton" ]; then
+              echo "  absent — rien a sonder."
+              echo
+              return
+            fi
+            essai "$jeton" "sonde-$nom-$n"          "$GITHUB_SHA"   'temoin'
+            essai "$jeton" "sonde-$nom-beta-$n"     "$COMMIT_BETA"  'isole le commit'
+            essai "$jeton" "v0.0.0-sonde-$nom-$n"   "$GITHUB_SHA"   'isole le motif v*'
+            essai "$jeton" "v0.40.0-beta-s$n"       "$COMMIT_BETA"  'les deux a la fois'
             echo
           }
 
-          echo "Depot  : $GITHUB_REPOSITORY"
-          echo "Commit : $GITHUB_SHA"
+          echo "Depot        : $GITHUB_REPOSITORY"
+          echo "Commit push  : $GITHUB_SHA"
+          echo "Commit beta  : $COMMIT_BETA"
           echo
+
+          # Les regles de protection de references sont lisibles, et elles trancheraient
+          # directement. Un refus de lecture ici est lui-meme une information.
+          echo "=== Rulesets declares sur ce depot ==="
+          curl -sS -H "Authorization: Bearer $JETON_ACTIONS" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/rulesets" \
+            | head -c 2000
+          echo
+          echo "=== Regles s_appliquant a refs/tags/v0.40.0-beta ==="
+          curl -sS -H "Authorization: Bearer $JETON_ACTIONS" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/rules/branches/v0.40.0-beta" \
+            | head -c 2000
+          echo
+          echo "=== Protections de tags (ancien mecanisme) ==="
+          curl -sS -H "Authorization: Bearer $JETON_ACTIONS" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tags/protection" \
+            | head -c 2000
+          echo
+          echo
+
           sonde 'actions' "$JETON_ACTIONS"
           sonde 'secret'  "$JETON_SECRET"
+
           echo "────────────────────────────────────────────────────────────"
-          echo "Une ligne « PEUT ECRIRE » : la beta est publiable par ce jeton."
-          echo "Aucune : la ligne « exige » ci-dessus nomme la permission a accorder."
+          echo "Lecture : la ligne qui echoue nomme la variable responsable."
+          echo "Si seules les lignes « v* » echouent, c_est une regle sur le nom des tags."
+          echo "Si seules les lignes « beta » echouent, c_est le commit vise."
+          echo "Si tout reussit, le refus du run 36 venait d_autre chose encore."
