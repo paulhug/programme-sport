@@ -31,11 +31,20 @@ name: Diagnostic — droits d'écriture des jetons
 # dans une URL ou un en-tete de transport. L'API REST le porte dans un `Authorization`
 # standard, et c'est elle qui rend l'information decisive.
 
+# DECLENCHEMENT MANUEL UNIQUEMENT. Le declenchement par `push` a provoque une boucle : creer
+# une reference de tag EST un evenement `push`, donc chaque essai de la sonde relancait la
+# sonde, qui creait d'autres references, et ainsi de suite — 134 runs en quelques minutes.
+# Le filtre `paths` n'a rien retenu : sur un push de tag, il est evalue sur les fichiers du
+# commit pointe, pas sur ceux du push.
+#
+# C'est la meme faute que celles que ce workflow documente, commise par le workflow lui-meme :
+# j'ai raisonne sur ce que `paths` filtre au lieu de mesurer ce qu'un push de tag declenche.
+#
+# Consequence pratique : ce fichier doit etre sur la branche par defaut pour etre dispatchable
+# (un `workflow_dispatch` ne voit que les workflows de la branche par defaut — constate au
+# run 34, 404). Tant qu'il n'y est pas, cette sonde ne peut pas etre lancee.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/diagnostic-droits.yml'
 
 permissions:
   contents: write
