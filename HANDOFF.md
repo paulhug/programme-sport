@@ -1,8 +1,14 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+> **PRÉREQUIS : lire [`PROJECT-LAWS.md`](PROJECT-LAWS.md) avant cette passation.**
+>
+> Ce fichier décrit un **état** — il change à chaque cycle. `PROJECT-LAWS.md` décrit les
+> **lois** — elles ne changent pas avec le cycle. Lire l'état sans les lois conduit à
+> refaire les erreurs que les lois existent pour empêcher.
+
 ## PASSATION — à lire en premier
 
-**État au 29 septembre 2026.** Le cycle **0.40** répond à un seul constat physique : sur Galaxy,
+**État au 1er octobre 2026.** Le cycle **0.40** répond à un seul constat physique : sur Galaxy,
 « comment courir un 10 km en 40 min ? » rendait `Repli déterministe · modèle non installé`.
 
 | | |
@@ -12,7 +18,8 @@
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
 | Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **I et J d'abord**, puis A à E |
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |
-| Bêta de ce cycle | **construite et vérifiée, non publiée** — le compte GitHub est restreint pour cause de facturation, les jobs ne démarrent plus ; voir `KNOWN_ISSUES.md`, première section |
+| Lois du projet | **`PROJECT-LAWS.md`** — à lire avant cette passation, et avant toute modification |
+| Bêta de ce cycle | **construite, signée, vérifiée — non publiée.** Le run 35 démarre et téléverse ; la création du tag est refusée au jeton du workflow (`HTTP 403` sur `POST /git/refs`). Tag et Release **absents**, vérifié par l'API. Deux voies de déblocage, dont un secret `RELEASE_TOKEN` déjà consommé par le workflow : `KNOWN_ISSUES.md`, première section |
 | Bêta précédente | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — publiée, **jamais recettée** |
 
 ### Le diagnostic, et pourquoi dix bêtas l'ont manqué

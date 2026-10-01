@@ -52,60 +52,117 @@ Le badge disait vrai. Ce qu'il ne disait pas, c'est pourquoi l'application se tr
 - `PaceQuestions` : les conversions sont exactes et, quand un modèle répond, le chiffre lui est
   joint comme fait vérifié.
 
-## BLOQUANT — le compte GitHub est restreint pour cause de facturation
+## BLOQUANT — la création du tag est refusée au jeton du workflow
 
-**C'est la cause racine, et elle explique tout le reste.** Le run 34 n'a pas démarré du tout :
-zéro pas exécuté, six secondes, et une annotation sans ambiguïté.
+**État au 1er octobre 2026, après le run 35.** La bêta 0.40.0 est **construite, signée, vérifiée
+— et toujours non publiée**. Il ne reste qu'un seul obstacle, et il est entièrement hors de ce
+dépôt : le jeton dont dispose le workflow n'a pas le droit de créer une référence Git.
 
-> *The job was not started because recent account payments have failed or your spending limit
-> needs to be increased. Please check the 'Billing & plans' section in your settings*
+```
+08:25:17  Creation du tag v0.40.0-beta sur dc30f0b679acf1b7a686b7afb6f9da246baa35f1
+08:25:17  gh: Resource not accessible by integration (HTTP 403)
+```
 
-**À faire, et vous seul le pouvez** : `https://github.com/settings/billing` → **Billing &
-plans** → régler le moyen de paiement en échec, ou relever la limite de dépense.
+Vérifié par l'API au moment d'écrire ces lignes : le tag `v0.40.0-beta` **n'existe pas** (404) et
+la dernière Release du dépôt reste **v0.39.0-beta** du 22 septembre.
 
-### Pourquoi cela a mis trois runs à se voir
+### Ce que le run 35 a établi, et qu'aucun run antérieur ne pouvait établir
 
-La restriction s'est manifestée par trois symptômes différents, dans l'ordre croissant de
-sévérité, et chacun désignait une fausse piste :
+| Fait | Preuve |
+| --- | --- |
+| La restriction de facturation est levée | le job **démarre** et exécute ses pas, alors que le run 34 s'arrêtait à zéro pas en six secondes |
+| Le quota d'artefacts ne bloque plus | `programme-sport-beta` téléversé, 36,5 Mo, run 35 |
+| L'APK est bon | compilé depuis `dc30f0b`, signé, contrôles d'identité, de signature et de contenu passés |
+| Le refus est isolé | il tombe sur `POST /git/refs`, **un seul appel**, et rien d'autre dans le run n'échoue |
 
-| Run | Symptôme | Fausse piste qu'il suggérait |
+Autrement dit : les deux causes précédentes sont réellement éteintes, et il n'en reste qu'une.
+
+### Ce que vous seul pouvez faire — deux voies, l'une ou l'autre suffit
+
+**Voie 1 — le réglage du dépôt.** `https://github.com/paulhug/programme-sport/settings/actions`
+→ **Workflow permissions** → **Read and write permissions** → **Save**. Ce réglage a déjà été
+activé une fois ; le refus a persisté. Il faut donc **revérifier qu'il est bien enregistré**, et
+notamment que la case **« Allow GitHub Actions to create and approve pull requests »** n'est pas
+le seul élément coché. Si l'écran montre déjà *Read and write*, cette voie est épuisée : passer à
+la voie 2.
+
+**Voie 2 — un secret `RELEASE_TOKEN`** (la voie sûre, et le workflow la consomme déjà).
+1. `https://github.com/settings/personal-access-tokens/new` — jeton **fine-grained**.
+2. *Repository access* → **Only select repositories** → `paulhug/programme-sport`, **et aucun autre**.
+3. *Permissions* → *Repository permissions* → **Contents : Read and write**. Rien de plus : ni
+   Actions, ni Workflows, ni Administration.
+4. Expiration courte (30 jours suffit : c'est pour publier des bêtas).
+5. `https://github.com/paulhug/programme-sport/settings/secrets/actions` → **New repository
+   secret** → nom exactement **`RELEASE_TOKEN`** → coller la valeur.
+
+Le workflow lit `${{ secrets.RELEASE_TOKEN || github.token }}` : si le secret existe il est
+utilisé, sinon le jeton du workflow continue d'être employé. **Aucune modification de code n'est
+nécessaire** une fois le secret créé — il suffit de relancer.
+
+### La relance, après l'une ou l'autre voie
+
+`build-preview.yml` → **Run workflow**, sur la branche `claude/youthful-faraday-jfif52`, avec :
+
+| Entrée | Valeur |
+| --- | --- |
+| `source_ref` | `dc30f0b679acf1b7a686b7afb6f9da246baa35f1` |
+| `publish_release` | `true` |
+
+Ce commit est celui que le gate 145 a validé vert et que les runs 31, 32, 33 et 35 ont chacun
+compilé et signé. **Ne pas relancer depuis la tête de branche** : les commits postérieurs sont
+de la documentation et des correctifs de workflow, pas du code recetté.
+
+### Ce que je ne peux pas faire moi-même, et pourquoi
+
+Ce ne sont pas des renoncements de confort : chacun est un refus vérifié de l'infrastructure.
+
+| Action | Refus exact |
+| --- | --- |
+| Créer le tag ou la Release par l'API | `Write access to this GitHub API path is not permitted through this proxy.` — toutes les écritures de l'API GitHub sont fermées à cet environnement |
+| Télécharger l'artefact pour en extraire l'APK | la redirection part vers `productionresultssa2.blob.core.windows.net`, `connect_rejected` |
+| Lire le réglage Workflow permissions | `/actions/permissions/workflow` est fermé au proxy |
+
+Je peux donc préparer, construire, signer et vérifier — mais **pas publier**. Tant que l'une des
+deux voies n'est pas ouverte, relancer un build de vingt minutes ne produirait que le même refus
+sur la même ligne.
+
+### Le garde-fou qui manquait
+
+Le run 35 est **vert** et n'a **rien publié**. Mon propre pas de vérification finale acceptait
+« l'artefact de run est là » comme preuve de livraison, alors que `publish_release` valait `true`.
+C'est corrigé : quand une Release est demandée, **l'artefact de run ne tient pas lieu de
+Release** et le run échoue. Un substitut n'est pas le livrable, et un vert qui ne livre rien est
+pire qu'un rouge — il endort.
+
+### Trois diagnostics, deux faux, et ce que cela a coûté
+
+Il faut que cela reste écrit, parce que c'est la leçon la plus chère du cycle.
+
+| # | Cause affirmée | Sort |
 | --- | --- | --- |
-| 31, 32, 33 | `Artifact storage quota has been hit` | un simple dépassement de stockage |
-| 32, 33 | `HTTP 403` sur `POST /git/refs` | le réglage **Workflow permissions** du dépôt |
-| 34 | le job ne démarre plus du tout | — l'annotation nomme enfin la cause |
+| 1 | « Vérifier **Workflow permissions** » | plausible — un 403 en écriture désigne naturellement un droit d'écriture. Le réglage a été activé, le refus est resté identique. **Insuffisant, mais pas absurde : c'est redevenu la voie 1.** |
+| 2 | « `gh release create --target` sur un commit qui n'est plus la tête » ([cli/cli#9514](https://github.com/cli/cli/issues/9514)) | **faux.** Le run 32 l'a réfuté : le refus tombe un appel plus tôt, sur `POST /git/refs`. |
+| 3 | « Le compte est restreint pour facturation » | **vrai au run 34**, et éteint depuis — le run 35 démarre. Ce n'était pas la cause unique. |
 
-La bêta 0.39.0 avait été publiée le 22 septembre par ce même workflow, sans rien changer
-depuis : ce n'est donc pas une régression du dépôt, c'est l'état du compte qui a basculé entre
-les deux dates.
-
-### Deux diagnostics erronés, et ce qu'ils coûtent
-
-Ce fichier a successivement affirmé deux causes fausses, et il faut que cela reste écrit :
-
-1. « Vérifier Workflow permissions » — plausible : un 403 sur une écriture désigne
-   naturellement un droit d'écriture. Le réglage a été activé ; le refus est resté identique.
-2. « `gh release create --target` sur un commit qui n'est plus la tête »
-   ([cli/cli#9514](https://github.com/cli/cli/issues/9514)) — plausible aussi : la 0.39.0 avait
-   visé la tête et était passée, la 0.40.0 non et avait échoué, et la source décrivait
-   exactement le symptôme. Le run 32 l'a réfutée : le refus tombe un appel plus tôt.
-
-Les deux expliquaient les faits connus. Aucune n'était la bonne. **Ce qui a tranché n'est aucun
-raisonnement : c'est une annotation de job que personne n'avait encore lue**, parce que les
-runs précédents échouaient assez tard pour qu'on lise leur journal plutôt que leurs annotations.
-
-### L'APK, lui, est bon
-
-Les runs 31, 32 et 33 l'ont chacun compilé depuis `dc30f0b`, signé, et passé les contrôles
-d'identité, de signature et de contenu. Il n'y a rien à corriger dans le code : dès que le
-compte est débloqué, relancer `build-preview.yml` avec
-`source_ref = dc30f0b679acf1b7a686b7afb6f9da246baa35f1` et `publish_release = true` suffit.
+Les deux premières expliquaient tous les faits connus. **Une théorie qui explique tous les faits
+connus n'est pas un diagnostic.** Ce qui a tranché le run 34 n'est aucun raisonnement : c'est une
+annotation de job que personne n'avait lue, parce que les runs précédents échouaient assez tard
+pour qu'on lise leur journal plutôt que leurs annotations.
 
 ### Le ménage des artefacts a été fait
 
 2,24 Go → **1,13 Go**, 129 → 112 artefacts : les 17 artefacts d'APK périmés (0.30 à 0.36, plus
 trois copies des APK signés 0.37/0.38/0.39 déjà joints à leurs Releases — vérifié avant
-suppression) ont été supprimés. Aucune preuve de gate n'a été touchée. Utile en soi, mais ce
-n'était pas le blocage.
+suppression) ont été supprimés. Aucune preuve de gate n'a été touchée. Utile en soi, et le run 35
+confirme que le téléversement passe de nouveau — mais ce n'était pas le blocage de la Release.
+
+### Empreinte : il n'y en a pas encore
+
+Aucune empreinte SHA-256 ne peut être annoncée pour la 0.40.0, et **l'empreinte
+`d9f2f35162dfb93af85980a9dd67be17488b7b06fbef3dbe81b87cda5af935d4` du run 32 ne doit pas être
+utilisée** pour vérifier un téléchargement : ce binaire n'existe plus, et une reconstruction
+n'est pas identique au bit près — l'horodatage de signature change l'empreinte. L'empreinte de
+livraison sera celle que produira le run qui publiera réellement la Release.
 
 ## Un gate rouge dont le code était juste
 

@@ -2,6 +2,57 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-10-01 — `PROJECT-LAWS.md` est l'unique source canonique des règles du projet
+
+**Contexte.** Les règles permanentes de ce projet ont longtemps vécu dans des directives de
+conversation, et secondairement dans une section de `HANDOFF.md` mêlée à l'état du cycle. Une
+conversation se termine, un contexte se compacte, un agent est remplacé par un autre fournisseur
+— et la règle disparaît avec, ou survit sous une forme que l'agent suivant ne distingue plus de
+l'état passager auquel elle est collée.
+
+**Ce qui n'est pas la solution.** Donner à chaque agent son propre fichier de règles complet —
+`CLAUDE.md`, `GEMINI.md`, `AGENTS.md` portant chacun sa copie. Trois copies divergent : la
+première correction apportée à l'une des trois crée deux versions obsolètes du projet, et chaque
+agent appliquerait alors des lois différentes en croyant appliquer les mêmes.
+
+**Décision.** `PROJECT-LAWS.md`, à la racine, est **normatif et unique**. Il contient les lois
+permanentes (I à X) et les lois sportives, indépendantes du fournisseur, du modèle et du cycle.
+Les fichiers d'entrée `CLAUDE.md`, `GEMINI.md` et `AGENTS.md` **ne recopient aucune loi** : ils
+imposent un ordre de lecture (`PROJECT-LAWS.md` → `HANDOFF.md` → `DECISIONS.md` →
+`KNOWN_ISSUES.md` → vérifier GitHub et le code réel) et conduisent au fichier canonique.
+`HANDOFF.md` porte en première ligne le prérequis de sa lecture.
+
+**Partage du contenu.** Une loi — permanente, indépendante du cycle — va dans `PROJECT-LAWS.md`.
+Une décision de cycle va dans `DECISIONS.md` ou `HANDOFF.md`. Un état va dans `HANDOFF.md`. La
+confusion entre les trois est exactement ce que ce fichier existe pour empêcher.
+
+**Garde-fou.** Toute décision future déclarée « règle permanente » doit être ajoutée à
+`PROJECT-LAWS.md`, commitée et poussée. Un agent recevant une instruction utilisateur qui
+contredit une loi applique l'instruction (elle est plus récente), le signale, et propose la mise
+à jour du fichier.
+
+**Reprise.** Une nouvelle session, quel que soit l'agent, repart désormais de :
+« Reprends Programme Sport depuis GitHub. Lis d'abord PROJECT-LAWS.md puis HANDOFF.md et continue
+depuis le point de reprise. »
+
+## 2026-10-01 — Un artefact de run ne tient pas lieu de Release
+
+**Contexte.** Le run 35 s'est terminé **vert** sans rien publier. Le pas de vérification finale
+que j'avais écrit acceptait « l'artefact de run existe » comme preuve de livraison, alors que
+`publish_release` valait `true` et que la création du tag avait été refusée.
+
+**Décision.** Quand `publish_release = true`, le run **échoue** si la Release n'a pas été créée,
+quel que soit le sort de l'artefact. L'artefact est un moyen de récupération interne ; il n'est
+pas le livrable utilisateur et ne peut pas en tenir lieu.
+
+**Pourquoi c'est plus grave qu'un rouge.** Un run rouge fait regarder. Un run vert qui n'a rien
+livré fait croire la livraison faite — et c'est exactement ce qui s'est produit.
+
+**Jeton.** Le workflow lit `${{ secrets.RELEASE_TOKEN || github.token }}` : si l'utilisateur crée
+un PAT fine-grained restreint à ce dépôt avec `Contents: Read and write`, il est utilisé ; sinon
+le jeton d'Actions continue d'être employé. Aucun secret n'est requis pour que le workflow
+fonctionne, et aucun n'est publié dans le dépôt.
+
 ## 2026-09-30 — Une Release se crée sur un tag posé d'avance, jamais avec `--target`
 
 **Contexte.** `gh release create --target <empreinte>` poserait la Release sur la tête de la

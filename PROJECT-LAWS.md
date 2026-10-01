@@ -1,0 +1,355 @@
+# PROJECT-LAWS.md — lois permanentes de Programme Sport
+
+> **Ce fichier est NORMATIF.**
+>
+> Tout agent travaillant sur Programme Sport doit le lire **intégralement avant toute
+> modification du projet** — code, documentation, workflow, configuration.
+>
+> Ces lois s'appliquent **indépendamment du fournisseur et du modèle** : Claude, ChatGPT/Codex,
+> Gemini, ou tout agent futur.
+>
+> Elles ont **priorité sur les habitudes propres à l'agent**, sauf instruction explicite plus
+> récente de l'utilisateur.
+>
+> Elles ne doivent être **ni réinterprétées ni contournées silencieusement**. Un agent qui juge
+> une loi inapplicable à sa situation le dit à l'utilisateur et attend ; il ne décide pas seul
+> qu'une loi ne le concerne pas.
+
+**Pourquoi ce fichier existe.** Les règles de ce projet ont longtemps vécu dans des directives
+de conversation. Une conversation se termine, un contexte se compacte, un agent change — et la
+règle disparaît avec. Les lois ci-dessous sont la part des directives qui ne doit **jamais**
+dépendre de la mémoire d'une session.
+
+**Ce fichier n'est pas un journal.** Il ne contient que des règles permanentes. Une décision de
+cycle, un arbitrage daté, un état d'avancement vont dans `DECISIONS.md` ou `HANDOFF.md`.
+
+---
+
+## Ordre de lecture obligatoire
+
+1. **`PROJECT-LAWS.md`** — ce fichier, les règles permanentes.
+2. **`HANDOFF.md`** — l'état réel, la branche, le commit, le point de reprise.
+3. **`DECISIONS.md`** — les arbitrages datés et leurs raisons.
+4. **`KNOWN_ISSUES.md`** — ce qui est cassé, limité, ou non vérifié.
+5. **Le dépôt lui-même** — vérifier le code réel avant de modifier, jamais un souvenir.
+
+---
+
+# LOI I — GITHUB EST LA MÉMOIRE PERMANENTE
+
+Une conversation, une session d'agent, un contexte compacté ou un environnement d'exécution
+temporaire **ne constitue jamais une sauvegarde**.
+
+Tout travail significatif doit être **commité**, **poussé**, et **documenté** lorsque le sens de
+la modification ne se lit pas dans le diff.
+
+GitHub est la source durable qui permet à un agent neuf de reprendre. Ce qui n'y est pas n'existe
+pas.
+
+**Conséquence pratique.** Ne jamais laisser un travail abouti dans le seul espace de travail. Ne
+jamais répondre « c'est fait » sur quelque chose qui n'est pas poussé.
+
+---
+
+# LOI II — TOUJOURS PRÉPARER LA RELÈVE
+
+Avant un changement de conversation, un changement d'agent, une fin de cycle, un archivage ou un
+compactage important : **vérifier que GitHub permet une reprise autonome**.
+
+`HANDOFF.md` doit indiquer, sans ambiguïté :
+
+- la version et le code de version ;
+- la branche de travail ;
+- le commit exact de l'état livré ou validé ;
+- l'état réel de chaque chantier : **terminé**, **partiel**, **non testé** ;
+- les bugs connus et les limitations ;
+- les décisions prises et leurs raisons ;
+- **le prochain point de reprise**.
+
+Le test de cette loi est simple : *un agent qui n'a jamais vu ce projet peut-il reprendre avec
+le seul dépôt ?* Si la réponse est non, la passation n'est pas finie.
+
+---
+
+# LOI III — PAS DE MICRO-BÊTAS
+
+Une bêta utilisateur doit représenter un ensemble **cohérent et substantiel**.
+
+Ne pas créer de nouvelle version pour un libellé, une petite correction, un test supplémentaire
+ou une modification interne mineure.
+
+Travailler en **gros lots cohérents**, tester en interne, et ne rendre la main que sur un
+ensemble réellement testable.
+
+---
+
+# LOI IV — DIRE EXACTEMENT CE QUI A ÉTÉ VÉRIFIÉ
+
+Sept niveaux, et ils ne sont **jamais** interchangeables :
+
+| Niveau | Ce que cela veut dire |
+| --- | --- |
+| **codé** | le code existe |
+| **compilé** | il compile |
+| **testé localement** | une suite locale passe |
+| **validé CI** | un gate complet est vert |
+| **construit / signé** | un APK signé existe et ses contrôles d'intégrité passent |
+| **testé sur Galaxy** | un humain l'a exécuté sur l'appareil |
+| **validé par l'utilisateur** | l'utilisateur a constaté que cela répond au besoin |
+
+**Ne jamais présenter** :
+
+- un mock comme une fonction réelle ;
+- une architecture préparée comme une intégration terminée ;
+- un test CI comme une validation sur appareil ;
+- une intention comme un résultat ;
+- une empreinte, une mesure ou une provenance non constatée comme vérifiée.
+
+Si une vérification n'a pas pu être faite, **le dire** : « non vérifié » est une réponse
+acceptable, « vérifié » à tort ne l'est jamais.
+
+---
+
+# LOI V — LA RECETTE PHYSIQUE PRIME
+
+Lorsque le comportement observé sur l'appareil contredit les tests, les hypothèses, la
+documentation ou le comportement attendu : **le problème est réel jusqu'à explication**.
+
+Ne jamais écarter un défaut physique au motif que la CI est verte. Une suite verte prouve que le
+code passe ses tests, pas que le produit fonctionne.
+
+---
+
+# LOI VI — CORRIGER LES CAUSES, PAS SEULEMENT LES SYMPTÔMES
+
+Lorsqu'un bug révèle une **classe** de défauts :
+
+1. corriger le cas observé ;
+2. **chercher les occurrences similaires** dans tout le dépôt ;
+3. ajouter, lorsque c'est pertinent, un test, un contrôle statique, un garde-fou ou une règle
+   qui empêche la récidive.
+
+Un contrôle ajouté doit être **validé contre le défaut réel** qui l'a motivé, pas seulement
+contre un cas construit. Un contrôle qui crie à tort cesse d'être lu : préférer un contrôle
+exact et étroit à un contrôle large et bruyant, et **annoncer ce qu'il ne couvre pas**.
+
+---
+
+# LOI VII — AUTONOMIE PRODUIT ET TECHNIQUE
+
+L'utilisateur autorise de manière **permanente** l'exécution autonome de toutes les actions
+techniques raisonnables et réversibles : plans, lots, corrections, refactorings, tests, audits,
+builds, optimisations, travaux UX/UI, migrations non destructives, opérations Git/GitHub et
+mises à jour documentaires.
+
+Tout agent est autorisé — et attendu — à **identifier de lui-même** : incohérences, doublons,
+parcours morts, faux boutons, états trompeurs, hiérarchies UX faibles, actions importantes trop
+cachées, fonctions redondantes, régressions.
+
+Lorsque la correction est raisonnable, réversible et conforme au produit : **la faire**, sans
+attendre que l'utilisateur dessine la solution.
+
+## Les neuf cas qui exigent d'interrompre l'utilisateur
+
+1. une authentification ou autorisation externe que seul l'utilisateur peut effectuer ;
+2. un paiement ou un engagement financier ;
+3. une suppression irréversible de données utilisateur ;
+4. un export ou un envoi de données sensibles hors de l'appareil ;
+5. une création, exposition ou rotation de secrets nécessitant son intervention ;
+6. un changement de clé de signature Android ;
+7. un force-push, une réécriture destructive de l'historique Git, ou la suppression d'une
+   Release ou d'un tag stable ;
+8. une action juridique ou l'acceptation de conditions externes ;
+9. un blocage réellement impossible à résoudre sans une information que lui seul détient.
+
+En dehors de ces neuf cas : diagnostiquer, corriger, tester, sauvegarder sur GitHub, continuer.
+
+Cette autonomie **ne modifie aucune** règle de sécurité, de confidentialité, de consentement, de
+provenance ou de protection des données.
+
+---
+
+# LOI VIII — GITHUB ACTIONS EST UNE RESSOURCE LIMITÉE
+
+Le projet est sur **GitHub Free**. Il a déjà épuisé, dans un même mois, l'intégralité des
+**2 000 minutes** d'Actions **et** l'intégralité du quota de stockage d'artefacts. Les
+conséquences ont été concrètes : des runs rouges sans rapport avec le code, une bêta
+inlivrable, et des journées perdues en diagnostic.
+
+**La qualité des tests ne doit pas diminuer. Ce sont les exécutions redondantes qui doivent
+disparaître.**
+
+## La stratégie obligatoire
+
+> tests locaux rapides → tests ciblés → corrections **groupées** → CI ciblée si nécessaire →
+> gate complet à un checkpoint significatif → build signé **uniquement** pour une vraie bêta
+
+**Interdit comme pratique normale** : petite correction → gate complet → petite correction →
+gate complet → etc.
+
+## Règles CI
+
+1. **Utiliser d'abord ce qui est gratuit** : `tools/local-jvm-harness/`, les tests unitaires
+   ciblés, les contrôles `tools/check_*.py`, les tests Python d'outillage, l'analyse statique,
+   les suites ciblées.
+2. **Quand un gate révèle plusieurs échecs** : collecter **tous** les échecs, les regrouper par
+   cause commune, corriger la famille entière, puis relancer une fois.
+3. **Un gate complet n'est justifié que** : après un lot substantiel ; pour une modification
+   transversale ; avant une vraie bêta ; pour la validation finale.
+4. **Ne jamais produire un APK signé pour un simple checkpoint.**
+5. **Ne jamais lancer plusieurs validations lourdes équivalentes.**
+6. **Annuler un run devenu inutile** : si un nouveau commit rend son résultat sans information,
+   l'annuler. Mais avant de déclarer un run bloqué : lire l'heure (`date -u`), l'heure de départ
+   du job, et la durée habituelle. Un run annulé à tort coûte son résultat.
+7. **Concurrence** : une politique `cancel-in-progress` est appropriée pour les validations
+   courantes ; **jamais** pour un build de Release.
+8. **Ne pas interroger GitHub Actions toutes les quelques secondes.** Laisser les runs
+   travailler, revenir à intervalle raisonnable.
+9. **Un seul APK utilisateur par Release.**
+10. **Ne pas conserver dans Actions une copie longue durée d'un APK déjà publié dans Releases.**
+11. **Rétention courte** pour les artefacts temporaires — quelques jours quand cela suffit.
+12. **Ne pas produire systématiquement des centaines de fichiers de preuves** quand les
+    journaux suffisent, qu'un rapport compact suffit, ou que le run n'est pas un checkpoint
+    important.
+13. **Réserver les gros artefacts de preuves** aux Releases, aux checkpoints importants et aux
+    diagnostics d'échecs difficiles.
+14. **Réduire les matrices** SDK/environnements pendant le développement lorsque plusieurs
+    configurations n'apportent aucune information supplémentaire.
+15. **Garder les matrices complètes** pour les validations qui le justifient.
+
+## L'objectif
+
+En régime normal : **quelques gates complets par gros cycle, pas dix à quinze.**
+
+---
+
+# LOI IX — UN RUN ROUGE N'EST PAS UN DIAGNOSTIC
+
+Avant de modifier le code à cause d'une CI rouge, examiner **obligatoirement** :
+
+- l'état du workflow ;
+- l'état du job ;
+- **les annotations du job** — elles ne sont pas le journal, et elles disent parfois seules la
+  vraie cause ;
+- les journaux ;
+- **le commit réellement testé** (pas celui qu'on croit avoir envoyé) ;
+- l'étape exacte qui a échoué ;
+- les quotas de minutes ;
+- le stockage ;
+- l'état de facturation et du compte lorsque c'est pertinent.
+
+**Ce qui a été constaté dans ce projet** : un run peut être rouge alors que le code est valide,
+que les tests sont verts, et que la cause est un quota, une restriction de compte, un plafond de
+stockage ou une étape de publication.
+
+**Ne jamais corriger le produit sur la seule couleur du run.**
+
+## Corollaires de méthode, payés cher
+
+- **Une théorie qui explique tous les faits connus n'est pas un diagnostic.** Deux explications
+  peuvent rendre compte des mêmes observations ; une source qui décrit le même symptôme
+  n'établit pas qu'il s'agit de la même cause.
+- **Énumérer les sources avant de bâtir une théorie** : journal, annotations, état du job, état
+  du compte. Une théorie qui n'explique qu'une source n'est pas un diagnostic.
+- **Devant un symptôme ambigu, construire l'instrument plutôt que raisonner.** Séparer un appel
+  en deux, poser une sonde, isoler une étape : ce qui fait parler l'échec coûte moins cher qu'un
+  aller-retour d'hypothèses.
+- **Une coïncidence de calendrier est un indice, jamais une preuve.** « La fois où ça marchait,
+  X était vrai » ne dit rien tant qu'on n'a pas essayé sans X.
+- **Rendre un échec non bloquant n'autorise pas à le rendre invisible.** Un `continue-on-error`
+  sans pas de verdict explicite transforme un faux négatif en échec masqué, ce qui est pire.
+- **Un substitut n'est pas le livrable.** Quand une Release est demandée, un artefact de run
+  n'en tient pas lieu.
+
+---
+
+# LOI X — L'EXPÉRIENCE UTILISATEUR EST LE CRITÈRE DE LIVRAISON
+
+Une fonction présente dans le dépôt mais **inaccessible, invisible, inutilisable, décorative ou
+non persistante n'est pas livrée.**
+
+La validation finale se fait sur le **comportement réellement accessible** à l'utilisateur sur
+son appareil.
+
+**Conséquences pratiques.** Pas de bouton qui ne fait rien. Pas de message de succès avant le
+succès réel. Pas d'écran qui annonce un format sans analyseur. Pas d'action importante repliée
+derrière un panneau que personne n'ouvre. Pas de valeur saisie qui ne survit pas au
+redémarrage.
+
+---
+
+# LOIS SPORTIVES PERMANENTES
+
+Ces règles sont **métier** et aussi contraignantes que les précédentes.
+
+## Prescriptions
+
+- **Toute course prescrite comporte une allure numérique**, ou une plage numérique. Jamais une
+  intensité seulement qualitative.
+- **Tout exercice avec charge indique la charge.**
+- **Tout exercice sans charge externe indique explicitement « poids du corps »** — l'absence
+  d'indication n'est pas une indication.
+- **Toute séance détaille** échauffement, exercices, récupération / retour au calme, et
+  étirements lorsqu'ils sont pertinents.
+- **Prescription de musculation complète** : séries, répétitions, charge, repos, tempo, et
+  RPE/RIR lorsque pertinent.
+
+## Effort ressenti
+
+- **Le RPE est expliqué à l'utilisateur comme le RIR.** Les deux échelles reçoivent la même
+  qualité d'explication.
+- **Ne pas demander RPE *et* RIR** lorsqu'une valeur peut être raisonnablement dérivée de
+  l'autre.
+
+## Répartition moteur / modèle de langage
+
+- **Le moteur sportif déterministe est la source de vérité** pour les calculs, les règles, les
+  prescriptions, les garde-fous, les progressions, les charges, les allures et les décisions
+  métier.
+- **Le modèle de langage comprend, converse, orchestre et explique.** Il ne calcule pas, il ne
+  décide pas, et sa prose n'est jamais un reçu d'exécution.
+- Un calcul exact disponible doit être **fourni** au modèle plutôt que laissé à sa charge.
+
+## Programmation
+
+- **Objectifs multiples intégrés dans un programme global**, pas en systèmes indépendants qui
+  s'ignorent.
+- **Aucune dette de séance, aucun streak, aucune semaine civile rigide.** Un refus, un repos ou
+  une indisponibilité ne crée aucune dette et ne force aucune séance. Les regroupements
+  hebdomadaires sont des lectures, pas des calendriers imposés.
+- **Aucune donnée inventée.** Une mesure absente reste absente ; elle ne devient pas zéro.
+
+## Données et confidentialité
+
+- **Local / offline est le comportement de base.**
+- **Aucun envoi de données personnelles ou de santé hors de l'appareil sans consentement
+  explicite.**
+- **Aucune valeur lue par vision ou import automatique n'est stockée sans validation de
+  l'utilisateur.**
+- **Ne jamais afficher un format d'import** (GPX, FIT, TCX…) **si l'analyseur correspondant
+  n'existe pas réellement.**
+- **Provenance** : ne jamais présenter comme vérifiée une empreinte, une taille ou une origine
+  seulement constatée ou supposée.
+
+## Secrets et signature
+
+- Les keystores, identifiants OAuth/API, mots de passe et sauvegardes utilisateur **restent hors
+  du dépôt**, y compris hors artefacts.
+- **Ne jamais remplacer la clé de signature** historique de l'application.
+- Aucun secret ne doit être publié pour rendre une reprise artificiellement autonome.
+
+---
+
+# PÉRENNITÉ DES LOIS
+
+Toute décision future explicitement déclarée **règle permanente** ou **loi du projet** doit :
+
+1. être ajoutée à ce fichier ;
+2. être commitée et poussée ;
+3. ne pas dépendre de la conversation où elle a été prise.
+
+Une décision **temporaire de cycle** reste dans `DECISIONS.md` ou `HANDOFF.md`.
+
+Un agent qui reçoit une instruction utilisateur contredisant une loi : **applique l'instruction**
+(elle est plus récente), **le signale**, et **propose de mettre à jour ce fichier** pour que la
+contradiction ne se reproduise pas.

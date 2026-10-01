@@ -89,6 +89,28 @@ moteur a réellement compris quelque chose, il répond ce qu'il a compris sans s
 une enum `Kind` a fait signaler trois branches manquantes sur un `when` complet portant sur une
 autre `Kind`. Il refuse désormais de deviner et annonce les noms qu'il abandonne.
 
+### Les lois du projet sortent de la conversation
+
+`PROJECT-LAWS.md` à la racine : unique source canonique des règles permanentes, lois I à X plus
+les lois sportives, indépendantes du fournisseur, du modèle et du cycle. `CLAUDE.md`,
+`GEMINI.md` et `AGENTS.md` n'en recopient rien — ils imposent l'ordre de lecture et y conduisent,
+pour qu'aucune copie ne puisse diverger. `HANDOFF.md` porte le prérequis en première ligne.
+
+Une règle qui ne vit que dans une conversation disparaît avec elle. C'était le cas de la
+quasi-totalité de celles-ci.
+
+### Livraison : un vert qui ne livre rien
+
+Le run 35 s'est terminé vert sans publier la Release : la création du tag est refusée au jeton du
+workflow (`HTTP 403` sur `POST /git/refs`), et mon pas de vérification acceptait l'artefact de run
+comme preuve de livraison. Corrigé — quand une Release est demandée, l'artefact n'en tient pas
+lieu et le run échoue. Le workflow lit par ailleurs `secrets.RELEASE_TOKEN` s'il existe, pour
+offrir une seconde voie sans toucher au code.
+
+**La bêta 0.40.0 n'est donc pas publiée** : elle est construite, signée et vérifiée depuis
+`dc30f0b`, et il manque un droit que seul l'utilisateur peut accorder. Mode opératoire en tête de
+`KNOWN_ISSUES.md`.
+
 ## Cycle 0.39 — l'Assistant cesse de dépendre d'un modèle, et le crash P0 de la 0.38
 
 Retour de recette physique de la 0.38 : `Centre de synchronisation → Vérifier maintenant`
