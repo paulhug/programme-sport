@@ -1,21 +1,34 @@
-name: Diagnostic — droits du jeton de workflow
+name: Diagnostic — droits d'écriture des jetons
 
-# Vingt secondes pour repondre a une question qui a coute deux builds de vingt minutes.
+# Vingt secondes pour repondre a une question qui a coute quatre builds de vingt minutes.
 #
-# Les runs 31, 32 et 33 ont compile, signe et verifie l'APK — dix-sept minutes a chaque fois —
-# avant d'echouer sur une ecriture refusee. La question posee tient pourtant en un appel : le
-# jeton du workflow peut-il ecrire une reference dans ce depot ?
+# Les runs 31, 32, 33, 35 et 36 ont compile, signe et verifie l'APK — dix-sept minutes a
+# chaque fois — avant d'echouer sur une seule ecriture refusee. La question tient pourtant en
+# un appel : quel jeton peut ecrire une reference dans ce depot, et quelle permission lui
+# manque exactement ?
 #
-# C'est la lecon la plus chere du cycle 0.40, appliquee a elle-meme : devant un symptome
+# C'est la lecon la plus chere du cycle 0.40 appliquee a elle-meme : devant un symptome
 # ambigu, construire l'instrument qui fait parler l'echec vaut mieux que raisonner sur des
-# hypotheses qui expliquent toutes les memes faits. Un aller-retour ici coute une demi-minute.
+# hypotheses qui expliquent toutes les memes faits.
 #
-# Ce workflow n'ecrit rien de durable : il cree une reference jetable, la lit, puis la
-# supprime, et rend un verdict en clair. Il ne fait jamais echouer le run — son objet est de
-# RAPPORTER, pas de bloquer.
+# Ce workflow n'ecrit rien de durable : il cree une reference jetable, la lit, la supprime, et
+# rend un verdict en clair. Il ne fait JAMAIS echouer le run — son objet est de RAPPORTER.
+#
+# Declenchement par `push` et non seulement par `workflow_dispatch` : un dispatch ne voit que
+# les workflows presents sur la branche par defaut (constate au run 34, 404), alors qu'un push
+# execute le fichier de la branche poussee. Le filtre `paths` fait qu'il ne tourne que quand
+# ce fichier change — il ne s'ajoute pas a chaque commit de la branche.
+#
+# Ce qu'il ne fait PAS : tenter une ecriture par le protocole git. Cela demanderait de
+# materialiser un jeton dans une URL ou un en-tete de transport, ce qui est precisement la
+# manipulation de secret que les lois du projet interdisent. L'API REST porte le jeton dans un
+# en-tete `Authorization` standard, et c'est elle qui rend l'information decisive ci-dessous.
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/diagnostic-droits.yml'
 
 permissions:
   contents: write
@@ -25,42 +38,86 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Le jeton peut-il écrire une référence ?
+      - name: Quel jeton peut écrire, et que lui manque-t-il ?
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          JETON_ACTIONS: ${{ github.token }}
+          JETON_SECRET: ${{ secrets.RELEASE_TOKEN }}
         run: |
           set -uo pipefail
-          ref="refs/tags/diagnostic-droits-${GITHUB_RUN_ID}"
-          echo "Dépôt        : $GITHUB_REPOSITORY"
-          echo "Commit       : $GITHUB_SHA"
-          echo "Référence    : $ref"
-          echo
 
-          code="$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
-                    -f ref="$ref" -f sha="$GITHUB_SHA" \
-                    --include 2>&1 | head -n 1 || true)"
-          echo "Réponse de POST /git/refs : $code"
-          echo
+          # `sonde <etiquette> <jeton>` rapporte, pour un refus, l'en-tete
+          # `x-accepted-github-permissions` : GitHub y nomme lui-meme la permission exigee par
+          # l'appel. C'est ce qu'aucun raisonnement ne peut deviner, et ce que le message
+          # d'erreur ne contient pas — les deux builds perdus de ce cycle l'ont ete faute de
+          # cette seule ligne.
+          sonde() {
+            local nom="$1" jeton="$2"
+            echo "────────────────────────────────────────────────────────────"
+            echo "JETON : $nom"
+            if [ -z "$jeton" ]; then
+              echo "  absent — ce jeton n_est pas configure, rien a sonder."
+              echo
+              return
+            fi
 
-          if printf '%s' "$code" | grep -q '20[01]'; then
-            echo '=== VERDICT : le jeton PEUT écrire. ==='
-            echo 'Le réglage Workflow permissions est bien en lecture et écriture.'
-            echo 'La publication de la bêta devrait aboutir.'
-            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/$ref" >/dev/null 2>&1 \
-              && echo 'Référence jetable supprimée.' \
-              || echo 'ATTENTION : la référence jetable n_a pas pu être supprimée.'
-          else
-            echo '=== VERDICT : le jeton NE PEUT PAS écrire. ==='
+            local qui
+            qui="$(curl -sS -H "Authorization: Bearer $jeton" \
+                     https://api.github.com/user \
+                   | python3 -c 'import json,sys; print(json.load(sys.stdin).get("login","(illisible)"))' 2>/dev/null \
+                   || echo '(illisible)')"
+            echo "  identite rendue par GET /user : $qui"
+
+            local lecture
+            lecture="$(curl -sS -o /dev/null -w '%{http_code}' \
+                        -H "Authorization: Bearer $jeton" \
+                        "https://api.github.com/repos/$GITHUB_REPOSITORY")"
+            echo "  GET /repos/$GITHUB_REPOSITORY : $lecture"
+            if [ "$lecture" = '404' ]; then
+              echo "  → 404 en LECTURE : ce depot n_est pas dans la portee du jeton."
+              echo "    Jeton a portee fine : Repository access > Only select repositories >"
+              echo "    programme-sport. Un 404 ici, et non un 403, est le symptome propre a"
+              echo "    une portee qui n_inclut pas le depot."
+              echo
+              return
+            fi
+
+            local tag entetes code
+            tag="refs/tags/diagnostic-droits-$nom-$GITHUB_RUN_ID"
+            entetes="$(mktemp)"
+            code="$(curl -sS -D "$entetes" -o /dev/null -w '%{http_code}' \
+                      -X POST \
+                      -H "Authorization: Bearer $jeton" \
+                      -H 'Accept: application/vnd.github+json' \
+                      "https://api.github.com/repos/$GITHUB_REPOSITORY/git/refs" \
+                      -d "{\"ref\":\"$tag\",\"sha\":\"$GITHUB_SHA\"}")"
+            echo "  POST /git/refs : $code"
+
+            grep -i '^x-accepted-github-permissions:' "$entetes" \
+              | sed 's/^/    exige  : /' \
+              || echo '    exige  : (en-tete absent de la reponse)'
+            grep -i '^x-oauth-scopes:' "$entetes" \
+              | sed 's/^/    scopes : /' \
+              || echo '    scopes : (absent — jeton a portee fine, et non classique)'
+            rm -f "$entetes"
+
+            if [ "$code" = '201' ]; then
+              echo "  → CE JETON PEUT ECRIRE."
+              curl -sS -o /dev/null -X DELETE \
+                -H "Authorization: Bearer $jeton" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/git/$tag" \
+                && echo "    reference jetable supprimee."
+            else
+              echo "  → refus."
+            fi
             echo
-            echo 'Un 403 ici signifie que `permissions: contents: write`, pourtant déclaré'
-            echo 'dans ce fichier, n_est pas honoré à l_exécution. Pistes, dans cet ordre :'
-            echo
-            echo '  1. Réglages du dépôt > Actions > General > Workflow permissions :'
-            echo '     « Read and write permissions » doit être coché ET enregistré.'
-            echo '  2. Réglages du COMPTE (pas du dépôt) > Actions : une restriction au niveau'
-            echo '     du compte prime sur le dépôt.'
-            echo '  3. Dépassement de quota de stockage : sur un compte au plan gratuit, un'
-            echo '     dépassement peut restreindre Actions au-delà du seul téléversement.'
-            echo '     Ce dépôt occupe 2,24 Go d_artefacts pour ~500 Mo inclus.'
-          fi
+          }
+
+          echo "Depot  : $GITHUB_REPOSITORY"
+          echo "Commit : $GITHUB_SHA"
+          echo
+          sonde 'actions' "$JETON_ACTIONS"
+          sonde 'secret'  "$JETON_SECRET"
+          echo "────────────────────────────────────────────────────────────"
+          echo "Une ligne « PEUT ECRIRE » : la beta est publiable par ce jeton."
+          echo "Aucune : la ligne « exige » ci-dessus nomme la permission a accorder."
