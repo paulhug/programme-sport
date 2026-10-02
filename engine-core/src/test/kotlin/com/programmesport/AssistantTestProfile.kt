@@ -81,4 +81,33 @@ object AssistantTestProfile {
     /** Un tour précédent tel que l'application le stocke, pour les références (« alors »). */
     fun turn(user: String, answer: String = "", actions: List<AssistantAction> = emptyList(), at: Long = NOW - 60_000) =
         AssistantTurn("t-${user.hashCode()}", "conv-test", at, user, answer, "test", actions = actions)
+
+    /**
+     * Le profil « reprise » de la loi XI : six séances de développé couché, la dernière à
+     * 110 kg × 3 à RIR 1 il y a [daysAgo] jours, et une note d'ancien programme qui visait 120 kg.
+     * Aucune autre activité : la personne revient après une longue interruption.
+     */
+    fun gymWorld(daysAgo: Int = 150): AssistantWorld {
+        val base = NOW - daysAgo * DAY
+        val gym = (0 until 6).map { i ->
+            val at = base - i * 4 * DAY
+            Activity("gym-$i", "strength", at, zone.id, duration = 3600,
+                sources = listOf(source(at)),
+                sets = listOf(SetResult("b$i", "step-b$i", "bench", Block.MAIN, 1, at, Load(LoadKind.BAR_TOTAL, 110.0 - i * 2.5, tare = 20.0),
+                    reps = 3, rir = 1, techniqueOk = true)),
+                notes = "Programme : prochaine séance 120 kg")
+        }
+        return AssistantWorld(pack, Input(gym, emptyList(), emptyList(), pack.equipment, settings), emptyList(),
+            activities = gym, observations = observations, settings = settings, now = NOW, zone = zone)
+    }
+
+    /** Le profil de test avec une cheville droite déjà signalée deux fois en trois semaines. */
+    fun ankleWorld(): AssistantWorld {
+        val history = listOf(
+            Pain("ankle-1", "cheville", "droit", 3, NOW - 18 * DAY, "Déclaré", setOf("zone")),
+            Pain("ankle-2", "cheville", "droit", 4, NOW - 9 * DAY, "Déclaré", setOf("zone")),
+        )
+        return world(pain = history)
+    }
 }
+

@@ -65,9 +65,11 @@ object InferenceBudgets {
     val BALANCED = InferenceBudget(
         id = "equilibre",
         title = "Équilibré",
-        description = "Contexte de 3072 jetons, réponse de 512. Tient les instructions de " +
-            "l'assistant, votre message et le contexte de conversation.",
-        maxNumTokens = 3072,
+        description = "Contexte de 4096 jetons, réponse de 512. Tient les instructions de " +
+            "l'assistant, votre profil, plusieurs échanges et une explication complète.",
+        // 4096 depuis la 0.43 : c'est la fenêtre que le banc réel mesure depuis la 0.42, et des
+        // réponses d'explication (loi XI) remplissent 3072 jetons en deux ou trois échanges.
+        maxNumTokens = 4096,
         maxOutputToken = 512,
         turnTimeoutMs = 60_000,
     )

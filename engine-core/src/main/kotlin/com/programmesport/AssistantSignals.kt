@@ -52,13 +52,24 @@ object AssistantSignals {
             "montre|montrer|on part|on fait|on y va)\\b",
     )
 
-    /** « Comment m'y prendre », « comment progresser » : demander la méthode, c'est demander le plan. */
+    /**
+     * « Comment y arriver », « comment m'entraîner pour ça » : demander la méthode POUR UN BUT
+     * DÉSIGNÉ, c'est demander le plan.
+     *
+     * Jusqu'à la 0.42, « comment progresser » et « comment m'améliorer » suffisaient : une
+     * question de fond (« comment améliorer ma foulée ? ») devenait une demande de plan vers
+     * l'objectif enregistré. La loi XI l'interdit — une question reçoit d'abord une explication.
+     * Ne restent ici que les tournures qui renvoient à un objectif (« y », « l' », « ça », « cet
+     * objectif », un chrono chiffré).
+     */
     private val HOW_TO = Regex(
-        "\\bcomment (?:je (?:peux |dois |pourrais )?)?(?:m y prendre|y arriver|y parvenir|l atteindre|me preparer|" +
+        "\\bcomment (?:je (?:peux |dois |pourrais )?)?(?:m y prendre|y arriver|y parvenir|l atteindre|" +
             "m en rapprocher|m en approcher|m y preparer|" +
-            "m entrainer|progresser|faire pour|m ameliorer|atteindre|reussir|tenir)\\b|" +
-            "\\bque (?:dois je|faut il) faire pour\\b|\\bqu est ce qu il faut (?:faire )?pour\\b",
+            "(?:m entrainer|me preparer|progresser|faire) pour (?:ca|cela|cet objectif|ce chrono|ce temps|y arriver|l atteindre|le|la|mon objectif|ma course)|" +
+            "atteindre (?:cet|mon|l|ce) (?:objectif|chrono|temps))\\b",
     )
+    private val WHAT_FOR_GOAL = Regex("\\b(?:que (?:dois je|faut il) faire|qu est ce qu il faut (?:faire )?) pour\\b")
+    private val GOAL_OBJECT = Regex("\\d|\\b(?:objectif|chrono|record|ca|cela|y arriver|sous les)\\b")
 
     /** « Prépare-moi quelque chose pour atteindre ce chrono » : préparer POUR un but. */
     private val PREPARE_FOR = Regex("\\b(?:prepare|prepares|preparer|concocte|concoctes|construis|construire|organise)\\b.*\\bpour\\b")
@@ -70,6 +81,7 @@ object AssistantSignals {
         val flat = flatten(text)
         if (has(flat, OPEN_VERB)) return false
         if (has(flat, HOW_TO) || has(flat, PREPARE_FOR)) return true
+        if (has(flat, WHAT_FOR_GOAL) && has(flat, GOAL_OBJECT)) return true
         return has(flat, PLAN_NOUN) && (has(flat, REQUEST_VERB) || flat.trimEnd().endsWith("?") || words(flat).size <= 4)
     }
 
@@ -219,4 +231,150 @@ object AssistantSignals {
         val flat = flatten(text)
         return words(flat).size <= 8 && has(flat, THANKS)
     }
+
+    // ------------------------------------------------------------------------------------------
+    // Converser sans agir (loi XI) : expliquer, analyser, justifier
+    // ------------------------------------------------------------------------------------------
+
+    /**
+     * Une question de fond : comprendre, apprendre, comparer. « Comment améliorer ma foulée ? »,
+     * « À quoi sert le gainage ? », « Quelle différence entre seuil et VMA ? ». Elle appelle une
+     * explication, pas une écriture ni un plan.
+     */
+    private val EXPLAIN = Regex(
+        "^(?:comment|pourquoi|c est quoi|qu est ce que|qu est ce qu|qu est ce qui|quel est|quelle est|quels sont|quelles sont|" +
+            "quelle difference|a quoi (?:ca )?sert|ca sert a quoi|est ce que|est ce qu|explique|expliques|" +
+            "tu peux m expliquer|peux tu m expliquer|tu pourrais m expliquer|je comprends pas|je ne comprends pas|" +
+            "y a t il|faut il|vaut il mieux|il vaut mieux|quels? (?:exercices?|conseils?|moyens?)|" +
+            "que penses tu|qu en penses tu|tu en penses quoi|parle moi|dis moi)\\b|" +
+            "\\b(?:comment (?:ameliorer|travailler|corriger|developper|renforcer|gagner|eviter|savoir|fonctionne|marche)|" +
+            "a quoi sert|ca sert a quoi|c est quoi|quelle difference|pourquoi (?:est ce|on|les|la|le|faut))\\b",
+    )
+
+    fun asksExplanation(text: String): Boolean = has(flatten(text), EXPLAIN)
+
+    /**
+     * La personne demande ce que SES données disent : « Et moi, tu en penses quoi ? »,
+     * « Qu'est-ce que tu vois dans mes données ? », « Pourquoi mes séances sont moins bonnes
+     * depuis deux semaines ? ». Le moteur doit alors chercher, comparer, et dire ce qui manque.
+     */
+    private val PERSONAL = Regex(
+        "\\b(?:et moi|pour moi|dans mon cas|chez moi|mes donnees|mon historique|mes seances|mes sorties|mes courses|" +
+            "mes stats|mes statistiques|mes chiffres|mes mesures|mes resultats|mes perfs|mes performances|mes charges|" +
+            "mon niveau|ma progression|ou j en suis|je progresse|je stagne|je regresse|mon etat|ma forme|" +
+            "ma foulee|ma cadence|ma technique|mon sommeil|ma recuperation)\\b",
+    )
+    /**
+     * Un verbe qui demande de REGARDER les données. « Comment » et « pourquoi » n'en sont pas :
+     * « comment améliorer ma foulée ? » est une question de fond, pas une demande d'analyse.
+     */
+    private val ANALYSE_VERB = Regex(
+        "\\b(?:penses|pense|vois|remarques|constates|analyse|analyser|analyses|regarde|regardes|compare|comparer|" +
+            "trouves|dirais|interpretes|evolue|evolution|tendance|depuis|moins bonnes?|moins bien|baisse|stagne|" +
+            "progresse|regresse|en dis tu|t en dis|t en penses|d apres)\\b",
+    )
+    private val BARE_ME = Regex("^(?:et |mais )?(?:moi|pour moi|dans mon cas|chez moi)\\s*[?!.]*$")
+
+    fun asksPersonalAnalysis(text: String): Boolean {
+        val flat = flatten(text)
+        if (has(flat, BARE_ME)) return true
+        return has(flat, PERSONAL) && has(flat, ANALYSE_VERB)
+    }
+
+    /** « Pourquoi tu me dis ça ? », « Sur quoi tu te bases ? » : justifier la réponse précédente. */
+    private val WHY_YOU = Regex(
+        "\\b(?:pourquoi (?:tu|me) (?:me )?(?:dis|conseilles|proposes|recommandes|penses|crois|parles|demandes|insistes)|" +
+            "pourquoi (?:ca|cela|ce conseil|cette seance|cette proposition)|sur quoi tu te bases|tu te bases sur quoi|" +
+            "d ou tu sors ca|d ou ca vient|qu est ce qui te fait dire|explique (?:moi )?ton raisonnement|" +
+            "c est base sur quoi|tu dis ca pourquoi|justifie)\\b",
+    )
+
+    fun asksWhy(text: String): Boolean = has(flatten(text), WHY_YOU)
+
+    /**
+     * Une exclusion explicite du tour : « peu importe la distance », « je m'en fiche du 10 km »,
+     * « en général », « pas pour mon objectif ». Elle DOMINE un objectif enregistré (loi XI,
+     * hiérarchie de pertinence) : l'objectif reste connu, il n'est pas le sujet.
+     */
+    private val EXCLUDES_GOAL = Regex(
+        "\\b(?:peu importe (?:la distance|l objectif|le chrono|la course|la discipline)|" +
+            "(?:je m en fiche|je m en fous|on s en fiche|oublie|laisse de cote|mets de cote|laisse tomber|pas pour) " +
+            "(?:du |de |le |la |l |mon |ma |ton |cet |ce |les )?(?:\\d+\\s*km|objectif|chrono|course|plan|programme|10 ?km|semi|marathon)|" +
+            "independamment (?:de|du|des)|quelle que soit la distance|quelle que soit la course|" +
+            "en general|de maniere generale|d une maniere generale|globalement|en dehors de (?:mon |l )?objectif|" +
+            "rien a voir avec (?:mon |l |le |la )?(?:objectif|course|\\d+\\s*km|plan))\\b",
+    )
+
+    fun excludesGoal(text: String): Boolean = has(flatten(text), EXCLUDES_GOAL)
+
+    /** Le message ramène-t-il explicitement un objectif de course (distance chiffrée, chrono, objectif) ? */
+    private val GOAL_TALK = Regex("\\b(?:\\d+\\s*(?:km|k)|objectif|chrono|semi|marathon|plan|programme|course de)\\b")
+
+    fun mentionsGoal(text: String): Boolean = has(flatten(text), GOAL_TALK) && !excludesGoal(text)
+
+    /**
+     * Une reprise annoncée : « je retourne à la salle aujourd'hui », « je reprends après trois
+     * mois d'arrêt », « je m'y remets ». Elle change l'interprétation de l'historique : ni départ
+     * de zéro, ni reprise au dernier palier.
+     */
+    private val RETURN = Regex(
+        "\\b(?:je (?:retourne|retournerai|reviens|retourne) (?:a la salle|a la muscu|a l entrainement|courir|au sport|m entrainer)|" +
+            "je (?:reprends|reprend|vais reprendre|recommence|vais recommencer|m y remets|me remets|redemarre)|" +
+            "reprise (?:apres|de la|du sport|de l entrainement|de la muscu|de la course)|" +
+            "apres (?:une |un |\\d+ |plusieurs |quelques )?(?:longue )?(?:pause|arret|coupure|interruption|blessure|mois sans|semaines sans)|" +
+            "ca fait (?:longtemps|des mois|\\d+ mois|plusieurs mois|des semaines) (?:que je n ai pas|sans)|" +
+            "premiere seance depuis|retour a la salle|retour en salle)\\b",
+    )
+
+    fun announcesReturn(text: String): Boolean = has(flatten(text), RETURN)
+
+    /**
+     * L'effort ressenti d'une série qu'on vient de faire, sur l'échelle RPE (1 à 10) : « RPE 5 »,
+     * « très facile », « RIR 2 » (→ RPE 8 par la relation du moteur, [EffortScale]). `null` si le
+     * message n'en dit rien. Lu seulement quand un recalibrage est en cours.
+     */
+    fun reportedEffort(text: String): Double? {
+        val flat = flatten(text)
+        Regex("\\brpe\\s*(?:de |a |=|:)?\\s*(\\d{1,2}(?:[.,]5)?)\\b").find(flat)?.let { m ->
+            return m.groupValues[1].replace(',', '.').toDouble().takeIf { it in 1.0..10.0 }
+        }
+        Regex("\\brir\\s*(?:de |a |=|:)?\\s*(\\d)\\b").find(flat)?.let { m ->
+            return EffortScale.rpeFromRir(m.groupValues[1].toInt())
+        }
+        Regex("\\b(?:il me restait|il m en restait|il m en reste|j en avais encore|j en ai encore|encore) (\\d)(?: (?:rep|reps|repetitions?|en reserve|sous le pied))?\\b").find(flat)?.let { m ->
+            return EffortScale.rpeFromRir(m.groupValues[1].toInt())
+        }
+        return when {
+            has(flat, Regex("\\b(?:a bloc|au max|maximum|impossible de faire une de plus|echec|pas pu finir|rate)\\b")) -> 10.0
+            has(flat, Regex("\\b(?:tres dur|tres dure|tres difficile|super dur|tres lourd|tres lourde|limite)\\b")) -> 9.0
+            has(flat, Regex("\\b(?:tres facile|super facile|trop facile|tres leger|tres legere|rien du tout|facile facile)\\b")) -> 4.0
+            has(flat, Regex("\\b(?:dur|dure|difficile|lourd|lourde|costaud)\\b")) -> 8.0
+            has(flat, Regex("\\b(?:moyen|moyenne|correct|correcte|ca va|ca allait|ca passait|gerable|ok)\\b")) -> 7.0
+            has(flat, Regex("\\b(?:facile|leger|legere|tranquille|easy)\\b")) -> 5.0
+            else -> null
+        }
+    }
+
+    /** Une douleur ou une technique dégradée annoncée PENDANT la série : le recalibrage s'arrête. */
+    fun reportsSetProblem(text: String): Boolean = has(flatten(text),
+        Regex("\\b(?:mal|douleur|douloureux|douloureuse|pince|tire|gene|craque|technique (?:degradee|moyenne|pas propre)|" +
+            "pas propre|j ai triche|dos rond|tordu)\\b"))
+
+    /**
+     * Le message parle-t-il de sport, de corps ou d'entraînement ? « Quelle est la capitale de
+     * l'Irlande ? » n'en parle pas : elle reçoit une réponse simple, sans consigne sportive ni
+     * rappel d'objectif.
+     */
+    private val SPORT = Regex(
+        "\\b(?:course|courir|cours|coureurs?|running|footing|foulee|cadence|allure|chrono|km|marathon|semi|trail|piste|" +
+            "fractionne|seuil|vma|endurance|vitesse|sprint|muscu|musculation|force|charges?|kg|series?|repetitions?|rpe|rir|" +
+            "squat|developpe|traction|pompes?|gainage|abdos?|mobilite|souplesse|etirements?|echauffement|recuperation|recup|" +
+            "sommeil|fatigue|surentrainement|entrainement|entrainer|seance|seances|exercices?|sport|sportif|velo|natation|nager|" +
+            "muscles?|musculaire|tendons?|articulations?|genou|cheville|hanche|epaule|dos|mollets?|ischios|quadriceps|fessiers|" +
+            "blessure|douleur|cardio|frequence cardiaque|vfc|hrv|vo2|lactate|aerobie|anaerobie|proteines?|nutrition|hydratation|" +
+            "poids|posture|technique|progresser|progression|performance|perfs?|record|objectif|plan|programme)\\b",
+    )
+
+    fun aboutSport(text: String): Boolean = has(flatten(text), SPORT)
 }
+

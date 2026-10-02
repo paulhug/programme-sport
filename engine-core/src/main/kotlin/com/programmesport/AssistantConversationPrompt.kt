@@ -66,11 +66,37 @@ object AssistantConversationPrompt {
         return if (lines.isEmpty()) "" else "\n\n$NOTES :\n" + lines.joinToString("\n")
     }
 
-    /** Les échanges rejoués à la reconstruction, du plus ancien au plus récent. */
-    fun replay(previous: List<AssistantTurn>): List<Pair<String, String>> =
-        previous.takeLast(REPLAYED_TURNS)
-            .filter { it.answer.isNotBlank() }
-            .map { turn -> (turn.userText + notes(turn.engineFacts, turn.actions)) to turn.answer }
+    /**
+     * Ce que le rejeu peut occuper, en caractères. Depuis la 0.43 une réponse peut faire deux
+     * paragraphes : quatre échanges complets ne tiennent plus toujours dans la fenêtre avec la
+     * préface, et une conversation qui ne s'ouvre pas est pire qu'une conversation qui a oublié
+     * le début d'une longue explication.
+     */
+    const val REPLAY_CHARACTERS = 4000
+    private const val REPLAYED_ANSWER_CHARACTERS = 900
+
+    /** Les échanges rejoués à la reconstruction, du plus ancien au plus récent, dans [REPLAY_CHARACTERS]. */
+    fun replay(previous: List<AssistantTurn>): List<Pair<String, String>> {
+        val kept = ArrayDeque<Pair<String, String>>()
+        var used = 0
+        for (turn in previous.takeLast(REPLAYED_TURNS).asReversed()) {
+            if (turn.answer.isBlank()) continue
+            val pair = (turn.userText + notes(turn.engineFacts, turn.actions)) to shorten(turn.answer)
+            val size = pair.first.length + pair.second.length
+            if (kept.isNotEmpty() && used + size > REPLAY_CHARACTERS) break
+            kept.addFirst(pair)
+            used += size
+        }
+        return kept.toList()
+    }
+
+    /** Une longue réponse rejouée garde ses premières phrases entières. */
+    private fun shorten(answer: String): String {
+        if (answer.length <= REPLAYED_ANSWER_CHARACTERS) return answer
+        val cut = answer.take(REPLAYED_ANSWER_CHARACTERS)
+        val end = cut.lastIndexOfAny(charArrayOf('.', '!', '?'))
+        return (if (end > 200) cut.substring(0, end + 1) else cut) + " […]"
+    }
 
     /**
      * Ce que le modèle doit apprendre du tour précédent quand la personne n'a pas lu ce qu'il a

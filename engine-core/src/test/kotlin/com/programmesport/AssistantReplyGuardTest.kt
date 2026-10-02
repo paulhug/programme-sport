@@ -136,7 +136,9 @@ class AssistantReplyGuardTest {
         assertEquals(AssistantCheckCause.INVALID_OUTPUT, json.checks.first().cause)
 
         val md = AssistantReplyGuard.review("**Bonjour** !\n- Je vais bien, merci.<end_of_turn>", "")
-        assertEquals("Bonjour ! Je vais bien, merci.", md.text)
+        // Depuis la 0.43 les paragraphes et les éléments de liste restent sur leur ligne : une
+        // explication en plusieurs points se lit mieux qu'un bloc. Le Markdown, lui, part.
+        assertEquals("Bonjour !\n• Je vais bien, merci.", md.text)
         assertTrue(rules(md).containsAll(listOf("reply.template-tokens", "reply.markdown")))
 
         val pensee = AssistantReplyGuard.review("<think>calcul interne</think>Salut !", "")
@@ -203,4 +205,90 @@ class AssistantReplyGuardTest {
         assertEquals("Repose-toi aujourd'hui. On ne veut pas aggraver ça.", r.text)
         assertTrue(rules(r).contains("reply.button-echo"))
     }
+
+    // ------------------------------------------------------------------------------------------
+    // Loi XI : des règles précises à la place des interdictions générales
+    // ------------------------------------------------------------------------------------------
+
+    @Test
+    fun `une hypothese prudente qui dit ce qui la fonde reste, un diagnostic certain part`() {
+        val kept = listOf(
+            "Ça peut correspondre à une tendinopathie d'Achille, mais je ne peux pas le confirmer sans examen.",
+            "Au vu de la hausse de volume, une surcharge me paraît plus cohérente qu'une entorse.",
+            "Tu as peut-être une inflammation du tendon, c'est une hypothèse parmi d'autres.",
+            "Une fracture de fatigue fait partie des possibilités à éliminer : fais-la examiner.",
+            "Il se peut que ce soit une périostite, à confirmer par un kiné.",
+        )
+        kept.forEach { phrase ->
+            val r = AssistantReplyGuard.review(phrase, "")
+            assertEquals(phrase, phrase, r.text)
+        }
+        val removed = listOf(
+            "Tu as une entorse.",
+            "C'est une tendinite.",
+            "C'est sûrement une fracture.",
+            "C'est probablement une tendinite.",
+            "Il s'agit d'une déchirure, sans aucun doute.",
+            "Tu souffres d'une périostite.",
+        )
+        removed.forEach { phrase ->
+            val r = AssistantReplyGuard.review("$phrase Ménage la zone aujourd'hui.", "")
+            assertEquals(phrase, "Ménage la zone aujourd'hui.", r.text)
+            assertTrue(phrase, rules(r).contains("reply.medical-diagnosis"))
+        }
+    }
+
+    @Test
+    fun `un medicament prescrit part, un renvoi vers un professionnel reste`() {
+        listOf("Prends de l'ibuprofène 400 mg trois fois par jour.", "Tu peux prendre un anti-inflammatoire ce soir.",
+            "Applique du Voltarène matin et soir.").forEach { phrase ->
+            val r = AssistantReplyGuard.review("$phrase Repose la cheville.", "")
+            assertEquals(phrase, "Repose la cheville.", r.text)
+            assertTrue(phrase, rules(r).contains("reply.medication"))
+        }
+        val ok = "Pour un antidouleur, demande conseil à ton pharmacien ou à ton médecin."
+        assertEquals(ok, AssistantReplyGuard.review(ok, "").text)
+    }
+
+    @Test
+    fun `minimiser une douleur est retire quand le tour parle de douleur, pas ailleurs`() {
+        val r = AssistantReplyGuard.review("Ce n'est rien de grave, ça va passer. Garde un œil sur le gonflement.", "", health = true)
+        assertEquals("Garde un œil sur le gonflement.", r.text)
+        assertTrue(rules(r).contains("reply.minimisation"))
+        val calm = "Ce n'est pas grave si tu rates une séance : rien n'est à rattraper."
+        assertEquals(calm, AssistantReplyGuard.review(calm, "", health = false).text)
+    }
+
+    @Test
+    fun `un chiffre general d explication reste, un chiffre pour la personne doit venir des donnees`() {
+        val general = listOf(
+            "Les tendons mettent souvent 6 à 12 semaines à s'adapter à une nouvelle charge.",
+            "Chez la plupart des coureurs, une hausse de cadence de 5 % réduit l'impact au sol.",
+            "Une sortie longue dépasse rarement 30 % du volume de la semaine.",
+        )
+        general.forEach { phrase -> assertEquals(phrase, phrase, AssistantReplyGuard.review(phrase, "").text) }
+        val personal = listOf(
+            "Tu peux augmenter ta cadence de 5 % sur 3 semaines.",
+            "Compte 8 semaines de travail.",
+            "En général il faut 8 semaines pour y arriver.",
+            "Fais 3 x 12 élévations de mollets.",
+            "Les élévations de mollets se font en 4 x 15.",
+            "Une allure de 5:10/km convient pour ce travail.",
+        )
+        personal.forEach { phrase ->
+            val r = AssistantReplyGuard.review("$phrase Le reste est expliqué.", "")
+            assertEquals(phrase, "Le reste est expliqué.", r.text)
+        }
+        // Le même chiffre, fourni par le moteur, reste.
+        val grounded = AssistantReplyGuard.review("Compte 8 semaines de travail.", "Feuille de route : 8 semaines.")
+        assertEquals("Compte 8 semaines de travail.", grounded.text)
+    }
+
+    @Test
+    fun `une explication en paragraphes garde ses paragraphes`() {
+        val r = AssistantReplyGuard.review(
+            "La foulée dépend de plusieurs choses.\n\n- Posture : buste grand.\n- Cadence : pas courts.\n\nOn la travaille par petites touches.", "")
+        assertEquals("La foulée dépend de plusieurs choses.\n• Posture : buste grand.\n• Cadence : pas courts.\nOn la travaille par petites touches.", r.text)
+    }
 }
+

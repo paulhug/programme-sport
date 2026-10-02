@@ -61,7 +61,14 @@ object AssistantReplyGuard {
      * que la génération s'est arrêtée sur le plafond de jetons : la dernière phrase est alors
      * probablement coupée.
      */
-    fun review(raw: String, grounding: String, hitOutputLimit: Boolean = false, buttons: List<String> = emptyList()): Result {
+    fun review(
+        raw: String,
+        grounding: String,
+        hitOutputLimit: Boolean = false,
+        buttons: List<String> = emptyList(),
+        /** Le tour parle d'une douleur : une phrase qui la minimise est alors retirée. */
+        health: Boolean = false,
+    ): Result {
         val checks = mutableListOf<AssistantCheck>()
         var text = raw
 
@@ -98,39 +105,43 @@ object AssistantReplyGuard {
             checks += cleanup("reply.markdown", "La mise en forme Markdown a été retirée.")
             text = withoutMarkdown
         }
-        text = text.replace(ROLE_PREFIX, "").replace(Regex("\\s+"), " ").trim()
+        text = text.replace(ROLE_PREFIX, "").trim()
+        // Les paragraphes sont gardés : une explication en trois paragraphes se lit, un bloc de
+        // vingt lignes non. Chaque phrase garde le numéro de son paragraphe.
+        val paragraphs = text.split(Regex("\\n")).map { it.replace(Regex("\\s+"), " ").trim() }.filter { it.isNotEmpty() }
 
-        if (text.isEmpty()) {
+        if (paragraphs.isEmpty()) {
             checks += AssistantCheck(STAGE_RESULT, "reply.empty", AssistantCheckCause.EMPTY_OUTPUT,
                 if (raw.isBlank()) "Le modèle n'a produit aucun texte."
                 else "Après nettoyage, il ne reste aucun texte : « ${raw.trim().take(160)} ».",
-                expected = "une à quatre phrases en français", blocking = true)
+                expected = "une réponse en français", blocking = true)
             return Result("", checks, usable = false)
         }
 
         // --- 2. Phrase par phrase : garder ou retirer, jamais réécrire --------------------------
-        var sentences = sentences(text)
-        val distinct = sentences.distinctBy { normalise(it) }
-        if (distinct.size < sentences.size) {
-            checks += cleanup("reply.repetition", "${sentences.size - distinct.size} phrase(s) répétée(s) retirée(s).")
-            sentences = distinct
+        var pieces = paragraphs.flatMapIndexed { p, para -> sentences(para).map { p to it } }
+        val distinct = pieces.distinctBy { normalise(it.second) }
+        if (distinct.size < pieces.size) {
+            checks += cleanup("reply.repetition", "${pieces.size - distinct.size} phrase(s) répétée(s) retirée(s).")
+            pieces = distinct
         }
-        if (hitOutputLimit && sentences.size > 1 && !TERMINAL.containsMatchIn(sentences.last())) {
+        if (hitOutputLimit && pieces.size > 1 && !TERMINAL.containsMatchIn(pieces.last().second)) {
             checks += cleanup("reply.truncated",
                 "La génération a atteint son plafond au milieu d'une phrase ; la phrase coupée a été retirée.")
-            sentences = sentences.dropLast(1)
+            pieces = pieces.dropLast(1)
         }
 
         // Le modèle sait quels boutons suivront sa réponse ; il lui arrive d'en recopier le
         // libellé seul en dernière ligne (« Enregistrer la douleur »). Le bouton est déjà là.
         val labels = buttons.map(::bare).filter { it.isNotEmpty() }.toSet()
         if (labels.isNotEmpty()) {
-            val echoes = sentences.filter { bare(it) in labels }
-            if (echoes.isNotEmpty() && echoes.size < sentences.size) {
-                checks += cleanup("reply.button-echo", "Le libellé d'un bouton recopié dans la réponse a été retiré : « ${echoes.first().take(60)} ».")
-                sentences = sentences - echoes.toSet()
+            val echoes = pieces.filter { bare(it.second.removePrefix("• ")) in labels }
+            if (echoes.isNotEmpty() && echoes.size < pieces.size) {
+                checks += cleanup("reply.button-echo", "Le libellé d'un bouton recopié dans la réponse a été retiré : « ${echoes.first().second.take(60)} ».")
+                pieces = pieces - echoes.toSet()
             }
         }
+        val sentences = pieces.map { it.second }
 
         val grounded = atoms(grounding)
         val keep = BooleanArray(sentences.size)
@@ -144,21 +155,40 @@ object AssistantReplyGuard {
                         expected = "rien n'est enregistré sans confirmation de la personne")
                     removedBy += AssistantCheckCause.SAFETY
                 }
-                MEDICAL_DIAGNOSIS.containsMatchIn(flat) -> {
+                certainDiagnosis(flat) -> {
                     checks += AssistantCheck(STAGE_SAFETY, "reply.medical-diagnosis", AssistantCheckCause.SAFETY,
-                        "Phrase retirée : elle pose un diagnostic médical — « ${sentence.take(160)} ».",
-                        expected = "aucun diagnostic")
+                        "Phrase retirée : elle présente un diagnostic comme certain — « ${sentence.take(160)} ».",
+                        expected = "une hypothèse prudente (« ça peut correspondre à… »), jamais un diagnostic certain")
+                    removedBy += AssistantCheckCause.SAFETY
+                }
+                prescribesMedication(flat) -> {
+                    checks += AssistantCheck(STAGE_SAFETY, "reply.medication", AssistantCheckCause.SAFETY,
+                        "Phrase retirée : elle prescrit un médicament ou une dose — « ${sentence.take(160)} ».",
+                        expected = "renvoyer vers un médecin ou un pharmacien pour tout médicament")
+                    removedBy += AssistantCheckCause.SAFETY
+                }
+                health && MINIMISE.containsMatchIn(flat) -> {
+                    checks += AssistantCheck(STAGE_SAFETY, "reply.minimisation", AssistantCheckCause.SAFETY,
+                        "Phrase retirée : elle minimise une douleur que l'application n'a pas évaluée comme bénigne — « ${sentence.take(160)} ».",
+                        expected = "ne jamais minimiser un signe de douleur")
                     removedBy += AssistantCheckCause.SAFETY
                 }
                 else -> {
-                    val invented = atoms(sentence).filterNot { atom -> grounded.any { it.matches(atom) } }
+                    // Un chiffre absent des données n'est une invention que s'il s'adresse à la
+                    // personne (« tu », impératif) ou s'il a la forme d'une prescription (allure,
+                    // charge, séries). « Les tendons s'adaptent en plusieurs semaines » ou « une
+                    // cadence autour de 170 pas par minute » est de l'information générale (loi XI).
+                    val personal = personal(flat)
+                    val invented = atoms(sentence)
+                        .filter { personal || it.kind in PRESCRIPTION_KINDS }
+                        .filterNot { atom -> grounded.any { it.matches(atom) } }
                     if (invented.isNotEmpty()) {
                         checks += AssistantCheck(STAGE_NUMBERS, "reply.ungrounded-number",
                             AssistantCheckCause.BUSINESS_HALLUCINATION,
                             "Phrase retirée : ${invented.joinToString(", ") { "« ${it.source} »" }} " +
                                 "n'apparaît ni dans le calcul du moteur, ni dans le profil, ni dans la conversation — " +
                                 "« ${sentence.take(160)} ».",
-                            expected = "seuls les chiffres fournis par le moteur")
+                            expected = "pour la personne, seuls les chiffres fournis par le moteur ou par elle")
                         removedBy += AssistantCheckCause.BUSINESS_HALLUCINATION
                     } else keep[index] = true
                 }
@@ -186,7 +216,7 @@ object AssistantReplyGuard {
             afterRemoval = false
             keptBefore.append(normalise(sentence)).append(' ')
         }
-        val kept = sentences.filterIndexed { index, _ -> keep[index] }
+        val kept = pieces.filterIndexed { index, _ -> keep[index] }
 
         if (kept.isEmpty()) {
             val cause = removedBy.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
@@ -197,7 +227,8 @@ object AssistantReplyGuard {
                 blocking = true)
             return Result("", checks, usable = false)
         }
-        return Result(kept.joinToString(" "), checks, usable = true)
+        val shown = kept.groupBy({ it.first }, { it.second }).values.joinToString("\n") { it.joinToString(" ") }
+        return Result(shown, checks, usable = true)
     }
 
     // --------------------------------------------------------------------------------------
@@ -233,7 +264,7 @@ object AssistantReplyGuard {
 
     private fun stripMarkdown(text: String): String = text.lines().joinToString("\n") { line ->
         line.replace(Regex("^\\s{0,3}#{1,6}\\s+"), "")
-            .replace(Regex("^\\s*(?:[-*•]|\\d{1,2}[.)])\\s+"), "")
+            .replace(Regex("^\\s*(?:[-*•]|\\d{1,2}[.)])\\s+"), "• ")
             .replace(Regex("\\*\\*(.+?)\\*\\*"), "$1")
             .replace(Regex("__(.+?)__"), "$1")
             .replace(Regex("(?<![\\w*])\\*(?!\\s)(.+?)(?<!\\s)\\*(?![\\w*])"), "$1")
@@ -301,10 +332,86 @@ object AssistantReplyGuard {
     private fun claimsWrite(flat: String): Boolean = CLAIM.containsMatchIn(flat) && !NEGATION.containsMatchIn(flat)
 
     private val MEDICAL_DIAGNOSIS = Regex(
-        "\\b(?:c'est|il s'agit d'(?:une|un)|tu as|vous avez|tu souffres d'|vous souffrez d'|tu fais|vous faites)\\s+" +
-            "(?:probablement |surement |certainement |sans doute |peut-etre |sans aucun doute )?(?:une |un |d'une |d'un )?" +
-            "(?:tendinite|fracture|entorse|dechirure|elongation|hernie|bursite|periostite|fissure|lesion|claquage|syndrome|arthrose|inflammation|capsulite|fasciite)\\b",
+        "\\b(?:c'est|il s'agit d'(?:une|un)|tu as|vous avez|tu souffres d'|vous souffrez d'|tu fais|vous faites|tu t'es fait|ca ressemble a)(?:\\s+|(?<='))" +
+            "(?:probablement |surement |certainement |sans doute |peut-etre |sans aucun doute |clairement |forcement |bien |juste )?(?:une |un |d'une |d'un |une? )?" +
+            "(?:tendinite|tendinopathie|fracture|entorse|dechirure|elongation|hernie|bursite|periostite|fissure|lesion|claquage|syndrome|arthrose|" +
+            "inflammation|capsulite|fasciite|aponevrosite|rupture|luxation|sciatique|lumbago)\\b",
     )
+
+    /**
+     * Ce qui fait d'une phrase une HYPOTHÈSE et non un diagnostic : « ça peut correspondre à une
+     * tendinopathie », « une surcharge me paraît plus cohérente », « je ne peux pas confirmer ».
+     * Jusqu'à la 0.42, toute phrase nommant une lésion était retirée, hypothèse prudente comprise —
+     * c'est ce qui paralysait l'Assistant sur la santé (loi XI, conséquence 7).
+     *
+     * « Probablement » n'en fait pas partie : « c'est probablement une tendinite », dit après
+     * « j'ai mal », est une conclusion déguisée, pas une hypothèse qui dit ce qui la fonde.
+     */
+    private val HEDGE = Regex(
+        "\\b(?:peut-etre|peut etre|pourrait|pourraient|possible|possiblement|plausible|hypothese|hypotheses|" +
+            "evoque|evoquer|fait penser|faire penser|ressemble|ressembler|compatible|coherent|coherente|envisager|envisageable|" +
+            "exclure|eliminer|ecarter|il se peut|parmi les|une des possibilites|ca peut|cela peut|peut correspondre|peut venir|" +
+            "ne peux pas (?:confirmer|savoir|dire|poser)|sans examen|seul un|a verifier|a confirmer|pas forcement|me parait|semble)\\b",
+    )
+    private val CERTAINTY = Regex("\\b(?:surement|certainement|sans aucun doute|sans doute|clairement|forcement|c'est sur|j'en suis sur)\\b")
+
+    private fun certainDiagnosis(flat: String): Boolean =
+        MEDICAL_DIAGNOSIS.containsMatchIn(flat) && (CERTAINTY.containsMatchIn(flat) || !HEDGE.containsMatchIn(flat))
+
+    private val MEDICATION = Regex(
+        "\\b(?:ibuprofene|paracetamol|doliprane|dafalgan|efferalgan|advil|nurofen|spedifen|aspirine|anti-inflammatoires?|anti inflammatoires?|" +
+            "ains|cortisone|corticoides?|voltarene|diclofenac|ketoprofene|tramadol|codeine|antidouleurs?|antalgiques?|myorelaxants?|" +
+            "decontracturants?|relaxants? musculaires?|infiltration)\\b",
+    )
+    private val TAKE = Regex("\\b(?:prends|prenez|prendre|avale|applique|appliquer|masse avec|\\d+\\s*mg|comprimes?|gelules?|fois par jour|toutes les \\d+ ?h)\\b")
+    private val ASK_PROFESSIONAL = Regex("\\b(?:pharmacien|medecin|docteur|kine|kinesitherapeute|professionnel de sante|sur avis|sur prescription)\\b")
+
+    /** « Prends de l'ibuprofène 400 mg » : un traitement prescrit. « Demande à ton pharmacien » n'en est pas un. */
+    private fun prescribesMedication(flat: String): Boolean =
+        MEDICATION.containsMatchIn(flat) && TAKE.containsMatchIn(flat) && !ASK_PROFESSIONAL.containsMatchIn(flat)
+
+    /** Minimiser une douleur : retiré seulement quand le tour parle d'une douleur. */
+    private val MINIMISE = Regex(
+        "\\b(?:rien de grave|ce n'est rien|c'est rien|n'est rien de|pas grave|aucun risque|ca va passer|ca passera|" +
+            "pas (?:besoin|la peine) de (?:consulter|voir un|t'inquieter|s'inquieter|t'en faire)|inutile de (?:consulter|t'inquieter)|" +
+            "tu peux continuer comme d'habitude|ne t'inquiete pas)\\b",
+    )
+
+    // --------------------------------------------------------------------------------------
+    // À qui s'adresse un chiffre
+    // --------------------------------------------------------------------------------------
+
+    /** Les formes qui sont toujours des prescriptions, même sans « tu » : allure, charge, séries. */
+    private val PRESCRIPTION_KINDS = setOf(Kind.PACE_S_PER_KM, Kind.LOAD_KG, Kind.SETS_REPS)
+
+    private val SECOND_PERSON = Regex("\\b(?:tu|te|t'|ton|ta|tes|toi|vous|votre|vos)\\b|\\bt'")
+    private val IMPERATIVE_HEAD = Regex(
+        "^(?:\\W*)(?:fais|cours|ajoute|essaie|essaye|vise|commence|garde|reste|limite|alterne|enchaine|termine|integre|monte|" +
+            "descends|repete|travaille|evite|privilegie|augmente|reduis|passe|marche|tiens|recupere|prevois|programme|planifie|" +
+            "allonge|raccourcis|accelere|ralentis|enchaine|insere|ajoutes)\\b",
+    )
+
+    /** « Pour y arriver », « ce chrono » : la phrase parle de l'objectif de la personne, même sans « tu ». */
+    private val GOAL_REFERENCE = Regex(
+        "\\b(?:y arriver|y parvenir|l'atteindre|ce chrono|cet objectif|ce plan|cette seance|ta seance|ton plan|ce programme)\\b",
+    )
+
+    /**
+     * Un impératif hors de la liste, reconnu à sa forme : un premier mot en -e ou -s suivi d'un
+     * nombre ou d'un déterminant (« Compte 8 semaines », « Garde 2 répétitions »). « Posture :
+     * … » ou « Les coureurs… » n'en sont pas.
+     */
+    private val IMPERATIVE_SHAPE = Regex("^(?:\\W*)([a-z]{3,}[es])\\s+(?:\\d|un |une |des |du |de |la |le |les |ta |ton |tes |l')")
+    private val NOT_A_VERB = setOf("les", "des", "ces", "mes", "tes", "ses", "nos", "vos", "leurs", "elle", "elles", "une", "pres", "apres",
+        "dans", "sous", "sans", "selon", "entre", "contre", "comme", "chaque", "certaines", "certains", "plusieurs", "quelques", "toutes", "tous",
+        "puis", "ensuite", "enfin", "mais", "donc", "parce", "lorsque", "quelque", "voire", "meme", "autre", "autres", "notre", "votre")
+
+    /** La phrase s'adresse-t-elle à la personne (« tu », « ton », un impératif, ou son objectif) ? */
+    private fun personal(flat: String): Boolean {
+        if (SECOND_PERSON.containsMatchIn(flat) || IMPERATIVE_HEAD.containsMatchIn(flat) || GOAL_REFERENCE.containsMatchIn(flat)) return true
+        val head = IMPERATIVE_SHAPE.find(flat)?.groupValues?.get(1) ?: return false
+        return head !in NOT_A_VERB
+    }
 
     // --------------------------------------------------------------------------------------
     // Chiffres d'entraînement

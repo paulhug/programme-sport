@@ -20,7 +20,11 @@ class AssistantConversationPromptTest {
         // 1 500 caractères depuis le premier banc réel : la liste de ce que l'application sait
         // faire et l'interdiction d'inventer une séance ont coûté 500 caractères, et retiré les
         // séances chiffrées inventées des réponses.
-        assertTrue("${instructions.length} caractères", instructions.length <= 1600)
+        // 2 000 depuis la 0.43 (loi XI) : les interdictions générales sont remplacées par des
+        // règles précises (converser sans agir, pertinence d'un objectif, nature des notes,
+        // triage santé), qui coûtent plus cher à dire qu'un « ne propose rien d'autre ». La
+        // préface est préremplie à l'ouverture du fil, pendant la saisie ; le banc mesure son coût.
+        assertTrue("${instructions.length} caractères", instructions.length <= 2000)
         assertFalse("plus aucun contrat JSON demandé au modèle", instructions.contains("{\"tools\""))
     }
 

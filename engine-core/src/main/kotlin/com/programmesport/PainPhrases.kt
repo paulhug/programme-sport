@@ -46,6 +46,14 @@ object PainPhrases {
         RegexOption.IGNORE_CASE,
     )
 
+    /** Un verbe de douleur qui SUIT la zone. Sans « pas » ni « plus » : « ne me fait plus mal » n'en est pas un. */
+    private val ZONE_FIRST = Regex(
+        "\\b(?:me\\s+|m\\s+)?(?:fait|font|faisait|faisaient)\\s+(?:un\\s+peu\\s+|tres\\s+|trop\\s+|encore\\s+|toujours\\s+|vraiment\\s+|souvent\\s+)?" +
+            "(?:mal|souffrir)\\b|\\b(?:est|sont|reste|restent)\\s+(?:un\\s+peu\\s+|tres\\s+|encore\\s+|toujours\\s+)?douloureu(?:x|se|ses)\\b|" +
+            "\\bme\\s+(?:lance|lancent|tire|tirent|gene|genent|elance|elancent)\\b",
+        RegexOption.IGNORE_CASE,
+    )
+
     private val SIDE = Regex("\\b(gauche|droite|droit|bilateral|les\\s+deux)\\b", RegexOption.IGNORE_CASE)
 
     private val INTENSITY = Regex("(10|[0-9])\\s*/\\s*10")
@@ -201,6 +209,19 @@ object PainPhrases {
                 val zone = MemoryQuery.tokens(part).firstNotNullOfOrNull { canonicalZone(it) } ?: return@forEach
                 mentions.putIfAbsent(zone to side, PainMention(zone, side, intensity))
             }
+        }
+
+        // La zone AVANT la douleur : « ma cheville me fait mal », « mon genou droit me tire », « le dos
+        // est douloureux ». Jusqu'à la 0.42 seul l'ordre « mal à la cheville » était lu ; écrit dans
+        // l'autre sens, la même douleur n'existait pas (trouvé par la batterie de la loi XI).
+        ZONE_FIRST.findAll(flat).forEach { verb ->
+            val preceding = flat.substring(0, verb.range.first)
+                .substringAfterLast('.').substringAfterLast(';').substringAfterLast(',')
+            val clause = STOP.findAll(preceding).lastOrNull()?.let { preceding.substring(it.range.last + 1) } ?: preceding
+            if (MemoryQuery.tokens(clause).any { it in NEGATION }) return@forEach
+            val zone = MemoryQuery.tokens(clause).lastOrNull { canonicalZone(it) != null }?.let(::canonicalZone) ?: return@forEach
+            val side = canonicalSide(SIDE.find(clause)?.groupValues?.get(1))
+            mentions.putIfAbsent(zone to side, PainMention(zone, side, intensity))
         }
 
         val wantsTraining = WANTS_TO_TRAIN.containsMatchIn(flat)

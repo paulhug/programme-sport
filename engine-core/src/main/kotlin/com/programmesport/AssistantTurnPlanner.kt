@@ -20,7 +20,7 @@ data class AssistantWorld(
     val now: Long,
     val zone: ZoneId,
 ) {
-    val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests)
+    val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests, pack.exercises)
 }
 
 /** Ce que la demande réclame du moteur. Le libellé est celui des Diagnostics bêta. */
@@ -37,6 +37,11 @@ enum class AssistantTopic(val label: String) {
     RECORD("déclaration à enregistrer"),
     CONFIRM("accord sur la proposition précédente"),
     DECLINE("refus de la proposition précédente"),
+    KNOWLEDGE("question de fond, à expliquer"),
+    ANALYSIS("analyse des données personnelles"),
+    WHY("justification de la réponse précédente"),
+    COMEBACK("reprise après une interruption"),
+    RECALIBRATION("recalibrage série par série"),
     OTHER("conversation libre"),
 }
 
@@ -56,6 +61,8 @@ data class AssistantTurnPlan(
     val navigation: AssistantNavigation? = null,
     /** L'action de la réponse précédente que la personne vient d'accepter, à exécuter tout de suite. */
     val accepted: AssistantAction? = null,
+    /** Le recalibrage en cours après ce tour : le tour suivant le reprend avec l'effort déclaré. */
+    val recalibration: RecalibrationState? = null,
 )
 
 /** Les cartes possibles sous une réponse. Fermé : l'interface sait exécuter chacune. */
@@ -141,11 +148,35 @@ object AssistantTurnPlanner {
 
     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn> = emptyList()): AssistantTurnPlan {
         require(text.isNotBlank() && text.length <= 4000)
+        val planned = relevance(decide(text, world, previous), text, world, previous)
+        // Un recalibrage en cours survit à un message qui parle d'autre chose : la série suivante
+        // reprendra là où elle en était. Un message court qu'on n'a pas su lire est redemandé.
+        val ongoing = previous.lastOrNull()?.recalibration?.takeIf { !it.done }
+        if (ongoing == null || planned.recalibration != null || planned.topic == AssistantTopic.COMEBACK) return planned
+        val short = text.trim().split(Regex("\\s+")).size <= 8
+        return planned.copy(
+            recalibration = ongoing,
+            facts = if (short) planned.facts + "Recalibrage en cours — série ${ongoing.set} à ${CapabilityStates.kg(ongoing.load)} kg × ${ongoing.reps} : " +
+                "l'effort ressenti n'a pas été compris. Redemande-le (sur 10, ou combien de répétitions il restait en réserve)." else planned.facts,
+        )
+    }
+
+    private fun decide(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan {
         val parsed = AssistantIntake.parse(text, world.now, world.zone, world.goals)
         val proposal = withoutNothingRecognised(parsed)
-
-        // 1. Une réponse brève à la proposition du tour précédent.
         val last = previous.lastOrNull()
+
+        // 0. Un recalibrage en cours : la personne dit comment s'est passée la série.
+        last?.recalibration?.takeIf { !it.done }?.let { ongoing ->
+            val effort = AssistantSignals.reportedEffort(text)
+            val problem = AssistantSignals.reportsSetProblem(text)
+            if (effort != null || problem) return recalibrationStep(ongoing, effort, problem, proposal)
+        }
+
+        // 1. « Pourquoi tu me dis ça ? » : ce sur quoi reposait la réponse précédente.
+        if (last != null && AssistantSignals.asksWhy(text)) return why(last, world, proposal)
+
+        // 1 bis. Une réponse brève à la proposition du tour précédent.
         if (last != null && last.actions.isNotEmpty() && proposal.intents.isEmpty()) {
             if (AssistantSignals.confirms(text)) return confirm(last, proposal)
             if (AssistantSignals.declines(text)) return decline(proposal)
@@ -154,9 +185,30 @@ object AssistantTurnPlanner {
         val pains = PainPhrases.parse(text)
         val runningGoal = proposal.intents.filterIsInstance<AssistantIntent.RunningGoal>().firstOrNull()
 
+        // 1 ter. Un signe thoracique ou cardiaque passe avant tout le reste.
+        if (PainTriage.cardiacAlarm(text)) {
+            val triage = PainTriage.assess(text, pains.mentions, world.pain, world.activities, world.now, world.zone)
+            return painTriage(pains, triage, proposal)
+        }
+
+        // 1 quater. La réponse aux questions du triage précédent, sans renommer la zone : le triage
+        // reprend avec tout ce qui a été dit des deux côtés.
+        if (pains.mentions.isEmpty() && last != null && last.engineFacts.any { it.startsWith("Consigne — niveau") } &&
+            PainTriage.describesSymptoms(text)) {
+            val earlier = PainPhrases.parse(last.userText)
+            if (earlier.mentions.isNotEmpty()) {
+                val triage = PainTriage.assess(last.userText + ". " + text, earlier.mentions, world.pain, world.activities, world.now, world.zone)
+                return painTriage(earlier, triage, proposal)
+            }
+        }
+
         // 2. Une douleur, avec ou sans envie de s'entraîner.
         if (pains.mentions.isNotEmpty() && (pains.wantsToTrainAnyway || AssistantSignals.asksToAdapt(text))) {
-            return adapt(text, world, proposal, pains)
+            val triage = PainTriage.assess(text, pains.mentions, world.pain, world.activities, world.now, world.zone)
+            // Une douleur qui doit faire consulter n'appelle pas une séance adaptée : elle appelle un avis.
+            if (triage.level == TriageLevel.URGENT) return painTriage(pains, triage, proposal)
+            val adapted = adapt(text, world, proposal, pains)
+            return adapted.copy(facts = triage.facts.filterNot { it.startsWith("À demander") } + adapted.facts)
         }
 
         // 3. Un objectif de course, avec ou sans demande de plan.
@@ -189,6 +241,9 @@ object AssistantTurnPlanner {
         // 6. Adapter la séance, sans douleur nouvelle.
         if (AssistantSignals.asksToAdapt(text)) return adapt(text, world, proposal, pains)
 
+        // 6 bis. Une reprise annoncée : ni départ de zéro, ni retour au dernier palier.
+        if (AssistantSignals.announcesReturn(text)) return comeback(text, world, proposal)
+
         // 7. Un plan, pour l'objectif dont on vient de parler.
         if (AssistantSignals.asksForPlan(text)) {
             val target = resolvePlanTarget(world, previous)
@@ -216,18 +271,31 @@ object AssistantTurnPlanner {
         // 8. La séance du jour — ou de demain, quand c'est demain qui est demandé.
         if (AssistantSignals.asksForToday(text)) return today(world, proposal, AssistantSignals.dayOffset(text))
 
-        // 9. Une douleur seule.
+        // 9. Une douleur seule : un triage, pas un formulaire.
         if (pains.mentions.isNotEmpty()) {
-            val zones = pains.mentions.joinToString(", ") { zoneLabel(it.zone, it.side) }
-            return AssistantTurnPlan(
-                AssistantTopic.PAIN, proposal,
-                listOf("Douleur comprise, NON enregistrée (à confirmer) : $zones${pains.mentions.firstOrNull()?.intensity?.let { ", $it/10" }.orEmpty()}.",
-                    "Une fois confirmée, les séances évitent les exercices qui chargent cette zone ; aucun diagnostic n'est posé."),
-                listOf(AssistantActions.review(if (pains.mentions.size > 1) "Enregistrer les douleurs" else "Enregistrer la douleur"),
-                    AssistantActions.ask("Adapter ma séance", "Adapte ma séance.")),
-                AssistantReplyComposer.describe(AssistantInterpretation(proposal)),
-            )
+            val triage = PainTriage.assess(text, pains.mentions, world.pain, world.activities, world.now, world.zone)
+            return painTriage(pains, triage, proposal)
         }
+
+        // 9 bis. « Et moi, tu en penses quoi ? » : chercher dans les données, comparer, dire ce qui manque.
+        if (AssistantSignals.asksPersonalAnalysis(text)) return AssistantTurnPlan(
+            AssistantTopic.ANALYSIS, proposal, PersonalAnalysis.facts(text, world, previous), emptyList(),
+            "Voici ce que je trouve dans ton journal : " + PersonalAnalysis.facts(text, world, previous)
+                .filter { it.startsWith("Observé") || it.startsWith("Non disponible") }.take(3)
+                .joinToString(" ") { it.substringAfter("— ") },
+        )
+
+        // 9 ter. Une question de fond : expliquer, sans rien créer.
+        if (AssistantSignals.asksExplanation(text) && proposal.intents.isEmpty()) return AssistantTurnPlan(
+            AssistantTopic.KNOWLEDGE, proposal,
+            // Une question hors sport n'a besoin d'aucune note : le modèle répond simplement.
+            if (!AssistantSignals.aboutSport(text)) emptyList()
+            else listOf("Consigne — question de fond : explique vraiment, à la mesure de la question (définition, mécanismes, repères généraux, " +
+                "erreurs fréquentes ou moyens de progresser selon ce qui est demandé), avec des exemples si c'est utile. Rien n'est à enregistrer ni à planifier."),
+            emptyList(),
+            "Pour une question de fond comme celle-ci, il me faut le modèle local, indisponible pour l'instant. " +
+                "Sans lui, je peux calculer une allure, te donner ta séance du jour ou adapter une séance.",
+        )
 
         // 10. Ce que l'analyse déterministe a reconnu d'autre : séance réalisée, mesure, objectif.
         if (proposal.intents.isNotEmpty()) {
@@ -248,9 +316,145 @@ object AssistantTurnPlanner {
             AssistantTopic.SMALL_TALK, proposal, emptyList(), emptyList(), AssistantIntake.greetingResponse(text))
         return AssistantTurnPlan(
             AssistantTopic.OTHER, proposal, emptyList(), emptyList(),
-            "Je ne sais pas encore répondre à ça. Je peux te donner ta séance du jour, " +
+            "Sans le modèle local, je ne sais pas répondre à ça. Je peux te donner ta séance du jour, " +
                 "adapter une séance, préparer un plan ou calculer une allure.",
         )
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Pertinence (loi XI) : message › conversation › état actuel › données › objectifs › historique
+    // ------------------------------------------------------------------------------------------
+
+    /** Les sujets où un objectif enregistré n'est pas le sujet par défaut. */
+    private val GENERAL_TOPICS = setOf(AssistantTopic.KNOWLEDGE, AssistantTopic.OTHER, AssistantTopic.ANALYSIS, AssistantTopic.PAIN)
+
+    /** Les sujets où une décision d'entraînement est en jeu : une observation importante y remonte. */
+    private val DECISION_TOPICS = setOf(AssistantTopic.TODAY_ADVICE, AssistantTopic.ADAPT_SESSION, AssistantTopic.PLAN_REQUEST,
+        AssistantTopic.COMEBACK, AssistantTopic.RUNNING_GOAL)
+
+    /**
+     * Ce que le tour doit savoir de la PERTINENCE de ce que le modèle connaît déjà.
+     *
+     * La préface du modèle contient le profil, objectifs compris : c'est ce qui lui évite de tout
+     * redemander. Mais connaître un objectif n'oblige pas à en parler. Au banc réel de la 0.42,
+     * « je veux améliorer ma foulée, peu importe la distance » recevait « veux-tu préparer ton
+     * 10 km en 35 minutes ? ». Une exclusion explicite du tour — ou d'un tour récent que ce
+     * message prolonge — domine donc l'objectif enregistré, et le dit au modèle ; sur une question
+     * générale, le modèle sait que l'objectif n'est pas le sujet.
+     *
+     * Les observations proactives sont ajoutées ici aussi, filtrées par [AssistantNotices.select].
+     */
+    internal fun relevance(plan: AssistantTurnPlan, text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan {
+        val facts = plan.facts.toMutableList()
+        val active = world.goals.filter { Coach.active(it) }
+        val excluded = AssistantSignals.excludesGoal(text) ||
+            (!AssistantSignals.mentionsGoal(text) && previous.takeLast(2).any { AssistantSignals.excludesGoal(it.userText) })
+        var actions = plan.actions
+        if (active.isNotEmpty() && excluded) {
+            facts.add(0, "Pertinence — la personne a écarté son objectif (${active.take(2).joinToString(", ") { "« ${it.name} »" }}) de cette question : " +
+                "réponds sur le fond, sans le mentionner ni proposer de le préparer.")
+            actions = actions.filterNot { it.kind == AssistantActions.ASK && it.target.orEmpty().contains("plan", ignoreCase = true) }
+        } else if (active.isNotEmpty() && plan.topic in GENERAL_TOPICS && !AssistantSignals.mentionsGoal(text) && AssistantSignals.aboutSport(text)) {
+            facts += "Pertinence — l'objectif enregistré n'est pas le sujet de ce message : ne le mentionne que s'il sert vraiment la réponse."
+        }
+        val topics = AthleteContext.topics(text) + when (plan.topic) {
+            AssistantTopic.PAIN, AssistantTopic.ADAPT_SESSION -> setOf(ContextTopic.PAIN)
+            AssistantTopic.TODAY_ADVICE, AssistantTopic.PLAN_REQUEST, AssistantTopic.COMEBACK -> setOf(ContextTopic.PLANNING)
+            else -> emptySet()
+        }
+        // L'analyse et le « pourquoi » ont déjà leurs observations ; le recalibrage ne doit pas être distrait.
+        if (plan.topic !in setOf(AssistantTopic.ANALYSIS, AssistantTopic.WHY, AssistantTopic.RECALIBRATION, AssistantTopic.SMALL_TALK,
+                AssistantTopic.THANKS, AssistantTopic.CONFIRM, AssistantTopic.DECLINE, AssistantTopic.PACE_CALC)) {
+            val notices = runCatching { AssistantNotices.detect(world.pack, world.sources, world.now, world.zone) }.getOrDefault(emptyList())
+            AssistantNotices.select(notices, topics, previous, decision = plan.topic in DECISION_TOPICS)
+                .filterNot { n -> facts.any { it.contains(n.text) } }
+                // Une reprise dit déjà l'interruption, avec ses chiffres.
+                .filterNot { n -> plan.topic == AssistantTopic.COMEBACK && (n.key.startsWith("gap:") || n.key.startsWith("return:")) }
+                .forEach { facts += AssistantNotices.fact(it) }
+        }
+        return if (facts == plan.facts && actions == plan.actions) plan else plan.copy(facts = facts, actions = actions)
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Douleur, reprise, recalibrage, justification
+    // ------------------------------------------------------------------------------------------
+
+    private fun painTriage(pains: PainStatement, triage: PainAssessment, proposal: AssistantProposal): AssistantTurnPlan {
+        val zones = pains.mentions.joinToString(", ") { zoneLabel(it.zone, it.side) }.ifEmpty { "signes déclarés à l'effort" }
+        val facts = (if (pains.mentions.isEmpty()) emptyList() else listOf("Compris — douleur : $zones${pains.mentions.firstOrNull()?.intensity?.let { ", $it/10" }.orEmpty()} " +
+            "(non enregistrée : un bouton le propose).")) + triage.facts
+        val actions = buildList {
+            if (pains.mentions.isNotEmpty())
+                add(AssistantActions.review(if (pains.mentions.size > 1) "Enregistrer les douleurs" else "Enregistrer la douleur"))
+            if (triage.level <= TriageLevel.CAUTION) add(AssistantActions.ask("Adapter ma séance", "Adapte ma séance."))
+        }
+        val fallback = when (triage.level) {
+            TriageLevel.URGENT -> "Arrête l'effort et consulte sans attendre : ${triage.signals.joinToString(", ")}. Si la douleur est dans la poitrine ou s'accompagne d'un malaise, appelle le 15."
+            TriageLevel.CONSULT -> "Je te conseille d'arrêter ce qui déclenche cette douleur et de la faire examiner : ${triage.signals.joinToString(", ")}."
+            else -> "Je note une douleur à la $zones. Pour t'aider, dis-m'en un peu plus : " + triage.missing.joinToString(", ") + " ?"
+        }
+        return AssistantTurnPlan(AssistantTopic.PAIN, proposal, facts, actions, fallback)
+    }
+
+    /**
+     * Une reprise : les états par domaine disent ce qui a été démontré et depuis quand ; le moteur
+     * propose un recalibrage sur le domaine de force interrompu le plus pratiqué, et rappelle pour
+     * la course que l'ancien chrono est historique.
+     */
+    private fun comeback(text: String, world: AssistantWorld, proposal: AssistantProposal): AssistantTurnPlan {
+        val states = runCatching { CapabilityStates.build(world.sources, world.now, world.zone) }.getOrDefault(emptyList())
+        val flat = AssistantSignals.flatten(text)
+        val wantsGym = Regex("\\b(?:salle|muscu|musculation|force|developpe|squat|fonte|halteres?|barre)\\b").containsMatchIn(flat)
+        val wantsRun = Regex("\\b(?:courir|course|running|footing|piste|trail)\\b").containsMatchIn(flat)
+        val facts = mutableListOf<String>()
+        val strength = states.filter { it.preGapE1rm != null && it.interrupted }
+        val pick = if (wantsRun && !wantsGym) null else strength.maxByOrNull { it.preGapE1rm!! }
+        val recal = pick?.let { Recalibration.start(it, world.pack) }
+        states.filter { it.interrupted || it.domain == pick?.domain }.take(4)
+            .forEach { facts += "Observé — " + CapabilityStates.line(it, world.now, world.zone) + "." }
+        if (states.none { it.interrupted }) facts += "Observé — aucune interruption de plus de ${CapabilityStates.INTERRUPTION_DAYS} jours dans le journal : " +
+            "la reprise se fait sur les repères récents."
+        if (recal != null) facts += Recalibration.facts(recal)
+        else if (states.any { it.interrupted }) facts += "Interprétation — les anciens repères sont historiques : la première séance sert à " +
+            "recalibrer, prudente mais pas artificiellement facile ; les nouvelles données remplaceront les estimations."
+        if (wantsRun || (!wantsGym && states.any { it.domain == CapabilityDomain.SPEED && it.interrupted }))
+            facts += "Interprétation — pour la course, l'ancien chrono dit ce qui a été réalisé, pas ce qui est possible aujourd'hui : " +
+                "endurance et vitesse ne régressent pas au même rythme."
+        if (states.isEmpty()) facts += "Non disponible — aucun historique de séance dans le journal : rien ne permet d'estimer un niveau ; " +
+            "propose de commencer par une séance de repères prudente."
+        val fallback = recal?.let { "Bonne reprise ! On recalibre : commence par ${CapabilityStates.kg(it.load)} kg × ${it.reps} en ${it.exerciseName.lowercase()}, puis dis-moi comment c'était (effort sur 10)." }
+            ?: "Bonne reprise ! Tes anciens repères sont historiques : on recalibre prudemment plutôt que de reprendre l'ancienne progression."
+        return AssistantTurnPlan(AssistantTopic.COMEBACK, proposal, facts,
+            if (recal == null && states.isNotEmpty()) listOf(AssistantActions.openCoach("Voir la séance")) else emptyList(),
+            fallback, recalibration = recal)
+    }
+
+    private fun recalibrationStep(ongoing: RecalibrationState, effort: Double?, problem: Boolean, proposal: AssistantProposal): AssistantTurnPlan {
+        val next = Recalibration.next(ongoing, effort ?: 8.0, problem)
+        val facts = Recalibration.facts(next, ongoing, effort, problem)
+        val fallback = when {
+            problem -> "On s'arrête là pour la charge : reste sous ${CapabilityStates.kg(ongoing.load)} kg aujourd'hui."
+            !next.done -> "Série suivante : ${CapabilityStates.kg(next.load)} kg × ${next.reps}. Dis-moi ensuite comment c'était."
+            next.currentE1rm != null -> "Recalibrage terminé : ta capacité du jour est estimée à environ ${CapabilityStates.kg(next.currentE1rm!!)} kg de 1RM."
+            else -> "Recalibrage terminé."
+        }
+        return AssistantTurnPlan(AssistantTopic.RECALIBRATION, proposal, facts, emptyList(), fallback, recalibration = next)
+    }
+
+    /**
+     * « Pourquoi tu me dis ça ? » : les faits du tour précédent, classés par nature. Le modèle
+     * justifie avec des données identifiables, et dit ce qui n'était qu'une hypothèse.
+     */
+    private fun why(last: AssistantTurn, world: AssistantWorld, proposal: AssistantProposal): AssistantTurnPlan {
+        val basis = last.engineFacts.filterNot { it.startsWith("Consigne") || it.startsWith("Pertinence") || it.startsWith("Boutons") }
+        val facts = mutableListOf("Consigne — la personne demande sur quoi reposait ta réponse précédente. Appuie-toi sur les éléments ci-dessous, " +
+            "en distinguant ce qui est observé dans son journal, ce que l'application a calculé, ce que tu en as déduit et ce qui reste incertain. " +
+            "Si un élément de ta réponse ne venait d'aucune de ces données, dis-le franchement.")
+        facts += if (basis.isEmpty()) listOf("Non disponible — ta réponse précédente ne s'appuyait sur aucune donnée du journal ni aucun calcul : " +
+            "c'était une réponse générale.") else basis.map { "Base de la réponse précédente — $it" }
+        val fallback = if (basis.isEmpty()) "Ma réponse précédente était générale : elle ne s'appuyait sur aucune donnée de ton journal."
+        else "Je me suis appuyé sur : " + basis.take(3).joinToString(" ") { it.substringAfter("— ") }
+        return AssistantTurnPlan(AssistantTopic.WHY, proposal, facts, emptyList(), fallback)
     }
 
     // ------------------------------------------------------------------------------------------

@@ -93,6 +93,7 @@ internal suspend fun interpretAssistant(
         engineReport = outcome.report,
         engineFacts = outcome.plan.facts,
         actions = outcome.plan.actions,
+        recalibration = outcome.plan.recalibration,
     )
     withContext(NonCancellable) { repo.put("assistant_turn", turn.id, Codec.json.encodeToString(turn), now) }
     return AssistantReply(turn, outcome.plan, outcome.stopped)

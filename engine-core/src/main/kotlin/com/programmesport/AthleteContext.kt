@@ -57,6 +57,8 @@ data class AthleteSources(
     val settings: Settings = Settings(),
     /** Les protocoles du contenu : sans eux, un repère se lit « run_10k : 2480 ». */
     val protocols: List<TestProtocol> = emptyList(),
+    /** Les exercices du contenu : sans eux, aucun domaine de force ne se lit (poussée, tirage, jambes). */
+    val exercises: List<Exercise> = emptyList(),
 )
 
 /** Les familles de contexte qu'une question peut réclamer. */
@@ -151,8 +153,9 @@ object AthleteContext {
             enduranceRecent(sources, now, zone)?.let { slices += it }
         if (ContextTopic.STRENGTH in wanted)
             strengthRecent(sources, now, zone)?.let { slices += it }
+        val recoverySlice = ContextTopic.RECOVERY in wanted || ContextTopic.PLANNING in wanted
         if (ContextTopic.MEASUREMENTS in wanted || ContextTopic.RECOVERY in wanted)
-            measurements(sources, now, zone)?.let {
+            measurements(sources, now, zone, withoutRecovery = recoverySlice)?.let {
                 slices += it.copy(weight = if (ContextTopic.MEASUREMENTS in wanted) 75 else 55)
             }
         if (ContextTopic.RECOVERY in wanted || ContextTopic.PLANNING in wanted)
@@ -161,6 +164,8 @@ object AthleteContext {
             availability(sources)?.let { slices += it }
         if (ContextTopic.STRENGTH in wanted || ContextTopic.ENDURANCE in wanted)
             references(sources, now, zone)?.let { slices += it }
+        if (ContextTopic.STRENGTH in wanted || ContextTopic.ENDURANCE in wanted || ContextTopic.PLANNING in wanted)
+            capabilities(sources, now, zone)?.let { slices += it }
 
         return slices.sortedByDescending { it.weight }
     }
@@ -197,6 +202,8 @@ object AthleteContext {
         if (kept.isEmpty()) return ""
         return assemble(kept, dropped)
     }
+
+    private val RECOVERY_METRICS = setOf("sleep", "rhr", "resting_heart_rate", "hrv", "steps")
 
     private const val HEADER =
         "PROFIL SPORTIF — le journal local de la personne, que tu connais déjà."
@@ -281,7 +288,7 @@ object AthleteContext {
                 program?.let { append(" · programme « ${it.take(50)} »") }
             }
         }
-        return sliceOf("goals", "Objectifs actifs", 80, lines)
+        return sliceOf("goals", "Objectifs enregistrés (n'en parle que s'ils servent la question)", 80, lines)
     }
 
     private fun openPain(sources: AthleteSources, now: Long): ContextSlice? {
@@ -342,8 +349,10 @@ object AthleteContext {
         return sliceOf("strength", "Charges récentes", 90, lines)
     }
 
-    private fun measurements(sources: AthleteSources, now: Long, zone: ZoneId): ContextSlice? {
+    /** [withoutRecovery] : sommeil, FC au repos, VFC et pas sont déjà dans la tranche de récupération. */
+    private fun measurements(sources: AthleteSources, now: Long, zone: ZoneId, withoutRecovery: Boolean = false): ContextSlice? {
         val latest = sources.observations
+            .filterNot { withoutRecovery && it.metric in RECOVERY_METRICS }
             .groupBy { it.metric }
             .mapNotNull { (_, values) -> values.maxByOrNull { it.at } }
             .sortedByDescending { it.at }
@@ -358,9 +367,8 @@ object AthleteContext {
         // « rhr » est la clé que l'application et Health Connect écrivent réellement ; jusqu'à la
         // 0.41 seule « resting_heart_rate » était cherchée, et la fréquence cardiaque au repos
         // n'arrivait jamais dans cette tranche.
-        val metrics = setOf("sleep", "rhr", "resting_heart_rate", "hrv", "steps")
         val latest = sources.observations
-            .filter { it.metric in metrics }
+            .filter { it.metric in RECOVERY_METRICS }
             .groupBy { it.metric }
             .mapNotNull { (_, values) -> values.maxByOrNull { it.at } }
             .sortedBy { it.metric }
@@ -376,6 +384,20 @@ object AthleteContext {
             .map { "${it.key} : ${it.value}" }
             .take(7)
         return sliceOf("availability", "Disponibilité déclarée", 60, lines)
+    }
+
+    /**
+     * Ce qui a été démontré et ce qu'on peut en dire aujourd'hui, par domaine — seulement pour
+     * les domaines interrompus : un domaine pratiqué la semaine dernière est déjà lisible dans
+     * les séances récentes, et la place de la préface est comptée.
+     */
+    private fun capabilities(sources: AthleteSources, now: Long, zone: ZoneId): ContextSlice? {
+        val lines = runCatching { CapabilityStates.build(sources, now, zone) }.getOrDefault(emptyList())
+            .filter { it.interrupted || it.confidence == DataConfidence.LOW }
+            .take(3)
+            .map { "${it.domain.label} (${it.reference}) : meilleur ${it.best} ; dernière exposition ${CapabilityStates.ago(it.gapDays)} ; " +
+                "aujourd'hui ${it.estimate}, confiance ${it.confidence.label}" }
+        return sliceOf("capabilities", "Capacités historiques à ne pas prendre pour actuelles", 72, lines)
     }
 
     private fun references(sources: AthleteSources, now: Long, zone: ZoneId): ContextSlice? {

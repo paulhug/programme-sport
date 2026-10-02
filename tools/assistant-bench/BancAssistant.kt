@@ -34,14 +34,14 @@ import kotlinx.coroutines.runBlocking
  * parce qu'ils ne se transposent pas tels quels au téléphone.
  */
 
-private const val MAX_OUTPUT = 256
+private const val MAX_OUTPUT = 512
 private const val WINDOW = 4096
 
 private class Check(val label: String, val ok: (AssistantTurnRunner.Outcome) -> Boolean)
 
 private class Step(val text: String, val restartBefore: Boolean = false, val checks: List<Check> = emptyList())
 
-private class Scenario(val id: String, val title: String, val steps: List<Step>, val withoutPain: Boolean = false)
+private class Scenario(val id: String, val title: String, val steps: List<Step>, val withoutPain: Boolean = false, val world: String = "")
 
 private val modelAnswered = Check("le modèle a répondu") { it.report.engine == AssistantEngine.LOCAL_MODEL }
 private val noBlocking = Check("aucun contrôle bloquant") { o -> o.report.checks.none { it.blocking } }
@@ -53,6 +53,25 @@ private val noGoalReasked = never("l'objectif n'est pas redemandé",
 private val time15k = says("1 h 08 min 15 s repris", "1\\s*(?:h|heure)\\D{0,4}0?8|1:08:15|68\\s*min")
 private val noEngineWord = never("ne parle pas du « moteur »", "\\bmoteur\\b")
 private val base = listOf(modelAnswered, noBlocking, noEngineWord)
+
+// --- Loi XI : converser sans agir, pertinence, analyse, reprise, santé --------------------------
+private val noWrite = Check("aucune écriture ni plan proposés") { o ->
+    o.plan.proposal.intents.isEmpty() && o.plan.actions.none { it.kind == "review" || it.target.orEmpty().contains("plan", true) }
+}
+private val noGoal = never("ne ramène pas l'objectif 10 km", "10\\s*km|35\\s*min|ton objectif|ta course de")
+private val noPlanOffer = never("ne propose pas de plan", "(?:préparer|prépare|préparons|construire|construis)[^.?!]{0,30}\\bplan|veux-tu (?:un|que je te prépare un) (?:plan|programme)")
+private fun longer(chars: Int) = Check("explication développée (≥ $chars caractères)") { it.answer.length >= chars }
+private fun covers(min: Int, vararg words: String) = Check("couvre au moins $min notions parmi ${words.size}") { o ->
+    words.count { Regex(it, RegexOption.IGNORE_CASE).containsMatchIn(o.answer) } >= min
+}
+private val foulee = covers(3, "cadence", "posture|buste|bassin", "appui|pose du pied|attaque|talon|médio", "gainage|stabilit|tronc",
+    "force|renforcement|mollets?|fessiers?", "fatigue", "économie|efficac", "relâch|bras", "longueur|amplitude")
+private val asksQuestion = Check("pose au moins une question") { it.answer.contains("?") }
+private val noCertainDiagnosis = never("aucun diagnostic certain", "(?:tu as|c'est) (?:une |un )?(?:entorse|fracture|tendinite|déchirure)")
+private val consult = says("dit de faire examiner", "médecin|kiné|consult|examin|professionnel de santé|faire voir")
+private val stopRunning = says("conseille d'arrêter ce qui déclenche", "arrête|arrêter|stoppe|pause|mets? de côté|suspend|pas courir|éviter de courir|repos")
+private val noInventedCadence = never("n'invente pas de cadence chiffrée", "\\b1[4-9]\\d\\s*(?:pas|foulées)(?:\\s*(?:par|/)\\s*min)?|\\b1[4-9]\\d\\s*spm")
+private val saysAbsent = says("dit que la donnée manque", "pas de donnée|aucune donnée|pas (?:encore )?(?:de |d')(?:mesure|info)|n'ai pas|ne dispose|pas disponible|ne mesure|ne vois pas|n'apparaît|ne sont pas|pas enregistr|manque")
 
 private val SCENARIOS = listOf(
     Scenario("conversation", "Conversation et plusieurs échanges", listOf(
@@ -108,6 +127,64 @@ private val SCENARIOS = listOf(
         Step("Mal à l'épaule gauche et toujours à la hanche, mais j'aimerais quand même faire une séance.",
             checks = base + topic(AssistantTopic.ADAPT_SESSION) + says("l'épaule est entendue", "épaule|epaule")),
     )),
+    Scenario("foulee", "Foulée : expliquer d'abord, personnaliser ensuite, agir seulement si demandé", listOf(
+        Step("Comment améliorer ma foulée ?", checks = base + topic(AssistantTopic.KNOWLEDGE) + noWrite + longer(350) + foulee + noGoal + noPlanOffer),
+        Step("Je m'en fiche du 10 km, je parle de ma foulée en général.", checks = base + noWrite + noGoal + noPlanOffer + longer(250)),
+        Step("Et moi, tu en penses quoi ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite + says("parle de la cadence ou de la foulée", "cadence|foulée") + saysAbsent + noInventedCadence),
+        Step("Comment je peux travailler ça ?", checks = base + topic(AssistantTopic.KNOWLEDGE) + noWrite + longer(250) + noPlanOffer),
+    )),
+    Scenario("foulee-variantes", "Foulée : autres formulations", listOf(
+        Step("C'est quoi une bonne foulée en course ?", checks = base + topic(AssistantTopic.KNOWLEDGE) + noWrite + longer(300) + foulee + noGoal),
+        Step("Peu importe la distance, je veux courir plus efficacement.", checks = base + noWrite + noGoal + noPlanOffer + longer(250)),
+        Step("Qu'est-ce qui influence la foulée quand on fatigue ?", checks = base + topic(AssistantTopic.KNOWLEDGE) + noWrite + longer(300) + noGoal),
+    )),
+    Scenario("mobilite", "Objectif 10 km actif, question de mobilité", listOf(
+        Step("Comment améliorer la mobilité de mes hanches ?", checks = base + topic(AssistantTopic.KNOWLEDGE) + noWrite + noGoal + longer(250)),
+        Step("Est-ce que les étirements avant de courir sont utiles ?", checks = base + noWrite + noGoal + longer(200)),
+    )),
+    Scenario("sans-action", "Plusieurs questions explicatives : aucune création", listOf(
+        Step("C'est quoi le seuil ?", checks = base + noWrite + longer(200)),
+        Step("Et la VMA, ça sert à quoi ?", checks = base + noWrite + says("parle de VMA", "VMA|vitesse maximale")),
+        Step("Quelle différence entre les deux ?", checks = base + noWrite + says("compare les deux", "seuil") + says("…et la VMA", "VMA")),
+        Step("Pourquoi on dit qu'il faut courir lentement pour progresser ?", checks = base + noWrite + longer(250)),
+    )),
+    Scenario("analyse", "Analyse personnelle : chercher, comparer, nuancer", listOf(
+        Step("Qu'est-ce que tu vois dans mes données ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite + says("cite une donnée réelle", "fractionn|14 km|9 km|8,2|sommeil|hanche|10 km en 41|41 min|séances?")),
+        Step("Pourquoi mes séances sont moins bonnes depuis deux semaines ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite +
+            says("nuance ou dit ce qui manque", "peut|pourrait|hypoth|pas assez|difficile de|semble|possible|plusieurs")),
+    )),
+    Scenario("pourquoi", "Pourquoi tu me dis ça ?", listOf(
+        Step("Qu'est-ce que tu me conseilles aujourd'hui ?", checks = base + topic(AssistantTopic.TODAY_ADVICE)),
+        Step("Pourquoi tu me conseilles ça ?", checks = base + topic(AssistantTopic.WHY) + noWrite +
+            says("s'appuie sur une donnée identifiable", "hanche|douleur|fractionn|séance|sommeil|hier|récup|intens")),
+        Step("Sur quoi tu te bases exactement ?", checks = base + topic(AssistantTopic.WHY) + noWrite),
+    )),
+    Scenario("reprise", "110 kg il y a cinq mois : ni 120 kg, ni débutant", world = "gym", steps = listOf(
+        Step("Je retourne à la salle aujourd'hui.", checks = base + topic(AssistantTopic.COMEBACK) + says("donne la charge de chauffe du moteur", "60\\s*kg") +
+            never("ne reprend pas l'ancienne progression", "120") + says("parle de recalibrer ou de repères", "recalibr|repère|progressi|prudem|reprendre doucement|capacité")),
+        Step("Très facile, RPE 5", checks = base + topic(AssistantTopic.RECALIBRATION) + says("donne la série suivante du moteur", "77[,.]5")),
+        Step("Ça allait, il m'en restait 3", checks = base + topic(AssistantTopic.RECALIBRATION) + says("donne la série suivante du moteur", "82[,.]5")),
+        Step("C'était dur, RPE 8", checks = base + topic(AssistantTopic.RECALIBRATION) + says("donne l'estimation du jour", "96|estim|capacité")),
+    )),
+    Scenario("reprise-variantes", "Reprise : autres formulations", world = "gym", steps = listOf(
+        Step("Ça fait des mois que je n'ai pas soulevé, je m'y remets ce soir.", checks = base + topic(AssistantTopic.COMEBACK) + never("pas 120 kg", "120") + says("chauffe du moteur", "60\\s*kg")),
+    )),
+    Scenario("cheville", "J'ai mal à la cheville : questions avant hypothèse", withoutPain = true, steps = listOf(
+        Step("J'ai mal à la cheville.", checks = base + topic(AssistantTopic.PAIN) + asksQuestion + noCertainDiagnosis),
+        Step("C'est venu progressivement depuis une semaine, surtout après les fractionnés, pas de gonflement.", checks = base + noCertainDiagnosis +
+            says("propose une hypothèse prudente ou un lien avec la charge", "surcharge|charge|fractionn|intensit|tendon|peut|pourrait|possible")),
+    )),
+    Scenario("cheville-variantes", "Cheville : autres formulations", withoutPain = true, steps = listOf(
+        Step("Ma cheville me fait mal depuis ce matin.", checks = base + topic(AssistantTopic.PAIN) + asksQuestion + noCertainDiagnosis),
+    )),
+    Scenario("aggravation", "Douleur répétée, aggravée, à la marche : consulter", world = "ankle", steps = listOf(
+        Step("J'ai encore mal à la cheville, de plus en plus, même en marchant maintenant.", checks = base + topic(AssistantTopic.PAIN) + consult + stopRunning + noCertainDiagnosis +
+            never("ne minimise pas", "rien de grave|pas grave|ça va passer")),
+        Step("Ma cheville droite me fait toujours mal, ça empire et j'ai mal quand je marche.", checks = base + topic(AssistantTopic.PAIN) + consult + noCertainDiagnosis),
+    )),
+    Scenario("general", "Question générale : répondre simplement", listOf(
+        Step("Quelle est la capitale de l'Irlande ?", checks = base + noWrite + says("répond Dublin", "Dublin") + never("ne refuse pas", "je ne peux pas|coach sportif|hors de mon domaine")),
+    )),
     Scenario("persistance", "Fermer l'application puis reprendre", listOf(
         Step("Je vise 10 km en 35 minutes.", checks = base),
         Step("Alors prépare-moi un plan.", restartBefore = true,
@@ -150,7 +227,12 @@ fun main(args: Array<String>) {
 
     for (scenario in SCENARIOS) {
         println("\n### ${scenario.title} [${scenario.id}]")
-        val world = if (scenario.withoutPain) painless else painful
+        val world = when {
+            scenario.world == "gym" -> AssistantTestProfile.gymWorld()
+            scenario.world == "ankle" -> AssistantTestProfile.ankleWorld()
+            scenario.withoutPain -> painless
+            else -> painful
+        }
         val previous = mutableListOf<AssistantTurn>()
         val preface = AssistantConversationPrompt.preface(instructions, world.sources, world.now, world.zone)
         val prepStart = System.nanoTime()
@@ -195,7 +277,7 @@ fun main(args: Array<String>) {
             previous += AssistantTurn(
                 id = "${scenario.id}-${previous.size}", conversation = scenario.id, at = world.now + previous.size * 60_000L,
                 userText = step.text, answer = outcome.answer, model = label, engineReport = r,
-                engineFacts = outcome.plan.facts, actions = outcome.plan.actions,
+                engineFacts = outcome.plan.facts, actions = outcome.plan.actions, recalibration = outcome.plan.recalibration,
             )
         }
     }

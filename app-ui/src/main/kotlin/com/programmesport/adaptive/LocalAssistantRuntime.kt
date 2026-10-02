@@ -776,9 +776,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
 
     companion object {
         /**
-         * Plafond d'une réponse. Une à quatre phrases en français tiennent sous 150 jetons ; la
-         * marge évite de couper une phrase, et le garde-fou retire celle qui le serait quand même.
+         * Plafond d'une réponse. 256 jetons suffisaient pour « une à trois phrases » ; depuis la
+         * 0.43 (loi XI), l'Assistant explique vraiment — un ou deux paragraphes — et 512 jetons
+         * évitent de couper une explication. Le garde-fou retire une phrase coupée quand même.
          */
-        const val MAX_OUTPUT_TOKENS = 256
+        const val MAX_OUTPUT_TOKENS = 512
     }
 }

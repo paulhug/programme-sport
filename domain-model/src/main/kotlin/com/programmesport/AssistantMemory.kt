@@ -207,7 +207,32 @@ data class AssistantTurn(val id: String, val conversation: String, val at: Long,
     val userText: String, val answer: String, val model: String,
     val evidenceIds: List<String> = emptyList(), val confirmed: Boolean = false,
     val receipt: String = "", val engineReport: AssistantEngineReport = AssistantEngineReport(),
-    val engineFacts: List<String> = emptyList(), val actions: List<AssistantAction> = emptyList())
+    val engineFacts: List<String> = emptyList(), val actions: List<AssistantAction> = emptyList(),
+    /** Le recalibrage en cours après ce tour, s'il y en a un : le tour suivant le reprend. */
+    val recalibration: RecalibrationState? = null)
+
+/**
+ * Un recalibrage de charge dialogué, série après série, après une interruption. Le moteur décide
+ * chaque charge ([referenceE1rm] est la capacité démontrée AVANT l'interruption, jamais la
+ * capacité actuelle) ; l'Assistant demande comment s'est passée la série et transmet.
+ */
+@Serializable
+data class RecalibrationState(
+    val exercise: String,
+    val exerciseName: String,
+    /** 1RM estimé de la meilleure série de référence avant l'interruption, en kg. */
+    val referenceE1rm: Double,
+    val referenceLabel: String,
+    val gapDays: Int,
+    /** La charge que la personne vient de faire ou va faire, et ses répétitions prévues. */
+    val load: Double,
+    val reps: Int,
+    /** Numéro de la série de repérage (1 = chauffe). */
+    val set: Int,
+    val done: Boolean = false,
+    /** Estimation actuelle établie par ce recalibrage, en kg de 1RM, quand il est terminé. */
+    val currentE1rm: Double? = null,
+)
 
 /** User-chosen metadata for a conversation thread; the thread itself stays defined by its
  *  turns. Stored as an ordinary journal entry (kind "conversation_meta") so no schema

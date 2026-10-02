@@ -133,7 +133,8 @@ object AssistantTurnRunner {
         }
 
         val grounding = AssistantConversationPrompt.grounding(preface, previous, text, plan)
-        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label })
+        val health = plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
+        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label }, health)
         val stats = reply.stats
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
             engine = engine, modelId = backend.modelId, reason = reason, detail = detail,
