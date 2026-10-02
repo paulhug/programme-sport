@@ -1,24 +1,32 @@
 # Limites, anomalies et essais ouverts
 
-Version publiée pour la recette : **0.42.0/code52** (cycle 0.43 en cours, non publié) —
+Version publiée pour la recette : **0.43.0/code53** —
 [v0.42.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.42.0-beta).
 `release_go` reste `false` : c'est une bêta de recette, pas une version stable, et aucune des
 vérifications qui demandent l'appareil n'a eu lieu.
 
 ## Cycle 0.43 — l'Assistant converse et analyse : ce qui reste ouvert
 
-**Ce qui est mesuré, et où.** Le comportement a été mesuré au banc réel (Gemma 4 E2B, LiteRT-LM
-0.16.0, tour complet de l'application) sur un **processeur ARM de serveur CI** — pas le Galaxy.
-Les explications sont plus longues qu'en 0.42 : sur ce processeur (≈ 14 jetons/s), une explication
-complète prend 15 à 25 s ; le premier mot reste vers 2 s et le texte s'affiche pendant ce temps.
+**Ce qui est mesuré, et où.** Banc réel (Gemma 4 E2B, LiteRT-LM 0.16.0, tour complet de
+l'application) sur un **processeur ARM de serveur CI** — pas le Galaxy : 352/353 verdicts sur 65
+tours, premier mot médian 2,0 s, réponse médiane 15,3 s (run 37039779052). Sur ce processeur
+(≈ 14 jetons/s), une explication complète prend 15 à 25 s ; le premier mot reste vers 2 s et le
+texte s'affiche pendant ce temps. Le seul ✗ est un faux négatif du contrôle (« n'a pas la
+capacité » non reconnu comme un aveu d'impossibilité).
+
+- **Lecture d'un cumul** : dans une analyse, le modèle a encore écrit une fois « ton dernier effort
+  de 31,2 km » pour un cumul de sept jours (1 tour sur 2, la formulation du profil a déjà été
+  rendue explicite). Les chiffres restent ceux du journal ; leur attribution peut glisser.
+- **Reconstruction de conversation** : après plusieurs longues explications, la fenêtre se
+  remplit ; le message suivant reconstruit la conversation (≈ 2 000 jetons) — 13 à 17 s avant le
+  premier mot sur le processeur de CI, bien moins attendu sur GPU, non mesuré sur le téléphone.
 
 Ouvert :
 
 - **Durée d'une explication sur le téléphone** : à mesurer (scénario M7). Sur GPU, le décodage
   devrait être plus rapide que sur le processeur de CI ; non vérifié.
-- **Outil `chercher_journal`** : le modèle peut l'appeler ; le moteur anticipe déjà les questions
-  sur l'historique. Que le modèle l'appelle à bon escient est mesuré au banc (scénario
-  « recherche »), pas sur l'appareil.
+- **Outil `chercher_journal`** : construit puis éteint — E2B ne l'appelait jamais (0/64 tours au
+  banc) et il coûtait ~1 s de préparation. La recherche est faite par le moteur.
 - **Intégrer un travail ciblé (foulée, mobilité) dans un programme** : pas encore possible ;
   l'Assistant le dit au lieu de le simuler. C'est le prochain chantier d'écriture.
 - **Recalibrage** : il propose la charge de chaque série ; il n'enregistre pas les séries (la

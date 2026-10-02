@@ -83,6 +83,11 @@ quand les comportements ci-dessus sont mesurés au banc réel et testés.
 - **Banc 37035990724** (`bc1c4c2`) : 352/353 ; comparaison de saisons juste ; restaient « une
   sortie de 31,2 km » (cumul hebdomadaire mal lu), allure de l'équivalent attribuée au chrono,
   « intègre-le » trop vague → formulations corrigées (`2a0654d`, version 0.43.0 / 53).
+- **Banc final 37039779052** (`2a0654d`) : **352/353**, premier mot médian 2,0 s, réponse médiane
+  15,3 s (CPU ARM de CI) ; faisabilité juste (4:08/km → équivalent 4:19/km, écart ~1 %) ; le seul ✗
+  est un faux négatif du contrôle. Limite lue : « ton dernier effort de 31,2 km » encore une fois.
+- **Gate final 37039783069 vert** sur `2a0654d`. Les commits suivants ne touchent que la
+  documentation.
 
 ## CYCLE PRÉCÉDENT (0.42) — sortir définitivement du cycle « Assistant qui ne fonctionne pas »
 

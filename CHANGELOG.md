@@ -47,6 +47,14 @@ levées, une par une, et remplacées par des règles précises (audit dans `DECI
 - Supprimer une conversation la **purge** réellement (toutes ses versions, l'index, les
   métadonnées) ; `docs/MODELE-DE-MENACE.md` recense protections et risques résiduels.
 
+### Mesuré
+Banc de l'Assistant de production (Gemma 4 E2B, processeur ARM de CI, **pas le Galaxy**) :
+**352/353** verdicts de comportement sur 65 tours (run 37039779052, version livrée), premier mot
+médian **2,0 s**, réponse complète médiane **15,3 s** — plus longue qu'en 0.42 parce que les
+réponses expliquent vraiment ; le texte s'affiche à mesure. Gate complet vert (run 37039783069).
+E4B comparé sur la même batterie : qualité voisine, deux fois plus lent. Un outil de recherche
+donné au modèle a été construit puis éteint : E2B ne l'appelait jamais.
+
 ## Cycle 0.42 — un Assistant retenu sur mesures, et qui ressemble à une messagerie
 
 Constat sur la 0.41 installée (Galaxy) : Ministral 3B répondait en plus d'une minute, et certaines
