@@ -63,6 +63,7 @@ data class ArchiveBatch(
     val deletions: List<RawDeletion> = emptyList(),
     val mode: ImportMode = ImportMode.SNAPSHOT,
     val schemaVersion: Int = 1,
+    val requestContext: JsonObject? = null,
 ) {
     override fun toString() = "ArchiveBatch(REDACTED)"
 }

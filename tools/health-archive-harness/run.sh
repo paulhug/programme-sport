@@ -36,4 +36,5 @@ java -cp "$TESTCP:$OUT/tests.jar:$STUBS" org.junit.runner.JUnitCore \
  com.programmesport.healtharchive.ArchiveMappingTest \
  com.programmesport.healtharchive.ArchiveIngestionTest \
  com.programmesport.healtharchive.ArchiveAnalysisTest \
- com.programmesport.healtharchive.EncryptedArchiveTest
+ com.programmesport.healtharchive.EncryptedArchiveTest \
+ com.programmesport.healtharchive.ReviewedHealthPagesTest
