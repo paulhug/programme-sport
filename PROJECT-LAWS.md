@@ -294,8 +294,8 @@ stockage ou une étape de publication.
   X était vrai » ne dit rien tant qu'on n'a pas essayé sans X.
 - **Rendre un échec non bloquant n'autorise pas à le rendre invisible.** Un `continue-on-error`
   sans pas de verdict explicite transforme un faux négatif en échec masqué, ce qui est pire.
-- **Un substitut n'est pas le livrable.
-
+- **Un substitut n'est pas le livrable.** Quand une Release est demandée, un artefact de run
+  n'en tient pas lieu.
 - **Faire varier une variable à la fois.** Un échec qui dépend de plusieurs paramètres ne se
   diagnostique pas en raisonnant sur l'ensemble : il se croise. Quatre essais ont tranché ce
   qu'aucune des quatre théories successives du cycle 0.40 n'avait su nommer.
@@ -310,8 +310,7 @@ stockage ou une étape de publication.
   qu'on lui prête. Trois documents de ce dépôt ont affirmé le contraire pendant trois jours.
 - **Ne jamais faire créer un secret sur la foi d'un diagnostic non mesuré.** Un secret demandé
   pour rien reste une surface d'attaque, et il faut le dire et proposer sa révocation dès que la
-  cause réelle est connue.** Quand une Release est demandée, un artefact de run
-  n'en tient pas lieu.
+  cause réelle est connue.
 
 ---
 

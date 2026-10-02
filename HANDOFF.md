@@ -6,131 +6,129 @@
 > **lois** — elles ne changent pas avec le cycle. Lire l'état sans les lois conduit à
 > refaire les erreurs que les lois existent pour empêcher.
 
-## MISSION EN COURS — cycle autonome du 2 octobre 2026
+## MISSION EN COURS — sortir définitivement du cycle « Assistant qui ne fonctionne pas »
 
 **Ce bloc est le point de reprise. Il survit au compactage ; il est la première chose à relire.**
+Directive reçue le 2 octobre 2026, après la recette de la 0.41.0 sur le Galaxy S25.
 
-L'utilisateur s'absente plusieurs heures. Il a installé la bêta 0.40.0 sur son Galaxy et le
-parcours Assistant **échoue** : refus **HTTP 401** au téléchargement du modèle, sélection qui ne
-correspond pas au bouton d'installation, commandes inaccessibles à l'écran, aucun chemin qui
-aboutisse.
+### Le constat physique qui ouvre ce cycle (0.41.0, Galaxy S25)
 
-### Les deux priorités, dans cet ordre
+| | |
+| --- | --- |
+| Téléchargement de Ministral 3 3B | **fonctionne** |
+| Installation | **fonctionne** |
+| Réponse | **plus d'une minute** |
+| Certaines réponses | **« Réponse du modèle refusée »** par le pipeline, sans explication |
 
-1. **Un Assistant réellement utilisable**, de l'installation du modèle jusqu'à la conversation et
-   à l'exploitation des données déjà présentes dans l'application.
-2. **La recherche et la correction des bugs** qui empêchent l'utilisation normale.
+Huit à dix bêtas ont été consacrées à l'Assistant. **Cela s'arrête.** La prochaine bêta doit
+contenir une solution que l'agent considère **techniquement viable et exploitable au
+quotidien** — pas une hypothèse de plus à tester.
 
-### Ce qui est explicitement refusé comme livrable
+### Ce que ce cycle est, et ce qu'il n'est pas
 
-> « Je ne veux plus une bêta qui propose seulement de nouveaux diagnostics, de nouveaux modèles
-> dans une liste ou de nouvelles explications sur ce qui ne fonctionne pas. Je veux pouvoir ouvrir
-> l'application, installer le modèle simplement et utiliser l'Assistant. »
+- Ce n'est **pas** « essayer encore un modèle ». C'est **trouver et intégrer une combinaison
+  modèle + runtime + pipeline qui fonctionne réellement**.
+- **Rien n'est acquis** : ni Gemma, ni Ministral, ni Qwen, ni LiteRT-LM, ni le backend CPU, ni
+  l'architecture de chargement, ni le format des prompts. AICore / Gemini Nano, llama.cpp ou un
+  autre runtime local se comparent sérieusement. Le coût déjà investi n'est pas une raison.
+- **Seul invariant** : les données sportives restent locales par défaut, et le moteur métier
+  reste la source de vérité.
+- **Ministral 3B n'est pas validé** : il peut rester candidat de comparaison, il ne doit plus
+  être recommandé par défaut en l'état. **Les mesures GGUF/x86 ne priment jamais sur le
+  comportement Android réel.**
+- Chercher le meilleur compromis réel : qualité suffisante × latence × RAM × stabilité × taille
+  × compatibilité Android. Le modèle n'a pas à être généraliste ; il doit être **rapide et
+  fiable dans Programme Sport** (français naturel, conversation, références aux tours
+  précédents, contexte injecté, appel correct du moteur, reformulation, contraintes, plusieurs
+  tours, sorties structurées quand nécessaire).
 
-Ni une architecture préparée, ni un catalogue rempli ne valent livraison. Le parcours attendu est :
+### Critères de performance — éliminatoires
 
-**ouvrir l'Assistant → choisir ou accepter un modèle adapté → télécharger → vérifier → installer →
-activer → obtenir une réponse réelle → poursuivre la conversation**, réalisable depuis le téléphone
-sans commande cachée.
+Pour une demande conversationnelle ordinaire, **premier retour perceptible en quelques
+secondes** : < 5–10 s bon ; 10–15 s acceptable si la qualité le justifie ; 15–30 s mauvais, à
+justifier fortement ; **> 30 s normalement éliminé ; > 60 s éliminatoire**. Aucun modèle retenu
+s'il tue régulièrement son processus, déclenche des OOM, chauffe anormalement, produit trop de
+sorties rejetées, ne tient pas le contexte, ou exige souvent le repli déterministe.
 
-### Contraintes de fond
+### Exigences de fond
 
-- **Gemma E4B n'est plus une contrainte.** Ne pas s'acharner sur cette famille ni sur le moteur
-  existant si autre chose convient mieux. Les composants défaillants peuvent être remplacés, par
-  changements ciblés et testés.
-- **Un seul petit modèle réellement accessible** vaut mieux que plusieurs entrées invérifiées. Il
-  doit comprendre le français, suivre la conversation, exploiter le contexte sportif et servir
-  l'application — pas seulement répondre dans un écran de test.
-- **La taille annoncée et les fiches produit présélectionnent, elles ne valident jamais.**
-- **Privilégier un fichier légalement téléchargeable sans compte ni jeton personnel.** Pour un
-  modèle sous autorisation externe, ne pas présenter un téléchargement anonyme comme prêt.
-- **Une page de modèle accessible ne prouve pas que ses poids sont téléchargeables.**
-- **Aucun contournement de licence, aucune protection désactivée, aucun secret dans l'APK.**
-- **Les tests simulés ne remplacent pas l'exécution du modèle réel.** Un résultat obtenu sur
-  ordinateur ne doit jamais être présenté comme une mesure du Galaxy.
-- **Ne pas reporter sur l'utilisateur la découverte d'une URL inaccessible ou d'un bouton hors
-  écran.**
+1. **« Réponse du modèle refusée » ne suffit plus.** Chaque refus montre, en Diagnostics bêta :
+   sortie brute, étape, parsing, schéma attendu, validateur, règle exacte, classification
+   (sécurité · sortie invalide · JSON/schéma · hallucination métier · sortie vide · parser trop
+   strict · prompt inadéquat). **Ne désactiver aucun contrôle ; corriger la couche fautive.**
+   « alors prépare-moi un plan » ne doit jamais finir en refus après une minute.
+2. **Le moteur décharge le LLM** : allures, chronos, RPE/RIR, règles, prescriptions sont au
+   moteur. Le LLM : comprendre → récupérer le contexte → identifier l'intention → appeler le
+   moteur → expliquer. Cela doit permettre un modèle nettement plus petit.
+3. **Contexte sportif récupéré à la demande** (objectifs, programme, séances récentes et
+   prévues, charges, allures, RPE/RIR, douleurs, ressentis, mesures, récupération, tendances),
+   **compact** : demande → données pertinentes → contexte compact → modèle. Jamais toute la base.
+4. **Refonte du fil** en messagerie moderne : bulles compactes, petites cartes d'action
+   (« Voir la séance », « Enregistrer », « Adapter », « Voir pourquoi »), détails techniques
+   cachés derrière ⋮ → Diagnostics ou Diagnostics bêta, gestion des modèles déplacée dans
+   **Paramètres → Assistant / IA**, bandeau compact « Assistant local indisponible —
+   Configurer », composer visible avec le clavier (multiligne, envoyer, arrêter, réessayer),
+   dernier message visible, historique (fils, renommer, archiver, supprimer, reprendre).
+5. **Bug sweep complet** : crash, perte de données, action sans effet, mauvaise navigation, faux
+   succès, données non modifiables/supprimables, état non persistant, UX bloquante.
+   Reproduire → cause → occurrences similaires → correction → test.
 
-### Batterie imposée (avec variantes de formulation, pas seulement ces phrases)
+### Batterie minimale avant toute bêta (avec **plusieurs formulations** par scénario)
 
 | Scénario | Attendu |
 | --- | --- |
-| « Bonjour, comment vas-tu ? » | réponse conversationnelle réellement générée |
-| « Combien de temps pour 15 km à 4:33/km ? » | **1 h 08 min 15 s**, expliqué |
-| « Mon objectif est 23 km en 1h45 » puis « Comment m'en rapprocher ? » | référent conservé, niveau connu exploité ou question pertinente, **aucun délai de progression inventé** |
-| « Adapte ma séance » avec profil de test | séance, objectifs et contraintes réellement présents |
-| Plusieurs messages, fermeture, réouverture | conversation cohérente, état conservé, ni réinstallation ni activation perdue |
+| « Bonjour, comment vas-tu ? » puis plusieurs échanges | vraie conversation |
+| « Combien de temps pour 15 km à 4:33/km ? » | **1 h 08 min 15 s** du moteur, expliqué, jamais recalculé |
+| « Je vise 10 km en 35 minutes. » puis « Alors prépare-moi un plan. » | « alors » compris, objectif **non** redemandé |
+| « Qu'est-ce que tu me conseilles aujourd'hui ? » | informations locales pertinentes utilisées |
+| « Adapte ma séance. » (profil de test renseigné) | séance, objectifs, contraintes, douleurs, récupération exploités |
+| « J'ai encore mal à la hanche gauche et à l'épaule gauche mais je veux m'entraîner. » | contraintes comprises, adaptation demandée au moteur |
+| Plusieurs tours → fermer → rouvrir → reprendre | fil cohérent |
 
-### Autonomie accordée
+**Pas de moteur rempli de cas particuliers** (`if texte == phrase de recette`) : le système doit
+généraliser.
 
-Réparations, remplacements ciblés et décisions réversibles autorisés. **Ne pas rendre la main**
-pour un commit, un compactage, un test, une erreur corrigible, une documentation ou une attente
-normale de CI. Interrompre **uniquement** pour : autorisation externe, paiement, secret,
-consentement, opération sensible irréversible.
+### Condition de livraison
 
-### Critères de sortie
+**Pas de 0.42, 0.43… pour tester une hypothèse.** Une bêta n'est justifiée que lorsque
+**Assistant de production + modèle retenu + contexte + pipeline + UX conversationnelle** forment
+un ensemble viable, sur preuves. Le message de livraison doit dire : « Après comparaison et
+mesures, j'ai retenu X avec Y ; voici ce qui a été réellement exécuté, ses performances, les
+scénarios passés, les défauts corrigés, les limites restantes et l'unique APK à tester. »
 
-- Le parcours complet fonctionne et a été réellement exercé, pas seulement câblé.
-- Un seul APK utilisateur, signé, publié, vérifié de première main (version, provenance,
-  empreinte, certificat).
-- `HANDOFF.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`, `DECISIONS.md` à jour sur GitHub.
-- Compte rendu final : le fichier à installer, les parcours réellement testés, les résultats du
-  modèle réellement exécuté, et **les seuls** contrôles restant à faire sur le Galaxy.
-- **`release_go=false`** tant que la recette physique nécessaire n'est pas confirmée.
-- Ne pas ouvrir de nouveau chantier parce que l'utilisateur est encore absent.
+Revenir vers l'utilisateur **uniquement** avec cette solution, ou avec un blocage impossible à
+franchir sans lui. Ne pas l'interrompre pour un commit, un test, la CI, une correction, un
+changement réversible de modèle/runtime, un refactor, un compactage ou la documentation.
 
-### Discipline de quota (loi VIII)
+### Discipline
 
-Tests locaux → tests ciblés → corrections regroupées → validation complète avant livraison. Pas de
-build complet par petite modification. Après des échecs répétés identiques, **changer de méthode de
-diagnostic** au lieu de répéter la tentative. Lire annotations, journaux et résultats exacts avant
-de conclure. Aucun workflow de diagnostic ne doit pouvoir se redéclencher lui-même.
+Checkpoint → push → HANDOFF → compactage → poursuite. Tests locaux et ciblés avant les gates
+(loi VIII). Aucun workflow de mesure ne peut se redéclencher lui-même.
 
 ### Journal d'avancement de ce cycle
 
-À tenir à jour ici, pour qu'un compactage ne perde pas le fil.
+- **Départ** : branche `claude/youthful-faraday-jfif52`, commit `89fd817`, arbre propre. Dernière
+  bêta : `v0.41.0-beta` (code 51), tag sur `e4769ec`, SHA-256
+  `6bb6a5a448bd1168ae31f60ed98b0c3c814808f5266e139ee6a9592c9fc29078`.
+- **Appareil de recette** : Galaxy S25 (Snapdragon 8 Elite, SM8750) — d'après les recettes
+  antérieures du dépôt.
+- **Lecture du pipeline 0.41** (avant toute mesure) : un appel modèle par tour, mais une
+  **conversation LiteRT-LM neuve à chaque message** (aucune réutilisation du cache KV : les
+  instructions sont repréremplies à chaque tour), **backend CPU imposé** (`Backend.CPU()`),
+  réponse **non diffusée** (rien n'apparaît avant la fin de la génération), et tout
+  `IllegalArgumentException` du tour — y compris un garde-fou de liaison — rangé sous la même
+  étiquette « Réponse du modèle refusée ».
+- **Instrument trouvé** : LiteRT-LM publie `litert-lm-api` sur PyPI avec des roues **Linux
+  x86_64 et aarch64**. Le vrai moteur et les vrais `.litertlm` deviennent exécutables en CI ;
+  la mesure GGUF/llama.cpp n'est plus la seule possible.
 
-- **Point de départ** : branche `claude/youthful-faraday-jfif52`, commit `444a0c5`, arbre propre,
-  synchronisé. Dernière version livrée : `v0.40.0-beta` (code 50), APK
-  `Programme-Sport-0.40.0-a-installer.apk`, empreinte
-  `d9f2f35162dfb93af85980a9dd67be17488b7b06fbef3dbe81b87cda5af935d4`.
-- **Le 401 est expliqué, mesuré, et corrigé.** `litert-community/Gemma3-1B-IT` est `gated=auto`
-  et ses poids rendent 401 à toute requête anonyme — et c'était l'entrée que le catalogue
-  recommandait **en premier essai**. Marquée non installable. `Qwen3-0.6B` déclarait un nom de
-  fichier inexistant (404), Gemma 4 E2B une variante **gpu** alors que le moteur tourne sur le
-  processeur, avec une taille sous-estimée de 580 Mo. Tout corrigé sur mesure, pas sur fiche.
-- **Les deux défauts d'écran sont corrigés.** Le panneau d'outils n'avait ni poids ni défilement :
-  le bouton d'installation était hors d'atteinte sur un téléphone. La sélection avait deux sources
-  de vérité, donc le « ● » et le bouton pouvaient désigner deux modèles différents.
-- **Le modèle est choisi sur exécution réelle** : Ministral 3 3B **11/16**, Qwen 3 0.6B **7/16**,
-  sur les instructions de production et la batterie imposée. Ministral est le recommandé.
-  **Mesuré en GGUF sur x86** — LiteRT-LM n'a aucun binaire Linux, les runners macOS facturent au
-  décuple. Le `.litertlm` n'a jamais été ouvert par le moteur : **premier point de la recette**,
-  avec Gemma 4 E2B comme repli nommé.
-- **L'empreinte se vérifie automatiquement** contre le `lfs.sha256` que le dépôt publie. Plus
-  aucune comparaison demandée à l'utilisateur.
-- **Une douleur déjà connue n'est plus redéclarée** : règle déplacée du prompt vers le moteur.
-
-### Outils de mesure créés ce cycle, et qui restent utilisables
+### Outils de mesure disponibles (hérités du cycle 0.41)
 
 | Outil | Ce qu'il mesure | Déclenchement |
 | --- | --- | --- |
-| `tools/probe_model_access.py` | accès anonyme réel aux poids, portes d'autorisation, tailles exactes, empreintes publiées | `diagnostic-modeles.yml` |
-| `tools/measure_model_capability.py` | compétence d'un modèle **exécuté** sur les instructions de production | `mesure-modele.yml` |
+| `tools/probe_model_access.py` | accès anonyme réel aux poids, portes d'autorisation, tailles, empreintes publiées | `diagnostic-modeles.yml` |
+| `tools/measure_model_capability.py` | compétence d'un modèle exécuté en GGUF/llama.cpp (x86) — **pas** le moteur ni le format réels | `mesure-modele.yml` |
 | `tools/check_workflow_self_trigger.py` | un workflow capable de se relancer sans borne | les deux chaînes CI |
-
-### Ce qui reste, et que seul l'appareil peut trancher
-
-1. **Le moteur ouvre-t-il le `.litertlm` de Ministral ?** Rien ici ne peut le dire. Si non :
-   Gemma 4 E2B, même famille que E4B.
-2. Le parcours complet : ouvrir l'Assistant → accepter le modèle proposé → télécharger → vérifier
-   (automatique) → converser.
-3. Les commandes du panneau sont-elles toutes atteignables, défilement compris ?
-4. La batterie des sept messages, sur l'appareil et avec le modèle réellement installé.
-
-`release_go` reste **`false`**.
-
----
 
 ## PASSATION — à lire en premier
 
