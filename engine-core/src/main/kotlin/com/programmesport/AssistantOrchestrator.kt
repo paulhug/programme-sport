@@ -239,6 +239,26 @@ object AssistantOrchestrator {
                         val canonical = PainPhrases.zoneOf(declared)
                         if (canonical == null) {
                             issues += "Zone « " + declared + " » non reconnue : rien n'est enregistré pour cette douleur."
+                        } else if (!PainPhrases.mentionsPain(text) &&
+                            !PainPhrases.namesZone(text, canonical) &&
+                            !PainPhrases.namesZone(text, declared)
+                        ) {
+                            // Le message ne parle pas de douleur ET ne nomme pas cette zone : ce
+                            // signalement ne vient pas de ce qui a été dit, il recopie le contexte.
+                            //
+                            // Mesuré le 2 octobre 2026 en exécutant réellement un modèle : sur
+                            // « Adapte ma séance », il émettait un report_pain reprenant la
+                            // douleur déjà présente dans le profil envoyé en contexte, à chaque
+                            // tour. Le contexte est une donnée, jamais un nouveau signalement —
+                            // et le prompt le dit déjà, sans que cela suffise. Une règle de
+                            // données appartient au moteur, pas à une consigne.
+                            //
+                            // La double condition protège les signalements réels : « mal au tendon
+                            // d'Achille » passe par « mal », « mon genou me tire » par « genou ».
+                            // Perdre un signalement serait pire que d'en garder un de trop : le
+                            // moteur adapterait autour d'une zone en programmant l'autre.
+                            issues += "Aucune douleur n'est signalée dans ce message : " +
+                                "rien n'a été enregistré pour « " + declared + "»."
                         } else {
                             intents += AssistantIntent.PainReport(canonical, value("side") ?: "unknown", intensity,
                                 observedDate()?.atStartOfDay(zone)?.toInstant()?.toEpochMilli())

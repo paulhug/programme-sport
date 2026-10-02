@@ -125,6 +125,36 @@ object PainPhrases {
      * stays owned by this deterministic layer, and the model cannot introduce a zone into the
      * journal by spelling one differently.
      */
+    /**
+     * Ce message emploie-t-il un vocabulaire de douleur ?
+     *
+     * Sert à distinguer un signalement de ce qui n'en est pas un. Mesuré le 2 octobre 2026 en
+     * exécutant réellement un modèle : sur « Adapte ma séance », il émettait un `report_pain`
+     * recopiant la douleur déjà présente dans le profil envoyé en contexte — à chaque tour. Le
+     * contexte est une donnée, pas un nouveau signalement, et redéclarer une douleur connue
+     * encombrerait le journal d'entrées que personne n'a dites.
+     */
+    fun mentionsPain(text: String): Boolean = TRIGGER.containsMatchIn(flatten(text))
+
+    /**
+     * Cette zone est-elle nommée dans ce message ?
+     *
+     * Complète [mentionsPain] : une personne qui signale une douleur nomme la partie du corps.
+     * Les deux conditions réunies évitent de jeter un signalement réel — « mal au tendon
+     * d'Achille » passe par « mal », « mon genou me tire » passe par « genou » — tout en
+     * refusant un signalement que rien dans le message ne soutient.
+     */
+    fun namesZone(text: String, zone: String): Boolean {
+        val flat = flatten(text)
+        if (zone.isBlank()) return false
+        if (flat.contains(flatten(zone))) return true
+        // Les synonymes comptent : le modele peut rendre la zone canonique quand la personne a
+        // employe un autre mot.
+        return SYNONYMS.entries.any { (mot, canonique) ->
+            canonique == zone && flat.contains(flatten(mot))
+        }
+    }
+
     fun zoneOf(raw: String): String? {
         val flat = flatten(raw).lowercase().trim()
         // Une cle canonique telle quelle d'abord : `avant_bras` et `other` ne survivent pas a
