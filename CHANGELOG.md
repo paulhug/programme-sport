@@ -33,6 +33,9 @@ Assistant / IA** ; le fil n'en garde qu'un bandeau « … — Configurer ».
 
 ### Défauts réels corrigés
 
+- « Je vise 10 km en 35 minutes » enregistrait **deux** objectifs (un objectif de course et une
+  déclaration libre en double) ; « Mon objectif c'est 10 km en 35 min » échouait à l'enregistrement.
+  Trouvé par le gate.
 - Au-delà de 12 échanges, la conversation du modèle était reconstruite à chaque message.
 - Quitter l'écran pendant une réponse perdait le message ; le tour est maintenant tenu par le
   modèle de vue.

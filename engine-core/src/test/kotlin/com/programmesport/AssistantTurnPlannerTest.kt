@@ -238,4 +238,17 @@ class AssistantTurnPlannerTest {
         if (withSession.facts.any { it.startsWith("Séance conseillée") })
             assertEquals(AssistantActions.OPEN_COACH, withSession.actions.first().kind)
     }
+
+    @Test
+    fun `un objectif annonce s enregistre une fois, quelle que soit la formulation`() {
+        // Trouvé par le gate : « Enregistrer l'objectif » échouait (« Objectif à préciser dans le
+        // formulaire structuré ») ou créait deux objectifs, selon la formulation.
+        val w = profile.world(pain = emptyList()).copy(goals = emptyList())
+        listOf("Je vise 23 km en 1 h 45.", "Je vise 10 km en 35 minutes.", "Mon objectif c'est 10 km en 35 min.",
+            "Mon objectif est 23 km en 1h45.", "Objectif : semi-marathon en 1 h 50").forEach { q ->
+            val p = plan(q, world = w)
+            val written = AssistantIntake.materialize(p.proposal, w.now, w.zone, w.pack, emptyList())
+            assertEquals("$q → $written", 1, written.filterIsInstance<Goal>().size)
+        }
+    }
 }

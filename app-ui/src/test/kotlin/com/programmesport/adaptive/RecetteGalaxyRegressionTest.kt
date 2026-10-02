@@ -227,7 +227,11 @@ class RecetteGalaxyRegressionTest {
         compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("more-Paramètres").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
+        // Depuis la 0.42, tout ce qui règle l'Assistant vit dans Paramètres → Assistant / IA.
+        compose.onNodeWithText("Ouvrir les réglages de l'Assistant").performScrollTo().performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings-local-ai").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("choice-Profil mémoire du modèle").performScrollTo().assertExists()
+        compose.onNodeWithTag("choice-Processeur du modèle").performScrollTo().assertExists()
     }
 }
 

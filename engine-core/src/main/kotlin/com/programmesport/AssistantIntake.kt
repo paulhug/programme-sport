@@ -199,7 +199,11 @@ object AssistantIntake {
             }
             intents += AssistantIntent.PlannedActivity("run", at, false)
         }
-        objective.find(text)?.groupValues?.get(1)?.trim()?.takeIf {it.isNotBlank()}?.let {intents += AssistantIntent.GoalStatement(it)}
+        // Un objectif de course déjà compris n'est pas AUSSI une déclaration libre : les deux
+        // ensemble créaient deux objectifs à la confirmation (« 10 km en 35 minutes »), ou la
+        // faisaient échouer quand la déclaration libre ne se lisait pas (« c'est 10 km en 35 min »).
+        if (runningGoal == null)
+            objective.find(text)?.groupValues?.get(1)?.trim()?.takeIf {it.isNotBlank()}?.let {intents += AssistantIntent.GoalStatement(it)}
         goalStatus.find(text)?.let {m ->
             val status=when {
                 m.groupValues[2].contains("pause",true) -> GoalStatus.PAUSED
