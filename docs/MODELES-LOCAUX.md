@@ -1,6 +1,6 @@
 # Modèles locaux — ce qui a été cherché, ce qui a été trouvé, ce qui reste à mesurer
 
-**Cycles 0.39 et 0.40.** Ce document existe parce que la décision « garder ou remplacer Gemma E4B » a
+**Cycles 0.39 à 0.41.** Ce document existe parce que la décision « garder ou remplacer Gemma E4B » a
 occupé plus d'une dizaine de bêtas sans jamais reposer sur une comparaison. Il sépare
 délibérément trois choses qu'on a trop souvent confondues dans ce projet :
 
@@ -9,6 +9,84 @@ délibérément trois choses qu'on a trop souvent confondues dans ce projet :
 3. ce qu'un appareil réel **mesure**.
 
 Seul le troisième décide. Les deux premiers servent à présélectionner, et rien d'autre.
+
+---
+
+## 0. Cycle 0.41 — les premières mesures réelles de ce document
+
+Jusqu'ici, ce document disait honnêtement qu'il ne pouvait pas mesurer. Le cycle 0.41 a construit les
+deux instruments qui manquaient, et ils tournent en CI parce que c'est le seul endroit du projet qui
+joigne `huggingface.co`.
+
+### 0.1 Accès réel aux poids — `tools/probe_model_access.py`
+
+Mesuré le 2 octobre 2026, requêtes **anonymes**, sans aucun jeton.
+
+| dépôt | porte | poids | taille réelle |
+| --- | --- | --- | --- |
+| `gemma-4-E4B-it-litert-lm` / `gemma-4-E4B-it.litertlm` | libre, apache-2.0 | **206** | 3 659 530 240 |
+| `gemma-4-E2B-it-litert-lm` / `gemma-4-E2B-it.litertlm` | libre, apache-2.0 | **206** | 2 588 147 712 |
+| **`Gemma3-1B-IT`** | **`gated=auto`, licence gemma** | **401** | — |
+| `Qwen3-0.6B` / `Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm` | libre, apache-2.0 | **206** | 344 671 744 |
+| `Ministral-3-3B-Instruct-2512` / `…_q4_block32_ekv4096.litertlm` | libre, apache-2.0 | **206** | 2 340 982 768 |
+| `MiniCPM5-2B` / `MiniCPM5-2B_int4.litertlm` | libre, apache-2.0 | **206** | 1 553 670 064 |
+| `Qwen2-1.5B-Instruct` / `Qwen2_1.5B_Instruct.litertlm` | libre, apache-2.0 | **206** | 1 802 843 056 |
+
+Inventaire complet des dépôts libres portant un `.litertlm`, du plus petit au plus gros, variantes
+matérielles écartées : SmolLM2-135M 143 Mo · functiongemma-mobile-actions 284 Mo · **Qwen3-0.6B
+345 Mo** · SmolLM2-360M 374 Mo · Ternary-Bonsai-1.7B 564 Mo · Qwen2-0.5B 647 Mo · OLMo-2-1B 931 Mo ·
+MiniCPM5-1B 1,11 Go · MiniCPM5-2B 1,55 Go · Qwen2-1.5B 1,80 Go · DeepSeek-R1-Qwen-1.5B 1,83 Go ·
+**Ministral-3-3B 2,34 Go** · Qwen3-4B 2,66 Go · gemma-4-E4B 2,97 Go (variante gpu) · Phi-4-mini
+3,91 Go · Qwen3-8B 4,89 Go · gemma-4-12B 5,99 Go · Qwen3-14B 8,66 Go.
+
+**Trois leçons de méthode, payées.** Une page de dépôt accessible ne prouve rien sur ses poids — la
+page de Gemma 3 1B rend 200, ses poids 401. Un 200 dont le `content-type` est `text/html` est une
+page de connexion, pas un téléchargement. Et un nom de fichier écrit d'après la convention d'un autre
+dépôt rend 404 : le nom déclaré doit être **une préférence**, jamais une certitude.
+
+### 0.2 Empreintes publiées
+
+L'API rend, pour chaque fichier suivi par Git LFS, `lfs: {sha256, size, pointerSize}`. L'intégrité est
+donc vérifiable **automatiquement** après téléchargement, et l'application ne demande plus à personne
+de comparer 64 caractères hexadécimaux sur un téléphone.
+
+Exemple relevé : `Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm` →
+`03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856`.
+
+Ce que cela prouve : le fichier reçu est celui que le dépôt annonce. Ce que cela ne prouve pas : que
+le dépôt soit digne de confiance, l'empreinte venant du même hôte.
+
+### 0.3 Compétence réelle — `tools/measure_model_capability.py`
+
+Le modèle est **exécuté** sur les 5 000 caractères du contrat d'extraction et les 1 600 du mode
+conversation de ce projet, sur la batterie imposée.
+
+| candidat | score | ce qui échoue |
+| --- | --- | --- |
+| **Ministral 3 3B Instruct** | **11/16** | un délai de progression inventé et attribué au moteur ; une douleur du profil redéclarée ; `target_time` non normalisé |
+| Qwen 3 0.6B | 7/16 | la moitié de la batterie |
+
+**La limite de cette mesure, qui doit être citée partout où le score l'est.** LiteRT-LM ne publie
+**aucun binaire Linux** — vérifié : `litert_lm_main.macos_arm64` et des xcframeworks iOS seulement — et
+les runners macOS facturent au décuple. L'exécution se fait donc en **GGUF via llama.cpp sur x86**.
+
+Ne sont donc **pas** mesurés : le format `.litertlm`, le moteur LiteRT-LM, la quantification réelle du
+fichier distribué, et l'appareil. Un résultat obtenu ici répond à la question **antérieure** — ce
+modèle a-t-il la compétence — avant de demander à quelqu'un de télécharger deux gigaoctets.
+
+**Comment lever cette limite, si le besoin revient.** Un runner `macos-14` ou `macos-15` est arm64 et
+pourrait exécuter `litert_lm_main.macos_arm64` avec le `.litertlm` réel : ce serait le moteur et le
+format véritables, à un facteur dix sur la facturation des minutes. Cela demande un accord explicite,
+et ce document ne le prend pas.
+
+### 0.4 Et mon propre instrument était faux
+
+Trois des cinq échecs relevés contre Ministral étaient des fautes de mesure : le champ envoyé était
+`calcul_du_moteur` là où l'application envoie `calcul_verifie` ; l'assertion exigeait la typographie
+« 1 h 08 » et refusait « 1 heure 8 minutes et 15 secondes », qui est la bonne réponse ; une clôture
+Markdown était comptée comme un échec alors qu'`AssistantPlanEnvelope` extrait le premier objet
+équilibré. Corrigé. **Un instrument non vérifié produit des défauts imaginaires aussi facilement
+qu'il en cache de réels.**
 
 ---
 
