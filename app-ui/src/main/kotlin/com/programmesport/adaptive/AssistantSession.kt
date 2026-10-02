@@ -31,17 +31,25 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
     zone = zone,
 )
 
-/** La description de la conversation que le moteur d'inférence doit tenir pour ce fil. */
-internal fun assistantConversation(state: Snapshot, pack: Pack, conversation: String, previous: List<AssistantTurn>, now: Long): ChatConversation {
+/**
+ * La description de la conversation que le moteur d'inférence doit tenir pour ce fil — celle que
+ * l'écran fait préparer à l'ouverture, identique à celle que le tour suivant enverra.
+ */
+internal suspend fun assistantConversation(repo: Repository, state: Snapshot, pack: Pack, conversation: String, now: Long): ChatConversation {
     val world = assistantWorld(state, pack, now)
     val preface = AssistantConversationPrompt.preface(ContentPack.assistantChatInstructions(), world.sources, now, world.zone)
+    val previous = repo.conversation(conversation, PREVIOUS_TURNS)
     return ChatConversation(
         key = AssistantConversationPrompt.key(conversation, preface),
         preface = preface,
         replay = AssistantConversationPrompt.replay(previous),
-        turnCount = previous.size,
+        turnCount = repo.conversationTurnCount(conversation),
+        correction = AssistantConversationPrompt.correction(previous),
     )
 }
+
+/** Ce que le moteur relit d'un fil : assez pour les référents, sans tout relire. */
+private const val PREVIOUS_TURNS = 12
 
 /**
  * Un tour complet. Tous les effets restent dans le code de confiance de l'application : la prose
@@ -62,7 +70,7 @@ internal suspend fun interpretAssistant(
     require(text.isNotBlank() && text.length <= 4000)
     val now = System.currentTimeMillis()
     val zone = ZoneId.systemDefault()
-    val previous = repo.conversation(conversation, 12)
+    val previous = repo.conversation(conversation, PREVIOUS_TURNS)
     val outcome = AssistantTurnRunner.run(
         text = text,
         world = assistantWorld(state, pack, now, zone),
@@ -72,6 +80,7 @@ internal suspend fun interpretAssistant(
         backend = backend,
         modelEnabled = state.settings.localAssistantEnabled,
         onChunk = onChunk,
+        turnCount = repo.conversationTurnCount(conversation),
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) backend?.modelId.orEmpty() else "moteur"
     val turn = AssistantTurn(
@@ -98,21 +107,6 @@ internal suspend fun interpretAssistant(
 internal suspend fun assistantProposalFor(repo: Repository, state: Snapshot, pack: Pack, turn: AssistantTurn): AssistantProposal {
     val previous = repo.conversation(turn.conversation, 13).filter { it.at < turn.at && it.id != turn.id }
     return AssistantTurnPlanner.plan(turn.userText, assistantWorld(state, pack, turn.at), previous).proposal
-}
-
-/**
- * Appelé seulement APRÈS la transaction canonique : le tour garde sa réponse, est marqué
- * confirmé, et sa carte « Enregistrer » disparaît — elle ne doit pas pouvoir rejouer l'écriture.
- */
-internal suspend fun completeAssistantTurn(repo: Repository, turn: AssistantTurn) {
-    val stored = repo.conversation(turn.conversation, 30).firstOrNull { it.id == turn.id } ?: turn
-    val confirmed = stored.copy(
-        answer = AssistantReplyComposer.confirmed(turn.answer),
-        receipt = "Déclarations confirmées et enregistrées dans le journal local.",
-        confirmed = true,
-        actions = turn.actions.filterNot { it.kind == AssistantActions.REVIEW },
-    )
-    withContext(NonCancellable) { repo.put("assistant_turn", confirmed.id, Codec.json.encodeToString(confirmed), confirmed.at) }
 }
 
 internal fun memoryLabel(entry: Entry): String = runCatching {

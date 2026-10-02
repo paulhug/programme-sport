@@ -231,7 +231,7 @@ object LocalModels {
      */
     val GEMMA_E2B = LocalModelCard(
         id = "gemma4-e2b",
-        title = "Gemma 4 E2B (plus léger)",
+        title = "Gemma 4 E2B (recommandé)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.OBSERVED_AT_INSTALL,
         // Taille lue sur le fichier reel (Content-Range, 2 octobre 2026). La valeur precedente,
@@ -250,14 +250,17 @@ object LocalModels {
         // `license=apache-2.0`. La conversion LiteRT est publiee sous Apache 2.0 et ses poids
         // descendent sans compte — verifie, 206 et magie `LITERTLM` en tete de fichier.
         licence = "Apache 2.0 (conversion LiteRT) — téléchargeable sans compte, vérifié",
-        androidIntegration = "LiteRT-LM 0.16.0, même moteur que E4B — aucune dépendance nouvelle",
-        blocker = "Empreinte non épinglée : à confirmer à l'installation en la comparant à " +
-            "celle publiée par le dépôt.",
-        rationale = "Le premier comparatif honnête : même moteur, même format, même famille. " +
-            "Une seule variable change — la taille.",
+        androidIntegration = "LiteRT-LM 0.16.0, processus isolé ; GPU essayé puis vérifié par une " +
+            "vraie génération, processeur central sinon",
+        blocker = "Empreinte vérifiée automatiquement contre celle que le dépôt publie.",
+        rationale = "Retenu sur mesures, le 2 octobre 2026 : exécuté par LiteRT-LM avec le " +
+            "pipeline de l'application, il répond en 1 à 2 s (premier mot) et 3 à 8 s (réponse " +
+            "entière) sur un processeur ARM de serveur, comprend le français et garde le fil. " +
+            "Cinq fois plus rapide à lire un message que Ministral 3B. Mesures hors Galaxy.",
         suggestedBudgetId = InferenceBudgets.BALANCED.id,
         // Même raison que pour E4B : ne pas rétrécir en silence ce qui existait déjà.
         maxContextTokens = 8192,
+        recommendedFirstTry = true,
     )
 
     /**
@@ -349,7 +352,7 @@ object LocalModels {
      */
     val QWEN3_0_6B = LocalModelCard(
         id = "qwen3-0-6b",
-        title = "Qwen 3 0.6B (le plus petit)",
+        title = "Qwen 3 0.6B (comparaison · trop petit pour converser)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.OBSERVED_AT_INSTALL,
         // Taille lue sur le fichier reel (en-tete Content-Range, 2 octobre 2026), pas estimee :
@@ -453,7 +456,7 @@ object LocalModels {
      */
     val MINISTRAL_3B = LocalModelCard(
         id = "ministral-3-3b",
-        title = "Ministral 3 3B (recommandé)",
+        title = "Ministral 3 3B (comparaison · lent)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.OBSERVED_AT_INSTALL,
         // Taille lue sur le fichier reel (Content-Range, 2 octobre 2026).
@@ -468,23 +471,22 @@ object LocalModels {
         blocker = "Empreinte vérifiée automatiquement contre celle que le dépôt publie ; aucune " +
             "confirmation ne vous est demandée. Sa compatibilité avec le moteur LiteRT-LM n'a " +
             "pas pu être mesurée ici — c'est le premier point de la recette sur appareil.",
-        rationale = "Le seul candidat dont la compétence ait été mesurée en l'exécutant : 11/16 " +
-            "sur la batterie de production, contre 7/16 pour le plus petit. Un tiers plus léger " +
-            "que E4B, et il comprend le français.",
+        rationale = "Gardé pour comparaison seulement. Mesuré sur Galaxy en 0.41 : plus d'une " +
+            "minute par réponse. Mesuré ensuite sur le vrai moteur : il lit un message cinq fois " +
+            "plus lentement que Gemma 4 E2B (environ 22 jetons/s), ce qui explique cette minute.",
         suggestedBudgetId = InferenceBudgets.BALANCED.id,
         // `ekv4096` est encode dans le nom du fichier : c'est la fenetre que ce fichier accepte,
         // et demander plus empeche le moteur de demarrer.
         maxContextTokens = 4096,
-        recommendedFirstTry = true,
     )
 
     /**
-     * Le catalogue, du plus léger au plus lourd. L'ordre est une décision de produit : le
-     * premier candidat lu est celui qui coûte le moins à essayer, pas celui qui impressionne
-     * le plus — c'est exactement l'inverse de l'ordre des dix bêtas précédentes.
+     * Le catalogue, le modèle retenu d'abord. L'ordre est une décision de produit : le premier
+     * candidat lu est celui que les mesures sur le vrai moteur ont retenu ; les suivants sont
+     * des comparaisons, dites comme telles.
      */
     val all: List<LocalModelCard> =
-        listOf(QWEN3_0_6B, MINISTRAL_3B, GEMMA_E2B, GEMMA_3_1B, GEMMA_E4B, AICORE)
+        listOf(GEMMA_E2B, GEMMA_E4B, MINISTRAL_3B, QWEN3_0_6B, GEMMA_3_1B, AICORE)
 
     /**
      * Celui utilisé quand aucun choix n'a été fait — et il ne change pas.

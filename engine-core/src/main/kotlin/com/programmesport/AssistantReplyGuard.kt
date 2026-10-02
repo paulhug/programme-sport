@@ -61,7 +61,7 @@ object AssistantReplyGuard {
      * que la génération s'est arrêtée sur le plafond de jetons : la dernière phrase est alors
      * probablement coupée.
      */
-    fun review(raw: String, grounding: String, hitOutputLimit: Boolean = false): Result {
+    fun review(raw: String, grounding: String, hitOutputLimit: Boolean = false, buttons: List<String> = emptyList()): Result {
         val checks = mutableListOf<AssistantCheck>()
         var text = raw
 
@@ -119,6 +119,17 @@ object AssistantReplyGuard {
             checks += cleanup("reply.truncated",
                 "La génération a atteint son plafond au milieu d'une phrase ; la phrase coupée a été retirée.")
             sentences = sentences.dropLast(1)
+        }
+
+        // Le modèle sait quels boutons suivront sa réponse ; il lui arrive d'en recopier le
+        // libellé seul en dernière ligne (« Enregistrer la douleur »). Le bouton est déjà là.
+        val labels = buttons.map(::bare).filter { it.isNotEmpty() }.toSet()
+        if (labels.isNotEmpty()) {
+            val echoes = sentences.filter { bare(it) in labels }
+            if (echoes.isNotEmpty() && echoes.size < sentences.size) {
+                checks += cleanup("reply.button-echo", "Le libellé d'un bouton recopié dans la réponse a été retiré : « ${echoes.first().take(60)} ».")
+                sentences = sentences - echoes.toSet()
+            }
         }
 
         val grounded = atoms(grounding)
@@ -233,6 +244,10 @@ object AssistantReplyGuard {
     internal fun sentences(text: String): List<String> =
         text.split(Regex("(?<=[.!?…])\\s+(?=[A-ZÀ-ÖØ-Þ«\"(0-9])"))
             .map { it.trim() }.filter { it.isNotEmpty() }
+
+    /** Un texte sans casse, accents, guillemets ni ponctuation : pour comparer un libellé. */
+    private fun bare(text: String): String =
+        normalise(text).replace(Regex("[^a-z0-9]+"), " ").trim()
 
     internal fun normalise(text: String): String =
         Normalizer.normalize(text.lowercase(Locale.ROOT).replace('’', '\''), Normalizer.Form.NFD)

@@ -473,6 +473,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var assistantSettingsOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false; coachRoadmapId = null }
     BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
     BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false; assistantInitialPrompt = "" }
@@ -525,6 +526,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         coachOpen = false
         coachRoadmapId = null
         settingsOpen = false
+        assistantSettingsOpen = false
         when (feature) {
             "coach" -> coachOpen = true
             "assistant" -> assistantOpen = true
@@ -544,6 +546,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             "progress" -> tab = 1
             "profile" -> tab = 4
             "settings" -> settingsOpen = true
+            "assistant-settings" -> { settingsOpen = true; assistantSettingsOpen = true }
             // Sans cette branche, un identifiant inconnu — une destination renommée d'un côté
             // et pas de l'autre — fermait toutes les surfaces ouvertes et n'en ouvrait aucune,
             // sans un mot. C'est la forme silencieuse du défaut « Carte corporelle ouvre
@@ -739,6 +742,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         DiagnosticsScreen { diagnosticsOpen = false }
                     } else if (rawSmokeTestOpen) {
                         RawModelSmokeTestScreen(vm) { rawSmokeTestOpen = false }
+                    } else if (assistantSettingsOpen) {
+                        AssistantSettingsScreen(
+                            vm, state,
+                            back = { assistantSettingsOpen = false },
+                            openRawModelSmokeTest = { rawSmokeTestOpen = true },
+                        )
                     } else if (dataManagementOpen) {
                         DataManagementScreen(
                             vm, state, protectedAction,
@@ -755,7 +764,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                             vm = vm,
                             state = state,
                             dismiss = { settingsOpen = false },
-                            openAssistantTools = { selectFeature("assistant") },
+                            openAssistantSettings = { assistantSettingsOpen = true },
                             openRawModelSmokeTest = { rawSmokeTestOpen = true },
                             openGoals = { selectFeature("coach") },
                             openPrograms = { selectFeature("goal-projects") },

@@ -98,6 +98,8 @@ object AssistantTurnRunner {
         modelEnabled: Boolean,
         onChunk: (String) -> Unit = {},
         clock: () -> Long = System::currentTimeMillis,
+        /** Tours déjà échangés dans le fil, au total — [previous] n'en est que la fin. */
+        turnCount: Int = previous.size,
     ): Outcome {
         val plan = AssistantTurnPlanner.plan(text, world, previous)
         val intent = plan.topic.label
@@ -115,7 +117,7 @@ object AssistantTurnRunner {
             key = AssistantConversationPrompt.key(conversationId, preface),
             preface = preface,
             replay = AssistantConversationPrompt.replay(previous),
-            turnCount = previous.size,
+            turnCount = turnCount,
             correction = AssistantConversationPrompt.correction(previous),
         )
         val message = AssistantConversationPrompt.turn(text, plan)
@@ -131,7 +133,7 @@ object AssistantTurnRunner {
         }
 
         val grounding = AssistantConversationPrompt.grounding(preface, previous, text, plan)
-        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit)
+        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label })
         val stats = reply.stats
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
             engine = engine, modelId = backend.modelId, reason = reason, detail = detail,

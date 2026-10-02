@@ -147,7 +147,7 @@ private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(int
  * manque est nommé ici, et `tools/check_cloud_activation.py` fait échouer la CI si un appel
  * d'activation apparaît un jour sans décision explicite.
  */
-private fun assistantSportLabel(sport:String):String=when(sport) {
+internal fun assistantSportLabel(sport:String):String=when(sport) {
     "run" -> "Course"
     "bike" -> "Vélo"
     "swim" -> "Natation"

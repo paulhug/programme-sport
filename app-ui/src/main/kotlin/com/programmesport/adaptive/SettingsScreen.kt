@@ -25,7 +25,7 @@ fun SettingsScreen(
     vm: AppModel,
     state: Snapshot,
     dismiss: () -> Unit,
-    openAssistantTools: () -> Unit,
+    openAssistantSettings: () -> Unit,
     openRawModelSmokeTest: () -> Unit,
     openGoals: () -> Unit,
     openPrograms: () -> Unit,
@@ -54,7 +54,7 @@ fun SettingsScreen(
             Empty("Indépendant du thème du téléphone : Clair ou Sombre s'applique même s'il contredit le système.")
         }
 
-        Panel("Assistant et IA") {
+        Panel("Assistant / IA") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(
                     checked = settings.localAssistantEnabled,
@@ -62,18 +62,12 @@ fun SettingsScreen(
                     modifier = Modifier.testTag("settings-local-ai"),
                 )
                 Text(
-                    if (settings.localAssistantEnabled) "IA locale activée" else "IA locale désactivée · réponses déterministes",
+                    if (settings.localAssistantEnabled) "IA locale activée" else "IA locale désactivée · réponses du moteur seul",
                     Modifier.padding(start = 12.dp),
                 )
             }
-            Empty("Le moteur déterministe reste la source de vérité dans les deux cas ; désactiver n'arrête que les tentatives du modèle local.")
-            Choose(
-                "Profil mémoire du modèle",
-                settings.inferenceBudgetId,
-                InferenceBudgets.all.associate { it.id to it.title },
-            ) { choice -> update { copy(inferenceBudgetId = choice) } }
-            Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
-            Secondary("Ouvrir l'Assistant · outils et modèle", openAssistantTools)
+            Empty("Modèle local, processeur, mémoire : tout ce qui règle l'Assistant est ici.")
+            WideButton("Ouvrir les réglages de l'Assistant", onClick = openAssistantSettings)
         }
 
         Panel("Intégrations et synchronisation") {

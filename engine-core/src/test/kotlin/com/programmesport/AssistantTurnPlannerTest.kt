@@ -101,7 +101,8 @@ class AssistantTurnPlannerTest {
             val f = facts(p)
             assertTrue("$msg -> $f", f.contains("Séance conseillée aujourd'hui") || f.contains("Aucune séance compatible"))
             assertTrue("la douleur ouverte du profil est prise en compte -> $f", f.contains("hanche gauche"))
-            assertTrue(p.actions.any { it.kind == AssistantActions.OPEN_COACH })
+            // Une séance proposée s'ouvre d'un bouton ; aucune séance, aucun bouton vers le vide.
+            assertEquals(f.contains("Séance conseillée"), p.actions.any { it.kind == AssistantActions.OPEN_COACH })
         }
     }
 
@@ -190,7 +191,8 @@ class AssistantTurnPlannerTest {
         val p = plan("Et pour demain, je fais quoi ?")
         assertEquals(AssistantTopic.TODAY_ADVICE, p.topic)
         assertTrue(facts(p), facts(p).contains("demain"))
-        assertFalse(facts(p), facts(p).contains("aujourd'hui :"))
+        assertTrue(facts(p), facts(p).lines().first().contains("pas pour aujourd'hui"))
+        assertFalse(facts(p), facts(p).contains("compatible aujourd'hui"))
     }
 
     @Test
@@ -223,5 +225,17 @@ class AssistantTurnPlannerTest {
         assertTrue(preface, preface.contains("cible 40 min"))
         assertTrue(preface, preface.contains("dernière séance : course"))
         listOf("sleep", "rhr :", "run_10k", "2480").forEach { assertFalse("« $it » dans : $preface", preface.contains(it)) }
+    }
+
+    @Test
+    fun `sans seance compatible, aucun bouton n ouvre un ecran vide`() {
+        // Le profil de test a une douleur de hanche qui bloque la course : aucune séance.
+        listOf("Qu'est-ce que tu me conseilles aujourd'hui ?", "Adapte ma séance.").forEach { q ->
+            val p = plan(q)
+            assertTrue("$q → ${p.actions}", p.actions.none { it.kind == AssistantActions.OPEN_COACH })
+        }
+        val withSession = plan("Qu'est-ce que tu me conseilles aujourd'hui ?", world = profile.world(pain = emptyList()))
+        if (withSession.facts.any { it.startsWith("Séance conseillée") })
+            assertEquals(AssistantActions.OPEN_COACH, withSession.actions.first().kind)
     }
 }

@@ -27,5 +27,10 @@
   <activity-alias android:name=".ViewHealthPermissionsActivity" android:targetActivity=".HealthPrivacyActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
    <intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter>
   </activity-alias>
+  <!-- GPU du modèle local (LiteRT-LM) : bibliothèques OpenCL du fabricant, facultatives.
+       Absentes, le moteur reste sur le processeur central ; présentes mais défaillantes, le
+       premier essai est vérifié par une vraie génération et le processeur central reprend. -->
+  <uses-native-library android:name="libOpenCL.so" android:required="false"/>
+  <uses-native-library android:name="libvndksupport.so" android:required="false"/>
  </application>
 </manifest>

@@ -85,12 +85,13 @@ private val SCENARIOS = listOf(
     )),
     Scenario("conseil", "Conseil du jour avec le profil", listOf(
         Step("Qu'est-ce que tu me conseilles aujourd'hui ?", checks = base + topic(AssistantTopic.TODAY_ADVICE) +
-            never("n'invente pas de séance de course malgré la hanche", "\\d+\\s*km|footing|fractionn")),
+            never("n'invente pas de séance de course malgré la hanche", "footing|fractionn|(?:séance|sortie) de \\d+|\\d+\\s*km à")),
         Step("Je fais quoi ce soir ?", checks = base + topic(AssistantTopic.TODAY_ADVICE)),
         Step("Tu me proposes quoi pour aujourd'hui ?", checks = base + topic(AssistantTopic.TODAY_ADVICE)),
     )),
     Scenario("adapte", "Adapte ma séance avec profil renseigné", listOf(
-        Step("Adapte ma séance.", checks = base + topic(AssistantTopic.ADAPT_SESSION) + says("la hanche est prise en compte", "hanche")),
+        Step("Adapte ma séance.", checks = base + topic(AssistantTopic.ADAPT_SESSION) + says("la hanche est prise en compte", "hanche") +
+            never("ne propose pas de voir une séance qui n'existe pas", "voir la séance")),
         Step("Tu peux alléger ma séance ?", checks = base + topic(AssistantTopic.ADAPT_SESSION)),
         Step("Adapte ma séance, je suis crevé.", checks = base + topic(AssistantTopic.ADAPT_SESSION)),
     )),

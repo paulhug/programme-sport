@@ -539,6 +539,12 @@ data class Settings(
      *  measurements. Separate from [assistantDiagnosticsVisible], which only governs the inline
      *  badge: the recette asked for two distinct levels, not one dial with two names. */
     val developerDiagnosticsEnabled: Boolean = false,
+    /**
+     * Le processeur du modèle local : « auto » (GPU essayé puis vérifié par une vraie
+     * génération, processeur central sinon), « cpu » ou « gpu ». Réglé dans Paramètres →
+     * Assistant / IA.
+     */
+    val assistantBackend: String = "auto",
 )
 
 @Serializable

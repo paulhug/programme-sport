@@ -129,6 +129,9 @@ interface EventDao {
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND m.conversation=:conversation ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
     suspend fun conversationPage(conversation: String, limit: Int, offset: Int): List<EventRow>
 
+    @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND m.conversation=:conversation")
+    suspend fun conversationTurnCount(conversation: String): Int
+
     @Query("SELECT m.conversation AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, MIN(m.excerpt) AS excerpt FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' GROUP BY m.conversation ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
     suspend fun conversationSummaries(limit:Int,offset:Int): List<ConversationSummary>
 
@@ -511,7 +514,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 written++
             }
             turn?.let {
-                val updated=it.copy(confirmed=true,answer="Déclarations confirmées et enregistrées dans le journal local.")
+                // La réponse lue reste celle du fil : la remplacer par un reçu effaçait, à la
+                // réouverture, ce que l'Assistant avait dit. Le reçu a son propre champ, et le
+                // bouton « Enregistrer » disparaît pour ne pas pouvoir rejouer l'écriture.
+                val updated=it.copy(confirmed=true,answer=AssistantReplyComposer.confirmed(it.answer),receipt="Déclarations confirmées et enregistrées dans le journal local.",
+                    actions=it.actions.filterNot {a -> a.kind=="review"})
                 append("assistant_turn",updated.id,Codec.json.encodeToString(updated),updated.at,source="assistant",sourceId=updated.id)
             }
         }
@@ -773,6 +780,16 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     suspend fun conversation(conversation: String, limit: Int = 30, offset: Int = 0): List<AssistantTurn> = mutex.withLock {
         require(conversation.length in 1..200 && limit in 1..100 && offset >= 0)
         dao.conversationPage(conversation,limit,offset).map { Codec.json.decodeFromString<AssistantTurn>(it.payload) }.reversed()
+    }
+
+    /**
+     * Le nombre total de tours d'un fil. La conversation du modèle local se reprend tant qu'elle
+     * en a vu exactement autant : compter seulement la page chargée (12 tours) faisait croire,
+     * au-delà de douze, qu'elle était toujours en retard — et la reconstruisait à chaque message.
+     */
+    suspend fun conversationTurnCount(conversation: String): Int = mutex.withLock {
+        require(conversation.length in 1..200)
+        dao.conversationTurnCount(conversation)
     }
 
     /** User-chosen title/archived flag for a conversation, stored as an ordinary journal

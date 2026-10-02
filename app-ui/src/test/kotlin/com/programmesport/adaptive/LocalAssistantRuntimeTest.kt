@@ -10,21 +10,30 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** The native engine never runs in this process (see NativeInferenceEngine/InferenceService):
- *  interpret() must fail as an ordinary catchable exception, never crash the JVM/app, in every
+ *  chat() must fail as an ordinary catchable exception, never crash the JVM/app, in every
  *  case where the isolated engine cannot be used — starting with "no model installed". */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = TestSportApplication::class)
 class LocalAssistantRuntimeTest {
-    @Test fun `interpret fails cleanly without crashing when no model is installed`() = runBlocking {
+    @Test fun `chat fails cleanly without crashing when no model is installed`() = runBlocking {
         val runtime = LocalAssistantRuntime(ApplicationProvider.getApplicationContext<Context>())
         assertFalse(runtime.installed())
         var caught: Throwable? = null
         try {
-            runtime.interpret("system", "bonjour")
+            runtime.chat(com.programmesport.ChatConversation("k", "préface", emptyList(), 0), "bonjour") {}
         } catch (t: Throwable) {
             caught = t
         }
-        assertNotNull("interpret() must throw a catchable exception, not crash, when unavailable", caught)
+        assertTrue("chat() must throw a typed, catchable exception when unavailable : $caught",
+            caught is com.programmesport.LocalInferenceUnavailable)
+    }
+
+    @Test fun `preparing without a model is a no-op, and stop or forget never throw`() {
+        val runtime = LocalAssistantRuntime(ApplicationProvider.getApplicationContext<Context>())
+        runtime.prepare(com.programmesport.ChatConversation("k", "préface", emptyList(), 0))
+        assertFalse(runtime.preparing.value)
+        runtime.stop()
+        runtime.forget()
     }
 
     @Test fun `releaseEngine and onTrimMemory never throw even without a bound service`() {

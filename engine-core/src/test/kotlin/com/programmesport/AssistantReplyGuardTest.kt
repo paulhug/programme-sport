@@ -194,4 +194,13 @@ class AssistantReplyGuardTest {
         val r = AssistantReplyGuard.review("Il te faut 1 h 08 min 15 s. Ensuite fais 12 km à 5:00/km. Ça te va ?", moteur)
         assertEquals("Il te faut 1 h 08 min 15 s.", r.text)
     }
+
+    @Test
+    fun `le libelle d un bouton recopie en fin de reponse est retire`() {
+        // Sortie réelle au banc : « … On ne veut pas aggraver ça. ⏎ Enregistrer la douleur ».
+        val r = AssistantReplyGuard.review("Repose-toi aujourd'hui. On ne veut pas aggraver ça.\n\nEnregistrer la douleur",
+            "", buttons = listOf("Enregistrer la douleur", "Voir la séance"))
+        assertEquals("Repose-toi aujourd'hui. On ne veut pas aggraver ça.", r.text)
+        assertTrue(rules(r).contains("reply.button-echo"))
+    }
 }

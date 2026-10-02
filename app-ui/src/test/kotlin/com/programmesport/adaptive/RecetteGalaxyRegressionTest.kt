@@ -53,17 +53,30 @@ class RecetteGalaxyRegressionTest {
             .forEach { compose.onNodeWithTag(it).assertExists() }
     }
 
-    /** Point 3: "Outils" was rendered one letter per line by an overflowing Row. */
+    /**
+     * Point 3: "Outils" was rendered one letter per line by an overflowing Row. Since 0.42 the
+     * model is managed in Settings → Assistant / IA; the thread keeps only a menu entry to it.
+     */
     @Test fun `the assistant bar keeps its secondary actions in an overflow menu`() {
         ready()
         compose.onNodeWithTag("nav-assistant").performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-menu").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("assistant-menu").assertExists()
         compose.onNodeWithTag("assistant-input").assertExists()
-        // Not in the bar itself any more: only behind the menu.
-        assertTrue(compose.onAllNodesWithTag("assistant-tools").fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithTag("assistant-settings").fetchSemanticsNodes().isEmpty())
         compose.onNodeWithTag("assistant-menu").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-tools").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("assistant-threads").assertExists()
+    }
+
+    /** §10 du cycle 0.42 : sans modèle, un bandeau compact mène aux réglages — pas un panneau. */
+    @Test fun `without a model the thread shows a compact banner that leads to the settings`() {
+        ready()
+        compose.onNodeWithTag("nav-assistant").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-model-banner").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Assistant local indisponible").assertExists()
+        compose.onNodeWithTag("assistant-configure").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-settings-local-ai").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Assistant / IA").assertExists()
     }
 
     /** Point 2: the composer must exist and stay usable with a multi-line draft. */
@@ -232,39 +245,29 @@ class AssistantThreadContentTest {
         try { block(Repository(db)) } finally { db.close() }
     }
 
-    @Test fun `a stored turn keeps the reply and the receipt apart`() = repo { repository ->
-        val state = Snapshot(emptyList(), true)
+    @Test fun `a stored turn keeps the reply, the engine facts and the actions apart`() = repo { repository ->
         val reply = interpretAssistant(
-            repository, state, ContentPack.load(), null,
+            repository, Snapshot(emptyList(), true), ContentPack.load(), null,
             "je veux un programme pour courir 23 km en 1 h 45", "conv-1",
         )
         val stored = repository.conversation("conv-1").single()
-
-        assertFalse(
-            "the bubble text was the technical receipt until 0.33",
-            stored.answer.contains("modification(s) proposée(s)"),
-        )
+        assertFalse("the bubble text was the technical receipt until 0.33", stored.answer.contains("modification(s) proposée(s)"))
         assertTrue("the answer must state what was understood", stored.answer.contains("23 km"))
-        assertTrue("the pace belongs in the answer", stored.answer.contains("4:34/km"))
-        assertTrue("the receipt is kept, separately", stored.receipt.contains("modification(s) proposée(s)"))
+        assertTrue("the pace is computed by the engine", stored.engineFacts.any { it.contains("4:34/km") })
+        assertTrue("saving waits for the review", stored.actions.any { it.kind == AssistantActions.REVIEW })
         assertEquals(reply.turn.id, stored.id)
     }
 
-    @Test fun `a greeting is stored once and carries the greeting engine`() = repo { repository ->
-        interpretAssistant(
-            repository, Snapshot(emptyList(), true), ContentPack.load(), null, "bonjour", "conv-2",
-        )
+    @Test fun `a greeting is stored once`() = repo { repository ->
+        interpretAssistant(repository, Snapshot(emptyList(), true), ContentPack.load(), null, "bonjour", "conv-2")
         val stored = repository.conversation("conv-2").single()
-        assertEquals(AssistantEngine.GREETING, stored.engineReport.engine)
-        assertTrue(stored.answer.startsWith("Bonjour !"))
-        assertEquals("a greeting has no technical receipt to repeat", "", stored.receipt)
+        assertTrue(stored.answer.startsWith("Bonjour"))
+        assertEquals("conversation", stored.engineReport.intent)
     }
 
     /** Point 1: without a model installed, the turn must say so explicitly. */
     @Test fun `a turn records why the local model was not used`() = repo { repository ->
-        interpretAssistant(
-            repository, Snapshot(emptyList(), true), ContentPack.load(), null, "j'ai couru 8 km hier", "conv-3",
-        )
+        interpretAssistant(repository, Snapshot(emptyList(), true), ContentPack.load(), null, "j'ai couru 8 km hier", "conv-3")
         val stored = repository.conversation("conv-3").single()
         assertEquals(AssistantEngine.DETERMINISTIC, stored.engineReport.engine)
         assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, stored.engineReport.reason)
@@ -273,38 +276,26 @@ class AssistantThreadContentTest {
 
     /**
      * Retour de recette 0.34 : après confirmation, le fil disait toujours "rien n'est
-     * enregistré" pendant que le détail, mis à jour séparément, disait déjà l'inverse.
+     * enregistré". Depuis la 0.42, c'est le journal lui-même qui garde la réponse et pose le reçu.
      */
     @Test fun `confirming clears the contradiction between the reply and the receipt`() = repo { repository ->
         val pack = ContentPack.load()
-        val reply = interpretAssistant(
-            repository, Snapshot(emptyList(), true), pack, null,
-            "je veux un programme pour courir 23 km en 1 h 45", "conv-4",
-        )
-        assertTrue(
-            "the pending sentence must be present before confirmation",
-            reply.turn.answer.contains(AssistantReplyComposer.AWAITING_CONFIRMATION),
-        )
-        val confirmed = completeAssistantReply(repository, pack, reply)
-        assertFalse(
-            "the contradiction reported after 0.34 : must no longer claim nothing is saved",
-            confirmed.turn.answer.contains("Rien n'est enregistré"),
-        )
-        assertTrue("the receipt says it is confirmed", confirmed.turn.receipt.contains("confirmées et enregistrées"))
-        assertTrue("what was understood survives the swap", confirmed.turn.answer.contains("23 km"))
-        val stored = repository.conversation("conv-4").single { it.id == confirmed.turn.id }
-        assertEquals(
-            "the persisted turn (reopening the conversation) must match, not just the in-memory reply",
-            confirmed.turn.answer, stored.answer,
-        )
+        val state = Snapshot(emptyList(), true)
+        val reply = interpretAssistant(repository, state, pack, null, "Je vise 23 km en 1 h 45.", "conv-4")
+        assertTrue(reply.turn.answer.contains(AssistantReplyComposer.AWAITING_CONFIRMATION))
+        repository.confirmAssistant(assistantProposalFor(repository, state, pack, reply.turn), pack, turnId = reply.turn.id)
+        val stored = repository.conversation("conv-4").single()
+        assertFalse(stored.answer.contains("Rien n'est enregistré"))
+        assertTrue(stored.receipt.contains("confirmées et enregistrées"))
+        assertTrue("what was understood survives", stored.answer.contains("23 km"))
+        assertEquals(1, repository.current().count { it.kind == "goal" })
     }
 
     /**
      * Retour de recette 0.34 : "si actuellement je suis à 6 min/km, combien de temps me
-     * faudrait-il pour atteindre cet objectif ?" n'était pas compris après la création de
-     * l'objectif — résolu ici depuis l'état réel, sans dépendre du modèle.
+     * faudrait-il pour atteindre cet objectif ?" — résolu par le moteur depuis l'état réel.
      */
-    @Test fun `a follow-up about the goal just created is answered without the model`() = repo { repository ->
+    @Test fun `a follow-up about the goal just created is answered by the engine`() = repo { repository ->
         val pack = ContentPack.load()
         val goal = RunningGoals.timedGoal(
             pack, RunningGoalPhrases.parse("je veux courir 23 km en 1 h 45")!!, System.currentTimeMillis(), "g-1",
@@ -316,22 +307,21 @@ class AssistantThreadContentTest {
             "si actuellement je suis à 6 min/km, combien de temps me faudrait-il pour atteindre cet objectif ?",
             "conv-5",
         )
-        assertEquals(AssistantFallbackReason.FOLLOW_UP_FAST_PATH, reply.turn.engineReport.reason)
+        assertEquals(AssistantTopic.GOAL_FOLLOW_UP, reply.plan.topic)
         assertTrue("current pace stated", reply.turn.answer.contains("6:00/km"))
         assertTrue("compared against the real target", reply.turn.answer.contains("4:34/km"))
-        assertEquals("no technical receipt for a direct answer", "", reply.turn.receipt)
     }
 
-    /** Audit du coût/bénéfice de Gemma : désactiver l'IA locale ne doit jamais tenter le modèle. */
+    /** Désactiver l'IA locale ne doit jamais tenter le modèle. */
     @Test fun `disabling local AI never attempts the model`() = repo { repository ->
         repository.put(
             "settings", "preferences",
             Codec.json.encodeToString(Settings.serializer(), Settings(localAssistantEnabled = false)),
         )
         val state = Snapshot(repository.current(), true)
-        val neverCalled = object : LocalLanguageBackend {
+        val neverCalled = object : LocalChatBackend {
             override val modelId = "fake-model"
-            override suspend fun interpret(system: String, request: String): String =
+            override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply =
                 error("le modele ne doit jamais etre tente pendant que l'IA locale est desactivee")
         }
         val reply = interpretAssistant(repository, state, ContentPack.load(), neverCalled, "j'ai couru 8 km hier", "conv-6")
