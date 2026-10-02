@@ -2,6 +2,46 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-10-02 — Gemma 4 E2B sur LiteRT-LM, conversation persistante, « le moteur calcule, le modèle explique »
+
+**Contexte.** Galaxy 0.41 : Ministral 3B installé, plus d'une minute par réponse, des réponses
+« refusées ». Mesure faite ensuite sur le vrai moteur (`litert-lm-api` / `litertlm-jvm` 0.16.0, vrais
+`.litertlm`, CPU ARM de CI) : la minute avait deux causes multipliées l'une par l'autre — un modèle
+lent à lire (Ministral : ~22 jetons/s de préremplissage, cinq fois moins que Gemma 4 E2B) et un
+pipeline qui repréremplissait 1 000 à 1 800 jetons à chaque message (conversation neuve à chaque
+tour). Les « refus » venaient d'un contrat JSON validé par des `require`, rangés sous une seule
+étiquette.
+
+**Décision.**
+
+1. **Modèle : Gemma 4 E2B** (`gemma-4-E2B-it.litertlm`, 2,59 Go, Apache 2.0, téléchargeable sans
+   compte, empreinte vérifiée contre celle publiée). Batterie de production : 114/117 verdicts,
+   premier mot médian 2,0 s, réponse médiane 4,6 s. E4B : 116/117 mais 5,2 s / 9,3 s — gardé au
+   catalogue, pas recommandé. Ministral 3B et Qwen 3 0.6B : comparaison seulement.
+2. **Moteur d'inférence : LiteRT-LM 0.16.0**, déjà embarqué, processus isolé. GPU en
+   « Automatique » : essayé, **vérifié par une vraie génération**, consigné ; tout échec — ou une
+   mort du processus pendant l'essai — ramène au CPU sans nouvel essai sur ce fichier.
+3. **Pipeline** : le moteur de l'application comprend la demande par classes de mots, calcule
+   (allure, plan, séance du jour, adaptation) et propose les écritures ; le modèle reçoit ces faits
+   (« NOTES DU COACH ») et rédige en texte simple, sans JSON. Conversation **persistante**,
+   préparée à l'ouverture du fil ; réponse diffusée ; garde-fou qui retire une phrase (écriture
+   affirmée, diagnostic, chiffre non fourni, référence orpheline) au lieu de refuser la réponse, et
+   qui consigne chaque retrait avec sa cause.
+
+**Alternatives écartées, et pourquoi.**
+
+- **AICore / Gemini Nano** : non mesurable hors appareil, disponibilité variable selon le modèle et
+  la version système, API Prompt de ML Kit limitée, nouvelles dépendances à vérifier. Rien ne
+  montre qu'il ferait mieux que E2B mesuré ; à reconsidérer seulement si E2B échoue sur Galaxy.
+- **llama.cpp (GGUF)** : le moteur n'était pas le goulot — le modèle choisi et le pipeline
+  l'étaient. Changer de moteur aurait ajouté une bibliothèque native sans traiter la cause.
+- **Garder Ministral 3B** : sa lecture lente rend le premier mot lent même avec une conversation
+  persistante (5,6 s mesurés au banc, avant le moindre préremplissage de préface).
+
+**Limite à dire à chaque fois.** Toutes ces mesures viennent d'un processeur ARM de serveur. Le
+Galaxy tranche : la recette mesure le premier mot, la réponse entière, le processeur réellement
+utilisé (Diagnostics bêta → « Diagnostic du tour ») et la stabilité.
+
 ## 2026-10-02 — Un modèle n'entre au catalogue qu'après avoir été téléchargé ET exécuté
 
 **Contexte.** Le catalogue recommandait en premier essai un dépôt `gated` dont les poids rendent

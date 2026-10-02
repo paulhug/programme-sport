@@ -50,7 +50,7 @@ object AssistantReplyComposer {
             else -> return understood
         }
         return "Je n'ai rien pu tirer de sûr de cette phrase, et ce n'est probablement pas la " +
-            "faute de votre formulation : $cause"
+            "faute de ta formulation : $cause"
     }
 
     /**
@@ -61,12 +61,12 @@ object AssistantReplyComposer {
         val intents = interpretation.proposal.intents
         if (intents.isEmpty()) {
             return interpretation.questions.firstOrNull()
-                ?: "Je n'ai pas réussi à en tirer quelque chose d'assez sûr pour vous le proposer. " +
-                "Reformulez ou passez par le formulaire : votre texte est conservé."
+                ?: "Je n'ai pas réussi à en tirer quelque chose d'assez sûr pour te le proposer. " +
+                "Reformule, ou passe par le formulaire : ton texte est conservé."
         }
         val sentences = intents.mapNotNull(::sentence)
         val head = when (sentences.size) {
-            0 -> "J'ai compris votre demande."
+            0 -> "J'ai compris ta demande."
             1 -> sentences.single()
             else -> "J'ai compris plusieurs choses : " + sentences.joinToString(" ; ")
         }
@@ -75,7 +75,7 @@ object AssistantReplyComposer {
 
     /** The exact trailing sentence [describe] appends while a proposal still awaits confirmation.
      *  Kept as a constant so [confirmed] can find and replace it — see its doc. */
-    const val AWAITING_CONFIRMATION = "Rien n'est enregistré tant que vous n'avez pas confirmé."
+    const val AWAITING_CONFIRMATION = "Rien n'est enregistré tant que tu n'as pas confirmé."
 
     private fun closing(interpretation: AssistantInterpretation): String {
         val issues = interpretation.proposal.issues
@@ -109,9 +109,9 @@ object AssistantReplyComposer {
                 (BodyLocation.zones[mention.zone] ?: mention.zone) +
                     (mention.side.takeIf { it != "unknown" }?.let { " $it" } ?: "")
             }
-            "Vous souhaitez vous entraîner " + (if (intent.sameDay) "aujourd'hui" else "malgré tout") +
+            "Tu veux t'entraîner " + (if (intent.sameDay) "aujourd'hui" else "malgré tout") +
                 (if (zones.isBlank()) "" else " en tenant compte de : $zones") +
-                ". Je construis une séance qui évite ces zones plutôt que de renoncer à la séance."
+                ". La séance proposée évite ces zones plutôt que de renoncer à s'entraîner."
         }
         is AssistantIntent.RunningGoal -> {
             val request = intent.request
@@ -119,25 +119,25 @@ object AssistantReplyComposer {
                 .stripTrailingZeros().toPlainString().replace('.', ',')
             val target = request.targetSeconds
             if (target != null)
-                "Vous visez $km km en ${RunningGoals.durationLabel(target)}, soit une allure de " +
+                "Tu vises $km km en ${RunningGoals.durationLabel(target)}, soit une allure de " +
                     "${RunningGoals.paceLabel(request.secondsPerKm!!)}." +
                     if (intent.planRequested) " Je peux construire la feuille de route correspondante." else ""
-            else "Vous visez $km km, sans chrono cible pour l'instant."
+            else "Tu vises $km km, sans chrono cible pour l'instant."
         }
         is AssistantIntent.PainReport ->
             // The intent carries the canonical zone key; a person is shown its label.
-            "Vous signalez une douleur : ${BodyLocation.zones[intent.zone] ?: intent.zone}" +
+            "Tu signales une douleur : ${BodyLocation.zones[intent.zone] ?: intent.zone}" +
                 (intent.side.takeIf { it != "unknown" }?.let { " $it" } ?: "") +
                 (intent.intensity?.let { ", intensité $it/10" } ?: ", sans intensité précisée") + "."
         is AssistantIntent.CompletedActivity ->
-            "Vous avez fait une séance de ${sportLabel(intent.sport)}" +
+            "Tu as fait une séance de ${sportLabel(intent.sport)}" +
                 (intent.distanceM?.let { ", ${java.math.BigDecimal.valueOf(it / 1000).stripTrailingZeros().toPlainString().replace('.', ',')} km" } ?: "") + "."
-        is AssistantIntent.PlannedActivity -> "Vous prévoyez une séance de ${sportLabel(intent.sport)}."
-        is AssistantIntent.Measurement -> "Vous déclarez ${intent.metric} à ${intent.value} ${intent.unit}."
-        is AssistantIntent.FreeGoal -> "Vous voulez un nouvel objectif : ${intent.name}."
-        is AssistantIntent.GoalStatement -> "Vous voulez un nouvel objectif : ${intent.text}."
-        is AssistantIntent.ProgramCreate -> "Vous voulez créer le programme « ${intent.title} »."
-        is AssistantIntent.GoalUpdate -> "Vous voulez modifier l'objectif « ${intent.query} »."
+        is AssistantIntent.PlannedActivity -> "Tu prévois une séance de ${sportLabel(intent.sport)}."
+        is AssistantIntent.Measurement -> "Tu déclares ${ContextLabels.metric(intent.metric)} : ${number(intent.value)} ${intent.unit}."
+        is AssistantIntent.FreeGoal -> "Tu veux un nouvel objectif : ${intent.name}."
+        is AssistantIntent.GoalStatement -> "Tu veux un nouvel objectif : ${intent.text}."
+        is AssistantIntent.ProgramCreate -> "Tu veux créer le programme « ${intent.title} »."
+        is AssistantIntent.GoalUpdate -> "Tu veux modifier l'objectif « ${intent.query} »."
         is AssistantIntent.GoalIdUpdate, is AssistantIntent.ProgramIdUpdate -> null
     }
 

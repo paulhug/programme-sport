@@ -146,6 +146,29 @@ Checkpoint → push → HANDOFF → compactage → poursuite. Tests locaux et ci
   en cas de mort du processus.
 - **Défaut réel trouvé en écrivant la batterie** : « …mais je veux m'entraîner » (phrase de la
   directive) ne produisait aucune demande d'adaptation. Corrigé dans `PainPhrases`.
+- **Banc de l'Assistant DE PRODUCTION** (`tools/assistant-bench`, `banc-assistant.yml`) :
+  `AssistantTurnRunner` + `LiteRtChat.kt` (le même fichier que l'APK) + vrais `.litertlm` via
+  `litertlm-jvm`, 30 tours de la batterie sous plusieurs formulations. Trois passes :
+
+  | run | modèle | verdicts | 1er mot médian | réponse médiane | ce que la lecture des réponses a montré |
+  | --- | --- | --- | --- | --- | --- |
+  | 36976239952 | E2B | 85/86 | 2,0 s | 5,4 s | séances chiffrées inventées (3/12), « le moteur indique… », « le repos ne crée aucune dette » lu à l'envers, 4'33 du kilo / demain incompris, 7,8 s de reconstruction après chaque phrase retirée |
+  | 36996352124 | E2B | **114/117** | **2,0 s** | **4,6 s** | plus aucune séance inventée ni « moteur » ; restaient : « demain » répondu pour aujourd'hui, libellé de bouton recopié, « voir la séance » sans séance |
+  | 36996352124 | E4B | 116/117 | 5,2 s | 9,3 s | qualité équivalente, 2,5× plus lent, moteur ouvert en 14,7 s |
+
+  Toutes ces mesures : processeur ARM de serveur CI, **pas le Galaxy**.
+- **Corrections issues de ces lectures** (moteur, toutes testées en local, 809 tests) : consignes
+  (n'invente aucune séance, ne contredit pas, ce que l'application sait faire, question sur le
+  premier bouton, ni « moteur » ni « notes ») ; faits en langage de coach sous « NOTES DU COACH » ;
+  profil en français (et la FC au repos, clé `rhr`, enfin transmise) ; « 4'33 du kilo »,
+  « bornes », « demain » ; garde-fou : référence orpheline et libellé de bouton recopié retirés ;
+  une réponse corrigée n'entraîne plus de reconstruction, mais une note au tour suivant.
+- **Défauts applicatifs trouvés en refondant l'écran** : au-delà de 12 échanges, reconstruction
+  à chaque message (compte de tours limité à la page) ; la confirmation remplaçait la réponse par
+  un reçu ; « Voir la séance » proposé sans séance. Corrigés.
+- **Écran** : messagerie (bulles, diffusion, Arrêter, Réessayer, actions compactes, appui long :
+  Copier / Voir pourquoi / Diagnostic du tour) ; modèle dans **Paramètres → Assistant / IA**
+  (processeur Automatique / GPU / CPU, « Réessayer le GPU ») ; bandeau « … — Configurer ».
 
 ### Outils de mesure disponibles (hérités du cycle 0.41)
 

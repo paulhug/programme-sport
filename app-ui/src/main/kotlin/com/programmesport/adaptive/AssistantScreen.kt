@@ -23,7 +23,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -64,7 +63,8 @@ fun AssistantScreen(
     var historyOffset by remember(conversation) { mutableIntStateOf(0) }
     var moreOlderAvailable by remember(conversation) { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(conversation, historyOffset, reload) {
+    val turnsVersion by vm.assistantTurns.collectAsState()
+    LaunchedEffect(conversation, historyOffset, reload, turnsVersion) {
         val page = vm.repo.conversation(conversation, 20, historyOffset)
         history = if (historyOffset == 0) page else page + history
         moreOlderAvailable = page.size >= 20
@@ -79,11 +79,11 @@ fun AssistantScreen(
 
     var text by rememberSaveable { mutableStateOf(initialPrompt) }
     LaunchedEffect(initialPrompt) { if (initialPrompt.isNotBlank() && text.isBlank()) text = initialPrompt }
-    var generating by remember { mutableStateOf(false) }
-    var pendingUserText by remember { mutableStateOf<String?>(null) }
-    var streamed by remember { mutableStateOf("") }
-    var failedText by remember { mutableStateOf<String?>(null) }
-    var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    // Le tour en cours appartient au modèle de vue : il survit à la sortie de l'écran.
+    val pendingUserText by vm.assistantPending.collectAsState()
+    val streamed by vm.assistantStreamed.collectAsState()
+    val failedText by vm.assistantFailed.collectAsState()
+    val generating = pendingUserText != null
 
     var showConversations by rememberSaveable { mutableStateOf(false) }
     var showAlerts by rememberSaveable { mutableStateOf(false) }
@@ -93,8 +93,8 @@ fun AssistantScreen(
     var completing by remember { mutableStateOf<Activity?>(null) }
 
     fun applyRuntimeSettings() {
-        // Lus à chaque tour : changer le profil mémoire ou le processeur dans les Paramètres
-        // vaut dès le message suivant.
+        // Lus à chaque tour (voir AppModel.sendToAssistant) et à chaque préparation : changer
+        // le profil mémoire ou le processeur dans les Paramètres vaut dès le message suivant.
         runtime.budget = InferenceBudgets.byId(settings.inferenceBudgetId)
         runtime.backendPreference = settings.assistantBackend
     }
@@ -128,7 +128,11 @@ fun AssistantScreen(
         }
     }
 
-    lateinit var send: (String) -> Unit
+    fun send(prompt: String) {
+        if (prompt.isBlank() || generating) return
+        historyOffset = 0
+        vm.sendToAssistant(prompt, state, conversation)
+    }
 
     fun perform(action: AssistantAction, turn: AssistantTurn) {
         when (action.kind) {
@@ -140,47 +144,12 @@ fun AssistantScreen(
         }
     }
 
-    send = send@{ prompt ->
-        if (prompt.isBlank() || generating) return@send
-        failedText = null
-        pendingUserText = prompt
-        streamed = ""
-        generating = true
-        val before = history
-        job = scope.launch {
-            try {
-                applyRuntimeSettings()
-                val result = interpretAssistant(
-                    vm.repo, state, vm.pack, if (installed) runtime else null, prompt, conversation,
-                ) { chunk -> scope.launch { streamed += chunk } }
-                historyOffset = 0
-                history = vm.repo.conversation(conversation, 20)
-                pendingUserText = null
-                // « Oui » à la proposition précédente : l'action acceptée s'exécute tout de suite,
-                // sur le tour qui la portait.
-                result.plan.accepted?.let { accepted ->
-                    val owner = before.lastOrNull { accepted in it.actions } ?: before.lastOrNull()
-                    if (owner != null) perform(accepted, owner)
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                pendingUserText = null
-            } catch (_: Throwable) {
-                failedText = prompt
-                pendingUserText = null
-            } finally {
-                generating = false
-                streamed = ""
-                installed = runtime.installed()
-            }
-        }
-    }
-
-    fun stop() {
-        runtime.stop()
-        // Le moteur rend la main avec la réponse partielle ; si rien ne revient (moteur encore
-        // en train de s'ouvrir), l'attente elle-même est abandonnée.
-        val current = job
-        scope.launch { delay(4_000); if (current?.isActive == true) current.cancel() }
+    // « Oui » à la proposition précédente : l'action acceptée s'exécute, sur le tour qui la portait.
+    val accepted by vm.assistantAccepted.collectAsState()
+    LaunchedEffect(accepted) {
+        val (action, owner) = accepted ?: return@LaunchedEffect
+        vm.assistantAccepted.value = null
+        perform(action, owner)
     }
 
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
@@ -191,7 +160,7 @@ fun AssistantScreen(
             subtitle = assistantStatus(vm, settings, installed, generating),
             dismiss = dismiss,
             onNewConversation = {
-                if (!generating) { vm.newAssistantConversation(); text = ""; failedText = null }
+                if (!generating) { vm.newAssistantConversation(); text = ""; vm.assistantFailed.value = null }
             },
             onOpenConversations = { if (!generating) showConversations = true },
             onOpenSettings = { navigate(AssistantNavigation("assistant-settings")) },
@@ -208,7 +177,7 @@ fun AssistantScreen(
             moreOlderAvailable = moreOlderAvailable,
             diagnostics = settings.developerDiagnosticsEnabled,
             onLoadOlder = { historyOffset += 20 },
-            onRetry = { failedText?.let(send) },
+            onRetry = { failedText?.let { send(it) } },
             onAction = ::perform,
             onWhy = { whyTurn = it },
             onDiagnostic = { diagnosticTurn = it },
@@ -220,7 +189,7 @@ fun AssistantScreen(
             onTextChange = { text = it.take(4000) },
             generating = generating,
             onSend = { val toSend = text.trim(); if (toSend.isNotBlank()) { text = ""; send(toSend) } },
-            onStop = ::stop,
+            onStop = vm::stopAssistant,
         )
     }
 
@@ -228,7 +197,7 @@ fun AssistantScreen(
         vm = vm,
         current = conversation,
         dismiss = { showConversations = false },
-        onOpen = { id -> vm.openAssistantConversation(id); text = ""; failedText = null; showConversations = false },
+        onOpen = { id -> vm.openAssistantConversation(id); text = ""; vm.assistantFailed.value = null; showConversations = false },
     )
     if (showAlerts) AlertsSheet(vm, state, { showAlerts = false }) { completing = it; showAlerts = false }
     whyTurn?.let { turn -> WhySheet(turn) { whyTurn = null } }

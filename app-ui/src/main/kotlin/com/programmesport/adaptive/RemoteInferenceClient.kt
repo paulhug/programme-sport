@@ -197,6 +197,11 @@ internal class RemoteInferenceClient(private val context: Context) {
             }
             val json = withTimeout(budget.turnTimeoutMs + 20_000L) { result.await() }
             return Codec.json.decodeFromString<ChatReplyWire>(json)
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            // Délai dépassé ou attente abandonnée : la génération native ne doit pas continuer
+            // pour une réponse que plus personne n'attend.
+            runCatching { cancelChat() }
+            throw e
         } finally {
             pendingChats.remove(requestId)
         }

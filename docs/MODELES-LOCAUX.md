@@ -1,6 +1,6 @@
 # Modèles locaux — ce qui a été cherché, ce qui a été trouvé, ce qui reste à mesurer
 
-**Cycles 0.39 à 0.41.** Ce document existe parce que la décision « garder ou remplacer Gemma E4B » a
+**Cycles 0.39 à 0.42.** Ce document existe parce que la décision « garder ou remplacer Gemma E4B » a
 occupé plus d'une dizaine de bêtas sans jamais reposer sur une comparaison. Il sépare
 délibérément trois choses qu'on a trop souvent confondues dans ce projet :
 
@@ -9,6 +9,49 @@ délibérément trois choses qu'on a trop souvent confondues dans ce projet :
 3. ce qu'un appareil réel **mesure**.
 
 Seul le troisième décide. Les deux premiers servent à présélectionner, et rien d'autre.
+
+---
+
+## 00. Cycle 0.42 — le vrai moteur, les vrais fichiers, l'Assistant de production
+
+**Le choix : Gemma 4 E2B, sur LiteRT-LM 0.16.0, conversation persistante.** Voir `DECISIONS.md`
+(entrée du 2 octobre 2026) pour la décision et les alternatives écartées (AICore, llama.cpp,
+Ministral).
+
+Ce qui a changé de méthode : LiteRT-LM publie `litert-lm-api` (PyPI) et `litertlm-jvm` (Maven
+Google) pour Linux x86_64 et aarch64. Les vrais `.litertlm` s'exécutent donc en CI, avec la même
+version que l'AAR de l'application. La mesure GGUF/llama.cpp du cycle 0.41 (§0.3) est remplacée.
+
+### 00.1 Banc du moteur seul — `tools/bench_litertlm.py` (`banc-litertlm.yml`)
+
+Run 36971023701, `ubuntu-24.04-arm`, CPU. **Pas le Galaxy.**
+
+| modèle | tour façon 0.41 | 1er fragment (persistant) | tour (persistant) | lecture | écriture |
+| --- | --- | --- | --- | --- | --- |
+| **Gemma 4 E2B** | 13,4 s | **1,0 s** | **4,8 s** | ~120 j/s | 13,9 j/s |
+| Gemma 4 E4B | 31,3 s | 2,7 s | 11,2 s | ~45 j/s | 9,1 j/s |
+| Ministral 3 3B | 58,9 s | 5,6 s | 21,1 s | ~22 j/s | 7,3 j/s |
+| Qwen 3 0.6B | 41,4 s | 21,5 s | 21,5 s | ~55 j/s | 11,7 j/s |
+
+### 00.2 Banc de l'Assistant de production — `tools/assistant-bench` (`banc-assistant.yml`)
+
+Le tour complet de l'application (`AssistantTurnRunner`), avec `LiteRtChat.kt` — le fichier de
+l'APK —, sur la batterie de la directive en plusieurs formulations (30 tours, 117 verdicts).
+
+| run | modèle | verdicts | 1er mot médian | réponse médiane | ouverture du moteur |
+| --- | --- | --- | --- | --- | --- |
+| 36996352124 | **Gemma 4 E2B** | 114/117 | **2,0 s** | **4,6 s** | 3,1 s |
+| 36996352124 | Gemma 4 E4B | 116/117 | 5,2 s | 9,3 s | 14,7 s |
+
+La préparation de la conversation (préface + profil, ~700 jetons) prend ~6 s sur ce processeur ;
+l'application la lance à l'ouverture du fil, pendant que la personne écrit.
+
+### 00.3 Ce que seul le Galaxy dira
+
+Le processeur réellement retenu (GPU vérifié ou CPU), le premier mot et la réponse entière sur le
+téléphone, la mémoire, la chaleur, la stabilité sur une conversation longue. L'écran les donne
+tour par tour : Paramètres → Diagnostics bêta activés, puis appui long sur une réponse →
+« Diagnostic du tour ».
 
 ---
 

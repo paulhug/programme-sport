@@ -137,6 +137,58 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         conversationPreferences.edit().putString("current",id).apply()
         assistantConversation.value=id
     }
+    /**
+     * Le tour de l'Assistant en cours, tenu par le modèle de vue et non par l'écran.
+     *
+     * Tenu par l'écran, il était annulé dès que la personne quittait l'Assistant ou tournait le
+     * téléphone : le message tapé disparaissait du fil, et la génération native continuait pour
+     * rien. Ici le tour va jusqu'au bout, s'enregistre, et l'écran rouvert le retrouve.
+     */
+    internal val assistantPending = MutableStateFlow<String?>(null)
+    internal val assistantStreamed = MutableStateFlow("")
+    internal val assistantFailed = MutableStateFlow<String?>(null)
+    internal val assistantTurns = MutableStateFlow(0)
+    /** L'action qu'un « oui » vient d'accepter, et le tour qui la portait : l'écran l'exécute. */
+    internal val assistantAccepted = MutableStateFlow<Pair<AssistantAction, AssistantTurn>?>(null)
+    private var assistantJob: Job? = null
+
+    internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String) {
+        if (prompt.isBlank() || assistantPending.value != null) return
+        assistantFailed.value = null
+        assistantStreamed.value = ""
+        assistantPending.value = prompt
+        assistantJob = viewModelScope.launch {
+            try {
+                localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
+                localAssistant.backendPreference = state.settings.assistantBackend
+                val before = repo.conversation(conversation, 2)
+                val installed = localAssistant.installed()
+                val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation) { chunk ->
+                    assistantStreamed.update { it + chunk }
+                }
+                result.plan.accepted?.let { accepted ->
+                    val owner = before.lastOrNull { accepted in it.actions } ?: before.lastOrNull()
+                    if (owner != null) assistantAccepted.value = accepted to owner
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                assistantFailed.value = prompt
+            } finally {
+                assistantPending.value = null
+                assistantStreamed.value = ""
+                assistantTurns.update { it + 1 }
+            }
+        }
+    }
+
+    /** « Arrêter » : la réponse déjà écrite est gardée ; si le moteur ne rend pas la main, l'attente est abandonnée. */
+    internal fun stopAssistant() {
+        localAssistant.stop()
+        val job = assistantJob
+        viewModelScope.launch { delay(4_000); if (job?.isActive == true) job.cancel() }
+    }
+
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
     val routeController = RouteController(viewModelScope, app.cacheDir)
     val pack = ContentPack.load()

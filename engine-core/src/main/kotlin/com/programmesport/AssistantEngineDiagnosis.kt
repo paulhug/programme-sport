@@ -45,7 +45,7 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.ENGINE_START_FAILED -> "Moteur non démarré"
         AssistantFallbackReason.ENGINE_PROCESS_LOST -> "Moteur interrompu"
         AssistantFallbackReason.TIMEOUT -> "Délai dépassé"
-        AssistantFallbackReason.MODEL_OUTPUT_REJECTED -> "Réponse du modèle refusée"
+        AssistantFallbackReason.MODEL_OUTPUT_REJECTED -> "Réponse du modèle écartée par les contrôles"
         AssistantFallbackReason.GREETING_FAST_PATH -> "Réponse directe"
         AssistantFallbackReason.FOLLOW_UP_FAST_PATH -> "Suivi compris directement"
         AssistantFallbackReason.COMPUTED_ANSWER -> "Calcul du moteur"
@@ -57,7 +57,7 @@ object AssistantEngineDiagnosis {
     fun explanation(reason: AssistantFallbackReason): String = when (reason) {
         AssistantFallbackReason.NONE -> "Réponse produite par le modèle local, sur l'appareil."
         AssistantFallbackReason.MODEL_NOT_INSTALLED ->
-            "Le modèle local n'est pas installé : téléchargez-le depuis Outils pour obtenir des réponses rédigées."
+            "Le modèle local n'est pas installé : installe-le depuis Paramètres → Assistant / IA pour que l'Assistant converse."
         AssistantFallbackReason.LOCAL_MODEL_DISABLED ->
             "L'IA locale est désactivée dans Paramètres. Le moteur déterministe répond seul, sans solliciter le modèle."
         AssistantFallbackReason.SYSTEM_MEMORY_LOW ->
@@ -65,7 +65,7 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.DEVICE_TOO_HOT ->
             "L'appareil était en surchauffe : l'inférence locale est suspendue le temps qu'il refroidisse."
         AssistantFallbackReason.MODEL_FILE_ALTERED ->
-            "L'empreinte du fichier de modèle ne correspond plus : réinstallez-le depuis Outils."
+            "L'empreinte du fichier de modèle ne correspond plus : réinstalle-le depuis Paramètres → Assistant / IA."
         AssistantFallbackReason.ENGINE_START_FAILED ->
             "Le moteur local n'a pas pu démarrer. Réessayez ; si cela persiste, réinstallez le modèle."
         AssistantFallbackReason.ENGINE_PROCESS_LOST ->

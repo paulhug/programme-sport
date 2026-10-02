@@ -75,7 +75,7 @@ class AssistantReplyComposerTest {
 
     @Test fun `nothing understood still produces a usable sentence`() {
         val reply = AssistantReplyComposer.reply(interpretationOf("xyzzy"))
-        assertTrue(reply.contains("votre texte est conservé") || reply.contains("Reformulez"))
+        assertTrue(reply.contains("ton texte est conservé") || reply.contains("Reformule"))
     }
 
     /** Reported after 0.34: the primary bubble kept saying "rien n'est enregistré" after the
@@ -169,7 +169,7 @@ class AssistantWithoutModelTest {
         val sentence = AssistantReplyComposer.withoutModel(
             nothingUnderstood(), AssistantFallbackReason.MODEL_NOT_INSTALLED)
         assertTrue("la cause doit être nommée : $sentence", sentence.contains("n'est pas installé"))
-        assertTrue("et l'action aussi : $sentence", sentence.contains("Outils"))
+        assertTrue("et l'action aussi : $sentence", sentence.contains("Paramètres → Assistant / IA"))
         assertTrue(
             "ne pas renvoyer à la formulation quand ce n'est pas elle : $sentence",
             !sentence.contains("Reformulez"),

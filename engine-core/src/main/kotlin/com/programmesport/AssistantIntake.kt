@@ -123,9 +123,9 @@ object AssistantIntake {
     fun greetingResponse(text: String): String {
         val trimmed = text.trim().lowercase()
         if (trimmed.contains("merci")) {
-            return "Avec plaisir ! Je reste disponible pour ajuster vos séances ou enregistrer vos ressentis."
+            return "Avec plaisir ! Je reste là pour adapter tes séances ou noter tes ressentis."
         }
-        return "Bonjour ! Je suis votre assistant Sport & Santé. Vous pouvez me poser une question, déclarer une séance réalisée (« j’ai couru 8 km en 42 min »), signaler une douleur (« mal à l’épaule droite ») ou demander d’adapter vos entraînements."
+        return "Bonjour ! Je suis ton coach. Tu peux me poser une question, me dire une séance faite (« j’ai couru 8 km en 42 min »), une douleur (« mal à l’épaule droite »), ou me demander d’adapter ta séance."
     }
 
     /**
