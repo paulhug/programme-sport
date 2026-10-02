@@ -79,7 +79,9 @@ object Recalibration {
             // L'état du domaine (meilleur, dernier, écart, estimation) est déjà dit par l'appelant.
             facts += "Interprétation — c'est une capacité historique, pas la capacité d'aujourd'hui : ni reprise de l'ancienne " +
                 "progression, ni programme de débutant. Un recalibrage commence."
-            facts += "Calcul — série 1 (chauffe) : ${kg(state.load)} kg × ${state.reps}, soit la moitié de l'ancienne capacité. " +
+            facts += "Consigne — explique d'abord en une phrase pourquoi on ne reprend ni l'ancienne charge ni à zéro : " +
+                "${state.gapDays} jours sans ${state.exerciseName.lowercase()}, donc on recalibre. Nomme l'exercice, puis donne la série de chauffe."
+            facts += "Calcul — série 1 (chauffe) en ${state.exerciseName.lowercase()} : ${kg(state.load)} kg × ${state.reps}, soit la moitié de l'ancienne capacité. " +
                 "Après la série, demande comment elle s'est passée (effort sur 10, ou répétitions qu'il restait en réserve) et si la technique et les articulations allaient bien."
             return facts
         }

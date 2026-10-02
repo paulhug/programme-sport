@@ -50,6 +50,10 @@ class ConversationManagementTest {
             assertTrue(repo.conversation("conv-long", 100).isEmpty())
             assertNull(repo.conversationMeta("conv-long"))
             assertTrue(repo.conversations().none { it.id == "conv-long" })
+            // Suppression effective (loi XI) : aucune version, aucune tombe, aucun texte ne reste.
+            val rows = db.events().all()
+            assertTrue("aucune ligne du fil ne reste", rows.none { it.kind == "assistant_turn" || it.entity == "conv-long" })
+            assertTrue("aucun texte de message ne reste", rows.none { it.payload.contains("Message 1") })
         } finally { db.close() }
     }
 }

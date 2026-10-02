@@ -382,7 +382,7 @@ object AssistantReplyGuard {
     // --------------------------------------------------------------------------------------
 
     /** Les formes qui sont toujours des prescriptions, même sans « tu » : allure, charge, séries. */
-    private val PRESCRIPTION_KINDS = setOf(Kind.PACE_S_PER_KM, Kind.LOAD_KG, Kind.SETS_REPS)
+    private val PRESCRIPTION_KINDS = setOf(AtomKind.PACE_S_PER_KM, AtomKind.LOAD_KG, AtomKind.SETS_REPS)
 
     private val SECOND_PERSON = Regex("\\b(?:tu|te|t'|ton|ta|tes|toi|vous|votre|vos)\\b|\\bt'")
     private val IMPERATIVE_HEAD = Regex(
@@ -418,12 +418,12 @@ object AssistantReplyGuard {
     // --------------------------------------------------------------------------------------
 
     /** Un chiffre d'entraînement lu dans un texte, ramené à une unité canonique. */
-    internal data class Atom(val kind: Kind, val value: Double, val source: String, val tolerance: Double) {
+    internal data class Atom(val kind: AtomKind, val value: Double, val source: String, val tolerance: Double) {
         fun matches(other: Atom): Boolean =
             kind == other.kind && kotlin.math.abs(value - other.value) <= maxOf(tolerance, other.tolerance)
     }
 
-    internal enum class Kind { PACE_S_PER_KM, DURATION_S, DELAY_DAYS, DISTANCE_M, LOAD_KG, SETS_REPS, PERCENT, HEART_RATE }
+    internal enum class AtomKind { PACE_S_PER_KM, DURATION_S, DELAY_DAYS, DISTANCE_M, LOAD_KG, SETS_REPS, PERCENT, HEART_RATE }
 
     private const val PER_KM = "(?:/\\s*km|min\\s*/\\s*km|(?:au|par|du)\\s*(?:km|kilo(?:metre)?)|/\\s*kilo(?:metre)?)\\b"
     /** « 5:15-5:35/km », « entre 5:15 et 5:35 /km » : deux allures, lues avant l'allure seule. */
@@ -435,7 +435,7 @@ object AssistantReplyGuard {
     )
     private val HMS = Regex("\\b(\\d{1,2}):(\\d{2}):(\\d{2})\\b")
     private val HOURS = Regex(
-        "\\b(\\d{1,2})\\s*(?:heures?|h(?![a-z]))(?:\\s*(?:et\\s*)?(\\d{1,2})\\s*(?:min(?:utes?)?)?)?(?:\\s*(?:et\\s*)?(\\d{1,2})\\s*(?:s|sec|secondes?)\\b)?",
+        "\\b(\\d{1,2})\\s*(?:heures?|h(?![a-z]))(?:\\s*,?\\s*(?:et\\s*)?(\\d{1,2})\\s*(?:min(?:utes?)?)?)?(?:\\s*,?\\s*(?:et\\s*)?(\\d{1,2})\\s*(?:s|sec|secondes?)\\b)?",
     )
     private val MINUTES = Regex("\\b(\\d{1,3})\\s*(?:min(?:utes?)?)(?:\\s*(?:et\\s*)?(\\d{1,2})\\s*(?:s|sec|secondes?)\\b)?(?!\\s*(?:/|au|par)\\s*k)")
     private val MMSS = Regex("(?<![\\d:])(\\d{1,2}):(\\d{2})(?![\\d:]|\\s*(?:/|min\\s*/|au|par)\\s*k)")
@@ -461,49 +461,49 @@ object AssistantReplyGuard {
         fun d(s: String) = s.replace(',', '.').toDouble()
         consume(PACE_RANGE) { m ->
             listOf(
-                Atom(Kind.PACE_S_PER_KM, (m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt()).toDouble(), m.value.trim(), 1.0),
-                Atom(Kind.PACE_S_PER_KM, (m.groupValues[3].toInt() * 60 + m.groupValues[4].toInt()).toDouble(), m.value.trim(), 1.0),
+                Atom(AtomKind.PACE_S_PER_KM, (m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt()).toDouble(), m.value.trim(), 1.0),
+                Atom(AtomKind.PACE_S_PER_KM, (m.groupValues[3].toInt() * 60 + m.groupValues[4].toInt()).toDouble(), m.value.trim(), 1.0),
             )
         }
         consume(PACE) { m ->
             val sec = m.groupValues[1].toInt() * 60 + (m.groupValues[2].toIntOrNull() ?: 0)
-            listOf(Atom(Kind.PACE_S_PER_KM, sec.toDouble(), m.value.trim(), 1.0))
+            listOf(Atom(AtomKind.PACE_S_PER_KM, sec.toDouble(), m.value.trim(), 1.0))
         }
         consume(HMS) { m ->
             val v = m.groupValues[1].toInt() * 3600 + m.groupValues[2].toInt() * 60 + m.groupValues[3].toInt()
-            listOf(Atom(Kind.DURATION_S, v.toDouble(), m.value.trim(), 1.0))
+            listOf(Atom(AtomKind.DURATION_S, v.toDouble(), m.value.trim(), 1.0))
         }
         consume(HOURS) { m ->
             val h = m.groupValues[1].toInt()
             val mi = m.groupValues[2].toIntOrNull() ?: 0
             val s = m.groupValues[3].toIntOrNull()
             // Sans secondes, « 1 h 08 » est un arrondi de « 1 h 08 min 15 s », pas une invention.
-            listOf(Atom(Kind.DURATION_S, (h * 3600 + mi * 60 + (s ?: 0)).toDouble(), m.value.trim(), if (s == null) 60.0 else 1.0))
+            listOf(Atom(AtomKind.DURATION_S, (h * 3600 + mi * 60 + (s ?: 0)).toDouble(), m.value.trim(), if (s == null) 60.0 else 1.0))
         }
         consume(DELAY_RANGE) { m ->
             val f = unitDays(m.groupValues[3])
-            listOf(Atom(Kind.DELAY_DAYS, m.groupValues[1].toDouble() * f, m.value.trim(), 0.0),
-                Atom(Kind.DELAY_DAYS, m.groupValues[2].toDouble() * f, m.value.trim(), 0.0))
+            listOf(Atom(AtomKind.DELAY_DAYS, m.groupValues[1].toDouble() * f, m.value.trim(), 0.0),
+                Atom(AtomKind.DELAY_DAYS, m.groupValues[2].toDouble() * f, m.value.trim(), 0.0))
         }
-        consume(DELAY) { m -> listOf(Atom(Kind.DELAY_DAYS, m.groupValues[1].toDouble() * unitDays(m.groupValues[2]), m.value.trim(), 0.0)) }
+        consume(DELAY) { m -> listOf(Atom(AtomKind.DELAY_DAYS, m.groupValues[1].toDouble() * unitDays(m.groupValues[2]), m.value.trim(), 0.0)) }
         consume(MINUTES) { m ->
             val s = m.groupValues[2].toIntOrNull()
-            listOf(Atom(Kind.DURATION_S, (m.groupValues[1].toInt() * 60 + (s ?: 0)).toDouble(), m.value.trim(), if (s == null) 60.0 else 1.0))
+            listOf(Atom(AtomKind.DURATION_S, (m.groupValues[1].toInt() * 60 + (s ?: 0)).toDouble(), m.value.trim(), if (s == null) 60.0 else 1.0))
         }
         consume(MMSS) { m ->
-            listOf(Atom(Kind.DURATION_S, (m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt()).toDouble(), m.value.trim(), 1.0))
+            listOf(Atom(AtomKind.DURATION_S, (m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt()).toDouble(), m.value.trim(), 1.0))
         }
         consume(SETS) { m ->
-            listOf(Atom(Kind.SETS_REPS, m.groupValues[1].toDouble() * 10_000 + m.groupValues[2].toDouble(), m.value.trim(), 0.0))
+            listOf(Atom(AtomKind.SETS_REPS, m.groupValues[1].toDouble() * 10_000 + m.groupValues[2].toDouble(), m.value.trim(), 0.0))
         }
-        consume(LOAD) { m -> listOf(Atom(Kind.LOAD_KG, d(m.groupValues[1]), m.value.trim(), 0.05)) }
+        consume(LOAD) { m -> listOf(Atom(AtomKind.LOAD_KG, d(m.groupValues[1]), m.value.trim(), 0.05)) }
         consume(DISTANCE) { m ->
             val unit = m.groupValues[2]
             val v = d(m.groupValues[1]) * if (unit.startsWith("k") || unit.startsWith("b")) 1000.0 else 1.0
-            listOf(Atom(Kind.DISTANCE_M, v, m.value.trim(), maxOf(1.0, v * 0.005)))
+            listOf(Atom(AtomKind.DISTANCE_M, v, m.value.trim(), maxOf(1.0, v * 0.005)))
         }
-        consume(PERCENT) { m -> listOf(Atom(Kind.PERCENT, d(m.groupValues[1]), m.value.trim(), 0.0)) }
-        consume(HEART) { m -> listOf(Atom(Kind.HEART_RATE, d(m.groupValues[1]), m.value.trim(), 0.0)) }
+        consume(PERCENT) { m -> listOf(Atom(AtomKind.PERCENT, d(m.groupValues[1]), m.value.trim(), 0.0)) }
+        consume(HEART) { m -> listOf(Atom(AtomKind.HEART_RATE, d(m.groupValues[1]), m.value.trim(), 0.0)) }
         return out
     }
 

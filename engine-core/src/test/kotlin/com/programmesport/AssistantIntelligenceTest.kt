@@ -342,5 +342,25 @@ class AssistantIntelligenceTest {
         assertTrue("« pas de gonflement » n'est pas un gonflement", follow.facts.none { it.contains("gonflement, chaleur") })
         assertTrue(follow.facts.none { it.startsWith("À demander") && it.contains("gonflement") })
     }
+
+    @Test
+    fun `une question qui nomme un terme du glossaire recoit sa definition relue`() {
+        // Banc réel 37023778731 : E2B développait « VMA » en « vitesse maximale sans alvéoles ».
+        val vma = plan("Et la VMA, ça sert à quoi ?")
+        assertTrue(vma.facts.toString(), vma.facts.any { it.startsWith("Référence — VMA") && it.contains("oxygène") })
+        val seuil = plan("C'est quoi le seuil ?")
+        val both = plan("Quelle différence entre les deux ?", previous = listOf(turnOf("C'est quoi le seuil ?", seuil), turnOf("Et la VMA, ça sert à quoi ?", vma)))
+        assertTrue(both.facts.toString(), both.facts.any { it.startsWith("Référence — Seuil") } && both.facts.any { it.startsWith("Référence — VMA") })
+        val foulee = plan("Comment améliorer ma foulée ?")
+        assertTrue(foulee.facts.any { it.startsWith("Référence — Foulée") })
+        assertTrue("hors sport, aucune référence", plan("Quelle est la capitale de l'Irlande ?").facts.isEmpty())
+    }
+
+    @Test
+    fun `la zone garde son article`() {
+        assertEquals("à l'épaule", PainTriage.at("epaule"))
+        assertEquals("au genou", PainTriage.at("genou"))
+        assertTrue(PainTriage.at("cheville").startsWith("à la "))
+    }
 }
 

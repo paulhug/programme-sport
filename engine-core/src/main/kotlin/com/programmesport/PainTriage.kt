@@ -144,13 +144,13 @@ object PainTriage {
             val window = reports.filter { now - it.at <= REPEAT_WINDOW_DAYS * DAY }
             // Le signalement de ce message compte : il n'est pas encore au journal.
             val count = window.size + 1
-            if (reports.isEmpty()) facts += "Observé — aucune douleur à la ${zoneLabel(z)} dans le journal : premier signalement."
+            if (reports.isEmpty()) facts += "Observé — aucune douleur ${at(z)} dans le journal : premier signalement."
             else {
                 val first = window.firstOrNull() ?: reports.last()
                 val span = ((now - first.at) / DAY).toInt()
                 facts += if (window.isNotEmpty())
-                    "Observé — douleur à la ${zoneLabel(z)} signalée $count fois en $span jours, ce message compris (première le ${day(first.at, zone)})."
-                else "Observé — douleur à la ${zoneLabel(z)} déjà signalée le ${day(reports.last().at, zone)}, plus rien depuis."
+                    "Observé — douleur ${at(z)} signalée $count fois en $span jours, ce message compris (première le ${day(first.at, zone)})."
+                else "Observé — douleur ${at(z)} déjà signalée le ${day(reports.last().at, zone)}, plus rien depuis."
                 if (count >= REPEAT_COUNT) repeated = true
                 reports.lastOrNull()?.intensity?.let { last ->
                     mentions.firstOrNull { AssistantIntake.canonicalPainZone(it.zone) == z }?.intensity?.let { nowIntensity ->
@@ -234,6 +234,17 @@ object PainTriage {
     fun describesSymptoms(text: String): Boolean {
         val flat = AssistantSignals.flatten(text)
         return listOf(TRAUMA, GRADUAL, WORSE, WALKING, REST_NIGHT, SWELLING, NO_WEIGHT, NEURO, DURATION).any { has(flat, it) }
+    }
+
+    /** « à la cheville », « à l'épaule », « au genou », « aux ischios » : la zone avec son article. */
+    fun at(zone: String): String {
+        val label = (BodyLocation.zones[zone] ?: zone).lowercase()
+        return when {
+            label.first() in "aeéèêiouyh" -> "à l'$label"
+            zone in setOf("genou", "dos", "mollet", "coude", "poignet", "tibia", "thorax", "bras", "avant_bras", "pied", "cou", "bassin") -> "au $label"
+            zone in setOf("ischios", "adducteurs", "fessiers", "abdos") -> "aux $label"
+            else -> "à la $label"
+        }
     }
 
     private fun durationWeeks(flat: String): Double? {

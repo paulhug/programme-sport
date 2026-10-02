@@ -357,6 +357,11 @@ object AssistantTurnPlanner {
         } else if (active.isNotEmpty() && plan.topic in GENERAL_TOPICS && !AssistantSignals.mentionsGoal(text) && AssistantSignals.aboutSport(text)) {
             facts += "Pertinence — l'objectif enregistré n'est pas le sujet de ce message : ne le mentionne que s'il sert vraiment la réponse."
         }
+        // Une définition sûre du glossaire, quand la question en nomme une : au banc réel, E2B
+        // développait « VMA » en « vitesse maximale sans alvéoles ». Le modèle explique ; la
+        // définition, elle, vient d'un contenu relu.
+        if (plan.topic in setOf(AssistantTopic.KNOWLEDGE, AssistantTopic.ANALYSIS, AssistantTopic.OTHER))
+            glossary(text, world.pack, previous).forEach { facts += "Référence — ${it.term} : ${it.definition}" }
         val topics = AthleteContext.topics(text) + when (plan.topic) {
             AssistantTopic.PAIN, AssistantTopic.ADAPT_SESSION -> setOf(ContextTopic.PAIN)
             AssistantTopic.TODAY_ADVICE, AssistantTopic.PLAN_REQUEST, AssistantTopic.COMEBACK -> setOf(ContextTopic.PLANNING)
@@ -375,6 +380,29 @@ object AssistantTurnPlanner {
         return if (facts == plan.facts && actions == plan.actions) plan else plan.copy(facts = facts, actions = actions)
     }
 
+    /** Des termes trop courts ou trop courants pour être reconnus sans ambiguïté dans une phrase. */
+    private val AMBIGUOUS_TERMS = setOf("box", "round", "power", "hang", "strict", "clean", "couplet", "triplet", "ladder", "for time",
+        "rx", "scaled", "arch", "hollow", "flexion", "extension", "serie", "repetition", "allure", "amplitude", "isolation", "overhead",
+        "benchmark", "chipper", "jerk", "snatch", "sled", "tare", "cluster", "wod")
+
+    /**
+     * Les termes du glossaire nommés dans le message ; s'il est court et n'en nomme aucun
+     * (« quelle différence entre les deux ? »), ceux des deux messages précédents. Au plus trois.
+     */
+    internal fun glossary(text: String, pack: Pack, previous: List<AssistantTurn>): List<GlossaryTerm> {
+        fun found(t: String): List<GlossaryTerm> {
+            val flat = " " + AssistantSignals.flatten(t).replace(Regex("[^a-z0-9 ]"), " ") + " "
+            return pack.glossary.filter { term ->
+                (listOf(term.term) + term.aliases).map { AssistantSignals.flatten(it).replace(Regex("[^a-z0-9 ]"), " ").trim() }
+                    .any { key -> key.length >= 3 && key !in AMBIGUOUS_TERMS && flat.contains(" $key ") }
+            }
+        }
+        val here = found(text)
+        val words = text.trim().split(Regex("\\s+")).size
+        val terms = if (here.isNotEmpty() || words > 8) here else previous.takeLast(2).flatMap { found(it.userText) }
+        return terms.distinctBy { it.id }.take(3)
+    }
+
     // ------------------------------------------------------------------------------------------
     // Douleur, reprise, recalibrage, justification
     // ------------------------------------------------------------------------------------------
@@ -391,7 +419,7 @@ object AssistantTurnPlanner {
         val fallback = when (triage.level) {
             TriageLevel.URGENT -> "Arrête l'effort et consulte sans attendre : ${triage.signals.joinToString(", ")}. Si la douleur est dans la poitrine ou s'accompagne d'un malaise, appelle le 15."
             TriageLevel.CONSULT -> "Je te conseille d'arrêter ce qui déclenche cette douleur et de la faire examiner : ${triage.signals.joinToString(", ")}."
-            else -> "Je note une douleur à la $zones. Pour t'aider, dis-m'en un peu plus : " + triage.missing.joinToString(", ") + " ?"
+            else -> "Je note ta douleur ($zones). Pour t'aider, dis-m'en un peu plus : " + triage.missing.joinToString(", ") + " ?"
         }
         return AssistantTurnPlan(AssistantTopic.PAIN, proposal, facts, actions, fallback)
     }

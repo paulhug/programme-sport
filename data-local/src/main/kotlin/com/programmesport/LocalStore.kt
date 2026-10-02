@@ -206,6 +206,14 @@ interface EventDao {
     @Query("DELETE FROM heads") suspend fun clearHeads()
 
     @Query("DELETE FROM journal") suspend fun clearEvents()
+
+    /** Toutes les versions d'une clé, tombe comprise : la purge d'une donnée que la personne a supprimée. */
+    @Query("DELETE FROM journal_metadata WHERE event IN (SELECT id FROM journal WHERE kind=:kind AND entity=:entity)")
+    suspend fun purgeMetadata(kind: String, entity: String)
+
+    @Query("DELETE FROM heads WHERE `key`=:key") suspend fun purgeHead(key: String)
+
+    @Query("DELETE FROM journal WHERE kind=:kind AND entity=:entity") suspend fun purgeEvents(kind: String, entity: String)
 }
 
 @Database(
@@ -805,18 +813,37 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         put("conversation_meta", conversation, Codec.json.encodeToString(meta), at)
     }
 
-    /** Tombstones every turn of a conversation plus its metadata. Bounded to 2 000 turns:
-     *  an ordinary conversation holds a handful; this only guards a runaway loop. */
+    /**
+     * Supprime RÉELLEMENT une conversation : chaque version de chaque tour, sa tête, ses
+     * métadonnées et l'index plein texte, puis le titre du fil. Bornée à 2 000 tours.
+     *
+     * Jusqu'à la 0.42, la suppression posait une tombe dans le journal en ajout seul : le fil
+     * disparaissait de l'écran, mais le texte des messages — douleurs, ressentis, santé — restait
+     * dans la base, chiffré mais présent. La loi XI (conséquence 12) exige une suppression
+     * effective. Une conversation n'a ni source externe ni doublon à protéger : rien ne justifie
+     * d'en garder une trace. Les séances importées, elles, gardent leur tombe (voir
+     * `docs/MODELE-DE-MENACE.md`) : c'est elle qui empêche une réimportation.
+     */
     suspend fun deleteConversation(conversation: String) {
         require(conversation.length in 1..200)
         var deletedCount = 0
         while (deletedCount < 2000) {
             val page = conversation(conversation, 100, 0)
             if (page.isEmpty()) break
-            page.forEach { delete("assistant_turn", it.id) }
+            purge("assistant_turn", page.map { it.id })
             deletedCount += page.size
         }
-        delete("conversation_meta", conversation)
+        purge("conversation_meta", listOf(conversation))
+    }
+
+    private suspend fun purge(kind: String, entities: List<String>) = mutex.withLock {
+        db.withTransaction {
+            entities.forEach { entity ->
+                dao.purgeMetadata(kind, entity)
+                dao.purgeHead("$kind:$entity")
+                dao.purgeEvents(kind, entity)
+            }
+        }
     }
 
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }

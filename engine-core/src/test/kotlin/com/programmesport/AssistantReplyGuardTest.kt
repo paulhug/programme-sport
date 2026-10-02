@@ -290,5 +290,14 @@ class AssistantReplyGuardTest {
             "La foulée dépend de plusieurs choses.\n\n- Posture : buste grand.\n- Cadence : pas courts.\n\nOn la travaille par petites touches.", "")
         assertEquals("La foulée dépend de plusieurs choses.\n• Posture : buste grand.\n• Cadence : pas courts.\nOn la travaille par petites touches.", r.text)
     }
+
+    @Test
+    fun `une duree ecrite avec des virgules reste un seul chiffre`() {
+        // Banc réel 37023778731 : « 1 heure, 8 minutes et 15 secondes » était lu « 8 min 15 s »,
+        // inventé, et la phrase juste retirée.
+        val r = AssistantReplyGuard.review("Tu arriveras en environ 1 heure, 8 minutes et 15 secondes.",
+            "Calcul exact : 15 km à 4:33/km demandent 1 h 08 min 15 s.")
+        assertEquals("Tu arriveras en environ 1 heure, 8 minutes et 15 secondes.", r.text)
+    }
 }
 

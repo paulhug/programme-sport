@@ -1,0 +1,83 @@
+# Modèle de menace — Programme Sport
+
+> Exigé par la loi XI, conséquence 12 : **une revue du modèle de menace précède tout
+> élargissement de l'accès du modèle aux données**. Revue initiale : 2 octobre 2026, cycle 0.43,
+> avant que l'Assistant ne reçoive analyses, états par domaine, triage et observations.
+> À relire à chaque nouvelle source de données, chaque nouvelle sortie réseau, chaque nouvel
+> outil donné au modèle.
+
+## Ce qu'on protège
+
+Plus l'application fonctionne, plus elle connaît son propriétaire : séances, charges, douleurs
+et leur historique, sommeil, fréquence cardiaque, VFC, poids, mesures corporelles, position de
+départ des itinéraires, et des **conversations en texte libre** où la personne décrit son corps.
+C'est la donnée la plus sensible du produit : elle mêle santé et vie privée, sans structure.
+
+## Qui peut menacer quoi
+
+| Adversaire | Ce qu'il pourrait viser | Probabilité pour ce produit |
+| --- | --- | --- |
+| Personne qui a le téléphone déverrouillé en main | lire le fil, les douleurs, exporter | **la plus réaliste** |
+| Autre application sur l'appareil | lire les fichiers, le presse-papiers, un composant exporté | moyenne |
+| Sauvegarde cloud du système (Google, Samsung) | copier la base hors de l'appareil | moyenne si non bloquée |
+| Réseau (Wi-Fi public, opérateur) | intercepter un trafic en clair, déduire une activité | faible |
+| Fournisseur d'un service tiers (cartes, itinéraires, modèles) | recevoir plus que nécessaire | faible à moyenne |
+| Le modèle de langage lui-même | inventer, écrire sans accord, faire sortir des données | **à contenir par construction** |
+| Vol de l'appareil éteint / extraction physique | lire la base | faible, coûteuse |
+
+## Ce qui est en place (vérifié dans le code le 2 octobre 2026)
+
+| Mesure | Où | État |
+| --- | --- | --- |
+| Journal chiffré au repos (SQLCipher) | `data-local/EncryptedDatabase.kt` | en place |
+| Clé du journal aléatoire, enveloppée par Android Keystore, hors sauvegarde (`noBackupFilesDir`) | `DatabaseKeyStore.kt` | en place |
+| État de synchronisation santé chiffré (AES-GCM, Keystore) | `EncryptedHealthSyncStore.kt` | en place |
+| Sauvegarde exportée chiffrée par mot de passe (PBKDF2-HMAC-SHA256, AES-GCM, 12 à 256 caractères) | `EncryptedBackup.kt` | en place |
+| Sauvegarde système désactivée (`allowBackup=false`, règles d'extraction) | `AndroidManifest.xml` | en place |
+| Trafic en clair interdit (`usesCleartextTraffic=false`, configuration réseau système) | manifeste, `network_security_config.xml` | en place |
+| Aucun journal système (`Log.*`, `println`) dans le code de production | recherche dans `app-ui`, `data-local`, `engine-core`, `connectors` | **aucun trouvé** |
+| Processus du modèle isolé, service non exporté | `InferenceService` (`:inference`, `exported=false`) | en place |
+| Exports (sauvegarde, CSV, GPX) déclenchés par la personne, derrière l'authentification de l'appareil | `MainActivity`, `protectedAction` | en place |
+| Health Connect : lecture seule, permissions par type | manifeste | en place |
+| Assistant cloud désactivé par défaut ; toute sortie exige configuration, destination autorisée et budget | `AssistantGateway` (`CLOUD_DISABLED`) | en place |
+| Le modèle ne peut rien écrire : les écritures passent par la revue de la personne ; une phrase qui affirme une écriture est retirée | `AssistantTurnPlanner`, `AssistantReplyGuard` | en place |
+| Aucune valeur importée stockée sans validation | imports, revue | en place (loi sportive) |
+
+## Ce que cette revue a corrigé
+
+- **La suppression d'une conversation n'était pas effective.** Le journal est en ajout seul :
+  supprimer un fil posait une tombe, et toutes les versions précédentes — le texte des messages,
+  les douleurs décrites, la sortie brute du modèle des Diagnostics — restaient dans la base,
+  chiffrées mais présentes, et partaient dans les sauvegardes exportées. Depuis la 0.43,
+  `deleteConversation` **purge** chaque version, la tête, les métadonnées et l'index plein texte
+  (`ConversationManagementTest` vérifie qu'aucune ligne ni aucun texte ne reste).
+
+## Ce que l'Assistant reçoit, et ce qu'il ne peut pas faire
+
+- Il reçoit un **contexte compact** préparé par le moteur pour la question (profil borné à
+  1 600 caractères, notes du tour), jamais la base. La préface et les notes restent dans le
+  processus d'inférence de l'appareil.
+- Il n'a **aucun outil réseau, aucun outil d'écriture**. S'il obtient un jour un outil de
+  recherche dans le journal, cet outil sera **en lecture seule**, borné, et exécuté hors du
+  modèle sur des données déjà préparées par le moteur.
+- Une **injection** (texte importé ou saisi qui tenterait de diriger le modèle) ne peut ni
+  écrire, ni exporter, ni joindre le réseau : ces chemins n'existent pas côté modèle.
+
+## Risques résiduels, assumés et datés
+
+| Risque | Pourquoi il reste | Piste |
+| --- | --- | --- |
+| Une séance ou une douleur **supprimée** garde sa tombe et ses versions antérieures | la tombe d'une séance importée empêche Health Connect de la réimporter ; les versions servent à l'historique des corrections | purge des versions antérieures en gardant une tombe minimale (clé de source, sans contenu) ; à faire sans casser l'anti-réimportation |
+| Le texte copié (« Copier », diagnostic du tour) passe par le presse-papiers | action volontaire ; Compose ne marque pas le contenu comme sensible | marquer `EXTRA_IS_SENSITIVE` via le `ClipboardManager` du système |
+| Le CSV exporté est en clair | c'est sa fonction ; il est derrière l'authentification | avertissement avant export (déjà nommé « données personnelles ») |
+| Les requêtes d'itinéraire envoient des coordonnées à l'IGN / BRouter | nécessaire au calcul ; déclenché par la personne | le dire dans l'écran d'itinéraire |
+| Les pages libérées de SQLite ne sont pas mises à zéro | elles restent chiffrées par SQLCipher | `PRAGMA secure_delete` si une recette le justifie |
+| Le téléchargement du modèle révèle à Hugging Face qu'un modèle est installé | aucun compte, aucun jeton, aucune donnée personnelle envoyée | aucune |
+
+## Règles pour la suite
+
+1. Toute nouvelle donnée envoyée au modèle passe par le moteur, compacte et datée.
+2. Tout outil donné au modèle est en **lecture seule** ou passe par la revue de la personne.
+3. Toute nouvelle sortie réseau est déclenchée par la personne, nommée à l'écran, et listée ici.
+4. Aucune donnée personnelle dans un journal système, un nom de fichier, une URL ou un artefact CI.
+5. Toute suppression demandée par la personne est effective, ou ce document dit pourquoi pas.

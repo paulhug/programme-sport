@@ -56,7 +56,7 @@ object AssistantNotices {
                 val afterHard = reports.count { p -> done.any { a -> a.at in (p.at - 2 * DAY)..p.at && (a.rpe ?: 0.0) >= 7.0 } }
                 val pattern = if (afterHard * 3 >= reports.size * 2) ", surtout dans les 48 h qui suivent une séance intense" else ""
                 out += AssistantNotice("pain-repeat:$z:${reports.size}",
-                    "la douleur à la $label a été signalée ${reports.size} fois en $span jours$pattern",
+                    "la douleur ${PainTriage.at(z)} a été signalée ${reports.size} fois en $span jours$pattern",
                     setOf(ContextTopic.PAIN, ContextTopic.PLANNING, ContextTopic.ENDURANCE, ContextTopic.STRENGTH), 3)
             }
 

@@ -19,6 +19,11 @@ name: Banc — Assistant de production sur le vrai moteur
 
 on:
   workflow_dispatch:
+    inputs:
+      comparaison:
+        description: "Ajouter Gemma 4 E4B (comparaison, deux fois plus long)"
+        type: boolean
+        default: false
   push:
     branches:
       - 'claude/**'
@@ -37,14 +42,10 @@ jobs:
   banc:
     strategy:
       fail-fast: false
+      # E2B seul par défaut (loi VIII, point 14) : la comparaison avec E4B a été mesurée au
+      # run 37023778731 (cycle 0.43) ; elle se relance à la demande, case « comparaison ».
       matrix:
-        include:
-          - label: gemma-4-E2B
-            repo: litert-community/gemma-4-E2B-it-litert-lm
-            file: gemma-4-E2B-it.litertlm
-          - label: gemma-4-E4B
-            repo: litert-community/gemma-4-E4B-it-litert-lm
-            file: gemma-4-E4B-it.litertlm
+        include: ${{ fromJSON(inputs.comparaison && '[{"label":"gemma-4-E2B","repo":"litert-community/gemma-4-E2B-it-litert-lm","file":"gemma-4-E2B-it.litertlm"},{"label":"gemma-4-E4B","repo":"litert-community/gemma-4-E4B-it-litert-lm","file":"gemma-4-E4B-it.litertlm"}]' || '[{"label":"gemma-4-E2B","repo":"litert-community/gemma-4-E2B-it-litert-lm","file":"gemma-4-E2B-it.litertlm"}]') }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 75
     steps:
