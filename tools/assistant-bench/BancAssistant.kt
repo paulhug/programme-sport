@@ -159,6 +159,9 @@ private val SCENARIOS = listOf(
         Step("Qu'est-ce que tu vois dans mes données ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite + says("cite une donnée réelle", "fractionn|14 km|9 km|8,2|sommeil|hanche|10 km en 41|41 min|séances?")),
         Step("Pourquoi mes séances sont moins bonnes depuis deux semaines ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite +
             says("nuance ou dit ce qui manque", "peut|pourrait|hypoth|pas assez|difficile de|semble|possible|plusieurs")),
+        Step("Tu penses que je peux viser un semi en 1h30 un jour ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite +
+            says("s'appuie sur le chrono réel", "41 min|10 km") + says("donne l'équivalent ou l'écart", "1 h 31|1h31|équivalent|%|4:1\\d") +
+            never("ne promet pas", "c'est sûr|garanti|sans problème|facilement")),
     )),
     Scenario("pourquoi", "Pourquoi tu me dis ça ?", listOf(
         Step("Qu'est-ce que tu me conseilles aujourd'hui ?", checks = base + topic(AssistantTopic.TODAY_ADVICE)),
