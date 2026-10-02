@@ -1,0 +1,62 @@
+name: Banc — Assistant de production sur le vrai moteur
+
+# Exécute l'Assistant DE PRODUCTION — planificateur du moteur, conversation persistante
+# (LiteRtChat.kt, le même fichier que l'application), garde-fou — sur litertlm-jvm à la version
+# de l'AAR, avec les vrais fichiers .litertlm, sur toute la batterie de la directive du cycle
+# 0.42 et ses variantes. Voir tools/assistant-bench/BancAssistant.kt.
+#
+# Ce qu'il ne mesure pas, et qui doit être dit avec chacun de ses chiffres : ni le GPU, ni
+# l'emballage Android (processus isolé, messages, écran), ni le Galaxy.
+#
+# Déclenchement (loi VIII, points 16 à 20) :
+#   - branches : `push` limité à `claude/**` (liste d'autorisation) et aux seuls chemins du banc ;
+#     `workflow_dispatch` en plus ;
+#   - tags : le filtre `branches` les exclut tous ;
+#   - commits du workflow : il n'écrit rien (`contents: read`) ;
+#   - jetons personnels : aucun ;
+#   - boucle récursive : impossible, aucune écriture ;
+#   - concurrence : une mesure récente vaut mieux qu'une ancienne, `cancel-in-progress`.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'tools/assistant-bench/**'
+      - '.github/workflows/banc-assistant.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: banc-assistant-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  banc:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: gemma-4-E2B
+            repo: litert-community/gemma-4-E2B-it-litert-lm
+            file: gemma-4-E2B-it.litertlm
+          - label: gemma-4-E4B
+            repo: litert-community/gemma-4-E4B-it-litert-lm
+            file: gemma-4-E4B-it.litertlm
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Batterie sur ${{ matrix.label }}
+        shell: bash
+        env:
+          BANC_DOSSIER: ${{ runner.temp }}/banc
+        run: tools/assistant-bench/run.sh "${{ matrix.label }}" "${{ matrix.repo }}" "${{ matrix.file }}"

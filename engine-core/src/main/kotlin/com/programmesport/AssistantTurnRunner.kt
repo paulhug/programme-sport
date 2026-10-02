@@ -44,6 +44,14 @@ interface LocalChatBackend {
      * Lève [LocalInferenceUnavailable] quand le modèle ne peut pas répondre, avec la cause.
      */
     suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply
+
+    /**
+     * Abandonne la conversation en cours du moteur : elle sera reconstruite au prochain tour
+     * depuis l'historique enregistré. Appelé quand ce que la personne a VU diffère de ce que le
+     * modèle a écrit (phrase retirée, réponse écartée) — sans quoi le modèle garderait en mémoire
+     * une affirmation que l'application a refusé d'afficher, et pourrait la répéter.
+     */
+    fun forget() {}
 }
 
 /**
@@ -118,6 +126,10 @@ object AssistantTurnRunner {
         val grounding = AssistantConversationPrompt.grounding(preface, previous, text, plan)
         val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit)
         val stats = reply.stats
+        val divergent = !review.usable || review.checks.any {
+            it.cause == AssistantCheckCause.SAFETY || it.cause == AssistantCheckCause.BUSINESS_HALLUCINATION
+        }
+        if (divergent && !reply.stopped) runCatching { backend.forget() }
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
             engine = engine, modelId = backend.modelId, reason = reason, detail = detail,
             latencyMs = clock() - started, backend = stats.backend, firstTokenMs = stats.firstTokenMs,

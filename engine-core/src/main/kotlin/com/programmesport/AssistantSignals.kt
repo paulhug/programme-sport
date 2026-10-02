@@ -55,6 +55,7 @@ object AssistantSignals {
     /** « Comment m'y prendre », « comment progresser » : demander la méthode, c'est demander le plan. */
     private val HOW_TO = Regex(
         "\\bcomment (?:je (?:peux |dois |pourrais )?)?(?:m y prendre|y arriver|y parvenir|l atteindre|me preparer|" +
+            "m en rapprocher|m en approcher|m y preparer|" +
             "m entrainer|progresser|faire pour|m ameliorer|atteindre|reussir|tenir)\\b|" +
             "\\bque (?:dois je|faut il) faire pour\\b|\\bqu est ce qu il faut (?:faire )?pour\\b",
     )

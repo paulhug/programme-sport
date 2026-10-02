@@ -27,6 +27,8 @@ class AssistantTurnRunnerTest {
         override val modelId = "substitut"
         var seenConversation: ChatConversation? = null
         var seenMessage: String? = null
+        var forgotten = 0
+        override fun forget() { forgotten++ }
         override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply {
             seenConversation = conversation
             seenMessage = message
@@ -49,6 +51,13 @@ class AssistantTurnRunnerTest {
         assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, o.report.reason)
         assertTrue(o.answer, o.answer.contains("1 h 08 min 15 s"))
         assertEquals("calcul distance, durée, allure", o.report.intent)
+    }
+
+    @Test
+    fun `une reponse affichee telle quelle ne force aucune reconstruction`() {
+        val fake = Fake { _, _ -> ChatReply("**Bonjour** ! Je vais bien.") }
+        run("Bonjour, comment vas-tu ?", fake)
+        assertEquals("un simple nettoyage de forme ne change pas le fond", 0, fake.forgotten)
     }
 
     @Test
@@ -80,9 +89,11 @@ class AssistantTurnRunnerTest {
     }
 
     @Test
-    fun `une phrase inventee est retiree sans perdre le reste`() {
-        val o = run("Je vise 10 km en 35 minutes.", Fake { _, _ ->
-            ChatReply("Super objectif, ça fait 3:30/km. Compte 8 semaines de travail. Confirme-le avec le bouton.") })
+    fun `une phrase inventee est retiree sans perdre le reste, et le modele l oublie`() {
+        val fake = Fake { _, _ ->
+            ChatReply("Super objectif, ça fait 3:30/km. Compte 8 semaines de travail. Confirme-le avec le bouton.") }
+        val o = run("Je vise 10 km en 35 minutes.", fake)
+        assertEquals("la conversation du moteur est reconstruite depuis ce que la personne a vu", 1, fake.forgotten)
         assertEquals(AssistantEngine.LOCAL_MODEL, o.report.engine)
         assertEquals("Super objectif, ça fait 3:30/km. Confirme-le avec le bouton.", o.answer)
         assertTrue(o.report.checks.single { it.rule == "reply.ungrounded-number" }.detail.contains("8 semaines"))
