@@ -208,6 +208,27 @@ def main() -> int:
                 marque = "  <== LINUX" if "linux" in nom.lower() else ""
                 print(f"     {nom:52s} {a.get('size', 0):>12d}{marque}")
 
+    section("6. Tailles EXACTES des fichiers que le catalogue va declarer")
+    print("  `approximateBytes` sert au controle d'espace disque avant telechargement et guide le")
+    print("  choix de fichier. Une valeur inventee ferait refuser une installation possible, ou")
+    print("  accepter une impossible. On lit donc la taille reelle, fichier par fichier.")
+    A_DECLARER = [
+        ("litert-community/gemma-4-E2B-it-litert-lm", "gemma-4-E2B-it.litertlm"),
+        ("litert-community/gemma-4-E4B-it-litert-lm", "gemma-4-E4B-it.litertlm"),
+        ("litert-community/Qwen3-0.6B", "Qwen3-0.6B.litertlm"),
+        ("litert-community/Qwen3-0.6B", "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"),
+        ("litert-community/MiniCPM5-2B", "MiniCPM5-2B_int4.litertlm"),
+        ("litert-community/Ministral-3-3B-Instruct-2512",
+         "Ministral-3-3B-Instruct-2512_q4_block32_ekv4096.litertlm"),
+        ("litert-community/Qwen2-1.5B-Instruct", "Qwen2_1.5B_Instruct.litertlm"),
+    ]
+    for repo, fichier in A_DECLARER:
+        r = fetch(f"https://huggingface.co/{repo}/resolve/main/{fichier}", first_bytes=256)
+        cr = r["headers"].get("content-range", "")
+        total = cr.split("/")[-1] if "/" in cr else r["headers"].get("content-length", "?")
+        etat = "OK " if r["status"] in (200, 206) else f"{r['status']}"
+        print(f"  [{etat}] {total:>14} octets  {repo}/{fichier}")
+
     section("Lecture")
     print("  Un 401 ou 403 sur les poids = le produit NE PEUT PAS installer ce modele sans")
     print("  compte utilisateur. Ce n'est pas un defaut de code : c'est un mauvais choix de")
