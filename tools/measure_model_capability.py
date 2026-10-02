@@ -88,32 +88,72 @@ def accessible(url: str) -> tuple[bool, str]:
 
 
 def installer_llama() -> str | None:
-    """Telecharge le binaire llama.cpp pour Linux x64, decouvert et non devine."""
-    print("\n--- Recherche d'un binaire llama.cpp pour Linux x64")
-    rels = jget(f"{GH}/repos/ggml-org/llama.cpp/releases?per_page=6")
-    if not isinstance(rels, list):
-        print("    liste des versions illisible")
-        return None
-    for rel in rels:
-        for a in rel.get("assets", []):
-            nom = a.get("name", "")
-            if re.search(r"ubuntu.*x64.*\.zip$", nom, re.I) or re.search(r"bin-ubuntu-x64\.zip$", nom, re.I):
-                print(f"    {rel.get('tag_name')} / {nom} ({a.get('size', 0)} octets)")
-                b = get(a.get("browser_download_url", ""), timeout=300)
-                if not b:
-                    continue
-                open("llama.zip", "wb").write(b)
-                subprocess.run(["unzip", "-q", "-o", "llama.zip", "-d", "llama"], check=True)
-                for racine, _, fichiers in os.walk("llama"):
-                    for f in fichiers:
-                        if f in ("llama-server", "llama-cli"):
-                            chemin = os.path.join(racine, f)
-                            os.chmod(chemin, 0o755)
+    """Obtient un `llama-server` pour Linux x64.
+
+    Deux voies, dans cet ordre. La premiere version de cette fonction cherchait un asset dont
+    elle devinait le nom, et quand le nom ne correspondait pas elle rendait « aucun binaire
+    trouve » sans dire ce qu'elle avait vu — la faute meme que ce fichier existe pour corriger.
+    Elle imprime donc d'abord ce qui est publie, puis se rabat sur la compilation, qui ne depend
+    d'aucun nom.
+    """
+    print("\n--- Voie 1 : un binaire deja publie pour Linux x64 ?")
+    rels = jget(f"{GH}/repos/ggml-org/llama.cpp/releases?per_page=3")
+    if isinstance(rels, list):
+        for rel in rels:
+            noms = [a.get("name", "") for a in rel.get("assets", [])]
+            print(f"    {rel.get('tag_name')} : {len(noms)} assets")
+            for n in noms[:40]:
+                print(f"        {n}")
+            for a in rel.get("assets", []):
+                nom = a.get("name", "")
+                bas = nom.lower()
+                if ("ubuntu" in bas or "linux" in bas) and "x64" in bas and bas.endswith(".zip"):
+                    print(f"    retenu : {nom}")
+                    b = get(a.get("browser_download_url", ""), timeout=300)
+                    if not b:
+                        continue
+                    open("llama.zip", "wb").write(b)
+                    subprocess.run(["unzip", "-q", "-o", "llama.zip", "-d", "llama"], check=False)
+                    for racine, _, fichiers in os.walk("llama"):
+                        for f in fichiers:
                             if f == "llama-server":
+                                chemin = os.path.join(racine, f)
+                                os.chmod(chemin, 0o755)
                                 print(f"    binaire : {chemin}")
                                 return chemin
-                print("    archive sans llama-server")
-    print("    aucun binaire Linux x64 trouve")
+    else:
+        print("    liste des versions illisible")
+
+    print("\n--- Voie 2 : compilation depuis les sources (aucun nom a deviner)")
+    cl = subprocess.run(
+        ["git", "clone", "--depth", "1", "https://github.com/ggml-org/llama.cpp", "llama.cpp"],
+        capture_output=True, text=True)
+    if cl.returncode != 0:
+        print(f"    clone impossible : {cl.stderr[-400:]}")
+        return None
+    conf = subprocess.run(
+        ["cmake", "-B", "build", "-DCMAKE_BUILD_TYPE=Release", "-DLLAMA_CURL=OFF",
+         "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF"],
+        cwd="llama.cpp", capture_output=True, text=True)
+    if conf.returncode != 0:
+        print(f"    configuration impossible : {conf.stderr[-600:]}")
+        return None
+    print("    compilation en cours (quelques minutes)...")
+    bld = subprocess.run(
+        ["cmake", "--build", "build", "--config", "Release", "-j", str(os.cpu_count() or 2),
+         "--target", "llama-server"],
+        cwd="llama.cpp", capture_output=True, text=True)
+    if bld.returncode != 0:
+        print(f"    compilation echouee : {bld.stderr[-900:]}")
+        return None
+    for racine, _, fichiers in os.walk("llama.cpp/build"):
+        for f in fichiers:
+            if f == "llama-server":
+                chemin = os.path.abspath(os.path.join(racine, f))
+                os.chmod(chemin, 0o755)
+                print(f"    binaire compile : {chemin}")
+                return chemin
+    print("    compilation terminee mais llama-server introuvable")
     return None
 
 
