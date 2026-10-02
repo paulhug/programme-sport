@@ -15,7 +15,7 @@ import com.programmesport.AssistantTurnRunner
 import com.programmesport.ChatConversation
 import com.programmesport.ChatReply
 import com.programmesport.ContentPack
-import com.programmesport.JournalSearch
+import com.programmesport.JournalLookup
 import com.programmesport.LocalChatBackend
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -255,7 +255,7 @@ fun main(args: Array<String>) {
         val previous = mutableListOf<AssistantTurn>()
         val preface = AssistantConversationPrompt.preface(instructions, world.sources, world.now, world.zone)
         val prepStart = System.nanoTime()
-        val library = JournalSearch.library(world)
+        val library = JournalLookup.library(world)
         chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface, emptyList(), 0, library = library))
         println("préparation (préface préremplie pendant la saisie) : ${seconds((System.nanoTime() - prepStart) / 1_000_000)}")
         for (step in scenario.steps) {

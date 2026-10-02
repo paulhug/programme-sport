@@ -435,8 +435,8 @@ object AssistantTurnPlanner {
     // ------------------------------------------------------------------------------------------
 
     private fun history(text: String, world: AssistantWorld, proposal: AssistantProposal): AssistantTurnPlan {
-        val found = JournalSearch.anticipate(text).map { (theme, period) ->
-            val summary = runCatching { JournalSearch.library(world)[JournalSearch.key(theme, period)] }.getOrNull().orEmpty()
+        val found = JournalLookup.anticipate(text).map { (theme, period) ->
+            val summary = runCatching { JournalLookup.library(world)[JournalLookup.key(theme, period)] }.getOrNull().orEmpty()
             "Recherche — " + summary.replace("\n- ", " ; ").replace("\n", " ")
         }
         val facts = found + ("Consigne — la personne interroge son historique : réponds à partir de ces résultats datés, " +

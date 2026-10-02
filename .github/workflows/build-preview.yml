@@ -81,6 +81,7 @@ jobs:
           python3 tools/check_modal_routes.py
           python3 tools/check_gradle_scripts.py
           python3 tools/check_internal_exposure.py
+          python3 tools/check_duplicate_types.py
           python3 tools/check_journal_kinds.py
           python3 tools/check_cloud_activation.py
           python3 tools/check_field_keyboards.py

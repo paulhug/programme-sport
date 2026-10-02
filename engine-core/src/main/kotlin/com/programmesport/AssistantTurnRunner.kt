@@ -19,7 +19,7 @@ data class ChatConversation(
     val turnCount: Int,
     val correction: String = "",
     /**
-     * Les résumés que l'outil `chercher_journal` peut rendre à ce tour ([JournalSearch]). Vide :
+     * Les résumés que l'outil `chercher_journal` peut rendre à ce tour ([JournalLookup]). Vide :
      * la conversation n'a pas d'outil. Non vide : le modèle peut choisir un tiroir, en lecture seule.
      */
     val library: Map<String, String> = emptyMap(),
@@ -127,7 +127,7 @@ object AssistantTurnRunner {
             replay = AssistantConversationPrompt.replay(previous),
             turnCount = turnCount,
             correction = AssistantConversationPrompt.correction(previous),
-            library = runCatching { JournalSearch.library(world) }.getOrDefault(emptyMap()),
+            library = runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
         )
         val message = AssistantConversationPrompt.turn(text, plan)
         val started = clock()

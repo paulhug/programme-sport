@@ -16,7 +16,7 @@ import com.programmesport.AssistantFallbackReason
 import com.programmesport.ChatConversation
 import com.programmesport.ChatReply
 import com.programmesport.ChatStats
-import com.programmesport.JournalSearch
+import com.programmesport.JournalLookup
 import com.programmesport.LocalInferenceUnavailable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -70,9 +70,9 @@ internal class LiteRtChat(
      * milieu de la génération, sur le fil du moteur ; il ne lève jamais.
      */
     private val searchTool = object : OpenApiTool {
-        override fun getToolDescriptionJsonString(): String = JournalSearch.TOOL_DESCRIPTION
+        override fun getToolDescriptionJsonString(): String = JournalLookup.TOOL_DESCRIPTION
         override fun execute(paramsJsonString: String): String {
-            val result = JournalSearch.execute(library, paramsJsonString)
+            val result = JournalLookup.execute(library, paramsJsonString)
             synchronized(searches) { searches += "$paramsJsonString → $result" }
             return result
         }

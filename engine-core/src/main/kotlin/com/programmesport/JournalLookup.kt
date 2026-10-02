@@ -24,7 +24,7 @@ import kotlin.math.roundToInt
  * ni accès à la base, ni requête libre, ni écriture : il choisit un tiroir parmi vingt-quatre, et
  * ce qu'il en tire devient une référence du garde-fou et apparaît dans « Voir pourquoi ».
  */
-object JournalSearch {
+object JournalLookup {
 
     const val TOOL_NAME = "chercher_journal"
     const val MAX_CHARACTERS = 1500
