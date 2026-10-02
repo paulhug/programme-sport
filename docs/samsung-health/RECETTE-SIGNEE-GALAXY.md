@@ -1,115 +1,95 @@
 # APK Samsung signé : build privé et recette Galaxy
 
-## Reprise autorisée par interface GitHub — 3 octobre 2026
+## État courant — 2 octobre 2026 UTC
 
-Le propriétaire a autorisé le transfert privé temporaire et le déclenchement web du workflow.
-Le run [37072154001](https://github.com/paulhug/programme-sport/actions/runs/37072154001), source
-`3e8c6d97a656cf76ea6606a000b33958cf5adb1c`, s'est arrêté en 11 secondes : le téléchargement de la
-pièce jointe privée GitHub retourne **HTTP 404 avec le GITHUB_TOKEN**. Les étapes de compilation,
-matérialisation de clé et signature ont été sautées. Cette voie n'est donc pas utilisable ici.
-L'envoi de la pièce jointe n'a publié aucun ticket/commentaire ; aucun accès anonyme n'est permis.
+**APK signé prêt pour la recette Galaxy.** Le [run n°42 / 37073524561](https://github.com/paulhug/programme-sport/actions/runs/37073524561)
+a réussi en **17 min 10 s**, sur `7602b15ef60eb4337967cd7ef5fb71a97765fd7e`, branche
+`chatgpt/samsung-health-android-043`. L’artefact privé est
+[`programme-sport-samsung-recette`, ID 11255099100](https://github.com/paulhug/programme-sport/actions/runs/37073524561/artifacts/11255099100),
+disponible dans Actions jusqu’au **16 octobre 2026 à 22:55 UTC**. Aucune Release créée.
+Le commit de passation qui suit ne change pas les sources de cet APK.
 
-Le SDK officiel a ensuite été transféré comme **objet Git blob privé non référencé**, via l'API
-GitHub dédiée. Aucun arbre, commit, branche ou tag ne référence cet objet. Il n'est pas un fichier
-versionné et n'est pas ajouté à l'historique source. Le nom « hors Git » des premières notes
-désignait l'absence de fichier versionné : ce transit utilise bien maintenant le stockage d'objets
-GitHub. L'API ne fournit pas de suppression individuelle vérifiable ; sa rétention côté GitHub
-ne doit pas être présentée comme un effacement garanti après le job.
+| Vérification effective | Résultat |
+| --- | --- |
+| APK téléchargé | `Programme-Sport-0.43.0-Samsung-recette.apk`, **92 582 413 octets** |
+| SHA-256 APK signé | `f8f47f236c1031a0dd882bb66736ca850c20bbe8b11c2a9d2a19f8c692273533` |
+| SHA-256 archive Actions | `bf8e32bbafef29312769f755d1fd3d02c67104362b21824716e3403309211469` |
+| Certificat Preview historique | empreinte ci-dessous concordante, signature APK v3 valide ; revérifiée par `apksigner` local |
+| Identité Android | `com.programmesport.adaptive.preview`, **0.43.0 / 53**, minSdk 34 / targetSdk 37 |
+| Source réelle | `source-sha.txt` et `META-INF/version-control-info.textproto` concordent avec `7602b15…` |
+| SDK et adaptateur | AAR 1.1.0 taille/SHA vérifiés sur runner ; classes réelles dans les DEX, revérifiées localement |
+| Contrôles CI | 12 contrôles statiques, 11 tests Python, Lint Preview et assemblage réussis ; dépendances vérifiées strictement |
+| Audit de l’APK livré | **22/22**, dans Actions puis sur le fichier téléchargé |
+| Galaxy | **non testé** : installation, Developer Mode, permissions, lecture et AndroidKeyStore physiques restent à valider |
 
-Le seul secret ajouté/modifié est `SAMSUNG_HEALTH_SDK_AAR_URL`, un pointeur privé sans identifiant
-de connexion. L'API blob accepte le jeton éphémère du runner avec `contents: read`, contrairement
-à la pièce jointe web. Le code envoie ce jeton exclusivement à l'endpoint de blobs de
-`paulhug/programme-sport`, demande les octets bruts, interdit toute redirection, puis vérifie
-taille et SHA-256. Les secrets Preview et `RELEASE_TOKEN` sont intacts ; aucun nouveau jeton
-personnel, certificat ou droit élargi n'est demandé. 11 tests Python ciblés passent.
+Le nettoyage de la clé et de l’AAR sur le runner a réussi. Le 2 octobre à la clôture du build,
+`SAMSUNG_HEALTH_SDK_AAR_URL` a été **neutralisé** avec la valeur non-URL
+`DISABLED_AFTER_SUCCESSFUL_RUN_37073524561` ; GitHub a confirmé « Secret updated ».
+Tout nouveau dispatch exige donc un réapprovisionnement explicite et échouerait sinon avant
+Gradle/la clé. La neutralisation n’est pas une suppression garantie des copies serveur du SDK.
+Les quatre secrets Preview historiques et `RELEASE_TOKEN` sont inchangés.
 
-Le constat antérieur et la procédure Galaxy suivent ; le résultat du build utilisant cette voie
-sera consigné après exécution. L'ancien blocage « pas de dispatch par connecteur » est levé par
-l'interface web autorisée. [API officielle des blobs](https://docs.github.com/en/rest/git/blobs).
+## Chaîne de signature et périmètre
 
----
-
-État du 2 octobre 2026, après demande explicite d’utiliser GitHub Actions et la clé Preview
-historique. **Workflow préparé et testé localement ; aucun run Samsung lancé, aucun APK Samsung
-signé livré à ce stade.** Aucune lecture physique Samsung n’est revendiquée.
-
-## Sources et chaîne de signature
-
-- Branche exclusive : `chatgpt/samsung-health-android-043`.
-- HEAD initial vérifié : `b0905c1b2a4d5c62137f4260106a9dbcee618f48`.
-- Préparation CI : `ce10fa324986eefe56b8fd92ce9c99541a98a2f6` ; documentation dans le commit suivant.
-- Workflow existant réutilisé : `.github/workflows/build-preview.yml`.
-- Les quatre secrets Preview historiques et les commandes de signature sont conservés.
+- Workflow existant réutilisé : `.github/workflows/build-preview.yml`, dispatch manuel uniquement.
+- Branche du workflow et commit extrait contrôlés avant compilation ; `publish_release=false` obligatoire.
+- Les quatre secrets `SPORT_PREVIEW_*` historiques sont conservés. Aucune nouvelle clé.
 - Certificat SHA-256 exigé :
   `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
 - Package `com.programmesport.adaptive.preview`, version **0.43.0 / code 53**, inchangés.
-- Le workflow de cette branche exige la branche Samsung et un checkout égal au SHA du run.
-  Il refuse `publish_release=true`, a seulement `contents: read`, ne contient plus d’opération
-  Release/tag ni de référence au `RELEASE_TOKEN`. Les workflows de main et de Claude sont inchangés.
-- Livraison uniquement par l’artefact privé `programme-sport-samsung-recette` (14 jours).
+- `contents: read` seulement ; aucune opération Release/tag ni référence à `RELEASE_TOKEN`.
+- Livraison uniquement par l’artefact privé `programme-sport-samsung-recette`, rétention 14 jours.
+- Main et la branche historique de Claude ne sont pas modifiés.
 
-## Blocage mesuré et action extérieure
+## Approvisionnement du SDK : résultat mesuré et limites
 
-Le SDK officiel fourni est disponible localement. Le workflow historique ne l’acheminait pas
-au runner : il aurait construit le source set « SDK absent ». Le nouveau workflow exige le
-véritable AAR **avant** Gradle et la matérialisation de la clé de signature.
+Le propriétaire a autorisé l’interface GitHub pour ce transfert privé temporaire et le dispatch.
+L’AAR fourni officiellement est `1.1.0/libs/samsung-health-data-api-1.1.0.aar` : **501 608 octets**,
+SHA-256 `f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`.
 
-Les outils GitHub disponibles ici savent lire les runs et modifier la branche, mais n’exposent
-ni `workflow_dispatch`, ni gestion des secrets, ni téléversement d’un fichier binaire privé vers
-Actions. Aucun jeton CLI GitHub n’est présent dans cet environnement. L’existence ou le contenu
-des secrets Actions n’a donc pas été lu ; aucune clé manquante ou défectueuse n’est alléguée.
-Le dernier build historique observé, `37042780244`, avait réussi. Il ne contient pas ce chantier.
+Le run [n°41 / 37072154001](https://github.com/paulhug/programme-sport/actions/runs/37072154001),
+source `3e8c6d97a656cf76ea6606a000b33958cf5adb1c`, s’est arrêté en 11 secondes :
+**HTTP 404 de la pièce jointe privée avec GITHUB_TOKEN**, avant Java, Gradle et la clé.
+Aucun ticket/commentaire n’a été publié. Ne pas réutiliser cette voie ni relancer cet ancien run.
 
-Le chemin préparé accepte **un lien HTTPS privé temporaire direct vers l’AAR**, conservé dans le
-secret Actions `SAMSUNG_HEALTH_SDK_AAR_URL`. Ce n’est pas un nouveau secret de signature.
-Si un approvisionnement privé équivalent existe déjà, le réutiliser plutôt que multiplier les
-copies. Aucun SDK ou lien d’accès n’est à placer dans Git, un input de workflow ou les logs.
+Le SDK a ensuite été transmis par l’API GitHub comme **blob privé non référencé**
+`cc5663cca21cae8b2acf1f0558b98d3bb574bbb8`. Aucun arbre, commit, branche ou tag ne référence
+ce blob : le binaire n’est pas dans l’historique source. Ce transit utilise cependant bien le
+stockage d’objets GitHub ; les anciennes expressions « toujours hors Git » étaient trop larges.
+L’API ne fournit pas de suppression individuelle vérifiable. La rétention serveur de ce blob
+et de la pièce jointe ne doit pas être présentée comme un effacement garanti après le job.
 
-1. Extraire `1.1.0/libs/samsung-health-data-api-1.1.0.aar` du ZIP officiel déjà fourni.
-   Taille **501 608 octets** ; SHA-256
-   `f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`.
-2. Rendre ce fichier accessible par un lien HTTPS privé direct à durée limitée sur un stockage
-   sous le contrôle du propriétaire, puis renseigner ce lien dans
-   [Settings → Secrets and variables → Actions](https://github.com/paulhug/programme-sport/settings/secrets/actions)
-   sous `SAMSUNG_HEALTH_SDK_AAR_URL`. Prévoir sa validité pendant l’attente et le téléchargement
-   initial du job. Une page de connexion, une page de partage, le ZIP et les redirections sont refusés.
-   Ne modifier aucun secret `SPORT_PREVIEW_*`. Ne pas publier le fichier sur un miroir public.
-3. Ouvrir [le workflow existant](https://github.com/paulhug/programme-sport/actions/workflows/build-preview.yml)
-   puis **Run workflow**. Sélectionner **chatgpt/samsung-health-android-043** dans « Use workflow from »,
-   et saisir cette même branche dans `source_ref`. Garder `publish_release` **décoché / false**.
-   Le nom affiché dans la liste peut encore être celui de main, « Construire la bêta signée ».
-   Choisir main comme branche du workflow utiliserait sa définition historique : ne pas le faire.
-4. Attendre un run réussi ; vérifier son SHA source et télécharger l’artefact
-   `programme-sport-samsung-recette`. Un run échoué ou sans artefact n’est pas une livraison.
-   Aucun remplacement de clé, tag ou Release ne doit être tenté pour contourner un échec.
-5. Après livraison et vérification, révoquer le lien temporaire et retirer ce secret SDK s’il
-   a été créé uniquement pour cette recette. Conserver les secrets Preview historiques.
+Seul `SAMSUNG_HEALTH_SDK_AAR_URL`, pointeur sans identifiant de connexion, a été ajouté/modifié.
+Le jeton éphémère du runner est envoyé uniquement à l’endpoint API des blobs de ce dépôt privé,
+avec lecture seule et réponse brute. Aucun PAT ni droit élargi. Redirections interdites,
+lecture bornée, taille/SHA vérifiés avant toute compilation. Aucun lien ou jeton dans les logs.
+Les secrets Preview et `RELEASE_TOKEN` sont intacts. Le nouveau transport a réussi dans le run 42.
 
-Alternative CLI pour le déclenchement, sur une machine déjà authentifiée à GitHub :
+Le cache Gradle Actions est désactivé pour ne pas y conserver les transformations du SDK.
+La clé et l’AAR sont supprimés du runner par un pas `always()`. Ce nettoyage des fichiers
+ne promet pas l’effacement des copies côté GitHub.
 
-```sh
-gh workflow run build-preview.yml --repo paulhug/programme-sport \
-  --ref chatgpt/samsung-health-android-043 \
-  -f source_ref=chatgpt/samsung-health-android-043 -F publish_release=false
-```
+## Contrôles du livrable
 
-Le téléchargement du SDK est borné et n’affiche jamais l’URL ni les exceptions HTTP.
-La taille et le SHA sont contrôlés par Python puis par Gradle. Le cache Gradle Actions est
-désactivé pour éviter d’y stocker des transformations du SDK. Clé et AAR sont nettoyés en fin
-de job. Aucune extraction de clé historique hors du runner n’est demandée.
-
-## Contrôles avant installation
-
-L’artefact attendu contient un seul APK : **`Programme-Sport-0.43.0-Samsung-recette.apk`**, plus
+L’artefact contient un seul APK : **`Programme-Sport-0.43.0-Samsung-recette.apk`**, plus
 `SHA256SUMS.txt`, `source-sha.txt`, `signature.txt`, `apk-security.json` et `samsung-sdk.json`.
-Le SHA de l’APK signé sera celui du fichier livré ; ne pas utiliser celui de l’ancien APK non signé.
+Ne pas utiliser l’empreinte de l’ancien APK non signé.
 
-Le workflow vérifie la signature historique, le package, la version, l’audit APK existant et les
-**définitions** des classes `HealthDataStore`, `SdkSamsungReadTransport`, `SamsungReadSession`
-dans les DEX. Une simple mention de leur nom ne suffit pas. `galaxyReadVerified` reste `false` :
-une compilation/signature ne prouve pas que Samsung Health autorise une lecture sur le téléphone.
+Le workflow vérifie la signature historique, package/version, les 22 contrôles de l’audit APK
+et les **définitions** de `HealthDataStore`, `SdkSamsungReadTransport`, `SamsungReadSession`
+dans les DEX. Une simple mention de leur nom ne suffit pas. `galaxyReadVerified` reste `false`.
+Le build ciblé avec Lint ne remplace ni le gate Android complet futur, ni la recette physique.
+Les avertissements CI concernent les versions historiques des actions Node/setup-java et
+la future image Ubuntu ; ils ne sont pas masqués et n’ont pas empêché le build. Aucune mise
+à jour transversale de workflows n’a été mêlée à cette recette.
+
+Tests locaux de la préparation CI : 11 tests Python SDK/DEX (données synthétiques identifiées),
+24 tests existants des contrôles workflow, contrôles refs/self-trigger sur les 12 workflows,
+syntaxe YAML/bash, refus release/autre branche/réf vide, taille/SHA de l’AAR fourni et inspection
+de l’APK local réel. Les tests Android antérieurs sont dans [INTEGRATION-043.md](INTEGRATION-043.md).
 
 ## Étapes exactes sur le Galaxy de développement
+
 
 1. Conserver une sauvegarde chiffrée habituelle du journal Programme Sport. Ne pas désinstaller
    la Preview existante. Les nouvelles archives Samsung sont exclues des sauvegardes générales.
@@ -124,8 +104,8 @@ une compilation/signature ne prouve pas que Samsung Health autorise une lecture 
    Si une incompatibilité de signature ou de package apparaît, arrêter et relever le message ;
    ne pas désinstaller la Preview pour forcer l’installation.
 4. Dans Programme Sport : **Plus → Synchronisation → Samsung Health direct**.
-   Choisir **Famille**, commencer par une famille réellement présente dans Samsung Health
-   (exercices ou fréquence cardiaque), puis une fenêtre récente de 1 à 7 jours.
+   Choisir **Famille → Mesures → Séances sportives** (ou **Fréquence cardiaque**),
+   pour une famille réellement présente dans Samsung Health, puis une fenêtre récente de 1 à 7 jours.
    **Jusqu’au** est une date exclue : pour inclure aujourd’hui, choisir demain comme fin.
 5. Laisser **Inclure la localisation GPS** désactivé pour ce premier test. Appuyer sur
    **Autoriser cette famille**, autoriser sa lecture dans le dialogue Samsung, puis **Lire une page**.
@@ -146,22 +126,23 @@ une compilation/signature ne prouve pas que Samsung Health autorise une lecture 
 Pour le retour : version Samsung Health/Android, SHA APK/run, famille, période, compte et message
 d’erreur anonymisé suffisent. Ne pas envoyer valeurs de santé, UID, coordonnées ou logcat complet.
 
-## Validation de cette préparation
+## Reprise technique après livraison
 
-- 9 tests Python ciblés : transport synthétique, erreur/absence/altération, borne de lecture,
-  non-divulgation d’URL, DEX synthétiques avec noms seuls versus classes réellement définies.
-- 24 tests existants des contrôles workflow ; contrôles refs/self-trigger sur les 12 workflows.
-- YAML et syntaxe bash de tous les pas ; essais locaux des refus release/autre branche/réf vide.
-- Taille/SHA contre l’AAR officiel fourni ; nouveau contrôle des classes contre l’APK local réel.
-- `git diff --check` : OK. Tests Android antérieurs consignés dans INTEGRATION-043.md.
-- **Non exécutés** : téléchargement HTTPS privé réel depuis Actions, build/signature CI Samsung,
-  téléchargement d’artefact signé, installation et lecture Galaxy.
+Reprendre les résultats Galaxy avant toute extension fonctionnelle. L’archive de cette recette
+est bornée et séparée du journal principal ; aucune séance canonique ou analyse Assistant
+n’est alimentée automatiquement par ces pages. Les limites sont dans INTEGRATION-043.md.
+
+Ne pas reconstruire le même APK pour le publier ailleurs. Si un nouveau build devient nécessaire,
+réapprovisionner explicitement le SDK officiel privé, sélectionner la branche Samsung comme
+branche du workflow et son HEAD exact comme `source_ref`, garder `publish_release=false`.
+Les blocs historiques « pas de dispatch par connecteur » et « signature extérieure à effectuer »
+sont dépassés : le chemin web autorisé fournit désormais ces opérations.
 
 Lors d’un futur merge général, revoir explicitement `.github/workflows/build-preview.yml` : sa
-variante présente est volontairement réservée à cette recette et ne doit pas remplacer sans
-examen le workflow de publication général. Aucun conflit n’a été résolu en écrasant Claude.
+variante est réservée à cette recette et ne doit pas remplacer sans examen la publication générale.
+Aucun conflit ne doit être résolu en écrasant le travail de Claude.
 
 Sources officielles consultées le 2 octobre 2026 :
+[API GitHub des blobs](https://docs.github.com/en/rest/git/blobs),
 [déclenchement manuel GitHub](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow),
-[Developer Mode Data SDK](https://developer.samsung.com/health/data/guide/developer-mode.html),
-[processus Samsung](https://developer.samsung.com/health/data/process.html).
+[Developer Mode Data SDK](https://developer.samsung.com/health/data/guide/developer-mode.html).

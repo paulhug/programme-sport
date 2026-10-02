@@ -12,12 +12,16 @@ Sur **`chatgpt/samsung-health-android-043`**, reprendre par
 [`docs/samsung-health/INTEGRATION-043.md`](docs/samsung-health/INTEGRATION-043.md) et
 [`docs/HANDOFF-SAMSUNG-HEALTH-WIP.md`](docs/HANDOFF-SAMSUNG-HEALTH-WIP.md).
 La 0.43 est publiée ; son HEAD final `26a8d167…` est conservé comme premier parent du merge Samsung.
-Le SDK 1.1.0 est raccordé, les tests Android ciblés/Lint passent et un APK Preview **non signé**
-est assemblé. Source Android : `1c5bfe1985955cdf9f06e90f684ad1dd99d319da`.
-La signature historique puis la recette Galaxy sont les étapes externes restantes.
-Suite demandée : [APK signé et recette Galaxy](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
-Le workflow Preview est préparé pour le SDK privé vérifié et une livraison par artefact uniquement ;
-aucun run Samsung ni APK signé livré à ce stade. Approvisionnement privé/dispatch externes requis.
+Le SDK 1.1.0 est raccordé et l’APK Samsung **signé avec la clé Preview historique** est livré.
+Source exacte : `7602b15ef60eb4337967cd7ef5fb71a97765fd7e` ;
+[run 37073524561 réussi](https://github.com/paulhug/programme-sport/actions/runs/37073524561),
+artefact privé `programme-sport-samsung-recette` (ID `11255099100`, expiration 16 octobre).
+APK : `f8f47f236c1031a0dd882bb66736ca850c20bbe8b11c2a9d2a19f8c692273533`, 92 582 413 octets.
+Signature, package/version, classes SDK réelles et audit 22/22 revérifiés sur l’APK téléchargé.
+**Prochain pas : installation et recette sur le Galaxy, non exécutées ici.**
+[Résultat, approvisionnement temporaire clos et étapes exactes](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
+Le pointeur SDK Actions est neutralisé ; les secrets de signature restent inchangés.
+Le fichier SDK privé non référencé n’est pas versionné, mais son effacement serveur n’est pas garanti.
 Aucune publication, modification de version, de loi ou d’Assistant dans ce chantier.
 Les anciens reports « après 0.43 » ne bloquent plus le raccordement. La passation Claude ci-dessous
 est conservée comme historique du cycle terminé.

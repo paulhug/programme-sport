@@ -4,9 +4,14 @@
 **Aucune lecture Samsung sur Galaxy ni validation Keystore sur téléphone n’est revendiquée.**
 
 Suite demandée le même jour : [APK signé et recette Galaxy](RECETTE-SIGNEE-GALAXY.md).
-Le workflow Preview est désormais préparé sur cette branche pour un SDK privé obligatoire et
-une livraison exclusivement par artefact. Signature CI non encore exécutée : approvisionnement
-privé du runner et déclenchement externe restent à effectuer. Les constats locaux ci-dessous restent valides.
+Le workflow Preview a réussi avec le SDK officiel et la signature historique :
+[run 37073524561](https://github.com/paulhug/programme-sport/actions/runs/37073524561),
+source **`7602b15ef60eb4337967cd7ef5fb71a97765fd7e`**, artefact privé `11255099100`.
+APK de 92 582 413 octets, SHA-256
+`f8f47f236c1031a0dd882bb66736ca850c20bbe8b11c2a9d2a19f8c692273533`.
+Signature, identité, DEX Samsung et audit 22/22 ont aussi été vérifiés après téléchargement.
+Le pointeur SDK temporaire est neutralisé. La prochaine intervention est sur le **Galaxy**.
+Les constats locaux ci-dessous restent valides ; la section sur l’ancien APK non signé est historique.
 
 ## Origine et conservation du travail de Claude
 
@@ -27,14 +32,16 @@ La branche déjà présente `chatgpt/samsung-health-integration-043` à `95f46ee
 appartient à un autre chantier observé ; elle n’a été ni écrasée ni utilisée comme base.
 
 Version **0.43.0 / code 53** conservée. Aucun Assistant, prompt, loi, manifeste source,
-migration Room ou branche historique modifié. Aucun tag, release, dispatch ou run Actions créé.
+migration Room ou branche historique modifié. Aucun tag ni release créé. Deux runs de recette autorisés ensuite : 41 arrêté avant build
+(transport SDK), puis 42 réussi. Aucun run déclenché par les commits documentaires.
 Le seul workflow modifié ensuite est `build-preview.yml`, sur la branche Samsung uniquement.
 La prérelease 0.43 est bien publiée ; `releases/latest` seul ne la trouve pas car c’est une prérelease.
 
 ## Chemin Android livré
 
 `Plus → Synchronisation → Samsung Health direct` ouvre le lecteur réellement compilé avec l’AAR
-officiel fourni. Le SDK n’est ni téléchargé implicitement, ni commité, ni remplacé par des stubs.
+officiel fourni. Le SDK n’est ni téléchargé implicitement, ni ajouté à un arbre source versionné,
+ni remplacé par des stubs. Le transit privé CI non référencé est décrit dans la recette signée.
 
 1. Choix d’une famille, de dates locales `[début, fin exclue)` sur 1 à 28 jours, ou du profil.
 2. Demande Samsung `Permission.of(DataTypes.…, AccessType.READ)` pour cette famille seulement.
@@ -135,9 +142,14 @@ L’init script retire la configuration de signature **seulement pour cet appel 
 Il ne crée aucune clé et ne change ni package, ni version, ni configuration normale de signature.
 Le résultat non signé ne s’installe pas ; ce n’est pas une bêta publiée. Ne pas lancer l’ancien workflow
 de build existant tel quel pour Samsung : il ne reçoit pas cet AAR privé et compilerait l’écran absent.
-Le propriétaire conserve le SDK hors Git et choisit toute éventuelle fourniture à une CI privée.
+Le SDK reste hors arbre source versionné ; le transfert CI privé autorisé et effectivement
+utilisé est documenté dans RECETTE-SIGNEE-GALAXY.md.
 
-## Étape réellement externe : signature historique puis Galaxy
+## Historique : ancien APK local non signé
+
+**La signature a depuis été réalisée et vérifiée en CI.** Utiliser l’APK signé du run 42,
+pas le fichier ci-dessous. Cette section conserve la preuve locale initiale et l’ancienne
+procédure de signature ; aucune action de signature n’est encore demandée au propriétaire.
 
 Paquet non signé réellement assemblé : **92 557 858 octets**, SHA-256
 `2ab21329f512174157b80b444905d87f954e0a1dc52bdf21d2796aa5c075f335`.
@@ -151,7 +163,7 @@ extractibles par les outils disponibles. `PROJECT-LAWS.md`, « Secrets et signat
 de remplacer cette clé ; créer un autre certificat pour le même package empêcherait une mise à
 jour sûre de l’application installée. Aucun keystore de remplacement n’est généré.
 
-L’action minimale est de **signer l’APK non signé avec la clé Preview historique dans son
+L’action minimale identifiée avant le run 42 était de **signer l’APK non signé avec la clé Preview historique dans son
 environnement sécurisé**, ou d’en rendre l’usage possible par un mécanisme privé déjà approuvé.
 Il n’est pas nécessaire d’envoyer les mots de passe dans une conversation ou dans Git.
 Les variables existantes sont `SPORT_PREVIEW_KEYSTORE`, `SPORT_PREVIEW_KEY_ALIAS`,

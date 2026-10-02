@@ -13,10 +13,14 @@ Le document ci-dessous conserve le constat de la phase isolée ; ses reports And
 La version courante est celle de Claude : **0.43.0 / code 53**, inchangée par l’intégration.
 
 **Suite signature autorisée : [RECETTE-SIGNEE-GALAXY.md](samsung-health/RECETTE-SIGNEE-GALAXY.md).**
-Workflow historique adapté uniquement sur la branche d’intégration, clé Preview inchangée,
-release interdite, SDK privé vérifié obligatoire. Préparation locale testée ; aucun run Samsung
-ni APK signé livré. Le connecteur ne permet ni dispatch ni gestion des secrets/transport AAR.
-L’action extérieure et la recette Galaxy exacte sont consignées dans ce nouveau document.
+Workflow historique utilisé uniquement sur la branche d’intégration, clé Preview inchangée,
+release interdite, SDK réel vérifié. **APK signé livré** par le
+[run 37073524561](https://github.com/paulhug/programme-sport/actions/runs/37073524561),
+source `7602b15ef60eb4337967cd7ef5fb71a97765fd7e`, artefact `11255099100` (16 octobre).
+SHA-256 : `f8f47f236c1031a0dd882bb66736ca850c20bbe8b11c2a9d2a19f8c692273533`.
+Certificat, classes DEX et audit APK 22/22 revérifiés après téléchargement ; pointeur SDK
+Actions neutralisé après succès. **Il reste la recette physique Galaxy**, pas un dispatch extérieur.
+La compilation/signature n’est jamais présentée comme une lecture Samsung réelle.
 
 ---
 
