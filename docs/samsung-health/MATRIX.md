@@ -1,5 +1,7 @@
 # Matrice API Samsung / Health Connect — 2 octobre 2026
 
+> **Intégration après 0.43 :** le SDK est maintenant raccordé à Android sur `chatgpt/samsung-health-android-043`. L’état courant et les preuves sont dans [INTEGRATION-043.md](INTEGRATION-043.md). Les mentions « à raccorder / après 0.43 / hors Gradle » ci-dessous décrivent le WIP historique et ne constituent plus un motif de report. Aucune lecture Galaxy n’est revendiquée.
+
 **Toutes les lignes : aucune recette Galaxy.** La présence dans une API ne prouve ni une mesure par le téléphone/la montre, ni son transfert Samsung → Health Connect.
 
 Cette revue remplace les hypothèses santé historiques pour ce chantier. Les fichiers historiques restent inchangés pendant le cycle Claude. Le détail structuré (permissions, champs, unités, horodatages, provenance, restrictions, niveau de preuve) est dans [DATA-MATRIX.json](DATA-MATRIX.json).

@@ -1957,7 +1957,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -1996,7 +1996,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2037,7 +2037,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2097,7 +2097,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2174,7 +2174,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2231,7 +2231,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2297,7 +2297,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2398,7 +2398,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2439,7 +2439,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2477,7 +2477,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "Permission EXERCISE_LOCATION et projection route opt-in; pas lecteur autonome; compile JVM, non raccorde a app Android",
+      "implementation": "Permission EXERCISE_LOCATION et projection route opt-in; pas lecteur autonome; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2514,7 +2514,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2598,7 +2598,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2645,7 +2645,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2711,7 +2711,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2750,7 +2750,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2793,7 +2793,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2930,7 +2930,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -2986,7 +2986,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -3025,7 +3025,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -3072,7 +3072,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -3128,7 +3128,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -3167,7 +3167,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -3210,7 +3210,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungProfileReader; observation datee, pas mesure nouvelle; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungProfileReader; observation datee, pas mesure nouvelle; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -3272,7 +3272,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -3311,7 +3311,7 @@
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
-      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM et Android avec SDK 1.1.0; ecran de lecture et archive confirmee raccordes; aucun test Galaxy",
       "verification": {
         "officialDocumentation": true,
         "codeCompiled": true,
@@ -3760,5 +3760,6 @@
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MedicalResource"
       ]
     }
-  ]
+  ],
+  "integrationBaseSha": "26a8d167c2d416a89e544161857ec3213e5279d4"
 }

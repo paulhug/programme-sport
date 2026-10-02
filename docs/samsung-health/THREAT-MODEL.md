@@ -1,5 +1,7 @@
 # Modèle de menace — archive santé mono-utilisateur
 
+> **Intégration après 0.43 :** le SDK est maintenant raccordé à Android sur `chatgpt/samsung-health-android-043`. L’état courant et les preuves sont dans [INTEGRATION-043.md](INTEGRATION-043.md). Les mentions « à raccorder / après 0.43 / hors Gradle » ci-dessous décrivent le WIP historique et ne constituent plus un motif de report. Aucune lecture Galaxy n’est revendiquée.
+
 2 octobre 2026. Revue de conception et du code WIP, **pas un audit de sécurité externe ni une
 validation Keystore/SQLCipher sur Galaxy**. Actifs : mesures, localisation, routines, douleurs,
 appareils, identifiants externes, tokens d'accès/changement, clés, sauvegardes et corrélations.

@@ -5,7 +5,7 @@ Exécuter depuis la racine :
 ```sh
 tools/health-archive-harness/fetch.sh
 tools/health-archive-harness/run.sh
-python3 tools/health-archive-harness/check_scope.py
+python3 tools/health-archive-harness/check_scope.py --integration
 ```
 
 Le téléchargement est explicite ; `run.sh` fonctionne ensuite hors ligne. L'AAR Health Connect
@@ -14,15 +14,15 @@ viennent du harness existant. Les stubs Android `com.google.android:android:4.1.
 uniquement à charger les objets SDK sur JVM (branche de validation pré-Android 14).
 Ce n'est ni un Android 14 émulé, ni une validation de l'IPC, ni une recette Galaxy.
 
-Les quatre suites utilisent exclusivement des fixtures **SYNTHETIC/TEST**. La construction des
+Les cinq suites utilisent exclusivement des fixtures **SYNTHETIC/TEST**. La construction des
 métadonnées attribuées par le fournisseur utilise la réflexion uniquement dans le test, puisque
 le constructeur du SDK est interne. Aucun contournement de permission en production.
 Les modules domain-model, connectors et data-local sont compilés séparément : pas de visibilité
-`internal` accidentellement accordée. Aucune dépendance de production/Gradle n'est modifiée.
+`internal` accidentellement accordée. Le harness reste indépendant du build Android.
 
 ## SDK Samsung fourni — compilation facultative
 
-Le source kit `connectors/src/samsungHealth` n'est pas activé par Gradle. Fournir le ZIP privé
+Le source kit `connectors/src/samsungHealth` peut aussi être compilé sur JVM. Fournir le ZIP privé
 1.1.0 hors dépôt, puis :
 
 ```sh
@@ -37,9 +37,15 @@ accepté, aucun SDK téléchargé par ce script. Dépendances Maven télécharg�
 `--fetch-deps`. `run-samsung.sh` relance le socle santé puis compile et teste séparément le kit
 contre les classes réelles Samsung. Les réponses du transport sont SYNTHETIC.
 Les classes du service Android ne sont jamais instanciées dans les tests ; rien ne prouve l'IPC.
-Voir `docs/samsung-health/SDK-ADAPTER.md` pour hashes, couverture, limites et raccordement différé.
+Voir `docs/samsung-health/SDK-ADAPTER.md` pour hashes/couverture et
+`docs/samsung-health/INTEGRATION-043.md` pour le raccordement Android réalisé.
+Gradle active les sources Samsung si `SAMSUNG_SDK_AAR` désigne l’AAR exact hors Git ; sinon il
+compile un écran d’indisponibilité explicite. `--integration` compare le périmètre au HEAD final
+de Claude ; sans ce flag, le gate conserve la règle historique du chantier avant 0.43.
 
 Variables optionnelles : `HEALTH_CONNECT_AAR`, `ANDROID_TEST_STUBS`, `HEALTH_HARNESS_OUT`.
 Les sorties restent dans `/tmp`, les jars du harness existant sont ignorés par Git.
-Ne jamais interpréter ce harness comme un gate Android complet : Room, SQLCipher natif,
-Keystore et écrans restent à valider après intégration.
+Ne jamais interpréter ce harness comme un gate Android complet. Les tests Android ciblés et
+l’assemblage sont consignés séparément ; Keystore, service Samsung et stockage restent à
+recetter sur Galaxy. `unsigned-preview.init.gradle` permet l’assemblage non signé explicite sans
+créer de clé de remplacement ; la signature historique demeure indispensable à l’installation.

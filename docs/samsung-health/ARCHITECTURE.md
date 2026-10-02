@@ -1,5 +1,7 @@
 # Archive santé personnelle — architecture et ingestion
 
+> **Intégration après 0.43 :** le SDK est maintenant raccordé à Android sur `chatgpt/samsung-health-android-043`. L’état courant et les preuves sont dans [INTEGRATION-043.md](INTEGRATION-043.md). Les mentions « à raccorder / après 0.43 / hors Gradle » ci-dessous décrivent le WIP historique et ne constituent plus un motif de report. Aucune lecture Galaxy n’est revendiquée.
+
 Révision : 2 octobre 2026. Décision de ce chantier : conserver toute information autorisée et
 accessible, avec sa provenance, sans la conditionner à une utilité immédiate. La consigne
 utilisateur actuelle remplace l'arbitrage « deux données utiles » du 22 septembre dans

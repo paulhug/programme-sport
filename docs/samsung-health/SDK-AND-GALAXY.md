@@ -1,5 +1,7 @@
 # Samsung officiel, licence et recette Galaxy
 
+> **Intégration après 0.43 :** le SDK est maintenant raccordé à Android sur `chatgpt/samsung-health-android-043`. L’état courant et les preuves sont dans [INTEGRATION-043.md](INTEGRATION-043.md). Les mentions « à raccorder / après 0.43 / hors Gradle » ci-dessous décrivent le WIP historique et ne constituent plus un motif de report. Aucune lecture Galaxy n’est revendiquée.
+
 ## Ce qui est vérifié au 2 octobre 2026
 
 - La page officielle annonce **Samsung Health Data SDK v1.1.0**, 1,78 MB, sortie **12 mars 2026**.

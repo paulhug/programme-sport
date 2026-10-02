@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Source kit outside Gradle's production source sets: does not alter Claude's Android build.
+# Independent JVM harness; Android optionally includes the same sources with SAMSUNG_SDK_AAR.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 : "${SAMSUNG_SDK_ZIP:?Set SAMSUNG_SDK_ZIP to the supplied official SDK ZIP outside the repository}"

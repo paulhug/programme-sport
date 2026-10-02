@@ -6,7 +6,20 @@
 > **lois** — elles ne changent pas avec le cycle. Lire l'état sans les lois conduit à
 > refaire les erreurs que les lois existent pour empêcher.
 
-## MISSION EN COURS — l'intelligence réelle de l'Assistant (cycle 0.43, ouvert le 2 octobre 2026)
+## Branche d’intégration Samsung après 0.43 — 2 octobre 2026
+
+Sur **`chatgpt/samsung-health-android-043`**, reprendre par
+[`docs/samsung-health/INTEGRATION-043.md`](docs/samsung-health/INTEGRATION-043.md) et
+[`docs/HANDOFF-SAMSUNG-HEALTH-WIP.md`](docs/HANDOFF-SAMSUNG-HEALTH-WIP.md).
+La 0.43 est publiée ; son HEAD final `26a8d167…` est conservé comme premier parent du merge Samsung.
+Le SDK 1.1.0 est raccordé, les tests Android ciblés/Lint passent et un APK Preview **non signé**
+est assemblé. Source Android : `1c5bfe1985955cdf9f06e90f684ad1dd99d319da`.
+La signature historique puis la recette Galaxy sont les étapes externes restantes.
+Aucune publication, modification de version, de loi, de workflow ou d’Assistant dans ce chantier.
+Les anciens reports « après 0.43 » ne bloquent plus le raccordement. La passation Claude ci-dessous
+est conservée comme historique du cycle terminé.
+
+## MISSION 0.43 — l'intelligence réelle de l'Assistant (ouverte le 2 octobre 2026, publiée)
 
 **Ce bloc est le point de reprise. Il survit au compactage ; il est la première chose à relire.**
 Directive « RECENTRAGE FONDAMENTAL », reçue après les premiers essais de la 0.42 (Gemma 4 E2B).

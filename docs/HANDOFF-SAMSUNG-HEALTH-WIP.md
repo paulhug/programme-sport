@@ -1,3 +1,19 @@
+# État courant — intégration Android après 0.43
+
+La consigne utilisateur a levé le report après 0.43. Branche active :
+**`chatgpt/samsung-health-android-043`**. Base Claude finale :
+`26a8d167c2d416a89e544161857ec3213e5279d4` ; WIP Samsung repris :
+`e486b50976b70a54e5cbdc3b847139ba93a69a3b`. Merge non destructif :
+`240ecdbf297687c6853b606c543477dee8287012`.
+
+**Reprendre par [samsung-health/INTEGRATION-043.md](samsung-health/INTEGRATION-043.md)** :
+raccordement réel du SDK 1.1.0, écran Android, autorisations, archive chiffrée confirmée,
+tests Android, assemblage Preview et étape de signature/recette Galaxy.
+Le document ci-dessous conserve le constat de la phase isolée ; ses reports Android sont caducs.
+La version courante est celle de Claude : **0.43.0 / code 53**, inchangée par l’intégration.
+
+---
+
 # Passation Samsung Health / données personnelles — chantier isolé
 
 État arrêté le **2 octobre 2026**. Chantier WIP sauvegardé, non activé dans l'application.
