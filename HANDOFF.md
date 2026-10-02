@@ -49,6 +49,26 @@ quand les comportements ci-dessus sont mesurés au banc réel et testés.
 ### Journal d'avancement du cycle 0.43
 
 - **Départ** : `023d667` (0.42.0 / 52 livrée, `v0.42.0-beta`). Loi XI inscrite.
+- **Moteur** (`a96e800`) : sujets « question de fond », « analyse », « pourquoi », « reprise »,
+  « recalibrage » ; passe de pertinence (exclusion explicite d'un objectif, rappel seulement s'il
+  sert) ; `CapabilityStates`, `Recalibration`, `PainTriage`, `AssistantNotices`, `PersonalAnalysis` ;
+  garde-fou resserré règle par règle (audit dans `DECISIONS.md`) ; consignes réécrites ; réponses
+  à 512 jetons, fenêtre équilibrée à 4 096. Défaut trouvé par la batterie : « ma cheville me fait
+  mal » (zone avant la douleur) n'était pas lu.
+- **Banc réel 37023778731** (E2B, CPU ARM de CI, pas le Galaxy) : 305/311, premier mot 2,0 s,
+  tour médian 16,1 s. Lecture des réponses : vraies explications, données réelles citées, Dublin
+  sans refus, triage gradué, recalibrage 60 → 77,5 → 82,5 kg, aucune écriture sur les questions.
+  Défauts : réponses trop longues (jusqu'à 38 s, coupées), « VMA = vitesse maximale sans
+  alvéoles », « Salut ! » à chaque message, reprise sans explication, une durée « 1 heure, 8
+  minutes et 15 secondes » retirée à tort. **E4B** au même banc : qualité voisine, deux fois plus
+  lent (premier fragment 2,7 à 13 s, tours 20 à 50 s) → E2B confirmé.
+- **Corrections** (`94bcd1e`) : 150 mots au plus pour expliquer, définitions relues du glossaire
+  jointes au tour (« Référence », glossaire complété), salut au premier message seulement, consigne
+  explicite de reprise, virgules dans les durées. Suppression **effective** d'une conversation
+  (purge). `docs/MODELE-DE-MENACE.md`. Banc 37029006803 en cours sur ce commit.
+- **Ensuite** (`9894570` et suivant) : « intègre-le dans mon programme » dit indisponible plutôt que
+  simulé ; outil `chercher_journal` (lecture seule, 6 thèmes × 4 périodes préparés par le moteur)
+  que le modèle peut appeler lui-même — à mesurer au banc (scénario « recherche »).
 
 ## CYCLE PRÉCÉDENT (0.42) — sortir définitivement du cycle « Assistant qui ne fonctionne pas »
 

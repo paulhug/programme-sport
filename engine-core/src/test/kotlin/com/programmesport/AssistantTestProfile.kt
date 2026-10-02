@@ -109,5 +109,27 @@ object AssistantTestProfile {
         )
         return world(pain = history)
     }
+
+    /**
+     * Un journal de huit mois : une sortie tous les quatre jours (8 km, 12 km une fois sur
+     * quatre), une ancienne douleur au genou gauche il y a quatre mois, du sommeil sur six mois.
+     * Ce que le profil compact ne contient pas — et que le modèle doit aller chercher.
+     */
+    fun historyWorld(): AssistantWorld {
+        val runs = (2..240 step 4).mapIndexed { i, d ->
+            val km = if (i % 4 == 0) 12.0 else 8.0
+            Activity("h-run-$d", "run", NOW - d * DAY, zone.id, duration = (km * 330).toLong(), distanceM = km * 1000,
+                rpe = if (i % 4 == 0) 6.0 else 4.0, sources = listOf(source(NOW - d * DAY)))
+        }
+        val knee = listOf(
+            Pain("knee-1", "genou", "gauche", 4, NOW - 125 * DAY, "Déclaré", setOf("zone"), status = "resolved"),
+            Pain("knee-2", "genou", "gauche", 3, NOW - 118 * DAY, "Déclaré", setOf("zone"), status = "resolved"),
+        )
+        val sleep = (1..180 step 3).map { d ->
+            Observation("hs-$d", "sleep", if (d < 30) 6.4 else 7.3, "h", NOW - d * DAY, zone.id, source(NOW - d * DAY))
+        }
+        return AssistantWorld(pack, Input(runs, listOf(goal), knee, pack.equipment, settings), listOf(goal),
+            activities = runs, observations = sleep, pain = knee, tests = tests, settings = settings, now = NOW, zone = zone)
+    }
 }
 

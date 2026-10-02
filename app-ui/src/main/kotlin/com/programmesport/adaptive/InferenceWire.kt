@@ -20,11 +20,13 @@ internal data class ChatConversationWire(
     val replay: List<List<String>>,
     val turnCount: Int,
     val correction: String = "",
+    /** Les résumés en lecture seule que l'outil `chercher_journal` peut rendre (loi XI). */
+    val library: Map<String, String> = emptyMap(),
 ) {
-    fun toDomain() = ChatConversation(key, preface, replay.mapNotNull { if (it.size == 2) it[0] to it[1] else null }, turnCount, correction)
+    fun toDomain() = ChatConversation(key, preface, replay.mapNotNull { if (it.size == 2) it[0] to it[1] else null }, turnCount, correction, library)
 
     companion object {
-        fun of(c: ChatConversation) = ChatConversationWire(c.key, c.preface, c.replay.map { listOf(it.first, it.second) }, c.turnCount, c.correction)
+        fun of(c: ChatConversation) = ChatConversationWire(c.key, c.preface, c.replay.map { listOf(it.first, it.second) }, c.turnCount, c.correction, c.library)
     }
 }
 
@@ -45,10 +47,13 @@ internal data class ChatReplyWire(
     val engineStartMs: Long = 0,
     /** Pourquoi ce processeur : GPU éprouvé, ou GPU écarté et pour quelle raison. */
     val backendNote: String = "",
+    /** Les recherches faites par le modèle pendant le tour, avec ce qu'elles ont rendu. */
+    val searches: List<String> = emptyList(),
 ) {
     fun toDomain() = ChatReply(
         text = text,
         stopped = stopped,
+        searches = searches,
         stats = ChatStats(
             backend = backend, firstTokenMs = firstTokenMs, totalMs = totalMs,
             prefillTokens = prefillTokens, prefillTokensPerSecond = prefillTokensPerSecond,
@@ -66,6 +71,7 @@ internal data class ChatReplyWire(
             decodeTokens = reply.stats.decodeTokens, decodeTokensPerSecond = reply.stats.decodeTokensPerSecond,
             contextTokens = reply.stats.contextTokens, conversationReused = reply.stats.conversationReused,
             hitOutputLimit = reply.stats.hitOutputLimit, engineStartMs = reply.stats.engineStartMs, backendNote = note,
+            searches = reply.searches,
         )
     }
 }

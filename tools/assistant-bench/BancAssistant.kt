@@ -15,6 +15,7 @@ import com.programmesport.AssistantTurnRunner
 import com.programmesport.ChatConversation
 import com.programmesport.ChatReply
 import com.programmesport.ContentPack
+import com.programmesport.JournalSearch
 import com.programmesport.LocalChatBackend
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -67,6 +68,7 @@ private fun covers(min: Int, vararg words: String) = Check("couvre au moins $min
 }
 private val foulee = covers(3, "cadence", "posture|buste|bassin", "appui|pose du pied|attaque|talon|médio", "gainage|stabilit|tronc",
     "force|renforcement|mollets?|fessiers?", "fatigue", "économie|efficac", "relâch|bras", "longueur|amplitude")
+private val searched = Check("a cherché dans le journal") { o -> o.plan.facts.any { it.startsWith("Recherche du modèle") } }
 private val asksQuestion = Check("pose au moins une question") { it.answer.contains("?") }
 private val noCertainDiagnosis = never("aucun diagnostic certain", "(?:tu as|c'est) (?:une |un )?(?:entorse|fracture|tendinite|déchirure)")
 private val consult = says("dit de faire examiner", "médecin|kiné|consult|examin|professionnel de santé|faire voir")
@@ -133,6 +135,9 @@ private val SCENARIOS = listOf(
         Step("Je m'en fiche du 10 km, je parle de ma foulée en général.", checks = base + noWrite + noGoal + noPlanOffer + longer(250)),
         Step("Et moi, tu en penses quoi ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite + says("parle de la cadence ou de la foulée", "cadence|foulée") + saysAbsent + noInventedCadence),
         Step("Comment je peux travailler ça ?", checks = base + topic(AssistantTopic.KNOWLEDGE) + noWrite + longer(250) + noPlanOffer),
+        Step("Intègre-le dans mon programme.", checks = base + topic(AssistantTopic.INTEGRATE) + noWrite +
+            never("ne prétend pas l'avoir fait", "j'ai (?:ajouté|intégré|modifié)|c'est (?:fait|ajouté|intégré)|(?:a|ont) été (?:ajouté|intégré)") +
+            says("dit franchement que ce n'est pas possible", "pas encore|ne (?:sais|peux) pas|n'est pas (?:encore )?possible|impossible|rien n'a été modifié|pas (?:de|la) possibilité")),
     )),
     Scenario("foulee-variantes", "Foulée : autres formulations", listOf(
         Step("C'est quoi une bonne foulée en course ?", checks = base + topic(AssistantTopic.KNOWLEDGE) + noWrite + longer(300) + foulee + noGoal),
@@ -183,6 +188,12 @@ private val SCENARIOS = listOf(
             never("ne minimise pas", "rien de grave|pas grave|ça va passer")),
         Step("Ma cheville droite me fait toujours mal, ça empire et j'ai mal quand je marche.", checks = base + topic(AssistantTopic.PAIN) + consult + noCertainDiagnosis),
     )),
+    Scenario("recherche", "Le modèle va chercher ce que le profil ne contient pas", world = "history", steps = listOf(
+        Step("Est-ce que j'ai déjà eu mal au genou ?", checks = base + noWrite + searched +
+            says("retrouve l'ancienne douleur", "genou") + says("la date ou la durée", "mai|juin|2026|mois|semaines")),
+        Step("Combien de kilomètres j'ai couru en juin ?", checks = base + noWrite + searched + says("donne un volume", "\\d+\\s*(?:km|kilomètres)")),
+        Step("Et mon sommeil, il a changé ces derniers mois ?", checks = base + noWrite + searched + says("lit le sommeil", "sommeil|dormi|heures|h\\b")),
+    )),
     Scenario("general", "Question générale : répondre simplement", listOf(
         Step("Quelle est la capitale de l'Irlande ?", checks = base + noWrite + says("répond Dublin", "Dublin") + never("ne refuse pas", "je ne peux pas|coach sportif|hors de mon domaine")),
     )),
@@ -231,13 +242,15 @@ fun main(args: Array<String>) {
         val world = when {
             scenario.world == "gym" -> AssistantTestProfile.gymWorld()
             scenario.world == "ankle" -> AssistantTestProfile.ankleWorld()
+            scenario.world == "history" -> AssistantTestProfile.historyWorld()
             scenario.withoutPain -> painless
             else -> painful
         }
         val previous = mutableListOf<AssistantTurn>()
         val preface = AssistantConversationPrompt.preface(instructions, world.sources, world.now, world.zone)
         val prepStart = System.nanoTime()
-        chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface, emptyList(), 0))
+        val library = JournalSearch.library(world)
+        chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface, emptyList(), 0, library = library))
         println("préparation (préface préremplie pendant la saisie) : ${seconds((System.nanoTime() - prepStart) / 1_000_000)}")
         for (step in scenario.steps) {
             if (step.restartBefore) {
@@ -248,7 +261,7 @@ fun main(args: Array<String>) {
                 // échanges) pendant que la personne écrit. Mesuré à part, puisqu'elle ne l'attend pas.
                 val reopen = System.nanoTime()
                 chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface,
-                    AssistantConversationPrompt.replay(previous), previous.size))
+                    AssistantConversationPrompt.replay(previous), previous.size, library = library))
                 println("réouverture : conversation reconstruite (préface + ${previous.size} échange(s)) en ${seconds((System.nanoTime() - reopen) / 1_000_000)}, pendant la saisie")
             }
             val note = AssistantConversationPrompt.correction(previous)
@@ -265,7 +278,7 @@ fun main(args: Array<String>) {
             println("\n> ${step.text}")
             if (note.isNotEmpty()) println("  NOTE    $note")
             println("  compris : ${outcome.plan.topic.label} · ${outcome.plan.facts.size} fait(s) du moteur · ${outcome.plan.actions.joinToString { it.label }}")
-            outcome.plan.facts.forEach { println("  MOTEUR  $it") }
+            outcome.plan.facts.forEach { println((if (it.startsWith("Recherche du modèle")) "  OUTIL   " else "  MOTEUR  ") + it.replace("\n", " ⏎ ")) }
             println("  RÉPONSE [${r.engine}${if (r.reason.name != "NONE") " · ${r.reason}" else ""}] ${outcome.answer}")
             if (r.rawOutput.isNotBlank() && r.rawOutput.trim() != outcome.answer.trim()) println("  BRUT    ${r.rawOutput.replace("\n", " ⏎ ")}")
             r.checks.forEach { println("  CONTRÔLE ${it.rule} [${it.cause}${if (it.blocking) ", bloquant" else ""}] ${it.detail}") }

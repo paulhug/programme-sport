@@ -374,5 +374,22 @@ class AssistantIntelligenceTest {
         }
         assertFalse(AssistantSignals.asksToIntegrate("Prépare-moi un plan pour le 10 km."))
     }
+
+    @Test
+    fun `la recherche du modele lit des tiroirs dates, en lecture seule, et dit ce qui est accepte`() {
+        val w = AssistantTestProfile.historyWorld()
+        val library = JournalSearch.library(w)
+        assertEquals(JournalSearch.THEMES.size * JournalSearch.PERIODS.size, library.size)
+        assertTrue(library.values.all { it.length <= JournalSearch.MAX_CHARACTERS })
+        val knee = JournalSearch.execute(library, "{\"theme\":\"douleurs\",\"periode\":\"tout\"}")
+        assertTrue(knee, knee.contains("genou") && knee.contains("2 signalement(s)") && knee.contains("résolue"))
+        val recent = JournalSearch.execute(library, "{\"theme\":\"douleurs\",\"periode\":\"30j\"}")
+        assertTrue(recent, recent.contains("rien dans le journal pour cette période"))
+        val runs = JournalSearch.execute(library, "{\"theme\":\"course\",\"periode\":\"1an\"}")
+        assertTrue(runs, Regex("(janvier|février|mars|avril|mai|juin|juillet|août|septembre) 2026 : \\d+ sortie").containsMatchIn(runs))
+        assertTrue(JournalSearch.execute(library, "{\"theme\":\"meteo\"}").startsWith("Thème inconnu"))
+        assertTrue("paramètres illisibles : pas d'exception", JournalSearch.execute(library, "pas du json").startsWith("Thème inconnu"))
+        assertTrue(JournalSearch.TOOL_DESCRIPTION, kotlinx.serialization.json.Json.parseToJsonElement(JournalSearch.TOOL_DESCRIPTION).toString().contains(JournalSearch.TOOL_NAME))
+    }
 }
 

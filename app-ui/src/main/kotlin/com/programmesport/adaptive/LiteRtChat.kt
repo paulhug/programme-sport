@@ -7,13 +7,16 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.MessageCallback
+import com.google.ai.edge.litertlm.OpenApiTool
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
+import com.google.ai.edge.litertlm.tool
 import com.programmesport.AssistantConversationPrompt
 import com.programmesport.AssistantFallbackReason
 import com.programmesport.ChatConversation
 import com.programmesport.ChatReply
 import com.programmesport.ChatStats
+import com.programmesport.JournalSearch
 import com.programmesport.LocalInferenceUnavailable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -52,6 +55,29 @@ internal class LiteRtChat(
     /** La conversation dont une génération est en cours, pour [cancel]. */
     @Volatile private var active: Conversation? = null
 
+    /** La conversation vivante a-t-elle l'outil `chercher_journal` ? */
+    private var liveTools = false
+
+    /**
+     * Les résumés du tour en cours, que l'outil lit. Mis à jour à chaque envoi : l'outil fait partie
+     * de la préface préremplie, ses données non.
+     */
+    @Volatile private var library: Map<String, String> = emptyMap()
+    private val searches = mutableListOf<String>()
+
+    /**
+     * `chercher_journal` : lecture seule dans [library], rien d'autre. Exécuté par LiteRT-LM au
+     * milieu de la génération, sur le fil du moteur ; il ne lève jamais.
+     */
+    private val searchTool = object : OpenApiTool {
+        override fun getToolDescriptionJsonString(): String = JournalSearch.TOOL_DESCRIPTION
+        override fun execute(paramsJsonString: String): String {
+            val result = JournalSearch.execute(library, paramsJsonString)
+            synchronized(searches) { searches += "$paramsJsonString → $result" }
+            return result
+        }
+    }
+
     /**
      * Prépare la conversation et PRÉREMPLIT sa préface, pendant que la personne écrit encore.
      * Rend vrai si une conversation conforme existait déjà.
@@ -60,12 +86,16 @@ internal class LiteRtChat(
 
     private fun ensure(described: ChatConversation, prefill: Boolean): Boolean {
         val live = conversation
-        if (live != null && key == described.key && seenTurns == described.turnCount && hasRoom(live)) return true
+        val wantsTools = described.library.isNotEmpty()
+        library = described.library
+        if (live != null && key == described.key && seenTurns == described.turnCount && liveTools == wantsTools && hasRoom(live)) return true
         closeLocked()
+        liveTools = wantsTools
         conversation = engine.createConversation(
             ConversationConfig(
                 systemInstruction = Contents.of(described.preface),
                 initialMessages = described.replay.flatMap { (user, model) -> listOf(Message.user(user), Message.model(model)) },
+                tools = if (wantsTools) listOf(tool(searchTool)) else emptyList(),
                 samplerConfig = SAMPLER,
                 maxOutputToken = maxOutputTokens,
                 thinkingConfig = ThinkingConfig(enableThinking = false),
@@ -108,6 +138,7 @@ internal class LiteRtChat(
         // si la personne a lu autre chose (phrase retirée, réponse remplacée), la note le lui dit.
         // Une conversation reconstruite rejoue déjà les réponses telles qu'affichées.
         val sent = if (reused) AssistantConversationPrompt.withCorrection(message, described.correction) else message
+        synchronized(searches) { searches.clear() }
         active = live
         try {
             live.sendMessageAsync(sent, object : MessageCallback {
@@ -173,6 +204,7 @@ internal class LiteRtChat(
                 hitOutputLimit = decoded >= maxOutputTokens - 1,
             ),
             stopped = stopped,
+            searches = synchronized(searches) { searches.toList() },
         )
     }
 

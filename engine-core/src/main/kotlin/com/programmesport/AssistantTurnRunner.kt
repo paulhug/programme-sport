@@ -18,6 +18,11 @@ data class ChatConversation(
     val replay: List<Pair<String, String>>,
     val turnCount: Int,
     val correction: String = "",
+    /**
+     * Les résumés que l'outil `chercher_journal` peut rendre à ce tour ([JournalSearch]). Vide :
+     * la conversation n'a pas d'outil. Non vide : le modèle peut choisir un tiroir, en lecture seule.
+     */
+    val library: Map<String, String> = emptyMap(),
 )
 
 /** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
@@ -36,8 +41,11 @@ data class ChatStats(
     val engineStartMs: Long = 0,
 )
 
-/** Le texte produit, et [stopped] quand la personne a interrompu la génération. */
-data class ChatReply(val text: String, val stats: ChatStats = ChatStats(), val stopped: Boolean = false)
+/**
+ * Le texte produit, et [stopped] quand la personne a interrompu la génération. [searches] sont les
+ * recherches que le modèle a faites pendant le tour, chacune avec ce qu'elle a rendu.
+ */
+data class ChatReply(val text: String, val stats: ChatStats = ChatStats(), val stopped: Boolean = false, val searches: List<String> = emptyList())
 
 /**
  * Le modèle local vu par le pipeline : il reçoit une conversation et un message, il diffuse du
@@ -119,6 +127,7 @@ object AssistantTurnRunner {
             replay = AssistantConversationPrompt.replay(previous),
             turnCount = turnCount,
             correction = AssistantConversationPrompt.correction(previous),
+            library = runCatching { JournalSearch.library(world) }.getOrDefault(emptyMap()),
         )
         val message = AssistantConversationPrompt.turn(text, plan)
         val started = clock()
@@ -132,7 +141,10 @@ object AssistantTurnRunner {
             return failed(plan, backend.modelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started)
         }
 
-        val grounding = AssistantConversationPrompt.grounding(preface, previous, text, plan)
+        // Ce que le modèle a lui-même cherché fait partie de ce qu'il avait le droit de citer, et de
+        // ce que « Voir pourquoi » doit montrer.
+        val grounding = AssistantConversationPrompt.grounding(preface, previous, text, plan) + reply.searches.joinToString("\n", "\n")
+        val searched = if (reply.searches.isEmpty()) plan else plan.copy(facts = plan.facts + reply.searches.map { "Recherche du modèle — $it" })
         val health = plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
         val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label }, health)
         val stats = reply.stats
@@ -148,20 +160,20 @@ object AssistantTurnRunner {
 
         if (reply.stopped) {
             val partial = if (review.usable) review.text + STOPPED_SUFFIX else plan.fallback
-            return Outcome(partial, plan, report(
+            return Outcome(partial, searched, report(
                 if (review.usable) AssistantEngine.LOCAL_MODEL else AssistantEngine.DETERMINISTIC,
                 AssistantFallbackReason.NONE, "Génération interrompue par la personne.",
             ), stopped = true)
         }
         if (!review.usable) {
             val blocking = review.checks.lastOrNull { it.blocking }
-            return Outcome(plan.fallback, plan, report(
+            return Outcome(plan.fallback, searched, report(
                 AssistantEngine.DETERMINISTIC, AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
                 "Réponse du modèle écartée — ${blocking?.cause?.let(::causeLabel) ?: "cause inconnue"} : " +
                     (blocking?.detail ?: "aucun détail") + " La réponse du moteur est affichée à la place.",
             ))
         }
-        return Outcome(review.text, plan, report(
+        return Outcome(review.text, searched, report(
             AssistantEngine.LOCAL_MODEL, AssistantFallbackReason.NONE,
             AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),
         ))
