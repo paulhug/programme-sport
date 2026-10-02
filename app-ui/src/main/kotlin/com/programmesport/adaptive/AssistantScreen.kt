@@ -532,9 +532,16 @@ private fun WhySheet(turn: AssistantTurn, dismiss: () -> Unit) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Pourquoi cette réponse", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("Calculé par le moteur de l'application à partir de ton journal, avant que l'Assistant ne rédige.",
+            Text("Ce que l'application a trouvé ou calculé dans ton journal, avant que l'Assistant ne rédige.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            turn.engineFacts.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+            val groups = remember(turn.id) { AssistantExplanation.group(turn.engineFacts) }
+            if (groups.isEmpty()) Text("Réponse générale : elle ne s'appuie sur aucune donnée de ton journal.",
+                style = MaterialTheme.typography.bodyMedium)
+            groups.forEach { group ->
+                Text(group.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 4.dp))
+                group.lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+            }
         }
     }
 }

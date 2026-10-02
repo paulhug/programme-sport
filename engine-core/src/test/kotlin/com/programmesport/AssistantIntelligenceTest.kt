@@ -450,5 +450,21 @@ class AssistantIntelligenceTest {
         assertEquals(listOf("mollet"), PainPhrases.parse("J'ai le mollet qui tire quand j'accélère.").mentions.map { it.zone })
         assertTrue(AssistantSignals.asksExplanation("Est-ce normal d'avoir le cœur à 180 en côte ?"))
     }
+
+    @Test
+    fun `voir pourquoi range par nature et cache les consignes du modele`() {
+        val history = listOf(
+            Pain("p1", "cheville", "droit", 3, now - 18 * DAY, "Déclaré", setOf("zone")),
+            Pain("p2", "cheville", "droit", 4, now - 9 * DAY, "Déclaré", setOf("zone")),
+        )
+        val w = world.copy(pain = history, input = world.input.copy(pain = history))
+        val p = plan("J'ai encore mal à la cheville, de plus en plus, même en marchant maintenant.", w)
+        val groups = AssistantExplanation.group(p.facts)
+        val titles = groups.map { it.title }
+        assertTrue(titles.toString(), titles.first() == "Ce que dit ton journal")
+        assertTrue(groups.flatMap { it.lines }.none { it.startsWith("Niveau") || it.contains("Pose une ou deux questions") })
+        assertTrue(groups.single { it.title == "Ce que dit ton journal" }.lines.any { it.contains("signalée 3 fois") })
+        assertTrue(AssistantExplanation.group(listOf("Consigne — x", "Pertinence — y")).isEmpty())
+    }
 }
 
