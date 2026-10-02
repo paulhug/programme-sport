@@ -6,6 +6,101 @@
 > **lois** — elles ne changent pas avec le cycle. Lire l'état sans les lois conduit à
 > refaire les erreurs que les lois existent pour empêcher.
 
+## MISSION EN COURS — cycle autonome du 2 octobre 2026
+
+**Ce bloc est le point de reprise. Il survit au compactage ; il est la première chose à relire.**
+
+L'utilisateur s'absente plusieurs heures. Il a installé la bêta 0.40.0 sur son Galaxy et le
+parcours Assistant **échoue** : refus **HTTP 401** au téléchargement du modèle, sélection qui ne
+correspond pas au bouton d'installation, commandes inaccessibles à l'écran, aucun chemin qui
+aboutisse.
+
+### Les deux priorités, dans cet ordre
+
+1. **Un Assistant réellement utilisable**, de l'installation du modèle jusqu'à la conversation et
+   à l'exploitation des données déjà présentes dans l'application.
+2. **La recherche et la correction des bugs** qui empêchent l'utilisation normale.
+
+### Ce qui est explicitement refusé comme livrable
+
+> « Je ne veux plus une bêta qui propose seulement de nouveaux diagnostics, de nouveaux modèles
+> dans une liste ou de nouvelles explications sur ce qui ne fonctionne pas. Je veux pouvoir ouvrir
+> l'application, installer le modèle simplement et utiliser l'Assistant. »
+
+Ni une architecture préparée, ni un catalogue rempli ne valent livraison. Le parcours attendu est :
+
+**ouvrir l'Assistant → choisir ou accepter un modèle adapté → télécharger → vérifier → installer →
+activer → obtenir une réponse réelle → poursuivre la conversation**, réalisable depuis le téléphone
+sans commande cachée.
+
+### Contraintes de fond
+
+- **Gemma E4B n'est plus une contrainte.** Ne pas s'acharner sur cette famille ni sur le moteur
+  existant si autre chose convient mieux. Les composants défaillants peuvent être remplacés, par
+  changements ciblés et testés.
+- **Un seul petit modèle réellement accessible** vaut mieux que plusieurs entrées invérifiées. Il
+  doit comprendre le français, suivre la conversation, exploiter le contexte sportif et servir
+  l'application — pas seulement répondre dans un écran de test.
+- **La taille annoncée et les fiches produit présélectionnent, elles ne valident jamais.**
+- **Privilégier un fichier légalement téléchargeable sans compte ni jeton personnel.** Pour un
+  modèle sous autorisation externe, ne pas présenter un téléchargement anonyme comme prêt.
+- **Une page de modèle accessible ne prouve pas que ses poids sont téléchargeables.**
+- **Aucun contournement de licence, aucune protection désactivée, aucun secret dans l'APK.**
+- **Les tests simulés ne remplacent pas l'exécution du modèle réel.** Un résultat obtenu sur
+  ordinateur ne doit jamais être présenté comme une mesure du Galaxy.
+- **Ne pas reporter sur l'utilisateur la découverte d'une URL inaccessible ou d'un bouton hors
+  écran.**
+
+### Batterie imposée (avec variantes de formulation, pas seulement ces phrases)
+
+| Scénario | Attendu |
+| --- | --- |
+| « Bonjour, comment vas-tu ? » | réponse conversationnelle réellement générée |
+| « Combien de temps pour 15 km à 4:33/km ? » | **1 h 08 min 15 s**, expliqué |
+| « Mon objectif est 23 km en 1h45 » puis « Comment m'en rapprocher ? » | référent conservé, niveau connu exploité ou question pertinente, **aucun délai de progression inventé** |
+| « Adapte ma séance » avec profil de test | séance, objectifs et contraintes réellement présents |
+| Plusieurs messages, fermeture, réouverture | conversation cohérente, état conservé, ni réinstallation ni activation perdue |
+
+### Autonomie accordée
+
+Réparations, remplacements ciblés et décisions réversibles autorisés. **Ne pas rendre la main**
+pour un commit, un compactage, un test, une erreur corrigible, une documentation ou une attente
+normale de CI. Interrompre **uniquement** pour : autorisation externe, paiement, secret,
+consentement, opération sensible irréversible.
+
+### Critères de sortie
+
+- Le parcours complet fonctionne et a été réellement exercé, pas seulement câblé.
+- Un seul APK utilisateur, signé, publié, vérifié de première main (version, provenance,
+  empreinte, certificat).
+- `HANDOFF.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`, `DECISIONS.md` à jour sur GitHub.
+- Compte rendu final : le fichier à installer, les parcours réellement testés, les résultats du
+  modèle réellement exécuté, et **les seuls** contrôles restant à faire sur le Galaxy.
+- **`release_go=false`** tant que la recette physique nécessaire n'est pas confirmée.
+- Ne pas ouvrir de nouveau chantier parce que l'utilisateur est encore absent.
+
+### Discipline de quota (loi VIII)
+
+Tests locaux → tests ciblés → corrections regroupées → validation complète avant livraison. Pas de
+build complet par petite modification. Après des échecs répétés identiques, **changer de méthode de
+diagnostic** au lieu de répéter la tentative. Lire annotations, journaux et résultats exacts avant
+de conclure. Aucun workflow de diagnostic ne doit pouvoir se redéclencher lui-même.
+
+### Journal d'avancement de ce cycle
+
+À tenir à jour ici, pour qu'un compactage ne perde pas le fil.
+
+- **Point de départ** : branche `claude/youthful-faraday-jfif52`, commit `444a0c5`, arbre propre,
+  synchronisé. Dernière version livrée : `v0.40.0-beta` (code 50), APK
+  `Programme-Sport-0.40.0-a-installer.apk`, empreinte
+  `d9f2f35162dfb93af85980a9dd67be17488b7b06fbef3dbe81b87cda5af935d4`.
+- **Fait neuf à instruire en premier** : le 401. Les quatre modèles installables du catalogue
+  pointent tous sur `huggingface.co/litert-community/*`, hors d'atteinte de cet environnement :
+  l'accès réel ne peut être mesuré que depuis un runner CI. Tant que cette mesure n'existe pas,
+  **aucune affirmation** sur la disponibilité d'un modèle.
+
+---
+
 ## PASSATION — à lire en premier
 
 **État au 1er octobre 2026, 23:30 UTC.** Le cycle **0.40** répond à un seul constat physique : sur Galaxy,
