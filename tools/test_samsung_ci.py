@@ -49,6 +49,27 @@ class SamsungCiTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sdk.NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.invalid/a")
 
+    def test_repo_token_only_sent_to_github_attachment_origin(self):
+        req, handler = sdk.download_request("https://github.com/user-attachments/files/123/test.zip", "SYNTHETIC")
+        self.assertEqual(req.get_header("Authorization"), "Bearer SYNTHETIC")
+        self.assertIsInstance(handler, sdk.GitHubAttachmentRedirect)
+        for url in ("https://example.invalid/sdk", "https://github.com.evil.invalid/user-attachments/files/123/a",
+                    "https://github.com/elsewhere", "https://github.com/user-attachments/files/1/a?x=1"):
+            result, redirect = sdk.download_request(url, "SYNTHETIC")
+            self.assertEqual(result, url)
+            self.assertIsInstance(redirect, sdk.NoRedirect)
+
+    def test_redirect_never_copies_token_and_only_allows_github_storage(self):
+        original = sdk.urllib.request.Request("https://github.com/user-attachments/files/1/a",
+                                              headers={"Authorization":"SYNTHETIC"})
+        handler = sdk.GitHubAttachmentRedirect()
+        result = handler.redirect_request(original, None, 302, "", {}, "https://objects.githubusercontent.com/a")
+        self.assertIsNone(result.get_header("Authorization"))
+        for invalid in ("http://objects.githubusercontent.com/a", "https://evil.invalid/a",
+                        "https://objects.githubusercontent.com.evil.invalid/a", "https://github.com/login"):
+            with self.assertRaises(ValueError):
+                handler.redirect_request(original, None, 302, "", {}, invalid)
+
     def test_missing_url_fails_before_network_without_env_output(self):
         with tempfile.TemporaryDirectory() as directory:
             env_file = Path(directory) / "env"

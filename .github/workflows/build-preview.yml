@@ -67,6 +67,7 @@ jobs:
         shell: bash
         env:
           SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 tools/prepare_samsung_ci_sdk.py
