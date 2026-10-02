@@ -6,9 +6,54 @@
 > **lois** — elles ne changent pas avec le cycle. Lire l'état sans les lois conduit à
 > refaire les erreurs que les lois existent pour empêcher.
 
-## MISSION EN COURS — sortir définitivement du cycle « Assistant qui ne fonctionne pas »
+## MISSION EN COURS — l'intelligence réelle de l'Assistant (cycle 0.43, ouvert le 2 octobre 2026)
 
 **Ce bloc est le point de reprise. Il survit au compactage ; il est la première chose à relire.**
+Directive « RECENTRAGE FONDAMENTAL », reçue après les premiers essais de la 0.42 (Gemma 4 E2B).
+Le principe produit est désormais une loi : **`PROJECT-LAWS.md`, loi XI**.
+
+### Le constat
+
+Gemma 4 E2B converse en français, suit plusieurs tours et garde ses références. Ce qui le bride
+vient **de l'application** : consignes (« une à trois phrases », « n'invente aucun exercice »,
+« ne propose rien d'autre »), garde-fous trop larges (toute hypothèse médicale retirée, tout
+chiffre pédagogique retiré), sélection de contexte (l'objectif 10 km ressorti même quand la
+personne dit « peu importe la distance »), et un planificateur qui transforme une question
+(« comment améliorer ma foulée ? ») en action. **Ne pas changer de modèle avant d'avoir levé ces
+brides et remesuré** ; un changement ne se justifie que par des échecs mesurés venant du modèle.
+
+### Ce que ce cycle doit livrer
+
+1. **Converser sans agir** : explication, enseignement, comparaison, hypothèses, questions —
+   sans écriture ni bouton quand rien n'est demandé. Flux : comprendre → expliquer →
+   personnaliser → discuter → éventuellement agir.
+2. **Sélection de contexte par pertinence** (message › conversation › état actuel › données
+   pertinentes › objectifs pertinents › historique) ; une exclusion explicite du tour domine.
+3. **Récupération contextuelle** : question → intentions → données pertinentes datées, avec
+   provenance, fraîcheur et confiance → contexte compact. Jamais toute la base.
+4. **Passé démontré ≠ capacité actuelle** : états par domaine (meilleur historique, récent,
+   estimation, confiance), interruption détectée, recalibrage dialogué (« RPE 5 » → moteur).
+5. **Observations proactives** pertinentes, nouvelles, répétitives ou anormales seulement.
+6. **Santé : triage raisonné** (questions, hypothèses prudentes, signes qui font consulter),
+   au lieu du réflexe binaire ; interdits précis : diagnostic certain, prescription de
+   traitement, minimisation.
+7. **Exercices** : information et exemple pédagogique libres ; prescription chiffrée au moteur.
+8. **Questions générales** : réponse brève, pas de refus artificiel.
+9. **« Pourquoi ? »** : fait observé / calcul / interprétation / hypothèse / incertitude.
+10. **Revue du modèle de menace** avant d'élargir l'accès du modèle aux données.
+11. **Batterie comportementale** avec paraphrases, au banc réel E2B, avant toute bêta.
+
+**Condition de livraison** : pas de bêta « parce que des prompts ont changé ». Une bêta seulement
+quand les comportements ci-dessus sont mesurés au banc réel et testés.
+
+### Journal d'avancement du cycle 0.43
+
+- **Départ** : `023d667` (0.42.0 / 52 livrée, `v0.42.0-beta`). Loi XI inscrite.
+
+## CYCLE PRÉCÉDENT (0.42) — sortir définitivement du cycle « Assistant qui ne fonctionne pas »
+
+
+**Bloc du cycle 0.42, conservé pour mémoire : le point de reprise est le bloc 0.43 ci-dessus.**
 Directive reçue le 2 octobre 2026, après la recette de la 0.41.0 sur le Galaxy S25.
 
 ### Le constat physique qui ouvre ce cycle (0.41.0, Galaxy S25)

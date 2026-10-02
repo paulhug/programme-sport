@@ -329,6 +329,72 @@ redémarrage.
 
 ---
 
+# LOI XI — UN SYSTÈME SPORTIF PERSONNEL, PAS UN PRODUIT GRAND PUBLIC
+
+Inscrite le 2 octobre 2026, à la demande explicite de l'utilisateur, comme principe permanent.
+
+> **Programme Sport est un système sportif personnel mono-utilisateur.** Sa priorité n'est pas
+> la généralisation ni l'adoption publique, mais la **pertinence maximale pour son
+> propriétaire** à partir de ses données réelles, de son histoire, de son corps, de ses
+> objectifs et de son contexte.
+>
+> **L'Assistant est l'interface analytique et conversationnelle principale** avec cette
+> connaissance. Il doit pouvoir expliquer, enseigner, rechercher, comparer, relier, raisonner et
+> discuter **sans qu'une action ou une modification soit nécessaire**. Une conversation de dix
+> messages peut ne provoquer aucune écriture.
+>
+> **Les outils et le moteur déterministe** sont les moyens par lesquels l'Assistant obtient des
+> faits exacts et agit lorsque c'est nécessaire ; **ils ne définissent pas les limites de ce dont
+> il peut discuter**.
+>
+> **Une information connue n'est utilisée que lorsqu'elle est pertinente.** Une performance
+> historique ne vaut pas capacité actuelle. Toute estimation tient compte de la **fraîcheur**, du
+> **contexte** et du **niveau de confiance** des données.
+
+## Conséquences permanentes
+
+1. **Comprendre → expliquer → personnaliser → discuter → éventuellement agir.** Jamais
+   « comprendre → créer immédiatement ». Une question (« comment améliorer ma foulée ? ») reçoit
+   une explication, pas un programme.
+2. **Hiérarchie de pertinence du contexte** : message actuel › conversation immédiate › état
+   actuel › données personnelles pertinentes pour la question › objectifs actifs pertinents ›
+   historique ancien. Une instruction explicite du tour (« peu importe la distance ») domine un
+   objectif enregistré ; un objectif peut rester mémorisé sans être injecté.
+3. **Récupérer, ne pas tout injecter.** Le déterministe recherche et prépare les données
+   pertinentes, datées, avec leur provenance et leur fiabilité ; le modèle raisonne sur un
+   contexte compact. Jamais la base entière.
+4. **Le niveau est un état par domaine** (poussée, tirage, jambes, endurance, vitesse…) :
+   meilleure donnée historique + dernière donnée récente + estimation actuelle + confiance. Pas
+   d'étiquette globale débutant / intermédiaire / confirmé comme source principale.
+5. **Une reprise n'est ni un retour à zéro ni un retour au dernier palier** : c'est un
+   recalibrage prudent guidé par l'historique, que les nouvelles données remplacent
+   progressivement.
+6. **Lecture et analyse sont libres ; écriture et modification durable passent par la
+   confirmation.** Le modèle ne prétend jamais avoir enregistré ce qui ne l'est pas.
+7. **Santé : un triage raisonné, pas un réflexe binaire.** Autorisés : connaissances,
+   questions, hypothèses prudentes hiérarchisées, mesures conservatrices, adaptation, signes
+   qui doivent faire consulter. Interdits : diagnostic certain non établi, traitement présenté
+   comme une prescription certaine, minimisation d'un signe préoccupant.
+8. **Information générale et exemple pédagogique sont libres** (ce qu'est une élévation de
+   mollet, à quoi sert la cadence). **La prescription personnalisée chiffrée** (séries, charges,
+   allures, durées) **appartient au moteur**.
+9. **Pas de refus artificiel.** Une question anodine hors sport reçoit une réponse brève si le
+   modèle la connaît. La spécialisation vient de la connaissance des données de la personne,
+   pas d'une interdiction de parler du reste.
+10. **Toute affirmation se trace** : fait observé, calcul du moteur, interprétation,
+    hypothèse et incertitude restent distinguables, et « pourquoi tu me dis ça ? » reçoit une
+    réponse fondée sur des données identifiables.
+11. **Une protection ne se paie jamais en rendant l'Assistant inutile.** Un garde-fou interdit
+    un danger précis ; il ne remplace pas l'intelligence par une interdiction générale.
+12. **La sécurité des données est une contrainte d'architecture** : plus l'application connaît
+    son propriétaire, plus sa base est sensible. Local d'abord, chiffrement au repos des données
+    sensibles autant que raisonnable, aucune donnée personnelle dans les journaux de production,
+    aucune sortie sans action explicite, suppression effective, surface réseau minimale. Une
+    revue du modèle de menace précède tout élargissement de l'accès du modèle aux données
+    (`docs/MODELE-DE-MENACE.md`).
+
+---
+
 # LOIS SPORTIVES PERMANENTES
 
 Ces règles sont **métier** et aussi contraignantes que les précédentes.
