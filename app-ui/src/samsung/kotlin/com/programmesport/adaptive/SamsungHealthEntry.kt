@@ -1,0 +1,185 @@
+package com.programmesport.adaptive
+
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.programmesport.healtharchive.*
+import com.programmesport.healtharchive.samsung.*
+import com.samsung.android.sdk.health.data.HealthDataService
+import com.samsung.android.sdk.health.data.error.*
+import java.time.*
+import kotlinx.coroutines.*
+
+private fun Context.activity(): Activity? = when(this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.activity()
+    else -> null
+}
+private val samsungLabels = mapOf(
+    "BLOOD_GLUCOSE" to "Glycémie", "BLOOD_OXYGEN" to "SpO₂", "BLOOD_PRESSURE" to "Tension",
+    "BODY_COMPOSITION" to "Poids et composition", "BODY_TEMPERATURE" to "Température corporelle",
+    "ENERGY_SCORE" to "Energy Score", "EXERCISE" to "Séances sportives", "FLOORS_CLIMBED" to "Étages",
+    "HEART_RATE" to "Fréquence cardiaque", "IRREGULAR_HEART_RHYTHM_NOTIFICATION" to "Rythme irrégulier",
+    "NUTRITION" to "Nutrition", "SKIN_TEMPERATURE" to "Température cutanée", "SLEEP_APNEA" to "Apnée",
+    "SLEEP" to "Sommeil et stades", "WATER_INTAKE" to "Hydratation")
+
+/** No exception payload is logged or shown: an SDK message may contain health data. */
+internal fun samsungError(error: Throwable): String {
+    val code=(error as? HealthDataException)?.errorCode
+    val detail=when(code) {
+        ErrorCode.ERR_INVALID_CALLER,ErrorCode.ERR_ACCESS_CONTROL -> "Accès développeur ou enregistrement de l’application requis dans Samsung Health."
+        ErrorCode.ERR_NO_USER_PERMISSION -> "Autorisation Samsung refusée ou retirée."
+        ErrorCode.ERR_PLATFORM_NOT_INSTALLED -> "Samsung Health n’est pas installé."
+        ErrorCode.ERR_OLD_VERSION_PLATFORM -> "Mettez Samsung Health à jour (6.30.2 minimum)."
+        ErrorCode.ERR_PLATFORM_NOT_INITIALIZED -> "Ouvrez Samsung Health et terminez son initialisation."
+        ErrorCode.ERR_PLATFORM_DISABLED -> "Réactivez Samsung Health dans les réglages Android."
+        ErrorCode.ERR_OUT_OF_SPACE -> "Espace disponible insuffisant."
+        else -> when(error.message) {
+            "SAMSUNG_PERMISSION_REQUIRED","SAMSUNG_PERMISSION_REVOKED" -> "Autorisation absente ou retirée ; aperçu effacé."
+            "HEALTH_ARCHIVE_PAGE_LIMIT","HEALTH_ARCHIVE_RUN_LIMIT","HEALTH_ARCHIVE_STORAGE_LIMIT" -> "Limite de l’archive de validation atteinte. Aucun contenu n’a été tronqué."
+            "SAMSUNG_ARCHIVE_KEY_MISSING" -> "Clé locale indisponible : archive conservée sans réinitialisation."
+            else -> "Lecture ou archive indisponible. Vérifiez les dates, les autorisations et Samsung Health ; aucune réussite n’est supposée."
+        }
+    }
+    return detail + (code?.let { " Code Samsung : $it." } ?: "")
+}
+
+@Composable
+fun SamsungHealthEntry(dismiss: () -> Unit) {
+    val context=LocalContext.current
+    val activity=context.activity()
+    val scope=rememberCoroutineScope()
+    val lifecycle=LocalLifecycleOwner.current.lifecycle
+    val archive=remember { SamsungArchiveFiles.open(context) }
+    // Lazy: a missing service or class is reported by the action boundary, not during composition.
+    val store=remember { lazy { HealthDataService.getStore(context.applicationContext,scope) } }
+    val transport=remember { lazy { SdkSamsungReadTransport(store.value) } }
+    var kind by remember { mutableStateOf("RECORD:EXERCISE") }
+    var from by remember { mutableStateOf(LocalDate.now().minusDays(6).toString()) }
+    var until by remember { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
+    var route by remember { mutableStateOf(false) }
+    var choose by remember { mutableStateOf(false) }
+    var mode by remember { mutableStateOf("RECORD") }
+    var message by remember { mutableStateOf("Choisissez une famille et autorisez sa lecture.") }
+    var session by remember { mutableStateOf<SamsungReadSession?>(null) }
+    var preview by remember { mutableStateOf<ArchiveBatch?>(null) }
+    var receipts by remember { mutableStateOf<List<ReviewedHealthPages.Receipt>>(emptyList()) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    var deleting by remember { mutableStateOf<String?>(null) }
+    var resolution by remember { mutableStateOf<ResolvablePlatformException?>(null) }
+    var detail by remember { mutableStateOf<RawHealthRecord?>(null) }
+    val busy=job!=null
+    fun action(block: suspend () -> Unit) {
+        if(job!=null)return
+        // Publish the Job before starting: a synchronous validation failure must
+        // not leave a completed Job assigned forever after finally has cleared it.
+        val task=scope.launch(start=CoroutineStart.LAZY) {
+            try { block() }
+            catch(c: CancellationException) { message="Lecture interrompue ; pages confirmées conservées.";throw c }
+            catch(e: Throwable) {
+                if(com.programmesport.ScreenFailures.fatal(e))throw e
+                session?.discardPreview();preview=null;detail=null
+                resolution=(e as? ResolvablePlatformException)?.takeIf { it.hasResolution }
+                message=samsungError(e)
+            } finally { job=null }
+        }
+        job=task
+        task.start()
+    }
+    fun plan()=SamsungReadPlan(kind,from,until,ZoneId.systemDefault().id,route)
+    suspend fun refreshArchives() { receipts=withContext(Dispatchers.IO) { archive.receipts() } }
+    LaunchedEffect(Unit) { action { refreshArchives() } }
+    DisposableEffect(lifecycle,activity) {
+        val alreadySecure=(activity?.window?.attributes?.flags ?: 0).and(WindowManager.LayoutParams.FLAG_SECURE)!=0
+        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val observer=LifecycleEventObserver { _, event ->
+            if(event==Lifecycle.Event.ON_STOP) { job?.cancel();session?.discardPreview();preview=null;detail=null }
+            if(event==Lifecycle.Event.ON_RESUME && job==null) action {
+                if(session?.checkPermission()==false) { preview=null;message="Autorisation retirée ; aperçu effacé." }
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer);session?.discardPreview();if(!alreadySecure)activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+    Page("Samsung Health direct", "Lecture réelle · validation sur votre Galaxy") {
+        Secondary("Retour") { job?.cancel();dismiss() }
+        Text("Lecture seule, sans envoi à l’Assistant. Les pages restent en mémoire jusqu’à votre confirmation. Les séries fines et la provenance sont conservées.")
+        Text("Archives de validation chiffrées sur cet appareil, exclues des sauvegardes générales. Elles ne créent pas encore de séances dans le journal ni de fusion avec Health Connect.",style=MaterialTheme.typography.bodySmall)
+        Text(message)
+        if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());Secondary("Arrêter") { job?.cancel() } }
+        if(resolution!=null && activity!=null) Button(enabled=!busy,onClick={action { resolution?.resolve(activity);resolution=null }}) { Text("Ouvrir la résolution Samsung") }
+        OutlinedButton(enabled=!busy,onClick={choose=!choose}) { Text("Famille : ${samsungLabels[kind.substringAfter(':')] ?: kind}") }
+        if(choose && !busy) {
+            Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                listOf("RECORD" to "Mesures","TOTAL" to "Totaux","CHANGES" to "Changements").forEach { (key,label) ->
+                    TextButton(onClick={mode=key}) { Text(label) }
+                }
+            }
+            val choices=if(mode=="TOTAL") SamsungAggregateKind.entries.map { "TOTAL:${it.name}" to it.name.replace('_',' ') }
+                else SamsungRecordType.entries.map { "$mode:${it.name}" to (samsungLabels[it.name] ?: it.name) }
+            choices.forEach { (id,label) -> TextButton(onClick={kind=id;route=false;session=null;preview=null;choose=false}) { Text(label) } }
+            TextButton(onClick={kind="PROFILE";route=false;session=null;preview=null;choose=false}) { Text("Profil Samsung") }
+        }
+        OutlinedTextField(from,{from=it;session=null;preview=null},enabled=!busy,label={Text("Du (AAAA-MM-JJ)")})
+        OutlinedTextField(until,{until=it;session=null;preview=null},enabled=!busy,label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")})
+        Text("Fenêtre de 1 à 28 jours. Une date ancienne peut être choisie ; la source décide de l’historique accessible.",style=MaterialTheme.typography.bodySmall)
+        if(kind.endsWith(":EXERCISE")) Row {
+            Checkbox(route,{route=it;session=null;preview=null},enabled=!busy)
+            Text("Inclure la localisation GPS (autorisation distincte)")
+        }
+        Button(enabled=!busy && activity!=null,onClick={action {
+            val granted=store.value.requestPermissions(plan().permissions(),requireNotNull(activity))
+            message=if(granted.containsAll(plan().permissions()))"Lecture autorisée pour cette sélection." else "Autorisation partielle ou refusée. Aucune lecture effectuée."
+        }}) { Text("Autoriser cette famille") }
+        Button(enabled=!busy && preview==null && session?.cursor?.complete!=true,onClick={action {
+            val current=session ?: SamsungReadSession(plan(),transport.value,archive).also { session=it }
+            preview=current.preview()
+            message="${preview!!.upserts.size} enregistrement(s), ${preview!!.deletions.size} suppression(s) lus. ${if(preview!!.after.complete)"Fin de la requête." else "D’autres pages restent à lire."} Rien n’est encore conservé pour cette page."
+        }}) { Text(if(session==null)"Lire une page" else "Lire la page suivante") }
+        if(session?.cursor?.complete==true) TextButton(enabled=!busy,onClick={session=null;preview=null;detail=null}) { Text("Nouvelle lecture") }
+        preview?.let { page ->
+            page.upserts.take(30).forEach { record -> TextButton(onClick={detail=record}) { Text("${record.key.type} · ${record.time.start}") } }
+            if(page.upserts.size>30) Text("Aperçu limité aux 30 premières lignes ; la confirmation conserve les ${page.upserts.size} enregistrements complets.")
+            if(page.deletions.isNotEmpty()) Text("Suppressions source : conservées comme événements d’audit, sans effacer vos autres archives.")
+            Button(enabled=!busy,onClick={action {
+                val receipt=requireNotNull(session).confirm();preview=null;refreshArchives()
+                message="${receipt.records} enregistrement(s) source conservés chiffrés dans ${receipt.pages} page(s). ${if(receipt.cursor.complete)"Requête terminée." else "La lecture peut reprendre."}"
+            }}) { Text("Confirmer et conserver cette page") }
+            TextButton(enabled=!busy,onClick={session?.discardPreview();preview=null;detail=null;message="Page écartée ; aucune écriture."}) { Text("Écarter l’aperçu") }
+        }
+        Text("Archives confirmées (${receipts.size})",style=MaterialTheme.typography.titleMedium)
+        receipts.forEach { receipt ->
+            val saved=SamsungReadPlan.decode(receipt.context)
+            Text("${saved.kind} · ${saved.from} → ${saved.until} · ${receipt.records} éléments / ${receipt.pages} pages")
+            TextButton(enabled=!busy,onClick={action {
+                kind=saved.kind;from=saved.from;until=saved.until;route=saved.route
+                session=SamsungReadSession(saved,transport.value,archive,receipt.id,receipt);preview=null
+                val sample=withContext(Dispatchers.IO) { var first: RawHealthRecord?=null;archive.read(receipt.id) { if(first==null)first=it.upserts.firstOrNull() };first }
+                detail=sample;message=if(receipt.cursor.complete)"Archive relue après déchiffrement ; requête terminée." else "Archive relue ; prête à reprendre la page suivante."
+            }}) { Text("Relire / reprendre") }
+            TextButton(enabled=!busy,onClick={deleting=receipt.id}) { Text("Effacer cette archive") }
+        }
+    }
+    detail?.let { record -> FormDialog("Donnée source",{detail=null}) {
+        Text("${record.key.type} · ${record.time.start}")
+        Text("Source : ${record.provenance.application ?: "non fournie"} · appareil ${record.provenance.deviceId ?: "non fourni"}")
+        Text(record.fields.toString().take(16000))
+        if(record.fields.toString().length>16000)Text("Affichage abrégé ; la valeur archivée reste complète.")
+    } }
+    deleting?.let { id -> AlertDialog(onDismissRequest={deleting=null},title={Text("Effacer cette archive Samsung ?")},
+        text={Text("Ses pages locales seront supprimées. Les données dans Samsung Health et le journal Programme Sport restent inchangés.")},
+        confirmButton={TextButton(onClick={deleting=null;action {
+            withContext(Dispatchers.IO){archive.delete(id,true)}
+            if(session?.id==id){session=null;preview=null;detail=null};refreshArchives();message="Archive effacée ; absence vérifiée."
+        }}){Text("Effacer")}},dismissButton={TextButton(onClick={deleting=null}){Text("Annuler")}}) }
+}

@@ -97,7 +97,7 @@ class SamsungSdkReaderTest {
         val t=SyntheticSamsungTransport();val a=SamsungSnapshotReader(t,SamsungRecordType.HEART_RATE,window)
         val b=SamsungSnapshotReader(t,SamsungRecordType.BODY_COMPOSITION,window)
         assertThrows(IllegalArgumentException::class.java){b.request(start(a.stream))}
-        assertThrows(IllegalArgumentException::class.java){SamsungWindow.Instants(at,at.plusSeconds(29*86400))}
+        assertThrows(IllegalArgumentException::class.java){SamsungWindow.Instants(at,at.plusSeconds(29*86400+1))}
     }
     @Test fun cancellationIsNotConvertedToEmptySuccess() {
         val t=SyntheticSamsungTransport();t.records={throw CancellationException("TEST-cancel")}

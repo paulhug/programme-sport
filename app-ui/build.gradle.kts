@@ -1,8 +1,17 @@
 // `java` designe l'extension Gradle du projet dans un script Kotlin DSL, et masque donc le
 // paquet du meme nom : `java.time.Duration` ne resout pas. L'import leve l'ambiguite.
 import java.time.Duration
+import java.security.MessageDigest
 
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); kotlin("plugin.serialization") }
+// Proprietary SDK is optional and always outside Git. Never silently compile a stub as Samsung.
+val samsungAar = providers.gradleProperty("samsungSdkAar")
+    .orElse(providers.environmentVariable("SAMSUNG_SDK_AAR")).orNull?.let { file(it) }
+samsungAar?.let {
+    check(it.isFile && it.length() == 501608L) { "Official Samsung 1.1.0 AAR required" }
+    val digest=MessageDigest.getInstance("SHA-256").digest(it.readBytes()).joinToString("") { b -> "%02x".format(b) }
+    check(digest == "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654") { "Samsung AAR checksum mismatch" }
+}
 tasks.withType<Test>().configureEach {
  // RETIRE APRES MESURE. L'evenement « started » avait ete ajoute pour nommer un test qui ne
  // rendrait pas la main. Il a surtout produit huit cents lignes qui ont chasse du `tail -60`
@@ -37,6 +46,7 @@ android {
         targetSdk = 37
         versionCode = 53
         versionName = "0.43.0"
+        buildConfigField("boolean", "SAMSUNG_HEALTH_SDK", (samsungAar != null).toString())
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
  signingConfigs {
@@ -59,6 +69,12 @@ android {
   }
   release { isMinifyEnabled=true; isShrinkResources=true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) } }
  compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
+ sourceSets.getByName("main").kotlin.directories += if (samsungAar != null) "src/samsung/kotlin" else "src/withoutSamsung/kotlin"
+ if (samsungAar != null) {
+  sourceSets.getByName("main").kotlin.directories += "../connectors/src/samsungHealth/kotlin"
+  sourceSets.getByName("test").kotlin.directories += "src/samsungTest/kotlin"
+  sourceSets.getByName("test").kotlin.directories += "../connectors/src/samsungHealthTest/kotlin"
+ }
  buildFeatures { compose=true; buildConfig=true }
  testOptions { unitTests.isIncludeAndroidResources=true; unitTests.all { it.jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED","--add-opens=java.base/java.util=ALL-UNNAMED","--add-opens=java.base/java.io=ALL-UNNAMED","--add-opens=java.base/java.net=ALL-UNNAMED","--add-opens=java.base/java.security=ALL-UNNAMED","--add-opens=java.base/java.text=ALL-UNNAMED","--add-opens=java.base/jdk.internal.access=ALL-UNNAMED","--add-opens=java.desktop/java.awt.font=ALL-UNNAMED","--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED") } }
 }
@@ -71,4 +87,13 @@ dependencies {
  testImplementation("junit:junit:4.13.2")
  testImplementation("org.robolectric:robolectric:4.17"); testImplementation("androidx.test:core:1.7.0"); testImplementation("androidx.compose.ui:ui-test-junit4")
  androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00")); androidTestImplementation("androidx.compose.ui:ui-test-junit4"); debugImplementation("androidx.compose.ui:ui-test-manifest"); androidTestImplementation("androidx.test:runner:1.7.0"); androidTestImplementation("androidx.test.ext:junit:1.3.0")
+}
+
+// Runtime classes used by the already compiled Samsung Parcelable models. No code-generation plugin needed.
+dependencies {
+ implementation("org.jetbrains.kotlin:kotlin-parcelize-runtime:2.4.20")
+ if (samsungAar != null) {
+  implementation(files(samsungAar))
+  implementation("com.google.code.gson:gson:2.13.2")
+ }
 }

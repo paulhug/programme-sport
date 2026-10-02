@@ -80,7 +80,8 @@ class DiagnosticsSurfaceTest {
         assertEquals(context.packageName, details.rows.toMap()["Application"])
         assertEquals(15, details.rows.size)
         assertTrue(details.rows.toMap().getValue("Health Connect sur cet appareil").isNotBlank())
-        assertTrue(details.rows.toMap().getValue("Samsung Health direct").contains("Non configuré"))
+        assertTrue(details.rows.toMap().getValue("Samsung Health direct").contains(
+            if (BuildConfig.SAMSUNG_HEALTH_SDK) "permissions et lecture à vérifier" else "SDK absent"))
         assertTrue(details.rows.toMap().getValue("Strava").contains("Non configuré"))
         assertTrue(details.rows.toMap().getValue("Pack de contenu actif").contains("empreinte valide"))
         assertTrue(details.rows.toMap().getValue("Pack distant").contains("repli"))

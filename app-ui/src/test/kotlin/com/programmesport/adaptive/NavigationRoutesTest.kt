@@ -177,6 +177,13 @@ class NavigationRoutesTest {
         awaitText("Import manuel facultatif")
     }
 
+    @Test fun `the sync hub actually opens Samsung Health`() {
+        openSyncHub()
+        compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
+        awaitText(if (BuildConfig.SAMSUNG_HEALTH_SDK) "Autoriser cette famille"
+            else "Cette version ne contient pas le SDK Samsung.")
+    }
+
     @Test fun `the sync hub actually opens the file import`() {
         openSyncHub()
         compose.onNodeWithText("Importer un fichier d'activité").performScrollTo().performClick()

@@ -61,6 +61,7 @@ fun SyncHubScreen(
      * ligne et évite de conclure que la fonction n'existe pas.
      */
     onOpenRoutes: () -> Unit,
+    onOpenSamsungHealth: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     var isSyncing by remember { mutableStateOf(false) }
@@ -77,9 +78,12 @@ fun SyncHubScreen(
 
     Page(
         title = "Centre de synchronisation",
-        subtitle = "Vos sources locales, ce qu'elles ont apporté et quand. Rien ne quitte cet appareil.",
+        subtitle = "Vos sources locales, ce qu'elles ont apporté et quand.",
     ) {
         Secondary("Retour", dismiss)
+        onOpenSamsungHealth?.let { open ->
+            WideButton("Samsung Health direct") { open() }
+        }
 
         Panel(elevated = true) {
             Overline("Health Connect")

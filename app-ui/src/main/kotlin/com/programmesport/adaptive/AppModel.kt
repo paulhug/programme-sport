@@ -1107,6 +1107,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun reset() = run {
+        withContext(Dispatchers.IO) { SamsungArchiveFiles.purge(getApplication<Application>()) }
         cancelBackupImport()
         cancelBackupExport()
         pendingRouteExport = null

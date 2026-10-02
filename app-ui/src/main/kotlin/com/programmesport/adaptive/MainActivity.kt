@@ -725,6 +725,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         state = state,
                         dismiss = { syncHubOpen = false },
                         onOpenHealthConnect = { syncHubOpen = false; modal = "health-connect" },
+                        onOpenSamsungHealth = { syncHubOpen = false; modal = "samsung-health" },
                         onOpenFileImport = { syncHubOpen = false; modal = "file-import" },
                         onOpenRoutes = { selectFeature("routes") },
                     )
@@ -1016,6 +1017,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         // l'écran et n'ouvraient rien. Le `when` ne porte pas d'`else` — une valeur non
         // traitée n'échoue donc pas, elle ne fait rien, ce qui est la forme la plus discrète
         // d'une destination inaccessible. Health Connect n'était atteignable que par Profil.
+        "samsung-health" -> SamsungHealthEntry { modal = null }
         "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }, vm::reportScreenFailure) { modal = null }
         "file-import" -> ActivityFileImportScreen(vm) { modal = null }
         "body" -> BodyOverview(state, { modal = null }, { spot ->

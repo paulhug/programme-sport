@@ -37,7 +37,9 @@ class SdkSamsungReadTransport(private val store: HealthDataStore) : SamsungReadT
 sealed interface SamsungWindow {
     val identity: String
     data class Instants(val from: Instant, val until: Instant) : SamsungWindow {
-        init { require(from < until && Duration.between(from,until) <= Duration.ofDays(28)) }
+        // The Android picker limits calendar dates to 28 days; a DST/offset change
+        // can make that interval longer than 28 * 24 hours. Never truncate it.
+        init { require(from < until && Duration.between(from,until) <= Duration.ofDays(29)) }
         override val identity = "instant:$from:$until"
     }
     data class Days(val from: LocalDate, val until: LocalDate) : SamsungWindow {

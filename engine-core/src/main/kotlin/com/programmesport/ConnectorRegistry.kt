@@ -96,18 +96,13 @@ object ConnectorRegistry {
             id = "samsung",
             title = "Samsung Health (accès direct)",
             readinessName = ConnectorReadiness.NEEDS_THIRD_PARTY.name,
-            capability = "Lecture directe des données Samsung Health, dont celles que Health Connect " +
-                "n'expose pas : score de stress, VO2 max estimée.",
-            // Corrigé ce cycle. L'ancien texte affirmait que l'accès entier dépendait d'un
-            // programme partenaire ; la recherche menée ce cycle dit autre chose, et la
-            // nuance change ce qu'il y a à faire. Détail et sources : docs/SAMSUNG-HEALTH.md.
-            blocker = "Trois choses manquent, et une seule dépend de Samsung. 1) La bibliothèque " +
-                "se distribue en fichier .aar à télécharger depuis developer.samsung.com, hors " +
-                "de portée de l'environnement de développement. 2) Le mode développeur de " +
-                "Samsung Health permet la lecture sans accord préalable, pour développer et " +
-                "tester. 3) Distribuer une application qui l'utilise demande un partenariat " +
-                "Samsung. Health Connect couvre déjà l'essentiel : voir la matrice " +
-                "Samsung Health → Health Connect → Programme Sport.",
+            capability = "Lecture directe des mesures, séries et scores exposés par Samsung Health, " +
+                "avec aperçu puis conservation chiffrée après confirmation dans une archive séparée.",
+            blocker = "Ouvrez Samsung Health direct depuis le Centre de synchronisation. La version de " +
+                "recette inclut le SDK officiel 1.1.0 ; une version sans ce module l’indique à l’écran. " +
+                "La lecture nécessite les autorisations Samsung et un accès développeur de test ou " +
+                "un partenariat enregistré. Disponibilité réelle à vérifier sur Galaxy. Les données " +
+                "ne sont pas encore fusionnées avec le journal ni envoyées à l’Assistant.",
         ),
         ConnectorDescriptor(
             id = "strava",

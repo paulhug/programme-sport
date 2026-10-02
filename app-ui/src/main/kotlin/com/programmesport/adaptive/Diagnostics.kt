@@ -99,7 +99,9 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
                 HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED -> "Mise à jour du fournisseur requise"
                 else -> "Indisponible"
             },
-            "Samsung Health direct" to "Non configuré — aucune connexion directe simulée",
+            "Samsung Health direct" to if (BuildConfig.SAMSUNG_HEALTH_SDK)
+                "SDK 1.1.0 intégré — permissions et lecture à vérifier dans Samsung Health direct"
+            else "SDK absent de cet APK — aucune connexion directe simulée",
             "Strava" to "Non configuré — aucun OAuth simulé",
             "Pack de contenu actif" to (pack?.let {"${it.id} ${it.version} · empreinte ${if(it.valid) "valide" else "invalide"}"} ?: unknown),
             "Pack distant" to "Non configuré — repli sur le pack local vérifié",
