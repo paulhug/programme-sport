@@ -1944,7 +1944,7 @@
       "permission": "Permission.of(DataTypes.ACTIVE_CALORIES_BURNED_GOAL, AccessType.READ)",
       "type": "aggregate",
       "unit": [
-        "voir reference du champ"
+        "kcal"
       ],
       "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
       "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
@@ -1953,21 +1953,21 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "LAST",
           "type": "AggregateOperation < Int , AggregateRequest.AllSourceLocalDateBuilder < Int > >",
-          "unit": "voir reference du champ"
+          "unit": "kcal"
         }
       ],
       "sources": [
@@ -1983,7 +1983,7 @@
       "permission": "Permission.of(DataTypes.ACTIVE_TIME_GOAL, AccessType.READ)",
       "type": "aggregate",
       "unit": [
-        "voir reference du champ"
+        "duration"
       ],
       "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
       "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
@@ -1992,21 +1992,21 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "LAST",
           "type": "AggregateOperation < Duration , AggregateRequest.AllSourceLocalDateBuilder < Duration > >",
-          "unit": "voir reference du champ"
+          "unit": "duration"
         }
       ],
       "sources": [
@@ -2022,7 +2022,9 @@
       "permission": "Permission.of(DataTypes.ACTIVITY_SUMMARY, AccessType.READ)",
       "type": "aggregate",
       "unit": [
-        "voir reference du champ"
+        "duration",
+        "kcal",
+        "m"
       ],
       "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
       "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
@@ -2031,36 +2033,36 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : ActiveCaloriesBurnedRecord, TotalCaloriesBurnedRecord, DistanceRecord, StepsRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "TOTAL_ACTIVE_CALORIES_BURNED",
           "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
-          "unit": "voir reference du champ"
+          "unit": "kcal"
         },
         {
           "name": "TOTAL_ACTIVE_TIME",
           "type": "AggregateOperation < Duration , AggregateRequest.LocalTimeBuilder < Duration > >",
-          "unit": "voir reference du champ"
+          "unit": "duration"
         },
         {
           "name": "TOTAL_CALORIES_BURNED",
           "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
-          "unit": "voir reference du champ"
+          "unit": "kcal"
         },
         {
           "name": "TOTAL_DISTANCE",
           "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
-          "unit": "voir reference du champ"
+          "unit": "m"
         }
       ],
       "sources": [
@@ -2091,14 +2093,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : BloodGlucoseRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2168,14 +2170,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : OxygenSaturationRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2225,14 +2227,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : BloodPressureRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2291,14 +2293,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : WeightRecord, HeightRecord, BodyFatRecord, LeanBodyMassRecord, BodyWaterMassRecord, BasalMetabolicRateRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2383,7 +2385,7 @@
       "permission": "Permission.of(DataTypes.BODY_TEMPERATURE, AccessType.READ)",
       "type": "record+optional_series",
       "unit": [
-        "voir reference du champ"
+        "degC"
       ],
       "granularity": "champs et series du fournisseur, frequence non garantie",
       "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
@@ -2392,21 +2394,21 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : BodyTemperatureRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "BODY_TEMPERATURE",
           "type": "Field < Float >",
-          "unit": "voir reference du champ"
+          "unit": "degC"
         }
       ],
       "sources": [
@@ -2433,14 +2435,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2471,14 +2473,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : ExerciseSessionRecord.exerciseRouteResult. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "Permission EXERCISE_LOCATION et projection route opt-in; pas lecteur autonome; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [],
@@ -2508,14 +2510,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : ExerciseSessionRecord, DistanceRecord, SpeedRecord, StepsCadenceRecord, CyclingPedalingCadenceRecord, PowerRecord, HeartRateRecord, ElevationGainedRecord, Vo2MaxRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2548,7 +2550,8 @@
       "sources": [
         "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-exercise-type/index.html",
         "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.request/-data-type/-exercise-type/-companion/index.html",
-        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.data.entries/-exercise-session/vo2-max.html"
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.data.entries/-exercise-session/vo2-max.html",
+        "https://developer.samsung.com/health/data/api-reference/-shd/com.samsung.android.sdk.health.data.data.entries/-exercise-session/auto-detected.html"
       ],
       "healthConnectSemanticCounterparts": [
         "ExerciseSessionRecord",
@@ -2562,8 +2565,18 @@
         "Vo2MaxRecord"
       ],
       "openQuestions": [
-        "vo2Max : champ Float? documente, borne 0..100, unite non precisee sur la page de champ consultee; a confirmer avant normalisation"
-      ]
+        "vo2Max : champ Float? documente, borne 0..100, unite non precisee sur la page de champ consultee; a confirmer avant normalisation",
+        "maxCalorieBurnRate/meanCalorieBurnRate et SwimmingLog.totalDistance : valeurs preservees, unite non verifiee avant normalisation"
+      ],
+      "nestedFieldsVerifiedInAar": {
+        "ExerciseSession.autoDetected": {
+          "type": "Boolean?",
+          "unit": "not applicable",
+          "officialDocumentation": true,
+          "codeCompiled": true,
+          "deviceTested": false
+        }
+      }
     },
     {
       "name": "FLOORS_CLIMBED",
@@ -2572,7 +2585,7 @@
       "permission": "Permission.of(DataTypes.FLOORS_CLIMBED, AccessType.READ)",
       "type": "record+optional_series",
       "unit": [
-        "voir reference du champ"
+        "floor"
       ],
       "granularity": "champs et series du fournisseur, frequence non garantie",
       "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
@@ -2581,26 +2594,26 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : FloorsClimbedRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "FLOOR",
           "type": "Field < Float >",
-          "unit": "voir reference du champ"
+          "unit": "floor"
         },
         {
           "name": "TOTAL",
           "type": "AggregateOperation < Float , AggregateRequest.LocalTimeBuilder < Float > >",
-          "unit": "voir reference du champ"
+          "unit": "floor"
         }
       ],
       "sources": [
@@ -2628,14 +2641,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : HeartRateRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2694,14 +2707,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2724,7 +2737,7 @@
       "permission": "Permission.of(DataTypes.NUTRITION_GOAL, AccessType.READ)",
       "type": "aggregate",
       "unit": [
-        "voir reference du champ"
+        "kcal"
       ],
       "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
       "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
@@ -2733,21 +2746,21 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "LAST_CALORIES",
           "type": "AggregateOperation < Float , AggregateRequest.AllSourceLocalDateBuilder < Float > >",
-          "unit": "voir reference du champ"
+          "unit": "kcal"
         }
       ],
       "sources": [
@@ -2776,14 +2789,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : NutritionRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2913,14 +2926,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : SkinTemperatureRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2942,7 +2955,7 @@
         {
           "name": "SKIN_TEMPERATURE",
           "type": "Field < Float >",
-          "unit": "voir reference du champ"
+          "unit": "degC"
         }
       ],
       "sources": [
@@ -2969,14 +2982,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -2999,7 +3012,7 @@
       "permission": "Permission.of(DataTypes.SLEEP_GOAL, AccessType.READ)",
       "type": "aggregate",
       "unit": [
-        "voir reference du champ"
+        "local time"
       ],
       "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
       "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
@@ -3008,26 +3021,26 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "LAST_BED_TIME",
           "type": "AggregateOperation < LocalTime , AggregateRequest.AllSourceLocalDateBuilder < LocalTime > >",
-          "unit": "voir reference du champ"
+          "unit": "local time"
         },
         {
           "name": "LAST_WAKE_UP_TIME",
           "type": "AggregateOperation < LocalTime , AggregateRequest.AllSourceLocalDateBuilder < LocalTime > >",
-          "unit": "voir reference du champ"
+          "unit": "local time"
         }
       ],
       "sources": [
@@ -3055,14 +3068,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : SleepSessionRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -3102,7 +3115,7 @@
       "permission": "Permission.of(DataTypes.STEPS_GOAL, AccessType.READ)",
       "type": "aggregate",
       "unit": [
-        "voir reference du champ"
+        "step"
       ],
       "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
       "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
@@ -3111,21 +3124,21 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "LAST",
           "type": "AggregateOperation < Int , AggregateRequest.AllSourceLocalDateBuilder < Int > >",
-          "unit": "voir reference du champ"
+          "unit": "step"
         }
       ],
       "sources": [
@@ -3150,14 +3163,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : StepsRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -3193,14 +3206,14 @@
       "provenance": "Profil UserDataPoint; pas inventer les metadata/uid de HealthDataPoint",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : HeightRecord, WeightRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungProfileReader; observation datee, pas mesure nouvelle; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -3246,7 +3259,7 @@
       "permission": "Permission.of(DataTypes.WATER_INTAKE_GOAL, AccessType.READ)",
       "type": "aggregate",
       "unit": [
-        "voir reference du champ"
+        "mL"
       ],
       "granularity": "Agregat selon operation/groupe supporte; pas de promesse de pas elementaires",
       "timestamp": "Bornes du filtre/groupe LocalDate ou LocalDateTime choisi dans AggregateRequest; conserver le fuseau et les bornes exactes, pas un timestamp de capteur invente",
@@ -3255,21 +3268,21 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Aucun Record fitness HC 1.1.0 equivalent identifie. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungAggregateReader + operations publiques; pas de records bruts accessibles par cette API; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
         {
           "name": "LAST",
           "type": "AggregateOperation < Float , AggregateRequest.AllSourceLocalDateBuilder < Float > >",
-          "unit": "voir reference du champ"
+          "unit": "mL"
         }
       ],
       "sources": [
@@ -3285,8 +3298,7 @@
       "permission": "Permission.of(DataTypes.WATER_INTAKE, AccessType.READ)",
       "type": "record+optional_series",
       "unit": [
-        "mL",
-        "voir reference du champ"
+        "mL"
       ],
       "granularity": "champs et series du fournisseur, frequence non garantie",
       "timestamp": "HealthDataPoint.startTime inclusif/endTime exclusif en Instant (ms documentees), zoneOffset, updateTime; champs optionnels selon DataType",
@@ -3295,14 +3307,14 @@
       "provenance": "HealthDataPoint.uid,dataSource(appId/deviceId),updateTime,clientDataId/clientVersion; agregats: conserver filtre/fenetre/origines disponibles, jamais inventer uid",
       "quality": "champs facultatifs; pas de precision universelle; ExerciseLocation.accuracy si present",
       "viaHealthConnect": "Correspondances semantiques partielles : HydrationRecord. Ce rapprochement est une analyse des schemas, pas une preuve de transfert Samsung ni d’equivalence des unites.",
-      "directSamsung": "documente; adaptateur absent, AAR inaccessible sans connexion/accord",
+      "directSamsung": "API documentee et code compile contre AAR fourni 1.1.0; service/Galaxy non testes; source kit non active dans app",
       "redundancy": "Possible Samsung -> HC; conserver deux traces et relation confirmee",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
-      "license": "S-SDK : SDK proprietaire, contrat a accepter par utilisateur; mode dev tests; partenariat avant distribution",
-      "implementation": "matrice et interface; aucun lecteur Samsung compile",
+      "license": "S-SDK : SDK proprietaire fourni par utilisateur; aucun accord accepte par agent; droits de distribution non verifies; mode dev/partenariat selon canal",
+      "implementation": "SamsungRecordMapping + SamsungSnapshotReader + SamsungChangesReader; tous champs publics 1.1.0 projetes; compile JVM, non raccorde a app Android",
       "verification": {
         "officialDocumentation": true,
-        "codeCompiled": false,
+        "codeCompiled": true,
         "deviceTested": false
       },
       "fields": [
@@ -3314,7 +3326,7 @@
         {
           "name": "TOTAL",
           "type": "AggregateOperation < Float , AggregateRequest.DualTimeBuilder < Float > >",
-          "unit": "voir reference du champ"
+          "unit": "mL"
         }
       ],
       "sources": [

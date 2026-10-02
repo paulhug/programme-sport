@@ -26,8 +26,16 @@ enum class RevisionDecision { UNCHANGED, NEWER, STALE, CONFLICT, BLOCKED_BY_TOMB
 object ArchiveRevisions {
     /** Fingerprints must cover source fields + metadata, excluding importedAt. */
     fun decide(old: RawHealthRecord?, incoming: RawHealthRecord, sameContent: Boolean,
-        tombstoned: Boolean, mode: ImportMode): RevisionDecision {
-        if (tombstoned && mode == ImportMode.SNAPSHOT) return RevisionDecision.BLOCKED_BY_TOMBSTONE
+        tombstoned: Boolean, mode: ImportMode, sourceDeletedAt: String? = null): RevisionDecision {
+        require(old == null || old.key == incoming.key)
+        if (tombstoned) {
+            if (mode == ImportMode.SNAPSHOT) return RevisionDecision.BLOCKED_BY_TOMBSTONE
+            // Transport order alone does not prove that an upsert happened after deletion.
+            val changed = incoming.sourceChangedAt
+            if (sourceDeletedAt == null || changed == null) return RevisionDecision.CONFLICT
+            return if (Instant.parse(changed) > Instant.parse(sourceDeletedAt)) RevisionDecision.NEWER
+                else RevisionDecision.BLOCKED_BY_TOMBSTONE
+        }
         if (old == null) return RevisionDecision.NEWER
         require(old.key == incoming.key)
         if (sameContent && !tombstoned) return RevisionDecision.UNCHANGED

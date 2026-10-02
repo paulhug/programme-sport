@@ -88,6 +88,16 @@ class ArchiveIngestionTest {
     @Test fun unmodifiedReplayIsIdempotent() {
         assertEquals(RevisionDecision.UNCHANGED,ArchiveRevisions.decide(record(),record(),true,false,ImportMode.ORDERED_CHANGES))
     }
+    @Test fun sourceChangeMustBeStrictlyNewerThanSourceTombstone() {
+        val deleted="2026-01-02T00:00:00Z"
+        val older=record().copy(sourceChangedAt="2026-01-01T00:00:00Z")
+        assertEquals(RevisionDecision.BLOCKED_BY_TOMBSTONE,ArchiveRevisions.decide(null,older,false,true,ImportMode.ORDERED_CHANGES,deleted))
+        assertEquals(RevisionDecision.BLOCKED_BY_TOMBSTONE,ArchiveRevisions.decide(null,older.copy(sourceChangedAt=deleted),false,true,ImportMode.ORDERED_CHANGES,deleted))
+        assertEquals(RevisionDecision.NEWER,ArchiveRevisions.decide(null,older.copy(sourceChangedAt="2026-01-03T00:00:00Z"),false,true,ImportMode.ORDERED_CHANGES,deleted))
+    }
+    @Test fun transportOrderWithoutSourceTimeCannotResurrectDeletedRecord() {
+        assertEquals(RevisionDecision.CONFLICT,ArchiveRevisions.decide(null,record(),false,true,ImportMode.ORDERED_CHANGES))
+    }
     @Test(expected=IllegalArgumentException::class) fun mixedUpsertAndDeletionOfSameKeyMustBeSplit() {
         ArchiveLimits.batch(ArchiveBatch(start,start.copy(page=1,complete=true),listOf(record()),listOf(RawDeletion(record().key,"2026-10-02T00:00:00Z"))))
     }

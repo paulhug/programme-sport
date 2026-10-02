@@ -39,6 +39,7 @@ data class RawHealthRecord(
     val schemaVersion: Int = 1,
     val mapperVersion: String = "hc-archive-1",
     val fidelity: String = "SDK_FIELD_PROJECTION",
+    val sourceChangedAt: String? = null,
 ) {
     // Prevent accidental health data logging through data-class toString().
     override fun toString() = "RawHealthRecord(REDACTED)"
@@ -51,7 +52,8 @@ data class ArchiveCursor(val stream: String, val generation: String, val token: 
 }
 
 @Serializable
-data class RawDeletion(val key: RecordKey, val detectedAt: String) // NOT the deletion time at source.
+data class RawDeletion(val key: RecordKey, val detectedAt: String,
+    val sourceDeletedAt: String? = null) // Detection and source event time remain distinct.
 
 @Serializable
 data class ArchiveBatch(
@@ -94,6 +96,7 @@ object ArchiveLimits {
         r.time.endOffsetSeconds?.let { ZoneOffset.ofTotalSeconds(it) }
         Instant.parse(r.importedAt)
         r.provenance.modifiedAt?.let { Instant.parse(it) }
+        r.sourceChangedAt?.let { Instant.parse(it) }
         require(r.mapperVersion.length in 1..100 && r.provenance.sdkVersion.length in 1..100)
     }
     fun key(k: RecordKey) {
@@ -110,7 +113,7 @@ object ArchiveLimits {
         require(b.after.complete || b.after.token != null && b.after.token != b.before.token)
         require(b.upserts.size + b.deletions.size <= MAX_RECORDS)
         b.upserts.forEach(::record)
-        b.deletions.forEach { key(it.key); Instant.parse(it.detectedAt) }
+        b.deletions.forEach { key(it.key); Instant.parse(it.detectedAt); it.sourceDeletedAt?.let(Instant::parse) }
         val keys = b.upserts.map { it.key } + b.deletions.map { it.key }
         require(keys.distinct().size == keys.size) // adapter must split repeated changes into ordered pages.
     }

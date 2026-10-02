@@ -61,8 +61,10 @@ object ArchiveCodec {
             is JsonArray -> JsonArray(v.map(::canonical))
             else -> v
         }
-        val source = record.copy(importedAt = InstantSentinel)
-        return sha256(canonical(json.encodeToJsonElement(source)).toString().toByteArray())
+        // A source change notification is audit context, not a changed measurement value.
+        val source = record.copy(importedAt = InstantSentinel, sourceChangedAt = null)
+        val fields = json.encodeToJsonElement(source).jsonObject.filterKeys { it != "sourceChangedAt" }
+        return sha256(canonical(JsonObject(fields)).toString().toByteArray())
     }
     private const val InstantSentinel = "1970-01-01T00:00:00Z"
     internal fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
