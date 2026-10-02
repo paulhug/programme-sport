@@ -145,7 +145,8 @@ de conclure. Aucun workflow de diagnostic ne doit pouvoir se redéclencher lui-m
 | Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **I et J d'abord**, puis A à E |
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |
 | Lois du projet | **`PROJECT-LAWS.md`** — à lire avant cette passation, et avant toute modification |
-| Bêta de ce cycle | **publiée et vérifiée** : [v0.40.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.40.0-beta), tag et `targetCommitish` sur `dc30f0b`, APK `Programme-Sport-0.40.0-a-installer.apk`, SHA-256 `d9f2f351…`, certificat et manifeste relus dans le binaire téléchargé. **Non recettée.** |
+| Bêta de ce cycle | **publiée et vérifiée** : [v0.41.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.41.0-beta), tag sur `e4769ec`, APK `Programme-Sport-0.41.0-a-installer.apk`, SHA-256 `6bb6a5a448bd1168ae31f60ed98b0c3c814808f5266e139ee6a9592c9fc29078`, certificat et manifeste relus dans le binaire téléchargé. Le run du build est rouge à cause d'une assertion fausse de mon pas de vérification (`targetCommitish` vaut `main` quand le tag préexiste) — corrigé ; la livraison est bonne. **Non recettée.** |
+| Bêta précédente | [v0.40.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.40.0-beta) — publiée, **sans parcours d'installation utilisable** : ne pas s'en servir |
 | Bêta précédente | [v0.39.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.39.0-beta) — publiée, **jamais recettée** |
 
 ### Le diagnostic, et pourquoi dix bêtas l'ont manqué

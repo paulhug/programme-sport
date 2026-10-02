@@ -249,10 +249,15 @@ jobs:
           #    integration » sur la creation de la Release, sans dire lequel des droits
           #    manquait. En separant les deux appels, le run 32 a montre que le refus tombe des
           #    `POST /git/refs` — l'ecriture de contenu la plus elementaire qui soit. Ce n'est
-          #    donc ni `--target`, ni la Release : le jeton du workflow n'a pas
-          #    `contents: write` a l'execution, alors que ce fichier le declare.
-          #    C'est un reglage de depot, et lui seul : Parametres > Actions > General >
-          #    Workflow permissions.
+          #    donc ni `--target`, ni la Release.
+          #
+          #    Suite, et correction d'une affirmation fausse qui a tenu trois jours ici : le jeton
+          #    a bien `contents: write`. Mesure du 2 octobre 2026, les deux jetons disponibles
+          #    creent une reference en 201. Ce qui etait refuse, c'etait de creer une reference
+          #    vers un commit autre que la tete de la reference executee — GitHub exige alors
+          #    `workflows=write`, qui n'est PAS attribuable au jeton d'Actions. Aucun reglage de
+          #    depot ne pouvait debloquer ce chemin. La solution est de lancer le build sur une
+          #    reference dont la tete EST le commit a livrer.
           # --------------------------------------------------------------------------------
           echo "Creation du tag $tag sur $source_sha"
           if ! gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
@@ -271,14 +276,36 @@ jobs:
             --notes-file "$RUNNER_TEMP/release-notes.md" \
             --prerelease
 
-          # Une Release qui pointerait ailleurs que sur le commit construit serait une
-          # provenance fausse — pire qu'une absence de Release. On le verifie.
-          published="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json targetCommitish -q .targetCommitish)"
-          echo "Release publiee sur : $published (attendu : $source_sha)"
-          case "$source_sha" in
-            "$published"*) echo 'Provenance confirmee.' ;;
-            *) echo "La Release ne pointe pas sur le commit construit." >&2; exit 1 ;;
-          esac
+          # Une Release qui pointerait ailleurs que sur le commit construit serait une provenance
+          # fausse — pire qu'une absence de Release. On le verifie, mais sur la BONNE source.
+          #
+          # Ce controle lisait `targetCommitish`. Il a fait echouer le run 38 alors que la
+          # livraison etait juste : quand la Release est creee sur un tag qui EXISTE DEJA — ce que
+          # fait ce workflow, et deliberement — GitHub remplit `targetCommitish` avec la branche
+          # par defaut (`main`) et ignore ce champ. Il ne decrit alors plus rien.
+          #
+          # La provenance reelle, dans cette conception, c'est le TAG : c'est lui qui porte
+          # l'empreinte du commit, et c'est lui que l'utilisateur suit depuis la Release. On relit
+          # donc le tag, et on verifie en plus que la Release est bien attachee a ce tag.
+          #
+          # Lecon : un garde-fou qui crie au loup sera affaibli au cycle suivant par quelqu'un qui
+          # voudra du vert. Le reparer vaut mieux que l'assouplir.
+          tagged="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" -q .object.sha)"
+          echo "Tag $tag pointe sur : $tagged (attendu : $source_sha)"
+          test "$tagged" = "$source_sha" || {
+            echo "Le tag ne pointe pas sur le commit construit." >&2; exit 1; }
+
+          attached="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)"
+          test "$attached" = "$tag" || {
+            echo "La Release n_est pas attachee au tag $tag (vue : $attached)." >&2; exit 1; }
+
+          # Un seul APK utilisateur par Release : la regle du projet, verifiee et non supposee.
+          apks="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets \
+                    -q '[.assets[].name | select(endswith(".apk"))] | length')"
+          test "$apks" = '1' || {
+            echo "La Release porte $apks APK ; il en faut exactement un." >&2; exit 1; }
+
+          echo 'Provenance confirmee : tag sur le commit construit, Release attachee, un seul APK.'
 
       - name: Effacer la clé éphémère
         if: always()

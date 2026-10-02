@@ -124,6 +124,46 @@ au prompt de conversation.
   compétence. Et une donnée de test — « Déclaration multiple » — était un libellé que personne ne
   tape.
 
+### La bêta 0.41.0 est publiée et vérifiée
+
+[v0.41.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.41.0-beta), publiée le
+2 octobre 2026 à 02:25 UTC.
+
+| | |
+| --- | --- |
+| Tag | `v0.41.0-beta` → `e4769ec65086afe6efc9563ee00c338e9b5beb73` |
+| APK à installer | `Programme-Sport-0.41.0-a-installer.apk` — **le seul APK** |
+| SHA-256 | `6bb6a5a448bd1168ae31f60ed98b0c3c814808f5266e139ee6a9592c9fc29078` |
+| versionName / versionCode | `0.41.0` / `51`, lus dans le manifeste binaire publié |
+| applicationId | `com.programmesport.adaptive.preview` |
+| Certificat | `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` — clé historique |
+| Gate complet | [36953328903](https://github.com/paulhug/programme-sport/actions/runs/36953328903) **vert** sur `e50cc51` |
+| Build signé | [36954831470](https://github.com/paulhug/programme-sport/actions/runs/36954831470) |
+
+L'APK a été téléchargé, haché, dézippé, son certificat extrait et son manifeste binaire décodé :
+ces lignes sont des vérifications, pas des recopies de notes de publication.
+
+Le gate complet était vert sur `e50cc51` ; le commit livré ajoute la documentation de ce cycle et
+le passage de version 0.40.0/50 → 0.41.0/51. Le build signé recompile, relint et revérifie
+l'identité de l'APK sur le commit exact, donc ce delta est couvert.
+
+### Le run du build signé est ROUGE, et la livraison est pourtant bonne
+
+Il faut le dire clairement plutôt que de le laisser inquiéter : **mon propre pas de vérification a
+crié au loup.**
+
+Il lisait `targetCommitish` de la Release et le comparait au commit construit. Or, quand la Release
+est créée sur un tag qui **existe déjà** — ce que ce workflow fait, et délibérément, parce que c'est
+le tag qui porte la provenance — GitHub remplit `targetCommitish` avec la branche par défaut
+(`main`) et ignore ce champ. Il ne décrit alors plus rien.
+
+Le tag, lui, pointe exactement sur `e4769ec`. Vérifié par l'API. La provenance est juste.
+
+Corrigé pour les prochaines livraisons : le contrôle relit le **tag**, vérifie que la Release y est
+attachée, et compte les APK pour imposer la règle « un seul APK utilisateur ». Un garde-fou qui
+crie au loup sera affaibli au cycle suivant par quelqu'un qui voudra du vert ; le réparer vaut mieux
+que l'assouplir.
+
 ### Ce qui reste à faire, et vous seul le pouvez
 
 Dérouler la recette sur le Galaxy. `release_go` reste **`false`** : rien de ce qui précède n'a été
