@@ -122,6 +122,31 @@ Checkpoint → push → HANDOFF → compactage → poursuite. Tests locaux et ci
   x86_64 et aarch64**. Le vrai moteur et les vrais `.litertlm` deviennent exécutables en CI ;
   la mesure GGUF/llama.cpp n'est plus la seule possible.
 
+- **Banc réel exécuté** (run 36971023701, `ubuntu-24.04-arm`, 4 cœurs, CPU, `litert-lm-api` 0.16.0
+  = version de l'AAR, vrais `.litertlm`, empreintes conformes). **Ce n'est pas le Galaxy.**
+
+  | modèle | tour façon 0.41 | extraction 0.41 | persistant : 1er fragment | persistant : tour | préremplissage | décodage |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | **Gemma 4 E2B** | 13,4 s | 22,1 s | **1,0 s** | **4,8 s** | ~120 j/s | 13,9 j/s |
+  | Gemma 4 E4B | 31,3 s | 49,6 s | 2,7 s | 11,2 s | ~45 j/s | 9,1 j/s |
+  | Ministral 3 3B | **58,9 s** | **95,8 s** | 5,6 s | 21,1 s | **~22 j/s** | 7,3 j/s |
+  | Qwen 3 0.6B | 41,4 s | 73,7 s | 21,5 s | 21,5 s | ~55 j/s | 11,7 j/s |
+  | MiniCPM5 1B / 2B | plantage / gabarit refusé | | | | | |
+
+  **Le banc reproduit le constat Galaxy** (Ministral > 1 min) et en donne la cause : un
+  préremplissage cinq fois plus lent que Gemma 4 E2B, multiplié par un pipeline qui repréremplissait
+  ~1 000 à 1 800 jetons à chaque message. Qualité lue sur les réponses : E2B naturel, reprend les
+  chiffres du moteur, ne s'attribue aucune écriture ; Ministral invente (« 150 kg »,
+  « 8×800 m à 3:25/km ») et met du Markdown.
+- **Décision** : Gemma 4 E2B (`gemma-4-E2B-it.litertlm`, 2,59 Go, Apache 2.0, libre, empreinte
+  publiée) + LiteRT-LM 0.16.0 + conversation persistante + pipeline « le moteur calcule, le modèle
+  explique ». Fiche du dépôt (présélection, pas preuve) : le même fichier tourne en CPU et en GPU
+  sur Galaxy S26 Ultra ; GPU 3 808 j/s de préremplissage, 676 Mo de pic mémoire. Backend :
+  automatique — GPU validé par une génération d'essai pendant la préparation, repli CPU sûr même
+  en cas de mort du processus.
+- **Défaut réel trouvé en écrivant la batterie** : « …mais je veux m'entraîner » (phrase de la
+  directive) ne produisait aucune demande d'adaptation. Corrigé dans `PainPhrases`.
+
 ### Outils de mesure disponibles (hérités du cycle 0.41)
 
 | Outil | Ce qu'il mesure | Déclenchement |
