@@ -89,6 +89,27 @@ quand les comportements ci-dessus sont mesurés au banc réel et testés.
 - **Gate final 37039783069 vert** sur `2a0654d`. Les commits suivants ne touchent que la
   documentation.
 
+### Livraison de ce cycle — v0.43.0-beta
+
+| | |
+| --- | --- |
+| Release | [v0.43.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.43.0-beta), prerelease, 2 octobre 2026 17:54 UTC |
+| Tag | `v0.43.0-beta` → `3a3b7384c037ac2ccb8e20d8afe34d92e327bedb` (vérifié par l'API) |
+| APK à installer | `Programme-Sport-0.43.0-a-installer.apk` — le seul APK de la Release, 91 927 053 octets |
+| SHA-256 (empreinte de l'asset, API GitHub) | `3be9ac6246222c11cf43cce4c250a44e4102213e2a747338c134fd8975e89155` |
+| Version / applicationId / certificat | `0.43.0` / `53`, `com.programmesport.adaptive.preview`, `df0def04…f74f` (clé historique) — contrôlés dans le run |
+| Gate complet | [37039783069](https://github.com/paulhug/programme-sport/actions/runs/37039783069) **vert** sur `2a0654d` ; `3a3b738` n'ajoute que de la documentation |
+| Build signé | [37042780244](https://github.com/paulhug/programme-sport/actions/runs/37042780244) vert |
+| Banc de la version livrée | [37039779052](https://github.com/paulhug/programme-sport/actions/runs/37039779052) : 352/353, 2,0 s / 15,3 s (CPU ARM de CI) |
+
+**Non vérifié par moi** : le binaire n'a pas été téléchargé depuis cet environnement ; l'empreinte
+est celle que GitHub calcule pour l'asset. Les notes de la Release disent à tort que le modèle peut
+chercher lui-même dans le journal (outil éteint) ; le CHANGELOG du dépôt est corrigé.
+
+**Point de reprise** : la recette Galaxy, **scénario M** puis L de `docs/RECETTE-MEGA-BETA.md`.
+`release_go=false`. Prochain chantier d'écriture identifié : intégrer durablement un travail ciblé
+(foulée, mobilité) dans un programme, aujourd'hui dit indisponible.
+
 ## CYCLE PRÉCÉDENT (0.42) — sortir définitivement du cycle « Assistant qui ne fonctionne pas »
 
 

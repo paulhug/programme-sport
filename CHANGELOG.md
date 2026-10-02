@@ -19,8 +19,10 @@ levées, une par une, et remplacées par des règles précises (audit dans `DECI
 ### Chercher, comparer, nuancer
 - « Et moi, tu en penses quoi ? » : périodes comparées, sorties comparables, état par domaine,
   et ce qui **manque** (une cadence absente reste absente).
-- « Est-ce que j'ai déjà eu mal au genou ? », « combien de km en juin ? » : le moteur cherche dans
-  le journal ; le modèle peut aussi chercher lui-même (`chercher_journal`, lecture seule).
+- « Est-ce que j'ai déjà eu mal au genou ? », « combien de km en juin ? », « compare l'été et le
+  printemps » : le moteur cherche dans le journal et joint des résumés datés. (Les notes de la
+  Release, écrites avant la mesure finale, disent à tort que le modèle peut aussi chercher
+  lui-même : l'outil existe mais est éteint, E2B ne l'appelait jamais.)
 - « Je peux viser un semi en 1 h 30 ? » : allure demandée, équivalent indicatif du dernier chrono
   réel, écart, fraîcheur du repère.
 - « Pourquoi tu me dis ça ? » et « Voir pourquoi » : rangés par nature (journal, calcul,
