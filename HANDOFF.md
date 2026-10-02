@@ -155,6 +155,8 @@ Checkpoint → push → HANDOFF → compactage → poursuite. Tests locaux et ci
   | 36976239952 | E2B | 85/86 | 2,0 s | 5,4 s | séances chiffrées inventées (3/12), « le moteur indique… », « le repos ne crée aucune dette » lu à l'envers, 4'33 du kilo / demain incompris, 7,8 s de reconstruction après chaque phrase retirée |
   | 36996352124 | E2B | **114/117** | **2,0 s** | **4,6 s** | plus aucune séance inventée ni « moteur » ; restaient : « demain » répondu pour aujourd'hui, libellé de bouton recopié, « voir la séance » sans séance |
   | 36996352124 | E4B | 116/117 | 5,2 s | 9,3 s | qualité équivalente, 2,5× plus lent, moteur ouvert en 14,7 s |
+  | 36998509989 | E2B | 131/132 | 2,0 s | 4,6 s | + scénario « vraie séance » (profil sans douleur) ; une séance « Endurance facile · Course · 10 km » lue « séance de 10 km » |
+  | 37000164280 | E2B | 131/132 | 2,0 s | 4,7 s | séance expliquée juste (« 65 minutes pour préparer ton objectif ») ; restait : sans bouton, offres vides en fin de réponse → consigne ajoutée |
 
   Toutes ces mesures : processeur ARM de serveur CI, **pas le Galaxy**.
 - **Corrections issues de ces lectures** (moteur, toutes testées en local, 809 tests) : consignes
@@ -163,6 +165,8 @@ Checkpoint → push → HANDOFF → compactage → poursuite. Tests locaux et ci
   profil en français (et la FC au repos, clé `rhr`, enfin transmise) ; « 4'33 du kilo »,
   « bornes », « demain » ; garde-fou : référence orpheline et libellé de bouton recopié retirés ;
   une réponse corrigée n'entraîne plus de reconstruction, mais une note au tour suivant.
+- **Défaut trouvé par le gate** : « Je vise 10 km en 35 minutes » enregistrait deux objectifs, et
+  d'autres formulations échouaient à l'enregistrement (déclaration libre en double). Corrigé.
 - **Défauts applicatifs trouvés en refondant l'écran** : au-delà de 12 échanges, reconstruction
   à chaque message (compte de tours limité à la page) ; la confirmation remplaçait la réponse par
   un reçu ; « Voir la séance » proposé sans séance. Corrigés.
