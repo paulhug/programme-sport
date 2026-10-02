@@ -38,7 +38,26 @@ import kotlin.math.abs
  * soumis au même contrôle qu'avant : empreinte épinglée refusée si elle diffère, empreinte
  * constatée montrée pour confirmation. Choisir un fichier n'est pas lui faire confiance.
  */
-data class RemoteModelFile(val path: String, val sizeBytes: Long) {
+/**
+ * Un fichier tel que le dépôt le décrit.
+ *
+ * [sha256] est l'empreinte **publiée par le dépôt lui-même**. Mesuré le 2 octobre 2026 : l'API
+ * de Hugging Face rend, pour chaque fichier suivi par Git LFS, un bloc
+ * `lfs: {sha256, size, pointerSize}`. L'application n'a donc plus à demander à la personne de
+ * comparer 64 caractères hexadécimaux à ceux d'une page web sur un téléphone — ce qui n'était
+ * pas une vérification mais une signature en blanc.
+ *
+ * Ce que cette empreinte prouve, et ce qu'elle ne prouve pas : elle vient du même hôte que le
+ * fichier, donc elle garantit que le fichier reçu est **celui que le dépôt annonce** — contre une
+ * coupure, une troncature, un fichier de remplacement, une erreur de nom. Elle ne prouve pas que
+ * le dépôt soit digne de confiance. C'est strictement mieux qu'une comparaison à l'œil, et il ne
+ * faut pas le présenter comme plus que cela.
+ */
+data class RemoteModelFile(
+    val path: String,
+    val sizeBytes: Long,
+    val sha256: String? = null,
+) {
     val extension: String get() = path.substringAfterLast('.', "")
 }
 
@@ -70,10 +89,20 @@ object RemoteModelListing {
                 ?: row["rfilename"]?.let { str(it) }
                 ?: return@mapNotNull null
             if (name.isBlank() || name.length > 400) return@mapNotNull null
+            val lfs = row["lfs"] as? JsonObject
             val size = row["size"]?.let { num(it) }
-                ?: (row["lfs"] as? JsonObject)?.get("size")?.let { num(it) }
+                ?: lfs?.get("size")?.let { num(it) }
                 ?: 0L
-            RemoteModelFile(name, size.coerceAtLeast(0L))
+            // Les deux noms existent selon le point d'entree interroge — `sha256` sur la fiche du
+            // modele, `oid` sur l'arbre — et l'oid peut porter le prefixe `sha256:`. Accepter les
+            // deux coute trois lignes ; en choisir un au hasard couterait une empreinte perdue et
+            // une confirmation inutile demandee a l'utilisateur.
+            val digest = sequenceOf(
+                lfs?.get("sha256"), lfs?.get("oid"), row["sha256"], row["oid"],
+            ).filterNotNull().mapNotNull { str(it) }
+                .map { it.removePrefix("sha256:").trim().lowercase() }
+                .firstOrNull { it.length == 64 && it.all { c -> c in "0123456789abcdef" } }
+            RemoteModelFile(name, size.coerceAtLeast(0L), digest)
         }.distinctBy { it.path }
     }.getOrDefault(emptyList())
 

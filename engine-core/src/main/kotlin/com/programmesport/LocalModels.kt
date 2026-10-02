@@ -420,12 +420,71 @@ object LocalModels {
     )
 
     /**
+     * Ministral 3 3B Instruct. **Le candidat que la mesure désigne**, et le seul du catalogue dont
+     * la compétence ait été mesurée en exécutant réellement le modèle.
+     *
+     * ## Ce qui a été mesuré, et comment
+     *
+     * Exécuté le 2 octobre 2026 sur les instructions de production de ce projet — les 5 000
+     * caractères du contrat d'extraction et les 1 400 du mode conversation — sur la batterie
+     * imposée. Résultat **11/16**, contre **7/16** pour Qwen 3 0.6B. Trois des cinq échecs
+     * relevés étaient des fautes de l'instrument et non du modèle : il écrivait « 1 heure 8
+     * minutes et 15 secondes » là où l'assertion cherchait « 1 h 08 ».
+     *
+     * Ce qu'il fait correctement, vérifié sur sa sortie réelle : il converse en français, reprend
+     * le chiffre calculé par le moteur sans le refaire, rend un JSON valide, appelle
+     * `create_running_goal` avec `distance_m = 23000`, transmet une contrainte double
+     * **entièrement** (deux `report_pain` pour « la hanche et l'épaule gauche »), conserve le
+     * référent d'un tour à l'autre, sollicite le moteur sur « adapte ma séance » sans créer
+     * d'objectif parasite, et n'enregistre aucun objectif quand on lui pose une question sur une
+     * performance.
+     *
+     * ## Ce qui n'a PAS été mesuré, et qu'il faut dire
+     *
+     * **Le moteur.** La mesure s'est faite en GGUF via llama.cpp sur un processeur x86, parce que
+     * LiteRT-LM ne publie aucun binaire Linux — vérifié : macOS arm64 et iOS seulement — et que
+     * les runners macOS facturent au décuple. Ce fichier `.litertlm` n'a donc **jamais été ouvert
+     * par LiteRT-LM**, et la quantification du `.litertlm` n'est pas celle du GGUF mesuré.
+     *
+     * C'est le premier point que la recette sur appareil doit trancher. Si le moteur refuse de
+     * s'ouvrir, Gemma 4 E2B est le repli immédiat : même famille et même producteur que E4B, donc
+     * la compatibilité du moteur y est la plus probable du catalogue — au prix d'une compétence
+     * non mesurée et de 250 Mo de plus.
+     */
+    val MINISTRAL_3B = LocalModelCard(
+        id = "ministral-3-3b",
+        title = "Ministral 3 3B (recommandé)",
+        runtime = LocalRuntimeKind.LITERT_LM,
+        trust = ModelTrust.OBSERVED_AT_INSTALL,
+        // Taille lue sur le fichier reel (Content-Range, 2 octobre 2026).
+        approximateBytes = 2_340_982_768L,
+        repository = "litert-community/Ministral-3-3B-Instruct-2512",
+        revision = "main",
+        filename = "Ministral-3-3B-Instruct-2512_q4_block32_ekv4096.litertlm",
+        host = "huggingface.co",
+        licence = "Apache 2.0 — téléchargeable sans compte, vérifié le 2 octobre 2026",
+        androidIntegration = "LiteRT-LM 0.16.0, même moteur et même format — aucune dépendance " +
+            "nouvelle. Le fichier n'a jamais été ouvert par ce moteur : à confirmer sur appareil.",
+        blocker = "Empreinte vérifiée automatiquement contre celle que le dépôt publie ; aucune " +
+            "confirmation ne vous est demandée. Sa compatibilité avec le moteur LiteRT-LM n'a " +
+            "pas pu être mesurée ici — c'est le premier point de la recette sur appareil.",
+        rationale = "Le seul candidat dont la compétence ait été mesurée en l'exécutant : 11/16 " +
+            "sur la batterie de production, contre 7/16 pour le plus petit. Un tiers plus léger " +
+            "que E4B, et il comprend le français.",
+        suggestedBudgetId = InferenceBudgets.BALANCED.id,
+        // `ekv4096` est encode dans le nom du fichier : c'est la fenetre que ce fichier accepte,
+        // et demander plus empeche le moteur de demarrer.
+        maxContextTokens = 4096,
+        recommendedFirstTry = true,
+    )
+
+    /**
      * Le catalogue, du plus léger au plus lourd. L'ordre est une décision de produit : le
      * premier candidat lu est celui qui coûte le moins à essayer, pas celui qui impressionne
      * le plus — c'est exactement l'inverse de l'ordre des dix bêtas précédentes.
      */
     val all: List<LocalModelCard> =
-        listOf(QWEN3_0_6B, GEMMA_3_1B, GEMMA_E2B, GEMMA_E4B, AICORE)
+        listOf(QWEN3_0_6B, MINISTRAL_3B, GEMMA_E2B, GEMMA_3_1B, GEMMA_E4B, AICORE)
 
     /**
      * Celui utilisé quand aucun choix n'a été fait — et il ne change pas.
@@ -449,9 +508,19 @@ object LocalModels {
      * Et il ne propose plus jamais un modèle non installable : c'est exactement ce qui est arrivé
      * sur la 0.40.0, où le candidat recommandé était le seul dépôt du lot sous autorisation.
      */
-    val recommended: LocalModelCard =
-        all.firstOrNull { it.recommendedFirstTry && it.installable }
-            ?: all.filter { it.installable }.minByOrNull { it.approximateBytes }
+    val recommended: LocalModelCard = recommendedFrom(all)
+
+    /**
+     * La règle, isolée pour être testée sur ses deux branches.
+     *
+     * Une recommandation **explicite** peut coûter plus que le plus petit du catalogue : c'est le
+     * cas de Ministral 3 3B, retenu parce que sa compétence a été mesurée et non parce qu'il est
+     * léger. Mais un **repli** — plus aucune carte marquée — doit aller vers le moindre coût.
+     * Les deux règles sont différentes, et un test qui les confond interdit la première.
+     */
+    internal fun recommendedFrom(cards: List<LocalModelCard>): LocalModelCard =
+        cards.firstOrNull { it.recommendedFirstTry && it.installable }
+            ?: cards.filter { it.installable }.minByOrNull { it.approximateBytes }
             ?: default
 
     fun byId(id: String?): LocalModelCard = all.firstOrNull { it.id == id } ?: default

@@ -129,14 +129,21 @@ class LocalModelsTest {
     }
 
     @Test fun `the recommendation falls back to the cheapest, never to the heaviest`() {
-        // Le repli retombait sur `default`, c'est-à-dire sur le plus lourd du catalogue : retirer
-        // un drapeau faisait proposer 3,66 Go au lieu de quelques centaines de mégaoctets.
-        val plusPetit = LocalModels.all.filter { it.installable }.minOf { it.approximateBytes }
-        assertEquals(
-            "Le recommandé ne doit jamais coûter plus que le plus léger installable",
-            plusPetit,
-            LocalModels.recommended.approximateBytes,
-        )
+        // Ce test confondait deux règles, et la confusion aurait interdit de recommander un
+        // modèle choisi pour sa compétence mesurée. Une recommandation EXPLICITE peut coûter plus
+        // que le plus petit ; un REPLI, lui, doit aller au moins cher — il retombait sur
+        // `default`, c'est-à-dire sur le plus lourd, donc retirer un drapeau faisait proposer
+        // 3,66 Go au lieu de 345 Mo sans que personne l'ait décidé. On teste la branche de repli
+        // sur un catalogue sans aucune carte marquée, ce qui est le seul moyen de l'exercer.
+        val sansDrapeau = LocalModels.all.map { it.copy(recommendedFirstTry = false) }
+        val repli = LocalModels.recommendedFrom(sansDrapeau)
+        val plusPetit = sansDrapeau.filter { it.installable }.minByOrNull { it.approximateBytes }!!
+        assertEquals("Le repli doit aller au moins cher", plusPetit.id, repli.id)
+        assertTrue("Le repli ne doit jamais être le défaut lourd", repli.id != LocalModels.default.id)
+
+        // Et la recommandation explicite reste libre de coûter plus, tant qu'elle est installable
+        // et moins chère que le défaut.
+        assertTrue(LocalModels.recommended.installable)
     }
 
     @Test fun `a repository behind an authorisation gate is never installable`() {

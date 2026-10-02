@@ -352,19 +352,52 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
      * le mettre en attente de confirmation. Un seul endroit pour les deux chemins, parce que
      * c'est la décision de sécurité du fichier et qu'elle ne doit pas être écrite deux fois.
      */
-    private fun placeCompletedFile(model: LocalModelCard, source: File, digest: String, size: Long) {
+    /**
+     * Pose le fichier reçu, après vérification de son intégrité.
+     *
+     * Trois niveaux, du plus fort au plus faible, et l'écran dit lequel s'applique :
+     *
+     * 1. **Empreinte épinglée dans le code** ([LocalModelCard.sha256]). Inchangé.
+     * 2. **Empreinte publiée par le dépôt** ([published], lue dans le listing par
+     *    [RemoteModelListing]). Vérifiée **automatiquement** : aucune question n'est posée.
+     *    C'est la correction d'un défaut réel — l'application affichait 64 caractères
+     *    hexadécimaux et demandait de les comparer à ceux d'une page web, sur un téléphone.
+     *    Personne ne fait cela : c'était une signature en blanc déguisée en contrôle.
+     *    Ce que cette empreinte prouve : le fichier reçu est celui que le dépôt annonce — contre
+     *    une coupure, une troncature, un fichier de remplacement. Elle ne prouve pas que le
+     *    dépôt soit digne de confiance, puisqu'elle vient du même hôte. C'est strictement mieux
+     *    qu'une comparaison à l'œil, et ce n'est pas présenté comme plus que cela.
+     * 3. **Aucune empreinte publiée.** Repli sur la confirmation manuelle, comme avant.
+     */
+    private fun placeCompletedFile(
+        model: LocalModelCard,
+        source: File,
+        digest: String,
+        size: Long,
+        published: String? = null,
+    ) {
         if (model.sha256 != null) {
             require(size == model.approximateBytes && digest == model.sha256) {
                 "Empreinte du modèle incorrecte : installation refusée."
             }
+        } else if (published != null) {
+            require(digest == published) {
+                "Le fichier reçu ne correspond pas à l'empreinte publiée par le dépôt : " +
+                    "installation refusée. Le téléchargement a probablement été altéré en " +
+                    "chemin. Reprenez-le."
+            }
         }
         val target = File(directory, "$digest.${extension(model)}")
         check(source.renameTo(target)) { "Installation du modèle interrompue." }
-        if (model.sha256 != null) {
+        if (model.sha256 != null || published != null) {
+            // Vérifié : le reçu est écrit et le modèle est utilisable tout de suite. Demander
+            // une confirmation après avoir vérifié soi-même serait du théâtre.
             assistantReceiptFile(context, model).writeText("$digest:$size:${target.lastModified()}")
+            pendingRecord(model).delete()
+            pendingDigest.value = null
             downloadStage.value = "installed"
         } else {
-            // Rien n'est activé ici. Le modèle attend que la personne compare l'empreinte.
+            // Aucune empreinte publiée : rien n'est activé, le modèle attend la comparaison.
             pendingRecord(model).writeText("$digest:$size")
             pendingDigest.value = digest
             downloadStage.value = "awaiting-confirmation"
@@ -580,6 +613,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
                     partial,
                     digest.digest().joinToString("") { "%02x".format(it) },
                     partial.length(),
+                    // L'empreinte que le dépôt publie à côté du fichier, quand il en publie une.
+                    // Elle rend la vérification automatique et supprime la question posée à la
+                    // personne — qui ne pouvait pas y répondre sérieusement.
+                    published = resolved?.sha256,
                 )
             } catch (e: Exception) {
                 if (e !is CancellationException) downloadStage.value = "error"

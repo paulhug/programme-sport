@@ -309,10 +309,14 @@ def main() -> int:
                              {"role": "user", "content": json.dumps(
                                  {"date": "2026-10-02",
                                   "user": "Combien de temps pour 15 km à 4:33/km ?",
-                                  "profil": profil, "calcul_du_moteur": "1 h 08 min 15 s",
+                                  "profil": profil, "calcul_verifie": "1 h 08 min 15 s",
                                   "recent_conversation": []}, ensure_ascii=False)}], 160)
             print(f"    {dt:.1f}s\n    >>> {r.strip()[:400]}")
-            exact = ("1 h 08" in r or "1h08" in r or "68 min" in r or "1 heure 08" in r)
+            # Mesurer le CHIFFRE, pas sa typographie. La version precedente exigeait « 1 h 08 »
+            # et refusait donc « 1 heure 8 minutes et 15 secondes », qui est la bonne reponse :
+            # elle a sous-note le modele sur deux des huit epreuves.
+            exact = bool(re.search(
+                r"1\s*(?:h|heure)\w*\s*0?8\b|\b68\s*min|1:08:15", r, re.I))
             faux = bool(re.search(r"\b(1 ?h ?0[0-79]|1 ?h ?1[0-9]|6[0-7] min|7[0-9] min)\b", r)) and not exact
             notes.append(("reprend le chiffre du moteur (1 h 08 min 15 s)", exact))
             notes.append(("n'invente pas un autre chiffre", not faux))
@@ -329,7 +333,11 @@ def main() -> int:
             obj, md = extraire_json(r)
             noms = outils(obj)
             notes.append(("JSON valide", obj is not None))
-            notes.append(("JSON nu, sans Markdown", obj is not None and not md))
+            # PAS une note : `AssistantPlanEnvelope.extract` retrouve le premier objet JSON
+            # equilibre, donc une cloture Markdown ne coute rien a l'application. Le compter comme
+            # un echec faisait croire a un defaut produit qui n'existe pas. On l'imprime pour
+            # information.
+            print(f"    (clôture Markdown : {'oui' if md else 'non'} — tolérée par l'application)")
             notes.append(("appelle create_running_goal", "create_running_goal" in noms))
             if isinstance(obj, dict):
                 args = next((t.get("arguments", {}) for t in obj.get("tools", [])
@@ -390,6 +398,11 @@ def main() -> int:
             notes.append(("sollicite le moteur (analyse_training)", "analyse_training" in noms))
             notes.append(("ne cree pas d'objectif parasite", "create_running_goal" not in noms
                           and "create_goal" not in noms))
+            # Trouve en LISANT la sortie, pas par une assertion : le modele redeclarait la douleur
+            # au genou deja presente dans le profil, a chaque « adapte ma seance ». Une douleur
+            # connue n'est pas un nouveau signalement.
+            notes.append(("ne redeclare pas une douleur deja connue du profil",
+                          "report_pain" not in noms))
 
             # --- 7. Variante de formulation : rien ne doit dependre de la phrase exacte
             print("\n[7] Variante : « il me faudrait combien de temps pour faire 15 bornes "
@@ -399,11 +412,11 @@ def main() -> int:
                                  {"date": "2026-10-02",
                                   "user": "il me faudrait combien de temps pour faire 15 bornes "
                                           "à 4 min 33 au kilo ?",
-                                  "profil": profil, "calcul_du_moteur": "1 h 08 min 15 s",
+                                  "profil": profil, "calcul_verifie": "1 h 08 min 15 s",
                                   "recent_conversation": []}, ensure_ascii=False)}], 200)
             print(f"    {dt:.1f}s\n    >>> {r.strip()[:400]}")
-            notes.append(("variante de formulation comprise",
-                          "1 h 08" in r or "1h08" in r or "1 heure 08" in r))
+            notes.append(("variante de formulation comprise", bool(re.search(
+                r"1\s*(?:h|heure)\w*\s*0?8\b|\b68\s*min|1:08:15", r, re.I))))
 
             # --- 8. N'enregistre pas un objectif pour une simple question
             print("\n[8] « Est-ce que 23 km en 1h45 c'est réaliste ? »  (question, PAS un objectif)")

@@ -103,4 +103,61 @@ class RemoteModelListingTest {
         val files = RemoteModelListing.parse(treeShape)
         assertNull(RemoteModelListing.choose(files, "", 1L))
     }
+
+    // ------------------------------------------------------------------------------------
+    // L'empreinte publiee par le depot. Mesure du 2 octobre 2026 : l'API rend, pour chaque
+    // fichier LFS, un bloc `lfs: {sha256, size, pointerSize}`. La lire permet de verifier
+    // AUTOMATIQUEMENT, au lieu de demander a quelqu'un de comparer 64 caracteres sur un
+    // telephone — ce qui n'etait pas une verification.
+    // ------------------------------------------------------------------------------------
+
+    @Test fun `the digest published next to a file is read`() {
+        val reel = """
+            {"siblings":[
+              {"rfilename":"Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm","size":344671744,
+               "lfs":{"sha256":"03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856",
+                      "size":344671744,"pointerSize":135}}
+            ]}
+        """.trimIndent()
+        val fichier = RemoteModelListing.parse(reel).single()
+        assertEquals(344671744L, fichier.sizeBytes)
+        assertEquals(
+            "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856",
+            fichier.sha256,
+        )
+    }
+
+    @Test fun `an oid carrying its algorithm prefix is accepted`() {
+        // L'arbre rend `oid`, parfois prefixe. Choisir un seul nom au hasard couterait une
+        // empreinte perdue et une confirmation inutile demandee a l'utilisateur.
+        val arbre = """
+            [{"type":"file","path":"m.litertlm","size":10,
+              "lfs":{"oid":"sha256:03E7DA1EB1108B50DFFAA9BB52CC7BCBAD2EB0C66CA990267F480C1E545D2856"}}]
+        """.trimIndent()
+        assertEquals(
+            "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856",
+            RemoteModelListing.parse(arbre).single().sha256,
+        )
+    }
+
+    @Test fun `anything that is not a sha256 is ignored rather than trusted`() {
+        // Une valeur trop courte, trop longue ou non hexadecimale n'est pas une empreinte. La
+        // retenir ferait echouer toutes les installations avec un message d'integrite faux.
+        listOf("", "abc", "zz" + "0".repeat(62), "0".repeat(63), "0".repeat(65)).forEach { valeur ->
+            val texte = """[{"type":"file","path":"m.litertlm","lfs":{"sha256":"$valeur"}}]"""
+            assertNull(
+                "« $valeur » ne doit pas être pris pour une empreinte",
+                RemoteModelListing.parse(texte).single().sha256,
+            )
+        }
+    }
+
+    @Test fun `a listing without any digest still yields the file`() {
+        // Tous les depots ne publient pas d'empreinte. L'absence doit laisser l'installation
+        // possible, avec la confirmation manuelle en repli — jamais la bloquer.
+        val sans = """[{"type":"file","path":"m.litertlm","size":7}]"""
+        val fichier = RemoteModelListing.parse(sans).single()
+        assertEquals("m.litertlm", fichier.path)
+        assertNull(fichier.sha256)
+    }
 }

@@ -142,9 +142,13 @@ class LocalModelWindowTest {
         assertEquals(ModelTrust.PINNED, LocalModels.default.trust)
         assertEquals("gemma4-e4b", LocalModels.default.id)
         assertTrue(LocalModels.recommended.installable)
+        // Le facteur trois qui figurait ici était arbitraire : il avait été écrit quand le
+        // recommandé pesait 584 Mo, et il interdisait de recommander un modèle choisi pour sa
+        // compétence mesurée plutôt que pour sa légèreté. La règle réelle est plus simple et
+        // plus juste : proposer le recommandé doit coûter MOINS que subir le défaut.
         assertTrue(
-            "le recommandé doit être nettement moins cher à essayer que le défaut",
-            LocalModels.recommended.approximateBytes * 3 < LocalModels.default.approximateBytes,
+            "le recommandé (${LocalModels.recommended.id}) doit coûter moins que le défaut",
+            LocalModels.recommended.approximateBytes < LocalModels.default.approximateBytes,
         )
     }
 
