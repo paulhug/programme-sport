@@ -251,4 +251,11 @@ class AssistantTurnPlannerTest {
             assertEquals("$q → $written", 1, written.filterIsInstance<Goal>().size)
         }
     }
+
+    @Test
+    fun `une seance qui prepare un objectif n est pas une course de cette distance`() {
+        val p = plan("Qu'est-ce que tu me conseilles aujourd'hui ?", world = profile.world(pain = emptyList()))
+        val session = p.facts.firstOrNull { it.startsWith("Séance conseillée") } ?: return
+        if (session.contains("Course · 10 km")) assertTrue(session, session.contains("préparation de l'objectif"))
+    }
 }

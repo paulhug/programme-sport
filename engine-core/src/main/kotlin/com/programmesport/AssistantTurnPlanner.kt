@@ -410,7 +410,7 @@ object AssistantTurnPlanner {
             val first = trajectory.sessions.firstOrNull()
             if (first != null) {
                 hasSession = true
-                facts += "Séance conseillée $day : ${first.plan.name}, environ ${first.estimatedMinutes} min, intensité ${first.intensity.lowercase()}." +
+                facts += "Séance conseillée $day : ${sessionLabel(first.plan.name, world)}, environ ${first.estimatedMinutes} min, intensité ${first.intensity.lowercase()}." +
                     (if (offset > 0) " Calculée avec ce que le journal sait aujourd'hui : elle peut changer d'ici là." else "")
                 facts += "Contenu : ${SessionDigest.describe(first.plan, world.pack)}."
                 first.reasons.take(2).forEach { facts += "Pourquoi : $it" }
@@ -463,7 +463,7 @@ object AssistantTurnPlanner {
                 facts += "Fatigue déclarée : les séances difficiles sont écartées aujourd'hui."
             if (chosen != null) {
                 hasSession = true
-                facts += "Séance adaptée proposée : ${chosen.plan.name}, environ ${chosen.estimatedMinutes} min, intensité ${chosen.intensity.lowercase()}."
+                facts += "Séance adaptée proposée : ${sessionLabel(chosen.plan.name, world)}, environ ${chosen.estimatedMinutes} min, intensité ${chosen.intensity.lowercase()}."
                 facts += "Contenu : ${SessionDigest.describe(chosen.plan, world.pack)}."
                 fallback = "Avec ces contraintes, je te propose : ${chosen.plan.name}, environ ${chosen.estimatedMinutes} min."
             } else facts += "Aucune séance compatible avec ces contraintes aujourd'hui : repos conseillé, et rien ne sera à rattraper ensuite."
@@ -475,6 +475,19 @@ object AssistantTurnPlanner {
             if (hasSession) add(AssistantActions.openCoach("Voir la séance"))
         }
         return AssistantTurnPlan(AssistantTopic.ADAPT_SESSION, proposal, facts, actions, fallback)
+    }
+
+    /**
+     * « Endurance facile · Course · 10 km » est le nom d'une séance de 65 min qui PRÉPARE
+     * l'objectif 10 km ; au banc réel, le modèle en faisait « une séance de 10 km ». Quand la fin
+     * du nom désigne un objectif actif, elle est dite comme telle.
+     */
+    private fun sessionLabel(name: String, world: AssistantWorld): String {
+        val head = name.substringBefore(" · ")
+        val rest = name.substringAfter(" · ", "")
+        if (rest.isBlank()) return name
+        val goal = world.goals.firstOrNull { Coach.active(it) && it.name.startsWith(rest) } ?: return name
+        return "$head (séance de préparation de l'objectif « ${goal.name} », pas une course de cette distance)"
     }
 
     private fun openPain(world: AssistantWorld): List<Pain> =
