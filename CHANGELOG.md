@@ -23,7 +23,9 @@ neuve à chaque tour). Les « refus » venaient d'un contrat JSON validé par de
   retrait se lit dans « Diagnostic du tour » avec sa règle, sa cause et la sortie brute.
 
 Banc de l'Assistant de production (`tools/assistant-bench`, CPU ARM de CI, pas le Galaxy) :
-114/117 verdicts, premier mot médian 2,0 s, réponse médiane 4,6 s.
+131/132 verdicts sur 32 tours, premier mot médian 2,0 s, réponse médiane 4,0 s (run 37001919364,
+version livrée). Les notes de la Release, écrites avant ce dernier banc, citent la passe
+précédente (114/117, 4,6 s).
 
 ### L'écran
 

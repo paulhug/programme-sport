@@ -175,6 +175,26 @@ Checkpoint → push → HANDOFF → compactage → poursuite. Tests locaux et ci
   Copier / Voir pourquoi / Diagnostic du tour) ; modèle dans **Paramètres → Assistant / IA**
   (processeur Automatique / GPU / CPU, « Réessayer le GPU ») ; bandeau « … — Configurer ».
 
+### Livraison de ce cycle — v0.42.0-beta
+
+| | |
+| --- | --- |
+| Release | [v0.42.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.42.0-beta), prerelease, 2 octobre 2026 12:25 UTC |
+| Tag | `v0.42.0-beta` → `ec0ef2994d27a6bed1fb88ae619a27ac798aae41` (vérifié par l'API) |
+| APK à installer | `Programme-Sport-0.42.0-a-installer.apk` — le seul APK de la Release, 91 763 213 octets |
+| SHA-256 (empreinte de l'asset, API GitHub) | `28dfb25fbc8d165767d6c79c9916f81091b5702cea6084233e7fb29447fb5df2` |
+| Version / applicationId / certificat | `0.42.0` / `52`, `com.programmesport.adaptive.preview`, `df0def04…f74f` (clé historique) — contrôlés dans le run |
+| Gate complet | [37003597065](https://github.com/paulhug/programme-sport/actions/runs/37003597065) **vert** sur `0a99d2d` ; `ec0ef29` n'ajoute que de la documentation |
+| Build signé | [37005480992](https://github.com/paulhug/programme-sport/actions/runs/37005480992) vert (Lint, assemblage, signature, identité, APK unique, tag) |
+| Banc de la version livrée | [37001919364](https://github.com/paulhug/programme-sport/actions/runs/37001919364) : 131/132, 2,0 s / 4,0 s (CPU ARM de CI) |
+
+**Non vérifié par moi** : le binaire lui-même n'a pas pu être téléchargé depuis cet environnement
+(dépôt privé, stockage des artefacts hors égress) ; l'empreinte ci-dessus est celle que GitHub
+calcule pour l'asset, et les contrôles de signature et de manifeste sont ceux du run.
+
+**Point de reprise** : la recette Galaxy, scénario L de `docs/RECETTE-MEGA-BETA.md`.
+`release_go=false`.
+
 ### Outils de mesure disponibles (hérités du cycle 0.41)
 
 | Outil | Ce qu'il mesure | Déclenchement |

@@ -1,6 +1,7 @@
 # Limites, anomalies et essais ouverts
 
-Version préparée pour la recette : **0.42.0/code52**.
+Version publiée pour la recette : **0.42.0/code52** —
+[v0.42.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.42.0-beta).
 `release_go` reste `false` : c'est une bêta de recette, pas une version stable, et aucune des
 vérifications qui demandent l'appareil n'a eu lieu.
 
