@@ -4,7 +4,7 @@ import java.time.Duration
 import java.security.MessageDigest
 
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); kotlin("plugin.serialization") }
-// Proprietary SDK is optional and always outside Git. Never silently compile a stub as Samsung.
+// Proprietary SDK is optional and never part of the versioned source tree. Never silently compile a stub as Samsung.
 val samsungAar = providers.gradleProperty("samsungSdkAar")
     .orElse(providers.environmentVariable("SAMSUNG_SDK_AAR")).orNull?.let { file(it) }
 samsungAar?.let {

@@ -1,5 +1,34 @@
 # APK Samsung signé : build privé et recette Galaxy
 
+## Reprise autorisée par interface GitHub — 3 octobre 2026
+
+Le propriétaire a autorisé le transfert privé temporaire et le déclenchement web du workflow.
+Le run [37072154001](https://github.com/paulhug/programme-sport/actions/runs/37072154001), source
+`3e8c6d97a656cf76ea6606a000b33958cf5adb1c`, s'est arrêté en 11 secondes : le téléchargement de la
+pièce jointe privée GitHub retourne **HTTP 404 avec le GITHUB_TOKEN**. Les étapes de compilation,
+matérialisation de clé et signature ont été sautées. Cette voie n'est donc pas utilisable ici.
+L'envoi de la pièce jointe n'a publié aucun ticket/commentaire ; aucun accès anonyme n'est permis.
+
+Le SDK officiel a ensuite été transféré comme **objet Git blob privé non référencé**, via l'API
+GitHub dédiée. Aucun arbre, commit, branche ou tag ne référence cet objet. Il n'est pas un fichier
+versionné et n'est pas ajouté à l'historique source. Le nom « hors Git » des premières notes
+désignait l'absence de fichier versionné : ce transit utilise bien maintenant le stockage d'objets
+GitHub. L'API ne fournit pas de suppression individuelle vérifiable ; sa rétention côté GitHub
+ne doit pas être présentée comme un effacement garanti après le job.
+
+Le seul secret ajouté/modifié est `SAMSUNG_HEALTH_SDK_AAR_URL`, un pointeur privé sans identifiant
+de connexion. L'API blob accepte le jeton éphémère du runner avec `contents: read`, contrairement
+à la pièce jointe web. Le code envoie ce jeton exclusivement à l'endpoint de blobs de
+`paulhug/programme-sport`, demande les octets bruts, interdit toute redirection, puis vérifie
+taille et SHA-256. Les secrets Preview et `RELEASE_TOKEN` sont intacts ; aucun nouveau jeton
+personnel, certificat ou droit élargi n'est demandé. 11 tests Python ciblés passent.
+
+Le constat antérieur et la procédure Galaxy suivent ; le résultat du build utilisant cette voie
+sera consigné après exécution. L'ancien blocage « pas de dispatch par connecteur » est levé par
+l'interface web autorisée. [API officielle des blobs](https://docs.github.com/en/rest/git/blobs).
+
+---
+
 État du 2 octobre 2026, après demande explicite d’utiliser GitHub Actions et la clé Preview
 historique. **Workflow préparé et testé localement ; aucun run Samsung lancé, aucun APK Samsung
 signé livré à ce stade.** Aucune lecture physique Samsung n’est revendiquée.

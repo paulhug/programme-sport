@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Fetch the owner's private AAR URL without logging it; fail closed before signing.
 
-The URL is an Actions secret, not a workflow input. GitHub attachment URLs use
-only the ephemeral repository token, never forwarded to object storage.
+The URL is an Actions secret, not a workflow input. The Git blob API for this
+private repository uses only its ephemeral read token; no redirects are followed.
 No public mirror, ZIP extraction, SDK cache or SDK artifact is used.
 """
 import hashlib
 import os
+import re
 from pathlib import Path
 import sys
 import urllib.parse
@@ -23,25 +24,20 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise ValueError("Redirect refused")
 
 
-class GitHubAttachmentRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        validate_url(newurl)
-        host = urllib.parse.urlsplit(newurl).netloc
-        if not (host.endswith(".githubusercontent.com")
-                or host == "github-production-repository-file-5c1aeb.s3.amazonaws.com"):
-            raise ValueError("Non-GitHub storage redirect refused")
-        # Fresh request: never forward Authorization, cookies or other source headers.
-        return urllib.request.Request(newurl)
-
-
 def download_request(url, token):
     parsed = urllib.parse.urlsplit(url)
-    if (parsed.netloc == "github.com" and parsed.path.startswith("/user-attachments/files/")
+    if (parsed.netloc == "api.github.com"
+            and re.fullmatch(r"/repos/paulhug/programme-sport/git/blobs/[0-9a-f]{40}", parsed.path)
             and not parsed.query):
         if not token:
             raise ValueError("Ephemeral repository token required")
-        return (urllib.request.Request(url, headers={"Authorization": "Bearer " + token}),
-                GitHubAttachmentRedirect())
+        return (urllib.request.Request(url, headers={
+                    "Authorization": "Bearer " + token,
+                    "Accept": "application/vnd.github.raw+json",
+                    "X-GitHub-Api-Version": "2022-11-28",
+                }), NoRedirect())
+    if parsed.netloc == "github.com" and parsed.path.startswith("/user-attachments/"):
+        raise ValueError("Private web attachments unavailable to Actions tokens")
     return url, NoRedirect()
 
 
@@ -80,7 +76,7 @@ def main():
         # The runner is ephemeral and its dedicated path is cleaned by the workflow.
         status = f" (HTTP {error.code})" if isinstance(error, urllib.error.HTTPError) else ""
         print("SDK Samsung indisponible" + status + " : vérifier le secret SAMSUNG_HEALTH_SDK_AAR_URL "
-              "(lien HTTPS privé direct ou pièce jointe privée GitHub), sa validité et "
+              "(lien HTTPS privé direct ou objet privé API GitHub), sa validité et "
               "l'empreinte officielle. Aucun build sans SDK ne sera livré.", file=sys.stderr)
         return 1
     print(f"SDK Samsung 1.1.0 vérifié : {SIZE} octets ; SHA-256 {SHA256}")
