@@ -1,0 +1,175 @@
+package com.programmesport
+
+/**
+ * Une conversation du moteur d'inférence, telle que l'application la décrit.
+ *
+ * [key] change quand la préface change (profil modifié) : la conversation du moteur doit alors
+ * être reconstruite. [turnCount] est le nombre de tours déjà échangés dans ce fil : si le moteur
+ * n'en a pas vu autant (processus relancé, application rouverte), il reconstruit sa conversation
+ * avec [replay] — et « alors » garde son référent.
+ */
+data class ChatConversation(
+    val key: String,
+    val preface: String,
+    val replay: List<Pair<String, String>>,
+    val turnCount: Int,
+)
+
+/** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
+data class ChatStats(
+    val backend: String = "",
+    val firstTokenMs: Long = 0,
+    val totalMs: Long = 0,
+    val prefillTokens: Int = 0,
+    val prefillTokensPerSecond: Double = 0.0,
+    val decodeTokens: Int = 0,
+    val decodeTokensPerSecond: Double = 0.0,
+    val contextTokens: Int = 0,
+    val conversationReused: Boolean = false,
+    val hitOutputLimit: Boolean = false,
+)
+
+/** Le texte produit, et [stopped] quand la personne a interrompu la génération. */
+data class ChatReply(val text: String, val stats: ChatStats = ChatStats(), val stopped: Boolean = false)
+
+/**
+ * Le modèle local vu par le pipeline : il reçoit une conversation et un message, il diffuse du
+ * texte. Il ne voit ni le journal, ni les permissions, ni aucune écriture.
+ */
+interface LocalChatBackend {
+    val modelId: String
+
+    /**
+     * Envoie [message] dans [conversation] ; [onChunk] reçoit chaque fragment dès qu'il existe.
+     * Lève [LocalInferenceUnavailable] quand le modèle ne peut pas répondre, avec la cause.
+     */
+    suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply
+}
+
+/**
+ * Un tour complet de l'Assistant : le moteur comprend et calcule, le modèle explique, le
+ * garde-fou contrôle, et rien ne se perd entre les trois.
+ *
+ * ## Les trois issues, toutes nommées
+ *
+ *  1. Le modèle a répondu et sa réponse passe les contrôles → elle est affichée ; chaque
+ *     correction locale reste lisible dans les Diagnostics.
+ *  2. Le modèle a répondu mais il ne reste rien après contrôle → la phrase du moteur est
+ *     affichée, et le contrôle bloquant dit lequel a tout retiré, sur quelle sortie brute.
+ *  3. Le modèle n'a pas pu répondre (absent, désactivé, délai, processus perdu) → la phrase du
+ *     moteur, et la cause exacte.
+ *
+ * Dans les trois cas les cartes d'action et les propositions d'écriture sont celles du moteur :
+ * elles ne dépendent pas de la réussite du modèle.
+ */
+object AssistantTurnRunner {
+
+    data class Outcome(
+        val answer: String,
+        val plan: AssistantTurnPlan,
+        val report: AssistantEngineReport,
+        /** La réponse a été interrompue par la personne : le texte affiché est partiel. */
+        val stopped: Boolean = false,
+    )
+
+    const val STOPPED_SUFFIX = " (réponse interrompue)"
+
+    suspend fun run(
+        text: String,
+        world: AssistantWorld,
+        previous: List<AssistantTurn>,
+        conversationId: String,
+        instructions: String,
+        backend: LocalChatBackend?,
+        modelEnabled: Boolean,
+        onChunk: (String) -> Unit = {},
+        clock: () -> Long = System::currentTimeMillis,
+    ): Outcome {
+        val plan = AssistantTurnPlanner.plan(text, world, previous)
+        val intent = plan.topic.label
+
+        if (backend == null || !modelEnabled) {
+            val reason = if (backend == null) AssistantFallbackReason.MODEL_NOT_INSTALLED else AssistantFallbackReason.LOCAL_MODEL_DISABLED
+            return Outcome(plan.fallback, plan, AssistantEngineReport(
+                engine = AssistantEngine.DETERMINISTIC, modelId = backend?.modelId.orEmpty(), reason = reason,
+                detail = AssistantEngineDiagnosis.explanation(reason), intent = intent,
+            ))
+        }
+
+        val preface = AssistantConversationPrompt.preface(instructions, world.sources, world.now, world.zone)
+        val conversation = ChatConversation(
+            key = AssistantConversationPrompt.key(conversationId, preface),
+            preface = preface,
+            replay = AssistantConversationPrompt.replay(previous),
+            turnCount = previous.size,
+        )
+        val message = AssistantConversationPrompt.turn(text, plan)
+        val started = clock()
+        val reply = try {
+            backend.chat(conversation, message, onChunk)
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            // Seul un délai dépassé devient un repli ; une vraie annulation remonte.
+            if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e
+            return failed(plan, backend.modelId, intent, AssistantFallbackReason.TIMEOUT, e.message, clock() - started)
+        } catch (t: Throwable) {
+            return failed(plan, backend.modelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started)
+        }
+
+        val grounding = AssistantConversationPrompt.grounding(preface, previous, text, plan)
+        val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit)
+        val stats = reply.stats
+        fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
+            engine = engine, modelId = backend.modelId, reason = reason, detail = detail,
+            latencyMs = clock() - started, backend = stats.backend, firstTokenMs = stats.firstTokenMs,
+            prefillTokens = stats.prefillTokens, prefillTokensPerSecond = stats.prefillTokensPerSecond,
+            decodeTokens = stats.decodeTokens, decodeTokensPerSecond = stats.decodeTokensPerSecond,
+            contextTokens = stats.contextTokens, conversationReused = stats.conversationReused,
+            intent = intent, rawOutput = reply.text.take(4000), checks = review.checks,
+        )
+
+        if (reply.stopped) {
+            val partial = if (review.usable) review.text + STOPPED_SUFFIX else plan.fallback
+            return Outcome(partial, plan, report(
+                if (review.usable) AssistantEngine.LOCAL_MODEL else AssistantEngine.DETERMINISTIC,
+                AssistantFallbackReason.NONE, "Génération interrompue par la personne.",
+            ), stopped = true)
+        }
+        if (!review.usable) {
+            val blocking = review.checks.lastOrNull { it.blocking }
+            return Outcome(plan.fallback, plan, report(
+                AssistantEngine.DETERMINISTIC, AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
+                "Réponse du modèle écartée — ${blocking?.cause?.let(::causeLabel) ?: "cause inconnue"} : " +
+                    (blocking?.detail ?: "aucun détail") + " La réponse du moteur est affichée à la place.",
+            ))
+        }
+        return Outcome(review.text, plan, report(
+            AssistantEngine.LOCAL_MODEL, AssistantFallbackReason.NONE,
+            AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),
+        ))
+    }
+
+    private fun failed(
+        plan: AssistantTurnPlan, modelId: String, intent: String,
+        reason: AssistantFallbackReason, message: String?, latency: Long,
+    ) = Outcome(plan.fallback, plan, AssistantEngineReport(
+        engine = AssistantEngine.DETERMINISTIC, modelId = modelId, reason = reason,
+        detail = AssistantEngineDiagnosis.explanation(reason) + (message?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()),
+        latencyMs = latency, intent = intent,
+        checks = listOf(AssistantCheck(
+            stage = "génération", rule = "engine.${reason.name.lowercase()}",
+            cause = if (reason == AssistantFallbackReason.MODEL_OUTPUT_REJECTED) AssistantCheckCause.INVALID_OUTPUT else AssistantCheckCause.EMPTY_OUTPUT,
+            detail = message ?: AssistantEngineDiagnosis.label(reason), blocking = true,
+        )),
+    ))
+
+    /** Les sept familles, dites comme la directive du cycle 0.42 les nomme. */
+    fun causeLabel(cause: AssistantCheckCause): String = when (cause) {
+        AssistantCheckCause.SAFETY -> "sécurité"
+        AssistantCheckCause.INVALID_OUTPUT -> "sortie invalide"
+        AssistantCheckCause.JSON_SCHEMA -> "JSON/schéma"
+        AssistantCheckCause.BUSINESS_HALLUCINATION -> "hallucination métier"
+        AssistantCheckCause.EMPTY_OUTPUT -> "sortie vide"
+        AssistantCheckCause.PARSER_TOO_STRICT -> "analyseur trop strict"
+        AssistantCheckCause.PROMPT_INADEQUATE -> "prompt inadéquat"
+    }
+}
