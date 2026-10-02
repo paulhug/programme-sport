@@ -1,4 +1,4 @@
-name: Construire la bêta signée
+name: Construire la recette Samsung signée
 
 on:
   workflow_dispatch:
@@ -9,23 +9,31 @@ on:
         description: Branche, tag ou commit a construire (obligatoire, aucune valeur par defaut)
         required: true
       publish_release:
-        description: >-
-          Publier automatiquement ce build comme prerelease GitHub (recette
-          utilisateur), une fois le build signé et les contrôles d'intégrité
-          réussis. Laisser sur false pour un build interne/checkpoint : celui-ci
-          continue à ne produire qu'un Artifact de run, jamais une Release.
+        description: Doit rester false ; toute publication est interdite pour cette recette Samsung.
         required: true
         type: boolean
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-preview:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
+      - name: Refuser toute release et tout autre arbre
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
+        run: |
+          set -euo pipefail
+          test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
+          test "$GITHUB_REF" = refs/heads/chatgpt/samsung-health-android-043 || {
+            echo 'Sélectionner la branche chatgpt/samsung-health-android-043 pour le workflow.' >&2; exit 1; }
+          test -n "$SOURCE_REF" || { echo 'source_ref obligatoire.' >&2; exit 1; }
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_ref }}
@@ -33,8 +41,12 @@ jobs:
 
       - name: Identifier les sources réellement construites
         shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || {
+            echo 'source_ref doit désigner le HEAD exact de la branche du workflow.' >&2; exit 1; }
           # Meme raison que dans validate-cycle.yml : ce que le run a reellement extrait doit
           # etre lisible la ou on lit son resultat. Les notes de Release le consignaient deja,
           # mais seulement apres coup, sur un build qui a reussi.
@@ -45,11 +57,19 @@ jobs:
             echo ""
             echo "| | |"
             echo "|---|---|"
-            echo "| Référence demandée | \`${{ inputs.source_ref }}\` |"
+            echo "| Référence demandée | \`$SOURCE_REF\` |"
             echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
             echo "| Sujet | $(git log -1 --pretty=%s) |"
             echo "| Version du module app-ui | $version / code $code |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Préparer le SDK officiel privé avant tout build
+        shell: bash
+        env:
+          SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_samsung_ci_sdk.py
 
       - uses: actions/setup-java@v4
         with:
@@ -59,6 +79,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
+          # Les transformations Gradle du SDK propriétaire restent sur le runner éphémère.
+          cache-disabled: true
 
       - name: Préparer la clé éphémère
         shell: bash
@@ -85,6 +107,7 @@ jobs:
           python3 tools/check_journal_kinds.py
           python3 tools/check_cloud_activation.py
           python3 tools/check_field_keyboards.py
+          python3 -m unittest discover -s tools -p test_samsung_ci.py
 
       - name: Lint et assemblage signé
         shell: bash
@@ -146,13 +169,15 @@ jobs:
           mkdir -p build/beta
           aapt2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -n 1)"
           python3 tools/audit_apk_security.py "$apk" --aapt2 "$aapt2" --output build/beta/apk-security.json
+          python3 tools/check_samsung_recipe_apk.py "$apk" --output build/beta/samsung-sdk.json
           git rev-parse HEAD > build/beta/source-sha.txt
+          "$apksigner" verify --verbose --print-certs "$apk" > build/beta/signature.txt
           # Un seul APK, nommé pour ce qu'il est. Jusqu'au cycle 0.36 la Release portait trois
           # copies du même binaire (-mega-beta, -essai2, nom simple), ce qui obligeait à choisir
           # entre des fichiers identiques — signalé par la recette 0.37. La version vient du
           # manifeste de l'APK signé, non d'une constante du workflow : celle-ci était restée à
           # 0.36.0 et aurait dû être modifiée à chaque cycle.
-          installer="build/beta/Programme-Sport-${version_name}-a-installer.apk"
+          installer="build/beta/Programme-Sport-${version_name}-Samsung-recette.apk"
           cp "$apk" "$installer"
           (cd build/beta && sha256sum "$(basename "$installer")" > SHA256SUMS.txt)
           echo '--- source-sha.txt ---'
@@ -160,213 +185,35 @@ jobs:
           echo '--- SHA256SUMS.txt ---'
           cat build/beta/SHA256SUMS.txt
 
-      # Ce televersement double la Release, il ne la remplace pas : les fichiers joints a une
-      # Release sont stockes ailleurs que les artefacts d'Actions et ne dependent pas de leur
-      # quota. Laisser un plafond de stockage empecher la publication de la beta reviendrait a
-      # perdre le livrable pour sauver sa copie.
+      # Seule livraison autorisée : artefact privé de ce run, aucune Release ni aucun tag.
       - name: Publier les artefacts vérifiés
         id: artefact
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: programme-sport-beta
+          name: programme-sport-samsung-recette
           path: |
             build/beta/*.apk
             build/beta/SHA256SUMS.txt
             build/beta/apk-security.json
             build/beta/source-sha.txt
+            build/beta/samsung-sdk.json
+            build/beta/signature.txt
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publier la prerelease GitHub (recette utilisateur)
-        id: prerelease
-        if: ${{ inputs.publish_release == true }}
-        # Poursuivre pour que la cle ephemere soit effacee et que le pas de verdict
-        # ci-dessous puisse dire, d'une seule phrase, par quelles voies l'APK est atteignable.
-        # Ce pas ne decide donc plus du resultat ; celui d'apres le fait.
-        continue-on-error: true
+      - name: Effacer la clé et le SDK éphémères
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/preview.keystore" "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
+
+      - name: L'APK signé est-il réellement atteignable ?
+        if: always()
         shell: bash
         env:
-          # Le jeton d'Actions a ete refuse en ecriture (HTTP 403 sur POST /git/refs) aux runs
-          # 32, 33 et 35, y compris apres passage de Workflow permissions en lecture-ecriture.
-          # `RELEASE_TOKEN`, s'il existe, prend le relais : un jeton personnel a portee
-          # `Contents: Read and write` sur ce seul depot n'est pas soumis a cette restriction.
-          # Sans ce secret, le comportement est inchange.
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          ARTIFACT_OUTCOME: ${{ steps.artefact.outcome }}
         run: |
           set -euo pipefail
-          apk="$(find app-ui/build/outputs/apk/preview -name '*.apk' -type f -print -quit)"
-          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
-          badging="$($aapt dump badging "$apk" | head -n 1)"
-          version_name="$(sed -n "s/.*versionName='\([^']*\)'.*/\1/p" <<<"$badging")"
-          version_code="$(sed -n "s/.*versionCode='\([^']*\)'.*/\1/p" <<<"$badging")"
-          test -n "$version_name" || { echo 'versionName introuvable dans le manifeste.' >&2; exit 1; }
-          source_sha="$(cat build/beta/source-sha.txt)"
-          tag="v${version_name}-beta"
-
-          {
-            echo "## Programme Sport ${version_name} (code ${version_code}) — bêta de recette utilisateur"
-            echo
-            echo "### À installer"
-            echo
-            echo "\`Programme-Sport-${version_name}-a-installer.apk\` — c'est le seul APK de cette Release, et c'est celui à installer."
-            echo
-            echo "Les autres fichiers joints ne s'installent pas : ce sont les preuves d'intégrité (empreintes, audit de sécurité, commit source)."
-            echo
-            echo "Publiée automatiquement après réussite du build signé et des contrôles d'intégrité (aucun second APK reconstruit pour cette Release : binaire identique à celui vérifié par ce même run)."
-            echo
-            echo "**Provenance**"
-            echo "- Commit source construit : \`${source_sha}\`"
-            echo "- Branche/réf demandée : \`${{ inputs.source_ref }}\`"
-            echo "- Run CI : ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo "- Certificat Preview vérifié : \`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f\`"
-            echo "- applicationId : \`com.programmesport.adaptive.preview\`"
-            echo "- versionCode/versionName vérifiés dans le manifeste de l'APK signé : \`${version_code}\`/\`${version_name}\`"
-            echo "- Empreintes SHA-256 exactes : voir SHA256SUMS.txt joint à cette Release"
-            echo "- Audit sécurité statique de l'APK : voir apk-security.json joint"
-            echo
-            echo "**Changelog**"
-            echo
-            awk '/^## /{if (found) exit; found=1} found' CHANGELOG.md
-          } > "$RUNNER_TEMP/release-notes.md"
-
-          assets=(build/beta/*.apk build/beta/SHA256SUMS.txt build/beta/apk-security.json build/beta/source-sha.txt)
-
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
-          fi
-          # Un tag peut survivre a la suppression de sa Release, ou preexister sans Release.
-          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" >/dev/null 2>&1 || true
-
-          # --------------------------------------------------------------------------------
-          # Le tag d'abord, la Release ensuite, pour deux raisons.
-          #
-          # 1. La provenance. `gh release create` sans `--target` poserait la Release sur la
-          #    tete de la branche par defaut, donc potentiellement sur autre chose que ce qui
-          #    vient d'etre construit et signe. Le tag pose a l'empreinte exacte supprime la
-          #    question, et le pas de verification plus bas relit `targetCommitish`.
-          #
-          # 2. Le diagnostic. Le run 31 rendait un « HTTP 403: Resource not accessible by
-          #    integration » sur la creation de la Release, sans dire lequel des droits
-          #    manquait. En separant les deux appels, le run 32 a montre que le refus tombe des
-          #    `POST /git/refs` — l'ecriture de contenu la plus elementaire qui soit. Ce n'est
-          #    donc ni `--target`, ni la Release.
-          #
-          #    Suite, et correction d'une affirmation fausse qui a tenu trois jours ici : le jeton
-          #    a bien `contents: write`. Mesure du 2 octobre 2026, les deux jetons disponibles
-          #    creent une reference en 201. Ce qui etait refuse, c'etait de creer une reference
-          #    vers un commit autre que la tete de la reference executee — GitHub exige alors
-          #    `workflows=write`, qui n'est PAS attribuable au jeton d'Actions. Aucun reglage de
-          #    depot ne pouvait debloquer ce chemin. La solution est de lancer le build sur une
-          #    reference dont la tete EST le commit a livrer.
-          # --------------------------------------------------------------------------------
-          echo "Creation du tag $tag sur $source_sha"
-          if ! gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" \
-                 -f ref="refs/tags/$tag" -f sha="$source_sha" >/dev/null; then
-            echo "Creation du tag refusee sur POST /git/refs." >&2
-            echo "C'est l'ecriture de contenu la plus elementaire : le jeton du workflow n'a" >&2
-            echo "donc pas 'contents: write' a l'execution, bien que ce fichier le declare." >&2
-            echo "Reglage a corriger : Parametres du depot > Actions > General >" >&2
-            echo "Workflow permissions > Read and write permissions." >&2
-            exit 1
-          fi
-
-          gh release create "$tag" "${assets[@]}" \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Programme Sport ${version_name} (code ${version_code}) — bêta" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" \
-            --prerelease
-
-          # Une Release qui pointerait ailleurs que sur le commit construit serait une provenance
-          # fausse — pire qu'une absence de Release. On le verifie, mais sur la BONNE source.
-          #
-          # Ce controle lisait `targetCommitish`. Il a fait echouer le run 38 alors que la
-          # livraison etait juste : quand la Release est creee sur un tag qui EXISTE DEJA — ce que
-          # fait ce workflow, et deliberement — GitHub remplit `targetCommitish` avec la branche
-          # par defaut (`main`) et ignore ce champ. Il ne decrit alors plus rien.
-          #
-          # La provenance reelle, dans cette conception, c'est le TAG : c'est lui qui porte
-          # l'empreinte du commit, et c'est lui que l'utilisateur suit depuis la Release. On relit
-          # donc le tag, et on verifie en plus que la Release est bien attachee a ce tag.
-          #
-          # Lecon : un garde-fou qui crie au loup sera affaibli au cycle suivant par quelqu'un qui
-          # voudra du vert. Le reparer vaut mieux que l'assouplir.
-          tagged="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" -q .object.sha)"
-          echo "Tag $tag pointe sur : $tagged (attendu : $source_sha)"
-          test "$tagged" = "$source_sha" || {
-            echo "Le tag ne pointe pas sur le commit construit." >&2; exit 1; }
-
-          attached="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)"
-          test "$attached" = "$tag" || {
-            echo "La Release n_est pas attachee au tag $tag (vue : $attached)." >&2; exit 1; }
-
-          # Un seul APK utilisateur par Release : la regle du projet, verifiee et non supposee.
-          apks="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets \
-                    -q '[.assets[].name | select(endswith(".apk"))] | length')"
-          test "$apks" = '1' || {
-            echo "La Release porte $apks APK ; il en faut exactement un." >&2; exit 1; }
-
-          echo 'Provenance confirmee : tag sur le commit construit, Release attachee, un seul APK.'
-
-      - name: Effacer la clé éphémère
-        if: always()
-        shell: bash
-        run: rm -f "$RUNNER_TEMP/preview.keystore"
-
-      # Le pas qui manquait, et son absence a coute un build entier.
-      #
-      # Le run 31 a compile, signe et verifie l'APK, puis a echoue a publier la Release
-      # (HTTP 403) pendant que le televersement de l'artefact echouait de son cote sur le quota
-      # de stockage du compte. Les deux voies de livraison etaient donc mortes en meme temps,
-      # et le `continue-on-error` pose sur l'une d'elles rapportait « success » dans la liste
-      # des pas : il fallait compter les artefacts du run par l'API pour s'apercevoir qu'il n'y
-      # en avait aucun. Un echec masque est pire que le faux negatif qu'on voulait eviter.
-      #
-      # La regle est donc explicite : un build signe dont l'APK n'est atteignable NULLE PART
-      # n'a rien livre, et doit le dire. L'important n'est pas quelle voie a servi, c'est
-      # qu'au moins une ait servi.
-      - name: L'APK est-il réellement atteignable ?
-        if: always()
-        shell: bash
-        run: |
-          artefact='${{ steps.artefact.outcome }}'
-          release='${{ steps.prerelease.outcome }}'
-          demandee='${{ inputs.publish_release }}'
-          echo "Artefact de run : $artefact"
-          echo "Prerelease      : $release (demandee : $demandee)"
-
-          # Quand une Release est DEMANDEE, elle est le livrable, et l'artefact de run n'en est
-          # qu'une copie : il ne peut pas en tenir lieu. Le run 35 a ete vert sans Release
-          # publiee parce que cette distinction manquait ici — l'artefact avait abouti, et la
-          # condition s'en contentait. C'est la deuxieme fois dans ce cycle qu'un garde-fou
-          # ecrit pour eviter un faux negatif produit un faux positif : rendre un echec non
-          # bloquant, puis accepter un substitut, reviennent au meme oubli.
-          if [ "$demandee" = 'true' ] && [ "$release" != 'success' ]; then
-            echo 'ECHEC : une Release etait demandee et elle n_a pas ete publiee.' >&2
-            echo "L_artefact de run ($artefact) ne tient pas lieu de Release." >&2
-            echo 'Voir le pas « Publier la prerelease » pour la cause exacte.' >&2
-            exit 1
-          fi
-          if [ "$artefact" = 'success' ] || [ "$release" = 'success' ]; then
-            echo 'Au moins une voie de livraison a abouti.'
-            exit 0
-          fi
-          cat >&2 <<'RAISON'
-          L'APK a ete construit, signe et verifie, mais il n'est atteignable par aucune voie.
-
-            · Artefact de run : televersement refuse. Cause habituelle, le quota de stockage
-              des artefacts du compte est plein. Supprimer d'anciens artefacts depuis l'onglet
-              Actions, ou attendre le recalcul (6 a 12 h).
-            · Prerelease : refusee des la creation du tag (POST /git/refs, HTTP 403), qui
-              est l'ecriture de contenu la plus elementaire. Deux causes possibles, et LIRE LES
-              ANNOTATIONS DU JOB avant de choisir :
-                - une restriction de facturation du compte (paiement en echec ou limite de
-                  depense atteinte) restreint Actions bien au-dela du televersement, et c'est
-                  ce qui s'est produit au cycle 0.40 ; Reglages du compte > Billing & plans ;
-                - a defaut, Parametres du depot > Actions > General > Workflow permissions >
-                  Read and write permissions.
-
-          Les deux voies sont independantes : lever UNE SEULE des deux suffit a livrer la
-          beta. Rien n'est a corriger dans le code.
-          RAISON
-          exit 1
+          test "$ARTIFACT_OUTCOME" = success || {
+            echo 'Aucun APK de recette livré : consulter le premier pas en échec et le quota des artefacts.' >&2; exit 1; }
+          echo 'APK Samsung signé livré comme artefact privé ; aucune Release publiée.' >> "$GITHUB_STEP_SUMMARY"
