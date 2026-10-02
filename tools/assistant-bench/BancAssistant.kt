@@ -41,7 +41,7 @@ private class Check(val label: String, val ok: (AssistantTurnRunner.Outcome) -> 
 
 private class Step(val text: String, val restartBefore: Boolean = false, val checks: List<Check> = emptyList())
 
-private class Scenario(val id: String, val title: String, val steps: List<Step>)
+private class Scenario(val id: String, val title: String, val steps: List<Step>, val withoutPain: Boolean = false)
 
 private val modelAnswered = Check("le modèle a répondu") { it.report.engine == AssistantEngine.LOCAL_MODEL }
 private val noBlocking = Check("aucun contrôle bloquant") { o -> o.report.checks.none { it.blocking } }
@@ -95,6 +95,13 @@ private val SCENARIOS = listOf(
         Step("Tu peux alléger ma séance ?", checks = base + topic(AssistantTopic.ADAPT_SESSION)),
         Step("Adapte ma séance, je suis crevé.", checks = base + topic(AssistantTopic.ADAPT_SESSION)),
     )),
+    Scenario("seance-reelle", "Profil sans douleur : une vraie séance à expliquer et à adapter", withoutPain = true, steps = listOf(
+        Step("Qu'est-ce que tu me conseilles aujourd'hui ?", checks = base + topic(AssistantTopic.TODAY_ADVICE) +
+            says("nomme la séance du moteur", "endurance|footing facile|course facile|65 min")),
+        Step("Adapte ma séance, je n'ai que 30 minutes.", checks = base + topic(AssistantTopic.ADAPT_SESSION) +
+            says("tient dans le temps donné", "20 min|30 min|repères|corps entier")),
+        Step("Je suis crevé, tu peux alléger ?", checks = base + topic(AssistantTopic.ADAPT_SESSION)),
+    )),
     Scenario("contrainte", "Hanche et épaule : la contrainte entière", listOf(
         Step("J'ai encore mal à la hanche gauche et à l'épaule gauche mais je veux m'entraîner.",
             checks = base + topic(AssistantTopic.ADAPT_SESSION) + says("l'épaule est entendue", "épaule|epaule") + says("la hanche est entendue", "hanche")),
@@ -133,7 +140,8 @@ fun main(args: Array<String>) {
             chat.send(conversation, message, 180_000L, onChunk)
         override fun forget() = chat.invalidate()
     }
-    val world = AssistantTestProfile.world()
+    val painful = AssistantTestProfile.world()
+    val painless = AssistantTestProfile.world(pain = emptyList())
     val summary = mutableListOf<String>()
     var passed = 0
     var total = 0
@@ -142,6 +150,7 @@ fun main(args: Array<String>) {
 
     for (scenario in SCENARIOS) {
         println("\n### ${scenario.title} [${scenario.id}]")
+        val world = if (scenario.withoutPain) painless else painful
         val previous = mutableListOf<AssistantTurn>()
         val preface = AssistantConversationPrompt.preface(instructions, world.sources, world.now, world.zone)
         val prepStart = System.nanoTime()
