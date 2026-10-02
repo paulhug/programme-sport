@@ -55,7 +55,7 @@ class AthleteContextTest {
         val context = text("Qu'est-ce que tu me conseilles aujourd'hui ?")
         assertTrue(context.contains("23 km en 1h45"))
         assertTrue(context.contains("hanche gauche"))
-        assertTrue(context.contains("sept derniers jours"))
+        assertTrue(context.contains("cumul 7 jours"))
     }
 
     @Test fun `an open pain travels even when the question never mentions it`() {

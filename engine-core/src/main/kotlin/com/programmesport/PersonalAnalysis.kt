@@ -77,7 +77,7 @@ object PersonalAnalysis {
                 else "${recent.size} séance(s) ; rien avant pour comparer (journal commencé ${CapabilityStates.ago(CapabilityStates.days(now - history, now, zone))})")
             val kmNow = recent.filter { it.sport == "run" }.sumOf { it.distanceM ?: 0.0 } / 1000
             val kmBefore = before.filter { it.sport == "run" }.sumOf { it.distanceM ?: 0.0 } / 2000
-            if (kmNow > 0 || kmBefore > 0) parts += "course ${number(kmNow)} km" + if (comparable) " contre ${number(kmBefore)} km" else ""
+            if (kmNow > 0 || kmBefore > 0) parts += "course : ${number(kmNow)} km cumulés sur la période" + if (comparable) " contre ${number(kmBefore)} km" else ""
             val rpeNow = recent.mapNotNull { it.rpe }.takeIf { it.isNotEmpty() }?.average()
             val rpeBefore = before.mapNotNull { it.rpe }.takeIf { it.isNotEmpty() }?.average()
             if (rpeNow != null) parts += "effort ressenti moyen ${one(rpeNow)}/10" + (rpeBefore?.let { " contre ${one(it)}/10" } ?: "")

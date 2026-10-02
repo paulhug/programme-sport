@@ -55,7 +55,9 @@ object RaceFeasibility {
             val age = CapabilityStates.days(t.at, world.now, world.zone)
             val name = world.pack.tests.firstOrNull { it.id == t.protocol }?.name ?: t.protocol
             val gap = ((estimate - target) / estimate * 100).roundToInt()
-            facts += "Calcul — d'après ton chrono « $name » en ${RunningGoals.durationLabel(t.value)} (${CapabilityStates.ago(age)}), l'équivalent " +
+            // Au banc, l'allure de l'équivalent était attribuée au chrono lui-même : chacun a la sienne.
+            facts += "Calcul — d'après ton chrono « $name » en ${RunningGoals.durationLabel(t.value)} (${RunningGoals.paceLabel(t.value / (from / 1000))}, " +
+                "${CapabilityStates.ago(age)}), l'équivalent " +
                 "indicatif (formule de Riegel) sur ${number(Math.round(km * 10) / 10.0)} km est d'environ ${RunningGoals.durationLabel(estimate.roundToInt().toDouble())} " +
                 "(${RunningGoals.paceLabel(estimate / km)})."
             facts += "Interprétation — " + when {
