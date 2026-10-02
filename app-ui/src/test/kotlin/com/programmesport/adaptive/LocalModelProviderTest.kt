@@ -43,8 +43,9 @@ class LocalModelProviderTest {
         directory.listFiles()?.forEach { it.delete() }
     }
 
-    @Test fun `no choice means the default model, not a crash`() {
-        assertEquals(LocalModels.default.id, assistantSelectedCard(context).id)
+    @Test fun `no choice means the recommended model, not a crash`() {
+        assertEquals(LocalModels.recommended.id, assistantSelectedCard(context).id)
+        assertEquals(LocalModels.GEMMA_E2B.id, assistantSelectedCard(context).id)
     }
 
     @Test fun `the choice survives, because the inference process must read it too`() {
@@ -56,7 +57,7 @@ class LocalModelProviderTest {
 
     @Test fun `a stale identifier falls back instead of blocking the Assistant`() {
         File(directory, "selected").writeText("modele-retire-du-catalogue")
-        assertEquals(LocalModels.default.id, assistantSelectedCard(context).id)
+        assertEquals(LocalModels.recommended.id, assistantSelectedCard(context).id)
     }
 
     @Test fun `a model this build cannot install is not selectable`() {
@@ -149,9 +150,9 @@ class LocalModelProviderTest {
         // C'est la propriété demandée : rien au-dessus ne connaît le modèle, et changer de
         // modèle n'exige de réécrire ni la conversation, ni le moteur, ni la persistance.
         val runtime = LocalAssistantRuntime(context)
-        assertEquals(LocalModels.default.id, runtime.modelId)
-        runtime.select(LocalModels.GEMMA_E2B)
-        assertEquals(LocalModels.GEMMA_E2B.id, runtime.modelId)
+        assertEquals(LocalModels.recommended.id, runtime.modelId)
+        runtime.select(LocalModels.GEMMA_E4B)
+        assertEquals(LocalModels.GEMMA_E4B.id, runtime.modelId)
     }
 
     /**

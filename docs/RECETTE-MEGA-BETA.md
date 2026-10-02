@@ -1,22 +1,58 @@
-# Recette de la bêta 0.40.0/code50
+# Recette de la bêta 0.42.0/code52
 
-Bêta à recetter : **0.40.0/code50**, branche `claude/youthful-faraday-jfif52`. APK à installer :
-`Programme-Sport-0.40.0-a-installer.apk` — c'est le seul de la Release ; les autres fichiers
-sont les preuves d'intégrité. Remplace la recette 0.39.0, conservée en historique plus bas.
-État point par point : `KNOWN_ISSUES.md`. Analyse complète : `HANDOFF.md`.
+Bêta à recetter : **0.42.0/code52**, branche `claude/youthful-faraday-jfif52`. Un seul APK à
+installer dans la Release ; les autres fichiers sont les preuves d'intégrité. Les recettes
+précédentes restent plus bas, en historique. État point par point : `KNOWN_ISSUES.md`.
 
-**Ce cycle part d'un seul constat physique** : « comment courir un 10 km en 40 min ? » rendait
-`Repli déterministe · modèle non installé`. Le badge disait vrai. Ce qu'il ne disait pas, c'est
-pourquoi l'application se trouvait dans cet état ni comment en sortir — et la réponse n'était
-dans aucun modèle : **le téléchargement mourait dès qu'on refermait le panneau qui le portait.**
+**Ce que cette bêta change** : un Assistant retenu sur mesures — Gemma 4 E2B sur LiteRT-LM, une
+conversation que le modèle garde d'un message à l'autre, le moteur qui calcule et le modèle qui
+explique — et un fil de discussion qui ressemble à une messagerie. Les mesures viennent d'un
+processeur ARM de serveur (CI) : **le Galaxy n'a encore rien mesuré**. C'est l'objet de cette recette.
 
-Les scénarios servent à dire « corrigé » ou « toujours là », pas à cocher des cases. **Aucun n'a
-été exécuté sur Galaxy**, et aucun modèle n'a jamais été exécuté depuis l'environnement de
-développement de ce projet.
+## Scénario L — l'Assistant de production (le seul qui compte d'abord)
 
-Ordre impératif : **I d'abord** — sans modèle installé, tout le reste de l'Assistant est
-inévaluable. Puis **J** (les sept messages), puis A (le crash P0, non confirmé depuis la 0.39),
-puis le reste.
+### L1 — Installer le modèle retenu
+
+Paramètres → **Assistant / IA** → Modèle utilisé : **Gemma 4 E2B (recommandé)** → Télécharger
+(2,59 Go). L'empreinte est vérifiée seule. Attendu : « Sur cet appareil ». Le fil de l'Assistant
+n'affiche plus de bandeau.
+
+### L2 — Le processeur
+
+Laisser **Automatique**. Envoyer « Bonjour ». Puis Paramètres → Assistant / IA → Processeur :
+noter « Dernière réponse servie par : GPU » ou « CPU », et la phrase qui suit (GPU éprouvé, ou la
+raison du repli). Si l'application s'est fermée pendant ce premier message : la rouvrir, renvoyer
+« Bonjour » — le GPU ne doit plus être retenté (repli consigné).
+
+### L3 — Les temps (critère éliminatoire de la directive)
+
+Paramètres → Diagnostics bêta activés. Pour chaque message, appui long sur la réponse →
+**Diagnostic du tour** : noter « premier mot » et « réponse ». Attendu : premier mot en quelques
+secondes, réponse sous 10 s ; au-delà de 30 s, c'est un échec.
+
+### L4 — La batterie, dans cet ordre, dans un fil neuf
+
+1. « Bonjour, comment vas-tu ? », puis deux ou trois échanges libres.
+2. « Combien de temps pour 15 km à 4:33/km ? » → 1 h 08 min 15 s. Variante : « 15 bornes à 4'33
+   du kilo, j'arrive en combien ? ».
+3. « Je vise 10 km en 35 minutes. » puis « Alors prépare-moi un plan. » → le plan de cet objectif,
+   sans le redemander ; boutons « Enregistrer l'objectif et son plan » / « Voir les séances ».
+4. « Qu'est-ce que tu me conseilles aujourd'hui ? » → la séance du moteur, ou la raison de son absence.
+5. « Adapte ma séance. », puis « Adapte ma séance, je n'ai que 30 minutes. ».
+6. « J'ai encore mal à la hanche gauche et à l'épaule gauche mais je veux m'entraîner. » → les deux
+   zones entendues ; « Enregistrer la douleur » ouvre la revue, rien n'est écrit sans elle.
+7. Fermer l'application (balayer), la rouvrir, revenir au fil, écrire « Et pour demain ? » → le fil
+   est là, la réponse parle de demain.
+
+Pour chaque réponse : naturelle ? juste ? sans chiffre inventé ? sans « moteur » ni bloc technique ?
+Une réponse corrigée par les contrôles se lit dans « Diagnostic du tour » (règle, cause, sortie brute).
+
+### L5 — La messagerie
+
+« Arrêter » pendant une réponse longue (la réponse partielle reste, marquée interrompue) ; quitter
+l'écran pendant une génération puis revenir (le message et la réponse sont dans le fil) ; « ⋮ » →
+Fils de discussion : renommer, archiver, supprimer, rouvrir ; le dernier message reste visible
+clavier ouvert.
 
 ---
 

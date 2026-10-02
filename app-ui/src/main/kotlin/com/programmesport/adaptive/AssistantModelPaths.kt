@@ -40,10 +40,17 @@ private fun selectionFile(context: Context) = File(assistantModelDirectory(conte
  * retiré du catalogue depuis — retombe sur le modèle par défaut plutôt que d'empêcher
  * l'Assistant de démarrer.
  */
-internal fun assistantSelectedCard(context: Context): LocalModelCard =
-    LocalModels.byId(
-        runCatching { selectionFile(context).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()
-    )
+internal fun assistantSelectedCard(context: Context): LocalModelCard {
+    val chosen = runCatching { selectionFile(context).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()
+    LocalModels.all.firstOrNull { it.id == chosen }?.let { return it }
+    // Aucun choix (ou un choix retiré du catalogue) : ce qui est déjà sur l'appareil d'abord —
+    // une installation antérieure ne doit pas se lire « non installée » —, sinon le modèle
+    // recommandé. Jusqu'à la 0.42 c'était toujours le défaut historique (E4B, 3,66 Go) : depuis
+    // que l'installation se fait dans Paramètres → Assistant / IA, c'est lui que le bouton
+    // « Télécharger » aurait proposé, à rebours de la recommandation affichée.
+    return LocalModels.all.firstOrNull { it.installable && assistantModelInstalled(context, it) }
+        ?: LocalModels.recommended
+}
 
 /** Choisit un modèle. Refuse ce que l'application ne peut pas installer : un choix qui ne
  *  produit rien n'est pas un choix, c'est un écran qui ment. */
