@@ -66,9 +66,23 @@ quand les comportements ci-dessus sont mesurés au banc réel et testés.
   jointes au tour (« Référence », glossaire complété), salut au premier message seulement, consigne
   explicite de reprise, virgules dans les durées. Suppression **effective** d'une conversation
   (purge). `docs/MODELE-DE-MENACE.md`. Banc 37029006803 en cours sur ce commit.
-- **Ensuite** (`9894570` et suivant) : « intègre-le dans mon programme » dit indisponible plutôt que
-  simulé ; outil `chercher_journal` (lecture seule, 6 thèmes × 4 périodes préparés par le moteur)
-  que le modèle peut appeler lui-même — à mesurer au banc (scénario « recherche »).
+- **Banc 37029006803** (`94bcd1e`) : 310/311 ; VMA juste, reprise expliquée (exercice nommé,
+  60 kg × 8), plus aucune réponse coupée.
+- **Relectures à sec** (planificateur exécuté localement sur des dizaines de messages réels) :
+  trois défauts graves trouvés hors de toute batterie — « est-ce que j'ai déjà eu mal au genou ? »
+  proposait d'**enregistrer** une douleur, « mon sommeil a changé ? » devenait une adaptation de
+  séance, « combien de km en juin ? » partait sans données — plus « je me sens lourd », « mon
+  volume », « le mollet qui tire », « pourquoi tu m'as proposé… », « puis-je viser un semi en
+  1 h 30 ? ». Tous corrigés (sujets « historique » et faisabilité, `RaceFeasibility`), testés.
+- **Outil `chercher_journal`** : construit et câblé jusqu'au processus d'inférence ; **banc
+  37032056871 : jamais appelé par E2B** (0/64 tours) et +1 s de préparation → **éteint**
+  (`JournalLookup.OFFERED_TO_MODEL = false`) ; la recherche est faite par le moteur.
+- **Gate 37032602751 rouge** : collision de nom `JournalSearch` (moteur) / entité Room de
+  `data-local` à la fusion des dex → renommé `JournalLookup`, contrôle
+  `tools/check_duplicate_types.py` ajouté aux deux chaînes. **Gate 37035318333 vert** (`fa3b436`).
+- **Banc 37035990724** (`bc1c4c2`) : 352/353 ; comparaison de saisons juste ; restaient « une
+  sortie de 31,2 km » (cumul hebdomadaire mal lu), allure de l'équivalent attribuée au chrono,
+  « intègre-le » trop vague → formulations corrigées (`2a0654d`, version 0.43.0 / 53).
 
 ## CYCLE PRÉCÉDENT (0.42) — sortir définitivement du cycle « Assistant qui ne fonctionne pas »
 
