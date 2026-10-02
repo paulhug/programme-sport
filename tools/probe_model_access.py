@@ -147,36 +147,66 @@ def main() -> int:
         poids = fetch(f"https://huggingface.co/{repo}/resolve/main/{fichier}", first_bytes=1024)
         print(f"  POIDS (anonyme)      : {verdict_poids(poids)}")
 
-    section("3. Les candidats libres qui portent reellement un .litertlm")
-    print("  Un depot libre ne sert que si ses POIDS descendent. On verifie.")
-    testes = 0
+    section("3. Inventaire des candidats LIBRES portant un .litertlm, classes par taille")
+    print("  Un depot libre ne sert que si ses POIDS descendent, et la taille decide de ce qui")
+    print("  est installable sur un telephone. On mesure les deux.")
+    lignes = []
     for m in sorted(modeles, key=lambda x: x.get("id", "")):
         if m.get("gated"):
             continue
         repo = m.get("id", "")
-        if any(repo == c[1] for c in CATALOGUE):
-            continue
         j = as_json(fetch(f"{API}/models/{repo}"))
         if not j:
             continue
-        noms = [s.get("rfilename", "") for s in (j.get("siblings") or [])]
-        litertlm = sorted(n for n in noms if n.endswith(".litertlm"))
-        if not litertlm:
+        licence = (j.get("cardData") or {}).get("license")
+        # `?blobs=true` donne les tailles sans telecharger.
+        jb = as_json(fetch(f"{API}/models/{repo}?blobs=true")) or j
+        tailles = {}
+        for s in (jb.get("siblings") or []):
+            n = s.get("rfilename", "")
+            if n.endswith(".litertlm"):
+                tailles[n] = s.get("size") or 0
+        if not tailles:
             continue
-        testes += 1
-        if testes > 14:
-            print("\n  (arret volontaire apres 14 depots : assez pour choisir)")
-            break
-        print(f"\n--- {repo}   licence={(j.get('cardData') or {}).get('license')}")
-        for n in litertlm[:4]:
-            print(f"      {n}")
-        cible = litertlm[0]
-        poids = fetch(f"https://huggingface.co/{repo}/resolve/main/{cible}", first_bytes=512)
-        print(f"  {cible}")
-        print(f"    -> {verdict_poids(poids)}")
+        # Le plus petit fichier generaliste : on ecarte les variantes materielles, qui ne
+        # tournent que sur un SoC precis et transformeraient le catalogue en devinette.
+        def generaliste(n: str) -> bool:
+            bas = n.lower()
+            return not any(k in bas for k in (
+                "qualcomm", "mediatek", "mt69", "sm8", "tensor_g", "intel_", "_web", "-web",
+                "qcs", "_gpu", "gpu_opt",
+            ))
+        gen = {n: s for n, s in tailles.items() if generaliste(n)} or tailles
+        cible = min(gen, key=lambda n: gen[n] or 1 << 62)
+        lignes.append((gen[cible] or 0, repo, cible, licence, len(tailles)))
 
-    if testes == 0:
-        print("  Aucun depot libre ne porte de .litertlm. C'est un resultat, pas une panne.")
+    lignes.sort()
+    print(f"\n  {len(lignes)} depots libres avec .litertlm. Du plus petit au plus gros :\n")
+    for taille, repo, cible, licence, nb in lignes:
+        mo = taille / 1_000_000 if taille else 0
+        print(f"  {mo:9.0f} Mo  {repo:46s} {str(licence):14s} ({nb} fichiers)")
+        print(f"             -> {cible}")
+
+    section("4. Les poids des cinq plus petits descendent-ils vraiment ?")
+    for taille, repo, cible, licence, _ in lignes[:5]:
+        poids = fetch(f"https://huggingface.co/{repo}/resolve/main/{cible}", first_bytes=512)
+        print(f"\n  {repo} / {cible}")
+        print(f"    {verdict_poids(poids)}")
+
+    section("5. Peut-on EXECUTER un .litertlm hors Android ? (binaires LiteRT-LM)")
+    print("  Si un binaire Linux existe, le modele peut etre reellement execute en CI avec les")
+    print("  instructions de production — ce qui n'est pas une mesure du Galaxy, mais c'est une")
+    print("  mesure, au lieu d'une fiche produit.")
+    rel = as_json(fetch("https://api.github.com/repos/google-ai-edge/LiteRT-LM/releases?per_page=4"))
+    if not isinstance(rel, list):
+        print(f"  Liste des versions illisible : {rel}")
+    else:
+        for r in rel:
+            print(f"\n  == {r.get('tag_name')}  ({r.get('published_at')})")
+            for a in r.get("assets", []):
+                nom = a.get("name", "")
+                marque = "  <== LINUX" if "linux" in nom.lower() else ""
+                print(f"     {nom:52s} {a.get('size', 0):>12d}{marque}")
 
     section("Lecture")
     print("  Un 401 ou 403 sur les poids = le produit NE PEUT PAS installer ce modele sans")
