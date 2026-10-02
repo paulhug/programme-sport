@@ -3,6 +3,11 @@
 État du 2 octobre 2026. Ce document remplace les reports Android du WIP initial.
 **Aucune lecture Samsung sur Galaxy ni validation Keystore sur téléphone n’est revendiquée.**
 
+Suite demandée le même jour : [APK signé et recette Galaxy](RECETTE-SIGNEE-GALAXY.md).
+Le workflow Preview est désormais préparé sur cette branche pour un SDK privé obligatoire et
+une livraison exclusivement par artefact. Signature CI non encore exécutée : approvisionnement
+privé du runner et déclenchement externe restent à effectuer. Les constats locaux ci-dessous restent valides.
+
 ## Origine et conservation du travail de Claude
 
 | Référence vérifiée sur GitHub | SHA |
@@ -21,8 +26,9 @@ fichier de Claude. Les changements Android suivants sont des commits distincts e
 La branche déjà présente `chatgpt/samsung-health-integration-043` à `95f46eedd0b77e8ac21fa9a69456e6236a2b0a10`
 appartient à un autre chantier observé ; elle n’a été ni écrasée ni utilisée comme base.
 
-Version **0.43.0 / code 53** conservée. Aucun Assistant, prompt, loi, workflow, manifeste source,
+Version **0.43.0 / code 53** conservée. Aucun Assistant, prompt, loi, manifeste source,
 migration Room ou branche historique modifié. Aucun tag, release, dispatch ou run Actions créé.
+Le seul workflow modifié ensuite est `build-preview.yml`, sur la branche Samsung uniquement.
 La prérelease 0.43 est bien publiée ; `releases/latest` seul ne la trouve pas car c’est une prérelease.
 
 ## Chemin Android livré
@@ -127,7 +133,7 @@ python3 tools/health-archive-harness/check_scope.py --integration
 
 L’init script retire la configuration de signature **seulement pour cet appel explicite**.
 Il ne crée aucune clé et ne change ni package, ni version, ni configuration normale de signature.
-Le résultat non signé ne s’installe pas ; ce n’est pas une bêta publiée. Ne pas lancer le workflow
+Le résultat non signé ne s’installe pas ; ce n’est pas une bêta publiée. Ne pas lancer l’ancien workflow
 de build existant tel quel pour Samsung : il ne reçoit pas cet AAR privé et compilerait l’écran absent.
 Le propriétaire conserve le SDK hors Git et choisit toute éventuelle fourniture à une CI privée.
 
@@ -228,6 +234,7 @@ et faire un merge normal de cette branche, sans réécriture ni force-push. Poin
 relire : `app-ui/build.gradle.kts` et verrou/verification Gradle ; les deux routes dans
 `MainActivity` ; callback et texte de `SyncHubScreen` ; une ligne de purge dans `AppModel.reset` ;
 diagnostics et registre des connecteurs ; pointeur ajouté en tête du HANDOFF principal.
+Depuis la préparation de la signature, revoir également la variante Samsung de `build-preview.yml`.
 Les sources `healtharchive`, `src/samsung`, `src/samsungTest` et `src/withoutSamsung` sont dédiées.
 Ne pas écraser les évolutions de Claude dans ces fichiers partagés ; aucun changement Assistant
 ou migration du journal n’est nécessaire pour le chemin de recette livré.

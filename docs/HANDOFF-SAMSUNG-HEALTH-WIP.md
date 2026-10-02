@@ -12,6 +12,12 @@ tests Android, assemblage Preview et étape de signature/recette Galaxy.
 Le document ci-dessous conserve le constat de la phase isolée ; ses reports Android sont caducs.
 La version courante est celle de Claude : **0.43.0 / code 53**, inchangée par l’intégration.
 
+**Suite signature autorisée : [RECETTE-SIGNEE-GALAXY.md](samsung-health/RECETTE-SIGNEE-GALAXY.md).**
+Workflow historique adapté uniquement sur la branche d’intégration, clé Preview inchangée,
+release interdite, SDK privé vérifié obligatoire. Préparation locale testée ; aucun run Samsung
+ni APK signé livré. Le connecteur ne permet ni dispatch ni gestion des secrets/transport AAR.
+L’action extérieure et la recette Galaxy exacte sont consignées dans ce nouveau document.
+
 ---
 
 # Passation Samsung Health / données personnelles — chantier isolé

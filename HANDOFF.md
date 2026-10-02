@@ -15,7 +15,10 @@ La 0.43 est publiée ; son HEAD final `26a8d167…` est conservé comme premier 
 Le SDK 1.1.0 est raccordé, les tests Android ciblés/Lint passent et un APK Preview **non signé**
 est assemblé. Source Android : `1c5bfe1985955cdf9f06e90f684ad1dd99d319da`.
 La signature historique puis la recette Galaxy sont les étapes externes restantes.
-Aucune publication, modification de version, de loi, de workflow ou d’Assistant dans ce chantier.
+Suite demandée : [APK signé et recette Galaxy](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
+Le workflow Preview est préparé pour le SDK privé vérifié et une livraison par artefact uniquement ;
+aucun run Samsung ni APK signé livré à ce stade. Approvisionnement privé/dispatch externes requis.
+Aucune publication, modification de version, de loi ou d’Assistant dans ce chantier.
 Les anciens reports « après 0.43 » ne bloquent plus le raccordement. La passation Claude ci-dessous
 est conservée comme historique du cycle terminé.
 
