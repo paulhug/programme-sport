@@ -50,7 +50,7 @@ object PainPhrases {
     private val ZONE_FIRST = Regex(
         "\\b(?:me\\s+|m\\s+)?(?:fait|font|faisait|faisaient)\\s+(?:un\\s+peu\\s+|tres\\s+|trop\\s+|encore\\s+|toujours\\s+|vraiment\\s+|souvent\\s+)?" +
             "(?:mal|souffrir)\\b|\\b(?:est|sont|reste|restent)\\s+(?:un\\s+peu\\s+|tres\\s+|encore\\s+|toujours\\s+)?douloureu(?:x|se|ses)\\b|" +
-            "\\bme\\s+(?:lance|lancent|tire|tirent|gene|genent|elance|elancent)\\b",
+            "\\b(?:me|qui)\\s+(?:lance|lancent|tire|tirent|gene|genent|elance|elancent)\\b|\\bqui\\s+(?:fait|font)\\s+mal\\b",
         RegexOption.IGNORE_CASE,
     )
 

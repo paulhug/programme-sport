@@ -217,6 +217,14 @@ object AssistantTurnPlanner {
             return adapted.copy(facts = triage.facts.filterNot { it.startsWith("À demander") } + adapted.facts)
         }
 
+        // 2 bis. « Tu penses que je peux viser un semi en 1 h 30 ? » : ce que les chronos réels en
+        // disent — une question, pas une déclaration d'objectif à enregistrer.
+        if (runningGoal == null && !AssistantSignals.asksForPlan(text)) RaceFeasibility.asks(text)?.let { request ->
+            return AssistantTurnPlan(AssistantTopic.ANALYSIS, proposal, RaceFeasibility.facts(request, world), emptyList(),
+                RaceFeasibility.facts(request, world).filter { it.startsWith("Calcul") || it.startsWith("Interprétation") }
+                    .joinToString(" ") { it.substringAfter("— ") })
+        }
+
         // 3. Un objectif de course, avec ou sans demande de plan.
         if (runningGoal != null) {
             return if (runningGoal.planRequested || AssistantSignals.asksForPlan(text))

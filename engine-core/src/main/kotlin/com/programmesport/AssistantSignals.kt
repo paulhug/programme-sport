@@ -250,7 +250,7 @@ object AssistantSignals {
     private val EXPLAIN = Regex(
         "^(?:comment|pourquoi|c est quoi|qu est ce que|qu est ce qu|qu est ce qui|quel est|quelle est|quels sont|quelles sont|" +
             "quelle difference|a quoi (?:ca )?sert|ca sert a quoi|est ce que|est ce qu|explique|expliques|" +
-            "tu peux m expliquer|peux tu m expliquer|tu pourrais m expliquer|je comprends pas|je ne comprends pas|" +
+            "est ce |tu peux m expliquer|peux tu m expliquer|tu pourrais m expliquer|je comprends pas|je ne comprends pas|" +
             "y a t il|faut il|vaut il mieux|il vaut mieux|quels? (?:exercices?|conseils?|moyens?)|" +
             "que penses tu|qu en penses tu|tu en penses quoi|parle moi|dis moi)\\b|" +
             "\\b(?:comment (?:ameliorer|travailler|corriger|developper|renforcer|gagner|eviter|savoir|fonctionne|marche)|" +
@@ -268,7 +268,8 @@ object AssistantSignals {
         "\\b(?:et moi|pour moi|dans mon cas|chez moi|mes donnees|mon historique|mes seances|mes sorties|mes courses|" +
             "mes stats|mes statistiques|mes chiffres|mes mesures|mes resultats|mes perfs|mes performances|mes charges|" +
             "mon niveau|ma progression|ou j en suis|je progresse|je stagne|je regresse|mon etat|ma forme|" +
-            "ma foulee|ma cadence|ma technique|mon sommeil|ma recuperation)\\b",
+            "ma foulee|ma cadence|ma technique|mon sommeil|ma recuperation|mon volume|mon allure|mes allures|mon rythme|" +
+            "mon entrainement|mes entrainements|ma charge|mes charges|mon poids|ma vfc|ma fc|mes temps|mes chronos|ma forme)\\b",
     )
     /**
      * Un verbe qui demande de REGARDER les données. « Comment » et « pourquoi » n'en sont pas :
@@ -281,15 +282,25 @@ object AssistantSignals {
     )
     private val BARE_ME = Regex("^(?:et |mais )?(?:moi|pour moi|dans mon cas|chez moi)\\s*[?!.]*$")
 
+    /**
+     * Un ressenti de forme qui appelle un regard sur les données : « je me sens lourd », « j'ai
+     * l'impression de stagner », « mes jambes sont lourdes depuis trois jours ».
+     */
+    private val FORM_FEELING = Regex(
+        "\\b(?:je me sens|je suis|je me trouve|j ai les jambes|mes jambes sont|jambes)\\s+(?:\\w+\\s+)?(?:lourd|lourde|lourdes|vide|vides|a plat|sans energie|moins bien|moins en forme)\\b|" +
+            "\\b(?:je stagne|impression de stagner|je regresse|impression de regresser|plus de jus|je n avance plus|je ne progresse plus)\\b",
+    )
+
     fun asksPersonalAnalysis(text: String): Boolean {
         val flat = flatten(text)
-        if (has(flat, BARE_ME)) return true
+        if (has(flat, BARE_ME) || has(flat, FORM_FEELING)) return true
         return has(flat, PERSONAL) && has(flat, ANALYSE_VERB)
     }
 
     /** « Pourquoi tu me dis ça ? », « Sur quoi tu te bases ? » : justifier la réponse précédente. */
     private val WHY_YOU = Regex(
         "\\b(?:pourquoi (?:tu|me) (?:me )?(?:dis|conseilles|proposes|recommandes|penses|crois|parles|demandes|insistes)|" +
+            "pourquoi tu (?:m as|m avais|as|avais) (?:dit|conseille|propose|recommande|parle)|" +
             "pourquoi (?:ca|cela|ce conseil|cette seance|cette proposition)|sur quoi tu te bases|tu te bases sur quoi|" +
             "d ou tu sors ca|d ou ca vient|qu est ce qui te fait dire|explique (?:moi )?ton raisonnement|" +
             "c est base sur quoi|tu dis ca pourquoi|justifie)\\b",
@@ -376,7 +387,7 @@ object AssistantSignals {
             "fractionne|seuil|vma|endurance|vitesse|sprint|muscu|musculation|force|charges?|kg|series?|repetitions?|rpe|rir|" +
             "squat|developpe|traction|pompes?|gainage|abdos?|mobilite|souplesse|etirements?|echauffement|recuperation|recup|" +
             "sommeil|fatigue|surentrainement|entrainement|entrainer|seance|seances|exercices?|sport|sportif|velo|natation|nager|" +
-            "muscles?|musculaire|tendons?|articulations?|genou|cheville|hanche|epaule|dos|mollets?|ischios|quadriceps|fessiers|" +
+            "muscles?|musculaire|tendons?|articulations?|coeur|cote|cotes|genou|cheville|hanche|epaule|dos|mollets?|ischios|quadriceps|fessiers|" +
             "blessure|douleur|cardio|frequence cardiaque|vfc|hrv|vo2|lactate|aerobie|anaerobie|proteines?|nutrition|hydratation|" +
             "poids|posture|technique|progresser|progression|performance|perfs?|record|objectif|plan|programme)\\b",
     )
@@ -405,7 +416,7 @@ object AssistantSignals {
         "\\b(?:deja|jamais eu|j ai eu|ai je eu|j avais|avais je|est ce que j ai|l an dernier|l annee derniere|le mois dernier|" +
             "la semaine derniere|ces derniers mois|ces dernieres semaines|depuis le debut|il y a \\d+ (?:mois|semaines|ans)|" +
             "en (?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)|la derniere fois|" +
-            "combien de (?:km|kilometres|seances|sorties|fois|kilos)|quand (?:est ce que )?j ai|mon meilleur|mon record|ma meilleure|" +
+            "quand (?:est ce que )?j ai|mon meilleur|mon record|ma meilleure|" +
             "a change|ont change|a evolue|ont evolue|a baisse|a augmente|j ai couru|j ai fait|j ai souleve)\\b",
     )
 

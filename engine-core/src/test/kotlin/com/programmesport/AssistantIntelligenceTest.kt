@@ -420,5 +420,35 @@ class AssistantIntelligenceTest {
             assertTrue(it, AssistantSignals.asksToAdapt(it))
         }
     }
+
+    @Test
+    fun `peux-je viser ce chrono se calcule sur les chronos reels`() {
+        listOf("Tu penses que je peux viser un semi en 1h30 un jour ?", "Je pourrais faire 10 km en 38 minutes ?",
+            "Un marathon en 3h15, c'est réaliste pour moi ?").forEach { text ->
+            val p = plan(text)
+            assertEquals(text, AssistantTopic.ANALYSIS, p.topic)
+            noWrite(p, text)
+            assertTrue("$text — ${p.facts}", p.facts.any { it.contains("Riegel") && it.contains("41 min 20 s") })
+            assertTrue(text, p.facts.any { it.startsWith("Interprétation") })
+        }
+        // 41:20 sur 10 km → 1:31:xx sur 21 km : un semi en 1 h 30 est à quelques pour cent.
+        val semi = plan("Tu penses que je peux viser un semi en 1h30 un jour ?")
+        assertTrue(semi.facts.toString(), semi.facts.any { it.startsWith("Interprétation") && it.contains("accessible") })
+        assertTrue(semi.facts.any { it.startsWith("Incertitude") && it.contains("endurance spécifique") })
+        assertEquals("une déclaration reste une déclaration", AssistantTopic.RUNNING_GOAL, plan("Je vise 10 km en 35 minutes.").topic)
+    }
+
+    @Test
+    fun `les defauts de la relecture a sec large`() {
+        val w = AssistantTestProfile.historyWorld()
+        assertFalse("conseil, pas historique", AssistantSignals.asksHistory("Combien de séances par semaine je devrais faire ?"))
+        assertEquals(AssistantTopic.ANALYSIS, plan("Qu'est-ce que tu penses de mon volume de course ?", w).topic)
+        assertEquals(AssistantTopic.ANALYSIS, plan("Je me sens lourd en ce moment, tu crois que c'est la fatigue ?", w).topic)
+        assertEquals(AssistantTopic.ANALYSIS, plan("J'ai l'impression de stagner.", w).topic)
+        assertEquals(AssistantTopic.ANALYSIS, plan("Mes jambes sont lourdes depuis trois jours.", w).topic)
+        assertTrue(AssistantSignals.asksWhy("Pourquoi tu m'as proposé une séance facile ?"))
+        assertEquals(listOf("mollet"), PainPhrases.parse("J'ai le mollet qui tire quand j'accélère.").mentions.map { it.zone })
+        assertTrue(AssistantSignals.asksExplanation("Est-ce normal d'avoir le cœur à 180 en côte ?"))
+    }
 }
 

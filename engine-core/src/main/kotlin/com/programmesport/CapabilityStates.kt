@@ -189,7 +189,7 @@ object CapabilityStates {
     private fun speed(sources: AthleteSources, done: List<Activity>, now: Long, zone: ZoneId): CapabilityState? {
         val timed = sources.tests.filter { t ->
             val p = sources.protocols.firstOrNull { it.id == t.protocol }
-            t.protocol.startsWith("run_") && (p?.unit == "s" || t.lowerIsBetter) && t.value > 0
+            t.protocol.startsWith("run_") && (p?.unit in setOf("s", "secondes") || t.lowerIsBetter) && t.value > 0
         }
         if (timed.isEmpty()) return null
         fun name(t: TestResult) = sources.protocols.firstOrNull { it.id == t.protocol }?.name ?: t.protocol
