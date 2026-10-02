@@ -12,6 +12,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
 import com.programmesport.AssistantFallbackReason
+import com.programmesport.ChatConversation
 import com.programmesport.Codec
 import com.programmesport.InferenceBudget
 import com.programmesport.LocalInferenceUnavailable
@@ -25,6 +26,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 
 /**
  * Client side of the isolated inference process. Binding failures, a dead remote process or a
@@ -36,24 +38,35 @@ internal class RemoteInferenceClient(private val context: Context) {
     private val bindMutex = Mutex()
     private var remote: Messenger? = null
     private var connecting: CompletableDeferred<Unit>? = null
-    private val pending = ConcurrentHashMap<String, CompletableDeferred<String>>()
     private val pendingRaw = ConcurrentHashMap<String, CompletableDeferred<String>>()
+
+    /** Un tour en cours : où livrer les fragments, et la réponse finale. */
+    private class PendingChat(val result: CompletableDeferred<String>, val onChunk: (String) -> Unit)
+    private val pendingChats = ConcurrentHashMap<String, PendingChat>()
+    private val pendingPrepares = ConcurrentHashMap<String, CompletableDeferred<String>>()
 
     private val incomingHandler = Handler(Looper.getMainLooper()) { message ->
         val data = message.data
         val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID)
         when (message.what) {
-            InferenceProtocol.MSG_RESULT ->
-                requestId?.let { pending.remove(it) }?.complete(data?.getString(InferenceProtocol.KEY_TEXT).orEmpty())
-            InferenceProtocol.MSG_ERROR ->
-                requestId?.let { pending.remove(it) }?.completeExceptionally(
-                    LocalInferenceUnavailable(
-                        data?.getString(InferenceProtocol.KEY_REASON)
-                            ?.let { name -> AssistantFallbackReason.entries.firstOrNull { it.name == name } }
-                            ?: AssistantFallbackReason.UNKNOWN,
-                        data?.getString(InferenceProtocol.KEY_ERROR) ?: "Inférence locale indisponible.",
-                    )
+            InferenceProtocol.MSG_CHUNK ->
+                requestId?.let { pendingChats[it] }?.let { chat ->
+                    data?.getString(InferenceProtocol.KEY_CHUNK)?.let { piece -> runCatching { chat.onChunk(piece) } }
+                }
+            InferenceProtocol.MSG_CHAT_DONE ->
+                requestId?.let { pendingChats.remove(it) }?.result?.complete(data?.getString(InferenceProtocol.KEY_REPLY).orEmpty())
+            InferenceProtocol.MSG_PREPARED ->
+                requestId?.let { pendingPrepares.remove(it) }?.complete(data?.getString(InferenceProtocol.KEY_REPLY).orEmpty())
+            InferenceProtocol.MSG_ERROR -> {
+                val failure = LocalInferenceUnavailable(
+                    data?.getString(InferenceProtocol.KEY_REASON)
+                        ?.let { name -> AssistantFallbackReason.entries.firstOrNull { it.name == name } }
+                        ?: AssistantFallbackReason.UNKNOWN,
+                    data?.getString(InferenceProtocol.KEY_ERROR) ?: "Inférence locale indisponible.",
                 )
+                requestId?.let { pendingChats.remove(it) }?.result?.completeExceptionally(failure)
+                requestId?.let { pendingPrepares.remove(it) }?.completeExceptionally(failure)
+            }
             InferenceProtocol.MSG_RAW_RESULT ->
                 requestId?.let { pendingRaw.remove(it) }?.complete(data?.getString(InferenceProtocol.KEY_METRICS).orEmpty())
         }
@@ -66,8 +79,8 @@ internal class RemoteInferenceClient(private val context: Context) {
 
     private fun failAllPending(cause: AssistantFallbackReason, reason: String) {
         if (cause == AssistantFallbackReason.ENGINE_PROCESS_LOST) lastProcessDeath = System.currentTimeMillis()
-        val keys = pending.keys.toList()
-        keys.forEach { key -> pending.remove(key)?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
+        pendingChats.keys.toList().forEach { key -> pendingChats.remove(key)?.result?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
+        pendingPrepares.keys.toList().forEach { key -> pendingPrepares.remove(key)?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
         val rawKeys = pendingRaw.keys.toList()
         rawKeys.forEach { key -> pendingRaw.remove(key)?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
     }
@@ -135,41 +148,96 @@ internal class RemoteInferenceClient(private val context: Context) {
         }
     }
 
-    suspend fun interpret(system: String, request: String, budget: InferenceBudget): String {
+    private suspend fun send(what: Int, fill: Bundle.() -> Unit) {
         ensureBound()
         val messenger = remote ?: throw LocalInferenceUnavailable(
             AssistantFallbackReason.ENGINE_START_FAILED, "Moteur d'inférence local indisponible.",
         )
-        val requestId = UUID.randomUUID().toString()
-        val deferred = CompletableDeferred<String>()
-        pending[requestId] = deferred
-        val message = Message.obtain(null, InferenceProtocol.MSG_INTERPRET).apply {
-            replyTo = incomingMessenger
-        }
-        message.setData(Bundle().apply {
-            putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
-            putString(InferenceProtocol.KEY_SYSTEM, system)
-            putString(InferenceProtocol.KEY_REQUEST, request)
-            putString(InferenceProtocol.KEY_BUDGET, budget.id)
-            putLong(InferenceProtocol.KEY_TIMEOUT_MS, budget.turnTimeoutMs)
-        })
+        val message = Message.obtain(null, what).apply { replyTo = incomingMessenger }
+        message.setData(Bundle().apply(fill))
         try {
             messenger.send(message)
         } catch (e: RemoteException) {
-            pending.remove(requestId)
             throw LocalInferenceUnavailable(
                 AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local indisponible.", e,
             )
         }
-        return try {
-            deferred.await()
-        } finally {
-            pending.remove(requestId)
-        }
+    }
+
+    /** Envoi sans réponse attendue (interrompre, oublier) : sans effet si le processus n'est pas lié. */
+    private fun signal(what: Int) {
+        val messenger = remote ?: return
+        runCatching { messenger.send(Message.obtain(null, what)) }
     }
 
     /**
-     * Raw smoke test. Unlike [interpret], a failure of the model is data, not an exception.
+     * Un tour de conversation. [onChunk] est appelé sur le fil principal à chaque fragment. Le
+     * délai est celui du profil plus une marge : le processus d'inférence applique le sien, ceci
+     * ne protège que d'un processus muet.
+     */
+    suspend fun chat(
+        conversation: ChatConversation,
+        message: String,
+        budget: InferenceBudget,
+        backendPreference: String,
+        maxOutput: Int,
+        onChunk: (String) -> Unit,
+    ): ChatReplyWire {
+        val requestId = UUID.randomUUID().toString()
+        val result = CompletableDeferred<String>()
+        pendingChats[requestId] = PendingChat(result, onChunk)
+        try {
+            send(InferenceProtocol.MSG_CHAT) {
+                putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
+                putString(InferenceProtocol.KEY_CONVERSATION, Codec.json.encodeToString(ChatConversationWire.of(conversation)))
+                putString(InferenceProtocol.KEY_MESSAGE, message)
+                putString(InferenceProtocol.KEY_BUDGET_JSON, Codec.json.encodeToString(budget))
+                putString(InferenceProtocol.KEY_BACKEND, backendPreference)
+                putInt(InferenceProtocol.KEY_MAX_OUTPUT, maxOutput)
+            }
+            val json = withTimeout(budget.turnTimeoutMs + 20_000L) { result.await() }
+            return Codec.json.decodeFromString<ChatReplyWire>(json)
+        } finally {
+            pendingChats.remove(requestId)
+        }
+    }
+
+    /** Ouvre le moteur et préremplit la préface. Rend le processeur retenu et sa raison. */
+    suspend fun prepare(
+        conversation: ChatConversation,
+        budget: InferenceBudget,
+        backendPreference: String,
+        maxOutput: Int,
+    ): PrepareWire {
+        val requestId = UUID.randomUUID().toString()
+        val result = CompletableDeferred<String>()
+        pendingPrepares[requestId] = result
+        try {
+            send(InferenceProtocol.MSG_PREPARE) {
+                putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
+                putString(InferenceProtocol.KEY_CONVERSATION, Codec.json.encodeToString(ChatConversationWire.of(conversation)))
+                putString(InferenceProtocol.KEY_BUDGET_JSON, Codec.json.encodeToString(budget))
+                putString(InferenceProtocol.KEY_BACKEND, backendPreference)
+                putInt(InferenceProtocol.KEY_MAX_OUTPUT, maxOutput)
+            }
+            val json = withTimeout(budget.turnTimeoutMs + 20_000L) { result.await() }
+            return Codec.json.decodeFromString<PrepareWire>(json)
+        } finally {
+            pendingPrepares.remove(requestId)
+        }
+    }
+
+    /** Arrête la génération en cours : le tour se termine par une réponse marquée interrompue. */
+    fun cancelChat() = signal(InferenceProtocol.MSG_CANCEL)
+
+    /** La conversation du moteur sera reconstruite au prochain tour. */
+    fun forget() = signal(InferenceProtocol.MSG_FORGET)
+
+    /** Oublie les échecs GPU consignés : le prochain démarrage réessaiera. */
+    fun resetGpu() = signal(InferenceProtocol.MSG_RESET_GPU)
+
+    /**
+     * Raw smoke test. Unlike [chat], a failure of the model is data, not an exception.
      *
      * Until this cycle that held only on the service side: when the `:inference` process *died*,
      * this method threw and the smoke-test screen showed a bare error — so the single most
@@ -183,10 +251,11 @@ internal class RemoteInferenceClient(private val context: Context) {
         timeoutMs: Long,
         budget: InferenceBudget,
         system: String? = null,
+        backendPreference: String = NativeInferenceEngine.BACKEND_AUTO,
     ): RawInferenceMetrics {
         val startedAt = System.currentTimeMillis()
         return try {
-            requestRawInfer(prompt, timeoutMs, budget, system)
+            requestRawInfer(prompt, timeoutMs, budget, system, backendPreference)
         } catch (t: kotlinx.coroutines.TimeoutCancellationException) {
             // Notre propre budget a expiré : c'est un résultat, pas une annulation. Le confondre
             // avec la cancellation ci-dessous ramènerait le cas le plus fréquent à un message
@@ -205,7 +274,8 @@ internal class RemoteInferenceClient(private val context: Context) {
         prompt: String,
         timeoutMs: Long,
         budget: InferenceBudget,
-        system: String? = null,
+        system: String?,
+        backendPreference: String,
     ): RawInferenceMetrics {
         ensureBound()
         val messenger = remote ?: throw LocalInferenceUnavailable(
@@ -222,6 +292,8 @@ internal class RemoteInferenceClient(private val context: Context) {
             putString(InferenceProtocol.KEY_PROMPT, prompt)
             putLong(InferenceProtocol.KEY_TIMEOUT_MS, timeoutMs)
             putString(InferenceProtocol.KEY_BUDGET, budget.id)
+            putString(InferenceProtocol.KEY_BUDGET_JSON, Codec.json.encodeToString(budget))
+            putString(InferenceProtocol.KEY_BACKEND, backendPreference)
             putString(InferenceProtocol.KEY_SYSTEM, system.orEmpty())
         })
         try {

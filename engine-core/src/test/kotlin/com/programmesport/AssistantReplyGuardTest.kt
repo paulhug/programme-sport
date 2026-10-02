@@ -166,4 +166,32 @@ class AssistantReplyGuardTest {
         assertTrue(r.usable)
         assertTrue(r.checks.isEmpty())
     }
+
+    @Test
+    fun `ce qui renvoyait a une phrase retiree part avec elle`() {
+        // Sortie réelle de Gemma 4 E2B au banc du 2 octobre 2026 : la question finale survivait
+        // seule et demandait « es-tu prêt pour cette proposition ? » sans proposition affichée.
+        val ground = "Objectif compris : 10 km en 35 min, soit une allure moyenne de 3:30/km."
+        val r = AssistantReplyGuard.review(
+            "C'est un objectif ambitieux mais atteignable. On va travailler sur cette allure de 3:30/km. " +
+                "Pour commencer, je te propose une séance de course de 8 km avec une allure cible de 3:45/km. " +
+                "Ça te semble bien pour démarrer cette progression. Tu es prêt pour cette proposition ?", ground)
+        assertTrue(r.usable)
+        assertEquals("C'est un objectif ambitieux mais atteignable. On va travailler sur cette allure de 3:30/km.", r.text)
+        assertEquals(2, r.checks.count { it.rule == "reply.orphan-reference" })
+    }
+
+    @Test
+    fun `une phrase qui suit un retrait sans y renvoyer reste`() {
+        val r = AssistantReplyGuard.review(
+            "Ton calcul donne 1 h 08 min 15 s. Vise ensuite 4:20/km. Ce soir, repose-toi bien.", moteur)
+        assertEquals("Ton calcul donne 1 h 08 min 15 s. Ce soir, repose-toi bien.", r.text)
+        assertTrue(rules(r).none { it == "reply.orphan-reference" })
+    }
+
+    @Test
+    fun `une question en ca juste apres un retrait part aussi`() {
+        val r = AssistantReplyGuard.review("Il te faut 1 h 08 min 15 s. Ensuite fais 12 km à 5:00/km. Ça te va ?", moteur)
+        assertEquals("Il te faut 1 h 08 min 15 s.", r.text)
+    }
 }

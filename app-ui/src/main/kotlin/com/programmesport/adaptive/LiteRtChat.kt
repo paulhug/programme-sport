@@ -9,6 +9,7 @@ import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
+import com.programmesport.AssistantConversationPrompt
 import com.programmesport.AssistantFallbackReason
 import com.programmesport.ChatConversation
 import com.programmesport.ChatReply
@@ -103,9 +104,13 @@ internal class LiteRtChat(
         var firstNs = 0L
         var failure: Throwable? = null
         var stopped = false
+        // Une conversation reprise a encore en mémoire ce que le modèle a écrit au tour précédent ;
+        // si la personne a lu autre chose (phrase retirée, réponse remplacée), la note le lui dit.
+        // Une conversation reconstruite rejoue déjà les réponses telles qu'affichées.
+        val sent = if (reused) AssistantConversationPrompt.withCorrection(message, described.correction) else message
         active = live
         try {
-            live.sendMessageAsync(message, object : MessageCallback {
+            live.sendMessageAsync(sent, object : MessageCallback {
                 override fun onMessage(message: Message) {
                     val piece = message.toString()
                     if (piece.isEmpty()) return

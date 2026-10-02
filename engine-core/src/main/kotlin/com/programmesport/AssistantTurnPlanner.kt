@@ -20,7 +20,7 @@ data class AssistantWorld(
     val now: Long,
     val zone: ZoneId,
 ) {
-    val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings)
+    val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests)
 }
 
 /** Ce que la demande réclame du moteur. Le libellé est celui des Diagnostics bêta. */
@@ -172,7 +172,7 @@ object AssistantTurnPlanner {
         PaceQuestions.resolve(text)?.let { computed ->
             return AssistantTurnPlan(
                 AssistantTopic.PACE_CALC, proposal,
-                listOf("Calcul exact du moteur : ${computed.sentence}"),
+                listOf("Calcul exact : ${computed.sentence}"),
                 emptyList(), computed.sentence,
             )
         }
@@ -181,7 +181,7 @@ object AssistantTurnPlanner {
         FollowUpQueries.resolve(text, world.pack, world.goals)?.let { followUp ->
             val goal = followUp.goalId?.let { id -> world.goals.find { it.id == id } }
             return AssistantTurnPlan(
-                AssistantTopic.GOAL_FOLLOW_UP, proposal, listOf("Calcul du moteur : ${followUp.sentence}"),
+                AssistantTopic.GOAL_FOLLOW_UP, proposal, listOf("Calcul exact : ${followUp.sentence}"),
                 listOfNotNull(goal?.let(AssistantActions::openGoal)), followUp.sentence,
             )
         }
@@ -196,14 +196,14 @@ object AssistantTurnPlanner {
                 null -> AssistantTurnPlan(
                     AssistantTopic.PLAN_REQUEST, proposal,
                     listOf("Aucun objectif de course n'est connu, ni dans la conversation ni dans le journal : " +
-                        "le moteur a besoin d'une distance et d'un chrono visé pour construire un plan."),
+                        "il faut une distance et un chrono visé pour construire un plan. Demande-les."),
                     emptyList(),
                     "Pour te préparer un plan, j'ai besoin d'un objectif : quelle distance, et en combien de temps ?",
                 )
                 is PlanTarget.Ambiguous -> AssistantTurnPlan(
                     AssistantTopic.PLAN_REQUEST, proposal,
                     listOf("Plusieurs objectifs de course sont actifs : ${target.goals.joinToString(", ") { it.name }}. " +
-                        "Le moteur ne choisit pas à la place de la personne."),
+                        "Demande pour lequel préparer le plan."),
                     target.goals.take(3).map { AssistantActions.ask("Plan · ${it.name}", "Prépare-moi un plan pour ${it.name}") },
                     "Tu as plusieurs objectifs de course actifs : ${target.goals.joinToString(", ") { it.name }}. Pour lequel veux-tu le plan ?",
                 )
@@ -213,8 +213,8 @@ object AssistantTurnPlanner {
             }
         }
 
-        // 8. La séance du jour.
-        if (AssistantSignals.asksForToday(text)) return today(world, proposal)
+        // 8. La séance du jour — ou de demain, quand c'est demain qui est demandé.
+        if (AssistantSignals.asksForToday(text)) return today(world, proposal, AssistantSignals.dayOffset(text))
 
         // 9. Une douleur seule.
         if (pains.mentions.isNotEmpty()) {
@@ -222,7 +222,7 @@ object AssistantTurnPlanner {
             return AssistantTurnPlan(
                 AssistantTopic.PAIN, proposal,
                 listOf("Douleur comprise, NON enregistrée (à confirmer) : $zones${pains.mentions.firstOrNull()?.intensity?.let { ", $it/10" }.orEmpty()}.",
-                    "Une fois confirmée, le moteur écarte les exercices qui chargent cette zone ; aucun diagnostic n'est posé."),
+                    "Une fois confirmée, les séances évitent les exercices qui chargent cette zone ; aucun diagnostic n'est posé."),
                 listOf(AssistantActions.review(if (pains.mentions.size > 1) "Enregistrer les douleurs" else "Enregistrer la douleur"),
                     AssistantActions.ask("Adapter ma séance", "Adapte ma séance.")),
                 AssistantReplyComposer.describe(AssistantInterpretation(proposal)),
@@ -248,7 +248,7 @@ object AssistantTurnPlanner {
             AssistantTopic.SMALL_TALK, proposal, emptyList(), emptyList(), AssistantIntake.greetingResponse(text))
         return AssistantTurnPlan(
             AssistantTopic.OTHER, proposal, emptyList(), emptyList(),
-            "Je n'ai pas de réponse du moteur à cette question. Je peux te donner ta séance du jour, " +
+            "Je ne sais pas encore répondre à ça. Je peux te donner ta séance du jour, " +
                 "adapter une séance, préparer un plan ou calculer une allure.",
         )
     }
@@ -288,9 +288,11 @@ object AssistantTurnPlanner {
         else "Objectif compris, NON enregistré : $km km, sans chrono visé."
         facts += context(request, world)
         facts += proposal.issues.map { "À préciser : $it" }
+        // Le plan d'abord : c'est la suite naturelle d'un objectif annoncé, et c'est ce qu'un
+        // « oui » de la personne ouvrira. L'enregistrement reste à un bouton de distance.
         val actions = listOf(
-            AssistantActions.review("Enregistrer l'objectif"),
             AssistantActions.ask("Préparer le plan", "Prépare-moi un plan pour cet objectif."),
+            AssistantActions.review("Enregistrer l'objectif"),
         )
         return AssistantTurnPlan(AssistantTopic.RUNNING_GOAL, proposal, facts, actions,
             AssistantReplyComposer.describe(AssistantInterpretation(proposal)))
@@ -311,7 +313,7 @@ object AssistantTurnPlanner {
             facts += "Dernier résultat mesuré sur cette épreuve : ${RunningGoals.durationLabel(latest.value)} le ${day(latest.at, world.zone)}."
         }
         facts += world.settings.easyPace?.let { "Allure facile actuelle (profil) : ${pace(it)}." }
-            ?: "Allure facile actuelle non renseignée dans le profil : le moteur ne chiffre pas le travail spécifique sans elle."
+            ?: "Allure facile non renseignée dans le profil : sans elle, le travail spécifique n'est pas chiffré."
         return facts
     }
 
@@ -355,14 +357,14 @@ object AssistantTurnPlanner {
             is PlanTarget.Saved -> target.goal to false
             is PlanTarget.Hypothetical -> (runCatching { RunningGoals.timedGoal(pack, target.request, world.now, PREVIEW_GOAL_ID) }.getOrNull()
                 ?: return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal,
-                    listOf("Le chrono visé est hors des valeurs que le moteur accepte pour cette distance : aucun plan n'est construit."),
+                    listOf("Le chrono visé est hors des valeurs possibles pour cette distance : aucun plan n'est construit."),
                     emptyList(), "Ce chrono me paraît hors des valeurs possibles pour cette distance : peux-tu le vérifier ?")) to true
             is PlanTarget.Ambiguous -> error("Cible ambiguë traitée par l'appelant")
         }
         val input = if (hypothetical) world.input.copy(goals = world.input.goals + goal) else world.input
         val facts = mutableListOf<String>()
-        facts += if (hypothetical) "Plan du moteur pour « ${goal.name} » — objectif NON enregistré : il le sera, avec son plan, après confirmation."
-        else "Plan du moteur pour l'objectif enregistré « ${goal.name} »."
+        facts += if (hypothetical) "Plan préparé pour « ${goal.name} ». Objectif pas encore enregistré : il le sera avec son plan si la personne confirme."
+        else "Plan de l'objectif enregistré « ${goal.name} »."
         if (hypothetical) (target as PlanTarget.Hypothetical).request.secondsPerKm?.let {
             facts += "Allure moyenne visée : ${RunningGoals.paceLabel(it)}."
         }
@@ -376,12 +378,12 @@ object AssistantTurnPlanner {
             running.plans.take(2).forEach { facts += "Séance proposée : ${SessionDigest.describe(it, pack)}." }
             running.blockers.take(3).forEach { facts += "À savoir : $it" }
             roadmap.missingOrUnreliableData.take(2).forEach { facts += "Donnée manquante : $it" }
-        }.onFailure { facts += "Le moteur n'a pas pu construire la feuille de route : ${it.message ?: it.javaClass.simpleName}." }
+        }.onFailure { facts += "La feuille de route n'a pas pu être construite : ${it.message ?: it.javaClass.simpleName}." }
         val actions = if (hypothetical) listOf(AssistantActions.review("Enregistrer l'objectif et son plan"), AssistantActions.openCoach("Voir les séances"))
         else listOf(AssistantActions.openGoal(goal), AssistantActions.openCoach("Voir les séances"))
         val fallback = if (hypothetical)
-            "Voici le plan que le moteur prépare pour ${goal.name}. Confirme l'objectif pour l'enregistrer avec sa feuille de route."
-        else "Voici le plan du moteur pour ${goal.name} : la feuille de route complète est dans l'objectif."
+            "Voici le plan que je te prépare pour ${goal.name}. Confirme l'objectif pour l'enregistrer avec sa feuille de route."
+        else "Voici ton plan pour ${goal.name} : la feuille de route complète est dans l'objectif."
         return AssistantTurnPlan(AssistantTopic.PLAN_REQUEST, proposal, facts, actions, fallback)
     }
 
@@ -389,20 +391,28 @@ object AssistantTurnPlanner {
     // Séance du jour et adaptation
     // ------------------------------------------------------------------------------------------
 
-    private fun today(world: AssistantWorld, proposal: AssistantProposal): AssistantTurnPlan {
+    /**
+     * La séance du jour, ou d'un jour proche : [offset] vaut 1 pour « demain ». Celle d'un jour
+     * à venir est calculée avec ce que le journal sait AUJOURD'HUI, et le fait le dit.
+     */
+    private fun today(world: AssistantWorld, proposal: AssistantProposal, offset: Int = 0): AssistantTurnPlan {
         val facts = mutableListOf<String>()
-        var fallback = "Je n'ai pas de séance compatible à te proposer aujourd'hui : le détail est dans Séances."
+        val day = when (offset) { 0 -> "aujourd'hui"; 1 -> "demain"; else -> "après-demain" }
+        val Day = day.replaceFirstChar { it.uppercase() }
+        var fallback = "Je n'ai pas de séance compatible à te proposer $day : le détail est dans Séances."
         runCatching {
-            val trajectory = Coach.build(world.pack, world.input, world.tests, world.now)
+            val at = world.now + offset * 86_400_000L
+            val trajectory = Coach.build(world.pack, world.input, world.tests, at)
             val first = trajectory.sessions.firstOrNull()
             if (first != null) {
-                facts += "Séance conseillée aujourd'hui par le moteur : ${first.plan.name}, environ ${first.estimatedMinutes} min, intensité ${first.intensity.lowercase()}."
+                facts += "Séance conseillée $day : ${first.plan.name}, environ ${first.estimatedMinutes} min, intensité ${first.intensity.lowercase()}." +
+                    (if (offset > 0) " Calculée avec ce que le journal sait aujourd'hui : elle peut changer d'ici là." else "")
                 facts += "Contenu : ${SessionDigest.describe(first.plan, world.pack)}."
                 first.reasons.take(2).forEach { facts += "Pourquoi : $it" }
-                fallback = "Aujourd'hui, le moteur te propose : ${first.plan.name}, environ ${first.estimatedMinutes} min."
-            } else facts += "Aucune séance compatible aujourd'hui."
+                fallback = "$Day, je te propose : ${first.plan.name}, environ ${first.estimatedMinutes} min."
+            } else facts += "Aucune séance compatible $day : pas de séance à proposer."
             trajectory.notices.take(2).forEach { facts += "À savoir : $it" }
-        }.onFailure { facts += "Le moteur n'a pas pu calculer la séance du jour : ${it.message ?: it.javaClass.simpleName}." }
+        }.onFailure { facts += "La séance n'a pas pu être calculée : ${it.message ?: it.javaClass.simpleName}." }
         facts += openConstraints(world)
         return AssistantTurnPlan(
             AssistantTopic.TODAY_ADVICE, proposal, facts,
@@ -426,8 +436,8 @@ object AssistantTurnPlanner {
             if (fatigue) add("fatigue déclarée")
             minutes?.let { add("$it min disponibles") }
         }
-        facts += if (constraints.isEmpty()) "Aucune contrainte nouvelle : le moteur reprend la séance prévue avec ce que le journal sait déjà."
-        else "Contraintes prises en compte par le moteur : ${constraints.joinToString(", ")}."
+        facts += if (constraints.isEmpty()) "Aucune contrainte nouvelle : la séance prévue tient déjà compte de ce que le journal sait."
+        else "Contraintes prises en compte : ${constraints.joinToString(", ")}."
 
         // Les douleurs annoncées mais pas encore confirmées entrent dans le calcul COMME HYPOTHÈSE :
         // la séance proposée les évite déjà, sans qu'aucune ne soit écrite au journal.
@@ -437,20 +447,20 @@ object AssistantTurnPlanner {
         }
         val settings = minutes?.let { world.input.settings.copy(coachMaxMinutes = it) } ?: world.input.settings
         val input = world.input.copy(pain = world.input.pain + hypothetical, settings = settings)
-        var fallback = "Je n'ai pas trouvé de séance compatible avec ces contraintes : le repos ne crée aucune dette."
+        var fallback = "Je n'ai pas trouvé de séance compatible avec ces contraintes : repose-toi aujourd'hui, rien ne sera à rattraper."
         runCatching {
             val trajectory = Coach.build(world.pack, input, world.tests, world.now)
             val ranked = trajectory.sessions
             val chosen = if (fatigue) ranked.firstOrNull { it.intensity != "Difficile" } else ranked.firstOrNull()
             if (fatigue && ranked.isNotEmpty() && chosen != ranked.first())
-                facts += "Fatigue déclarée : le moteur écarte les séances difficiles aujourd'hui."
+                facts += "Fatigue déclarée : les séances difficiles sont écartées aujourd'hui."
             if (chosen != null) {
                 facts += "Séance adaptée proposée : ${chosen.plan.name}, environ ${chosen.estimatedMinutes} min, intensité ${chosen.intensity.lowercase()}."
                 facts += "Contenu : ${SessionDigest.describe(chosen.plan, world.pack)}."
-                fallback = "Avec ces contraintes, le moteur te propose : ${chosen.plan.name}, environ ${chosen.estimatedMinutes} min."
-            } else facts += "Aucune séance compatible avec ces contraintes aujourd'hui ; le repos ne crée aucune dette."
+                fallback = "Avec ces contraintes, je te propose : ${chosen.plan.name}, environ ${chosen.estimatedMinutes} min."
+            } else facts += "Aucune séance compatible avec ces contraintes aujourd'hui : repos conseillé, et rien ne sera à rattraper ensuite."
             trajectory.notices.take(2).forEach { facts += "À savoir : $it" }
-        }.onFailure { facts += "Le moteur n'a pas pu adapter la séance : ${it.message ?: it.javaClass.simpleName}." }
+        }.onFailure { facts += "La séance n'a pas pu être adaptée : ${it.message ?: it.javaClass.simpleName}." }
         facts += recovery(world)
         val actions = buildList {
             if (fresh.isNotEmpty()) add(AssistantActions.review(if (fresh.size > 1) "Enregistrer les douleurs" else "Enregistrer la douleur"))
@@ -470,7 +480,7 @@ object AssistantTurnPlanner {
 
     private fun recovery(world: AssistantWorld): List<String> =
         AthleteContext.build("récupération sommeil", world.sources, world.now, world.zone)
-            .filter { it.id == "recovery" }.flatMap { it.lines }.take(2).map { "Récupération : $it" }
+            .filter { it.id == "recovery" }.flatMap { it.lines }.take(2).map { "Récupération — $it" }
 
     // ------------------------------------------------------------------------------------------
     // Outils

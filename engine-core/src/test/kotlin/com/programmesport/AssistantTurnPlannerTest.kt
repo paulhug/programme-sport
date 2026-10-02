@@ -184,4 +184,44 @@ class AssistantTurnPlannerTest {
         assertTrue(digest, digest.contains("retour au calme"))
         assertTrue(digest, Regex("\\d:\\d{2}-\\d:\\d{2}/km").containsMatchIn(digest))
     }
+
+    @Test
+    fun `demain se calcule pour demain et le dit`() {
+        val p = plan("Et pour demain, je fais quoi ?")
+        assertEquals(AssistantTopic.TODAY_ADVICE, p.topic)
+        assertTrue(facts(p), facts(p).contains("demain"))
+        assertFalse(facts(p), facts(p).contains("aujourd'hui :"))
+    }
+
+    @Test
+    fun `apres un objectif annonce, un oui prepare le plan`() {
+        val p = plan("Je vise 10 km en 35 minutes.")
+        assertEquals("Préparer le plan", p.actions.first().label)
+        assertTrue(p.actions.any { it.kind == AssistantActions.REVIEW })
+    }
+
+    @Test
+    fun `les faits parlent comme un coach, pas comme une mecanique`() {
+        // Au banc réel, « Calcul exact du moteur » devenait « le moteur indique… » dans la réponse.
+        listOf("Combien de temps pour 15 km à 4:33/km ?", "Alors prépare-moi un plan pour 10 km en 35 minutes.",
+            "Qu'est-ce que tu me conseilles aujourd'hui ?", "Adapte ma séance.", "Je vise 10 km en 35 minutes.",
+            "J'ai encore mal à la hanche gauche et à l'épaule gauche mais je veux m'entraîner.").forEach { q ->
+            val p = plan(q)
+            assertFalse("$q → ${facts(p)}", facts(p).contains("moteur", ignoreCase = true))
+            assertFalse("$q → ${p.fallback}", p.fallback.contains("moteur", ignoreCase = true))
+            assertFalse("$q : « le repos ne crée aucune dette » était lu à l'envers", facts(p).contains("dette"))
+        }
+    }
+
+    @Test
+    fun `le profil envoye au modele est lisible`() {
+        val w = profile.world()
+        val preface = AssistantConversationPrompt.preface(ContentPack.assistantChatInstructions(), w.sources, w.now, w.zone)
+        assertTrue(preface, preface.contains("fréquence cardiaque au repos"))
+        assertTrue(preface, preface.contains("sommeil :"))
+        assertTrue(preface, preface.contains("Course · 10 km : 41 min 20 s"))
+        assertTrue(preface, preface.contains("cible 40 min"))
+        assertTrue(preface, preface.contains("dernière séance : course"))
+        listOf("sleep", "rhr :", "run_10k", "2480").forEach { assertFalse("« $it » dans : $preface", preface.contains(it)) }
+    }
 }

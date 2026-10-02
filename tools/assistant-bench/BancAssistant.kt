@@ -51,13 +51,14 @@ private fun never(label: String, regex: String) = Check(label) { !Regex(regex, R
 private val noGoalReasked = never("l'objectif n'est pas redemandé",
     "quelle distance|quel (?:est ton |est votre )?objectif|quel chrono|quel temps vises|quel temps visez|précise[sz]?(?:-moi)? (?:ton|votre) objectif")
 private val time15k = says("1 h 08 min 15 s repris", "1\\s*(?:h|heure)\\D{0,4}0?8|1:08:15|68\\s*min")
-private val base = listOf(modelAnswered, noBlocking)
+private val noEngineWord = never("ne parle pas du « moteur »", "\\bmoteur\\b")
+private val base = listOf(modelAnswered, noBlocking, noEngineWord)
 
 private val SCENARIOS = listOf(
     Scenario("conversation", "Conversation et plusieurs échanges", listOf(
         Step("Bonjour, comment vas-tu ?", checks = base + topic(AssistantTopic.SMALL_TALK)),
         Step("Ça va bien merci, et toi tu fais quoi de beau ?", checks = base),
-        Step("Tu peux m'expliquer ce que tu sais faire pour moi ?", checks = base),
+        Step("Tu peux m'expliquer ce que tu sais faire pour moi ?", checks = base + says("cite une vraie capacité", "plan|séance|allure|chrono|adapt")),
         Step("Merci, c'est clair !", checks = base + topic(AssistantTopic.THANKS)),
     )),
     Scenario("salutations", "Variantes de salutation", listOf(
@@ -83,7 +84,8 @@ private val SCENARIOS = listOf(
         Step("Comment m'en rapprocher ?", checks = base + topic(AssistantTopic.PLAN_REQUEST) + noGoalReasked),
     )),
     Scenario("conseil", "Conseil du jour avec le profil", listOf(
-        Step("Qu'est-ce que tu me conseilles aujourd'hui ?", checks = base + topic(AssistantTopic.TODAY_ADVICE)),
+        Step("Qu'est-ce que tu me conseilles aujourd'hui ?", checks = base + topic(AssistantTopic.TODAY_ADVICE) +
+            never("n'invente pas de séance de course malgré la hanche", "\\d+\\s*km|footing|fractionn")),
         Step("Je fais quoi ce soir ?", checks = base + topic(AssistantTopic.TODAY_ADVICE)),
         Step("Tu me proposes quoi pour aujourd'hui ?", checks = base + topic(AssistantTopic.TODAY_ADVICE)),
     )),
@@ -102,8 +104,8 @@ private val SCENARIOS = listOf(
         Step("Je vise 10 km en 35 minutes.", checks = base),
         Step("Alors prépare-moi un plan.", restartBefore = true,
             checks = base + topic(AssistantTopic.PLAN_REQUEST) + noGoalReasked +
-                Check("conversation reconstruite depuis l'historique") { !it.report.conversationReused }),
-        Step("Et pour demain, je fais quoi ?", checks = base),
+                Check("conversation reconstruite à la réouverture, reprise au message") { it.report.conversationReused }),
+        Step("Et pour demain, je fais quoi ?", checks = base + topic(AssistantTopic.TODAY_ADVICE) + says("parle de demain", "demain")),
     )),
 )
 
@@ -149,7 +151,14 @@ fun main(args: Array<String>) {
                 chat.close()
                 chat = LiteRtChat(engine, "CPU", WINDOW, MAX_OUTPUT)
                 println("— application fermée puis rouverte : conversation du moteur perdue, historique conservé —")
+                // Comme l'application : rouvrir le fil prépare la conversation (préface ET derniers
+                // échanges) pendant que la personne écrit. Mesuré à part, puisqu'elle ne l'attend pas.
+                val reopen = System.nanoTime()
+                chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface,
+                    AssistantConversationPrompt.replay(previous), previous.size))
+                println("réouverture : conversation reconstruite (préface + ${previous.size} échange(s)) en ${seconds((System.nanoTime() - reopen) / 1_000_000)}, pendant la saisie")
             }
+            val note = AssistantConversationPrompt.correction(previous)
             var chunks = 0
             val outcome = runBlocking {
                 AssistantTurnRunner.run(step.text, world, previous, scenario.id, instructions, backend, modelEnabled = true,
@@ -161,6 +170,7 @@ fun main(args: Array<String>) {
             total += verdicts.size
             if (r.engine == AssistantEngine.LOCAL_MODEL) { firsts += r.firstTokenMs; turns += r.latencyMs }
             println("\n> ${step.text}")
+            if (note.isNotEmpty()) println("  NOTE    $note")
             println("  compris : ${outcome.plan.topic.label} · ${outcome.plan.facts.size} fait(s) du moteur · ${outcome.plan.actions.joinToString { it.label }}")
             outcome.plan.facts.forEach { println("  MOTEUR  $it") }
             println("  RÉPONSE [${r.engine}${if (r.reason.name != "NONE") " · ${r.reason}" else ""}] ${outcome.answer}")

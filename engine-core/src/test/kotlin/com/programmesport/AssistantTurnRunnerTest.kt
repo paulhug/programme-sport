@@ -68,7 +68,7 @@ class AssistantTurnRunnerTest {
         val o = run("Combien de temps pour 15 km à 4:33/km ?", fake, chunks = chunks)
         assertEquals(AssistantEngine.LOCAL_MODEL, o.report.engine)
         assertEquals("Il te faudra 1 h 08 min 15 s pour 15 km à 4:33/km. Bonne sortie !", o.answer)
-        assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("MOTEUR :"))
+        assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("NOTES DU COACH :"))
         assertTrue("la préface porte le profil", fake.seenConversation!!.preface.contains("hanche"))
         assertTrue("la réponse arrive en plusieurs fragments", chunks.size > 3)
         assertEquals("GPU", o.report.backend)
@@ -89,14 +89,20 @@ class AssistantTurnRunnerTest {
     }
 
     @Test
-    fun `une phrase inventee est retiree sans perdre le reste, et le modele l oublie`() {
+    fun `une phrase inventee est retiree sans perdre le reste, et le tour suivant le dit au modele`() {
         val fake = Fake { _, _ ->
             ChatReply("Super objectif, ça fait 3:30/km. Compte 8 semaines de travail. Confirme-le avec le bouton.") }
         val o = run("Je vise 10 km en 35 minutes.", fake)
-        assertEquals("la conversation du moteur est reconstruite depuis ce que la personne a vu", 1, fake.forgotten)
+        assertEquals("plus de reconstruction coûteuse : 7,8 s mesurées au banc réel", 0, fake.forgotten)
         assertEquals(AssistantEngine.LOCAL_MODEL, o.report.engine)
         assertEquals("Super objectif, ça fait 3:30/km. Confirme-le avec le bouton.", o.answer)
         assertTrue(o.report.checks.single { it.rule == "reply.ungrounded-number" }.detail.contains("8 semaines"))
+
+        val previous = listOf(profile.turn("Je vise 10 km en 35 minutes.", o.answer).copy(engineReport = o.report, engineFacts = o.plan.facts))
+        val next = Fake { _, _ -> ChatReply("D'accord.") }
+        run("Alors prépare-moi un plan.", next, previous)
+        val correction = next.seenConversation!!.correction
+        assertTrue(correction, correction.contains("« Super objectif, ça fait 3:30/km. Confirme-le avec le bouton. »"))
     }
 
     @Test

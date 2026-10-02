@@ -96,4 +96,17 @@ class PaceQuestionsTest {
             }
         }
     }
+
+    @Test
+    fun `la notation des coureurs est comprise`() {
+        listOf(
+            "Si je cours 15 bornes à 4'33 du kilo, j'arrive en combien ?",
+            "15 km à 4’33 le km, ça fait combien de temps ?",
+            "Combien de temps pour 15 kilomètres à 4'33'' du km ?",
+        ).forEach { q ->
+            val a = PaceQuestions.resolve(q)
+            assertEquals(q, PaceQuestions.Conversion.DURATION, a?.kind)
+            assertTrue(q, a!!.sentence.contains("1 h 08 min 15 s"))
+        }
+    }
 }

@@ -7,7 +7,9 @@ import com.programmesport.InferenceBudget
 import com.programmesport.InferenceBudgets
 import com.programmesport.InferenceMemoryPolicy
 import com.programmesport.LocalInferenceUnavailable
-import com.programmesport.LocalLanguageBackend
+import com.programmesport.ChatConversation
+import com.programmesport.ChatReply
+import com.programmesport.LocalChatBackend
 import com.programmesport.LocalModelCard
 import com.programmesport.LocalModels
 import com.programmesport.MemoryVerdict
@@ -69,7 +71,7 @@ import kotlin.coroutines.coroutineContext
  * provenance fabriquée — et c'est ce qui permet enfin de comparer deux modèles au lieu d'en
  * défendre un seul.
  */
-internal class LocalAssistantRuntime(private val context: Context) : LocalLanguageBackend {
+internal class LocalAssistantRuntime(private val context: Context) : LocalChatBackend {
     private val mutex = Mutex()
     val downloadBytes = MutableStateFlow(0L)
     val downloadStage = MutableStateFlow("idle")
@@ -673,27 +675,78 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
      * cycles. Un profil trop large pour un petit modèle n'est plus une panne, c'est une demande
      * plus modeste.
      */
-    override val contextBudget: InferenceBudget
+    val contextBudget: InferenceBudget
         get() = InferenceBudgets.clampTo(budget, card.maxContextTokens)
 
-    override suspend fun interpret(system: String, request: String): String = mutex.withLock {
+    /** « auto », « cpu » ou « gpu » — lu dans les réglages à chaque tour par l'écran. */
+    @Volatile var backendPreference: String = NativeInferenceEngine.BACKEND_AUTO
+
+    /** Le processeur qui a réellement servi le dernier tour ou la dernière préparation. */
+    val activeBackend = MutableStateFlow("")
+
+    /** Pourquoi ce processeur : « GPU éprouvé », ou la raison exacte d'un repli. */
+    val backendNote = MutableStateFlow("")
+
+    /** Préparation en cours ou terminée : l'écran affiche « Préparation du modèle… » d'ici là. */
+    val preparing = MutableStateFlow(false)
+
+    private val prepareScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    private fun checkUsable() {
+        val model = card
+        if (!model.runtime.compiledIn) throw LocalInferenceUnavailable(
+            AssistantFallbackReason.MODEL_NOT_INSTALLED,
+            "Le moteur « ${model.runtime.label} » n'est pas embarqué dans cette version.",
+        )
+        if (!installed()) throw LocalInferenceUnavailable(
+            AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
+        )
+        (memoryVerdict() as? MemoryVerdict.Refuse)?.let {
+            throw LocalInferenceUnavailable(it.reason, it.message)
+        }
+    }
+
+    /**
+     * Un tour de conversation, diffusé. Le délai appartient au profil mémoire ; le processus
+     * d'inférence l'applique lui-même et interrompt la génération au-delà.
+     */
+    override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply =
         withContext(Dispatchers.Default) {
-            val model = card
-            if (!model.runtime.compiledIn) throw LocalInferenceUnavailable(
-                AssistantFallbackReason.MODEL_NOT_INSTALLED,
-                "Le moteur « ${model.runtime.label} » n'est pas embarqué dans cette version.",
-            )
-            if (!installed()) throw LocalInferenceUnavailable(
-                AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
-            )
-            (memoryVerdict() as? MemoryVerdict.Refuse)?.let {
-                throw LocalInferenceUnavailable(it.reason, it.message)
-            }
-            // The budget owns the deadline: a profile that asks for more context is allowed to
-            // take longer, instead of being failed by a timeout fixed for another profile.
-            val effective = contextBudget
-            kotlinx.coroutines.withTimeout(effective.turnTimeoutMs + 10_000L) {
-                remoteClient.interpret(system, request, effective)
+            checkUsable()
+            val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, MAX_OUTPUT_TOKENS, onChunk)
+            activeBackend.value = wire.backend
+            if (wire.backendNote.isNotBlank()) backendNote.value = wire.backendNote
+            wire.toDomain()
+        }
+
+    override fun forget() = remoteClient.forget()
+
+    /** Arrête la génération en cours : la réponse déjà écrite est gardée, marquée interrompue. */
+    fun stop() = remoteClient.cancelChat()
+
+    /** Oublie les échecs GPU consignés sur cet appareil. */
+    fun resetGpu() = remoteClient.resetGpu()
+
+    /**
+     * Ouvre le moteur et préremplit la préface pendant que la personne écrit. Sans effet si le
+     * modèle n'est pas installé ou si une préparation tourne déjà ; un échec n'est pas montré
+     * ici — le tour suivant le rencontrera avec sa cause exacte.
+     */
+    fun prepare(conversation: ChatConversation) {
+        if (!installed() || preparing.value) return
+        preparing.value = true
+        prepareScope.launch {
+            try {
+                checkUsable()
+                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, MAX_OUTPUT_TOKENS)
+                activeBackend.value = ready.backend
+                backendNote.value = ready.backendNote
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                backendNote.value = "Préparation interrompue : ${t.message ?: t.javaClass.simpleName}"
+            } finally {
+                preparing.value = false
             }
         }
     }
@@ -716,8 +769,16 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
         // fichier n'accepte pas échouerait à l'ouverture du moteur et accuserait le modèle
         // d'une limite qui vient de nous. C'est précisément le genre d'écart entre le test et
         // le produit qui a rendu trois cycles de rapports contradictoires.
-        remoteClient.rawInfer(prompt, timeoutMs, InferenceBudgets.clampTo(budget, card.maxContextTokens), system)
+        remoteClient.rawInfer(prompt, timeoutMs, InferenceBudgets.clampTo(budget, card.maxContextTokens), system, backendPreference)
 
     /** Le catalogue, tel que l'interface doit le présenter. Une donnée, pas une décision. */
     fun catalogue(): List<LocalModelCard> = LocalModels.all
+
+    companion object {
+        /**
+         * Plafond d'une réponse. Une à quatre phrases en français tiennent sous 150 jetons ; la
+         * marge évite de couper une phrase, et le garde-fou retire celle qui le serait quand même.
+         */
+        const val MAX_OUTPUT_TOKENS = 256
+    }
 }

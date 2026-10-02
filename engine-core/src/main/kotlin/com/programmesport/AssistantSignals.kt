@@ -79,7 +79,7 @@ object AssistantSignals {
 
     private val NOW = Regex(
         "\\b(?:aujourd hui|aujourdhui|auj|ce soir|ce matin|cet apres midi|ce midi|maintenant|tout a l heure|" +
-            "today|la tout de suite|ce jour)\\b",
+            "today|la tout de suite|ce jour|demain|apres demain)\\b",
     )
     private val ADVICE = Regex(
         "\\b(?:conseille|conseilles|conseiller|conseil|conseils|recommande|recommandes|recommander|propose|proposes|" +
@@ -98,6 +98,20 @@ object AssistantSignals {
         val flat = flatten(text)
         if (has(flat, WHAT_TO_DO)) return true
         return has(flat, NOW) && has(flat, ADVICE)
+    }
+
+    /**
+     * Le jour dont parle la question de séance : 0 pour aujourd'hui (et par défaut), 1 pour
+     * « demain », 2 pour « après-demain ». « Et pour demain, je fais quoi ? » ne demande pas la
+     * séance du jour.
+     */
+    fun dayOffset(text: String): Int {
+        val flat = flatten(text)
+        return when {
+            has(flat, Regex("\\bapres demain\\b")) -> 2
+            has(flat, Regex("\\bdemain\\b")) -> 1
+            else -> 0
+        }
     }
 
     // ------------------------------------------------------------------------------------------

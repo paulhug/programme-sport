@@ -55,6 +55,8 @@ data class AthleteSources(
     val pain: List<Pain> = emptyList(),
     val tests: List<TestResult> = emptyList(),
     val settings: Settings = Settings(),
+    /** Les protocoles du contenu : sans eux, un repère se lit « run_10k : 2480 ». */
+    val protocols: List<TestProtocol> = emptyList(),
 )
 
 /** Les familles de contexte qu'une question peut réclamer. */
@@ -197,7 +199,7 @@ object AthleteContext {
     }
 
     private const val HEADER =
-        "PROFIL SPORTIF — données de votre journal local, déjà connues de l'assistant."
+        "PROFIL SPORTIF — le journal local de la personne, que tu connais déjà."
 
     private fun assemble(kept: List<ContextSlice>, dropped: List<ContextSlice>): String =
         buildString {
@@ -248,7 +250,7 @@ object AthleteContext {
         val last = sources.activities.maxByOrNull { it.at }
         val week = sources.activities.filter { days(it.at, now, zone) in 0..6 }
         val lines = buildList {
-            if (last != null) add("dernière séance : ${last.sport}, ${ago(last.at, now, zone)}" +
+            if (last != null) add("dernière séance : ${ContextLabels.sport(last.sport)}, ${ago(last.at, now, zone)}" +
                 (last.duration?.let { ", ${it / 60} min" } ?: "") +
                 (last.distanceM?.let { ", ${number(it / 1000)} km" } ?: "") +
                 (last.rpe?.let { ", effort ressenti ${number(it)}/10" } ?: ""))
@@ -270,8 +272,8 @@ object AthleteContext {
             val program = sources.programs.firstOrNull { it.id == goal.programId }?.title
             buildString {
                 append(goal.name.take(80))
-                goal.target?.let { append(" · cible ${number(it)} ${goal.unit}") }
-                goal.baseline?.let { append(" · repère ${number(it)} ${goal.unit}") }
+                goal.target?.let { append(" · cible ${ContextLabels.amount(it, goal.unit)}") }
+                goal.baseline?.let { append(" · repère ${ContextLabels.amount(it, goal.unit)}") }
                 goal.deadline?.let {
                     val remaining = days(now, it, zone)
                     append(" · échéance dans $remaining j")
@@ -347,20 +349,23 @@ object AthleteContext {
             .sortedByDescending { it.at }
             .take(6)
         val lines = latest.map {
-            "${it.metric} : ${number(it.value)} ${it.unit} · ${ago(it.at, now, zone)} · source ${it.source.name.take(40)}"
+            "${ContextLabels.metric(it.metric)} : ${number(it.value)} ${it.unit} · ${ago(it.at, now, zone)} · source ${it.source.name.take(40)}"
         }
         return sliceOf("measurements", "Dernières mesures", 75, lines)
     }
 
     private fun recovery(sources: AthleteSources, now: Long, zone: ZoneId): ContextSlice? {
-        val metrics = setOf("sleep", "resting_heart_rate", "hrv", "steps")
+        // « rhr » est la clé que l'application et Health Connect écrivent réellement ; jusqu'à la
+        // 0.41 seule « resting_heart_rate » était cherchée, et la fréquence cardiaque au repos
+        // n'arrivait jamais dans cette tranche.
+        val metrics = setOf("sleep", "rhr", "resting_heart_rate", "hrv", "steps")
         val latest = sources.observations
             .filter { it.metric in metrics }
             .groupBy { it.metric }
             .mapNotNull { (_, values) -> values.maxByOrNull { it.at } }
             .sortedBy { it.metric }
         val lines = latest.map {
-            "${it.metric} : ${number(it.value)} ${it.unit} · ${ago(it.at, now, zone)}"
+            "${ContextLabels.metric(it.metric)} : ${number(it.value)} ${it.unit} · ${ago(it.at, now, zone)}"
         }
         return sliceOf("recovery", "Récupération disponible", 70, lines)
     }
@@ -379,7 +384,10 @@ object AthleteContext {
             .mapNotNull { (_, results) -> results.maxByOrNull { it.at } }
             .sortedByDescending { it.at }
             .take(4)
-            .map { "${it.protocol} : ${number(it.value)} · ${ago(it.at, now, zone)}" }
+            .map { result ->
+                val protocol = sources.protocols.firstOrNull { it.id == result.protocol }
+                "${protocol?.name ?: result.protocol} : ${ContextLabels.amount(result.value, protocol?.unit.orEmpty())} · ${ago(result.at, now, zone)}"
+            }
         return sliceOf("references", "Repères mesurés", 65, lines)
     }
 }

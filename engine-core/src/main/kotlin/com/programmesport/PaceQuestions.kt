@@ -62,16 +62,19 @@ object PaceQuestions {
         RegexOption.IGNORE_CASE,
     )
 
-    /** « 4:33/km », « 6 min/km », « 4 min 33 au km », « 5:10 par kilomètre ». */
+    /**
+     * « 4:33/km », « 6 min/km », « 4 min 33 au km », « 5:10 par kilomètre », et la façon dont les
+     * coureurs l'écrivent dans un message : « 4'33 du kilo », « 4’33″ le km ».
+     */
     private val pace = Regex(
-        "(\\d{1,2})\\s*(?:[:.]|\\s*min(?:ute)?s?\\s*)\\s*(\\d{2})?\\s*(?:s|sec(?:onde)?s?)?\\s*" +
-            "(?:/|par|au|/\\s*)\\s*k(?:ilo)?m(?:[èe]tre)?s?",
+        "(\\d{1,2})\\s*(?:[:.'’′]|\\s*min(?:ute)?s?\\s*)\\s*(\\d{2})?\\s*(?:''|\"|″|s\\b|sec(?:onde)?s?)?\\s*" +
+            "(?:/|par|au|du|le)\\s*(?:k(?:ilo)?m(?:[èe]tre)?s?|kilos?)\\b",
         RegexOption.IGNORE_CASE,
     )
 
-    /** « 5 km », « 10,5 km », « 1500 m », « marathon », « semi ». */
+    /** « 5 km », « 10,5 km », « 1500 m », « 15 bornes », « marathon », « semi ». */
     private val distance = Regex(
-        "(\\d{1,3}(?:[.,]\\d{1,3})?)\\s*(km|kilom[èe]tres?|m|m[èe]tres?)\\b",
+        "(\\d{1,3}(?:[.,]\\d{1,3})?)\\s*(km|kilom[èe]tres?|bornes?|m|m[èe]tres?)\\b",
         RegexOption.IGNORE_CASE,
     )
     private val marathon = Regex("\\bmarathon\\b", RegexOption.IGNORE_CASE)
@@ -134,7 +137,8 @@ object PaceQuestions {
 
     private fun metres(value: String, unit: String): Double? {
         val amount = value.replace(',', '.').toDoubleOrNull() ?: return null
-        return if (unit.lowercase().startsWith("k")) amount * 1000 else amount
+        val u = unit.lowercase()
+        return if (u.startsWith("k") || u.startsWith("b")) amount * 1000 else amount
     }
 
     private fun duration(text: String): Double? {
@@ -169,7 +173,7 @@ object PaceQuestions {
     private fun distanceSentence(durationS: Double, paceSeconds: Double): String {
         val metres = (durationS / paceSeconds) * 1000.0
         return "En ${exact(durationS)} à ${RunningGoals.paceLabel(paceSeconds)}, " +
-            "vous couvrez ${km(metres)}."
+            "tu couvres ${km(metres)}."
     }
 
     /**

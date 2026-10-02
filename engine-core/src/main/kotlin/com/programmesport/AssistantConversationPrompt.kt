@@ -15,7 +15,7 @@ package com.programmesport
  *  · la **préface** — instructions stables et profil sportif — est préremplie UNE fois, à
  *    l'ouverture de l'Assistant, pendant que la personne écrit ;
  *  · chaque **tour** n'envoie que le message et, quand le moteur a calculé quelque chose, un
- *    bloc « MOTEUR » de quelques lignes ;
+ *    bloc « NOTES DU COACH » de quelques lignes ;
  *  · l'**historique** n'est rejoué que lorsque la conversation du moteur doit être reconstruite
  *    (processus relancé, profil modifié, fenêtre pleine) — et il l'est alors pour que « alors »
  *    garde son référent après une fermeture de l'application.
@@ -27,6 +27,13 @@ object AssistantConversationPrompt {
 
     /** Tours rejoués quand la conversation du moteur est reconstruite. */
     const val REPLAYED_TURNS = 4
+
+    /**
+     * L'en-tête du bloc de faits sous un message. Jusqu'au premier banc réel il s'appelait
+     * « MOTEUR » — et le modèle répondait « le moteur indique… » : un mot de la mécanique
+     * interne dans la conversation. Des notes du coach sont, pour lui, ses propres notes.
+     */
+    const val NOTES = "NOTES DU COACH"
 
     /** La question qui fait entrer toutes les familles du profil dans la préface. */
     private const val BROAD_QUESTION =
@@ -43,20 +50,61 @@ object AssistantConversationPrompt {
         else "$instructions\n\n$profile"
     }
 
-    /** Le message d'un tour : la phrase de la personne, puis le calcul du moteur s'il y en a un. */
-    fun turn(text: String, plan: AssistantTurnPlan): String =
-        if (plan.facts.isEmpty()) text.trim()
-        else text.trim() + "\n\nMOTEUR :\n" + plan.facts.joinToString("\n") { "- $it" }
+    /** Le message d'un tour : la phrase de la personne, puis les notes du moteur s'il y en a. */
+    fun turn(text: String, plan: AssistantTurnPlan): String = text.trim() + notes(plan.facts, plan.actions)
+
+    /**
+     * Les faits, puis les boutons que la personne verra sous la réponse : le modèle sait ainsi
+     * ce qu'un « oui » ouvrira, et il pose sa question sur ce que l'application fera vraiment
+     * plutôt que de proposer ce qu'elle ne sait pas faire.
+     */
+    private fun notes(facts: List<String>, actions: List<AssistantAction>): String {
+        val lines = facts.map { "- $it" } + listOfNotNull(actions.takeIf { it.isNotEmpty() }?.let { buttons ->
+            "- Boutons sous ta réponse : " + buttons.joinToString(", ") { "« ${it.label} »" } +
+                ". Un « oui » de la personne ouvre « ${buttons.first().label} »."
+        })
+        return if (lines.isEmpty()) "" else "\n\n$NOTES :\n" + lines.joinToString("\n")
+    }
 
     /** Les échanges rejoués à la reconstruction, du plus ancien au plus récent. */
     fun replay(previous: List<AssistantTurn>): List<Pair<String, String>> =
         previous.takeLast(REPLAYED_TURNS)
             .filter { it.answer.isNotBlank() }
-            .map { turn ->
-                val facts = turn.engineFacts
-                val user = if (facts.isEmpty()) turn.userText else turn.userText + "\n\nMOTEUR :\n" + facts.joinToString("\n") { "- $it" }
-                user to turn.answer
-            }
+            .map { turn -> (turn.userText + notes(turn.engineFacts, turn.actions)) to turn.answer }
+
+    /**
+     * Ce que le modèle doit apprendre du tour précédent quand la personne n'a pas lu ce qu'il a
+     * écrit : une phrase retirée par le garde-fou, ou une réponse entière remplacée par celle du
+     * moteur. Vide sinon.
+     *
+     * Jusqu'ici la conversation du moteur était alors abandonnée et reconstruite — juste, mais le
+     * banc réel l'a chiffré : 7,8 s avant le premier mot du tour suivant, pour repréremplir
+     * 900 jetons. Une ligne de note coûte quelques dizaines de jetons et garde le même effet :
+     * le modèle sait ce que la personne a réellement lu.
+     */
+    fun correction(previous: List<AssistantTurn>): String {
+        val last = previous.lastOrNull() ?: return ""
+        val report = last.engineReport
+        if (report.rawOutput.isBlank()) return ""
+        val read = last.answer.trim().take(400)
+        return when {
+            report.engine == AssistantEngine.DETERMINISTIC && report.reason == AssistantFallbackReason.MODEL_OUTPUT_REJECTED ->
+                "Ta réponse précédente n'a pas été montrée ; la personne a lu à la place : « $read »."
+            report.checks.any { !it.blocking && it.stage != AssistantReplyGuard.STAGE_CLEANUP } ->
+                "Ta réponse précédente a été raccourcie avant d'être lue ; la personne a lu seulement : « $read ». " +
+                    "Ne reprends pas ce qui a été retiré."
+            else -> ""
+        }
+    }
+
+    /** [message] avec la note [correction] en tête de ses notes, ou dans un bloc à elle. */
+    fun withCorrection(message: String, correction: String): String {
+        if (correction.isBlank()) return message
+        val header = "\n\n$NOTES :\n"
+        val at = message.indexOf(header)
+        return if (at < 0) "$message$header- $correction"
+        else message.substring(0, at + header.length) + "- $correction\n" + message.substring(at + header.length)
+    }
 
     /**
      * Tout ce que le modèle avait le droit de citer pour CE tour : le profil, les messages de la

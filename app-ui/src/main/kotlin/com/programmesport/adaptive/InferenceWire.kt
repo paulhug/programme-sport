@@ -1,0 +1,75 @@
+package com.programmesport.adaptive
+
+import com.programmesport.ChatConversation
+import com.programmesport.ChatReply
+import com.programmesport.ChatStats
+import kotlinx.serialization.Serializable
+
+/**
+ * Ce qui traverse la frontière entre le processus de l'application et le processus isolé
+ * `:inference`, sous forme de JSON dans les messages.
+ *
+ * Le profil mémoire voyage ENTIER, plafond du fichier compris : jusqu'à la 0.41 seul son
+ * identifiant passait, et le processus d'inférence le relisait sans le plafond propre au fichier
+ * de modèle — un profil plus large que le fichier pouvait donc empêcher le moteur de s'ouvrir.
+ */
+@Serializable
+internal data class ChatConversationWire(
+    val key: String,
+    val preface: String,
+    val replay: List<List<String>>,
+    val turnCount: Int,
+    val correction: String = "",
+) {
+    fun toDomain() = ChatConversation(key, preface, replay.mapNotNull { if (it.size == 2) it[0] to it[1] else null }, turnCount, correction)
+
+    companion object {
+        fun of(c: ChatConversation) = ChatConversationWire(c.key, c.preface, c.replay.map { listOf(it.first, it.second) }, c.turnCount, c.correction)
+    }
+}
+
+@Serializable
+internal data class ChatReplyWire(
+    val text: String,
+    val stopped: Boolean = false,
+    val backend: String = "",
+    val firstTokenMs: Long = 0,
+    val totalMs: Long = 0,
+    val prefillTokens: Int = 0,
+    val prefillTokensPerSecond: Double = 0.0,
+    val decodeTokens: Int = 0,
+    val decodeTokensPerSecond: Double = 0.0,
+    val contextTokens: Int = 0,
+    val conversationReused: Boolean = false,
+    val hitOutputLimit: Boolean = false,
+    val engineStartMs: Long = 0,
+    /** Pourquoi ce processeur : GPU éprouvé, ou GPU écarté et pour quelle raison. */
+    val backendNote: String = "",
+) {
+    fun toDomain() = ChatReply(
+        text = text,
+        stopped = stopped,
+        stats = ChatStats(
+            backend = backend, firstTokenMs = firstTokenMs, totalMs = totalMs,
+            prefillTokens = prefillTokens, prefillTokensPerSecond = prefillTokensPerSecond,
+            decodeTokens = decodeTokens, decodeTokensPerSecond = decodeTokensPerSecond,
+            contextTokens = contextTokens, conversationReused = conversationReused,
+            hitOutputLimit = hitOutputLimit, engineStartMs = engineStartMs,
+        ),
+    )
+
+    companion object {
+        fun of(reply: ChatReply, note: String) = ChatReplyWire(
+            text = reply.text, stopped = reply.stopped, backend = reply.stats.backend,
+            firstTokenMs = reply.stats.firstTokenMs, totalMs = reply.stats.totalMs,
+            prefillTokens = reply.stats.prefillTokens, prefillTokensPerSecond = reply.stats.prefillTokensPerSecond,
+            decodeTokens = reply.stats.decodeTokens, decodeTokensPerSecond = reply.stats.decodeTokensPerSecond,
+            contextTokens = reply.stats.contextTokens, conversationReused = reply.stats.conversationReused,
+            hitOutputLimit = reply.stats.hitOutputLimit, engineStartMs = reply.stats.engineStartMs, backendNote = note,
+        )
+    }
+}
+
+/** Le résultat d'une préparation : le processeur retenu, et pourquoi. */
+@Serializable
+internal data class PrepareWire(val backend: String, val backendNote: String)

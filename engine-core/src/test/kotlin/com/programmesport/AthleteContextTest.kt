@@ -93,12 +93,12 @@ class AthleteContextTest {
 
     @Test fun `a fatigue question brings recovery data`() {
         assertTrue(AthleteContext.topics("je suis fatigué aujourd'hui").contains(ContextTopic.RECOVERY))
-        assertTrue(text("Je suis fatigué aujourd'hui").contains("sleep"))
+        assertTrue(text("Je suis fatigué aujourd'hui").contains("sommeil :"))
     }
 
     @Test fun `a measurement question brings the measurements`() {
         assertTrue(AthleteContext.topics("mon poids a changé ?").contains(ContextTopic.MEASUREMENTS))
-        assertTrue(text("Est-ce que mon poids a changé ?").contains("weight"))
+        assertTrue(text("Est-ce que mon poids a changé ?").contains("poids :"))
     }
 
     @Test fun `the phrase from the recette is understood as pain, fatigue and planning`() {

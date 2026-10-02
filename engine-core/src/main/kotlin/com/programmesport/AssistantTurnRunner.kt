@@ -7,12 +7,17 @@ package com.programmesport
  * être reconstruite. [turnCount] est le nombre de tours déjà échangés dans ce fil : si le moteur
  * n'en a pas vu autant (processus relancé, application rouverte), il reconstruit sa conversation
  * avec [replay] — et « alors » garde son référent.
+ *
+ * [correction] n'est envoyée que si la conversation du moteur est REPRISE : elle dit au modèle
+ * ce que la personne a réellement lu de sa réponse précédente. Une conversation reconstruite
+ * rejoue déjà les réponses telles qu'affichées, et n'en a pas besoin.
  */
 data class ChatConversation(
     val key: String,
     val preface: String,
     val replay: List<Pair<String, String>>,
     val turnCount: Int,
+    val correction: String = "",
 )
 
 /** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
@@ -49,9 +54,8 @@ interface LocalChatBackend {
 
     /**
      * Abandonne la conversation en cours du moteur : elle sera reconstruite au prochain tour
-     * depuis l'historique enregistré. Appelé quand ce que la personne a VU diffère de ce que le
-     * modèle a écrit (phrase retirée, réponse écartée) — sans quoi le modèle garderait en mémoire
-     * une affirmation que l'application a refusé d'afficher, et pourrait la répéter.
+     * depuis l'historique enregistré. Pour un fil supprimé ou vidé ; une réponse corrigée par le
+     * garde-fou, elle, passe par [ChatConversation.correction], bien moins coûteuse.
      */
     fun forget() {}
 }
@@ -112,6 +116,7 @@ object AssistantTurnRunner {
             preface = preface,
             replay = AssistantConversationPrompt.replay(previous),
             turnCount = previous.size,
+            correction = AssistantConversationPrompt.correction(previous),
         )
         val message = AssistantConversationPrompt.turn(text, plan)
         val started = clock()
@@ -128,10 +133,6 @@ object AssistantTurnRunner {
         val grounding = AssistantConversationPrompt.grounding(preface, previous, text, plan)
         val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit)
         val stats = reply.stats
-        val divergent = !review.usable || review.checks.any {
-            it.cause == AssistantCheckCause.SAFETY || it.cause == AssistantCheckCause.BUSINESS_HALLUCINATION
-        }
-        if (divergent && !reply.stopped) runCatching { backend.forget() }
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
             engine = engine, modelId = backend.modelId, reason = reason, detail = detail,
             latencyMs = clock() - started, backend = stats.backend, firstTokenMs = stats.firstTokenMs,

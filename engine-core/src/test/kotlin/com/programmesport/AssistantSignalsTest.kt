@@ -139,4 +139,13 @@ class AssistantSignalsTest {
         assertTrue(AssistantSignals.thanks("Merci, c'est super clair !"))
         assertFalse(AssistantSignals.thanks("Merci de me préparer un plan pour mon 10 km la semaine prochaine s'il te plaît"))
     }
+
+    @Test
+    fun `demain n est pas aujourd hui`() {
+        assertTrue(AssistantSignals.asksForToday("Et pour demain, je fais quoi ?"))
+        assertEquals(1, AssistantSignals.dayOffset("Et pour demain, je fais quoi ?"))
+        assertEquals(1, AssistantSignals.dayOffset("Tu me conseilles quoi demain matin ?"))
+        assertEquals(2, AssistantSignals.dayOffset("Et après-demain ?"))
+        assertEquals(0, AssistantSignals.dayOffset("Je fais quoi ce soir ?"))
+    }
 }

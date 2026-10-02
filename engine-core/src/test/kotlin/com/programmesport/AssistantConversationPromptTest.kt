@@ -17,7 +17,10 @@ class AssistantConversationPromptTest {
     fun `les instructions restent courtes, parce qu elles sont preremplies a chaque ouverture`() {
         // 5 038 caractères pour le contrat d'extraction de la 0.41 : c'est l'ordre de grandeur
         // qu'un petit modèle sur processeur mettait des dizaines de secondes à lire, à chaque tour.
-        assertTrue("${instructions.length} caractères", instructions.length <= 1200)
+        // 1 500 caractères depuis le premier banc réel : la liste de ce que l'application sait
+        // faire et l'interdiction d'inventer une séance ont coûté 500 caractères, et retiré les
+        // séances chiffrées inventées des réponses.
+        assertTrue("${instructions.length} caractères", instructions.length <= 1600)
         assertFalse("plus aucun contrat JSON demandé au modèle", instructions.contains("{\"tools\""))
     }
 
@@ -39,8 +42,43 @@ class AssistantConversationPromptTest {
     fun `un tour avec calcul joint le bloc du moteur`() {
         val plan = AssistantTurnPlanner.plan("Combien de temps pour 15 km à 4:33/km ?", profile.world())
         val turn = AssistantConversationPrompt.turn("Combien de temps pour 15 km à 4:33/km ?", plan)
-        assertTrue(turn, turn.contains("MOTEUR :"))
+        assertTrue(turn, turn.contains("NOTES DU COACH :"))
         assertTrue(turn, turn.contains("1 h 08 min 15 s"))
+        assertFalse("le mot « moteur » ne part plus au modèle, qui le répétait", turn.contains("moteur"))
+    }
+
+    @Test
+    fun `le modele sait quels boutons suivront et ce qu un oui ouvrira`() {
+        val plan = AssistantTurnPlanner.plan("Je vise 10 km en 35 minutes.", profile.world())
+        val turn = AssistantConversationPrompt.turn("Je vise 10 km en 35 minutes.", plan)
+        assertTrue(turn, turn.contains("Boutons sous ta réponse : « Préparer le plan », « Enregistrer l'objectif »"))
+        assertTrue(turn, turn.contains("Un « oui » de la personne ouvre « Préparer le plan »"))
+    }
+
+    @Test
+    fun `une reponse raccourcie est signalee au tour suivant, sans reconstruire la conversation`() {
+        val shortened = profile.turn("Je vise 10 km en 35 minutes.", "Bel objectif : 3:30/km.").copy(
+            engineReport = AssistantEngineReport(engine = AssistantEngine.LOCAL_MODEL, rawOutput = "Bel objectif : 3:30/km. Fais 8 km à 3:45/km.",
+                checks = listOf(AssistantCheck(AssistantReplyGuard.STAGE_NUMBERS, "reply.ungrounded-number", AssistantCheckCause.BUSINESS_HALLUCINATION, "8 km"))))
+        val note = AssistantConversationPrompt.correction(listOf(shortened))
+        assertTrue(note, note.contains("raccourcie") && note.contains("« Bel objectif : 3:30/km. »"))
+        assertFalse("le chiffre retiré n'est pas répété au modèle", note.contains("3:45"))
+
+        val replaced = shortened.copy(answer = "Objectif compris.", engineReport = shortened.engineReport.copy(
+            engine = AssistantEngine.DETERMINISTIC, reason = AssistantFallbackReason.MODEL_OUTPUT_REJECTED))
+        assertTrue(AssistantConversationPrompt.correction(listOf(replaced)).contains("la personne a lu à la place : « Objectif compris. »"))
+
+        val clean = shortened.copy(engineReport = shortened.engineReport.copy(checks = listOf(
+            AssistantCheck(AssistantReplyGuard.STAGE_CLEANUP, "reply.markdown", AssistantCheckCause.INVALID_OUTPUT, "gras"))))
+        assertEquals("un nettoyage de forme ne vaut pas une note", "", AssistantConversationPrompt.correction(listOf(clean)))
+    }
+
+    @Test
+    fun `la note se place en tete des notes du message`() {
+        val withFacts = AssistantConversationPrompt.withCorrection("Alors ?\n\nNOTES DU COACH :\n- fait", "note")
+        assertEquals("Alors ?\n\nNOTES DU COACH :\n- note\n- fait", withFacts)
+        assertEquals("Salut\n\nNOTES DU COACH :\n- note", AssistantConversationPrompt.withCorrection("Salut", "note"))
+        assertEquals("Salut", AssistantConversationPrompt.withCorrection("Salut", ""))
     }
 
     @Test
@@ -51,7 +89,7 @@ class AssistantConversationPromptTest {
         val replay = AssistantConversationPrompt.replay(turns)
         assertEquals(AssistantConversationPrompt.REPLAYED_TURNS, replay.size)
         assertEquals("message 3", replay.first().first)
-        assertTrue(replay.last().first.contains("MOTEUR"))
+        assertTrue(replay.last().first.contains("NOTES DU COACH"))
     }
 
     @Test

@@ -10,7 +10,9 @@ import android.os.Looper
 import android.os.Message
 import android.os.Messenger
 import com.programmesport.Codec
+import com.programmesport.InferenceBudget
 import com.programmesport.InferenceBudgets
+import kotlinx.serialization.decodeFromString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,8 +22,6 @@ import kotlinx.serialization.encodeToString
 
 /** Message protocol shared by [InferenceService] and [RemoteInferenceClient]. */
 internal object InferenceProtocol {
-    const val MSG_INTERPRET = 1
-    const val MSG_RESULT = 2
     const val MSG_ERROR = 3
     /** Raw smoke test (see [NativeInferenceEngine.rawInfer]): always replies with MSG_RAW_RESULT,
      *  never MSG_ERROR — a failure is a value inside the carried metrics, not an IPC failure,
@@ -29,10 +29,23 @@ internal object InferenceProtocol {
      *  through the same fallback plumbing it exists to audit. */
     const val MSG_RAW_INFER = 4
     const val MSG_RAW_RESULT = 5
+
+    // Cycle 0.42 : conversation persistante, diffusée et interruptible.
+    /** Ouvre le moteur et préremplit la préface pendant que la personne écrit. Répond MSG_PREPARED. */
+    const val MSG_PREPARE = 6
+    const val MSG_PREPARED = 7
+    /** Un tour. Répond une suite de MSG_CHUNK puis MSG_CHAT_DONE, ou MSG_ERROR. */
+    const val MSG_CHAT = 8
+    const val MSG_CHUNK = 9
+    const val MSG_CHAT_DONE = 10
+    /** Arrête la génération en cours ; le tour se termine alors par MSG_CHAT_DONE « interrompu ». */
+    const val MSG_CANCEL = 11
+    /** La conversation du moteur sera reconstruite au prochain tour. */
+    const val MSG_FORGET = 12
+    /** Oublie les échecs GPU consignés sur cet appareil. */
+    const val MSG_RESET_GPU = 13
     const val KEY_REQUEST_ID = "request_id"
     const val KEY_SYSTEM = "system"
-    const val KEY_REQUEST = "request"
-    const val KEY_TEXT = "text"
     const val KEY_ERROR = "error"
     const val KEY_PROMPT = "prompt"
     const val KEY_TIMEOUT_MS = "timeout_ms"
@@ -41,6 +54,14 @@ internal object InferenceProtocol {
     /** Name of the AssistantFallbackReason that caused the failure, so the UI can report the
      *  real cause instead of a single opaque "modèle local indisponible". */
     const val KEY_REASON = "reason"
+    const val KEY_CONVERSATION = "conversation"
+    const val KEY_MESSAGE = "message"
+    const val KEY_BACKEND = "backend"
+    const val KEY_MAX_OUTPUT = "max_output"
+    const val KEY_CHUNK = "chunk"
+    const val KEY_REPLY = "reply"
+    /** Le profil mémoire complet, en JSON, plafond du fichier compris. */
+    const val KEY_BUDGET_JSON = "budget_json"
 }
 
 /**
@@ -63,9 +84,12 @@ class InferenceService : Service() {
             val budget = InferenceBudgets.byId(data?.getString(InferenceProtocol.KEY_BUDGET))
             // Vide sur un test « invite nue » : l'absence d'instructions est une mesure en soi.
             val system = data?.getString(InferenceProtocol.KEY_SYSTEM)?.takeIf { it.isNotBlank() }
+            val preference = data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO
+            val budgetJson = data?.getString(InferenceProtocol.KEY_BUDGET_JSON)
             val replyTo = message.replyTo
             scope.launch {
-                val metrics = engine.rawInfer(prompt, timeoutMs, budget, system)
+                val effective = budgetJson?.let { runCatching { Codec.json.decodeFromString<InferenceBudget>(it) }.getOrNull() } ?: budget
+                val metrics = engine.rawInfer(prompt, timeoutMs, effective, system, preference)
                 runCatching {
                     val reply = Message.obtain(null, InferenceProtocol.MSG_RAW_RESULT)
                     reply.setData(Bundle().apply {
@@ -76,45 +100,86 @@ class InferenceService : Service() {
                 }
             }
             true
-        } else if (message.what == InferenceProtocol.MSG_INTERPRET) {
+        } else if (message.what == InferenceProtocol.MSG_PREPARE) {
             val data = message.data
             val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
-            val system = data?.getString(InferenceProtocol.KEY_SYSTEM).orEmpty()
-            val request = data?.getString(InferenceProtocol.KEY_REQUEST).orEmpty()
-            val budget = InferenceBudgets.byId(data?.getString(InferenceProtocol.KEY_BUDGET))
-            val timeoutMs = data?.getLong(InferenceProtocol.KEY_TIMEOUT_MS)?.takeIf { it > 0 }
-                ?: budget.turnTimeoutMs
             val replyTo = message.replyTo
             scope.launch {
                 try {
-                    val text = engine.interpret(system, request, budget, timeoutMs)
-                    runCatching {
-                        val reply = Message.obtain(null, InferenceProtocol.MSG_RESULT)
-                        reply.setData(Bundle().apply {
-                            putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
-                            putString(InferenceProtocol.KEY_TEXT, text)
-                        })
-                        replyTo?.send(reply)
+                    val conversation = Codec.json.decodeFromString<ChatConversationWire>(
+                        data?.getString(InferenceProtocol.KEY_CONVERSATION).orEmpty()).toDomain()
+                    val budget = Codec.json.decodeFromString<InferenceBudget>(data?.getString(InferenceProtocol.KEY_BUDGET_JSON).orEmpty())
+                    val backend = engine.prepare(conversation, budget,
+                        data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO,
+                        data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256)
+                    reply(replyTo, InferenceProtocol.MSG_PREPARED, requestId) {
+                        putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(PrepareWire(backend, engine.lastBackendNote)))
                     }
                 } catch (t: Throwable) {
-                    runCatching {
-                        val reply = Message.obtain(null, InferenceProtocol.MSG_ERROR)
-                        reply.setData(Bundle().apply {
-                            putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
-                            putString(InferenceProtocol.KEY_ERROR, t.message ?: t.javaClass.simpleName)
-                            putString(
-                                InferenceProtocol.KEY_REASON,
-                                (t as? com.programmesport.LocalInferenceUnavailable)?.reason?.name
-                                    ?: com.programmesport.AssistantFallbackReason.ENGINE_START_FAILED.name,
-                            )
-                        })
-                        replyTo?.send(reply)
-                    }
+                    replyError(replyTo, requestId, t)
                 }
             }
             true
+        } else if (message.what == InferenceProtocol.MSG_CHAT) {
+            val data = message.data
+            val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
+            val replyTo = message.replyTo
+            scope.launch {
+                try {
+                    val conversation = Codec.json.decodeFromString<ChatConversationWire>(
+                        data?.getString(InferenceProtocol.KEY_CONVERSATION).orEmpty()).toDomain()
+                    val budget = Codec.json.decodeFromString<InferenceBudget>(data?.getString(InferenceProtocol.KEY_BUDGET_JSON).orEmpty())
+                    val chat = engine.chat(
+                        conversation,
+                        data?.getString(InferenceProtocol.KEY_MESSAGE).orEmpty(),
+                        budget,
+                        data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO,
+                        data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256,
+                    ) { chunk ->
+                        // Fil natif : Messenger.send est sûr depuis n'importe quel fil.
+                        reply(replyTo, InferenceProtocol.MSG_CHUNK, requestId) { putString(InferenceProtocol.KEY_CHUNK, chunk) }
+                    }
+                    reply(replyTo, InferenceProtocol.MSG_CHAT_DONE, requestId) {
+                        putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(ChatReplyWire.of(chat, engine.lastBackendNote)))
+                    }
+                } catch (t: Throwable) {
+                    replyError(replyTo, requestId, t)
+                }
+            }
+            true
+        } else if (message.what == InferenceProtocol.MSG_CANCEL) {
+            engine.cancel()
+            true
+        } else if (message.what == InferenceProtocol.MSG_FORGET) {
+            engine.forget()
+            true
+        } else if (message.what == InferenceProtocol.MSG_RESET_GPU) {
+            engine.resetGpuVerdicts()
+            true
         } else false
     }
+    private fun reply(replyTo: Messenger?, what: Int, requestId: String, fill: Bundle.() -> Unit) {
+        runCatching {
+            val reply = Message.obtain(null, what)
+            reply.setData(Bundle().apply {
+                putString(InferenceProtocol.KEY_REQUEST_ID, requestId)
+                fill()
+            })
+            replyTo?.send(reply)
+        }
+    }
+
+    private fun replyError(replyTo: Messenger?, requestId: String, t: Throwable) {
+        reply(replyTo, InferenceProtocol.MSG_ERROR, requestId) {
+            putString(InferenceProtocol.KEY_ERROR, t.message ?: t.javaClass.simpleName)
+            putString(
+                InferenceProtocol.KEY_REASON,
+                (t as? com.programmesport.LocalInferenceUnavailable)?.reason?.name
+                    ?: com.programmesport.AssistantFallbackReason.ENGINE_START_FAILED.name,
+            )
+        }
+    }
+
     private val messenger = Messenger(handler)
 
     override fun onBind(intent: Intent?): IBinder? = messenger.binder

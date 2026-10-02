@@ -122,9 +122,9 @@ object AssistantReplyGuard {
         }
 
         val grounded = atoms(grounding)
-        val kept = mutableListOf<String>()
+        val keep = BooleanArray(sentences.size)
         val removedBy = mutableListOf<AssistantCheckCause>()
-        for (sentence in sentences) {
+        for ((index, sentence) in sentences.withIndex()) {
             val flat = normalise(sentence)
             when {
                 claimsWrite(flat) -> {
@@ -149,10 +149,33 @@ object AssistantReplyGuard {
                                 "« ${sentence.take(160)} ».",
                             expected = "seuls les chiffres fournis par le moteur")
                         removedBy += AssistantCheckCause.BUSINESS_HALLUCINATION
-                    } else kept += sentence
+                    } else keep[index] = true
                 }
             }
         }
+
+        // --- 3. Ce qui renvoyait à une phrase retirée ------------------------------------------
+        // « Je te propose 8 km à 3:45/km. Tu es prêt pour cette proposition ? » : la question passe
+        // le contrôle des chiffres, mais une fois la proposition retirée elle ne renvoie plus à
+        // rien, et la réponse affichée devient incohérente. Seules les phrases qui SUIVENT un
+        // retrait sont examinées, et seulement tant qu'elles renvoient à ce qui a disparu.
+        var afterRemoval = false
+        val keptBefore = StringBuilder()
+        for ((index, sentence) in sentences.withIndex()) {
+            if (!keep[index]) { afterRemoval = true; continue }
+            if (afterRemoval) {
+                val orphan = orphanReference(sentence, keptBefore.toString())
+                if (orphan != null) {
+                    keep[index] = false
+                    checks += cleanup("reply.orphan-reference",
+                        "Phrase retirée : « $orphan » renvoyait à la phrase retirée juste avant — « ${sentence.take(160)} ».")
+                    continue
+                }
+            }
+            afterRemoval = false
+            keptBefore.append(normalise(sentence)).append(' ')
+        }
+        val kept = sentences.filterIndexed { index, _ -> keep[index] }
 
         if (kept.isEmpty()) {
             val cause = removedBy.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
@@ -180,7 +203,7 @@ object AssistantReplyGuard {
         "[/INST]", "[INST]", "<|end|>", "<|assistant|>", "<|user|>", "<turn|>", "<|turn>",
     )
     private val CODE_FENCE = Regex("```[a-zA-Z]*")
-    private val PROMPT_ECHO = Regex("^(?:MOTEUR|PROFIL(?: SPORTIF)?|CONTEXTE|MESSAGE)\\s*[:—-]", RegexOption.IGNORE_CASE)
+    private val PROMPT_ECHO = Regex("^(?:MOTEUR|NOTES(?: DU COACH)?|PROFIL(?: SPORTIF)?|CONTEXTE|MESSAGE)\\s*[:—-]", RegexOption.IGNORE_CASE)
     private val ROLE_PREFIX = Regex("^\\s*(?:Assistant|Coach|Réponse|Reponse)\\s*:\\s*", RegexOption.IGNORE_CASE)
     private val TERMINAL = Regex("[.!?…»)]\\s*$")
 
@@ -214,6 +237,34 @@ object AssistantReplyGuard {
     internal fun normalise(text: String): String =
         Normalizer.normalize(text.lowercase(Locale.ROOT).replace('’', '\''), Normalizer.Form.NFD)
             .replace(Regex("\\p{M}+"), "")
+
+    // --------------------------------------------------------------------------------------
+    // Cohérence après un retrait
+    // --------------------------------------------------------------------------------------
+
+    private val DEMONSTRATIVE = Regex("\\b(?:ce|cet|cette|ces)\\s+([a-z][a-z-]{2,})")
+
+    /** Ce qui suit « ce », « cette » sans renvoyer à une phrase précédente : le temps, surtout. */
+    private val NOT_ANAPHORIC = setOf(
+        "soir", "matin", "midi", "apres-midi", "week-end", "weekend", "jour", "jours", "semaine", "semaines",
+        "mois", "annee", "fois", "moment", "stade", "que", "qui", "dont", "sont", "dernier", "derniers",
+        "derniere", "dernieres", "prochain", "prochaine", "prochains", "prochaines", "type",
+    )
+    private val BARE_FOLLOW_UP = Regex("^(?:ca|cela)\\b.*\\?\\s*$")
+
+    /**
+     * Le renvoi de [sentence] qui n'a pas de référent dans [keptBefore] (déjà normalisé), ou `null`.
+     * « Cette proposition » sans proposition gardée avant, ou une question en « ça » posée juste
+     * après une phrase retirée.
+     */
+    private fun orphanReference(sentence: String, keptBefore: String): String? {
+        val flat = normalise(sentence).trim()
+        DEMONSTRATIVE.findAll(flat).forEach { m ->
+            val noun = m.groupValues[1]
+            if (noun !in NOT_ANAPHORIC && !keptBefore.contains(noun.take(6))) return m.value
+        }
+        return if (BARE_FOLLOW_UP.containsMatchIn(flat)) sentence.trim().substringBefore(' ') else null
+    }
 
     // --------------------------------------------------------------------------------------
     // Sécurité
