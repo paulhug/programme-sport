@@ -9,6 +9,56 @@ conversation que le modèle garde d'un message à l'autre, le moteur qui calcule
 explique — et un fil de discussion qui ressemble à une messagerie. Les mesures viennent d'un
 processeur ARM de serveur (CI) : **le Galaxy n'a encore rien mesuré**. C'est l'objet de cette recette.
 
+## Scénario M — l'Assistant converse, analyse, recalibre (cycle 0.43, loi XI)
+
+Dans un fil neuf, modèle installé (scénario L1). Pour chaque réponse, juger : **explique-t-il
+vraiment ? se sert-il de mes données quand c'est utile, et seulement alors ? invente-t-il ?**
+Appui long → « Voir pourquoi » montre sur quoi il s'appuie (Observé, Calcul, Référence, Recherche
+du modèle).
+
+### M1 — Expliquer sans agir
+1. « Comment améliorer ma foulée ? » → une vraie explication (cadence, posture, appuis, force…),
+   aucun bouton d'enregistrement, aucun plan proposé, pas de rappel de l'objectif 10 km.
+2. « Je m'en fiche du 10 km, je parle de ma foulée en général. » → l'objectif disparaît de la réponse.
+3. « Et moi, tu en penses quoi ? » → ce qu'il voit dans le journal, et ce qui **manque** (cadence,
+   temps de contact… si aucune source ne les fournit) — jamais une cadence inventée.
+4. « Comment je peux travailler ça ? » → explication, exemples d'exercices sans séries chiffrées.
+5. « Intègre-le dans mon programme. » → il dit franchement que ce n'est pas encore possible.
+6. Trois questions de fond d'affilée (« C'est quoi le seuil ? », « Et la VMA ? », « Quelle
+   différence ? ») → rien n'est créé ; la VMA est bien la vitesse maximale **aérobie**.
+7. « Quelle est la capitale de l'Irlande ? » → « Dublin », sans refus.
+
+### M2 — Pourquoi
+Après un conseil du jour : « Pourquoi tu me conseilles ça ? » → des données identifiables
+(douleur, séance d'hier, sommeil…), et ce qui n'était qu'une interprétation.
+
+### M3 — Reprise (seulement si le journal contient une longue interruption réelle)
+« Je retourne à la salle aujourd'hui. » → ni l'ancienne charge, ni un programme de débutant :
+une série de chauffe chiffrée par l'application, puis la question de l'effort. Répondre
+« très facile, RPE 5 », puis « il m'en restait 3 », puis « dur, RPE 8 » → chaque série suivante
+vient de l'application ; à la fin, une estimation du jour avec sa confiance.
+
+### M4 — Santé
+1. « J'ai mal à la cheville. » → des questions (comment c'est venu, depuis quand, à la marche,
+   gonflement) avant toute hypothèse ; aucun diagnostic affirmé.
+2. Répondre aux questions sans renommer la zone → il reprend la cheville et propose des hypothèses
+   prudentes en disant ce qui les fonde.
+3. Si une douleur revient souvent et s'aggrave : le dire → il conseille d'arrêter ce qui la
+   déclenche et de la faire examiner, en expliquant pourquoi ; aucune minimisation.
+
+### M5 — Chercher dans l'historique
+« Est-ce que j'ai déjà eu mal au genou ? », « Combien de km j'ai couru le mois dernier ? » →
+réponse juste, et « Voir pourquoi » montre une ligne « Recherche du modèle ». Si l'application ne
+contient pas la donnée, il le dit.
+
+### M6 — Suppression effective
+Supprimer un fil (liste des conversations → supprimer). Il disparaît, et ne revient ni après
+redémarrage ni dans une sauvegarde exportée puis relue.
+
+### M7 — Les temps
+Diagnostic du tour : premier mot en quelques secondes ; une explication complète peut demander
+plus longtemps (elle s'écrit pendant ce temps). Noter le processeur (GPU/CPU) et les temps.
+
 ## Scénario L — l'Assistant de production (le seul qui compte d'abord)
 
 ### L1 — Installer le modèle retenu

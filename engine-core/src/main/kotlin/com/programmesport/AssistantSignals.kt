@@ -142,9 +142,15 @@ object AssistantSignals {
             "trop (?:dur|dure|intense|long|longue|difficile|charge|chargee))\\b",
     )
 
+    /** « a changé », « ont été modifiés » : un constat au passé, pas une demande d'adaptation. */
+    private val PAST_AUXILIARY = Regex("\\b(?:a|as|ont|avait|avaient|est|sont|etait|ete|j ai|on a)\\s+(?:\\w+\\s+)?$")
+
     fun asksToAdapt(text: String): Boolean {
         val flat = flatten(text)
-        return has(flat, ADAPT_VERB) || has(flat, LIGHTER)
+        if (has(flat, LIGHTER)) return true
+        // Banc à sec du cycle 0.43 : « mon sommeil, il a changé ces derniers mois ? » devenait
+        // « adapte ma séance ». Seul un verbe qui n'est pas un participe d'un temps composé compte.
+        return ADAPT_VERB.findAll(flat).any { m -> !PAST_AUXILIARY.containsMatchIn(flat.substring(0, m.range.first)) }
     }
 
     // ------------------------------------------------------------------------------------------
@@ -387,5 +393,25 @@ object AssistantSignals {
     )
 
     fun asksToIntegrate(text: String): Boolean = has(flatten(text), INTEGRATE)
+
+    /**
+     * Une question sur le PASSÉ de la personne : « est-ce que j'ai déjà eu mal au genou ? »,
+     * « combien de km j'ai couru en juin ? », « mon sommeil a-t-il changé ces derniers mois ? ».
+     * Elle appelle une recherche dans le journal, jamais une écriture : avant le cycle 0.43, la
+     * première était lue comme une NOUVELLE douleur à enregistrer.
+     */
+    private val QUESTION = Regex("\\?\\s*$|^(?:est ce que|est ce qu|combien|quand|quel|quelle|quels|quelles|ai je|avais je|ou en|comment a)\\b")
+    private val PAST = Regex(
+        "\\b(?:deja|jamais eu|j ai eu|ai je eu|j avais|avais je|est ce que j ai|l an dernier|l annee derniere|le mois dernier|" +
+            "la semaine derniere|ces derniers mois|ces dernieres semaines|depuis le debut|il y a \\d+ (?:mois|semaines|ans)|" +
+            "en (?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)|la derniere fois|" +
+            "combien de (?:km|kilometres|seances|sorties|fois|kilos)|quand (?:est ce que )?j ai|mon meilleur|mon record|ma meilleure|" +
+            "a change|ont change|a evolue|ont evolue|a baisse|a augmente|j ai couru|j ai fait|j ai souleve)\\b",
+    )
+
+    fun asksHistory(text: String): Boolean {
+        val flat = flatten(text)
+        return has(flat, QUESTION) && has(flat, PAST)
+    }
 }
 

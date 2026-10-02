@@ -391,5 +391,34 @@ class AssistantIntelligenceTest {
         assertTrue("paramètres illisibles : pas d'exception", JournalSearch.execute(library, "pas du json").startsWith("Thème inconnu"))
         assertTrue(JournalSearch.TOOL_DESCRIPTION, kotlinx.serialization.json.Json.parseToJsonElement(JournalSearch.TOOL_DESCRIPTION).toString().contains(JournalSearch.TOOL_NAME))
     }
+
+    @Test
+    fun `une question sur le passe cherche dans le journal et n ecrit rien`() {
+        // Banc à sec du cycle 0.43 : la première proposait d'ENREGISTRER une douleur au genou.
+        val w = AssistantTestProfile.historyWorld()
+        listOf(
+            "Est-ce que j'ai déjà eu mal au genou ?" to "genou",
+            "J'avais mal au genou l'an dernier, ça peut revenir ?" to "genou",
+            "Combien de kilomètres j'ai couru en juin ?" to "juin 2026",
+            "Et mon sommeil, il a changé ces derniers mois ?" to "sommeil",
+            "Quel est mon record sur 10 km ?" to "10 km",
+        ).forEach { (text, expected) ->
+            val p = plan(text, w)
+            assertEquals(text, AssistantTopic.HISTORY, p.topic)
+            noWrite(p, text)
+            assertTrue("$text — ${p.facts}", p.facts.any { it.startsWith("Recherche —") && it.contains(expected) })
+        }
+        assertEquals("un signalement récent reste un signalement", AssistantTopic.PAIN, plan("J'ai eu mal au genou hier soir.", w).topic)
+    }
+
+    @Test
+    fun `un verbe au passe compose n est pas une demande d adaptation`() {
+        listOf("Mon sommeil a changé ces derniers mois.", "Le programme a été modifié hier ?", "Mes allures ont changé depuis l'été.").forEach {
+            assertFalse(it, AssistantSignals.asksToAdapt(it))
+        }
+        listOf("Change ma séance.", "Tu peux modifier la séance ?", "Adapte ma séance.", "Allège un peu.").forEach {
+            assertTrue(it, AssistantSignals.asksToAdapt(it))
+        }
+    }
 }
 

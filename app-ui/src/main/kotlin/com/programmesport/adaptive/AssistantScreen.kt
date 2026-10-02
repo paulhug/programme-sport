@@ -308,11 +308,15 @@ private fun LocalModelBanner(vm: AppModel, settings: Settings, onConfigure: () -
     }
 }
 
+/**
+ * Ce que le fil vide propose. Depuis la 0.43 (loi XI), pas seulement des actions : on peut aussi
+ * demander une explication ou ce que l'Assistant voit dans ses données, sans rien créer.
+ */
 private val SUGGESTIONS = listOf(
     "Qu'est-ce que tu me conseilles aujourd'hui ?",
+    "Qu'est-ce que tu vois dans mes données ?",
+    "Comment améliorer ma foulée ?",
     "Adapte ma séance.",
-    "Combien de temps pour 10 km à 5:00/km ?",
-    "Prépare-moi un plan pour mon objectif.",
 )
 
 @Composable
@@ -340,7 +344,7 @@ private fun ChatThread(
         ) {
             Text("Comment puis-je t'aider ?", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Pose une question, décris une séance, une douleur ou un objectif. Tout reste sur ce téléphone.",
+                "Pose une question, demande une explication, décris une séance, une douleur ou un objectif. Tout reste sur ce téléphone.",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

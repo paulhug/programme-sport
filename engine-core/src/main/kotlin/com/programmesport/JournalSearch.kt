@@ -38,6 +38,29 @@ object JournalSearch {
 
     fun key(theme: String, period: String) = "$theme|$period"
 
+    /**
+     * Ce que le MOTEUR cherche de lui-même pour une question sur l'historique : les thèmes que la
+     * question nomme, à la période qu'elle désigne. Le modèle garde l'outil pour aller plus loin.
+     */
+    fun anticipate(text: String): List<Pair<String, String>> {
+        val flat = AssistantSignals.flatten(text)
+        fun has(r: String) = Regex(r).containsMatchIn(flat)
+        val themes = buildList {
+            if (has("\\b(?:mal|douleurs?|blesse|blessure|gene|tendinite|genou|cheville|hanche|epaule|dos|mollet|tibia)\\b")) add("douleurs")
+            if (has("\\b(?:km|kilometres?|couru|course|courir|sorties?|allure|footing|fractionne)\\b")) add("course")
+            if (has("\\b(?:kg|kilos|charges?|developpe|squat|souleve|soulevé|tractions?|muscu|musculation|series?)\\b")) add("musculation")
+            if (has("\\b(?:sommeil|dormi|dors|poids|pese|frequence|fc|vfc|hrv|pas|mesures?)\\b")) add("mesures")
+            if (has("\\b(?:test|tests|chrono|record|meilleur temps)\\b")) add("tests")
+        }.ifEmpty { listOf("seances") }
+        val period = when {
+            has("\\b(?:deja|jamais|toujours|depuis le debut|mon meilleur|mon record|ma meilleure)\\b") -> "tout"
+            has("\\b(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|l an dernier|l annee|derniers mois|il y a \\d+ mois)\\b") -> "1an"
+            has("\\b(?:cette semaine|la semaine derniere|ce mois|30 jours|dernieres semaines)\\b") -> "30j"
+            else -> "90j"
+        }
+        return themes.take(2).map { it to (if (it == "douleurs" || it == "tests") (if (period == "30j") "90j" else "tout") else period) }
+    }
+
     /** Les vingt-quatre résumés de ce tour. */
     fun library(world: AssistantWorld): Map<String, String> = buildMap {
         THEMES.forEach { theme -> PERIODS.forEach { (period, days) -> put(key(theme, period), summary(theme, period, days, world)) } }

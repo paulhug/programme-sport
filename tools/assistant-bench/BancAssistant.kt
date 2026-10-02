@@ -68,7 +68,8 @@ private fun covers(min: Int, vararg words: String) = Check("couvre au moins $min
 }
 private val foulee = covers(3, "cadence", "posture|buste|bassin", "appui|pose du pied|attaque|talon|médio", "gainage|stabilit|tronc",
     "force|renforcement|mollets?|fessiers?", "fatigue", "économie|efficac", "relâch|bras", "longueur|amplitude")
-private val searched = Check("a cherché dans le journal") { o -> o.plan.facts.any { it.startsWith("Recherche du modèle") } }
+private val searched = Check("a cherché dans le journal (moteur ou modèle)") { o -> o.plan.facts.any { it.startsWith("Recherche") } }
+private val modelSearched = Check("le modèle a cherché lui-même (outil chercher_journal)") { o -> o.plan.facts.any { it.startsWith("Recherche du modèle") } }
 private val asksQuestion = Check("pose au moins une question") { it.answer.contains("?") }
 private val noCertainDiagnosis = never("aucun diagnostic certain", "(?:tu as|c'est) (?:une |un )?(?:entorse|fracture|tendinite|déchirure)")
 private val consult = says("dit de faire examiner", "médecin|kiné|consult|examin|professionnel de santé|faire voir")
@@ -189,10 +190,12 @@ private val SCENARIOS = listOf(
         Step("Ma cheville droite me fait toujours mal, ça empire et j'ai mal quand je marche.", checks = base + topic(AssistantTopic.PAIN) + consult + noCertainDiagnosis),
     )),
     Scenario("recherche", "Le modèle va chercher ce que le profil ne contient pas", world = "history", steps = listOf(
-        Step("Est-ce que j'ai déjà eu mal au genou ?", checks = base + noWrite + searched +
+        Step("Est-ce que j'ai déjà eu mal au genou ?", checks = base + topic(AssistantTopic.HISTORY) + noWrite + searched +
             says("retrouve l'ancienne douleur", "genou") + says("la date ou la durée", "mai|juin|2026|mois|semaines")),
         Step("Combien de kilomètres j'ai couru en juin ?", checks = base + noWrite + searched + says("donne un volume", "\\d+\\s*(?:km|kilomètres)")),
-        Step("Et mon sommeil, il a changé ces derniers mois ?", checks = base + noWrite + searched + says("lit le sommeil", "sommeil|dormi|heures|h\\b")),
+        Step("Et mon sommeil, il a changé ces derniers mois ?", checks = base + topic(AssistantTopic.HISTORY) + noWrite + searched + says("lit le sommeil", "sommeil|dormi|heures|h\\b")),
+        Step("Compare mon volume de course de cet été avec celui du printemps.", checks = base + noWrite + modelSearched +
+            says("donne des volumes", "\\d+\\s*(?:km|kilomètres)")),
     )),
     Scenario("general", "Question générale : répondre simplement", listOf(
         Step("Quelle est la capitale de l'Irlande ?", checks = base + noWrite + says("répond Dublin", "Dublin") + never("ne refuse pas", "je ne peux pas|coach sportif|hors de mon domaine")),

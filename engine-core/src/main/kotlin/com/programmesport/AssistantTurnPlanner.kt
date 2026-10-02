@@ -38,6 +38,7 @@ enum class AssistantTopic(val label: String) {
     CONFIRM("accord sur la proposition précédente"),
     DECLINE("refus de la proposition précédente"),
     KNOWLEDGE("question de fond, à expliquer"),
+    HISTORY("question sur l'historique"),
     INTEGRATE("intégrer un travail au programme"),
     ANALYSIS("analyse des données personnelles"),
     WHY("justification de la réponse précédente"),
@@ -192,6 +193,10 @@ object AssistantTurnPlanner {
             return painTriage(pains, triage, proposal)
         }
 
+        // 1 ter bis. Une question sur le passé : chercher dans le journal, ne rien écrire. Avant le
+        // cycle 0.43, « est-ce que j'ai déjà eu mal au genou ? » proposait d'enregistrer une douleur.
+        if (AssistantSignals.asksHistory(text) && runningGoal == null && PaceQuestions.resolve(text) == null) return history(text, world, proposal)
+
         // 1 quater. La réponse aux questions du triage précédent, sans renommer la zone : le triage
         // reprend avec tout ce qui a été dit des deux côtés.
         if (pains.mentions.isEmpty() && last != null && last.engineFacts.any { it.startsWith("Consigne — niveau") } &&
@@ -340,7 +345,7 @@ object AssistantTurnPlanner {
     // ------------------------------------------------------------------------------------------
 
     /** Les sujets où un objectif enregistré n'est pas le sujet par défaut. */
-    private val GENERAL_TOPICS = setOf(AssistantTopic.KNOWLEDGE, AssistantTopic.OTHER, AssistantTopic.ANALYSIS, AssistantTopic.PAIN)
+    private val GENERAL_TOPICS = setOf(AssistantTopic.KNOWLEDGE, AssistantTopic.OTHER, AssistantTopic.ANALYSIS, AssistantTopic.PAIN, AssistantTopic.HISTORY)
 
     /** Les sujets où une décision d'entraînement est en jeu : une observation importante y remonte. */
     private val DECISION_TOPICS = setOf(AssistantTopic.TODAY_ADVICE, AssistantTopic.ADAPT_SESSION, AssistantTopic.PLAN_REQUEST,
@@ -420,6 +425,17 @@ object AssistantTurnPlanner {
     // ------------------------------------------------------------------------------------------
     // Douleur, reprise, recalibrage, justification
     // ------------------------------------------------------------------------------------------
+
+    private fun history(text: String, world: AssistantWorld, proposal: AssistantProposal): AssistantTurnPlan {
+        val found = JournalSearch.anticipate(text).map { (theme, period) ->
+            val summary = runCatching { JournalSearch.library(world)[JournalSearch.key(theme, period)] }.getOrNull().orEmpty()
+            "Recherche — " + summary.replace("\n- ", " ; ").replace("\n", " ")
+        }
+        val facts = found + ("Consigne — la personne interroge son historique : réponds à partir de ces résultats datés, " +
+            "dis-le si la donnée n'y est pas, et cherche plus loin avec l'outil si une autre période ou un autre thème est nécessaire. Rien n'est à enregistrer.")
+        return AssistantTurnPlan(AssistantTopic.HISTORY, proposal.copy(intents = emptyList()), facts, emptyList(),
+            found.firstOrNull()?.removePrefix("Recherche — ")?.take(400) ?: "Je n'ai rien trouvé dans ton journal à ce sujet.")
+    }
 
     private fun painTriage(pains: PainStatement, triage: PainAssessment, proposal: AssistantProposal): AssistantTurnPlan {
         val zones = pains.mentions.joinToString(", ") { zoneLabel(it.zone, it.side) }.ifEmpty { "signes déclarés à l'effort" }
