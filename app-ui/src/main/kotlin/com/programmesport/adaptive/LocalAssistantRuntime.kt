@@ -25,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
@@ -108,8 +109,23 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
     /** Le fichier réellement proposé par le dépôt, une fois constaté sur l'appareil. */
     private var resolved: RemoteModelFile? = null
 
-    /** Le modèle choisi, relu à chaque accès : changer de modèle prend effet immédiatement. */
-    val card: LocalModelCard get() = assistantSelectedCard(context)
+    /**
+     * Le modèle choisi, **observable**.
+     *
+     * Jusqu'à la 0.40 incluse, `card` relisait le fichier de sélection à chaque accès et rien ne
+     * signalait son changement. L'écran tenait donc sa propre variable `chosenId` à côté, et deux
+     * sources de vérité décrivaient une seule décision. Dès que la sélection changeait ailleurs
+     * — la bannière « essayer ce modèle » appelle aussi [select] — le point « ● » marquait une
+     * ligne et le bouton installait l'autre. C'est le défaut rapporté sur l'appareil : « la
+     * sélection ne correspond pas au bouton d'installation ».
+     *
+     * Une seule source, observable, supprime la classe entière de ce défaut : l'écran ne peut
+     * plus afficher autre chose que ce qui sera installé.
+     */
+    private val _selected = MutableStateFlow(assistantSelectedCard(context))
+    val selected: StateFlow<LocalModelCard> = _selected
+
+    val card: LocalModelCard get() = _selected.value
 
     override val modelId get() = card.id
 
@@ -144,6 +160,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
      * est un travail que l'utilisateur refait.
      */
     fun refreshStage() {
+        // La sélection fait partie de l'état réel du disque : un effacement des données de
+        // l'application la remet au défaut, et l'écran doit le voir.
+        _selected.value = assistantSelectedCard(context)
         val current = card
         pendingDigest.value = readPending(current)
         val partial = partialFile(current).length()
@@ -162,7 +181,11 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalLangua
     /** Choisit un modèle et remet à zéro tout ce qui décrivait le précédent. */
     fun select(chosen: LocalModelCard) {
         pauseInstall()
+        // Le fichier d'abord : il est la mémoire partagée avec le processus d'inférence. L'état
+        // observable ensuite, et seulement si l'écriture a réussi — sans quoi l'écran annoncerait
+        // un choix que le moteur ne verrait pas.
         assistantSelectCard(context, chosen)
+        _selected.value = chosen
         resolved = null
         installError.value = null
         releaseEngine()

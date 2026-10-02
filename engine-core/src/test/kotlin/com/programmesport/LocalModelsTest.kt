@@ -109,4 +109,94 @@ class LocalModelsTest {
         assertEquals(LocalModels.default, LocalModels.byId(null))
         assertEquals(LocalModels.GEMMA_E2B, LocalModels.byId("gemma4-e2b"))
     }
+
+    // ------------------------------------------------------------------------------------
+    // Ce que la 0.40.0 a coûté : le candidat recommandé était le seul dépôt du lot derrière une
+    // porte d'autorisation, et son téléchargement rendait HTTP 401 sur l'appareil. Les tests
+    // ci-dessous fixent les règles qui rendent cette classe de défaut impossible à réintroduire.
+    // ------------------------------------------------------------------------------------
+
+    @Test fun `what is recommended first can always be installed`() {
+        // La règle qui manquait. Proposer en premier essai un modèle que l'application ne peut
+        // pas installer transforme l'écran d'accueil de l'Assistant en impasse.
+        assertTrue(
+            "Le modèle recommandé doit être installable : ${LocalModels.recommended.id}",
+            LocalModels.recommended.installable,
+        )
+        LocalModels.all.filter { it.recommendedFirstTry }.forEach {
+            assertTrue("${it.id} est recommandé sans être installable", it.installable)
+        }
+    }
+
+    @Test fun `the recommendation falls back to the cheapest, never to the heaviest`() {
+        // Le repli retombait sur `default`, c'est-à-dire sur le plus lourd du catalogue : retirer
+        // un drapeau faisait proposer 3,66 Go au lieu de quelques centaines de mégaoctets.
+        val plusPetit = LocalModels.all.filter { it.installable }.minOf { it.approximateBytes }
+        assertEquals(
+            "Le recommandé ne doit jamais coûter plus que le plus léger installable",
+            plusPetit,
+            LocalModels.recommended.approximateBytes,
+        )
+    }
+
+    @Test fun `a repository behind an authorisation gate is never installable`() {
+        // Mesuré le 2 octobre 2026 : litert-community/Gemma3-1B-IT rend 401 sur ses poids pour
+        // une requête anonyme. Cette application n'utilise ni compte ni jeton, par choix — un
+        // jeton dans l'APK serait un secret publié. Une entrée dont la licence annonce une porte
+        // ne peut donc pas être proposée à l'installation.
+        LocalModels.all.filter { it.licence.contains("gated", ignoreCase = true) }.forEach {
+            assertFalse(
+                "${it.id} annonce une porte d'autorisation et se dit pourtant installable",
+                it.installable,
+            )
+        }
+        assertFalse(
+            "Gemma 3 1B rend 401 : il ne doit pas être installable",
+            LocalModels.GEMMA_3_1B.installable,
+        )
+    }
+
+    @Test fun `a blocked entry says what blocks it and what to do instead`() {
+        // Un blocage sans issue est une explication, pas une réparation. Chaque entrée bloquée
+        // nomme la cause ET une solution de rechange.
+        LocalModels.blocked().forEach {
+            assertTrue("${it.id} est bloqué sans explication", it.blocker.isNotBlank())
+            assertTrue(
+                "${it.id} explique le blocage sans dire quoi faire à la place",
+                it.blocker.length > 40,
+            )
+        }
+    }
+
+    @Test fun `every installable file-based entry names a repository, a file and a host`() {
+        // Un nom de fichier absent ou faux est ce qui rendait 404 sur Qwen 3 0.6B : le nom
+        // déclaré avait été écrit d'après la convention d'un autre dépôt.
+        LocalModels.all.filter { it.installable && it.runtime.requiresModelFile }.forEach {
+            assertTrue("${it.id} sans dépôt", it.repository.isNotBlank())
+            assertTrue("${it.id} sans nom de fichier", it.filename.isNotBlank())
+            assertTrue("${it.id} sans hôte", it.host.isNotBlank())
+            assertTrue(
+                "${it.id} déclare un fichier qui n'est pas un .litertlm",
+                it.filename.endsWith(".litertlm"),
+            )
+            assertTrue("${it.id} sans taille annoncée", it.approximateBytes > 0)
+        }
+    }
+
+    @Test fun `no installable entry declares a hardware-specific build`() {
+        // Les dépôts publient des variantes liées à un SoC (qualcomm, mediatek, tensor, intel) ou
+        // au GPU. Elles ne tournent que sur ce matériel, et le moteur de cette version s'exécute
+        // sur le processeur : en déclarer une transformerait le catalogue en devinette matérielle.
+        // C'était le cas de Gemma 4 E2B, qui déclarait sa variante « -gpu ».
+        val marqueurs = listOf("qualcomm", "mediatek", "mt69", "sm8", "tensor_g", "intel_",
+            "-gpu", "_gpu", "-web", "qcs")
+        LocalModels.all.filter { it.installable && it.runtime.requiresModelFile }.forEach { carte ->
+            marqueurs.forEach { marqueur ->
+                assertFalse(
+                    "${carte.id} déclare ${carte.filename}, une variante matérielle",
+                    carte.filename.contains(marqueur, ignoreCase = true),
+                )
+            }
+        }
+    }
 }

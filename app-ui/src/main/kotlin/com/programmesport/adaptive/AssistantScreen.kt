@@ -12,6 +12,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -155,7 +157,21 @@ fun AssistantScreen(
         if (!installed || !state.settings.localAssistantEnabled)
             LocalModelStatusBanner(vm, state.settings) { showTools = true }
         if (showTools) {
-            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Ce panneau n'avait NI poids NI défilement, dans un `Column(fillMaxSize)` partagé
+            // avec un fil de conversation pondéré. Son contenu — cinq candidats, leurs détails,
+            // la surface d'erreur, les boutons — dépasse l'écran d'un téléphone, et tout ce qui
+            // dépassait était définitivement hors d'atteinte : le bouton d'installation est en
+            // bas. C'est ce qui faisait qu'aucun parcours ne pouvait aboutir sur l'appareil.
+            //
+            // `weight(1f, fill = false)` borne la part prise sans la forcer : un panneau court
+            // ne gaspille pas la moitié de l'écran, un panneau long défile au lieu d'être coupé.
+            Column(
+                Modifier
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 ModelManagerCard(
                     vm = vm, installed = installed, analysing = analysing,
                     onInstallChange = { installed = it },
@@ -883,10 +899,13 @@ fun ModelManagerCard(
     val downloadStage by runtime.downloadStage.collectAsState()
     val pendingDigest by runtime.pendingDigest.collectAsState()
     val installError by runtime.installError.collectAsState()
-    var chosenId by remember { mutableStateOf(runtime.card.id) }
-    val model = remember(chosenId, installed, downloadStage) { runtime.card }
-    val availableSpace = remember(installed, chosenId, downloadStage) { runtime.availableBytes() }
-    val requiredSpace = remember(chosenId, downloadStage, downloaded) { runtime.requiredBytes() }
+    // Une seule source de vérité. Il y en avait deux : `chosenId`, tenue par cet écran, et
+    // `runtime.card`, relue du disque. Dès que la sélection changeait ailleurs — la bannière
+    // « essayer ce modèle » appelle aussi `select()` — le point « ● » marquait une ligne et le
+    // bouton installait l'autre. C'est le défaut rapporté sur l'appareil.
+    val model by runtime.selected.collectAsState()
+    val availableSpace = remember(installed, model.id, downloadStage) { runtime.availableBytes() }
+    val requiredSpace = remember(model.id, downloadStage, downloaded) { runtime.requiredBytes() }
     val hasEnoughSpace = availableSpace > (requiredSpace - downloaded + 256L * 1024 * 1024)
     val busy = downloadStage == "downloading" || downloadStage == "verifying" || downloadStage == "resolving"
 
@@ -902,10 +921,10 @@ fun ModelManagerCard(
             // catalogue est constant aujourd'hui ; en dépendre serait un piège pour le jour
             // où il ne le sera plus, et ce fichier existe justement parce que le catalogue
             // est devenu une donnée.
-            val here = remember(candidate.id, chosenId, downloadStage, installed) {
+            val here = remember(candidate.id, model.id, downloadStage, installed) {
                 runtime.installed(candidate)
             }
-            val started = remember(candidate.id, chosenId, downloadStage, downloaded) {
+            val started = remember(candidate.id, model.id, downloadStage, downloaded) {
                 runtime.partialBytes(candidate)
             }
             val detail = buildString {
@@ -929,7 +948,6 @@ fun ModelManagerCard(
                 onClick = {
                     if (candidate.installable && !current) {
                         runtime.select(candidate)
-                        chosenId = candidate.id
                         val nowInstalled = runtime.installed()
                         onInstallChange(nowInstalled)
                         // Dire ce que le choix vient de faire. Basculer vers un modèle absent

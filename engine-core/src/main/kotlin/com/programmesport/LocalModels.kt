@@ -195,7 +195,12 @@ object LocalModels {
         revision = "2eee7ac325f20eb8c9ac1d0e972f7c84663062da",
         filename = "gemma-4-E4B-it.litertlm",
         host = "huggingface.co",
-        licence = "Gemma Terms of Use — redistribution des poids encadrée",
+        // Ce que le depot declare, mesure le 2 octobre 2026 : `gated=False`,
+        // `license=apache-2.0`, poids en 206 pour une requete anonyme. La mention precedente,
+        // « Gemma Terms of Use — redistribution encadree », decrivait la licence des poids
+        // d'origine, pas celle sous laquelle cette conversion LiteRT est publiee : elle laissait
+        // croire a une contrainte que ce depot n'impose pas.
+        licence = "Apache 2.0 (conversion LiteRT) — téléchargeable sans compte, vérifié",
         androidIntegration = "LiteRT-LM 0.16.0, backend CPU, processus isolé",
         rationale = "Candidat historique et référence de comparaison. Plus une contrainte " +
             "produit : l'Assistant ne dépend d'aucun modèle en particulier.",
@@ -229,17 +234,25 @@ object LocalModels {
         title = "Gemma 4 E2B (plus léger)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.OBSERVED_AT_INSTALL,
-        approximateBytes = 2_010_000_000L,
+        // Taille lue sur le fichier reel (Content-Range, 2 octobre 2026). La valeur precedente,
+        // 2_010_000_000, etait celle de la variante « gpu » : le controle d'espace disque
+        // sous-estimait donc le besoin de 580 Mo, et pouvait accepter une installation qui ne
+        // tenait pas.
+        approximateBytes = 2_588_147_712L,
         repository = "litert-community/gemma-4-E2B-it-litert-lm",
         revision = "main",
-        filename = "gemma-4-E2B-it-gpu.litertlm",
+        // La variante PROCESSEUR, et non plus « -gpu ». Le moteur de cette version s'execute sur
+        // le processeur : declarer un fichier construit pour le GPU etait le genre d'erreur qui
+        // se decouvre en recette, moteur qui refuse de s'ouvrir, sans que rien ne dise pourquoi.
+        filename = "gemma-4-E2B-it.litertlm",
         host = "huggingface.co",
-        licence = "Gemma Terms of Use — redistribution des poids encadrée",
+        // Ce que le depot declare lui-meme, mesure le 2 octobre 2026 : `gated=False`,
+        // `license=apache-2.0`. La conversion LiteRT est publiee sous Apache 2.0 et ses poids
+        // descendent sans compte — verifie, 206 et magie `LITERTLM` en tete de fichier.
+        licence = "Apache 2.0 (conversion LiteRT) — téléchargeable sans compte, vérifié",
         androidIntegration = "LiteRT-LM 0.16.0, même moteur que E4B — aucune dépendance nouvelle",
         blocker = "Empreinte non épinglée : à confirmer à l'installation en la comparant à " +
-            "celle publiée par le dépôt. Le fichier déclaré est la variante « gpu » du dépôt " +
-            "alors que le moteur de cette version s'exécute sur le processeur : s'il refuse de " +
-            "s'ouvrir, c'est la première piste, et Gemma 3 1B est le candidat à essayer.",
+            "celle publiée par le dépôt.",
         rationale = "Le premier comparatif honnête : même moteur, même format, même famille. " +
             "Une seule variable change — la taille.",
         suggestedBudgetId = InferenceBudgets.BALANCED.id,
@@ -275,25 +288,49 @@ object LocalModels {
      * Son empreinte n'est pas épinglée, pour la raison invariante de ce projet : aucune
      * empreinte n'est calculable depuis l'environnement de développement.
      */
+    /**
+     * Gemma 3 1B. **Derrière une porte d'autorisation — et c'est ce qui a cassé la 0.40.0.**
+     *
+     * Cette entrée était `recommendedFirstTry = true`. La bannière de l'écran Assistant la
+     * proposait donc en premier essai, et c'est elle que l'utilisateur a tenté d'installer sur son
+     * Galaxy. Resultat : **HTTP 401**.
+     *
+     * Mesuré le 2 octobre 2026 depuis un runner CI, parce que l'environnement de developpement ne
+     * joint pas `huggingface.co` :
+     *
+     * ```
+     * litert-community/Gemma3-1B-IT : 200, gated=auto, licence=gemma
+     * poids (requête anonyme)      : 401 — AUTORISATION REQUISE
+     * ```
+     *
+     * Le dépôt exige un compte Hugging Face et l'acceptation de la licence Gemma. Ce produit
+     * installe son modèle **sans compte ni jeton personnel** — c'est une propriété voulue, pas une
+     * limite à contourner, et un jeton embarqué dans l'APK serait un secret publié.
+     *
+     * L'entrée reste au catalogue, marquée non installable, plutôt que d'être supprimée : une
+     * exclusion nommée empêche de la réintroduire. Les trois autres dépôts du lot sont libres —
+     * c'est précisément le plus petit qui était fermé, et aucune fiche produit ne le disait.
+     */
     val GEMMA_3_1B = LocalModelCard(
         id = "gemma3-1b-it",
-        title = "Gemma 3 1B (recommandé)",
+        title = "Gemma 3 1B (sous autorisation)",
         runtime = LocalRuntimeKind.LITERT_LM,
-        trust = ModelTrust.OBSERVED_AT_INSTALL,
+        trust = ModelTrust.NOT_INSTALLABLE,
         approximateBytes = 584_417_280L,
         repository = "litert-community/Gemma3-1B-IT",
         revision = "main",
         filename = "Gemma3-1B-IT_multi-prefill-seq_q4_ekv4096.litertlm",
         host = "huggingface.co",
-        licence = "Gemma Terms of Use — redistribution des poids encadrée",
+        licence = "Gemma Terms of Use — dépôt `gated` : compte et acceptation requis",
         androidIntegration = "LiteRT-LM 0.16.0, même moteur que E4B — aucune dépendance nouvelle",
-        blocker = "Empreinte non épinglée : à confirmer à l'installation en la comparant à " +
-            "celle publiée par le dépôt.",
-        rationale = "Six fois plus léger que E4B : une minute de téléchargement au lieu de " +
-            "vingt, et un processus qui cesse d'être la première cible du tueur de mémoire.",
+        blocker = "Le dépôt refuse les téléchargements anonymes (HTTP 401 mesuré le 2 octobre " +
+            "2026) : il demande un compte Hugging Face et l'acceptation de la licence Gemma. " +
+            "Cette application n'utilise aucun compte ni jeton, par choix. Prenez Gemma 4 E2B, " +
+            "qui est libre et plus récent.",
+        rationale = "Conservé comme exclusion nommée : c'est l'entrée qui rendait 401 sur " +
+            "l'appareil, et une exclusion nommée empêche de la réintroduire.",
         suggestedBudgetId = InferenceBudgets.BALANCED.id,
         maxContextTokens = 4096,
-        recommendedFirstTry = true,
     )
 
     /**
@@ -315,10 +352,18 @@ object LocalModels {
         title = "Qwen 3 0.6B (le plus petit)",
         runtime = LocalRuntimeKind.LITERT_LM,
         trust = ModelTrust.OBSERVED_AT_INSTALL,
-        approximateBytes = 328_000_000L,
+        // Taille lue sur le fichier reel (en-tete Content-Range, 2 octobre 2026), pas estimee :
+        // elle sert au controle d'espace disque avant telechargement.
+        approximateBytes = 344_671_744L,
         repository = "litert-community/Qwen3-0.6B",
         revision = "main",
-        filename = "qwen3_0.6b_q4_block32_ekv1280.litertlm",
+        // Le nom precedent, `qwen3_0.6b_q4_block32_ekv1280.litertlm`, N'EXISTE PAS dans ce depot :
+        // requete anonyme = 404, mesuree le 2 octobre 2026. Il avait ete ecrit d'apres la
+        // convention de nommage d'un autre depot. Les fichiers reellement publies sont
+        // `Qwen3-0.6B.litertlm`, `Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm`,
+        // `qwen3_0_6b_mixed_int4.litertlm` et une variante MediaTek — ecartee, elle ne tourne que
+        // sur un SoC precis.
+        filename = "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
         host = "huggingface.co",
         licence = "Apache 2.0",
         androidIntegration = "LiteRT-LM 0.16.0, même moteur — aucune dépendance nouvelle",
@@ -393,9 +438,21 @@ object LocalModels {
      */
     val default: LocalModelCard = GEMMA_E4B
 
-    /** Ce qu'il faut proposer à qui n'a rien installé : le moins cher à essayer. */
-    val recommended: LocalModelCard = all.firstOrNull { it.recommendedFirstTry && it.installable }
-        ?: default
+    /**
+     * Ce qu'il faut proposer à qui n'a rien installé : le moins cher à essayer.
+     *
+     * Le repli a été corrigé. Il retombait sur [default], c'est-à-dire sur le **plus lourd** du
+     * catalogue : retirer le drapeau d'un candidat faisait donc proposer 3,66 Go à la place de
+     * quelques centaines de mégaoctets, sans que personne l'ait décidé. Un repli doit aller vers
+     * le moindre coût, jamais vers le plus grand.
+     *
+     * Et il ne propose plus jamais un modèle non installable : c'est exactement ce qui est arrivé
+     * sur la 0.40.0, où le candidat recommandé était le seul dépôt du lot sous autorisation.
+     */
+    val recommended: LocalModelCard =
+        all.firstOrNull { it.recommendedFirstTry && it.installable }
+            ?: all.filter { it.installable }.minByOrNull { it.approximateBytes }
+            ?: default
 
     fun byId(id: String?): LocalModelCard = all.firstOrNull { it.id == id } ?: default
 
