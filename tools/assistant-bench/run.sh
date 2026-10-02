@@ -12,7 +12,9 @@ WORK="${BANC_DOSSIER:-$HOME/banc-assistant}"
 mkdir -p "$WORK/libs" "$WORK/classes"
 
 echo "== 1. Moteur sportif et contenu, compilés comme en local"
-"$H/fetch.sh" >/dev/null
+"$H/fetch.sh"
+ls -l "$H/libs"
+java -version 2>&1 | head -1
 "$H/build.sh"
 
 echo "== 2. litertlm-jvm à la version de l'AAR de l'application"

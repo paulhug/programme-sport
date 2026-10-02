@@ -184,6 +184,8 @@ data class AssistantEngineReport(
     val contextTokens: Int = 0,
     /** La conversation du moteur a-t-elle été reprise (instructions déjà préremplies) ? */
     val conversationReused: Boolean = false,
+    /** Temps d'ouverture du moteur pendant ce tour : non nul seulement à froid. */
+    val engineStartMs: Long = 0,
     /** Ce que le moteur déterministe a compris de la demande, en clair. */
     val intent: String = "",
     /** La sortie brute du modèle, avant tout nettoyage, tronquée à 4 000 caractères. */

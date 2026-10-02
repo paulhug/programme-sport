@@ -27,6 +27,8 @@ data class ChatStats(
     val contextTokens: Int = 0,
     val conversationReused: Boolean = false,
     val hitOutputLimit: Boolean = false,
+    /** Temps passé à ouvrir le moteur pour ce tour (0 s'il était déjà ouvert). */
+    val engineStartMs: Long = 0,
 )
 
 /** Le texte produit, et [stopped] quand la personne a interrompu la génération. */
@@ -136,6 +138,7 @@ object AssistantTurnRunner {
             prefillTokens = stats.prefillTokens, prefillTokensPerSecond = stats.prefillTokensPerSecond,
             decodeTokens = stats.decodeTokens, decodeTokensPerSecond = stats.decodeTokensPerSecond,
             contextTokens = stats.contextTokens, conversationReused = stats.conversationReused,
+            engineStartMs = stats.engineStartMs,
             intent = intent, rawOutput = reply.text.take(4000), checks = review.checks,
         )
 

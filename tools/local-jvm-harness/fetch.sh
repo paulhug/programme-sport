@@ -15,6 +15,12 @@ for p in \
  org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.10.2/kotlinx-coroutines-core-jvm-1.10.2.jar \
  junit/junit/4.13.2/junit-4.13.2.jar \
  org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar ; do
-  [ -f "$(basename $p)" ] || curl -sS -f -O "$M/$p"
+  [ -s "$(basename $p)" ] || curl -sS -f -L --retry 3 -O "$M/$p"
 done
+# Un jar vide ou tronqué ne fait pas échouer curl après coup : on vérifie qu'il s'ouvre.
+for j in *.jar; do
+  unzip -tq "$j" >/dev/null 2>&1 || { echo "Jar illisible : $j ($(wc -c < "$j") octets)"; exit 1; }
+done
+unzip -l kotlin-compiler-embeddable-2.4.20.jar | grep -q 'org/jetbrains/kotlin/cli/jvm/K2JVMCompiler.class' \
+  || { echo "Le compilateur Kotlin ne contient pas K2JVMCompiler"; exit 1; }
 echo "Jars prêts dans $L"

@@ -6,10 +6,13 @@ import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.ExperimentalApi
+import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.LogSeverity
-import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
 import com.programmesport.AssistantFallbackReason
+import com.programmesport.ChatConversation
+import com.programmesport.ChatReply
 import com.programmesport.InferenceBudget
 import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.RawInferenceMetrics
@@ -22,32 +25,39 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Owns the native LiteRT-LM engine. Only ever instantiated inside the isolated `:inference`
- * process (see [InferenceService]): a native allocation failure or an OS low-memory kill here
- * terminates that process alone, never the UI process.
+ * Le moteur LiteRT-LM du processus isolé `:inference`, et la conversation persistante qu'il porte.
  *
- * ## Why the native call does not run on a coroutine dispatcher
+ * ## Ce que le cycle 0.42 change
  *
- * `conversation.sendMessage(...)` is a **blocking JNI call**, and coroutine cancellation is
- * cooperative: nothing can interrupt it. Until this cycle the call sat inside
- * `withTimeoutOrNull(...)` on `Dispatchers.Default`, which had three consequences, all of them
- * visible in the Galaxy recette (`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`, défaut B):
+ * La 0.41 ouvrait une conversation neuve à chaque message, sur le seul processeur central, et ne
+ * rendait rien avant la fin de la génération. Le banc réel l'a mesuré : c'est ce qui faisait
+ * dépasser la minute. Ici :
  *
- *  1. the timeout could not fire — structured concurrency waits for the child it just
- *     cancelled, and that child was stuck in native code;
- *  2. the surrounding `mutex.withLock` never released, so **every later attempt was doomed
- *     regardless of the model** — exactly the "moteur interrompu puis délai dépassé" sequence
- *     reported twice;
- *  3. a thread of the CPU-sized `Dispatchers.Default` pool was immobilised for good.
+ *  · **une conversation persistante** ([LiteRtChat]) : la préface — instructions et profil — est
+ *    préremplie une fois, à l'ouverture de l'Assistant ([prepare]) ; chaque tour n'envoie que le
+ *    message ;
+ *  · **la diffusion** : chaque fragment part vers l'écran dès qu'il existe ;
+ *  · **l'interruption** : [cancel] arrête la génération en cours ;
+ *  · **le GPU quand il marche vraiment** : en mode automatique, le GPU est ouvert ET éprouvé par
+ *    une génération réelle avant de servir. S'il échoue — exception, ou mort du processus pendant
+ *    l'essai — l'échec est consigné sur l'appareil et le processeur central prend le relais, sans
+ *    nouvel essai sur ce fichier. Une mort du processus est donc payée une fois, jamais deux.
  *
- * The work therefore runs on a dedicated single-thread executor, and the budget is applied to
- * *awaiting its result*, which is cancellable. When the budget expires the wedged thread is
- * abandoned rather than awaited, and the engine is marked unusable so the process can be
- * recycled — honest containment instead of a queue of doomed requests.
+ * ## Pourquoi l'attente native passe par un fil dédié
+ *
+ * Un appel JNI bloquant ne s'annule pas. Le travail natif tourne sur un exécuteur à un fil ;
+ * l'attente de son résultat, elle, est bornée ([runNative]). Au-delà, le fil est abandonné et le
+ * moteur marqué inutilisable : le processus est fait pour être recyclé à peu de frais.
  */
 internal class NativeInferenceEngine(private val context: Context) {
     private val mutex = Mutex()
-    private var cachedEngine: Engine? = null
+
+    @Volatile private var chat: LiteRtChat? = null
+    private var chatKey: String? = null
+
+    /** Ce qui s'est passé à la dernière ouverture : processeur retenu, raison d'un repli GPU. */
+    @Volatile var lastBackendNote: String = ""
+        private set
 
     @Volatile private var nativeExecutor: ExecutorService = newNativeExecutor()
 
@@ -59,32 +69,20 @@ internal class NativeInferenceEngine(private val context: Context) {
             Thread(runnable, "inference-native").apply { isDaemon = true }
         }
 
-    /**
-     * Compiled-graph cache. Previously `":nocache"`, so every cold start repaid the full
-     * preparation of a 3.66 GB model — a prime suspect for the load times that consumed the
-     * whole budget (`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`, défaut C). `codeCacheDir` is the
-     * directory Android intends for compiled artefacts and clears on application update, which
-     * is exactly the desired invalidation.
-     */
+    /** Graphes compilés et poids réorganisés : le second démarrage en profite (0,2 s contre 3,3 s mesurés). */
     private val graphCacheDir: File
         get() = File(context.codeCacheDir, "litertlm-graph").apply { mkdirs() }
 
+    private val backendPrefs
+        get() = context.getSharedPreferences(BACKEND_PREFS, Context.MODE_PRIVATE)
+
     fun releaseEngine() {
-        // Never close an engine whose native call is still in flight on the abandoned thread:
-        // that is a native crash waiting to happen. Drop the reference and let the process be
-        // recycled instead — the isolation boundary exists precisely to make that cheap.
-        if (!wedged) {
-            try {
-                cachedEngine?.close()
-            } catch (_: Throwable) {
-            }
-        }
-        cachedEngine = null
+        // Ne jamais fermer un moteur dont un appel natif tourne encore sur le fil abandonné.
+        if (!wedged) runCatching { chat?.close(); chat?.engine?.close() }
+        chat = null
+        chatKey = null
     }
 
-    /** Heap of *this* isolated process only. The system-level check that decides whether the
-     *  engine may start at all lives in LocalAssistantRuntime, where InferenceMemoryPolicy is
-     *  applied; this one only catches a heap already exhausted inside the engine process. */
     private fun isLowMemory(): Boolean = try {
         val rt = Runtime.getRuntime()
         val availableHeap = rt.maxMemory() - rt.totalMemory() + rt.freeMemory()
@@ -93,8 +91,6 @@ internal class NativeInferenceEngine(private val context: Context) {
         false
     }
 
-    /** SEVERE and above (throttling already engaged by the OS) refuses new inference rather than
-     *  adding sustained CPU load on top of an already-hot device; below that, no restriction. */
     private fun isThermalCritical(): Boolean = try {
         val pm = context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
         (pm?.currentThermalStatus ?: android.os.PowerManager.THERMAL_STATUS_NONE) >=
@@ -103,65 +99,27 @@ internal class NativeInferenceEngine(private val context: Context) {
         false
     }
 
-    private fun engineConfig(modelFile: File, budget: InferenceBudget) = EngineConfig(
-        modelPath = modelFile.absolutePath,
-        backend = Backend.CPU(),
-        maxNumTokens = budget.maxNumTokens,
-        cacheDir = graphCacheDir.absolutePath,
-    )
-
-    private fun configSummary(budget: InferenceBudget): String =
-        "backend CPU · maxNumTokens ${budget.maxNumTokens} · maxOutputToken ${budget.maxOutputToken} · " +
-            "cache ${graphCacheDir.absolutePath}"
-
-    /**
-     * Native logging was pinned to [LogSeverity.INFINITY], silencing every trace the native
-     * library produces — a direct reason the root cause could not be established since the 0.33
-     * recette (`docs/DIAGNOSTIC-RUNTIME-IA-0.37.md`, défaut E). Diagnostics runs now let the
-     * native side speak, so [InferenceProcessForensics.logTail] has something to collect.
-     */
     private fun applyLogSeverity(verbose: Boolean) {
-        runCatching {
-            Engine.setNativeMinLogSeverity(if (verbose) LogSeverity.INFO else LogSeverity.ERROR)
-        }
+        runCatching { Engine.setNativeMinLogSeverity(if (verbose) LogSeverity.INFO else LogSeverity.ERROR) }
     }
 
-    private fun getOrInitEngine(modelFile: File, budget: InferenceBudget): Engine {
-        cachedEngine?.let { return it }
-        val engine = Engine(engineConfig(modelFile, budget))
-        engine.initialize()
-        cachedEngine = engine
-        // A freshly built engine is owned by the current executor, so closing it is safe again.
-        wedged = false
-        return engine
-    }
-
-    /**
-     * Runs [block] on the dedicated native thread and waits at most [budgetMs] for it.
-     *
-     * Returns `null` on expiry **without waiting for the native call**, which is the whole point:
-     * a blocking JNI call cannot be cancelled, so the only truthful options are to abandon it or
-     * to hang forever. Abandoning it costs one thread in a process built to be disposable.
-     */
     private suspend fun <T> runNative(budgetMs: Long, block: () -> T): T? {
         val deferred = CompletableDeferred<Result<T>>()
         val executor = nativeExecutor
         try {
             executor.execute { deferred.complete(runCatching(block)) }
         } catch (t: Throwable) {
-            // The executor was discarded between reading it and submitting: the engine is being
-            // recycled. Reported as an engine failure, never silently swallowed.
             throw LocalInferenceUnavailable(
                 AssistantFallbackReason.ENGINE_START_FAILED,
                 "Le moteur d'inférence local est en cours de redémarrage.",
                 t,
             )
         }
-
         val outcome = withTimeoutOrNull(budgetMs) { deferred.await() }
         if (outcome == null) {
             wedged = true
-            cachedEngine = null
+            chat = null
+            chatKey = null
             runCatching { executor.shutdownNow() }
             nativeExecutor = newNativeExecutor()
             return null
@@ -169,38 +127,207 @@ internal class NativeInferenceEngine(private val context: Context) {
         return outcome.getOrThrow()
     }
 
+    // ------------------------------------------------------------------------------------------
+    // Ouverture du moteur : GPU éprouvé, repli CPU sûr
+    // ------------------------------------------------------------------------------------------
+
+    /** Le fichier installé et vérifié, ou la raison exacte de son absence. */
+    private suspend fun installedModelFile(): File {
+        val installed = assistantInstalledModel(context) ?: throw LocalInferenceUnavailable(
+            AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
+        )
+        val modelFile = installed.file
+        if (!modelFile.isFile || modelFile.length() != installed.expectedBytes) throw LocalInferenceUnavailable(
+            AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
+        )
+        if (!verifyModelWithReceipt(modelFile, installed.expectedBytes, installed.digest, installed.receipt)) {
+            releaseEngine()
+            modelFile.delete()
+            installed.receipt.delete()
+            throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_FILE_ALTERED, "Modèle altéré : réinstallation nécessaire.")
+        }
+        return modelFile
+    }
+
     /**
-     * Raw prompt in, raw model output out — deliberately outside `interpret()`'s memory/thermal
-     * refusal and production timeout, both of which are part of the pipeline this smoke test
-     * exists to audit rather than reproduce (Galaxy recette, point 1: "Cesser de diagnostiquer
-     * Gemma par l'intermédiaire de l'Assistant"). Never throws: every outcome, including a
-     * timeout or a native failure, comes back as data inside [RawInferenceMetrics] so a tester
-     * always gets a report, not another opaque failure.
+     * Le moteur pour ce fichier, cette fenêtre et cette préférence de processeur. Bloquant : à
+     * appeler sur le fil natif. Rend la durée d'ouverture (0 si le moteur était déjà ouvert).
+     */
+    @OptIn(ExperimentalApi::class)
+    private fun openChat(modelFile: File, budget: InferenceBudget, preference: String, maxOutput: Int): Pair<LiteRtChat, Long> {
+        val key = "${modelFile.absolutePath}:${modelFile.length()}:${budget.maxNumTokens}:$maxOutput:$preference"
+        chat?.let { if (chatKey == key) return it to 0L }
+        releaseEngine()
+        val started = System.nanoTime()
+        ExperimentalFlags.enableBenchmark = true
+        val modelKey = "${modelFile.name}:${modelFile.length()}"
+        val prefs = backendPrefs
+        // Un essai GPU qui n'a jamais rendu compte a tué le processus : il ne sera pas refait.
+        if (prefs.getString("gpu:$modelKey", null) == GPU_ATTEMPTING || prefs.getBoolean("gpu_busy:$modelKey", false)) {
+            prefs.edit()
+                .putString("gpu:$modelKey", GPU_FAILED)
+                .putString("gpu_error:$modelKey", "Le processus d'inférence s'est arrêté pendant l'utilisation du GPU.")
+                .putBoolean("gpu_busy:$modelKey", false)
+                .commit()
+        }
+        val gpuState = prefs.getString("gpu:$modelKey", null)
+        val tryGpu = when (preference) {
+            BACKEND_CPU -> false
+            BACKEND_GPU -> true
+            else -> gpuState != GPU_FAILED
+        }
+        if (tryGpu) {
+            prefs.edit().putString("gpu:$modelKey", GPU_ATTEMPTING).commit()
+            var engine: Engine? = null
+            try {
+                engine = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.GPU(),
+                    maxNumTokens = budget.maxNumTokens, cacheDir = graphCacheDir.absolutePath))
+                engine.initialize()
+                // Une ouverture réussie ne prouve pas qu'une génération réussira : l'essai réel tranche.
+                engine.createConversation(ConversationConfig(samplerConfig = LiteRtChat.SAMPLER, maxOutputToken = 8,
+                    thinkingConfig = ThinkingConfig(enableThinking = false))).use { probe ->
+                    check(probe.sendMessage("Réponds seulement : OK").toString().isNotBlank()) { "le GPU a rendu une réponse vide" }
+                }
+                prefs.edit().putString("gpu:$modelKey", GPU_OK).remove("gpu_error:$modelKey").commit()
+                lastBackendNote = "GPU éprouvé sur cet appareil."
+                val opened = LiteRtChat(engine, "GPU", budget.maxNumTokens, maxOutput)
+                chat = opened
+                chatKey = key
+                return opened to (System.nanoTime() - started) / 1_000_000L
+            } catch (t: Throwable) {
+                runCatching { engine?.close() }
+                val why = t.message ?: t.javaClass.simpleName
+                prefs.edit().putString("gpu:$modelKey", GPU_FAILED).putString("gpu_error:$modelKey", why).commit()
+                lastBackendNote = "GPU écarté ($why) : processeur central."
+            }
+        } else if (gpuState == GPU_FAILED) {
+            lastBackendNote = "GPU écarté sur cet appareil (${prefs.getString("gpu_error:$modelKey", "échec antérieur")}) : processeur central."
+        } else lastBackendNote = "Processeur central choisi dans les réglages."
+        val engine = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.CPU(),
+            maxNumTokens = budget.maxNumTokens, cacheDir = graphCacheDir.absolutePath))
+        engine.initialize()
+        val opened = LiteRtChat(engine, "CPU", budget.maxNumTokens, maxOutput)
+        chat = opened
+        chatKey = key
+        return opened to (System.nanoTime() - started) / 1_000_000L
+    }
+
+    private fun guard() {
+        if (isLowMemory()) throw LocalInferenceUnavailable(
+            AssistantFallbackReason.SYSTEM_MEMORY_LOW,
+            "Mémoire vive insuffisante pour exécuter l'inférence locale en toute sécurité.",
+        )
+        if (isThermalCritical()) throw LocalInferenceUnavailable(
+            AssistantFallbackReason.DEVICE_TOO_HOT,
+            "Appareil en surchauffe : inférence locale temporairement suspendue pour laisser le système refroidir.",
+        )
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Conversation
+    // ------------------------------------------------------------------------------------------
+
+    /**
+     * Ouvre le moteur et préremplit la préface de [conversation], pendant que la personne écrit.
+     * Rend le processeur retenu. Une préparation déjà faite ne coûte rien.
+     */
+    suspend fun prepare(conversation: ChatConversation, budget: InferenceBudget, preference: String, maxOutput: Int): String {
+        if (!mutex.tryLock()) return chat?.backend.orEmpty()
+        try {
+            applyLogSeverity(verbose = false)
+            guard()
+            val modelFile = installedModelFile()
+            val opened = runNative(budget.turnTimeoutMs) { openChat(modelFile, budget, preference, maxOutput).first }
+                ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas fini de se charger à temps.")
+            runNative(budget.turnTimeoutMs) { opened.prepare(conversation) }
+                ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "La préparation de la conversation n'a pas abouti à temps.")
+            return opened.backend
+        } finally {
+            mutex.unlock()
+        }
+    }
+
+    /** Un tour : [onChunk] reçoit chaque fragment, le retour porte le texte entier et les mesures. */
+    suspend fun chat(
+        conversation: ChatConversation,
+        message: String,
+        budget: InferenceBudget,
+        preference: String,
+        maxOutput: Int,
+        onChunk: (String) -> Unit,
+    ): ChatReply {
+        if (!mutex.tryLock()) throw LocalInferenceUnavailable(
+            AssistantFallbackReason.ENGINE_START_FAILED, "Le moteur local traite déjà une demande.",
+        )
+        try {
+            applyLogSeverity(verbose = false)
+            guard()
+            require(conversation.preface.length <= 12_000 && message.length <= 16_000)
+            val modelFile = installedModelFile()
+            val deadline = System.nanoTime() + budget.turnTimeoutMs * 1_000_000L
+            fun remaining(): Long = ((deadline - System.nanoTime()) / 1_000_000L).coerceAtLeast(1_000L)
+            val (opened, startMs) = runNative(remaining()) { openChat(modelFile, budget, preference, maxOutput) }
+                ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas fini de se charger à temps.")
+            val modelKey = "${modelFile.name}:${modelFile.length()}"
+            val onGpu = opened.backend == "GPU"
+            if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", true).commit()
+            val reply = try {
+                runNative(remaining() + LiteRtChat.CANCEL_GRACE_MS) {
+                    opened.send(conversation, message, remaining(), onChunk)
+                } ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas répondu dans le délai imparti.")
+            } finally {
+                if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", false).commit()
+            }
+            return reply.copy(stats = reply.stats.copy(engineStartMs = startMs))
+        } catch (t: Throwable) {
+            if (t is OutOfMemoryError || t is Error) releaseEngine()
+            throw t
+        } finally {
+            mutex.unlock()
+        }
+    }
+
+    /** Arrête la génération en cours. Appelable depuis n'importe quel fil, sans attendre le verrou. */
+    fun cancel() {
+        chat?.cancel()
+    }
+
+    /** La conversation du moteur sera reconstruite au prochain tour, depuis l'historique enregistré. */
+    fun forget() {
+        chat?.invalidate()
+    }
+
+    /** Oublie les échecs GPU consignés : la prochaine ouverture en mode automatique réessaiera. */
+    fun resetGpuVerdicts() {
+        val prefs = backendPrefs
+        prefs.edit().apply { prefs.all.keys.filter { it.startsWith("gpu") }.forEach { remove(it) } }.commit()
+        lastBackendNote = "Échecs GPU oubliés : le prochain démarrage réessaiera le GPU."
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // Test brut (Diagnostics)
+    // ------------------------------------------------------------------------------------------
+
+    /**
+     * Invite brute, réponse brute, mesures — sans le pipeline de l'Assistant, pour séparer « le
+     * modèle » de « ce qu'on lui envoie ». Ne lève jamais : tout échec est une valeur du rapport.
+     * Ferme la conversation persistante d'abord : un moteur ne garde qu'une conversation vivante.
      */
     suspend fun rawInfer(
         prompt: String,
         timeoutMs: Long,
         budget: InferenceBudget,
         system: String? = null,
+        preference: String = BACKEND_AUTO,
     ): RawInferenceMetrics {
-        // A wedged engine used to make every later attempt hang on a mutex that could not be
-        // released. Saying so immediately is both faster and truthful.
-        if (!mutex.tryLock()) return busyMetrics(prompt, timeoutMs, budget)
+        if (!mutex.tryLock()) return baseMetrics(prompt, timeoutMs, budget, "ENGINE_BUSY",
+            "Une inférence précédente occupe encore le moteur natif. Fermer puis rouvrir l'écran relance le processus d'inférence.")
         try {
-            return measuredRawInfer(prompt, timeoutMs, budget, system)
+            return measuredRawInfer(prompt, timeoutMs, budget, system, preference)
         } finally {
             mutex.unlock()
         }
     }
-
-    private fun busyMetrics(prompt: String, timeoutMs: Long, budget: InferenceBudget) = baseMetrics(
-        prompt = prompt,
-        timeoutMs = timeoutMs,
-        budget = budget,
-        terminationReason = "ENGINE_BUSY",
-        errorMessage = "Une inférence précédente occupe encore le moteur natif. " +
-            "Fermer puis rouvrir l'écran relance le processus d'inférence.",
-    )
 
     private fun baseMetrics(
         prompt: String,
@@ -214,7 +341,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             prompt = prompt,
             modelId = selected.id,
             modelTitle = selected.title,
-            engineWasAlreadyWarm = cachedEngine != null,
+            engineWasAlreadyWarm = chat != null,
             loadDurationMs = 0,
             generationDurationMs = 0,
             totalDurationMs = 0,
@@ -227,29 +354,28 @@ internal class NativeInferenceEngine(private val context: Context) {
         )
     }
 
+    private fun configSummary(budget: InferenceBudget): String =
+        "backend ${chat?.backend ?: "non ouvert"} · maxNumTokens ${budget.maxNumTokens} · " +
+            "maxOutputToken ${budget.maxOutputToken} · cache ${graphCacheDir.absolutePath}" +
+            lastBackendNote.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()
+
     private suspend fun measuredRawInfer(
         prompt: String,
         timeoutMs: Long,
         budget: InferenceBudget,
-        system: String? = null,
+        system: String?,
+        preference: String,
     ): RawInferenceMetrics {
         applyLogSeverity(verbose = true)
-        // Un seul point de résolution : la carte choisie, son fichier, sa taille attendue, son
-        // empreinte et son reçu viennent ensemble ou pas du tout. Les trois sites qui les
-        // résolvaient séparément pouvaient chacun en manquer un.
         val installed = assistantInstalledModel(context)
         val modelFile = installed?.file
-
         val thermalAtStart = InferenceProcessProbes.thermalStatusLabel(context)
         val systemBefore = InferenceProcessProbes.systemMemory(context)
         val pssBefore = InferenceProcessProbes.memoryInfo()?.totalPss?.toLong() ?: 0L
         val cacheBytes = InferenceProcessProbes.directorySizeBytes(graphCacheDir)
-        val (magic, formatRecognised) = modelFile
-            ?.let { InferenceProcessProbes.modelSignature(it) }
-            ?: ("" to false)
+        val (magic, formatRecognised) = modelFile?.let { InferenceProcessProbes.modelSignature(it) } ?: ("" to false)
         var pssAfterLoad = pssBefore
         val totalStart = System.nanoTime()
-
         var loadDurationMs = 0L
         var generationDurationMs = 0L
         var terminationReason = "ERROR"
@@ -258,7 +384,7 @@ internal class NativeInferenceEngine(private val context: Context) {
         var rawResponse: String? = null
         var nativeBenchmarkReport: String? = null
         var timedOut = false
-        val warm = cachedEngine != null
+        val warm = chat != null
 
         if (installed == null || !modelFile!!.isFile || modelFile.length() != installed.expectedBytes) {
             terminationReason = "MODEL_NOT_INSTALLED"
@@ -272,20 +398,19 @@ internal class NativeInferenceEngine(private val context: Context) {
         } else {
             try {
                 val loadStart = System.nanoTime()
-                val engine = runNative(timeoutMs) { getOrInitEngine(modelFile, budget) }
+                val opened = runNative(timeoutMs) {
+                    openChat(modelFile, budget, preference, budget.maxOutputToken).first.also { it.invalidate() }
+                }
                 loadDurationMs = if (warm) 0L else (System.nanoTime() - loadStart) / 1_000_000L
                 pssAfterLoad = InferenceProcessProbes.memoryInfo()?.totalPss?.toLong() ?: pssBefore
-                if (engine == null) {
+                if (opened == null) {
                     timedOut = true
                     terminationReason = "TIMEOUT"
                     errorMessage = "Le chargement du modèle n'a pas abouti dans le délai imparti."
                 } else {
                     val genStart = System.nanoTime()
                     val remaining = (timeoutMs - loadDurationMs).coerceAtLeast(1_000L)
-                    // Cycle 0.38 : le test peut désormais envoyer les instructions réelles de
-                    // la production. Le test de la 0.37 n'envoyait qu'une invite nue, donc ne
-                    // mesurait jamais la préchauffe qui bloquait l'Assistant.
-                    val outcome = runNative(remaining) { generate(engine, system, prompt, budget) }
+                    val outcome = runNative(remaining) { generateOnce(opened.engine, system, prompt, budget) }
                     generationDurationMs = (System.nanoTime() - genStart) / 1_000_000L
                     if (outcome == null) {
                         timedOut = true
@@ -312,9 +437,6 @@ internal class NativeInferenceEngine(private val context: Context) {
         val (rssKb, rssPeakKb) = InferenceProcessProbes.procStatusKb()
         val characters = rawResponse?.length ?: 0
         val estimatedTokens = RawInferenceReport.estimateTokens(characters)
-
-        // La carte du modèle choisi, même quand aucun fichier n'est installé : un rapport qui
-        // ne nomme pas le modèle mesuré ne sert à rien dans un comparatif.
         val selected = assistantSelectedCard(context)
         return RawInferenceMetrics(
             prompt = prompt,
@@ -367,100 +489,30 @@ internal class NativeInferenceEngine(private val context: Context) {
         )
     }
 
-    /**
-     * One conversation, one message. Returns the text and, when the library exposes it, its own
-     * benchmark accounting — reached by reflection because this module cannot verify from source
-     * whether that accessor is enabled in litertlm-android 0.16.0 (see `DECISIONS.md`), and a
-     * hard reference would fail a build this environment cannot compile to check.
-     */
-    private fun generate(
-        engine: Engine,
-        system: String?,
-        request: String,
-        budget: InferenceBudget,
-    ): Pair<String, String?> {
-        val convConfig = ConversationConfig(
+    /** Une conversation jetable, un message ; le compte rendu natif quand le moteur le fournit. */
+    @OptIn(ExperimentalApi::class)
+    private fun generateOnce(engine: Engine, system: String?, request: String, budget: InferenceBudget): Pair<String, String?> {
+        val config = ConversationConfig(
             systemInstruction = system?.let { Contents.of(it) },
             automaticToolCalling = false,
             maxOutputToken = budget.maxOutputToken,
-            samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0),
+            samplerConfig = LiteRtChat.SAMPLER,
             thinkingConfig = ThinkingConfig(enableThinking = false),
         )
-        return engine.createConversation(convConfig).use { conversation ->
+        return engine.createConversation(config).use { conversation ->
             val text = conversation.sendMessage(request).toString()
-            val benchmark = runCatching {
-                conversation.javaClass.methods
-                    .firstOrNull { it.name == "getBenchmarkInfo" && it.parameterCount == 0 }
-                    ?.invoke(conversation)?.toString()
-            }.getOrNull()
+            val benchmark = runCatching { conversation.getBenchmarkInfo().toString() }.getOrNull()
             text to benchmark
         }
     }
 
-    suspend fun interpret(
-        system: String,
-        request: String,
-        budget: InferenceBudget,
-        timeoutMs: Long,
-    ): String {
-        // Same reasoning as rawInfer: refusing immediately beats queueing behind a native call
-        // that cannot be cancelled, which is what produced the repeated "délai dépassé".
-        if (!mutex.tryLock()) throw LocalInferenceUnavailable(
-            AssistantFallbackReason.ENGINE_START_FAILED,
-            "Le moteur local traite déjà une demande.",
-        )
-        return try {
-            applyLogSeverity(verbose = false)
-            if (isLowMemory()) throw LocalInferenceUnavailable(
-                AssistantFallbackReason.SYSTEM_MEMORY_LOW,
-                "Mémoire vive insuffisante pour exécuter l'inférence locale en toute sécurité.",
-            )
-            if (isThermalCritical()) throw LocalInferenceUnavailable(
-                AssistantFallbackReason.DEVICE_TOO_HOT,
-                "Appareil en surchauffe : inférence locale temporairement suspendue pour laisser le système refroidir.",
-            )
-            val installed = assistantInstalledModel(context) ?: throw LocalInferenceUnavailable(
-                AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
-            )
-            val modelFile = installed.file
-            if (!modelFile.isFile || modelFile.length() != installed.expectedBytes)
-                throw LocalInferenceUnavailable(
-                    AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
-                )
-            if (!verifyModelWithReceipt(modelFile, installed.expectedBytes, installed.digest, installed.receipt)) {
-                releaseEngine()
-                modelFile.delete()
-                installed.receipt.delete()
-                throw LocalInferenceUnavailable(
-                    AssistantFallbackReason.MODEL_FILE_ALTERED, "Modèle altéré : réinstallation nécessaire.",
-                )
-            }
-            require(system.length <= 12000 && request.length <= 24000)
-            try {
-                // Le budget couvre le TOUR, pas chaque etape. Il etait applique deux fois —
-                // une au chargement, une a la generation — donc le service pouvait travailler
-                // jusqu'a 2 x turnTimeoutMs pendant que le client, lui, abandonnait a
-                // turnTimeoutMs + 10 s. Consequences observees a chaque recette depuis la
-                // 0.34 : l'utilisateur voit « delai depasse », le thread natif continue, et le
-                // tour SUIVANT echoue sur `tryLock` avec « le moteur traite deja une demande ».
-                // rawInfer faisait deja le calcul correct ; interpret ne le faisait pas.
-                val deadline = System.nanoTime() + timeoutMs * 1_000_000L
-                fun remaining(): Long = ((deadline - System.nanoTime()) / 1_000_000L).coerceAtLeast(1_000L)
-                val engine = runNative(remaining()) { getOrInitEngine(modelFile, budget) }
-                    ?: throw LocalInferenceUnavailable(
-                        AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas fini de se charger à temps.",
-                    )
-                val answer = runNative(remaining()) { generate(engine, system, request, budget) }
-                    ?: throw LocalInferenceUnavailable(
-                        AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas répondu dans le délai imparti.",
-                    )
-                answer.first.also { require(it.length <= 32000) }
-            } catch (t: Throwable) {
-                if (t is OutOfMemoryError || t is Error) releaseEngine()
-                throw t
-            }
-        } finally {
-            mutex.unlock()
-        }
+    companion object {
+        const val BACKEND_PREFS = "inference-backend"
+        const val BACKEND_AUTO = "auto"
+        const val BACKEND_CPU = "cpu"
+        const val BACKEND_GPU = "gpu"
+        private const val GPU_ATTEMPTING = "attempting"
+        private const val GPU_OK = "ok"
+        private const val GPU_FAILED = "failed"
     }
 }

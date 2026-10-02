@@ -36,7 +36,8 @@ import java.util.concurrent.TimeUnit
  * processus relancé, profil modifié, fenêtre presque pleine, génération interrompue.
  */
 internal class LiteRtChat(
-    private val engine: Engine,
+    /** Le moteur ouvert ; fermé par son propriétaire, jamais par cette classe. */
+    internal val engine: Engine,
     /** « GPU » ou « CPU » : le processeur sur lequel [engine] a réellement été ouvert. */
     val backend: String,
     private val maxNumTokens: Int,
