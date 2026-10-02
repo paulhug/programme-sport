@@ -1,5 +1,52 @@
 # Changements
 
+## Cycle 0.43 — l'Assistant converse, explique, cherche et nuance (loi XI)
+
+Constat après les premiers essais de la 0.42 : Gemma 4 E2B converse bien, mais l'application le
+bridait — « comment améliorer ma foulée ? » devenait une proposition de plan vers l'objectif
+10 km, une hypothèse prudente sur une douleur était retirée comme un diagnostic, et l'objectif
+enregistré revenait dans chaque réponse. Le modèle n'a pas changé ; ce sont les brides qui ont été
+levées, une par une, et remplacées par des règles précises (audit dans `DECISIONS.md`).
+
+### Converser sans agir
+- Une question de fond reçoit une **explication** (et une définition relue du glossaire quand elle
+  nomme un terme : VMA, seuil, cadence, foulée…), sans bouton ni plan.
+- Une question simple, même hors sport, reçoit une réponse simple : « Dublin ».
+- Un objectif enregistré n'est évoqué que s'il sert ; « peu importe la distance » l'écarte.
+- « Intègre-le dans mon programme » : l'application dit franchement qu'elle ne sait pas encore le
+  faire, au lieu de le laisser croire.
+
+### Chercher, comparer, nuancer
+- « Et moi, tu en penses quoi ? » : périodes comparées, sorties comparables, état par domaine,
+  et ce qui **manque** (une cadence absente reste absente).
+- « Est-ce que j'ai déjà eu mal au genou ? », « combien de km en juin ? » : le moteur cherche dans
+  le journal ; le modèle peut aussi chercher lui-même (`chercher_journal`, lecture seule).
+- « Je peux viser un semi en 1 h 30 ? » : allure demandée, équivalent indicatif du dernier chrono
+  réel, écart, fraîcheur du repère.
+- « Pourquoi tu me dis ça ? » et « Voir pourquoi » : rangés par nature (journal, calcul,
+  recherche, interprétation, incertitude, manques).
+- Observations proactives — douleur qui revient, effort qui monte à charge stable, interruption,
+  volume qui bondit, sommeil, fréquence au repos — seulement si elles servent la question et ne
+  viennent pas d'être dites.
+
+### Passé démontré ≠ capacité actuelle
+- États par domaine (poussée, tirage, jambes, endurance, vitesse) : meilleur historique, dernier
+  relevé, écart, estimation actuelle et confiance.
+- Reprise : ni l'ancienne charge, ni un programme de débutant — un **recalibrage dialogué** série
+  par série (« très facile, RPE 5 » → la charge suivante vient de l'application).
+
+### Santé : un triage, pas un réflexe
+- Questions d'abord (apparition, durée, marche, gonflement), hypothèses prudentes qui disent ce qui
+  les fonde, niveau de prudence gradué (explorer, prudence, faire examiner, consulter sans
+  attendre) selon les signes déclarés, l'historique de la zone et la charge récente.
+- Interdits précis : diagnostic présenté comme certain, médicament ou dose, minimisation.
+- Défaut trouvé en écrivant la batterie : « ma cheville me fait mal » (zone avant la douleur)
+  n'était pas reconnu.
+
+### Données
+- Supprimer une conversation la **purge** réellement (toutes ses versions, l'index, les
+  métadonnées) ; `docs/MODELE-DE-MENACE.md` recense protections et risques résiduels.
+
 ## Cycle 0.42 — un Assistant retenu sur mesures, et qui ressemble à une messagerie
 
 Constat sur la 0.41 installée (Galaxy) : Ministral 3B répondait en plus d'une minute, et certaines

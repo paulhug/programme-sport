@@ -1,9 +1,37 @@
 # Limites, anomalies et essais ouverts
 
-Version publiée pour la recette : **0.42.0/code52** —
+Version publiée pour la recette : **0.42.0/code52** (cycle 0.43 en cours, non publié) —
 [v0.42.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.42.0-beta).
 `release_go` reste `false` : c'est une bêta de recette, pas une version stable, et aucune des
 vérifications qui demandent l'appareil n'a eu lieu.
+
+## Cycle 0.43 — l'Assistant converse et analyse : ce qui reste ouvert
+
+**Ce qui est mesuré, et où.** Le comportement a été mesuré au banc réel (Gemma 4 E2B, LiteRT-LM
+0.16.0, tour complet de l'application) sur un **processeur ARM de serveur CI** — pas le Galaxy.
+Les explications sont plus longues qu'en 0.42 : sur ce processeur (≈ 14 jetons/s), une explication
+complète prend 15 à 25 s ; le premier mot reste vers 2 s et le texte s'affiche pendant ce temps.
+
+Ouvert :
+
+- **Durée d'une explication sur le téléphone** : à mesurer (scénario M7). Sur GPU, le décodage
+  devrait être plus rapide que sur le processeur de CI ; non vérifié.
+- **Outil `chercher_journal`** : le modèle peut l'appeler ; le moteur anticipe déjà les questions
+  sur l'historique. Que le modèle l'appelle à bon escient est mesuré au banc (scénario
+  « recherche »), pas sur l'appareil.
+- **Intégrer un travail ciblé (foulée, mobilité) dans un programme** : pas encore possible ;
+  l'Assistant le dit au lieu de le simuler. C'est le prochain chantier d'écriture.
+- **Recalibrage** : il propose la charge de chaque série ; il n'enregistre pas les séries (la
+  séance s'enregistre comme les autres). Il suppose une barre chargée (paliers de 2,5 kg).
+- **Estimation de faisabilité** (formule de Riegel) : indicative, optimiste pour un semi ou un
+  marathon sans volume spécifique — dite à chaque fois.
+- **Séances et douleurs supprimées** : la tombe et les versions antérieures restent (protection
+  contre la réimportation) ; seules les conversations sont purgées. Voir
+  `docs/MODELE-DE-MENACE.md`.
+- **Les états par domaine** ne lisent que les exercices chargés et les chronos de course ; ni
+  mobilité, ni gainage, ni grip pour l'instant.
+- **app-ui** reste compilable seulement en CI : la purge des conversations, l'outil dans
+  `LiteRtChat` et « Voir pourquoi » rangé par nature ne sont validés que par le gate.
 
 ## Cycle 0.42 — l'Assistant retenu sur mesures, et ce qui reste ouvert
 
