@@ -362,5 +362,17 @@ class AssistantIntelligenceTest {
         assertEquals("au genou", PainTriage.at("genou"))
         assertTrue(PainTriage.at("cheville").startsWith("à la "))
     }
+
+    @Test
+    fun `integrer au programme est dit indisponible plutot que simule`() {
+        val foulee = plan("Comment je peux travailler ma foulée ?")
+        listOf("Intègre-le dans mon programme.", "Ajoute ça à mes séances.", "Tu peux mettre ces exercices dans mon plan ?").forEach { text ->
+            val p = plan(text, previous = listOf(turnOf("Comment je peux travailler ma foulée ?", foulee)))
+            assertEquals(text, AssistantTopic.INTEGRATE, p.topic)
+            assertTrue(text, p.facts.any { it.startsWith("Non disponible") && it.contains("rien n'est modifié") })
+            assertTrue(text, p.actions.none { it.kind == AssistantActions.REVIEW })
+        }
+        assertFalse(AssistantSignals.asksToIntegrate("Prépare-moi un plan pour le 10 km."))
+    }
 }
 

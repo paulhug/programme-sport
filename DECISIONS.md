@@ -2,6 +2,52 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-10-02 — L'Assistant converse sans agir : audit des garde-fous et consignes (cycle 0.43, loi XI)
+
+**Contexte.** Directive « Recentrage fondamental » : E2B converse bien, mais l'application le
+bride. Au banc réel de la 0.42, « comment améliorer ma foulée ? » devenait une proposition de plan
+vers l'objectif 10 km, et une hypothèse prudente sur une douleur était retirée comme un diagnostic.
+Règle d'audit imposée par la directive : *chaque règle protège-t-elle d'un danger réel, ou
+empêche-t-elle seulement l'Assistant d'être intelligent ?*
+
+**Audit, règle par règle.**
+
+| Règle (0.42) | Danger réel ? | Décision 0.43 |
+| --- | --- | --- |
+| Consigne « une à trois phrases » | non — empêchait toute explication | **remplacée** : quelques phrases pour bavarder, l'essentiel en 150 mots pour expliquer, puis proposer d'approfondir (mesuré : sans plafond, 30 à 38 s et réponses coupées) |
+| « Tu n'inventes jamais de séance, d'exercice… » | à moitié — la prescription chiffrée, oui ; l'exemple pédagogique, non | **précisée** : les chiffres d'une séance ou d'un plan pour la personne viennent des notes, du profil ou d'elle ; expliquer un exercice et donner des repères généraux est libre |
+| « Ne propose rien d'autre » (liste des capacités) | non | **retirée** ; reste : ne proposer une écriture que si un bouton la fait |
+| « Sans bouton, ne propose aucune action et n'invente aucun exercice » | à moitié — une écriture promise sans bouton est un faux succès | **réduite** à l'écriture ; proposer d'expliquer ou de creuser est libre |
+| « Pas de diagnostic médical, reste prudent » | oui pour le diagnostic certain ; non pour l'hypothèse | **remplacée** par le triage : questions, hypothèses prudentes qui disent ce qui les fonde, quand consulter ; interdits précis : diagnostic certain, médicament ou dose, minimisation |
+| Garde-fou `reply.medical-diagnosis` (toute lésion nommée) | idem | **resserré** : retiré seulement sans marque d'hypothèse ou avec une marque de certitude (« sûrement », « sans doute ») ; « probablement » seul ne suffit pas |
+| — | médicament prescrit | **ajouté** `reply.medication` : un médicament avec prise ou dose, sauf renvoi vers pharmacien ou médecin |
+| — | minimiser une douleur | **ajouté** `reply.minimisation`, actif seulement quand le tour parle d'une douleur |
+| Garde-fou `reply.ungrounded-number` (tout chiffre absent des données) | oui pour un chiffre adressé à la personne ; non pour un repère général | **resserré** : contrôlé si la phrase s'adresse à la personne (tu, impératif, son objectif) ou a la forme d'une prescription (allure, charge, séries) ; « les tendons s'adaptent en 6 à 12 semaines » reste |
+| `reply.claims-write` | **oui** (faux succès, loi X) | **gardé** tel quel |
+| Nettoyage (JSON, Markdown, balises, écho des notes, répétition, phrase coupée, bouton recopié, référence orpheline) | oui (forme) | **gardé** ; listes et paragraphes désormais conservés |
+| Un objectif enregistré dans chaque réponse (profil sans hiérarchie) | non — défaut de sélection | **remplacé** par la hiérarchie de pertinence : exclusion explicite du tour (« peu importe la distance ») qui domine, objectif « n'en parle que s'il sert » |
+| Planificateur : « comment progresser / m'améliorer » = plan | non | **retiré** : seule une méthode POUR UN BUT désigné (« y arriver », « ce chrono ») demande un plan |
+| Question hors sport → « je ne sais pas encore répondre » | non | **retiré** : réponse simple du modèle, sans consigne sportive |
+
+**Ce qui a été ajouté au moteur** (lecture et analyse libres, aucune écriture) : états par domaine
+(`CapabilityStates`), recalibrage dialogué (`Recalibration`), triage (`PainTriage`), observations
+proactives filtrées (`AssistantNotices`), analyse personnelle avec données absentes dites absentes
+(`PersonalAnalysis`), justification du tour précédent (« pourquoi »), définitions relues du
+glossaire jointes au tour (« Référence »), et un aveu explicite quand l'écriture demandée
+n'existe pas (« intègre-le dans mon programme »).
+
+**Une règle antérieure modifiée.** `CalibrationPlanning` posait « aucune charge de départ n'est
+déduite d'un ancien record ». Sur instruction explicite de l'utilisateur, `Recalibration` laisse
+l'ancien record GUIDER la chauffe d'une reprise (50 % du 1RM estimé d'avant l'arrêt, jamais plus de
+90 % pendant le recalibrage) ; c'est la mesure du jour qui décide de la suite. La prise de repères
+construite à l'écran garde la règle d'origine.
+
+**Modèle.** Pas de changement : E2B reste retenu. Au banc 37023778731, E4B a passé les mêmes
+scénarios avec une qualité voisine mais un premier fragment de 2,7 à 13 s et des tours de 20 à 50 s
+— environ deux fois plus lent. Les seuls défauts imputables au modèle (verbosité, une définition
+fausse de la VMA) se corrigent par la consigne et par une référence relue, pas par un modèle plus
+gros.
+
 ## 2026-10-02 — Gemma 4 E2B sur LiteRT-LM, conversation persistante, « le moteur calcule, le modèle explique »
 
 **Contexte.** Galaxy 0.41 : Ministral 3B installé, plus d'une minute par réponse, des réponses

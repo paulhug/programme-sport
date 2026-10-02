@@ -376,5 +376,16 @@ object AssistantSignals {
     )
 
     fun aboutSport(text: String): Boolean = has(flatten(text), SPORT)
+
+    /**
+     * « Intègre-le dans mon programme », « ajoute ça à mes séances » : modifier durablement le
+     * programme avec ce dont on vient de parler. Une écriture — à ne jamais simuler en prose.
+     */
+    private val INTEGRATE = Regex(
+        "\\b(?:integre|integres|integrer|ajoute|ajoutes|ajouter|inclus|inclure|incorpore|incorporer|mets|mettre|rajoute|rajouter)\\b" +
+            ".{0,40}\\b(?:programme|plan|planning|seances|entrainements|routine|semaine)\\b",
+    )
+
+    fun asksToIntegrate(text: String): Boolean = has(flatten(text), INTEGRATE)
 }
 

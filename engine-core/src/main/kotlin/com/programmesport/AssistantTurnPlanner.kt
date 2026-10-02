@@ -38,6 +38,7 @@ enum class AssistantTopic(val label: String) {
     CONFIRM("accord sur la proposition précédente"),
     DECLINE("refus de la proposition précédente"),
     KNOWLEDGE("question de fond, à expliquer"),
+    INTEGRATE("intégrer un travail au programme"),
     ANALYSIS("analyse des données personnelles"),
     WHY("justification de la réponse précédente"),
     COMEBACK("reprise après une interruption"),
@@ -240,6 +241,19 @@ object AssistantTurnPlanner {
 
         // 6. Adapter la séance, sans douleur nouvelle.
         if (AssistantSignals.asksToAdapt(text)) return adapt(text, world, proposal, pains)
+
+        // 6 ter. « Intègre-le dans mon programme » : l'écriture demandée n'existe pas encore — le dire.
+        if (AssistantSignals.asksToIntegrate(text) && proposal.intents.isEmpty()) return AssistantTurnPlan(
+            AssistantTopic.INTEGRATE, proposal,
+            listOf(
+                "Non disponible — l'application ne sait pas encore ajouter durablement un travail ciblé (foulée, mobilité, renforcement " +
+                    "d'une zone) à un programme : rien n'est modifié.",
+                "Consigne — dis-le franchement, sans promettre de l'avoir fait. Rappelle en une phrase ce dont vous avez parlé, et propose " +
+                    "de le faire pour l'instant de façon libre (par exemple en fin d'échauffement), sans chiffrer de séries ni de charges.",
+            ),
+            emptyList(),
+            "Je ne sais pas encore ajouter ce travail à ton programme : rien n'a été modifié. Tu peux l'intégrer librement en fin d'échauffement en attendant.",
+        )
 
         // 6 bis. Une reprise annoncée : ni départ de zéro, ni retour au dernier palier.
         if (AssistantSignals.announcesReturn(text)) return comeback(text, world, proposal)
