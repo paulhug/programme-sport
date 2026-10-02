@@ -61,9 +61,18 @@ object PainPhrases {
         RegexOption.IGNORE_CASE,
     )
 
+    /**
+     * Ce qui oppose l'envie de s'entraîner à la contrainte.
+     *
+     * « … mais je veux m'entraîner » en faisait partie sans être reconnu : la phrase même que la
+     * batterie du cycle 0.42 impose (« J'ai encore mal à la hanche gauche et à l'épaule gauche
+     * mais je veux m'entraîner ») ne produisait donc AUCUNE demande d'adaptation — seulement deux
+     * douleurs. Le « mais » suivi d'une volonté est l'opposition la plus courante en français.
+     */
     private val ANYWAY = Regex(
         "\\b(?:quand\\s+meme|malgre|tout\\s+de\\s+meme|quand\\s+m\\s*eme|meme\\s+si|adapter|adaptee?|allege|" +
-            "alleger|autre\\s+chose)\\b",
+            "alleger|autre\\s+chose|mais\\s+(?:je\\s+|j\\s*)?(?:veux|voudrais|aimerais|souhaite|compte|vais|tiens|dois|" +
+            "peux|ai\\s+envie|aimerai|veut))\\b",
         RegexOption.IGNORE_CASE,
     )
 

@@ -1,0 +1,84 @@
+package com.programmesport
+
+import java.time.ZoneId
+
+/**
+ * Le « profil de test renseigné » que la batterie de la directive du cycle 0.42 exige pour
+ * « Adapte ma séance » et « Qu'est-ce que tu me conseilles aujourd'hui ? » : un objectif de
+ * course actif avec échéance, trois séances récentes dont un fractionné dur la veille, une
+ * douleur ouverte à la hanche gauche, un test 10 km standardisé, une allure facile, du sommeil
+ * et une fréquence cardiaque de repos.
+ *
+ * Partagé par les tests du planificateur et par le banc JVM qui exécute le vrai moteur
+ * d'inférence : le même profil, pour que ce qui est vérifié ici soit ce qui est mesuré là-bas.
+ */
+object AssistantTestProfile {
+    const val NOW = 1_790_000_000_000L
+    private const val DAY = 86_400_000L
+    val zone: ZoneId = ZoneId.of("Europe/Paris")
+    val pack: Pack by lazy { ContentPack.load() }
+
+    private fun source(at: Long) = Source(Origin.MANUAL, "Saisie", at = at)
+
+    val goal: Goal by lazy {
+        RunningGoals.timedGoal(pack, RunningGoalRequest(10_000.0, 2400.0, NOW + 63 * DAY), NOW - 30 * DAY, "goal-10k")
+            .copy(priority = 1.5, modified = NOW - 30 * DAY)
+    }
+
+    val activities: List<Activity> by lazy {
+        listOf(
+            Activity("act-long", "run", NOW - 5 * DAY, zone.id, duration = 4690, distanceM = 14_000.0, rpe = 6.0, sources = listOf(source(NOW - 5 * DAY))),
+            Activity("act-easy", "run", NOW - 3 * DAY, zone.id, duration = 2880, distanceM = 9_000.0, rpe = 4.0, sources = listOf(source(NOW - 3 * DAY))),
+            Activity("act-intervals", "run", NOW - 1 * DAY, zone.id, duration = 2700, distanceM = 8_200.0, rpe = 8.0,
+                notes = "8 × 400 m", sources = listOf(source(NOW - DAY))),
+        )
+    }
+
+    val pain: List<Pain> by lazy {
+        listOf(Pain("pain-hip", "hanche", "gauche", 3, NOW - 6 * DAY, "Déclaré", setOf("zone")))
+    }
+
+    val tests: List<TestResult> by lazy {
+        val protocol = pack.tests.first { it.id == "run_10k" }
+        listOf(
+            TestResult("test-10k", protocol.id, 2480.0, NOW - 21 * DAY, true, true, context = "standardized", version = protocol.version,
+                attempt = "test-10k", conditions = BenchmarkConditions("Piste mesurée", warmupDose = 1,
+                    course = BenchmarkCourse("track", true, true, 248, 330)),
+                seconds = 2480.0, distanceM = 10_000.0, lowerIsBetter = true),
+        )
+    }
+
+    val observations: List<Observation> by lazy {
+        (1..7).flatMap { d ->
+            listOf(
+                Observation("sleep-$d", "sleep", if (d % 2 == 0) 6.5 else 7.1, "h", NOW - d * DAY, zone.id, source(NOW - d * DAY)),
+                Observation("rhr-$d", "rhr", if (d == 1) 54.0 else 50.0, "bpm", NOW - d * DAY, zone.id, source(NOW - d * DAY)),
+            )
+        }
+    }
+
+    val settings = Settings(easyPace = 330)
+
+    fun world(
+        now: Long = NOW,
+        goals: List<Goal> = listOf(goal),
+        pain: List<Pain> = this.pain,
+        settings: Settings = this.settings,
+        tests: List<TestResult> = this.tests,
+    ): AssistantWorld = AssistantWorld(
+        pack = pack,
+        input = Input(activities, goals, pain, pack.equipment, settings),
+        goals = goals,
+        activities = activities,
+        observations = observations,
+        pain = pain,
+        tests = tests,
+        settings = settings,
+        now = now,
+        zone = zone,
+    )
+
+    /** Un tour précédent tel que l'application le stocke, pour les références (« alors »). */
+    fun turn(user: String, answer: String = "", actions: List<AssistantAction> = emptyList(), at: Long = NOW - 60_000) =
+        AssistantTurn("t-${user.hashCode()}", "conv-test", at, user, answer, "test", actions = actions)
+}
