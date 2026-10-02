@@ -127,7 +127,7 @@ object AssistantTurnRunner {
             replay = AssistantConversationPrompt.replay(previous),
             turnCount = turnCount,
             correction = AssistantConversationPrompt.correction(previous),
-            library = runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
+            library = if (!JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
         )
         val message = AssistantConversationPrompt.turn(text, plan)
         val started = clock()

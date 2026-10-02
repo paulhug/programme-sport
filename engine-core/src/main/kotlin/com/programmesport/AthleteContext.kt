@@ -262,9 +262,10 @@ object AthleteContext {
                 (last.distanceM?.let { ", ${number(it / 1000)} km" } ?: "") +
                 (last.rpe?.let { ", effort ressenti ${number(it)}/10" } ?: ""))
             else add("aucune séance enregistrée à ce jour")
+            // « 31,2 km » seul se lisait au banc comme UNE sortie de 31,2 km : le total est dit total.
             add("sept derniers jours : ${week.size} séance(s)" +
                 week.mapNotNull { it.distanceM }.sum().takeIf { it > 0 }
-                    ?.let { ", ${number(it / 1000)} km" }.orEmpty() +
+                    ?.let { ", ${number(it / 1000)} km en tout" }.orEmpty() +
                 week.mapNotNull { it.rpe }.takeIf { it.isNotEmpty() }
                     ?.let { ", effort moyen ${number(Math.round(it.average() * 10) / 10.0)}/10" }.orEmpty())
         }

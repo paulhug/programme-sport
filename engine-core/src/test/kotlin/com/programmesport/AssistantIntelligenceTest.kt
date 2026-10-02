@@ -449,6 +449,10 @@ class AssistantIntelligenceTest {
         assertTrue(AssistantSignals.asksWhy("Pourquoi tu m'as proposé une séance facile ?"))
         assertEquals(listOf("mollet"), PainPhrases.parse("J'ai le mollet qui tire quand j'accélère.").mentions.map { it.zone })
         assertTrue(AssistantSignals.asksExplanation("Est-ce normal d'avoir le cœur à 180 en côte ?"))
+        // Banc 37032056871 : la comparaison saisonnière partait sans données, et E2B n'appelle pas l'outil.
+        val saison = plan("Compare mon volume de course de cet été avec celui du printemps.", w)
+        assertEquals(AssistantTopic.ANALYSIS, saison.topic)
+        assertTrue(saison.facts.toString(), saison.facts.any { it.startsWith("Recherche —") && it.contains("juin 2026") && it.contains("avril 2026") })
     }
 
     @Test

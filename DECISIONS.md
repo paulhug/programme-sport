@@ -42,6 +42,14 @@ l'ancien record GUIDER la chauffe d'une reprise (50 % du 1RM estimé d'avant l'a
 90 % pendant le recalibrage) ; c'est la mesure du jour qui décide de la suite. La prise de repères
 construite à l'écran garde la règle d'origine.
 
+**Outil de recherche donné au modèle : construit, mesuré, éteint.** `chercher_journal` (24 résumés
+datés en lecture seule, transportés jusqu'au processus d'inférence, résultats dans le garde-fou et
+« Voir pourquoi ») a été mesuré au banc 37032056871 : E2B ne l'a appelé à **aucun** des 64 tours,
+y compris sur une comparaison construite pour l'y pousser, et sa description coûtait ~1 s de
+préparation par conversation. Il est donc éteint (`JournalLookup.OFFERED_TO_MODEL = false`) ; la
+recherche est faite par le moteur, qui anticipe les questions sur l'historique, les comparaisons
+de périodes et les analyses. Le mécanisme reste, à remesurer avec un autre modèle.
+
 **Modèle.** Pas de changement : E2B reste retenu. Au banc 37023778731, E4B a passé les mêmes
 scénarios avec une qualité voisine mais un premier fragment de 2,7 à 13 s et des tours de 20 à 50 s
 — environ deux fois plus lent. Les seuls défauts imputables au modèle (verbosité, une définition

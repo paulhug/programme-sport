@@ -305,8 +305,14 @@ object AssistantTurnPlanner {
         }
 
         // 9 bis. « Et moi, tu en penses quoi ? » : chercher dans les données, comparer, dire ce qui manque.
-        if (AssistantSignals.asksPersonalAnalysis(text)) return AssistantTurnPlan(
-            AssistantTopic.ANALYSIS, proposal, PersonalAnalysis.facts(text, world, previous), emptyList(),
+        if (AssistantSignals.asksPersonalAnalysis(text) || (AssistantSignals.asksToCompare(text) && JournalLookup.namesPeriod(text))) return AssistantTurnPlan(
+            AssistantTopic.ANALYSIS, proposal,
+            // Une période nommée (« cet été », « en juin ») : le moteur va chercher ses résumés datés,
+            // au lieu de laisser le modèle comparer de mémoire ce qu'il a vu passer.
+            (if (JournalLookup.namesPeriod(text)) JournalLookup.anticipate(text).map { (theme, period) ->
+                "Recherche — " + (runCatching { JournalLookup.library(world)[JournalLookup.key(theme, period)] }.getOrNull().orEmpty())
+                    .replace("\n- ", " ; ").replace("\n", " ")
+            } else emptyList()) + PersonalAnalysis.facts(text, world, previous), emptyList(),
             "Voici ce que je trouve dans ton journal : " + PersonalAnalysis.facts(text, world, previous)
                 .filter { it.startsWith("Observé") || it.startsWith("Non disponible") }.take(3)
                 .joinToString(" ") { it.substringAfter("— ") },

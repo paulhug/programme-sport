@@ -71,7 +71,8 @@ object RaceFeasibility {
             facts += "Incertitude — sur ${number(Math.round(km * 10) / 10.0)} km, l'équivalence suppose une endurance spécifique" +
                 (volume?.let { " ; volume actuel : ${it.latest}" }.orEmpty()) + " : elle est souvent optimiste sans sorties longues régulières."
         }
-        facts += "Consigne — réponds honnêtement à partir de ces calculs : ni promesse, ni découragement ; dis sur quoi tu t'appuies et ce qui reste incertain."
+        facts += "Consigne — donne l'allure demandée, l'équivalent calculé depuis son chrono et l'écart en pour cent, puis ton avis : " +
+            "ni promesse, ni découragement ; dis sur quoi tu t'appuies et ce qui reste incertain."
         return facts
     }
 

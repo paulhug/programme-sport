@@ -46,7 +46,7 @@ internal suspend fun assistantConversation(repo: Repository, state: Snapshot, pa
         turnCount = repo.conversationTurnCount(conversation),
         correction = AssistantConversationPrompt.correction(previous),
         // La même bibliothèque que le tour enverra : la conversation préparée a donc l'outil.
-        library = runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
+        library = if (!JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
     )
 }
 

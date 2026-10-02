@@ -26,6 +26,16 @@ import kotlin.math.roundToInt
  */
 object JournalLookup {
 
+    /**
+     * L'outil est-il offert au modèle ? **Non depuis la mesure** : au banc 37032056871, Gemma 4 E2B
+     * ne l'a appelé à aucun des 64 tours, y compris sur une comparaison construite pour l'y
+     * pousser, et sa description coûtait environ 1 s de préparation par conversation (6,8 → 7,8 s
+     * sur le CPU de CI). La recherche reste faite par le moteur ([anticipate]). Le mécanisme
+     * (bibliothèque transportée, outil en lecture seule, résultats dans le garde-fou et « Voir
+     * pourquoi ») est gardé pour un modèle qui saurait s'en servir — à remesurer avant de rallumer.
+     */
+    const val OFFERED_TO_MODEL = false
+
     const val TOOL_NAME = "chercher_journal"
     const val MAX_CHARACTERS = 1500
     private const val DAY = 86_400_000L
@@ -42,10 +52,16 @@ object JournalLookup {
      * Ce que le MOTEUR cherche de lui-même pour une question sur l'historique : les thèmes que la
      * question nomme, à la période qu'elle désigne. Le modèle garde l'outil pour aller plus loin.
      */
+    /** La question nomme-t-elle une période passée (mois, saison, « l'an dernier ») ? */
+    fun namesPeriod(text: String): Boolean = Regex(
+        "\\b(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|ete|printemps|automne|hiver|" +
+            "l an dernier|l annee derniere|le mois dernier|derniers mois|il y a \\d+ (?:mois|semaines))\\b",
+    ).containsMatchIn(AssistantSignals.flatten(text))
+
     fun anticipate(text: String): List<Pair<String, String>> {
         val flat = AssistantSignals.flatten(text)
         fun has(r: String) = Regex(r).containsMatchIn(flat)
-        val themes = buildList {
+        val themes = buildList<String> {
             if (has("\\b(?:mal|douleurs?|blesse|blessure|gene|tendinite|genou|cheville|hanche|epaule|dos|mollet|tibia)\\b")) add("douleurs")
             if (has("\\b(?:km|kilometres?|couru|course|courir|sorties?|allure|footing|fractionne)\\b")) add("course")
             if (has("\\b(?:kg|kilos|charges?|developpe|squat|souleve|soulevé|tractions?|muscu|musculation|series?)\\b")) add("musculation")
@@ -54,7 +70,7 @@ object JournalLookup {
         }.ifEmpty { listOf("seances") }
         val period = when {
             has("\\b(?:deja|jamais|toujours|depuis le debut|mon meilleur|mon record|ma meilleure)\\b") -> "tout"
-            has("\\b(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|l an dernier|l annee|derniers mois|il y a \\d+ mois)\\b") -> "1an"
+            has("\\b(?:janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre|l an dernier|l annee|derniers mois|il y a \\d+ mois|ete|printemps|automne|hiver|saison)\\b") -> "1an"
             has("\\b(?:cette semaine|la semaine derniere|ce mois|30 jours|dernieres semaines)\\b") -> "30j"
             else -> "90j"
         }

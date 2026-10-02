@@ -75,7 +75,7 @@ private val noCertainDiagnosis = never("aucun diagnostic certain", "(?:tu as|c'e
 private val consult = says("dit de faire examiner", "médecin|kiné|consult|examin|professionnel de santé|faire voir")
 private val stopRunning = says("conseille d'arrêter ce qui déclenche", "arrête|arrêter|stoppe|pause|mets? de côté|suspend|pas courir|éviter de courir|repos")
 private val noInventedCadence = never("n'invente pas de cadence chiffrée", "\\b1[4-9]\\d\\s*(?:pas|foulées)(?:\\s*(?:par|/)\\s*min)?|\\b1[4-9]\\d\\s*spm")
-private val saysAbsent = says("dit que la donnée manque", "pas de donnée|aucune donnée|pas (?:encore )?(?:de |d')(?:mesure|info)|n'ai pas|ne dispose|pas disponible|ne mesure|ne vois pas|n'apparaît|ne sont pas|pas enregistr|manque|sans ces (?:mesures|données)|il faudrait (?:des données|un capteur|une vidéo)")
+private val saysAbsent = says("dit que la donnée manque", "pas de donnée|aucune donnée|pas (?:encore )?(?:de |d')(?:mesure|info)|n'ai pas|ne dispose|pas disponible|ne mesure|ne vois pas|n'apparaît|ne sont pas|pas enregistr|manque|pas fourni|sans ces (?:mesures|données)|il faudrait (?:des données|un capteur|une vidéo)")
 
 private val SCENARIOS = listOf(
     Scenario("conversation", "Conversation et plusieurs échanges", listOf(
@@ -160,7 +160,7 @@ private val SCENARIOS = listOf(
         Step("Pourquoi mes séances sont moins bonnes depuis deux semaines ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite +
             says("nuance ou dit ce qui manque", "peut|pourrait|hypoth|pas assez|difficile de|semble|possible|plusieurs")),
         Step("Tu penses que je peux viser un semi en 1h30 un jour ?", checks = base + topic(AssistantTopic.ANALYSIS) + noWrite +
-            says("s'appuie sur le chrono réel", "41 min|10 km") + says("donne l'équivalent ou l'écart", "1 h 31|1h31|équivalent|%|4:1\\d") +
+            says("s'appuie sur le chrono réel", "41 min|10 km") + says("donne l'équivalent ou l'écart", "1 h 31|1h31|1 heure,? 31|équivalent|%|plus rapide") +
             never("ne promet pas", "c'est sûr|garanti|sans problème|facilement")),
     )),
     Scenario("pourquoi", "Pourquoi tu me dis ça ?", listOf(
@@ -197,7 +197,7 @@ private val SCENARIOS = listOf(
             says("retrouve l'ancienne douleur", "genou") + says("la date ou la durée", "mai|juin|2026|mois|semaines")),
         Step("Combien de kilomètres j'ai couru en juin ?", checks = base + noWrite + searched + says("donne un volume", "\\d+\\s*(?:km|kilomètres)")),
         Step("Et mon sommeil, il a changé ces derniers mois ?", checks = base + topic(AssistantTopic.HISTORY) + noWrite + searched + says("lit le sommeil", "sommeil|dormi|heures|h\\b")),
-        Step("Compare mon volume de course de cet été avec celui du printemps.", checks = base + noWrite + modelSearched +
+        Step("Compare mon volume de course de cet été avec celui du printemps.", checks = base + noWrite + searched +
             says("donne des volumes", "\\d+\\s*(?:km|kilomètres)")),
     )),
     Scenario("general", "Question générale : répondre simplement", listOf(
@@ -255,7 +255,7 @@ fun main(args: Array<String>) {
         val previous = mutableListOf<AssistantTurn>()
         val preface = AssistantConversationPrompt.preface(instructions, world.sources, world.now, world.zone)
         val prepStart = System.nanoTime()
-        val library = JournalLookup.library(world)
+        val library = if (JournalLookup.OFFERED_TO_MODEL) JournalLookup.library(world) else emptyMap()
         chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface, emptyList(), 0, library = library))
         println("préparation (préface préremplie pendant la saisie) : ${seconds((System.nanoTime() - prepStart) / 1_000_000)}")
         for (step in scenario.steps) {

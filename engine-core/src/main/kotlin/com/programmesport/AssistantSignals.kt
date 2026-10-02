@@ -424,5 +424,8 @@ object AssistantSignals {
         val flat = flatten(text)
         return has(flat, QUESTION) && has(flat, PAST)
     }
+
+    /** « Compare mon volume de cet été avec le printemps » : une comparaison demandée. */
+    fun asksToCompare(text: String): Boolean = has(flatten(text), Regex("\\b(?:compare|comparer|compares|comparaison|par rapport a|versus|vs|difference entre)\\b"))
 }
 
