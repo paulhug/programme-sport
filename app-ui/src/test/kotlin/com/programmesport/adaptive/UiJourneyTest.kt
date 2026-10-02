@@ -241,6 +241,12 @@ class UiJourneyTest {
         compose.onNodeWithText("Courbes de niveau").performScrollTo().performClick()
         compose.onNodeWithText("Photos IGN").performScrollTo().performClick()
         compose.onNodeWithText("Aujourd’hui", useUnmergedTree = true).performClick()
+        // La navigation vers « Aujourd'hui » se compose sur plusieurs images : vérifier le texte
+        // dans la même image que le clic a échoué une fois au gate 152 (le nœud n'était encore
+        // présent que dans l'arbre non fusionné). On attend l'écran, puis on vérifie.
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Voir la séance complète").assertExists()
     }
 
