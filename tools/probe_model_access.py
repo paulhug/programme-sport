@@ -229,6 +229,32 @@ def main() -> int:
         etat = "OK " if r["status"] in (200, 206) else f"{r['status']}"
         print(f"  [{etat}] {total:>14} octets  {repo}/{fichier}")
 
+    section("7. Le depot publie-t-il une empreinte exploitable AUTOMATIQUEMENT ?")
+    print("  L'application demande aujourd'hui a la personne de comparer 64 caracteres")
+    print("  hexadecimaux a ceux d'une page web, sur un telephone. Ce n'est pas une verification,")
+    print("  c'est une signature en blanc. Si l'API publie l'empreinte du fichier, le controle")
+    print("  devient automatique. On regarde ce qu'elle rend reellement.")
+    for repo, fichier in A_DECLARER[:4]:
+        j = as_json(fetch(f"{API}/models/{repo}?blobs=true"))
+        trouve = None
+        for s in ((j or {}).get("siblings") or []):
+            if s.get("rfilename") == fichier:
+                trouve = s
+                break
+        print(f"\n  {repo}/{fichier}")
+        if not trouve:
+            print("    fichier absent de la liste")
+            continue
+        print(f"    cles rendues : {sorted(trouve.keys())}")
+        lfs = trouve.get("lfs") or {}
+        if lfs:
+            print(f"    lfs : {sorted(lfs.keys())}")
+            oid = lfs.get("oid") or lfs.get("sha256")
+            print(f"    oid : {oid}")
+            print(f"    taille lfs : {lfs.get('size')}")
+        else:
+            print("    aucun bloc lfs : pas d'empreinte publiee par cette voie")
+
     section("Lecture")
     print("  Un 401 ou 403 sur les poids = le produit NE PEUT PAS installer ce modele sans")
     print("  compte utilisateur. Ce n'est pas un defaut de code : c'est un mauvais choix de")
