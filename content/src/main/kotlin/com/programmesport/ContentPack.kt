@@ -14,6 +14,14 @@ object ContentPack {
      * prechauffe avant le premier jeton de reponse, sur un appareil qui en genere onze par
      * seconde. Voir [com.programmesport.AssistantPromptMode].
      */
+    /**
+     * Les instructions de la conversation persistante (cycle 0.42) : courtes et STABLES, parce
+     * qu'elles sont préremplies une seule fois par conversation et réutilisées à chaque tour. Le
+     * profil sportif s'y ajoute ; le calcul du moteur arrive avec chaque message, sous « MOTEUR ».
+     */
+    fun assistantChatInstructions(): String =
+        checkNotNull(javaClass.getResourceAsStream("/assistant-chat-fr.txt")).bufferedReader().use { it.readText() }.trim()
+
     fun assistantConversationInstructions(): String =
         checkNotNull(javaClass.getResourceAsStream("/assistant-conversation-fr.txt")).bufferedReader().use { it.readText() }
 
