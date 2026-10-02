@@ -9,6 +9,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -162,7 +163,11 @@ class LocalModelProviderTest {
      * l'écran qui ne la disait pas.
      */
     @Test fun `un telechargement partiel est retrouve au demarrage suivant`() {
-        val candidate = LocalModels.GEMMA_3_1B
+        // Ministral, et non plus Gemma 3 1B : ce dernier est `gated` et rend 401 (mesuré le
+        // 2 octobre 2026), donc non installable, et `assistantSelectCard` le refuse. Ce test
+        // porte sur la reprise d'un partiel, pas sur le choix du modèle — il lui faut un
+        // candidat réellement installable.
+        val candidate = LocalModels.MINISTRAL_3B
         assistantSelectCard(context, candidate)
         File(directory, "${candidate.id}.part").writeBytes(ByteArray(4096))
 
@@ -180,7 +185,7 @@ class LocalModelProviderTest {
      */
     @Test fun `le selecteur sait quels candidats sont sur l'appareil`() {
         val runtime = LocalAssistantRuntime(context)
-        val installedOne = LocalModels.GEMMA_3_1B
+        val installedOne = LocalModels.MINISTRAL_3B
         val digest = "a".repeat(64)
         File(directory, "$digest.litertlm").writeBytes(ByteArray(2048))
         File(directory, "${installedOne.id}.receipt").writeText("$digest:2048:0")
@@ -194,8 +199,8 @@ class LocalModelProviderTest {
 
     @Test fun `changer de modele oublie ce qui decrivait le precedent`() {
         val runtime = LocalAssistantRuntime(context)
-        runtime.select(LocalModels.GEMMA_3_1B)
-        File(directory, "${LocalModels.GEMMA_3_1B.id}.part").writeBytes(ByteArray(1024))
+        runtime.select(LocalModels.MINISTRAL_3B)
+        File(directory, "${LocalModels.MINISTRAL_3B.id}.part").writeBytes(ByteArray(1024))
         runtime.refreshStage()
         assertEquals(1024L, runtime.downloadBytes.value)
 
@@ -206,7 +211,7 @@ class LocalModelProviderTest {
         assertEquals(0L, runtime.downloadBytes.value)
         // Le partiel de l'autre modèle n'est pas effacé pour autant : revenir dessus doit
         // reprendre, pas recommencer.
-        assertEquals(1024L, runtime.partialBytes(LocalModels.GEMMA_3_1B))
+        assertEquals(1024L, runtime.partialBytes(LocalModels.MINISTRAL_3B))
     }
 
     /**
@@ -244,5 +249,44 @@ class LocalModelProviderTest {
         assertFalse(File(directory, "${candidate.id}.part").exists())
         assertFalse(File(directory, "${candidate.id}.pending").exists())
         assertFalse(runtime.installed())
+    }
+
+    /**
+     * Le défaut rapporté sur l'appareil : « la sélection ne correspond pas au bouton
+     * d'installation ».
+     *
+     * Il y avait deux sources de vérité pour une seule décision — `chosenId`, tenue par l'écran,
+     * et `card`, relue du disque sans rien signaler. Dès que la sélection changeait ailleurs (la
+     * bannière « essayer ce modèle » appelle aussi `select`), le point « ● » marquait une ligne et
+     * le bouton installait l'autre. `selected` est désormais la source unique et observable.
+     */
+    @Test fun `la selection est une source unique et observable`() {
+        val runtime = LocalAssistantRuntime(context)
+        assertEquals(runtime.card.id, runtime.selected.value.id)
+
+        runtime.select(LocalModels.MINISTRAL_3B)
+        assertEquals(LocalModels.MINISTRAL_3B.id, runtime.selected.value.id)
+        assertEquals("l'état observable et le modèle lu doivent coïncider",
+            runtime.selected.value.id, runtime.card.id)
+
+        runtime.select(LocalModels.GEMMA_E2B)
+        assertEquals(LocalModels.GEMMA_E2B.id, runtime.selected.value.id)
+        assertEquals(runtime.selected.value.id, runtime.card.id)
+    }
+
+    /**
+     * Mesuré le 2 octobre 2026 : `litert-community/Gemma3-1B-IT` est `gated` et ses poids rendent
+     * HTTP 401 pour une requête anonyme. C'est l'entrée que le catalogue recommandait en premier
+     * essai, et c'est le refus que l'utilisateur a eu sur son Galaxy. Un modèle que l'application
+     * ne peut pas installer ne doit pas pouvoir être choisi : un choix qui ne produit rien n'est
+     * pas un choix, c'est un écran qui ment.
+     */
+    @Test fun `un depot sous autorisation ne peut pas etre choisi`() {
+        val runtime = LocalAssistantRuntime(context)
+        val avant = runtime.selected.value.id
+        assertThrows(IllegalArgumentException::class.java) {
+            runtime.select(LocalModels.GEMMA_3_1B)
+        }
+        assertEquals("un refus ne doit pas déplacer la sélection", avant, runtime.selected.value.id)
     }
 }
