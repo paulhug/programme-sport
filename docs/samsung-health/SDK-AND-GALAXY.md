@@ -3,12 +3,14 @@
 ## Ce qui est vérifié au 2 octobre 2026
 
 - La page officielle annonce **Samsung Health Data SDK v1.1.0**, 1,78 MB, sortie **12 mars 2026**.
-- Contenu annoncé : `libs/samsung-health-data-api.aar`, documentation, sample HealthDiary,
+- Contenu annoncé : AAR, documentation, sample HealthDiary,
   outil DataViewer. Minimum Samsung Health 6.30.2, Android 10, Java 17 ; émulateurs non supportés.
 - Le lien officiel relevé est
   `https://developer.samsung.com/SHealth/file/f11b8b9d-8bd6-4e9d-9899-3711375a91bf`.
   Test effectué : redirection vers `/login?redirectURL=...`, retour HTML de connexion,
-  **pas une archive SDK**. Aucun binaire Samsung téléchargé.
+  **pas une archive SDK**. Puis le propriétaire a fourni le ZIP 1.1.0 ; l'AAR exact
+  `1.1.0/libs/samsung-health-data-api-1.1.0.aar` est maintenant utilisé hors Git pour compiler
+  l'adaptateur. Réception, hashes, manifeste et tests : [SDK-ADAPTER.md](SDK-ADAPTER.md).
 - Le bouton porte `data-terms="terms/sdk-license-partner-service-agreement.txt"` et le texte
   Samsung Health Partner Service & SDK License Agreement. Le contrat n'a **pas été accepté**.
   Le HTML public permet d'en lire les clauses ; cette lecture ne démontre pas une autorisation
@@ -36,19 +38,15 @@ Ceci consigne les points d'intégration à vérifier, pas un avis juridique. Ne 
 le SDK nu dans GitHub ni contourner l'authentification. Ne pas remplacer le fichier par un AAR
 reconstitué ou trouvé sur un miroir.
 
-## Action minimale quand le propriétaire voudra débloquer Samsung
+## Téléchargement déjà débloqué ; étapes restantes
 
-1. Ouvrir la [page officielle du SDK](https://developer.samsung.com/health/data/overview.html),
-   se connecter au compte Samsung, lire et accepter le contrat **si souhaité**, télécharger 1.1.0.
-2. Fournir l'archive officielle ou `libs/samsung-health-data-api.aar` par canal de fichier privé,
-   en s'assurant que ce mode de partage est permis ; sinon conserver le fichier sur son poste
-   et compiler/tester l'adaptateur dans son environnement autorisé. Pas de santé personnelle
-   ni identifiants de compte à communiquer.
-3. Relever provenance, version et SHA-256 du fichier reçu. Une empreinte calculée localement
-   atteste le fichier reçu, pas une signature d'éditeur vérifiée si Samsung n'en fournit pas.
-4. Ajouter l'adaptateur dans un module/fichier dédié, SDK non commité, accès via interface.
-   Vérifier les dépendances exactes indiquées dans le guide courant (dont Gson) et leurs
-   licences/empreintes ; ne pas ajouter un `fileTree` qui accepte tous les binaires arbitraires.
+1. Archive fournie par le propriétaire : **terminé**, aucun nouveau téléchargement demandé.
+2. Version/empreintes du ZIP et de l'AAR relevées ; aucune signature d'éditeur indépendante
+   vérifiée. Aucun compte, secret ni donnée personnelle nécessaire au harness.
+3. Adaptateur isolé et tests compilés : **terminé sur JVM**, source kit hors Gradle Android.
+4. Après 0.43 : raccorder le module dédié, minSdk 29, AAR privé, Gson et Parcelize. Examiner le
+   manifeste fusionné (INTERNET dans l'AAR) et mesurer le réseau. Voir SDK-ADAPTER.md ; ne pas
+   ajouter un `fileTree` qui accepte tous les binaires arbitraires.
 5. En développement sur le Galaxy, suivre le [guide développeur Samsung](https://developer.samsung.com/health/data/process.html)
    pour les tests. Ne pas présenter son activation comme un parcours utilisateur de distribution.
 6. Utiliser l'applicationId et le certificat Preview existants ; ne pas changer de clé Android.
@@ -56,7 +54,7 @@ reconstitué ou trouvé sur un miroir.
    confirmer les valeurs sur l'APK réellement testé. Le partenariat ne doit jamais être demandé
    avec une empreinte inventée ou une clé temporaire du harness.
 
-**Ne pas interrompre le travail HC en attendant.** Son AAR 1.1.0 a été obtenu depuis Google Maven
+Le travail HC reste isolé et utilisable sans le SDK Samsung. Son AAR 1.1.0 a été obtenu depuis Google Maven
 et son SHA-256 correspond exactement au verrou existant :
 `ce1601af0ef671ec6a76b0f29d2af22acc578e408c7107d08ea23067d3822593`.
 

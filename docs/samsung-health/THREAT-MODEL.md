@@ -17,7 +17,7 @@ Le modèle local est un consommateur de résumés ; aucune nécessité de lui ou
 | Révocation d'autorisation | vérifier avant lecture et avant persistance ; arrêter Worker, invalider tokens, purger staging non confirmé | contrôles et tests de course pendant lecture présents ; gestion UI/notifications système et purge physique encore à intégrer |
 | Fichier importé hostile / déni de service | taille avant lecture, profondeur avant parse, types/version stricts, noms de fichier internes, aucune extraction arbitraire | bornes 8 MiB, 250 mutations, JSON/nœuds, symlinks testés ; pas encore d'import/export public de cette archive ; alloc SDK avant garde-fou et duplication de clés JSON à traiter dans un futur analyseur général |
 | Confusion source / relayage / doublons | identités composites, provenance conservée, conflits, confirmation des liens | tests Samsung+HC synthétiques ; aucune fusion fondée sur similarité ; automatisme historique HealthSourcePriority exclu de ce nouveau chemin |
-| Pertes de finesse / fausse mesure | conserver séries/offsets/valeurs absentes ; séparer dérivé et brut | mappings HC compilés ; fixtures nombreuses ; SDK Samsung et appareils non testés ; très grosse série rejetée, jamais tronquée |
+| Pertes de finesse / fausse mesure | conserver séries/offsets/valeurs absentes ; séparer dérivé et brut | mappings HC et Samsung compilés ; fixtures synthétiques nombreuses ; service Samsung et appareils non testés ; très grosse série rejetée, jamais tronquée |
 | Logs / crash reports / diagnostics bêta | aucun dump payload/token/id ; logs de codes/comptages ; diagnostics opt-in sans valeurs par défaut | aucun logging ni télémétrie ajouté ; toString des records/pages/cursors redacted ; les objets bruts du SDK ne doivent jamais être loggés à l'intégration |
 | Injection de consignes par titre/notes/import | contenu traité comme données, aucune exécution, aucun SQL libre ; résumé sans texte importé | titres/notes conservés dans archive privée ; moteur descriptif ne les reprend pas. Raccordement LLM doit remplacer IDs externes par références locales opaques ; ne pas sérialiser aveuglément tous les DTO internes |
 | Extraction via Assistant / cloud | pas d'accès base/clé/fichier au modèle ; allowlist familles, scope/taille, appels locaux ; cloud refusé par défaut | aucun Assistant modifié, aucune sortie réseau ajoutée. Avant futur cloud : consentement explicite spécifique contenu/destination, conformité licence et politique fournisseur à vérifier |
@@ -25,7 +25,15 @@ Le modèle local est un consommateur de résumés ; aucune nécessité de lui ou
 | Suppression incomplète | annuler jobs, verrouiller store, purger brut/staging/index/cache/dérivés et tokens ; nettoyer WAL ; constater l'absence ; sauvegardes gérées séparément | **pas encore implémenté pour le nouveau staging**. Tombstone ≠ effacement. Avant activation, UI d'effacement et test de réouverture obligatoire |
 | Accès sur appareil compromis/rooté/déverrouillé | limiter durée clé en RAM, aucune copie évitable, authentification export/effacement | chiffrement au repos ne protège pas une app/processus compromis en lecture ; Strings Kotlin peuvent rester en RAM ; pas de sécurité absolue |
 | Épuisement stockage/batterie | budget par lecture, limites de pages, backoff, réseau absent, pause explicite | collect borne le nombre de pages ; politique WorkManager/quota et UI à raccorder ; journal WIP coûteux en relecture, pas adapté au multi-annuel |
-| Binaire Samsung/supply chain | AAR officiel, contrat accepté par propriétaire, checksum constaté + provenance, stockage privé hors Git | portail officiel observé : authentification et contrat ; AAR non obtenu ; aucun faux SDK, aucun binaire Samsung commité |
+| Binaire Samsung/supply chain | AAR officiel, contrat accepté par propriétaire, checksum constaté + provenance, stockage privé hors Git | ZIP fourni par propriétaire, AAR 1.1.0 épinglé/compilé hors Git ; aucun faux SDK ni binaire Samsung commité ; signature éditeur indépendante non vérifiée |
+
+## Surface réseau du SDK reçu
+
+Le manifeste de l'AAR fourni déclare INTERNET et deux queries Samsung (SDK-ADAPTER.md).
+Aucun manifeste applicatif n'a été modifié et le source kit reste hors des source sets Android.
+Ce constat ne prouve aucun trafic ni télémétrie effective. À l'intégration, examiner le manifeste
+fusionné et mesurer le trafic ; ne pas annoncer un SDK sans réseau sur la seule foi des appels
+READ locaux. Le harness utilise uniquement des réponses SYNTHETIC et ne contacte pas Samsung.
 
 ## Clés et stockage à raccorder
 

@@ -29,7 +29,8 @@ utilisateur actuelle remplace l'arbitrage « deux données utiles » du 22 septe
 | Zone | Ce qui existe | Ce qui n'est pas encore raccordé |
 | --- | --- | --- |
 | domain-model/healtharchive | clés par fournisseur/type/ID, enveloppe brute, provenance, temps ISO, curseurs, tombstones, contrat transactionnel | nouvelle base Room et migration |
-| connectors/healtharchive | 40 mappings HC explicites, lecteur snapshot réel compilé 1.1.0, ingestion par pages, révisions/doublons prudents, API analytique bornée | instance du client Android, choix/permissions UI, Worker, adaptation des Changes HC, adaptateur Samsung |
+| connectors/healtharchive | 40 mappings HC explicites, lecteur snapshot réel compilé 1.1.0, ingestion par pages, révisions/doublons prudents, API analytique bornée | instance du client Android, choix/permissions UI, Worker, adaptation des Changes HC |
+| connectors/src/samsungHealth | SDK fourni 1.1.0 : 15 snapshots/changes, 20 agrégations, profil, relations sommeil, GPS opt-in compilés | source set Gradle inactif ; service Android, DeviceManager, relations persistées et orchestration à raccorder |
 | data-local/healtharchive | codec borné, journal de pages en attente AES-GCM, reprise après redémarrage, détection d'altération et de trou interne | injection Keystore Android, purge sélective, compactage et stockage canonique indexé |
 | Assistant | aucun fichier modifié | appel du moteur local depuis les outils de l'Assistant après fin 0.43 |
 
@@ -83,8 +84,9 @@ locale d'Energy Score doit conserver sa sémantique jour + fuseau, pas seulement
 Le `fields` JSON est une projection des champs **exposés par le SDK**, pas une copie binaire de
 la base Samsung. Les champs futurs inconnus sont conservables dans l'enveloppe brute ; un type
 SDK non mappé provoque une erreur explicite au lieu d'une conversion `toString` ou d'une perte
-silencieuse. Une mise à jour du SDK nécessite une revue du mapping. Les 40 mappings portent sur
-1.1.0 ; les ajouts 1.2 sont inventoriés séparément.
+silencieuse. Une mise à jour du SDK nécessite une revue du mapping. Les 40 mappings HC portent sur
+1.1.0 ; les ajouts HC 1.2 sont inventoriés séparément. Samsung 1.1.0 est désormais compilé
+contre l'AAR fourni : voir SDK-ADAPTER.md pour le périmètre et les unités restant incertaines.
 
 ## Ingestion exhaustive et reprise
 
@@ -104,7 +106,8 @@ silencieuse. Une mise à jour du SDK nécessite une revue du mapping. Les 40 map
 5. Drain des changements après snapshot, idempotence par clé/révision ; gérer les tombstones même
    pour une mesure hors fenêtre mais déjà connue. Des modifications multiples du même ID dans
    une page doivent être scindées en sous-transactions ordonnées sans perdre le cursor fournisseur.
-   **L'adaptateur de Changes enrichi reste à écrire** ; le WIP teste son contrat, pas cette IPC.
+   **Changes HC enrichi reste à écrire.** Samsung Changes est compilé avec une mutation par page
+   pour conserver les événements répétés d'un UID ; IPC et débit Galaxy non validés.
 6. HC token inutilisé expirant sous 30 jours : rebootstrap explicite avec nouvelle génération et
    rapprochement des IDs. L'absence dans une relecture n'est jamais une suppression ; distinguer
    permission retirée, rétention source, intervalle exclu et vraie suppression. Conserver le gap
@@ -112,7 +115,8 @@ silencieuse. Une mise à jour du SDK nécessite une revue du mapping. Les 40 map
 7. Samsung : `readData`, `aggregateData`, `readAssociatedData`, `readChanges` selon DataType.
    Changements filtrés par Instant de modification ; garder une borne haute de run, un recouvrement
    de sécurité et les identifiants vus à la frontière. Ne pas avancer au simple `now` si la réponse
-   n'est pas exhaustive. Pagination/limites exactes doivent être validées contre l'AAR et sur Galaxy.
+   n'est pas exhaustive. Builders et pagination compilés/testés avec l'AAR réel et fixtures synthétiques ; comportement
+   du service et limites historiques à valider sur Galaxy.
 8. Backfill sur plusieurs années : `HistoryWindows` ne jette pas les années anciennes. À exécuter
    avec budget batterie/temps/stockage, pause/reprise explicites, sans changer les dates de mesure.
 
@@ -134,12 +138,14 @@ peut allouer avant ce contrôle : plafond IPC/protection mémoire à tester sur 
 
 - Clé : fournisseur/transport + type + identifiant externe. Même ID Samsung et HC n'est pas une
   preuve de même événement. Une app qui relaie une autre ne garantit pas la conservation du clientId.
-- Même clé/contenu source : replay idempotent. Empreinte indépendante de la date d'import, incluant
+- Même clé/contenu source : replay idempotent. Empreinte indépendante de la date d'import et de notification Changes, incluant
   les données et provenance source. Champs objet triés ; ordre des séries préservé.
 - Version client comparable seulement avec même writer/clientId ; sinon date modification fournie.
   Même version/date avec contenu divergent : conflit conservé. L'heure d'import ne tranche pas.
-- Tombstone + snapshot ancien : résurrection interdite. Un nouvel UPSERT ordonné nécessite sa vraie
-  provenance/révision ; ne pas effacer une correction manuelle ou une autre source équivalente.
+- Tombstone + snapshot : résurrection interdite. Un UPSERT Changes exige un sourceChangedAt
+  strictement supérieur au sourceDeletedAt ; temps source absent → conflit, ancien/égal → bloqué.
+  L'ordre de transport seul ne suffit pas. Ces horodatages distincts sont archivés ; la tête
+  canonique persistée reste à raccorder, sans effacer correction manuelle ou autre source.
 - Chevauchement temporel, durée, type sport, distance, profil de FC et device peuvent produire un
   **candidat**, jamais une fusion automatique. Samsung ExerciseType/HC ExerciseSessionRecord sont
   comparables sémantiquement, pas identiques par définition. Une confirmation produit LinkReceipt.
