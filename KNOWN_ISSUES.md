@@ -1,8 +1,32 @@
 # Limites, anomalies et essais ouverts
 
-Version publiée pour la recette : **0.41.0/code51**.
+Version préparée pour la recette : **0.42.0/code52**.
 `release_go` reste `false` : c'est une bêta de recette, pas une version stable, et aucune des
 vérifications qui demandent l'appareil n'a eu lieu.
+
+## Cycle 0.42 — l'Assistant retenu sur mesures, et ce qui reste ouvert
+
+**Ce qui a été mesuré, et où.** Gemma 4 E2B sur LiteRT-LM 0.16.0, avec le tour complet de
+l'application (moteur, conversation persistante, garde-fou), sur un **processeur ARM de serveur
+CI** : 114/117 verdicts de comportement, premier mot médian 2,0 s, réponse médiane 4,6 s
+(run 36996352124). **Rien de cela n'a été mesuré sur le Galaxy.**
+
+Ouvert, à trancher par la recette (scénario L de `docs/RECETTE-MEGA-BETA.md`) :
+
+- **GPU** : le mode Automatique essaie le GPU et le vérifie par une génération réelle ; son
+  comportement sur le Snapdragon 8 Elite n'a jamais été observé. Le repli CPU est sûr, y compris
+  si le processus meurt pendant l'essai.
+- **Temps sur le téléphone** : la préparation de la conversation (~700 jetons de préface) prend
+  ~6 s sur le processeur de CI ; un premier message envoyé avant qu'elle finisse l'attend.
+- **Profil modifié** (douleur, séance, mesure enregistrée) : la préface change, la conversation
+  du modèle est reconstruite au message suivant (préface + 4 derniers échanges), donc ce message
+  est plus lent que les autres.
+- **Formulation du modèle** : il lui arrive de dire « ces douleurs » sans nommer les zones, ou de
+  terminer par une question générale ; les faits restent ceux du moteur (« Voir pourquoi »).
+- **Gemma 4 E2B n'a pas d'empreinte épinglée dans le code** : elle est vérifiée à l'installation
+  contre celle publiée par le dépôt, comme Ministral en 0.41.
+- **app-ui** n'est compilable qu'en CI : l'écran de conversation, les Paramètres → Assistant / IA
+  et le tour tenu par le modèle de vue n'ont été validés que par le gate (tests Robolectric).
 
 ## Cycle 0.41 — le 401 était dans le catalogue, pas dans le code
 

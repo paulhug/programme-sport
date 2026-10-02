@@ -1,5 +1,48 @@
 # Changements
 
+## Cycle 0.42 — un Assistant retenu sur mesures, et qui ressemble à une messagerie
+
+Constat sur la 0.41 installée (Galaxy) : Ministral 3B répondait en plus d'une minute, et certaines
+réponses finissaient en « Réponse du modèle refusée ».
+
+### La minute avait deux causes, mesurées sur le vrai moteur
+
+LiteRT-LM publie son moteur pour Linux (PyPI, Maven) : les vrais `.litertlm` ont été exécutés en CI,
+à la version de l'application. Ministral lit un message cinq fois plus lentement que Gemma 4 E2B,
+et le pipeline 0.41 lui faisait relire 1 000 à 1 800 jetons à **chaque** message (conversation
+neuve à chaque tour). Les « refus » venaient d'un contrat JSON validé par des `require`.
+
+### Ce qui a été retenu
+
+- **Gemma 4 E2B** sur **LiteRT-LM 0.16.0**, GPU essayé et vérifié, CPU sinon.
+- **Le moteur calcule, le modèle explique** : allures, plans, séance du jour, adaptations sont
+  calculés par l'application ; le modèle rédige à partir de ces faits, en texte simple.
+- **Conversation persistante**, préparée à l'ouverture du fil, réponse diffusée à mesure.
+- **Contrôles nommés** : une phrase fautive est retirée (écriture affirmée, diagnostic, chiffre
+  non fourni, référence orpheline, libellé de bouton recopié), jamais toute la réponse ; chaque
+  retrait se lit dans « Diagnostic du tour » avec sa règle, sa cause et la sortie brute.
+
+Banc de l'Assistant de production (`tools/assistant-bench`, CPU ARM de CI, pas le Galaxy) :
+114/117 verdicts, premier mot médian 2,0 s, réponse médiane 4,6 s.
+
+### L'écran
+
+Messagerie : bulles, Arrêter, Réessayer, actions compactes sous la dernière réponse, appui long
+pour Copier / Voir pourquoi / Diagnostic du tour. Le modèle se règle dans **Paramètres →
+Assistant / IA** ; le fil n'en garde qu'un bandeau « … — Configurer ».
+
+### Défauts réels corrigés
+
+- Au-delà de 12 échanges, la conversation du modèle était reconstruite à chaque message.
+- Quitter l'écran pendant une réponse perdait le message ; le tour est maintenant tenu par le
+  modèle de vue.
+- Confirmer une proposition remplaçait la réponse du fil par un reçu.
+- « Voir la séance » proposé quand aucune séance n'existe.
+- La FC au repos (clé `rhr`) n'atteignait jamais le contexte de récupération.
+- « 4'33 du kilo », « 15 bornes », « demain » n'étaient pas compris.
+- Sans choix fait, l'installation proposait le plus lourd des modèles au lieu du recommandé.
+- Les réponses du moteur seul vouvoyaient, le modèle tutoyait.
+
 ## Cycle 0.41 — le modèle recommandé était celui qu'on ne pouvait pas télécharger
 
 Constat sur la 0.40.0 installée : HTTP 401 au téléchargement, sélection qui ne correspond pas au
