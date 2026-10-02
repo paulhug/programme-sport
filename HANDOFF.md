@@ -157,6 +157,7 @@ Checkpoint → push → HANDOFF → compactage → poursuite. Tests locaux et ci
   | 36996352124 | E4B | 116/117 | 5,2 s | 9,3 s | qualité équivalente, 2,5× plus lent, moteur ouvert en 14,7 s |
   | 36998509989 | E2B | 131/132 | 2,0 s | 4,6 s | + scénario « vraie séance » (profil sans douleur) ; une séance « Endurance facile · Course · 10 km » lue « séance de 10 km » |
   | 37000164280 | E2B | 131/132 | 2,0 s | 4,7 s | séance expliquée juste (« 65 minutes pour préparer ton objectif ») ; restait : sans bouton, offres vides en fin de réponse → consigne ajoutée |
+  | **37001919364** | **E2B** | **131/132** | **2,0 s** | **4,0 s** | **consignes livrées** ; le seul ✗ : « ces douleurs » sans nommer l'épaule (faits justes) |
 
   Toutes ces mesures : processeur ARM de serveur CI, **pas le Galaxy**.
 - **Corrections issues de ces lectures** (moteur, toutes testées en local, 809 tests) : consignes

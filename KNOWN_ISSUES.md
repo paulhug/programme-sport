@@ -8,8 +8,8 @@ vérifications qui demandent l'appareil n'a eu lieu.
 
 **Ce qui a été mesuré, et où.** Gemma 4 E2B sur LiteRT-LM 0.16.0, avec le tour complet de
 l'application (moteur, conversation persistante, garde-fou), sur un **processeur ARM de serveur
-CI** : 114/117 verdicts de comportement, premier mot médian 2,0 s, réponse médiane 4,6 s
-(run 36996352124). **Rien de cela n'a été mesuré sur le Galaxy.**
+CI** : 131/132 verdicts de comportement sur 32 tours, premier mot médian 2,0 s, réponse médiane
+4,0 s (run 37001919364, consignes livrées). **Rien de cela n'a été mesuré sur le Galaxy.**
 
 Ouvert, à trancher par la recette (scénario L de `docs/RECETTE-MEGA-BETA.md`) :
 

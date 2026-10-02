@@ -42,6 +42,7 @@ l'APK —, sur la batterie de la directive en plusieurs formulations (30 tours, 
 | --- | --- | --- | --- | --- | --- |
 | 36996352124 | **Gemma 4 E2B** | 114/117 | **2,0 s** | **4,6 s** | 3,1 s |
 | 36996352124 | Gemma 4 E4B | 116/117 | 5,2 s | 9,3 s | 14,7 s |
+| **37001919364** (version livrée) | **Gemma 4 E2B** | **131/132** | **2,0 s** | **4,0 s** | 3,1 s |
 
 La préparation de la conversation (préface + profil, ~700 jetons) prend ~6 s sur ce processeur ;
 l'application la lance à l'ouverture du fil, pendant que la personne écrit.
