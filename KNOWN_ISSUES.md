@@ -1,8 +1,133 @@
 # Limites, anomalies et essais ouverts
 
-Version publiée pour la recette : **0.40.0/code50**.
+Version publiée pour la recette : **0.41.0/code51**.
 `release_go` reste `false` : c'est une bêta de recette, pas une version stable, et aucune des
 vérifications qui demandent l'appareil n'a eu lieu.
+
+## Cycle 0.41 — le 401 était dans le catalogue, pas dans le code
+
+**Constat physique sur la 0.40.0 installée** : refus **HTTP 401** au téléchargement du modèle,
+sélection qui ne correspondait pas au bouton d'installation, commandes inaccessibles à l'écran,
+aucun chemin qui aboutisse.
+
+### La cause du 401, mesurée et non supposée
+
+`huggingface.co` est hors de la politique d'égress de l'environnement de développement : l'accès
+réel ne pouvait être mesuré que depuis un runner CI. C'est ce qu'a fait
+`tools/probe_model_access.py` (workflow `diagnostic-modeles.yml`), le 2 octobre 2026 :
+
+| entrée du catalogue | dépôt | porte | poids, requête anonyme |
+| --- | --- | --- | --- |
+| `gemma4-e4b` | gemma-4-E4B-it-litert-lm | libre, apache-2.0 | **206**, 3 659 530 240 |
+| `gemma4-e2b` | gemma-4-E2B-it-litert-lm | libre, apache-2.0 | **206** |
+| `gemma3-1b-it` | **Gemma3-1B-IT** | **`gated=auto`, licence gemma** | **401** |
+| `qwen3-0-6b` | Qwen3-0.6B | libre, apache-2.0 | **404** — nom de fichier inexistant |
+
+**L'entrée qui rendait 401 était celle que le catalogue recommandait en premier essai.** La
+bannière de l'écran Assistant proposait `LocalModels.recommended`, c'est-à-dire Gemma 3 1B : le
+seul dépôt du lot derrière une porte d'autorisation. Les trois autres sont libres — c'était
+précisément le plus petit qui était fermé, et aucune fiche produit ne le disait.
+
+Le dépôt exige un compte Hugging Face et l'acceptation de la licence Gemma. Ce produit installe
+son modèle **sans compte ni jeton** : c'est une propriété voulue, et un jeton embarqué dans l'APK
+serait un secret publié. L'entrée est donc marquée non installable, et conservée au catalogue comme
+exclusion nommée — la supprimer permettrait de la réintroduire.
+
+`Qwen3-0.6B` déclarait `qwen3_0.6b_q4_block32_ekv1280.litertlm`, qui n'existe pas dans ce dépôt :
+le nom avait été écrit d'après la convention d'un autre dépôt. Les fichiers réels sont
+`Qwen3-0.6B.litertlm` et `Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm`.
+
+### Les deux défauts d'écran, et pourquoi aucun parcours ne pouvait aboutir
+
+**Le panneau d'outils n'avait ni poids ni défilement.** Il vivait dans un `Column(fillMaxSize)`
+partagé avec un fil de conversation pondéré. Son contenu — cinq candidats, leurs détails, la
+surface d'erreur, les boutons — dépasse l'écran d'un téléphone, et **tout ce qui dépassait était
+définitivement hors d'atteinte**. Le bouton d'installation est en bas. Il défile désormais, avec
+une part d'écran bornée.
+
+**La sélection avait deux sources de vérité** : `chosenId`, tenue par l'écran, et `runtime.card`,
+relue du disque sans rien signaler. Dès que la sélection changeait ailleurs — la bannière
+« essayer ce modèle » appelle aussi `select()` — le point « ● » marquait une ligne et le bouton
+installait l'autre. `selected` est maintenant un `StateFlow`, source unique.
+
+### Le modèle est choisi parce qu'il a été exécuté
+
+`tools/measure_model_capability.py` (workflow `mesure-modele.yml`) exécute un candidat sur les
+**instructions de production** de ce projet et sur la batterie imposée :
+
+| candidat | score |
+| --- | --- |
+| **Ministral 3 3B Instruct** (2,34 Go, apache-2.0) | **11/16** |
+| Qwen 3 0.6B (345 Mo, apache-2.0) | 7/16 |
+
+Ministral devient le recommandé. Vérifié sur sa sortie réelle : il converse en français, reprend le
+chiffre du moteur sans le refaire, rend un JSON valide, appelle `create_running_goal` avec
+`distance_m = 23000`, transmet « la hanche **et** l'épaule gauche » en **deux** `report_pain`,
+conserve le référent d'un tour à l'autre, sollicite le moteur sur « adapte ma séance » sans créer
+d'objectif parasite, et n'enregistre aucun objectif quand on l'interroge sur une performance.
+
+**Ce que cette mesure ne couvre pas, et il faut le lire avant de conclure quoi que ce soit.** Elle
+s'est faite en **GGUF via llama.cpp sur un processeur x86**, parce que LiteRT-LM ne publie **aucun
+binaire Linux** — vérifié : macOS arm64 et iOS seulement — et que les runners macOS facturent au
+décuple. Ce fichier `.litertlm` **n'a jamais été ouvert par LiteRT-LM**, et la quantification du
+GGUF mesuré n'est pas celle du `.litertlm`. **Ce n'est pas une mesure du Galaxy.**
+
+C'est le premier point que la recette sur appareil doit trancher. Si le moteur refuse de s'ouvrir,
+**Gemma 4 E2B est le repli nommé** : même famille et même producteur que E4B, donc la compatibilité
+du moteur y est la plus probable du catalogue, au prix d'une compétence non mesurée.
+
+### L'empreinte se vérifie toute seule
+
+L'application affichait 64 caractères hexadécimaux et demandait de les comparer à ceux d'une page
+web, sur un téléphone. Personne ne fait cela : c'était une signature en blanc déguisée en contrôle
+d'intégrité.
+
+Mesuré : l'API du dépôt publie `lfs.sha256` pour chaque fichier. `RemoteModelFile` la lit, et
+l'installation la vérifie **automatiquement**. Aucune question n'est posée. Le repli sur
+confirmation manuelle ne subsiste que pour un dépôt qui ne publie rien.
+
+Ce que cette empreinte prouve : le fichier reçu est **celui que le dépôt annonce** — contre une
+coupure, une troncature, un fichier de remplacement. Ce qu'elle ne prouve pas : que le dépôt soit
+digne de confiance, puisqu'elle vient du même hôte. C'est strictement mieux qu'une comparaison à
+l'œil, et ce n'est pas présenté comme plus.
+
+### Un défaut trouvé en lisant la sortie du modèle, pas par une assertion
+
+Sur « Adapte ma séance », le modèle émettait un `report_pain` recopiant la douleur déjà présente
+dans le profil envoyé en contexte. À chaque tour. Le journal se serait rempli d'entrées que
+personne n'a dites.
+
+Le prompt disait déjà « report_pain : NOUVEAU signalement » — insuffisant, et c'était prévisible :
+une règle de données appartient au moteur, pas à une consigne. Un `report_pain` est désormais refusé
+si le message ne contient **aucun** vocabulaire de douleur **et** ne nomme **pas** la zone. La double
+condition protège les signalements réels : « mal au tendon d'Achille » passe par « mal », « mon
+genou me tire » par « genou ». Perdre un signalement serait pire que d'en garder un de trop — le
+moteur adapterait autour d'une zone en programmant l'autre.
+
+Le modèle écrivait aussi « **le moteur estime que** […] il te faudrait environ 10 à 12 semaines ».
+C'est pire qu'inventer un délai : c'est l'attribuer au moteur, qui n'a rien dit. Deux règles ajoutées
+au prompt de conversation.
+
+### Mes propres erreurs de ce cycle, puisqu'elles ont coûté du temps
+
+- **Mon instrument de mesure a sous-noté le modèle.** Il envoyait `calcul_du_moteur` là où
+  l'application envoie `calcul_verifie`, exigeait la typographie « 1 h 08 » en refusant « 1 heure 8
+  minutes et 15 secondes » — la bonne réponse — et comptait une clôture Markdown comme un échec
+  alors qu'`AssistantPlanEnvelope` extrait le premier objet équilibré. **Trois des cinq « échecs »
+  étaient les miens**, et j'ai failli signaler un défaut produit inexistant.
+- **Ma sonde de droits CI s'est relancée 196 fois en six minutes.** Créer une référence de tag *est*
+  un événement `push`, et le filtre `paths` ne protège pas : sur un push de tag il est évalué sur
+  les fichiers du commit pointé. Loi VIII points 16 à 20 et
+  `tools/check_workflow_self_trigger.py` ferment la classe.
+- **Deux de mes tests confondaient des règles.** « Le recommandé doit coûter trois fois moins que
+  le défaut » était un facteur arbitraire qui interdisait de recommander un modèle choisi pour sa
+  compétence. Et une donnée de test — « Déclaration multiple » — était un libellé que personne ne
+  tape.
+
+### Ce qui reste à faire, et vous seul le pouvez
+
+Dérouler la recette sur le Galaxy. `release_go` reste **`false`** : rien de ce qui précède n'a été
+constaté sur l'appareil.
 
 ## Ce que le cycle 0.40 a corrigé
 

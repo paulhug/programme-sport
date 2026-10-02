@@ -94,10 +94,41 @@ de conclure. Aucun workflow de diagnostic ne doit pouvoir se redéclencher lui-m
   synchronisé. Dernière version livrée : `v0.40.0-beta` (code 50), APK
   `Programme-Sport-0.40.0-a-installer.apk`, empreinte
   `d9f2f35162dfb93af85980a9dd67be17488b7b06fbef3dbe81b87cda5af935d4`.
-- **Fait neuf à instruire en premier** : le 401. Les quatre modèles installables du catalogue
-  pointent tous sur `huggingface.co/litert-community/*`, hors d'atteinte de cet environnement :
-  l'accès réel ne peut être mesuré que depuis un runner CI. Tant que cette mesure n'existe pas,
-  **aucune affirmation** sur la disponibilité d'un modèle.
+- **Le 401 est expliqué, mesuré, et corrigé.** `litert-community/Gemma3-1B-IT` est `gated=auto`
+  et ses poids rendent 401 à toute requête anonyme — et c'était l'entrée que le catalogue
+  recommandait **en premier essai**. Marquée non installable. `Qwen3-0.6B` déclarait un nom de
+  fichier inexistant (404), Gemma 4 E2B une variante **gpu** alors que le moteur tourne sur le
+  processeur, avec une taille sous-estimée de 580 Mo. Tout corrigé sur mesure, pas sur fiche.
+- **Les deux défauts d'écran sont corrigés.** Le panneau d'outils n'avait ni poids ni défilement :
+  le bouton d'installation était hors d'atteinte sur un téléphone. La sélection avait deux sources
+  de vérité, donc le « ● » et le bouton pouvaient désigner deux modèles différents.
+- **Le modèle est choisi sur exécution réelle** : Ministral 3 3B **11/16**, Qwen 3 0.6B **7/16**,
+  sur les instructions de production et la batterie imposée. Ministral est le recommandé.
+  **Mesuré en GGUF sur x86** — LiteRT-LM n'a aucun binaire Linux, les runners macOS facturent au
+  décuple. Le `.litertlm` n'a jamais été ouvert par le moteur : **premier point de la recette**,
+  avec Gemma 4 E2B comme repli nommé.
+- **L'empreinte se vérifie automatiquement** contre le `lfs.sha256` que le dépôt publie. Plus
+  aucune comparaison demandée à l'utilisateur.
+- **Une douleur déjà connue n'est plus redéclarée** : règle déplacée du prompt vers le moteur.
+
+### Outils de mesure créés ce cycle, et qui restent utilisables
+
+| Outil | Ce qu'il mesure | Déclenchement |
+| --- | --- | --- |
+| `tools/probe_model_access.py` | accès anonyme réel aux poids, portes d'autorisation, tailles exactes, empreintes publiées | `diagnostic-modeles.yml` |
+| `tools/measure_model_capability.py` | compétence d'un modèle **exécuté** sur les instructions de production | `mesure-modele.yml` |
+| `tools/check_workflow_self_trigger.py` | un workflow capable de se relancer sans borne | les deux chaînes CI |
+
+### Ce qui reste, et que seul l'appareil peut trancher
+
+1. **Le moteur ouvre-t-il le `.litertlm` de Ministral ?** Rien ici ne peut le dire. Si non :
+   Gemma 4 E2B, même famille que E4B.
+2. Le parcours complet : ouvrir l'Assistant → accepter le modèle proposé → télécharger → vérifier
+   (automatique) → converser.
+3. Les commandes du panneau sont-elles toutes atteignables, défilement compris ?
+4. La batterie des sept messages, sur l'appareil et avec le modèle réellement installé.
+
+`release_go` reste **`false`**.
 
 ---
 
@@ -109,7 +140,7 @@ de conclure. Aucun workflow de diagnostic ne doit pouvoir se redéclencher lui-m
 | | |
 | --- | --- |
 | Branche de travail | `claude/youthful-faraday-jfif52` — **source de vérité** |
-| Version | 0.40.0 / code 50 |
+| Version | 0.41.0 / code 51 |
 | Statut produit | **`release_go=false`** — la recette physique n'a pas eu lieu |
 | Recette | `docs/RECETTE-MEGA-BETA.md`, scénarios **I et J d'abord**, puis A à E |
 | Modèles locaux | `docs/MODELES-LOCAUX.md` — candidats, blocages, protocole de mesure |

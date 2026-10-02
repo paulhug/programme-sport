@@ -2,6 +2,73 @@
 
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
+## 2026-10-02 — Un modèle n'entre au catalogue qu'après avoir été téléchargé ET exécuté
+
+**Contexte.** Le catalogue recommandait en premier essai un dépôt `gated` dont les poids rendent
+HTTP 401 à toute requête anonyme. L'utilisateur a suivi cette recommandation sur son Galaxy et n'a
+rien pu installer. Trois autres entrées portaient un nom de fichier faux (404), une variante
+matérielle inadaptée au moteur, et une taille sous-estimée de 580 Mo.
+
+Aucune de ces erreurs n'était visible à la relecture : elles portent sur des faits extérieurs que le
+code prétendait connaître, et l'environnement de développement ne joint aucun hébergeur de modèles.
+
+**Décision.** Une entrée installable du catalogue doit satisfaire deux mesures, faites en CI :
+
+1. **Accès** — les poids descendent en 200/206 pour une requête **anonyme**, avec un `content-type`
+   binaire et la bonne magie en tête de fichier. Un 200 qui rend du HTML est une page de connexion,
+   pas un téléchargement. Une page de dépôt accessible ne prouve rien sur ses poids.
+2. **Compétence** — le modèle est **exécuté** sur les instructions de production et la batterie
+   imposée. Une taille annoncée et une fiche produit présélectionnent ; elles ne valident jamais.
+
+Ce qui échoue l'une des deux est marqué non installable avec la mesure citée, et **conservé** comme
+exclusion nommée : une entrée supprimée peut être réintroduite, une exclusion nommée non.
+
+**Ce que la mesure ne peut pas couvrir, et qui doit être dit à chaque fois.** LiteRT-LM ne publie
+aucun binaire Linux (macOS arm64 et iOS seulement) et les runners macOS facturent au décuple : la
+compétence se mesure en GGUF sur x86. Le format `.litertlm` et le moteur restent non mesurés, et
+cela s'écrit sur la carte du modèle. Un résultat d'ordinateur n'est jamais présenté comme une mesure
+de l'appareil.
+
+**Garde-fou.** Six tests dans `LocalModelsTest` : un recommandé toujours installable ; un repli vers
+le moins cher et jamais vers le plus lourd ; un dépôt derrière une porte jamais installable ; un
+blocage qui nomme sa cause et une solution de rechange ; tout fichier déclaré en `.litertlm` avec
+dépôt, hôte et taille ; aucune variante matérielle déclarée.
+
+## 2026-10-02 — L'intégrité se vérifie contre l'empreinte publiée, pas contre l'œil de l'utilisateur
+
+**Contexte.** Pour un modèle sans empreinte épinglée, l'application affichait les 64 caractères
+hexadécimaux du fichier reçu et demandait à la personne de les comparer à ceux publiés par le dépôt,
+sur un téléphone. Personne ne fait cela sérieusement : c'était une signature en blanc déguisée en
+contrôle d'intégrité, et elle bloquait l'activation du modèle jusqu'à un geste sans contenu.
+
+**Mesuré.** L'API du dépôt publie, pour chaque fichier suivi par Git LFS, un bloc
+`lfs: {sha256, size, pointerSize}`.
+
+**Décision.** L'empreinte publiée est lue avec le listing et vérifiée **automatiquement** après
+téléchargement. Aucune question n'est posée. La confirmation manuelle ne subsiste que pour un dépôt
+qui ne publie aucune empreinte, et une empreinte épinglée dans le code garde la priorité.
+
+**Ce que cela prouve, et pas plus.** L'empreinte vient du même hôte que le fichier : elle garantit
+que le fichier reçu est celui que le dépôt annonce — contre une coupure, une troncature, un fichier
+de remplacement, une erreur de nom. Elle ne prouve pas que le dépôt soit digne de confiance. C'est
+strictement mieux qu'une comparaison à l'œil, et ce n'est pas présenté comme davantage.
+
+## 2026-10-02 — Une règle de données appartient au moteur, pas à une consigne
+
+**Contexte.** Le prompt d'extraction dit « report_pain : NOUVEAU signalement ». En exécutant
+réellement un modèle, sur « Adapte ma séance », il émettait pourtant un `report_pain` recopiant la
+douleur déjà présente dans le profil envoyé en contexte — à chaque tour.
+
+**Décision.** Un `report_pain` est refusé quand le message ne contient **aucun** vocabulaire de
+douleur **et** ne nomme **pas** la zone rapportée. Le refus est dit, jamais silencieux.
+
+**Pourquoi la condition est double.** Perdre un signalement réel est plus grave que d'en garder un de
+trop : le moteur adapterait autour d'une zone en programmant l'autre. « mal au tendon d'Achille »
+passe par le vocabulaire, « mon genou me tire » par le nom de la zone.
+
+**Portée générale.** Une consigne adressée à un petit modèle est une préférence, pas une garantie.
+Dès qu'une règle décide de ce qui s'écrit dans le journal, elle appartient au moteur déterministe.
+
 ## 2026-10-01 — Une bêta se construit sur une référence dont la tête EST le commit à livrer
 
 **Contexte.** Cinq runs ont été refusés en `HTTP 403` sur `POST /git/refs` en tentant de créer

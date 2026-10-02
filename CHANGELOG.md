@@ -1,5 +1,66 @@
 # Changements
 
+## Cycle 0.41 — le modèle recommandé était celui qu'on ne pouvait pas télécharger
+
+Constat sur la 0.40.0 installée : HTTP 401 au téléchargement, sélection qui ne correspond pas au
+bouton, commandes hors écran, aucun chemin qui aboutisse.
+
+### Le 401 avait une cause, et elle était dans le catalogue
+
+`huggingface.co` est hors d'égress ici : l'accès ne pouvait être mesuré que depuis un runner CI.
+Mesuré — `litert-community/Gemma3-1B-IT` est `gated=auto`, licence gemma, et ses poids rendent
+**401** pour une requête anonyme. C'était l'entrée que le catalogue proposait **en premier essai**.
+Les trois autres dépôts du lot sont libres : c'était le plus petit qui était fermé, et aucune fiche
+produit ne le disait.
+
+Marqué non installable, avec le 401 nommé et un remplaçant indiqué. Conservé au catalogue comme
+exclusion nommée — le supprimer permettrait de le réintroduire.
+
+`Qwen3-0.6B` déclarait un nom de fichier qui n'existe pas (404) : il venait de la convention d'un
+autre dépôt. Gemma 4 E2B déclarait sa variante **gpu** alors que le moteur s'exécute sur le
+processeur, et sa taille réelle est 2,59 Go et non 2,01 — le contrôle d'espace disque sous-estimait
+le besoin de 580 Mo.
+
+### Pourquoi aucun parcours ne pouvait aboutir
+
+Le panneau d'outils n'avait **ni poids ni défilement**, dans un `Column(fillMaxSize)` partagé avec un
+fil pondéré : son contenu dépasse l'écran d'un téléphone, et tout ce qui dépassait était hors
+d'atteinte. Le bouton d'installation est en bas.
+
+La sélection avait **deux sources de vérité**. Le point « ● » marquait une ligne, le bouton
+installait l'autre. `selected` est désormais un `StateFlow` unique.
+
+### Le modèle est choisi parce qu'il a été exécuté
+
+Ministral 3 3B **11/16** contre Qwen 3 0.6B **7/16**, sur les instructions de production et la
+batterie imposée. Ministral devient le recommandé : 2,34 Go, Apache 2.0, poids téléchargeables sans
+compte — tout mesuré.
+
+**Mesuré en GGUF via llama.cpp sur x86**, parce que LiteRT-LM ne publie aucun binaire Linux et que
+les runners macOS facturent au décuple. Ce `.litertlm` n'a jamais été ouvert par LiteRT-LM : ce
+n'est pas une mesure du Galaxy, et c'est le premier point de la recette. Repli nommé si le moteur
+refuse : Gemma 4 E2B, même famille que E4B.
+
+### L'empreinte ne se demande plus
+
+L'API du dépôt publie `lfs.sha256`. L'installation vérifie automatiquement ; plus aucune question.
+Afficher 64 caractères hexadécimaux en demandant de les comparer à une page web sur un téléphone
+n'était pas un contrôle d'intégrité, c'était une signature en blanc.
+
+### Le contexte est une donnée, jamais un signalement
+
+Trouvé en lisant la sortie réelle du modèle : sur « Adapte ma séance », il redéclarait la douleur
+déjà présente dans le profil, à chaque tour. Un `report_pain` est refusé si le message ne contient
+aucun vocabulaire de douleur et ne nomme pas la zone — double condition, pour qu'un signalement réel
+ne soit jamais perdu. Et le prompt interdit désormais d'attribuer au moteur un chiffre qu'il n'a pas
+donné : le modèle écrivait « le moteur estime que […] 10 à 12 semaines ».
+
+### Ce que j'ai cassé moi-même, et qui a coûté du temps
+
+Mon instrument de mesure sous-notait le modèle (mauvais nom de champ, typographie exigée, clôture
+Markdown comptée comme échec) — trois des cinq échecs étaient les miens. Et ma sonde de droits CI
+s'est relancée 196 fois : créer un tag est un événement `push`, et `paths` ne borne pas les tags.
+
 ## Cycle 0.40 — l'installation du modèle ne dépendait pas du modèle
 
 Constat physique de la 0.39 : « comment courir un 10 km en 40 min ? » rend `Repli déterministe ·

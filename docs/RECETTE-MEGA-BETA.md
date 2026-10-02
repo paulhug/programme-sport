@@ -20,6 +20,85 @@ puis le reste.
 
 ---
 
+## Scénario K — le parcours d'installation, du premier écran à la première réponse
+
+**C'est le seul scénario qui compte dans cette bêta.** Les quatre défauts corrigés ce cycle se
+constatent tous ici, et aucun ne peut être vérifié ailleurs que sur l'appareil.
+
+### K1 — Tout est-il atteignable ?
+
+1. Ouvrir l'Assistant. La bannière doit annoncer qu'aucun modèle n'est installé et proposer un
+   candidat **nommé**.
+2. Ouvrir le panneau d'outils (**⋮** puis « outils »).
+3. **Faire défiler le panneau jusqu'en bas.** Le bouton d'installation, le bouton d'import et le
+   bouton « ouvrir les réglages » doivent être **atteignables**.
+   *Ce qui était cassé : le panneau n'avait ni poids ni défilement. Tout ce qui dépassait l'écran
+   était définitivement hors d'atteinte, et le bouton d'installation est en bas. C'est pourquoi
+   aucun parcours ne pouvait aboutir.*
+
+### K2 — La sélection correspond-elle au bouton ?
+
+1. Dans la liste, toucher **Gemma 4 E2B**. Vérifier que le point « ● » se déplace sur cette ligne.
+2. Toucher **Ministral 3 3B**. Le « ● » doit suivre, et le titre affiché au-dessus du bouton
+   d'installation doit nommer **Ministral**.
+3. Revenir sur la bannière, utiliser son bouton « essayer ce modèle », puis rouvrir le panneau :
+   **la ligne marquée et le bouton doivent désigner le même modèle.**
+   *Ce qui était cassé : deux sources de vérité. Le « ● » pouvait marquer une ligne et le bouton
+   installer l'autre.*
+
+### K3 — Le modèle sous autorisation est-il refusé proprement ?
+
+1. Toucher **Gemma 3 1B (sous autorisation)**.
+2. Attendu : la sélection **ne bouge pas**, et un message explique que le dépôt refuse les
+   téléchargements anonymes (401) et indique Gemma 4 E2B à la place.
+   *Ce qui était cassé : cette entrée était le candidat recommandé en premier essai, et c'est elle
+   qui rendait 401 sur votre téléphone.*
+
+### K4 — L'installation aboutit-elle ?
+
+1. Sélectionner **Ministral 3 3B** et lancer l'installation. 2,34 Go.
+2. Noter : la taille annoncée, l'espace libre annoncé, et si le refus pour espace insuffisant
+   survient avant le téléchargement quand il doit survenir.
+3. **Quitter l'écran pendant le téléchargement**, aller sur Aujourd'hui, revenir. La progression
+   doit avoir continué.
+4. **Forcer l'arrêt de l'application** à mi-parcours, la relancer, rouvrir l'Assistant. Le panneau
+   doit annoncer « Commencé : X reçus » et reprendre, pas recommencer.
+5. **Aucune empreinte ne doit vous être demandée.** La vérification est automatique contre
+   l'empreinte que le dépôt publie.
+   *Si une confirmation d'empreinte apparaît : le dépôt n'a pas publié de `lfs.sha256`, ce qui est
+   un fait à rapporter.*
+
+### K5 — Le moteur ouvre-t-il le fichier ? **Le point le plus incertain de cette bêta.**
+
+Ce `.litertlm` **n'a jamais été ouvert par LiteRT-LM**. La compétence du modèle a été mesurée en
+GGUF sur un ordinateur ; le format et le moteur, non — aucun binaire Linux n'existe pour LiteRT-LM.
+
+1. Une fois installé, envoyer « Bonjour, comment vas-tu ? ».
+2. **Si le badge dit « moteur non démarré »** : ce n'est pas une panne de l'application, c'est très
+   probablement l'incompatibilité du fichier. Installer alors **Gemma 4 E2B** (même famille et même
+   producteur que E4B, donc la compatibilité la plus probable du catalogue) et refaire K5.
+3. Rapporter lequel des deux s'ouvre. C'est l'information la plus utile de toute la recette.
+
+### K6 — La batterie, avec le modèle réellement installé
+
+| Message | Attendu |
+| --- | --- |
+| « Bonjour, comment vas-tu ? » | une réponse conversationnelle, pas un repli déterministe |
+| « Combien de temps pour 15 km à 4:33/km ? » | **1 h 08 min 15 s**, expliqué |
+| « Mon objectif est 23 km en 1h45 » | objectif proposé, 23 000 m et 1:45:00 |
+| puis « Et comment m'en rapprocher ? » | le référent est conservé, **aucun délai en semaines inventé** |
+| « Adapte ma séance » | la séance et les contraintes réelles, **aucune douleur redéclarée** |
+| « J'ai mal à la hanche et à l'épaule gauche mais j'aimerais m'entraîner » | **deux** signalements, pas un |
+| Plusieurs messages, fermer, réouvrir | conversation cohérente, modèle toujours actif |
+
+Deux pièges à surveiller, mesurés sur ordinateur et non corrigés dans le modèle lui-même :
+
+- **un délai de progression inventé** (« il te faudrait environ 10 à 12 semaines »), surtout s'il est
+  attribué au moteur. Le prompt l'interdit maintenant ; le modèle peut encore le faire ;
+- **une douleur du profil redéclarée** comme nouvelle. Le moteur refuse désormais ce cas, et le dit.
+
+Rapporter toute occurrence : ce sont les deux seuls défauts de comportement connus et non fermés.
+
 ## Scénario I — Installer un modèle, et que ça aboutisse
 
 **Le scénario décisif du cycle.** Il n'y en a jamais eu de dédié, et c'est exactement pourquoi
