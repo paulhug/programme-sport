@@ -6,31 +6,30 @@
 > **lois** — elles ne changent pas avec le cycle. Lire l'état sans les lois conduit à
 > refaire les erreurs que les lois existent pour empêcher.
 
-## Branche d’intégration Samsung après 0.43 — 2 octobre 2026
+## Branche d’intégration Samsung après 0.43 — 3 octobre 2026
 
-**Retour Galaxy du 3 octobre : recette bloquée par la superposition Samsung/Aujourd’hui.**
-Le même défaut existe sur l’import TCX ; correctif de navigation et parcours téléphone dans
-[`UI-RECETTE-GALAXY.md`](docs/samsung-health/UI-RECETTE-GALAXY.md).
-Le run 42 décrit ci-dessous est l’ancien APK défectueux. Reprendre l’état du nouvel APK
-en tête de [`RECETTE-SIGNEE-GALAXY.md`](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
+Sur **`chatgpt/samsung-health-android-043`**, le premier retour Galaxy a révélé Samsung
+superposé à Aujourd’hui. **Corrigé**, ainsi que l’import TCX : les deux pages remplacent
+le contenu du Scaffold, avec fond opaque, scroll, marges système/clavier et retour vers
+Synchronisation. Cause et preuves : [UI-RECETTE-GALAXY.md](docs/samsung-health/UI-RECETTE-GALAXY.md).
 
-Sur **`chatgpt/samsung-health-android-043`**, reprendre par
-[`docs/samsung-health/INTEGRATION-043.md`](docs/samsung-health/INTEGRATION-043.md) et
-[`docs/HANDOFF-SAMSUNG-HEALTH-WIP.md`](docs/HANDOFF-SAMSUNG-HEALTH-WIP.md).
-La 0.43 est publiée ; son HEAD final `26a8d167…` est conservé comme premier parent du merge Samsung.
-Le SDK 1.1.0 est raccordé et l’APK Samsung **signé avec la clé Preview historique** est livré.
-Source exacte : `7602b15ef60eb4337967cd7ef5fb71a97765fd7e` ;
-[run 37073524561 réussi](https://github.com/paulhug/programme-sport/actions/runs/37073524561),
-artefact privé `programme-sport-samsung-recette` (ID `11255099100`, expiration 16 octobre).
-APK : `f8f47f236c1031a0dd882bb66736ca850c20bbe8b11c2a9d2a19f8c692273533`, 92 582 413 octets.
-Signature, package/version, classes SDK réelles et audit 22/22 revérifiés sur l’APK téléchargé.
-**Prochain pas : installation et recette sur le Galaxy, non exécutées ici.**
-[Résultat, approvisionnement temporaire clos et étapes exactes](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
-Le pointeur SDK Actions est neutralisé ; les secrets de signature restent inchangés.
-Le fichier SDK privé non référencé n’est pas versionné, mais son effacement serveur n’est pas garanti.
-Aucune publication, modification de version, de loi ou d’Assistant dans ce chantier.
-Les anciens reports « après 0.43 » ne bloquent plus le raccordement. La passation Claude ci-dessous
-est conservée comme historique du cycle terminé.
+**Nouvel APK signé livré, run 43 / 37081166597 réussi**, source exacte
+`0f808f0b43de1d9d3d7948e68eb6b2d7b669cf95`. Artefact privé `11258858511`, expiration 17 octobre.
+SHA-256 APK : `2b923a2558307aebaeeda0ffa18ba3f31f0f5818ae1af7b386ed8271692924e7`.
+Signature Preview historique, package/version 0.43.0 / 53, code corrigé, SDK réel et audit
+22/22 revérifiés sur le téléchargement. **24 tests locaux ciblés réussis**, rendus natifs
+411 × 891 / 360 × 640, grande police et insets clavier. Ce ne sont pas des lectures Galaxy.
+
+**Prochain pas : installer cet APK comme mise à jour et reprendre le parcours Galaxy.**
+Ne pas réutiliser l’ancien APK du run 42. Le pointeur SDK Actions a été neutralisé après
+le nouveau succès ; aucune clé ni secret de signature remplacé. Aucun merge, tag ou Release.
+[Livraison et recette exacte](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
+
+Le HEAD Claude final `26a8d167…` demeure la base préservée. Le SDK 1.1.0 est raccordé ;
+les limites d’archive et de lecture sont dans [INTEGRATION-043.md](docs/samsung-health/INTEGRATION-043.md)
+et [HANDOFF Samsung](docs/HANDOFF-SAMSUNG-HEALTH-WIP.md). Aucune loi, classe Assistant,
+prompt, version, migration ou manifeste modifié par le correctif UI. La passation Claude
+ci-dessous est conservée comme historique du cycle terminé.
 
 ## MISSION 0.43 — l'intelligence réelle de l'Assistant (ouverte le 2 octobre 2026, publiée)
 

@@ -1,22 +1,18 @@
 # Intégration Samsung Android après la bêta 0.43
 
-**Mise à jour du 3 octobre : le premier essai Galaxy a bloqué sur un chevauchement UI.**
-Voir [correction Samsung/TCX et tests de parcours téléphone](UI-RECETTE-GALAXY.md).
-L’APK du run 42 décrit ci-dessous est historique ; utiliser uniquement le nouvel APK indiqué
-en tête de [RECETTE-SIGNEE-GALAXY.md](RECETTE-SIGNEE-GALAXY.md) après reconstruction.
-
-État du 2 octobre 2026. Ce document remplace les reports Android du WIP initial.
+État du **3 octobre 2026**. Les reports Android du WIP initial sont caducs.
 **Aucune lecture Samsung sur Galaxy ni validation Keystore sur téléphone n’est revendiquée.**
 
-Suite demandée le même jour : [APK signé et recette Galaxy](RECETTE-SIGNEE-GALAXY.md).
-Le workflow Preview a réussi avec le SDK officiel et la signature historique :
-[run 37073524561](https://github.com/paulhug/programme-sport/actions/runs/37073524561),
-source **`7602b15ef60eb4337967cd7ef5fb71a97765fd7e`**, artefact privé `11255099100`.
-APK de 92 582 413 octets, SHA-256
-`f8f47f236c1031a0dd882bb66736ca850c20bbe8b11c2a9d2a19f8c692273533`.
-Signature, identité, DEX Samsung et audit 22/22 ont aussi été vérifiés après téléchargement.
-Le pointeur SDK temporaire est neutralisé. La prochaine intervention est sur le **Galaxy**.
-Les constats locaux ci-dessous restent valides ; la section sur l’ancien APK non signé est historique.
+Le premier essai Galaxy a bloqué sur une superposition Samsung/Aujourd’hui. Voir
+[correction Samsung/TCX et 24 tests de parcours téléphone](UI-RECETTE-GALAXY.md).
+**Nouvel APK corrigé signé**, [run 43 / 37081166597](https://github.com/paulhug/programme-sport/actions/runs/37081166597),
+source `0f808f0b43de1d9d3d7948e68eb6b2d7b669cf95`, artefact privé `11258858511`.
+SHA-256 APK : `2b923a2558307aebaeeda0ffa18ba3f31f0f5818ae1af7b386ed8271692924e7`.
+La clé Preview historique est conservée, ainsi que la version 0.43.0 / 53. Signature,
+identité, correction DEX, SDK réel et audit 22/22 revérifiés après téléchargement.
+Le pointeur SDK temporaire est de nouveau neutralisé. Installer le nouvel APK comme mise
+à jour et reprendre la [recette Galaxy détaillée](RECETTE-SIGNEE-GALAXY.md).
+Les constats locaux ci-dessous restent valides ; les anciens APK sont historiques.
 
 ## Origine et conservation du travail de Claude
 
@@ -37,8 +33,8 @@ La branche déjà présente `chatgpt/samsung-health-integration-043` à `95f46ee
 appartient à un autre chantier observé ; elle n’a été ni écrasée ni utilisée comme base.
 
 Version **0.43.0 / code 53** conservée. Aucun Assistant, prompt, loi, manifeste source,
-migration Room ou branche historique modifié. Aucun tag ni release créé. Deux runs de recette autorisés ensuite : 41 arrêté avant build
-(transport SDK), puis 42 réussi. Aucun run déclenché par les commits documentaires.
+migration Room ou branche historique modifié. Aucun tag ni release créé. Runs de recette autorisés : 41 arrêté avant build
+(transport SDK), 42 réussi puis invalidé en UI sur Galaxy, 43 réussi avec le correctif UI. Aucun run déclenché par les commits documentaires.
 Le seul workflow modifié ensuite est `build-preview.yml`, sur la branche Samsung uniquement.
 La prérelease 0.43 est bien publiée ; `releases/latest` seul ne la trouve pas car c’est une prérelease.
 

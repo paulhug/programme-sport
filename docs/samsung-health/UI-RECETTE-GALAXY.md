@@ -78,8 +78,9 @@ Les anciens tests en mode LEGACY restent complétés par ces nouveaux rendus NAT
 ## Recette de l’APK corrigé
 
 Installer le nouvel APK signé **comme mise à jour**, sans désinstaller la Preview. L’ancien
-APK du run 42 ne contient pas cette correction. La référence du nouveau build et son SHA-256
-seront consignés dans [RECETTE-SIGNEE-GALAXY.md](RECETTE-SIGNEE-GALAXY.md).
+APK du run 42 ne contient pas cette correction. Le correctif est le commit `0f808f0b43de1d9d3d7948e68eb6b2d7b669cf95`,
+compilé et signé par le run **43 / 37081166597**, réussi le 3 octobre en 16 min 30 s.
+Son SHA-256 et les vérifications du fichier téléchargé sont consignés dans [RECETTE-SIGNEE-GALAXY.md](RECETTE-SIGNEE-GALAXY.md).
 
 1. Ouvrir Plus → Synchronisation → Samsung Health direct. Le titre et Retour doivent apparaître
    dans une page opaque ; aucune séance d’Aujourd’hui ni ses boutons ne doivent apparaître.

@@ -19,15 +19,14 @@ tests Android, assemblage Preview et étape de signature/recette Galaxy.
 Le document ci-dessous conserve le constat de la phase isolée ; ses reports Android sont caducs.
 La version courante est celle de Claude : **0.43.0 / code 53**, inchangée par l’intégration.
 
-**Suite signature autorisée : [RECETTE-SIGNEE-GALAXY.md](samsung-health/RECETTE-SIGNEE-GALAXY.md).**
-Workflow historique utilisé uniquement sur la branche d’intégration, clé Preview inchangée,
-release interdite, SDK réel vérifié. **APK signé livré** par le
-[run 37073524561](https://github.com/paulhug/programme-sport/actions/runs/37073524561),
-source `7602b15ef60eb4337967cd7ef5fb71a97765fd7e`, artefact `11255099100` (16 octobre).
-SHA-256 : `f8f47f236c1031a0dd882bb66736ca850c20bbe8b11c2a9d2a19f8c692273533`.
-Certificat, classes DEX et audit APK 22/22 revérifiés après téléchargement ; pointeur SDK
-Actions neutralisé après succès. **Il reste la recette physique Galaxy**, pas un dispatch extérieur.
-La compilation/signature n’est jamais présentée comme une lecture Samsung réelle.
+**Nouvelle livraison signée après correction UI : [RECETTE-SIGNEE-GALAXY.md](samsung-health/RECETTE-SIGNEE-GALAXY.md).**
+Run **43 / 37081166597** réussi, source `0f808f0b43de1d9d3d7948e68eb6b2d7b669cf95`,
+artefact privé `11258858511` (expiration 17 octobre). SHA-256 APK :
+`2b923a2558307aebaeeda0ffa18ba3f31f0f5818ae1af7b386ed8271692924e7`.
+24 tests UI locaux réussis ; signature historique, code corrigé, DEX Samsung et audit APK
+22/22 revérifiés après téléchargement. Pointeur SDK Actions neutralisé après succès.
+**Installer le nouvel APK et revalider le parcours Galaxy** ; aucune lecture Samsung physique
+réussie n’est revendiquée. Le build 42 est conservé seulement comme historique du défaut.
 
 ---
 

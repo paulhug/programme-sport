@@ -1,12 +1,43 @@
 # APK Samsung signé : build privé et recette Galaxy
 
-## État courant — 3 octobre 2026 UTC
+## État courant — 3 octobre 2026 UTC : APK UI corrigé livré
 
-**Le premier essai Galaxy a révélé un blocage UI : ne plus utiliser l’APK du run 42 pour
-poursuivre la recette.** Samsung et l’import TCX étaient composés au-dessus d’Aujourd’hui.
-Le correctif et les parcours téléphone sont détaillés dans [UI-RECETTE-GALAXY.md](UI-RECETTE-GALAXY.md).
-Un nouveau build de recette signé doit être produit depuis cette correction, avec la même
-clé Preview et sans Release. Le résultat du nouveau build sera ajouté ici après vérification.
+**Utiliser le nouvel APK du run 43.** Le premier essai Galaxy a révélé le chevauchement
+Samsung/Aujourd’hui du run 42 ; il est corrigé, ainsi que le même défaut sur l’import TCX.
+Cause, correction, **24 tests locaux réussis** et rendus natifs téléphone :
+[UI-RECETTE-GALAXY.md](UI-RECETTE-GALAXY.md).
+
+Le [run n°43 / 37081166597](https://github.com/paulhug/programme-sport/actions/runs/37081166597)
+a réussi en **16 min 30 s**, source exacte **`0f808f0b43de1d9d3d7948e68eb6b2d7b669cf95`**,
+branche `chatgpt/samsung-health-android-043`. Un seul build déclenché pour ce correctif.
+Artefact privé [`programme-sport-samsung-recette`, ID 11258858511](https://github.com/paulhug/programme-sport/actions/runs/37081166597/artifacts/11258858511),
+expiration **17 octobre 2026 à 00:30 UTC**. Aucune Release ni tag.
+
+| Vérification du nouvel APK téléchargé | Résultat |
+| --- | --- |
+| Nom fourni dans la conversation | `Programme-Sport-0.43.0-Samsung-recette-UI-corrigee.apk` |
+| Nom dans le ZIP Actions | `Programme-Sport-0.43.0-Samsung-recette.apk` — mêmes octets, seul le nom de livraison distingue le correctif |
+| Taille | **92 582 413 octets** |
+| SHA-256 APK | `2b923a2558307aebaeeda0ffa18ba3f31f0f5818ae1af7b386ed8271692924e7` |
+| SHA-256 ZIP Actions | `a098c90e581c9fe7f73bdd4a28443ed06e48008d17dc97015e097393d758b507` |
+| Signature locale `apksigner` | APK v3 valide, certificat Preview historique `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` |
+| Identité | `com.programmesport.adaptive.preview`, **0.43.0 / 53**, minSdk 34 / targetSdk 37 inchangés |
+| Source | `source-sha.txt` et métadonnée interne de l’APK concordent avec `0f808f0…` |
+| Correction réellement empaquetée | définition DEX `SyncPage` présente ; SDK 1.1.0, transport et session réels vérifiés |
+| CI | 12 contrôles statiques, 11 tests Python, Lint Preview, assemblage/signature et livraison réussis |
+| Audit APK | **22/22**, revérifié sur les octets téléchargés |
+| Recette physique | **correctif à revalider sur Galaxy** ; aucune lecture Samsung réussie encore revendiquée |
+
+Après succès, le pointeur `SAMSUNG_HEALTH_SDK_AAR_URL` a été neutralisé à
+`DISABLED_AFTER_SUCCESSFUL_RUN_37081166597` ; GitHub a confirmé « Secret updated ».
+Le nettoyage de l’AAR et de la clé sur le runner a réussi. Les quatre secrets Preview
+historiques et `RELEASE_TOKEN` n’ont pas été modifiés. Limites de rétention serveur ci-dessous.
+
+Installer **comme mise à jour**, sans désinstaller la Preview. Ouvrir Plus → Synchronisation
+→ Samsung Health direct ; vérifier la page opaque, le scroll, les dates avec clavier, puis
+les retours. Reprendre ensuite Autoriser cette famille → Lire une page, GPS désactivé au début.
+Les étapes détaillées plus bas restent applicables ; ne pas recommencer le Developer Mode
+s’il est déjà activé. Le commit documentaire suivant le build ne change pas son code.
 
 ## Historique — premier APK du 2 octobre, bloqué à l’ouverture sur Galaxy
 
