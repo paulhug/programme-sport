@@ -1,6 +1,35 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-## Livraison active — méga-bêta multi-sources, run 48, 3 octobre 2026
+## Correctif actif — blocage physique Samsung du run 48, 4 octobre 2026
+
+Le run 48 **n'est pas validé sur Galaxy** : gros import HC apparemment terminé avec bilan,
+mais Samsung direct ne permet pas de lancer « Lire toute la période » malgré les autorisations.
+Aucun gros import Samsung effectué. Toute nouvelle évolution est suspendue jusqu'au correctif.
+Base GitHub vérifiée `7792aadfbfb3793b44a72d31899fceb920332aa3`, branche Samsung actuelle,
+version 0.43.0 / code 53 et clé historique conservées ; Assistant inchangé.
+
+Correction : identité de source typée et compatibilité des anciennes enveloppes, sélection
+indépendante Samsung/HC, début atomique, restauration durable des états, panneau de reprise
+visible avant les réglages et annulation ciblée sûre des seuls imports non confirmés.
+Un run illisible/obsolète n'est plus un verrou silencieux. Les sources inconnues restent
+conservées avec avertissement ; aucune origine ni suppression n'est inventée.
+
+[Diagnostic, correction, couverture et recette courte](docs/samsung-health/REGRESSION-RUN48.md).
+Validation locale du correctif : **230 tests Kotlin/JVM réussis** (70 domaine, 24 stockage,
+136 UI), sans échec ni cas ignoré ; **23 nouveaux tests** (4 identité, 18 imports en attente,
+1 recréation Activity), inclus dans ce total. Lint Preview : 0 erreur, 27 avertissements existants.
+12 contrôles statiques et 154 tests Python réussis. Rendu natif 360×640 du REVIEW inspecté.
+La contre-épreuve avec l'ancien écran échoue bien sur le bouton de lecture désactivé.
+Rapport : `docs/samsung-health/VALIDATION-IMPORTS-RUN48-LOCAL.json`.
+
+CI/APK correctif : pas encore produits à ce checkpoint. Le manifeste run 48 ci-dessous est
+historique et ne constitue pas une validation physique du correctif. Prochaine étape autorisée :
+un seul dispatch build-preview, SHA exact du lot poussé, publish_release=false, puis neutralisation
+du seul pointeur SDK après téléchargement, contrôle de l'APK et passation finale.
+
+---
+
+## Historique — méga-bêta multi-sources, run 48, 3 octobre 2026
 
 - Branche **`chatgpt/samsung-health-android-043`**, base de cycle
   `151bb603bae4a4dbd0bd19301b064f51355cd5c0` ; checkpoint poussé

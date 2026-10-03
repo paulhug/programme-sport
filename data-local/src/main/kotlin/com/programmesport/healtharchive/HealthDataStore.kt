@@ -74,17 +74,49 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         sql("SELECT payload FROM imports WHERE id=?",id).use { if(it.moveToFirst()) json.decodeFromString(HealthImportRun.serializer(),it.getString(0)) else null }
     }
     fun runs(): List<HealthImportRun> = synchronized(gate) {
-        sql("SELECT payload FROM imports ORDER BY rowid DESC LIMIT 100").use { c -> buildList { while(c.moveToNext()) add(json.decodeFromString(HealthImportRun.serializer(),c.getString(0))) } }
+        sql("SELECT payload,status FROM imports ORDER BY rowid DESC LIMIT 100").use { c -> buildList { while(c.moveToNext()) {
+            // Unreadable pending rows are exposed by pendingImports, not allowed to hide history.
+            try { add(json.decodeFromString(HealthImportRun.serializer(),c.getString(0))) }
+            catch(t: IllegalArgumentException) { if(c.getString(1)=="CONFIRMED")throw t }
+        } } }
+    }
+    private fun pending(id: String,payload: String,status: String): PendingHealthImport {
+        val objectValue=try { Json.parseToJsonElement(payload) as? JsonObject } catch(_: IllegalArgumentException) { null }
+        val request=objectValue?.get("request") as? JsonObject ?: JsonObject(emptyMap())
+        val declared=(objectValue?.get("source") as? JsonPrimitive)?.contentOrNull?.let { value->HealthImportSource.entries.firstOrNull { it.name==value } } ?: HealthImportSource.UNKNOWN
+        val specs=(objectValue?.get("tasks") as? JsonArray)?.mapNotNull { (it as? JsonObject)?.get("spec") as? JsonObject }.orEmpty()
+        val source=HealthImportIdentity.source(request,declared,specs)
+        val decoded=try { json.decodeFromString(HealthImportRun.serializer(),payload) } catch(_: IllegalArgumentException) { null }
+        val pages=sql("SELECT COUNT(*) FROM pages WHERE runId=?",id).use { it.moveToFirst();it.getInt(0) }
+        val valid=decoded?.takeIf { it.id==id && it.status.name==status && it.pages==pages && it.records>=0 && it.deletions>=0 &&
+            it.tasks.isNotEmpty() && it.tasks.map { t->t.id }.distinct().size==it.tasks.size &&
+            it.tasks.all { t->t.cursor?.let { cursor->cursor.generation==id } ?: true } &&
+            (it.status!=HealthImportStatus.REVIEW || it.tasks.all { t->t.cursor?.complete==true }) }
+        return PendingHealthImport(id,source,request,valid,status,pages,if(valid==null)"INVALID_PENDING_IMPORT" else null)
+    }
+    /** Source filtering happens before the display bound. A foreign run cannot occupy the slot,
+     * exhaust another channel's limit or break its decoding. Unknown rows are reported separately. */
+    fun pendingImports(source: HealthImportSource): List<PendingHealthImport> = synchronized(gate) {
+        sql("SELECT id,payload,status FROM imports WHERE status NOT IN ('CONFIRMED','CANCELLED') ORDER BY rowid ASC").use { c->buildList {
+            while(c.moveToNext() && size<100) {
+                val item=pending(c.getString(0),c.getString(1),c.getString(2))
+                if(item.source==source)add(item)
+            }
+        } }
     }
     fun pendingRuns(): List<HealthImportRun> = synchronized(gate) {
         sql("SELECT payload FROM imports WHERE status IN ('READING','PAUSED','REVIEW') ORDER BY rowid DESC LIMIT 101").use { c->
             buildList { while(c.moveToNext())add(json.decodeFromString(HealthImportRun.serializer(),c.getString(0))) }.also { check(it.size<=100) { "HEALTH_PENDING_IMPORT_LIMIT" } }
         }
     }
-    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now()): HealthImportRun = tx {
+    fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN): HealthImportRun = tx {
         require(tasks.isNotEmpty() && tasks.size <= 50_000 && tasks.map { it.id }.distinct().size == tasks.size)
         require(tasks.all { it.cursor == null })
-        HealthImportRun(UUID.randomUUID().toString().replace("-",""),request,tasks,now.toString()).also(::save)
+        if(source!=HealthImportSource.UNKNOWN) {
+            require(HealthImportIdentity.source(request,source,tasks.map { it.spec })==source) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
+            check(pendingImports(source).isEmpty()) { "HEALTH_IMPORT_ALREADY_PENDING" }
+        }
+        HealthImportRun(UUID.randomUUID().toString().replace("-",""),request,tasks,now.toString(),source=source).also(::save)
     }
     fun pause(id: String, code: String? = null) = tx {
         val r=requireNotNull(run(id))
@@ -94,8 +126,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
     }
     fun resume(id: String) = tx {
-        val r=requireNotNull(run(id));require(r.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED))
-        save(r.copy(status=HealthImportStatus.READING))
+        val r=requireNotNull(run(id));require(r.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW))
+        require(r.tasks.isNotEmpty()) { "HEALTH_IMPORT_INVALID" }
+        require(r.status!=HealthImportStatus.REVIEW || r.tasks.all { it.cursor?.complete==true }) { "HEALTH_IMPORT_INVALID" }
+        save(r.copy(status=if(r.tasks.all { it.cursor?.complete==true })HealthImportStatus.REVIEW else HealthImportStatus.READING))
     }
     fun append(id: String, taskId: String, batch: ArchiveBatch, extraTasks: List<HealthImportTask> = emptyList()): HealthImportRun = tx {
         val r=requireNotNull(run(id)); check(r.status==HealthImportStatus.READING)
@@ -360,13 +394,25 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         if(value==null)db.execSQL("DELETE FROM settings WHERE name=?",arrayOf<Any?>(name))
         else { require(value.length<=1_000_000);db.execSQL("INSERT OR REPLACE INTO settings VALUES(?,?)",arrayOf<Any?>(name,value)) }
     }
-    fun cancel(id: String, userConfirmed: Boolean) = tx {
-        require(userConfirmed);val r=requireNotNull(run(id));check(r.status!=HealthImportStatus.CONFIRMED)
+    fun cancel(id: String, userConfirmed: Boolean, source: HealthImportSource? = null) = tx {
+        require(userConfirmed)
+        val item=sql("SELECT payload,status FROM imports WHERE id=?",id).use { c->
+            check(c.moveToFirst())
+            val payload=c.getString(0)
+            val decoded=try { Json.parseToJsonElement(payload) as? JsonObject } catch(_: IllegalArgumentException) { null }
+            check((decoded?.get("status") as? JsonPrimitive)?.contentOrNull!="CONFIRMED") { "HEALTH_IMPORT_ALREADY_CONFIRMED" }
+            pending(id,payload,c.getString(1))
+        }
+        check(item.storedStatus !in setOf("CONFIRMED","CANCELLED")) { "HEALTH_IMPORT_NOT_PENDING" }
+        if(source!=null)check(source!=HealthImportSource.UNKNOWN && item.source==source) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
+        // Also reject inconsistent/corrupt metadata pointing to already-confirmed source pages.
+        check(!sql("SELECT 1 FROM revisions r JOIN pages p ON r.pageId=p.id WHERE p.runId=? LIMIT 1",id).use { it.moveToFirst() }) { "HEALTH_IMPORT_ALREADY_CONFIRMED" }
         val reclaimed=sql("SELECT COALESCE(SUM(byteCount),0) FROM pages WHERE runId=?",id).use { it.moveToFirst();it.getLong(0) }
         db.execSQL("DELETE FROM chunks WHERE pageId IN (SELECT id FROM pages WHERE runId=?)",arrayOf<Any?>(id))
         db.execSQL("DELETE FROM pages WHERE runId=?",arrayOf<Any?>(id));db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
         setting("raw_bytes",(requireNotNull(setting("raw_bytes")).toLong()-reclaimed).toString())
-        save(r.copy(status=HealthImportStatus.CANCELLED,tasks=emptyList()))
+        if(item.run!=null)save(requireNotNull(item.run).copy(status=HealthImportStatus.CANCELLED,tasks=emptyList()))
+        else db.execSQL("UPDATE imports SET status='CANCELLED' WHERE id=?",arrayOf<Any?>(id))
     }
     fun clear(userConfirmed: Boolean) = tx {
         require(userConfirmed)

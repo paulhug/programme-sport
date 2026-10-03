@@ -40,13 +40,15 @@ import kotlinx.serialization.json.*
     var localIssue by remember { mutableStateOf<String?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var message by remember { mutableStateOf("Ouverture de vos données locales…") }
+    var completionMessage by remember { mutableStateOf<String?>(null) }
     var resolution by remember { mutableStateOf<ResolvablePlatformException?>(null) }
     var viewFrom by remember { mutableStateOf<String?>(null) }
     var viewUntil by remember { mutableStateOf<String?>(null) }
     var episodes by remember { mutableStateOf<List<HealthEpisode>>(emptyList()) }
     var runs by remember { mutableStateOf<List<HealthImportRun>>(emptyList()) }
     var activeRun by remember { mutableStateOf<HealthImportRun?>(null) }
-    var report by remember { mutableStateOf<HealthImportReport?>(null) }
+    var pendingState by remember { mutableStateOf<HealthPendingState?>(null) }
+    var pendingIssue by remember { mutableStateOf<String?>(null) }
     var limited by remember { mutableStateOf(false) }
     var autoEnabled by remember { mutableStateOf(false) }
     var resumeTick by remember { mutableIntStateOf(0) }
@@ -79,44 +81,58 @@ import kotlinx.serialization.json.*
     val busy=job!=null
     fun importer()=(importerOverride ?: { d,t -> SamsungDataImport(d,t) })(requireNotNull(data),transport.value)
     fun choice()=SamsungImportChoice(from,until,ZoneId.systemDefault().id,families,route,automatic)
+    suspend fun refreshPending() {
+        val d=data ?: return
+        try {
+            val loaded=loadPendingImport(d,HealthImportSource.SAMSUNG_DIRECT,SamsungDataImport::validate)
+            pendingState=loaded;activeRun=loaded.item?.run;pendingIssue=null
+        } catch(t: Exception) {
+            if(t is CancellationException)throw t
+            pendingState=null;activeRun=null
+            pendingIssue="Impossible de vérifier les imports Samsung en attente. Réessayez ; aucune donnée n’a été effacée."
+        }
+    }
     fun action(block: suspend ()->Unit) {
         if(job!=null)return
+        completionMessage=null
         val task=scope.launch(start=CoroutineStart.LAZY) {
             try { block() }
-            catch(c: CancellationException) { message="Lecture en pause. Les pages et le point de reprise sont conservés chiffrés.";throw c }
+            catch(c: CancellationException) { completionMessage="Lecture en pause. Les pages et le point de reprise sont conservés chiffrés.";throw c }
             catch(t: Throwable) {
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
                 resolution=(t as? ResolvablePlatformException)?.takeIf { it.hasResolution }
-                message=when(t.message) {
+                completionMessage=when(t.message) {
                     "HEALTH_CONTEXT_POINT_LIMIT"->"Trop de mesures pour cette vue. Réduisez la période ; toutes les données source restent conservées."
                     "HEALTH_IMPORT_TASK_LIMIT","HEALTH_IMPORT_PAGE_LIMIT","HEALTH_IMPORT_STORAGE_LIMIT"->"Limite locale atteinte. Import en pause, sans troncature ; réduisez la période ou libérez de l’espace."
                     "SAMSUNG_PERMISSION_REQUIRED","SAMSUNG_PERMISSION_REVOKED"->"Autorisation absente ou retirée. Import en pause ; données déjà conservées inchangées."
                     else->samsungError(t)
                 }
-            } finally { job=null }
+            } finally {
+                withContext(NonCancellable) { refreshPending() }
+                completionMessage?.let { message=it };completionMessage=null
+                job=null
+            }
         }
         job=task;task.start()
     }
     suspend fun refresh() {
         val d=requireNotNull(data)
+        refreshPending()
         val zone=ZoneId.systemDefault()
         val start=LocalDate.parse(from).atStartOfDay(zone).toInstant()
         val end=LocalDate.parse(until).atStartOfDay(zone).toInstant()
         require(start<end)
         episodes=HealthDataWorkspace.overview(d,start,end,zone).filter { it.start<end && it.end>start };viewFrom=from;viewUntil=until;limited=false
-        runs=withContext(Dispatchers.IO) { d.runs() }
+        runs=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it) in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.LEGACY_ARCHIVE) } }
         autoEnabled=withContext(Dispatchers.IO) { d.setting("auto_choice")!=null }
-        activeRun=withContext(Dispatchers.IO) { d.pendingRuns().firstOrNull { "families" in it.request } }
-        report=activeRun?.takeIf { it.status==HealthImportStatus.REVIEW }?.let { withContext(Dispatchers.IO) { d.review(it.id) } }
     }
     suspend fun finish(run: HealthImportRun, automaticConfirmation: Boolean) {
         activeRun=run
-        report=withContext(Dispatchers.IO) { requireNotNull(data).review(run.id) }
-        message="${run.records} enregistrements · ${run.pages} pages lues automatiquement. Une confirmation pour l’ensemble."
+        completionMessage="${run.records} enregistrements · ${run.pages} pages lues automatiquement. Une confirmation pour l’ensemble."
         if(automaticConfirmation) {
             val receipt=importer().confirm(run.id)
             withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_last",run.startedAt) }
-            refresh();message="Synchronisation autorisée terminée : ${receipt.newRecords} nouveaux, ${receipt.updates} mises à jour, ${receipt.alreadyKnown} déjà connus, ${receipt.conflicts} conflits conservés."
+            refresh();completionMessage="Synchronisation autorisée terminée : ${receipt.newRecords} nouveaux, ${receipt.updates} mises à jour, ${receipt.alreadyKnown} déjà connus, ${receipt.conflicts} conflits conservés."
         }
     }
     suspend fun collect(id: String, auto: Boolean = false) {
@@ -131,7 +147,7 @@ import kotlinx.serialization.json.*
         catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
             localIssue="Stockage des imports indisponible (HEALTH_LOCAL_OPEN). Vos archives confirmées et le lecteur direct restent accessibles. Aucune donnée ni clé n’a été réinitialisée."
-            message="Utilisez Importer / choisir la période pour ouvrir le lecteur direct."
+            completionMessage="Utilisez Importer / choisir la période pour ouvrir le lecteur direct."
             return
         }
         try {
@@ -144,7 +160,7 @@ import kotlinx.serialization.json.*
             localIssue="Copie des anciennes archives incomplète (HEALTH_LEGACY_COPY). Les originaux sont conservés et restent accessibles dans le lecteur direct."
         }
         refresh();initialized=true
-        message="Vos données sont organisées par épisodes. Les sources originales restent disponibles dans chaque fiche."
+        completionMessage="Vos données sont organisées par épisodes. Les sources originales restent disponibles dans chaque fiche."
     }
     // onStop may cancel the FIRST opening too. A return must retry that opening,
     // not leave data=null and the reader permanently disabled until navigation away.
@@ -170,11 +186,12 @@ import kotlinx.serialization.json.*
     }
     LaunchedEffect(resumeTick,data,initialized,busy) {
         val d=data ?: return@LaunchedEffect
-        if(job!=null || diagnostic || healthConnect || !initialized || localIssue!=null || autoAttempt==resumeTick)return@LaunchedEffect
+        if(job!=null || diagnostic || healthConnect || !initialized || autoAttempt==resumeTick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
         autoAttempt=resumeTick
         action {
+            refreshPending()
+            if(pendingIssue!=null || localIssue!=null || pendingState?.item!=null)return@action
             val encoded=withContext(Dispatchers.IO) { d.setting("auto_choice") } ?: return@action
-            if(withContext(Dispatchers.IO) { d.pendingRuns().any { "families" in it.request } })return@action
             val last=withContext(Dispatchers.IO) { d.setting("auto_last") }?.let(Instant::parse)
             if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@action
             val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
@@ -229,6 +246,26 @@ import kotlinx.serialization.json.*
         Text("Chiffré sur cet appareil, sans envoi à l’Assistant. Les captures et l’aperçu des applications récentes sont protégés. La fiche reste ouverte lors d’un aller-retour dans Samsung Health.",style=MaterialTheme.typography.bodySmall)
         if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         if(resolution!=null && activity!=null)Button(enabled=!busy,onClick={action { resolution?.resolve(activity);resolution=null }}) { Text("Ouvrir la résolution Samsung") }
+        pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)
+            TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
+        }
+        HealthPendingImportPanel(pendingState,activeRun,busy,"Samsung","Reprendre toutes les pages restantes","Importer et conserver",
+            resume={ id->action { collect(id) } },
+            confirm={ run->action {
+                val saved=SamsungImportChoice.decode(run.request)
+                val receipt=importer().confirm(run.id)
+                withContext(Dispatchers.IO) { if(saved.automatic) { requireNotNull(data).setting("auto_choice",saved.json().toString());requireNotNull(data).setting("auto_last",run.startedAt) } }
+                refreshPending();form=false
+                completionMessage="Import conservé : ${receipt.newRecords} nouveaux enregistrements. Épisodes recalculés depuis les sources."
+                refresh()
+            } },
+            cancel={ id->action {
+                withContext(Dispatchers.IO) { requireNotNull(data).cancel(id,true,HealthImportSource.SAMSUNG_DIRECT) }
+                pendingPage=null;inspectedRunId=null;inspectedRun=null;raw=null;pendingRecordIndex=-1
+                refreshPending();completionMessage="Import en attente annulé. Données confirmées conservées."
+                refresh()
+            } },details={ id->inspectedRunId=id;pendingIndex=0;pendingRecordIndex=-1 },
+            familyLabel={ value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') })
         OutlinedButton(enabled=!busy,onClick={if(data==null)diagnostic=true else form=!form}) { Text(if(form)"Fermer les réglages d’import" else "Importer / choisir la période") }
         if(form && data!=null) {
             OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
@@ -250,32 +287,21 @@ import kotlinx.serialization.json.*
             Text("Les lectures intermédiaires sont conservées chiffrées pour reprendre. Elles restent séparées de vos données confirmées. Une seule confirmation à la fin ; la synchronisation automatique exige le choix explicite ci-dessus.",style=MaterialTheme.typography.bodySmall)
             Button(enabled=!busy && activity!=null,onClick={action {
                 val requested=choice().permissions();val granted=sdk.value.requestPermissions(requested,requireNotNull(activity))
-                message=if(granted.containsAll(requested))"Sélection autorisée. Vous pouvez lire la période." else "Autorisation partielle. Ajustez la sélection ou les permissions avant la lecture."
+                completionMessage=if(granted.containsAll(requested))"Sélection autorisée. Vous pouvez lire la période." else "Autorisation partielle. Ajustez la sélection ou les permissions avant la lecture."
             }}) { Text("Autoriser la sélection") }
-            Button(enabled=!busy && activeRun==null,onClick={action { val run=importer().begin(choice());activeRun=run;collect(run.id) }}) { Text("Lire toute la période") }
-            if(activeRun!=null)Text("Terminez ou annulez l’import en cours avant une nouvelle lecture.")
+            Button(enabled=!busy && pendingState!=null && pendingState?.item==null && pendingIssue==null && families.isNotEmpty(),onClick={action { val run=importer().begin(choice());activeRun=run;collect(run.id) }}) { Text("Lire toute la période") }
+            when {
+                busy -> Text("Une opération locale est en cours ; attendez sa fin ou mettez la lecture en pause.")
+                pendingIssue!=null -> Text("La lecture attend la vérification des imports en attente : utilisez Réessayer ci-dessus.")
+                pendingState==null -> Text("Vérification des imports Samsung en attente…")
+                pendingState?.item!=null -> Text("Un import Samsung est en attente : son état et les actions Reprendre, Confirmer ou Annuler sont affichés au-dessus des réglages.")
+                families.isEmpty() -> Text("Choisissez au moins une famille de mesures avant de lire la période.")
+                else -> Text("Aucun import Samsung en attente. Vous pouvez lire toute la période.")
+            }
         }
         if(autoEnabled) {
             Text("Synchronisation automatique autorisée à l’ouverture de cet écran. Aucun travail en arrière-plan lorsque l’application est fermée.")
             TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_choice",null) };autoEnabled=false;automatic=false }}) { Text("Désactiver la synchronisation automatique") }
-        }
-        activeRun?.let { run ->
-            HorizontalDivider();Text("Import en cours",style=MaterialTheme.typography.titleLarge)
-            Text("${run.records} enregistrements · ${run.pages} pages · ${run.errorCodes.size} erreur(s) consignées")
-            run.errorCodes.distinct().forEach { Text("Code : $it",style=MaterialTheme.typography.bodySmall) }
-            if(run.status!=HealthImportStatus.REVIEW)Button(enabled=!busy,onClick={action { collect(run.id) }}) { Text("Reprendre toutes les pages restantes") }
-            report?.let { r ->
-                Text("Bilan : ${r.newRecords} nouveaux · ${r.alreadyKnown} déjà connus · ${r.updates} mises à jour · ${r.conflicts} conflits · ${r.stale} versions anciennes · ${r.deletions} suppressions source établies.")
-                Text("Les conflits et anciennes versions restent auditables. Une suppression source établie retire la mesure des vues courantes ; son historique est conservé.",style=MaterialTheme.typography.bodySmall)
-                Button(enabled=!busy,onClick={action {
-                    val saved=SamsungImportChoice.decode(run.request)
-                    val receipt=importer().confirm(run.id)
-                    withContext(Dispatchers.IO) { if(saved.automatic) { requireNotNull(data).setting("auto_choice",saved.json().toString());requireNotNull(data).setting("auto_last",run.startedAt) } }
-                    refresh();form=false;message="Import conservé : ${receipt.newRecords} nouveaux enregistrements. Épisodes recalculés depuis les sources."
-                }}) { Text("Importer et conserver") }
-            }
-            if(run.pages>0)TextButton(enabled=!busy,onClick={action { inspectedRunId=run.id;pendingIndex=0;pendingRecordIndex=-1 }}) { Text("Voir le détail de l’import") }
-            TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).cancel(run.id,true) };report=null;pendingPage=null;inspectedRunId=null;pendingRecordIndex=-1;refresh();message="Import en attente annulé. Données confirmées conservées." }}) { Text("Annuler cet import en attente") }
         }
         if(data!=null) {
         HorizontalDivider();Text("Vos épisodes",style=MaterialTheme.typography.headlineSmall)

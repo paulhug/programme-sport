@@ -40,6 +40,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var data by remember { mutableStateOf<HealthDataStore?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var status by remember { mutableStateOf("Ouverture des données locales…") }
+    var completionStatus by remember { mutableStateOf<String?>(null) }
     var tick by remember { mutableIntStateOf(0) };var tried by remember { mutableIntStateOf(-1) }
     var autoAttempt by remember { mutableIntStateOf(-1) }
     var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(29).toString()) }
@@ -59,7 +60,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var episodes by remember { mutableStateOf<List<HealthEpisode>>(emptyList()) }
     var raw by remember { mutableStateOf<RawHealthRecord?>(null) }
     var run by remember { mutableStateOf<HealthImportRun?>(null) }
-    var report by remember { mutableStateOf<HealthImportReport?>(null) }
+    var pendingState by remember { mutableStateOf<HealthPendingState?>(null) }
+    var pendingIssue by remember { mutableStateOf<String?>(null) }
     var autoEnabled by remember { mutableStateOf(false) }
     var diagnostic by rememberSaveable { mutableStateOf(false) }
     var imports by remember { mutableStateOf<List<HealthImportRun>>(emptyList()) }
@@ -72,22 +74,34 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     val busy=job!=null
     fun importer()=HealthConnectDataImport(requireNotNull(data),transport.value)
     fun choice()=HealthConnectImportChoice(from,until,ZoneId.systemDefault().id,types,automatic)
+    suspend fun refreshPending() {
+        val d=data ?: return
+        try {
+            val loaded=loadPendingImport(d,HealthImportSource.HEALTH_CONNECT,HealthConnectDataImport::validate)
+            pendingState=loaded;run=loaded.item?.run;pendingIssue=null
+        } catch(t: Exception) {
+            if(t is CancellationException)throw t
+            pendingState=null;run=null
+            pendingIssue="Impossible de vérifier les imports Health Connect en attente. Réessayez ; les données restent conservées."
+        }
+    }
     suspend fun refresh() {
+        refreshPending()
         val d=requireNotNull(data);val (a,b)=choice().bounds()
         val result=HealthDataWorkspace.overview(d,a,b,ZoneId.systemDefault())
-        episodes=result;viewFrom=from;viewUntil=until;run=withContext(Dispatchers.IO) { d.pendingRuns().firstOrNull { "hcChoice" in it.request } }
-        report=run?.takeIf { it.status==HealthImportStatus.REVIEW }?.let { withContext(Dispatchers.IO) { d.review(it.id) } }
+        episodes=result;viewFrom=from;viewUntil=until
         autoEnabled=withContext(Dispatchers.IO) { d.setting("hc_auto_choice")!=null }
-        imports=withContext(Dispatchers.IO) { d.runs().filter { "hcChoice" in it.request } }
+        imports=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it)==HealthImportSource.HEALTH_CONNECT } }
     }
     fun action(block: suspend ()->Unit) {
         if(job!=null)return
+        completionStatus=null
         val task=scope.launch(start=CoroutineStart.LAZY) {
             try { block() }
-            catch(c: CancellationException) { status="Lecture en pause ; reprise chiffrée conservée.";throw c }
+            catch(c: CancellationException) { completionStatus="Lecture en pause ; reprise chiffrée conservée.";throw c }
             catch(t: Throwable) {
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
-                status=when(t.message) {
+                completionStatus=when(t.message) {
                     "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation absente, retirée ou famille non disponible. Ajustez la sélection ; les données existantes restent conservées."
                     "HEALTH_HISTORY_PERMISSION_REQUIRED"->"Pour cette période ancienne, activez l’autorisation d’historique étendu. La date du premier accord n’étant pas exposée, l’application n’annonce pas une lecture ancienne complète sans cette permission."
                     "HEALTH_CHANGE_TOKEN_EXPIRED"->"Le suivi des changements a expiré. Annulez l’import en attente puis choisissez Relire après expiration. Aucune absence ne sera interprétée comme une suppression."
@@ -95,17 +109,20 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                     "HEALTH_CHANGE_CHECKPOINT_CONFLICT"->"Le suivi a changé depuis cette lecture. Données conservées ; annulez cet import en attente et relisez la période."
                     else->"Lecture ou stockage indisponible. Données conservées, aucune réinitialisation. Vérifiez les dates et les autorisations Health Connect."
                 }
-            } finally { job=null }
+            } finally {
+                withContext(NonCancellable) { refreshPending() }
+                completionStatus?.let { status=it };completionStatus=null
+                job=null
+            }
         };job=task;task.start()
     }
     suspend fun collect(id: String,auto: Boolean=false) {
         run=importer().collect(id) { run=it }
-        report=withContext(Dispatchers.IO) { requireNotNull(data).review(id) }
         if(auto) {
             val saved=importer().confirm(id)
             withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_last",requireNotNull(run).startedAt) }
-            refresh();status="Synchronisation autorisée : ${saved.newRecords} nouveaux, ${saved.updates} mises à jour, ${saved.alreadyKnown} déjà connus."
-        } else status="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
+            refresh();completionStatus="Synchronisation autorisée : ${saved.newRecords} nouveaux, ${saved.updates} mises à jour, ${saved.alreadyKnown} déjà connus."
+        } else completionStatus="Toutes les pages ont été lues. Vérifiez le bilan puis confirmez une seule fois."
     }
     val permissions=rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted->
         status="${granted.size} autorisation(s) accordée(s). La lecture vérifiera chaque famille sélectionnée."
@@ -118,16 +135,17 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     }
     LaunchedEffect(tick,busy) {
         if(data==null && !busy && tried!=tick && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            tried=tick;action { data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) };refresh();status="Samsung et Health Connect partagent les mêmes épisodes, avec toutes les sources conservées." }
+            tried=tick;action { data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) };refresh();completionStatus="Samsung et Health Connect partagent les mêmes épisodes, avec toutes les sources conservées." }
         }
     }
     LaunchedEffect(data,tick,busy) {
         val d=data ?: return@LaunchedEffect
-        if(busy || autoAttempt==tick)return@LaunchedEffect
+        if(busy || autoAttempt==tick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
         autoAttempt=tick
         action {
+            refreshPending()
+            if(pendingIssue!=null || pendingState?.item!=null)return@action
             val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: return@action
-            if(withContext(Dispatchers.IO) { d.pendingRuns().any { "hcChoice" in it.request } })return@action
             val last=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }?.let(Instant::parse)
             if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@action
             val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(),encoded)
@@ -167,6 +185,21 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         Text(status,Modifier.testTag("hc-data-status"))
         Text("Stockage chiffré sur cet appareil, exclu des sauvegardes générales. Aucun envoi à l’Assistant. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
         if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
+        pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)
+            TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
+        }
+        HealthPendingImportPanel(pendingState,run,busy,"Health Connect","Reprendre l’import Health Connect","Importer et conserver Health Connect",
+            resume={ id->action { collect(id) } },
+            confirm={ pending->action {
+                val saved=HealthConnectImportChoice.decode(pending.request);importer().confirm(pending.id)
+                if(saved.automatic)withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",saved.json().toString());requireNotNull(data).setting("hc_auto_last",pending.startedAt) }
+                refreshPending();form=false;completionStatus="Import conservé. Sources et événements recalculés localement.";refresh()
+            } },
+            cancel={ id->action {
+                withContext(Dispatchers.IO) { requireNotNull(data).cancel(id,true,HealthImportSource.HEALTH_CONNECT) }
+                inspectedId=null;auditPage=null;raw=null;inspectedRecord=-1
+                refreshPending();completionStatus="Import en attente annulé ; archives confirmées conservées.";refresh()
+            } },details={ id->inspectedId=id;inspectedPage=0;inspectedRecord=-1 })
         OutlinedButton(enabled=!busy,onClick={form=!form}) { Text(if(form)"Masquer les réglages d’import" else "Importer / choisir la période") }
         if(form) {
             OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
@@ -186,26 +219,19 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                     required.add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
                 };permissions.launch(required)
             }}) { Text("Autoriser la sélection Health Connect") }
-            Button(enabled=!busy && data!=null && run==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice());run=started;collect(started.id) }}) { Text("Lire toute la période") }
-            if(run!=null)Text("Un import est en attente : reprenez-le ou annulez-le avant une nouvelle lecture.")
-            TextButton(enabled=!busy && data!=null && run==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice(),true);run=started;collect(started.id) }}) { Text("Relire après expiration du suivi") }
+            Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice());run=started;collect(started.id) }}) { Text("Lire toute la période") }
+            when {
+                busy -> Text("Une opération locale est en cours ; attendez sa fin ou mettez la lecture en pause.")
+                data==null || pendingIssue!=null -> Text("Stockage ou imports en attente indisponibles. Réessayez avant de lire la période.")
+                pendingState==null -> Text("Vérification des imports Health Connect en attente…")
+                pendingState?.item!=null -> Text("Un import Health Connect est en attente : état et actions affichés au-dessus des réglages.")
+                types.isEmpty() -> Text("Choisissez au moins une famille de mesures avant de lire la période.")
+                else -> Text("Aucun import Health Connect en attente. Vous pouvez lire toute la période.")
+            }
+            TextButton(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice(),true);run=started;collect(started.id) }}) { Text("Relire après expiration du suivi") }
             Text("Cette relecture réserve un suivi neuf, conserve les anciennes données et signale une lacune possible dans les suppressions passées. Elle ne réinitialise pas la base.",style=MaterialTheme.typography.bodySmall)
         }
         if(autoEnabled)TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",null) };automatic=false;autoEnabled=false }}) { Text("Désactiver la synchronisation automatique Health Connect") }
-        run?.let { pending->
-            Text("Import : ${pending.records} enregistrements · ${pending.pages} pages traitées automatiquement")
-            if(pending.status!=HealthImportStatus.REVIEW)Button(enabled=!busy,onClick={action { collect(pending.id) }}) { Text("Reprendre l’import Health Connect") }
-            if(pending.pages>0)TextButton(enabled=!busy,onClick={inspectedId=pending.id;inspectedPage=0;inspectedRecord=-1}) { Text("Diagnostic · pages de cet import") }
-            report?.let { summary->
-                Text("${summary.newRecords} nouveaux · ${summary.alreadyKnown} déjà connus · ${summary.updates} mises à jour · ${summary.conflicts} conflits · ${summary.deletions} suppressions source")
-                Button(enabled=!busy,onClick={action {
-                    val saved=HealthConnectImportChoice.decode(pending.request);importer().confirm(pending.id)
-                    if(saved.automatic)withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",saved.json().toString());requireNotNull(data).setting("hc_auto_last",pending.startedAt) }
-                    refresh();form=false;status="Import conservé. Sources et événements recalculés localement."
-                }}) { Text("Importer et conserver Health Connect") }
-            }
-            TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).cancel(pending.id,true) };inspectedId=null;auditPage=null;inspectedRecord=-1;refresh();status="Import en attente annulé ; archives confirmées conservées." }}) { Text("Annuler cet import en attente") }
-        }
         HorizontalDivider();Text("Vos épisodes multi-sources",style=MaterialTheme.typography.headlineSmall)
         Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"}")
         listOf("ALL" to "Tous","SPORT" to "Activités","SLEEP" to "Nuits").forEach { (id,label)->TextButton(onClick={filter=id;page=0}) { Text(if(filter==id)"• $label" else label) } }

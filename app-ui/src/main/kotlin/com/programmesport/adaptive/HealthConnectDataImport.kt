@@ -25,9 +25,25 @@ import kotlinx.serialization.json.*
  * simplified journal importer. Source Changes tokens are reserved BEFORE snapshot and advanced
  * atomically with confirmation. A revoked permission stops before persisting the response. */
 class HealthConnectDataImport(private val data: HealthDataStore,private val transport: HealthConnectArchiveTransport) {
+    companion object {
+        internal fun validate(run: HealthImportRun) {
+            check(HealthImportIdentity.source(run)==HealthImportSource.HEALTH_CONNECT) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
+            val choice=HealthConnectImportChoice.decode(run.request)
+            require(run.tasks.isNotEmpty() && run.request["hcExpected"] is JsonObject)
+            run.tasks.forEach { task->
+                require(task.parent==null && task.spec["channel"]?.jsonPrimitive?.content=="health_connect")
+                require(task.spec["type"]?.jsonPrimitive?.content in choice.types)
+                when(task.spec["mode"]?.jsonPrimitive?.content) {
+                    "snapshot"->require(Instant.parse(task.spec.getValue("from").jsonPrimitive.content)<Instant.parse(task.spec.getValue("until").jsonPrimitive.content))
+                    "changes"->require(task.spec.getValue("token").jsonPrimitive.content.isNotBlank())
+                    else->error("HEALTH_IMPORT_INVALID")
+                }
+            }
+        }
+    }
     suspend fun begin(choice: HealthConnectImportChoice, resetExpired: Boolean=false): HealthImportRun {
         requireAllowed(choice.types)
-        val pending=withContext(Dispatchers.IO) { data.pendingRuns().any { "hcChoice" in it.request } }
+        val pending=withContext(Dispatchers.IO) { data.pendingImports(HealthImportSource.HEALTH_CONNECT).isNotEmpty() }
         check(!pending) { "HEALTH_IMPORT_ALREADY_PENDING" }
         val expected=mutableMapOf<String,String?>();val tasks=mutableListOf<HealthImportTask>()
         val (from,until)=choice.bounds()
@@ -49,12 +65,13 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             put("hcChoice",choice.json());put("hcExpected",JsonObject(expected.mapValues { it.value?.let(::JsonPrimitive) ?: JsonNull }))
             put("historyGapAcknowledged",resetExpired)
         }
-        return withContext(Dispatchers.IO) { data.begin(request,tasks) }
+        return withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT) }
     }
     private suspend fun requireAllowed(types: List<String>) { types.forEach { check(transport.allowed(it)) { "HEALTH_PERMISSION_REQUIRED" } } }
     suspend fun collect(id: String,progress: (HealthImportRun)->Unit = {}): HealthImportRun {
-        withContext(Dispatchers.IO) { data.resume(id) }
+        withContext(Dispatchers.IO) { validate(requireNotNull(data.run(id))) }
         try {
+            progress(withContext(Dispatchers.IO) { data.resume(id);requireNotNull(data.run(id)) })
             while(true) {
                 currentCoroutineContext().ensureActive()
                 val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
@@ -117,6 +134,7 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
     }
     suspend fun confirm(id: String): HealthImportReport {
         val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
+        validate(run)
         requireAllowed(HealthConnectImportChoice.decode(run.request).types)
         return withContext(Dispatchers.IO) { data.confirm(id,true) }
     }

@@ -1,0 +1,233 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.programmesport.healtharchive.*
+import com.programmesport.healtharchive.samsung.*
+import java.time.Instant
+import kotlinx.coroutines.*
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.*
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.*
+
+/** SYNTHETIC sources. Actual Compose/lifecycle and native SQLite transactions, no Samsung IPC. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="fr-rFR-w360dp-h640dp",application=TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class SamsungPendingImportTest {
+    @get:Rule val compose=createComposeRule()
+    private lateinit var db:SyntheticHealthDatabase
+    private val d get()=db.data
+    private val choice get()=EpisodeFixtures.choice()
+    private var lifecycle:Lifecycle?=null
+    private var failAfterPage=false
+    private var suspendAfterPage=false
+    @Volatile private var waiting=false
+    private val cursors=mutableListOf<Long>()
+    private fun factory(data:HealthDataStore,transport:SamsungReadTransport)=SamsungDataImport(data,transport) { task,_->
+        object:ArchiveGateway {
+            override suspend fun canRead(stream:String)=true
+            override suspend fun page(cursor:ArchiveCursor):ArchiveBatch {
+                synchronized(cursors) { cursors.add(cursor.page) }
+                if(cursor.page==1L && failAfterPage)error("SYNTHETIC_INTERRUPTION")
+                if(cursor.page==1L && suspendAfterPage) { waiting=true;awaitCancellation() }
+                return ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,token=if(cursor.page==0L)"SYNTHETIC-NEXT" else null,complete=cursor.page==1L),
+                    listOf(EpisodeFixtures.record(cursor.page.toInt())),requestContext=task.spec)
+            }
+        } to "test"
+    }
+    @Before fun setup() { db=SyntheticHealthDatabase() }
+    @After fun cleanup() { db.helper.close() }
+    private fun waitFor(text:String)=compose.waitUntil(20000) { compose.onAllNodesWithText(text,substring=true).fetchSemanticsNodes().isNotEmpty() }
+    private fun idle()=compose.waitUntil(20000) { compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty() }
+    private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun open(hc:Boolean=false) {
+        compose.setContent { MaterialTheme {
+            lifecycle=LocalLifecycleOwner.current.lifecycle
+            if(hc)HealthConnectDataEntry(dataOverride=d,transportOverride=EmptyHc()) {}
+            else SamsungHealthEntry(dataOverride=d,transportOverride=SyntheticSamsungTransport(),importerOverride=::factory) {}
+        } }
+        waitFor(if(hc)"Samsung et Health Connect partagent" else "Vos données sont organisées");idle()
+    }
+    private fun beginSamsung()=d.begin(choice.json(),choice.tasks()) // old run48 payload, no explicit source
+    private fun page(run:HealthImportRun,done:Boolean):HealthImportRun {
+        val task=run.tasks.first();val c=task.cursor ?: ArchiveCursor("test",run.id,null)
+        return d.append(run.id,task.id,ArchiveBatch(c,c.copy(page=c.page+1,token=if(done)null else "SYNTHETIC-NEXT",complete=done),
+            listOf(EpisodeFixtures.record(c.page.toInt())),requestContext=task.spec))
+    }
+    private fun background()=compose.runOnIdle { (lifecycle as LifecycleRegistry).apply {
+        handleLifecycleEvent(Lifecycle.Event.ON_PAUSE);handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+    } }
+    private fun foreground()=compose.runOnIdle { (lifecycle as LifecycleRegistry).apply {
+        handleLifecycleEvent(Lifecycle.Event.ON_START);handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+    } }
+    private class EmptyHc:HealthConnectArchiveTransport {
+        override suspend fun allowed(type:String)=true
+        override suspend fun reserve(type:String)="SYNTHETIC-HC-TOKEN"
+        override suspend fun snapshot(type:String,from:Instant,until:Instant,cursor:ArchiveCursor)=ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,complete=true),emptyList())
+        override suspend fun changes(type:String,token:String)=HealthConnectSourceChanges(emptyList(),token,false,false)
+    }
+    private fun hc(confirmed:Boolean=false):HealthImportRun=runBlocking {
+        val importer=HealthConnectDataImport(d,EmptyHc())
+        val run=importer.begin(HealthConnectImportChoice("2026-10-01","2026-10-02","UTC",listOf("DistanceRecord")))
+        if(confirmed) { importer.collect(run.id);importer.confirm(run.id) } else d.pause(run.id)
+        requireNotNull(d.run(run.id))
+    }
+    @Test fun noPendingRunEnablesReadAndExplainsAvailability() {
+        open();click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        compose.onNodeWithText("Aucun import Samsung en attente.",substring=true).assertExists()
+    }
+    @Test fun oldPausedRunShowsPeriodFamiliesAndResumesExactCursor() {
+        val run=page(beginSamsung(),false);d.pause(run.id)
+        open();waitFor("Import Samsung en pause")
+        compose.onNodeWithText("Période : 2026-10-01",substring=true).assertExists()
+        compose.onNodeWithText("1 enregistrements · 1 pages lues").assertExists()
+        click("Reprendre toutes les pages restantes");waitFor("Import Samsung terminé");idle()
+        assertEquals(listOf(1L),cursors);assertEquals(2,d.run(run.id)!!.pages)
+        click("Importer et conserver");waitFor("Import conservé");idle()
+        assertEquals(HealthImportStatus.CONFIRMED,d.run(run.id)!!.status)
+    }
+    @Test fun interruptedReadingIsRecoveredAsPausedThenCanBeCancelled() {
+        val confirmed=page(beginSamsung(),true);d.confirm(confirmed.id,true)
+        val foreign=hc();val run=page(beginSamsung(),false)
+        val before=d.current(EpisodeFixtures.t,EpisodeFixtures.t.plusSeconds(100)).records
+        open();waitFor("Import Samsung en pause");click("Annuler cet import en attente")
+        waitFor("Import en attente annulé");idle();click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        assertEquals(HealthImportStatus.CANCELLED,d.run(run.id)!!.status)
+        assertEquals(foreign,d.run(foreign.id));assertEquals(before,d.current(EpisodeFixtures.t,EpisodeFixtures.t.plusSeconds(100)).records)
+        assertEquals(HealthImportStatus.CONFIRMED,d.run(confirmed.id)!!.status)
+    }
+    @Test fun oldReviewRestoresSummaryAndConfirmationWithoutReadingAgain() {
+        val run=page(beginSamsung(),true)
+        open();waitFor("Import Samsung terminé");compose.onNodeWithText("Bilan :",substring=true).assertExists()
+        compose.onAllNodesWithText("Reprendre toutes les pages restantes").assertCountEquals(0)
+        background();foreground();idle();click("Importer et conserver");waitFor("Import conservé")
+        assertTrue(cursors.isEmpty());assertEquals(HealthImportStatus.CONFIRMED,d.run(run.id)!!.status)
+    }
+    @Test fun backgroundDuringReadPersistsPauseAndForegroundOffersResume() {
+        beginSamsung();suspendAfterPage=true;open();click("Reprendre toutes les pages restantes")
+        compose.waitUntil(20000) { waiting };background()
+        compose.waitUntil(20000) { d.pendingRuns().single().status==HealthImportStatus.PAUSED }
+        suspendAfterPage=false;foreground();waitFor("Import Samsung en pause");idle()
+        click("Reprendre toutes les pages restantes");waitFor("Import Samsung terminé");idle()
+        assertEquals(listOf(0L,1L,1L),cursors);assertEquals(2,d.pendingRuns().single().pages)
+    }
+    @Test fun failedReadReloadsPersistedPauseInsteadOfLeavingStaleReading() {
+        beginSamsung();failAfterPage=true;open();click("Reprendre toutes les pages restantes")
+        waitFor("SOURCE_OR_STORAGE_ERROR");idle();waitFor("Import Samsung en pause")
+        failAfterPage=false;click("Reprendre toutes les pages restantes");waitFor("Import Samsung terminé")
+        assertEquals(listOf(0L,1L,1L),cursors)
+    }
+    @Test fun confirmedHealthConnectDoesNotDisableNewSamsungImport() {
+        val foreign=hc(true);open();click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled().performClick()
+        waitFor("Import Samsung terminé");idle();assertEquals(foreign,d.run(foreign.id))
+        assertEquals(HealthImportSource.SAMSUNG_DIRECT,d.pendingImports(HealthImportSource.SAMSUNG_DIRECT).single().source)
+    }
+    @Test fun pendingHealthConnectWithFamiliesCannotBeClaimedBySamsung() {
+        val foreign=hc()
+        val payload=Json.encodeToJsonElement(HealthImportRun.serializer(),foreign).jsonObject.toMutableMap()
+        payload["request"]=JsonObject(foreign.request+mapOf("families" to choice.json().getValue("families")))
+        db.helper.writableDatabase.execSQL("UPDATE imports SET payload=? WHERE id=?",arrayOf(JsonObject(payload).toString(),foreign.id))
+        // The exact run48 predicate would select this HC envelope.
+        assertTrue(d.pendingRuns().any { "families" in it.request })
+        open();click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        compose.onAllNodesWithText("Annuler cet import en attente").assertCountEquals(0)
+        assertTrue(d.pendingImports(HealthImportSource.SAMSUNG_DIRECT).isEmpty())
+        assertEquals(foreign.id,d.pendingImports(HealthImportSource.HEALTH_CONNECT).single().id)
+    }
+    @Test fun pendingSamsungDoesNotDisableHealthConnectAndCannotBeCancelledAsHc() {
+        val run=beginSamsung();d.pause(run.id)
+        open(hc=true);compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        assertThrows(IllegalStateException::class.java) { d.cancel(run.id,true,HealthImportSource.HEALTH_CONNECT) }
+        assertEquals(HealthImportStatus.PAUSED,d.run(run.id)!!.status)
+    }
+    @Test fun malformedKnownSamsungRunOffersOnlySafeCancellation() {
+        val run=beginSamsung()
+        val payload=Json.encodeToJsonElement(HealthImportRun.serializer(),run).jsonObject.toMutableMap()
+        payload["tasks"]=JsonPrimitive("SYNTHETIC-DAMAGED")
+        db.helper.writableDatabase.execSQL("UPDATE imports SET payload=? WHERE id=?",arrayOf(JsonObject(payload).toString(),run.id))
+        open();waitFor("Import Samsung obsolète ou endommagé")
+        compose.onAllNodesWithText("Reprendre toutes les pages restantes").assertCountEquals(0)
+        click("Annuler cet import en attente");waitFor("Import en attente annulé");idle()
+        click("Importer / choisir la période");compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        assertTrue(d.pendingImports(HealthImportSource.SAMSUNG_DIRECT).isEmpty())
+    }
+    @Test fun corruptReviewPageStillShowsCancellationAndPreservesConfirmedHc() {
+        val foreign=hc(true);val run=page(beginSamsung(),true)
+        db.helper.writableDatabase.execSQL("UPDATE pages SET digest='SYNTHETIC-BROKEN' WHERE runId=?",arrayOf(run.id))
+        open();waitFor("Import Samsung obsolète ou endommagé")
+        compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
+        click("Annuler cet import en attente");waitFor("Import en attente annulé");idle()
+        assertEquals(foreign,d.run(foreign.id))
+    }
+    @Test fun invalidTaskAndUnreadableForeignMetadataDoNotHideRecovery() {
+        val run=d.begin(choice.json(),listOf(HealthImportTask("old",buildJsonObject { put("kind","REMOVED_TYPE") })))
+        db.helper.writableDatabase.execSQL("INSERT INTO imports(id,payload,status) VALUES('SYNTHETIC-UNKNOWN','{','PAUSED')")
+        open();waitFor("Import Samsung obsolète ou endommagé")
+        compose.onNodeWithText("import(s) d’origine indéterminée",substring=true).assertExists()
+        click("Annuler cet import en attente");waitFor("Import en attente annulé");idle()
+        assertEquals(HealthImportStatus.CANCELLED,d.run(run.id)!!.status)
+        assertEquals(1,d.pendingImports(HealthImportSource.UNKNOWN).size)
+    }
+    @Test fun completedPagesInOldPausedRunReachReviewWithoutAnotherSourceCall()=runBlocking {
+        val run=page(beginSamsung(),true)
+        val paused=run.copy(status=HealthImportStatus.PAUSED)
+        db.helper.writableDatabase.execSQL("UPDATE imports SET payload=?,status='PAUSED' WHERE id=?",arrayOf(Json.encodeToString(HealthImportRun.serializer(),paused),run.id))
+        val done=factory(d,SyntheticSamsungTransport()).collect(run.id)
+        assertEquals(HealthImportStatus.REVIEW,done.status);assertTrue(cursors.isEmpty())
+    }
+    @Test fun confirmationAndCancellationAreIsolatedAndTerminalRunsNeverPending()=runBlocking {
+        val samsung=page(beginSamsung(),true);d.confirm(samsung.id,true)
+        val hc=hc(true)
+        assertThrows(IllegalStateException::class.java) { d.cancel(samsung.id,true,HealthImportSource.SAMSUNG_DIRECT) }
+        assertThrows(IllegalStateException::class.java) { d.cancel(hc.id,true,HealthImportSource.HEALTH_CONNECT) }
+        val next=beginSamsung();d.cancel(next.id,true,HealthImportSource.SAMSUNG_DIRECT)
+        assertTrue(d.pendingImports(HealthImportSource.SAMSUNG_DIRECT).isEmpty())
+        assertTrue(d.pendingImports(HealthImportSource.HEALTH_CONNECT).isEmpty())
+    }
+    @Test fun secondStartOfSameSourceIsRejectedAtomicallyButOtherSourceIsAllowed()=runBlocking {
+        val importer=factory(d,SyntheticSamsungTransport());val first=importer.begin(choice)
+        assertThrows(IllegalStateException::class.java) { runBlocking { importer.begin(choice) } }
+        hc();assertEquals(first.id,d.pendingImports(HealthImportSource.SAMSUNG_DIRECT).single().id)
+    }
+    @Test fun foregroundReloadDropsRunThatWasConfirmedWhileScreenWasStopped() {
+        val run=page(beginSamsung(),true);open();click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsNotEnabled()
+        background();d.confirm(run.id,true);foreground()
+        waitFor("Aucun import Samsung en attente");idle()
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        compose.onAllNodesWithText("Annuler cet import en attente").assertCountEquals(0)
+    }
+    @Test fun wrongImporterCannotResumeOrConfirmAnotherChannel()=runBlocking {
+        val run=beginSamsung();d.pause(run.id)
+        val hcImporter=HealthConnectDataImport(d,EmptyHc())
+        assertThrows(IllegalStateException::class.java) { runBlocking { hcImporter.collect(run.id) } }
+        assertThrows(IllegalStateException::class.java) { runBlocking { hcImporter.confirm(run.id) } }
+        assertEquals(HealthImportStatus.PAUSED,d.run(run.id)!!.status)
+        val foreign=hc()
+        assertThrows(IllegalStateException::class.java) { runBlocking { factory(d,SyntheticSamsungTransport()).collect(foreign.id) } }
+        assertEquals(foreign,d.run(foreign.id))
+    }
+    @Test fun corruptedStatusCannotAllowCancellationOfConfirmedEmptyImport() {
+        val run=beginSamsung();val task=run.tasks.single();val before=ArchiveCursor("test",run.id,null)
+        d.append(run.id,task.id,ArchiveBatch(before,before.copy(page=1,complete=true),emptyList(),requestContext=task.spec));d.confirm(run.id,true)
+        val pageBefore=d.pendingPage(run.id,0)
+        db.helper.writableDatabase.execSQL("UPDATE imports SET status='PAUSED' WHERE id=?",arrayOf(run.id))
+        assertThrows(IllegalStateException::class.java) { d.cancel(run.id,true,HealthImportSource.SAMSUNG_DIRECT) }
+        assertEquals(pageBefore,d.pendingPage(run.id,0))
+    }
+}

@@ -36,13 +36,14 @@ internal object EpisodeFixtures {
             Provenance("test.synthetic",deviceId="TEST-WATCH",sdkVersion="SYNTHETIC",modifiedAt=t.toString()),t.toString(),fields)
     fun choice()=SamsungImportChoice("2026-10-01","2026-10-02","UTC",listOf("RECORD:HEART_RATE"))
     fun put(data: HealthDataStore,records: List<RawHealthRecord>,mode: ImportMode=ImportMode.SNAPSHOT,deletions: List<RawDeletion> = emptyList()): HealthImportRun {
-        var run=data.begin(choice().json(),listOf(HealthImportTask("test",buildJsonObject {})))
+        val spec=choice().tasks().single().spec
+        var run=data.begin(choice().json(),listOf(HealthImportTask("test",spec)))
         val pages=(records.map { it to null }+deletions.map { null to it }).chunked(250).ifEmpty { listOf(emptyList()) }
         pages.forEachIndexed { i,items ->
             val before=run.tasks.single().cursor ?: ArchiveCursor("test",run.id,null)
             val end=i==pages.lastIndex
             run=data.append(run.id,"test",ArchiveBatch(before,before.copy(page=before.page+1,token=if(end)null else "TEST-${i+1}",complete=end),
-                items.mapNotNull { it.first },items.mapNotNull { it.second },mode,requestContext=buildJsonObject {}))
+                items.mapNotNull { it.first },items.mapNotNull { it.second },mode,requestContext=spec))
         };return run
     }
 }

@@ -1,5 +1,15 @@
 # Décisions de référence
 
+## 2026-10-04 — priorité au blocage physique Samsung du run 48
+
+Le retour utilisateur rapporte un import HC apparemment réussi, mais aucune possibilité de
+lancer le gros import Samsung direct malgré les autorisations. Le méga-cycle est suspendu
+pour ce correctif : séparation des imports en attente, restauration des états et annulation
+strictement limitée au run non confirmé de la bonne source. Assistant, clé et version inchangés.
+[Causes établies, incertitudes et recette](docs/samsung-health/REGRESSION-RUN48.md).
+Les indications de livraison du run 48 plus anciennes ne valent pas validation Galaxy.
+
+
 > **Cycle actif : méga-cycle multi-sources autorisé le 3 octobre 2026.**
 > Le propriétaire constate une amélioration du blocage et autorise la reprise élargie.
 > Ce retour ne valide pas tout le run 47 ; run 44 reste la référence physique des 17 éléments.

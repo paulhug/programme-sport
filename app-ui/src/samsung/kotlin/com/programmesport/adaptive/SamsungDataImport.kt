@@ -60,16 +60,33 @@ internal class SamsungAssociatedGateway(private val transport: SamsungReadTransp
 /** No UI pagination. Pause/error resumes the exact committed task/cursor; one final confirmation. */
 class SamsungDataImport(private val data: HealthDataStore, private val transport: SamsungReadTransport,
     private val gatewayOverride: ((HealthImportTask,String)->Pair<ArchiveGateway,String>)? = null) {
+    companion object {
+        internal fun validate(run: HealthImportRun) {
+            check(HealthImportIdentity.source(run)==HealthImportSource.SAMSUNG_DIRECT) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
+            val choice=SamsungImportChoice.decode(run.request)
+            require(run.tasks.isNotEmpty()) { "HEALTH_IMPORT_INVALID" }
+            run.tasks.forEach { task->
+                if(task.parent==null) {
+                    val plan=SamsungReadPlan.decode(task.spec)
+                    require(plan.kind.replace("CHANGES:","RECORD:") in choice.families && plan.zone==choice.zone)
+                } else {
+                    require(task.parent?.provider=="samsung_direct" && task.spec["kind"]?.jsonPrimitive?.content=="ASSOCIATED_SLEEP")
+                    require(task.spec["child"]?.jsonPrimitive?.content in setOf("BLOOD_OXYGEN","SKIN_TEMPERATURE"))
+                }
+            }
+        }
+    }
     private fun gateway(task: HealthImportTask,id: String): Pair<ArchiveGateway,String> = gatewayOverride?.invoke(task,id)
         ?: if(task.parent!=null) SamsungAssociatedGateway(transport,task).let { it to it.stream }
         else SamsungReadPlan.decode(task.spec).reader(transport,id)
     suspend fun begin(choice: SamsungImportChoice, changedAfter: Instant? = null): HealthImportRun {
         check(transport.granted(choice.permissions()).containsAll(choice.permissions())) { "SAMSUNG_PERMISSION_REQUIRED" }
-        return withContext(Dispatchers.IO) { data.begin(choice.json(),choice.tasks(changedAfter)) }
+        return withContext(Dispatchers.IO) { data.begin(choice.json(),choice.tasks(changedAfter),source=HealthImportSource.SAMSUNG_DIRECT) }
     }
     suspend fun collect(id: String, progress: (HealthImportRun)->Unit = {}): HealthImportRun {
-        withContext(Dispatchers.IO) { data.resume(id) }
+        withContext(Dispatchers.IO) { validate(requireNotNull(data.run(id))) }
         try {
+            progress(withContext(Dispatchers.IO) { data.resume(id);requireNotNull(data.run(id)) })
             while(true) {
                 currentCoroutineContext().ensureActive()
                 val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
@@ -110,6 +127,7 @@ class SamsungDataImport(private val data: HealthDataStore, private val transport
     }
     suspend fun confirm(id: String): HealthImportReport {
         val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
+        validate(run)
         val choice=SamsungImportChoice.decode(run.request)
         check(transport.granted(choice.permissions()).containsAll(choice.permissions())) { "SAMSUNG_PERMISSION_REVOKED" }
         return withContext(Dispatchers.IO) { data.confirm(id,true) }

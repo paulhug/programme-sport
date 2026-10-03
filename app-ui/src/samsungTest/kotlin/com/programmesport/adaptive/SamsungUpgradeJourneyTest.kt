@@ -208,6 +208,22 @@ class SamsungUpgradeJourneyTest {
         click("Mode recette / diagnostic");waitFor("Archives confirmées (0)")
         compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
     }
+    @Test fun pendingReviewAndActionsSurviveActivityRecreationWithoutLosingConfirmedArchives() {
+        open();waitFor("Vos données sont organisées")
+        val data=SamsungUpgradeFixture.database();val choice=EpisodeFixtures.choice()
+        val pending=data.begin(choice.json(),choice.tasks())
+        val task=pending.tasks.single();val cursor=ArchiveCursor("test",pending.id,null)
+        data.append(pending.id,task.id,ArchiveBatch(cursor,cursor.copy(page=1,complete=true),listOf(EpisodeFixtures.record(1001)),requestContext=task.spec))
+        compose.activityRule.scenario.recreate();waitFor("Import Samsung terminé");waitForLocalOperation()
+        compose.onNodeWithText("Importer et conserver").performScrollTo().assertIsEnabled()
+        screenshot("360x640-pending-review-actions")
+        compose.activityRule.scenario.recreate();waitFor("Import Samsung terminé");waitForLocalOperation()
+        click("Annuler cet import en attente");waitFor("Import en attente annulé");waitForLocalOperation()
+        click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        assertEquals(17,data.runs().single { it.status==HealthImportStatus.CONFIRMED }.records)
+        assertEquals(HealthImportStatus.CANCELLED,data.run(pending.id)!!.status)
+    }
     @Test fun episodeSourceListAndPeriodSurviveBackgroundAndRecreation() {
         open();waitFor("Vos données sont organisées");period()
         compose.onAllNodesWithTag("samsung-episode-BIKE")[0].performScrollTo().performClick()

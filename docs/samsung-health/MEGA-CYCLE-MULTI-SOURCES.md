@@ -1,5 +1,9 @@
 # Reconstruction multi-sources — cycle du 3 octobre 2026
 
+**Retour physique du 4 octobre : import HC apparemment réussi, import Samsung direct bloqué
+avant lecture. Le run 48 n'est pas validé globalement. Priorité exclusive au
+[correctif des imports en attente](REGRESSION-RUN48.md) avant toute évolution.**
+
 Branche `chatgpt/samsung-health-android-043`, base
 `151bb603bae4a4dbd0bd19301b064f51355cd5c0`, version **0.43.0 / code 53**.
 Premier checkpoint logiciel : `dc8dc04c82753c2f64da6f01563edc3557afbe0e`.
