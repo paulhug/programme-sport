@@ -1,5 +1,9 @@
 # Recette Galaxy — méga-cycle multi-sources
 
+APK à tester : **`Programme-Sport-0.43.0-Samsung-mega-beta-run48.apk`** — run 48 réussi,
+source `607ed6898e3b885d532d7707e37115665b76757d`, version **0.43.0 / code 53**.
+Les contrôles locaux/CI et la signature sont vérifiés ; ils ne remplacent pas cette recette.
+
 **Nouveau lot non validé physiquement.** Run 44 reste la référence des 17 éléments réellement
 comparés. Installer l'unique APK final comme **mise à jour de Preview**, sans désinstallation,
 sans effacement des données et sans changement de clé. Source/run/SHA dans HANDOFF.

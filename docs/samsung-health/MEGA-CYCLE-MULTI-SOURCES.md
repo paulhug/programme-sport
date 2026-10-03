@@ -3,6 +3,7 @@
 Branche `chatgpt/samsung-health-android-043`, base
 `151bb603bae4a4dbd0bd19301b064f51355cd5c0`, version **0.43.0 / code 53**.
 Premier checkpoint logiciel : `dc8dc04c82753c2f64da6f01563edc3557afbe0e`.
+Lot logiciel final : `607ed6898e3b885d532d7707e37115665b76757d`, livré dans l'unique APK du run 48.
 Le manifeste de livraison dans HANDOFF distingue le commit logiciel et le commit documentaire.
 
 Le propriétaire a explicitement autorisé la reprise élargie après une amélioration du blocage.
@@ -226,7 +227,12 @@ les correctifs ont été revalidés en un passage groupé : **213 cas UI réussi
 soit **1 259 tests Kotlin/JVM**, sans échec ni cas ignoré. Le lint Preview passe
 avec 27 avertissements non bloquants. Voir `VALIDATION-MEGA-LOCAL.json`. Les 12 contrôles statiques
 et 154 tests Python passent. Résultat consolidé et niveau CI dans HANDOFF.
-À ce checkpoint : **pas de CI de ce cycle ni d'APK final encore produit**.
+**Livraison finale : run 48 / 37154334644 réussi**, source exacte
+`607ed6898e3b885d532d7707e37115665b76757d` ; **1 258 tests CI** réussis, sans échec ni cas ignoré
+(le test de charge reste local). Rapport intégral `VALIDATION-MEGA-CI.json`.
+Lint/assemblage/signature réussis ; un seul APK signé avec la clé Preview historique,
+source/signature/SDK et audit **22/22** revérifiés après téléchargement. Manifeste et SHA dans
+HANDOFF. Aucune validation physique Galaxy acquise par ces contrôles.
 Rendus Robolectric natifs 411×891, 360×640, police 130 % ; ce ne sont pas des captures Galaxy.
 La simulation de recréation Activity ne vaut pas une destruction réelle du processus Android.
 

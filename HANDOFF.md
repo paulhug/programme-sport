@@ -1,6 +1,6 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-## Cycle actif — reconstruction multi-sources, 3 octobre 2026
+## Livraison active — méga-bêta multi-sources, run 48, 3 octobre 2026
 
 - Branche **`chatgpt/samsung-health-android-043`**, base de cycle
   `151bb603bae4a4dbd0bd19301b064f51355cd5c0` ; checkpoint poussé
@@ -44,7 +44,7 @@ L'analyse UI initiale couvre sommeil à stades complets et FC à effort comparab
 plus large est testé synthétiquement, tous les extracteurs ne sont pas raccordés.
 Bornes : brut 1 GiB, audit dérivé 64 MiB, vues 10 000 records/64 MiB par défaut ; limites annoncées.
 
-### Preuves à la préparation du gate final
+### Validation et livraison du gate final
 
 Codé et compilé avec vrais AAR Samsung/HC. Modules hors UI : **1 046 tests locaux réussis**
 (66 domaine, 843 moteur, 3 contenu, 110 connecteurs, 24 stockage). **213 tests UI réussis
@@ -53,9 +53,37 @@ existants/non bloquants. Preuves : `docs/samsung-health/VALIDATION-MEGA-LOCAL.js
 12 contrôles statiques,
 154 tests Python. Tests natifs téléphone 411×891, 360×640, police 130 %, clavier, retour/recréation.
 Charge synthétique trois ans / 1,58 million de points cardio ; métriques et limites dans le dossier.
-**CI de ce cycle : non lancée. APK final : pas encore produit à ce checkpoint. Galaxy : non testé.
-Validation utilisateur du méga-cycle : absente.** Aucun résultat synthétique ne valide SQLCipher,
+**CI run 48 réussie : 1 258 tests Kotlin/JVM, sans échec ni cas ignoré** (212 UI ; le test de
+charge supplémentaire est exécuté localement). Rapport exact :
+`docs/samsung-health/VALIDATION-MEGA-CI.json`. Lint, assemblage, signature et publication privée
+réussis. **Galaxy : non testé. Validation utilisateur du méga-cycle : absente.**
+Aucun résultat synthétique ne valide SQLCipher,
 Keystore matériel, permissions/IPC réels ou performances du Galaxy.
+
+### Manifeste de l'unique APK final
+
+- Source logicielle exacte : `607ed6898e3b885d532d7707e37115665b76757d` ; arbre
+  `43a7e70192b35954fd7b49decc775e671b1efbf9`. Le commit de cette passation est documentaire
+  uniquement ; il n'est pas la source intégrée à l'APK et ne justifie pas une reconstruction.
+- [Run 48 / 37154334644](https://github.com/paulhug/programme-sport/actions/runs/37154334644),
+  terminé avec succès le 3 octobre 2026 à 21:33 UTC ; un seul dispatch de ce cycle,
+  `publish_release=false`, aucune Release ni tag créé.
+- APK livré : `Programme-Sport-0.43.0-Samsung-mega-beta-run48.apk`, **93 516 301 octets**.
+  Nom dans l'artefact : `Programme-Sport-0.43.0-Samsung-recette.apk` ; renommage sans modifier
+  les octets signés. Package `com.programmesport.adaptive.preview`, **0.43.0 / code 53**.
+- SHA-256 APK : `492347e0cb9d51b93ebe00112784aaddef6abf592089233981160cee09c072bf`.
+- Certificat Preview historique SHA-256 :
+  `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
+- Artefact privé `programme-sport-samsung-recette`, ID `11286185512`, ZIP 39 024 760 octets,
+  SHA-256 `d8552dd5ecd69cace1bb9cf11b4486bcc92eb0c54c77c58a90bbc94e4bbad0f4`.
+  Rétention GitHub de ce run : **3 jours**, expiration le 6 octobre 2026 à 21:33 UTC.
+- Après téléchargement : empreinte ZIP, manifeste de source, source embarquée, signature,
+  package/version, présence effective des classes SDK/Samsung/HC/multi-sources et audit APK
+  **22/22** revérifiés. Aucun résultat de lecture physique Galaxy revendiqué.
+- Nettoyage de la clé et de l'AAR temporaires réussi dans le runner. Seul le pointeur SDK
+  temporaire autorisé a été neutralisé après son téléchargement ; « Secret updated » constaté.
+  Aucun secret Preview ni RELEASE_TOKEN changé. Le blob SDK privé préexistant, non référencé
+  dans l'arbre/l'historique Git, n'est pas annoncé comme supprimé du serveur.
 
 ### Reprise vérifiée depuis GitHub
 
@@ -70,15 +98,12 @@ synthétique, exécutée localement). Audit index et historique : aucune détect
 1. Lire [MEGA-CYCLE-MULTI-SOURCES.md](docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md),
    [modèle de menace](docs/samsung-health/THREAT-MODEL.md) et
    [recette finale](docs/samsung-health/RECETTE-MULTI-SOURCES-GALAXY.md).
-2. Tests locaux clôturés et lot poussé avec `[skip ci]` ; vérifier le HEAD exact avant dispatch.
-3. Un seul dispatch `build-preview.yml`, `source_ref` = HEAD exact de cette branche,
-   `publish_release=false`. Clé Preview historique intacte. AAR officiel fourni hors Git,
-   SHA `f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`.
-4. Après téléchargement SDK, neutraliser uniquement son pointeur temporaire déjà autorisé.
-   Attendre sans polling continu, vérifier logs/annotations en cas d'échec, auditer l'APK
-   téléchargé, sa source, son certificat et SHA ; compléter cette passation avec le résultat.
-5. Recette physique courte ci-dessus. Une régression Galaxy prime ; pas de nouvelle généralisation
-   ni de prétendue validation du lot avant retour utilisateur.
+2. Le lot logiciel et ses preuves sont poussés ; le run 48 est l'APK final de ce cycle.
+   Ne pas refaire de build pour cette seule mise à jour documentaire.
+3. Installer cet APK en mise à jour de Preview, **sans désinstallation ni effacement**.
+   Exécuter la recette physique courte, d'abord sur environ 30 jours.
+4. Consigner le retour Galaxy avant de généraliser. Une régression physique prime sur les tests
+   locaux/CI ; toute correction suivante part du HEAD GitHub vérifié et d'un défaut réel.
 
 ---
 
