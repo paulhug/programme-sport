@@ -4,6 +4,7 @@ import android.view.WindowManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +41,8 @@ import kotlinx.serialization.json.*
     var job by remember { mutableStateOf<Job?>(null) }
     var message by remember { mutableStateOf("Ouverture de vos données locales…") }
     var resolution by remember { mutableStateOf<ResolvablePlatformException?>(null) }
+    var viewFrom by remember { mutableStateOf<String?>(null) }
+    var viewUntil by remember { mutableStateOf<String?>(null) }
     var episodes by remember { mutableStateOf<List<HealthEpisode>>(emptyList()) }
     var runs by remember { mutableStateOf<List<HealthImportRun>>(emptyList()) }
     var activeRun by remember { mutableStateOf<HealthImportRun?>(null) }
@@ -57,6 +60,7 @@ import kotlinx.serialization.json.*
     var chooseFamilies by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableStateOf("ALL") }
     var page by rememberSaveable { mutableIntStateOf(0) }
+    val episodeState=rememberSaveableStateHolder()
     var selectedEpisode by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedSeed by rememberSaveable { mutableStateOf<String?>(null) }
     var detailedEpisode by remember { mutableStateOf<HealthEpisode?>(null) }
@@ -99,7 +103,7 @@ import kotlinx.serialization.json.*
         val start=LocalDate.parse(from).atStartOfDay(zone).toInstant()
         val end=LocalDate.parse(until).atStartOfDay(zone).toInstant()
         require(start<end)
-        episodes=HealthDataWorkspace.overview(d,start,end,zone).filter { it.start<end && it.end>start };limited=false
+        episodes=HealthDataWorkspace.overview(d,start,end,zone).filter { it.start<end && it.end>start };viewFrom=from;viewUntil=until;limited=false
         runs=withContext(Dispatchers.IO) { d.runs() }
         autoEnabled=withContext(Dispatchers.IO) { d.setting("auto_choice")!=null }
         activeRun=withContext(Dispatchers.IO) { d.pendingRuns().firstOrNull { "families" in it.request } }
@@ -150,8 +154,7 @@ import kotlinx.serialization.json.*
         }
     }
     DisposableEffect(lifecycle,activity) {
-        val secured=(activity?.window?.attributes?.flags ?: 0).and(WindowManager.LayoutParams.FLAG_SECURE)!=0
-        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val releasePrivacy=HealthWindowPrivacy.acquire(activity?.window)
         val observer=LifecycleEventObserver { _,event ->
             if(event==Lifecycle.Event.ON_STOP) {
                 job?.cancel()
@@ -163,17 +166,17 @@ import kotlinx.serialization.json.*
             if(event==Lifecycle.Event.ON_RESUME)resumeTick++
         }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer);job?.cancel();if(!secured)activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        onDispose { lifecycle.removeObserver(observer);job?.cancel();releasePrivacy() }
     }
     LaunchedEffect(resumeTick,data,initialized,busy) {
         val d=data ?: return@LaunchedEffect
         if(job!=null || diagnostic || healthConnect || !initialized || localIssue!=null || autoAttempt==resumeTick)return@LaunchedEffect
-        val encoded=withContext(Dispatchers.IO) { d.setting("auto_choice") } ?: return@LaunchedEffect
-        if(withContext(Dispatchers.IO) { d.runs().any { it.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW) && "families" in it.request } })return@LaunchedEffect
-        val last=withContext(Dispatchers.IO) { d.setting("auto_last") }?.let(Instant::parse)
-        if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@LaunchedEffect
         autoAttempt=resumeTick
         action {
+            val encoded=withContext(Dispatchers.IO) { d.setting("auto_choice") } ?: return@action
+            if(withContext(Dispatchers.IO) { d.pendingRuns().any { "families" in it.request } })return@action
+            val last=withContext(Dispatchers.IO) { d.setting("auto_last") }?.let(Instant::parse)
+            if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@action
             val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
             val today=LocalDate.now(ZoneId.of(saved.zone))
             val recent=saved.copy(from=today.minusDays(2).toString(),until=today.plusDays(1).toString())
@@ -276,14 +279,14 @@ import kotlinx.serialization.json.*
         }
         if(data!=null) {
         HorizontalDivider();Text("Vos épisodes",style=MaterialTheme.typography.headlineSmall)
-        Text("$from → $until · heure locale ${ZoneId.systemDefault().id}")
+        Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"} · heure locale ${ZoneId.systemDefault().id}")
         if(limited)Text("Plus de 10 000 records dans cette fenêtre : réduisez la période pour contextualiser sans inventer un contexte à partir d’un extrait.",color=MaterialTheme.colorScheme.error)
         listOf("ALL" to "Tous les épisodes","SLEEP" to "Sommeil","SPORT" to "Activités sportives","OTHER" to "Quotidien / non attribué").forEach { (id,label) ->
             TextButton(onClick={filter=id;page=0}) { Text(if(filter==id)"• $label" else label) }
         }
         val visible=episodes.filter { when(filter) { "SLEEP"->it.kind==HealthEpisodeKind.SLEEP;"SPORT"->it.kind in setOf(HealthEpisodeKind.RUN,HealthEpisodeKind.TRAIL,HealthEpisodeKind.BIKE,HealthEpisodeKind.WALK,HealthEpisodeKind.TRAINING,HealthEpisodeKind.SPORT);"OTHER"->it.kind in setOf(HealthEpisodeKind.DAILY_ACTIVITY,HealthEpisodeKind.REST,HealthEpisodeKind.UNASSIGNED);else->true } }
         Text("${visible.size} épisodes · sources conservées séparément")
-        if(data!=null && visible.isEmpty() && !limited)Text("Aucun épisode dans cette période. Choisissez une autre période ou importez vos données Samsung.")
+        if(viewFrom!=null && visible.isEmpty() && !limited)Text("Aucun épisode dans cette période. Choisissez une autre période ou importez vos données Samsung.")
         visible.drop(page*20).take(20).forEach { episode ->
             OutlinedButton(onClick={selectedEpisode=episode.id;selectedSeed=episode.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)},modifier=Modifier.fillMaxWidth().testTag("samsung-episode-${episode.kind}")) {
                 Column(Modifier.fillMaxWidth()) { Text(episode.title);Text(TrustedHealthDisplay.localTime(episode.start.toString(),ZoneId.systemDefault()),style=MaterialTheme.typography.bodySmall);Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.bodySmall) }
@@ -291,6 +294,7 @@ import kotlinx.serialization.json.*
         }
         if(page>0)TextButton(onClick={page--}) { Text("Épisodes précédents") }
         if((page+1)*20<visible.size)TextButton(onClick={page++}) { Text("Épisodes suivants") }
+        if(viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
         if(runs.any { it.status==HealthImportStatus.CONFIRMED }) {
             Text("Derniers imports confirmés",style=MaterialTheme.typography.titleMedium)
             runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach { Text("${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
@@ -301,16 +305,18 @@ import kotlinx.serialization.json.*
         TextButton(enabled=!busy,onClick={diagnostic=true}) { Text("Mode recette / diagnostic") }
         TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
     }
-    detailedEpisode?.takeIf { raw==null && history==null && pendingPage==null }?.let { episode ->
-        SamsungEpisodeDetail(episode,{selectedRevision=it;history=null}) { selectedEpisode=null;selectedSeed=null }
+    detailedEpisode?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedRunId==null && raw==null && history==null }?.let { episode ->
+        episodeState.SaveableStateProvider(selectedSeed ?: episode.id) {
+            SamsungEpisodeDetail(episode,{selectedRevision=it;history=null}) { selectedEpisode=null;selectedSeed=null }
+        }
     }
-    pendingPage?.takeIf { raw==null }?.let { batch -> FormDialog("Détail de l’import",{inspectedRunId=null;pendingPage=null;raw=null;pendingRecordIndex=-1}) {
+    pendingPage?.takeIf { inspectedRunId!=null && pendingRecordIndex<0 && raw==null && history==null }?.let { batch -> FormDialog("Détail de l’import",{inspectedRunId=null;pendingPage=null;raw=null;pendingRecordIndex=-1}) {
         Text("Page technique ${pendingIndex+1} / ${inspectedRun?.pages ?: 0}. ${if(inspectedRun?.status==HealthImportStatus.CONFIRMED)"Sources confirmées conservées pour audit." else "Données en attente de confirmation."}")
         SamsungRecordList(batch.upserts) { selectedRevision=null;pendingRecordIndex=batch.upserts.indexOf(it);raw=it }
         if(pendingIndex>0)TextButton(onClick={action { pendingIndex--;pendingRecordIndex=-1 }}) { Text("Page source précédente") }
         if(pendingIndex+1<(inspectedRun?.pages ?: 0))TextButton(onClick={action { pendingIndex++;pendingRecordIndex=-1 }}) { Text("Page source suivante") }
     } }
-    raw?.takeIf { history==null }?.let { record -> SamsungRecordDetail(record,revisions=if(selectedRevision==null)null else { { action {
+    raw?.takeIf { history==null && (selectedRevision!=null || pendingRecordIndex>=0) }?.let { record -> SamsungRecordDetail(record,revisions=if(selectedRevision==null)null else { { action {
         history=withContext(Dispatchers.IO) { requireNotNull(data).history(record.key) }
     } } },dismiss={raw=null;selectedRevision=null;pendingRecordIndex=-1}) }
     history?.let { versions -> FormDialog("Révisions source conservées",{history=null}) {

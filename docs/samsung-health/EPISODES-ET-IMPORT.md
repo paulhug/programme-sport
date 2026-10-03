@@ -1,5 +1,11 @@
 # Épisodes et import Samsung — lot architectural du 3 octobre 2026
 
+> **État courant :** le méga-cycle multi-sources est autorisé par la directive utilisateur du
+> 3 octobre. Le gel antérieur est historique, pas une interdiction actuelle. Voir
+> [architecture, limites et validation](MEGA-CYCLE-MULTI-SOURCES.md) et
+> [recette du nouveau lot](RECETTE-MULTI-SOURCES-GALAXY.md). Run 44 reste la référence
+> physique des 17 éléments ; aucune validation générale nouvelle n’est revendiquée.
+
 > **Gel après retour Galaxy du run 45 : régression observée, non validé sur appareil.**
 > Correctif run 47 compilé/signé, CI ciblée réussie, **non validé sur Galaxy**.
 > Reprendre uniquement la [recette stockage/lecteur/navigation](REGRESSION-RUN45.md).

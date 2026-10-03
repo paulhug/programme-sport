@@ -276,14 +276,30 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.orEmpty().toList()+(limit+1)
         val ids=sql("SELECT r.id FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.pageId,r.item LIMIT ?",
             *args.toTypedArray()).use { c -> buildList { while(c.moveToNext()) add(c.getString(0)) } }
-        HealthRecordWindow(sources(ids.take(limit)),ids.size>limit)
+        HealthRecordWindow(sources(ids.take(limit)).filter { record->
+            val start=Instant.parse(record.raw.time.start);val end=Instant.parse(record.raw.time.end ?: record.raw.time.start)
+            start<until && if(end==start)start>=from else end>from
+        },ids.size>limit)
     }
     /** Index-only overview: never decode years of heart-rate samples to list 30 days of episodes. */
-    fun measurementDays(from: Instant,until: Instant,zone: java.time.ZoneId): Map<java.time.LocalDate,Int> = synchronized(gate) {
-        require(from<until && java.time.Duration.between(from,until)<=java.time.Duration.ofDays(3661))
-        sql("SELECT r.startSecond FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type NOT IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord')",until.epochSecond,from.epochSecond).use { c->
-            val days=sortedMapOf<java.time.LocalDate,Int>()
-            while(c.moveToNext()) { val day=Instant.ofEpochSecond(c.getLong(0)).atZone(zone).toLocalDate();days[day]=Math.addExact(days[day] ?: 0,1) }
+    fun measurementDays(from: Instant,until: Instant,zone: java.time.ZoneId,
+        covered: List<Pair<Instant,Instant>> = emptyList()): Map<java.time.LocalDate,Int> = synchronized(gate) {
+        require(from<until && java.time.Duration.between(from,until)<=java.time.Duration.ofDays(3661) && covered.size<=20_000)
+        val intervals=covered.sortedBy { it.first };val prefix=ArrayList<Instant>()
+        intervals.forEach { prefix.add(maxOf(prefix.lastOrNull() ?: it.second,it.second)) }
+        fun contained(start: Instant,end: Instant): Boolean {
+            var lo=0;var hi=intervals.size
+            while(lo<hi) { val mid=(lo+hi)/2;if(intervals[mid].first<=start)lo=mid+1 else hi=mid }
+            return lo>0 && prefix[lo-1]>=end && (end>start || prefix[lo-1]>start)
+        }
+        sql("SELECT r.startSecond,r.endSecond FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type NOT IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord') LIMIT 1000001",until.epochSecond,from.epochSecond).use { c->
+            val days=sortedMapOf<java.time.LocalDate,Int>();var count=0
+            while(c.moveToNext()) {
+                check(++count<=1_000_000) { "HEALTH_VIEW_LIMIT" }
+                val start=Instant.ofEpochSecond(c.getLong(0));val end=Instant.ofEpochSecond(c.getLong(1))
+                if(contained(start,end))continue
+                val day=maxOf(from,start).atZone(zone).toLocalDate();days[day]=Math.addExact(days[day] ?: 0,1)
+            }
             days
         }
     }
@@ -320,7 +336,19 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             payload.toString().also { require(it.toByteArray().size<=256*1024) { "HEALTH_DERIVATION_LIMIT" } }.let { Triple(scope,it,ArchiveCodec.sha256((scope+"|"+it).toByteArray())) }
         }
         check(encoded.sumOf { it.second.toByteArray().size.toLong() }<=8L*1024*1024) { "HEALTH_DERIVATION_LIMIT" }
-        encoded.forEach { (scope,payload,id)->db.execSQL("INSERT OR IGNORE INTO derivations VALUES(?,?,?,?)",arrayOf<Any?>(id,scope,now.toString(),payload)) }
+        val unique=encoded.distinctBy { it.third }
+        val existing=mutableSetOf<String>()
+        unique.map { it.third }.chunked(400).forEach { ids->
+            sql("SELECT id FROM derivations WHERE id IN (${ids.joinToString { "?" }})",*ids.toTypedArray()).use { c->while(c.moveToNext())existing.add(c.getString(0)) }
+        }
+        val fresh=unique.filter { it.third !in existing }
+        val used=setting("derivation_bytes")?.toLong() ?: sql("SELECT COALESCE(SUM(length(CAST(payload AS BLOB))),0) FROM derivations").use { it.moveToFirst();it.getLong(0) }
+        val added=fresh.sumOf { it.second.toByteArray().size.toLong() }
+        // Never erase old evidence to make room. The UI keeps the raw path available and explicitly
+        // reports an unavailable audit when this independent metadata budget is exhausted.
+        check(used+added<=64L*1024*1024) { "HEALTH_DERIVATION_BUDGET" }
+        fresh.forEach { (scope,payload,id)->db.execSQL("INSERT INTO derivations VALUES(?,?,?,?)",arrayOf<Any?>(id,scope,now.toString(),payload)) }
+        setting("derivation_bytes",(used+added).toString())
     }
     fun derivations(scope: String): List<JsonObject> = synchronized(gate) {
         sql("SELECT payload FROM derivations WHERE scope=? ORDER BY created DESC LIMIT 100",scope).use { c->

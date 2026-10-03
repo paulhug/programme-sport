@@ -1,5 +1,5 @@
 {
-  "reviewedAt": "2026-10-02",
+  "reviewedAt": "2026-10-03",
   "baseSha": "a96e800df55c3ae28f437be2c013b7134ced2408",
   "scope": "25 Samsung DataTypes + 41 HC 1.1.0 fitness Records + 1 HC alpha record + 12 PHR categories; fields inventory, not device availability",
   "rows": [
@@ -10,7 +10,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -35,7 +35,7 @@
           "unit": "kcal"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ActiveCaloriesBurnedRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -48,7 +48,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -79,7 +79,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BasalBodyTemperatureRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -92,7 +92,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -117,7 +117,7 @@
           "unit": "W"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BasalMetabolicRateRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -130,7 +130,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -171,7 +171,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BloodGlucoseRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -184,7 +184,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -225,7 +225,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BloodPressureRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -238,7 +238,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -263,7 +263,7 @@
           "unit": "%"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BodyFatRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -276,7 +276,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -307,7 +307,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BodyTemperatureRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -320,7 +320,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -345,7 +345,7 @@
           "unit": "kg"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BodyWaterMassRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -358,7 +358,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -383,7 +383,7 @@
           "unit": "kg"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/BoneMassRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -396,7 +396,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -426,7 +426,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/CervicalMucusRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -439,7 +439,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -464,7 +464,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/CyclingPedalingCadenceRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -481,7 +481,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -506,7 +506,7 @@
           "unit": "m"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/DistanceRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -519,7 +519,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -544,7 +544,7 @@
           "unit": "m"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ElevationGainedRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -557,7 +557,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -612,7 +612,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/ExerciseSessionRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -630,7 +630,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -655,7 +655,7 @@
           "unit": "floor"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/FloorsClimbedRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -668,7 +668,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -693,7 +693,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/HeartRateRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -710,7 +710,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -735,7 +735,7 @@
           "unit": "ms"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/HeartRateVariabilityRmssdRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -748,7 +748,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -773,7 +773,7 @@
           "unit": "m"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/HeightRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -786,7 +786,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -811,7 +811,7 @@
           "unit": "L"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/HydrationRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -824,7 +824,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -841,7 +841,7 @@
       "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
       "seriesOrAggregate": "instant",
       "fields": [],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/IntermenstrualBleedingRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -854,7 +854,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -879,7 +879,7 @@
           "unit": "kg"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/LeanBodyMassRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -892,7 +892,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -917,7 +917,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MenstruationFlowRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -930,7 +930,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -947,7 +947,7 @@
       "timestamp": "Instant ISO avec nanosecondes; offsets debut/fin si presents",
       "seriesOrAggregate": "interval",
       "fields": [],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MenstruationPeriodRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -960,7 +960,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -995,7 +995,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/MindfulnessSessionRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1008,7 +1008,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1250,7 +1250,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/NutritionRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1263,7 +1263,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1288,7 +1288,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/OvulationTestRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1301,7 +1301,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1326,7 +1326,7 @@
           "unit": "%"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/OxygenSaturationRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1402,7 +1402,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1427,7 +1427,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/PowerRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1444,7 +1444,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1469,7 +1469,7 @@
           "unit": "breaths/min"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/RespiratoryRateRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1482,7 +1482,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1507,7 +1507,7 @@
           "unit": "bpm"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/RestingHeartRateRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1520,7 +1520,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1545,7 +1545,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/SexualActivityRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1558,7 +1558,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1594,7 +1594,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/SkinTemperatureRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1611,7 +1611,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1646,7 +1646,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/SleepSessionRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1664,7 +1664,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1689,7 +1689,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/SpeedRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1706,7 +1706,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1731,7 +1731,7 @@
           "unit": "voir sous-champs / sans unite"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/StepsCadenceRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1748,7 +1748,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1773,7 +1773,7 @@
           "unit": "count"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/StepsRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1786,7 +1786,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1811,7 +1811,7 @@
           "unit": "kcal"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/TotalCaloriesBurnedRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1868,7 +1868,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1893,7 +1893,7 @@
           "unit": "kg"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/WeightRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -1906,7 +1906,7 @@
       "quality": "Pas de score de confiance universel; methode/position/localisation et precision GPS lorsque presentes",
       "viaHealthConnect": "API oui; alimentation Samsung/Garmin a verifier",
       "directSamsung": "Voir correspondance semantique Samsung; aucun transfert presume",
-      "redundancy": "Possible entre origines/transports; aucune fusion sur similarite seule",
+      "redundancy": "Copies de transport conservées en audit ; identité multi-critères explicable pour observations du même événement ; alternatives métriques intactes",
       "galaxy": "NON_VERIFIE_SUR_APPAREIL",
       "license": "AndroidX Apache-2.0; consentements par type; declaration des usages si distribution Google Play",
       "verification": {
@@ -1931,7 +1931,7 @@
           "unit": "count"
         }
       ],
-      "implementation": "mapping compile + lecteur snapshot isole; non raccorde",
+      "implementation": "mapping réel HC 1.1.0 + snapshot/Changes + staging SQLCipher + confirmation + épisodes multi-sources raccordés ; disponibilité par famille/appareil non validée Galaxy",
       "sources": [
         "https://developer.android.com/reference/kotlin/androidx/health/connect/client/records/WheelchairPushesRecord",
         "https://developer.android.com/health-and-fitness/health-connect/data-types"
@@ -3761,5 +3761,6 @@
       ]
     }
   ],
-  "integrationBaseSha": "26a8d167c2d416a89e544161857ec3213e5279d4"
+  "integrationBaseSha": "26a8d167c2d416a89e544161857ec3213e5279d4",
+  "implementationReviewBase": "151bb603bae4a4dbd0bd19301b064f51355cd5c0"
 }

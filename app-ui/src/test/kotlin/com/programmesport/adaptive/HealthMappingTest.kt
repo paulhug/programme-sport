@@ -133,7 +133,7 @@ class HealthMappingTest {
     }
 
     @Test
-    fun manifestRequestsSixCategoriesAndSeparateOptionalBackgroundPermission() {
+    fun manifestDeclaresArchiveReadFamiliesAndSeparateHistoryBackgroundCapabilities() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val info =
             context.packageManager.getPackageInfo(
@@ -146,12 +146,12 @@ class HealthMappingTest {
                 .filter { it.startsWith("android.permission.health.") }
                 .toSet()
         assertEquals(
-            HealthPermissions.forCategories(HealthCategory.entries.toSet()) +
-                androidx.health.connect.client.permission.HealthPermission
-                    .PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND,
+            com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport.types.keys.map(com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport::permission).toSet() +
+                androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND +
+                androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY,
             health,
         )
-        assertEquals(7, health.size)
+        assertEquals(39, health.size) // 37 distinct metric READ permissions + history + optional background.
         assertFalse(info.requestedPermissions.orEmpty().any { it.contains("LOCATION") })
         assertFalse(
             info.requestedPermissions.orEmpty().any {

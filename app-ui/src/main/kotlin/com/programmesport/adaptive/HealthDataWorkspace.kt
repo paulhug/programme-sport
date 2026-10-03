@@ -13,11 +13,17 @@ object HealthDataWorkspace {
         val window=withContext(Dispatchers.IO) { data.current(from,until,types=overviewTypes) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
         val episodes=HealthEpisodes.build(window.records,zone=zone).filter { it.kind!=HealthEpisodeKind.UNASSIGNED }.toMutableList()
-        val days=withContext(Dispatchers.IO) { data.measurementDays(from,until,zone) }
+        val days=withContext(Dispatchers.IO) { data.measurementDays(from,until,zone,episodes.map { it.start to it.end }) }
         days.forEach { (day,count)->episodes.add(HealthEpisode("day:$day:${zone.id}",HealthEpisodeKind.UNASSIGNED,"Mesures du jour · $count sources",
             day.atStartOfDay(zone).toInstant(),day.plusDays(1).atStartOfDay(zone).toInstant(),ContextConfidence.UNKNOWN,emptyList(),emptyList(),emptyList(),
             "Ouvrez cette journée pour les mesures et leur contexte. Les séries fines sont chargées à la demande, sans réduire les données archivées.")) }
-        withContext(Dispatchers.IO) { audit(data,episodes.filter { it.seeds.isNotEmpty() }) }
+        try { withContext(Dispatchers.IO) { audit(data,episodes.filter { it.seeds.isNotEmpty() }) } }
+        catch(c: CancellationException) { throw c }
+        catch(t: Throwable) {
+            if(com.programmesport.ScreenFailures.fatal(t))throw t
+            // A derived audit failure must never disable the proven raw reading/archive path.
+            for(i in episodes.indices)episodes[i]=episodes[i].copy(explanation=episodes[i].explanation+" Audit de reconstruction non enregistré ; les sources restent conservées. Réessayez l’ouverture.")
+        }
         episodes.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
     }
     suspend fun detail(data: HealthDataStore,overview: HealthEpisode,zone: ZoneId): HealthEpisode = withContext(Dispatchers.Default) {
@@ -29,6 +35,12 @@ object HealthDataWorkspace {
             overview.copy(attachments=rebuilt.flatMap { it.attachments },sourceRevisions=window.records.map { it.revision },
                 explanation="Mesures de cette journée, sources distinctes. Les activités et nuits restent des événements séparés ; aucun cumul de leurs séries.")
         } else rebuilt.firstOrNull { it.id==overview.id || it.seeds.any { r->overview.seeds.any { s->s.raw.key==r.raw.key } } } ?: overview
+    }
+    suspend fun sessionObservations(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
+        require(from<until && Duration.between(from,until)<=Duration.ofDays(2)) { "HEALTH_SESSION_WINDOW_LIMIT" }
+        val window=withContext(Dispatchers.IO) { data.current(from,until) }
+        check(!window.limited) { "HEALTH_VIEW_LIMIT" }
+        HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone)
     }
     private fun audit(data: HealthDataStore,episodes: List<HealthEpisode>) {
         data.recordDerivations(episodes.map { e->e.id to buildJsonObject {

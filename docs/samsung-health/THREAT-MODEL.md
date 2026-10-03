@@ -1,5 +1,34 @@
 # Modèle de menace — archive santé mono-utilisateur
 
+## Mise à jour du méga-cycle — 3 octobre 2026
+
+Cette section décrit le code courant ; les tableaux WIP datés du 2 octobre plus bas sont
+historiques. Aucun audit externe ni test de résistance physique Galaxy n'est revendiqué.
+
+| Frontière nouvelle | Protection codée / vérification | Limite réelle |
+| --- | --- | --- |
+| Archive et dérivations multi-sources | SQLCipher/Keystore, `noBackup`, indices/tokens/choix/audit chiffrés ; aucun fallback clair | Tests de transactions sur SQLite natif ; chiffrement et clés matérielles à recetter Galaxy |
+| Anciennes données | copie AES-GCM authentifiée idempotente, originaux inchangés ; schéma 1→2 transactionnel | Corruption/clé absente bloquent avec conservation ; pas de réparation automatique inventée |
+| Enveloppe de clé | préflight avant création Keystore, refus si base existante sans enveloppe, refus format invalide | Tests négatifs avant Keystore ; invalidation matérielle non simulée comme preuve |
+| Données reçues sans validation | staging chiffré autorisé par le propriétaire, confirmation globale ; auto seulement opt-in enregistré | Arrêt à révocation/expiration ; conserver le staging n'autorise pas une confirmation implicite |
+| Provenance trompeuse | canal/application/appareil séparés ; identifiant partagé nécessaire pour copie certaine ; facteurs/version auditables | Origine HC n'identifie pas toujours le producteur ultime ; similarité n'est pas une preuve absolue |
+| Double compte / altération de sens | canonique par métrique, alternatives brutes conservées ; ambiguités empêchent totaux complets | Les anciennes statistiques du journal ne sont pas migrées automatiquement |
+| Inférences | prévu/observé/inféré/confirmé ; pas d'Assistant, SQL libre, upload, adaptation ou causalité automatiques | Une hypothèse locale peut être erronée et doit rester révisable |
+| Navigation / applications récentes | `FLAG_SECURE` conservé ; SavedState refs/indices/filtres seulement ; pages depuis magasin privé | Captures et aperçu récent volontairement masqués ; process death réel Galaxy non testé |
+| Erreurs/logs | pas de logs SDK/payload, erreurs UI bornées rédigées ; DTO sensibles redacted | SDK/processus compromis et allocations en RAM hors garantie ; audit réseau physique non fait |
+| Fichiers/import hostile | limites pages/JSON/chunks/tâches/points/temps, transactions et digest ; aucun import ZIP public nouveau | SDK peut allouer avant le contrôle ; pas de protection absolue contre données pathologiques |
+| Volumétrie | brut 1 GiB, audit 64 MiB, vues/analyses bornées ; audit en panne ne bloque pas le lecteur brut | Arrêt explicite, pas d'effacement automatique ; performances SQLCipher Galaxy inconnues |
+| Suppression | action totale locale confirmée existante, purge fichiers/clé/archive ciblée ; tombstones logiques séparés | Pas d'effacement physique garanti sur flash, pas d'annulation des backups déjà exportés |
+| Sauvegardes | nouvelle archive exclue backups généraux ; session/actions dans journal chiffré existant | Pas encore d'export portable de l'archive ; désinstallation/perte de clé peut perdre l'accès |
+| Permissions HC | 40 types READ compilés ; demande uniquement sélection, historique séparé ; GPS Samsung opt-in | Permissions manifest ne prouvent ni consentement ni disponibilité réelle ; aucun WRITE/route HC ajouté |
+
+Aucune donnée personnelle, aucun AAR propriétaire, aucun secret Preview ni nouvelle clé ne sont
+commités. Le build final réutilise le certificat historique. Le SDK officiel possède sa propre
+surface réseau ; « appels locaux » ne signifie pas « aucun trafic possible du fournisseur ».
+L'Assistant n'obtient aucun accès à ces tables, fonctions ni résumés dans ce cycle.
+
+## Historique de conception WIP
+
 > **Intégration après 0.43 :** le SDK est maintenant raccordé à Android sur `chatgpt/samsung-health-android-043`. L’état courant et les preuves sont dans [INTEGRATION-043.md](INTEGRATION-043.md). Les mentions « à raccorder / après 0.43 / hors Gradle » ci-dessous décrivent le WIP historique et ne constituent plus un motif de report. Aucune lecture Galaxy n’est revendiquée.
 
 2 octobre 2026. Revue de conception et du code WIP, **pas un audit de sécurité externe ni une

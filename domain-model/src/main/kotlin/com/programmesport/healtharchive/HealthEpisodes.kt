@@ -54,7 +54,7 @@ data class EpisodeQuery(val kinds: Set<HealthEpisodeKind>, val metrics: Set<Stri
 /** Rebuildable, versioned derived view. Never mutates a provider record or claims a cause.
  * Strong multi-source identity is resolved above immutable records; ambiguities remain visible. */
 object HealthEpisodes {
-    const val VERSION="health-context-2"
+    const val VERSION="health-context-3"
     fun stableId(k: RecordKey) = MessageDigest.getInstance("SHA-256").digest(Json.encodeToString(RecordKey.serializer(),k).toByteArray()).joinToString("") { "%02x".format(it) }
     private fun text(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
     private fun instant(s: String?) = s?.let { runCatching { Instant.parse(it) }.getOrNull() }
@@ -149,11 +149,14 @@ object HealthEpisodes {
             val sources=members.flatMap { it.seeds }
             members.first().copy(id=event.id,start=event.start,end=event.end,seeds=sources,sourceRevisions=sources.map { it.revision },
                 confidence=if(members.size>1)ContextConfidence.STRONG_CONCORDANCE else ContextConfidence.OBSERVED,
-                explanation=if(members.size>1)"Un événement probable, ${members.size} observations conservées. Rapprochement explicable ${EventIdentityResolver.VERSION} ; ce score n’est pas une probabilité calibrée." else members.first().explanation,
+                explanation=if(members.size>1)"Un événement probable, ${members.size} observations conservées. Le détail du rapprochement est disponible dans les sources et l’audit." else members.first().explanation,
                 identity=event.decisions,identityCandidates=event.observations.flatMap { candidates[it.id].orEmpty() }.distinct(),
                 canonicalMetrics=EventMetricResolver.resolve(sources.flatMap(EventProjection::scalars),MetricContext(event.observations.first().activity,sources.any { EventProjection.indoorMachine(it.raw) })))
         }.sortedWith(compareBy({it.start},{it.id}))
-        val points=records.flatMap(::points);check(points.size<=1_000_000) { "HEALTH_CONTEXT_POINT_LIMIT" }
+        val points=ArrayList<EpisodeMetricPoint>()
+        records.forEach { record->
+            val batch=points(record);check(points.size+batch.size<=1_000_000) { "HEALTH_CONTEXT_POINT_LIMIT" };points.addAll(batch)
+        }
         val linked=links.groupBy { it.child }
         val embeddedByKey=seeds.flatMap { e -> e.seeds.map { it.raw.key to e } }.groupBy({it.first},{it.second})
         val prefixEnd=ArrayList<Instant>(seeds.size)
@@ -204,9 +207,11 @@ object HealthEpisodes {
                     else -> false
                 }
             }.map { it.point.metric }.distinct()
-            if(signals.size>=2) {
+            val cardio=values.filter { it.point.metric=="heart_rate" }.map { it.point.evidence.normalizedValue!! }
+            val risingCardio=cardio.size>=2 && cardio.max()-cardio.min()>=BigDecimal("20")
+            if(signals.size>=2 || signals.size==1 && "steps" in signals && risingCardio) {
                 val confidence=if(signals.size>=3) ContextConfidence.STRONG_CONCORDANCE else ContextConfidence.PROBABLE
-                val selected=values.map { it.copy(confidence=confidence,reason="Indices de mouvement concordants : ${signals.joinToString()}") }
+                val selected=values.map { it.copy(confidence=confidence,reason="Indices de mouvement concordants : ${signals.joinToString()}${if(risingCardio)" ; variation de FC concomitante, cause inconnue" else ""}") }
                 consumed.addAll(selected.map { it.point.id })
                 result.add(HealthEpisode("daily:$bucket",HealthEpisodeKind.DAILY_ACTIVITY,"Activité quotidienne probable",
                     Instant.ofEpochSecond(bucket*300),Instant.ofEpochSecond(bucket*300+300),confidence,emptyList(),selected,
@@ -234,11 +239,11 @@ object HealthEpisodes {
         return result.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
     }
     fun series(episode: HealthEpisode): List<EpisodeMetricSeries> = episode.attachments.map { it.point }.filter { !it.isSummary }
-        .groupBy { listOf(it.metric,it.evidence.normalizedUnit,it.key.provider,it.evidence.provenance.application,
-            it.evidence.provenance.deviceId,it.key.type).joinToString("|") }.values.map { points ->
+        .groupBy { Triple(it.metric,it.evidence.normalizedUnit,
+            MeasurementComparability.attributes(it.key,it.evidence.provenance,it.evidence.mapperVersion,it.evidence.rule)) }.values.map { points ->
             val first=points.first();val values=points.map { it.evidence.normalizedValue!! }
             EpisodeMetricSeries(first.metric,first.evidence.normalizedUnit!!,
-                "${first.key.provider} · ${first.evidence.provenance.application ?: "application non fournie"} · ${first.evidence.provenance.deviceId ?: "appareil non fourni"} · ${first.key.type}",
+                "${first.key.provider} · ${first.evidence.provenance.application ?: "application non fournie"} · ${first.evidence.provenance.deviceId ?: first.evidence.provenance.model ?: "appareil non fourni"} · ${first.key.type}",
                 points.sortedWith(compareBy({it.start},{it.id})),values.min(),values.reduce(BigDecimal::add).divide(BigDecimal(values.size),6,RoundingMode.HALF_UP),values.max())
         }
     fun query(episodes: List<HealthEpisode>, query: EpisodeQuery): List<Pair<HealthEpisode,List<EpisodeMetricSeries>>> =

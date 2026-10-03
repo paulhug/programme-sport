@@ -102,7 +102,16 @@ def audit(apk, aapt):
         'android.permission.RECEIVE_BOOT_COMPLETED',
         'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND'} | {
         'android.permission.health.READ_' + name for name in [
-            'EXERCISE', 'WEIGHT', 'STEPS', 'SLEEP', 'RESTING_HEART_RATE', 'HEART_RATE_VARIABILITY']}
+            'EXERCISE', 'WEIGHT', 'STEPS', 'SLEEP',
+            'RESTING_HEART_RATE', 'HEART_RATE_VARIABILITY', 'ACTIVE_CALORIES_BURNED', 'BASAL_BODY_TEMPERATURE',
+            'BASAL_METABOLIC_RATE', 'BLOOD_GLUCOSE', 'BLOOD_PRESSURE', 'BODY_FAT',
+            'BODY_TEMPERATURE', 'BODY_WATER_MASS', 'BONE_MASS', 'CERVICAL_MUCUS',
+            'DISTANCE', 'ELEVATION_GAINED', 'FLOORS_CLIMBED', 'HEART_RATE',
+            'HEIGHT', 'HYDRATION', 'INTERMENSTRUAL_BLEEDING', 'LEAN_BODY_MASS',
+            'MENSTRUATION', 'MINDFULNESS', 'NUTRITION', 'OVULATION_TEST',
+            'OXYGEN_SATURATION', 'POWER', 'RESPIRATORY_RATE', 'SEXUAL_ACTIVITY',
+            'SKIN_TEMPERATURE', 'SPEED', 'TOTAL_CALORIES_BURNED', 'VO2_MAX',
+            'WHEELCHAIR_PUSHES', 'HEALTH_DATA_HISTORY']}
     permissions = [n['attrs'].get('name') for n in manifest['children'] if n['tag'].startswith('uses-permission')]
     check('permissions_allowlist', set(permissions) == allowed_permissions, permissions)
     custom = [n['attrs'] for n in manifest['children'] if n['tag'] == 'permission']

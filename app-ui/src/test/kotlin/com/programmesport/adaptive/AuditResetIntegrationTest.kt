@@ -13,9 +13,19 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.Implements
+import org.robolectric.annotation.Implementation
+
+/** This suite checks journal/form/cache reset. Real Keystore is unavailable on this JVM.
+ * The independent health-file purge is delegated explicitly, never claimed as device-tested. */
+@Implements(value=SamsungArchiveFiles::class,isInAndroidSdk=false)
+class ShadowResetHealthArchivePurge {
+    @Implementation fun purge(context:android.content.Context) { calls++ }
+    companion object { var calls=0 }
+}
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = TestSportApplication::class)
+@Config(sdk = [36], application = TestSportApplication::class,shadows=[ShadowResetHealthArchivePurge::class])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AuditResetIntegrationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
@@ -36,6 +46,7 @@ class AuditResetIntegrationTest {
             it.mkdirs()
             File(it, "location-cache").writeText("test")
         }
+        val purgeCalls=ShadowResetHealthArchivePurge.calls
         compose.runOnIdle { model.reset() }
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
@@ -46,6 +57,7 @@ class AuditResetIntegrationTest {
             "Remaining cache files: ${caches.flatMap { it.walkTopDown().filter { f -> f.isFile }.toList() }}; reset result: ${model.message.value}; model cache before=$modelCache; after=${model.getApplication<android.app.Application>().cacheDir}; activity=${compose.activity.cacheDir}",
             caches.all { dir -> dir.walkTopDown().none { it.isFile } },
         )
+        assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
         assertEquals(1L, model.dataEpoch.value)
     }
 
@@ -56,13 +68,15 @@ class AuditResetIntegrationTest {
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
         compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()
         compose.onNodeWithText("Valeur en kg").performTextReplacement("81,25")
+        val purgeCalls=ShadowResetHealthArchivePurge.calls
         compose.runOnIdle { model.reset() }
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
             !model.busy.value
         }
+        assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
+        assertEquals("Reset failed: ${model.message.value}", 1L, model.dataEpoch.value)
         compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
-        assertEquals("Reset must finish before opening a new form", 1L, model.dataEpoch.value)
         // The short reset-confirmation snackbar overlaps the button on the
         // 320x470 test display. Let it expire before sending another touch.
         compose.onNodeWithText("Données locales effacées").assertExists()

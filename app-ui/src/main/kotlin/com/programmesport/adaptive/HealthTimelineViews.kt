@@ -9,6 +9,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.programmesport.*
 import com.programmesport.healtharchive.*
 import com.programmesport.healtharchive.presentation.TrustedHealthDisplay
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.time.*
 import kotlinx.coroutines.*
 
@@ -29,18 +32,25 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
     if(timeline) {
         val window=LocalContext.current.healthActivity()?.window
         DisposableEffect(window) {
-            val secured=(window?.attributes?.flags ?: 0).and(android.view.WindowManager.LayoutParams.FLAG_SECURE)!=0
-            window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-            onDispose { if(!secured)window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+            val releasePrivacy=HealthWindowPrivacy.acquire(window)
+            onDispose { releasePrivacy() }
         }
         val context=remember(session) { SessionHealthContext.of(session,"session:${session.id}",vm.pack.exercises.associate { it.id to it.fr },vm.pack.exercises.associate { it.id to it.type }) }
         var observed by remember { mutableStateOf<List<HealthEpisode>>(emptyList()) }
         var error by remember { mutableStateOf<String?>(null) }
         val app=LocalContext.current
-        LaunchedEffect(session.id,session.timelineActions.size) {
+        val lifecycle=LocalLifecycleOwner.current.lifecycle
+        var resume by remember { mutableIntStateOf(0) }
+        DisposableEffect(lifecycle) {
+            val observer=LifecycleEventObserver { _,event->if(event==Lifecycle.Event.ON_RESUME)resume++ }
+            lifecycle.addObserver(observer)
+            onDispose { lifecycle.removeObserver(observer) }
+        }
+        LaunchedEffect(session.id,session.timelineActions.size,resume) {
+            error=null
             try {
                 val data=withContext(Dispatchers.IO) { HealthDataFiles.open(app) }
-                observed=HealthDataWorkspace.overview(data,context.start,(context.end ?: Instant.now()).plusNanos(1),ZoneId.systemDefault())
+                observed=HealthDataWorkspace.sessionObservations(data,context.start,(context.end ?: Instant.now()).plusNanos(1),ZoneId.systemDefault())
             } catch(c: CancellationException) { throw c }
             catch(t: Throwable) { if(ScreenFailures.fatal(t))throw t;error="Sources santé indisponibles ; le suivi de séance reste conservé dans le journal." }
         }
@@ -64,7 +74,7 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
         Text(row.label)
         row.at?.let { Text(TrustedHealthDisplay.localTime(it.toString(),zone),style=MaterialTheme.typography.bodySmall) }
         row.end?.let { Text("Jusqu’à ${TrustedHealthDisplay.localTime(it.toString(),zone)}",style=MaterialTheme.typography.bodySmall) }
-        row.quantities.forEach { (metric,value)->Text("${when(metric) { "planned_rest"->"Repos prévu";"observed_interval"->"Intervalle observé";"rest"->"Repos";"sets"->"Séries";"repetitions"->"Répétitions";"load"->"Charge";else->metricLabel(metric) }} : ${if(value.unit=="s")TrustedHealthDisplay.duration(value.value.toBigDecimal()) else "${value.value.replace('.',',')} ${value.unit}"}") }
+        row.quantities.forEach { (metric,value)->Text("${when(metric) { "planned_rest"->"Repos prévu";"observed_interval"->"Intervalle observé";"rest"->"Repos";"sets"->"Séries";"repetitions"->"Répétitions";"load"->"Charge";"pace_low"->"Allure basse prévue";"pace_high"->"Allure haute prévue";"rpe"->"Effort ressenti";else->metricLabel(metric) }} : ${if(value.unit=="s")TrustedHealthDisplay.duration(value.value.toBigDecimal()) else if(value.unit=="s/km")TrustedHealthDisplay.duration(value.value.toBigDecimal())+" / km" else if(value.unit=="count")value.value.replace('.',',') else "${value.value.replace('.',',')} ${value.unit}"}") }
     }
     if(page>0)TextButton(onClick={page--}) { Text("Événements précédents") }
     if((page+1)*30<items.size)TextButton(onClick={page++}) { Text("Événements suivants") }
@@ -79,7 +89,8 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
         try {
             timelines=withContext(Dispatchers.Default) {
                 val rows=withContext(Dispatchers.IO) { app.repo.healthSessionEntries(episode.start.toEpochMilli(),episode.end.toEpochMilli()) }
-                rows.map { row->SessionHealthContext.of(Codec.json.decodeFromString<Session>(row.payload),row.id) }
+                val pack=ContentPack.load()
+                rows.map { row->SessionHealthContext.of(Codec.json.decodeFromString<Session>(row.payload),row.id,pack.exercises.associate { it.id to it.fr },pack.exercises.associate { it.id to it.type }) }
                     .map { ActivityTimeline.build(it,listOf(episode),Instant.now()) }
             }
         } catch(c: CancellationException) { throw c }

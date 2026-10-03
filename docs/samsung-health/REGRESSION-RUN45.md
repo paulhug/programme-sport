@@ -1,5 +1,11 @@
 # Correctif de la régression physique du run 45
 
+> **État courant :** le méga-cycle multi-sources est autorisé par la directive utilisateur du
+> 3 octobre. Le gel antérieur est historique, pas une interdiction actuelle. Voir
+> [architecture, limites et validation](MEGA-CYCLE-MULTI-SOURCES.md) et
+> [recette du nouveau lot](RECETTE-MULTI-SOURCES-GALAXY.md). Run 44 reste la référence
+> physique des 17 éléments ; aucune validation générale nouvelle n’est revendiquée.
+
 ## Contrat de reprise — 3 octobre 2026
 
 **Run 45 : non validé sur Galaxy / régression observée.** Le retour utilisateur prime sur

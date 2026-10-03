@@ -13,6 +13,14 @@ REQUIRED = {
     "Lcom/samsung/android/sdk/health/data/HealthDataStore;",
     "Lcom/programmesport/healtharchive/samsung/SdkSamsungReadTransport;",
     "Lcom/programmesport/adaptive/SamsungReadSession;",
+    "Lcom/programmesport/healtharchive/AndroidHealthConnectArchiveTransport;",
+    "Lcom/programmesport/adaptive/HealthConnectDataImport;",
+    "Lcom/programmesport/healtharchive/HealthDataStore;",
+    "Lcom/programmesport/healtharchive/EventIdentityResolver;",
+    "Lcom/programmesport/healtharchive/EventMetricResolver;",
+    "Lcom/programmesport/healtharchive/ActivityTimeline;",
+    "Lcom/programmesport/healtharchive/HealthEvidenceAnalysis;",
+    "Lcom/programmesport/adaptive/HealthWindowPrivacy;",
 }
 
 

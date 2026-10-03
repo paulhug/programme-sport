@@ -724,8 +724,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         }
 
     fun annotateInterruption(sessionId: String,kind: SessionInterruptionKind) = run {
-        repo.annotateInterruption(sessionId,SessionInterruption(UUID.randomUUID().toString(),System.currentTimeMillis(),kind))
-        message.value="Interruption notée ; aucune cause physiologique supposée."
+        try {
+            repo.annotateInterruption(sessionId,SessionInterruption(UUID.randomUUID().toString(),System.currentTimeMillis(),kind))
+            message.value="Interruption notée ; aucune cause physiologique supposée."
+        } catch(c: CancellationException) { throw c }
+        catch(t: Throwable) {
+            if(ScreenFailures.fatal(t))throw t
+            // The shared action wrapper must not display a decoding exception containing a session.
+            message.value="Interruption non enregistrée. La séance reste conservée ; réessayez."
+        }
     }
 
     fun action(

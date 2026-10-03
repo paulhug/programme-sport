@@ -1,18 +1,93 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-> **Cycle actif : méga-cycle multi-sources autorisé le 3 octobre 2026.**
-> Le propriétaire constate une amélioration du blocage et autorise la reprise élargie.
-> Ce retour ne valide pas tout le run 47 ; run 44 reste la référence physique des 17 éléments.
-> Les gels ci-dessous sont historiques. État courant :
-> [MEGA-CYCLE-MULTI-SOURCES.md](docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md).
+## Cycle actif — reconstruction multi-sources, 3 octobre 2026
 
+- Branche **`chatgpt/samsung-health-android-043`**, base de cycle
+  `151bb603bae4a4dbd0bd19301b064f51355cd5c0` ; checkpoint poussé
+  `dc8dc04c82753c2f64da6f01563edc3557afbe0e`. Version **0.43.0 / code 53**, inchangée.
+- Claude historique `claude/youthful-faraday-jfif52`, SHA
+  `26a8d167c2d416a89e544161857ec3213e5279d4` : aucune écriture, merge ou force-push.
+- La directive propriétaire autorise explicitement la reprise élargie après amélioration du
+  blocage. Les gels plus bas sont historiques. **Run 44 reste la référence physique des
+  17 éléments ; run 45 régressif ; run 47 non validé globalement.**
 
-## Priorité actuelle — correctif de la régression Galaxy du run 45
+### Architecture et fonctions raccordées
+
+Sources Samsung SDK officiel 1.1.0 + 40 types HC réels → staging brut SQLCipher → têtes/révisions
+et lignée → identité d'événement multi-critères → résolution par métrique → épisodes/timeline →
+API d'analyse locale. Aucun Assistant, prompt, modèle ou comportement conversationnel modifié.
+Pas de source brute remplacée, pas d'alternative supprimée, pas d'upload ajouté.
+
+Le flux HC est utilisable dans Synchronisation : familles/permissions, période, pages automatiques,
+pause/reprise et une confirmation, Changes/révisions/suppressions, sync opt-in à l'ouverture.
+Les mêmes vues permettent de comparer les sources d'une activité/nuit et de retrouver le JSON.
+Le lecteur Samsung direct et les archives AES-GCM historiques restent accessibles indépendamment
+d'une panne du nouvel index. Sessions guidées : prescriptions/actions/révisions/annotations,
+chronologie prévu/observé/inféré/confirmé et rattachement de données reçues après la séance.
+
+### Migrations, sécurité et navigation
+
+Base `health-data-v1.db` et enveloppe existantes conservées, schéma **1→2 transactionnel**, sans
+reset destructif. Archives 44 copiées idempotemment sans changer les originaux. Échecs de copie,
+clé absente/invalide, corruption et import en attente restent explicites. Pas de JSON1 requis.
+Indices, curseurs, audits et réglages dans SQLCipher/Keystore/noBackup. FLAG_SECURE est désormais
+arbitré entre verrou et écrans santé imbriqués, pour résister à la recomposition du shell.
+Navigation par références ; pas de payload santé dans SavedState. Pas d'export portable nouveau.
+
+### Ce qui est seulement préparé ou limité
+
+Pas de capteurs live/Worker fermé, HC GPS, SDK Garmin/Technogym natif, segmentation multisport
+universelle, rapprochement géométrique GPS, correction manuelle des associations ambiguës,
+migration automatique des statistiques historiques ni adaptation automatique du programme.
+La qualité machine exige une déclaration réelle d'appareil : le package Technogym ne suffit pas.
+L'analyse UI initiale couvre sommeil à stades complets et FC à effort comparable ; le contrat
+plus large est testé synthétiquement, tous les extracteurs ne sont pas raccordés.
+Bornes : brut 1 GiB, audit dérivé 64 MiB, vues 10 000 records/64 MiB par défaut ; limites annoncées.
+
+### Preuves à la préparation du gate final
+
+Codé et compilé avec vrais AAR Samsung/HC. Modules hors UI : **1 046 tests locaux réussis**
+(66 domaine, 843 moteur, 3 contenu, 110 connecteurs, 24 stockage). **213 tests UI réussis
+en un passage groupé** après reprise. Total Kotlin/JVM : **1 259**, sans échec ni cas ignoré ; lint Preview réussi, 27 avertissements
+existants/non bloquants. Preuves : `docs/samsung-health/VALIDATION-MEGA-LOCAL.json`.
+12 contrôles statiques,
+154 tests Python. Tests natifs téléphone 411×891, 360×640, police 130 %, clavier, retour/recréation.
+Charge synthétique trois ans / 1,58 million de points cardio ; métriques et limites dans le dossier.
+**CI de ce cycle : non lancée. APK final : pas encore produit à ce checkpoint. Galaxy : non testé.
+Validation utilisateur du méga-cycle : absente.** Aucun résultat synthétique ne valide SQLCipher,
+Keystore matériel, permissions/IPC réels ou performances du Galaxy.
+
+### Reprise vérifiée depuis GitHub
+
+Le HEAD distant `dc8dc04c82753c2f64da6f01563edc3557afbe0e` correspondait exactement au
+checkout retrouvé. 54 fichiers non poussés ont été préservés et revus, aucun commit local
+supplémentaire ni stash. Tests réellement relancés ; comparabilité capteur/méthode corrigée
+et quatre tests adversariaux ajoutés. Le gate CI couvre les mêmes suites (sauf la charge
+synthétique, exécutée localement). Audit index et historique : aucune détection non revue.
+
+### Reprise autonome
+
+1. Lire [MEGA-CYCLE-MULTI-SOURCES.md](docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md),
+   [modèle de menace](docs/samsung-health/THREAT-MODEL.md) et
+   [recette finale](docs/samsung-health/RECETTE-MULTI-SOURCES-GALAXY.md).
+2. Tests locaux clôturés et lot poussé avec `[skip ci]` ; vérifier le HEAD exact avant dispatch.
+3. Un seul dispatch `build-preview.yml`, `source_ref` = HEAD exact de cette branche,
+   `publish_release=false`. Clé Preview historique intacte. AAR officiel fourni hors Git,
+   SHA `f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`.
+4. Après téléchargement SDK, neutraliser uniquement son pointeur temporaire déjà autorisé.
+   Attendre sans polling continu, vérifier logs/annotations en cas d'échec, auditer l'APK
+   téléchargé, sa source, son certificat et SHA ; compléter cette passation avec le résultat.
+5. Recette physique courte ci-dessus. Une régression Galaxy prime ; pas de nouvelle généralisation
+   ni de prétendue validation du lot avant retour utilisateur.
+
+---
+
+## Historique — correctif de la régression Galaxy du run 45
 
 **Le run 45 est non validé sur Galaxy / régression observée** : ouverture indisponible,
 import désactivé et navigation perdue. Le run 44 reste la référence physique pour les
 17 éléments. Les indications antérieures « prêt pour recette » ci-dessous sont historiques.
-**Ne plus installer le run 45 et ne pas poursuivre épisodes/contextualisation/analyses.**
+**Ne plus installer le run 45. Le gel du chantier élargi ci-dessous a été levé par la directive du méga-cycle.**
 
 Branche `chatgpt/samsung-health-android-043`, base `84b4a4a1509d73ad72f97a1f251014c5c3c3a9a7`.
 Correction de l’ouverture SQLite native, découplage du lecteur direct, restauration par
@@ -28,7 +103,7 @@ SHA-256 APK : `e114616fd1e328c5f4c0339a3963a067078d5e0c3fc58346d5bc4eec6222ee56`
 Clé/AAR temporaires nettoyés par le runner ; seul pointeur SDK neutralisé, « Secret updated » constaté.
 **Physiquement sur Galaxy : correctif non validé ; run 45 régression observée.**
 Prochaine action : installer le correctif en mise à jour sans effacer les données et exécuter
-la recette liée ci-dessus. **Attendre le retour positif utilisateur avant tout chantier élargi.**
+la recette liée ci-dessus. **Cette attente a été levée par la directive explicite du méga-cycle ; la validation physique globale reste absente.**
 
 ---
 

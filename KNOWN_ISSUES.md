@@ -7,12 +7,28 @@
 > [MEGA-CYCLE-MULTI-SOURCES.md](docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md).
 
 
-## Blocage prioritaire — run 45 physiquement régressif
+## Lot multi-sources courant — limites restant à valider
+
+Le code Samsung/HC est raccordé et testé synthétiquement, **pas encore validé sur Galaxy**.
+Les limites exactes figurent dans [MEGA-CYCLE-MULTI-SOURCES.md](docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md).
+À vérifier physiquement : mise à jour des bases existantes sous SQLCipher/Keystore, autorisations
+par famille HC, vraie lignée Samsung→HC, source machine effectivement déclarée, retours/recréations,
+process death et contraintes mémoire/batterie. Le run 44 reste seul étalon des 17 éléments.
+
+Pas d'export portable de la nouvelle archive ; ne pas désinstaller pour recetter. Vue bornée,
+pas de backfill illimité activé d'emblée. Sync à l'ouverture seulement. Pas d'Assistant, pas de
+source externe native supplémentaire, pas de journal/statistiques historiques migrés automatiquement.
+Association probable/ambiguë conservée sans fusion forcée ; correction manuelle et regroupement
+multisport complet restent futurs. Une donnée HC absente ne prouve pas que le fabricant ne la mesure pas.
+Comparaisons et séries séparées par méthode et appareil déclarés ; si le fournisseur omet ces
+métadonnées, la constance du capteur physique reste inconnue et est signalée dans la vue d’analyse.
+
+## Historique — run 45 physiquement régressif
 
 **Le run 45 est non validé sur Galaxy / régression observée** : ouverture indisponible,
 import désactivé et navigation perdue. Le run 44 reste la référence physique pour les
 17 éléments. Les indications antérieures « prêt pour recette » ci-dessous sont historiques.
-**Ne plus installer le run 45 et ne pas poursuivre épisodes/contextualisation/analyses.**
+**Ne plus installer le run 45. Le gel du chantier élargi ci-dessous a été levé par la directive du méga-cycle.**
 
 Branche `chatgpt/samsung-health-android-043`, base `84b4a4a1509d73ad72f97a1f251014c5c3c3a9a7`.
 Correction de l’ouverture SQLite native, découplage du lecteur direct, restauration par
@@ -28,7 +44,7 @@ SHA-256 APK : `e114616fd1e328c5f4c0339a3963a067078d5e0c3fc58346d5bc4eec6222ee56`
 Clé/AAR temporaires nettoyés par le runner ; seul pointeur SDK neutralisé, « Secret updated » constaté.
 **Physiquement sur Galaxy : correctif non validé ; run 45 régression observée.**
 Prochaine action : installer le correctif en mise à jour sans effacer les données et exécuter
-la recette liée ci-dessus. **Attendre le retour positif utilisateur avant tout chantier élargi.**
+la recette liée ci-dessus. **Cette attente a été levée par la directive explicite du méga-cycle ; la validation physique globale reste absente.**
 
 ---
 

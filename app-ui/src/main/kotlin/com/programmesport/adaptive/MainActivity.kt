@@ -97,8 +97,7 @@ class MainActivity : ComponentActivity() {
             val lockControls =
                 LockControls(lockState, authenticator::request, authenticator::cancel)
             SideEffect {
-                if (lockState.enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                HealthWindowPrivacy.lock(window,lockState.enabled)
             }
             val vm: AppModel = viewModel()
             val dataEpoch by vm.dataEpoch.collectAsState()

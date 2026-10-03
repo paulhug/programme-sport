@@ -32,7 +32,8 @@ object EventProjection {
         "SLEEP"->HealthEpisodeKind.SLEEP;"RUN"->HealthEpisodeKind.RUN;"BIKE"->HealthEpisodeKind.BIKE
         "WALK","HIKE"->HealthEpisodeKind.WALK;"TRAINING"->HealthEpisodeKind.TRAINING;else->HealthEpisodeKind.SPORT
     }
-    fun hcTitle(raw: RawHealthRecord): String=when(text(raw.fields,"exerciseType")?.toIntOrNull()) {
+    fun hcTitle(raw: RawHealthRecord): String=hcSport(text(raw.fields,"exerciseType").orEmpty())
+    fun hcSport(code: String): String=when(code.toIntOrNull()) {
         56->"Course";57->"Course sur tapis";8->"Vélo";9->"Vélo stationnaire";79->"Marche";37->"Randonnée"
         70,81->"Musculation";13->"Callisthénie";53->"Aviron";54->"Rameur";83->"Yoga";48->"Pilates"
         73->"Natation en eau libre";74->"Natation en piscine";else->"Activité enregistrée"
@@ -43,16 +44,22 @@ object EventProjection {
         "meanSpeed" to "speed","maxSpeed" to "max_speed","meanCadence" to "cadence","maxCadence" to "max_cadence",
         "meanPower" to "power","maxPower" to "max_power","altitudeGain" to "elevation","altitudeLoss" to "descent",
         "maxAltitude" to "max_altitude","minAltitude" to "min_altitude")
+    private fun roleLabel(role: MetricSourceRole)=when(role) {
+        MetricSourceRole.WATCH->"Montre ou bracelet déclaré par la source"
+        MetricSourceRole.CHEST_STRAP->"Ceinture cardio déclarée par la source"
+        MetricSourceRole.MACHINE->"Machine d’entraînement déclarée par la source"
+        else->"Rôle non établi"
+    }
     fun role(raw: RawHealthRecord): MetricSourceRole = if(raw.key.provider=="health_connect" && raw.provenance.recordingMethod!=3)when(raw.provenance.deviceType) {
-        1,6->MetricSourceRole.WATCH;7->MetricSourceRole.CHEST_STRAP;12,13->MetricSourceRole.MACHINE;else->MetricSourceRole.UNKNOWN
+        1,6->MetricSourceRole.WATCH;7->MetricSourceRole.CHEST_STRAP;12->MetricSourceRole.MACHINE;else->MetricSourceRole.UNKNOWN
     } else MetricSourceRole.UNKNOWN
     fun pointMetric(point: EpisodeMetricPoint): MetricObservation {
         val p=point.evidence.provenance
         val role=if(point.key.provider=="health_connect" && p.recordingMethod!=3)when(p.deviceType) {
-            1,6->MetricSourceRole.WATCH;7->MetricSourceRole.CHEST_STRAP;12,13->MetricSourceRole.MACHINE;else->MetricSourceRole.UNKNOWN
+            1,6->MetricSourceRole.WATCH;7->MetricSourceRole.CHEST_STRAP;12->MetricSourceRole.MACHINE;else->MetricSourceRole.UNKNOWN
         } else MetricSourceRole.UNKNOWN
         return MetricObservation(point.metric,point.revision,point.evidence,role,
-            if(role==MetricSourceRole.UNKNOWN)null else "Type d’appareil déclaré par la source HC : ${p.deviceType}")
+            if(role==MetricSourceRole.UNKNOWN)null else roleLabel(role))
     }
     fun scalars(record: VersionedHealthRecord): List<MetricObservation> {
         val raw=record.raw
@@ -66,7 +73,7 @@ object EventProjection {
             if(value !is JsonObject)return@mapNotNull null
             val evidence=TrustedHealthDisplay.quantity(raw,"$path.$field",value) ?: return@mapNotNull null
             MetricObservation(metric,record.revision,evidence,role,
-                if(role==MetricSourceRole.UNKNOWN)null else "Type d’appareil déclaré par la source HC : ${raw.provenance.deviceType}")
+                if(role==MetricSourceRole.UNKNOWN)null else roleLabel(role))
         } }
     }
     fun observation(record: VersionedHealthRecord): EventObservation? {

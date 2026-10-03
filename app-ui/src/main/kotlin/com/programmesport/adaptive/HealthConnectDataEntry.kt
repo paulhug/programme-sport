@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -23,26 +24,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.programmesport.healtharchive.*
 import java.time.*
 import kotlinx.coroutines.*
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.*
 
 internal fun Context.healthActivity(): Activity?=when(this) { is Activity->this;is ContextWrapper->baseContext.healthActivity();else->null }
-internal fun hcLabel(type: String)=mapOf(
-    "ExerciseSessionRecord" to "Activités sportives","DistanceRecord" to "Distance","HeartRateRecord" to "Fréquence cardiaque",
-    "SleepSessionRecord" to "Sommeil et stades","StepsRecord" to "Pas","StepsCadenceRecord" to "Cadence des pas",
-    "CyclingPedalingCadenceRecord" to "Cadence de pédalage","SpeedRecord" to "Vitesse","PowerRecord" to "Puissance",
-    "ElevationGainedRecord" to "Dénivelé positif","FloorsClimbedRecord" to "Étages","WeightRecord" to "Poids",
-    "BodyFatRecord" to "Masse grasse (%)","LeanBodyMassRecord" to "Masse maigre","BodyWaterMassRecord" to "Eau corporelle",
-    "BoneMassRecord" to "Masse osseuse","HeightRecord" to "Taille","HeartRateVariabilityRmssdRecord" to "HRV RMSSD",
-    "RestingHeartRateRecord" to "Fréquence cardiaque au repos","OxygenSaturationRecord" to "SpO₂",
-    "SkinTemperatureRecord" to "Température cutanée","BodyTemperatureRecord" to "Température corporelle",
-    "BasalBodyTemperatureRecord" to "Température basale","BloodPressureRecord" to "Tension","BloodGlucoseRecord" to "Glycémie",
-    "RespiratoryRateRecord" to "Respiration","Vo2MaxRecord" to "VO₂ max","HydrationRecord" to "Hydratation",
-    "NutritionRecord" to "Nutrition","ActiveCaloriesBurnedRecord" to "Calories actives","TotalCaloriesBurnedRecord" to "Calories totales",
-    "BasalMetabolicRateRecord" to "Métabolisme basal","WheelchairPushesRecord" to "Poussées de fauteuil",
-    "MindfulnessSessionRecord" to "Pleine conscience","MenstruationPeriodRecord" to "Période menstruelle",
-    "MenstruationFlowRecord" to "Flux menstruel","IntermenstrualBleedingRecord" to "Saignement intermenstruel",
-    "CervicalMucusRecord" to "Glaire cervicale","OvulationTestRecord" to "Test d’ovulation","SexualActivityRecord" to "Activité sexuelle"
-)[type] ?: type
+internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation.SamsungPresentation.healthConnectFamilies[type] ?: type
 
 /** Same opaque route host and private store as Samsung. Only opaque references/filters are saved. */
 @Composable fun HealthConnectDataEntry(dataOverride: HealthDataStore?=null,
@@ -61,26 +47,38 @@ internal fun hcLabel(type: String)=mapOf(
     var types by rememberSaveable { mutableStateOf(listOf("ExerciseSessionRecord","DistanceRecord","HeartRateRecord","SleepSessionRecord")) }
     var automatic by rememberSaveable { mutableStateOf(false) };var historyPermission by rememberSaveable { mutableStateOf(false) }
     var choicesOpen by rememberSaveable { mutableStateOf(false) };var form by rememberSaveable { mutableStateOf(true) }
+    val episodeState=rememberSaveableStateHolder()
     var selectedEpisode by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedSeed by rememberSaveable { mutableStateOf<String?>(null) }
     var detailedEpisode by remember { mutableStateOf<HealthEpisode?>(null) }
     var selectedRevision by rememberSaveable { mutableStateOf<String?>(null) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var filter by rememberSaveable { mutableStateOf("ALL") }
+    var viewFrom by remember { mutableStateOf<String?>(null) }
+    var viewUntil by remember { mutableStateOf<String?>(null) }
     var episodes by remember { mutableStateOf<List<HealthEpisode>>(emptyList()) }
     var raw by remember { mutableStateOf<RawHealthRecord?>(null) }
     var run by remember { mutableStateOf<HealthImportRun?>(null) }
     var report by remember { mutableStateOf<HealthImportReport?>(null) }
     var autoEnabled by remember { mutableStateOf(false) }
+    var diagnostic by rememberSaveable { mutableStateOf(false) }
+    var imports by remember { mutableStateOf<List<HealthImportRun>>(emptyList()) }
+    var inspectedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var inspectedPage by rememberSaveable { mutableIntStateOf(0) }
+    var inspectedRecord by rememberSaveable { mutableIntStateOf(-1) }
+    var auditPage by remember { mutableStateOf<ArchiveBatch?>(null) }
+    var auditRun by remember { mutableStateOf<HealthImportRun?>(null) }
+    var history by remember { mutableStateOf<List<VersionedHealthRecord>?>(null) }
     val busy=job!=null
     fun importer()=HealthConnectDataImport(requireNotNull(data),transport.value)
     fun choice()=HealthConnectImportChoice(from,until,ZoneId.systemDefault().id,types,automatic)
     suspend fun refresh() {
         val d=requireNotNull(data);val (a,b)=choice().bounds()
         val result=HealthDataWorkspace.overview(d,a,b,ZoneId.systemDefault())
-        episodes=result;run=withContext(Dispatchers.IO) { d.pendingRuns().firstOrNull { "hcChoice" in it.request } }
+        episodes=result;viewFrom=from;viewUntil=until;run=withContext(Dispatchers.IO) { d.pendingRuns().firstOrNull { "hcChoice" in it.request } }
         report=run?.takeIf { it.status==HealthImportStatus.REVIEW }?.let { withContext(Dispatchers.IO) { d.review(it.id) } }
         autoEnabled=withContext(Dispatchers.IO) { d.setting("hc_auto_choice")!=null }
+        imports=withContext(Dispatchers.IO) { d.runs().filter { "hcChoice" in it.request } }
     }
     fun action(block: suspend ()->Unit) {
         if(job!=null)return
@@ -113,11 +111,10 @@ internal fun hcLabel(type: String)=mapOf(
         status="${granted.size} autorisation(s) accordée(s). La lecture vérifiera chaque famille sélectionnée."
     }
     DisposableEffect(lifecycle,activity) {
-        val secured=(activity?.window?.attributes?.flags ?: 0).and(WindowManager.LayoutParams.FLAG_SECURE)!=0
-        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val releasePrivacy=HealthWindowPrivacy.acquire(activity?.window)
         val observer=LifecycleEventObserver { _,event->if(event==Lifecycle.Event.ON_STOP)job?.cancel();if(event==Lifecycle.Event.ON_RESUME)tick++ }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer);job?.cancel();if(!secured)activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        onDispose { lifecycle.removeObserver(observer);job?.cancel();releasePrivacy() }
     }
     LaunchedEffect(tick,busy) {
         if(data==null && !busy && tried!=tick && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
@@ -127,17 +124,27 @@ internal fun hcLabel(type: String)=mapOf(
     LaunchedEffect(data,tick,busy) {
         val d=data ?: return@LaunchedEffect
         if(busy || autoAttempt==tick)return@LaunchedEffect
-        val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: return@LaunchedEffect
-        if(withContext(Dispatchers.IO) { d.pendingRuns().any { "hcChoice" in it.request } })return@LaunchedEffect
-        val last=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }?.let(Instant::parse)
-        if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@LaunchedEffect
         autoAttempt=tick
         action {
+            val encoded=withContext(Dispatchers.IO) { d.setting("hc_auto_choice") } ?: return@action
+            if(withContext(Dispatchers.IO) { d.pendingRuns().any { "hcChoice" in it.request } })return@action
+            val last=withContext(Dispatchers.IO) { d.setting("hc_auto_last") }?.let(Instant::parse)
+            if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@action
             val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(),encoded)
             val today=LocalDate.now(ZoneId.of(saved.zone))
             val recent=saved.copy(from=today.minusDays(2).toString(),until=today.plusDays(1).toString(),changesFrom=saved.from)
             val started=importer().begin(recent);run=started;collect(started.id,true)
         }
+    }
+    LaunchedEffect(inspectedId,inspectedPage,inspectedRecord,data,tick) {
+        val id=inspectedId ?: return@LaunchedEffect
+        val d=data ?: return@LaunchedEffect
+        try {
+            auditRun=withContext(Dispatchers.IO) { d.run(id) }
+            auditPage=withContext(Dispatchers.IO) { d.pendingPage(id,inspectedPage) }
+            if(selectedRevision==null)raw=auditPage?.upserts?.getOrNull(inspectedRecord)
+        } catch(c: CancellationException) { throw c }
+        catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;status="Page locale indisponible ; aucune donnée effacée." }
     }
     LaunchedEffect(selectedRevision,data) {
         val d=data ?: return@LaunchedEffect
@@ -188,6 +195,7 @@ internal fun hcLabel(type: String)=mapOf(
         run?.let { pending->
             Text("Import : ${pending.records} enregistrements · ${pending.pages} pages traitées automatiquement")
             if(pending.status!=HealthImportStatus.REVIEW)Button(enabled=!busy,onClick={action { collect(pending.id) }}) { Text("Reprendre l’import Health Connect") }
+            if(pending.pages>0)TextButton(enabled=!busy,onClick={inspectedId=pending.id;inspectedPage=0;inspectedRecord=-1}) { Text("Diagnostic · pages de cet import") }
             report?.let { summary->
                 Text("${summary.newRecords} nouveaux · ${summary.alreadyKnown} déjà connus · ${summary.updates} mises à jour · ${summary.conflicts} conflits · ${summary.deletions} suppressions source")
                 Button(enabled=!busy,onClick={action {
@@ -196,17 +204,37 @@ internal fun hcLabel(type: String)=mapOf(
                     refresh();form=false;status="Import conservé. Sources et événements recalculés localement."
                 }}) { Text("Importer et conserver Health Connect") }
             }
-            TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).cancel(pending.id,true) };refresh();status="Import en attente annulé ; archives confirmées conservées." }}) { Text("Annuler cet import en attente") }
+            TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).cancel(pending.id,true) };inspectedId=null;auditPage=null;inspectedRecord=-1;refresh();status="Import en attente annulé ; archives confirmées conservées." }}) { Text("Annuler cet import en attente") }
         }
         HorizontalDivider();Text("Vos épisodes multi-sources",style=MaterialTheme.typography.headlineSmall)
+        Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"}")
         listOf("ALL" to "Tous","SPORT" to "Activités","SLEEP" to "Nuits").forEach { (id,label)->TextButton(onClick={filter=id;page=0}) { Text(if(filter==id)"• $label" else label) } }
         val visible=episodes.filter { when(filter) { "SLEEP"->it.kind==HealthEpisodeKind.SLEEP;"SPORT"->it.seeds.any { r->r.raw.key.type in setOf("ExerciseType","ExerciseSessionRecord") };else->true } }
-        if(visible.isEmpty() && !busy)Text("Aucun épisode reçu dans cette période. Cela ne signifie pas absence d’activité.")
-        visible.drop(page*20).take(20).forEach { e->OutlinedButton(onClick={selectedEpisode=e.id;selectedSeed=e.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)},modifier=Modifier.fillMaxWidth()) { Text("${e.title} · ${e.start.atZone(ZoneId.systemDefault()).toLocalDate()} · ${e.seeds.size} observation(s)") } }
+        if(viewFrom!=null && visible.isEmpty() && !busy)Text("Aucun épisode reçu dans cette période. Cela ne signifie pas absence d’activité.")
+        visible.drop(page*20).take(20).forEach { e->OutlinedButton(onClick={selectedEpisode=e.id;selectedSeed=e.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)},modifier=Modifier.fillMaxWidth().testTag("hc-episode-${e.kind}")) { Text("${e.title} · ${e.start.atZone(ZoneId.systemDefault()).toLocalDate()} · ${e.seeds.size} observation(s)") } }
+        if(viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
         if(page>0)TextButton(onClick={page--}) { Text("Épisodes précédents") }
         if((page+1)*20<visible.size)TextButton(onClick={page++}) { Text("Épisodes suivants") }
+        TextButton(onClick={diagnostic=!diagnostic}) { Text(if(diagnostic)"Masquer le diagnostic Health Connect" else "Mode diagnostic Health Connect") }
+        if(diagnostic) {
+            Text("Imports Health Connect parmi les 100 derniers imports locaux. Les pages sont conservées pour audit, même après confirmation.")
+            imports.forEach { saved->if(saved.pages>0 && saved.status!=HealthImportStatus.CANCELLED)TextButton(onClick={inspectedId=saved.id;inspectedPage=0;inspectedRecord=-1}) { Text("Sources de l’import · ${saved.startedAt} · ${saved.records} enregistrements") } }
+        }
         legacy?.let { TextButton(onClick=it) { Text("Ancien import simplifié vers le journal") } }
     }
-    detailedEpisode?.takeIf { raw==null }?.let { episode->SamsungEpisodeDetail(episode,{selectedRevision=it}) { selectedEpisode=null;selectedSeed=null } }
-    raw?.let { SamsungRecordDetail(it,dismiss={raw=null;selectedRevision=null}) }
+    detailedEpisode?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedId==null && raw==null && history==null }?.let { episode->episodeState.SaveableStateProvider(selectedSeed ?: episode.id) {
+        SamsungEpisodeDetail(episode,{selectedRevision=it}) { selectedEpisode=null;selectedSeed=null }
+    } }
+    auditPage?.takeIf { inspectedId!=null && inspectedRecord<0 && raw==null && history==null }?.let { batch->FormDialog("Détail de l’import Health Connect",{inspectedId=null;auditPage=null;inspectedRecord=-1}) {
+        Text("Page technique ${inspectedPage+1} / ${auditRun?.pages ?: 0}. ${if(auditRun?.status==HealthImportStatus.CONFIRMED)"Sources confirmées." else "En attente de confirmation."}")
+        SamsungRecordList(batch.upserts) { selectedRevision=null;inspectedRecord=batch.upserts.indexOf(it);raw=it }
+        batch.deletions.forEach { Text("Suppression source · ${it.key.type} · ${it.key.externalId}") }
+        if(inspectedPage>0)TextButton(onClick={inspectedPage--;inspectedRecord=-1}) { Text("Page source précédente") }
+        if(inspectedPage+1<(auditRun?.pages ?: 0))TextButton(onClick={inspectedPage++;inspectedRecord=-1}) { Text("Page source suivante") }
+    } }
+    raw?.takeIf { history==null && (selectedRevision!=null || inspectedRecord>=0) }?.let { record->SamsungRecordDetail(record,revisions=if(selectedRevision==null)null else {{action { history=withContext(Dispatchers.IO) { requireNotNull(data).history(record.key) } }}},dismiss={raw=null;selectedRevision=null;inspectedRecord=-1}) }
+    history?.let { versions->FormDialog("Révisions source conservées",{history=null}) {
+        Text("Les 100 révisions les plus récentes. Les valeurs divergentes restent conservées.")
+        versions.forEachIndexed { i,v->OutlinedButton(onClick={selectedRevision=v.revision;history=null}) { Text("Révision ${i+1} · ${v.raw.importedAt}") } }
+    } }
 }

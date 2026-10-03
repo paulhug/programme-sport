@@ -1,5 +1,11 @@
 # Harness santé isolé
 
+> Historique pré-raccordement Android : le magasin santé contient désormais des classes
+> Android/SQLCipher que ce classpath JVM autonome ne couvre pas. Pour le code courant,
+> utiliser le gate Gradle réel décrit dans `docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md`
+> et `.github/workflows/build-preview.yml`, avec l’AAR officiel. Les scripts ci-dessous
+> restent une référence du WIP ; ils ne constituent pas la preuve de compilation actuelle.
+
 Exécuter depuis la racine :
 
 ```sh

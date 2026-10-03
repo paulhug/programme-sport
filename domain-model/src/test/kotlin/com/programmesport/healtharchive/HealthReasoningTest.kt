@@ -25,6 +25,16 @@ class HealthReasoningTest {
         assertEquals("120",rest.quantities.getValue("planned_rest").value)
         assertNull(rest.cause);assertFalse(timeline.items.any { it.label.contains("fatigue") })
     }
+    @Test fun editedPrescriptionRemainsPlannedAndRestUsesTheVersionAtValidation() {
+        val revised=session().blocks.single().copy(prescriptions=mapOf("rest" to ContextQuantity("90","s","prescription")))
+        val actions=listOf(SessionContextAction("edit","EDIT_PLAN",t.plusSeconds(100),"run",revisedPlan=listOf(revised)),
+            SessionContextAction("one","VALIDATE",t.plusSeconds(480),"run"),SessionContextAction("two","READY",t.plusSeconds(650),"run"))
+        val timeline=ActivityTimeline.build(session(actions),emptyList(),t.plusSeconds(3600))
+        assertEquals("90",timeline.items.single { it.id=="interval:one" }.quantities.getValue("planned_rest").value)
+        assertTrue(timeline.items.any { it.nature==TimelineNature.PLANNED && it.quantities["rest"]?.value=="120" })
+        assertTrue(timeline.items.any { it.nature==TimelineNature.PLANNED && it.quantities["rest"]?.value=="90" && it.at==t.plusSeconds(100) })
+        assertFalse(timeline.items.any { it.nature==TimelineNature.OBSERVED && it.quantities["rest"]?.value=="90" })
+    }
     @Test fun annotationPreventsInventedPhysiologicalCause() {
         val actions=listOf(SessionContextAction("one","VALIDATE",t.plusSeconds(480),"run"),SessionContextAction("two","READY",t.plusSeconds(650),"run"))
         val annotation=SessionContextAction("note","remplissage gourde",t.plusSeconds(500),null)
@@ -37,6 +47,18 @@ class HealthReasoningTest {
         assertTrue(result.items.any { it.nature==TimelineNature.INFERRED && it.label.contains("sans validation") })
         assertTrue(result.items.filter { it.nature==TimelineNature.INFERRED }.all { it.quantities.isEmpty() })
         assertTrue(result.items.any { it.nature==TimelineNature.PLANNED && it.quantities["duration"]?.value=="480" })
+    }
+    @Test fun activeIntentAndUnassignedCardioAllowTentativeEffortWithoutInventingExercise() {
+        val raw=RawHealthRecord(RecordKey("health_connect","HeartRateRecord","SYNTHETIC-HR"),MeasureTime(t.toString(),t.plusSeconds(480).toString()),
+            Provenance("SYNTHETIC-WATCH",sdkVersion="SYNTHETIC"),t.toString(),buildJsonObject { putJsonArray("samples") {
+                repeat(9) { i->add(buildJsonObject { put("time",t.plusSeconds(i*60L).toString());putJsonObject("beatsPerMinute") { put("value",100+i*7);put("unit","bpm") } }) }
+            } })
+        val episodes=HealthEpisodes.build(listOf(VersionedHealthRecord("SYNTHETIC-revision",raw)))
+        val timeline=ActivityTimeline.build(session(),episodes,t.plusSeconds(3600))
+        val inferred=timeline.items.single { it.id.startsWith("possible-effort:") }
+        assertEquals(TimelineNature.INFERRED,inferred.nature);assertTrue(inferred.label.contains("cause restent inconnus"))
+        assertTrue(inferred.quantities.isEmpty());assertTrue(timeline.items.any { it.id.startsWith("physiology:") && it.nature==TimelineNature.OBSERVED })
+        assertFalse(timeline.items.any { it.nature==TimelineNature.CONFIRMED && it.label.contains("Série") })
     }
     @Test fun contraryObservedSportDoesNotBecomePlannedRun() {
         val result=ActivityTimeline.build(session(),listOf(episode("BIKING")),t.plusSeconds(3600))

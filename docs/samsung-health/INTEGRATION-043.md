@@ -1,13 +1,17 @@
-> **Priorité actuelle : correctif run 47 livré ; non validé sur Galaxy.**
-> Le run 45 présente une régression physique. Le run 44 reste la référence utilisateur
-> (lecture et archive de 17 éléments lisibles). Reprendre uniquement par
-> [REGRESSION-RUN45.md](REGRESSION-RUN45.md), puis attendre un retour positif.
-> Les états de livraison et d’authentification ci-dessous sont historiques ; le pointeur
-> SDK du run 47 a été neutralisé. Aucun raccordement Assistant ni nouveau chantier analytique.
+> **État courant :** le méga-cycle multi-sources est autorisé par la directive utilisateur du
+> 3 octobre. Le gel antérieur est historique, pas une interdiction actuelle. Voir
+> [architecture, limites et validation](MEGA-CYCLE-MULTI-SOURCES.md) et
+> [recette du nouveau lot](RECETTE-MULTI-SOURCES-GALAXY.md). Run 44 reste la référence
+> physique des 17 éléments ; aucune validation générale nouvelle n’est revendiquée.
+> Le run 45 présente une régression physique ; son correctif run 47 a été livré.
+> [REGRESSION-RUN45.md](REGRESSION-RUN45.md) reste une contrainte de non-régression.
+> Les anciennes consignes de gel, de livraison et d’authentification ci-dessous sont historiques.
+> L’analyse locale fait partie du cycle autorisé ; aucun raccordement Assistant.
 
 # Intégration Samsung Android après la bêta 0.43
 
-État du **3 octobre 2026**. Les reports Android du WIP initial sont caducs.
+Historique des premières livraisons, conservé pour traçabilité. L’état actif est dans HANDOFF.
+Les reports Android du WIP initial sont caducs.
 La lecture Samsung et l’archive de 17 éléments sont confirmées par l’utilisateur sur Galaxy
 avec le run 43 ; cela ne valide pas toutes les familles ni tous les scénarios Keystore.
 

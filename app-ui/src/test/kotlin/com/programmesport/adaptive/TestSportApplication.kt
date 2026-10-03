@@ -15,6 +15,14 @@ import java.util.concurrent.atomic.AtomicInteger
  * Android.
  */
 open class TestSportApplication : SportApplication() {
+    override fun onCreate() {
+        // Lifecycle 2.11's process singleton retains the Application across Robolectric cases.
+        // Each case supplies a new in-memory journal. Reset the *test* factory, not product data.
+        val field=androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory::class.java.getDeclaredField("_instance")
+        field.isAccessible=true;field.set(null,null)
+        super.onCreate()
+    }
+
     override fun createDatabase(): LocalDatabase =
         Room.inMemoryDatabaseBuilder(this, LocalDatabase::class.java).build()
 

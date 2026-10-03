@@ -51,17 +51,19 @@ object HealthDataFiles {
     }
     private fun loadKey(context: Context, exists: Boolean): ByteArray {
         val file=AtomicFile(File(context.noBackupFilesDir,KEY))
+        // Fail before requesting/generating any Keystore material when an existing archive has
+        // lost its envelope. Never replace a missing/corrupt key on an existing installation.
+        val wrapped=if(file.baseFile.exists() || File(file.baseFile.path+".bak").exists()) {
+            file.openRead().use { it.readNBytes(62) }.also { check(it.size==61 && it[0]==1.toByte()) { "HEALTH_DATA_KEY_INVALID" } }
+        } else { check(!exists) { "HEALTH_DATA_KEY_MISSING" };null }
         val ks=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        if(file.baseFile.exists() || File(file.baseFile.path+".bak").exists()) {
+        if(wrapped!=null) {
             val key=ks.getKey(ALIAS,null) as? SecretKey ?: error("HEALTH_DATA_KEY_MISSING")
-            val bytes=file.openRead().use { it.readNBytes(62) }
-            check(bytes.size==61 && bytes[0]==1.toByte()) { "HEALTH_DATA_KEY_INVALID" }
             return Cipher.getInstance("AES/GCM/NoPadding").run {
-                init(Cipher.DECRYPT_MODE,key,GCMParameterSpec(128,bytes.copyOfRange(1,13)));updateAAD(aad)
-                doFinal(bytes,13,48).also { check(it.size==32) }
+                init(Cipher.DECRYPT_MODE,key,GCMParameterSpec(128,wrapped.copyOfRange(1,13)));updateAAD(aad)
+                doFinal(wrapped,13,48).also { check(it.size==32) }
             }
         }
-        check(!exists) { "HEALTH_DATA_KEY_MISSING" }
         val key=(ks.getKey(ALIAS,null) as? SecretKey) ?: KeyGenerator.getInstance("AES","AndroidKeyStore").run {
             init(KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build())

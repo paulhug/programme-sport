@@ -131,6 +131,22 @@ class SamsungReadableArchiveTest {
         }
         assertEquals(expected,actual.toString()); assertTrue(actual.contains("TEST-END-OF-RAW"))
     }
+    @Test fun healthConnectFinePointAuditKeepsItsOwnInstantAndRawOffset() {
+        val source=archive().second.first()
+        val record=source.copy(key=RecordKey("health_connect","HeartRateRecord","SYNTHETIC-HC"),fields=buildJsonObject {
+            putJsonArray("samples") { add(buildJsonObject {
+                put("time","2025-09-27T10:44:59.268Z")
+                put("beatsPerMinute",buildJsonObject { put("unit","bpm");put("value",123) })
+            }) }
+        })
+        compose.setContent { MaterialTheme { SamsungRecordDetail(record) {} } }
+        compose.onNodeWithText("Mesures horodatées · 1 éléments — ouvrir").performScrollTo().performClick()
+        compose.onNodeWithText("Élément 1 — ouvrir").performScrollTo().performClick()
+        compose.onNodeWithText("Vérifier · Fréquence cardiaque").performScrollTo().performClick()
+        compose.onNodeWithText("Horodatage source exact : 2025-09-27T10:44:59.268Z").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Décalage fourni au début du record : +02:00").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Valeur normalisée : 123 bpm").performScrollTo().assertIsDisplayed()
+    }
     @Test fun everyOfficialSdkSportHasAnExplicitFrenchLabel() {
         assertEquals(DataType.ExerciseType.PredefinedExerciseType.entries.map { it.name }.toSet(),SamsungPresentation.sports.keys)
     }

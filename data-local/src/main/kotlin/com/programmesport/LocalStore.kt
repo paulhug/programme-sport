@@ -159,8 +159,8 @@ interface EventDao {
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN (:kinds) ORDER BY j.at DESC,j.kind,j.entity")
     suspend fun currentKinds(kinds:List<String>): List<EventRow>
 
-    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' AND j.at<:until AND (j.at>=:from OR json_extract(j.payload,'$.finished')>=:from OR json_extract(j.payload,'$.finished') IS NULL) ORDER BY j.at DESC LIMIT :limit")
-    suspend fun healthSessionPage(from:Long,until:Long,limit:Int): List<EventRow>
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' AND j.at<:until ORDER BY j.at DESC,j.entity DESC LIMIT :limit OFFSET :offset")
+    suspend fun healthSessionPage(until:Long,limit:Int,offset:Int): List<EventRow>
 
     @Query(
         "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event ORDER BY j.at DESC, j.kind, j.entity"
@@ -852,7 +852,25 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
     suspend fun healthSessionEntries(from:Long,until:Long,limit:Int=200): List<Entry> = mutex.withLock {
         require(from<until && limit in 1..500)
-        dao.healthSessionPage(from,until,limit+1).map { it.entry() }.also { check(it.size<=limit) { "HEALTH_SESSION_CONTEXT_LIMIT" } }
+        // Do not depend on optional SQLite JSON1. Decode bounded batches of current session
+        // heads only, off the UI thread. No raw health history or unbounded journal read.
+        val selected=mutableListOf<Entry>();var offset=0;var bytes=0L
+        while(true) {
+            val rows=dao.healthSessionPage(until,100,offset)
+            if(rows.isEmpty())break
+            check(offset+rows.size<=20_000) { "HEALTH_SESSION_CONTEXT_LIMIT" }
+            rows.forEach { row->
+                bytes+=row.payload.toByteArray().size
+                check(bytes<=16L*1024*1024) { "HEALTH_SESSION_CONTEXT_LIMIT" }
+                val session=Codec.json.decodeFromString<Session>(row.payload)
+                if(session.started<until && (session.finished?.let { it>from } ?: true)) {
+                    selected.add(row.entry());check(selected.size<=limit) { "HEALTH_SESSION_CONTEXT_LIMIT" }
+                }
+            }
+            if(rows.size<100)break
+            offset+=rows.size;kotlinx.coroutines.yield()
+        }
+        selected
     }
 
     suspend fun healthSnapshot(): HealthJournalSnapshot = mutex.withLock {

@@ -230,7 +230,42 @@ calcium=Calcium
 iron=Fer
 value=Valeur
 hrv=Variabilité de fréquence cardiaque
+samples=Mesures horodatées
+beatsPerMinute=Fréquence cardiaque
+heartRateVariabilityMillis=HRV RMSSD
+revolutionsPerMinute=Cadence de pédalage
+percentage=Proportion
+mass=Masse
+temperature=Température
+volume=Volume
+energy=Énergie
+time=Heure de mesure
+deltas=Écarts horodatés
+delta=Écart de température
+baseline=Température de référence
+segments=Segments
+laps=Tours
+length=Longueur
+rate=Fréquence
+velocity=Vitesse
 """.trimIndent().lines().associate { canonical(it.substringBefore('=')) to it.substringAfter('=') }
+    val healthConnectFamilies = mapOf(
+    "ExerciseSessionRecord" to "Activités sportives","DistanceRecord" to "Distance","HeartRateRecord" to "Fréquence cardiaque",
+    "SleepSessionRecord" to "Sommeil et stades","StepsRecord" to "Pas","StepsCadenceRecord" to "Cadence des pas",
+    "CyclingPedalingCadenceRecord" to "Cadence de pédalage","SpeedRecord" to "Vitesse","PowerRecord" to "Puissance",
+    "ElevationGainedRecord" to "Dénivelé positif","FloorsClimbedRecord" to "Étages","WeightRecord" to "Poids",
+    "BodyFatRecord" to "Masse grasse (%)","LeanBodyMassRecord" to "Masse maigre","BodyWaterMassRecord" to "Eau corporelle",
+    "BoneMassRecord" to "Masse osseuse","HeightRecord" to "Taille","HeartRateVariabilityRmssdRecord" to "HRV RMSSD",
+    "RestingHeartRateRecord" to "Fréquence cardiaque au repos","OxygenSaturationRecord" to "SpO₂",
+    "SkinTemperatureRecord" to "Température cutanée","BodyTemperatureRecord" to "Température corporelle",
+    "BasalBodyTemperatureRecord" to "Température basale","BloodPressureRecord" to "Tension","BloodGlucoseRecord" to "Glycémie",
+    "RespiratoryRateRecord" to "Respiration","Vo2MaxRecord" to "VO₂ max","HydrationRecord" to "Hydratation",
+    "NutritionRecord" to "Nutrition","ActiveCaloriesBurnedRecord" to "Calories actives","TotalCaloriesBurnedRecord" to "Calories totales",
+    "BasalMetabolicRateRecord" to "Métabolisme basal","WheelchairPushesRecord" to "Poussées de fauteuil",
+    "MindfulnessSessionRecord" to "Pleine conscience","MenstruationPeriodRecord" to "Période menstruelle",
+    "MenstruationFlowRecord" to "Flux menstruel","IntermenstrualBleedingRecord" to "Saignement intermenstruel",
+    "CervicalMucusRecord" to "Glaire cervicale","OvulationTestRecord" to "Test d’ovulation","SexualActivityRecord" to "Activité sexuelle"
+)
     private val families = mapOf("ExerciseType" to "Séance sportive", "HeartRateType" to "Fréquence cardiaque",
         "SleepType" to "Sommeil", "BodyCompositionType" to "Composition corporelle", "BloodGlucoseType" to "Glycémie",
         "BloodOxygenType" to "SpO₂", "BloodPressureType" to "Tension", "WaterIntakeType" to "Hydratation",
@@ -242,7 +277,7 @@ hrv=Variabilité de fréquence cardiaque
     fun sport(value: String) = sports[value] ?: "Sport non interprété ($value)"
     fun title(record: RawHealthRecord): String = if(record.key.type=="ExerciseSessionRecord")com.programmesport.healtharchive.EventProjection.hcTitle(record)
         else if(record.key.type=="SleepSessionRecord")"Sommeil" else (record.fields["EXERCISE_TYPE"] as? JsonPrimitive)?.contentOrNull?.let(::sport)
-        ?: families[record.key.type] ?: "${record.key.type} (type non interprété)"
+        ?: families[record.key.type] ?: healthConnectFamilies[record.key.type] ?: "${record.key.type} (type non interprété)"
     fun summary(record: RawHealthRecord): List<Pair<String, com.programmesport.healtharchive.presentation.DisplayEvidence>> {
         val sessions = record.fields["SESSIONS"] as? JsonArray ?: return emptyList()
         if (sessions.size != 1) return emptyList() // No invented totals across segments.
@@ -258,9 +293,9 @@ hrv=Variabilité de fréquence cardiaque
         null -> "Application source non fournie"
         else -> app
     }
-    fun scalar(key: String, value: JsonPrimitive, zone: ZoneId): String = when (canonical(key)) {
-        "exercisetype" -> sport(value.content)
-        "starttime", "endtime", "timestamp" -> TrustedHealthDisplay.localTime(value.content, zone)
+    fun scalar(key: String, value: JsonPrimitive, zone: ZoneId, sourceType: String?=null): String = when (canonical(key)) {
+        "exercisetype" -> if(sourceType=="ExerciseSessionRecord")com.programmesport.healtharchive.EventProjection.hcSport(value.content) else sport(value.content)
+        "starttime", "endtime", "timestamp", "time" -> TrustedHealthDisplay.localTime(value.content, zone)
         "routestatus" -> when(value.content) {
             "EXCLUDED_BY_POLICY" -> "GPS non demandé"
             "AUTHORIZED_READ_NULL_MEANS_NOT_RETURNED" -> "Lecture GPS autorisée ; seuls les points renvoyés figurent ci-dessous"

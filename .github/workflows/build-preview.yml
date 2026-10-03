@@ -110,18 +110,25 @@ jobs:
           python3 tools/check_field_keyboards.py
           python3 -m unittest discover -s tools -p test_samsung_ci.py
 
-      # Regression run 45: the old SQLite shadow did not execute native PRAGMA semantics,
-      # and a standalone LifecycleRegistry did not exercise Activity/lock/recreation.
-      # One focused gate in the same authorized build, before producing the single APK.
-      - name: Non-régression stockage Samsung et cycle de vie Android
+      # One substantial final gate, in the same authorized run as the only signed APK.
+      # No push trigger, no extra workflow, no publication. Synthetic load was run locally.
+      - name: Gate multi-sources, migrations, confiance et navigation
         shell: bash
         run: |
           set -euo pipefail
-          gradle :app-ui:testDebugUnitTest \
-            --tests '*HealthDatabaseConfigurationTest' \
-            --tests '*HealthDataStoreTest' \
-            --tests '*SamsungUpgradeJourneyTest' \
+          gradle :domain-model:test :engine-core:test :content:test \
+            :connectors:testDebugUnitTest :data-local:testDebugUnitTest \
+            :app-ui:testDebugUnitTest \
+            --tests '*HealthDatabaseConfigurationTest' --tests '*HealthDataStoreTest' \
+            --tests '*HealthConnectDataImportTest' --tests '*HealthSchemaMigrationTest' \
+            --tests '*HealthKeyRecoveryTest' --tests '*HealthSessionContextTest' --tests '*HealthWindowPrivacyTest' \
+            --tests '*HealthSessionJourneyTest' --tests '*HealthMultiSourceJourneyTest' \
+            --tests '*Samsung*' --tests '*HealthMappingTest' --tests '*AuditResetIntegrationTest' \
+            --tests '*NavigationRoutesTest' --tests '*LiveEditJourneyTest' \
+            --tests '*HealthAuto*' --tests '*HealthJourneyTest' --tests '*HealthSyncIntegrationTest' --tests '*HealthIntegrationTest' \
+            --tests '*SecurityIntegrationTest' --tests '*UpgradeTest' \
             --dependency-verification=strict --no-daemon --no-build-cache
+          python3 tools/health_gate_report.py --output build/beta/test-summary.json
 
       - name: Lint et assemblage signé
         shell: bash
@@ -213,8 +220,9 @@ jobs:
             build/beta/source-sha.txt
             build/beta/samsung-sdk.json
             build/beta/signature.txt
+            build/beta/test-summary.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
 
       - name: Effacer la clé et le SDK éphémères
         if: always()

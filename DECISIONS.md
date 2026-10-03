@@ -7,12 +7,33 @@
 > [MEGA-CYCLE-MULTI-SOURCES.md](docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md).
 
 
+## 2026-10-03 — reconstruction multi-sources autorisée, sans Assistant
+
+La directive du méga-cycle remplace le gel antérieur ; elle ne transforme pas l'amélioration
+rapportée en validation générale. L'événement probable devient l'objet de lecture, avec
+sources immuables et alternatives intactes. Copie de transport, observations complémentaires,
+événements distincts et ambiguïtés ont des décisions séparées et versionnées.
+Aucune priorité globale Samsung/HC ; qualité par métrique et contexte attesté. Le magasin est
+commun aux deux canaux mais indépendant du journal sportif existant. Pas d'adaptation/LLM.
+Session active = intention forte, pas preuve d'exécution. Prescrit/observé/inféré/confirmé restent
+séparés. La sync automatique demeure opt-in, écran ouvert, jamais du faux temps réel.
+[Contrats, règles, limites et preuves](docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md).
+
+### Reprise vérifiée et comparabilité des mesures
+
+La reprise Work retrouve 54 fichiers non poussés dans le checkout du checkpoint GitHub
+`dc8dc04c82753c2f64da6f01563edc3557afbe0e`, sans commit local supplémentaire. Ce lot est
+conservé et vérifié ; ses anciens rapports ne valent pas un nouveau passage de tests.
+Le même canal/application ne suffit pas à rendre deux capteurs comparables : courbes et
+références descriptives incluent désormais les méthodes/appareils déclarés, sans priorité
+fournisseur. Les métadonnées absentes restent inconnues. Aucun changement d’Assistant.
+
 ## Samsung — gel du chantier élargi et correction de la régression (3 octobre 2026)
 
 **Le run 45 est non validé sur Galaxy / régression observée** : ouverture indisponible,
 import désactivé et navigation perdue. Le run 44 reste la référence physique pour les
 17 éléments. Les indications antérieures « prêt pour recette » ci-dessous sont historiques.
-**Ne plus installer le run 45 et ne pas poursuivre épisodes/contextualisation/analyses.**
+**Ne plus installer le run 45. Le gel du chantier élargi ci-dessous a été levé par la directive du méga-cycle.**
 
 Branche `chatgpt/samsung-health-android-043`, base `84b4a4a1509d73ad72f97a1f251014c5c3c3a9a7`.
 Correction de l’ouverture SQLite native, découplage du lecteur direct, restauration par
@@ -28,7 +49,7 @@ SHA-256 APK : `e114616fd1e328c5f4c0339a3963a067078d5e0c3fc58346d5bc4eec6222ee56`
 Clé/AAR temporaires nettoyés par le runner ; seul pointeur SDK neutralisé, « Secret updated » constaté.
 **Physiquement sur Galaxy : correctif non validé ; run 45 régression observée.**
 Prochaine action : installer le correctif en mise à jour sans effacer les données et exécuter
-la recette liée ci-dessus. **Attendre le retour positif utilisateur avant tout chantier élargi.**
+la recette liée ci-dessus. **Cette attente a été levée par la directive explicite du méga-cycle ; la validation physique globale reste absente.**
 
 ---
 

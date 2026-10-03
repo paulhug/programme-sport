@@ -116,8 +116,7 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
         }
     } }
     DisposableEffect(lifecycle,activity) {
-        val alreadySecure=(activity?.window?.attributes?.flags ?: 0).and(WindowManager.LayoutParams.FLAG_SECURE)!=0
-        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        val releasePrivacy=HealthWindowPrivacy.acquire(activity?.window)
         val observer=LifecycleEventObserver { _, event ->
             if(event==Lifecycle.Event.ON_STOP) {
                 job?.cancel();session?.discardPreview();preview=null
@@ -131,7 +130,7 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
             }
         }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer);session?.discardPreview();job?.cancel();if(!alreadySecure)activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        onDispose { lifecycle.removeObserver(observer);session?.discardPreview();job?.cancel();releasePrivacy() }
     }
     Page("Samsung Health direct", "Lecture réelle · validation sur votre Galaxy") {
         Secondary("Retour") { job?.cancel();dismiss() }

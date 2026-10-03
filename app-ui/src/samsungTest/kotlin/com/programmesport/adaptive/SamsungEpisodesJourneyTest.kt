@@ -78,7 +78,7 @@ class SamsungEpisodesJourneyTest {
             compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
             click("Afficher cette période locale");waitFor("2 épisodes")
             compose.onNodeWithTag("samsung-episode-SLEEP").performScrollTo().performClick()
-            compose.onNodeWithText("Votre nuit").assertExists()
+            waitFor("Votre nuit");compose.onNodeWithText("Votre nuit").assertExists()
             compose.onNodeWithText("Score Samsung : 81 points Samsung").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("samsung-sleep-timeline").performScrollTo().assertIsDisplayed();screenshot("$name-sleep")
             compose.onNodeWithText("Éveil : 30 min · 6,3 % du temps couvert").performScrollTo().assertIsDisplayed()
@@ -89,11 +89,11 @@ class SamsungEpisodesJourneyTest {
                 registry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE);registry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
                 registry.handleLifecycleEvent(Lifecycle.Event.ON_START);registry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
             }
-            compose.onNodeWithText("Votre nuit").assertExists()
+            waitFor("Votre nuit");compose.onNodeWithText("Votre nuit").assertExists()
             compose.onNodeWithTag("samsung-metric-chart-0").assertIsDisplayed() // same dialog and scroll after app comparison
             compose.onNodeWithText("Fermer").performClick()
             compose.onNodeWithTag("samsung-episode-RUN").performScrollTo().performClick()
-            compose.onNodeWithText("Distance : 10 km · fourni par la source").performScrollTo().assertIsDisplayed()
+            waitFor("Distance : 10 km");compose.onNodeWithText("Distance : 10 km").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("samsung-metric-chart-0").performScrollTo().assertIsDisplayed();screenshot("$name-run")
             click("Sources et audit · 1 records");click("Ouvrir le record source 1")
             waitFor("Données techniques brutes");click("Données techniques brutes")

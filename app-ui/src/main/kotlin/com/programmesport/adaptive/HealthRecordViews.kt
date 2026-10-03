@@ -78,7 +78,7 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
             Text("Règle : ${e.rule}")
             Text("Source : ${e.source.provider} / ${e.source.type} / ${e.source.externalId}")
             Text("Horodatage source exact : ${e.timestamp}")
-            Text("Décalage source : ${e.sourceOffsetSeconds?.let { ZoneOffset.ofTotalSeconds(it).id } ?: "non fourni"}")
+            Text("Décalage fourni au début du record : ${e.sourceOffsetSeconds?.let { ZoneOffset.ofTotalSeconds(it).id } ?: "non fourni"}")
             Text("Projection : ${e.mapperVersion} · ${e.provenance.sdkVersion}")
         } else {
             TextButton(onClick = { technical = true }) { Text("Données techniques brutes") }
@@ -113,7 +113,7 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
                 if (quantity) {
                     // A fine-series sample has its own instant, which must not become the record start.
                     val sourceTime = (listOf(current) + route.asReversed().map { it.value }).firstNotNullOfOrNull { parent ->
-                        (parent as? JsonObject)?.let { ((it["timestamp"] ?: it["startTime"]) as? JsonPrimitive)?.contentOrNull }
+                        (parent as? JsonObject)?.let { ((it["timestamp"] ?: it["time"] ?: it["startTime"]) as? JsonPrimitive)?.contentOrNull }
                     } ?: record.time.start
                     val evidence = TrustedHealthDisplay.quantity(record, field.path, value as JsonObject, sourceTime)
                     if (evidence != null) {
@@ -122,7 +122,7 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
                         TextButton(onClick = { audit = evidence }) { Text("Vérifier · $label") }
                     }
                 } else when (value) {
-                    is JsonPrimitive -> Text("$label : ${SamsungPresentation.scalar(field.key, value, zone)}")
+                    is JsonPrimitive -> Text("$label : ${SamsungPresentation.scalar(field.key, value, zone,record.key.type)}")
                     is JsonArray -> OutlinedButton(onClick = { route = route + field }, modifier = Modifier.fillMaxWidth()) { Text("$label · ${value.size} éléments — ouvrir") }
                     is JsonObject -> OutlinedButton(onClick = { route = route + field }, modifier = Modifier.fillMaxWidth()) {
                         val sport = (value["exerciseType"] as? JsonPrimitive)?.contentOrNull?.let(SamsungPresentation::sport)

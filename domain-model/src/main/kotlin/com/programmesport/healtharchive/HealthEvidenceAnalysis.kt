@@ -18,10 +18,14 @@ data class PersonalBaseline(val metric: String,val unit: String,val comparison: 
 }
 data class HealthEvidenceFinding(val nature: HealthFindingNature,val text: String,val confidence: ContextConfidence,
     val events: List<String>,val references: List<String>,val actionLevel: AnalysisActionLevel,
-    val limitations: List<String>,val causalityEstablished: Boolean=false,val rule: String=HealthEvidenceAnalysis.VERSION)
+    val limitations: List<String>,val causalityEstablished: Boolean=false,val rule: String=HealthEvidenceAnalysis.VERSION) {
+    override fun toString()="HealthEvidenceFinding(REDACTED)"
+}
 data class HealthEvidenceReport(val findings: List<HealthEvidenceFinding>,val baselines: List<PersonalBaseline>,
     val observations: Int,val from: Instant,val until: Instant,val limited: Boolean=false,
-    val rule: String=HealthEvidenceAnalysis.VERSION)
+    val rule: String=HealthEvidenceAnalysis.VERSION) {
+    override fun toString()="HealthEvidenceReport(REDACTED)"
+}
 data class HealthEvidenceQuery(val from: Instant,val until: Instant,val comparisonSplit: Instant,
     val metrics: Set<String>,val limit: Int=12) {
     init { require(from<comparisonSplit && comparisonSplit<until && Duration.between(from,until)<=Duration.ofDays(366));require(metrics.size<=16 && limit in 1..32) }

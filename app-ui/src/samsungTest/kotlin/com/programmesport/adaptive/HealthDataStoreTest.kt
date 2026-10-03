@@ -192,6 +192,21 @@ class HealthDataStoreTest {
         val run=importer.collect(importer.begin(c).id);assertEquals(3,run.pages);assertEquals(1,associated)
         importer.confirm(run.id);assertEquals(sleep.key,d.links().single().parent);assertEquals("BloodOxygenType",d.links().single().child.type);db.helper.close()
     }
+    @Test fun auditBudgetFailureDoesNotBlockRawRecordsOrNewImports()=runBlocking {
+        val db=SyntheticHealthDatabase();val d=db.data
+        val a=EpisodeFixtures.record(7,"ExerciseType",buildJsonObject { put("EXERCISE_TYPE","RUNNING") }).copy(time=MeasureTime(EpisodeFixtures.t.toString(),EpisodeFixtures.t.plusSeconds(1800).toString()))
+        d.confirm(EpisodeFixtures.put(d,listOf(a)).id,true)
+        val entry="SYNTHETIC-audit" to buildJsonObject { put("rule","SYNTHETIC") }
+        d.recordDerivations(listOf(entry));val size=d.setting("derivation_bytes")
+        d.recordDerivations(listOf(entry));assertEquals(size,d.setting("derivation_bytes"))
+        d.setting("derivation_bytes",(64L*1024*1024).toString())
+        val episodes=HealthDataWorkspace.overview(d,EpisodeFixtures.t,EpisodeFixtures.t.plusSeconds(3600),ZoneOffset.UTC)
+        assertTrue(episodes.single().explanation.contains("Audit de reconstruction non enregistré"))
+        assertEquals(a,current(d).single().raw)
+        d.confirm(EpisodeFixtures.put(d,listOf(EpisodeFixtures.record(8))).id,true)
+        assertEquals(2,current(d).size);assertEquals(1,d.derivations(entry.first).size)
+        db.helper.close()
+    }
     @Test fun familiesAreDistinctAndChangesCoverHistoricalRevisions() {
         val choice=EpisodeFixtures.choice().copy(from="2026-01-01",until="2026-04-01")
         val tasks=choice.tasks(Instant.parse("2026-03-30T12:00:00Z"))

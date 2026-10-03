@@ -37,6 +37,14 @@ object EventMetricResolver {
         "repetitions","sets","rpe"->setOf("count")
         else->emptySet()
     }
+    private fun valid(metric: String,value: BigDecimal): Boolean = when(metric) {
+        // Physical impossibilities are preserved as alternatives, never silently repaired.
+        "distance","duration","calories","speed","max_speed","cadence","max_cadence","power","max_power","elevation","descent","hrv_rmssd","load","repetitions","sets","planned_rest","observed_rest"->value.signum()>=0
+        "heart_rate","max_heart_rate","resting_heart_rate"->value.signum()>0
+        "spo2"->value>=BigDecimal.ZERO && value<=BigDecimal(100)
+        "rpe"->value>=BigDecimal.ZERO && value<=BigDecimal(10)
+        else->true // Negative altitude and temperature are possible; no clinical threshold guessed.
+    }
     private fun rank(o: MetricObservation, context: MetricContext): Int {
         if(o.roleEvidence==null)return 0
         return when {
@@ -51,10 +59,10 @@ object EventMetricResolver {
     fun resolve(values: List<MetricObservation>, context: MetricContext): List<MetricResolution> =
         values.groupBy { it.metric }.toSortedMap().map { (metric,all) ->
             // Keeping an unknown unit is mandatory; it is not eligible for numerical selection.
-            val eligible=all.filter { it.evidence.interpreted && it.evidence.normalizedValue!=null && compatible(metric,it.evidence.normalizedUnit) }
+            val eligible=all.filter { it.evidence.interpreted && it.evidence.normalizedValue!=null && compatible(metric,it.evidence.normalizedUnit) && valid(metric,it.evidence.normalizedValue) }
             val units=eligible.map { it.evidence.normalizedUnit }.distinct()
             if(eligible.isEmpty() || units.size!=1) return@map MetricResolution(metric,null,all,MetricConfidence.UNCERTAIN,
-                "Valeur absente, non interprétée ou unités incompatibles ; aucun choix numérique",units.size>1)
+                "Valeur absente, non interprétée, hors domaine physique ou unités incompatibles ; aucun choix numérique",units.size>1)
             val ranked=eligible.sortedWith(compareByDescending<MetricObservation> { rank(it,context) }.thenBy { it.revision }.thenBy { it.evidence.path })
             val first=ranked.first();val minimum=eligible.minOf { it.evidence.normalizedValue!! };val maximum=eligible.maxOf { it.evidence.normalizedValue!! }
             val spread=if(maximum.abs().max(minimum.abs()).signum()==0)BigDecimal.ZERO else
