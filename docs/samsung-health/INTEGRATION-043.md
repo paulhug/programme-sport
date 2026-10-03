@@ -1,3 +1,9 @@
+> **Mise à jour 3 octobre — retour Galaxy reçu : lecture réelle réussie et archive confirmée
+> de 17 éléments.** Les mentions antérieures « aucune lecture physique » ci-dessous sont
+> historiques. Nouveau lot : présentation humaine, liste complète, conversions déterministes
+> sans mutation des archives. Voir [PRESENTATION-FIABLE.md](PRESENTATION-FIABLE.md).
+> La nouvelle présentation reste à valider physiquement ; l’Assistant reste inchangé.
+
 # Intégration Samsung Android après la bêta 0.43
 
 État du **3 octobre 2026**. Les reports Android du WIP initial sont caducs.

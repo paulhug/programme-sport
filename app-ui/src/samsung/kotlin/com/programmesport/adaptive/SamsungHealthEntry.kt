@@ -55,12 +55,12 @@ internal fun samsungError(error: Throwable): String {
 }
 
 @Composable
-fun SamsungHealthEntry(dismiss: () -> Unit) {
+fun SamsungHealthEntry(archiveOverride: ReviewedHealthPages? = null, dismiss: () -> Unit) {
     val context=LocalContext.current
     val activity=context.activity()
     val scope=rememberCoroutineScope()
     val lifecycle=LocalLifecycleOwner.current.lifecycle
-    val archive=remember { SamsungArchiveFiles.open(context) }
+    val archive=remember { archiveOverride ?: SamsungArchiveFiles.open(context) }
     // Lazy: a missing service or class is reported by the action boundary, not during composition.
     val store=remember { lazy { HealthDataService.getStore(context.applicationContext,scope) } }
     val transport=remember { lazy { SdkSamsungReadTransport(store.value) } }
@@ -78,6 +78,9 @@ fun SamsungHealthEntry(dismiss: () -> Unit) {
     var deleting by remember { mutableStateOf<String?>(null) }
     var resolution by remember { mutableStateOf<ResolvablePlatformException?>(null) }
     var detail by remember { mutableStateOf<RawHealthRecord?>(null) }
+    var openedArchive by remember { mutableStateOf<ReviewedHealthPages.Receipt?>(null) }
+    var archivedPage by remember { mutableStateOf<ArchiveBatch?>(null) }
+    var archivePageIndex by remember { mutableIntStateOf(0) }
     val busy=job!=null
     fun action(block: suspend () -> Unit) {
         if(job!=null)return
@@ -88,7 +91,7 @@ fun SamsungHealthEntry(dismiss: () -> Unit) {
             catch(c: CancellationException) { message="Lecture interrompue ; pages confirmées conservées.";throw c }
             catch(e: Throwable) {
                 if(com.programmesport.ScreenFailures.fatal(e))throw e
-                session?.discardPreview();preview=null;detail=null
+                session?.discardPreview();preview=null;detail=null;openedArchive=null;archivedPage=null
                 resolution=(e as? ResolvablePlatformException)?.takeIf { it.hasResolution }
                 message=samsungError(e)
             } finally { job=null }
@@ -103,7 +106,7 @@ fun SamsungHealthEntry(dismiss: () -> Unit) {
         val alreadySecure=(activity?.window?.attributes?.flags ?: 0).and(WindowManager.LayoutParams.FLAG_SECURE)!=0
         activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val observer=LifecycleEventObserver { _, event ->
-            if(event==Lifecycle.Event.ON_STOP) { job?.cancel();session?.discardPreview();preview=null;detail=null }
+            if(event==Lifecycle.Event.ON_STOP) { job?.cancel();session?.discardPreview();preview=null;detail=null;openedArchive=null;archivedPage=null }
             if(event==Lifecycle.Event.ON_RESUME && job==null) action {
                 if(session?.checkPermission()==false) { preview=null;message="Autorisation retirée ; aperçu effacé." }
             }
@@ -148,8 +151,7 @@ fun SamsungHealthEntry(dismiss: () -> Unit) {
         }}) { Text(if(session==null)"Lire une page" else "Lire la page suivante") }
         if(session?.cursor?.complete==true) TextButton(enabled=!busy,onClick={session=null;preview=null;detail=null}) { Text("Nouvelle lecture") }
         preview?.let { page ->
-            page.upserts.take(30).forEach { record -> TextButton(onClick={detail=record}) { Text("${record.key.type} · ${record.time.start}") } }
-            if(page.upserts.size>30) Text("Aperçu limité aux 30 premières lignes ; la confirmation conserve les ${page.upserts.size} enregistrements complets.")
+            SamsungRecordList(page.upserts) { detail=it }
             if(page.deletions.isNotEmpty()) Text("Suppressions source : conservées comme événements d’audit, sans effacer vos autres archives.")
             Button(enabled=!busy,onClick={action {
                 val receipt=requireNotNull(session).confirm();preview=null;refreshArchives()
@@ -160,22 +162,41 @@ fun SamsungHealthEntry(dismiss: () -> Unit) {
         Text("Archives confirmées (${receipts.size})",style=MaterialTheme.typography.titleMedium)
         receipts.forEach { receipt ->
             val saved=SamsungReadPlan.decode(receipt.context)
-            Text("${saved.kind} · ${saved.from} → ${saved.until} · ${receipt.records} éléments / ${receipt.pages} pages")
+            Text("${samsungLabels[saved.kind.substringAfter(':')] ?: saved.kind} · ${saved.from} → ${saved.until} · ${receipt.records} éléments / ${receipt.pages} page(s)")
             TextButton(enabled=!busy,onClick={action {
+                val first=withContext(Dispatchers.IO) { requireNotNull(archive.page(receipt.id,0)) }
+                archivePageIndex=0;archivedPage=first;openedArchive=receipt
+            }}) { Text("Voir les ${receipt.records} éléments") }
+            if(!receipt.cursor.complete) TextButton(enabled=!busy,onClick={action {
                 kind=saved.kind;from=saved.from;until=saved.until;route=saved.route
                 session=SamsungReadSession(saved,transport.value,archive,receipt.id,receipt);preview=null
-                val sample=withContext(Dispatchers.IO) { var first: RawHealthRecord?=null;archive.read(receipt.id) { if(first==null)first=it.upserts.firstOrNull() };first }
-                detail=sample;message=if(receipt.cursor.complete)"Archive relue après déchiffrement ; requête terminée." else "Archive relue ; prête à reprendre la page suivante."
-            }}) { Text("Relire / reprendre") }
+                message="Archive prête à reprendre la page suivante."
+            }}) { Text("Reprendre la lecture") }
             TextButton(enabled=!busy,onClick={deleting=receipt.id}) { Text("Effacer cette archive") }
         }
     }
-    detail?.let { record -> FormDialog("Donnée source",{detail=null}) {
-        Text("${record.key.type} · ${record.time.start}")
-        Text("Source : ${record.provenance.application ?: "non fournie"} · appareil ${record.provenance.deviceId ?: "non fourni"}")
-        Text(record.fields.toString().take(16000))
-        if(record.fields.toString().length>16000)Text("Affichage abrégé ; la valeur archivée reste complète.")
-    } }
+    openedArchive?.let { receipt ->
+        if(detail==null) FormDialog("Archive · ${receipt.records} éléments",{openedArchive=null;archivedPage=null}) {
+            Text("Page source ${archivePageIndex+1} / ${receipt.pages}. Consultation locale de l’archive chiffrée ; aucune nouvelle lecture Samsung.")
+            archivedPage?.let { batch ->
+                SamsungRecordList(batch.upserts) { detail=it }
+                if(batch.deletions.isNotEmpty()) Text("${batch.deletions.size} suppression(s) source dans cette page (événements d’audit).")
+            }
+            suspend fun load(index: Int) {
+                val selected=withContext(Dispatchers.IO) { requireNotNull(archive.page(receipt.id,index)) }
+                archivePageIndex=index;archivedPage=selected
+            }
+            if(archivePageIndex>0) TextButton(enabled=!busy,onClick={action { load(archivePageIndex-1) }}) { Text("Page source précédente") }
+            if(archivePageIndex+1<receipt.pages) TextButton(enabled=!busy,onClick={action { load(archivePageIndex+1) }}) { Text("Page source suivante") }
+        }
+    }
+    detail?.let { record ->
+        val records=(if(openedArchive!=null) archivedPage else preview)?.upserts.orEmpty()
+        val index=records.indexOf(record)
+        SamsungRecordDetail(record, position=if(index>=0)"Élément ${index+1} / ${records.size}" else null,
+            previous=if(index>0) ({ detail=records[index-1] }) else null,
+            next=if(index>=0 && index+1<records.size) ({ detail=records[index+1] }) else null) { detail=null }
+    }
     deleting?.let { id -> AlertDialog(onDismissRequest={deleting=null},title={Text("Effacer cette archive Samsung ?")},
         text={Text("Ses pages locales seront supprimées. Les données dans Samsung Health et le journal Programme Sport restent inchangés.")},
         confirmButton={TextButton(onClick={deleting=null;action {

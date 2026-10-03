@@ -17,6 +17,18 @@ class ReviewedHealthPagesTest {
         return ArchiveBatch(c,c.copy(token=if(complete)null else "TEST-${page+1}",page=page+1,complete=complete),listOf(raw),
             requestContext=buildJsonObject { put("kind","RECORD:BODY_COMPOSITION") })
     }
+    @Test fun browsingPagesNeverRewritesEncryptedArchiveOrLosesLaterRecords() {
+        val root=Files.createTempDirectory("SYNTHETIC-browse-").toFile(); val k=key(); val s=ReviewedHealthPages(root){k}
+        s.confirm(id,batch(complete=false),true);s.confirm(id,batch(1),true)
+        val files=root.walkTopDown().filter{it.isFile}.associate{it to it.readBytes()}
+        assertEquals(batch(complete=false),s.page(id,0));assertEquals(batch(1),s.page(id,1));assertNull(s.page(id,2))
+        assertThrows(IllegalArgumentException::class.java){s.page(id,-1)}
+        assertThrows(IllegalArgumentException::class.java){s.page(id,ReviewedHealthPages.MAX_PAGES)}
+        files.forEach{(file,bytes)->assertArrayEquals(bytes,file.readBytes())}
+        val last=root.walkTopDown().filter{it.name.endsWith("hpage")}.sortedBy{it.name}.last()
+        val damaged=last.readBytes();damaged[damaged.lastIndex]=(damaged.last().toInt() xor 1).toByte();last.writeBytes(damaged)
+        assertThrows(Exception::class.java){s.page(id,0)} // Earlier page cannot hide later integrity failure.
+    }
     @Test fun noWriteWithoutConfirmation() {
         val root=Files.createTempDirectory("SYNTHETIC-confirm-").resolve("archive").toFile()
         val s=ReviewedHealthPages(root,::key)

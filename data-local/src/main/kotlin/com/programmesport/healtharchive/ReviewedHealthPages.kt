@@ -54,6 +54,14 @@ class ReviewedHealthPages(private val root: File, private val key: () -> SecretK
         }
         last?.let { Receipt(id,requireNotNull(context),it.after,records,deletions,pages) }
     }
+    /** Retain one decrypted page at a time; replay still authenticates the complete archive. No write. */
+    fun page(id: String, index: Int): ArchiveBatch? = synchronized(lock) {
+        require(index in 0 until MAX_PAGES)
+        var current = 0
+        var selected: ArchiveBatch? = null
+        read(id) { if (current++ == index) selected = it }
+        selected
+    }
     fun confirm(id: String, batch: ArchiveBatch, userConfirmed: Boolean): Receipt = synchronized(lock) {
         require(userConfirmed) { "HEALTH_CONFIRMATION_REQUIRED" }
         require(batch.before.generation == id && batch.requestContext != null)

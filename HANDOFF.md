@@ -6,6 +6,16 @@
 > **lois** — elles ne changent pas avec le cycle. Lire l'état sans les lois conduit à
 > refaire les erreurs que les lois existent pour empêcher.
 
+## Retour Galaxy confirmé — présentation fiable des archives (3 octobre 2026)
+
+L’utilisateur confirme la **lecture réelle et une archive de 17 éléments** avec l’APK du
+run 43. Le présent lot rend tous les éléments consultables, nomme les sports en français,
+affiche dates locales/fuseau et mesures présentes, avec JSON complet séparé. La couche de
+conversion déterministe est décrite dans [PRESENTATION-FIABLE.md](docs/samsung-health/PRESENTATION-FIABLE.md).
+Base du lot `87ffde6cfdd4fb6ea0fbc9860530417c29328675`, même branche/version/signature Preview.
+Aucune conversion ne réécrit les archives existantes, aucun Assistant raccordé. Le nouveau
+build signé et ses empreintes seront consignés dans la recette après son succès effectif.
+
 ## Branche d’intégration Samsung après 0.43 — 3 octobre 2026
 
 Sur **`chatgpt/samsung-health-android-043`**, le premier retour Galaxy a révélé Samsung

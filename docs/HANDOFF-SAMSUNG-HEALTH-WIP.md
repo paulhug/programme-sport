@@ -1,3 +1,9 @@
+> **Mise à jour 3 octobre — retour Galaxy reçu : lecture réelle réussie et archive confirmée
+> de 17 éléments.** Les mentions antérieures « aucune lecture physique » ci-dessous sont
+> historiques. Nouveau lot : présentation humaine, liste complète, conversions déterministes
+> sans mutation des archives. Voir [PRESENTATION-FIABLE.md](samsung-health/PRESENTATION-FIABLE.md).
+> La nouvelle présentation reste à valider physiquement ; l’Assistant reste inchangé.
+
 # État courant — intégration Android après 0.43
 
 **Priorité du 3 octobre : correction UI après retour Galaxy.** L’APK signé du run 42

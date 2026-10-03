@@ -154,7 +154,7 @@ de l’APK local réel. Les tests Android antérieurs sont dans [INTEGRATION-043
    ne prouve pas l’absence de prise en charge ; relever séparément refus, erreur et zéro donnée.
 7. Choisir **Écarter l’aperçu** une première fois et vérifier qu’aucune archive n’est créée.
    Relire, puis **Confirmer et conserver cette page**. Quitter et relancer Programme Sport,
-   ouvrir **Archives confirmées → Relire / reprendre** et vérifier les données conservées.
+   ouvrir **Archives confirmées → Voir les N éléments** et vérifier les données conservées.
    Poursuivre avec **Lire la page suivante** si nécessaire. Aucune séance canonique n’est encore
    ajoutée au journal par ce chemin.
 8. Tester ensuite une seconde famille, puis une révocation d’autorisation Samsung. Une lecture

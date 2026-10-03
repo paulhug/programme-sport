@@ -1,0 +1,134 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import com.programmesport.healtharchive.*
+import com.programmesport.healtharchive.presentation.*
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlinx.serialization.json.*
+
+/** Small pages keep long archives/series navigable without composing every sample. */
+@Composable
+internal fun SamsungRecordList(records: List<RawHealthRecord>, onOpen: (RawHealthRecord) -> Unit) {
+    var page by remember(records) { mutableIntStateOf(0) }
+    val zone = ZoneId.systemDefault()
+    Text("${records.size} éléments sur cette page source · heure locale ${zone.id}")
+    records.drop(page * 20).take(20).forEachIndexed { i, record ->
+        OutlinedButton(onClick = { onOpen(record) }, modifier = Modifier.fillMaxWidth().testTag("samsung-record-${page * 20 + i}")) {
+            Column(Modifier.fillMaxWidth()) {
+                Text("${page * 20 + i + 1}. ${SamsungPresentation.title(record)}")
+                Text(TrustedHealthDisplay.localTime(record.time.start, zone), style = MaterialTheme.typography.bodySmall)
+                val summary = SamsungPresentation.summary(record).take(3).joinToString(" · ") { it.second.text }
+                if (summary.isNotEmpty()) Text(summary, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+    PageControls(page, (records.size + 19) / 20) { page = it }
+}
+
+@Composable
+private fun PageControls(page: Int, count: Int, change: (Int) -> Unit) {
+    if (count > 1) {
+        Text("Page ${page + 1} / $count")
+        // Stacked controls remain reachable on narrow phones with large fonts.
+        if (page > 0) TextButton(onClick = { change(page - 1) }) { Text("Page précédente") }
+        if (page + 1 < count) TextButton(onClick = { change(page + 1) }) { Text("Page suivante") }
+    }
+}
+
+private data class FieldLocation(val key: String, val path: String, val value: JsonElement)
+
+@Composable
+internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = null,
+    previous: (() -> Unit)? = null, next: (() -> Unit)? = null, dismiss: () -> Unit) {
+    val zone = ZoneId.systemDefault()
+    var technical by remember(record) { mutableStateOf(false) }
+    var audit by remember(record) { mutableStateOf<DisplayEvidence?>(null) }
+    var route by remember(record) { mutableStateOf<List<FieldLocation>>(emptyList()) }
+    var page by remember(record, route, technical) { mutableIntStateOf(0) }
+    val raw = remember(record, technical) { if (technical) SamsungPresentation.technicalJson(record) else "" }
+    FormDialog(if (technical) "Données techniques brutes" else SamsungPresentation.title(record), dismiss) {
+        if (!technical && audit == null && route.isEmpty()) {
+            position?.let { Text(it) }
+            previous?.let { TextButton(onClick = it) { Text("Donnée précédente") } }
+            next?.let { TextButton(onClick = it) { Text("Donnée suivante") } }
+        }
+        if (technical) {
+            TextButton(onClick = { technical = false }) { Text("Retour à la fiche lisible") }
+            Text("Projection complète des champs SDK conservés, avec provenance. Aucune valeur n’est remplacée par sa présentation. Les blocs suivants couvrent tout le JSON, sans troncature.", style = MaterialTheme.typography.bodySmall)
+            val size = 4000
+            Text("Bloc ${page + 1} / ${(raw.length + size - 1) / size}")
+            Text(raw.substring(page * size, minOf((page + 1) * size, raw.length)), Modifier.testTag("samsung-raw-json"), style = MaterialTheme.typography.bodySmall)
+            PageControls(page, (raw.length + size - 1) / size) { page = it }
+        } else if (audit != null) {
+            val e = requireNotNull(audit)
+            TextButton(onClick = { audit = null }) { Text("Retour aux mesures") }
+            Text("Vérification de la conversion", style = MaterialTheme.typography.titleMedium)
+            Text("Champ source : ${e.path}")
+            Text("Valeur et unité brutes : ${e.raw}")
+            Text("Valeur normalisée : ${e.normalizedValue?.toPlainString() ?: "non interprétée"} ${e.normalizedUnit.orEmpty()}")
+            Text("Affichage : ${e.text}")
+            Text("Règle : ${e.rule}")
+            Text("Source : ${e.source.provider} / ${e.source.type} / ${e.source.externalId}")
+            Text("Horodatage source exact : ${e.timestamp}")
+            Text("Décalage source : ${e.sourceOffsetSeconds?.let { ZoneOffset.ofTotalSeconds(it).id } ?: "non fourni"}")
+            Text("Projection : ${e.mapperVersion} · ${e.provenance.sdkVersion}")
+        } else {
+            TextButton(onClick = { technical = true }) { Text("Données techniques brutes") }
+            if (route.isEmpty()) {
+                Text("Début : ${TrustedHealthDisplay.localTime(record.time.start, zone)}")
+                record.time.end?.let { Text("Fin : ${TrustedHealthDisplay.localTime(it, zone)}") }
+                Text("Source : ${SamsungPresentation.application(record)}", style = MaterialTheme.typography.bodySmall)
+                record.provenance.deviceId?.let { Text("Identifiant appareil fourni : $it", style = MaterialTheme.typography.bodySmall) }
+                record.provenance.model?.let { Text("Modèle : $it") }
+                record.provenance.manufacturer?.let { Text("Fabricant : $it") }
+                SamsungPresentation.summary(record).forEach { (label, evidence) ->
+                    Text("$label : ${evidence.text}")
+                    TextButton(onClick = { audit = evidence }) { Text("Vérifier · $label") }
+                }
+                Text("Heures converties dans le fuseau du téléphone. Valeurs absentes masquées ; elles ne valent pas zéro.", style = MaterialTheme.typography.bodySmall)
+            } else {
+                TextButton(onClick = { route = route.dropLast(1) }) { Text("Retour au niveau précédent") }
+                Text(SamsungPresentation.label(route.last().key), style = MaterialTheme.typography.titleMedium)
+            }
+            val current = route.lastOrNull()?.value ?: record.fields
+            val path = route.lastOrNull()?.path ?: "fields"
+            val fields = when (current) {
+                is JsonObject -> current.entries.filter { SamsungPresentation.visible(it.value) }.map { FieldLocation(it.key, "$path.${it.key}", it.value) }
+                is JsonArray -> current.mapIndexedNotNull { index, value -> if (SamsungPresentation.visible(value)) FieldLocation("Élément ${index + 1}", "$path[$index]", value) else null }
+                else -> emptyList()
+            }
+            if (fields.isEmpty()) Text("Aucune valeur fournie dans cette section.")
+            fields.drop(page * 20).take(20).forEach { field ->
+                val value = field.value
+                val label = if (current is JsonArray) field.key else SamsungPresentation.label(field.key)
+                val quantity = value is JsonObject && (value.containsKey("unit") || value.containsKey("iso8601"))
+                if (quantity) {
+                    // A fine-series sample has its own instant, which must not become the record start.
+                    val sourceTime = (listOf(current) + route.asReversed().map { it.value }).firstNotNullOfOrNull { parent ->
+                        (parent as? JsonObject)?.let { ((it["timestamp"] ?: it["startTime"]) as? JsonPrimitive)?.contentOrNull }
+                    } ?: record.time.start
+                    val evidence = TrustedHealthDisplay.quantity(record, field.path, value as JsonObject, sourceTime)
+                    if (evidence != null) {
+                        Text("$label : ${evidence.text}")
+                        if (field.key == "meanSpeed") TrustedHealthDisplay.pace(value)?.let { Text("Allure calculée : $it", style = MaterialTheme.typography.bodySmall) }
+                        TextButton(onClick = { audit = evidence }) { Text("Vérifier · $label") }
+                    }
+                } else when (value) {
+                    is JsonPrimitive -> Text("$label : ${SamsungPresentation.scalar(field.key, value, zone)}")
+                    is JsonArray -> OutlinedButton(onClick = { route = route + field }, modifier = Modifier.fillMaxWidth()) { Text("$label · ${value.size} éléments — ouvrir") }
+                    is JsonObject -> OutlinedButton(onClick = { route = route + field }, modifier = Modifier.fillMaxWidth()) {
+                        val sport = (value["exerciseType"] as? JsonPrimitive)?.contentOrNull?.let(SamsungPresentation::sport)
+                        Text("$label${sport?.let { " · $it" } ?: ""} — ouvrir")
+                    }
+                }
+            }
+            PageControls(page, (fields.size + 19) / 20) { page = it }
+        }
+    }
+}
