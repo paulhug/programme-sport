@@ -220,3 +220,18 @@ Ne pas tester l’effacement global sur l’unique copie utile sans avoir décid
 - Une tentative d’assemblage Preview local s’est arrêtée au contrôle de signature faute de
   clé locale. Aucun APK ainsi produit ni livré. Le gate local a donc été exécuté sans cette
   tâche ; la signature finale reste celle de la chaîne GitHub avec la clé Preview historique.
+
+## Sauvegarde et point de reprise de signature
+
+Code/test/documentation sauvegardés dans **`0666f4aab693a4df6b8b8fa2d36428e50f46bfec`**,
+arbre `ce9b9d761dd9c034b055146868de231399cf3d29`. Le connecteur a servi pour toutes les
+lectures/écritures Git ; le navigateur uniquement pour l’opération SDK non exposée.
+GitHub impose actuellement **Confirm access (@paulhug)** à la réactivation temporaire du
+pointeur SDK. Aucun nouveau dispatch effectué, aucune signature de ce lot encore revendiquée.
+
+Une fois l’identité confirmée : vérifier la réussite de la mise à jour du seul pointeur SDK,
+lancer le workflow existant `build-preview.yml` sur `chatgpt/samsung-health-android-043`,
+avec le **HEAD exact courant** en `source_ref` et `publish_release=false`. Télécharger l’artefact,
+vérifier package/version, certificat Preview historique, SDK réel, SHA-256 et audit APK.
+Puis neutraliser le pointeur SDK. Ne jamais remplacer une clé, créer une Release ou toucher
+la branche Claude. La précédente recette signée reste run 44 jusqu’à constat du nouveau succès.

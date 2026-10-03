@@ -14,6 +14,15 @@ L’utilisateur a validé sur Galaxy la fidélité des 17 éléments du **run 44
 maintenant un lot architectural, pas un perfectionnement isolé du visualiseur.
 La neutralisation du pointeur SDK précédent a été confirmée par l’utilisateur.
 
+**Source du lot : `0666f4aab693a4df6b8b8fa2d36428e50f46bfec`**, arbre
+`ce9b9d761dd9c034b055146868de231399cf3d29`, poussé via connecteur, branche propre.
+**Blocage signature constaté :** GitHub affiche « Confirm access » pour la mise à jour du
+pointeur SDK ; vérification d’identité propriétaire requise. Aucun nouveau workflow lancé,
+aucun nouvel APK signé à ce stade, secrets de signature Preview inchangés. Après confirmation,
+vérifier « Secret updated », puis lancer `build-preview.yml` sur la branche Samsung avec
+`source_ref` égal au HEAD exact (y compris ce commit documentaire), `publish_release=false`.
+Ne pas lancer un build sans SDK ni créer une clé locale. Neutraliser le pointeur après succès.
+
 **Codé :** import automatique de toutes les pages, staging SQLCipher/Keystore indépendant,
 reprise atomique et confirmation globale, révisions/tombstones, migration exacte des
 archives déjà confirmées, contextualisation déterministe, vues riches sommeil/activité,
