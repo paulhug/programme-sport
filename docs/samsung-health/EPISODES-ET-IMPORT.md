@@ -226,12 +226,22 @@ Ne pas tester l’effacement global sur l’unique copie utile sans avoir décid
 Code/test/documentation sauvegardés dans **`0666f4aab693a4df6b8b8fa2d36428e50f46bfec`**,
 arbre `ce9b9d761dd9c034b055146868de231399cf3d29`. Le connecteur a servi pour toutes les
 lectures/écritures Git ; le navigateur uniquement pour l’opération SDK non exposée.
-GitHub impose actuellement **Confirm access (@paulhug)** à la réactivation temporaire du
-pointeur SDK. Aucun nouveau dispatch effectué, aucune signature de ce lot encore revendiquée.
+Le propriétaire a confirmé son identité via GitHub Mobile ; **« Secret updated »** a été
+constaté pour le seul pointeur `SAMSUNG_HEALTH_SDK_AAR_URL`. Les secrets Preview n’ont pas
+été changés. Le pointeur SDK est actuellement actif ; sa neutralisation reste à effectuer
+après construction, elle n’est pas revendiquée.
 
-Une fois l’identité confirmée : vérifier la réussite de la mise à jour du seul pointeur SDK,
-lancer le workflow existant `build-preview.yml` sur `chatgpt/samsung-health-android-043`,
-avec le **HEAD exact courant** en `source_ref` et `publish_release=false`. Télécharger l’artefact,
-vérifier package/version, certificat Preview historique, SDK réel, SHA-256 et audit APK.
-Puis neutraliser le pointeur SDK. Ne jamais remplacer une clé, créer une Release ou toucher
-la branche Claude. La précédente recette signée reste run 44 jusqu’à constat du nouveau succès.
+Le navigateur distant a ensuite cessé de répondre : saisie de branche, lecture du diagnostic
+et commande de réinitialisation ont chacune expiré après 300 s. Aucun clic final de dispatch
+n’a été effectué. Le connecteur fonctionne mais ne propose pas `workflow_dispatch` ni l’édition
+du pointeur. Lecture `/actions/runs?per_page=3` : le dernier run est toujours **44 / 37099507715**.
+Il s’agit d’un blocage d’outil, plus d’une attente de confirmation d’identité.
+
+Action de reprise : ouvrir le workflow existant `build-preview.yml`, choisir la branche
+`chatgpt/samsung-health-android-043`, mettre cette même branche dans `source_ref` et laisser
+`publish_release=false`. Le workflow vérifie que la source construite est le HEAD exact de
+la branche du dispatch. Si le navigateur est toujours indisponible, le propriétaire effectue
+uniquement ce déclenchement depuis son compte ; le suivi et téléchargement sont disponibles
+par le connecteur. Vérifier package/version, certificat Preview historique, SDK réel,
+SHA-256 et audit APK, puis neutraliser le pointeur SDK. Ne jamais remplacer une clé, créer
+une Release ou toucher la branche Claude. Aucun APK nouveau n’est déclaré construit/signé.

@@ -16,12 +16,20 @@ La neutralisation du pointeur SDK précédent a été confirmée par l’utilisa
 
 **Source du lot : `0666f4aab693a4df6b8b8fa2d36428e50f46bfec`**, arbre
 `ce9b9d761dd9c034b055146868de231399cf3d29`, poussé via connecteur, branche propre.
-**Blocage signature constaté :** GitHub affiche « Confirm access » pour la mise à jour du
-pointeur SDK ; vérification d’identité propriétaire requise. Aucun nouveau workflow lancé,
-aucun nouvel APK signé à ce stade, secrets de signature Preview inchangés. Après confirmation,
-vérifier « Secret updated », puis lancer `build-preview.yml` sur la branche Samsung avec
-`source_ref` égal au HEAD exact (y compris ce commit documentaire), `publish_release=false`.
-Ne pas lancer un build sans SDK ni créer une clé locale. Neutraliser le pointeur après succès.
+**Signature en attente — blocage de l’outil navigateur :** le propriétaire a confirmé son
+identité via GitHub Mobile et GitHub a affiché **« Secret updated »** pour le seul pointeur
+`SAMSUNG_HEALTH_SDK_AAR_URL`. Ce pointeur est donc réactivé, pas neutralisé. Les secrets de
+signature Preview restent inchangés. Ensuite le navigateur distant a cessé de répondre
+(timeouts de 300 s sur saisie, diagnostic et réinitialisation). Le connecteur GitHub fonctionne,
+mais n’expose pas `workflow_dispatch` ni l’édition de ce pointeur. Lecture Actions confirmée :
+le dernier build reste **run 44 / 37099507715** ; aucun nouveau dispatch ni APK de ce lot.
+
+Reprise : lancer `build-preview.yml` sur `chatgpt/samsung-health-android-043`, avec `source_ref`
+égal à cette même branche (le workflow vérifie que le checkout est son HEAD exact), et
+`publish_release=false`. Si le navigateur distant reste indisponible, le propriétaire doit
+faire ce seul déclenchement depuis son GitHub. Suivre ensuite le run via le connecteur,
+télécharger et vérifier signature/DEX/audit, puis neutraliser uniquement le pointeur SDK.
+Ne pas remplacer une clé, relancer l’ancien run 44, créer une Release ou modifier la branche Claude.
 
 **Codé :** import automatique de toutes les pages, staging SQLCipher/Keystore indépendant,
 reprise atomique et confirmation globale, révisions/tombstones, migration exacte des

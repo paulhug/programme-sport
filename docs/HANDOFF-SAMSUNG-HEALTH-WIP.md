@@ -4,10 +4,14 @@ Branche `chatgpt/samsung-health-android-043`, base du nouveau lot
 `e88206a321d89e9acf6961557de70e7840a58361`, version **0.43.0 / 53**.
 **Source du lot : `0666f4aab693a4df6b8b8fa2d36428e50f46bfec`**, arbre
 `ce9b9d761dd9c034b055146868de231399cf3d29`, sauvegardé sur GitHub.
-Signature en attente : GitHub exige « Confirm access » pour réactiver le pointeur SDK.
-Aucun nouveau run lancé ni APK signé ; la clé Preview historique reste intacte.
-Après vérification propriétaire, utiliser le HEAD exact courant dans le workflow manuel,
-`publish_release=false`, puis vérifier signature/DEX/audit et neutraliser le pointeur SDK.
+Signature en attente : identité confirmée via GitHub Mobile ; **« Secret updated »** constaté
+pour `SAMSUNG_HEALTH_SDK_AAR_URL`, actuellement réactivé. La clé Preview historique est intacte.
+Le navigateur distant est devenu indisponible (saisie, diagnostic et reset expirent après 300 s).
+Le connecteur ne propose pas le dispatch ; sa lecture Actions confirme qu’aucun nouveau run
+n’a démarré. Lancer manuellement `build-preview.yml` sur cette branche, `source_ref` égal à
+`chatgpt/samsung-health-android-043`, `publish_release=false`. Le workflow exige le HEAD exact.
+Puis suivre le run, vérifier signature/DEX/audit et neutraliser uniquement le pointeur SDK.
+Cette neutralisation n’a pas encore été effectuée après la réactivation courante.
 
 L’utilisateur a confirmé que les **17 éléments lisibles du run 44 correspondent à Samsung
 Health sur Galaxy**. Il confirme aussi la neutralisation du pointeur SDK précédent.
