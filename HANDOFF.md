@@ -16,20 +16,16 @@ La neutralisation du pointeur SDK précédent a été confirmée par l’utilisa
 
 **Source du lot : `0666f4aab693a4df6b8b8fa2d36428e50f46bfec`**, arbre
 `ce9b9d761dd9c034b055146868de231399cf3d29`, poussé via connecteur, branche propre.
-**Signature en attente — blocage de l’outil navigateur :** le propriétaire a confirmé son
-identité via GitHub Mobile et GitHub a affiché **« Secret updated »** pour le seul pointeur
-`SAMSUNG_HEALTH_SDK_AAR_URL`. Ce pointeur est donc réactivé, pas neutralisé. Les secrets de
-signature Preview restent inchangés. Ensuite le navigateur distant a cessé de répondre
-(timeouts de 300 s sur saisie, diagnostic et réinitialisation). Le connecteur GitHub fonctionne,
-mais n’expose pas `workflow_dispatch` ni l’édition de ce pointeur. Lecture Actions confirmée :
-le dernier build reste **run 44 / 37099507715** ; aucun nouveau dispatch ni APK de ce lot.
-
-Reprise : lancer `build-preview.yml` sur `chatgpt/samsung-health-android-043`, avec `source_ref`
-égal à cette même branche (le workflow vérifie que le checkout est son HEAD exact), et
-`publish_release=false`. Si le navigateur distant reste indisponible, le propriétaire doit
-faire ce seul déclenchement depuis son GitHub. Suivre ensuite le run via le connecteur,
-télécharger et vérifier signature/DEX/audit, puis neutraliser uniquement le pointeur SDK.
-Ne pas remplacer une clé, relancer l’ancien run 44, créer une Release ou modifier la branche Claude.
+**APK signé prêt pour la recette — run 45 / 37122256935 réussi.** Source construite
+`0ad454efb3b5b23708387dc9cdd95c5b74499479` (code du lot `0666f4aab693a4df6b8b8fa2d36428e50f46bfec`).
+Le propriétaire a effectué le dispatch ; le blocage navigateur précédent est résolu.
+APK `Programme-Sport-0.43.0-Samsung-recette-episodes.apk`, SHA-256 `5f3599043235a27c6059f340f8cea74432b15ef0b0ef3e849d4577cc6475e0f2`.
+Signature APK v3 et certificat Preview historique revérifiés sur le téléchargement,
+package/version inchangés, SDK réel et classes du lot présents, audit APK **22/22**.
+Le runner a nettoyé clé/AAR ; le seul pointeur SDK a été neutralisé, **« Secret updated »**
+constaté. Aucun secret Preview changé, aucune Release/tag ni écriture sur la branche Claude.
+**Prochaine action : recette physique du nouveau lot sur Galaxy**, en mise à jour sans
+désinstallation. Voir [RECETTE-SIGNEE-GALAXY.md](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
 
 **Codé :** import automatique de toutes les pages, staging SQLCipher/Keystore indépendant,
 reprise atomique et confirmation globale, révisions/tombstones, migration exacte des
@@ -40,8 +36,8 @@ lors d’un import confirmé. Aucun Worker permanent ni raccordement Assistant.
 
 **Reprendre par [EPISODES-ET-IMPORT.md](docs/samsung-health/EPISODES-ET-IMPORT.md)** :
 architecture, décisions de consentement, limites et recette. **115 tests ciblés distincts réussis**, lint et compilation Preview réussis, rendus natifs
-411×891 / 360×640 à 130 % inspectés. Le relevé est dans le document ; signature GitHub à suivre. Le run 44 reste le
-dernier APK de référence tant qu’un nouveau run réussi n’est pas identifié ci-dessus.
+411×891 / 360×640 à 130 % inspectés. Le run 45 apporte le lot nouveau ; le run 44 reste
+la référence précédente validée sur Galaxy pour ses 17 sources lisibles.
 Ne pas présenter le nouveau magasin SQLCipher ou les contextes comme validés sur appareil.
 Aucune écriture sur la branche historique Claude, aucune loi/version/clé Preview changée.
 

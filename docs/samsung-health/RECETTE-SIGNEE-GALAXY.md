@@ -1,6 +1,61 @@
 # APK Samsung signé : build privé et recette Galaxy
 
-## État courant — 3 octobre 2026 UTC : données lisibles et conversions vérifiables
+## État courant — run 45 : épisodes, import global et reprise durable
+
+**Installer l’APK du run 45 en mise à jour, sans désinstaller.** L’utilisateur a validé les
+17 éléments du run 44 contre Samsung Health. Ce lot ajoute le stockage indexé chiffré,
+l’import de toutes les pages avec une confirmation globale, pause/reprise, révisions,
+épisodes sommeil/activité et courbes contextualisées. Les records bruts restent séparés et auditables.
+
+[Run 45 / 37122256935](https://github.com/paulhug/programme-sport/actions/runs/37122256935) **réussi**, démarré `2026-10-03T12:15:04Z`,
+terminé `2026-10-03T12:25:47Z`. Source exacte : **`0ad454efb3b5b23708387dc9cdd95c5b74499479`** ;
+branche `chatgpt/samsung-health-android-043`. Un build pour ce lot, aucune Release ni tag.
+Artefact privé `programme-sport-samsung-recette`, ID **11273607415**, expiration **2026-10-17T12:25:40Z**.
+
+| Vérification du téléchargement | Résultat |
+| --- | --- |
+| APK | `Programme-Sport-0.43.0-Samsung-recette-episodes.apk` |
+| Taille | 93008397 octets |
+| SHA-256 APK | `5f3599043235a27c6059f340f8cea74432b15ef0b0ef3e849d4577cc6475e0f2` |
+| SHA-256 ZIP | `3574292aa89fe1a84a515ec6bf019f5816fa3233de4d60deb0350791898c4799` |
+| Certificat Preview historique | `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` ; signature APK v3 vérifiée |
+| Identité | `com.programmesport.adaptive.preview`, 0.43.0 / 53, minSdk 34 / targetSdk 37 |
+| Code empaqueté | Source SHA interne concordante ; classes épisodes/import/stockage/vues et SDK réel présentes |
+| Audit APK | 22/22, relancé sur le fichier téléchargé |
+| Tests locaux | 115 ciblés réussis ; deux formats téléphone 411×891 et 360×640 avec police 130 % inspectés |
+| Galaxy | Nouveau lot à recetter ; seule la lecture/présentation antérieure des 17 sources est validée |
+
+**Nettoyage vérifié :** clé et SDK temporaires du runner effacés ; pointeur SDK neutralisé à
+`DISABLED_AFTER_SDK_FETCH_RUN_37122256935` ; GitHub a affiché **« Secret updated »**.
+Les quatre secrets Preview historiques et `RELEASE_TOKEN` restent inchangés. La neutralisation
+du pointeur ne supprime pas le blob SDK privé déjà décrit dans les limites historiques.
+
+### Parcours de recette du nouveau lot
+
+1. **Plus → Synchronisation → Samsung Health direct** : les 17 anciennes sources confirmées
+   sont migrées localement sans nouvelle lecture Samsung. Choisir leur période puis
+   **Afficher cette période locale** si les dates visibles ne les incluent pas.
+2. **Vos épisodes → activité → Sources et audit** : comparer le sport, les heures locales
+   avec fuseau, durée, mesures et raw JSON. Basculer vers Samsung Health puis revenir :
+   fiche et défilement conservés. L’aperçu des applications récentes reste volontairement protégé.
+3. **Importer / choisir la période** : courte fenêtre contenant une nuit et une séance.
+   Choisir séances/sommeil/FC et SpO₂/température si disponibles ; GPS facultatif.
+   Laisser la synchronisation automatique décochée pour cette première vérification.
+   **Autoriser la sélection → Lire toute la période**.
+4. Vérifier l’avancement automatique des pages. **Mettre en pause**, quitter/rouvrir,
+   **Reprendre toutes les pages restantes**. En fin de lecture, consulter bilan et détail,
+   puis **Importer et conserver** une fois. Les lectures en attente ne sont pas encore confirmées.
+5. Comparer une nuit (stades/durée/score effectivement reçus) et une activité (courbes et
+   mesures disponibles). Les calculs locaux sont signalés ; trous et valeurs absentes restent inconnus.
+6. Relire la même fenêtre : identifiants/révisions identiques déjà connus ; les véritables
+   mises à jour ou conflits restent distincts et auditables. Pas de fusion par simple ressemblance.
+7. Facultatif après comparaison : consentir à la synchronisation automatique, puis la
+   désactiver. Elle ne tourne qu’à l’ouverture de cet écran, au plus toutes les quinze minutes.
+
+Ne pas utiliser l’effacement global sur l’unique copie utile. Aucun raccordement Assistant,
+aucun nouvel upload de données. Bornes et limites : [EPISODES-ET-IMPORT.md](EPISODES-ET-IMPORT.md).
+
+## Historique — run 44 : données lisibles et conversions vérifiables
 
 **Utiliser l’APK du run 44.** La lecture réelle et l’archive de **17 éléments** du run 43
 ont été confirmées par l’utilisateur sur Galaxy. Ce nouveau lot permet de parcourir chacun

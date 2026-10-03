@@ -221,27 +221,22 @@ Ne pas tester l’effacement global sur l’unique copie utile sans avoir décid
   clé locale. Aucun APK ainsi produit ni livré. Le gate local a donc été exécuté sans cette
   tâche ; la signature finale reste celle de la chaîne GitHub avec la clé Preview historique.
 
-## Sauvegarde et point de reprise de signature
+## Livraison et point de reprise Galaxy
 
-Code/test/documentation sauvegardés dans **`0666f4aab693a4df6b8b8fa2d36428e50f46bfec`**,
-arbre `ce9b9d761dd9c034b055146868de231399cf3d29`. Le connecteur a servi pour toutes les
-lectures/écritures Git ; le navigateur uniquement pour l’opération SDK non exposée.
-Le propriétaire a confirmé son identité via GitHub Mobile ; **« Secret updated »** a été
-constaté pour le seul pointeur `SAMSUNG_HEALTH_SDK_AAR_URL`. Les secrets Preview n’ont pas
-été changés. Le pointeur SDK est actuellement actif ; sa neutralisation reste à effectuer
-après construction, elle n’est pas revendiquée.
+**APK signé prêt pour la recette — run 45 / 37122256935 réussi.** Source construite
+`0ad454efb3b5b23708387dc9cdd95c5b74499479` (code du lot `0666f4aab693a4df6b8b8fa2d36428e50f46bfec`).
+Le propriétaire a effectué le dispatch ; le blocage navigateur précédent est résolu.
+APK `Programme-Sport-0.43.0-Samsung-recette-episodes.apk`, SHA-256 `5f3599043235a27c6059f340f8cea74432b15ef0b0ef3e849d4577cc6475e0f2`.
+Signature APK v3 et certificat Preview historique revérifiés sur le téléchargement,
+package/version inchangés, SDK réel et classes du lot présents, audit APK **22/22**.
+Le runner a nettoyé clé/AAR ; le seul pointeur SDK a été neutralisé, **« Secret updated »**
+constaté. Aucun secret Preview changé, aucune Release/tag ni écriture sur la branche Claude.
+**Prochaine action : recette physique du nouveau lot sur Galaxy**, en mise à jour sans
+désinstallation. Voir [RECETTE-SIGNEE-GALAXY.md](RECETTE-SIGNEE-GALAXY.md).
 
-Le navigateur distant a ensuite cessé de répondre : saisie de branche, lecture du diagnostic
-et commande de réinitialisation ont chacune expiré après 300 s. Aucun clic final de dispatch
-n’a été effectué. Le connecteur fonctionne mais ne propose pas `workflow_dispatch` ni l’édition
-du pointeur. Lecture `/actions/runs?per_page=3` : le dernier run est toujours **44 / 37099507715**.
-Il s’agit d’un blocage d’outil, plus d’une attente de confirmation d’identité.
-
-Action de reprise : ouvrir le workflow existant `build-preview.yml`, choisir la branche
-`chatgpt/samsung-health-android-043`, mettre cette même branche dans `source_ref` et laisser
-`publish_release=false`. Le workflow vérifie que la source construite est le HEAD exact de
-la branche du dispatch. Si le navigateur est toujours indisponible, le propriétaire effectue
-uniquement ce déclenchement depuis son compte ; le suivi et téléchargement sont disponibles
-par le connecteur. Vérifier package/version, certificat Preview historique, SDK réel,
-SHA-256 et audit APK, puis neutraliser le pointeur SDK. Ne jamais remplacer une clé, créer
-une Release ou toucher la branche Claude. Aucun APK nouveau n’est déclaré construit/signé.
+Build : https://github.com/paulhug/programme-sport/actions/runs/37122256935. Artefact privé `programme-sport-samsung-recette` (ID 11273607415),
+expiration `2026-10-17T12:25:40Z`. SHA-256 ZIP : `3574292aa89fe1a84a515ec6bf019f5816fa3233de4d60deb0350791898c4799`.
+Les 115 tests locaux et les rendus natifs ci-dessus sont distincts de la CI, qui exécute
+ses contrôles statiques, Lint, assemblage/signature, identité et audit du binaire.
+Le nouvel index SQLCipher/Keystore et les contextes n’ont pas encore été validés physiquement.
+Les commits documentaires après construction ne changent pas les octets de l’APK.

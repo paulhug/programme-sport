@@ -4,14 +4,16 @@ Branche `chatgpt/samsung-health-android-043`, base du nouveau lot
 `e88206a321d89e9acf6961557de70e7840a58361`, version **0.43.0 / 53**.
 **Source du lot : `0666f4aab693a4df6b8b8fa2d36428e50f46bfec`**, arbre
 `ce9b9d761dd9c034b055146868de231399cf3d29`, sauvegardé sur GitHub.
-Signature en attente : identité confirmée via GitHub Mobile ; **« Secret updated »** constaté
-pour `SAMSUNG_HEALTH_SDK_AAR_URL`, actuellement réactivé. La clé Preview historique est intacte.
-Le navigateur distant est devenu indisponible (saisie, diagnostic et reset expirent après 300 s).
-Le connecteur ne propose pas le dispatch ; sa lecture Actions confirme qu’aucun nouveau run
-n’a démarré. Lancer manuellement `build-preview.yml` sur cette branche, `source_ref` égal à
-`chatgpt/samsung-health-android-043`, `publish_release=false`. Le workflow exige le HEAD exact.
-Puis suivre le run, vérifier signature/DEX/audit et neutraliser uniquement le pointeur SDK.
-Cette neutralisation n’a pas encore été effectuée après la réactivation courante.
+**APK signé prêt pour la recette — run 45 / 37122256935 réussi.** Source construite
+`0ad454efb3b5b23708387dc9cdd95c5b74499479` (code du lot `0666f4aab693a4df6b8b8fa2d36428e50f46bfec`).
+Le propriétaire a effectué le dispatch ; le blocage navigateur précédent est résolu.
+APK `Programme-Sport-0.43.0-Samsung-recette-episodes.apk`, SHA-256 `5f3599043235a27c6059f340f8cea74432b15ef0b0ef3e849d4577cc6475e0f2`.
+Signature APK v3 et certificat Preview historique revérifiés sur le téléchargement,
+package/version inchangés, SDK réel et classes du lot présents, audit APK **22/22**.
+Le runner a nettoyé clé/AAR ; le seul pointeur SDK a été neutralisé, **« Secret updated »**
+constaté. Aucun secret Preview changé, aucune Release/tag ni écriture sur la branche Claude.
+**Prochaine action : recette physique du nouveau lot sur Galaxy**, en mise à jour sans
+désinstallation. Voir [RECETTE-SIGNEE-GALAXY.md](samsung-health/RECETTE-SIGNEE-GALAXY.md).
 
 L’utilisateur a confirmé que les **17 éléments lisibles du run 44 correspondent à Samsung
 Health sur Galaxy**. Il confirme aussi la neutralisation du pointeur SDK précédent.
@@ -20,7 +22,7 @@ Le nouveau lot est décrit intégralement dans
 [EPISODES-ET-IMPORT.md](samsung-health/EPISODES-ET-IMPORT.md) : staging/index SQLCipher,
 confirmation globale, auto-sync consentie au premier plan, reprise, audit, contextes
 révisables et vues sommeil/activité. Assistant toujours inchangé. **115 tests ciblés distincts**, lint et compilation Preview réussis ; rendus téléphone
-inspectés. La validation physique du nouveau magasin et des contextes reste à faire avec le prochain APK signé substantiel.
+inspectés. La validation physique du nouveau magasin et des contextes reste à faire avec l’APK signé du run 45.
 
 Le **run 44 / 37099507715**, source `79d3443d0c47487a424490664c143535f7f0ab5c`, demeure
 la référence APK précédente. SHA-256 `e174b6ddf05fb71d85bfa028993f8c4e659b5c619ba3fa9cfb555975d79a5c38`.
