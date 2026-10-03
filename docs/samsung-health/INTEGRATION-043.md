@@ -7,18 +7,19 @@
 # Intégration Samsung Android après la bêta 0.43
 
 État du **3 octobre 2026**. Les reports Android du WIP initial sont caducs.
-**Aucune lecture Samsung sur Galaxy ni validation Keystore sur téléphone n’est revendiquée.**
+La lecture Samsung et l’archive de 17 éléments sont confirmées par l’utilisateur sur Galaxy
+avec le run 43 ; cela ne valide pas toutes les familles ni tous les scénarios Keystore.
 
-Le premier essai Galaxy a bloqué sur une superposition Samsung/Aujourd’hui. Voir
-[correction Samsung/TCX et 24 tests de parcours téléphone](UI-RECETTE-GALAXY.md).
-**Nouvel APK corrigé signé**, [run 43 / 37081166597](https://github.com/paulhug/programme-sport/actions/runs/37081166597),
-source `0f808f0b43de1d9d3d7948e68eb6b2d7b669cf95`, artefact privé `11258858511`.
-SHA-256 APK : `2b923a2558307aebaeeda0ffa18ba3f31f0f5818ae1af7b386ed8271692924e7`.
-La clé Preview historique est conservée, ainsi que la version 0.43.0 / 53. Signature,
-identité, correction DEX, SDK réel et audit 22/22 revérifiés après téléchargement.
-Le pointeur SDK temporaire est de nouveau neutralisé. Installer le nouvel APK comme mise
-à jour et reprendre la [recette Galaxy détaillée](RECETTE-SIGNEE-GALAXY.md).
-Les constats locaux ci-dessous restent valides ; les anciens APK sont historiques.
+**Nouvel APK de présentation signé**, [run 44 / 37099507715](https://github.com/paulhug/programme-sport/actions/runs/37099507715),
+source `79d3443d0c47487a424490664c143535f7f0ab5c`, artefact privé `11265409367`.
+SHA-256 APK : `e174b6ddf05fb71d85bfa028993f8c4e659b5c619ba3fa9cfb555975d79a5c38`.
+73 tests locaux réussis ; formats téléphone inspectés. Clé Preview historique et version
+0.43.0 / 53 conservées, identité/source/DEX et audit 22/22 vérifiés après téléchargement.
+Consulter les archives existantes sans réimportation : [recette Galaxy détaillée](RECETTE-SIGNEE-GALAXY.md).
+La nouvelle présentation attend la comparaison physique. Le nettoyage runner a réussi,
+mais la neutralisation du pointeur SDK est **non confirmée** : vérification d’identité
+GitHub exigée, session expirée. Aucun secret de signature changé.
+Le [correctif Samsung/TCX du run 43](UI-RECETTE-GALAXY.md) reste en place.
 
 ## Origine et conservation du travail de Claude
 
@@ -40,7 +41,8 @@ appartient à un autre chantier observé ; elle n’a été ni écrasée ni util
 
 Version **0.43.0 / code 53** conservée. Aucun Assistant, prompt, loi, manifeste source,
 migration Room ou branche historique modifié. Aucun tag ni release créé. Runs de recette autorisés : 41 arrêté avant build
-(transport SDK), 42 réussi puis invalidé en UI sur Galaxy, 43 réussi avec le correctif UI. Aucun run déclenché par les commits documentaires.
+(transport SDK), 42 réussi puis invalidé en UI sur Galaxy, 43 réussi avec le correctif UI,
+44 réussi avec la présentation fiable. Aucun run déclenché par les commits documentaires.
 Le seul workflow modifié ensuite est `build-preview.yml`, sur la branche Samsung uniquement.
 La prérelease 0.43 est bien publiée ; `releases/latest` seul ne la trouve pas car c’est une prérelease.
 

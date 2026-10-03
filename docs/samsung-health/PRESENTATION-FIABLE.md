@@ -79,7 +79,7 @@ n’est jamais réinventé. Le JSON complet expose les instants, offsets, import
 
 ## Validation locale et limites
 
-Fixtures explicitement synthétiques, clés AES temporaires, aucune donnée personnelle copiée
+Fixtures explicitement synthétiques, clés AES temporaires, aucune archive personnelle copiée
 au dépôt et aucun appel au service Samsung dans ces tests.
 
 - Conversions : inverses exacts sur chaque unité admise testée, durée fractionnaire,
@@ -103,4 +103,18 @@ Exécution finale locale : **73 tests, 0 échec/erreur** (9 domaine, 8 archives 
 56 sélection Samsung app-ui/SDK), Gradle `BUILD SUCCESSFUL` en **1 min 44 s**.
 Les 12 contrôles statiques du workflow de recette et `git diff --check` passent.
 Les rendus natifs 411 × 891 / 360 × 640 à 130 % ont été inspectés. Les trois points
-quantifiés (recette physique précédente, tests locaux, futur APK signé) restent distincts.
+quantifiés (recette physique précédente, tests locaux, APK signé) restent distincts.
+
+## Livrable signé vérifié
+
+Run **44 / 37099507715**, source **`79d3443d0c47487a424490664c143535f7f0ab5c`**, réussi.
+APK **92 664 333 octets**, SHA-256
+`e174b6ddf05fb71d85bfa028993f8c4e659b5c619ba3fa9cfb555975d79a5c38`.
+Signature v3 Preview historique, package/version inchangés, classes de cette présentation
+et du SDK réel présentes, audit 22/22 : vérifiés sur les octets téléchargés.
+Le commit de passation suivant ne change que la documentation. Aucun nouveau build requis.
+
+Le runner a nettoyé sa clé et son SDK. La neutralisation du pointeur SDK Actions a rencontré
+la vérification d’identité GitHub et n’est pas confirmée ; action propriétaire précise
+dans [RECETTE-SIGNEE-GALAXY.md](RECETTE-SIGNEE-GALAXY.md). Cela ne modifie ni la signature,
+ni les protections de l’APK déjà produit. Nouvelle recette physique toujours à effectuer.

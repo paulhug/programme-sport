@@ -1,6 +1,67 @@
 # APK Samsung signé : build privé et recette Galaxy
 
-## État courant — 3 octobre 2026 UTC : APK UI corrigé livré
+## État courant — 3 octobre 2026 UTC : données lisibles et conversions vérifiables
+
+**Utiliser l’APK du run 44.** La lecture réelle et l’archive de **17 éléments** du run 43
+ont été confirmées par l’utilisateur sur Galaxy. Ce nouveau lot permet de parcourir chacun
+de ces éléments, avec sport français, dates locales/fuseau, mesures présentes et détails
+des séries. Le JSON complet reste sous **Données techniques brutes** ; **Vérifier · …**
+expose la valeur/unité source et la règle de conversion. Les archives existantes ne sont
+ni converties ni réécrites. Voir [PRESENTATION-FIABLE.md](PRESENTATION-FIABLE.md).
+
+Le [run n°44 / 37099507715](https://github.com/paulhug/programme-sport/actions/runs/37099507715)
+a réussi, du **3 octobre 05:20:24 à 05:35:49 UTC**, source exacte
+**`79d3443d0c47487a424490664c143535f7f0ab5c`**, même branche Samsung.
+Artefact privé [`programme-sport-samsung-recette`, ID 11265409367](https://github.com/paulhug/programme-sport/actions/runs/37099507715/artifacts/11265409367),
+expiration **17 octobre 2026 à 05:35:41 UTC**. Un seul nouveau build, aucune Release ni tag.
+
+| Vérification du fichier téléchargé | Résultat |
+| --- | --- |
+| APK livré | `Programme-Sport-0.43.0-Samsung-recette-donnees-lisibles.apk` |
+| Taille | **92 664 333 octets** |
+| SHA-256 APK | `e174b6ddf05fb71d85bfa028993f8c4e659b5c619ba3fa9cfb555975d79a5c38` |
+| SHA-256 ZIP Actions | `60c1185cb10df5e953071d5fb301a2a714ae2973334ee9a775b24e3b257ce98b` |
+| Signature locale `apksigner` | APK v3 valide, certificat Preview historique `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` |
+| Identité inchangée | `com.programmesport.adaptive.preview`, **0.43.0 / 53**, minSdk 34 / targetSdk 37 |
+| Code livré | `source-sha.txt` et métadonnée APK concordants ; définitions DEX du SDK réel, de la route, de `TrustedHealthDisplay` et `SamsungRecordViewsKt` présentes |
+| Vérifications locales | **73 tests réussis**, 12 contrôles statiques ; rendus natifs 411 × 891 et 360 × 640 à 130 % de police inspectés |
+| CI | Contrôles statiques, Lint Preview, assemblage/signature, identité et livraison réussis |
+| Audit APK | **22/22**, revérifié sur le téléchargement |
+| Galaxy | Lecture précédente confirmée ; **nouvelle présentation à comparer physiquement** |
+
+**Nettoyage :** le pas runner « Effacer la clé et le SDK éphémères » a réussi. Les secrets
+Preview historiques n’ont pas changé. La neutralisation du seul pointeur temporaire
+`SAMSUNG_HEALTH_SDK_AAR_URL` a déclenché **Confirm access** dans GitHub, puis la session web
+a expiré sans confirmation « Secret updated ». Elle est donc **non vérifiée, à terminer**.
+Le propriétaire doit ouvrir Settings → Secrets and variables → Actions →
+`SAMSUNG_HEALTH_SDK_AAR_URL` → Update et remplacer sa valeur par
+`DISABLED_AFTER_SDK_FETCH_RUN_37099507715`, en effectuant personnellement la vérification
+d’identité demandée par GitHub. Ne modifier aucun `SPORT_PREVIEW_*` ni `RELEASE_TOKEN`.
+Cela n’empêche pas d’installer l’APK déjà signé. La rétention du blob SDK privé reste une
+limite distincte, décrite plus bas.
+
+### Comparer les 17 éléments déjà archivés
+
+1. Installer cet APK **comme mise à jour**, sans désinstaller la Preview ni effacer ses données.
+2. Ouvrir **Plus → Synchronisation → Samsung Health direct → Archives confirmées →
+   Voir les 17 éléments**. Aucun besoin de relire Samsung, de réimporter ou de redonner les
+   autorisations pour consulter cette archive locale.
+3. Ouvrir chaque ligne, puis utiliser **Donnée suivante / Donnée précédente**. Comparer
+   le sport, les heures, durée et mesures présentes avec Samsung Health. Le fuseau est
+   celui du téléphone, avec identifiant et offset effectif ; l’instant UTC original reste intact.
+4. Pour une durée telle que `PT10M11.64S`, vérifier **10 min 11,64 s**, puis
+   **Vérifier · Durée** pour retrouver la source exacte et la règle `health-display-1`.
+   Les valeurs absentes sont masquées ; une unité inconnue est signalée non interprétée.
+5. Ouvrir les segments/séries disponibles, puis **Données techniques brutes** pour l’audit
+   complet. Tous les blocs sont accessibles, sans l’ancienne troncature à 16 000 caractères.
+6. Fermer, quitter et revenir à l’archive : les 17 éléments doivent rester présents.
+   Signaler un écart par numéro d’élément/champ et description anonymisée, sans envoyer
+   l’archive entière, un UID, un trajet GPS ou un logcat personnel.
+
+Le commit documentaire après build ne change aucun octet de cet APK. L’Assistant demeure
+inchangé ; aucun envoi des données à un LLM n’est ajouté.
+
+## Historique — run 43 : UI corrigée, puis lecture réelle confirmée sur Galaxy
 
 **Utiliser le nouvel APK du run 43.** Le premier essai Galaxy a révélé le chevauchement
 Samsung/Aujourd’hui du run 42 ; il est corrigé, ainsi que le même défaut sur l’import TCX.
@@ -26,7 +87,7 @@ expiration **17 octobre 2026 à 00:30 UTC**. Aucune Release ni tag.
 | Correction réellement empaquetée | définition DEX `SyncPage` présente ; SDK 1.1.0, transport et session réels vérifiés |
 | CI | 12 contrôles statiques, 11 tests Python, Lint Preview, assemblage/signature et livraison réussis |
 | Audit APK | **22/22**, revérifié sur les octets téléchargés |
-| Recette physique | **correctif à revalider sur Galaxy** ; aucune lecture Samsung réussie encore revendiquée |
+| Recette physique à la livraison | Initialement à valider ; **lecture réelle et archive de 17 éléments confirmées ensuite par l’utilisateur** |
 
 Après succès, le pointeur `SAMSUNG_HEALTH_SDK_AAR_URL` a été neutralisé à
 `DISABLED_AFTER_SUCCESSFUL_RUN_37081166597` ; GitHub a confirmé « Secret updated ».

@@ -13,10 +13,22 @@ run 43. Le présent lot rend tous les éléments consultables, nomme les sports 
 affiche dates locales/fuseau et mesures présentes, avec JSON complet séparé. La couche de
 conversion déterministe est décrite dans [PRESENTATION-FIABLE.md](docs/samsung-health/PRESENTATION-FIABLE.md).
 Base du lot `87ffde6cfdd4fb6ea0fbc9860530417c29328675`, même branche/version/signature Preview.
-Aucune conversion ne réécrit les archives existantes, aucun Assistant raccordé. Le nouveau
-build signé et ses empreintes seront consignés dans la recette après son succès effectif.
+Aucune conversion ne réécrit les archives existantes, aucun Assistant raccordé.
 
-## Branche d’intégration Samsung après 0.43 — 3 octobre 2026
+**APK signé prêt, run 44 / 37099507715 réussi**, source exacte
+`79d3443d0c47487a424490664c143535f7f0ab5c`. SHA-256 APK :
+`e174b6ddf05fb71d85bfa028993f8c4e659b5c619ba3fa9cfb555975d79a5c38`.
+Signature Preview historique et audit 22/22 revérifiés après téléchargement ; **73 tests
+locaux réussis**, formats téléphone 411 × 891 / 360 × 640 à 130 % inspectés. Installer comme
+mise à jour, puis **Archives confirmées → Voir les 17 éléments** ; aucune réimportation.
+La présentation reste à comparer sur le Galaxy réel. [APK et recette](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
+
+**Action GitHub restante :** nettoyage clé/SDK runner réussi, mais neutralisation du seul
+pointeur `SAMSUNG_HEALTH_SDK_AAR_URL` non confirmée : GitHub impose une vérification
+d’identité et la session web a expiré. Procédure exacte dans la recette. Aucune clé changée,
+aucune Release, aucun merge. Les blocs run 43 ci-dessous sont historiques.
+
+## Historique : correction UI Samsung après 0.43 — run 43
 
 Sur **`chatgpt/samsung-health-android-043`**, le premier retour Galaxy a révélé Samsung
 superposé à Aujourd’hui. **Corrigé**, ainsi que l’import TCX : les deux pages remplacent

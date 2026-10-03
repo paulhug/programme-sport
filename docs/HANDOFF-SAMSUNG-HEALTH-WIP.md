@@ -4,7 +4,18 @@
 > sans mutation des archives. Voir [PRESENTATION-FIABLE.md](samsung-health/PRESENTATION-FIABLE.md).
 > La nouvelle présentation reste à valider physiquement ; l’Assistant reste inchangé.
 
-# État courant — intégration Android après 0.43
+# État courant — run 44, présentation lisible prête
+
+APK signé depuis `79d3443d0c47487a424490664c143535f7f0ab5c`, run **44 / 37099507715** réussi.
+SHA-256 APK `e174b6ddf05fb71d85bfa028993f8c4e659b5c619ba3fa9cfb555975d79a5c38`.
+**73 tests locaux réussis**, formats téléphone vérifiés, signature Preview historique
+et audit APK 22/22 revérifiés. Archives brutes inchangées, normalisation seulement en mémoire.
+Reprise : installer en mise à jour, consulter les **17 éléments déjà archivés**, comparer
+avec Samsung Health. [Livraison et recette](samsung-health/RECETTE-SIGNEE-GALAXY.md).
+Le runner a effacé clé/SDK ; neutralisation du pointeur SDK Actions encore à terminer
+par le propriétaire, GitHub ayant imposé une confirmation d’identité. Aucun secret Preview modifié.
+
+# Historique — correction UI puis intégration Android après 0.43
 
 **Priorité du 3 octobre : correction UI après retour Galaxy.** L’APK signé du run 42
 superpose Samsung à Aujourd’hui et ne permet pas de poursuivre la recette. Même défaut
