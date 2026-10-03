@@ -108,6 +108,11 @@ class SamsungUpgradeJourneyTest {
     }
     private fun open() {
         navigate()
+        waitForLocalOperation()
+    }
+    private fun waitForLocalOperation() {
+        // Dispatchers.IO is not a Compose idling resource. An existing episode count
+        // can be visible before refresh has finished; wait for its real busy state.
         compose.waitUntil(20000) { compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty() &&
             compose.onAllNodesWithText("Ouverture de vos données locales…").fetchSemanticsNodes().isEmpty() }
     }
@@ -115,7 +120,7 @@ class SamsungUpgradeJourneyTest {
         click("Importer / choisir la période")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-01")
         compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
-        click("Afficher cette période locale");waitFor("17 épisodes")
+        click("Afficher cette période locale");waitForLocalOperation();waitFor("17 épisodes")
     }
     private fun backgroundAndUnlock() {
         val controller=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller

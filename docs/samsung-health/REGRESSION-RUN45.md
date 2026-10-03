@@ -69,6 +69,22 @@ l’assemblage, dans le même run. Pas de workflow supplémentaire ni déclenche
 
 ## État de validation
 
+### Premier essai CI du correctif — run 46 sans APK
+
+Run `37126954957`, source `6cad14c1480fa2f2a099c991fafbac64da1cdf7d` :
+19 des 20 tests ciblés réussissent ; arrêt **avant assemblage/signature**, aucun artefact APK.
+Les annotations et le journal établissent un échec d’assertion du test
+`migration17AndImportRemainAvailableAfterActivityRecreation`, ligne 132, **avant** sa recréation.
+Ce n’est pas une erreur de quota : compilation et tests ont été exécutés ; le nettoyage
+clé/AAR a réussi. Les avertissements de versions d’Actions sont distincts de cet échec.
+
+Le test attendait « 17 épisodes », déjà affiché dans la période initiale, puis vérifiait
+le bouton pendant le rafraîchissement IO. `waitForIdle` de Compose n’attend pas ce dispatcher.
+Correction **du test seulement** : attendre l’absence de l’état occupé, au maximum 20 secondes,
+avant de vérifier le même bouton et les mêmes données. Aucune assertion supprimée, aucun
+test désactivé, aucune nouvelle modification du produit. Le build suivant doit repasser
+les 20 tests ; il restera le seul APK correctif livré.
+
 | Niveau | État |
 | --- | --- |
 | Codé | Correctifs ci-dessus ; aucun changement Assistant/contextualisation |
