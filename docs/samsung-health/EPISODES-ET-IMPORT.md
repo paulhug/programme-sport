@@ -1,7 +1,8 @@
 # Épisodes et import Samsung — lot architectural du 3 octobre 2026
 
 > **Gel après retour Galaxy du run 45 : régression observée, non validé sur appareil.**
-> Reprendre uniquement le [correctif stockage/lecteur/navigation](REGRESSION-RUN45.md).
+> Correctif run 47 compilé/signé, CI ciblée réussie, **non validé sur Galaxy**.
+> Reprendre uniquement la [recette stockage/lecteur/navigation](REGRESSION-RUN45.md).
 > Les développements épisodes/contextualisation/analyses attendent le retour positif utilisateur.
 
 

@@ -1,4 +1,4 @@
-# État courant — épisodes, import global et reprise durable
+# État courant — correctif de la régression Galaxy du run 45
 
 ## Priorité actuelle — correctif de la régression Galaxy du run 45
 
@@ -12,12 +12,20 @@ Correction de l’ouverture SQLite native, découplage du lecteur direct, restau
 références chiffrées et tests avec MainActivity. Aucun Assistant, version ou clé changé.
 [Diagnostic précis, preuves, limites et recette corrective](samsung-health/REGRESSION-RUN45.md).
 
-État : codé, **105 tests locaux distincts réussis**, lint et compilation Preview réussis ;
-aucun nouvel APK correctif à ce checkpoint. Un seul build signé est préparé après ce gate,
-puis attendre le retour positif Galaxy avant tout chantier élargi.
+**Correctif livré : run 47 / 37127793434 réussi**, source exacte
+`0cfaa633be7e1da91e57dcbe53bc7e93b52e7166` ; un seul APK correctif,
+`Programme-Sport-0.43.0-Samsung-correctif-run47.apk` (0.43.0 / 53, clé Preview historique inchangée).
+Codé ; **105 tests locaux distincts réussis** ; compilé et lint réussi ; **20 tests ciblés
+passés en CI** ; APK signé, identité/source/DEX et audit **22/22** revérifiés après téléchargement.
+SHA-256 APK : `e114616fd1e328c5f4c0339a3963a067078d5e0c3fc58346d5bc4eec6222ee56`.
+Clé/AAR temporaires nettoyés par le runner ; seul pointeur SDK neutralisé, « Secret updated » constaté.
+**Physiquement sur Galaxy : correctif non validé ; run 45 régression observée.**
+Prochaine action : installer le correctif en mise à jour sans effacer les données et exécuter
+la recette liée ci-dessus. **Attendre le retour positif utilisateur avant tout chantier élargi.**
 
 ---
 
+## Historique — lot du run 45, régressif sur Galaxy
 
 Branche `chatgpt/samsung-health-android-043`, base du nouveau lot
 `e88206a321d89e9acf6961557de70e7840a58361`, version **0.43.0 / 53**.

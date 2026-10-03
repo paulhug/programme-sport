@@ -1,13 +1,9 @@
-> **Mise à jour 3 octobre — retour Galaxy reçu : lecture réelle réussie et archive confirmée
-
-> **Gel après retour Galaxy du run 45 : régression observée, non validé sur appareil.**
-> Reprendre uniquement le [correctif stockage/lecteur/navigation](REGRESSION-RUN45.md).
-> Les développements épisodes/contextualisation/analyses attendent le retour positif utilisateur.
-
-> de 17 éléments.** Les mentions antérieures « aucune lecture physique » ci-dessous sont
-> historiques. Nouveau lot : présentation humaine, liste complète, conversions déterministes
-> sans mutation des archives. Voir [PRESENTATION-FIABLE.md](PRESENTATION-FIABLE.md).
-> La nouvelle présentation reste à valider physiquement ; l’Assistant reste inchangé.
+> **Priorité actuelle : correctif run 47 livré ; non validé sur Galaxy.**
+> Le run 45 présente une régression physique. Le run 44 reste la référence utilisateur
+> (lecture et archive de 17 éléments lisibles). Reprendre uniquement par
+> [REGRESSION-RUN45.md](REGRESSION-RUN45.md), puis attendre un retour positif.
+> Les états de livraison et d’authentification ci-dessous sont historiques ; le pointeur
+> SDK du run 47 a été neutralisé. Aucun raccordement Assistant ni nouveau chantier analytique.
 
 # Intégration Samsung Android après la bêta 0.43
 

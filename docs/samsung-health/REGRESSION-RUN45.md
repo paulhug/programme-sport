@@ -90,10 +90,35 @@ les 20 tests ; il restera le seul APK correctif livré.
 | Codé | Correctifs ci-dessus ; aucun changement Assistant/contextualisation |
 | Testé localement | 105 tests distincts réussis, dont 20 stockage/cycle de vie ; 11 contrôles statiques et 11 tests Python ; rendus 360×640 et 411×891 inspectés |
 | Compilé | Debug des tests et Preview avec SDK officiel 1.1.0 : réussis ; lint Preview réussi |
-| Testé en CI | Correctif pas encore soumis au build signé |
-| Construit/signé | Aucun nouvel APK à ce checkpoint |
+| Testé en CI | Run 47 réussi : 20 tests ciblés stockage/cycle de vie, contrôles statiques, lint et audit APK ; aucun gate complet tous modules revendiqué |
+| Construit/signé | Un APK run 47, certificat Preview historique APK v3, source exacte et audit 22/22 revérifiés après téléchargement |
 | Testé physiquement sur Galaxy | **Non validé ; régression du run 45 observée**, correctif à recetter |
 | Suite autorisée | Un seul APK correctif, puis attente du retour positif utilisateur |
+
+## Livraison corrective unique — run 47
+
+[Run 47 / 37127793434](https://github.com/paulhug/programme-sport/actions/runs/37127793434), du `2026-10-03T13:54:38Z` au `2026-10-03T14:05:51Z`.
+Source compilée : `0cfaa633be7e1da91e57dcbe53bc7e93b52e7166`. Le commit de passation suivant ne modifie que la documentation.
+Artefact privé `programme-sport-samsung-recette`, ID `11274724385`, expiration `2026-10-17T14:05:43Z`.
+Aucune Release, aucun tag, aucune écriture sur la branche Claude.
+
+| Preuve sur l’APK téléchargé | Résultat |
+| --- | --- |
+| Fichier | `Programme-Sport-0.43.0-Samsung-correctif-run47.apk` |
+| Taille | 93024781 octets |
+| SHA-256 APK | `e114616fd1e328c5f4c0339a3963a067078d5e0c3fc58346d5bc4eec6222ee56` |
+| SHA-256 ZIP GitHub | `a9c130ffd71a262093c0121dbcee585f13f38ba34f26855d9beb7e8055d09c49` |
+| Certificat Preview historique | `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` ; APK v3 valide |
+| Identité | `com.programmesport.adaptive.preview`, 0.43.0 / 53, minSdk 34 / targetSdk 37 |
+| Sources et SDK | SHA source interne concordante ; classes du correctif et du SDK Samsung réel présentes |
+| Audit | 22/22, exécuté sur le fichier téléchargé |
+| CI ciblée | 20 tests réussis avant assemblage, dans le même run ; compilation/lint/audit réussis |
+| Galaxy | **Non validé pour ce correctif** ; run 45 physiquement régressif |
+
+Nettoyage : clé et AAR temporaires effacés par le runner ; le seul pointeur
+`SAMSUNG_HEALTH_SDK_AAR_URL` a été neutralisé à `DISABLED_AFTER_SDK_FETCH_RUN_37127793434`.
+GitHub a confirmé « Secret updated ». Aucun secret Preview changé ; le blob SDK privé
+préexistant n’est pas supprimé par cette neutralisation.
 
 ## Recette du correctif
 
