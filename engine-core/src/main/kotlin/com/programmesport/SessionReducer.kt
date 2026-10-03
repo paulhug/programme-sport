@@ -29,7 +29,7 @@ object SessionReducer {
             it.id !in s.done + s.pending + s.skipped && s.done.containsAll(it.dependsOn)
         }
 
-    fun start(id: String, p: Plan, at: Long) = Session(id, p, at, p.steps.firstOrNull()?.id)
+    fun start(id: String, p: Plan, at: Long) = Session(id, p, at, p.steps.firstOrNull()?.id,initialPlan=p)
 
     fun apply(s: Session, a: Action): Session {
         require(a.session == s.id) { "Mauvaise séance" }
@@ -296,6 +296,11 @@ object SessionReducer {
             }
         return next.copy(
             actions = next.actions + a.id,
+            initialPlan = s.initialPlan ?: s.plan,
+            timelineActions = s.timelineActions + SessionActionStamp(a.id,a.kind,a.at,
+                a.result?.step ?: a.target ?: s.current,a.result,
+                if(a.kind in setOf(ActionKind.EDIT_PLAN,ActionKind.UNDO_PLAN_EDIT))next.plan else null),
+            interruptions = s.interruptions,
             planUndo = if (a.kind == ActionKind.EDIT_PLAN) next.planUndo else null,
         )
     }

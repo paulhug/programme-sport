@@ -723,6 +723,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             onSaved()
         }
 
+    fun annotateInterruption(sessionId: String,kind: SessionInterruptionKind) = run {
+        repo.annotateInterruption(sessionId,SessionInterruption(UUID.randomUUID().toString(),System.currentTimeMillis(),kind))
+        message.value="Interruption notée ; aucune cause physiologique supposée."
+    }
+
     fun action(
         kind: ActionKind,
         result: SetResult? = null,

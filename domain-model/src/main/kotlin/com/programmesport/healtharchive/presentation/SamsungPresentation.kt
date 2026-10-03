@@ -240,7 +240,8 @@ hrv=Variabilité de fréquence cardiaque
     private fun canonical(key: String) = key.replace("_", "").lowercase(java.util.Locale.ROOT)
     fun label(key: String): String = labels[canonical(key)] ?: "$key (champ non interprété)"
     fun sport(value: String) = sports[value] ?: "Sport non interprété ($value)"
-    fun title(record: RawHealthRecord): String = (record.fields["EXERCISE_TYPE"] as? JsonPrimitive)?.contentOrNull?.let(::sport)
+    fun title(record: RawHealthRecord): String = if(record.key.type=="ExerciseSessionRecord")com.programmesport.healtharchive.EventProjection.hcTitle(record)
+        else if(record.key.type=="SleepSessionRecord")"Sommeil" else (record.fields["EXERCISE_TYPE"] as? JsonPrimitive)?.contentOrNull?.let(::sport)
         ?: families[record.key.type] ?: "${record.key.type} (type non interprété)"
     fun summary(record: RawHealthRecord): List<Pair<String, com.programmesport.healtharchive.presentation.DisplayEvidence>> {
         val sessions = record.fields["SESSIONS"] as? JsonArray ?: return emptyList()

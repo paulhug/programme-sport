@@ -32,9 +32,12 @@ internal fun metricLabel(metric: String)=when(metric) {
     "body_temperature"->"Température corporelle";"skin_temperature_delta"->"Écart de température cutanée"
     "respiratory_rate"->"Fréquence respiratoire";"speed"->"Vitesse";"cadence"->"Cadence"
     "power"->"Puissance";"altitude"->"Altitude";"distance"->"Distance";"elevation"->"Dénivelé / étages"
+    "calories"->"Énergie";"duration"->"Durée";"max_heart_rate"->"FC maximale";"max_speed"->"Vitesse maximale"
+    "max_cadence"->"Cadence maximale";"max_power"->"Puissance maximale";"descent"->"Dénivelé négatif"
+    "min_altitude"->"Altitude minimale";"max_altitude"->"Altitude maximale"
     "steps"->"Pas";else->metric
 }
-private fun phaseLabel(stage: String)=when(stage) { "AWAKE"->"Éveil";"REM"->"REM";"LIGHT"->"Léger";"DEEP"->"Profond";else->"Non interprété ($stage)" }
+private fun phaseLabel(stage: String)=when(stage) { "AWAKE"->"Éveil";"REM"->"REM";"LIGHT"->"Léger";"DEEP"->"Profond";"SLEEPING"->"Sommeil non précisé";"OUT_OF_BED"->"Hors du lit";else->"Non interprété ($stage)" }
 private fun phaseColor(stage: String)=when(stage) {
     "AWAKE"->Color(0xFFD57C2D);"REM"->Color(0xFFBC67D8);"LIGHT"->Color(0xFF429AD5);"DEEP"->Color(0xFF3259A3);else->Color.Gray
 }
@@ -43,6 +46,7 @@ private fun phaseColor(stage: String)=when(stage) {
     source: (String)->Unit, dismiss: ()->Unit) {
     var sourcesPage by rememberSaveable(episode.id) { mutableIntStateOf(0) }
     var showSources by rememberSaveable(episode.id) { mutableStateOf(false) }
+    var showAlternatives by rememberSaveable(episode.id) { mutableStateOf(false) }
     val zone=ZoneId.systemDefault()
     val series=remember(episode) { HealthEpisodes.series(episode) }
     FormDialog(episode.title,dismiss) {
@@ -51,9 +55,24 @@ private fun phaseColor(stage: String)=when(stage) {
         Text("Fin : ${TrustedHealthDisplay.localTime(episode.end.toString(),zone)}")
         Text(episode.explanation,style=MaterialTheme.typography.bodySmall)
         if(episode.kind==HealthEpisodeKind.SLEEP) SleepEpisodeOverview(episode)
-        else episode.seeds.forEach { item ->
-            SamsungPresentation.summary(item.raw).forEach { (label,value)->Text("$label : ${value.text} · fourni par la source") }
+        else {
+            Text("Fenêtre observée : ${TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end))} (temps écoulé, pauses comprises)")
+            episode.canonicalMetrics.forEach { metric->
+                Text("${metricLabel(metric.metric)} : ${metric.canonical?.evidence?.text ?: "valeurs concurrentes / non interprétées"}",style=MaterialTheme.typography.titleMedium)
+                if(metric.conflicting)Text("Divergence entre sources conservée",color=MaterialTheme.colorScheme.error)
+            }
+            if(episode.canonicalMetrics.any { it.alternatives.isNotEmpty() })TextButton(onClick={showAlternatives=!showAlternatives}) { Text("Comparer les valeurs des sources") }
+            if(showAlternatives)episode.canonicalMetrics.forEach { metric->
+                Text(metricLabel(metric.metric),style=MaterialTheme.typography.titleMedium)
+                Text(metric.reason,style=MaterialTheme.typography.bodySmall)
+                (listOfNotNull(metric.canonical)+metric.alternatives).forEach { observation->
+                    Text("${observation.evidence.provenance.application ?: "Source non renseignée"} · ${observation.evidence.text}")
+                    TextButton(onClick={source(observation.revision)}) { Text("Vérifier cette valeur") }
+                }
+            }
         }
+        if(episode.identityCandidates.isNotEmpty())Text("Rapprochement encore ambigu avec une autre observation : aucun total global fiable n’est annoncé pour ces candidats.")
+        EpisodeProgrammeContext(episode)
         Text("Mesures réunies",style=MaterialTheme.typography.titleLarge)
         if(series.isEmpty())Text("Aucune série interprétable reçue pour cet épisode. Les records source restent consultables.")
         series.forEachIndexed { index,s ->
@@ -71,6 +90,14 @@ private fun phaseColor(stage: String)=when(stage) {
         TextButton(onClick={showSources=!showSources}) { Text("Sources et audit · ${episode.sourceRevisions.size} records") }
         if(showSources) {
             Text("Sources séparées, valeurs originales et révisions conservées. Règle de contexte : ${episode.rule}.")
+            episode.seeds.forEach { seed->val lineage=SourceLineage.of(seed.raw)
+                Text("Producteur / application : ${lineage.producer ?: "non fourni"} · canal ${lineage.channel} · appareil ${lineage.device ?: "non fourni"}",style=MaterialTheme.typography.bodySmall)
+            }
+            (episode.identity+episode.identityCandidates).forEach { decision->
+                Text("Identité : ${decision.kind} · note ${decision.score}/100 · ${decision.rule}",style=MaterialTheme.typography.bodySmall)
+                decision.factors.forEach { Text("${it.detail} (+${it.points})",style=MaterialTheme.typography.bodySmall) }
+                decision.contradictions.forEach { Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodySmall) }
+            }
             episode.sourceRevisions.drop(sourcesPage*20).take(20).forEachIndexed { i,id ->
                 OutlinedButton(onClick={source(id)},modifier=Modifier.fillMaxWidth()) { Text("Ouvrir le record source ${sourcesPage*20+i+1}") }
             }
@@ -95,17 +122,18 @@ private fun phaseColor(stage: String)=when(stage) {
     Text("Chronologie des phases",style=MaterialTheme.typography.titleMedium)
     if(sleep.phases.isEmpty())Text("Aucune phase reçue. La durée source reste disponible sans stades inventés.")
     else {
-        val names=listOf("AWAKE","REM","LIGHT","DEEP")
+        val names=(listOf("AWAKE","REM","LIGHT","DEEP")+sleep.phases.map { it.stage }).distinct()
+        val chartHeight=(names.size*34).dp
         Row(Modifier.fillMaxWidth()) {
-            Column(Modifier.width(62.dp).height(136.dp),verticalArrangement=Arrangement.SpaceAround) { names.forEach { Text(phaseLabel(it),style=MaterialTheme.typography.bodySmall) } }
-            Canvas(Modifier.weight(1f).height(136.dp).testTag("samsung-sleep-timeline")
+            Column(Modifier.width(90.dp).height(chartHeight),verticalArrangement=Arrangement.SpaceAround) { names.forEach { Text(phaseLabel(it),style=MaterialTheme.typography.bodySmall) } }
+            Canvas(Modifier.weight(1f).height(chartHeight).testTag("samsung-sleep-timeline")
                 .semantics { contentDescription="Chronologie des phases de sommeil ; intervalles sans couleur non renseignés" }) {
                 val total=Duration.between(episode.start,episode.end).toNanos().toDouble().coerceAtLeast(1.0)
                 sleep.phases.forEach { phase ->
                     val row=names.indexOf(phase.stage).takeIf { it>=0 } ?: return@forEach
                     val x=Duration.between(episode.start,phase.start).toNanos()/total*size.width
                     val w=Duration.between(phase.start,phase.end).toNanos()/total*size.width
-                    drawRect(phaseColor(phase.stage),Offset(x.toFloat(),row*size.height/4+4),Size(w.toFloat().coerceAtLeast(1f),size.height/4-8))
+                    drawRect(phaseColor(phase.stage),Offset(x.toFloat(),row*size.height/names.size+4),Size(w.toFloat().coerceAtLeast(1f),size.height/names.size-8))
                 }
             }
         }

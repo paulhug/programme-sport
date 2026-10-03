@@ -1,0 +1,116 @@
+package com.programmesport.adaptive
+
+import com.programmesport.healtharchive.*
+import java.time.Instant
+import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** SYNTHETIC transport + real SQLite transactions, not an IPC/Keystore/Galaxy validation. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],application=TestSportApplication::class)
+class HealthConnectDataImportTest {
+    private val t=Instant.parse("2026-10-01T12:00:00Z")
+    private fun raw(id: String="TEST-HC",value: Int=5000,version: Long=1)=RawHealthRecord(
+        RecordKey("health_connect","DistanceRecord",id),MeasureTime(t.toString(),t.plusSeconds(1800).toString()),
+        Provenance("TEST-TECHNOGYM",deviceType=12,recordingMethod=1,clientRecordId="TEST-ORIGIN-$id",clientRecordVersion=version,
+            modifiedAt=t.plusSeconds(version).toString(),sdkVersion="SYNTHETIC"),t.toString(),
+        buildJsonObject { putJsonObject("distance") { put("value",value);put("unit","m") } })
+    private class Fake(private val records: List<RawHealthRecord>): HealthConnectArchiveTransport {
+        var permitted=true;var expire=false;var failChanges=false;var revokeAfterRead=false
+        var modifications=emptyList<HealthConnectSourceChange>();var token="TEST-TOKEN-1"
+        val calls=mutableListOf<String>()
+        override suspend fun allowed(type: String)=permitted
+        override suspend fun reserve(type: String): String { calls.add("reserve");return "TEST-RESERVED" }
+        override suspend fun snapshot(type: String,from: Instant,until: Instant,cursor: ArchiveCursor): ArchiveBatch {
+            calls.add("snapshot");if(revokeAfterRead)permitted=false
+            return ArchiveBatch(cursor,cursor.copy(page=cursor.page+1,complete=true),records)
+        }
+        override suspend fun changes(type: String,token: String): HealthConnectSourceChanges {
+            calls.add("changes");if(failChanges)throw IllegalStateException("TEST-FAIL")
+            return HealthConnectSourceChanges(modifications,this.token,false,expire)
+        }
+    }
+    private fun choice()=HealthConnectImportChoice("2026-10-01","2026-10-02","UTC",listOf("DistanceRecord"))
+    @Test fun reservePrecedesSnapshotAndConfirmationCommitsTokenWithSources()=runBlocking {
+        val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
+        val run=importer.begin(choice());val read=importer.collect(run.id)
+        assertEquals(listOf("reserve","snapshot","changes"),fake.calls)
+        assertEquals(HealthImportStatus.REVIEW,read.status)
+        assertTrue(db.data.current(t,t.plusSeconds(3600)).records.isEmpty())
+        assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+        val report=importer.confirm(run.id);assertEquals(1,report.newRecords)
+        assertEquals("TEST-TOKEN-1",db.data.healthConnectCheckpoint("DistanceRecord"))
+        db.reopen();assertEquals(raw().fields,db.data.current(t,t.plusSeconds(3600)).records.single().raw.fields)
+        assertEquals(1,db.data.review(run.id).newRecords);db.helper.close()
+    }
+    @Test fun interruptedImportReopensAndResumesAtChangesWithoutRepeatingSnapshot()=runBlocking {
+        val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));fake.failChanges=true
+        val importer=HealthConnectDataImport(db.data,fake);val run=importer.begin(choice())
+        assertThrows(IllegalStateException::class.java) { runBlocking { importer.collect(run.id) } }
+        assertEquals(HealthImportStatus.PAUSED,db.data.run(run.id)!!.status);db.reopen();fake.failChanges=false
+        val resumed=HealthConnectDataImport(db.data,fake);resumed.collect(run.id);resumed.confirm(run.id)
+        assertEquals(1,fake.calls.count { it=="snapshot" });assertEquals(1,db.data.current(t,t.plusSeconds(3600)).records.size)
+        db.helper.close()
+    }
+    @Test fun tenRepeatedImportsKeepOneLogicalHeadAndSourceRevision()=runBlocking {
+        val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
+        repeat(10) { val run=importer.begin(choice());importer.collect(run.id);importer.confirm(run.id) }
+        assertEquals(1,db.data.current(t,t.plusSeconds(3600)).records.size);assertEquals(1,db.data.history(raw().key).size)
+        assertTrue(db.data.pendingRuns().isEmpty());db.helper.close()
+    }
+    @Test fun deletionWithoutSourceTimestampIsAppliedOnlyThroughConfirmedTokenChain()=runBlocking {
+        val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
+        val first=importer.begin(choice());importer.collect(first.id);importer.confirm(first.id)
+        fake.modifications=listOf(HealthConnectSourceChange(deletion=RawDeletion(raw().key,t.plusSeconds(200).toString())))
+        fake.token="TEST-TOKEN-2"
+        val second=importer.begin(choice());importer.collect(second.id)
+        assertEquals(1,db.data.current(t,t.plusSeconds(3600)).records.size)
+        assertEquals(1,importer.confirm(second.id).deletions);assertTrue(db.data.current(t,t.plusSeconds(3600)).records.isEmpty())
+        assertEquals(1,db.data.history(raw().key).size)
+        val page=db.data.pendingPage(second.id,1);assertNull(page.deletions.single().sourceDeletedAt)
+        fake.modifications=emptyList();val third=importer.begin(choice());importer.collect(third.id);importer.confirm(third.id)
+        assertTrue(db.data.current(t,t.plusSeconds(3600)).records.isEmpty()) // snapshot cannot resurrect deletion
+        db.helper.close()
+    }
+    @Test fun repeatedIdChangesAreOrderedAtomicallyAndNewerUpsertCanFollowDeletion()=runBlocking {
+        val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
+        fake.modifications=listOf(HealthConnectSourceChange(deletion=RawDeletion(raw().key,t.plusSeconds(2).toString())),
+            HealthConnectSourceChange(record=raw(value=5020,version=3)))
+        val run=importer.begin(choice());val read=importer.collect(run.id)
+        assertEquals(3,read.pages);assertEquals(1,importer.confirm(run.id).deletions)
+        assertEquals(raw(value=5020,version=3).fields,db.data.current(t,t.plusSeconds(3600)).records.single().raw.fields)
+        assertEquals(2,db.data.history(raw().key).size);db.helper.close()
+    }
+    @Test fun revokedPermissionDoesNotPersistItsResponseOrAdvanceToken()=runBlocking {
+        val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
+        val run=importer.begin(choice());fake.revokeAfterRead=true
+        assertThrows(IllegalStateException::class.java) { runBlocking { importer.collect(run.id) } }
+        assertEquals(0,db.data.run(run.id)!!.pages);assertNull(db.data.healthConnectCheckpoint("DistanceRecord"))
+        assertTrue(db.data.current(t,t.plusSeconds(3600)).records.isEmpty());db.helper.close()
+    }
+    @Test fun expiredTokenIsExplicitAndRebootstrapNeverDeletesMissingData()=runBlocking {
+        val db=SyntheticHealthDatabase();val fake=Fake(listOf(raw()));val importer=HealthConnectDataImport(db.data,fake)
+        val first=importer.begin(choice());importer.collect(first.id);importer.confirm(first.id)
+        fake.expire=true;val expired=importer.begin(choice())
+        assertThrows(IllegalStateException::class.java) { runBlocking { importer.collect(expired.id) } }
+        assertTrue("CHANGE_TOKEN_EXPIRED" in db.data.run(expired.id)!!.errorCodes)
+        db.data.cancel(expired.id,true);fake.expire=false
+        val rebootstrap=importer.begin(choice(),true);importer.collect(rebootstrap.id);importer.confirm(rebootstrap.id)
+        assertTrue(rebootstrap.request.getValue("historyGapAcknowledged").jsonPrimitive.boolean)
+        assertEquals(1,db.data.current(t,t.plusSeconds(3600)).records.size);db.helper.close()
+    }
+    @Test fun atomicGroupRollsBackFirstPageIfLaterPageIsInvalid() {
+        val db=SyntheticHealthDatabase();val spec=buildJsonObject {};val run=db.data.begin(spec,listOf(HealthImportTask("TEST",spec)))
+        val before=ArchiveCursor("TEST",run.id,null)
+        val first=ArchiveBatch(before,before.copy(page=1,token="STAGED"),listOf(raw()),requestContext=spec)
+        val invalid=first.copy(before=first.after,after=first.after.copy(page=3,complete=true))
+        assertThrows(IllegalArgumentException::class.java) { db.data.appendGroup(run.id,"TEST",listOf(first,invalid)) }
+        assertEquals(0,db.data.run(run.id)!!.pages);assertEquals("0",db.data.setting("raw_bytes"));assertFalse(db.data.knowsPending(run.id,raw().key))
+        db.reopen();assertEquals(0,db.data.run(run.id)!!.pages);db.helper.close()
+    }
+}

@@ -413,7 +413,7 @@ fun Empty(text: String) {
 }
 
 // These destinations are pages, not dialogs. They replace the current Scaffold content.
-private enum class SyncPage { SAMSUNG, FILE_IMPORT }
+private enum class SyncPage { SAMSUNG, HEALTH_CONNECT, FILE_IMPORT }
 
 @Composable
 fun SportApp(vm: AppModel, state: Snapshot) {
@@ -734,6 +734,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 ) {
                     when (syncPage) {
                         SyncPage.SAMSUNG -> SamsungHealthEntry { syncPage = null }
+                        SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"}) { syncPage=null }
                         SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null }
                         null -> Unit
                     }
@@ -746,6 +747,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         dismiss = { syncHubOpen = false },
                         onOpenHealthConnect = { syncHubOpen = false; modal = "health-connect" },
                         onOpenSamsungHealth = { syncPage = SyncPage.SAMSUNG },
+                        onOpenHealthArchive = { syncPage = SyncPage.HEALTH_CONNECT },
                         onOpenFileImport = { syncPage = SyncPage.FILE_IMPORT },
                         onOpenRoutes = { selectFeature("routes") },
                     )
@@ -1521,6 +1523,7 @@ fun LiveScreen(
             }
         }
         Secondary("Adapter la séance") { editor = true }
+        SessionContextControls(vm,s,busy)
         if (LiveSessionEditing.canUndo(s))
             Secondary("Annuler la dernière adaptation") { vm.undoLiveEdit(s) }
         SessionCorrections(vm, s)

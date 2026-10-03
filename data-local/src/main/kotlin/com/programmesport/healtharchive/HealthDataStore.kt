@@ -15,6 +15,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         private const val CHUNK = 256 * 1024 // below Android CursorWindow limits, including 8 MiB records
         const val MAX_BYTES = 1024L * 1024 * 1024
         const val MAX_PAGES = 100_000
+        const val SCHEMA_VERSION = 2
         fun configureDatabase(db: SupportSQLiteDatabase) {
             // Assignment returns a row. execSQL rejects SQLITE_ROW on Android/SQLCipher;
             // Robolectric's legacy SQLite shadow used to conceal this startup failure.
@@ -36,12 +37,35 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 "CREATE TABLE links(parentKey TEXT NOT NULL,childKey TEXT NOT NULL,rule TEXT NOT NULL,PRIMARY KEY(parentKey,childKey,rule))",
                 "CREATE TABLE settings(name TEXT PRIMARY KEY NOT NULL,payload TEXT NOT NULL)",
             ).forEach(db::execSQL)
+            upgradeSchema(db,1,SCHEMA_VERSION)
+        }
+        /** Called inside SQLiteOpenHelper's upgrade transaction. Original pages/heads/keys stay
+         * untouched. A failure rolls back the whole schema change and retries on next open. */
+        fun upgradeSchema(db: SupportSQLiteDatabase,old: Int,new: Int) {
+            require(old==1 && new==2) { "HEALTH_DATA_MIGRATION_REQUIRED" }
+            db.execSQL("ALTER TABLE imports ADD COLUMN status TEXT NOT NULL DEFAULT 'LEGACY'")
+            db.execSQL("CREATE INDEX imports_status ON imports(status)")
+            db.execSQL("ALTER TABLE revisions ADD COLUMN type TEXT NOT NULL DEFAULT 'UNKNOWN'")
+            db.query("SELECT id,recordKey FROM revisions").use { c->while(c.moveToNext()) {
+                val k=json.decodeFromString(RecordKey.serializer(),c.getString(1))
+                db.execSQL("UPDATE revisions SET type=? WHERE id=?",arrayOf<Any?>(k.type,c.getString(0)))
+            } }
+            db.execSQL("CREATE INDEX revisions_type_time ON revisions(type,startSecond,endSecond)")
+            db.query("SELECT id,payload FROM imports").use { c->while(c.moveToNext()) {
+                val run=json.decodeFromString(HealthImportRun.serializer(),c.getString(1))
+                db.execSQL("UPDATE imports SET status=? WHERE id=?",arrayOf<Any?>(run.status.name,c.getString(0)))
+            } }
+            db.execSQL("CREATE TABLE pending_keys(runId TEXT NOT NULL,recordKey TEXT NOT NULL,PRIMARY KEY(runId,recordKey))")
+            db.execSQL("CREATE TABLE derivations(id TEXT PRIMARY KEY NOT NULL,scope TEXT NOT NULL,created TEXT NOT NULL,payload TEXT NOT NULL)")
+            db.execSQL("CREATE INDEX derivations_scope ON derivations(scope,created)")
+            val size=db.query("SELECT COALESCE(SUM(byteCount),0) FROM pages").use { it.moveToFirst();it.getLong(0) }
+            db.execSQL("INSERT OR REPLACE INTO settings VALUES('raw_bytes',?)",arrayOf<Any?>(size.toString()))
         }
     }
     private fun key(k: RecordKey) = json.encodeToString(RecordKey.serializer(), k)
     private fun runText(r: HealthImportRun) = json.encodeToString(HealthImportRun.serializer(), r)
     private fun sql(s: String, vararg args: Any?) = db.query(SimpleSQLiteQuery(s,args))
-    private fun save(r: HealthImportRun) { val encoded=runText(r);check(encoded.toByteArray().size<=1_500_000) { "HEALTH_IMPORT_TASK_LIMIT" };db.execSQL("INSERT OR REPLACE INTO imports VALUES(?,?)", arrayOf<Any?>(r.id,encoded)) }
+    private fun save(r: HealthImportRun) { val encoded=runText(r);check(encoded.toByteArray().size<=1_500_000) { "HEALTH_IMPORT_TASK_LIMIT" };db.execSQL("INSERT OR REPLACE INTO imports(id,payload,status) VALUES(?,?,?)", arrayOf<Any?>(r.id,encoded,r.status.name)) }
     private fun <T> tx(commit: Boolean = true, block: () -> T): T = synchronized(gate) {
         db.beginTransaction()
         try { block().also { if(commit) db.setTransactionSuccessful() } } finally { db.endTransaction() }
@@ -51,6 +75,11 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     fun runs(): List<HealthImportRun> = synchronized(gate) {
         sql("SELECT payload FROM imports ORDER BY rowid DESC LIMIT 100").use { c -> buildList { while(c.moveToNext()) add(json.decodeFromString(HealthImportRun.serializer(),c.getString(0))) } }
+    }
+    fun pendingRuns(): List<HealthImportRun> = synchronized(gate) {
+        sql("SELECT payload FROM imports WHERE status IN ('READING','PAUSED','REVIEW') ORDER BY rowid DESC LIMIT 101").use { c->
+            buildList { while(c.moveToNext())add(json.decodeFromString(HealthImportRun.serializer(),c.getString(0))) }.also { check(it.size<=100) { "HEALTH_PENDING_IMPORT_LIMIT" } }
+        }
     }
     fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now()): HealthImportRun = tx {
         require(tasks.isNotEmpty() && tasks.size <= 50_000 && tasks.map { it.id }.distinct().size == tasks.size)
@@ -75,7 +104,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         if(task.cursor==null) require(batch.before.page==0L && batch.before.token==null) else require(batch.before==task.cursor)
         check(r.pages<MAX_PAGES) { "HEALTH_IMPORT_PAGE_LIMIT" }
         val bytes=ArchiveCodec.encode(batch)
-        val used=sql("SELECT COALESCE(SUM(byteCount),0) FROM pages").use { it.moveToFirst();it.getLong(0) }
+        val used=requireNotNull(setting("raw_bytes")).toLong()
         check(used+bytes.size<=MAX_BYTES) { "HEALTH_IMPORT_STORAGE_LIMIT" }
         val token=batch.after.token?.let { ArchiveCodec.sha256(it.toByteArray()) }
         if(!batch.after.complete && token!=null) {
@@ -84,6 +113,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
         val pageId="$id:${r.pages}"
         db.execSQL("INSERT INTO pages VALUES(?,?,?,?,?,?,?)", arrayOf<Any?>(pageId,id,r.pages,taskId,token,bytes.size,ArchiveCodec.sha256(bytes)))
+        setting("raw_bytes",(used+bytes.size).toString())
+        (batch.upserts.map { it.key }+batch.deletions.map { it.key }).forEach {
+            db.execSQL("INSERT OR IGNORE INTO pending_keys VALUES(?,?)",arrayOf<Any?>(id,key(it)))
+        }
         try { var offset=0;var n=0;while(offset<bytes.size) {
             val body=bytes.copyOfRange(offset,minOf(offset+CHUNK,bytes.size))
             db.execSQL("INSERT INTO chunks VALUES(?,?,?)",arrayOf<Any?>(pageId,n++,body));body.fill(0);offset+=CHUNK
@@ -97,6 +130,18 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             status=if(done) HealthImportStatus.REVIEW else HealthImportStatus.READING,
             finishedAt=if(done) Instant.now().toString() else null).also(::save)
     }
+    /** One provider Changes response can repeat an ID. Its ordered sub-pages and final token
+     * commit together, so a crash never leaves a synthetic intermediate cursor resumable. */
+    fun appendGroup(id: String,taskId: String,batches: List<ArchiveBatch>): HealthImportRun = tx {
+        require(batches.isNotEmpty() && batches.size<=10_000)
+        var result=requireNotNull(run(id))
+        batches.forEach { result=append(id,taskId,it) }
+        result
+    }
+    fun knows(k: RecordKey): Boolean = synchronized(gate) { head(key(k))!=null }
+    fun knowsPending(id: String,k: RecordKey): Boolean = synchronized(gate) {
+        sql("SELECT 1 FROM pending_keys WHERE runId=? AND recordKey=?",id,key(k)).use { it.moveToFirst() }
+    }
     private fun page(id: String): ArchiveBatch {
         val expected=sql("SELECT byteCount,digest FROM pages WHERE id=?",id).use { check(it.moveToFirst());it.getInt(0) to it.getString(1) }
         require(expected.first in 1..ArchiveLimits.MAX_PAGE_BYTES)
@@ -108,17 +153,25 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         return try { check(offset==bytes.size && ArchiveCodec.sha256(bytes)==expected.second);ArchiveCodec.decode(bytes) } finally { bytes.fill(0) }
     }
     private fun sources(ids: List<String>): List<VersionedHealthRecord> {
-        // Cache one page only: bounded memory even for large 8 MiB provider pages.
-        var previous: String?=null;var decoded: ArchiveBatch?=null
-        return ids.mapNotNull { id ->
-            sql("SELECT pageId,item FROM revisions WHERE id=?",id).use { c ->
-                if(!c.moveToFirst()) null else {
-                    val pageId=c.getString(0)
-                    if(pageId!=previous) { decoded=page(pageId);previous=pageId }
-                    VersionedHealthRecord(id,requireNotNull(decoded).upserts[c.getInt(1)])
-                }
+        if(ids.isEmpty())return emptyList()
+        data class Location(val revision: String,val page: String,val item: Int)
+        val locations=ids.chunked(400).flatMap { chunk->
+            sql("SELECT id,pageId,item FROM revisions WHERE id IN (${chunk.joinToString(",") { "?" }})",*chunk.toTypedArray()).use { c->
+                buildList { while(c.moveToNext())add(Location(c.getString(0),c.getString(1),c.getInt(2))) }
             }
         }
+        var bytes=0L
+        locations.map { it.page }.distinct().chunked(400).forEach { chunk->
+            bytes+=sql("SELECT COALESCE(SUM(byteCount),0) FROM pages WHERE id IN (${chunk.joinToString(",") { "?" }})",*chunk.toTypedArray()).use { it.moveToFirst();it.getLong(0) }
+        }
+        check(bytes<=64L*1024*1024) { "HEALTH_VIEW_BYTE_LIMIT" }
+        // One decode per page, no per-record SQL query or repeated parsing of large provider pages.
+        val result=mutableMapOf<String,VersionedHealthRecord>()
+        locations.groupBy { it.page }.forEach { (id,items)->
+            val decoded=page(id)
+            items.forEach { result[it.revision]=VersionedHealthRecord(it.revision,decoded.upserts[it.item]) }
+        }
+        return ids.mapNotNull { result[it] }
     }
     fun source(revision: String): VersionedHealthRecord? = synchronized(gate) {
         sql("SELECT pageId,item FROM revisions WHERE id=?",revision).use { c ->
@@ -141,6 +194,11 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private fun apply(id: String, commit: Boolean): HealthImportReport = tx(commit) {
         val r=requireNotNull(run(id));check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED)
         if(r.status==HealthImportStatus.CONFIRMED)return@tx requireNotNull(r.report)
+        val hcExpected=r.request["hcExpected"] as? JsonObject
+        if(hcExpected!=null) {
+            check(r.tasks.all { it.spec["channel"]?.jsonPrimitive?.content=="health_connect" })
+            hcExpected.forEach { (type,expected)->check(setting(hcCheckpointName(type))==(expected as? JsonPrimitive)?.contentOrNull) { "HEALTH_CHANGE_CHECKPOINT_CONFLICT" } }
+        }
         var fresh=0;var known=0;var updated=0;var conflict=0;var stale=0;var deleted=0
         var cachedPageId: String?=null;var cachedPage: ArchiveBatch?=null
         fun oldSource(id: String): RawHealthRecord? = sql("SELECT pageId,item FROM revisions WHERE id=?",id).use { c ->
@@ -152,15 +210,19 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
         for(n in 0 until r.pages) {
             val pageId="$id:$n";val batch=page(pageId)
+            val hcOrdered=hcExpected!=null && batch.mode==ImportMode.ORDERED_CHANGES && batch.requestContext?.get("mode")?.jsonPrimitive?.content=="changes"
+            if(hcOrdered)check((batch.upserts.map { it.key }+batch.deletions.map { it.key }).all {
+                it.provider=="health_connect" && it.type==batch.requestContext?.get("type")?.jsonPrimitive?.content && it.type in hcExpected!!
+            })
             batch.upserts.forEachIndexed { index, incoming ->
                 val k=key(incoming.key);val old=head(k)
                 val fingerprint=ArchiveCodec.sourceFingerprint(incoming)
                 val revision=ArchiveCodec.sha256((k+"|"+fingerprint+"|"+incoming.sourceChangedAt.orEmpty()).toByteArray())
                 val previous=old?.revision?.let(::oldSource)
-                val decision=ArchiveRevisions.decide(previous,incoming,previous?.let(ArchiveCodec::sourceFingerprint)==fingerprint,
+                val decision=if(hcOrdered && old?.deleted==true && (previous?.provenance?.modifiedAt==null || incoming.provenance.modifiedAt?.let { Instant.parse(it)>=Instant.parse(previous.provenance.modifiedAt) }==true))RevisionDecision.NEWER else ArchiveRevisions.decide(previous,incoming,previous?.let(ArchiveCodec::sourceFingerprint)==fingerprint,
                     old?.deleted==true,batch.mode,old?.deletedAt)
-                db.execSQL("INSERT OR IGNORE INTO revisions VALUES(?,?,?,?,?,?,?)",arrayOf<Any?>(revision,k,pageId,index,
-                    Instant.parse(incoming.time.start).epochSecond,Instant.parse(incoming.time.end ?: incoming.time.start).epochSecond,decision.name))
+                db.execSQL("INSERT OR IGNORE INTO revisions VALUES(?,?,?,?,?,?,?,?)",arrayOf<Any?>(revision,k,pageId,index,
+                    Instant.parse(incoming.time.start).epochSecond,Instant.parse(incoming.time.end ?: incoming.time.start).epochSecond,decision.name,incoming.key.type))
                 when(decision) {
                     RevisionDecision.NEWER -> {
                         if(old==null)fresh++ else updated++
@@ -178,7 +240,12 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             batch.deletions.forEach { deletion ->
                 val k=key(deletion.key);val old=head(k)
                 val changed=old?.revision?.let { oldSource(it)?.let { raw -> raw.sourceChangedAt ?: raw.provenance.modifiedAt } }
-                if(batch.mode!=ImportMode.ORDERED_CHANGES || deletion.sourceDeletedAt==null) conflict++
+                if(hcOrdered) {
+                    // HC supplies only the ID. The confirmed token CAS establishes change order;
+                    // detectedAt remains a local time, never substituted for a provider timestamp.
+                    db.execSQL("INSERT OR REPLACE INTO heads VALUES(?,?,1,NULL)",arrayOf<Any?>(k,old?.revision));deleted++
+                }
+                else if(batch.mode!=ImportMode.ORDERED_CHANGES || deletion.sourceDeletedAt==null) conflict++
                 else if(listOfNotNull(changed,old?.deletedAt).any { Instant.parse(deletion.sourceDeletedAt)<=Instant.parse(it) }) stale++
                 else {
                     db.execSQL("INSERT OR REPLACE INTO heads VALUES(?,?,1,?)",arrayOf<Any?>(k,old?.revision,deletion.sourceDeletedAt));deleted++
@@ -190,24 +257,76 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             } }
         }
         val report=HealthImportReport(r.records,fresh,known,updated,conflict,stale,deleted)
-        if(commit) save(r.copy(status=HealthImportStatus.CONFIRMED,report=report))
+        if(commit) {
+            if(hcExpected!=null)hcExpected.keys.forEach { type->
+                val task=r.tasks.single { it.spec["type"]?.jsonPrimitive?.content==type && it.spec["mode"]?.jsonPrimitive?.content=="changes" }
+                check(task.cursor?.complete==true)
+                setting(hcCheckpointName(type),requireNotNull(task.cursor?.token))
+            }
+            save(r.copy(status=HealthImportStatus.CONFIRMED,report=report))
+            db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
+        }
         report
     }
     /** Indexed overlap lookup; the precise Instant comparison is done by the contextualizer. */
-    fun current(from: Instant, until: Instant, limit: Int = 10_000): HealthRecordWindow = synchronized(gate) {
+    fun current(from: Instant, until: Instant, limit: Int = 10_000, types: Set<String>?=null): HealthRecordWindow = synchronized(gate) {
         require(from<until && limit in 1..20_000)
-        val ids=sql("SELECT r.id FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? ORDER BY r.pageId,r.item LIMIT ?",
-            until.epochSecond+1,from.epochSecond,limit+1).use { c -> buildList { while(c.moveToNext()) add(c.getString(0)) } }
+        require(types==null || types.isNotEmpty() && types.size<=80)
+        val filter=types?.let { " AND r.type IN (${it.joinToString(",") { "?" }})" }.orEmpty()
+        val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.orEmpty().toList()+(limit+1)
+        val ids=sql("SELECT r.id FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.pageId,r.item LIMIT ?",
+            *args.toTypedArray()).use { c -> buildList { while(c.moveToNext()) add(c.getString(0)) } }
         HealthRecordWindow(sources(ids.take(limit)),ids.size>limit)
+    }
+    /** Index-only overview: never decode years of heart-rate samples to list 30 days of episodes. */
+    fun measurementDays(from: Instant,until: Instant,zone: java.time.ZoneId): Map<java.time.LocalDate,Int> = synchronized(gate) {
+        require(from<until && java.time.Duration.between(from,until)<=java.time.Duration.ofDays(3661))
+        sql("SELECT r.startSecond FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type NOT IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord')",until.epochSecond,from.epochSecond).use { c->
+            val days=sortedMapOf<java.time.LocalDate,Int>()
+            while(c.moveToNext()) { val day=Instant.ofEpochSecond(c.getLong(0)).atZone(zone).toLocalDate();days[day]=Math.addExact(days[day] ?: 0,1) }
+            days
+        }
     }
     fun pendingPage(id: String, ordinal: Int): ArchiveBatch = synchronized(gate) {
         val r=requireNotNull(run(id));require(ordinal in 0 until r.pages);page("$id:$ordinal")
     }
-    fun links(): List<HealthSourceLink> = synchronized(gate) {
-        sql("SELECT parentKey,childKey,rule FROM links").use { c -> buildList { while(c.moveToNext()) add(HealthSourceLink(
-            json.decodeFromString(RecordKey.serializer(),c.getString(0)),json.decodeFromString(RecordKey.serializer(),c.getString(1)),c.getString(2))) } }
+    fun links(parents: Set<RecordKey>?=null): List<HealthSourceLink> = synchronized(gate) {
+        require(parents==null || parents.size<=20_000)
+        val batches=parents?.map(::key)?.chunked(400) ?: listOf(null)
+        val result=mutableListOf<HealthSourceLink>()
+        batches.forEach { keys->
+            val filter=keys?.let { " WHERE parentKey IN (${it.joinToString(",") { "?" }})" }.orEmpty()
+            sql("SELECT parentKey,childKey,rule FROM links"+filter+" LIMIT 20001",*keys.orEmpty().toTypedArray()).use { c ->
+                while(c.moveToNext()) {
+                    check(result.size<20_000) { "HEALTH_LINK_LIMIT" }
+                    result.add(HealthSourceLink(json.decodeFromString(RecordKey.serializer(),c.getString(0)),json.decodeFromString(RecordKey.serializer(),c.getString(1)),c.getString(2)))
+                }
+            }
+        }
+        result
     }
     fun setting(name: String): String? = synchronized(gate) { sql("SELECT payload FROM settings WHERE name=?",name).use { if(it.moveToFirst())it.getString(0) else null } }
+    private fun hcCheckpointName(type: String): String {
+        require(type.matches(Regex("[A-Za-z]{1,60}")))
+        return "hc_checkpoint."+type.lowercase(java.util.Locale.ROOT)
+    }
+    fun healthConnectCheckpoint(type: String)=setting(hcCheckpointName(type))
+    /** Only small reference/rule projections belong here; all payloads remain under SQLCipher.
+     * Identical rebuilds are idempotent. Changed associations append an audit revision. */
+    fun recordDerivations(entries: List<Pair<String,JsonObject>>,now: Instant=Instant.now()) = tx {
+        require(entries.size<=20_000)
+        val encoded=entries.map { (scope,payload)->
+            require(scope.length in 1..180)
+            payload.toString().also { require(it.toByteArray().size<=256*1024) { "HEALTH_DERIVATION_LIMIT" } }.let { Triple(scope,it,ArchiveCodec.sha256((scope+"|"+it).toByteArray())) }
+        }
+        check(encoded.sumOf { it.second.toByteArray().size.toLong() }<=8L*1024*1024) { "HEALTH_DERIVATION_LIMIT" }
+        encoded.forEach { (scope,payload,id)->db.execSQL("INSERT OR IGNORE INTO derivations VALUES(?,?,?,?)",arrayOf<Any?>(id,scope,now.toString(),payload)) }
+    }
+    fun derivations(scope: String): List<JsonObject> = synchronized(gate) {
+        sql("SELECT payload FROM derivations WHERE scope=? ORDER BY created DESC LIMIT 100",scope).use { c->
+            buildList { while(c.moveToNext())add(Json.parseToJsonElement(c.getString(0)).jsonObject) }
+        }
+    }
     fun setting(name: String, value: String?) = tx {
         require(name.matches(Regex("[a-z_.]{1,80}")))
         if(value==null)db.execSQL("DELETE FROM settings WHERE name=?",arrayOf<Any?>(name))
@@ -215,11 +334,15 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     fun cancel(id: String, userConfirmed: Boolean) = tx {
         require(userConfirmed);val r=requireNotNull(run(id));check(r.status!=HealthImportStatus.CONFIRMED)
+        val reclaimed=sql("SELECT COALESCE(SUM(byteCount),0) FROM pages WHERE runId=?",id).use { it.moveToFirst();it.getLong(0) }
         db.execSQL("DELETE FROM chunks WHERE pageId IN (SELECT id FROM pages WHERE runId=?)",arrayOf<Any?>(id))
-        db.execSQL("DELETE FROM pages WHERE runId=?",arrayOf<Any?>(id));save(r.copy(status=HealthImportStatus.CANCELLED,tasks=emptyList()))
+        db.execSQL("DELETE FROM pages WHERE runId=?",arrayOf<Any?>(id));db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
+        setting("raw_bytes",(requireNotNull(setting("raw_bytes")).toLong()-reclaimed).toString())
+        save(r.copy(status=HealthImportStatus.CANCELLED,tasks=emptyList()))
     }
     fun clear(userConfirmed: Boolean) = tx {
         require(userConfirmed)
-        listOf("heads","revisions","links","chunks","pages","imports","settings").forEach { db.execSQL("DELETE FROM $it") }
+        listOf("heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings").forEach { db.execSQL("DELETE FROM $it") }
+        setting("raw_bytes","0")
     }
 }

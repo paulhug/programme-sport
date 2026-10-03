@@ -47,6 +47,7 @@ import kotlinx.serialization.json.*
     var limited by remember { mutableStateOf(false) }
     var autoEnabled by remember { mutableStateOf(false) }
     var resumeTick by remember { mutableIntStateOf(0) }
+    var autoAttempt by remember { mutableIntStateOf(-1) }
     var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
     var until by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
     var families by rememberSaveable { mutableStateOf(listOf("RECORD:EXERCISE","RECORD:SLEEP","RECORD:HEART_RATE")) }
@@ -57,6 +58,8 @@ import kotlinx.serialization.json.*
     var filter by rememberSaveable { mutableStateOf("ALL") }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var selectedEpisode by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedSeed by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailedEpisode by remember { mutableStateOf<HealthEpisode?>(null) }
     var selectedRevision by rememberSaveable { mutableStateOf<String?>(null) }
     var raw by remember { mutableStateOf<RawHealthRecord?>(null) }
     var history by remember { mutableStateOf<List<VersionedHealthRecord>?>(null) }
@@ -67,6 +70,7 @@ import kotlinx.serialization.json.*
     var pendingPage by remember { mutableStateOf<ArchiveBatch?>(null) }
     var pendingIndex by rememberSaveable { mutableIntStateOf(0) }
     var diagnostic by rememberSaveable { mutableStateOf(false) }
+    var healthConnect by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     val busy=job!=null
     fun importer()=(importerOverride ?: { d,t -> SamsungDataImport(d,t) })(requireNotNull(data),transport.value)
@@ -95,15 +99,10 @@ import kotlinx.serialization.json.*
         val start=LocalDate.parse(from).atStartOfDay(zone).toInstant()
         val end=LocalDate.parse(until).atStartOfDay(zone).toInstant()
         require(start<end)
-        val loaded=withContext(Dispatchers.Default) {
-            val window=withContext(Dispatchers.IO) { d.current(start,end) }
-            // A partial window cannot establish trustworthy context: ask for a smaller one.
-            window.limited to if(window.limited)emptyList() else HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { d.links() },zone)
-        }
-        limited=loaded.first;episodes=loaded.second.filter { it.start<end && it.end>start }
+        episodes=HealthDataWorkspace.overview(d,start,end,zone).filter { it.start<end && it.end>start };limited=false
         runs=withContext(Dispatchers.IO) { d.runs() }
         autoEnabled=withContext(Dispatchers.IO) { d.setting("auto_choice")!=null }
-        activeRun=runs.firstOrNull { it.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW) && "families" in it.request }
+        activeRun=withContext(Dispatchers.IO) { d.pendingRuns().firstOrNull { "families" in it.request } }
         report=activeRun?.takeIf { it.status==HealthImportStatus.REVIEW }?.let { withContext(Dispatchers.IO) { d.review(it.id) } }
     }
     suspend fun finish(run: HealthImportRun, automaticConfirmation: Boolean) {
@@ -168,11 +167,12 @@ import kotlinx.serialization.json.*
     }
     LaunchedEffect(resumeTick,data,initialized,busy) {
         val d=data ?: return@LaunchedEffect
-        if(job!=null || diagnostic || !initialized || localIssue!=null)return@LaunchedEffect
+        if(job!=null || diagnostic || healthConnect || !initialized || localIssue!=null || autoAttempt==resumeTick)return@LaunchedEffect
         val encoded=withContext(Dispatchers.IO) { d.setting("auto_choice") } ?: return@LaunchedEffect
         if(withContext(Dispatchers.IO) { d.runs().any { it.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW) && "families" in it.request } })return@LaunchedEffect
         val last=withContext(Dispatchers.IO) { d.setting("auto_last") }?.let(Instant::parse)
         if(last!=null && Duration.between(last,Instant.now())<Duration.ofMinutes(15))return@LaunchedEffect
+        autoAttempt=resumeTick
         action {
             val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
             val today=LocalDate.now(ZoneId.of(saved.zone))
@@ -186,6 +186,15 @@ import kotlinx.serialization.json.*
             catch(c: CancellationException) { throw c }
             catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;message="Source locale indisponible ; aucun remplacement supposé." }
         } }
+    }
+    LaunchedEffect(selectedEpisode,selectedSeed,episodes,data) {
+        if(selectedEpisode==null) { detailedEpisode=null;return@LaunchedEffect }
+        if(detailedEpisode?.let { it.id!=selectedEpisode && it.seeds.none { s->HealthEpisodes.stableId(s.raw.key)==selectedSeed } }==true)detailedEpisode=null
+        val d=data ?: return@LaunchedEffect
+        val e=episodes.firstOrNull { it.id==selectedEpisode || selectedSeed!=null && it.seeds.any { s->HealthEpisodes.stableId(s.raw.key)==selectedSeed } } ?: return@LaunchedEffect
+        try { detailedEpisode=HealthDataWorkspace.detail(d,e,ZoneId.systemDefault()) }
+        catch(c: CancellationException) { throw c }
+        catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;message="Détail trop volumineux ou indisponible ; choisissez une activité ou une nuit plus courte. Les sources restent archivées." }
     }
     LaunchedEffect(inspectedRunId,pendingIndex,pendingRecordIndex,data,resumeTick) {
         val id=inspectedRunId ?: return@LaunchedEffect
@@ -205,8 +214,13 @@ import kotlinx.serialization.json.*
         SamsungHealthDiagnosticEntry(legacyOverride) { diagnostic=false;action { initialize() } }
         return
     }
+    if(healthConnect) {
+        HealthConnectDataEntry(dataOverride=dataOverride) { healthConnect=false;action { refresh() } }
+        return
+    }
     Page("Samsung Health direct","Sommeil, activités et contexte · données locales") {
         Secondary("Retour") { job?.cancel();dismiss() }
+        TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
         Text(message,Modifier.testTag("samsung-data-status"))
         localIssue?.let { Text(it,color=MaterialTheme.colorScheme.error) }
         Text("Chiffré sur cet appareil, sans envoi à l’Assistant. Les captures et l’aperçu des applications récentes sont protégés. La fiche reste ouverte lors d’un aller-retour dans Samsung Health.",style=MaterialTheme.typography.bodySmall)
@@ -271,7 +285,7 @@ import kotlinx.serialization.json.*
         Text("${visible.size} épisodes · sources conservées séparément")
         if(data!=null && visible.isEmpty() && !limited)Text("Aucun épisode dans cette période. Choisissez une autre période ou importez vos données Samsung.")
         visible.drop(page*20).take(20).forEach { episode ->
-            OutlinedButton(onClick={selectedEpisode=episode.id},modifier=Modifier.fillMaxWidth().testTag("samsung-episode-${episode.kind}")) {
+            OutlinedButton(onClick={selectedEpisode=episode.id;selectedSeed=episode.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)},modifier=Modifier.fillMaxWidth().testTag("samsung-episode-${episode.kind}")) {
                 Column(Modifier.fillMaxWidth()) { Text(episode.title);Text(TrustedHealthDisplay.localTime(episode.start.toString(),ZoneId.systemDefault()),style=MaterialTheme.typography.bodySmall);Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.bodySmall) }
             }
         }
@@ -285,10 +299,10 @@ import kotlinx.serialization.json.*
         }
         }
         TextButton(enabled=!busy,onClick={diagnostic=true}) { Text("Mode recette / diagnostic") }
-        TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les données Samsung locales") }
+        TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
     }
-    episodes.firstOrNull { it.id==selectedEpisode }?.takeIf { raw==null && history==null && pendingPage==null }?.let { episode ->
-        SamsungEpisodeDetail(episode,{selectedRevision=it;history=null}) { selectedEpisode=null }
+    detailedEpisode?.takeIf { raw==null && history==null && pendingPage==null }?.let { episode ->
+        SamsungEpisodeDetail(episode,{selectedRevision=it;history=null}) { selectedEpisode=null;selectedSeed=null }
     }
     pendingPage?.takeIf { raw==null }?.let { batch -> FormDialog("Détail de l’import",{inspectedRunId=null;pendingPage=null;raw=null;pendingRecordIndex=-1}) {
         Text("Page technique ${pendingIndex+1} / ${inspectedRun?.pages ?: 0}. ${if(inspectedRun?.status==HealthImportStatus.CONFIRMED)"Sources confirmées conservées pour audit." else "Données en attente de confirmation."}")
@@ -305,8 +319,8 @@ import kotlinx.serialization.json.*
             Text("Révision ${i+1} · import ${TrustedHealthDisplay.localTime(version.raw.importedAt,ZoneId.systemDefault())}")
         } }
     } }
-    if(deleting)FormDialog("Effacer les données Samsung locales ?",{deleting=false}) {
-        Text("Efface les imports, les anciennes archives de recette, les réglages automatiques et leurs clés locales. Samsung Health et le journal sportif restent inchangés. Cette suppression locale est irréversible.")
+    if(deleting)FormDialog("Effacer les archives santé locales ?",{deleting=false}) {
+        Text("Efface les imports Samsung et Health Connect de cette archive, les anciennes archives de recette, les réglages automatiques et leurs clés locales. Les applications source et le journal sportif restent inchangés. Cette suppression locale est irréversible.")
         Button(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { if(dataOverride!=null)dataOverride.clear(true) else SamsungArchiveFiles.purge(context) };deleting=false;dismiss() }}) { Text("Confirmer l’effacement local") }
     }
 }

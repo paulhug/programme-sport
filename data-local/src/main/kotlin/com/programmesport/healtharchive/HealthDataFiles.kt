@@ -37,10 +37,10 @@ object HealthDataFiles {
         val secret=loadKey(app,file.exists())
         var opening: SQLiteOpenHelper?=null
         try {
-            val h=object: SQLiteOpenHelper(app,file.absolutePath,secret,null,1,0,
+            val h=object: SQLiteOpenHelper(app,file.absolutePath,secret,null,HealthDataStore.SCHEMA_VERSION,0,
                 DatabaseErrorHandler { _, _ -> error("HEALTH_DATA_DATABASE_UNREADABLE") },null,false) {
                 override fun onCreate(db: SQLiteDatabase) = HealthDataStore.createSchema(db)
-                override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) { error("HEALTH_DATA_MIGRATION_REQUIRED") }
+                override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) = HealthDataStore.upgradeSchema(db,old,new)
                 override fun onConfigure(db: SQLiteDatabase) = HealthDataStore.configureDatabase(db)
             }
             opening=h

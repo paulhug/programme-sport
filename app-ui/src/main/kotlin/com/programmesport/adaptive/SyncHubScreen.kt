@@ -62,6 +62,7 @@ fun SyncHubScreen(
      */
     onOpenRoutes: () -> Unit,
     onOpenSamsungHealth: (() -> Unit)? = null,
+    onOpenHealthArchive: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     var isSyncing by remember { mutableStateOf(false) }
@@ -83,6 +84,10 @@ fun SyncHubScreen(
         Secondary("Retour", dismiss)
         onOpenSamsungHealth?.let { open ->
             WideButton("Samsung Health direct") { open() }
+        }
+        onOpenHealthArchive?.let { open->
+            WideButton("Health Connect · archive multi-sources",onClick=open)
+            Text("Import complet avec séries, nuits et rapprochement des sources. L’ancien import simplifié vers le journal reste disponible ci-dessous.",style=MaterialTheme.typography.bodySmall)
         }
 
         Panel(elevated = true) {

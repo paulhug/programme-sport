@@ -1,0 +1,48 @@
+package com.programmesport.adaptive
+
+import com.programmesport.healtharchive.*
+import java.time.*
+import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
+
+/** Overview loads event envelopes and scalar distances only; fine samples load on opening one
+ * episode/day. Both operations have explicit record/byte/point limits and run off the UI thread. */
+object HealthDataWorkspace {
+    private val overviewTypes=setOf("ExerciseType","ExerciseSessionRecord","SleepType","SleepSessionRecord","DistanceRecord","ActiveCaloriesBurnedRecord")
+    suspend fun overview(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
+        val window=withContext(Dispatchers.IO) { data.current(from,until,types=overviewTypes) }
+        check(!window.limited) { "HEALTH_VIEW_LIMIT" }
+        val episodes=HealthEpisodes.build(window.records,zone=zone).filter { it.kind!=HealthEpisodeKind.UNASSIGNED }.toMutableList()
+        val days=withContext(Dispatchers.IO) { data.measurementDays(from,until,zone) }
+        days.forEach { (day,count)->episodes.add(HealthEpisode("day:$day:${zone.id}",HealthEpisodeKind.UNASSIGNED,"Mesures du jour · $count sources",
+            day.atStartOfDay(zone).toInstant(),day.plusDays(1).atStartOfDay(zone).toInstant(),ContextConfidence.UNKNOWN,emptyList(),emptyList(),emptyList(),
+            "Ouvrez cette journée pour les mesures et leur contexte. Les séries fines sont chargées à la demande, sans réduire les données archivées.")) }
+        withContext(Dispatchers.IO) { audit(data,episodes.filter { it.seeds.isNotEmpty() }) }
+        episodes.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
+    }
+    suspend fun detail(data: HealthDataStore,overview: HealthEpisode,zone: ZoneId): HealthEpisode = withContext(Dispatchers.Default) {
+        val window=withContext(Dispatchers.IO) { data.current(overview.start,overview.end) }
+        check(!window.limited) { "HEALTH_VIEW_LIMIT" }
+        val rebuilt=HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone)
+        if(overview.id.startsWith("day:")) {
+            // A day is a browsing scope, not one activity. No totals across its episodes.
+            overview.copy(attachments=rebuilt.flatMap { it.attachments },sourceRevisions=window.records.map { it.revision },
+                explanation="Mesures de cette journée, sources distinctes. Les activités et nuits restent des événements séparés ; aucun cumul de leurs séries.")
+        } else rebuilt.firstOrNull { it.id==overview.id || it.seeds.any { r->overview.seeds.any { s->s.raw.key==r.raw.key } } } ?: overview
+    }
+    private fun audit(data: HealthDataStore,episodes: List<HealthEpisode>) {
+        data.recordDerivations(episodes.map { e->e.id to buildJsonObject {
+            put("rule",e.rule);put("identityRule",EventIdentityResolver.VERSION);put("metricRule",EventMetricResolver.VERSION)
+            put("start",e.start.toString());put("end",e.end.toString())
+            put("revisions",JsonArray(e.sourceRevisions.map(::JsonPrimitive)))
+            putJsonArray("decisions") { e.identity.forEach { d->add(buildJsonObject {
+                put("left",d.left);put("right",d.right);put("kind",d.kind.name);put("score",d.score)
+                put("factors",JsonArray(d.factors.map { JsonPrimitive("${it.code}:${it.points}:${it.detail}") }));put("contradictions",JsonArray(d.contradictions.map(::JsonPrimitive)))
+            }) } }
+            putJsonArray("metrics") { e.canonicalMetrics.forEach { m->add(buildJsonObject {
+                put("metric",m.metric);put("canonicalRevision",m.canonical?.revision);put("canonicalPath",m.canonical?.evidence?.path)
+                put("alternatives",JsonArray(m.alternatives.map { JsonPrimitive("${it.revision}:${it.evidence.path}") }));put("confidence",m.confidence.name);put("reason",m.reason)
+            }) } }
+        } })
+    }
+}

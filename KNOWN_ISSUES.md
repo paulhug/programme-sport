@@ -1,5 +1,12 @@
 # Limites, anomalies et essais ouverts
 
+> **Cycle actif : méga-cycle multi-sources autorisé le 3 octobre 2026.**
+> Le propriétaire constate une amélioration du blocage et autorise la reprise élargie.
+> Ce retour ne valide pas tout le run 47 ; run 44 reste la référence physique des 17 éléments.
+> Les gels ci-dessous sont historiques. État courant :
+> [MEGA-CYCLE-MULTI-SOURCES.md](docs/samsung-health/MEGA-CYCLE-MULTI-SOURCES.md).
+
+
 ## Blocage prioritaire — run 45 physiquement régressif
 
 **Le run 45 est non validé sur Galaxy / régression observée** : ouverture indisponible,

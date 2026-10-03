@@ -336,7 +336,16 @@ data class Session(
     val planUndo: PlanEditUndo? = null,
     val retired: Set<String> = emptySet(),
     val plannedReference: Map<String, Int>? = null,
+    val initialPlan: Plan? = null,
+    val timelineActions: List<SessionActionStamp> = emptyList(),
+    val interruptions: List<SessionInterruption> = emptyList(),
 )
+
+/** User actions are context evidence. A missing action is not proof of a missing effort. */
+@Serializable data class SessionActionStamp(val id: String,val kind: ActionKind,val at: Long,
+    val step: String?,val result: SetResult?=null,val prescriptionAfter: Plan?=null)
+@Serializable enum class SessionInterruptionKind { TOILETS, WATER, MACHINE_WAIT, DISCUSSION, TRAVEL, OTHER }
+@Serializable data class SessionInterruption(val id: String,val at: Long,val kind: SessionInterruptionKind)
 
 @Serializable
 data class SessionCorrection(

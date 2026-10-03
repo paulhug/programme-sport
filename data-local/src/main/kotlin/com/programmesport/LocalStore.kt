@@ -159,6 +159,9 @@ interface EventDao {
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind IN (:kinds) ORDER BY j.at DESC,j.kind,j.entity")
     suspend fun currentKinds(kinds:List<String>): List<EventRow>
 
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' AND j.at<:until AND (j.at>=:from OR json_extract(j.payload,'$.finished')>=:from OR json_extract(j.payload,'$.finished') IS NULL) ORDER BY j.at DESC LIMIT :limit")
+    suspend fun healthSessionPage(from:Long,until:Long,limit:Int): List<EventRow>
+
     @Query(
         "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event ORDER BY j.at DESC, j.kind, j.entity"
     )
@@ -847,6 +850,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
+    suspend fun healthSessionEntries(from:Long,until:Long,limit:Int=200): List<Entry> = mutex.withLock {
+        require(from<until && limit in 1..500)
+        dao.healthSessionPage(from,until,limit+1).map { it.entry() }.also { check(it.size<=limit) { "HEALTH_SESSION_CONTEXT_LIMIT" } }
+    }
 
     suspend fun healthSnapshot(): HealthJournalSnapshot = mutex.withLock {
         db.withTransaction { healthJournal() }
@@ -1226,6 +1233,20 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 ) {
                     append("activity", next.id, "null", clock.millis(), deleted = true)
                 }
+            }
+        }
+    }
+
+    suspend fun annotateInterruption(sessionId: String,annotation: SessionInterruption) = mutex.withLock {
+        db.withTransaction {
+            val head=requireNotNull(dao.head("session:$sessionId"))
+            check(!head.deleted)
+            val session=Codec.json.decodeFromString<Session>(head.payload)
+            require(session.finished==null && annotation.at>=session.started)
+            require(session.interruptions.size<1000)
+            if(session.interruptions.none { it.id==annotation.id }) {
+                val next=session.copy(interruptions=session.interruptions+annotation)
+                append("session",next.id,Codec.json.encodeToString(next),next.started)
             }
         }
     }
