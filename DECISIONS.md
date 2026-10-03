@@ -9,8 +9,11 @@ strictement limitée au run non confirmé de la bonne source. Assistant, clé et
 [Causes établies, incertitudes et recette](docs/samsung-health/REGRESSION-RUN48.md).
 Les indications de livraison du run 48 plus anciennes ne valent pas validation Galaxy.
 
+Correctif livré dans le seul APK du **run 49**, source `34604a7`, CI réussie ;
+validation physique encore attendue. Manifeste complet en tête de HANDOFF.
 
-> **Cycle actif : méga-cycle multi-sources autorisé le 3 octobre 2026.**
+
+> **Historique : méga-cycle multi-sources autorisé le 3 octobre 2026.**
 > Le propriétaire constate une amélioration du blocage et autorise la reprise élargie.
 > Ce retour ne valide pas tout le run 47 ; run 44 reste la référence physique des 17 éléments.
 > Les gels ci-dessous sont historiques. État courant :

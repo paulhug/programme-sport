@@ -22,10 +22,35 @@ Validation locale du correctif : **230 tests Kotlin/JVM réussis** (70 domaine, 
 La contre-épreuve avec l'ancien écran échoue bien sur le bouton de lecture désactivé.
 Rapport : `docs/samsung-health/VALIDATION-IMPORTS-RUN48-LOCAL.json`.
 
-CI/APK correctif : pas encore produits à ce checkpoint. Le manifeste run 48 ci-dessous est
-historique et ne constitue pas une validation physique du correctif. Prochaine étape autorisée :
-un seul dispatch build-preview, SHA exact du lot poussé, publish_release=false, puis neutralisation
-du seul pointeur SDK après téléchargement, contrôle de l'APK et passation finale.
+CI corrective **run 49 / 37160574603 réussie**, source logicielle exacte
+`34604a78ffd02e01c3dcafff60a9622c8ae028ce` ; arbre `fa6dee05876c8b8f816aa51f28888f6e357bd330`.
+**1 281 tests Kotlin/JVM réussis**, sans échec ni cas ignoré. Rapport exact :
+`docs/samsung-health/VALIDATION-IMPORTS-RUN48-CI.json`. Un seul dispatch, `publish_release=false`,
+aucune Release ni tag créé. Le commit de cette passation est documentaire uniquement ;
+il ne change pas la source embarquée et ne justifie aucune reconstruction.
+
+### APK correctif de recette — run 49
+
+- [Run 49](https://github.com/paulhug/programme-sport/actions/runs/37160574603),
+  état GitHub final `success`, dernière mise à jour `2026-10-03T23:27:13Z`.
+- APK : `Programme-Sport-0.43.0-Samsung-correctif-import-run49.apk`, **93 549 069 octets**.
+  Renommé depuis `Programme-Sport-0.43.0-Samsung-recette.apk` sans changer les octets signés.
+  Package `com.programmesport.adaptive.preview`, **0.43.0 / code 53**.
+- SHA-256 APK : `2831ac70815dc0ab36c3b04a52a13d14f3ae2a9309c7a9a348ab22ef0d1da878`.
+- Certificat Preview historique SHA-256 :
+  `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
+- Artefact privé `programme-sport-samsung-recette`, ID `11288101216`,
+  ZIP **39 045 110 octets**, SHA-256 `d24d9caadf09644619c300323faa24618def07a4fdc1c1c0a01fb577b8c5ff4a`.
+  Rétention **3 jours**, expiration `2026-10-06T23:27:04Z`.
+- Empreinte ZIP, source du manifeste et source embarquée, signature, package/version,
+  classes SDK Samsung et HC et audit APK **22/22** revérifiés après téléchargement.
+- Nettoyage runner de la clé et du SDK éphémères réussi. Le seul pointeur SDK autorisé a été
+  neutralisé après récupération (« Secret updated » constaté). Secrets Preview et RELEASE_TOKEN
+  inchangés. Aucune suppression serveur du blob privé préexistant non référencé n'est revendiquée.
+
+**À tester sur Galaxy : correctif run 49 non validé physiquement.** Installer en mise à jour,
+sans désinstallation ni effacement des données, puis suivre la recette courte de
+`REGRESSION-RUN48.md`. Les livraisons plus bas restent historiques.
 
 ---
 

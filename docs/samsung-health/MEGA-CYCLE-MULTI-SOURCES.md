@@ -4,6 +4,9 @@
 avant lecture. Le run 48 n'est pas validé globalement. Priorité exclusive au
 [correctif des imports en attente](REGRESSION-RUN48.md) avant toute évolution.**
 
+Correctif de recette livré : **run 49**, source `34604a7`, CI réussie.
+Validation physique encore attendue ; manifeste exact en tête de HANDOFF.
+
 Branche `chatgpt/samsung-health-android-043`, base
 `151bb603bae4a4dbd0bd19301b064f51355cd5c0`, version **0.43.0 / code 53**.
 Premier checkpoint logiciel : `dc8dc04c82753c2f64da6f01563edc3557afbe0e`.

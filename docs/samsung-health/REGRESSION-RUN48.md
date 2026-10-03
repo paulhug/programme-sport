@@ -81,6 +81,15 @@ de cette enveloppe synthétique sur le téléphone. Le test historique de révoc
 une tâche vide ; sa fixture contient désormais une vraie spécification Samsung pour tester
 le refus d'autorisation après la validation de source/type, sans contourner cette validation.
 
+## Livraison corrective vérifiée
+
+Run 49 / 37160574603 réussi ; source exacte `34604a78ffd02e01c3dcafff60a9622c8ae028ce`.
+1281 tests Kotlin/JVM CI réussis, en complément des 230 tests locaux ciblés.
+Un seul APK signé : `Programme-Sport-0.43.0-Samsung-correctif-import-run49.apk` ; SHA-256
+`2831ac70815dc0ab36c3b04a52a13d14f3ae2a9309c7a9a348ab22ef0d1da878`. Version, package et certificat historiques conservés.
+Manifeste détaillé, audits et traçabilité : premier bloc de HANDOFF.
+Le correctif n'est pas encore testé physiquement sur Galaxy.
+
 ## Recette physique corrective
 
 Installer le correctif en mise à jour, **sans désinstallation ni effacement des données**.
