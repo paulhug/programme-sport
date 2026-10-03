@@ -412,6 +412,9 @@ fun Empty(text: String) {
     )
 }
 
+// These destinations are pages, not dialogs. They replace the current Scaffold content.
+private enum class SyncPage { SAMSUNG, FILE_IMPORT }
+
 @Composable
 fun SportApp(vm: AppModel, state: Snapshot) {
     val protectedAction=rememberProtectedAction {vm.message.value=it;vm.cancelBackupExport()}
@@ -470,6 +473,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var assistantInitialPrompt by rememberSaveable { mutableStateOf("") }
     var assistantOpen by rememberSaveable { mutableStateOf(false) }
     var syncHubOpen by rememberSaveable { mutableStateOf(false) }
+    var syncPage by rememberSaveable { mutableStateOf<SyncPage?>(null) }
     var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -477,7 +481,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false; coachRoadmapId = null }
     BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
     BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false; assistantInitialPrompt = "" }
-    BackHandler(enabled = syncHubOpen && detailId == null) { syncHubOpen = false }
+    BackHandler(enabled = syncHubOpen && syncPage == null && detailId == null) { syncHubOpen = false }
+    BackHandler(enabled = syncPage != null) { syncPage = null }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
     BackHandler(enabled = programsHubOpen && detailId == null && !programsOpen) { programsHubOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
@@ -504,6 +509,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         goalProgramsOpen = false
         assistantOpen = false
         syncHubOpen = false
+        syncPage = null
         coachOpen = false
         settingsOpen = false
         moreOpen = false
@@ -521,6 +527,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         assistantProgramId = null
         assistantOpen = false
         syncHubOpen = false
+        syncPage = null
         history = false
         routeOpen = false
         coachOpen = false
@@ -616,7 +623,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             // `tab` indices are deliberately unchanged — Exercices, Carte and Profil are still
             // tabs 2, 3 and 4, simply reached through the sheet, so no navigation logic moves.
             val overlayOpen = coachOpen || assistantOpen || testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || syncHubOpen
-            NavigationBar {
+            NavigationBar(Modifier.testTag("primary-navigation")) {
                 NavigationBarItem(
                     selected = tab == 0 && !overlayOpen,
                     onClick = { goToTab(0) },
@@ -661,7 +668,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             onFeature = selectFeature,
         )
 
-        Box(Modifier.padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             if (!state.loaded) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -718,6 +725,19 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         }
                     }
                 }
+            } else if (syncPage != null) {
+                // Opaque, exclusive page inside Scaffold's safe area. Consume its insets
+                // above, so the IME only adds the remaining keyboard obstruction.
+                Surface(
+                    modifier = Modifier.fillMaxSize().imePadding().testTag("sync-page"),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    when (syncPage) {
+                        SyncPage.SAMSUNG -> SamsungHealthEntry { syncPage = null }
+                        SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null }
+                        null -> Unit
+                    }
+                }
             } else if (syncHubOpen) {
                 screenStates.SaveableStateProvider("sync-hub") {
                     SyncHubScreen(
@@ -725,8 +745,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         state = state,
                         dismiss = { syncHubOpen = false },
                         onOpenHealthConnect = { syncHubOpen = false; modal = "health-connect" },
-                        onOpenSamsungHealth = { syncHubOpen = false; modal = "samsung-health" },
-                        onOpenFileImport = { syncHubOpen = false; modal = "file-import" },
+                        onOpenSamsungHealth = { syncPage = SyncPage.SAMSUNG },
+                        onOpenFileImport = { syncPage = SyncPage.FILE_IMPORT },
                         onOpenRoutes = { selectFeature("routes") },
                     )
                 }
@@ -1012,14 +1032,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 vm.save("pain", p.id, Codec.json.encodeToString(p), p.at) { modal = null; painSpotId = null }
             }
         "navigate" -> FeatureFinder({ modal = null }, selectFeature)
-        // Ces deux destinations étaient posées par le Centre de synchronisation depuis le
-        // cycle 0.37 et n'étaient traitées nulle part : ses deux seules actions fermaient
-        // l'écran et n'ouvraient rien. Le `when` ne porte pas d'`else` — une valeur non
-        // traitée n'échoue donc pas, elle ne fait rien, ce qui est la forme la plus discrète
-        // d'une destination inaccessible. Health Connect n'était atteignable que par Profil.
-        "samsung-health" -> SamsungHealthEntry { modal = null }
+        // Health Connect owns a FormDialog. Samsung and TCX own Pages and are routed
+        // exclusively inside Scaffold above, never superimposed on the current tab.
         "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }, vm::reportScreenFailure) { modal = null }
-        "file-import" -> ActivityFileImportScreen(vm) { modal = null }
         "body" -> BodyOverview(state, { modal = null }, { spot ->
             pain = null
             painSpotId = spot?.id

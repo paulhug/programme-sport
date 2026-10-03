@@ -1,5 +1,12 @@
 # État courant — intégration Android après 0.43
 
+**Priorité du 3 octobre : correction UI après retour Galaxy.** L’APK signé du run 42
+superpose Samsung à Aujourd’hui et ne permet pas de poursuivre la recette. Même défaut
+identifié sur l’import TCX ; les deux pages sont replacées dans le contenu exclusif du
+Scaffold. Reprendre par [UI-RECETTE-GALAXY.md](samsung-health/UI-RECETTE-GALAXY.md), puis
+[RECETTE-SIGNEE-GALAXY.md](samsung-health/RECETTE-SIGNEE-GALAXY.md) pour le nouvel APK.
+Les faits de signature du premier APK ci-dessous sont historiques, pas une validation UI.
+
 La consigne utilisateur a levé le report après 0.43. Branche active :
 **`chatgpt/samsung-health-android-043`**. Base Claude finale :
 `26a8d167c2d416a89e544161857ec3213e5279d4` ; WIP Samsung repris :

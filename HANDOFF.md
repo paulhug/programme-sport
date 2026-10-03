@@ -8,6 +8,12 @@
 
 ## Branche d’intégration Samsung après 0.43 — 2 octobre 2026
 
+**Retour Galaxy du 3 octobre : recette bloquée par la superposition Samsung/Aujourd’hui.**
+Le même défaut existe sur l’import TCX ; correctif de navigation et parcours téléphone dans
+[`UI-RECETTE-GALAXY.md`](docs/samsung-health/UI-RECETTE-GALAXY.md).
+Le run 42 décrit ci-dessous est l’ancien APK défectueux. Reprendre l’état du nouvel APK
+en tête de [`RECETTE-SIGNEE-GALAXY.md`](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
+
 Sur **`chatgpt/samsung-health-android-043`**, reprendre par
 [`docs/samsung-health/INTEGRATION-043.md`](docs/samsung-health/INTEGRATION-043.md) et
 [`docs/HANDOFF-SAMSUNG-HEALTH-WIP.md`](docs/HANDOFF-SAMSUNG-HEALTH-WIP.md).

@@ -1,5 +1,10 @@
 # Intégration Samsung Android après la bêta 0.43
 
+**Mise à jour du 3 octobre : le premier essai Galaxy a bloqué sur un chevauchement UI.**
+Voir [correction Samsung/TCX et tests de parcours téléphone](UI-RECETTE-GALAXY.md).
+L’APK du run 42 décrit ci-dessous est historique ; utiliser uniquement le nouvel APK indiqué
+en tête de [RECETTE-SIGNEE-GALAXY.md](RECETTE-SIGNEE-GALAXY.md) après reconstruction.
+
 État du 2 octobre 2026. Ce document remplace les reports Android du WIP initial.
 **Aucune lecture Samsung sur Galaxy ni validation Keystore sur téléphone n’est revendiquée.**
 

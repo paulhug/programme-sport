@@ -1,8 +1,16 @@
 # APK Samsung signé : build privé et recette Galaxy
 
-## État courant — 2 octobre 2026 UTC
+## État courant — 3 octobre 2026 UTC
 
-**APK signé prêt pour la recette Galaxy.** Le [run n°42 / 37073524561](https://github.com/paulhug/programme-sport/actions/runs/37073524561)
+**Le premier essai Galaxy a révélé un blocage UI : ne plus utiliser l’APK du run 42 pour
+poursuivre la recette.** Samsung et l’import TCX étaient composés au-dessus d’Aujourd’hui.
+Le correctif et les parcours téléphone sont détaillés dans [UI-RECETTE-GALAXY.md](UI-RECETTE-GALAXY.md).
+Un nouveau build de recette signé doit être produit depuis cette correction, avec la même
+clé Preview et sans Release. Le résultat du nouveau build sera ajouté ici après vérification.
+
+## Historique — premier APK du 2 octobre, bloqué à l’ouverture sur Galaxy
+
+**Compilation et signature réussies ; UI invalidée ensuite sur Galaxy.** Le [run n°42 / 37073524561](https://github.com/paulhug/programme-sport/actions/runs/37073524561)
 a réussi en **17 min 10 s**, sur `7602b15ef60eb4337967cd7ef5fb71a97765fd7e`, branche
 `chatgpt/samsung-health-android-043`. L’artefact privé est
 [`programme-sport-samsung-recette`, ID 11255099100](https://github.com/paulhug/programme-sport/actions/runs/37073524561/artifacts/11255099100),
@@ -20,7 +28,7 @@ Le commit de passation qui suit ne change pas les sources de cet APK.
 | SDK et adaptateur | AAR 1.1.0 taille/SHA vérifiés sur runner ; classes réelles dans les DEX, revérifiées localement |
 | Contrôles CI | 12 contrôles statiques, 11 tests Python, Lint Preview et assemblage réussis ; dépendances vérifiées strictement |
 | Audit de l’APK livré | **22/22**, dans Actions puis sur le fichier téléchargé |
-| Galaxy | **non testé** : installation, Developer Mode, permissions, lecture et AndroidKeyStore physiques restent à valider |
+| Galaxy | **UI bloquante confirmée par photos utilisateur** ; permissions, lecture et AndroidKeyStore physiques non validés |
 
 Le nettoyage de la clé et de l’AAR sur le runner a réussi. Le 2 octobre à la clôture du build,
 `SAMSUNG_HEALTH_SDK_AAR_URL` a été **neutralisé** avec la valeur non-URL

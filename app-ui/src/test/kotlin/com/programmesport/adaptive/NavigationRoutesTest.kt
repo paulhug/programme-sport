@@ -182,12 +182,14 @@ class NavigationRoutesTest {
         compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
         awaitText(if (BuildConfig.SAMSUNG_HEALTH_SDK) "Autoriser cette famille"
             else "Cette version ne contient pas le SDK Samsung.")
+        compose.onAllNodesWithText("À votre rythme").assertCountEquals(0)
     }
 
     @Test fun `the sync hub actually opens the file import`() {
         openSyncHub()
         compose.onNodeWithText("Importer un fichier d'activité").performScrollTo().performClick()
         awaitText("Fichiers TCX, dont les exports Strava")
+        compose.onAllNodesWithText("À votre rythme").assertCountEquals(0)
     }
 
     /**
