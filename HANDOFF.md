@@ -6,7 +6,29 @@
 > **lois** — elles ne changent pas avec le cycle. Lire l'état sans les lois conduit à
 > refaire les erreurs que les lois existent pour empêcher.
 
-## Retour Galaxy confirmé — présentation fiable des archives (3 octobre 2026)
+## Lot Samsung par épisodes — 3 octobre 2026
+
+Branche **chatgpt/samsung-health-android-043**, base de ce lot
+`e88206a321d89e9acf6961557de70e7840a58361`, version **0.43.0 / 53** inchangée.
+L’utilisateur a validé sur Galaxy la fidélité des 17 éléments du **run 44** et demande
+maintenant un lot architectural, pas un perfectionnement isolé du visualiseur.
+La neutralisation du pointeur SDK précédent a été confirmée par l’utilisateur.
+
+**Codé :** import automatique de toutes les pages, staging SQLCipher/Keystore indépendant,
+reprise atomique et confirmation globale, révisions/tombstones, migration exacte des
+archives déjà confirmées, contextualisation déterministe, vues riches sommeil/activité,
+courbes, audit source/révisions, navigation conservée en arrière-plan. Synchronisation
+facultative à l’ouverture de cet écran, activée seulement par accord explicite enregistré
+lors d’un import confirmé. Aucun Worker permanent ni raccordement Assistant.
+
+**Reprendre par [EPISODES-ET-IMPORT.md](docs/samsung-health/EPISODES-ET-IMPORT.md)** :
+architecture, décisions de consentement, limites et recette. **115 tests ciblés distincts réussis**, lint et compilation Preview réussis, rendus natifs
+411×891 / 360×640 à 130 % inspectés. Le relevé est dans le document ; signature GitHub à suivre. Le run 44 reste le
+dernier APK de référence tant qu’un nouveau run réussi n’est pas identifié ci-dessus.
+Ne pas présenter le nouveau magasin SQLCipher ou les contextes comme validés sur appareil.
+Aucune écriture sur la branche historique Claude, aucune loi/version/clé Preview changée.
+
+## Historique — retour Galaxy et présentation fiable des archives (run 44)
 
 L’utilisateur confirme la **lecture réelle et une archive de 17 éléments** avec l’APK du
 run 43. Le présent lot rend tous les éléments consultables, nomme les sports en français,
@@ -21,12 +43,11 @@ Aucune conversion ne réécrit les archives existantes, aucun Assistant raccord�
 Signature Preview historique et audit 22/22 revérifiés après téléchargement ; **73 tests
 locaux réussis**, formats téléphone 411 × 891 / 360 × 640 à 130 % inspectés. Installer comme
 mise à jour, puis **Archives confirmées → Voir les 17 éléments** ; aucune réimportation.
-La présentation reste à comparer sur le Galaxy réel. [APK et recette](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
+Cette présentation a depuis été comparée et validée par l’utilisateur sur Galaxy (voir lot courant). [APK et recette](docs/samsung-health/RECETTE-SIGNEE-GALAXY.md).
 
-**Action GitHub restante :** nettoyage clé/SDK runner réussi, mais neutralisation du seul
-pointeur `SAMSUNG_HEALTH_SDK_AAR_URL` non confirmée : GitHub impose une vérification
-d’identité et la session web a expiré. Procédure exacte dans la recette. Aucune clé changée,
-aucune Release, aucun merge. Les blocs run 43 ci-dessous sont historiques.
+**Historique GitHub :** nettoyage clé/SDK runner réussi ; la neutralisation du pointeur
+`SAMSUNG_HEALTH_SDK_AAR_URL` a ensuite été confirmée par l’utilisateur. Aucune valeur secrète
+n’a été relue, aucune clé Preview changée, aucune Release ni merge.
 
 ## Historique : correction UI Samsung après 0.43 — run 43
 

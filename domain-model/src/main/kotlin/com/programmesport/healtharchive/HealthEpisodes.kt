@@ -1,0 +1,282 @@
+package com.programmesport.healtharchive
+
+import com.programmesport.healtharchive.presentation.*
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.security.MessageDigest
+import java.time.*
+import kotlinx.serialization.json.*
+
+enum class HealthEpisodeKind { RUN, TRAIL, BIKE, WALK, TRAINING, SPORT, SLEEP, DAILY_ACTIVITY, REST, UNASSIGNED }
+enum class ContextConfidence { OBSERVED, STRONG_CONCORDANCE, PROBABLE, UNKNOWN }
+enum class HealthFindingNature { OBSERVATION, CALCULATION, TREND, CORRELATION, HYPOTHESIS, INSUFFICIENT_DATA }
+data class EpisodeMetricPoint(val revision: String, val key: RecordKey, val path: String,
+    val metric: String, val start: Instant, val end: Instant, val evidence: DisplayEvidence,
+    val isSummary: Boolean = false) {
+    val id get() = "$revision:$path"
+    override fun toString() = "EpisodeMetricPoint(REDACTED)"
+}
+data class ContextAttachment(val point: EpisodeMetricPoint, val confidence: ContextConfidence,
+    val reason: String, val candidates: List<String> = emptyList(), val rule: String = HealthEpisodes.VERSION)
+data class HealthEpisode(val id: String, val kind: HealthEpisodeKind, val title: String,
+    val start: Instant, val end: Instant, val confidence: ContextConfidence,
+    val seeds: List<VersionedHealthRecord>, val attachments: List<ContextAttachment>,
+    val sourceRevisions: List<String>, val explanation: String,
+    val rule: String = HealthEpisodes.VERSION) {
+    override fun toString() = "HealthEpisode(REDACTED)"
+}
+data class EpisodeMetricSeries(val metric: String, val unit: String, val source: String,
+    val points: List<EpisodeMetricPoint>, val minimum: BigDecimal, val mean: BigDecimal,
+    val maximum: BigDecimal, val rule: String = "episode-descriptive-mean-v1/scale6/HALF_UP",
+    val nature: HealthFindingNature = HealthFindingNature.CALCULATION) {
+    override fun toString() = "EpisodeMetricSeries(REDACTED)"
+}
+data class SleepPhase(val stage: String, val start: Instant, val end: Instant,
+    val revision: String, val path: String)
+data class SleepOverview(val phases: List<SleepPhase>, val secondsByStage: Map<String,BigDecimal>,
+    val asleepSeconds: BigDecimal?, val awakeSeconds: BigDecimal?, val coveredSeconds: BigDecimal?,
+    val windowSeconds: BigDecimal, val awakenings: Int?, val warnings: List<String>,
+    val rule: String = "sleep-stage-intervals-v1")
+data class EpisodeAnalysisResult(val episodes: List<Pair<HealthEpisode,List<EpisodeMetricSeries>>>,
+    val limited: Boolean, val from: Instant, val until: Instant,
+    val availableMetrics: Set<String>, val causalConclusion: String = "CAUSALITY_NOT_ESTABLISHED",
+    val rule: String = HealthEpisodes.VERSION) {
+    override fun toString()="EpisodeAnalysisResult(REDACTED)"
+}
+data class EpisodeQuery(val kinds: Set<HealthEpisodeKind>, val metrics: Set<String>,
+    val from: Instant, val until: Instant, val limit: Int = 100) {
+    init { require(from<until && Duration.between(from,until)<=Duration.ofDays(366) && limit in 1..500 && metrics.size<=16) }
+}
+
+/** Rebuildable, versioned derived view. Never mutates a provider record or claims a cause.
+ * Equal-looking records from different providers remain separate; ambiguous contexts are reported. */
+object HealthEpisodes {
+    const val VERSION="health-context-1"
+    fun stableId(k: RecordKey) = MessageDigest.getInstance("SHA-256").digest(Json.encodeToString(RecordKey.serializer(),k).toByteArray()).joinToString("") { "%02x".format(it) }
+    private fun text(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
+    private fun instant(s: String?) = s?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    private fun metric(field: String, type: String): String? = when(field) {
+        "heartRate","beatsPerMinute","HEART_RATE" -> if(type=="RestingHeartRateRecord") "resting_heart_rate" else "heart_rate"
+        "oxygenSaturation","OXYGEN_SATURATION" -> "spo2"
+        "percentage" -> if(type=="OxygenSaturationRecord") "spo2" else null
+        "heartRateVariabilityMillis" -> "hrv_rmssd"
+        "skinTemperature","SKIN_TEMPERATURE" -> "skin_temperature"
+        "BODY_TEMPERATURE","temperature" -> "body_temperature"
+        "delta" -> if(type=="SkinTemperatureRecord") "skin_temperature_delta" else null
+        "rate" -> when(type) { "RespiratoryRateRecord" -> "respiratory_rate";"StepsCadenceRecord" -> "cadence";else -> null }
+        "speed" -> "speed"
+        "cadence","revolutionsPerMinute" -> "cadence"
+        "power" -> "power"
+        "altitude" -> "altitude"
+        "distance" -> "distance"
+        "elevation","altitudeGain","FLOOR","floors" -> "elevation"
+        "count" -> if(type=="StepsRecord") "steps" else null
+        "meanHeartRate" -> "heart_rate"
+        "meanSpeed" -> "speed"
+        "meanPower" -> "power"
+        "meanCadence" -> "cadence"
+        else -> null
+    }
+    private fun knownUnit(metric: String,unit: String?)=unit in when(metric) {
+        "heart_rate","resting_heart_rate"->setOf("bpm")
+        "hrv_rmssd"->setOf("ms")
+        "spo2"->setOf("%")
+        "skin_temperature","body_temperature"->setOf("degC")
+        "skin_temperature_delta"->setOf("degC_delta")
+        "respiratory_rate"->setOf("breaths/min")
+        "speed"->setOf("m/s","km/h")
+        "cadence"->setOf("steps/min","movement/min","rev/min")
+        "power"->setOf("W")
+        "distance","altitude"->setOf("m")
+        "steps"->setOf("count","step")
+        "elevation"->setOf("m","floor")
+        else->emptySet()
+    }
+    fun points(source: VersionedHealthRecord): List<EpisodeMetricPoint> {
+        val raw=source.raw;val result=ArrayList<EpisodeMetricPoint>()
+        val hasSeries=(raw.fields["SERIES_DATA"] as? JsonArray)?.isNotEmpty()==true || (raw.fields["samples"] as? JsonArray)?.isNotEmpty()==true
+        fun walk(element: JsonElement, path: String, start: Instant, end: Instant, series: Boolean) {
+            when(element) {
+                is JsonObject -> {
+                    val explicitPoint=instant(text(element,"timestamp") ?: text(element,"time"))
+                    val at=explicitPoint ?: instant(text(element,"startTime")) ?: start
+                    val to=instant(text(element,"endTime")) ?: if(explicitPoint!=null)at else end
+                    element.forEach { (field,value) ->
+                        val m=metric(field,raw.key.type) ?: if(field=="value" && text(element,"operation")=="DataType.StepsType.TOTAL")"steps" else null
+                        if(m!=null && value is JsonObject && (!hasSeries || path!="fields" || series)) {
+                            val e=TrustedHealthDisplay.quantity(raw,"$path.$field",value,at.toString())
+                            if(e?.interpreted==true && e.normalizedValue!=null && knownUnit(m,e.normalizedUnit) && to>=at) {
+                                result.add(EpisodeMetricPoint(source.revision,raw.key,"$path.$field",m,at,to,e,field.startsWith("mean") || !series && (hasSeries || raw.key.type in setOf("ExerciseType","ProviderAggregate"))))
+                                check(result.size<=200_000) { "HEALTH_CONTEXT_POINT_LIMIT" }
+                            }
+                        }
+                        if(value is JsonArray || value is JsonObject && !value.containsKey("unit"))
+                            walk(value,"$path.$field",at,to,series || field in setOf("SERIES_DATA","samples","log","route","deltas"))
+                    }
+                }
+                is JsonArray -> element.forEachIndexed { i,e -> walk(e,"$path[$i]",start,end,series) }
+                else -> Unit
+            }
+        }
+        walk(raw.fields,"fields",Instant.parse(raw.time.start),Instant.parse(raw.time.end ?: raw.time.start),false)
+        return result
+    }
+    private fun seed(record: VersionedHealthRecord): HealthEpisode? {
+        val r=record.raw;val start=Instant.parse(r.time.start);val end=instant(r.time.end) ?: return null
+        if(end<=start)return null
+        val kind=when(r.key.type) {
+            "SleepType","SleepSessionRecord" -> HealthEpisodeKind.SLEEP
+            "ExerciseType" -> when(text(r.fields,"EXERCISE_TYPE")) {
+                "RUNNING","TRACK_RUNNING","TREADMILL" -> HealthEpisodeKind.RUN
+                "BIKING","MOUNTAIN_BIKING","STATIONARY_BIKING" -> HealthEpisodeKind.BIKE
+                "WALKING","HIKING" -> HealthEpisodeKind.WALK
+                "WEIGHT_MACHINE","CIRCUIT_TRAINING","PUSH_UPS","PULL_UPS","SIT_UPS","BENCH_PRESS","SQUATS","LUNGES","DEADLIFTS","PLANK" -> HealthEpisodeKind.TRAINING
+                else -> HealthEpisodeKind.SPORT
+            }
+            "ExerciseSessionRecord" -> HealthEpisodeKind.SPORT // HC sport code not guessed by the Samsung taxonomy.
+            else -> return null
+        }
+        return HealthEpisode(stableId(r.key),kind,if(kind==HealthEpisodeKind.SLEEP)"Sommeil" else SamsungPresentation.title(r),
+            start,end,ContextConfidence.OBSERVED,listOf(record),emptyList(),listOf(record.revision),
+            "Épisode enregistré par la source. Les mesures rattachées restent des associations, sans causalité établie.")
+    }
+    private fun contains(e: HealthEpisode, p: EpisodeMetricPoint) = p.start>=e.start &&
+        if(p.end==p.start)p.start<e.end else p.end<=e.end && p.start<e.end
+
+    fun build(records: List<VersionedHealthRecord>, links: List<HealthSourceLink> = emptyList(),
+        zone: ZoneId = ZoneId.systemDefault()): List<HealthEpisode> {
+        require(records.size<=20_000)
+        val seeds=records.mapNotNull(::seed).sortedWith(compareBy({it.start},{it.id}))
+        val points=records.flatMap(::points);check(points.size<=1_000_000) { "HEALTH_CONTEXT_POINT_LIMIT" }
+        val linked=links.groupBy { it.child }
+        val embeddedByKey=seeds.flatMap { e -> e.seeds.map { it.raw.key to e } }.groupBy({it.first},{it.second})
+        val prefixEnd=ArrayList<Instant>(seeds.size)
+        seeds.forEach { prefixEnd.add(maxOf(prefixEnd.lastOrNull() ?: it.end,it.end)) }
+        fun containing(p: EpisodeMetricPoint): List<HealthEpisode> {
+            var lo=0;var hi=seeds.size
+            while(lo<hi) { val mid=(lo+hi)/2;if(seeds[mid].start<=p.start)lo=mid+1 else hi=mid }
+            val found=ArrayList<HealthEpisode>();var i=lo-1
+            while(i>=0 && prefixEnd[i]>p.start) { if(contains(seeds[i],p))found.add(seeds[i]);i-- }
+            return found
+        }
+        val attached=seeds.associate { it.id to ArrayList<ContextAttachment>() }
+        val unassigned=ArrayList<ContextAttachment>()
+        points.forEach { p ->
+            val overlapping=containing(p)
+            val embedded=embeddedByKey[p.key].orEmpty().filter { contains(it,p) }
+            val sports=overlapping.filter { it.kind!=HealthEpisodeKind.SLEEP }
+            val explicit=overlapping.filter { e -> e.kind==HealthEpisodeKind.SLEEP && linked[p.key].orEmpty().any { l -> e.seeds.any { it.raw.key==l.parent } } && contains(e,p) }
+            val sleeps=overlapping.filter { it.kind==HealthEpisodeKind.SLEEP }
+            val candidates=when { embedded.isNotEmpty()->embedded;sports.isNotEmpty()->sports;explicit.isNotEmpty()->explicit;else->sleeps }
+            if(candidates.size==1) {
+                val reason=when { embedded.isNotEmpty()->"Mesure contenue dans le record de cet épisode";sports.isNotEmpty()->"Intervalle inclus dans une activité enregistrée";explicit.isNotEmpty()->"Relation sommeil fournie par Samsung, intervalle concordant";else->"Intervalle inclus dans cette nuit" }
+                attached.getValue(candidates.single().id).add(ContextAttachment(p,ContextConfidence.OBSERVED,reason))
+            } else unassigned.add(ContextAttachment(p,ContextConfidence.UNKNOWN,
+                if(candidates.isEmpty())"Aucun contexte suffisamment établi" else "Plusieurs épisodes concurrents ; aucun choix automatique",candidates.map { it.id }))
+        }
+        val result=seeds.map { e -> val a=attached.getValue(e.id);e.copy(attachments=a,sourceRevisions=(e.sourceRevisions+a.map { it.point.revision }).distinct()) }.toMutableList()
+        // Evidence windows are intentionally explicit, conservative and non-clinical. Daily totals
+        // cannot explain a five-minute event. Heart rate alone is never evidence of physical activity.
+        val consumed=mutableSetOf<String>()
+        val windows=unassigned.filter { it.candidates.isEmpty() && Duration.between(it.point.start,it.point.end)<=Duration.ofMinutes(5) }
+            .groupBy { Math.floorDiv(it.point.start.epochSecond,300) }
+        windows.forEach { (bucket, candidates) ->
+            val values=candidates.filter { it.point.end<=Instant.ofEpochSecond(bucket*300+300) }
+            val signals=values.filter { a -> val p=a.point;val v=p.evidence.normalizedValue!!
+                when(p.metric) {
+                    "steps" -> v>=BigDecimal("20")
+                    "speed" -> p.evidence.normalizedUnit=="m/s" && v>=BigDecimal("0.5")
+                    "cadence" -> p.evidence.normalizedUnit in setOf("movement/min","steps/min") && v>=BigDecimal("20")
+                    "distance" -> p.evidence.normalizedUnit=="m" && v>=BigDecimal("20")
+                    else -> false
+                }
+            }.map { it.point.metric }.distinct()
+            if(signals.size>=2) {
+                val confidence=if(signals.size>=3) ContextConfidence.STRONG_CONCORDANCE else ContextConfidence.PROBABLE
+                val selected=values.map { it.copy(confidence=confidence,reason="Indices de mouvement concordants : ${signals.joinToString()}") }
+                consumed.addAll(selected.map { it.point.id })
+                result.add(HealthEpisode("daily:$bucket",HealthEpisodeKind.DAILY_ACTIVITY,"Activité quotidienne probable",
+                    Instant.ofEpochSecond(bucket*300),Instant.ofEpochSecond(bucket*300+300),confidence,emptyList(),selected,
+                    selected.map { it.point.revision }.distinct(),"Association à une période d’activité probable ; geste précis et cause inconnus. Fenêtre de 5 min, règle $VERSION."))
+            }
+        }
+        unassigned.filter { it.point.id !in consumed }.groupBy {
+            it.point.start.atZone(zone).toLocalDate() to (it.point.metric=="resting_heart_rate")
+        }.forEach { (group,values) ->
+            val (day,rest)=group
+            result.add(HealthEpisode("${if(rest)"rest" else "unassigned"}:$day:${zone.id}",if(rest)HealthEpisodeKind.REST else HealthEpisodeKind.UNASSIGNED,
+                if(rest)"FC au repos fournie" else "Contexte non attribué",day.atStartOfDay(zone).toInstant(),day.plusDays(1).atStartOfDay(zone).toInstant(),
+                if(rest)ContextConfidence.OBSERVED else ContextConfidence.UNKNOWN,emptyList(),values,values.map { it.point.revision }.distinct(),
+                if(rest)"Mesure identifiée au repos par le fournisseur ; aucune période de repos n’est déduite d’une absence de données."
+                else "Résumé de mesures sans contexte certain. Une fréquence cardiaque seule ne prouve ni effort ni repos."))
+        }
+        // Unknown/non-numeric families remain reachable in a daily context, even without normalizable points.
+        val shown=result.flatMap { it.sourceRevisions }.toSet()
+        records.filter { it.revision !in shown }.groupBy { Instant.parse(it.raw.time.start).atZone(zone).toLocalDate() }.forEach { (day,rs) ->
+            val id="unassigned:$day:${zone.id}";val existing=result.indexOfFirst { it.id==id }
+            if(existing>=0)result[existing]=result[existing].copy(sourceRevisions=result[existing].sourceRevisions+rs.map { it.revision })
+            else result.add(HealthEpisode(id,HealthEpisodeKind.UNASSIGNED,"Contexte non attribué",day.atStartOfDay(zone).toInstant(),day.plusDays(1).atStartOfDay(zone).toInstant(),ContextConfidence.UNKNOWN,
+                emptyList(),emptyList(),rs.map { it.revision },"Données conservées ; aucun contexte ou calcul n’est supposé."))
+        }
+        return result.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
+    }
+    fun series(episode: HealthEpisode): List<EpisodeMetricSeries> = episode.attachments.map { it.point }.filter { !it.isSummary }
+        .groupBy { listOf(it.metric,it.evidence.normalizedUnit,it.key.provider,it.evidence.provenance.application,
+            it.evidence.provenance.deviceId,it.key.type).joinToString("|") }.values.map { points ->
+            val first=points.first();val values=points.map { it.evidence.normalizedValue!! }
+            EpisodeMetricSeries(first.metric,first.evidence.normalizedUnit!!,
+                "${first.key.provider} · ${first.evidence.provenance.application ?: "application non fournie"} · ${first.evidence.provenance.deviceId ?: "appareil non fourni"} · ${first.key.type}",
+                points.sortedWith(compareBy({it.start},{it.id})),values.min(),values.reduce(BigDecimal::add).divide(BigDecimal(values.size),6,RoundingMode.HALF_UP),values.max())
+        }
+    fun query(episodes: List<HealthEpisode>, query: EpisodeQuery): List<Pair<HealthEpisode,List<EpisodeMetricSeries>>> =
+        episodes.filter { it.kind in query.kinds && it.start<query.until && it.end>query.from }.take(query.limit)
+            .map { episode ->
+                // Whole interval-valued observations must fit; never prorate a provider aggregate.
+                val selected=episode.copy(attachments=episode.attachments.filter { a ->
+                    a.point.start>=query.from && a.point.start<query.until && a.point.end<=query.until
+                })
+                selected to series(selected).filter { s -> s.metric in query.metrics }
+            }
+    /** Structured local access, no SQL or raw dump exposed to a language model. */
+    fun analyze(episodes: List<HealthEpisode>,request: EpisodeQuery): EpisodeAnalysisResult {
+        val selected=episodes.filter { it.kind in request.kinds && it.start<request.until && it.end>request.from }
+        return EpisodeAnalysisResult(query(episodes,request),selected.size>request.limit,request.from,request.until,
+            selected.flatMap { it.attachments }.filter { it.point.start>=request.from && it.point.start<request.until && it.point.end<=request.until }
+                .map { it.point.metric }.toSet())
+    }
+    fun sleep(episode: HealthEpisode): SleepOverview {
+        require(episode.kind==HealthEpisodeKind.SLEEP)
+        val phases=mutableListOf<SleepPhase>();val warnings=mutableListOf<String>()
+        fun walk(v: JsonElement,path: String,revision: String) {
+            when(v) {
+                is JsonObject -> {
+                    val stage=text(v,"stage");val from=instant(text(v,"startTime"));val end=instant(text(v,"endTime"))
+                    if(stage!=null && from!=null && end!=null) {
+                        if(from>=episode.start && end<=episode.end && end>from) phases.add(SleepPhase(stage,from,end,revision,path))
+                        else warnings.add("Phase hors intervalle ou durée invalide : conservée dans la source, exclue du calcul.")
+                    }
+                    v.forEach { (k,e) -> if(e is JsonArray || e is JsonObject)walk(e,"$path.$k",revision) }
+                }
+                is JsonArray -> v.forEachIndexed { i,e -> walk(e,"$path[$i]",revision) }
+                else -> Unit
+            }
+        }
+        episode.seeds.forEach { walk(it.raw.fields,"fields",it.revision) }
+        val sorted=phases.sortedBy { it.start }
+        val overlap=sorted.zipWithNext().any { (a,b)->a.end>b.start }
+        if(overlap)warnings.add("Phases superposées : durées et proportions non calculées.")
+        val known=setOf("AWAKE","REM","LIGHT","DEEP")
+        if(sorted.any { it.stage !in known })warnings.add("Phase non interprétée : pas de sommeil inventé.")
+        val totals=if(overlap)emptyMap() else sorted.groupBy { it.stage }.mapValues { (_,items)->items.map { seconds(it.start,it.end) }.reduce(BigDecimal::add) }
+        val covered=if(sorted.isEmpty() || overlap)null else totals.values.reduce(BigDecimal::add)
+        val completeKnown=sorted.isNotEmpty() && !overlap && sorted.all { it.stage in known }
+        val asleep=if(completeKnown)totals.filterKeys { it!="AWAKE" }.values.fold(BigDecimal.ZERO,BigDecimal::add) else null
+        val awake=if(completeKnown)totals["AWAKE"] ?: BigDecimal.ZERO else null
+        // A wake episode is a transition from an observed sleep phase to AWAKE, not each fragment.
+        val awakenings=if(completeKnown)sorted.zipWithNext().count { (a,b)->a.stage!="AWAKE" && b.stage=="AWAKE" && a.end==b.start } else null
+        val window=seconds(episode.start,episode.end)
+        if(covered!=null && covered<window)warnings.add("Chronologie partielle : les intervalles sans stade restent inconnus.")
+        return SleepOverview(sorted,totals,asleep,awake,covered,window,awakenings,warnings.distinct())
+    }
+    fun seconds(from: Instant,until: Instant): BigDecimal = Duration.between(from,until).let { BigDecimal.valueOf(it.seconds).add(BigDecimal.valueOf(it.nano.toLong(),9)) }
+}

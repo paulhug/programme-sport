@@ -46,7 +46,7 @@ class SamsungReadableArchiveTest {
         val (archive, records)=archive(); val before=records.map(SamsungPresentation::technicalJson)
         val tz=TimeZone.getDefault();TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
         try {
-            compose.setContent { MaterialTheme { SamsungHealthEntry(archive) {} } }
+            compose.setContent { MaterialTheme { SamsungHealthDiagnosticEntry(archive) {} } }
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Voir les 17 éléments").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("Voir les 17 éléments").performScrollTo().performClick()
             compose.waitUntil(10_000) { compose.onAllNodesWithText("Archive · 17 éléments").fetchSemanticsNodes().isNotEmpty() }
@@ -93,7 +93,7 @@ class SamsungReadableArchiveTest {
         val first=archive.page("a".repeat(32),0)!!
         val last=records.last().copy(key=records.last().key.copy(externalId="TEST-PAGE-2"))
         archive.confirm("a".repeat(32),ArchiveBatch(first.after,first.after.copy(page=2,complete=true,token=null),listOf(last),requestContext=first.requestContext),true)
-        compose.setContent { MaterialTheme { SamsungHealthEntry(archive) {} } }
+        compose.setContent { MaterialTheme { SamsungHealthDiagnosticEntry(archive) {} } }
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Voir les 18 éléments").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Voir les 18 éléments").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Page source suivante").fetchSemanticsNodes().isNotEmpty() }

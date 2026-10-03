@@ -1,19 +1,21 @@
-> **Mise à jour 3 octobre — retour Galaxy reçu : lecture réelle réussie et archive confirmée
-> de 17 éléments.** Les mentions antérieures « aucune lecture physique » ci-dessous sont
-> historiques. Nouveau lot : présentation humaine, liste complète, conversions déterministes
-> sans mutation des archives. Voir [PRESENTATION-FIABLE.md](samsung-health/PRESENTATION-FIABLE.md).
-> La nouvelle présentation reste à valider physiquement ; l’Assistant reste inchangé.
+# État courant — épisodes, import global et reprise durable
 
-# État courant — run 44, présentation lisible prête
+Branche `chatgpt/samsung-health-android-043`, base du nouveau lot
+`e88206a321d89e9acf6961557de70e7840a58361`, version **0.43.0 / 53**.
+L’utilisateur a confirmé que les **17 éléments lisibles du run 44 correspondent à Samsung
+Health sur Galaxy**. Il confirme aussi la neutralisation du pointeur SDK précédent.
 
-APK signé depuis `79d3443d0c47487a424490664c143535f7f0ab5c`, run **44 / 37099507715** réussi.
-SHA-256 APK `e174b6ddf05fb71d85bfa028993f8c4e659b5c619ba3fa9cfb555975d79a5c38`.
-**73 tests locaux réussis**, formats téléphone vérifiés, signature Preview historique
-et audit APK 22/22 revérifiés. Archives brutes inchangées, normalisation seulement en mémoire.
-Reprise : installer en mise à jour, consulter les **17 éléments déjà archivés**, comparer
-avec Samsung Health. [Livraison et recette](samsung-health/RECETTE-SIGNEE-GALAXY.md).
-Le runner a effacé clé/SDK ; neutralisation du pointeur SDK Actions encore à terminer
-par le propriétaire, GitHub ayant imposé une confirmation d’identité. Aucun secret Preview modifié.
+Le nouveau lot est décrit intégralement dans
+[EPISODES-ET-IMPORT.md](samsung-health/EPISODES-ET-IMPORT.md) : staging/index SQLCipher,
+confirmation globale, auto-sync consentie au premier plan, reprise, audit, contextes
+révisables et vues sommeil/activité. Assistant toujours inchangé. **115 tests ciblés distincts**, lint et compilation Preview réussis ; rendus téléphone
+inspectés. La validation physique du nouveau magasin et des contextes reste à faire avec le prochain APK signé substantiel.
+
+Le **run 44 / 37099507715**, source `79d3443d0c47487a424490664c143535f7f0ab5c`, demeure
+la référence APK précédente. SHA-256 `e174b6ddf05fb71d85bfa028993f8c4e659b5c619ba3fa9cfb555975d79a5c38`.
+Sa présentation a été validée par l’utilisateur ; cela ne valide pas automatiquement les
+nouvelles familles ni la nouvelle architecture. Les reports « après 0.43 » ci-dessous
+restent historiques et n’imposent plus d’attente.
 
 # Historique — correction UI puis intégration Android après 0.43
 

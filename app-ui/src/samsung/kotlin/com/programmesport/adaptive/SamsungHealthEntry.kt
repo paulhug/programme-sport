@@ -20,12 +20,12 @@ import com.samsung.android.sdk.health.data.error.*
 import java.time.*
 import kotlinx.coroutines.*
 
-private fun Context.activity(): Activity? = when(this) {
+internal fun Context.samsungActivity(): Activity? = when(this) {
     is Activity -> this
-    is ContextWrapper -> baseContext.activity()
+    is ContextWrapper -> baseContext.samsungActivity()
     else -> null
 }
-private val samsungLabels = mapOf(
+internal val samsungLabels = mapOf(
     "BLOOD_GLUCOSE" to "Glycémie", "BLOOD_OXYGEN" to "SpO₂", "BLOOD_PRESSURE" to "Tension",
     "BODY_COMPOSITION" to "Poids et composition", "BODY_TEMPERATURE" to "Température corporelle",
     "ENERGY_SCORE" to "Energy Score", "EXERCISE" to "Séances sportives", "FLOORS_CLIMBED" to "Étages",
@@ -55,9 +55,9 @@ internal fun samsungError(error: Throwable): String {
 }
 
 @Composable
-fun SamsungHealthEntry(archiveOverride: ReviewedHealthPages? = null, dismiss: () -> Unit) {
+fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, dismiss: () -> Unit) {
     val context=LocalContext.current
-    val activity=context.activity()
+    val activity=context.samsungActivity()
     val scope=rememberCoroutineScope()
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     val archive=remember { archiveOverride ?: SamsungArchiveFiles.open(context) }
@@ -106,7 +106,12 @@ fun SamsungHealthEntry(archiveOverride: ReviewedHealthPages? = null, dismiss: ()
         val alreadySecure=(activity?.window?.attributes?.flags ?: 0).and(WindowManager.LayoutParams.FLAG_SECURE)!=0
         activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         val observer=LifecycleEventObserver { _, event ->
-            if(event==Lifecycle.Event.ON_STOP) { job?.cancel();session?.discardPreview();preview=null;detail=null;openedArchive=null;archivedPage=null }
+            if(event==Lifecycle.Event.ON_STOP) {
+                job?.cancel();session?.discardPreview();preview=null
+                // Confirmed local navigation survives a comparison in Samsung Health.
+                // The window remains secure in recents. Unconfirmed previews are still cleared.
+                if(openedArchive==null)detail=null
+            }
             if(event==Lifecycle.Event.ON_RESUME && job==null) action {
                 if(session?.checkPermission()==false) { preview=null;message="Autorisation retirée ; aperçu effacé." }
             }

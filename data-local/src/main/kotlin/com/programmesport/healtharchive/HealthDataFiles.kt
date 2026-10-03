@@ -1,0 +1,91 @@
+package com.programmesport.healtharchive
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.AtomicFile
+import android.system.Os
+import android.system.OsConstants
+import java.io.File
+import java.security.KeyStore
+import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import net.zetetic.database.DatabaseErrorHandler
+import net.zetetic.database.Logger
+import net.zetetic.database.NoopTarget
+import net.zetetic.database.sqlcipher.SQLiteDatabase
+import net.zetetic.database.sqlcipher.SQLiteOpenHelper
+
+/** Independent indexed health store; encrypted metadata as well as payloads, excluded from backups.
+ * No destructive recovery, no cleartext fallback and no modification of the application's journal. */
+object HealthDataFiles {
+    private const val ALIAS="programme-sport-health-data-wrap-v1"
+    private const val NAME="health-data-v1.db"
+    private const val KEY="health-data-key-v1.bin"
+    private val aad="ProgrammeSport/health-data-key/1".toByteArray()
+    private var helper: SQLiteOpenHelper?=null
+    private var password: ByteArray?=null
+    private var instance: HealthDataStore?=null
+    @Synchronized fun open(context: Context): HealthDataStore {
+        instance?.let { return it }
+        val app=context.applicationContext
+        Logger.setTarget(NoopTarget());System.loadLibrary("sqlcipher")
+        val file=File(app.noBackupFilesDir,NAME)
+        val secret=loadKey(app,file.exists())
+        var opening: SQLiteOpenHelper?=null
+        try {
+            val h=object: SQLiteOpenHelper(app,file.absolutePath,secret,null,1,0,
+                DatabaseErrorHandler { _, _ -> error("HEALTH_DATA_DATABASE_UNREADABLE") },null,false) {
+                override fun onCreate(db: SQLiteDatabase) = HealthDataStore.createSchema(db)
+                override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) { error("HEALTH_DATA_MIGRATION_REQUIRED") }
+                override fun onConfigure(db: SQLiteDatabase) { db.execSQL("PRAGMA secure_delete=ON") }
+            }
+            opening=h
+            val database=h.writableDatabase // Authentication must succeed before publishing the instance.
+            helper=h;password=secret
+            return HealthDataStore(database).also { instance=it }
+        } catch(t: Throwable) { opening?.close();secret.fill(0);throw t }
+    }
+    private fun loadKey(context: Context, exists: Boolean): ByteArray {
+        val file=AtomicFile(File(context.noBackupFilesDir,KEY))
+        val ks=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        if(file.baseFile.exists() || File(file.baseFile.path+".bak").exists()) {
+            val key=ks.getKey(ALIAS,null) as? SecretKey ?: error("HEALTH_DATA_KEY_MISSING")
+            val bytes=file.openRead().use { it.readNBytes(62) }
+            check(bytes.size==61 && bytes[0]==1.toByte()) { "HEALTH_DATA_KEY_INVALID" }
+            return Cipher.getInstance("AES/GCM/NoPadding").run {
+                init(Cipher.DECRYPT_MODE,key,GCMParameterSpec(128,bytes.copyOfRange(1,13)));updateAAD(aad)
+                doFinal(bytes,13,48).also { check(it.size==32) }
+            }
+        }
+        check(!exists) { "HEALTH_DATA_KEY_MISSING" }
+        val key=(ks.getKey(ALIAS,null) as? SecretKey) ?: KeyGenerator.getInstance("AES","AndroidKeyStore").run {
+            init(KeyGenParameterSpec.Builder(ALIAS,KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build())
+            generateKey()
+        }
+        val secret=ByteArray(32).also(SecureRandom()::nextBytes)
+        try {
+            val cipher=Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE,key);updateAAD(aad) }
+            val out=file.startWrite()
+            try { out.write(byteArrayOf(1)+cipher.iv+cipher.doFinal(secret));file.finishWrite(out)
+                val dir=Os.open(context.noBackupFilesDir.absolutePath,OsConstants.O_RDONLY,0)
+                try { Os.fsync(dir) } finally { Os.close(dir) }
+            }
+            catch(t: Throwable) { file.failWrite(out);throw t }
+            return secret
+        } catch(t: Throwable) { secret.fill(0);throw t }
+    }
+    /** Existing full reset is already explicitly confirmed. Verify removal; flash erasure is not promised. */
+    @Synchronized fun purge(context: Context) {
+        helper?.close();helper=null;instance=null;password?.fill(0);password=null
+        val root=context.applicationContext.noBackupFilesDir
+        listOf(NAME,"$NAME-journal","$NAME-wal","$NAME-shm",KEY,"$KEY.bak","$KEY.new").forEach { name ->
+            val f=File(root,name);check(!f.exists() || f.delete()) { "HEALTH_DATA_PURGE_FAILED" };check(!f.exists())
+        }
+        KeyStore.getInstance("AndroidKeyStore").apply { load(null);deleteEntry(ALIAS) }
+    }
+}

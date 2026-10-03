@@ -16,14 +16,14 @@ import org.robolectric.annotation.GraphicsMode
 class SamsungHealthScreenTest {
     @get:Rule val compose=createComposeRule()
     @Test fun readPermissionAndArchiveActionsAreReachableWithoutContactingSamsung() {
-        compose.setContent { MaterialTheme { SamsungHealthEntry {} } }
+        compose.setContent { MaterialTheme { SamsungHealthDiagnosticEntry {} } }
         compose.onNodeWithText("Samsung Health direct").assertExists()
         compose.onNodeWithText("Autoriser cette famille").performScrollTo().assertIsEnabled()
         compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
         compose.onNodeWithText("Archives confirmées (0)").performScrollTo().assertExists()
     }
     @Test fun defaultGpsRequiresExplicitChoiceAndCatalogContainsEnergyScore() {
-        compose.setContent { MaterialTheme { SamsungHealthEntry {} } }
+        compose.setContent { MaterialTheme { SamsungHealthDiagnosticEntry {} } }
         compose.onNode(isToggleable()).performScrollTo().assertIsOff()
         compose.onNodeWithText("Famille : Séances sportives").performScrollTo().performClick()
         compose.onNodeWithText("Energy Score").performScrollTo().performClick()

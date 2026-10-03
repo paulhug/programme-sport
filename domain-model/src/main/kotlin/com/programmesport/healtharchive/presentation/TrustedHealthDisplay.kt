@@ -21,7 +21,7 @@ data class DisplayEvidence(
 /** Explicit units only, exact decimal arithmetic, no LLM and no missing-to-zero coercion.
  * v1 intentionally does not convert medical concentrations between analytes/units. */
 object TrustedHealthDisplay {
-    const val VERSION = "health-display-1"
+    const val VERSION = "health-display-2"
     private data class UnitRule(val canonical: String, val factor: BigDecimal, val display: String)
     private fun rule(unit: String): UnitRule? = when (unit) {
         "s" -> UnitRule("s", BigDecimal.ONE, "s")
@@ -44,6 +44,10 @@ object TrustedHealthDisplay {
         "movement/min" -> UnitRule(unit, BigDecimal.ONE, "mouv./min")
         "rev/min" -> UnitRule(unit, BigDecimal.ONE, "tr/min")
         "count" -> UnitRule(unit, BigDecimal.ONE, "")
+        "step" -> UnitRule(unit, BigDecimal.ONE, "pas")
+        "steps/min" -> UnitRule(unit, BigDecimal.ONE, "pas/min")
+        "breaths/min" -> UnitRule(unit, BigDecimal.ONE, "resp./min")
+        "degC_delta" -> UnitRule(unit, BigDecimal.ONE, "°C d’écart")
         "floor" -> UnitRule(unit, BigDecimal.ONE, "étages")
         "deg WGS84" -> UnitRule(unit, BigDecimal.ONE, "° WGS84")
         "kcal/day" -> UnitRule(unit, BigDecimal.ONE, "kcal/j")

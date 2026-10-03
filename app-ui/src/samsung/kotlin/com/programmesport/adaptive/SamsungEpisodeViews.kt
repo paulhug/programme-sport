@@ -1,0 +1,140 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.programmesport.healtharchive.*
+import com.programmesport.healtharchive.presentation.*
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.time.*
+import kotlinx.serialization.json.*
+
+internal fun confidenceLabel(confidence: ContextConfidence)=when(confidence) {
+    ContextConfidence.OBSERVED->"Contexte observé"
+    ContextConfidence.STRONG_CONCORDANCE->"Contexte déduit · forte concordance"
+    ContextConfidence.PROBABLE->"Contexte probable"
+    ContextConfidence.UNKNOWN->"Contexte inconnu"
+}
+internal fun metricLabel(metric: String)=when(metric) {
+    "heart_rate"->"Fréquence cardiaque";"resting_heart_rate"->"FC au repos fournie"
+    "spo2"->"SpO₂";"hrv_rmssd"->"HRV RMSSD";"skin_temperature"->"Température cutanée"
+    "body_temperature"->"Température corporelle";"skin_temperature_delta"->"Écart de température cutanée"
+    "respiratory_rate"->"Fréquence respiratoire";"speed"->"Vitesse";"cadence"->"Cadence"
+    "power"->"Puissance";"altitude"->"Altitude";"distance"->"Distance";"elevation"->"Dénivelé / étages"
+    "steps"->"Pas";else->metric
+}
+private fun phaseLabel(stage: String)=when(stage) { "AWAKE"->"Éveil";"REM"->"REM";"LIGHT"->"Léger";"DEEP"->"Profond";else->"Non interprété ($stage)" }
+private fun phaseColor(stage: String)=when(stage) {
+    "AWAKE"->Color(0xFFD57C2D);"REM"->Color(0xFFBC67D8);"LIGHT"->Color(0xFF429AD5);"DEEP"->Color(0xFF3259A3);else->Color.Gray
+}
+
+@Composable internal fun SamsungEpisodeDetail(episode: HealthEpisode,
+    source: (String)->Unit, dismiss: ()->Unit) {
+    var sourcesPage by remember(episode.id) { mutableIntStateOf(0) }
+    var showSources by remember(episode.id) { mutableStateOf(false) }
+    val zone=ZoneId.systemDefault()
+    val series=remember(episode) { HealthEpisodes.series(episode) }
+    FormDialog(episode.title,dismiss) {
+        Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.titleMedium)
+        Text(TrustedHealthDisplay.localTime(episode.start.toString(),zone))
+        Text("Fin : ${TrustedHealthDisplay.localTime(episode.end.toString(),zone)}")
+        Text(episode.explanation,style=MaterialTheme.typography.bodySmall)
+        if(episode.kind==HealthEpisodeKind.SLEEP) SleepEpisodeOverview(episode)
+        else episode.seeds.forEach { item ->
+            SamsungPresentation.summary(item.raw).forEach { (label,value)->Text("$label : ${value.text} · fourni par la source") }
+        }
+        Text("Mesures réunies",style=MaterialTheme.typography.titleLarge)
+        if(series.isEmpty())Text("Aucune série interprétable reçue pour cet épisode. Les records source restent consultables.")
+        series.forEachIndexed { index,s ->
+            HorizontalDivider()
+            Text(metricLabel(s.metric),style=MaterialTheme.typography.titleMedium)
+            Text("${s.points.size} observations · ${s.unit}")
+            Text("Min ${TrustedHealthDisplay.decimal(s.minimum)} · moyenne ${TrustedHealthDisplay.decimal(s.mean)} · max ${TrustedHealthDisplay.decimal(s.maximum)} ${s.unit}")
+            Text("Calcul local : moyenne des observations reçues, non pondérée par le temps (arrondi à 6 décimales). Aucune valeur manquante remplacée.",style=MaterialTheme.typography.bodySmall)
+            if(s.points.size>=2)MetricTimeline(s,episode,index) else Text("Observation isolée ; courbe non disponible.",style=MaterialTheme.typography.bodySmall)
+            Text(s.source,style=MaterialTheme.typography.bodySmall)
+            TextButton(onClick={source(s.points.first().revision)}) { Text("Vérifier la source · ${metricLabel(s.metric)}") }
+        }
+        if(series.size>1)Text("Les courbes partagent la même fenêtre temporelle pour comparer FC, allure/vitesse et autres signaux. Une concordance temporelle n’établit aucune causalité.",style=MaterialTheme.typography.bodySmall)
+        if(episode.attachments.any { it.candidates.size>1 })Text("Certaines mesures chevauchent plusieurs épisodes : attribution volontairement laissée inconnue.")
+        TextButton(onClick={showSources=!showSources}) { Text("Sources et audit · ${episode.sourceRevisions.size} records") }
+        if(showSources) {
+            Text("Sources séparées, valeurs originales et révisions conservées. Règle de contexte : ${episode.rule}.")
+            episode.sourceRevisions.drop(sourcesPage*20).take(20).forEachIndexed { i,id ->
+                OutlinedButton(onClick={source(id)},modifier=Modifier.fillMaxWidth()) { Text("Ouvrir le record source ${sourcesPage*20+i+1}") }
+            }
+            if(sourcesPage>0)TextButton(onClick={sourcesPage--}) { Text("Sources précédentes") }
+            if((sourcesPage+1)*20<episode.sourceRevisions.size)TextButton(onClick={sourcesPage++}) { Text("Sources suivantes") }
+        }
+    }
+}
+
+@Composable private fun SleepEpisodeOverview(episode: HealthEpisode) {
+    val sleep=remember(episode) { HealthEpisodes.sleep(episode) }
+    Text("Votre nuit",style=MaterialTheme.typography.headlineSmall)
+    Text("Fenêtre coucher–réveil : ${TrustedHealthDisplay.duration(sleep.windowSeconds)}")
+    episode.seeds.forEach { s ->
+        listOf("DURATION" to "Durée fournie par Samsung","SLEEP_SCORE" to "Score Samsung").forEach { (field,label) ->
+            (s.raw.fields[field] as? JsonObject)?.let { raw -> TrustedHealthDisplay.quantity(s.raw,"fields.$field",raw)?.let { Text("$label : ${it.text}") } }
+        }
+    }
+    sleep.asleepSeconds?.let { Text("Sommeil dans les phases reçues : ${TrustedHealthDisplay.duration(it)} (calcul)") }
+    sleep.awakeSeconds?.let { Text("Éveil dans les phases reçues : ${TrustedHealthDisplay.duration(it)} (calcul)") }
+    sleep.awakenings?.let { Text("Passages du sommeil à l’éveil observés : $it (calcul)") }
+    Text("Chronologie des phases",style=MaterialTheme.typography.titleMedium)
+    if(sleep.phases.isEmpty())Text("Aucune phase reçue. La durée source reste disponible sans stades inventés.")
+    else {
+        val names=listOf("AWAKE","REM","LIGHT","DEEP")
+        Row(Modifier.fillMaxWidth()) {
+            Column(Modifier.width(62.dp).height(136.dp),verticalArrangement=Arrangement.SpaceAround) { names.forEach { Text(phaseLabel(it),style=MaterialTheme.typography.bodySmall) } }
+            Canvas(Modifier.weight(1f).height(136.dp).testTag("samsung-sleep-timeline")
+                .semantics { contentDescription="Chronologie des phases de sommeil ; intervalles sans couleur non renseignés" }) {
+                val total=Duration.between(episode.start,episode.end).toNanos().toDouble().coerceAtLeast(1.0)
+                sleep.phases.forEach { phase ->
+                    val row=names.indexOf(phase.stage).takeIf { it>=0 } ?: return@forEach
+                    val x=Duration.between(episode.start,phase.start).toNanos()/total*size.width
+                    val w=Duration.between(phase.start,phase.end).toNanos()/total*size.width
+                    drawRect(phaseColor(phase.stage),Offset(x.toFloat(),row*size.height/4+4),Size(w.toFloat().coerceAtLeast(1f),size.height/4-8))
+                }
+            }
+        }
+        sleep.secondsByStage.forEach { (stage,duration) ->
+            val percentage=sleep.coveredSeconds?.takeIf { it.signum()>0 }?.let { duration.multiply(BigDecimal(100)).divide(it,1,RoundingMode.HALF_UP) }
+            Text("${phaseLabel(stage)} : ${TrustedHealthDisplay.duration(duration)}${percentage?.let { " · ${TrustedHealthDisplay.decimal(it)} % du temps couvert" } ?: ""}")
+        }
+        Text("Proportions calculées uniquement sur les phases reçues. Les trous restent inconnus ; les arrondis peuvent ne pas totaliser exactement 100 %.",style=MaterialTheme.typography.bodySmall)
+    }
+    sleep.warnings.forEach { Text(it,color=MaterialTheme.colorScheme.error) }
+    Text("FC nocturne, SpO₂, température et autres séries autorisées sont réunies ci-dessous lorsqu’elles sont reçues. HRV, respiration et composants du score ne sont pas fabriqués s’ils ne sont pas exposés.",style=MaterialTheme.typography.bodySmall)
+}
+
+/** Display-only min/max envelope, at most 400 vertices; original samples remain untouched. */
+@Composable private fun MetricTimeline(series: EpisodeMetricSeries, episode: HealthEpisode, index: Int) {
+    val points=remember(series) {
+        val all=series.points
+        if(all.size<=400)all else all.chunked((all.size+199)/200).flatMap { bucket ->
+            listOf(bucket.minBy { it.evidence.normalizedValue!! },bucket.maxBy { it.evidence.normalizedValue!! }).distinctBy { it.id }.sortedBy { it.start }
+        }
+    }
+    val color=MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth().height(132.dp).testTag("samsung-metric-chart-$index")
+        .semantics { contentDescription="${metricLabel(series.metric)} dans cet épisode, ${series.points.size} observations, minimum ${series.minimum}, maximum ${series.maximum} ${series.unit}" }) {
+        val duration=Duration.between(episode.start,episode.end).toNanos().toDouble().coerceAtLeast(1.0)
+        val min=series.minimum.toDouble();val span=(series.maximum-series.minimum).toDouble().takeIf { it>0 } ?: 1.0
+        fun position(p: EpisodeMetricPoint)=Offset((Duration.between(episode.start,p.start).toNanos()/duration*size.width).toFloat(),
+            (size.height-8-((p.evidence.normalizedValue!!.toDouble()-min)/span)*(size.height-16)).toFloat())
+        points.forEach { drawCircle(color,2f,position(it)) }
+        points.zipWithNext().forEach { (a,b) -> if(Duration.between(a.start,b.start)<=Duration.ofMinutes(5)) drawLine(color,position(a),position(b),2f) }
+    }
+    Text("Gauche : début · droite : fin de l’épisode. Axe vertical min–max ; coupure si plus de 5 min sans point.${if(points.size<series.points.size)" Courbe résumée par enveloppe min/max ; ${series.points.size} points conservés." else ""}",style=MaterialTheme.typography.bodySmall)
+}

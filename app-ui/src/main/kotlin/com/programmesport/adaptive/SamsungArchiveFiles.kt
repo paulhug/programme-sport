@@ -30,5 +30,9 @@ object SamsungArchiveFiles {
         }
     }
     /** Called by the existing, explicitly confirmed full local reset as well as the archive screen. */
-    fun purge(context: Context) { open(context).deleteAll(userConfirmed=true) }
+    fun purge(context: Context) {
+        open(context).deleteAll(userConfirmed=true)
+        KeyStore.getInstance("AndroidKeyStore").apply { load(null);deleteEntry(ALIAS) }
+        com.programmesport.healtharchive.HealthDataFiles.purge(context)
+    }
 }

@@ -45,7 +45,7 @@ private data class FieldLocation(val key: String, val path: String, val value: J
 
 @Composable
 internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = null,
-    previous: (() -> Unit)? = null, next: (() -> Unit)? = null, dismiss: () -> Unit) {
+    previous: (() -> Unit)? = null, next: (() -> Unit)? = null, revisions: (() -> Unit)? = null, dismiss: () -> Unit) {
     val zone = ZoneId.systemDefault()
     var technical by remember(record) { mutableStateOf(false) }
     var audit by remember(record) { mutableStateOf<DisplayEvidence?>(null) }
@@ -55,6 +55,7 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
     FormDialog(if (technical) "Données techniques brutes" else SamsungPresentation.title(record), dismiss) {
         if (!technical && audit == null && route.isEmpty()) {
             position?.let { Text(it) }
+            revisions?.let { TextButton(onClick=it) { Text("Historique des révisions source") } }
             previous?.let { TextButton(onClick = it) { Text("Donnée précédente") } }
             next?.let { TextButton(onClick = it) { Text("Donnée suivante") } }
         }

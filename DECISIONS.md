@@ -1,5 +1,21 @@
 # Décisions de référence
 
+## Samsung — épisodes et consentement d’import global (3 octobre 2026)
+
+La nouvelle directive utilisateur remplace l’approbation de chaque page par un stockage
+intermédiaire chiffré reprenable et une confirmation globale. La synchronisation ultérieure
+sans nouvelle confirmation est facultative, limitée aux familles/GPS explicitement choisis,
+et consentie lors de la confirmation initiale. Elle tourne à l’ouverture de l’écran Samsung,
+pas en arrière-plan quand l’application est fermée. Les lois ne sont pas modifiées.
+
+Le magasin santé est SQLCipher/Keystore indépendant, exclu des backups généraux. Les épisodes
+sont des vues dérivées versionnées reconstruisibles, jamais des réécritures source. Identité
+stricte, conflits/tombstones audités, aucune fusion par ressemblance. Absence de mesure ≠ zéro ;
+FC seule ≠ effort/repos ; corrélation temporelle ≠ causalité. L’Assistant reste indépendant.
+FLAG_SECURE conservé ; seule la perte de navigation confirmée lors d’un aller-retour est corrigée.
+Architecture et bornes : [EPISODES-ET-IMPORT.md](docs/samsung-health/EPISODES-ET-IMPORT.md).
+
+
 Les ADR fonctionnels et techniques existants restent dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Aucune décision historique n'est annulée par cette reprise.
 
 ## 2026-10-02 — L'Assistant converse sans agir : audit des garde-fous et consignes (cycle 0.43, loi XI)

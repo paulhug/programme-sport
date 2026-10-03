@@ -1,5 +1,18 @@
 # Limites, anomalies et essais ouverts
 
+## Nouveau lot Samsung par épisodes — limites connues (3 octobre 2026)
+
+La lecture et présentation des 17 sources run 44 ont été validées sur Galaxy par l’utilisateur.
+Le nouveau magasin SQLCipher, les contextes, nuits et import global restent à recetter sur
+appareil après signature. Sync automatique uniquement à l’ouverture de l’écran (accord
+explicite), pas de Worker fermé ; ingestion HC de ce nouvel index et export/backup santé
+complet différés. Borne de vue 10 000 records, quota logique 1 GiB, garde-fous de pages/JSON :
+arrêt explicite, aucune troncature. Expiration de tokens, couverture historique et performances
+multiannuelles restent non vérifiées sur Galaxy. Une course n’est pas inventée « trail ».
+Les agrégats ont une identité de fenêtre, pas un UID de mesure. Détails dans
+[EPISODES-ET-IMPORT.md](docs/samsung-health/EPISODES-ET-IMPORT.md).
+
+
 Version publiée pour la recette : **0.43.0/code53** —
 [v0.42.0-beta](https://github.com/paulhug/programme-sport/releases/tag/v0.42.0-beta).
 `release_go` reste `false` : c'est une bêta de recette, pas une version stable, et aucune des

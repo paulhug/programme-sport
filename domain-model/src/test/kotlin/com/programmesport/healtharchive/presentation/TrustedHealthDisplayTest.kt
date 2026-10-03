@@ -23,7 +23,7 @@ class TrustedHealthDisplayTest {
         assertEquals(Duration.parse("PT10M11.64S"), Duration.ofSeconds(e.normalizedValue!!.toLong(), e.normalizedValue.remainder(BigDecimal.ONE).movePointRight(9).toLong()))
         assertEquals("2025-09-27T10:43:59.268Z", e.timestamp)
         assertEquals(record.provenance, e.provenance)
-        assertTrue(e.rule.startsWith("health-display-1/"))
+        assertTrue(e.rule.startsWith("${TrustedHealthDisplay.VERSION}/"))
     }
     @Test fun sampleEvidenceKeepsItsOwnInstantRatherThanTheRecordStart() {
         val pointTime="2025-09-27T10:50:00.123456789Z"
@@ -40,7 +40,7 @@ class TrustedHealthDisplayTest {
         assertEquals("40 L", read(q("40", "L")).text)
     }
     @Test fun everyRecognizedLinearUnitRoundTripsWithoutFloatingPoint() {
-        val units = listOf("s", "min", "h", "ms", "m", "km", "cm", "g", "mg", "ug", "kg", "mL", "L", "m/s", "km/h", "min/km", "bpm", "mmol/L", "mg/dL", "mmHg", "W", "kcal", "%", "degC", "°C", "movement/min", "rev/min", "deg WGS84")
+        val units = listOf("s", "min", "h", "ms", "m", "km", "cm", "g", "mg", "ug", "kg", "mL", "L", "m/s", "km/h", "min/km", "bpm", "mmol/L", "mg/dL", "mmHg", "W", "kcal", "%", "degC", "°C", "movement/min", "rev/min", "deg WGS84", "step", "steps/min", "breaths/min", "degC_delta")
         units.forEach { unit -> listOf("0", "0.001", "40", "611.640000001", "123456789.0123").forEach { source ->
             val e = read(q(source, unit)); assertTrue(unit, e.interpreted)
             assertEquals(unit, 0, BigDecimal(source).compareTo(TrustedHealthDisplay.originalNumber(e.normalizedValue!!, unit)))

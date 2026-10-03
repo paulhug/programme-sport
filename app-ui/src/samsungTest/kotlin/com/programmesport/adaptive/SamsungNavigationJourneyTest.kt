@@ -50,6 +50,11 @@ class SamsungNavigationJourneyTest {
     private fun openSamsung() {
         compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
         compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("Mode recette / diagnostic").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithText("Mode recette / diagnostic").performScrollTo().performClick()
+        compose.waitUntil(15_000) {
             compose.onAllNodesWithText("Autoriser cette famille").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isEmpty()
         }
@@ -104,6 +109,8 @@ class SamsungNavigationJourneyTest {
         reachable("Lire une page").performTouchInput { click() }
         compose.onNodeWithText("Lecture ou archive indisponible.", substring = true).assertExists()
         reachable("Lire une page").assertIsEnabled()
+        reachable("Retour").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithText("Mode recette / diagnostic").fetchSemanticsNodes().isNotEmpty() }
         reachable("Retour").performClick()
         compose.onNodeWithText("Vos sources locales", substring = true).assertExists()
         compose.onAllNodesWithText("Autoriser cette famille").assertCountEquals(0)
