@@ -41,7 +41,7 @@ object HealthDataFiles {
                 DatabaseErrorHandler { _, _ -> error("HEALTH_DATA_DATABASE_UNREADABLE") },null,false) {
                 override fun onCreate(db: SQLiteDatabase) = HealthDataStore.createSchema(db)
                 override fun onUpgrade(db: SQLiteDatabase, old: Int, new: Int) { error("HEALTH_DATA_MIGRATION_REQUIRED") }
-                override fun onConfigure(db: SQLiteDatabase) { db.execSQL("PRAGMA secure_delete=ON") }
+                override fun onConfigure(db: SQLiteDatabase) = HealthDataStore.configureDatabase(db)
             }
             opening=h
             val database=h.writableDatabase // Authentication must succeed before publishing the instance.

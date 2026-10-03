@@ -7,7 +7,7 @@ import kotlinx.serialization.json.*
 /** Copy already-confirmed pages into the indexed store. Originals are never changed/deleted.
  * A marker is written only after the final confirmation transaction; retries are idempotent. */
 internal object SamsungLegacyDataBridge {
-    fun importConfirmed(archive: ReviewedHealthPages, data: HealthDataStore) {
+    @Synchronized fun importConfirmed(archive: ReviewedHealthPages, data: HealthDataStore) {
         val markers=(data.setting("legacy_archives")?.let { Json.parseToJsonElement(it).jsonObject } ?: JsonObject(emptyMap())).toMutableMap()
         val pending=(data.setting("legacy_pending")?.let { Json.parseToJsonElement(it).jsonObject } ?: JsonObject(emptyMap())).toMutableMap()
         archive.receipts().forEach { receipt ->

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -40,8 +41,8 @@ private fun phaseColor(stage: String)=when(stage) {
 
 @Composable internal fun SamsungEpisodeDetail(episode: HealthEpisode,
     source: (String)->Unit, dismiss: ()->Unit) {
-    var sourcesPage by remember(episode.id) { mutableIntStateOf(0) }
-    var showSources by remember(episode.id) { mutableStateOf(false) }
+    var sourcesPage by rememberSaveable(episode.id) { mutableIntStateOf(0) }
+    var showSources by rememberSaveable(episode.id) { mutableStateOf(false) }
     val zone=ZoneId.systemDefault()
     val series=remember(episode) { HealthEpisodes.series(episode) }
     FormDialog(episode.title,dismiss) {

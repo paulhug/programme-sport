@@ -110,6 +110,19 @@ jobs:
           python3 tools/check_field_keyboards.py
           python3 -m unittest discover -s tools -p test_samsung_ci.py
 
+      # Regression run 45: the old SQLite shadow did not execute native PRAGMA semantics,
+      # and a standalone LifecycleRegistry did not exercise Activity/lock/recreation.
+      # One focused gate in the same authorized build, before producing the single APK.
+      - name: Non-régression stockage Samsung et cycle de vie Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle :app-ui:testDebugUnitTest \
+            --tests '*HealthDatabaseConfigurationTest' \
+            --tests '*HealthDataStoreTest' \
+            --tests '*SamsungUpgradeJourneyTest' \
+            --dependency-verification=strict --no-daemon --no-build-cache
+
       - name: Lint et assemblage signé
         shell: bash
         env:

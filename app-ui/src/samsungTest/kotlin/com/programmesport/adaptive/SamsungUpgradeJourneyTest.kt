@@ -1,0 +1,233 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import java.io.File
+import androidx.compose.ui.test.*
+import androidx.test.core.app.ActivityScenario.launch as launchActivityScenario
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.healtharchive.*
+import java.nio.file.Files
+import java.time.Instant
+import javax.crypto.KeyGenerator
+import kotlinx.serialization.json.*
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.*
+
+/** SYNTHETIC run-44 archive: the real AES-GCM archive format, 17 records, no personal data.
+ * Only the database/Keystore boundary is replaced; Activity, lock, routing and migration are real. */
+object SamsungUpgradeFixture {
+    var failOpen=false
+    var failMigration=false
+    var count=17
+    var openingGate:java.util.concurrent.CountDownLatch?=null
+    @Volatile var openingStarted=false
+    internal var db:SyntheticHealthDatabase?=null
+    var legacy:ReviewedHealthPages?=null
+    fun database():HealthDataStore {
+        check(!failOpen) { "SYNTHETIC_OPEN_FAILURE" }
+        openingGate?.let { openingStarted=true;check(it.await(20,java.util.concurrent.TimeUnit.SECONDS)) }
+        val database=db ?: SyntheticHealthDatabase().also { db=it }
+        return database.data
+    }
+    fun archive():ReviewedHealthPages {
+        if(failMigration) { failMigration=false;error("SYNTHETIC_MIGRATION_FAILURE") }
+        return legacy ?: run {
+            val key=KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+            ReviewedHealthPages(Files.createTempDirectory("SYNTHETIC-run44-").toFile()) { key }.also { archive ->
+                if(count>0) {
+                    val before=ArchiveCursor("test","c".repeat(32),null)
+                    val records=(0 until count).map { i ->
+                        val start=Instant.parse("2026-10-01T00:00:00Z").plusSeconds(i*3600L)
+                        EpisodeFixtures.record(i,"ExerciseType",buildJsonObject {
+                            put("EXERCISE_TYPE","BIKING")
+                            putJsonArray("SESSIONS") { add(buildJsonObject {
+                                put("startTime",start.toString());put("endTime",start.plusSeconds(600).toString())
+                                put("exerciseType","BIKING");putJsonObject("duration") { put("unit","duration");put("iso8601","PT10M") }
+                            }) }
+                        }).copy(time=MeasureTime(start.toString(),start.plusSeconds(600).toString()))
+                    }
+                    archive.confirm(before.generation,ArchiveBatch(before,before.copy(page=1,complete=true),records,
+                        requestContext=SamsungReadPlan("RECORD:EXERCISE","2026-10-01","2026-10-02","UTC").json()),true)
+                }
+                legacy=archive
+            }
+        }
+    }
+    fun reset() { openingGate?.countDown();openingGate=null;openingStarted=false;db?.helper?.close();db=null;legacy=null;failOpen=false;failMigration=false;count=17 }
+}
+@Implements(value=HealthDataFiles::class,isInAndroidSdk=false)
+class ShadowUpgradeHealthDataFiles {
+    @Implementation fun open(context:Context)=SamsungUpgradeFixture.database()
+}
+@Implements(value=SamsungArchiveFiles::class,isInAndroidSdk=false)
+class ShadowUpgradeArchiveFiles {
+    @Implementation fun open(context:Context)=SamsungUpgradeFixture.archive()
+}
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="fr-rFR-w360dp-h640dp",application=TestSportApplication::class,
+    shadows=[ShadowUpgradeHealthDataFiles::class,ShadowUpgradeArchiveFiles::class])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class SamsungUpgradeJourneyTest {
+    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private lateinit var appContext:Context
+    @Before fun setup() {
+        appContext=compose.activity.applicationContext
+        appContext.getSharedPreferences("device-lock",0).edit().clear().commit()
+        compose.runOnIdle {
+            val c=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
+            if(c.state.value.enabled) {
+                if(c.state.value.locked)c.success(c.begin(LockAction.UNLOCK)!!)
+                c.success(c.begin(LockAction.DISABLE)!!)
+            }
+        }
+        SamsungUpgradeFixture.reset()
+    }
+    @After fun cleanup() { appContext.getSharedPreferences("device-lock",0).edit().clear().commit();releaseDeviceLock();SamsungUpgradeFixture.reset() }
+    private fun waitFor(text:String) {
+        try { compose.waitUntil(20000) { compose.onAllNodesWithText(text,substring=true).fetchSemanticsNodes().isNotEmpty() } }
+        catch(t:ComposeTimeoutException) { throw AssertionError("Missing $text\n"+compose.onAllNodes(isRoot()).fetchSemanticsNodes().joinToString("\n") { it.config.toString() }+"\n"+compose.onRoot().printToString(),t) }
+    }
+    private fun screenshot(name:String,dialog:Boolean=false) {
+        val file=File("build/screenshots/samsung-corrective-$name.png");file.parentFile!!.mkdirs()
+        file.outputStream().use { out ->
+            (if(dialog)compose.onNode(isDialog()) else compose.onRoot()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,out)
+        }
+    }
+    private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun navigate() {
+        waitFor("À votre rythme");compose.onNodeWithTag("nav-more").performClick()
+        compose.onNodeWithTag("more-Synchronisation").performScrollTo().performClick()
+        click("Samsung Health direct")
+    }
+    private fun open() {
+        navigate()
+        compose.waitUntil(20000) { compose.onAllNodesWithText("Mettre en pause").fetchSemanticsNodes().isEmpty() &&
+            compose.onAllNodesWithText("Ouverture de vos données locales…").fetchSemanticsNodes().isEmpty() }
+    }
+    private fun period() {
+        click("Importer / choisir la période")
+        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-01")
+        compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
+        click("Afficher cette période locale");waitFor("17 épisodes")
+    }
+    private fun backgroundAndUnlock() {
+        val controller=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
+        compose.runOnIdle { controller.success(controller.begin(LockAction.ENABLE)!!) }
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.onNodeWithText("Programme Sport verrouillé").assertExists()
+        compose.runOnIdle { controller.success(controller.begin(LockAction.UNLOCK)!!) }
+    }
+    @Test fun migration17AndImportRemainAvailableAfterActivityRecreation() {
+        open();waitFor("Vos données sont organisées")
+        assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
+        period()
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        compose.activityRule.scenario.recreate()
+        waitFor("Vos données sont organisées")
+        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains("2026-10-01")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        assertEquals(1,SamsungUpgradeFixture.database().runs().size)
+    }
+    @Test @Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp")
+    fun confirmedImportDetailSurvivesActualActivityBackgroundAndLock() {
+        open();waitFor("Vos données sont organisées");period()
+        click("Sources de cet import · 17 records");waitFor("Détail de l’import")
+        compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        waitFor("Données techniques brutes")
+        backgroundAndUnlock()
+        waitFor("Données techniques brutes")
+        screenshot("411x891-confirmed-detail-restored",true)
+        compose.onNodeWithText("Fermer").performClick()
+        compose.onNodeWithText("Détail de l’import").assertExists()
+    }
+    @Test fun failedIndexOpeningCannotDisableRun44ReaderOrHide17Archives() {
+        SamsungUpgradeFixture.failOpen=true
+        open();waitFor("HEALTH_LOCAL_OPEN")
+        compose.onAllNodesWithText("0 épisodes",substring=true).assertCountEquals(0)
+        compose.onNodeWithText("Importer / choisir la période").performScrollTo().assertIsDisplayed()
+        screenshot("360x640-storage-failure-reader-available")
+        compose.onNodeWithText("Importer / choisir la période").performScrollTo().assertIsEnabled().performClick()
+        waitFor("Archives confirmées (1)")
+        compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
+        click("Voir les 17 éléments");compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        waitFor("Élément 1 / 17")
+    }
+    @Test fun failedLegacyCopyIsReportedButNewImportAndOriginalArchivesRemainAccessible() {
+        SamsungUpgradeFixture.failMigration=true
+        open();waitFor("HEALTH_LEGACY_COPY")
+        click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        click("Mode recette / diagnostic");waitFor("Archives confirmées (1)")
+        click("Voir les 17 éléments");compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        waitFor("Élément 1 / 17")
+    }
+    @Test fun backgroundDuringFirstOpeningRetriesOnReturn() {
+        SamsungUpgradeFixture.count=0
+        val gate=java.util.concurrent.CountDownLatch(1);SamsungUpgradeFixture.openingGate=gate
+        navigate();compose.waitUntil(10000) { SamsungUpgradeFixture.openingStarted }
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        gate.countDown();SamsungUpgradeFixture.openingGate=null
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        waitFor("Vos données sont organisées")
+        click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+    }
+    @Test fun completeActivityRelaunchReopensExisting17RecordsAndReader() {
+        open();waitFor("Vos données sont organisées")
+        val before=SamsungUpgradeFixture.archive().page("c".repeat(32),0)
+        compose.activityRule.scenario.close()
+        SamsungUpgradeFixture.db!!.reopen()
+        launchActivityScenario(MainActivity::class.java).use {
+            open();waitFor("Vos données sont organisées")
+            assertEquals(1,SamsungUpgradeFixture.database().runs().size)
+            assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
+            click("Importer / choisir la période")
+            compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+            assertEquals(before,SamsungUpgradeFixture.archive().page("c".repeat(32),0))
+        }
+    }
+    @Test fun emptyInstallationIsExplicitAndStillAllowsFirstImport() {
+        SamsungUpgradeFixture.count=0
+        open();waitFor("Aucun épisode dans cette période")
+        click("Importer / choisir la période")
+        compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
+        assertTrue(SamsungUpgradeFixture.database().runs().isEmpty())
+        click("Mode recette / diagnostic");waitFor("Archives confirmées (0)")
+        compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
+    }
+    @Test fun episodeSourceListAndPeriodSurviveBackgroundAndRecreation() {
+        open();waitFor("Vos données sont organisées");period()
+        compose.onAllNodesWithTag("samsung-episode-BIKE")[0].performScrollTo().performClick()
+        click("Sources et audit · 1 records")
+        compose.onNodeWithText("Ouvrir le record source 1").assertExists()
+        backgroundAndUnlock()
+        waitFor("Ouvrir le record source 1")
+        compose.activityRule.scenario.recreate()
+        val controller=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
+        compose.runOnIdle { controller.success(controller.begin(LockAction.UNLOCK)!!) }
+        waitFor("Ouvrir le record source 1")
+        compose.onNodeWithText("Fermer").performClick()
+        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains("2026-10-01")
+    }
+    @Test fun legacyArchiveAndPeriodSurviveActivityRecreation() {
+        open();waitFor("Vos données sont organisées");click("Mode recette / diagnostic")
+        waitFor("Archives confirmées (1)")
+        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-01")
+        click("Voir les 17 éléments")
+        compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
+        waitFor("Élément 1 / 17")
+        compose.activityRule.scenario.recreate()
+        waitFor("Élément 1 / 17")
+        compose.onNodeWithText("Fermer").performClick();compose.onNodeWithText("Archive · 17 éléments").assertExists()
+        compose.onNodeWithText("Fermer").performClick()
+        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains("2026-09-01")
+    }
+}

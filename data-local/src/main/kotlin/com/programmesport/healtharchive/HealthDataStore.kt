@@ -15,6 +15,13 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         private const val CHUNK = 256 * 1024 // below Android CursorWindow limits, including 8 MiB records
         const val MAX_BYTES = 1024L * 1024 * 1024
         const val MAX_PAGES = 100_000
+        fun configureDatabase(db: SupportSQLiteDatabase) {
+            // Assignment returns a row. execSQL rejects SQLITE_ROW on Android/SQLCipher;
+            // Robolectric's legacy SQLite shadow used to conceal this startup failure.
+            db.query("PRAGMA secure_delete=ON").use {
+                check(it.moveToFirst() && it.getInt(0)==1) { "HEALTH_DATA_SECURE_DELETE_UNAVAILABLE" }
+            }
+        }
         fun createSchema(db: SupportSQLiteDatabase) {
             listOf(
                 "CREATE TABLE imports(id TEXT PRIMARY KEY NOT NULL,payload TEXT NOT NULL)",

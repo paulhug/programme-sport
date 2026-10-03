@@ -7,6 +7,7 @@ import android.view.WindowManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -64,12 +65,12 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
     // Lazy: a missing service or class is reported by the action boundary, not during composition.
     val store=remember { lazy { HealthDataService.getStore(context.applicationContext,scope) } }
     val transport=remember { lazy { SdkSamsungReadTransport(store.value) } }
-    var kind by remember { mutableStateOf("RECORD:EXERCISE") }
-    var from by remember { mutableStateOf(LocalDate.now().minusDays(6).toString()) }
-    var until by remember { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
-    var route by remember { mutableStateOf(false) }
-    var choose by remember { mutableStateOf(false) }
-    var mode by remember { mutableStateOf("RECORD") }
+    var kind by rememberSaveable { mutableStateOf("RECORD:EXERCISE") }
+    var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(6).toString()) }
+    var until by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
+    var route by rememberSaveable { mutableStateOf(false) }
+    var choose by rememberSaveable { mutableStateOf(false) }
+    var mode by rememberSaveable { mutableStateOf("RECORD") }
     var message by remember { mutableStateOf("Choisissez une famille et autorisez sa lecture.") }
     var session by remember { mutableStateOf<SamsungReadSession?>(null) }
     var preview by remember { mutableStateOf<ArchiveBatch?>(null) }
@@ -80,7 +81,10 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
     var detail by remember { mutableStateOf<RawHealthRecord?>(null) }
     var openedArchive by remember { mutableStateOf<ReviewedHealthPages.Receipt?>(null) }
     var archivedPage by remember { mutableStateOf<ArchiveBatch?>(null) }
-    var archivePageIndex by remember { mutableIntStateOf(0) }
+    var archivePageIndex by rememberSaveable { mutableIntStateOf(0) }
+    var openedArchiveId by rememberSaveable { mutableStateOf<String?>(null) }
+    var archivedRecordIndex by rememberSaveable { mutableIntStateOf(-1) }
+    var resumeTick by remember { mutableIntStateOf(0) }
     val busy=job!=null
     fun action(block: suspend () -> Unit) {
         if(job!=null)return
@@ -101,7 +105,16 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
     }
     fun plan()=SamsungReadPlan(kind,from,until,ZoneId.systemDefault().id,route)
     suspend fun refreshArchives() { receipts=withContext(Dispatchers.IO) { archive.receipts() } }
-    LaunchedEffect(Unit) { action { refreshArchives() } }
+    LaunchedEffect(resumeTick) { action {
+        refreshArchives()
+        openedArchiveId?.let { id ->
+            openedArchive=receipts.firstOrNull { it.id==id }
+            if(openedArchive!=null) {
+                archivedPage=withContext(Dispatchers.IO) { archive.page(id,archivePageIndex) }
+                detail=archivedPage?.upserts?.getOrNull(archivedRecordIndex)
+            }
+        }
+    } }
     DisposableEffect(lifecycle,activity) {
         val alreadySecure=(activity?.window?.attributes?.flags ?: 0).and(WindowManager.LayoutParams.FLAG_SECURE)!=0
         activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -112,12 +125,13 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
                 // The window remains secure in recents. Unconfirmed previews are still cleared.
                 if(openedArchive==null)detail=null
             }
-            if(event==Lifecycle.Event.ON_RESUME && job==null) action {
+            if(event==Lifecycle.Event.ON_RESUME)resumeTick++
+            if(event==Lifecycle.Event.ON_RESUME && job==null && session!=null) action {
                 if(session?.checkPermission()==false) { preview=null;message="Autorisation retirée ; aperçu effacé." }
             }
         }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer);session?.discardPreview();if(!alreadySecure)activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        onDispose { lifecycle.removeObserver(observer);session?.discardPreview();job?.cancel();if(!alreadySecure)activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
     }
     Page("Samsung Health direct", "Lecture réelle · validation sur votre Galaxy") {
         Secondary("Retour") { job?.cancel();dismiss() }
@@ -170,7 +184,7 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
             Text("${samsungLabels[saved.kind.substringAfter(':')] ?: saved.kind} · ${saved.from} → ${saved.until} · ${receipt.records} éléments / ${receipt.pages} page(s)")
             TextButton(enabled=!busy,onClick={action {
                 val first=withContext(Dispatchers.IO) { requireNotNull(archive.page(receipt.id,0)) }
-                archivePageIndex=0;archivedPage=first;openedArchive=receipt
+                archivePageIndex=0;archivedPage=first;openedArchive=receipt;openedArchiveId=receipt.id;archivedRecordIndex=-1
             }}) { Text("Voir les ${receipt.records} éléments") }
             if(!receipt.cursor.complete) TextButton(enabled=!busy,onClick={action {
                 kind=saved.kind;from=saved.from;until=saved.until;route=saved.route
@@ -181,15 +195,15 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
         }
     }
     openedArchive?.let { receipt ->
-        if(detail==null) FormDialog("Archive · ${receipt.records} éléments",{openedArchive=null;archivedPage=null}) {
+        if(detail==null) FormDialog("Archive · ${receipt.records} éléments",{openedArchive=null;openedArchiveId=null;archivedPage=null;archivedRecordIndex=-1}) {
             Text("Page source ${archivePageIndex+1} / ${receipt.pages}. Consultation locale de l’archive chiffrée ; aucune nouvelle lecture Samsung.")
             archivedPage?.let { batch ->
-                SamsungRecordList(batch.upserts) { detail=it }
+                SamsungRecordList(batch.upserts) { archivedRecordIndex=batch.upserts.indexOf(it);detail=it }
                 if(batch.deletions.isNotEmpty()) Text("${batch.deletions.size} suppression(s) source dans cette page (événements d’audit).")
             }
             suspend fun load(index: Int) {
                 val selected=withContext(Dispatchers.IO) { requireNotNull(archive.page(receipt.id,index)) }
-                archivePageIndex=index;archivedPage=selected
+                archivePageIndex=index;archivedPage=selected;archivedRecordIndex=-1
             }
             if(archivePageIndex>0) TextButton(enabled=!busy,onClick={action { load(archivePageIndex-1) }}) { Text("Page source précédente") }
             if(archivePageIndex+1<receipt.pages) TextButton(enabled=!busy,onClick={action { load(archivePageIndex+1) }}) { Text("Page source suivante") }
@@ -199,8 +213,8 @@ fun SamsungHealthDiagnosticEntry(archiveOverride: ReviewedHealthPages? = null, d
         val records=(if(openedArchive!=null) archivedPage else preview)?.upserts.orEmpty()
         val index=records.indexOf(record)
         SamsungRecordDetail(record, position=if(index>=0)"Élément ${index+1} / ${records.size}" else null,
-            previous=if(index>0) ({ detail=records[index-1] }) else null,
-            next=if(index>=0 && index+1<records.size) ({ detail=records[index+1] }) else null) { detail=null }
+            previous=if(index>0) ({ detail=records[index-1];if(openedArchiveId!=null)archivedRecordIndex=index-1 }) else null,
+            next=if(index>=0 && index+1<records.size) ({ detail=records[index+1];if(openedArchiveId!=null)archivedRecordIndex=index+1 }) else null) { detail=null;archivedRecordIndex=-1 }
     }
     deleting?.let { id -> AlertDialog(onDismissRequest={deleting=null},title={Text("Effacer cette archive Samsung ?")},
         text={Text("Ses pages locales seront supprimées. Les données dans Samsung Health et le journal Programme Sport restent inchangés.")},

@@ -1,8 +1,27 @@
 # APK Samsung signé : build privé et recette Galaxy
 
+## Priorité actuelle — remplacer le run 45 régressif
+
+**Le run 45 est non validé sur Galaxy / régression observée** : ouverture indisponible,
+import désactivé et navigation perdue. Le run 44 reste la référence physique pour les
+17 éléments. Les indications antérieures « prêt pour recette » ci-dessous sont historiques.
+**Ne plus installer le run 45 et ne pas poursuivre épisodes/contextualisation/analyses.**
+
+Branche `chatgpt/samsung-health-android-043`, base `84b4a4a1509d73ad72f97a1f251014c5c3c3a9a7`.
+Correction de l’ouverture SQLite native, découplage du lecteur direct, restauration par
+références chiffrées et tests avec MainActivity. Aucun Assistant, version ou clé changé.
+[Diagnostic précis, preuves, limites et recette corrective](REGRESSION-RUN45.md).
+
+État : codé, **105 tests locaux distincts réussis**, lint et compilation Preview réussis ;
+aucun nouvel APK correctif à ce checkpoint. Un seul build signé est préparé après ce gate,
+puis attendre le retour positif Galaxy avant tout chantier élargi.
+
+---
+
+
 ## État courant — run 45 : épisodes, import global et reprise durable
 
-**Installer l’APK du run 45 en mise à jour, sans désinstaller.** L’utilisateur a validé les
+**Historique : APK du run 45 retiré de la recette après régression physique.** L’utilisateur a validé les
 17 éléments du run 44 contre Samsung Health. Ce lot ajoute le stockage indexé chiffré,
 l’import de toutes les pages avec une confirmation globale, pause/reprise, révisions,
 épisodes sommeil/activité et courbes contextualisées. Les records bruts restent séparés et auditables.

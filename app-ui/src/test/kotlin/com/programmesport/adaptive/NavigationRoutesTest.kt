@@ -180,8 +180,16 @@ class NavigationRoutesTest {
     @Test fun `the sync hub actually opens Samsung Health`() {
         openSyncHub()
         compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
-        awaitText(if (BuildConfig.SAMSUNG_HEALTH_SDK) "Autoriser cette famille"
-            else "Cette version ne contient pas le SDK Samsung.")
+        if (BuildConfig.SAMSUNG_HEALTH_SDK) {
+            // The normal entry now owns the import settings. In the JVM the native
+            // SQLCipher boundary is unavailable: the proven reader must remain reachable.
+            compose.awaitOrDump("import Samsung disponible même sans magasin natif") {
+                compose.onAllNodes(hasText("Importer / choisir la période") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Importer / choisir la période").performScrollTo().performClick()
+            awaitText("Autoriser cette famille")
+            compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
+        } else awaitText("Cette version ne contient pas le SDK Samsung.")
         compose.onAllNodesWithText("À votre rythme").assertCountEquals(0)
     }
 

@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -15,7 +16,7 @@ import kotlinx.serialization.json.*
 /** Small pages keep long archives/series navigable without composing every sample. */
 @Composable
 internal fun SamsungRecordList(records: List<RawHealthRecord>, onOpen: (RawHealthRecord) -> Unit) {
-    var page by remember(records) { mutableIntStateOf(0) }
+    var page by rememberSaveable(records.firstOrNull()?.key,records.size) { mutableIntStateOf(0) }
     val zone = ZoneId.systemDefault()
     Text("${records.size} éléments sur cette page source · heure locale ${zone.id}")
     records.drop(page * 20).take(20).forEachIndexed { i, record ->
@@ -47,7 +48,7 @@ private data class FieldLocation(val key: String, val path: String, val value: J
 internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = null,
     previous: (() -> Unit)? = null, next: (() -> Unit)? = null, revisions: (() -> Unit)? = null, dismiss: () -> Unit) {
     val zone = ZoneId.systemDefault()
-    var technical by remember(record) { mutableStateOf(false) }
+    var technical by rememberSaveable(record.key) { mutableStateOf(false) }
     var audit by remember(record) { mutableStateOf<DisplayEvidence?>(null) }
     var route by remember(record) { mutableStateOf<List<FieldLocation>>(emptyList()) }
     var page by remember(record, route, technical) { mutableIntStateOf(0) }

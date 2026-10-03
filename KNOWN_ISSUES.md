@@ -1,5 +1,24 @@
 # Limites, anomalies et essais ouverts
 
+## Blocage prioritaire — run 45 physiquement régressif
+
+**Le run 45 est non validé sur Galaxy / régression observée** : ouverture indisponible,
+import désactivé et navigation perdue. Le run 44 reste la référence physique pour les
+17 éléments. Les indications antérieures « prêt pour recette » ci-dessous sont historiques.
+**Ne plus installer le run 45 et ne pas poursuivre épisodes/contextualisation/analyses.**
+
+Branche `chatgpt/samsung-health-android-043`, base `84b4a4a1509d73ad72f97a1f251014c5c3c3a9a7`.
+Correction de l’ouverture SQLite native, découplage du lecteur direct, restauration par
+références chiffrées et tests avec MainActivity. Aucun Assistant, version ou clé changé.
+[Diagnostic précis, preuves, limites et recette corrective](docs/samsung-health/REGRESSION-RUN45.md).
+
+État : codé, **105 tests locaux distincts réussis**, lint et compilation Preview réussis ;
+aucun nouvel APK correctif à ce checkpoint. Un seul build signé est préparé après ce gate,
+puis attendre le retour positif Galaxy avant tout chantier élargi.
+
+---
+
+
 ## Nouveau lot Samsung par épisodes — limites connues (3 octobre 2026)
 
 La lecture et présentation des 17 sources run 44 ont été validées sur Galaxy par l’utilisateur.

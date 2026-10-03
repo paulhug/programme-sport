@@ -18,10 +18,10 @@ import org.robolectric.annotation.Config
 
 /** Real SQLite transaction tests with SYNTHETIC data; production uses the same schema in SQLCipher.
  * Framework SQLite is injected here only. This does not claim Android Keystore/device validation. */
-internal class SyntheticHealthDatabase {
-    private val name="SYNTHETIC-health-${UUID.randomUUID()}.db"
+internal class SyntheticHealthDatabase(private val name:String="SYNTHETIC-health-${UUID.randomUUID()}.db") {
     private fun create()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration.builder(ApplicationProvider.getApplicationContext())
         .name(name).callback(object: SupportSQLiteOpenHelper.Callback(1) {
+            override fun onConfigure(db: SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
             override fun onCreate(db: SupportSQLiteDatabase)=HealthDataStore.createSchema(db)
             override fun onUpgrade(db: SupportSQLiteDatabase,a: Int,b: Int)=error("TEST-NO-UPGRADE")
         }).build())
@@ -153,6 +153,29 @@ class HealthDataStoreTest {
         archive.confirm(id,ArchiveBatch(first.after,first.after.copy(page=2,token=null,complete=true),listOf(EpisodeFixtures.record(2)),requestContext=first.requestContext),true)
         SamsungLegacyDataBridge.importConfirmed(archive,d);assertEquals(2,current(d).size)
         assertEquals(first,archive.page(id,0));assertEquals(2,d.runs().size);db.helper.close()
+    }
+    @Test fun seventeenLegacyRecordsSurviveInterruptedCopyReopenAndRetryWithoutAlteration() {
+        val db=SyntheticHealthDatabase();var d=db.data
+        val root=java.nio.file.Files.createTempDirectory("SYNTHETIC-run44-upgrade-").toFile()
+        val key=javax.crypto.KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val archive=ReviewedHealthPages(root) { key }
+        val id="d".repeat(32);val before=ArchiveCursor("test",id,null)
+        val original=ArchiveBatch(before,before.copy(page=1,complete=true),(1..17).map { EpisodeFixtures.record(it) },
+            requestContext=SamsungReadPlan("RECORD:HEART_RATE","2026-10-01","2026-10-02","UTC").json())
+        archive.confirm(id,original,true)
+        val bytesBefore=root.walkTopDown().filter { it.isFile }.associate { it.relativeTo(root).path to it.readBytes().toList() }
+        db.helper.writableDatabase.execSQL("CREATE TRIGGER test_copy_failure BEFORE INSERT ON heads BEGIN SELECT RAISE(ABORT,'SYNTHETIC_COPY_FAILURE'); END")
+        assertThrows(Exception::class.java) { SamsungLegacyDataBridge.importConfirmed(archive,d) }
+        assertTrue(current(d).isEmpty());assertNull(d.setting("legacy_archives"))
+        db.reopen();d=db.data
+        db.helper.writableDatabase.execSQL("DROP TRIGGER test_copy_failure")
+        SamsungLegacyDataBridge.importConfirmed(archive,d)
+        assertEquals(original.upserts.toSet(),current(d).map { it.raw }.toSet())
+        assertEquals(1,d.runs().size);assertEquals(HealthImportStatus.CONFIRMED,d.runs().single().status)
+        db.reopen();d=db.data;SamsungLegacyDataBridge.importConfirmed(archive,d)
+        assertEquals(17,current(d).size);assertEquals(1,d.runs().size)
+        assertEquals(bytesBefore,root.walkTopDown().filter { it.isFile }.associate { it.relativeTo(root).path to it.readBytes().toList() })
+        assertEquals(original,archive.page(id,0));db.helper.close()
     }
     @Test fun associatedSleepChildTasksAreReadAndLinked()=runBlocking {
         val db=SyntheticHealthDatabase();val d=db.data;var associated=0
