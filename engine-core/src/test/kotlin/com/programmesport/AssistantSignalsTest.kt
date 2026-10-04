@@ -148,4 +148,19 @@ class AssistantSignalsTest {
         assertEquals(2, AssistantSignals.dayOffset("Et après-demain ?"))
         assertEquals(0, AssistantSignals.dayOffset("Je fais quoi ce soir ?"))
     }
+    @Test
+    fun `question sur l acces aux donnees est reconnue sans devenir une demande de plan`() {
+        all(listOf(
+            "As-tu accès à mes données ?",
+            "Est-ce que tu peux voir mes données Samsung Health ?",
+            "À quelles données as-tu accès ?",
+            "Tu vois mon historique dans l'application ?",
+        ), AssistantSignals::asksDataAccess, true)
+        all(listOf(
+            "Analyse mes données de course.",
+            "Prépare-moi un programme.",
+            "Pourquoi la VMA est importante ?",
+        ), AssistantSignals::asksDataAccess, false)
+    }
+
 }

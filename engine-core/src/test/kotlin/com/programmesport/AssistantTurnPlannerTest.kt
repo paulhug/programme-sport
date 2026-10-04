@@ -258,4 +258,31 @@ class AssistantTurnPlannerTest {
         val session = p.facts.firstOrNull { it.startsWith("Séance conseillée") } ?: return
         if (session.contains("Course · 10 km")) assertTrue(session, session.contains("préparation de l'objectif"))
     }
+    @Test
+    fun `l assistant dit clairement son acces aux donnees sans refourguer un programme`() {
+        val enabled = plan("As-tu accès à mes données Samsung Health ?")
+        assertEquals(AssistantTopic.ANALYSIS, enabled.topic)
+        assertTrue(enabled.fallback, enabled.fallback.startsWith("Oui, en partie."))
+        assertTrue(facts(enabled), facts(enabled).contains("Capacité santé"))
+        assertTrue(facts(enabled), facts(enabled).contains("Ne propose ni programme"))
+        assertTrue(enabled.actions.isEmpty())
+
+        val base = profile.world()
+        val disabled = plan(
+            "À quelles données as-tu accès ?",
+            world = base.copy(settings = base.settings.copy(assistantHealthAccess = false)),
+        )
+        assertTrue(disabled.fallback, disabled.fallback.contains("désactivé"))
+    }
+
+    @Test
+    fun `une question de fond sportive ne recoit plus de bilan proactif ni de plan`() {
+        val p = plan("Pourquoi la VMA est-elle utile ?")
+        assertEquals(AssistantTopic.KNOWLEDGE, p.topic)
+        val f = facts(p)
+        assertTrue(f, f.contains("n'en parle pas et ne propose pas de plan"))
+        assertFalse(f, f.contains("À remarquer si c'est utile"))
+        assertTrue(p.actions.isEmpty())
+    }
+
 }

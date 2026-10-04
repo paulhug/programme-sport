@@ -14,8 +14,12 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import kotlin.math.abs
 
-internal val routeShapes=linkedMapOf("GENERATED_LOOP" to "Boucle automatique","ORDERED" to "Destination / étapes",
-    "CIRCUIT" to "Circuit par étapes","OUT_AND_BACK" to "Aller-retour")
+internal val routeShapes=linkedMapOf(
+    "GENERATED_LOOP" to "Boucle automatique",
+    "ORDERED" to "Trek / point à point",
+    "CIRCUIT" to "Circuit avec étapes",
+    "OUT_AND_BACK" to "Aller-retour sur le même chemin",
+)
 
 @Composable
 internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLabel:String,
@@ -26,7 +30,8 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
         val to=(from+delta).coerceIn(0,stops.lastIndex);if(to==from)return
         onStops(stops.toMutableList().also { it.add(to,it.removeAt(from)) })
     }
-    Panel("Organisation du parcours") {
+    Panel("Départ, arrivée et étapes") {
+        Text("Choisissez d'abord la forme du trajet. Pour un trek, utilisez « Trek / point à point » : la dernière étape est l'arrivée.")
         Choose("Forme du parcours",shape,routeShapes,onShape)
         if(shape!="GENERATED_LOOP") {
             Text("Départ · ${startLabel.ifBlank { "à choisir" }}")
@@ -56,11 +61,11 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
                     }
                 }
             } }
-            Secondary("Ajouter une destination ou étape") { onAdd(stops.size,false) }
+            Secondary(if(stops.isEmpty()) "Ajouter l’arrivée" else "Ajouter une destination ou étape") { onAdd(stops.size,false) }
             Secondary("Ajouter une étape sur la carte") { onAdd(stops.size,true) }
             if(shape=="CIRCUIT")Text("Retour au départ après la dernière étape. Pour un autre retour, ajoutez ses étapes dans l’ordre voulu.")
             if(shape=="OUT_AND_BACK")Text("Retour par les mêmes étapes dans l’ordre inverse. Un demi-tour à la destination est volontaire.")
-            if(shape=="ORDERED")Text("L’arrivée est la dernière étape ; aucun retour au départ n’est ajouté.")
+            if(shape=="ORDERED")Text("La dernière étape est l’arrivée. Le départ peut être différent : c’est le mode à utiliser pour un trek de point en point.")
             Empty("Ordre obligatoire. Maintenez la poignée puis glissez, ou utilisez Monter/Descendre. Le réseau peut recaler un point jusqu’à proximité d’un accès.")
         }
     }
