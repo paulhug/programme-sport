@@ -140,7 +140,7 @@ object RouteMath {
                 "timeUnit" to "second",
                 "getSteps" to "true",
                 "getBbox" to "true",
-                "waysAttributes" to "nature|acces_pieton|name",
+                "waysAttributes" to "nature|acces_pieton|name|position_par_rapport_au_sol|nature_de_la_restriction|cleabs",
             )
         if (constraints.isNotEmpty()) params["constraints"] = constraints.joinToString("|")
         return "https://data.geopf.fr/navigation/itineraire?" + query(params)
@@ -163,7 +163,7 @@ object RouteMath {
             "Géométrie de parcours non prise en charge"
         }
         val coordinates = geometry["coordinates"]!!.jsonArray
-        require(coordinates.size in 3..20000)
+        require(coordinates.size in 2..20000)
         val points = coordinates.map { c ->
             val v = c.jsonArray
             require(v.size >= 2)
@@ -185,17 +185,14 @@ object RouteMath {
         ) {
             "Distance incohérente avec la géométrie"
         }
-        require(
-            distance(points.first(), request.origin) <= 100 &&
-                distance(points.last(), request.origin) <= 100 &&
-                distance(points.first(), points.last()) <= 30
-        ) {
-            "Le tracé ne revient pas au point de départ demandé"
-        }
+        RouteItinerary.validateGeometry(points,request)
+        val quality=RouteQuality.inspect(points,request)
         val steps =
             obj["portions"]?.jsonArray.orEmpty().flatMap {
                 it.jsonObject["steps"]?.jsonArray.orEmpty()
             }
+        require(steps.size<=20000) { "Trop de tronçons dans la réponse cartographique" }
+        val terrain=mutableListOf<RouteTerrain>()
         var known = 0.0
         var trails = 0.0
         steps.forEach { step ->
@@ -216,16 +213,17 @@ object RouteMath {
             }
             val d = v.num("distance") ?: 0.0
             if (nature != null && d.isFinite() && d > 0) {
+                terrain+=RouteTerrain(nature,d,access.takeIf { it.isNotBlank() })
                 known += d
                 if (nature in setOf("sentier", "chemin", "route_empierree", "route_empierrée"))
                     trails += d
             }
         }
-        val target = if (request.venue == null) target(request) else null
+        val target = RouteItinerary.target(request)
         val ratio = if (known >= distanceM * .8) (trails / known).coerceIn(0.0, 1.0) else null
         return RunningRoute(
             UUID.randomUUID().toString(),
-            if (request.venue == null) "Boucle proposée" else "Accès au terrain · aller-retour",
+            RouteItinerary.label(request),
             request.origin,
             points,
             distanceM,
@@ -233,12 +231,17 @@ object RouteMath {
             pace(request)?.let { (distanceM / 1000 * it).roundToInt() },
             trailShare = ratio,
             mode = request.mode,
-            outAndBack = request.venue != null,
+            outAndBack = request.venue != null || request.shape==RouteShape.OUT_AND_BACK,
+            closed=distance(points.first(),points.last())<=30,
+            shape=request.shape,waypoints=request.waypoints,terrain=terrain, repeatedDistanceM=quality.repeatedM,
             sourceVersion = obj.str("resourceVersion"),
             computedAt = at,
             travel = request.travel,
             notes =
                 buildList {
+                    addAll(quality.notes)
+                    addAll(RouteItinerary.endpointNotes(points,request))
+                    if(known<distanceM*.8)add("Revêtements et accès partiellement renseignés ; aucune garantie de sécurité ou d’ouverture.")
                     if (distance(points.first(), request.origin) > 10)
                         add(
                             "Départ recalé de ${distance(points.first(),request.origin).roundToInt()} m sur le réseau piéton."
@@ -258,7 +261,7 @@ object RouteMath {
             .jsonObject["features"]
             ?.jsonArray
             .orEmpty()
-            .take(10)
+            .take(15)
             .mapNotNull { f ->
                 runCatching {
                     val obj = f.jsonObject
@@ -300,7 +303,11 @@ object RouteMath {
             (r.trailShare?.let { it.isFinite() && it in 0.0..1.0 } != false) &&
             (r.durationEstimateSeconds?.let { it > 0 } != false) &&
             r.elevationProfile.size <= 180 &&
-            r.elevationProfile.all { it.valid() && it.elevation != null }
+            r.elevationProfile.all { it.valid() && it.elevation != null } &&
+            r.waypoints.size<=16 && r.waypoints.all { it.id.isNotBlank() && it.id.length<=100 && it.label.length<=240 && it.point.valid() } &&
+            r.waypoints.map { it.id }.distinct().size==r.waypoints.size &&
+            r.terrain.size<=20000 && r.terrain.all { it.nature.length<=160 && it.distanceM.isFinite() && it.distanceM>=0 && (it.access?.length ?: 0)<=240 } &&
+            (r.repeatedDistanceM?.let { it.isFinite() && it>=0 && it<=r.distanceM*1.15 } != false)
 
     fun segments(route: RunningRoute): List<List<GeoPoint>> =
         route.segments.ifEmpty { listOf(route.points) }

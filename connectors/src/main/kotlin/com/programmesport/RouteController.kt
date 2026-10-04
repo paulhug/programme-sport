@@ -145,11 +145,11 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         }
     }
 
-    fun search(query: String, venue: Boolean) {
-        retryAction = { search(query, venue) }
+    fun search(query: String, venue: Boolean,around:GeoPoint?=null,autocomplete:Boolean=false) {
+        retryAction = { search(query, venue,around,autocomplete) }
         execute { token ->
             update(token) { it.copy(places = emptyList(), progress = "Recherche du lieu…") }
-            val found = service.search(query, venue)
+            val found = service.search(query, venue,around,autocomplete)
             update(token) {
                 it.copy(
                     places = found,
@@ -187,7 +187,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                     selected = if (keepPrevious) it.selected else null,
                     places = emptyList(),
                     attempts =
-                        (0 until if (request.venue == null) 5 else 1).map { index ->
+                        (0 until if (request.venue == null && request.shape==RouteShape.GENERATED_LOOP) 5 else 1).map { index ->
                             RouteAttempt(index, RouteAttemptStatus.WAITING)
                         },
                 )

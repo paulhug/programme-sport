@@ -151,18 +151,25 @@ class MapHttp(
 }
 
 class RouteService(private val get: suspend (String) -> String) {
-    suspend fun search(query: String, placesOnly: Boolean = false): List<PlaceResult> {
+    suspend fun search(query: String, placesOnly: Boolean = false,around:GeoPoint?=null,autocomplete:Boolean=false): List<PlaceResult> {
         require(query.trim().length in 3..200) { "Précisez une adresse ou un lieu et sa commune" }
+        require(around==null || around.valid())
+        if(autocomplete) {
+            val params=linkedMapOf("text" to query.trim(),"type" to if(placesOnly)"PositionOfInterest" else "PositionOfInterest,StreetAddress","maximumResponses" to "15")
+            around?.let { params["lonlat"]="${it.lon},${it.lat}" }
+            return RouteGeography.completion(get("https://data.geopf.fr/geocodage/completion/?"+RouteMath.query(params)))
+        }
         val params =
             linkedMapOf(
                 "q" to query.trim(),
-                "limit" to "6",
+                "limit" to "15",
                 "index" to if (placesOnly) "poi" else "address,poi",
                 "autocomplete" to "0",
             )
-        return RouteMath.parsePlaces(
+        around?.let { params["lat"]=it.lat.toString();params["lon"]=it.lon.toString() }
+        return RouteGeography.disambiguate(RouteMath.parsePlaces(
             get("https://data.geopf.fr/geocodage/search?" + RouteMath.query(params))
-        )
+        ))
     }
 
     /** Nearby named sports facilities, never a certified or measured shuttle track. */
@@ -225,6 +232,18 @@ class RouteService(private val get: suspend (String) -> String) {
                     onRoutes(it)
                     onAttempt(RouteAttempt(0, RouteAttemptStatus.FOUND))
                 }
+        }
+        if(request.shape!=RouteShape.GENERATED_LOOP) {
+            val stops=RouteItinerary.points(request)
+            onAttempt(RouteAttempt(0,RouteAttemptStatus.RUNNING))
+            progress("Calcul des étapes dans l’ordre choisi…")
+            var route=RouteMath.parseRoute(get(RouteMath.routeUrl(stops,request.mode,request.travel)),request,System.currentTimeMillis())
+            try { route=withElevation(route) } catch(e:Exception) {
+                if(e is CancellationException)throw e
+                route=route.copy(notes=route.notes+"Profil altimétrique indisponible ; le tracé calculé est conservé.")
+            }
+            currentCoroutineContext().ensureActive()
+            return listOf(route).also { onRoutes(it);onAttempt(RouteAttempt(0,RouteAttemptStatus.FOUND)) }
         }
         val target = RouteMath.target(request)
         val result = mutableListOf<RunningRoute>()

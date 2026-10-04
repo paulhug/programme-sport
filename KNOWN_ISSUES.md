@@ -21,6 +21,8 @@
   programmes et séances prévues dans Programmes, navigation conservée après recréation.
 - **Outdoor :** modèle trop centré sur les boucles, recherche POI insuffisante, branches et
   demi-tours inutiles rapportés. Généraliser sans confondre croisement géométrique et connexion.
+  Run51 : modèle/éditeur et contrôle de retracements raccordés, 50 contre-tests ciblés passent ;
+  accès réels et obstacles non exposés restent à vérifier sur place.
 - **Hors ligne :** le tracé/profil seuls ne constituent pas une zone cartographique téléchargée.
   Vrai paquet avec marge, contenu/taille/couverture explicites et sources autorisées demandé.
 

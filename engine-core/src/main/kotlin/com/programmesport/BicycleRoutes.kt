@@ -45,7 +45,7 @@ object BicycleRoutes {
         val geom = f["geometry"]!!.jsonObject
         require(geom.str("type") == "LineString")
         val coords = geom["coordinates"]!!.jsonArray
-        require(coords.size in 3..20000)
+        require(coords.size in 2..20000)
         val points = coords.map {
             val c = it.jsonArray
             require(c.size in 2..3)
@@ -70,13 +70,8 @@ object BicycleRoutes {
         ) {
             "Distance vélo incohérente avec le tracé"
         }
-        require(
-            RouteMath.distance(points.first(), request.origin) <= 100 &&
-                RouteMath.distance(points.last(), request.origin) <= 100 &&
-                RouteMath.distance(points.first(), points.last()) <= 30
-        ) {
-            "Le tracé vélo ne revient pas au départ demandé"
-        }
+        RouteItinerary.validateGeometry(points,request)
+        val quality=RouteQuality.inspect(points,request)
         val messages = props["messages"]?.jsonArray ?: error("Informations de réseau vélo absentes")
         require(messages.size > 1)
         val headings = messages.first().jsonArray.map { it.jsonPrimitive.content }
@@ -110,12 +105,12 @@ object BicycleRoutes {
                 "Un tronçon n’est pas compatible avec ce parcours vélo ; essayez une autre boucle"
             }
         }
-        val target = if (request.venue == null) RouteMath.target(request) else null
+        val target = RouteItinerary.target(request)
         val elevation =
             if (points.all { it.elevation != null }) RouteMath.sampled(points) else emptyList()
         return RunningRoute(
                 id = UUID.randomUUID().toString(),
-                name = "Boucle vélo",
+                name = RouteItinerary.label(request)+" · vélo",
                 origin = request.origin,
                 points = points,
                 distanceM = metres,
@@ -125,12 +120,17 @@ object BicycleRoutes {
                 ascentM = RouteMath.ascent(points),
                 mode = request.mode,
                 travel = TravelMode.BIKE,
+                closed=RouteMath.distance(points.first(),points.last())<=30,
+                outAndBack=request.shape==RouteShape.OUT_AND_BACK,
+                shape=request.shape,waypoints=request.waypoints,repeatedDistanceM=quality.repeatedM,
                 computedAt = at,
                 source = "BRouter · © contributeurs OpenStreetMap (ODbL)",
                 sourceVersion = props.str("creator"),
                 elevationProfile = elevation,
                 notes =
                     buildList {
+                        addAll(quality.notes)
+                        addAll(RouteItinerary.endpointNotes(points,request))
                         add(
                             "Profil vélo ${if (request.mode == RunMode.ROAD) "route à trafic réduit" else "balade / chemins roulants"}. Vérifier la signalisation et le revêtement sur place ; des portions restent partagées avec les véhicules."
                         )

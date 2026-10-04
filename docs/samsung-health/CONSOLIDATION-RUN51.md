@@ -135,3 +135,60 @@ licence et contenu encore à vérifier avant activation. Aucune nouvelle source 
 par ce checkpoint. BD TOPO sous Licence Ouverte 2.0, confirmée par l’IGN et sa fiche publiée :
 https://www.ign.fr/institut/des-donnees-et-logiciels-ouverts-au-service-de-la-nation
 https://www.data.gouv.fr/datasets/bd-topo-r
+
+## Parcours ordonnés et géographie — checkpoint local
+
+Le modèle réutilise le connecteur IGN/BRouter : boucle automatique, destination par étapes,
+circuit fermé et aller-retour inversant les étapes. Origine séparée, étapes obligatoires
+ordonnées, identifiants et noms conservés dans le parcours. L’éditeur accepte insertion,
+suppression, déplacement par poignée et boutons accessibles ; son état et l’ordre survivent
+à la recréation. Le choix « Destination / étapes » retire le retour automatique. L’accès au
+terrain de fractionné conserve son fonctionnement propre.
+
+La réponse fournisseur est validée contre la destination et l’ordre des étapes ; pas de
+liaison droite ajoutée quand le réseau ne dessert pas exactement le point. Un POI peut être
+le centre d’un lac ; pour une arrivée ouverte, le recalage maximal est 150 m, affiché au-delà
+de 10 m. Départ 100 m, circuit fermé à 30 m et intermédiaires à 120 m restent contrôlés.
+Le générateur rejette un retracement immédiat significatif sans étape obligatoire au bout,
+et les boucles dont plus de 30 % de la longueur répète des segments. Les retours demandés
+et étapes en impasse restent licites, répétitions signalées. Ce contrôle ne transforme pas
+une intersection géométrique en connexion : seul le graphe fournisseur produit le chemin.
+
+La recherche IGN accepte désormais quinze résultats et un biais autour du départ. Suggestions
+par complétion après activation explicite, temporisation et annulation de la demande ancienne.
+Noms, commune, code postal, France et catégorie différencient les homonymes et le centre
+administratif d’une commune de sa zone habitée. Pas de serveur propriétaire scrappé.
+
+Les attributs demandés ont été vérifiés dans `navigation/getCapabilities` le 4 octobre 2026 :
+nature, accès piéton, nom, position au sol, restriction et identifiant BD TOPO. Les contraintes
+existantes piéton/vélo restent appliquées ; les surfaces affichées sont des natures cartographiques,
+pas une expertise du terrain. Le réseau d’accès et les barrières non exposées ne sont pas
+reconstruits à partir de simples croisements ou POI. Profil optionnel : son échec ne perd plus
+le parcours ordonné valide.
+
+Réponses publiques IGN réelles conservées en fixtures, sans position appareil/donnée privée :
+Ceillac (lieu habité) → Lac Sainte-Anne → Lac Miroir → Ceillac : **15 370 m / 1 077 points** ;
+Ceillac → Lac Sainte-Anne : **7 406,4 m / 456 points**, arrivée sur le chemin à **113 m** du
+point POI, écart annoncé, aucun point fictif ajouté vers le lac. Les noms, coordonnées et
+réponses proviennent des services IGN le 4 octobre 2026. Aucune validation terrain prétendue.
+
+Suite : paquet vectoriel local avec marge et manifeste de couverture, POI et courbes, lecture
+par fenêtre de carte, taille estimée/plafond puis taille réelle. Les sources BD TOPO et Courbes
+de niveau sont publiées sous Licence Ouverte 2.0 ; seules leurs extractions WFS sont prévues,
+pas de téléchargement massif de tuiles OSMF. Source primaire des courbes vérifiée :
+https://www.data.gouv.fr/datasets/courbes-de-niveau-4
+https://cartes.gouv.fr/aide/fr/partenaires/ign/observations-regulieres-territoire/relief/courbes-niveau/
+
+Références fonctionnelles consultées (documents publics seulement, aucune dépendance ni
+récupération de leurs cartes) : komoot distingue téléchargement de l’itinéraire et carte de
+région ; AllTrails expose une zone personnalisée et les types de fonds à conserver. La recette
+Programme Sport doit rendre ces éléments séparément vérifiables après coupure du réseau.
+https://support.komoot.com/hc/en-us/articles/10356476920986-Download-routes-and-maps-for-offline-use
+https://support.alltrails.com/hc/en-gb/articles/37758009767444-Download-custom-areas-for-offline-use
+
+Checkpoint parcours : **50 tests ciblés**, zéro échec/erreur/ignoré, répartis en 26 moteur,
+15 connecteur et 9 UI/service. Rapports conservés dans `docs/evidence/run51-itinerary/`.
+Le parcours UI ajoute les deux lacs, les réordonne, recrée l’écran, en retire un puis passe
+à une arrivée ouverte. La vérification tactile du profil et la découverte de terrains sont
+préservées. Les recettes publiques ci-dessus passent dans le parseur réel. Pas d’APK nouveau ;
+paquet hors ligne, consolidation des hubs et gate transversal restent en cours.

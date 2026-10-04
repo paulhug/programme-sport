@@ -31,7 +31,7 @@ val runModes =
         "TRAIL" to "Chemins / trail",
         "INTERVALS" to "Fractionné sur un terrain",
         "SHUTTLE" to "Luc Léger · navettes 20 m",
-        "HILLS" to "Boucle avec dénivelé",
+        "HILLS" to "Dénivelé",
     )
 
 val travelModes = linkedMapOf("RUN" to "Course", "WALK" to "Marche", "BIKE" to "Vélo")
@@ -62,6 +62,12 @@ fun RoutePlannerScreen(
     var venueLon by rememberSaveable { mutableStateOf("") }
     var venueLabel by rememberSaveable { mutableStateOf("") }
     var searchingVenue by rememberSaveable { mutableStateOf(false) }
+    var shape by rememberSaveable { mutableStateOf("GENERATED_LOOP") }
+    var stopsJson by rememberSaveable { mutableStateOf("[]") }
+    val stops=remember(stopsJson) { Codec.json.decodeFromString<List<RouteWaypoint>>(stopsJson) }
+    var searchingStop by rememberSaveable { mutableStateOf<Int?>(null) }
+    var suggestions by rememberSaveable { mutableStateOf(false) }
+    var searchAround by rememberSaveable { mutableStateOf(true) }
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
     var online by rememberSaveable { mutableStateOf(false) }
     var mode by rememberSaveable { mutableStateOf("EASY") }
@@ -108,7 +114,11 @@ fun RoutePlannerScreen(
     }
     fun choose(point: GeoPoint, label: String) {
         invalidate()
-        if (searchingVenue) {
+        if(searchingStop!=null) {
+            val stop=RouteWaypoint(java.util.UUID.randomUUID().toString(),label.take(240),point)
+            stopsJson=Codec.json.encodeToString(stops.toMutableList().also { it.add(searchingStop!!.coerceIn(0,it.size),stop) })
+            searchingStop=null;query=""
+        } else if (searchingVenue) {
             venueLat = point.lat.toString()
             venueLon = point.lon.toString()
             venueLabel = label
@@ -120,6 +130,12 @@ fun RoutePlannerScreen(
             startLabel = label
         }
         pickOnMap = false
+    }
+    LaunchedEffect(query,suggestions,searchAround,searchingStop,searchingVenue) {
+        if(suggestions && query.trim().length in 3..200) {
+            kotlinx.coroutines.delay(600)
+            controller.search(query,searchingVenue,if(searchAround)origin else null,autocomplete=true)
+        }
     }
     val importer =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -177,6 +193,7 @@ fun RoutePlannerScreen(
                     OutlinedButton(
                         {
                             searchingVenue = false
+                            searchingStop = null
                             pickOnMap = true
                             online = true
                         },
@@ -197,7 +214,7 @@ fun RoutePlannerScreen(
                 }
                 if (pickOnMap)
                     Text(
-                        "Touchez la carte pour placer ${if(searchingVenue) "le terrain" else "le départ"}. Glissez pour déplacer ; pincez à deux doigts ou utilisez + et − pour zoomer."
+                        "Touchez la carte pour placer ${if(searchingStop!=null) "l’étape" else if(searchingVenue) "le terrain" else "le départ"}. Glissez pour déplacer ; pincez à deux doigts ou utilisez + et − pour zoomer."
                     )
                 NativeRouteMap(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
@@ -208,7 +225,7 @@ fun RoutePlannerScreen(
                         { point ->
                             choose(
                                 point,
-                                if (searchingVenue) "Terrain choisi sur la carte"
+                                if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
                                 else "Départ choisi sur la carte",
                             )
                         }
@@ -220,35 +237,52 @@ fun RoutePlannerScreen(
                 "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
             )
             RouteOfflineCapabilities()
-            Panel(if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
+            if(!special) RouteWaypointsEditor(shape,stops,startLabel,
+                onShape={shape=it;searchingStop=null;invalidate()},
+                onStops={stopsJson=Codec.json.encodeToString(it);invalidate()},
+                onAdd={index,map->
+                    searchingStop=index;searchingVenue=false;query="";pickOnMap=map
+                    if(map)online=true
+                    invalidate();uiScope.launch { pageScroll.animateScrollTo(0) }
+                })
+            Panel(if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
                         "Choisissez votre départ ; aucune adresse n’est présumée."
                     else startLabel
                 )
-                if (searchingVenue) Secondary("Revenir au point de départ") {
+                if (searchingVenue || searchingStop!=null) Secondary("Revenir au point de départ") {
+                    searchingStop=null
                     searchingVenue = false
                     query = ""
                     invalidate()
                 }
                 Field(
-                    if (searchingVenue) "Nom du terrain et commune" else "Adresse, lieu ou commune",
+                    if (searchingVenue) "Nom du terrain et commune" else "Commune, lac, sommet, refuge ou adresse",
                     query,
                     { query = it },
-                    "Ex. : nom d’un parc et sa commune",
+                    "Ex. : Lac Sainte-Anne, Ceillac",
                 )
                 Empty(
                     "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied, à BRouter à vélo (données OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement n’est envoyée."
                 )
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                    Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
+                    Switch(suggestions,{suggestions=it})
+                }
+                if(origin!=null) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                    Text("Privilégier les lieux près du départ",Modifier.weight(1f))
+                    Switch(searchAround,{searchAround=it})
+                }
                 WideButton(
-                    if (searchingVenue) "Rechercher le terrain" else "Rechercher le départ",
+                    if(searchingStop!=null) "Rechercher cette étape" else if (searchingVenue) "Rechercher le terrain" else "Rechercher le départ",
                     !state.loading,
                 ) {
                     localError = null
-                    controller.search(query, searchingVenue)
+                    controller.search(query, searchingVenue,if(searchAround)origin else null)
                 }
                 if (!special || !searchingVenue) state.places.forEach { place ->
-                    Secondary(place.label) { choose(place.point, place.label) }
+                    FeatureTile(place.label,place.kind.orEmpty()) { choose(place.point, place.label) }
                 }
                 var coordinates by rememberSaveable { mutableStateOf(false) }
                 TextButton({ coordinates = !coordinates }) {
@@ -332,7 +366,7 @@ fun RoutePlannerScreen(
                         )
                     }
                 }
-                if (!special) {
+                if (!special && shape=="GENERATED_LOOP") {
                     Choose(
                         "Cible de la boucle",
                         doseMode,
@@ -390,7 +424,7 @@ fun RoutePlannerScreen(
                     )
                 }
                 Empty(
-                    if (doseMode == "time" && !special)
+                    if (doseMode == "time" && !special && shape=="GENERATED_LOOP")
                         "Nécessaire pour convertir la durée en distance."
                     else "Facultative : laissez vide si vous ne souhaitez pas estimer la durée."
                 )
@@ -467,6 +501,7 @@ fun RoutePlannerScreen(
             RouteSearchStatus(state, controller::cancel, controller::retry)
             WideButton(
                 if (special) "Calculer l’accès aller-retour"
+                else if(shape!="GENERATED_LOOP") "Calculer ce parcours par étapes"
                 else if (state.routes.isEmpty()) "Proposer des boucles"
                 else "Chercher d’autres boucles",
                 !state.loading,
@@ -486,13 +521,13 @@ fun RoutePlannerScreen(
                             start,
                             RunMode.valueOf(mode),
                             distanceM =
-                                if (!special && doseMode == "distance")
+                                if (!special && shape=="GENERATED_LOOP" && doseMode == "distance")
                                     requireNotNull(decimal(kilometres)) {
                                         "Renseignez une distance en kilomètres"
                                     } * 1000
                                 else null,
                             durationSeconds =
-                                if (!special && doseMode == "time")
+                                if (!special && shape=="GENERATED_LOOP" && doseMode == "time")
                                     (requireNotNull(decimal(minutes)) {
                                             "Renseignez une durée en minutes"
                                         } * 60)
@@ -505,6 +540,8 @@ fun RoutePlannerScreen(
                                     ?.let { requireNotNull(decimal(it)) },
                             venue = chosenVenue,
                             seed = seed,
+                            shape=if(special)RouteShape.GENERATED_LOOP else RouteShape.valueOf(shape),
+                            waypoints=if(special)emptyList() else stops,
                             travel = TravelMode.valueOf(travel),
                             speedKmh =
                                 if (travel == "BIKE" && bikeSpeed.isNotBlank())
@@ -514,7 +551,9 @@ fun RoutePlannerScreen(
                                 else null,
                         )
                     RouteMath.pace(request)
-                    if (!special) RouteMath.target(request)
+                    if (!special) {
+                        if(request.shape==RouteShape.GENERATED_LOOP)RouteMath.target(request) else RouteItinerary.points(request)
+                    }
                     localError = null
                     online = true
                     controller.calculate(request)
@@ -592,6 +631,11 @@ fun RoutePlannerScreen(
                                 if (r.segments.size > 1) Text("Altitude · segment ${i + 1}")
                                 ElevationChart(RouteMath.sampled(segment))
                             }
+                    if(r.waypoints.isNotEmpty())Text("Étapes : "+r.waypoints.mapIndexed { i,w->"${i+1}. ${w.label}" }.joinToString(" → "))
+                    if(r.terrain.isNotEmpty()) {
+                        Text("Terrain cartographié (nature, pas une garantie de revêtement)")
+                        r.terrain.groupBy { it.nature }.entries.take(12).forEach { (nature,parts)->Text("$nature · ${number(parts.sumOf { it.distanceM }/1000)} km") }
+                    }
                     r.notes.forEach { Text(it) }
                     Empty(
                         "Vérifiez accès, traversées et conditions sur place. Le calcul piéton ne garantit pas un passage libre de circulation ni un parcours adapté au fractionné."
@@ -622,6 +666,9 @@ fun RoutePlannerScreen(
                                 val route=requireNotNull(vm.repo.route(summary.id)) {"Ce parcours n’est plus disponible."}
                                 lat = route.origin.lat.toString()
                                 lon = route.origin.lon.toString()
+                                shape=route.shape.name
+                                stopsJson=Codec.json.encodeToString(route.waypoints)
+                                searchingStop=null
                                 mode = route.mode.name
                                 travel = route.travel.name
                                 venueLat = ""

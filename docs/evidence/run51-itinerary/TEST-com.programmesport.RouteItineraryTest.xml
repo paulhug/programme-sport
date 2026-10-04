@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteItineraryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-04T12:16:03.066Z" hostname="683851a5e427" time="0.134">
+  <properties/>
+  <testcase name="outAndBackAndAlternateReturnUseExplicitWaypoints" classname="com.programmesport.RouteItineraryTest" time="0.067"/>
+  <testcase name="sameRecipeCanBeClosedCircuitThenOnlyFirstDestination" classname="com.programmesport.RouteItineraryTest" time="0.001"/>
+  <testcase name="realPublicCeillacLakeRecipesKeepRoutedAccessInsteadOfInventingShoreConnection" classname="com.programmesport.RouteItineraryTest" time="0.048"/>
+  <testcase name="destinationsAndOrderedMultiStopsDoNotRequireReturnOrInventDistanceTarget" classname="com.programmesport.RouteItineraryTest" time="0.012"/>
+  <testcase name="missingWaypointCannotBeFabricatedAtCrossingAndConsecutiveDuplicatesAreExplicit" classname="com.programmesport.RouteItineraryTest" time="0.001"/>
+  <testcase name="deadSpurRejectedUnlessMandatoryStopOrRequestedReturn" classname="com.programmesport.RouteItineraryTest" time="0.0"/>
+  <testcase name="wrongEndpointOrReversedMandatoryOrderIsRejected" classname="com.programmesport.RouteItineraryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

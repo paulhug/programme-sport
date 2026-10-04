@@ -30,6 +30,15 @@ enum class RunMode {
 }
 
 @Serializable
+enum class RouteShape { GENERATED_LOOP, ORDERED, CIRCUIT, OUT_AND_BACK }
+
+@Serializable
+data class RouteWaypoint(val id:String,val label:String,val point:GeoPoint)
+
+@Serializable
+data class RouteTerrain(val nature:String,val distanceM:Double,val access:String?=null)
+
+@Serializable
 data class RouteRequest(
     val origin: GeoPoint,
     val mode: RunMode = RunMode.EASY,
@@ -41,6 +50,9 @@ data class RouteRequest(
     val seed: Int = 0,
     val travel: TravelMode = TravelMode.RUN,
     val speedKmh: Double? = null,
+    val shape:RouteShape=RouteShape.GENERATED_LOOP,
+    /** Ordered mandatory stops after origin. Return legs are explicit in ordered/circuit routes. */
+    val waypoints:List<RouteWaypoint> = emptyList(),
 )
 
 @Serializable
@@ -65,6 +77,10 @@ data class RunningRoute(
     val imported: Boolean = false,
     val closed: Boolean = true,
     val travel: TravelMode = TravelMode.RUN,
+    val waypoints:List<RouteWaypoint> = emptyList(),
+    val shape:RouteShape=RouteShape.GENERATED_LOOP,
+    val terrain:List<RouteTerrain> = emptyList(),
+    val repeatedDistanceM:Double?=null,
 )
 
 data class PlaceResult(

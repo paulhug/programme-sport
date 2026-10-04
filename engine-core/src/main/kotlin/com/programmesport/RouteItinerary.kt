@@ -1,0 +1,108 @@
+package com.programmesport
+
+import kotlin.math.*
+
+/** Requested stops are never treated as routable straight lines. Only service geometry is kept. */
+object RouteItinerary {
+    fun points(request:RouteRequest):List<GeoPoint> {
+        require(request.origin.valid()) { "Départ invalide" }
+        require(request.venue==null) { "Le terrain d’entraînement possède son propre accès" }
+        require(request.shape!=RouteShape.GENERATED_LOOP) { "Choisissez un parcours par étapes" }
+        val stops=request.waypoints
+        require(stops.size in 1..16 && stops.all { it.id.isNotBlank() && it.id.length<=100 && it.label.length<=240 && it.point.valid() } && stops.map { it.id }.distinct().size==stops.size) {
+            "Ajoutez une destination et au maximum seize étapes valides"
+        }
+        val outward=listOf(request.origin)+stops.map { it.point }
+        val result=when(request.shape) {
+            RouteShape.CIRCUIT->if(RouteMath.distance(outward.last(),request.origin)<5)outward else outward+request.origin
+            RouteShape.OUT_AND_BACK->outward+outward.dropLast(1).reversed()
+            else->outward
+        }
+        require(result.size<=17) { "Ce circuit accepte quinze étapes, ou huit pour un aller-retour" }
+        require(result.zipWithNext().all { RouteMath.distance(it.first,it.second)>=5 }) { "Deux étapes successives sont confondues ; retirez le doublon" }
+        require(result.zipWithNext().sumOf { RouteMath.distance(it.first,it.second) }<=RouteMath.maxCalculatedDistanceM(request.travel)) {
+            "Étapes trop éloignées pour un seul calcul ; préparez plusieurs sorties"
+        }
+        return result
+    }
+    fun label(request:RouteRequest)=when {
+        request.venue!=null->"Accès au terrain · aller-retour"
+        request.shape==RouteShape.ORDERED->"Parcours par étapes"
+        request.shape==RouteShape.CIRCUIT->"Circuit par étapes"
+        request.shape==RouteShape.OUT_AND_BACK->"Aller-retour par étapes"
+        else->"Boucle proposée"
+    }
+    fun target(request:RouteRequest)=if(request.venue!=null || request.shape!=RouteShape.GENERATED_LOOP)null else RouteMath.target(request)
+    fun validateGeometry(geometry:List<GeoPoint>,request:RouteRequest) {
+        val required=when {
+            request.venue!=null->listOf(request.origin,request.venue!!,request.origin)
+            request.shape!=RouteShape.GENERATED_LOOP->points(request)
+            else->listOf(request.origin,request.origin)
+        }
+        val destinationTolerance=if(request.shape==RouteShape.ORDERED)150 else 100
+        require(RouteMath.distance(geometry.first(),required.first())<=100 && RouteMath.distance(geometry.last(),required.last())<=destinationTolerance) {
+            "Le tracé ne rejoint pas le départ et la destination demandés"
+        }
+        if(RouteMath.distance(required.first(),required.last())<5) require(RouteMath.distance(geometry.first(),geometry.last())<=30) {
+            "Le circuit reçu n’est pas fermé au départ demandé"
+        }
+        // Check stops in requested order along the received geometry, including repeated stops.
+        var earliest=0.0
+        required.drop(1).dropLast(1).forEach { point->
+            var nearest=Double.POSITIVE_INFINITY;var position=-1.0
+            geometry.zipWithNext().forEachIndexed { i,(a,b)->
+                val (distance,fraction)=segmentDistance(point,a,b)
+                val at=i+fraction
+                if(at>=earliest && distance<nearest) { nearest=distance;position=at }
+            }
+            require(nearest<=120) { "Une étape obligatoire n’est pas desservie dans l’ordre demandé" }
+            earliest=position
+        }
+    }
+    fun endpointNotes(geometry:List<GeoPoint>,request:RouteRequest):List<String> {
+        if(request.shape!=RouteShape.ORDERED)return emptyList()
+        val gap=RouteMath.distance(geometry.last(),points(request).last())
+        return if(gap>10)listOf("L’accès calculé s’arrête à ${gap.roundToInt()} m du point recherché. Le centre d’un lieu (lac, sommet…) n’est pas forcément sur le réseau ; aucune liaison à travers le terrain n’est ajoutée.") else emptyList()
+    }
+    /** Short-segment projection, only for validation/coverage, never a graph connection. */
+    fun segmentDistance(p:GeoPoint,a:GeoPoint,b:GeoPoint):Pair<Double,Double> {
+        val scale=cos(Math.toRadians(p.lat));val ax=(a.lon-p.lon)*scale;val ay=a.lat-p.lat
+        val dx=(b.lon-a.lon)*scale;val dy=b.lat-a.lat;val sq=dx*dx+dy*dy
+        val f=if(sq==0.0)0.0 else (-(ax*dx+ay*dy)/sq).coerceIn(0.0,1.0)
+        return RouteMath.distance(p,GeoPoint(a.lat+(b.lat-a.lat)*f,a.lon+(b.lon-a.lon)*f)) to f
+    }
+}
+
+data class RouteQualityResult(val repeatedM:Double,val unjustifiedSpurM:Double,val notes:List<String>)
+object RouteQuality {
+    /** Match repeated source vertices; geometric intersections never create a navigable edge. */
+    fun inspect(points:List<GeoPoint>,request:RouteRequest):RouteQualityResult {
+        fun key(p:GeoPoint)="${(p.lat*1e6).roundToLong()}:${(p.lon*1e6).roundToLong()}"
+        val keys=points.map(::key);val seen=mutableSetOf<String>();var repeated=0.0;var spur=0.0
+        points.zipWithNext().forEachIndexed { i,(a,b)->
+            val edge=listOf(keys[i],keys[i+1]).sorted().joinToString("/")
+            if(!seen.add(edge))repeated+=RouteMath.distance(a,b)
+        }
+        val deliberate=request.shape==RouteShape.OUT_AND_BACK || request.venue!=null
+        var comparisons=0
+        if(!deliberate)for(tip in 1 until points.lastIndex) {
+            if(keys[tip-1]!=keys[tip+1])continue
+            var n=1;var length=0.0
+            while(tip-n>=0 && tip+n<points.size && keys[tip-n]==keys[tip+n]) {
+                require(++comparisons<=200000) { "Trop de retracements pour valider ce parcours ; proposition écartée" }
+                length+=RouteMath.distance(points[tip-n],points[tip-n+1]);n++
+            }
+            // A mandatory destination at the end of a dead-end is a justified detour.
+            if(request.waypoints.none { RouteMath.distance(it.point,points[tip])<=120 })spur=maxOf(spur,length*2)
+        }
+        val length=points.zipWithNext().sumOf { RouteMath.distance(it.first,it.second) }
+        val notes=buildList {
+            if(repeated>30)add("${repeated.roundToInt()} m de segments parcourus à nouveau${if(deliberate)" pour l’aller-retour demandé" else " ; vérifiez les accès communs et les étapes"}.")
+        }
+        require(spur<=maxOf(60.0,length*.015)) { "Branche suivie d’un demi-tour sans étape obligatoire : proposition écartée" }
+        require(request.shape!=RouteShape.GENERATED_LOOP || deliberate || repeated<=length*.30) {
+            "Trop de doubles passages pour une boucle : proposition écartée"
+        }
+        return RouteQualityResult(repeated,spur,notes)
+    }
+}

@@ -108,3 +108,20 @@ matérielle ou du modèle natif.
   chiffres/dates non remplacés ou diffusés par le modèle, contournement en lettres rejeté,
   archive et conversation rouvertes, reçu et hub après recréation. Gate global, mémoire et
   modèle natif restent à vérifier au périmètre final.
+
+## Revue Run51 — géographie et futur paquet de sortie (4 octobre 2026)
+
+Revue avant l’implémentation du paquet : les coordonnées publiques de l’extraction sont envoyées
+uniquement à l’IGN à la demande de l’utilisateur, comme celles du calcul. Aucun domaine nouveau,
+aucune donnée santé ni clé de modèle. L’autocomplétion est activée explicitement dans l’écran ;
+le biais géographique utilise le départ choisi, jamais une localisation supposée ou un suivi GPS.
+Les parsers, bornes de géométrie, taille réseau, hôtes autorisés et absence de redirection restent
+communs. Les textes du fournisseur sont uniquement des libellés, jamais des instructions.
+
+Le paquet doit être conservé dans l’espace privé exclu des sauvegardes Android, chiffré et
+authentifié avec une clé distincte. Manifeste atomique après toutes les pages, empreintes et
+couverture vérifiées ; téléchargement incomplet jamais déclaré prêt. Relecture par viewport
+bornée, annulation des lectures anciennes et état explicite si densité excessive. Taille estimée
+avant accord de téléchargement, taille réelle et contenu après ; suppression disponible et
+raccordée à la remise à zéro locale. Aucune promesse de routage hors ligne tant qu’un graphe
+routable complet et ses restrictions ne sont pas embarqués et vérifiés.

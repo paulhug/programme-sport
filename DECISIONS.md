@@ -21,6 +21,17 @@ vérifiées pour ces réponses santé. Le reste de l’Assistant conserve son co
 Les reçus de confirmation et leurs liens sont écrits dans la même transaction que les objets ;
 un rapprochement d’activité pointe vers l’ID canonique réellement conservé.
 
+## 2026-10-04 — étapes Outdoor, points de lieux et extraits hors ligne
+
+Les étapes demandées et le tracé routé sont deux objets distincts. Généraliser le contrat des
+parcours autour des intermédiaires IGN existants ; jamais relier directement un lac, une cascade
+ou une destination mal desservie. Un recalage reste borné et explicitement annoncé. Les branches
+avec demi-tour sont rejetées sauf demande d’aller-retour ou étape obligatoire au bout.
+Le paquet de sortie utilisera des extractions vectorielles IGN WFS sous Licence Ouverte 2.0,
+BD TOPO et Courbes de niveau, avec taille/couverture et fonctions distinctes. Les documents
+publics komoot/AllTrails servent uniquement de références fonctionnelles ; aucune dépendance
+à leurs données. Ne pas détourner les serveurs de tuiles OSMF pour le hors ligne.
+
 ## 2026-10-04 — livraison unique de consolidation Run50
 
 Le lot est livré par un seul dispatch signé, source exacte `1e0c66c`, version 0.43.0 / 53,

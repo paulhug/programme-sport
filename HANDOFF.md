@@ -37,6 +37,12 @@ une conclusion. Voir CONSOLIDATION-RUN51 et docs/evidence/run51-assistant.
 Suite immédiate : modèle générique des étapes Outdoor, qualité topologique, recherche/POI,
 paquet vectoriel hors ligne légal, consolidation navigation puis gate global et unique APK.
 
+Checkpoint Outdoor suivant : parcours ordonnés/circuit/aller-retour, éditeur et recherche IGN
+raccordés. 50 tests ciblés passent (26 moteur, 15 connecteur, 9 UI/service). Réponses IGN publiques
+Ceillac réelles vérifiées, dont arrivée à Sainte-Anne à 113 m du POI annoncée sans liaison inventée.
+Suite précise : implémenter le paquet vectoriel WFS chiffré/atomique avec marge, couverture et
+lecture de carte par fenêtre (revue du modèle de menace déjà faite), puis hubs et gate final.
+
 ---
 
 ## Historique de livraison — bêta substantielle Run50
