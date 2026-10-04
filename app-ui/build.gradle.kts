@@ -7,6 +7,10 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose
 // Proprietary SDK is optional and never part of the versioned source tree. Never silently compile a stub as Samsung.
 val samsungAar = providers.gradleProperty("samsungSdkAar")
     .orElse(providers.environmentVariable("SAMSUNG_SDK_AAR")).orNull?.let { file(it) }
+val recipeSource = providers.exec { commandLine("git","rev-parse","HEAD") }
+    .standardOutput.asText.map { it.trim() }.get().also { check(it.matches(Regex("[0-9a-f]{40}"))) }
+val recipeRun = providers.environmentVariable("GITHUB_RUN_NUMBER").orElse("LOCAL").get()
+    .also { check(it=="LOCAL" || it.matches(Regex("[0-9]{1,12}"))) }
 samsungAar?.let {
     check(it.isFile && it.length() == 501608L) { "Official Samsung 1.1.0 AAR required" }
     val digest=MessageDigest.getInstance("SHA-256").digest(it.readBytes()).joinToString("") { b -> "%02x".format(b) }
@@ -47,6 +51,8 @@ android {
         versionCode = 53
         versionName = "0.43.0"
         buildConfigField("boolean", "SAMSUNG_HEALTH_SDK", (samsungAar != null).toString())
+        buildConfigField("String", "SOURCE_REVISION", "\"$recipeSource\"")
+        buildConfigField("String", "RECIPE_RUN", "\"$recipeRun\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
  signingConfigs {

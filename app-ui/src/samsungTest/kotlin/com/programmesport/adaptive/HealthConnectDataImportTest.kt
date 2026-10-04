@@ -109,7 +109,9 @@ class HealthConnectDataImportTest {
         val before=ArchiveCursor("TEST",run.id,null)
         val first=ArchiveBatch(before,before.copy(page=1,token="STAGED"),listOf(raw()),requestContext=spec)
         val invalid=first.copy(before=first.after,after=first.after.copy(page=3,complete=true))
-        assertThrows(IllegalArgumentException::class.java) { db.data.appendGroup(run.id,"TEST",listOf(first,invalid)) }
+        val failure=assertThrows(HealthImportFailure::class.java) { db.data.appendGroup(run.id,"TEST",listOf(first,invalid)) }
+        assertEquals(HealthImportCode.HEALTH_PAGE_VALIDATION_ERROR,failure.fault.code)
+        assertEquals(HealthImportStage.PAGE_VALIDATION,failure.fault.stage)
         assertEquals(0,db.data.run(run.id)!!.pages);assertEquals("0",db.data.setting("raw_bytes"));assertFalse(db.data.knowsPending(run.id,raw().key))
         db.reopen();assertEquals(0,db.data.run(run.id)!!.pages);db.helper.close()
     }

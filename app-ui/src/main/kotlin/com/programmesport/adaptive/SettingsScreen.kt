@@ -126,7 +126,7 @@ fun SettingsScreen(
         }
 
         Panel("Informations") {
-            Text("Programme Sport · essai ${BuildConfig.VERSION_NAME}")
+            Text(RecipeIdentity.label)
             Empty("Moteur ${Versions.ENGINE} · pack ${vm.pack.version} · paramètres ${vm.pack.policy.version}.")
             Empty("Application native hors ligne, local-first. Aucune donnée envoyée hors de l'appareil sans action explicite.")
         }

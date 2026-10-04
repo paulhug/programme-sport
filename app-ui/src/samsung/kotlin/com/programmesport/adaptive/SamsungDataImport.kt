@@ -43,7 +43,7 @@ import kotlinx.serialization.json.*
     companion object { fun decode(value: JsonObject)=Json.decodeFromJsonElement(serializer(),value) }
 }
 
-internal class SamsungAssociatedGateway(private val transport: SamsungReadTransport, private val task: HealthImportTask): ArchiveGateway {
+internal class SamsungAssociatedGateway(private val transport: SamsungReadTransport, private val task: HealthImportTask, private val trace: SamsungReadTrace = SamsungReadTrace()): ArchiveGateway {
     private val parent=requireNotNull(task.parent)
     private val child=SamsungRecordType.valueOf(task.spec.getValue("child").jsonPrimitive.content)
     private val required=setOf(Permission.of(DataTypes.SLEEP,AccessType.READ),Permission.of(child.sdkType,AccessType.READ))
@@ -51,7 +51,7 @@ internal class SamsungAssociatedGateway(private val transport: SamsungReadTransp
     override suspend fun canRead(stream: String): Boolean { require(stream==this.stream);return transport.granted(required).containsAll(required) }
     override suspend fun page(cursor: ArchiveCursor): ArchiveBatch {
         require(cursor.stream==stream);check(canRead(stream)) { "SAMSUNG_PERMISSION_REQUIRED" }
-        val result=SamsungAssociatedReader(transport,parent.externalId,child).read(cursor.token)
+        val result=SamsungAssociatedReader(transport,parent.externalId,child,trace).read(cursor.token)
         check(canRead(stream)) { "SAMSUNG_PERMISSION_REVOKED" }
         return ArchiveBatch(cursor,nextCursor(cursor,result.next),result.values.flatMap { it.children },requestContext=task.spec)
     }
@@ -76,60 +76,103 @@ class SamsungDataImport(private val data: HealthDataStore, private val transport
             }
         }
     }
-    private fun gateway(task: HealthImportTask,id: String): Pair<ArchiveGateway,String> = gatewayOverride?.invoke(task,id)
-        ?: if(task.parent!=null) SamsungAssociatedGateway(transport,task).let { it to it.stream }
-        else SamsungReadPlan.decode(task.spec).reader(transport,id)
+    private fun gateway(task: HealthImportTask,id: String,trace: SamsungReadTrace): Pair<ArchiveGateway,String> = gatewayOverride?.invoke(task,id)
+        ?: if(task.parent!=null) SamsungAssociatedGateway(transport,task,trace).let { it to it.stream }
+        else SamsungReadPlan.decode(task.spec).reader(transport,id,trace)
     suspend fun begin(choice: SamsungImportChoice, changedAfter: Instant? = null): HealthImportRun {
-        check(transport.granted(choice.permissions()).containsAll(choice.permissions())) { "SAMSUNG_PERMISSION_REQUIRED" }
+        check(transport.granted(choice.permissions()).isNotEmpty()) { "SAMSUNG_PERMISSION_REQUIRED" }
         return withContext(Dispatchers.IO) { data.begin(choice.json(),choice.tasks(changedAfter),source=HealthImportSource.SAMSUNG_DIRECT) }
     }
     suspend fun collect(id: String, progress: (HealthImportRun)->Unit = {}): HealthImportRun {
         withContext(Dispatchers.IO) { validate(requireNotNull(data.run(id))) }
+        fun publish(run: HealthImportRun) {
+            try { progress(run) } catch(t: Throwable) {
+                if(t is CancellationException || com.programmesport.ScreenFailures.fatal(t))throw t
+                throw HealthImportFailure(HealthImportFault(HealthImportCode.HEALTH_IMPORT_UI_ERROR,
+                    HealthImportStage.PUBLISH_STATE,result=HealthTaskResult.LOCAL_ERROR,stopImport=true))
+            }
+        }
         try {
-            progress(withContext(Dispatchers.IO) { data.resume(id);requireNotNull(data.run(id)) })
+            publish(withContext(Dispatchers.IO) { data.resume(id,retryFailed=true);requireNotNull(data.run(id)) })
             while(true) {
                 currentCoroutineContext().ensureActive()
                 val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
                 if(run.status==HealthImportStatus.REVIEW)return run
                 check(run.status==HealthImportStatus.READING)
-                val task=run.tasks.first { it.cursor?.complete!=true }
-                val (reader,stream)=gateway(task,id)
-                val before=task.cursor ?: ArchiveCursor(stream,id,null)
-                require(before.stream==stream)
-                check(reader.canRead(stream)) { "SAMSUNG_PERMISSION_REQUIRED" }
-                val batch=withContext(Dispatchers.Default) { reader.page(before).copy(requestContext=task.spec) }
-                require(batch.before==before)
-                check(reader.canRead(stream)) { "SAMSUNG_PERMISSION_REVOKED" }
-                currentCoroutineContext().ensureActive()
-                val choice=SamsungImportChoice.decode(run.request)
-                val associated=if(task.parent==null)batch.upserts.filter { it.key.type=="SleepType" }.flatMap { parent ->
-                    listOf("BLOOD_OXYGEN","SKIN_TEMPERATURE").filter { "RECORD:$it" in choice.families }.map { child ->
-                        val spec=buildJsonObject { put("child",child);put("kind","ASSOCIATED_SLEEP") }
-                        HealthImportTask(streamId("sleep-child|${HealthEpisodes.stableId(parent.key)}|${ArchiveCodec.sourceFingerprint(parent)}|$child"),spec,parent=parent.key)
+                val task=run.tasks.first { !it.settled }
+                val trace=SamsungReadTrace()
+                // The encrypted task marker precedes the SDK call, even on a first-page failure.
+                publish(withContext(Dispatchers.IO) { data.startTask(id,task.id) })
+                val next=try {
+                    val (reader,stream)=trace.at(HealthImportStage.REQUEST) { gateway(task,id,trace) }
+                    val before=task.cursor ?: ArchiveCursor(stream,id,null)
+                    trace.at(HealthImportStage.REQUEST) { require(before.stream==stream) }
+                    trace.at(HealthImportStage.PERMISSION) { check(reader.canRead(stream)) { "SAMSUNG_PERMISSION_REQUIRED" } }
+                    val batch=withContext(Dispatchers.Default) {
+                        trace.stage=HealthImportStage.SDK_READ
+                        if(gatewayOverride!=null)trace.requestStarted=true
+                        reader.page(before).copy(requestContext=task.spec)
                     }
-                } else emptyList()
-                val next=withContext(Dispatchers.IO) { data.append(id,task.id,batch,associated) }
-                progress(next);yield()
+                    trace.responseReceived=true
+                    if(trace.responseRecords==null)trace.responseRecords=batch.upserts.size+batch.deletions.size
+                    trace.at(HealthImportStage.PAGE_VALIDATION) { require(batch.before==before);ArchiveLimits.batch(batch) }
+                    trace.at(HealthImportStage.PERMISSION) { check(reader.canRead(stream)) { "SAMSUNG_PERMISSION_REVOKED" } }
+                    currentCoroutineContext().ensureActive()
+                    val choice=SamsungImportChoice.decode(run.request)
+                    val associated=trace.at(HealthImportStage.PAGE_VALIDATION) {
+                        batch.upserts.filter { it.key.type=="SleepType" }.flatMap { parent ->
+                            listOf("BLOOD_OXYGEN","SKIN_TEMPERATURE").filter { "RECORD:$it" in choice.families }.map { child ->
+                                val spec=buildJsonObject {
+                                    put("kind","ASSOCIATED_SLEEP");put("child",child)
+                                    // Query context only; never display the parent UID.
+                                    put("from",task.spec.getValue("from"));put("until",task.spec.getValue("until"));put("zone",choice.zone)
+                                }
+                                HealthImportTask(streamId("sleep-child|${HealthEpisodes.stableId(parent.key)}|${ArchiveCodec.sourceFingerprint(parent)}|$child"),spec,parent=parent.key)
+                            }
+                        }
+                    }
+                    val pages=withContext(Dispatchers.Default) {
+                        trace.at(HealthImportStage.PAGE_ENCODING) { ArchivePagePartitioner.split(batch) }
+                    }
+                    val diagnostic=trace.diagnostic(task.id,(task.cursor?.page ?: 0)+1)
+                    withContext(Dispatchers.IO) { data.appendGroup(id,task.id,pages,associated,diagnostic) }
+                } catch(t: Throwable) {
+                    val raw=trace.failure(t)
+                    val failure=if(raw.fault.code==HealthImportCode.HEALTH_PAGE_VALIDATION_ERROR)
+                        HealthImportFailure(raw.fault.copy(code=HealthImportCode.SAMSUNG_PAGE_VALIDATION_ERROR)) else raw
+                    trace.stage=failure.fault.stage
+                    val diagnostic=trace.diagnostic(task.id,(task.cursor?.page ?: 0)+1,failure.fault)
+                    withContext(Dispatchers.IO) { data.failTask(id,diagnostic) }
+                }
+                // Publication follows the storage transaction. UI failure must never rewrite
+                // a successfully committed task as a failed source read.
+                publish(next)
+                next.diagnostic?.fault?.takeIf { it.stopImport }?.let { throw HealthImportFailure(it) }
+                yield()
             }
         } catch(c: CancellationException) {
             withContext(NonCancellable+Dispatchers.IO) { data.pause(id) };throw c
         } catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
-            val code=when(t.message) {
-                "SAMSUNG_PERMISSION_REQUIRED","SAMSUNG_PERMISSION_REVOKED"->"PERMISSION_REQUIRED"
-                "HEALTH_IMPORT_STORAGE_LIMIT"->"STORAGE_LIMIT"
-                "HEALTH_IMPORT_PAGE_LIMIT","HEALTH_IMPORT_TASK_LIMIT"->"BUDGET_LIMIT"
-                "HEALTH_CURSOR_CYCLE"->"CURSOR_CYCLE"
-                else->"SOURCE_OR_STORAGE_ERROR"
-            }
-            withContext(Dispatchers.IO) { data.pause(id,code) };throw t
+            val failure=t as? HealthImportFailure ?: HealthImportFailure(HealthImportFault(
+                HealthImportCode.HEALTH_STORAGE_APPEND_ERROR,HealthImportStage.STORAGE_CURSOR,
+                result=HealthTaskResult.LOCAL_ERROR,stopImport=true))
+            withContext(NonCancellable+Dispatchers.IO) { data.pause(id,failure.fault.code.name) }
+            throw failure
         }
     }
     suspend fun confirm(id: String): HealthImportReport {
         val run=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
         validate(run)
-        val choice=SamsungImportChoice.decode(run.request)
-        check(transport.granted(choice.permissions()).containsAll(choice.permissions())) { "SAMSUNG_PERMISSION_REVOKED" }
+        // Failed families without a persisted page cannot veto the user's explicit partial import.
+        // Revoked access to already staged pages still blocks confirmation.
+        val required=run.tasks.filter { (it.cursor?.page ?: 0)>0 }.flatMap { task ->
+            if(task.parent==null)SamsungReadPlan.decode(task.spec).permissions()
+            else setOf(Permission.of(DataTypes.SLEEP,AccessType.READ),Permission.of(
+                SamsungRecordType.valueOf(task.spec.getValue("child").jsonPrimitive.content).sdkType,AccessType.READ))
+        }.toSet()
+        check(run.pages>0) { "HEALTH_IMPORT_NO_PAGES" }
+        check(transport.granted(required).containsAll(required)) { "SAMSUNG_PERMISSION_REVOKED" }
         return withContext(Dispatchers.IO) { data.confirm(id,true) }
     }
 }

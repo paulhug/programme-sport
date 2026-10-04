@@ -1,6 +1,27 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-## Correctif actif — blocage physique Samsung du run 48, 4 octobre 2026
+## Cycle actif — échec physique Samsung du run 49, 4 octobre 2026
+
+Retour reçu : l’ancien import Samsung est visible et reprenable/annulable, l’autorisation
+fonctionne et l’import se crée, puis passe immédiatement en pause à **0 record / 0 page**
+avec `SOURCE_OR_STORAGE_ERROR`. Le gros import Samsung **n’a pas abouti**. HC a présenté un
+bilan favorable ; cela ne prouve pas son exhaustivité. Le run 44 reste la référence des
+17 éléments réellement comparés. Aucun Assistant n’est modifié.
+
+Base vérifiée et restaurée exactement depuis GitHub : `b2f73843c79ac202b40ed836f095a013a4b61d19`,
+branche `chatgpt/samsung-health-android-043`. La [directive Run49](docs/samsung-health/DIRECTIVE-MEGA-CYCLE-RUN49.md)
+a été conservée intégralement. P0 d’abord ; les gels historiques plus bas ne remplacent pas
+ce mandat. Un seul nouvel APK de recette à la fin du lot, pas de release/tag.
+
+Travail en cours : diagnostics fermés par étape, état par tâche, bilan explicitement partiel,
+reprise sélective et partition atomique des réponses source trop grandes pour une page locale.
+[Comparaison run44/run49, contre-tests, limites et suivi](docs/samsung-health/REGRESSION-RUN49.md).
+**Pas encore de nouvel APK ni de validation Galaxy.** Les résultats intermédiaires ne sont pas
+une validation finale : compléter les tests/transactions/parcours avant tout build signé.
+
+---
+
+## Historique — correctif du blocage physique Samsung du run 48, 4 octobre 2026
 
 Le run 48 **n'est pas validé sur Galaxy** : gros import HC apparemment terminé avec bilan,
 mais Samsung direct ne permet pas de lancer « Lire toute la période » malgré les autorisations.

@@ -1,11 +1,22 @@
 package com.programmesport.healtharchive
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.*
 
 /** Technical reading tasks are deliberately independent from the user's episodes. */
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable data class HealthImportTask(val id: String, val spec: JsonObject,
-    val cursor: ArchiveCursor? = null, val parent: RecordKey? = null)
+    val cursor: ArchiveCursor? = null, val parent: RecordKey? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val result: HealthTaskResult = HealthTaskResult.PENDING,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val records: Int? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val deletions: Int? = null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val requests: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val responses: Int = 0,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val diagnostic: HealthTaskDiagnostic? = null) {
+    override fun toString() = "HealthImportTask(REDACTED)"
+}
 @Serializable enum class HealthImportStatus { READING, PAUSED, REVIEW, CONFIRMED, CANCELLED }
 @Serializable enum class HealthImportSource { SAMSUNG_DIRECT, HEALTH_CONNECT, LEGACY_ARCHIVE, UNKNOWN }
 @Serializable data class HealthImportRun(val id: String, val request: JsonObject,
@@ -13,7 +24,8 @@ import kotlinx.serialization.json.*
     val status: HealthImportStatus = HealthImportStatus.READING,
     val pages: Int = 0, val records: Int = 0, val deletions: Int = 0,
     val errorCodes: List<String> = emptyList(), val finishedAt: String? = null,
-    val report: HealthImportReport? = null, val source: HealthImportSource = HealthImportSource.UNKNOWN) {
+    val report: HealthImportReport? = null, val source: HealthImportSource = HealthImportSource.UNKNOWN,
+    val firstTaskId: String? = null, val diagnostic: HealthTaskDiagnostic? = null) {
     override fun toString() = "HealthImportRun(REDACTED)"
 }
 

@@ -27,7 +27,7 @@ object ArchiveCodec {
                 '"' -> quoted = true
                 '{', '[' -> { depth++; nodes++; require(depth <= ArchiveLimits.MAX_JSON_DEPTH + 8) }
                 '}', ']' -> { depth--; require(depth >= 0) }
-                ',' -> { nodes++; require(nodes <= ArchiveLimits.MAX_NODES + 10000) }
+                ',' -> { nodes++; require(nodes <= ArchiveLimits.MAX_NODES + 10000) { "HEALTH_PAGE_NODE_LIMIT" } }
             }
         }
         require(depth == 0 && !quoted)

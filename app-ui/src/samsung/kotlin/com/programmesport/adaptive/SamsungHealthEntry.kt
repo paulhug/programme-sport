@@ -36,6 +36,7 @@ internal val samsungLabels = mapOf(
 
 /** No exception payload is logged or shown: an SDK message may contain health data. */
 internal fun samsungError(error: Throwable): String {
+    if(error is HealthImportFailure)return "${error.fault.code} · ${importStageLabel(error.fault.stage)} · ${error.fault.reason}. Consultez le diagnostic local de la tâche ; aucune donnée source n’a été tronquée."
     val code=(error as? HealthDataException)?.errorCode
     val detail=when(code) {
         ErrorCode.ERR_INVALID_CALLER,ErrorCode.ERR_ACCESS_CONTROL -> "Accès développeur ou enregistrement de l’application requis dans Samsung Health."

@@ -1,5 +1,23 @@
 # Décisions de référence
 
+## 2026-10-04 — directive Run49 et diagnostic de l’import réel
+
+Le retour Galaxy invalide la lecture globale Samsung du run49 malgré le progrès de reprise.
+La [directive fournie](docs/samsung-health/DIRECTIVE-MEGA-CYCLE-RUN49.md) autorise P0 puis la
+consolidation, un seul APK substantiel, sans Assistant. Ne pas réécrire les lois permanentes.
+
+Une page fournisseur et une page de stockage sont désormais des unités différentes. Une
+réponse trop volumineuse peut être répartie entre records entiers, sous les bornes existantes,
+avec transaction unique pour toutes les pages et le curseur fournisseur. Aucun échantillon
+n’est tronqué ; un record individuel hors borne échoue explicitement.
+
+Les erreurs portent étape, code fermé et raison fermée ; jamais le message SDK. Les résultats
+sont par tâche. Les erreurs source isolées autorisent les lectures indépendantes ; stockage,
+quota, problème global Samsung et révocation pendant lecture arrêtent le run. Une confirmation
+partielle est explicite, reste partielle dans l’historique et ne fait pas avancer la synchro
+automatique. Les anciens états et HC restent compatibles. Détails :
+[REGRESSION-RUN49.md](docs/samsung-health/REGRESSION-RUN49.md).
+
 ## 2026-10-04 — priorité au blocage physique Samsung du run 48
 
 Le retour utilisateur rapporte un import HC apparemment réussi, mais aucune possibilité de

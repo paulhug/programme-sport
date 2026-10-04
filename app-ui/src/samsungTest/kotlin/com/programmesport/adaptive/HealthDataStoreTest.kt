@@ -67,8 +67,9 @@ class HealthDataStoreTest {
             } to "test-stream"
         }
         val run=importer().begin(EpisodeFixtures.choice())
-        assertThrows(IllegalStateException::class.java) { runBlocking { importer().collect(run.id) } }
-        assertEquals(13,d.run(run.id)!!.pages);assertEquals(HealthImportStatus.PAUSED,d.run(run.id)!!.status);assertTrue(current(d).isEmpty())
+        val interrupted=importer().collect(run.id)
+        assertTrue(interrupted.partial)
+        assertEquals(13,d.run(run.id)!!.pages);assertEquals(HealthImportStatus.REVIEW,d.run(run.id)!!.status);assertTrue(current(d).isEmpty())
         db.reopen();d=db.data;fail=false
         val done=importer().collect(run.id)
         assertEquals(37,done.pages);assertEquals(8426,done.records);assertEquals(HealthImportStatus.REVIEW,done.status)

@@ -61,7 +61,7 @@ class SamsungSdkReaderTest {
     @Test fun repeatedProviderTokenFailsWithoutSecondCommit() {
         val t=SyntheticSamsungTransport();t.records={SamsungPage(emptyList(),"TEST-repeat")}
         val r=SamsungSnapshotReader(t,SamsungRecordType.HEART_RATE,window);val archive=store()
-        assertThrows(IllegalArgumentException::class.java){runBlocking{ArchiveIngestion(r,archive).collect(start(r.stream))}}
+        assertThrows(HealthImportFailure::class.java){runBlocking{ArchiveIngestion(r,archive).collect(start(r.stream))}}
         assertEquals(1L,archive.cursor(r.stream)!!.page)
     }
     @Test fun changesOfSameUidRetainOrderAndSourceTimes() = runBlocking {
@@ -78,7 +78,7 @@ class SamsungSdkReaderTest {
     @Test fun changesProviderIgnoringSingleEventBudgetIsRejected() {
         val t=SyntheticSamsungTransport();t.changes={SamsungPage(listOf(SamsungFixtures.change(false),SamsungFixtures.change(true)),null)}
         val r=SamsungChangesReader(t,SamsungRecordType.SLEEP,window)
-        assertThrows(IllegalArgumentException::class.java){runBlocking{r.page(start(r.stream))}}
+        assertThrows(HealthImportFailure::class.java){runBlocking{r.page(start(r.stream))}}
     }
     @Test fun routeChoiceNeedsAdditionalReadPermission() = runBlocking {
         val t=SyntheticSamsungTransport();t.permission={p->p.filter{it.dataType!=DataTypes.EXERCISE_LOCATION}.toSet()}
@@ -96,7 +96,7 @@ class SamsungSdkReaderTest {
     @Test fun cursorCannotBeReusedForAnotherFamilyOrWindow() {
         val t=SyntheticSamsungTransport();val a=SamsungSnapshotReader(t,SamsungRecordType.HEART_RATE,window)
         val b=SamsungSnapshotReader(t,SamsungRecordType.BODY_COMPOSITION,window)
-        assertThrows(IllegalArgumentException::class.java){b.request(start(a.stream))}
+        assertThrows(HealthImportFailure::class.java){b.request(start(a.stream))}
         assertThrows(IllegalArgumentException::class.java){SamsungWindow.Instants(at,at.plusSeconds(29*86400+1))}
     }
     @Test fun cancellationIsNotConvertedToEmptySuccess() {
@@ -129,6 +129,6 @@ class SamsungSdkReaderTest {
     }
     @Test fun associationCannotLinkUnexpectedParent() {
         val t=SyntheticSamsungTransport();t.associated={SamsungPage(listOf(SamsungFixtures.association("TEST-WRONG")),null)}
-        assertThrows(IllegalArgumentException::class.java){runBlocking{SamsungAssociatedReader(t,"TEST-SLEEP",SamsungRecordType.BLOOD_OXYGEN).read()}}
+        assertThrows(HealthImportFailure::class.java){runBlocking{SamsungAssociatedReader(t,"TEST-SLEEP",SamsungRecordType.BLOOD_OXYGEN).read()}}
     }
 }

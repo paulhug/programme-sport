@@ -92,7 +92,7 @@ class SamsungPendingImportTest {
         val run=page(beginSamsung(),false);d.pause(run.id)
         open();waitFor("Import Samsung en pause")
         compose.onNodeWithText("Période : 2026-10-01",substring=true).assertExists()
-        compose.onNodeWithText("1 enregistrements · 1 pages lues").assertExists()
+        compose.onNodeWithText("1 enregistrements · 1 pages conservées").assertExists()
         click("Reprendre toutes les pages restantes");waitFor("Import Samsung terminé");idle()
         assertEquals(listOf(1L),cursors);assertEquals(2,d.run(run.id)!!.pages)
         click("Importer et conserver");waitFor("Import conservé");idle()
@@ -124,10 +124,11 @@ class SamsungPendingImportTest {
         click("Reprendre toutes les pages restantes");waitFor("Import Samsung terminé");idle()
         assertEquals(listOf(0L,1L,1L),cursors);assertEquals(2,d.pendingRuns().single().pages)
     }
-    @Test fun failedReadReloadsPersistedPauseInsteadOfLeavingStaleReading() {
+    @Test fun failedReadReloadsExplicitPartialResultAndRetriesOnlyFailedTask() {
         beginSamsung();failAfterPage=true;open();click("Reprendre toutes les pages restantes")
-        waitFor("SOURCE_OR_STORAGE_ERROR");idle();waitFor("Import Samsung en pause")
-        failAfterPage=false;click("Reprendre toutes les pages restantes");waitFor("Import Samsung terminé")
+        waitFor("SAMSUNG_SDK_READ_ERROR");idle();waitFor("Import Samsung partiel")
+        compose.onAllNodesWithText("Importer et conserver").assertCountEquals(0)
+        failAfterPage=false;click("Réessayer les tâches en échec");waitFor("Import Samsung terminé")
         assertEquals(listOf(0L,1L,1L),cursors)
     }
     @Test fun confirmedHealthConnectDoesNotDisableNewSamsungImport() {

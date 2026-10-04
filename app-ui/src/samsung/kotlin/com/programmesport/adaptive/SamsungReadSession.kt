@@ -36,16 +36,16 @@ data class SamsungReadPlan(val kind: String, val from: String, val until: String
             if(route) add(Permission.of(DataTypes.EXERCISE_LOCATION,AccessType.READ))
         }
     }
-    fun reader(transport: SamsungReadTransport, runId: String): Pair<ArchiveGateway,String> {
+    fun reader(transport: SamsungReadTransport, runId: String, trace: SamsungReadTrace = SamsungReadTrace()): Pair<ArchiveGateway,String> {
         val days=SamsungWindow.Days(LocalDate.parse(from),LocalDate.parse(until))
         fun instants()=SamsungWindow.Instants(days.from.atStartOfDay(ZoneId.of(zone)).toInstant(),
             days.until.atStartOfDay(ZoneId.of(zone)).toInstant())
-        if(kind == "PROFILE") return SamsungProfileReader(transport,runId).let { it to it.stream }
+        if(kind == "PROFILE") return SamsungProfileReader(transport,runId,trace).let { it to it.stream }
         if(kind.startsWith("TOTAL:")) return SamsungAggregateReader(transport,
-            SamsungAggregateKind.valueOf(kind.substringAfter(':')),days,ZoneId.of(zone)).let { it to it.stream }
+            SamsungAggregateKind.valueOf(kind.substringAfter(':')),days,ZoneId.of(zone),trace).let { it to it.stream }
         val type=SamsungRecordType.valueOf(kind.substringAfter(':'))
-        if(kind.startsWith("CHANGES:")) return SamsungChangesReader(transport,type,instants(),route).let { it to it.stream }
-        return SamsungSnapshotReader(transport,type,if(type==SamsungRecordType.ENERGY_SCORE)days else instants(),route).let { it to it.stream }
+        if(kind.startsWith("CHANGES:")) return SamsungChangesReader(transport,type,instants(),route,trace).let { it to it.stream }
+        return SamsungSnapshotReader(transport,type,if(type==SamsungRecordType.ENERGY_SCORE)days else instants(),route,trace).let { it to it.stream }
     }
     companion object {
         fun decode(json: JsonObject)=Json.decodeFromJsonElement(serializer(),json)

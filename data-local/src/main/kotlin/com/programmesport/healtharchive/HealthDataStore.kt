@@ -70,6 +70,8 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         db.beginTransaction()
         try { block().also { if(commit) db.setTransactionSuccessful() } } finally { db.endTransaction() }
     }
+    private fun <T> importTx(stage: HealthImportStage,block: ()->T): T =
+        try { tx(block=block) } catch(t: Throwable) { throw healthStorageFailure(t,stage) }
     fun run(id: String): HealthImportRun? = synchronized(gate) {
         sql("SELECT payload FROM imports WHERE id=?",id).use { if(it.moveToFirst()) json.decodeFromString(HealthImportRun.serializer(),it.getString(0)) else null }
     }
@@ -90,8 +92,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val pages=sql("SELECT COUNT(*) FROM pages WHERE runId=?",id).use { it.moveToFirst();it.getInt(0) }
         val valid=decoded?.takeIf { it.id==id && it.status.name==status && it.pages==pages && it.records>=0 && it.deletions>=0 &&
             it.tasks.isNotEmpty() && it.tasks.map { t->t.id }.distinct().size==it.tasks.size &&
-            it.tasks.all { t->t.cursor?.let { cursor->cursor.generation==id } ?: true } &&
-            (it.status!=HealthImportStatus.REVIEW || it.tasks.all { t->t.cursor?.complete==true }) }
+            it.tasks.all { t->t.validResult && (t.cursor?.let { cursor->cursor.generation==id } ?: true) } &&
+            (it.firstTaskId==null || it.tasks.any { t->t.id==it.firstTaskId }) &&
+            (it.diagnostic==null || it.tasks.any { t->t.id==it.diagnostic?.taskId }) &&
+            (it.status!=HealthImportStatus.REVIEW || it.tasks.all { t->t.settled }) }
         return PendingHealthImport(id,source,request,valid,status,pages,if(valid==null)"INVALID_PENDING_IMPORT" else null)
     }
     /** Source filtering happens before the display bound. A foreign run cannot occupy the slot,
@@ -111,12 +115,12 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     fun begin(request: JsonObject, tasks: List<HealthImportTask>, now: Instant = Instant.now(), source: HealthImportSource = HealthImportSource.UNKNOWN): HealthImportRun = tx {
         require(tasks.isNotEmpty() && tasks.size <= 50_000 && tasks.map { it.id }.distinct().size == tasks.size)
-        require(tasks.all { it.cursor == null })
+        require(tasks.all { it.cursor == null && it.result==HealthTaskResult.PENDING })
         if(source!=HealthImportSource.UNKNOWN) {
             require(HealthImportIdentity.source(request,source,tasks.map { it.spec })==source) { "HEALTH_IMPORT_SOURCE_MISMATCH" }
             check(pendingImports(source).isEmpty()) { "HEALTH_IMPORT_ALREADY_PENDING" }
         }
-        HealthImportRun(UUID.randomUUID().toString().replace("-",""),request,tasks,now.toString(),source=source).also(::save)
+        HealthImportRun(UUID.randomUUID().toString().replace("-",""),request,tasks.map { it.copy(records=0,deletions=0) },now.toString(),source=source).also(::save)
     }
     fun pause(id: String, code: String? = null) = tx {
         val r=requireNotNull(run(id))
@@ -125,19 +129,50 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             save(r.copy(status=HealthImportStatus.PAUSED,errorCodes=(r.errorCodes + listOfNotNull(code)).takeLast(100)))
         }
     }
-    fun resume(id: String) = tx {
+    fun resume(id: String,retryFailed: Boolean=false) = tx {
         val r=requireNotNull(run(id));require(r.status in setOf(HealthImportStatus.READING,HealthImportStatus.PAUSED,HealthImportStatus.REVIEW))
         require(r.tasks.isNotEmpty()) { "HEALTH_IMPORT_INVALID" }
-        require(r.status!=HealthImportStatus.REVIEW || r.tasks.all { it.cursor?.complete==true }) { "HEALTH_IMPORT_INVALID" }
-        save(r.copy(status=if(r.tasks.all { it.cursor?.complete==true })HealthImportStatus.REVIEW else HealthImportStatus.READING))
+        require(r.status!=HealthImportStatus.REVIEW || r.tasks.all { it.settled }) { "HEALTH_IMPORT_INVALID" }
+        val tasks=if(retryFailed)r.tasks.map { if(it.failed)it.copy(result=HealthTaskResult.PENDING) else it } else r.tasks
+        save(r.copy(tasks=tasks,status=if(tasks.all { it.settled })HealthImportStatus.REVIEW else HealthImportStatus.READING,
+            finishedAt=if(tasks.all { it.settled })r.finishedAt else null))
     }
-    fun append(id: String, taskId: String, batch: ArchiveBatch, extraTasks: List<HealthImportTask> = emptyList()): HealthImportRun = tx {
+    /** Persist the exact task before its first SDK call, including attempts with zero pages. */
+    fun startTask(id: String,taskId: String): HealthImportRun = importTx(HealthImportStage.STORAGE_CURSOR) {
+        val r=requireNotNull(run(id));check(r.status==HealthImportStatus.READING)
+        val task=r.tasks.single { it.id==taskId };check(!task.settled)
+        r.copy(firstTaskId=r.firstTaskId ?: taskId,
+            diagnostic=HealthTaskDiagnostic(taskId,(task.cursor?.page ?: 0)+1)).also(::save)
+    }
+    fun failTask(id: String,diagnostic: HealthTaskDiagnostic): HealthImportRun = importTx(HealthImportStage.STORAGE_CURSOR) {
+        val r=requireNotNull(run(id));check(r.status==HealthImportStatus.READING)
+        val fault=requireNotNull(diagnostic.fault)
+        val task=r.tasks.single { it.id==diagnostic.taskId };check(!task.settled)
+        require(diagnostic.page==(task.cursor?.page ?: 0)+1)
+        val tasks=r.tasks.map { if(it.id==task.id)it.copy(result=fault.result,diagnostic=diagnostic,
+            requests=it.requests+if(diagnostic.requestStarted)1 else 0,
+            responses=it.responses+if(diagnostic.responseReceived)1 else 0) else it }
+        val done=tasks.all { it.settled }
+        r.copy(tasks=tasks,diagnostic=diagnostic,errorCodes=(r.errorCodes+fault.code.name).takeLast(100),
+            status=if(fault.stopImport)HealthImportStatus.PAUSED else if(done)HealthImportStatus.REVIEW else HealthImportStatus.READING,
+            finishedAt=if(done && !fault.stopImport)Instant.now().toString() else null).also(::save)
+    }
+    fun append(id: String, taskId: String, batch: ArchiveBatch, extraTasks: List<HealthImportTask> = emptyList(),
+        pageDiagnostic: HealthTaskDiagnostic? = null): HealthImportRun {
+        var stage=HealthImportStage.STORAGE_APPEND
+        try { return tx {
         val r=requireNotNull(run(id)); check(r.status==HealthImportStatus.READING)
         val task=r.tasks.single { it.id==taskId }
+        check(!task.settled)
+        stage=HealthImportStage.PAGE_VALIDATION
         require(batch.before.generation==id && batch.requestContext==task.spec)
         if(task.cursor==null) require(batch.before.page==0L && batch.before.token==null) else require(batch.before==task.cursor)
-        check(r.pages<MAX_PAGES) { "HEALTH_IMPORT_PAGE_LIMIT" }
+        stage=HealthImportStage.PAGE_VALIDATION;ArchiveLimits.batch(batch)
+        stage=HealthImportStage.PAGE_ENCODING
         val bytes=ArchiveCodec.encode(batch)
+        try {
+        stage=HealthImportStage.STORAGE_QUOTA
+        check(r.pages<MAX_PAGES) { "HEALTH_IMPORT_PAGE_LIMIT" }
         val used=requireNotNull(setting("raw_bytes")).toLong()
         check(used+bytes.size<=MAX_BYTES) { "HEALTH_IMPORT_STORAGE_LIMIT" }
         val token=batch.after.token?.let { ArchiveCodec.sha256(it.toByteArray()) }
@@ -146,32 +181,48 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             check(!cycle) { "HEALTH_CURSOR_CYCLE" }
         }
         val pageId="$id:${r.pages}"
+        stage=HealthImportStage.STORAGE_APPEND
         db.execSQL("INSERT INTO pages VALUES(?,?,?,?,?,?,?)", arrayOf<Any?>(pageId,id,r.pages,taskId,token,bytes.size,ArchiveCodec.sha256(bytes)))
         setting("raw_bytes",(used+bytes.size).toString())
         (batch.upserts.map { it.key }+batch.deletions.map { it.key }).forEach {
             db.execSQL("INSERT OR IGNORE INTO pending_keys VALUES(?,?)",arrayOf<Any?>(id,key(it)))
         }
-        try { var offset=0;var n=0;while(offset<bytes.size) {
+        stage=HealthImportStage.STORAGE_CHUNKS
+        var offset=0;var n=0;while(offset<bytes.size) {
             val body=bytes.copyOfRange(offset,minOf(offset+CHUNK,bytes.size))
-            db.execSQL("INSERT INTO chunks VALUES(?,?,?)",arrayOf<Any?>(pageId,n++,body));body.fill(0);offset+=CHUNK
-        } } finally { bytes.fill(0) }
-        val tasks=r.tasks.map { if(it.id==taskId) it.copy(cursor=batch.after) else it }.toMutableList()
+            try { db.execSQL("INSERT INTO chunks VALUES(?,?,?)",arrayOf<Any?>(pageId,n++,body)) } finally { body.fill(0) };offset+=CHUNK
+        }
+        stage=HealthImportStage.STORAGE_CURSOR
+        val diagnostic=(pageDiagnostic ?: r.diagnostic?.takeIf { it.taskId==taskId })?.copy(stage=stage,fault=null)
+        // Older runs did not count per-task records. Never relabel their final empty page as
+        // an empty task when preceding pages may have contained records.
+        val records=if(task.records==null && task.cursor!=null)null else (task.records ?: 0)+batch.upserts.size
+        val deletions=if(task.deletions==null && task.cursor!=null)null else (task.deletions ?: 0)+batch.deletions.size
+        val tasks=r.tasks.map { if(it.id==taskId) it.copy(cursor=batch.after,records=records,deletions=deletions,
+            requests=it.requests+if(pageDiagnostic?.requestStarted==true)1 else 0,
+            responses=it.responses+if(pageDiagnostic?.responseReceived==true)1 else 0,
+            result=if(!batch.after.complete)HealthTaskResult.PENDING else if(records==0 && deletions==0)HealthTaskResult.EMPTY else HealthTaskResult.SUCCESS,
+            diagnostic=diagnostic) else it }.toMutableList()
         val ids=tasks.map { it.id }.toMutableSet()
         extraTasks.forEach { if(ids.add(it.id)) { require(it.cursor==null);tasks.add(it) } }
         require(tasks.size<=50_000) { "HEALTH_IMPORT_TASK_LIMIT" }
-        val done=tasks.all { it.cursor?.complete==true }
+        val done=tasks.all { it.settled }
         r.copy(tasks=tasks,pages=r.pages+1,records=r.records+batch.upserts.size,deletions=r.deletions+batch.deletions.size,
-            status=if(done) HealthImportStatus.REVIEW else HealthImportStatus.READING,
+            diagnostic=diagnostic,status=if(done) HealthImportStatus.REVIEW else HealthImportStatus.READING,
             finishedAt=if(done) Instant.now().toString() else null).also(::save)
+        } finally { bytes.fill(0) }
+        } } catch(t: Throwable) { throw healthStorageFailure(t,stage) }
     }
     /** One provider Changes response can repeat an ID. Its ordered sub-pages and final token
      * commit together, so a crash never leaves a synthetic intermediate cursor resumable. */
-    fun appendGroup(id: String,taskId: String,batches: List<ArchiveBatch>): HealthImportRun = tx {
+    fun appendGroup(id: String,taskId: String,batches: List<ArchiveBatch>,extraTasks: List<HealthImportTask> = emptyList(),
+        pageDiagnostic: HealthTaskDiagnostic? = null): HealthImportRun = try { tx {
         require(batches.isNotEmpty() && batches.size<=10_000)
         var result=requireNotNull(run(id))
-        batches.forEach { result=append(id,taskId,it) }
+        batches.forEachIndexed { index,batch -> result=append(id,taskId,batch,
+            if(index==batches.lastIndex)extraTasks else emptyList(),if(index==batches.lastIndex)pageDiagnostic else null) }
         result
-    }
+    } } catch(t: Throwable) { throw healthStorageFailure(t,HealthImportStage.STORAGE_APPEND) }
     fun knows(k: RecordKey): Boolean = synchronized(gate) { head(key(k))!=null }
     fun knowsPending(id: String,k: RecordKey): Boolean = synchronized(gate) {
         sql("SELECT 1 FROM pending_keys WHERE runId=? AND recordKey=?",id,key(k)).use { it.moveToFirst() }

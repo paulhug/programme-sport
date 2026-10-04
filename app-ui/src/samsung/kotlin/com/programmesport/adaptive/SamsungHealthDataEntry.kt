@@ -128,8 +128,9 @@ import kotlinx.serialization.json.*
     }
     suspend fun finish(run: HealthImportRun, automaticConfirmation: Boolean) {
         activeRun=run
-        completionMessage="${run.records} enregistrements · ${run.pages} pages lues automatiquement. Une confirmation pour l’ensemble."
-        if(automaticConfirmation) {
+        completionMessage=if(run.partial)"Lecture partielle : ${run.records} enregistrements et ${run.pages} pages conservées. Consultez les tâches en échec ; aucune confirmation automatique."
+            else "${run.records} enregistrements · ${run.pages} pages conservées. Une confirmation pour l’ensemble."
+        if(automaticConfirmation && !run.partial) {
             val receipt=importer().confirm(run.id)
             withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_last",run.startedAt) }
             refresh();completionMessage="Synchronisation autorisée terminée : ${receipt.newRecords} nouveaux, ${receipt.updates} mises à jour, ${receipt.alreadyKnown} déjà connus, ${receipt.conflicts} conflits conservés."
@@ -239,6 +240,7 @@ import kotlinx.serialization.json.*
         return
     }
     Page("Samsung Health direct","Sommeil, activités et contexte · données locales") {
+        Text(RecipeIdentity.label,style=MaterialTheme.typography.bodySmall)
         Secondary("Retour") { job?.cancel();dismiss() }
         TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
         Text(message,Modifier.testTag("samsung-data-status"))
@@ -254,9 +256,10 @@ import kotlinx.serialization.json.*
             confirm={ run->action {
                 val saved=SamsungImportChoice.decode(run.request)
                 val receipt=importer().confirm(run.id)
-                withContext(Dispatchers.IO) { if(saved.automatic) { requireNotNull(data).setting("auto_choice",saved.json().toString());requireNotNull(data).setting("auto_last",run.startedAt) } }
+                withContext(Dispatchers.IO) { if(saved.automatic && !run.partial) { requireNotNull(data).setting("auto_choice",saved.json().toString());requireNotNull(data).setting("auto_last",run.startedAt) } }
                 refreshPending();form=false
-                completionMessage="Import conservé : ${receipt.newRecords} nouveaux enregistrements. Épisodes recalculés depuis les sources."
+                completionMessage=if(run.partial)"Import partiel conservé : ${receipt.newRecords} nouveaux enregistrements. Certaines tâches ont échoué ; la sélection n’est pas complète."
+                    else "Import conservé : ${receipt.newRecords} nouveaux enregistrements. Épisodes recalculés depuis les sources."
                 refresh()
             } },
             cancel={ id->action {
@@ -287,7 +290,7 @@ import kotlinx.serialization.json.*
             Text("Les lectures intermédiaires sont conservées chiffrées pour reprendre. Elles restent séparées de vos données confirmées. Une seule confirmation à la fin ; la synchronisation automatique exige le choix explicite ci-dessus.",style=MaterialTheme.typography.bodySmall)
             Button(enabled=!busy && activity!=null,onClick={action {
                 val requested=choice().permissions();val granted=sdk.value.requestPermissions(requested,requireNotNull(activity))
-                completionMessage=if(granted.containsAll(requested))"Sélection autorisée. Vous pouvez lire la période." else "Autorisation partielle. Ajustez la sélection ou les permissions avant la lecture."
+                completionMessage=if(granted.containsAll(requested))"Sélection autorisée. Vous pouvez lire la période." else "Autorisation partielle. Les familles autorisées pourront être lues ; les autres seront indiquées comme permission absente."
             }}) { Text("Autoriser la sélection") }
             Button(enabled=!busy && pendingState!=null && pendingState?.item==null && pendingIssue==null && families.isNotEmpty(),onClick={action { val run=importer().begin(choice());activeRun=run;collect(run.id) }}) { Text("Lire toute la période") }
             when {
@@ -323,7 +326,8 @@ import kotlinx.serialization.json.*
         if(viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
         if(runs.any { it.status==HealthImportStatus.CONFIRMED }) {
             Text("Derniers imports confirmés",style=MaterialTheme.typography.titleMedium)
-            runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach { Text("${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
+            runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach { Text("${if(it.partial)"Import partiel · " else ""}${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
+                HealthImportDiagnosticPanel(it) { value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') }
                 TextButton(enabled=!busy,onClick={ action { inspectedRunId=it.id;pendingIndex=0;pendingRecordIndex=-1 } }) { Text("Sources de cet import · ${it.records} records") }
             }
         }

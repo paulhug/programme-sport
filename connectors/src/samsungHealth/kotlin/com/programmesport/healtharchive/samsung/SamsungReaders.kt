@@ -10,6 +10,7 @@ import java.security.MessageDigest
 
 /** This seam tests our reader with real SDK request/model classes, never a replacement SDK. */
 interface SamsungReadTransport {
+    fun observed(trace: SamsungReadTrace): SamsungReadTransport = this
     suspend fun granted(required: Set<Permission>): Set<Permission>
     suspend fun records(request: ReadDataRequest<HealthDataPoint>): SamsungPage<HealthDataPoint>
     suspend fun changes(request: ChangedDataRequest<HealthDataPoint>): SamsungPage<Change<HealthDataPoint>>
@@ -20,18 +21,19 @@ interface SamsungReadTransport {
 data class SamsungPage<T>(val values: List<T>, val next: String?) {
     override fun toString() = "SamsungPage(REDACTED)"
 }
-class SdkSamsungReadTransport(private val store: HealthDataStore) : SamsungReadTransport {
+class SdkSamsungReadTransport(private val store: HealthDataStore, private val trace: SamsungReadTrace? = null) : SamsungReadTransport {
+    override fun observed(trace: SamsungReadTrace) = SdkSamsungReadTransport(store,trace)
     override suspend fun granted(required: Set<Permission>) = store.getGrantedPermissions(required)
     override suspend fun records(request: ReadDataRequest<HealthDataPoint>): SamsungPage<HealthDataPoint> =
-        store.readData(request).let { SamsungPage(it.dataList,it.pageToken) }
+        store.readData(request).let { trace?.stage=HealthImportStage.SDK_RESPONSE;trace?.responseReceived=true;SamsungPage(it.dataList,it.pageToken) }
     override suspend fun changes(request: ChangedDataRequest<HealthDataPoint>): SamsungPage<Change<HealthDataPoint>> =
-        store.readChanges(request).let { SamsungPage(it.dataList,it.pageToken) }
+        store.readChanges(request).let { trace?.stage=HealthImportStage.SDK_RESPONSE;trace?.responseReceived=true;SamsungPage(it.dataList,it.pageToken) }
     override suspend fun aggregates(request: AggregateRequest<*>): SamsungPage<AggregatedData<*>> =
-        store.aggregateData(request).let { SamsungPage(it.dataList,it.pageToken) }
+        store.aggregateData(request).let { trace?.stage=HealthImportStage.SDK_RESPONSE;trace?.responseReceived=true;SamsungPage(it.dataList,it.pageToken) }
     override suspend fun profile(request: ReadDataRequest<UserDataPoint>): SamsungPage<UserDataPoint> =
-        store.readData(request).let { SamsungPage(it.dataList,it.pageToken) }
+        store.readData(request).let { trace?.stage=HealthImportStage.SDK_RESPONSE;trace?.responseReceived=true;SamsungPage(it.dataList,it.pageToken) }
     override suspend fun associated(request: AssociatedReadRequest): SamsungPage<AssociatedDataPoints> =
-        store.readAssociatedData(request).let { SamsungPage(it.dataList,it.pageToken) }
+        store.readAssociatedData(request).let { trace?.stage=HealthImportStage.SDK_RESPONSE;trace?.responseReceived=true;SamsungPage(it.dataList,it.pageToken) }
 }
 
 sealed interface SamsungWindow {
@@ -61,7 +63,8 @@ internal fun nextCursor(c: ArchiveCursor, token: String?): ArchiveCursor {
 /** Foreground only. Permissions are queried; this reader cannot prompt, write or upload data. */
 class SamsungSnapshotReader(private val transport: SamsungReadTransport,
     val type: SamsungRecordType, val window: SamsungWindow,
-    private val includeRoute: Boolean = false, private val now: () -> Instant = Instant::now) : ArchiveGateway {
+    private val includeRoute: Boolean = false, private val trace: SamsungReadTrace = SamsungReadTrace(),
+    private val now: () -> Instant = Instant::now) : ArchiveGateway {
     init {
         require((type == SamsungRecordType.ENERGY_SCORE) == (window is SamsungWindow.Days))
         require(!includeRoute || type == SamsungRecordType.EXERCISE)
@@ -70,11 +73,11 @@ class SamsungSnapshotReader(private val transport: SamsungReadTransport,
     private val permissions = readPermissions(type,includeRoute)
     override suspend fun canRead(stream: String): Boolean {
         require(stream == this.stream)
-        return transport.granted(permissions).containsAll(permissions)
+        return trace.at(HealthImportStage.PERMISSION) { transport.granted(permissions).containsAll(permissions) }
     }
-    fun request(cursor: ArchiveCursor): ReadDataRequest<HealthDataPoint> {
+    fun request(cursor: ArchiveCursor): ReadDataRequest<HealthDataPoint> = trace.at(HealthImportStage.REQUEST) {
         require(cursor.stream == stream && !cursor.complete); ArchiveLimits.cursor(cursor)
-        return when (val w = window) {
+        when (val w = window) {
             is SamsungWindow.Instants -> type.instantBuilder()
                 .setInstantTimeFilter(InstantTimeFilter.of(w.from,w.until,true,false))
                 .setOrdering(Ordering.ASC).setPageSize(ArchiveLimits.MAX_RECORDS)
@@ -87,14 +90,19 @@ class SamsungSnapshotReader(private val transport: SamsungReadTransport,
     }
     override suspend fun page(cursor: ArchiveCursor): ArchiveBatch {
         val req = request(cursor)
-        check(canRead(stream)) { "SAMSUNG_PERMISSION_REQUIRED" }
-        val response = transport.records(req)
-        require(response.values.size <= ArchiveLimits.MAX_RECORDS) { "SAMSUNG_PAGE_LIMIT_EXCEEDED" }
-        check(canRead(stream)) { "SAMSUNG_PERMISSION_REVOKED" }
+        trace.at(HealthImportStage.PERMISSION) { check(canRead(stream)) { "SAMSUNG_PERMISSION_REQUIRED" } }
+        val response = trace.at(HealthImportStage.SDK_READ) { transport.observed(trace).records(req) }
+        trace.response(response.values.size,ArchiveLimits.MAX_RECORDS)
+        trace.at(HealthImportStage.PERMISSION) { check(canRead(stream)) { "SAMSUNG_PERMISSION_REVOKED" } }
         val imported = now()
-        return ArchiveBatch(cursor,nextCursor(cursor,response.next),response.values.map {
-            SamsungRecordMapping.map(type,it,imported,includeRoute)
-        }).also(ArchiveLimits::batch)
+        val records=trace.at(HealthImportStage.MAPPING) { response.values.mapIndexed { index,point ->
+            trace.mappingIndex=index
+            SamsungRecordMapping.map(type,point,imported,includeRoute,validate=false)
+        } }
+        trace.mappingIndex=null
+        return trace.at(HealthImportStage.PAGE_VALIDATION) {
+            ArchiveBatch(cursor,nextCursor(cursor,response.next),records).also(ArchiveLimits::batch)
+        }
     }
 }
 
@@ -105,36 +113,40 @@ class SamsungSnapshotReader(private val transport: SamsungReadTransport,
  */
 class SamsungChangesReader(private val transport: SamsungReadTransport,
     val type: SamsungRecordType, val window: SamsungWindow.Instants,
-    private val includeRoute: Boolean = false, private val now: () -> Instant = Instant::now) : ArchiveGateway {
+    private val includeRoute: Boolean = false, private val trace: SamsungReadTrace = SamsungReadTrace(),
+    private val now: () -> Instant = Instant::now) : ArchiveGateway {
     init { require(!includeRoute || type == SamsungRecordType.EXERCISE) }
     val stream = streamId("changes-v1|${type.name}|${window.identity}|route=$includeRoute")
     private val permissions = readPermissions(type,includeRoute)
     override suspend fun canRead(stream: String): Boolean {
-        require(stream == this.stream); return transport.granted(permissions).containsAll(permissions)
+        require(stream == this.stream); return trace.at(HealthImportStage.PERMISSION) { transport.granted(permissions).containsAll(permissions) }
     }
     override suspend fun page(cursor: ArchiveCursor): ArchiveBatch {
         require(cursor.stream == stream && !cursor.complete); ArchiveLimits.cursor(cursor)
-        check(canRead(stream)) { "SAMSUNG_PERMISSION_REQUIRED" }
-        val request = type.changesBuilder()
+        trace.at(HealthImportStage.PERMISSION) { check(canRead(stream)) { "SAMSUNG_PERMISSION_REQUIRED" } }
+        val request = trace.at(HealthImportStage.REQUEST) { type.changesBuilder()
             .setChangeTimeFilter(InstantTimeFilter.of(window.from,window.until,true,false))
-            .setPageSize(1).apply { cursor.token?.let { setPageToken(it) } }.build()
-        val response = transport.changes(request)
-        require(response.values.size <= 1) { "SAMSUNG_ORDERED_CHANGE_PAGE_LIMIT" }
-        check(canRead(stream)) { "SAMSUNG_PERMISSION_REVOKED" }
+            .setPageSize(1).apply { cursor.token?.let { setPageToken(it) } }.build() }
+        val response = trace.at(HealthImportStage.SDK_READ) { transport.observed(trace).changes(request) }
+        trace.response(response.values.size,1)
+        trace.at(HealthImportStage.PERMISSION) { check(canRead(stream)) { "SAMSUNG_PERMISSION_REVOKED" } }
         val imported = now(); val upserts = mutableListOf<RawHealthRecord>(); val deletions = mutableListOf<RawDeletion>()
-        response.values.forEach { change ->
+        trace.at(HealthImportStage.MAPPING) { response.values.forEachIndexed { index,change ->
+            trace.mappingIndex=index
             when (change.changeType) {
                 ChangeType.UPSERT -> {
                     val point = requireNotNull(change.upsertDataPoint) { "SAMSUNG_UPSERT_WITHOUT_DATA" }
-                    val raw = SamsungRecordMapping.map(type,point,imported,includeRoute)
+                    val raw = SamsungRecordMapping.map(type,point,imported,includeRoute,validate=false)
                     upserts += raw.copy(sourceChangedAt=change.changeTime.toString())
                 }
                 ChangeType.DELETE -> deletions += RawDeletion(
                     RecordKey("samsung_direct",type.externalType,requireNotNull(change.deleteDataUid)),
                     imported.toString(),sourceDeletedAt=change.changeTime.toString())
             }
+        } }
+        trace.mappingIndex=null
+        return trace.at(HealthImportStage.PAGE_VALIDATION) {
+            ArchiveBatch(cursor,nextCursor(cursor,response.next),upserts,deletions,ImportMode.ORDERED_CHANGES).also(ArchiveLimits::batch)
         }
-        return ArchiveBatch(cursor,nextCursor(cursor,response.next),upserts,deletions,ImportMode.ORDERED_CHANGES)
-            .also(ArchiveLimits::batch)
     }
 }

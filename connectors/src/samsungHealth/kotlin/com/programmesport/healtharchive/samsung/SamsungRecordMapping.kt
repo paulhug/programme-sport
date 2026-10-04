@@ -8,7 +8,7 @@ import kotlinx.serialization.json.*
 
 /** Explicit public SDK fields, compiled against the supplied 1.1.0 AAR. No reflection fallback. */
 object SamsungRecordMapping {
-    fun map(type: SamsungRecordType, point: HealthDataPoint, importedAt: Instant, includeRoute: Boolean = false): RawHealthRecord {
+    fun map(type: SamsungRecordType, point: HealthDataPoint, importedAt: Instant, includeRoute: Boolean = false, validate: Boolean = true): RawHealthRecord {
         require(point.uid.isNotBlank()) { "SAMSUNG_RECORD_WITHOUT_UID" }
         val fields = buildJsonObject {
             put("routePolicy", if (includeRoute) "EXPLICITLY_AUTHORIZED" else "EXCLUDED")
@@ -122,6 +122,6 @@ object SamsungRecordMapping {
                 clientRecordId = point.clientDataId, clientRecordVersion = point.clientVersion?.toLong(),
                 modifiedAt = point.updateTime?.toString(), sdkVersion = "samsung-health-data-sdk-1.1.0"),
             importedAt.toString(), fields, mapperVersion = "samsung-archive-1"
-        ).also(ArchiveLimits::record)
+        ).also { if(validate)ArchiveLimits.record(it) }
     }
 }

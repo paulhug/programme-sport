@@ -1,5 +1,18 @@
 # Limites, anomalies et essais ouverts
 
+## 2026-10-04 — run49 : création possible, lecture Samsung toujours en échec physique
+
+Le retour utilisateur est maintenant reçu : autorisation/création fonctionnent, puis pause
+à zéro record/page, code générique. **Run49 non validé pour le gros import Samsung.**
+Le diagnostic ancien ne permet pas de retrouver rétrospectivement l’étape exacte, la réponse
+SDK ni le message d’erreur sur le Galaxy. Ne pas attribuer arbitrairement la panne à une famille.
+
+Deux défauts reproductibles sont traités : arrêt de toute sélection pour une erreur source
+isolée ; assimilation d’une réponse SDK riche à une unique page locale bornée. Les contre-tests
+et les nouveaux diagnostics ne prouvent pas encore lequel a touché la tentative physique.
+[État détaillé du correctif en cours](docs/samsung-health/REGRESSION-RUN49.md).
+Les autres constats ci-dessous sont historiques ; la directive Run49 prime sur les anciens gels.
+
 ## 2026-10-04 — priorité au blocage physique Samsung du run 48
 
 Le retour utilisateur rapporte un import HC apparemment réussi, mais aucune possibilité de

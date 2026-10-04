@@ -122,12 +122,12 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
             withContext(NonCancellable+Dispatchers.IO) { data.pause(id) };throw c
         } catch(t: Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
-            val code=when(t.message) {
+            val code=if(t is HealthImportFailure)t.fault.code.name else when(t.message) {
                 "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"PERMISSION_REQUIRED"
                 "HEALTH_CHANGE_TOKEN_EXPIRED"->"CHANGE_TOKEN_EXPIRED"
                 "HEALTH_IMPORT_STORAGE_LIMIT"->"STORAGE_LIMIT"
                 "HEALTH_CURSOR_CYCLE"->"CURSOR_CYCLE"
-                else->"SOURCE_OR_STORAGE_ERROR"
+                else->"HEALTH_CONNECT_SOURCE_ERROR"
             }
             withContext(Dispatchers.IO) { data.pause(id,code) };throw t
         }

@@ -46,6 +46,7 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     val title=when {
         problem!=null -> "Import $sourceLabel obsolète ou endommagé"
         reading -> "Import $sourceLabel en cours"
+        run?.status==HealthImportStatus.REVIEW && run.partial -> "Import $sourceLabel partiel · confirmation attendue"
         run?.status==HealthImportStatus.REVIEW -> "Import $sourceLabel terminé · confirmation attendue"
         else -> "Import $sourceLabel en pause"
     }
@@ -55,14 +56,18 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     Text("Période : ${text("from")} → ${text("until")} (fin exclue) · ${text("zone")}")
     val families=(request["families"] ?: request["types"]) as? JsonArray
     Text("Familles : "+(families?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.joinToString(transform=familyLabel) ?: "indisponibles"))
-    Text("${run?.records?.toString() ?: "Nombre inconnu d’"} enregistrements · ${run?.pages ?: item.pages} pages lues")
-    run?.errorCodes?.distinct()?.forEach { Text("Code : $it",style=MaterialTheme.typography.bodySmall) }
+    Text("${run?.records?.toString() ?: "Nombre inconnu d’"} enregistrements · ${run?.pages ?: item.pages} pages conservées")
+    if(run?.diagnostic==null)run?.errorCodes?.distinct()?.forEach { Text("Code : $it",style=MaterialTheme.typography.bodySmall) }
+    if(problem==null && run!=null)HealthImportDiagnosticPanel(run,familyLabel)
     if(problem!=null)Text("Cet import ne peut pas être repris ou confirmé en sécurité. Annulez uniquement cet import en attente, puis relancez une lecture. Les données déjà confirmées restent conservées.",color=MaterialTheme.colorScheme.error)
     else if(!reading && run?.status!=HealthImportStatus.REVIEW)Button(enabled=!busy,onClick={resume(item.id)}) { Text(resumeLabel) }
+    if(problem==null && run?.status==HealthImportStatus.REVIEW && run.partial)Button(enabled=!busy,onClick={resume(item.id)}) { Text("Réessayer les tâches en échec") }
     state?.report?.takeIf { problem==null && run?.status==HealthImportStatus.REVIEW }?.let { r->
         Text("Bilan : ${r.newRecords} nouveaux · ${r.alreadyKnown} déjà connus · ${r.updates} mises à jour · ${r.conflicts} conflits · ${r.stale} versions anciennes · ${r.deletions} suppressions source établies.")
         Text("Les conflits et anciennes versions restent auditables. Aucune confirmation automatique.",style=MaterialTheme.typography.bodySmall)
-        Button(enabled=!busy,onClick={confirm(requireNotNull(run))}) { Text(confirmLabel) }
+        val reviewRun=requireNotNull(run)
+        if(reviewRun.pages>0)Button(enabled=!busy,onClick={confirm(reviewRun)}) { Text(if(reviewRun.partial)"Conserver cet import partiel" else confirmLabel) }
+        else Text("Aucune page conservée : réessayez les tâches en échec ou annulez cet import.")
     }
     if(item.pages>0 && problem==null)TextButton(enabled=!busy,onClick={details(item.id)}) { Text(if(sourceLabel=="Samsung")"Voir le détail de l’import" else "Diagnostic · pages de cet import") }
     TextButton(enabled=!busy,onClick={cancel(item.id)}) { Text("Annuler cet import en attente") }
