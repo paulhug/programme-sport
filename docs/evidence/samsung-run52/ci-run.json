@@ -1,0 +1,163 @@
+{
+  "run": {
+    "id": 37238080713,
+    "head_sha": "05d18d33dc2baf83b0e67009f6b9211836bd8191",
+    "head_branch": "chatgpt/samsung-health-android-043",
+    "event": "workflow_dispatch",
+    "run_attempt": 1,
+    "created_at": "2026-10-04T21:56:25Z",
+    "updated_at": "2026-10-04T22:24:44Z",
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 11317011539,
+    "name": "programme-sport-samsung-recette",
+    "size_in_bytes": 39489573,
+    "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/11317011539",
+    "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/11317011539/zip",
+    "expired": false,
+    "created_at": "2026-10-04T22:24:38Z",
+    "expires_at": "2026-10-07T22:24:34Z",
+    "updated_at": "2026-10-04T22:24:38Z",
+    "digest": "sha256:9490f59d3a935a0ba8fffe119abd22d6405b9478fbf1dd1174c9ae55ee02945c",
+    "workflow_run": {
+      "id": 37238080713,
+      "repository_id": 1375828910,
+      "head_repository_id": 1375828910,
+      "head_branch": "chatgpt/samsung-health-android-043",
+      "head_sha": "05d18d33dc2baf83b0e67009f6b9211836bd8191"
+    }
+  },
+  "jobs": [
+    {
+      "id": 111541110578,
+      "name": "build-preview",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 37238080713,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Refuser toute release et tout autre arbre",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Identifier les sources réellement construites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Préparer le SDK officiel privé avant tout build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Préparer la clé éphémère",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Contrôles statiques locaux (app-ui)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Gate complet Run52, produit et non-régressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Lint et assemblage signé",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Contrôler identité, signature et contenu",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Publier les artefacts vérifiés",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Effacer la clé et le SDK éphémères",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "L'APK signé est-il réellement atteignable ?",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Post Run gradle/actions/setup-gradle@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Post Run actions/setup-java@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        }
+      ]
+    }
+  ],
+  "sdkVerification": "2026-10-04T21:56:35.3956126Z SDK Samsung 1.1.0 vérifié : 501608 octets ; SHA-256 f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+  "testResult": "2026-10-04T22:14:07.5563260Z JUnit: 1772 successful tests; no physical validation claimed",
+  "buildResults": [
+    "2026-10-04T22:14:07.0264679Z BUILD SUCCESSFUL in 17m 3s",
+    "2026-10-04T22:24:29.7306429Z BUILD SUCCESSFUL in 10m 22s"
+  ]
+}

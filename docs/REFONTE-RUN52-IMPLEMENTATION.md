@@ -1,8 +1,15 @@
 # Run52 — matrice de reprise de l’implémentation
 
-Mandat : [REFONTE-TOTALE-RUN52](REFONTE-TOTALE-RUN52.md). Base du lot courant :
-d6612e0e278fef9ab0008426fe5a3b2c010f9e9f. Refonte intégrée, **1772 cas locaux verts après
-gate complet et corrections ciblées ; pas encore de CI ni de bêta signée Run52**. SDK réinstallé après accord explicite. Aucune micro-bêta.
+Mandat : [REFONTE-TOTALE-RUN52](REFONTE-TOTALE-RUN52.md). Source finale de la bêta :
+`05d18d33dc2baf83b0e67009f6b9211836bd8191`. Refonte intégrée, **1772 cas locaux puis
+1772 tests CI verts, dont 644 UI, sans échec/erreur/ignoré**. Unique Run52 `37238080713`
+réussi dès la tentative 1 ; APK 0.45.0 / 55 signé, téléchargé et vérifié. SDK réinstallé après
+accord explicite ; pointeur Samsung neutralisé après lecture. Aucune micro-bêta.
+
+La matrice ci-dessous conserve les axes de validation qui ont guidé le gate : les suites JVM,
+Android/Robolectric et rendus synthétiques ont été exécutés. Leur validation physique reste
+ouverte. Voir [gate final](samsung-health/GATE-FINAL-RUN52.md) et
+[recette utilisateur](samsung-health/RECETTE-RUN52.md). Les checkpoints en fin de document sont historiques.
 
 | Surface | État réel | Validation restant à consolider |
 |---|---|---|

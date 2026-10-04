@@ -1,5 +1,47 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## Run52 — bêta substantielle 0.45.0 / 55 signée, vérifiée et livrée
+
+**Ne plus déclencher de build Run52. Prochaine étape : recette utilisateur complète sur Galaxy.**
+La refonte des cinq espaces et les correctifs physiques antérieurs sont intégrés. Le SDK Android
+a été réinstallé après accord explicite sur sa licence ; cette autorisation est acquise.
+
+Un seul dispatch `build-preview.yml`, `publish_release=false` :
+[Run52 / 37238080713](https://github.com/paulhug/programme-sport/actions/runs/37238080713),
+tentative **1**, job `111541110578`, succès le **4 octobre 2026 à 22:24:44 UTC**
+(5 octobre à 00:24 à Paris), durée **28 min 19 s**. Aucun rejeu, aucune correction de source
+après le dispatch, aucun tag ni Release. Les commits documentaires postérieurs ne reconstruisent pas l’APK.
+
+- Source de l’APK : **`05d18d33dc2baf83b0e67009f6b9211836bd8191`** ; arbre
+  `0d4057fe2e7be6cf32d7a5ee60dc38820f41fa73`, checkout CI propre et source embarquée concordante.
+- Fichier unique livré : **`Programme-Sport-0.45.0-Run52.apk`**, **94 728 717 octets**.
+- SHA-256 : **`d7136a9a4e3593ba1c4b8d2ea0d5c245fb223e5a5a27588aefb7eb0e5a877238`**.
+- Package `com.programmesport.adaptive.preview`, version **0.45.0 / code 55**, min 34 / cible 37.
+- Certificat Preview historique inchangé :
+  `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` ; signature v3 vérifiée.
+- **1772 tests CI**, dont **644 UI**, zéro échec/erreur/ignoré ; 12 contrôles statiques et
+  11 tests Python, lint Preview et assemblage verts. Les 22 contrôles APK et 45 définitions DEX
+  sont aussi revérifiés sur le fichier téléchargé ; alignement 16 KiB contrôlé.
+- Artefact privé `11317011539`, ZIP **39 489 573 octets**, SHA-256
+  `9490f59d3a935a0ba8fffe119abd22d6405b9478fbf1dd1174c9ae55ee02945c`,
+  expiration GitHub **7 octobre 2026 à 22:24:34 UTC**. Le nom de livraison remplace uniquement
+  le nom canonique CI `Programme-Sport-0.45.0-Samsung-recette.apk`, sans changer un octet.
+
+Le SDK officiel 1.1.0 a été vérifié à **21:56:35 UTC**, avant compilation. Son seul pointeur
+a ensuite été neutralisé à `DISABLED_AFTER_SDK_VERIFIED_RUN_37238080713`, confirmation GitHub
+**« Secret updated »** constatée. Le nettoyage de la clé et de l’AAR éphémères du runner a réussi.
+Secrets de signature et `RELEASE_TOKEN` inchangés ; aucun effacement serveur du blob privé promis.
+
+Preuves : [gate final](docs/samsung-health/GATE-FINAL-RUN52.md) et
+`docs/evidence/samsung-run52/`. Installer **en mise à jour, sans désinstaller ni effacer les données**,
+puis suivre les dix missions et les trois contrôles physiques de la
+[recette complète Run52](docs/samsung-health/RECETTE-RUN52.md).
+**La nouvelle bêta n’est pas encore validée sur Galaxy.** Volumes/dates de l’archive privée,
+IPC Samsung/HC, reprise réelle du processus, Keystore, hors ligne, demi-tours et praticabilité
+du trek restent à confirmer par le propriétaire. Aucun nouveau développement sans son retour.
+
+### Checkpoints antérieurs de préparation du même Run52
+
 
 
 ## Run52 — lot final 0.45.0 / 55, gate local terminé, construction à lancer

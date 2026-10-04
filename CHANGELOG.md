@@ -1,6 +1,6 @@
 # Changements
 
-## Run52 — 0.45.0 / 55, refonte totale en validation
+## Run52 — 0.45.0 / 55, refonte livrée pour recette complète
 
 - Cinq espaces permanents : Aujourd’hui, Entraînement, Assistant, Santé, Progrès. Accueil compact
   et personnalisable, séance et raisons du moteur, trajectoire et accès aux fonctions existantes.
@@ -16,6 +16,8 @@
 - Critiques physiques Run51/0.43 conservées : volumes/dates santé, demi-tours artificiels, trek,
   cartes hors ligne, accès Samsung et absence d’écriture implicite. La recette Galaxy reste à faire.
 
+Run52 unique réussi, source `05d18d3` : 1772 tests CI, dont 644 UI, audit APK 22/22,
+45 composants DEX et signature historique vérifiés après téléchargement. Pointeur SDK neutralisé.
 Identité du livrable et preuve finale dans HANDOFF ; missions complètes dans
 [RECETTE-RUN52](docs/samsung-health/RECETTE-RUN52.md). Aucun APK intermédiaire.
 
