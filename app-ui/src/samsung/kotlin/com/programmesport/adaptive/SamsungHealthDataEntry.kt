@@ -282,6 +282,13 @@ import kotlinx.serialization.json.*
             archiveBounds?.let { bounds->
                 Text("Données disponibles : ${bounds.first} → ${bounds.second}",style=MaterialTheme.typography.bodySmall)
             }
+            runs.filter { it.status==HealthImportStatus.CONFIRMED && HealthImportIdentity.source(it)==HealthImportSource.SAMSUNG_DIRECT }
+                .maxByOrNull { it.startedAt }?.let { last->
+                    Text(
+                        "Dernière lecture Samsung confirmée : ${TrustedHealthDisplay.localTime(last.startedAt,ZoneId.systemDefault())} · ${last.records} éléments source.",
+                        style=MaterialTheme.typography.bodySmall,
+                    )
+                }
             HorizontalDivider()
             Text("Mes données",style=MaterialTheme.typography.headlineSmall)
             HealthArchiveNavigation(
