@@ -29,4 +29,17 @@ class RouteWaypointsDragTest {
         compose.runOnIdle {assertEquals(listOf("b","a"),stops.map {it.id})}
         compose.onNodeWithText("1. Lac Miroir").assertExists()
     }
+    @Test fun pointToPointModeMakesTheArrivalActionVisibleWithoutOpeningTheMap() {
+        compose.setContent {
+            MaterialTheme {
+                Page("SYNTHETIC arrivée") {
+                    RouteWaypointsEditor("ORDERED",emptyList(),"Guillestre",{}, {}, {_,_->})
+                }
+            }
+        }
+        compose.onNodeWithTag("route-shape-ORDERED").assertIsDisplayed().assertIsSelected()
+        compose.onNodeWithText("Ajouter l’arrivée").assertIsDisplayed()
+        compose.onNodeWithText("Trek / point à point").assertExists()
+    }
+
 }
