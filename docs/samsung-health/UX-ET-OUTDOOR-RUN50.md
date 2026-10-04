@@ -1,5 +1,9 @@
 # Organisation cible, composants et Outdoor — consolidation après run49
 
+Les améliorations raccordées décrites ici sont dans l’APK signé Run50, source `1e0c66c`.
+Gates local/CI et octets vérifiés (GATE-FINAL-RUN50) ; les capacités futures de la roadmap
+restent futures. Aucun essai matériel Galaxy du lot revendiqué.
+
 Décisions de ce cycle, sans refonte de l’Assistant. Les références publiques ci-dessous ont été
 consultées le 4 octobre 2026 ; aucune session personnelle Samsung Health ou Apple Santé n’a été
 testée. Les captures locales de recette sont produites avec des fixtures SYNTHETIC.

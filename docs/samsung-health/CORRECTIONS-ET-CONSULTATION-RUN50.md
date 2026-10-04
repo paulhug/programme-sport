@@ -1,8 +1,9 @@
-# Consolidation des fiches après run49 — checkpoint de développement
+# Consolidation des fiches après run49 — lot Run50
 
 Le mandat reste la directive Run49. Ce document décrit le travail après le socle P0
-`be02600e337e3e040122a64803c484028a3a9d9f`, pas une livraison Galaxy. Aucun nouvel APK
-n'est encore signé ; la sauvegarde portable est raccordée et testée, le gate transversal reste à terminer.
+`be02600e337e3e040122a64803c484028a3a9d9f`. Le lot est livré dans l’APK signé Run50,
+source `1e0c66c`, après gate local/CI et contrôle des octets ; voir GATE-FINAL-RUN50 et HANDOFF.
+Les résultats de checkpoints ci-dessous sont historiques. Aucune validation Galaxy revendiquée.
 
 ## Parcours raccordés
 

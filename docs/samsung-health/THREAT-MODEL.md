@@ -23,6 +23,17 @@ mot de passe utilisateur/service/signature n’est autorisé par ces exceptions 
 Pas de format ZIP, de chemins extraits, de SQL fourni par l’archive, d’activation cloud ni d’export
 réel sans geste utilisateur. Deux fichiers complémentaires sont nécessaires pour journal + santé.
 
+### Vérification du binaire livré Run50
+
+Source `1e0c66c`, APK SHA-256
+`5d0489e76c11128bfbd80e5d03220a64f59d3cb1ae4ca17f54137b001dbded8e` : signature historique,
+identité/source, audit statique APK 22/22 et 21 composants réels vérifiés après téléchargement.
+Les rapports sont dans `docs/evidence/samsung-run50/delivered-*.json`. La CI signée a réussi
+ses 1 366 tests sélectionnés ; le gate local complet comprend 1 679 tests. Aucun trafic réseau
+Galaxy, secret matériel ou stockage réel du propriétaire n’a été observé pour ces preuves.
+Pointeur SDK neutralisé après lecture par le runner ; nettoyage éphémère réussi. Aucun secret
+de signature modifié et aucune suppression serveur du blob SDK non référencé revendiquée.
+
 
 ## Historique du méga-cycle — 3 octobre 2026
 

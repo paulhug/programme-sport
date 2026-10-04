@@ -1,6 +1,7 @@
 # Sauvegarde portable santé — consolidation après run49
 
-Checkpoint local en cours, sans nouvel APK signé ni validation Galaxy. Le journal sportif et
+Lot livré dans l’APK signé Run50, source `1e0c66c`, après gate local/CI et vérification des octets
+(GATE-FINAL-RUN50 et HANDOFF). Aucune validation Galaxy revendiquée. Le journal sportif et
 l'archive santé disposent de **deux sauvegardes complémentaires**, explicitement nommées dans
 Gestion des données. Ce cycle ne prétend pas réaliser une transaction atomique entre les deux
 bases en les remplaçant ensemble. Le mécanisme du journal et ses anciens fichiers restent compatibles.

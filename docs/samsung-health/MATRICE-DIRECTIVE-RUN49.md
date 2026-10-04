@@ -1,18 +1,19 @@
 # Matrice unique de la directive Run49
 
-État de travail du cycle correctif suivant ; **aucun nouvel APK ni essai Galaxy revendiqué à ce
-checkpoint**. Les tableaux historiques de couverture restent une référence de l’existant,
-pas des pourcentages de conformité. Cette matrice suit les 29 sections de la directive conservée.
-Les preuves locales citées sont synthétiques ; le gate final et les octets livrés auront leur
-propre rapport. « Raccordé » signifie accessible dans l’application, pas validé sur Galaxy.
+État du lot livré dans l’unique **APK Run50**, source `1e0c66c`, version 0.43.0 / 53.
+Les tableaux historiques de couverture restent une référence de l’existant, pas des pourcentages
+de conformité. Cette matrice suit les 29 sections de la directive conservée. Les preuves locales
+citées sont synthétiques. « Raccordé » signifie accessible dans l’application, pas validé sur Galaxy.
 
 Le gate local de consolidation est désormais réussi : **1 679 tests Kotlin/JVM/Robolectric**,
 154 tests Python, 12 contrôles statiques et Lint Preview. Détail et périmètre réel dans
-[GATE-FINAL-RUN50](GATE-FINAL-RUN50.md). La CI signée et l’audit de l’APK restent à terminer.
+[GATE-FINAL-RUN50](GATE-FINAL-RUN50.md). **CI signée réussie : 1 366 tests sélectionnés**,
+audit APK 22/22, signature/source et 21 composants réels revérifiés sur les octets récupérés.
+**Aucun essai Galaxy Run50 ni validation utilisateur revendiqués.** Manifeste exact dans HANDOFF.
 
 | § / priorité | Besoin et implantation réelle | Accès / raccordement | Preuves et état | Manque / prochaine étape |
 | --- | --- | --- | --- | --- |
-| 1–2 / P0 | Reprise GitHub et directive conservée ; branche autorisée ; P0 avant P1 | PROJECT-LAWS, HANDOFF, DECISIONS ; aucune copie de l’Assistant | Base et concurrence vérifiées ; checkpoints cohérents | Gate du lot puis APK unique |
+| 1–2 / P0 | Reprise GitHub et directive conservée ; branche autorisée ; P0 avant P1 | PROJECT-LAWS, HANDOFF, DECISIONS ; aucune copie de l’Assistant | Base et concurrence vérifiées ; checkpoints cohérents ; gate et APK unique terminés | Recette physique du lot livré |
 | 3–4 / P0 | Diagnostic avant append : première tâche persistée, méthode/fenêtre, requêtes/réponses/pages, étapes et codes fermés | Panneau de reprise Samsung et détails locaux protégés | SamsungTaskFailureTest, SamsungReadDiagnosticsTest, contre-épreuves REGRESSION-RUN49 | La cause exacte de la tentative privée Galaxy reste à lire au prochain essai ; ne pas confondre causes reproduites et preuve physique |
 | 5 / P0 | Résultats par tâche, poursuite indépendante, arrêt stockage/global, partition atomique, reprise sélective, pas de faux complet | SamsungDataImport / HealthDataStore ; HC séparé | SamsungTaskIsolationTest, SamsungPendingImportTest, HealthConnectPendingImportTest, transactions/chunks | Essai Samsung réel et révocation Galaxy ; aucune purge de HC |
 | 6 / P1 | Centre commun, bilan durable par canal, erreur/reprise avant réglages, identité de recette | SyncHubScreen → HealthArchiveOverview → chaque source | HealthArchiveOverviewTest, HealthPendingImportPanel, diagnostic natif 130 % | Autorisations actuelles dans chaque source ; pas d’exhaustivité déduite du bilan ; vérifier retour inter-apps Galaxy |
@@ -31,12 +32,12 @@ Le gate local de consolidation est désormais réussi : **1 679 tests Kotlin/JVM
 | 19 / fondation | Topologie/accessibilité/exclusions : limite du service explicitée, critères de tests décidés | Dossier UX-ET-OUTDOOR-RUN50 | Inspection du connecteur actuel ; aucun évitement fictif annoncé | Implémenter contraintes sur arêtes et rejeu des cas cimetière/portails/ponts avant badge d’évitement |
 | 20 / fondation | Cinq capacités hors ligne distinguées ; fournisseurs/licences et roadmap étudiés | Panneau « Que reste-t-il disponible sans réseau ? » | RouteProfileInspectionTest ; politiques officielles OSMF, offre IGN, moteur BRouter | Pas de paquet de fond, GPS live, guidage/recalcul hors ligne, SOS, météo/avalanche automatique |
 | 21 / P1 | Archive santé portable authentifiée, inventaire, vérification, ajout transactionnel, priorités locales | Gestion des données et deux sources ; deux fichiers complémentaires journal/santé | PortableHealthBackupTest, HealthPortableStoreTest, HealthBackupVolumeTest, UI | SAF/biométrie Galaxy à exercer ; clés/permissions/auto-sync/bilans techniques exclus explicitement |
-| 22 / P0–P1 | SQLCipher sans repli clair, secret éphémère, fichiers de travail chiffrés, messages bornés, restauration rollback | Modèle de menace et frontières de stockage existantes | Tests transactions, crypto, import hostile, auth UI ; contrôles statiques à repasser sur index final | Vérification SQLCipher/Keystore/WAL matériel et audit des octets APK restent distincts |
+| 22 / P0–P1 | SQLCipher sans repli clair, secret éphémère, fichiers de travail chiffrés, messages bornés, restauration rollback | Modèle de menace et frontières de stockage existantes | Tests transactions, crypto, import hostile, auth UI ; index contrôlé ; APK signé audit 22/22 | SQLCipher/Keystore/WAL matériel et trafic réel restent à observer ; audit statique distinct |
 | 23 / P1 | Historique volumineux, fenêtres, streaming borné, calcul/tri hors UI, état durable indépendant de l’écran | Store/imports/workspace/sauvegarde | 20 000 records sur 4,56 ans et heap échantillonné ; navigation/recréation existantes | Pas d’extrapolation JVM SQLite vers SQLCipher Galaxy ; budgets batterie physiques ouverts |
-| 24 / P0–P2 | Repro → correction → contre-épreuve ; balayage transversal de l’existant | Suites de parcours, security gates et tests Python | Gate local complet réussi ; 1 679 tests et Lint, voir GATE-FINAL-RUN50 | Gate CI et audit APK à terminer ; Assistant seulement non-régression |
+| 24 / P0–P2 | Repro → correction → contre-épreuve ; balayage transversal de l’existant | Suites de parcours, security gates et tests Python | Gate local 1 679 tests et Lint ; CI 1 366 tests sélectionnés et audit APK réussis | Recette matérielle ; Assistant seulement non-régression |
 | 25 / suivi | Cette matrice et preuves compactes remplacent tout pourcentage global | HANDOFF / COUVERTURE pointent ici | Chaque section a implantation et manque explicites | Mettre à jour les statuts après gate et recette, sans transformer test synthétique en preuve réelle |
-| 26–27 / exécution | Travail autonome, commits cohérents, pas de merge général ni force-push, CI regroupée | Branche Samsung autorisée | Aucun build signé intermédiaire ; aucune signature/secret historique modifié | Transport SDK privé et un dispatch final selon procédure autorisée |
-| 28–29 / livraison | Noyau substantiel : import, consultation/corrections, continuité, navigation et sécurité | APK Preview historique, identité source/run embarquée | Pas encore construit/signé dans ce checkpoint | Gate → source exacte → APK unique → audit SHA/certificat/package/composants → recette humaine courte |
+| 26–27 / exécution | Travail autonome, commits cohérents, pas de merge général ni force-push, CI regroupée | Branche Samsung autorisée | Un seul dispatch signé final ; signature/secrets historiques inchangés ; pointeur SDK neutralisé et runner nettoyé | Pas de rebuild pour la passation documentaire |
+| 28–29 / livraison | Noyau substantiel : import, consultation/corrections, continuité, navigation et sécurité | APK Preview historique, identité source/run embarquée | Construit/signé, récupéré, audits SHA/certificat/package/source/composants réussis ; manifeste HANDOFF | Recette humaine courte Run50 ; aucun succès Galaxy annoncé |
 
 Documents de détail : REGRESSION-RUN49, CORRECTIONS-ET-CONSULTATION-RUN50,
 SAUVEGARDE-PORTABLE-RUN50, UX-ET-OUTDOOR-RUN50 et THREAT-MODEL.

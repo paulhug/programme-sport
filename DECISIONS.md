@@ -1,5 +1,14 @@
 # Décisions de référence
 
+## 2026-10-04 — livraison unique de consolidation Run50
+
+Le lot est livré par un seul dispatch signé, source exacte `1e0c66c`, version 0.43.0 / 53,
+package Preview et certificat historiques. La source/run embarquée et le SHA-256 distinguent
+cette bêta des recettes précédentes. Aucun tag ni Release. Les preuves de livraison et la
+passation sont des commits documentaires, sans rebuild. La validation locale/CI et les audits
+des octets sont terminés ; la validation Galaxy reste explicitement ouverte. Le prochain travail
+part du retour physique et du diagnostic minimal, sans recommencer le cycle ou modifier l’Assistant.
+
 ## 2026-10-04 — accès aux sources stable pendant la lecture du bilan
 
 Les deux accès Samsung/HC du centre commun gardent leur position et leur identité de

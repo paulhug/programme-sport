@@ -96,7 +96,9 @@ sans échec ni cas ignoré, dont rollback du groupe de pages, reprise et annulat
 HC confirmé intact. Trois rendus natifs 360×640 / police 130 % ont été inspectés (code, tâche,
 actions lisibles). Rapport compact : `docs/evidence/samsung-run50/checkpoint-tests.json`.
 De petites précisions de libellés ajoutées ensuite seront revérifiées au gate final.
-Aucun succès CI/Galaxy annoncé. Le cycle continue vers les consolidations de la directive.
+Au checkpoint décrit ci-dessus, aucun succès CI/Galaxy n’était annoncé. Le lot consolidé est
+désormais livré dans l’APK signé Run50, source `1e0c66c`, après gate local/CI et audit des octets
+(GATE-FINAL-RUN50 et HANDOFF). Le test Galaxy et la cause exacte de la tentative privée restent ouverts.
 
 La recette suivante utilisera une seule sélection complète : lire/reprendre, puis consulter
 immédiatement le diagnostic si une tâche échoue. Pas de débogage manuel famille par famille.

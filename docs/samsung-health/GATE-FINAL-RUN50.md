@@ -29,7 +29,7 @@ totalité des objets GitHub, notamment pas le blob SDK privé non référencé.
 
 Preuves : `docs/evidence/samsung-run50/final-local-tests.json`, `runtime-advisories.json`
 `tooling-advisories.json`, `tooling-coordinates.tsv` et `reachable-history.json`. Le rapport JUnit local indique volontairement le HEAD de reprise
-et un arbre modifié : le correctif testé était encore non commité. La CI utilisera la source
+et un arbre modifié : le correctif testé était encore non commité. La CI a utilisé la source
 propre exacte figée après cette validation. Les documents ajoutés ensuite ne changent pas
 le comportement testé.
 
@@ -56,15 +56,32 @@ le comportement testé.
 
 ## Sortie du gate et limites
 
-L’audit de l’index final, l’inventaire d’outillage et la chaîne CI/signature sont suivis
-dans HANDOFF. **Aucun nouvel APK ni résultat Galaxy n’est revendiqué à ce checkpoint.**
-Index final : 1 403 couples chemin–blob, aucune détection non autorisée. Lot final poussé
-en `32f3aebe734e955b2dc5b2b09304232194201f47`. La confirmation d’accès GitHub a été accomplie par le propriétaire et le pointeur SDK mis à jour.
-Un seul run **50 / 37190504157** est en cours sur le HEAD documentaire
-`1e0c66cf9476d5171abad1983c1b98a9c930a2bd` ; le SDK officiel est vérifié par le runner.
-Le pointeur SDK est déjà neutralisé après vérification réussie du SDK par le runner.
-La livraison exige la réussite de ce run unique, puis le contrôle des octets
-téléchargés : source, SHA-256, certificat, package/version, composants et audit APK.
+Index du lot logiciel : 1 403 couples chemin–blob, aucune détection non autorisée. Lot poussé
+en `32f3aebe734e955b2dc5b2b09304232194201f47`. Un seul run **50 / 37190504157** a réussi,
+terminé le 4 octobre à **09:18:31 UTC**, sur le HEAD documentaire propre
+`1e0c66cf9476d5171abad1983c1b98a9c930a2bd`. Le SDK officiel a été vérifié avant compilation.
+
+La CI a exécuté **1 366 tests**, tous réussis : domaine 82, moteur 851, contenu 3,
+connecteurs 110, stockage 24, UI 296. Le filtre de recette du workflow sélectionne 296 tests
+UI ; le gate local couvre les 609 tests UI. Ces deux totaux ne sont pas additionnés comme
+des cas distincts. Lint, assemblage, signature, publication effective et nettoyage ont réussi.
+Preuve brute JUnit agrégée : `docs/evidence/samsung-run50/final-ci-tests.json`.
+
+Les octets téléchargés ont été contrôlés : ZIP SHA-256 identique au digest GitHub, APK identique
+au manifeste CI, signature historique valide, package/version **Preview 0.43.0 / 53**, source
+`1e0c66c` embarquée, audit **22/22** et **21 définitions de classes** réelles requises présentes.
+APK **93 958 669 octets**, SHA-256
+`5d0489e76c11128bfbd80e5d03220a64f59d3cb1ae4ca17f54137b001dbded8e`.
+Les rapports `delivered-apk.json`, `delivered-apk-security.json` et `delivered-components.json`
+conservent les preuves ; le manifeste complet est en tête de HANDOFF. Aucun nouveau build pour
+les seules mises à jour de preuve. Aucune Release/tag. Le pointeur SDK a été neutralisé après
+vérification du SDK, avant la fin du run ; clé/SDK temporaires nettoyés par le runner.
+L’index de livraison, preuves comprises, contient **1 407 couples chemin–blob** ; le contrôle
+de secrets ne retourne aucune détection non autorisée.
+
+**Codé, compilé, testé localement et en CI, construit/signé, téléchargé et contrôlé ;
+pas encore testé sur Galaxy ni validé par le propriétaire.** Les contrôles APK sont statiques,
+pas un audit externe, un test d’intrusion ou une observation du trafic matériel.
 
 La cause exacte du 0 page observé sur le Galaxy au run49 n’est toujours pas mesurée. Deux
 défauts concrets sont reproduits/corrigés localement ; ils ne constituent pas une preuve de

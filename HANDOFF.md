@@ -1,6 +1,6 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-## État de reprise immédiat — unique build signé Run50 en cours
+## État de reprise immédiat — bêta substantielle Run50 livrée et vérifiée
 
 Le gate local du lot a été poussé en `32f3aebe734e955b2dc5b2b09304232194201f47`.
 La passation documentaire suivante porte le **HEAD de build exact**
@@ -19,24 +19,51 @@ La confirmation d’accès GitHub a été effectuée par le propriétaire via Gi
 sans toucher aux secrets de signature ni à RELEASE_TOKEN.
 
 **Un seul dispatch effectué :** [Run50 / 37190504157](https://github.com/paulhug/programme-sport/actions/runs/37190504157),
-créé le **4 octobre 2026 à 08:55:50 UTC**, `publish_release=false`. Source et branche vérifiées
-par le workflow. Job `111401486558` : préparation et vérification du SDK officiel réussies,
-contrôles statiques puis gate multi-sources en cours. **Aucun nouvel APK livré ni essai Galaxy.**
-Ne pas lancer un second run pendant cette exécution.
+créé le **4 octobre 2026 à 08:55:50 UTC**, terminé **success à 09:18:31 UTC**,
+`publish_release=false`. Job `111401486558` réussi : SDK officiel vérifié, contrôles statiques,
+**1 366 tests CI** sans échec/erreur/ignoré (dont 296 UI sélectionnés), Lint Preview, assemblage,
+signature, audits, publication effective et nettoyage. Aucune Release ni aucun tag créé.
 
-Point suivant : suivre ce run à intervalle raisonnable ; diagnostiquer toute erreur avant
-correction ; récupérer l’unique APK, vérifier les octets/source/certificat/composants et la
-réussite réelle de la publication d’artefact. Neutraliser le pointeur SDK dès que son utilisation
-par le runner est terminée, puis consigner le résultat. **Déjà fait à 08:57 UTC :**
+### Manifeste de l’unique APK final
+
+- Fichier livré : **Programme-Sport-0.43.0-consolidation-run50.apk**, **93 958 669 octets**.
+  Renommé depuis `Programme-Sport-0.43.0-Samsung-recette.apk` sans modifier les octets signés.
+- SHA-256 APK : `5d0489e76c11128bfbd80e5d03220a64f59d3cb1ae4ca17f54137b001dbded8e`.
+- Package `com.programmesport.adaptive.preview`, version **0.43.0 / code 53**, min SDK 34.
+- Certificat SHA-256 historique :
+  `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
+- Source embarquée exacte : `1e0c66cf9476d5171abad1983c1b98a9c930a2bd` ; arbre
+  `6e3c2d569cf4c857c597603404492f71dea3f4b2`. Les commits de passation ultérieurs ne changent
+  que documentation/preuves ; ils ne justifient aucun nouveau build.
+- Artefact privé `programme-sport-samsung-recette`, ID `11298719005`, ZIP **39 190 572 octets**,
+  SHA-256 `869b766c20598e7ff6d715a454a14f2e9ff522e386511d7478968b5c8c889bd9`.
+  Expiration GitHub : **2026-10-07T09:18:22Z**. APK récupéré et copie de livraison enregistrée.
+- Après téléchargement : digest ZIP et APK, signature, package/version, source embarquée,
+  audit APK **22/22** et **21 définitions de classes requises** vérifiés indépendamment de la CI.
+  Preuves compactes dans `docs/evidence/samsung-run50/delivered-apk.json`,
+  `final-ci-tests.json`, `delivered-apk-security.json` et `delivered-components.json`.
+
+Le nettoyage de la clé et du SDK éphémères a réussi sur le runner. Le pointeur SDK a été
+neutralisé dès la fin de sa vérification par le runner, **à 08:57 UTC** :
 `DISABLED_AFTER_SDK_VERIFIED_RUN_37190504157`, confirmation « Secret updated » observée.
 Le runner avait terminé la vérification du SDK (étape 5 success) avant cette neutralisation.
-Aucun effacement serveur du blob privé n’est promis. Mettre à jour la passation et fournir la
-[recette courte](docs/samsung-health/RECETTE-CONSOLIDATION-RUN50.md). Ne pas réexécuter les gates
-locaux verts pour une modification documentaire ; ne pas reconstruire le cycle ni l’Assistant.
+Aucun effacement serveur du blob privé n’est promis. Secrets de signature et RELEASE_TOKEN inchangés.
+
+**Prochaine étape : recette physique Run50**, installation en mise à jour sans désinstallation
+ni effacement, selon la [recette courte](docs/samsung-health/RECETTE-CONSOLIDATION-RUN50.md).
+Le schéma santé reste 2 ; aucune nouvelle migration destructive. **Aucun essai Galaxy Run50
+ni validation utilisateur revendiqués.** La cause exacte du 0 page privé Run49 reste ouverte,
+malgré deux défauts reproduits/corrigés localement. Recueillir uniquement le diagnostic minimal
+si l’échec persiste ; ne pas réduire arbitrairement la sélection et ne pas purger HC.
+Ne pas reconstruire le cycle, relancer les gates verts pour ces seuls documents ou toucher à
+l’Assistant. La matrice détaille les capacités livrées et les limites Outdoor/sauvegarde/matériel.
 
 ---
 
-## Cycle actif — échec physique Samsung du run 49, 4 octobre 2026
+## Historique du cycle livré — échec physique Samsung du run 49, 4 octobre 2026
+
+Les paragraphes ci-dessous décrivent les checkpoints successifs. Le manifeste Run50 ci-dessus
+est l’état courant ; les anciens « pas encore d’APK » ne sont plus des actions à reprendre.
 
 Retour reçu : l’ancien import Samsung est visible et reprenable/annulable, l’autorisation
 fonctionne et l’import se crée, puis passe immédiatement en pause à **0 record / 0 page**

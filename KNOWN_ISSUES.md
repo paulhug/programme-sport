@@ -8,6 +8,11 @@ portable santé additive. Les deux sauvegardes (journal et santé) sont complém
 Les mentions plus bas « pas d’export portable / corrections futures » sont historiques.
 La matrice active est [MATRICE-DIRECTIVE-RUN49](docs/samsung-health/MATRICE-DIRECTIVE-RUN49.md).
 
+Le lot est maintenant livré dans l’unique APK signé **Run50**, source `1e0c66c`, version
+0.43.0 / 53. CI et vérification des octets réussies ; 1 679 tests locaux et 1 366 cas du gate
+CI, périmètres distincts documentés dans GATE-FINAL-RUN50. Les essais matériels ci-dessous
+restent ouverts : la livraison signée ne les transforme pas en validations physiques.
+
 La tentative Samsung privée du run49 n’est pas expliquée rétroactivement par un message SDK
 qui n’a pas été conservé. Deux régressions concrètes ont été reproduites et corrigées ; le
 prochain essai donnera la première tâche/méthode/fenêtre et l’étape réelle si une autre cause

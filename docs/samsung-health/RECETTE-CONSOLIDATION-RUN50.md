@@ -1,7 +1,10 @@
 # Recette courte de la consolidation après run49
 
-Le manifeste de livraison final dans HANDOFF identifiera le seul APK signé, son SHA-256, sa
-source et son run CI. Ce document ne constitue pas une validation Galaxy. Installer en mise
+L’unique APK signé est **Programme-Sport-0.43.0-consolidation-run50.apk**, source
+`1e0c66cf9476d5171abad1983c1b98a9c930a2bd`, **run 50 / 37190504157**, version **0.43.0 / 53**.
+SHA-256 : `5d0489e76c11128bfbd80e5d03220a64f59d3cb1ae4ca17f54137b001dbded8e`.
+Le manifeste complet et les preuves figurent en tête de HANDOFF.
+Ce document ne constitue pas une validation Galaxy. Installer en mise
 à jour de la Preview existante ; ne pas désinstaller et ne pas effacer les données pour tester.
 Package et signature historiques sont conservés. Vérifier l’identité source/run dans l’app.
 
