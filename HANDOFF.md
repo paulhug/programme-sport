@@ -1,5 +1,35 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## État de reprise immédiat — confirmation d’accès GitHub avant build Run50
+
+Le 4 octobre 2026, la consolidation finale et ses preuves ont été poussées sur
+`chatgpt/samsung-health-android-043`, source **`32f3aebe734e955b2dc5b2b09304232194201f47`**,
+arbre **`f73ca3bc780cfa74d2c0fd6543aca17e9486902a`**. Version **0.43.0 / 53** ; Assistant,
+package Preview et signature historique inchangés. Cette passation est documentaire.
+
+**Terminé localement :** 1 679 tests sans échec/erreur/ignoré, 154 tests Python, 12 contrôles
+statiques, Lint Preview **0 erreur / 26 avertissements**. Index final contrôlé : 1 403 couples
+chemin–blob, aucune détection non autorisée. Réponses OSV complètes : runtime 128 coordonnées,
+outillage résolu 134, aucun avis retourné. Voir [gate final](docs/samsung-health/GATE-FINAL-RUN50.md).
+
+**Blocage externe constaté :** la mise à jour du seul pointeur `SAMSUNG_HEALTH_SDK_AAR_URL`
+vers le blob SDK privé préexistant déclenche la fenêtre GitHub **Confirm access** pour paulhug.
+Elle propose GitHub Mobile, application d’authentification ou mot de passe. La mise à jour
+du pointeur n’est pas confirmée ; aucune valeur de connexion n’a été demandée dans le chat,
+extraite ou contournée. Les secrets de signature et RELEASE_TOKEN n’ont pas été modifiés.
+
+**Aucun dispatch Run50, aucun nouvel APK signé, aucun essai Galaxy.** Après confirmation
+d’accès par le propriétaire : vérifier « Secret updated », puis ouvrir le workflow existant,
+sélectionner la branche Samsung et son **HEAD GitHub alors courant** comme `source_ref`, garder
+`publish_release=false`, lancer une seule fois. Ne pas utiliser `main` affiché par défaut.
+Ne pas relancer les gates locaux verts pour une passation documentaire. Suivre le run à
+intervalle raisonnable, récupérer l’unique APK, contrôler les octets/source/certificat/composants,
+neutraliser le pointeur SDK puis documenter la livraison et fournir la
+[recette courte](docs/samsung-health/RECETTE-CONSOLIDATION-RUN50.md). L’authentification externe
+est la seule intervention demandée ; ne pas reconstruire le cycle ni l’Assistant.
+
+---
+
 ## Cycle actif — échec physique Samsung du run 49, 4 octobre 2026
 
 Retour reçu : l’ancien import Samsung est visible et reprenable/annulable, l’autorisation

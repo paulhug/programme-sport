@@ -58,6 +58,9 @@ le comportement testé.
 
 L’audit de l’index final, l’inventaire d’outillage et la chaîne CI/signature sont suivis
 dans HANDOFF. **Aucun nouvel APK ni résultat Galaxy n’est revendiqué à ce checkpoint.**
+Index final : 1 403 couples chemin–blob, aucune détection non autorisée. Lot final poussé
+en `32f3aebe734e955b2dc5b2b09304232194201f47`. GitHub exige **Confirm access** avant la mise
+à jour du pointeur SDK : authentification du propriétaire attendue, aucun dispatch effectué.
 La livraison exige encore un seul dispatch sur le HEAD exact, puis contrôle des octets
 téléchargés : source, SHA-256, certificat, package/version, composants et audit APK.
 
