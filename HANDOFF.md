@@ -1,5 +1,30 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## Mandat élargi Run52 — refonte totale produit décidée le 4 octobre 2026
+
+Le propriétaire confirme que Run52 ne doit plus être un simple cycle correctif post-Run51 :
+il devient un **méga-cycle de refonte ergonomique, visuelle et pratique de toute l'application**.
+Les corrections Run51 déjà codées restent dans le lot ; les critiques antérieures de la bêta
+0.43 restent des exigences de non-régression. La prochaine bêta doit être nettement différente
+à l'ouverture et rentable à tester.
+
+Référence normative du cycle : [REFONTE-TOTALE-RUN52](docs/REFONTE-TOTALE-RUN52.md).
+Benchmark assumé : Samsung Health, Apple Health/Fitness, Google Health/Fitbit, Huawei Health,
+Garmin Connect, Oura, WHOOP, Strava, Hevy/Strong, Komoot/AllTrails et Technogym, plus les
+captures physiques fournies par le propriétaire. L'objectif n'est pas de copier les données
+qu'ils collectent mais leur **façon de structurer, présenter, chercher, historiser et expliquer**
+les informations.
+
+Architecture cible de haut niveau : Aujourd'hui / Entraînement / Assistant / Santé / Progrès ;
+suppression des fourre-tout de navigation, Santé en consultation claire avec familles/tendances/
+historique/recherche puis provenance en second niveau, Outdoor explicitement Boucle / A→B /
+Trek multi-étapes, Assistant généraliste par défaut et données personnelles seulement quand
+pertinentes.
+
+Ne pas produire d'APK pour les seuls correctifs actuels. Prochaine livraison uniquement après
+transformation substantielle du shell, des hubs, de la hiérarchie d'information et des parcours
+principaux, puis gate transversal unique.
+
 ## Retour physique Run51 — cycle correctif Run52 ouvert le 4 octobre 2026
 
 Le propriétaire a testé l’APK signé Run51 sur Galaxy. Ce retour physique prime sur le gate vert :
