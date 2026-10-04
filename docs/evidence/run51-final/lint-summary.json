@@ -1,0 +1,13 @@
+{
+  "variant": "preview",
+  "errors": 0,
+  "warnings": 26,
+  "issuesById": {
+    "EmptySuperCall": 1,
+    "ApplySharedPref": 7,
+    "ModifierParameter": 2,
+    "UsableSpace": 6,
+    "UseKtx": 10
+  },
+  "evidence": "Android Lint local; not a device security assessment"
+}

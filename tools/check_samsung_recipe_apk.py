@@ -31,6 +31,19 @@ REQUIRED = {
     "Lcom/programmesport/adaptive/HealthBackupPanelKt;",
     "Lcom/programmesport/adaptive/HealthBackupScreenKt;",
     "Lcom/programmesport/adaptive/HealthEpisodeCorrectionsKt;",
+    "Lcom/programmesport/healtharchive/HealthBrowseProjection;",
+    "Lcom/programmesport/healtharchive/HealthTimeAudit;",
+    "Lcom/programmesport/adaptive/HealthArchiveNavigationKt;",
+    "Lcom/programmesport/AssistantHealthRequests;",
+    "Lcom/programmesport/AssistantHealthAnalysis;",
+    "Lcom/programmesport/adaptive/AssistantHealthArchive;",
+    "Lcom/programmesport/RouteItinerary;",
+    "Lcom/programmesport/RouteQuality;",
+    "Lcom/programmesport/OfflineMapService;",
+    "Lcom/programmesport/OfflineMapStore;",
+    "Lcom/programmesport/adaptive/OfflineMapFiles;",
+    "Lcom/programmesport/adaptive/OfflineRouteController;",
+    "Lcom/programmesport/adaptive/OfflineMapPanelKt;",
 }
 
 

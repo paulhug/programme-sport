@@ -65,7 +65,14 @@ class TrainingProgramsTest {
             now,
         )
         val plans = entries.filter { it.family == ProgramFamily.GOAL_PLAN }
-        assertEquals(listOf("Mon 5 km"), plans.map { it.title })
+        assertEquals(setOf("saved-programs", "g1"), plans.map { it.id }.toSet())
+        val goalPlan = plans.single { it.id == "g1" }
+        assertEquals("Mon 5 km", goalPlan.title)
+        assertEquals("roadmap", goalPlan.destination)
+        assertEquals("g1", goalPlan.destinationId)
+        val library = plans.single { it.id == "saved-programs" }
+        assertEquals("goal-projects", library.destination)
+        assertEquals(null, library.destinationId)
     }
 
     @Test fun `a direction without a result is served by the adaptive plan, never duplicated`() {

@@ -297,3 +297,40 @@ encore à faire, version préparée **0.44.0 / 54**, aucun nouvel APK livré.
 Déplacement des étapes : le dépôt utilise maintenant la hauteur réelle des lignes pour le
 glisser-déposer, et non un pas arbitraire de 120 dp. Le test tactile par appui long sur deux
 lignes de hauteurs différentes passe, ainsi que la recette Ceillac/recréation/ordre par boutons.
+
+
+## Corrections regroupées à la sortie du gate transversal
+
+Le gate a reproduit une régression de navigation : `QuickAccess` prenait les huit premières
+entrées du catalogue de recherche. L’ajout de Santé en retirait silencieusement le programme
+de course. Les raccourcis sont désormais sélectionnés explicitement dans le catalogue commun :
+Coach, Programmes, Tests, programme de course, Corps, Santé, Outdoor et Synchronisation.
+Le hub Programmes porte les programmes d’objectifs ; l’Assistant possède déjà sa carte et son onglet.
+Les recettes de création et reprise de programme de course restent inchangées et sont ajoutées
+au gate CI sélectionné. Aucune attente artificielle ne remplace le raccourci manquant.
+
+Les autres corrections portent sur les contrats de tests devenus obsolètes :
+- les fixtures de comparabilité Samsung disposent maintenant des dates internes requises ;
+  un contre-test séparé conserve une session sans dates et vérifie son exclusion, sans mutation ;
+- l’objectif d’un programme archivé reste directement ouvert, avec accès supplémentaire à la
+  bibliothèque des programmes inactifs ;
+- le reçu nommé « Objectif enregistré » est contrôlé avec sa référence réelle et disparition
+  de la confirmation, au lieu de l’ancien texte générique ;
+- les vues brutes attendent la préparation asynchrone du JSON avant de vérifier chaque bloc ;
+- la recette de remise à zéro délègue explicitement la purge Keystore hors ligne, comme celle
+  de santé déjà simulée sur JVM, et vérifie que les deux purges sont appelées. Les tests réels
+  du magasin chiffré restent distincts ; aucun Keystore matériel n’est prétendu simulé.
+
+Le premier redémarrage moteur a échoué sur un `EOFException` des résultats de test locaux,
+sans nouveaux XML : ses anciens rapports en échec ne sont pas recomptés. Nettoyage ciblé des
+résultats moteur puis reprise du gate. Les rapports finaux, pas ces essais interrompus, font foi.
+Le contrôle de packaging exige maintenant 34 définitions de classes réelles, incluant archive
+indexée, audit temporel, Assistant santé, itinéraire et stockage/cartes hors ligne.
+
+
+Gate local terminal : **1 737 tests**, sans échec/erreur/ignoré, 154 Python, 12 contrôles
+statiques, Lint 0 erreur / 26 avertissements. Une dernière assertion ajoutée au reçu comparait
+l’ID de révision du journal à l’ID de l’objectif : comparaison corrigée vers `entity`, puis
+les six tests de cette suite seuls rejoués et remplacés dans les preuves complètes. Aucun
+nouveau code produit après le gate complet. Les anciens résultats ne sont ni conservés comme
+succès ni additionnés. Voir GATE-FINAL-RUN51 pour la provenance exacte des rapports.

@@ -1,0 +1,3 @@
+154 tests Python exécutés avec unittest discover -s tools -p test_*.py
+Résultat : OK, le 4 octobre 2026.
+Le contrôle DEX exige les 34 définitions actuelles ; fixtures de transport/DEX synthétiques.

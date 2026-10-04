@@ -290,7 +290,10 @@ class AssistantThreadContentTest {
         repository.confirmAssistant(assistantProposalFor(repository, state, pack, reply.turn), pack, turnId = reply.turn.id)
         val stored = repository.conversation("conv-4").single()
         assertFalse(stored.answer.contains("Rien n'est enregistré"))
-        assertTrue(stored.receipt.contains("confirmées et enregistrées"))
+        assertTrue(stored.receipt.startsWith("Objectif enregistré"))
+        assertEquals(repository.current().single { it.kind == "goal" }.entity,
+            stored.actions.single { it.kind == AssistantActions.OPEN_GOAL }.target)
+        assertTrue(stored.actions.none { it.kind == AssistantActions.REVIEW })
         assertTrue("what was understood survives", stored.answer.contains("23 km"))
         assertEquals(1, repository.current().count { it.kind == "goal" })
     }

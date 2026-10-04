@@ -34,7 +34,7 @@ fun FeatureTile(title: String, detail: String, modifier: Modifier = Modifier, ac
 fun QuickAccess(select: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Accès rapides", style = MaterialTheme.typography.titleMedium)
-        features.take(8).chunked(2).forEach { pair ->
+        AppDestinations.quickAccess.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 pair.forEach { f ->
                     OutlinedCard(onClick={select(f.id)}, modifier=Modifier.weight(1f).heightIn(min=56.dp).testTag("shortcut-${f.id}")) {

@@ -1,5 +1,22 @@
 # Changements
 
+## Run51 — 0.44.0 / 54, lot en validation
+
+- Archive Samsung/HC conservée sur plusieurs années : index compact, consultation par fenêtres,
+  détails à la demande et champs techniques paginés ; limites affichées sans réduction de l’import.
+- Dates de réalisation, import et modification séparées ; sessions contradictoires signalées
+  et exclues des comparaisons, sans correction devinée.
+- Assistant : cinq demandes santé déterministes et locales, accès désactivable, provenance et
+  incertitudes ; reçus avec accès direct aux programmes, objectifs, séances et mesures enregistrés.
+- Outdoor : étapes ordonnées et arrivée ouverte, circuit/aller-retour, recherche IGN de lieux,
+  réordonnancement tactile, contrôles de retracement, profil et attributs de terrain disponibles.
+- Paquets cartographiques IGN WFS par sortie/marge, chiffrés et atomiques, taille/couches/couverture
+  explicites, carte et POI consultables au zoom sans réseau ; aucun routage hors ligne annoncé.
+- Santé possède son entrée locale, Outdoor son espace, les hubs et liens contextuels réutilisent
+  les objets existants. Références physiques Run50 conservées : point tactile et pause/reprise.
+
+Gate, identité du seul APK et limites matérielles dans HANDOFF ; détails dans CONSOLIDATION-RUN51.
+
 ## Cycle 0.43 — l'Assistant converse, explique, cherche et nuance (loi XI)
 
 Constat après les premiers essais de la 0.42 : Gemma 4 E2B converse bien, mais l'application le

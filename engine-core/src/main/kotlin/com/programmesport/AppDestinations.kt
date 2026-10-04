@@ -86,6 +86,13 @@ object AppDestinations {
 
     val ids: Set<String> = all.map { it.id }.toSet()
 
+    // Home is a deliberate selection of destinations, not the first eight search results.
+    // Adding Santé to the catalogue otherwise silently removed the running programme shortcut.
+    // Assistant already has its own card and tab; saved goal programmes belong to Programmes.
+    val quickAccess: List<Destination> = listOf(
+        "coach", "programs", "tests", "running-program", "body", "health", "routes", "sync",
+    ).map { id -> all.single { it.id == id } }
+
     fun byId(id: String): Destination? = all.firstOrNull { it.id == id }
 
     /** Texte comparé lors d'une recherche : titre, description et mots-clés. */

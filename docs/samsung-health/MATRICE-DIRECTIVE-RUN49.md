@@ -1,5 +1,24 @@
 # Matrice unique de la directive Run49
 
+## État actif après retour physique Run50
+
+Le propriétaire a testé Run50 sur Galaxy : crash possible lors de la consultation volumineuse
+et dates de nombreuses activités incohérentes. Point tactile et pause/reprise fonctionnent.
+Ces constats priment sur les gates historiques ci-dessous. Le mandat Run51 lève le gel Assistant
+pour les seules fonctions santé locales et objets enregistrés. Voir DIRECTIVE-RUN51,
+CONSOLIDATION-RUN51, la recette RECETTE-RUN51 et HANDOFF pour le gate/livraison courant.
+
+| Sections actualisées | Implantation Run51 | Limites maintenues |
+| --- | --- | --- |
+| 7–10, 13, 23 | Index SQLCipher compact, fenêtres jusqu’à 15 min, détail à la demande, audit source/import/update ; trois ans Samsung/HC synthétiques et sonde 256 Mio | Cause exacte du crash et des dates privées non prouvée sans observation Galaxy ; aucune date devinée |
+| 13, 16, 24 | Assistant santé via requêtes locales typées, calculs déterministes, provenance, accès désactivable ; reçus ouvrant les objets et hub Programmes | Pas de base brute au modèle, pas d’export santé implicite, comparaisons incomplètes nommées |
+| 16–17 | Santé locale multi-sources, Outdoor séparé de l’entraînement, liens vers sources et Assistant, destinations enregistrées conservées | Pas de grande refonte graphique ni de sept onglets imposés |
+| 18–19 | Étapes ordonnées/ouvertes/circuit/aller-retour, glisser-déposer et boutons, recherche IGN autour d’une zone, contrôle des branches/retracements et attributs BRouter | Graphe fournisseur réutilisé, pas de connexion inventée ni d’évitement de tout obstacle garanti |
+| 20, 22–23 | Zone WFS IGN légale route+marge, chiffrée, publication atomique, lecture par viewport et détails ; extraction réelle Ceillac et réouverture logicielle sans réseau | Pas de routage/recalcul local, relief ombré, grille altimétrique ou GPS live ajouté ; recette mode avion/Keystore matérielle ouverte |
+| 24–29 | Gate transversal et un seul APK substantiel prévu | Les preuves logicielles ne valent pas recette physique ; état exact dans HANDOFF |
+
+## Historique du lot Run50
+
 État du lot livré dans l’unique **APK Run50**, source `1e0c66c`, version 0.43.0 / 53.
 Les tableaux historiques de couverture restent une référence de l’existant, pas des pourcentages
 de conformité. Cette matrice suit les 29 sections de la directive conservée. Les preuves locales
@@ -9,7 +28,8 @@ Le gate local de consolidation est désormais réussi : **1 679 tests Kotlin/JVM
 154 tests Python, 12 contrôles statiques et Lint Preview. Détail et périmètre réel dans
 [GATE-FINAL-RUN50](GATE-FINAL-RUN50.md). **CI signée réussie : 1 366 tests sélectionnés**,
 audit APK 22/22, signature/source et 21 composants réels revérifiés sur les octets récupérés.
-**Aucun essai Galaxy Run50 ni validation utilisateur revendiqués.** Manifeste exact dans HANDOFF.
+À la livraison, aucun essai Galaxy Run50 n’était revendiqué. Le retour physique reçu ensuite
+est consigné dans la section active ci-dessus. Manifeste historique dans HANDOFF.
 
 | § / priorité | Besoin et implantation réelle | Accès / raccordement | Preuves et état | Manque / prochaine étape |
 | --- | --- | --- | --- | --- |

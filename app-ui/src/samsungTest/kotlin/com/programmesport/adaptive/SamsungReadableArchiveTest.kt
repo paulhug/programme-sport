@@ -73,6 +73,9 @@ class SamsungReadableArchiveTest {
             compose.onNodeWithText("Source : samsung_direct / ExerciseType / TEST-17").performScrollTo().assertIsDisplayed()
             compose.onNodeWithText("Retour aux mesures").performScrollTo().performClick()
             compose.onNodeWithText("Données techniques brutes").performScrollTo().performClick()
+            compose.awaitOrDump("la préparation asynchrone du JSON source") {
+                compose.onAllNodesWithTag("samsung-raw-json").fetchSemanticsNodes().isNotEmpty()
+            }
             compose.onNodeWithTag("samsung-raw-json").assertExists()
             val raw=compose.onNodeWithTag("samsung-raw-json").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
             assertEquals(before.last(),raw)
@@ -102,6 +105,9 @@ class SamsungReadableArchiveTest {
         compose.onAllNodes(hasTestTag("samsung-record-1")).assertCountEquals(0)
         compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
         compose.onNodeWithText("Données techniques brutes").performScrollTo().performClick()
+        compose.awaitOrDump("la préparation asynchrone du JSON source") {
+            compose.onAllNodesWithTag("samsung-raw-json").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("samsung-raw-json").assertTextContains("TEST-PAGE-2",substring=true)
         compose.onNodeWithText("Fermer").performClick()
         compose.onNodeWithText("Page source précédente").performScrollTo().performClick()
@@ -124,6 +130,9 @@ class SamsungReadableArchiveTest {
         compose.onNodeWithText("Page suivante").performScrollTo().performClick()
         compose.onNodeWithText("Élément 21 — ouvrir").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Données techniques brutes").performScrollTo().performClick()
+        compose.awaitOrDump("la préparation asynchrone du JSON source") {
+            compose.onAllNodesWithTag("samsung-raw-json").fetchSemanticsNodes().isNotEmpty()
+        }
         val actual=StringBuilder()
         repeat((expected.length+3999)/4000) { index ->
             actual.append(compose.onNodeWithTag("samsung-raw-json").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].single().text)

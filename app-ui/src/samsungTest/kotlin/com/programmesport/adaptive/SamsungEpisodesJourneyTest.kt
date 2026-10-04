@@ -97,6 +97,9 @@ class SamsungEpisodesJourneyTest {
             compose.onNodeWithTag("samsung-metric-chart-0").performScrollTo().assertIsDisplayed();screenshot("$name-run")
             click("Sources et audit · 1 records");click("Ouvrir le record source 1")
             waitFor("Données techniques brutes");click("Données techniques brutes")
+            compose.awaitOrDump("la préparation asynchrone du JSON source") {
+                compose.onAllNodesWithTag("samsung-raw-json").fetchSemanticsNodes().isNotEmpty()
+            }
             compose.onNodeWithTag("samsung-raw-json").assertTextContains("TEST-901",substring=true)
             compose.onNodeWithText("Fermer").performClick()
             compose.onNode(hasText("Course à pied") and hasAnyAncestor(isDialog()),useUnmergedTree=true).assertExists()

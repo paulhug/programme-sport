@@ -12,7 +12,9 @@
   archives pluriannuelles ; aucun contournement par réduction arbitraire de période d’import.
 - **P0 dates :** trop d’activités, notamment vélo, apparaissent début octobre. Vérifier dates
   source/fin/import/mise à jour, sessions imbriquées et épisodes ; aucune date devinée. Cas
-  discriminant demandé : activité de mars reçue le 4 octobre, affichée en mars.
+  discriminant couvert par les contre-tests Samsung/HC : activité de mars reçue le 4 octobre,
+  affichée en mars ; dates brutes, sessions et épisode comparés. La cause des dates privées
+  observées en octobre reste à confirmer sur Galaxy ; aucun déplacement automatique n’est fait.
 - **Validé physiquement sur Run50 :** inspection tactile d’un point précis de courbe ; pause
   d’exercice/séance puis reprise ultérieure. Références ciblées à préserver dans les tests.
 - **Découvrabilité :** un ProgramCreate confirmé est enregistré mais son emplacement dans

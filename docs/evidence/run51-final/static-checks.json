@@ -1,0 +1,62 @@
+[
+  {
+    "check": "check_compose_imports",
+    "exitCode": 0,
+    "output": "check_compose_imports : OK — 214 fichiers, 193 symboles surveilles.\n"
+  },
+  {
+    "check": "check_sealed_when",
+    "exitCode": 0,
+    "output": "check_sealed_when : OK — 504 fichiers, 5 hierarchies scellees et 82 enumerations surveillees.\n"
+  },
+  {
+    "check": "check_workflow_refs",
+    "exitCode": 0,
+    "output": "check_workflow_refs : OK — 12 workflows, aucune reference par defaut.\n"
+  },
+  {
+    "check": "check_workflow_self_trigger",
+    "exitCode": 0,
+    "output": "check_workflow_self_trigger : OK — 12 workflows, 9 declenches sur push, tous bornes.\n"
+  },
+  {
+    "check": "check_destinations",
+    "exitCode": 0,
+    "output": "check_destinations : OK — 17 destinations declarees et routees.\n"
+  },
+  {
+    "check": "check_modal_routes",
+    "exitCode": 0,
+    "output": "check_modal_routes : OK — 14 valeurs de `modal`, toutes traitees.\n"
+  },
+  {
+    "check": "check_gradle_scripts",
+    "exitCode": 0,
+    "output": "check_gradle_scripts : OK — 8 scripts Gradle.\n"
+  },
+  {
+    "check": "check_internal_exposure",
+    "exitCode": 0,
+    "output": "check_internal_exposure : OK — 130 fichiers, 33 types internes surveilles.\n"
+  },
+  {
+    "check": "check_duplicate_types",
+    "exitCode": 0,
+    "output": "check_duplicate_types : OK — 611 types de premier niveau, aucun en double entre modules.\n"
+  },
+  {
+    "check": "check_journal_kinds",
+    "exitCode": 0,
+    "output": "check_journal_kinds : OK — 16 `kind` ecrits en clair, tous declares parmi les 17 du journal.\n"
+  },
+  {
+    "check": "check_cloud_activation",
+    "exitCode": 0,
+    "output": "check_cloud_activation : OK — aucun appel de production n'active le relais cloud.\n"
+  },
+  {
+    "check": "check_field_keyboards",
+    "exitCode": 0,
+    "output": "check_field_keyboards : OK — 27 fichiers portant des champs de saisie.\n"
+  }
+]

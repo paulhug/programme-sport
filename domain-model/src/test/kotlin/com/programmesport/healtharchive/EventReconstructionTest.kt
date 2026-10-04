@@ -16,6 +16,7 @@ class EventReconstructionTest {
     private fun exercise(id:String,producer:String?,start:Long=0,end:Long=1800,distance:Int=5000,samsung:Boolean=false,client:String?=null)=
         raw(id,if(samsung)"ExerciseType" else "ExerciseSessionRecord",producer,start,end,buildJsonObject {
             if(samsung) { put("EXERCISE_TYPE","TREADMILL");putJsonArray("SESSIONS") { add(buildJsonObject {
+                put("startTime",t.plusSeconds(start).toString());put("endTime",t.plusSeconds(end).toString())
                 put("distance",q(distance,"m"));put("meanSpeed",q(3,"m/s"));put("meanHeartRate",q(150,"bpm"))
                 put("duration",buildJsonObject { put("unit","duration");put("iso8601","PT30M") })
             }) } } else put("exerciseType",57)
@@ -96,11 +97,25 @@ class EventReconstructionTest {
         val sleep=raw("SLEEP","SleepSessionRecord","test",0,28800,buildJsonObject {})
         assertTrue(EpisodeEvidenceQuery.points(episodes(sleep)).isEmpty())
     }
+    @Test fun nestedSessionWithoutSourceDatesCannotBecomeAComparableEffort() {
+        val dated=exercise("MISSING-SESSION-DATES","samsung",samsung=true)
+        val fields=dated.raw.fields.toMutableMap()
+        fields["SESSIONS"]=JsonArray((fields.getValue("SESSIONS") as JsonArray).map { session ->
+            JsonObject(session.jsonObject.filterKeys { it !in setOf("startTime","endTime") })
+        })
+        val undated=dated.copy(raw=dated.raw.copy(fields=JsonObject(fields)))
+        val event=episodes(undated).single()
+        assertEquals(setOf("SESSION_TIME_INVALID"),event.sourceTimeIssues)
+        assertTrue(EpisodeEvidenceQuery.points(listOf(event)).isEmpty())
+        assertEquals(undated.raw,event.seeds.single().raw)
+        assertEquals(Instant.parse(dated.raw.time.start),event.start)
+    }
     @Test fun aSensorChangeCannotManufactureAHeartRateTrendButRepeatedSameMethodCan() {
         fun activity(day:Int,model:String,heart:Int):HealthEpisode {
             val r=exercise("DAY-$day","test",start=day*86400L,end=day*86400L+1800,samsung=true)
             return episodes(r.copy(raw=r.raw.copy(provenance=r.raw.provenance.copy(model=model),fields=buildJsonObject {
                 put("EXERCISE_TYPE","TREADMILL");putJsonArray("SESSIONS") { add(buildJsonObject {
+                    put("startTime",r.raw.time.start);put("endTime",r.raw.time.end)
                     put("meanSpeed",q(3,"m/s"));put("meanHeartRate",q(heart,"bpm"))
                 }) }
             }))).single()

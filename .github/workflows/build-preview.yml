@@ -125,6 +125,7 @@ jobs:
             --tests '*HealthSessionJourneyTest' --tests '*HealthMultiSourceJourneyTest' \
             --tests '*Samsung*' --tests '*HealthMappingTest' --tests '*AuditResetIntegrationTest' \
             --tests '*NavigationRoutesTest' --tests '*LiveEditJourneyTest' \
+            --tests '*GoalLifecycleJourneyTest' --tests '*RunningProgramsJourneyTest' \
             --tests '*HealthAuto*' --tests '*HealthJourneyTest' --tests '*HealthSyncIntegrationTest' --tests '*HealthIntegrationTest' \
             --tests '*SecurityIntegrationTest' --tests '*UpgradeTest' \
             --tests '*HealthBackup*' --tests '*HealthPortableStoreTest' --tests '*HealthArchiveOverviewTest' \

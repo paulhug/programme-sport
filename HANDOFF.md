@@ -2,6 +2,23 @@
 
 ## Cycle actif après retour physique Run50 — 4 octobre 2026
 
+**Checkpoint prêt pour la construction unique Run51 — 0.44.0 / code 54.** Les corrections,
+Assistant santé local contrôlé, objets retrouvables, parcours généraux, vraie zone hors ligne
+et consolidation des hubs sont raccordés. Gate local final : **1 737 tests**, zéro échec/erreur/
+ignoré ; **154 tests Python**, **12 contrôles statiques**, Lint **0 erreur / 26 avertissements**.
+OSV complet : 128 coordonnées runtime et 134 d’outillage, aucun avis retourné. Détail, assemblage
+des preuves et limites dans [GATE-FINAL-RUN51](docs/samsung-health/GATE-FINAL-RUN51.md), recette
+matérielle dans [RECETTE-RUN51](docs/samsung-health/RECETTE-RUN51.md).
+
+Aucun nouvel APK construit/signé à ce checkpoint. Prochaine action autorisée : figer/pousser
+ce lot, réapprovisionner uniquement le pointeur SDK privé préexistant puis déclencher UNE fois
+`build-preview.yml` sur le HEAD propre de cette branche, `source_ref` SHA exact et
+`publish_release=false`. Conserver la signature historique ; vérifier SDK, CI, octets de l’APK,
+identité/source, certificat et les 34 classes réelles requises avant livraison. Neutraliser
+le pointeur SDK après lecture vérifiée. Ne pas relancer un cycle ni reconstruire pour de seules
+preuves documentaires. Les checkpoints détaillés ci-dessous retracent la progression du même lot.
+
+
 Reprise vérifiée sur GitHub : `9171432c02024b745f19c001bfc91c221be65a1c`, branche
 `chatgpt/samsung-health-android-043`, version 0.43.0 / code 53. Le propriétaire a maintenant
 testé Run50 sur Galaxy : l’import Samsung du 01/01/2026 au 04/10/2026 semble avoir lu un gros
