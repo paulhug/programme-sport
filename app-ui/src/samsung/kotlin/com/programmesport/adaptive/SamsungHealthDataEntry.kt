@@ -55,6 +55,8 @@ import kotlinx.serialization.json.*
     var autoAttempt by remember { mutableIntStateOf(-1) }
     var browseDay by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
     var browseDays by rememberSaveable { mutableIntStateOf(28) }
+    var browseOffset by rememberSaveable { mutableStateOf<Int?>(null) }
+    var browseMinutes by rememberSaveable { mutableIntStateOf(60) }
     var archiveBounds by remember { mutableStateOf<Pair<String,String>?>(null) }
     var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
     var until by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
@@ -122,14 +124,13 @@ import kotlinx.serialization.json.*
         val d=requireNotNull(data)
         refreshPending()
         val zone=ZoneId.systemDefault()
-        val start=LocalDate.parse(browseDay).atStartOfDay(zone).toInstant()
-        val end=LocalDate.parse(browseDay).plusDays(browseDays.toLong()).atStartOfDay(zone).toInstant()
+        val (start,end)=com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes).range(zone)
         require(start<end)
         limited=false
         archiveBounds=withContext(Dispatchers.IO) { d.bounds()?.let { it.first.atZone(zone).toLocalDate().toString() to it.second.atZone(zone).toLocalDate().toString() } }
         try { episodes=HealthDataWorkspace.overview(d,start,end,zone).filter { it.start<end && it.end>start } }
         catch(t:Exception) { if(t is CancellationException || !healthViewLimit(t))throw t;episodes=emptyList();limited=true }
-        viewFrom=browseDay;viewUntil=LocalDate.parse(browseDay).plusDays(browseDays.toLong()).toString()
+        viewFrom=start.atZone(zone).toString();viewUntil=end.atZone(zone).toString()
         runs=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it) in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.LEGACY_ARCHIVE) } }
         autoEnabled=withContext(Dispatchers.IO) { d.setting("auto_choice")!=null }
     }
@@ -273,7 +274,7 @@ import kotlinx.serialization.json.*
             OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             Text("Heure locale ${ZoneId.systemDefault().id}. L’historique choisi est lu par fenêtres de 28 jours ; sa disponibilité dépend de Samsung.",style=MaterialTheme.typography.bodySmall)
-            TextButton(enabled=!busy,onClick={action { browseDay=LocalDate.parse(from).toString();browseDays=28;page=0;refresh() }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
+            TextButton(enabled=!busy,onClick={action { browseDay=LocalDate.parse(from).toString();browseDays=28;browseOffset=null;page=0;refresh() }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
             TextButton(enabled=!busy,onClick={chooseFamilies=!chooseFamilies}) { Text("Mesures à autoriser · ${families.size} familles") }
             if(chooseFamilies) {
                 (SamsungRecordType.entries.map { "RECORD:${it.name}" to (samsungLabels[it.name] ?: it.name) }+
@@ -307,8 +308,8 @@ import kotlinx.serialization.json.*
         }
         if(data!=null) {
         HorizontalDivider();Text("Vos épisodes",style=MaterialTheme.typography.headlineSmall)
-        HealthArchiveNavigation(browseDay,browseDays,archiveBounds,busy,limited) { day,days->
-            action { browseDay=day;browseDays=days;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
+        HealthArchiveNavigation(com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes),archiveBounds,busy,limited) { window->
+            action { browseDay=window.day;browseDays=window.days;browseOffset=window.offsetMinutes;browseMinutes=window.minutes;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
         }
         Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"} · heure locale ${ZoneId.systemDefault().id}")
         listOf("ALL" to "Tous les épisodes","SLEEP" to "Sommeil","SPORT" to "Activités sportives","OTHER" to "Quotidien / non attribué").forEach { (id,label) ->

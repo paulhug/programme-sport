@@ -20,6 +20,7 @@ class MapCandidateInterrupted(message: String) : java.io.IOException(message)
 class MapHttp(
     private val directory: File,
     private val callTimeoutMillis: Long = 75_000,
+    private val minimumIntervalMillis: Long = 1000,
     private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
 ) {
     private val gate = Mutex()
@@ -46,7 +47,7 @@ class MapHttp(
                 return@withContext cache.inputStream().use {
                     InputLimits.utf8(InputLimits.read(it, InputLimits.NETWORK_BYTES))
                 }
-            val pause = 1000 - (System.nanoTime() / 1_000_000 - lastCall)
+            val pause = minimumIntervalMillis.coerceAtLeast(200) - (System.nanoTime() / 1_000_000 - lastCall)
             if (pause > 0) delay(pause)
             lastCall = System.nanoTime() / 1_000_000
             val connection = open(target)

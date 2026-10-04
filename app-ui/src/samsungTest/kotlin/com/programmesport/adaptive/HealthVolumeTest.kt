@@ -32,7 +32,20 @@ class HealthVolumeTest {
                 record("SLEEP-$day","SleepSessionRecord",at,at.plusSeconds(28800),"SYNTHETIC-WATCH",buildJsonObject { putJsonArray("stages") {
                     repeat(16) { phase->add(buildJsonObject { put("startTime",at.plusSeconds(phase*1800L).toString());put("endTime",at.plusSeconds((phase+1)*1800L).toString());put("stage",listOf(4,5,6,4)[phase%4]) }) }
                 } }))
-            if(day%7==0)repeat(3) { provider->daily.add(record("RUN-$day-$provider","ExerciseSessionRecord",at.plusSeconds(43200+provider*10L),at.plusSeconds(45000+provider*10L),"SYNTHETIC-PROVIDER-$provider",buildJsonObject { put("exerciseType",56) })) }
+            if(day%7==0)repeat(3) { provider->
+                if(provider==0) {
+                    val from=at.plusSeconds(43200);val until=from.plusSeconds(1800)
+                    daily.add(record("RUN-$day-0","ExerciseType",from,until,"SYNTHETIC-SAMSUNG",buildJsonObject {
+                        put("EXERCISE_TYPE","RUNNING")
+                        putJsonArray("SESSIONS") {add(buildJsonObject {
+                            put("exerciseType","RUNNING");put("startTime",from.toString());put("endTime",until.toString());put("distance",q(5000,"m"))
+                            putJsonArray("log") {repeat(1200) {i->add(buildJsonObject {
+                                put("timestamp",from.plusMillis(i*1500L).toString());put("heartRate",q(120+i%30,"bpm"))
+                            })} }
+                        })}
+                    }).copy(key=RecordKey("samsung_direct","ExerciseType","SYNTHETIC-RUN-$day-0"),importedAt="2026-10-04T10:00:00Z"))
+                } else daily.add(record("RUN-$day-$provider","ExerciseSessionRecord",at.plusSeconds(43200+provider*10L),at.plusSeconds(45000+provider*10L),"SYNTHETIC-PROVIDER-$provider",buildJsonObject { put("exerciseType",56) }))
+            }
             records+=daily.size
             val before=run.tasks.single().cursor ?: ArchiveCursor("days",run.id,null)
             run=d.append(run.id,"days",ArchiveBatch(before,before.copy(page=before.page+1,token=if(day==days-1)null else "SYNTHETIC-${day+1}",complete=day==days-1),daily,requestContext=buildJsonObject {}))
@@ -44,6 +57,12 @@ class HealthVolumeTest {
         assertEquals(30,overview.count { it.kind==HealthEpisodeKind.SLEEP })
         assertTrue(overview.filter { it.kind==HealthEpisodeKind.RUN }.all { it.seeds.size==3 })
         assertTrue(overview.none { it.attachments.any { p->p.point.metric=="heart_rate" } })
+        assertTrue(overview.flatMap {it.seeds}.none {it.raw.fields.toString().contains("timestamp")})
+        val samsung=overview.flatMap {it.seeds}.first {it.raw.key.provider=="samsung_direct"}
+        assertEquals("2026-10-04T10:00:00Z",samsung.raw.importedAt)
+        assertTrue(Instant.parse(samsung.raw.time.start)<Instant.parse("2026-10-01T00:00:00Z"))
+        val original=d.source(samsung.revision)!!.raw
+        assertEquals(1200,original.fields["SESSIONS"]!!.jsonArray.single().jsonObject["log"]!!.jsonArray.size)
         val detail=HealthDataWorkspace.detail(d,overview.first { it.kind==HealthEpisodeKind.SLEEP },ZoneOffset.UTC)
         assertEquals(480,HealthEpisodes.series(detail).single { it.metric=="heart_rate" }.points.size)
         val completed=System.nanoTime()
@@ -52,7 +71,7 @@ class HealthVolumeTest {
         assertEquals(overview,again);assertEquals(before,again.filter { it.seeds.isNotEmpty() }.map { it.id to d.derivations(it.id) })
         db.reopen();assertEquals(records,db.data.runs().single().records)
         val report=buildJsonObject {
-            put("fixture","SYNTHETIC, native desktop SQLite, not Galaxy/SQLCipher");put("years",3);put("records",records);put("heartRateSamples",days*1440)
+            put("fixture","SYNTHETIC, native desktop SQLite, not Galaxy/SQLCipher");put("years",3);put("records",records);put("heartRateSamples",days*1440);put("samsungExerciseSamples",((days+6)/7)*1200)
             put("rawBytes",db.data.setting("raw_bytes")!!.toLong());put("pages",run.pages)
             put("stagingMs",(staged-begin)/1000000);put("confirmMs",(confirmed-staged)/1000000);put("overview30DaysMs",(loaded-confirmed)/1000000);put("nightDetailMs",(completed-loaded)/1000000)
             put("heapUsedBytes",Runtime.getRuntime().totalMemory()-Runtime.getRuntime().freeMemory());put("heapMaxBytes",Runtime.getRuntime().maxMemory())

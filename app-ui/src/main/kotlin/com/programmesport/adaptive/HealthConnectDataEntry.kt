@@ -32,7 +32,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
 
 /** Same opaque route host and private store as Samsung. Only opaque references/filters are saved. */
 @Composable fun HealthConnectDataEntry(dataOverride: HealthDataStore?=null,
-    transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,dismiss: ()->Unit) {
+    transportOverride: HealthConnectArchiveTransport?=null,legacy: (() -> Unit)?=null,
+    browseOnly:Boolean=false,onSources:(()->Unit)?=null,onAssistant:(()->Unit)?=null,dismiss: ()->Unit) {
     val context=LocalContext.current;val activity=context.healthActivity();val scope=rememberCoroutineScope()
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     val client=remember { lazy { HealthConnectClient.getOrCreate(context.applicationContext) } }
@@ -45,6 +46,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var autoAttempt by remember { mutableIntStateOf(-1) }
     var browseDay by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
     var browseDays by rememberSaveable { mutableIntStateOf(28) }
+    var browseOffset by rememberSaveable { mutableStateOf<Int?>(null) }
+    var browseMinutes by rememberSaveable { mutableIntStateOf(60) }
     var archiveBounds by remember { mutableStateOf<Pair<String,String>?>(null) }
     var limited by remember { mutableStateOf(false) }
     var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(29).toString()) }
@@ -79,6 +82,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     fun importer()=HealthConnectDataImport(requireNotNull(data),transport.value)
     fun choice()=HealthConnectImportChoice(from,until,ZoneId.systemDefault().id,types,automatic)
     suspend fun refreshPending() {
+        if(browseOnly)return
         val d=data ?: return
         try {
             val loaded=loadPendingImport(d,HealthImportSource.HEALTH_CONNECT,HealthConnectDataImport::validate)
@@ -92,13 +96,12 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     suspend fun refresh() {
         refreshPending()
         val d=requireNotNull(data);val zone=ZoneId.systemDefault()
-        val a=LocalDate.parse(browseDay).atStartOfDay(zone).toInstant()
-        val b=LocalDate.parse(browseDay).plusDays(browseDays.toLong()).atStartOfDay(zone).toInstant()
+        val (a,b)=com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes).range(zone)
         limited=false
         archiveBounds=withContext(Dispatchers.IO) { d.bounds()?.let { it.first.atZone(zone).toLocalDate().toString() to it.second.atZone(zone).toLocalDate().toString() } }
         try { episodes=HealthDataWorkspace.overview(d,a,b,zone) }
         catch(t:Exception) { if(t is CancellationException || !healthViewLimit(t))throw t;episodes=emptyList();limited=true }
-        viewFrom=browseDay;viewUntil=LocalDate.parse(browseDay).plusDays(browseDays.toLong()).toString()
+        viewFrom=a.atZone(zone).toString();viewUntil=b.atZone(zone).toString()
         autoEnabled=withContext(Dispatchers.IO) { d.setting("hc_auto_choice")!=null }
         imports=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it)==HealthImportSource.HEALTH_CONNECT } }
     }
@@ -116,7 +119,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
                     "HEALTH_CHANGE_TOKEN_EXPIRED"->"Le suivi des changements a expiré. Annulez l’import en attente puis choisissez Relire après expiration. Aucune absence ne sera interprétée comme une suppression."
                     "HEALTH_VIEW_LIMIT","HEALTH_VIEW_BYTE_LIMIT","HEALTH_CONTEXT_POINT_LIMIT","HEALTH_IDENTITY_COMPARISON_LIMIT"->"Vue trop volumineuse : réduisez la période. Aucune donnée n’est tronquée ni supprimée."
                     "HEALTH_CHANGE_CHECKPOINT_CONFLICT"->"Le suivi a changé depuis cette lecture. Données conservées ; annulez cet import en attente et relisez la période."
-                    else->"Lecture ou stockage indisponible. Données conservées, aucune réinitialisation. Vérifiez les dates et les autorisations Health Connect."
+                    else->if(browseOnly)"Archive locale indisponible. Données conservées, aucune réinitialisation. Réessayez ou ouvrez les sources et imports." else "Lecture ou stockage indisponible. Données conservées, aucune réinitialisation. Vérifiez les dates et les autorisations Health Connect."
                 }
             } finally {
                 withContext(NonCancellable) { refreshPending() }
@@ -147,7 +150,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             tried=tick;action { data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) };refresh();completionStatus="Samsung et Health Connect partagent les mêmes épisodes, avec toutes les sources conservées." }
         }
     }
-    LaunchedEffect(data,tick,busy) {
+    LaunchedEffect(data,tick,busy,browseOnly) {
+        if(browseOnly)return@LaunchedEffect
         val d=data ?: return@LaunchedEffect
         if(busy || autoAttempt==tick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
         autoAttempt=tick
@@ -181,10 +185,17 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;status="Source locale indisponible, sans remplacement supposé." }
     }
 
-    Page("Health Connect · données complètes","Activités, nuits et sources complémentaires") {
+    Page(if(browseOnly)"Santé" else "Health Connect · données complètes","Activités, nuits et mesures · dates de réalisation et sources conservées") {
         Secondary("Retour",dismiss)
+        if(browseOnly) {
+            Text("Consultez les données déjà archivées, toutes sources réunies. Les imports et sauvegardes sont accessibles depuis leurs espaces dédiés.")
+            onSources?.let { Secondary("Gérer les sources et imports",it) }
+            onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
+        }
         Text(status,Modifier.testTag("hc-data-status"))
+        if(browseOnly && busy)LinearProgressIndicator(Modifier.fillMaxWidth())
         Text("Stockage chiffré sur cet appareil. Sauvegarde santé distincte du journal sportif. L’Assistant local peut expliquer les résumés utiles à vos questions santé. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
+        if(!browseOnly) {
         data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)
@@ -207,7 +218,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             Text("Heure locale ${ZoneId.systemDefault().id}. Fenêtres automatiques de 28 jours ; historique réel limité par les permissions et les sources.")
-            TextButton(enabled=!busy && data!=null,onClick={action { browseDay=LocalDate.parse(from).toString();browseDays=28;page=0;refresh() }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
+            TextButton(enabled=!busy && data!=null,onClick={action { browseDay=LocalDate.parse(from).toString();browseDays=28;browseOffset=null;page=0;refresh() }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
             TextButton(onClick={choicesOpen=!choicesOpen}) { Text("Choisir les mesures · ${types.size} familles") }
             if(choicesOpen)AndroidHealthConnectArchiveTransport.types.keys.sortedBy(::hcLabel).forEach { type->
                 Row(Modifier.fillMaxWidth()) { Checkbox(type in types,{ checked->types=if(checked)(types+type).distinct() else types-type },enabled=!busy);Text(hcLabel(type),Modifier.weight(1f).padding(top=12.dp)) }
@@ -234,9 +245,10 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             Text("Cette relecture réserve un suivi neuf, conserve les anciennes données et signale une lacune possible dans les suppressions passées. Elle ne réinitialise pas la base.",style=MaterialTheme.typography.bodySmall)
         }
         if(autoEnabled)TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",null) };automatic=false;autoEnabled=false }}) { Text("Désactiver la synchronisation automatique Health Connect") }
+        }
         HorizontalDivider();Text("Vos épisodes multi-sources",style=MaterialTheme.typography.headlineSmall)
-        HealthArchiveNavigation(browseDay,browseDays,archiveBounds,busy,limited) { day,days->
-            action { browseDay=day;browseDays=days;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
+        HealthArchiveNavigation(com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes),archiveBounds,busy,limited) { window->
+            action { browseDay=window.day;browseDays=window.days;browseOffset=window.offsetMinutes;browseMinutes=window.minutes;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
         }
         Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"}")
         listOf("ALL" to "Tous","SPORT" to "Activités","SLEEP" to "Nuits").forEach { (id,label)->TextButton(onClick={filter=id;page=0}) { Text(if(filter==id)"• $label" else label) } }

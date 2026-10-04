@@ -11,6 +11,20 @@ provenance consultable ; revue du modèle de menace avant élargissement. Aucun 
 Outdoor doit réutiliser IGN et ses intermédiaires, généraliser les destinations/étapes et créer
 un vrai paquet hors ligne autorisé. Directive complète : docs/samsung-health/DIRECTIVE-RUN51.md.
 
+## 2026-10-04 — consultation locale commune et limites mesurées de WFS
+
+Santé réutilise l’écran multi-sources en consultation, sans permission ni import implicite,
+même si l’automatique est configuré ailleurs. Sources/imports et sauvegardes restent dédiés.
+Outdoor regroupe parcours et cartes téléchargées, sans imposer de nouvel onglet.
+Les fenêtres fines avancent en minutes réelles, pour conserver les heures répétées d’automne.
+La vue JSON volumineuse est optionnelle ; l’arbre des champs reste paginé et accessible.
+
+WFS renvoie des objets entiers intersectant la zone. L’extraction Ceillac mesurée invalide
+l’estimation sur un seul petit objet et le plafond de transfert confondu avec le stockage.
+Échantillon d’une page/couche ; maximum 256 Mio reçus, 64 Mio par paquet et 256 Mio de stockage
+total. État explicite et ancien paquet conservé si dépassement. Aucun droit nouveau sur les
+tuiles interactives, aucun graphe de routage fabriqué à partir du dessin.
+
 ## 2026-10-04 — frontière santé Assistant et reçus canoniques Run51
 
 Un port local typé sélectionne uniquement les familles et fenêtres pertinentes. L’index compact

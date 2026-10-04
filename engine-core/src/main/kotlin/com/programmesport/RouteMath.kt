@@ -306,7 +306,7 @@ object RouteMath {
             r.elevationProfile.all { it.valid() && it.elevation != null } &&
             r.waypoints.size<=16 && r.waypoints.all { it.id.isNotBlank() && it.id.length<=100 && it.label.length<=240 && it.point.valid() } &&
             r.waypoints.map { it.id }.distinct().size==r.waypoints.size &&
-            r.terrain.size<=20000 && r.terrain.all { it.nature.length<=160 && it.distanceM.isFinite() && it.distanceM>=0 && (it.access?.length ?: 0)<=240 } &&
+            r.terrain.size<=20000 && r.terrain.all { it.nature.length<=160 && it.distanceM.isFinite() && it.distanceM>=0 && (it.access?.length ?: 0)<=240 && listOf(it.surface,it.smoothness,it.hikingGrade,it.mtbGrade,it.bridge,it.ford,it.barrier).all { s->(s?.length ?: 0)<=120 } } &&
             (r.repeatedDistanceM?.let { it.isFinite() && it>=0 && it<=r.distanceM*1.15 } != false)
 
     fun segments(route: RunningRoute): List<List<GeoPoint>> =

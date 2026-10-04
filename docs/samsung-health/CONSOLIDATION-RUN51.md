@@ -255,3 +255,45 @@ Protocole public vérifié le 4 octobre : les douze couches WFS répondent en EP
 ordre stable, dont les polygones multiples, courbes, hameaux, lieux-dits et transport. Une
 extraction complète du circuit Ceillac est en cours de vérification ; elle n’est pas encore
 une preuve de paquet prêt dans ce checkpoint. Aucune nouvelle CI, version ou APK.
+
+
+## Extraction réelle, hubs et vues denses — consolidation
+
+L’extrait public Ceillac a révélé une erreur de dimensionnement : WFS renvoie les courbes
+entières intersectant le BBOX ; le premier petit objet n’était pas représentatif. Le plafond
+initial de transfert de 64 Mio aurait refusé cette sortie ordinaire. Estimation corrigée sur
+une page de 20 objets/couche, moyenne non plafonnée, transfert et stockage distingués. Limites
+finales : 256 Mio reçus, 64 Mio par paquet, 256 Mio de stockage total. Cadence des extractions
+IGN : cinq appels/s maximum (service WFS publié à trente), autres appels inchangés.
+
+Preuve : **135 296 145 octets reçus**, **16 549 531 octets conservés**, 200 pages et 1 077 points
+de trace inchangés. Estimations : transfert 152 938 793, stockage 14 439 232 octets. Le pipeline
+Kotlin rejoue les 212 réponses effectivement collectées, vérifie le BBOX exact, chiffre et publie.
+Nouveau magasin sans réseau : détail près de Sainte-Anne, 15 objets / 423 points. Vue générale
+dense signalée, POI prioritaires. Heap de la sonde : **256 Mio**. Preuves compactes dans
+`docs/evidence/run51-consolidation`, extrait public volumineux non versionné. Collecte réelle,
+rejeu logiciel et essai Galaxy restent distincts.
+
+Santé ouvre l’archive existante sans exécuter l’import automatique HC ; liens vers sources et
+Assistant. Outdoor a son groupe, entraînement conserve Exercices/Programmes/Tests. Fenêtres
+1/7/28 jours puis 1 h/15 min, frontières et changement d’heure testés. JSON technique préparé
+hors UI avec budget préalable ; si trop grand, retour aux champs, dont vingt seulement sont
+matérialisés par page sans changer les indices source.
+
+Terrain BRouter : surfaces, régularité, cotation si exposée, pont, gué, barrière ; une interdiction
+explicite de nœud est contrôlée séparément des droits du chemin. Distances d’attributs vérifiées
+avant répartition. Pentes entre points espacés de 20 m à 2 km, sans raccorder les altitudes
+absentes ni annoncer une pente maximale réelle. Source primaire inspectée :
+https://github.com/abrensch/brouter/blob/master/brouter-core/src/main/java/btools/router/MessageData.java
+et `OsmTrack.aggregateMessages` du même dépôt (distances de liens agrégées).
+
+Premier lot ciblé : **21 moteur + 9 connecteur + 30 UI**, sans erreur/ignoré. Les deux XML moteur
+anciens non réexécutés sont retirés de ce dossier pour éviter de les compter à nouveau. Ensuite,
+stockage, hub local et vue brute dense passent, puis volume mixte : **trois ans, 3 756 records,
+1 576 800 points FC HC + 188 400 points de logs Samsung**, 1 095 pages et 137 622 496 octets bruts.
+SQLite de bureau/Robolectric ; pas de SQLCipher/Keystore/Galaxy physique revendiqué. Gate global
+encore à faire, version préparée **0.44.0 / 54**, aucun nouvel APK livré.
+
+Déplacement des étapes : le dépôt utilise maintenant la hauteur réelle des lignes pour le
+glisser-déposer, et non un pas arbitraire de 120 dp. Le test tactile par appui long sur deux
+lignes de hauteurs différentes passe, ainsi que la recette Ceillac/recréation/ordre par boutons.

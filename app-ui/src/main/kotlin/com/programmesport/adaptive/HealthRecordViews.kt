@@ -12,6 +12,7 @@ import com.programmesport.healtharchive.presentation.*
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.serialization.json.*
+import kotlinx.coroutines.*
 
 /** Small pages keep long archives/series navigable without composing every sample. */
 @Composable
@@ -52,7 +53,14 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
     var audit by remember(record) { mutableStateOf<DisplayEvidence?>(null) }
     var route by remember(record) { mutableStateOf<List<FieldLocation>>(emptyList()) }
     var page by remember(record, route, technical) { mutableIntStateOf(0) }
-    val raw = remember(record, technical) { if (technical) SamsungPresentation.technicalJson(record) else "" }
+    var raw by remember(record,technical) { mutableStateOf<String?>(null) }
+    var rawLoaded by remember(record,technical) { mutableStateOf(false) }
+    LaunchedEffect(record,technical) {
+        if(technical) {
+            raw=withContext(Dispatchers.Default) {HealthTechnicalPreview.text(record)}
+            rawLoaded=true
+        }
+    }
     FormDialog(if (technical) "Données techniques brutes" else SamsungPresentation.title(record), dismiss) {
         if (!technical && audit == null && route.isEmpty()) {
             position?.let { Text(it) }
@@ -62,11 +70,17 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
         }
         if (technical) {
             TextButton(onClick = { technical = false }) { Text("Retour à la fiche lisible") }
-            Text("Projection complète des champs SDK conservés, avec provenance. Aucune valeur n’est remplacée par sa présentation. Les blocs suivants couvrent tout le JSON, sans troncature.", style = MaterialTheme.typography.bodySmall)
-            val size = 4000
-            Text("Bloc ${page + 1} / ${(raw.length + size - 1) / size}")
-            Text(raw.substring(page * size, minOf((page + 1) * size, raw.length)), Modifier.testTag("samsung-raw-json"), style = MaterialTheme.typography.bodySmall)
-            PageControls(page, (raw.length + size - 1) / size) { page = it }
+            val json=raw
+            if(!rawLoaded) {LinearProgressIndicator(Modifier.fillMaxWidth());Text("Préparation de la vue technique…")}
+            else if(json==null)Text("Record trop volumineux pour la vue JSON complète. Revenez à la fiche lisible : ses champs et tableaux sont consultables par pages, sans modifier ni supprimer la source.",Modifier.testTag("health-technical-limit"))
+            else {
+                Text("Projection complète des champs SDK conservés, avec provenance. Aucune valeur n’est remplacée par sa présentation. Les blocs suivants couvrent tout le JSON, sans troncature.", style = MaterialTheme.typography.bodySmall)
+                val size=4000
+                val shownPage=page.coerceIn(0,((json.length-1)/size).coerceAtLeast(0))
+                Text("Bloc ${shownPage+1} / ${(json.length+size-1)/size}")
+                Text(json.substring(shownPage*size,minOf((shownPage+1)*size,json.length)),Modifier.testTag("samsung-raw-json"),style=MaterialTheme.typography.bodySmall)
+                PageControls(shownPage,(json.length+size-1)/size) {page=it}
+            }
         } else if (audit != null) {
             val e = requireNotNull(audit)
             TextButton(onClick = { audit = null }) { Text("Retour aux mesures") }
@@ -95,7 +109,7 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
                 if(datesOpen) {
                     Text("Enveloppe source UTC : ${timeAudit.sourceStart} → ${timeAudit.sourceEnd ?: "instant"}")
                     timeAudit.sessionIntervals.take(256).forEachIndexed { i,(a,b)->Text("Session ${i+1} UTC : $a → $b",style=MaterialTheme.typography.bodySmall) }
-                    if(timeAudit.sessionIntervals.size>256)Text("Premières 256 sessions ; suite dans les données techniques brutes.")
+                    if(timeAudit.sessionIntervals.size>256)Text("Premières 256 sessions ; suite dans les champs paginés de la fiche.")
                 }
                 Text("Source : ${SamsungPresentation.application(record)}", style = MaterialTheme.typography.bodySmall)
                 record.provenance.deviceId?.let { Text("Identifiant appareil fourni : $it", style = MaterialTheme.typography.bodySmall) }
@@ -112,13 +126,18 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
             }
             val current = route.lastOrNull()?.value ?: record.fields
             val path = route.lastOrNull()?.path ?: "fields"
-            val fields = when (current) {
-                is JsonObject -> current.entries.filter { SamsungPresentation.visible(it.value) }.map { FieldLocation(it.key, "$path.${it.key}", it.value) }
-                is JsonArray -> current.mapIndexedNotNull { index, value -> if (SamsungPresentation.visible(value)) FieldLocation("Élément ${index + 1}", "$path[$index]", value) else null }
-                else -> emptyList()
-            }
-            if (fields.isEmpty()) Text("Aucune valeur fournie dans cette section.")
-            fields.drop(page * 20).take(20).forEach { field ->
+            val count=remember(current) {when(current) {
+                is JsonObject->current.values.count(SamsungPresentation::visible)
+                is JsonArray->current.count(SamsungPresentation::visible)
+                else->0
+            } }
+            val fields=remember(current,path,page) {when(current) {
+                is JsonObject->current.entries.asSequence().filter {SamsungPresentation.visible(it.value)}.drop(page*20).take(20).map {FieldLocation(it.key,"$path.${it.key}",it.value)}.toList()
+                is JsonArray->current.asSequence().withIndex().filter {SamsungPresentation.visible(it.value)}.drop(page*20).take(20).map {FieldLocation("Élément ${it.index+1}","$path[${it.index}]",it.value)}.toList()
+                else->emptyList()
+            } }
+            if(count==0)Text("Aucune valeur fournie dans cette section.")
+            fields.forEach { field ->
                 val value = field.value
                 val label = if (current is JsonArray) field.key else SamsungPresentation.label(field.key)
                 val quantity = value is JsonObject && (value.containsKey("unit") || value.containsKey("iso8601"))
@@ -142,7 +161,7 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
                     }
                 }
             }
-            PageControls(page, (fields.size + 19) / 20) { page = it }
+            PageControls(page, (count + 19) / 20) { page = it }
         }
     }
 }

@@ -632,7 +632,10 @@ internal fun RoutePlannerScreen(
                             "Chemins et sentiers connus : ${(it*100).roundToInt()} %"
                         } ?: "Répartition route / chemins non renseignée"
                     )
-                    if (r.elevationProfile.isNotEmpty()) ElevationChart(r.elevationProfile)
+                    if (r.elevationProfile.isNotEmpty()) {
+                        ElevationChart(r.elevationProfile)
+                        RouteSlopeSummary(r.elevationProfile)
+                    }
                     else if (r.imported)
                         RouteMath.segments(r)
                             .withIndex()
@@ -648,6 +651,9 @@ internal fun RoutePlannerScreen(
                     if(r.terrain.isNotEmpty()) {
                         Text("Terrain cartographié (nature, pas une garantie de revêtement)")
                         r.terrain.groupBy { it.nature }.entries.take(12).forEach { (nature,parts)->Text("$nature · ${number(parts.sumOf { it.distanceM }/1000)} km") }
+                        RouteTerrainDetails(r)
+                    } else {
+                        Text("Surfaces et difficulté technique : non renseignées par cette source.")
                     }
                     r.notes.forEach { Text(it) }
                     Empty(

@@ -36,7 +36,9 @@ enum class RouteShape { GENERATED_LOOP, ORDERED, CIRCUIT, OUT_AND_BACK }
 data class RouteWaypoint(val id:String,val label:String,val point:GeoPoint)
 
 @Serializable
-data class RouteTerrain(val nature:String,val distanceM:Double,val access:String?=null)
+data class RouteTerrain(val nature:String,val distanceM:Double,val access:String?=null,
+    val surface:String?=null,val smoothness:String?=null,val hikingGrade:String?=null,val mtbGrade:String?=null,
+    val bridge:String?=null,val ford:String?=null,val barrier:String?=null)
 
 @Serializable
 data class RouteRequest(

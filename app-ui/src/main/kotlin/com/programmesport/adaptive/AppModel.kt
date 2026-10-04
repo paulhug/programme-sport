@@ -194,7 +194,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val pack = ContentPack.load()
     val repo = (app as SportApplication).repo
     internal val offlineMaps by lazy {
-        val http=MapHttp(java.io.File(app.cacheDir,"map-responses"))
+        val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
         OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) })) { route->
             repo.put("route",route.id,Codec.json.encodeToString(route),route.computedAt)
         }

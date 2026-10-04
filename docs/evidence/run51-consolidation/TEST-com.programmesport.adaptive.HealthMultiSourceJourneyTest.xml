@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthMultiSourceJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-04T13:03:24.656Z" hostname="683851a5e427" time="10.698">
+  <properties/>
+  <testcase name="smallPhoneControlsStayReachable" classname="com.programmesport.adaptive.HealthMultiSourceJourneyTest" time="7.757"/>
+  <testcase name="galaxyThirtyDaysImportMergeCompareAndReturn" classname="com.programmesport.adaptive.HealthMultiSourceJourneyTest" time="1.188"/>
+  <testcase name="largeFontStillAllowsSourceComparison" classname="com.programmesport.adaptive.HealthMultiSourceJourneyTest" time="1.157"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

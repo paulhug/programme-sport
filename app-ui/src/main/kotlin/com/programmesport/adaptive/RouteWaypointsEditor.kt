@@ -6,12 +6,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import kotlin.math.roundToInt
+import kotlin.math.abs
 
 internal val routeShapes=linkedMapOf("GENERATED_LOOP" to "Boucle automatique","ORDERED" to "Destination / étapes",
     "CIRCUIT" to "Circuit par étapes","OUT_AND_BACK" to "Aller-retour")
@@ -19,7 +20,7 @@ internal val routeShapes=linkedMapOf("GENERATED_LOOP" to "Boucle automatique","O
 @Composable
 internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLabel:String,
     onShape:(String)->Unit,onStops:(List<RouteWaypoint>)->Unit,onAdd:(Int,Boolean)->Unit) {
-    val rowStep=with(LocalDensity.current) { 120.dp.toPx() }
+    val centers=remember {mutableStateMapOf<String,Float>()}
     fun move(id:String,delta:Int) {
         val from=stops.indexOfFirst { it.id==id };if(from<0)return
         val to=(from+delta).coerceIn(0,stops.lastIndex);if(to==from)return
@@ -32,13 +33,17 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
             Secondary("Ajouter une étape avant les autres") { onAdd(0,false) }
             stops.forEachIndexed { index,stop->key(stop.id) {
                 var drag by remember { mutableFloatStateOf(0f) }
-                Surface(tonalElevation=2.dp,modifier=Modifier.fillMaxWidth().testTag("waypoint-${stop.id}")) {
+                var dragStart by remember { mutableFloatStateOf(0f) }
+                Surface(tonalElevation=2.dp,modifier=Modifier.fillMaxWidth().testTag("waypoint-${stop.id}").onGloballyPositioned {centers[stop.id]=it.positionInRoot().y+it.size.height/2f}) {
                     Column(Modifier.padding(8.dp)) {
                         Row(Modifier.fillMaxWidth()) {
                             Text("↕",Modifier.padding(12.dp).semantics { contentDescription="Maintenir puis glisser l’étape ${index+1}" }
                                 .pointerInput(stop.id,stops) {
-                                    detectDragGesturesAfterLongPress(onDragStart={drag=0f},onDragCancel={drag=0f},
-                                        onDragEnd={move(stop.id,(drag/rowStep).roundToInt());drag=0f}) { change,amount->change.consume();drag+=amount.y }
+                                    detectDragGesturesAfterLongPress(onDragStart={drag=0f;dragStart=centers[stop.id] ?: 0f},onDragCancel={drag=0f},
+                                        onDragEnd={
+                                            val target=stops.indices.minByOrNull {abs((centers[stops[it].id] ?: Float.MAX_VALUE)-(dragStart+drag))} ?: index
+                                            move(stop.id,target-index);drag=0f
+                                        }) { change,amount->change.consume();drag+=amount.y }
                                 })
                             Text("${index+1}. ${stop.label}",Modifier.weight(1f))
                         }

@@ -42,7 +42,7 @@ data class OfflineMapPageRef(val name:String,val sha256:String,val bytes:Int,val
 data class OfflineLayerEstimate(val layer:OfflineMapLayer,val count:Int,val estimatedBytes:Long)
 @Serializable
 data class OfflineMapEstimate(val route:RunningRoute,val bounds:MapBounds,val marginM:Int,
-    val layers:List<OfflineLayerEstimate>,val estimatedBytes:Long,val at:Long) {
+    val layers:List<OfflineLayerEstimate>,val estimatedBytes:Long,val at:Long,val estimatedStoredBytes:Long=0) {
     override fun toString()="OfflineMapEstimate(REDACTED)"
 }
 @Serializable
@@ -57,6 +57,7 @@ data class OfflineMapSummary(val routeId:String,val name:String,val downloadedAt
 
 object OfflineMapLimits {
     const val PAGE_BYTES=4*1024*1024
+    const val TRANSFER_BYTES=256L*1024*1024
     const val PACKAGE_BYTES=64L*1024*1024
     const val TOTAL_BYTES=256L*1024*1024
     const val MAX_FEATURES=30000

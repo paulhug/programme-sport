@@ -256,7 +256,7 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.rowGap),
         ) {
-            Text("Tout le reste", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 6.dp))
+            Text("Vos espaces", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 6.dp))
             // Settings sits alone above the divider: it is the one destination every other
             // setting now lives behind, so it is not one entry among nine.
             ListRow(
@@ -273,12 +273,12 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
                     // accurately, are now one hub that names the three usages (TrainingPrograms).
                     MoreDestination(SportIcons.Programs, "Programmes", "Plan adaptatif, plans d’objectif, séance libre") { onFeature("programs") },
                     MoreDestination(SportIcons.Tests, "Tests guidés", "Repères et protocoles") { onFeature("tests") },
-                    MoreDestination(SportIcons.Routes, "Parcours", "Itinéraires de course et vélo") { onFeature("routes") },
                 ),
             )
             MoreDestinationGroup(
-                "Corps et suivi",
+                "Santé",
                 listOf(
+                    MoreDestination(SportIcons.Sync, "Santé", "Archive locale · activités, nuits, mesures et sources") { onFeature("health") },
                     // Cette entrée ouvrait l'onglet 3, c'est-à-dire le planificateur de
                     // parcours — déjà atteignable par « Parcours » juste au-dessus. Son libellé
                     // et son sous-titre décrivaient pourtant la carte corporelle. Elle ouvre
@@ -288,7 +288,11 @@ private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onF
                 ),
             )
             MoreDestinationGroup(
-                "Système",
+                "Outdoor",
+                listOf(MoreDestination(SportIcons.Routes,"Parcours","Étapes, lieux, relief et zones hors ligne") {onFeature("routes")}),
+            )
+            MoreDestinationGroup(
+                "Paramètres et données",
                 listOf(
                     MoreDestination(SportIcons.Sync, "Synchronisation", "Health Connect, imports et provenance") { onFeature("sync") },
                 ),
@@ -412,7 +416,7 @@ fun Empty(text: String) {
 }
 
 // These destinations are pages, not dialogs. They replace the current Scaffold content.
-private enum class SyncPage { SAMSUNG, HEALTH_CONNECT, FILE_IMPORT, HEALTH_BACKUP }
+private enum class SyncPage { SAMSUNG, HEALTH_CONNECT, HEALTH_LIBRARY, FILE_IMPORT, HEALTH_BACKUP }
 
 @Composable
 fun SportApp(vm: AppModel, state: Snapshot) {
@@ -541,6 +545,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 coachOpen = true
             }
             "sync" -> syncHubOpen = true
+            "health" -> syncPage = SyncPage.HEALTH_LIBRARY
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
             "programs" -> programsHubOpen = true
@@ -743,6 +748,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 ) {
                     when (syncPage) {
                         SyncPage.SAMSUNG -> SamsungHealthEntry { syncPage = null }
+                        SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={selectFeature("assistant")}) {syncPage=null}
                         SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"}) { syncPage=null }
                         SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null }
                         SyncPage.HEALTH_BACKUP -> HealthBackupScreen { syncPage = null }

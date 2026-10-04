@@ -27,7 +27,7 @@ internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,posi
         }
         when {
             f.geometry.contains("Point")->f.paths.flatten().forEach { drawCircle(Color.White,4*density,position(it));drawCircle(color,3*density,position(it)) }
-            f.geometry.contains("Polygon")->drawPath(path,color.copy(alpha=if(f.layer in offlinePoiLayers).35f else .8f))
+            f.geometry.contains("Polygon")->drawPath(path,color.copy(alpha=if(f.layer in offlinePoiLayers && f.layer!=OfflineMapLayer.WATER).35f else .8f))
             else->{
                 if(f.layer==OfflineMapLayer.ROADS)drawPath(path,Color.White,style=Stroke(4*density))
                 drawPath(path,color,style=Stroke(if(f.layer==OfflineMapLayer.CONTOURS).65f*density else 1.6f*density))

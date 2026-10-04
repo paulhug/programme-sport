@@ -15,23 +15,38 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
     "HEALTH_VIEW_SUMMARY_LIMIT","HEALTH_DETAIL_ELEMENT_LIMIT")
 
 /** Browsing is deliberately independent of import scope. Only dates, never health values, are saved. */
-@Composable internal fun HealthArchiveNavigation(day:String,days:Int,bounds:Pair<String,String>?,busy:Boolean,
-    limited:Boolean,change:(String,Int)->Unit) {
-    var date by rememberSaveable(day) { mutableStateOf(day) }
+@Composable internal fun HealthArchiveNavigation(window:com.programmesport.HealthBrowseWindow,bounds:Pair<String,String>?,busy:Boolean,
+    limited:Boolean,change:(com.programmesport.HealthBrowseWindow)->Unit) {
+    var date by rememberSaveable(window.day) { mutableStateOf(window.day) }
     val parsed=runCatching { LocalDate.parse(date) }.getOrNull()
+    val zone=ZoneId.systemDefault()
     Text("Parcourir l’archive",style=MaterialTheme.typography.titleMedium)
     bounds?.let { Text("Dates de mesure conservées : ${it.first} → ${it.second}",style=MaterialTheme.typography.bodySmall) }
     Text("La consultation par fenêtres ne change pas la période importée ni les années conservées.",style=MaterialTheme.typography.bodySmall)
     OutlinedTextField(date,{date=it},label={Text("Consulter à partir du (AAAA-MM-JJ)")},isError=parsed==null,
         enabled=!busy,modifier=Modifier.fillMaxWidth().testTag("health-browse-date"))
-    Row { listOf(1,7,28).forEach { count->
-        TextButton(enabled=!busy && parsed!=null,onClick={change(date,count)}) { Text(if(count==days)"• $count j" else "$count j") }
-    } }
-    Row {
-        TextButton(enabled=!busy,onClick={change(LocalDate.parse(day).minusDays(days.toLong()).toString(),days)}) { Text("Période précédente") }
-        TextButton(enabled=!busy,onClick={change(LocalDate.parse(day).plusDays(days.toLong()).toString(),days)}) { Text("Période suivante") }
+    FlowRow {
+        listOf(1,7,28).forEach { count->
+            TextButton(enabled=!busy && parsed!=null,onClick={change(window.copy(day=date,days=count,offsetMinutes=null))}) {
+                Text(if(count==window.days && window.offsetMinutes==null)"• $count j" else "$count j")
+            }
+        }
+        listOf(60,15).forEach { m->
+            TextButton(enabled=!busy && parsed!=null,onClick={change(window.copy(day=date,days=1,offsetMinutes=0,minutes=m))},modifier=Modifier.testTag("health-browse-$m-min")) {
+                Text((if(window.offsetMinutes!=null && window.minutes==m)"• " else "")+if(m==60)"1 h" else "15 min")
+            }
+        }
     }
-    if(limited)Text("Cette fenêtre dépasse la capacité d’affichage. Choisissez 7 j ou 1 j, ou une autre date. Aucun total partiel n’est présenté ; toutes les sources restent conservées.",color=MaterialTheme.colorScheme.error)
+    if(window.offsetMinutes!=null) {
+        val (start,end)=window.range(zone)
+        Text("Fenêtre : ${start.atZone(zone)} → ${end.atZone(zone)}",Modifier.testTag("health-browse-window"))
+        Text("Les heures répétées au changement d’heure restent deux fenêtres distinctes.",style=MaterialTheme.typography.bodySmall)
+    }
+    Row {
+        TextButton(enabled=!busy,onClick={change(window.move(-1,zone))}) { Text("Période précédente") }
+        TextButton(enabled=!busy,onClick={change(window.move(1,zone))}) { Text("Période suivante") }
+    }
+    if(limited)Text("Cette fenêtre dépasse la capacité d’affichage. Choisissez 1 h ou 15 min, puis avancez dans la journée. Aucun total partiel n’est présenté ; toutes les sources restent conservées.",color=MaterialTheme.colorScheme.error)
 }
 
 /** The dialog remains navigable when a detail window exceeds its budget. */

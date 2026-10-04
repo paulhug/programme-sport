@@ -29,8 +29,8 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
             OutlinedButton({controller.estimate(margin)},enabled=!state.busy,modifier=Modifier.testTag("offline-estimate")) { Text("Estimer la zone à télécharger") }
         }
         state.estimate?.let { e->
-            Text("Taille estimée : ${mapSize(e.estimatedBytes)} · ${e.layers.sumOf { it.count }} objets",Modifier.testTag("offline-estimate-size"))
-            Text("Estimation à partir d’un échantillon, taille réelle variable. Maximum 64 Mio par téléchargement / paquet et 256 Mio au total ; un dépassement garde l’ancien paquet et explique comment réduire la zone.")
+            Text("Transfert estimé : ${mapSize(e.estimatedBytes)} · ${e.layers.sumOf { it.count }} objets",Modifier.testTag("offline-estimate-size"))
+            Text("Stockage estimé après découpe : ${mapSize(e.estimatedStoredBytes)}. Échantillon de 20 objets par couche : tailles variables, pas des plafonds garantis. Maximum 256 Mio reçus, 64 Mio conservés par paquet et 256 Mio de stockage total. Un dépassement garde l’ancien paquet ; vous pouvez réduire la marge ou choisir une portion de sortie.")
             TextButton({layers=!layers}) { Text(if(layers)"Masquer les couches" else "Voir les couches et leur couverture") }
             if(layers)e.layers.forEach { Text("${it.layer.label} : ${it.count} objets") }
             Button(controller::download,enabled=!state.busy,modifier=Modifier.testTag("offline-download")) { Text("Télécharger cette zone") }
@@ -70,7 +70,7 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
         dismissButton={TextButton({remove=null}) {Text("Conserver")}})
 }
 
-internal val offlinePoiLayers=setOf(OfflineMapLayer.HYDRO_POI,OfflineMapLayer.SUMMIT_POI,OfflineMapLayer.PLACES,
+internal val offlinePoiLayers=setOf(OfflineMapLayer.WATER,OfflineMapLayer.HYDRO_POI,OfflineMapLayer.SUMMIT_POI,OfflineMapLayer.PLACES,
     OfflineMapLayer.TRANSPORT,OfflineMapLayer.SETTLEMENTS,OfflineMapLayer.LOCALITIES)
 
 @Composable internal fun OfflinePoiDetails(view:OfflineMapViewport?) {

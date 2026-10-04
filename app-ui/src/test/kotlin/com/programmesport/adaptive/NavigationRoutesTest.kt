@@ -107,6 +107,14 @@ class NavigationRoutesTest {
 
     @Test fun `Plus opens routes`() = assertMoreEntryOpens("more-Parcours", "Préparer une sortie")
 
+    @Test fun `Plus opens the local health destination and keeps imports in the source hub`() {
+        assertMoreEntryOpens("more-Santé","Consultez les données déjà archivées")
+        compose.onAllNodesWithText("Lire toute la période").assertCountEquals(0)
+        compose.onNodeWithText("Gérer les sources et imports").performScrollTo().performClick()
+        awaitText("Vos sources locales, ce qu'elles ont apporté et quand")
+    }
+
+
     /**
      * Le défaut nommé par la recette : cette entrée ouvrait le planificateur de parcours.
      * Le marqueur choisi est propre à la carte corporelle et absent de l'écran Parcours.

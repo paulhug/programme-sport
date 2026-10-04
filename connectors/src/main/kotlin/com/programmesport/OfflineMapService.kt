@@ -2,6 +2,7 @@ package com.programmesport
 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.serialization.encodeToString
 
 /** WFS extracts explicitly licensed for reuse, never bulk requests to interactive tile servers. */
 class OfflineMapService(private val get:suspend (String)->String,private val clock:()->Long=System::currentTimeMillis) {
@@ -15,17 +16,22 @@ class OfflineMapService(private val get:suspend (String)->String,private val clo
             "SORTBY" to if(layer==OfflineMapLayer.CONTOURS)"id" else "cleabs"))
     suspend fun estimate(route:RunningRoute,marginM:Int,progress:(String)->Unit={}):OfflineMapEstimate {
         val bounds=OfflineMapGeometry.area(route,marginM)
+        var estimatedStored=0L
         val layers=OfflineMapLayer.entries.map { layer->
             currentCoroutineContext().ensureActive();progress("Estimation · ${layer.label}")
-            val text=get(url(layer,bounds,1))
+            val text=get(url(layer,bounds,20))
             val response=OfflineMapGeometry.parse(text,layer,bounds)
-            val average=text.toByteArray().size.toLong().coerceIn(1000,20000)
+            // WFS BBOX filters whole features; a contour may extend far beyond the zone.
+            // Sample a page, not a single arbitrary feature, and never clamp its byte cost.
+            val n=response.returned.coerceAtLeast(1)
+            val average=(text.toByteArray().size.toLong()+n-1)/n
+            estimatedStored+=(Codec.json.encodeToString(response.page).toByteArray().size.toLong()+n-1)/n*response.matched
             OfflineLayerEstimate(layer,response.matched,average*response.matched)
         }
         require(layers.sumOf { it.count }<=OfflineMapLimits.MAX_FEATURES) {
             "Cette zone contient trop d’objets pour un paquet ; réduisez la marge ou préparez plusieurs sorties"
         }
-        return OfflineMapEstimate(route,bounds,marginM,layers,layers.sumOf { it.estimatedBytes },clock())
+        return OfflineMapEstimate(route,bounds,marginM,layers,layers.sumOf { it.estimatedBytes },clock(),estimatedStored)
     }
     /** Writes one bounded page at a time; caller atomically publishes the manifest only on success. */
     suspend fun download(estimate:OfflineMapEstimate,write:suspend (OfflineMapLayer,OfflineMapPage)->OfflineMapPageRef,
@@ -42,7 +48,7 @@ class OfflineMapService(private val get:suspend (String)->String,private val clo
                 currentCoroutineContext().ensureActive();progress("Téléchargement · ${layer.layer.label} · $start objets")
                 val text=get(url(layer.layer,estimate.bounds,20,start))
                 receivedBytes+=text.toByteArray().size
-                require(receivedBytes<=OfflineMapLimits.PACKAGE_BYTES) { "Le téléchargement dépasse 64 Mio ; l’ancien paquet reste disponible. Réduisez la zone." }
+                require(receivedBytes<=OfflineMapLimits.TRANSFER_BYTES) { "Le transfert dépasse 256 Mio ; l’ancien paquet reste disponible. Réduisez la zone." }
                 val response=OfflineMapGeometry.parse(text,layer.layer,estimate.bounds)
                 if(matched==null)matched=response.matched else require(matched==response.matched) { "La source a changé pendant le téléchargement ; réessayez" }
                 require(response.matched==layer.count) { "La source a changé depuis l’estimation ; vérifiez à nouveau la zone" }

@@ -40,13 +40,14 @@ object OfflineMapPublicProbe {
             check(m.route.points==route.points && m.pages.size==manifest.pages.size)
             check(reopened.summaries().single().routeId==route.id)
             val overview=reopened.viewport(m,m.bounds)
+            check(overview.features.any {it.layer==OfflineMapLayer.HYDRO_POI}) {"Overview must retain useful POIs"}
             val lake=places[1];val detail=reopened.viewport(m,MapBounds(lake.lon-.002,lake.lat-.0015,lake.lon+.002,lake.lat+.0015))
             check(!detail.limited && detail.features.isNotEmpty())
             val result=buildJsonObject {
                 put("source","IGN WFS public Ceillac / Licence Ouverte 2.0")
                 put("routePoints",route.points.size);put("requestsReplayed",calls);put("pages",m.pages.size)
                 put("receivedBytes",report["totalBytes"]!!);put("encryptedBytes",m.storedBytes)
-                put("estimatedBytes",estimate.estimatedBytes);put("overviewLimited",overview.limited)
+                put("estimatedBytes",estimate.estimatedBytes);put("estimatedStoredBytes",estimate.estimatedStoredBytes);put("overviewLimited",overview.limited)
                 put("overviewFeatures",overview.features.size);put("zoomFeatures",detail.features.size)
                 put("zoomPoints",detail.features.sumOf {f->f.paths.sumOf {it.size}})
                 put("reopenWithoutNetwork",true);put("galaxyPhysicalTest",false)

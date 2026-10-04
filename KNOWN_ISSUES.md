@@ -7,7 +7,8 @@
   attribuée avec certitude au crash privé. Une amplification mémoire est désormais reproduite
   sur le chemin de liste Run50 (33,5 Mo JSON synthétique → OOM avec heap 256 Mio) ; index compact
   et détails par fenêtres corrigent ce chemin. Les contre-tests locaux et la sonde ne sont pas
-  un nouveau test Galaxy. Voir CONSOLIDATION-RUN51. Conserver les
+  un nouveau test Galaxy. Le volume mixte Samsung/HC sur trois ans passe également ; fenêtres
+  1 h/15 min et retour aux champs paginés d’un JSON trop dense raccordés. Voir CONSOLIDATION-RUN51. Conserver les
   archives pluriannuelles ; aucun contournement par réduction arbitraire de période d’import.
 - **P0 dates :** trop d’activités, notamment vélo, apparaissent début octobre. Vérifier dates
   source/fin/import/mise à jour, sessions imbriquées et épisodes ; aucune date devinée. Cas
@@ -27,7 +28,9 @@
   Vrai paquet avec marge, contenu/taille/couverture explicites et sources autorisées demandé.
   Run51 : carte vectorielle IGN WFS chiffrée raccordée, 19 tests ciblés du lot hors ligne passent.
   Recette de réouverture/zoom sans réseau simulée ; clé Android et mode avion Galaxy restent
-  matériels. Pas de relief ombré, de grille d’altitude ni de routage hors ligne annoncé.
+  matériels. Extrait réel Ceillac : 129 Mio de transfert, 15,8 Mio conservés. Le service renvoie
+  des courbes entières avant découpe ; estimation et plafonds transfert/stockage séparés.
+  Vue dense explicite, détail par zoom. Pas de relief ombré, grille d’altitude ni routage hors ligne annoncé.
 
 Mandat actif : DIRECTIVE-RUN51. L’accès santé de l’Assistant est maintenant autorisé dans ce
 périmètre local contrôlé. Les mentions antérieures d’absence de recette Run50 et de gel total

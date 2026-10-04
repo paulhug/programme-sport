@@ -39,7 +39,7 @@ object AppDestinations {
         Destination("coach", "Coach multisport",
             "Trajectoire actuelle · objectifs, priorités, analyses et projections"),
         Destination("assistant", "Assistant sportif",
-            "Déclarer plusieurs informations, confirmer puis adapter les données existantes"),
+            "Comprendre, comparer et expliquer les données utiles ; confirmer les enregistrements"),
         Destination("tests", "Course et tests",
             "Luc Léger, Cooper, 5, 10, 15, 21, 30 et 42 km · objectifs, préparation et résultats"),
         // « corps » n'est pas contenu dans « corporelle » : le champ de recherche propose
@@ -51,6 +51,9 @@ object AppDestinations {
         // « fichiers GPX/FIT » : FIT n'a jamais eu d'analyseur, et le GPX produit des
         // parcours, pas des activités. Un format annoncé sans analyseur envoie chercher une
         // fonction qui n'existe pas — le même défaut que la carte d'import du cycle 0.37.
+        Destination("health", "Santé",
+            "Archive locale · activités, nuits, mesures, dates et provenance",
+            keywords="sante sommeil frequence cardiaque historique archive samsung health connect"),
         Destination("sync", "Centre de synchronisation",
             "Vérifier les sources · Health Connect, activités TCX, traces GPX et traçabilité",
             keywords = "synchronisation import fichier tcx gpx health connect samsung"),
@@ -67,8 +70,8 @@ object AppDestinations {
         Destination("builder", "Composer une séance",
             "Musculation et renforcement · exercices, séries et charges"),
         Destination("routes", "Carte et parcours",
-            "Boucles, terrains à proximité, fractionné et navettes",
-            keywords = "itineraire trajet course a pied velo"),
+            "Étapes et destinations, lieux, relief, zones hors ligne et terrains",
+            keywords = "outdoor itineraire trajet course a pied velo carte hors ligne lac refuge"),
         Destination("progress", "Suivre ma progression",
             "Journal, graphiques, course et marche chargée"),
         Destination("profile", "Profil et données",

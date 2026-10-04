@@ -130,6 +130,9 @@ jobs:
             --tests '*HealthBackup*' --tests '*HealthPortableStoreTest' --tests '*HealthArchiveOverviewTest' \
             --tests '*HealthCorrection*' --tests '*HealthPointCorrectionJourneyTest' --tests '*HealthEpisodeInspectionTest' \
             --tests '*DataManagementJourneyTest' --tests '*RouteProfileInspectionTest' \
+            --tests '*HealthArchiveBrowseRegressionTest' --tests '*HealthSourceDatesRegressionTest' \
+            --tests '*HealthLocalHubJourneyTest' --tests '*AssistantHealth*' --tests '*AssistantSavedObjects*' \
+            --tests '*OfflineMapJourneyTest' --tests '*RouteItineraryJourneyTest' --tests '*RouteWaypointsDragTest' \
             --tests '*CoachCycleJourneyTest' --tests '*CoachCycleIntegrationTest' --tests '*LiveEditIntegrationTest' \
             --dependency-verification=strict --no-daemon --no-build-cache
           python3 tools/health_gate_report.py --output build/beta/test-summary.json

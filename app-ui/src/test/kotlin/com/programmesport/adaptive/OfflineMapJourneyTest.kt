@@ -33,7 +33,7 @@ class OfflineMapJourneyTest {
         val road=u.contains("TYPENAMES=BDTOPO_V3:troncon_de_route")
         val poi=u.contains("TYPENAMES=BDTOPO_V3:detail_hydrographique")
         val f=if(road)"""{"id":"SYNTHETIC-road","properties":{"nature":"Sentier"},"geometry":{"type":"LineString","coordinates":[[${a.lon},${a.lat},1500],[${b.lon},${b.lat},1520]]}}"""
-            else if(poi)"""{"id":"SYNTHETIC-source","properties":{"toponyme":"SYNTHETIC source","nature":"Source","altitude":1500},"geometry":{"type":"Point","coordinates":[${a.lon},${a.lat}]}}""" else ""
+            else if(poi)"""{"id":"SYNTHETIC-source","properties":{"toponyme":"SYNTHETIC source","nature":"Source","altitude":1500},"geometry":{"type":"Point","coordinates":[${(a.lon+b.lon)/2},${(a.lat+b.lat)/2}]}}""" else ""
         return """{"type":"FeatureCollection","numberMatched":${if(f.isEmpty())0 else 1},"numberReturned":${if(f.isEmpty())0 else 1},"features":[$f]}"""
     }
     @Test fun downloadCloseDisableNetworkReopenAndZoomThePersistedZoneFromItsHub() {
@@ -72,8 +72,9 @@ class OfflineMapJourneyTest {
             compose.waitUntil(15000) {controller.state.value.manifest!=null && controller.state.value.summaries.size==1}
             compose.onNodeWithTag("offline-open-SYNTHETIC-route").performScrollTo().performClick()
             compose.onNodeWithTag("offline-map-active").performScrollTo().assertIsDisplayed()
+            val oldView=controller.state.value.viewport
             compose.onNodeWithText("+").performScrollTo().performClick()
-            compose.waitUntil(15000) {controller.state.value.viewport?.features?.isNotEmpty()==true}
+            compose.awaitOrDump("Détail relu après zoom",15000) {controller.state.value.viewport!==oldView && controller.state.value.viewport?.features?.isNotEmpty()==true}
             compose.onNodeWithText("Voir les lieux de la zone affichée (1)").performScrollTo().performClick()
             compose.onNodeWithText("SYNTHETIC source").performScrollTo().assertIsDisplayed()
             assertEquals(24,calls);assertEquals(1,saves)

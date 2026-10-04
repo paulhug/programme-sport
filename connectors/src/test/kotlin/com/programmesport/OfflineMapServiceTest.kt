@@ -36,12 +36,11 @@ class OfflineMapServiceTest {
         assertTrue(urls.any { "STARTINDEX=20" in it })
     }
     @Test fun repeatedPageAndChangingSourceNeverReportCompleteCoverage()=runBlocking {
-        var repeated=false
         val service=OfflineMapService({ u->
             val url=URLDecoder.decode(u,"UTF-8")
             if(!url.contains("TYPENAMES=BDTOPO_V3:troncon_de_route"))response(0,emptyList())
             else if(url.contains("COUNT=1&"))response(21,listOf("s0"))
-            else if(!repeated) { repeated=true;response(21,(0..19).map { "s$it" }) }
+            else if(url.contains("STARTINDEX=0&"))response(21,(0..19).map { "s$it" })
             else response(21,listOf("s0"))
         },{1000})
         val estimate=service.estimate(route,500)

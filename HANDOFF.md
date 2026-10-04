@@ -55,6 +55,25 @@ Douze couches IGN publiques réelles vérifiées ; extraction complète Ceillac 
 Aucun essai matériel mode avion n’est revendiqué. Suite : profil/terrain, hubs, fenêtres denses,
 gate transversal et unique APK signé.
 
+
+Consolidation suivante : Santé est une destination locale multi-sources (aucun import automatique
+à l’ouverture), Outdoor séparé de l’entraînement, liens vers sources et Assistant ; fenêtres
+1 h/15 min en plus de 1/7/28 jours, y compris les deux heures d’automne. JSON technique préparé
+hors UI et borné, retour vers les champs paginés conservant leurs indices. Surfaces/passages
+BRouter et pentes du profil affichés avec limites de source/résolution.
+
+L’extraction Ceillac réelle a révélé les géométries WFS entières intersectant la zone :
+135 296 145 octets reçus, 16 549 531 octets chiffrés conservés, 200 pages. Estimation sur une
+page de 20 objets ; transfert et stockage distincts (plafonds 256 / 64 Mio). Sonde Kotlin sous
+256 Mio de heap : réouverture sans réseau, 1 077 points de trace identiques, détails du lac
+accessibles malgré la limite de la vue générale. POI prioritaires avant décoration.
+
+Volume mixte : trois ans, 3 756 records, 1 576 800 points FC HC + 188 400 points de logs Samsung,
+137 622 496 octets bruts en 1 095 pages ; index/détail/réouverture passent. Dates Samsung de
+réalisation antérieures à octobre, import du 4 octobre distinct. Tests ciblés navigation,
+localité de Santé, terrain, dates/heure d’hiver et vue brute dense passés. Gate global à faire.
+Version préparée de l’unique prochaine bêta : **0.44.0 / code 54**. Aucun nouvel APK signé.
+
 ---
 
 ## Historique de livraison — bêta substantielle Run50

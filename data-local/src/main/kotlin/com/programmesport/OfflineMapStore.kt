@@ -132,7 +132,12 @@ class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
     fun viewport(m:OfflineMapManifest,box:MapBounds,checkActive:()->Unit={}):OfflineMapViewport=synchronized(gate) {
         require(box.valid());validate(m)
         val found=mutableListOf<OfflineMapFeature>();var points=0;var limited=false
-        for(ref in m.pages.filter { it.bounds.intersects(box) }) {
+        // Useful places and connected routes stay visible before dense terrain decoration.
+        // This ordering only chooses what to draw, never changes stored coverage or geometry.
+        val priority=listOf(OfflineMapLayer.HYDRO_POI,OfflineMapLayer.SUMMIT_POI,OfflineMapLayer.PLACES,
+            OfflineMapLayer.TRANSPORT,OfflineMapLayer.SETTLEMENTS,OfflineMapLayer.LOCALITIES,OfflineMapLayer.WATER,
+            OfflineMapLayer.ROADS,OfflineMapLayer.STREAMS,OfflineMapLayer.CONTOURS,OfflineMapLayer.BUILDINGS,OfflineMapLayer.VEGETATION)
+        for(ref in m.pages.filter { it.bounds.intersects(box) }.sortedBy {priority.indexOf(it.layer)}) {
             checkActive()
             for(feature in page(m.route.id,ref).features) {
                 val clipped=OfflineMapGeometry.clip(feature,box) ?: continue

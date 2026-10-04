@@ -1,0 +1,92 @@
+{
+  "source": "IGN WFS / Licence Ouverte 2.0",
+  "date": "2026-10-04",
+  "bbox": "6.7678519874609036,44.61222548549549,6.819456012539097,44.6749335145045,urn:ogc:def:crs:OGC::CRS84",
+  "layers": [
+    {
+      "layer": "ROADS",
+      "count": 707,
+      "bytes": 2376552,
+      "estimate_sample_bytes": 5336,
+      "pages": 36
+    },
+    {
+      "layer": "BUILDINGS",
+      "count": 588,
+      "bytes": 773948,
+      "estimate_sample_bytes": 1778,
+      "pages": 30
+    },
+    {
+      "layer": "WATER",
+      "count": 11,
+      "bytes": 29645,
+      "estimate_sample_bytes": 3482,
+      "pages": 1
+    },
+    {
+      "layer": "STREAMS",
+      "count": 125,
+      "bytes": 342360,
+      "estimate_sample_bytes": 3555,
+      "pages": 7
+    },
+    {
+      "layer": "VEGETATION",
+      "count": 257,
+      "bytes": 3742787,
+      "estimate_sample_bytes": 14176,
+      "pages": 13
+    },
+    {
+      "layer": "CONTOURS",
+      "count": 2085,
+      "bytes": 127942105,
+      "estimate_sample_bytes": 1966,
+      "pages": 105
+    },
+    {
+      "layer": "HYDRO_POI",
+      "count": 15,
+      "bytes": 10601,
+      "estimate_sample_bytes": 1339,
+      "pages": 1
+    },
+    {
+      "layer": "SUMMIT_POI",
+      "count": 13,
+      "bytes": 8738,
+      "estimate_sample_bytes": 1272,
+      "pages": 1
+    },
+    {
+      "layer": "PLACES",
+      "count": 24,
+      "bytes": 28683,
+      "estimate_sample_bytes": 1814,
+      "pages": 2
+    },
+    {
+      "layer": "TRANSPORT",
+      "count": 5,
+      "bytes": 5423,
+      "estimate_sample_bytes": 1617,
+      "pages": 1
+    },
+    {
+      "layer": "SETTLEMENTS",
+      "count": 25,
+      "bytes": 27447,
+      "estimate_sample_bytes": 1843,
+      "pages": 2
+    },
+    {
+      "layer": "LOCALITIES",
+      "count": 12,
+      "bytes": 7856,
+      "estimate_sample_bytes": 1252,
+      "pages": 1
+    }
+  ],
+  "totalBytes": 135296145
+}
