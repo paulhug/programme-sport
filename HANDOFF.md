@@ -1,5 +1,50 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## Retour physique Run51 — cycle correctif Run52 ouvert le 4 octobre 2026
+
+Le propriétaire a testé l’APK signé Run51 sur Galaxy. Ce retour physique prime sur le gate vert :
+**Run51 n’est pas validé globalement.** La livraison signée reste la référence 0.44.0 / 54,
+source `58dc4f9cf4b4d046bbf8c4fcb8dba6ab1ce1c119`, mais le travail a repris sur la même branche
+après le commit documentaire de livraison.
+
+Constats physiques à traiter ensemble avant une nouvelle bêta substantielle :
+
+- **Outdoor :** le point-à-point existe mais était placé sous la carte et les outils hors ligne,
+  assez loin pour donner l’impression que seules les boucles existaient. Le trek connu
+  Guillestre → Ceillac → Lac Miroir → Lac Sainte-Anne → Saint-Véran → Ceillac échoue avec le
+  contrôle de proximité du réseau, et des boucles automatiques montrent encore des branches en
+  cul-de-sac suivies d’un demi-tour.
+- **Assistant :** le fil entier héritait de `FLAG_SECURE`, empêchant les captures d’écran même
+  pour une conversation ordinaire. La question simple « as-tu accès à mes données ? » n’était pas
+  traitée comme une question de capacité ; le modèle pouvait répondre trop longuement ou à tort,
+  puis dériver vers santé/programme. La conversation générale doit rester générale.
+- **Santé / Samsung :** le retour ne permet pas de conclure à une panne de stockage, mais
+  l’interface mélange lecture, filtres, imports, sources, audit, diagnostic, sauvegarde et
+  suppression au point que l’utilisateur ne sait plus où chercher. La **retrouvabilité** devient
+  un critère de validation au même titre que l’intégrité des données.
+- **Carte hors ligne :** une marge de 5 km peut dépasser la limite d’objets WFS et la carte
+  vectorielle affiche trop de libellés génériques simultanément.
+
+**État Run52 déjà codé et poussé, pas encore validé par un gate :** le fil Assistant redevient
+capturable tandis que les écrans santé gardent leur protection ; une question de capacité reçoit
+une réponse déterministe courte ; les observations proactives santé/programme sont limitées aux
+vraies décisions d’entraînement. Le choix « Trek / point à point » et la recherche d’arrivée sont
+remontés avant la carte ; les recalages vers le réseau sont bornés et annoncés sans liaison
+inventée ; la détection de cul-de-sac tolère le jitter de géométrie. La carte hors ligne réduit
+les libellés et propose des marges plus petites après dépassement.
+
+La consultation Samsung est désormais séparée en **« Mes données »** et **« Sources et imports »** :
+une archive remplie ouvre directement la lecture, saute aux dernières données si la fenêtre
+courante est vide, permet recherche + filtres, et garde l’audit technique dans l’onglet de gestion.
+Les archives pluriannuelles, la pagination, le chiffrement et les sources brutes ne sont pas
+supprimés.
+
+**Niveau de preuve actuel : codé et poussé uniquement.** Aucun nouveau Galaxy, aucun APK Run52,
+aucun gate final n’est encore revendiqué. Prochaine étape : tests ciblés puis un seul gate cohérent
+de ce lot transversal ; corriger ce que ce gate révèle réellement. Ne pas construire une
+micro-bêta pour ces seules corrections : la prochaine livraison utilisateur doit rester
+substantielle.
+
 ## Run51 livré — point de reprise au 4 octobre 2026
 
 **Construction signée terminée : 0.44.0 / code 54**, branche

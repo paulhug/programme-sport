@@ -1,5 +1,27 @@
 # Décisions de référence
 
+## 2026-10-04 — retour physique Run51 : route explicite, conversation normale, données retrouvables
+
+Le mode point-à-point doit être visible avant la carte et les outils hors ligne : une fonction
+présente mais introuvable n’est pas livrée. Les centres géocodés peuvent être recalés vers le
+réseau piéton dans une borne documentée ; seule la géométrie renvoyée par le service est affichée,
+jamais un segment direct fabriqué pour rejoindre artificiellement un lac, un village ou un sommet.
+La détection de branche aller-retour doit tolérer quelques mètres de jitter réel.
+
+`FLAG_SECURE` appartient aux écrans qui exposent directement l’archive santé, pas à toute
+conversation Assistant. Une question sur l’accès aux données reçoit une réponse de capacité
+courte et déterministe. Les observations proactives santé/programme ne remontent plus dans une
+conversation ou une explication ordinaire : elles restent autorisées lorsqu’une décision
+d’entraînement est réellement en jeu.
+
+La validation Samsung inclut désormais la **retrouvabilité**. L’audit complet, les sources brutes,
+les diagnostics et les imports restent accessibles, mais sont séparés du parcours principal
+« Mes données ». Une archive existante doit conduire d’abord aux informations consultables,
+avec recherche, filtres et accès rapide aux dernières données, plutôt qu’à la plomberie d’import.
+
+Ces changements appartiennent à un même lot correctif post-Run51. Ils ne justifient pas une
+micro-bêta isolée ; ils seront validés ensemble avant la prochaine livraison substantielle.
+
 ## 2026-10-04 — nouveau mandat après retour physique Run50
 
 Les P0 consultation volumineuse et dates passent avant les nouvelles fonctions. Préserver
