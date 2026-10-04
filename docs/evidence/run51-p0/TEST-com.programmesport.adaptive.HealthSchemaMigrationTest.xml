@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthSchemaMigrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-04T11:26:34.857Z" hostname="683851a5e427" time="4.126">
+  <properties/>
+  <testcase name="pendingV1ReviewSurvivesMigrationAndOnlyAppearsAfterConfirmation" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="2.254"/>
+  <testcase name="v2ToV3IndexMigrationResumesAfterRollbackAndDoesNotRewriteArchive" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.614"/>
+  <testcase name="interruptedSchemaTransactionRollsBackThenRetriesWithoutDeletingRawPages" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.555"/>
+  <testcase name="corruptV1MetadataBlocksMigrationWithoutSilentReset" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.542"/>
+  <testcase name="run47SeventeenRecordsSurviveUpgradeReopenAndNewImportWithoutSourceMutation" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.062"/>
+  <testcase name="emptyV1MigratesAndAcceptsFirstImport" classname="com.programmesport.adaptive.HealthSchemaMigrationTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

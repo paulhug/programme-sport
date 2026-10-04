@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SamsungEpisodesJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-04T11:26:39.690Z" hostname="683851a5e427" time="14.546">
+  <properties/>
+  <testcase name="normalImportConsumesAllPagesThenOffersSingleConfirmation" classname="com.programmesport.adaptive.SamsungEpisodesJourneyTest" time="6.783"/>
+  <testcase name="galaxySleepActivityAuditAndBackgroundReturn" classname="com.programmesport.adaptive.SamsungEpisodesJourneyTest" time="1.501"/>
+  <testcase name="compactLargeFontJourney" classname="com.programmesport.adaptive.SamsungEpisodesJourneyTest" time="5.665"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -67,7 +67,7 @@ data class PendingHealthImport(val id: String,val source: HealthImportSource,val
 }
 @Serializable data class HealthImportReport(val records: Int, val newRecords: Int, val alreadyKnown: Int,
     val updates: Int, val conflicts: Int, val stale: Int, val deletions: Int)
-data class VersionedHealthRecord(val revision: String, val raw: RawHealthRecord) {
+data class VersionedHealthRecord(val revision: String, val raw: RawHealthRecord, val navigationSummary: Boolean = false, val navigationIssue:String? = null) {
     override fun toString() = "VersionedHealthRecord(REDACTED)"
 }
 data class HealthSourceLink(val parent: RecordKey, val child: RecordKey, val rule: String)

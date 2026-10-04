@@ -47,7 +47,7 @@ private fun phaseColor(stage: String)=when(stage) {
 }
 
 @Composable internal fun SamsungEpisodeDetail(episode: HealthEpisode,
-    source: (String)->Unit, correct: (suspend (HealthCorrection)->Unit)? = null, dismiss: ()->Unit) {
+    source: (String)->Unit, correct: (suspend (HealthCorrection)->Unit)? = null, navigation: @Composable ()->Unit = {}, dismiss: ()->Unit) {
     var sourcesPage by rememberSaveable(episode.id) { mutableIntStateOf(0) }
     var showSources by rememberSaveable(episode.id) { mutableStateOf(false) }
     var showAlternatives by rememberSaveable(episode.id) { mutableStateOf(false) }
@@ -62,10 +62,12 @@ private fun phaseColor(stage: String)=when(stage) {
     }
     val series=prepared?.series.orEmpty()
     FormDialog(episode.title,dismiss) {
+        navigation()
         Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.titleMedium)
         Text(TrustedHealthDisplay.localTime(episode.start.toString(),zone))
         Text("Fin : ${TrustedHealthDisplay.localTime(episode.end.toString(),zone)}")
         Text(episode.explanation,style=MaterialTheme.typography.bodySmall)
+        if(episode.sourceTimeIssues.isNotEmpty())Text("Dates source contradictoires entre l’enveloppe et les sessions. Date non corrigée automatiquement ; cet épisode est exclu des comparaisons temporelles. Ouvrez la source pour vérifier.",color=MaterialTheme.colorScheme.error)
         if(episode.kind==HealthEpisodeKind.SLEEP) prepared?.sleep?.let { SleepEpisodeOverview(episode,it) }
         else {
             Text("Fenêtre observée : ${TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end))} (temps écoulé, pauses comprises)")

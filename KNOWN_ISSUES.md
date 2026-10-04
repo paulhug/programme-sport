@@ -1,5 +1,31 @@
 # Limites, anomalies et essais ouverts
 
+## 2026-10-04 — retour physique Run50 prioritaire
+
+- **P0 consultation volumineuse :** l’import Samsung 01/01/2026–04/10/2026 semble avoir lu un
+  volume important ; ouvrir les données peut crasher. Cause à reproduire/mesurer, pas encore
+  attribuée avec certitude au crash privé. Une amplification mémoire est désormais reproduite
+  sur le chemin de liste Run50 (33,5 Mo JSON synthétique → OOM avec heap 256 Mio) ; index compact
+  et détails par fenêtres corrigent ce chemin. Les contre-tests locaux et la sonde ne sont pas
+  un nouveau test Galaxy. Voir CONSOLIDATION-RUN51. Conserver les
+  archives pluriannuelles ; aucun contournement par réduction arbitraire de période d’import.
+- **P0 dates :** trop d’activités, notamment vélo, apparaissent début octobre. Vérifier dates
+  source/fin/import/mise à jour, sessions imbriquées et épisodes ; aucune date devinée. Cas
+  discriminant demandé : activité de mars reçue le 4 octobre, affichée en mars.
+- **Validé physiquement sur Run50 :** inspection tactile d’un point précis de courbe ; pause
+  d’exercice/séance puis reprise ultérieure. Références ciblées à préserver dans les tests.
+- **Découvrabilité :** un ProgramCreate confirmé est enregistré mais son emplacement dans
+  les programmes d’objectifs est mal découvert. Reçu explicite et lien vers l’objet nécessaires,
+  y compris séances ponctuelles et autres plans, avec accès immédiat depuis les hubs.
+- **Outdoor :** modèle trop centré sur les boucles, recherche POI insuffisante, branches et
+  demi-tours inutiles rapportés. Généraliser sans confondre croisement géométrique et connexion.
+- **Hors ligne :** le tracé/profil seuls ne constituent pas une zone cartographique téléchargée.
+  Vrai paquet avec marge, contenu/taille/couverture explicites et sources autorisées demandé.
+
+Mandat actif : DIRECTIVE-RUN51. L’accès santé de l’Assistant est maintenant autorisé dans ce
+périmètre local contrôlé. Les mentions antérieures d’absence de recette Run50 et de gel total
+Assistant restent l’historique, pas l’état actuel. Run50 n’est pas globalement validé.
+
 ## Cycle correctif post-run49 — état produit et limites physiques
 
 Le correctif et la consolidation sont raccordés : diagnostics par tâche, bilans partiels,

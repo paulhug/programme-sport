@@ -53,6 +53,9 @@ import kotlinx.serialization.json.*
     var autoEnabled by remember { mutableStateOf(false) }
     var resumeTick by remember { mutableIntStateOf(0) }
     var autoAttempt by remember { mutableIntStateOf(-1) }
+    var browseDay by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
+    var browseDays by rememberSaveable { mutableIntStateOf(28) }
+    var archiveBounds by remember { mutableStateOf<Pair<String,String>?>(null) }
     var from by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
     var until by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(1).toString()) }
     var families by rememberSaveable { mutableStateOf(listOf("RECORD:EXERCISE","RECORD:SLEEP","RECORD:HEART_RATE")) }
@@ -65,10 +68,9 @@ import kotlinx.serialization.json.*
     val episodeState=rememberSaveableStateHolder()
     var selectedEpisode by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedSeed by rememberSaveable { mutableStateOf<String?>(null) }
-    var detailedEpisode by remember { mutableStateOf<HealthEpisode?>(null) }
     var selectedRevision by rememberSaveable { mutableStateOf<String?>(null) }
     var raw by remember { mutableStateOf<RawHealthRecord?>(null) }
-    var history by remember { mutableStateOf<List<VersionedHealthRecord>?>(null) }
+    var history by remember { mutableStateOf<List<String>?>(null) }
     var inspectedRun by remember { mutableStateOf<HealthImportRun?>(null) }
     // Only navigation references go into saved state, never source JSON/GPS/health values.
     var inspectedRunId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -120,10 +122,14 @@ import kotlinx.serialization.json.*
         val d=requireNotNull(data)
         refreshPending()
         val zone=ZoneId.systemDefault()
-        val start=LocalDate.parse(from).atStartOfDay(zone).toInstant()
-        val end=LocalDate.parse(until).atStartOfDay(zone).toInstant()
+        val start=LocalDate.parse(browseDay).atStartOfDay(zone).toInstant()
+        val end=LocalDate.parse(browseDay).plusDays(browseDays.toLong()).atStartOfDay(zone).toInstant()
         require(start<end)
-        episodes=HealthDataWorkspace.overview(d,start,end,zone).filter { it.start<end && it.end>start };viewFrom=from;viewUntil=until;limited=false
+        limited=false
+        archiveBounds=withContext(Dispatchers.IO) { d.bounds()?.let { it.first.atZone(zone).toLocalDate().toString() to it.second.atZone(zone).toLocalDate().toString() } }
+        try { episodes=HealthDataWorkspace.overview(d,start,end,zone).filter { it.start<end && it.end>start } }
+        catch(t:Exception) { if(t is CancellationException || !healthViewLimit(t))throw t;episodes=emptyList();limited=true }
+        viewFrom=browseDay;viewUntil=LocalDate.parse(browseDay).plusDays(browseDays.toLong()).toString()
         runs=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it) in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.LEGACY_ARCHIVE) } }
         autoEnabled=withContext(Dispatchers.IO) { d.setting("auto_choice")!=null }
     }
@@ -209,15 +215,7 @@ import kotlinx.serialization.json.*
             catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;message="Source locale indisponible ; aucun remplacement supposé." }
         } }
     }
-    LaunchedEffect(selectedEpisode,selectedSeed,episodes,data) {
-        if(selectedEpisode==null) { detailedEpisode=null;return@LaunchedEffect }
-        if(detailedEpisode?.let { it.id!=selectedEpisode && it.seeds.none { s->HealthEpisodes.stableId(s.raw.key)==selectedSeed } }==true)detailedEpisode=null
-        val d=data ?: return@LaunchedEffect
-        val e=episodes.firstOrNull { it.id==selectedEpisode || selectedSeed!=null && it.seeds.any { s->HealthEpisodes.stableId(s.raw.key)==selectedSeed } } ?: return@LaunchedEffect
-        try { detailedEpisode=HealthDataWorkspace.detail(d,e,ZoneId.systemDefault()) }
-        catch(c: CancellationException) { throw c }
-        catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;message="Détail trop volumineux ou indisponible ; choisissez une activité ou une nuit plus courte. Les sources restent archivées." }
-    }
+
     LaunchedEffect(inspectedRunId,pendingIndex,pendingRecordIndex,data,resumeTick) {
         val id=inspectedRunId ?: return@LaunchedEffect
         val d=data ?: return@LaunchedEffect
@@ -275,7 +273,7 @@ import kotlinx.serialization.json.*
             OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             Text("Heure locale ${ZoneId.systemDefault().id}. L’historique choisi est lu par fenêtres de 28 jours ; sa disponibilité dépend de Samsung.",style=MaterialTheme.typography.bodySmall)
-            TextButton(enabled=!busy,onClick={action { page=0;refresh() }}) { Text("Afficher cette période locale") }
+            TextButton(enabled=!busy,onClick={action { browseDay=LocalDate.parse(from).toString();browseDays=28;page=0;refresh() }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
             TextButton(enabled=!busy,onClick={chooseFamilies=!chooseFamilies}) { Text("Mesures à autoriser · ${families.size} familles") }
             if(chooseFamilies) {
                 (SamsungRecordType.entries.map { "RECORD:${it.name}" to (samsungLabels[it.name] ?: it.name) }+
@@ -309,8 +307,10 @@ import kotlinx.serialization.json.*
         }
         if(data!=null) {
         HorizontalDivider();Text("Vos épisodes",style=MaterialTheme.typography.headlineSmall)
+        HealthArchiveNavigation(browseDay,browseDays,archiveBounds,busy,limited) { day,days->
+            action { browseDay=day;browseDays=days;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
+        }
         Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"} · heure locale ${ZoneId.systemDefault().id}")
-        if(limited)Text("Plus de 10 000 records dans cette fenêtre : réduisez la période pour contextualiser sans inventer un contexte à partir d’un extrait.",color=MaterialTheme.colorScheme.error)
         listOf("ALL" to "Tous les épisodes","SLEEP" to "Sommeil","SPORT" to "Activités sportives","OTHER" to "Quotidien / non attribué").forEach { (id,label) ->
             TextButton(onClick={filter=id;page=0}) { Text(if(filter==id)"• $label" else label) }
         }
@@ -324,7 +324,7 @@ import kotlinx.serialization.json.*
         }
         if(page>0)TextButton(onClick={page--}) { Text("Épisodes précédents") }
         if((page+1)*20<visible.size)TextButton(onClick={page++}) { Text("Épisodes suivants") }
-        if(viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
+        if(!limited && viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
         if(runs.any { it.status==HealthImportStatus.CONFIRMED }) {
             Text("Derniers imports confirmés",style=MaterialTheme.typography.titleMedium)
             runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach { Text("${if(it.request["portableSnapshot"]?.jsonPrimitive?.intOrNull==1)"Restauration d’archive · " else if(it.partial)"Import partiel · " else ""}${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
@@ -337,9 +337,9 @@ import kotlinx.serialization.json.*
         data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
         TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
     }
-    detailedEpisode?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedRunId==null && raw==null && history==null }?.let { episode ->
+    episodes.firstOrNull { it.id==selectedEpisode || selectedSeed!=null && it.seeds.any { seed->HealthEpisodes.stableId(seed.raw.key)==selectedSeed } }?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedRunId==null && raw==null && history==null }?.let { episode ->
         episodeState.SaveableStateProvider(selectedSeed ?: episode.id) {
-            SamsungEpisodeDetail(episode,{selectedRevision=it;history=null},correct={ command->
+            HealthEpisodeBrowser(requireNotNull(data),episode,{selectedRevision=it;history=null},correct={ command->
                 withContext(Dispatchers.IO) { requireNotNull(data).correct(command) };refresh()
             }) { selectedEpisode=null;selectedSeed=null }
         }
@@ -351,12 +351,12 @@ import kotlinx.serialization.json.*
         if(pendingIndex+1<(inspectedRun?.pages ?: 0))TextButton(onClick={action { pendingIndex++;pendingRecordIndex=-1 }}) { Text("Page source suivante") }
     } }
     raw?.takeIf { history==null && (selectedRevision!=null || pendingRecordIndex>=0) }?.let { record -> SamsungRecordDetail(record,revisions=if(selectedRevision==null)null else { { action {
-        history=withContext(Dispatchers.IO) { requireNotNull(data).history(record.key) }
+        history=withContext(Dispatchers.IO) { requireNotNull(data).historyRevisions(record.key) }
     } } },dismiss={raw=null;selectedRevision=null;pendingRecordIndex=-1}) }
     history?.let { versions -> FormDialog("Révisions source conservées",{history=null}) {
         Text("Les 100 révisions les plus récentes de cet identifiant fournisseur. Les versions divergentes ne remplacent jamais silencieusement la référence.")
-        versions.forEachIndexed { i,version -> OutlinedButton(onClick={selectedRevision=version.revision;history=null}) {
-            Text("Révision ${i+1} · import ${TrustedHealthDisplay.localTime(version.raw.importedAt,ZoneId.systemDefault())}")
+        versions.forEachIndexed { i,version -> OutlinedButton(onClick={selectedRevision=version;history=null}) {
+            Text("Révision ${i+1} · ${version.take(12)}")
         } }
     } }
     if(deleting)FormDialog("Effacer les archives santé locales ?",{deleting=false}) {

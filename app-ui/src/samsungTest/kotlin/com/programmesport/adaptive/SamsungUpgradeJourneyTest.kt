@@ -120,7 +120,7 @@ class SamsungUpgradeJourneyTest {
         click("Importer / choisir la période")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-01")
         compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
-        click("Afficher cette période locale");waitForLocalOperation();waitFor("17 épisodes")
+        click("Consulter depuis cette date (fenêtre de 28 j)");waitForLocalOperation();waitFor("17 épisodes")
     }
     private fun backgroundAndUnlock() {
         val controller=ViewModelProvider(compose.activity)[AppLockModel::class.java].controller

@@ -12,7 +12,7 @@ object EpisodeEvidenceQuery {
     fun points(episodes:List<HealthEpisode>):List<ComparableHealthPoint> {
         require(episodes.size<=10_000)
         return episodes.flatMap { e->
-            if(e.identityCandidates.isNotEmpty() || e.activityCorrectionConflict)return@flatMap emptyList()
+            if(e.identityCandidates.isNotEmpty() || e.activityCorrectionConflict || e.sourceTimeIssues.isNotEmpty())return@flatMap emptyList()
             if(e.kind==HealthEpisodeKind.SLEEP) {
                 val sleep=HealthEpisodes.sleep(e)
                 // A partial night cannot be turned into a short night's sleep for a trend.

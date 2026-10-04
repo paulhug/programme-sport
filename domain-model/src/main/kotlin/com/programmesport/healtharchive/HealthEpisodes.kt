@@ -30,6 +30,7 @@ data class HealthEpisode(val id: String, val kind: HealthEpisodeKind, val title:
     val identitySources: List<EventObservation> = emptyList(),
     val corrections: List<HealthCorrection> = emptyList(),
     val personalActivity:HealthEpisodeKind? = null,val activityCorrectionConflict:Boolean=false) {
+    val sourceTimeIssues get() = seeds.flatMap { HealthTimeAudit.inspect(it.raw).issues }.toSet()
     override fun toString() = "HealthEpisode(REDACTED)"
 }
 data class EpisodeMetricSeries(val metric: String, val unit: String, val source: String,
@@ -137,7 +138,7 @@ object HealthEpisodes {
         val kind=EventProjection.kind(r)
         return HealthEpisode(stableId(r.key),kind,if(kind==HealthEpisodeKind.SLEEP)"Sommeil" else if(r.key.type=="ExerciseSessionRecord")EventProjection.hcTitle(r) else SamsungPresentation.title(r),
             start,end,ContextConfidence.OBSERVED,listOf(record),emptyList(),listOf(record.revision),
-            "Épisode enregistré par la source. Les mesures rattachées restent des associations, sans causalité établie.")
+            "Épisode enregistré par la source. Les mesures rattachées restent des associations, sans causalité établie."+if(record.navigationIssue!=null)" Résumé trop volumineux ; ouvrez le détail par fenêtre ou la source originale." else "")
     }
     private fun contains(e: HealthEpisode, p: EpisodeMetricPoint) = p.start>=e.start &&
         if(p.end==p.start)p.start<e.end else p.end<=e.end && p.start<e.end

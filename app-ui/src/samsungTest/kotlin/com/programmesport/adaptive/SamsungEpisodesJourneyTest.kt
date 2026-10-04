@@ -76,7 +76,7 @@ class SamsungEpisodesJourneyTest {
             click("Importer / choisir la période")
             compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-01")
             compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
-            click("Afficher cette période locale");waitFor("2 épisodes")
+            click("Consulter depuis cette date (fenêtre de 28 j)");waitFor("2 épisodes")
             compose.onNodeWithTag("samsung-episode-SLEEP").performScrollTo().performClick()
             waitFor("Votre nuit");compose.onNodeWithText("Votre nuit").assertExists()
             compose.onNodeWithText("Score Samsung : 81 points Samsung").performScrollTo().assertIsDisplayed()

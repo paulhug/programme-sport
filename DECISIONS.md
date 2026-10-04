@@ -1,5 +1,16 @@
 # Décisions de référence
 
+## 2026-10-04 — nouveau mandat après retour physique Run50
+
+Les P0 consultation volumineuse et dates passent avant les nouvelles fonctions. Préserver
+les données brutes et plusieurs années d’historique ; une borne de vue impose une navigation
+explicite, jamais un crash ou une limite d’import déguisée. Ne pas deviner une date corrigée.
+Le propriétaire lève le gel Assistant pour les requêtes analytiques locales santé et la
+découvrabilité des plans enregistrés. Réutiliser les moteurs déterministes et rendre la
+provenance consultable ; revue du modèle de menace avant élargissement. Aucun envoi implicite.
+Outdoor doit réutiliser IGN et ses intermédiaires, généraliser les destinations/étapes et créer
+un vrai paquet hors ligne autorisé. Directive complète : docs/samsung-health/DIRECTIVE-RUN51.md.
+
 ## 2026-10-04 — livraison unique de consolidation Run50
 
 Le lot est livré par un seul dispatch signé, source exacte `1e0c66c`, version 0.43.0 / 53,

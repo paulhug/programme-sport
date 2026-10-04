@@ -85,6 +85,18 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
             if (route.isEmpty()) {
                 Text("Début : ${TrustedHealthDisplay.localTime(record.time.start, zone)}")
                 record.time.end?.let { Text("Fin : ${TrustedHealthDisplay.localTime(it, zone)}") }
+                val timeAudit=remember(record) { HealthTimeAudit.inspect(record) }
+                Text("Import local (audit) : ${TrustedHealthDisplay.localTime(timeAudit.importedAt,zone)}",style=MaterialTheme.typography.bodySmall)
+                timeAudit.modifiedAt?.let { Text("Mise à jour chez le fournisseur (audit) : ${TrustedHealthDisplay.localTime(it,zone)}",style=MaterialTheme.typography.bodySmall) }
+                Text("Les dates d’audit ne déterminent jamais la date de l’activité.",style=MaterialTheme.typography.bodySmall)
+                if(timeAudit.issues.isNotEmpty())Text("Horodatages source à vérifier : ${timeAudit.issues.joinToString()}. Aucune date devinée.",color=MaterialTheme.colorScheme.error)
+                var datesOpen by rememberSaveable(record.key) { mutableStateOf(false) }
+                if(timeAudit.sessionIntervals.isNotEmpty())TextButton(onClick={datesOpen=!datesOpen}) { Text("Comparer les dates brutes des sessions (${timeAudit.sessionIntervals.size})") }
+                if(datesOpen) {
+                    Text("Enveloppe source UTC : ${timeAudit.sourceStart} → ${timeAudit.sourceEnd ?: "instant"}")
+                    timeAudit.sessionIntervals.take(256).forEachIndexed { i,(a,b)->Text("Session ${i+1} UTC : $a → $b",style=MaterialTheme.typography.bodySmall) }
+                    if(timeAudit.sessionIntervals.size>256)Text("Premières 256 sessions ; suite dans les données techniques brutes.")
+                }
                 Text("Source : ${SamsungPresentation.application(record)}", style = MaterialTheme.typography.bodySmall)
                 record.provenance.deviceId?.let { Text("Identifiant appareil fourni : $it", style = MaterialTheme.typography.bodySmall) }
                 record.provenance.model?.let { Text("Modèle : $it") }

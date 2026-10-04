@@ -113,4 +113,28 @@ class HealthSchemaMigrationTest {
         }
         context.deleteDatabase(name)
     }
+    @Test fun v2ToV3IndexMigrationResumesAfterRollbackAndDoesNotRewriteArchive() {
+        val name="SYNTHETIC-v3-${UUID.randomUUID()}.db"
+        val original=helper(name,1).use { seed(it.writableDatabase) }
+        helper(name,2).use { assertEquals(17,current(HealthDataStore(it.writableDatabase)).size) }
+        helper(name,3,true).use { assertThrows(IllegalStateException::class.java) { it.writableDatabase } }
+        helper(name,2).use { h->
+            assertEquals(2,h.writableDatabase.version)
+            h.writableDatabase.query("SELECT name FROM sqlite_master WHERE name='browse_pending'").use { assertFalse(it.moveToFirst()) }
+        }
+        helper(name,3).use { h->
+            val d=HealthDataStore(h.writableDatabase)
+            assertEquals(17,current(d).size)
+            assertArrayEquals(original.second,ArchiveCodec.encode(d.pendingPage("a".repeat(32),0)))
+            assertFalse(d.indexBrowsePage()) // These historical fixtures contain HR, no event summaries.
+            val raw=EpisodeFixtures.record(100,"ExerciseType",buildJsonObject { put("EXERCISE_TYPE","RUNNING") })
+                .let { it.copy(time=it.time.copy(end=Instant.parse(it.time.start).plusSeconds(3600).toString())) }
+            val run=EpisodeFixtures.put(d,listOf(raw));d.confirm(run.id,true)
+            assertTrue(d.indexBrowsePage());assertFalse(d.indexBrowsePage())
+            assertEquals(raw, d.overviewRecords(EpisodeFixtures.t,EpisodeFixtures.t.plusSeconds(7200)).records.single().raw)
+        }
+        helper(name,3).use { assertFalse(HealthDataStore(it.writableDatabase).indexBrowsePage()) }
+        context.deleteDatabase(name)
+    }
+
 }

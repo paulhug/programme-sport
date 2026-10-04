@@ -1,6 +1,36 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-## État de reprise immédiat — bêta substantielle Run50 livrée et vérifiée
+## Cycle actif après retour physique Run50 — 4 octobre 2026
+
+Reprise vérifiée sur GitHub : `9171432c02024b745f19c001bfc91c221be65a1c`, branche
+`chatgpt/samsung-health-android-043`, version 0.43.0 / code 53. Le propriétaire a maintenant
+testé Run50 sur Galaxy : l’import Samsung du 01/01/2026 au 04/10/2026 semble avoir lu un gros
+volume, mais **la consultation peut crasher** ; de nombreuses activités, notamment vélo,
+apparaissent début octobre à des dates incompatibles avec l’activité réelle. Ces deux P0
+priment sur les gates verts précédents. Aucune cause privée ni exhaustivité n’est encore établie.
+
+**Références physiques à préserver :** toucher une courbe pour inspecter un point précis
+fonctionne ; mettre en pause un exercice/séance puis reprendre ultérieurement fonctionne.
+Ces validations ciblées ne valent pas validation globale de Run50.
+
+Le nouveau mandat est conservé dans [DIRECTIVE-RUN51](docs/samsung-health/DIRECTIVE-RUN51.md).
+Le gel Assistant est levé **seulement pour l’accès analytique local contrôlé aux données santé
+et la découvrabilité des objets enregistrés**. Aucune base brute exposée au modèle, aucun
+export santé implicite. Les anciennes consignes « ne pas modifier l’Assistant » sont historiques
+pour ce chantier explicitement autorisé. Aucun changement de loi permanente nécessaire.
+
+Point de travail : index compact SQLCipher v3, navigation par fenêtres indépendante de l’import,
+détail à la demande et audit des dates codés ; 28 tests locaux ciblés passent et la sonde
+256 Mio reproduit l’OOM ancien / réussit avec l’index. Aucun essai Galaxy nouveau. Voir
+[CONSOLIDATION-RUN51](docs/samsung-health/CONSOLIDATION-RUN51.md) pour les mécanismes établis,
+les limites de preuve privée et la suite Assistant/navigation/Outdoor. Plusieurs
+années doivent rester conservées ; fenêtres/index/pagination/détails à la demande dans les vues,
+jamais réduction arbitraire de l’import. Un seul APK substantiel après gate cohérent, pas de
+micro-bêta. Aucune nouvelle livraison, modification de signature ou nouvelle CI à ce stade.
+
+---
+
+## Historique de livraison — bêta substantielle Run50
 
 Le gate local du lot a été poussé en `32f3aebe734e955b2dc5b2b09304232194201f47`.
 La passation documentaire suivante porte le **HEAD de build exact**

@@ -15,7 +15,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         private const val CHUNK = 256 * 1024 // below Android CursorWindow limits, including 8 MiB records
         const val MAX_BYTES = 1024L * 1024 * 1024
         const val MAX_PAGES = 100_000
-        const val SCHEMA_VERSION = 2
+        const val SCHEMA_VERSION = 3
         fun configureDatabase(db: SupportSQLiteDatabase) {
             // Assignment returns a row. execSQL rejects SQLITE_ROW on Android/SQLCipher;
             // Robolectric's legacy SQLite shadow used to conceal this startup failure.
@@ -42,7 +42,8 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         /** Called inside SQLiteOpenHelper's upgrade transaction. Original pages/heads/keys stay
          * untouched. A failure rolls back the whole schema change and retries on next open. */
         fun upgradeSchema(db: SupportSQLiteDatabase,old: Int,new: Int) {
-            require(old==1 && new==2) { "HEALTH_DATA_MIGRATION_REQUIRED" }
+            require(old in 1..2 && new in 2..3 && old<new) { "HEALTH_DATA_MIGRATION_REQUIRED" }
+            if(old<2) {
             db.execSQL("ALTER TABLE imports ADD COLUMN status TEXT NOT NULL DEFAULT 'LEGACY'")
             db.execSQL("CREATE INDEX imports_status ON imports(status)")
             db.execSQL("ALTER TABLE revisions ADD COLUMN type TEXT NOT NULL DEFAULT 'UNKNOWN'")
@@ -60,7 +61,22 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             db.execSQL("CREATE INDEX derivations_scope ON derivations(scope,created)")
             val size=db.query("SELECT COALESCE(SUM(byteCount),0) FROM pages").use { it.moveToFirst();it.getLong(0) }
             db.execSQL("INSERT OR REPLACE INTO settings VALUES('raw_bytes',?)",arrayOf<Any?>(size.toString()))
+            }
+            if(new>=3) {
+                // Derived projection lives in SQLCipher too. No raw rewrite and no huge decode
+                // in onUpgrade: resumable, bounded backfill runs from the browsing IO boundary.
+                db.execSQL("CREATE TABLE browse_records(revision TEXT PRIMARY KEY NOT NULL,payload TEXT,problem TEXT)")
+                db.execSQL("CREATE TABLE browse_pages(pageId TEXT PRIMARY KEY NOT NULL,rule TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE browse_pending(pageId TEXT PRIMARY KEY NOT NULL)")
+                db.execSQL("CREATE INDEX revisions_page ON revisions(pageId,item)")
+                db.execSQL("INSERT INTO browse_pending SELECT DISTINCT pageId FROM revisions WHERE type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord')")
+            }
         }
+    }
+    // Historical schema tests can still exercise v2 imports; production always opens v3.
+    private val hasBrowseIndex by lazy { sql("SELECT 1 FROM sqlite_master WHERE type='table' AND name='browse_pending'").use { it.moveToFirst() } }
+    private fun enqueueBrowse(runId:String) {
+        if(hasBrowseIndex)db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r JOIN pages p ON p.id=r.pageId LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE p.runId=? AND b.pageId IS NULL AND r.type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord')",arrayOf<Any?>(runId))
     }
     private fun key(k: RecordKey) = json.encodeToString(RecordKey.serializer(), k)
     private fun runText(r: HealthImportRun) = json.encodeToString(HealthImportRun.serializer(), r)
@@ -79,6 +95,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val run=requireNotNull(run(id));check(run.status==HealthImportStatus.REVIEW)
         save(run.copy(status=HealthImportStatus.CONFIRMED,report=HealthImportReport(run.records,run.records,0,0,0,0,0)))
         db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
+        enqueueBrowse(id)
     }
     fun run(id: String): HealthImportRun? = synchronized(gate) {
         sql("SELECT payload FROM imports WHERE id=?",id).use { if(it.moveToFirst()) json.decodeFromString(HealthImportRun.serializer(),it.getString(0)) else null }
@@ -263,7 +280,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         } }
         return try { check(offset==bytes.size && ArchiveCodec.sha256(bytes)==expected.second);ArchiveCodec.decode(bytes) } finally { bytes.fill(0) }
     }
-    private fun sources(ids: List<String>): List<VersionedHealthRecord> {
+    private fun sources(ids: List<String>,detailFrom:Instant?=null,detailUntil:Instant?=null): List<VersionedHealthRecord> {
         if(ids.isEmpty())return emptyList()
         data class Location(val revision: String,val page: String,val item: Int)
         val locations=ids.chunked(400).flatMap { chunk->
@@ -275,12 +292,20 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         locations.map { it.page }.distinct().chunked(400).forEach { chunk->
             bytes+=sql("SELECT COALESCE(SUM(byteCount),0) FROM pages WHERE id IN (${chunk.joinToString(",") { "?" }})",*chunk.toTypedArray()).use { it.moveToFirst();it.getLong(0) }
         }
-        check(bytes<=64L*1024*1024) { "HEALTH_VIEW_BYTE_LIMIT" }
+        check(detailFrom!=null || bytes<=64L*1024*1024) { "HEALTH_VIEW_BYTE_LIMIT" }
         // One decode per page, no per-record SQL query or repeated parsing of large provider pages.
-        val result=mutableMapOf<String,VersionedHealthRecord>()
+        val result=mutableMapOf<String,VersionedHealthRecord>();var projectedBytes=0L
         locations.groupBy { it.page }.forEach { (id,items)->
             val decoded=page(id)
-            items.forEach { result[it.revision]=VersionedHealthRecord(it.revision,decoded.upserts[it.item]) }
+            items.forEach {
+                val raw=decoded.upserts[it.item]
+                val view=if(detailFrom==null)raw else HealthDetailProjection.slice(raw,detailFrom,requireNotNull(detailUntil))
+                if(detailFrom!=null) {
+                    projectedBytes+=json.encodeToString(RawHealthRecord.serializer(),view).toByteArray().size
+                    check(projectedBytes<=2L*1024*1024) { "HEALTH_VIEW_BYTE_LIMIT" }
+                }
+                result[it.revision]=VersionedHealthRecord(it.revision,view)
+            }
         }
         return ids.mapNotNull { result[it] }
     }
@@ -288,6 +313,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         sql("SELECT pageId,item FROM revisions WHERE id=?",revision).use { c ->
             if(!c.moveToFirst()) null else VersionedHealthRecord(revision,page(c.getString(0)).upserts[c.getInt(1)])
         }
+    }
+    fun historyRevisions(k:RecordKey):List<String> = synchronized(gate) {
+        sql("SELECT id FROM revisions WHERE recordKey=? ORDER BY rowid DESC LIMIT 100",key(k)).use { c->buildList { while(c.moveToNext())add(c.getString(0)) } }
     }
     fun history(k: RecordKey): List<VersionedHealthRecord> = synchronized(gate) {
         val ids=sql("SELECT id FROM revisions WHERE recordKey=? ORDER BY rowid DESC LIMIT 100",key(k)).use { c -> buildList { while(c.moveToNext()) add(c.getString(0)) } }
@@ -375,22 +403,81 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 setting(hcCheckpointName(type),requireNotNull(task.cursor?.token))
             }
             save(r.copy(status=HealthImportStatus.CONFIRMED,report=report))
+            enqueueBrowse(id)
             db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
         }
         report
     }
     /** Indexed overlap lookup; the precise Instant comparison is done by the contextualizer. */
-    fun current(from: Instant, until: Instant, limit: Int = 10_000, types: Set<String>?=null): HealthRecordWindow = synchronized(gate) {
+    fun current(from: Instant, until: Instant, limit: Int = 10_000, types: Set<String>?=null,detailWindow:Boolean=false): HealthRecordWindow = synchronized(gate) {
         require(from<until && limit in 1..20_000)
         require(types==null || types.isNotEmpty() && types.size<=80)
         val filter=types?.let { " AND r.type IN (${it.joinToString(",") { "?" }})" }.orEmpty()
         val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.orEmpty().toList()+(limit+1)
         val ids=sql("SELECT r.id FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.pageId,r.item LIMIT ?",
             *args.toTypedArray()).use { c -> buildList { while(c.moveToNext()) add(c.getString(0)) } }
-        HealthRecordWindow(sources(ids.take(limit)).filter { record->
+        if(detailWindow && ids.size>limit)return@synchronized HealthRecordWindow(emptyList(),true)
+        HealthRecordWindow(sources(ids.take(limit),if(detailWindow)from else null,if(detailWindow)until else null).filter { record->
             val start=Instant.parse(record.raw.time.start);val end=Instant.parse(record.raw.time.end ?: record.raw.time.start)
             start<until && if(end==start)start>=from else end>from
         },ids.size>limit)
+    }
+    /** One historical page at a time; commit its compact projections atomically. Cancellation
+     * between pages can resume without re-decoding already indexed years of raw samples. */
+    fun indexBrowsePage(from:Instant?=null,until:Instant?=null): Boolean = tx {
+        require((from==null)==(until==null))
+        val id=(if(from==null)sql("SELECT pageId FROM browse_pending ORDER BY pageId LIMIT 1") else
+            sql("SELECT p.pageId FROM browse_pending p JOIN revisions r ON r.pageId=p.pageId WHERE r.startSecond<? AND r.endSecond>=? LIMIT 1",until!!.epochSecond+1,from.epochSecond)).use {
+            if(it.moveToFirst())it.getString(0) else null
+        } ?: return@tx false
+        val rows=sql("SELECT id,item FROM revisions WHERE pageId=?",id).use { c->buildList {
+            while(c.moveToNext())add(c.getString(0) to c.getInt(1))
+        } }
+        // Pages with no summary-bearing records need no JSON decode at all.
+        val eligible=sql("SELECT 1 FROM revisions WHERE pageId=? AND type IN (${HealthBrowseProjection.overviewTypes.joinToString(",") { "?" }}) LIMIT 1",
+            *(listOf<Any?>(id)+HealthBrowseProjection.overviewTypes).toTypedArray()).use { it.moveToFirst() }
+        if(eligible) {
+            val decoded=page(id)
+            rows.forEach { (revision,item)->
+                val raw=decoded.upserts[item]
+                if(raw.key.type in HealthBrowseProjection.overviewTypes) {
+                    var problem:String?=null
+                    val compact=try { HealthBrowseProjection.compact(raw) } catch(e:IllegalArgumentException) {
+                        // Only projection limits are recoverable here; the original stays accessible.
+                        if(e.message !in setOf("HEALTH_VIEW_SESSION_LIMIT","HEALTH_VIEW_SUMMARY_LIMIT"))throw e
+                        problem=e.message;raw.copy(fields=JsonObject(emptyMap()))
+                    }
+                    db.execSQL("INSERT OR REPLACE INTO browse_records VALUES(?,?,?)",arrayOf<Any?>(revision,
+                        json.encodeToString(RawHealthRecord.serializer(),compact),problem))
+                }
+            }
+        }
+        db.execSQL("INSERT INTO browse_pages VALUES(?,?)",arrayOf<Any?>(id,HealthBrowseProjection.VERSION))
+        db.execSQL("DELETE FROM browse_pending WHERE pageId=?",arrayOf<Any?>(id))
+        true
+    }
+    /** Bounded index projection; raw page bytes are never read by a warm overview. */
+    fun overviewRecords(from:Instant,until:Instant,limit:Int=2000):HealthRecordWindow = synchronized(gate) {
+        require(from<until && limit in 1..2000)
+        var bytes=0L;var limited=false
+        val records=sql("SELECT r.id,b.payload,b.problem FROM heads h JOIN revisions r ON h.revision=r.id JOIN browse_records b ON b.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? ORDER BY r.startSecond DESC,r.id LIMIT ?",
+            until.epochSecond+1,from.epochSecond,limit+1).use { c->buildList {
+                while(c.moveToNext()) {
+                    if(size==limit) { limited=true;break }
+                    val payload=c.getString(1);bytes+=payload.toByteArray().size
+                    check(bytes<=8L*1024*1024) { "HEALTH_VIEW_BYTE_LIMIT" }
+                    val raw=json.decodeFromString(RawHealthRecord.serializer(),payload)
+                    val a=Instant.parse(raw.time.start);val b=Instant.parse(raw.time.end ?: raw.time.start)
+                    if(a<until && (if(a==b)a>=from else b>from))add(VersionedHealthRecord(c.getString(0),raw,navigationSummary=true,navigationIssue=if(c.isNull(2))null else c.getString(2)))
+                }
+            } }
+        HealthRecordWindow(records,limited)
+    }
+    /** Range of actual source measurement dates. Import and modification timestamps are excluded. */
+    fun bounds():Pair<Instant,Instant>? = synchronized(gate) {
+        sql("SELECT MIN(r.startSecond),MAX(r.endSecond) FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0").use {
+            it.moveToFirst();if(it.isNull(0))null else Instant.ofEpochSecond(it.getLong(0)) to Instant.ofEpochSecond(it.getLong(1))
+        }
     }
     /** Index-only overview: never decode years of heart-rate samples to list 30 days of episodes. */
     fun measurementDays(from: Instant,until: Instant,zone: java.time.ZoneId,
@@ -507,7 +594,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     fun clear(userConfirmed: Boolean) = tx {
         require(userConfirmed)
-        listOf("heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings").forEach { db.execSQL("DELETE FROM $it") }
+        listOf("browse_records","browse_pages","browse_pending","heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings").forEach { db.execSQL("DELETE FROM $it") }
         setting("raw_bytes","0")
     }
 }

@@ -12,11 +12,11 @@ object SamsungFixtures {
     private fun fieldMap(builder: HealthDataPoint.Builder): Any = builder.javaClass.declaredFields
         .single { it.type.name.endsWith(".FieldDataMap") }.apply { isAccessible=true }.get(builder)
     /** Only read-assigned metadata lacks a public builder. Reflection is confined to fixtures. */
-    fun point(uid: String = "TEST-UID", add: HealthDataPoint.Builder.() -> Unit = {}): HealthDataPoint {
+    fun point(uid: String = "TEST-UID", measuredAt:Instant=at, modifiedAt:Instant=measuredAt.plusSeconds(5), add: HealthDataPoint.Builder.() -> Unit = {}): HealthDataPoint {
         val builder=HealthDataPoint.builder().apply(add)
         val source=DataSource::class.java.constructors.single().newInstance("test.synthetic.app","TEST-WATCH",null)
         return HealthDataPoint::class.java.constructors.single().newInstance(fieldMap(builder),uid,"TEST-CLIENT",2,
-            source,at.plusSeconds(5),at,at.plusSeconds(3600),ZoneOffset.ofHours(2),DataTypes.HEART_RATE,null) as HealthDataPoint
+            source,modifiedAt,measuredAt,measuredAt.plusSeconds(3600),ZoneOffset.ofHours(2),DataTypes.HEART_RATE,null) as HealthDataPoint
     }
     fun profile(): UserDataPoint {
         val b=HealthDataPoint.builder().addFieldData(DataType.UserProfileDataType.HEIGHT,170f)

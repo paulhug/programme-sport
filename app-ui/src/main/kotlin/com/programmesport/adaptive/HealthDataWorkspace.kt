@@ -8,9 +8,9 @@ import kotlinx.serialization.json.*
 /** Overview loads event envelopes and scalar distances only; fine samples load on opening one
  * episode/day. Both operations have explicit record/byte/point limits and run off the UI thread. */
 object HealthDataWorkspace {
-    private val overviewTypes=setOf("ExerciseType","ExerciseSessionRecord","SleepType","SleepSessionRecord","DistanceRecord","ActiveCaloriesBurnedRecord")
     suspend fun overview(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
-        val window=withContext(Dispatchers.IO) { data.current(from,until,types=overviewTypes) }
+        withContext(Dispatchers.IO) { while(true) { ensureActive();if(!data.indexBrowsePage(from,until))break;yield() } }
+        val window=withContext(Dispatchers.IO) { data.overviewRecords(from,until) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
         val corrections=withContext(Dispatchers.IO) { data.corrections() }
         val episodes=HealthEpisodes.build(window.records,zone=zone,corrections=corrections).filter { it.kind!=HealthEpisodeKind.UNASSIGNED }.toMutableList()
@@ -27,8 +27,8 @@ object HealthDataWorkspace {
         }
         episodes.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
     }
-    suspend fun detail(data: HealthDataStore,overview: HealthEpisode,zone: ZoneId): HealthEpisode = withContext(Dispatchers.Default) {
-        val window=withContext(Dispatchers.IO) { data.current(overview.start,overview.end) }
+    suspend fun detail(data: HealthDataStore,overview: HealthEpisode,zone: ZoneId,from:Instant=overview.start,until:Instant=overview.end): HealthEpisode = withContext(Dispatchers.Default) {
+        val window=withContext(Dispatchers.IO) { data.current(from,until,detailWindow=true) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
         val rebuilt=HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone,
             withContext(Dispatchers.IO) { data.corrections() })
@@ -41,7 +41,7 @@ object HealthDataWorkspace {
     }
     suspend fun sessionObservations(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
         require(from<until && Duration.between(from,until)<=Duration.ofDays(2)) { "HEALTH_SESSION_WINDOW_LIMIT" }
-        val window=withContext(Dispatchers.IO) { data.current(from,until) }
+        val window=withContext(Dispatchers.IO) { data.current(from,until,detailWindow=true) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
         HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone,
             withContext(Dispatchers.IO) { data.corrections() })

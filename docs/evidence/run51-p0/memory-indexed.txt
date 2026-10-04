@@ -1,0 +1,2 @@
+SYNTHETIC mode=indexed days=365 samples=438000 approximateRawBytes=33453345 heapMax=268435456
+SYNTHETIC completed episodes=365 finePoints=0
