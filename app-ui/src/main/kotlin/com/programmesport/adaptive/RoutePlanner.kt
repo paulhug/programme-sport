@@ -3,6 +3,10 @@ package com.programmesport.adaptive
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -188,7 +192,7 @@ fun RoutePlannerScreen(
                             },
                             Modifier.weight(1f),
                         ) {
-                            Text("Mode hors ligne")
+                            Text("Couper les fonds en ligne")
                         }
                 }
                 if (pickOnMap)
@@ -215,6 +219,7 @@ fun RoutePlannerScreen(
             Empty(
                 "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
             )
+            RouteOfflineCapabilities()
             Panel(if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
@@ -682,31 +687,57 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
     }
 }
 
+/** Each call handles one connected segment. A tap selects an existing profile sample;
+ * no interpolated altitude is presented as an observation. */
 @Composable
-private fun ElevationChart(points: List<GeoPoint>) {
-    val values = points.mapNotNull { it.elevation }
-    if (values.size != points.size || values.size < 2) return
-    val low = values.min()
-    val high = values.max()
-    val range = (high - low).coerceAtLeast(10.0)
-    val distances = mutableListOf(0.0)
-    points.zipWithNext().forEach {
-        distances += distances.last() + RouteMath.distance(it.first, it.second)
-    }
-    val total = distances.last().coerceAtLeast(1.0)
-    val ink = MaterialTheme.colorScheme.primary
-    Text(
-        "Profil de relief estimé · ${low.roundToInt()} à ${high.roundToInt()} m",
-        style = MaterialTheme.typography.labelMedium,
-    )
-    Canvas(Modifier.fillMaxWidth().height(100.dp)) {
-        values.indices.drop(1).forEach { i ->
-            fun at(n: Int) =
-                Offset(
-                    (distances[n] / total * size.width).toFloat(),
-                    (size.height - ((values[n] - low) / range * size.height)).toFloat(),
-                )
-            drawLine(ink, at(i - 1), at(i), 4f)
+internal fun ElevationChart(points: List<GeoPoint>) {
+    val profile=remember(points) {
+        if(points.size<2 || points.any { it.elevation?.isFinite()!=true })null else {
+            var distance=0.0
+            points.mapIndexed { index,point->
+                if(index>0)distance+=RouteMath.distance(points[index-1],point)
+                distance to point
+            }
         }
+    } ?: return
+    var selected by remember(points) { mutableIntStateOf(-1) }
+    val low=remember(profile) { profile.minOf { it.second.elevation!! } }
+    val high=remember(profile) { profile.maxOf { it.second.elevation!! } }
+    val range=(high-low).coerceAtLeast(10.0)
+    val total=profile.last().first.coerceAtLeast(1.0)
+    val ink=MaterialTheme.colorScheme.primary
+    Text("Profil de relief estimé · ${low.roundToInt()} à ${high.roundToInt()} m",style=MaterialTheme.typography.labelMedium)
+    Canvas(Modifier.fillMaxWidth().height(120.dp).testTag("route-elevation-inspect")
+        .pointerInput(profile) { detectTapGestures { at->
+            val target=(at.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f)*total
+            selected=profile.indices.minBy { abs(profile[it].first-target) }
+        } }
+        .semantics { contentDescription="Profil altimétrique estimé, ${profile.size} points ; détails accessibles par les boutons précédent et suivant." }) {
+        fun at(i:Int)=Offset((profile[i].first/total*size.width).toFloat(),
+            (size.height-8-(profile[i].second.elevation!!-low)/range*(size.height-16)).toFloat())
+        profile.indices.drop(1).forEach { drawLine(ink,at(it-1),at(it),4f) }
+        if(selected>=0)drawCircle(ink,6f,at(selected))
+    }
+    Text("Touchez le profil pour un point existant. Altitude du fichier ou du modèle de terrain, pas une mesure live ni une garantie de praticabilité.",style=MaterialTheme.typography.bodySmall)
+    if(selected>=0) {
+        val (distance,point)=profile[selected]
+        Text("Point ${selected+1} / ${profile.size} · ${number(distance/1000)} km depuis le début de ce segment · ${number(point.elevation!!)} m",Modifier.testTag("route-elevation-point"))
+        Text("Coordonnées du point : ${point.lat}, ${point.lon}",style=MaterialTheme.typography.bodySmall)
+    }
+    Row(Modifier.fillMaxWidth()) {
+        TextButton(enabled=selected>0,onClick={selected--},modifier=Modifier.weight(1f)) { Text("Point précédent") }
+        TextButton(enabled=selected<profile.lastIndex,onClick={selected++},modifier=Modifier.weight(1f)) { Text(if(selected<0)"Inspecter les points" else "Point suivant") }
+    }
+}
+
+@Composable internal fun RouteOfflineCapabilities() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick={open=!open}) { Text("Que reste-t-il disponible sans réseau ?") }
+    if(open) {
+        Text("Trace enregistrée / GPX : consultable localement, segments conservés.")
+        Text("Fond cartographique : pas de téléchargement de zone préparé. Les éventuelles tuiles en cache ne garantissent pas une couverture hors ligne.")
+        Text("Position GPS et guidage : pas de suivi live dans ce planificateur.")
+        Text("Calcul ou recalcul : services distants, réseau requis. Un parcours enregistré reste consultable sans recalcul.")
+        Text("Altitude : profil déjà conservé consultable ; ajout d’altitudes manquantes via service distant.")
     }
 }

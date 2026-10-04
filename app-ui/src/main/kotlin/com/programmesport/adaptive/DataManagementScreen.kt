@@ -45,6 +45,7 @@ internal fun DataManagementScreen(
     openCsvExport: () -> Unit,
     openRestore: () -> Unit,
     openReset: () -> Unit,
+    openHealthBackup: () -> Unit,
 ) {
     var confirming by rememberSaveable { mutableStateOf<String?>(null) }
     val counts = DataInventory.counts(state.entries)
@@ -66,9 +67,11 @@ internal fun DataManagementScreen(
 
         Panel("Avant d'effacer") {
             Empty("Un effacement ne peut pas être annulé depuis l'application. Une sauvegarde chiffrée, elle, se restaure.")
+            Empty("Deux fichiers complémentaires : le journal sportif (programmes, objectifs, parcours et préférences enregistrées), puis les sources santé et leurs corrections. Les boutons du journal ci-dessous ne sauvegardent pas l’archive santé.")
             WideButton("Créer une sauvegarde chiffrée", onClick = openBackup)
             Secondary("Exporter un CSV non chiffré", openCsvExport)
             Secondary("Vérifier et restaurer une sauvegarde", openRestore)
+            WideButton("Sauvegarde des sources santé et corrections", onClick = openHealthBackup)
         }
 
         Panel("Effacer par catégorie") {

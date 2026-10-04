@@ -12,6 +12,8 @@ import com.programmesport.healtharchive.presentation.TrustedHealthDisplay
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 
 @Composable internal fun HealthEpisodeCorrections(episode: HealthEpisode,save: suspend (HealthCorrection)->Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
@@ -101,19 +103,24 @@ import kotlinx.coroutines.launch
     var open by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     var sort by rememberSaveable { mutableStateOf("TIME_ASC") }
-    val points=remember(series,sort) { when(sort) {
-        "VALUE_ASC"->series.points.sortedWith(compareBy({it.evidence.normalizedValue},{it.start},{it.id}))
-        "VALUE_DESC"->series.points.sortedWith(compareByDescending<EpisodeMetricPoint> { it.evidence.normalizedValue }.thenBy { it.start }.thenBy { it.id })
-        "TIME_DESC"->series.points.reversed()
-        else->series.points
-    } }
     TextButton(onClick={open=!open}) { Text(if(open)"Masquer le tableau" else "Tableau exact · ${series.points.size} observations") }
     if(!open)return
+    var sorted by remember(series,sort) { mutableStateOf<List<EpisodeMetricPoint>?>(null) }
+    LaunchedEffect(series,sort) {
+        sorted=withContext(Dispatchers.Default) { when(sort) {
+            "VALUE_ASC"->series.points.sortedWith(compareBy({it.evidence.normalizedValue},{it.start},{it.id}))
+            "VALUE_DESC"->series.points.sortedWith(compareByDescending<EpisodeMetricPoint> { it.evidence.normalizedValue }.thenBy { it.start }.thenBy { it.id })
+            "TIME_DESC"->series.points.reversed()
+            else->series.points
+        } }
+    }
+    val points=sorted
     Text("Heure locale ($zone), valeur et unité lisibles (conversion exacte si nécessaire). Touchez une valeur pour vérifier son original. 25 observations par page ; aucun point retiré de l’archive.",style=MaterialTheme.typography.bodySmall)
     Row(Modifier.fillMaxWidth()) {
         TextButton(onClick={sort=if(sort=="TIME_ASC")"TIME_DESC" else "TIME_ASC";page=0},modifier=Modifier.weight(1f)) { Text("Heure ${if(sort=="TIME_ASC")"↑" else if(sort=="TIME_DESC")"↓" else ""}") }
         TextButton(onClick={sort=if(sort=="VALUE_ASC")"VALUE_DESC" else "VALUE_ASC";page=0},modifier=Modifier.weight(1f)) { Text("Valeur ${if(sort=="VALUE_ASC")"↑" else if(sort=="VALUE_DESC")"↓" else ""}") }
     }
+    if(points==null) { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Préparation du tableau…");return }
     points.drop(page*25).take(25).forEach { point->
         Row(Modifier.fillMaxWidth().padding(vertical=4.dp)) {
             val time=point.start.atZone(zone)

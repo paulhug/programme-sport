@@ -1,5 +1,26 @@
 # Décisions de référence
 
+## 2026-10-04 — destinations partagées et Outdoor explicite
+
+Réutiliser le centre et la fiche santé communs, sans multiplier des copies par fournisseur.
+Les derniers bilans du centre proviennent du stockage local, sans lire le SDK à son ouverture.
+Préparer les séries denses et tris hors du thread UI. Réutiliser Page/Panel et le thème existant.
+Le profil de relief inspecte un échantillon existant ; le hors ligne distingue trace, fond,
+position, guidage et recalcul. Aucun téléchargement régional sur les tuiles publiques OSMF,
+aucun badge d’évitement de cimetière tant que les contraintes ne sont pas appliquées au calcul.
+[Destination des fonctions, références et critères Outdoor](docs/samsung-health/UX-ET-OUTDOOR-RUN50.md).
+
+
+## 2026-10-04 — continuité portable des sources santé
+
+Conserver le chiffrement PSBACKUP existant, en parties bornées liées par un manifeste chiffré
+et authentifié. Le journal sportif et les sources santé ont deux sauvegardes complémentaires
+clairement affichées ; aucune promesse de transaction de remplacement entre deux bases.
+La restauration santé est additive, vérifiée intégralement dans la transaction et privilégie
+l’existant. Les décisions personnelles voyagent ; les permissions, jetons, auto-sync et clés
+Keystore ne voyagent pas. Vérifier aussi les octets relus après export avant d’annoncer la réussite.
+[Décision et preuves](docs/samsung-health/SAUVEGARDE-PORTABLE-RUN50.md).
+
 ## 2026-10-04 — corrections personnelles et consultation exacte
 
 Les commandes personnelles s’appliquent au moteur existant, par identité source stable et

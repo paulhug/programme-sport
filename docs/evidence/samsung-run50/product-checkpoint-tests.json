@@ -1,0 +1,38 @@
+{
+  "scope": "10 targeted native synthetic journeys, not final gate or Galaxy",
+  "command": ":app-ui:testDebugUnitTest --tests '*HealthBackupJourneyTest' --tests '*HealthArchiveOverviewTest' --tests '*HealthEpisodeInspectionTest' --tests '*RouteProfileInspectionTest' --no-build-cache",
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.HealthArchiveOverviewTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:39:56.043Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthBackupJourneyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:39:49.609Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthEpisodeInspectionTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:39:56.962Z"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-04T05:40:03.497Z"
+    }
+  ]
+}

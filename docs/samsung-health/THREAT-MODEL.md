@@ -1,5 +1,22 @@
 # Modèle de menace — archive santé mono-utilisateur
 
+## Mise à jour du cycle post-run49 — corrections et sauvegarde portable
+
+Les anciennes lignes « pas encore d’export portable » décrivent les checkpoints précédents.
+Le mécanisme de ce cycle est détaillé dans [SAUVEGARDE-PORTABLE-RUN50.md](SAUVEGARDE-PORTABLE-RUN50.md) :
+parties PSBACKUP existantes, manifeste authentifié, fichiers temporaires seulement chiffrés,
+validation complète dans une transaction SQLCipher, priorité aux données déjà présentes,
+confirmation système et reçu durable. Les corrections sont dans le même stockage chiffré et
+n’entrent ni dans SavedState ni dans les diagnostics SDK.
+
+La preuve locale distingue les tests JCA du conteneur, SQLite natif synthétique, Compose avec
+police 130 %, contrôles statiques et mesures JVM. Elle ne prouve pas le comportement réel du
+sélecteur SAF, des biométries, de SQLCipher/Keystore sur Galaxy ou de la consommation maximale.
+Les sources Android et OWASP primaires sont liées dans le document ; aucun label de certification.
+Pas de format ZIP, de chemins extraits, de SQL fourni par l’archive, d’activation cloud ni d’export
+réel sans geste utilisateur. Deux fichiers complémentaires sont nécessaires pour journal + santé.
+
+
 ## Mise à jour du méga-cycle — 3 octobre 2026
 
 Cette section décrit le code courant ; les tableaux WIP datés du 2 octobre plus bas sont

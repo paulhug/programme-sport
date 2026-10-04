@@ -82,16 +82,11 @@ fun SyncHubScreen(
         subtitle = "Vos sources locales, ce qu'elles ont apporté et quand.",
     ) {
         Secondary("Retour", dismiss)
-        onOpenSamsungHealth?.let { open ->
-            WideButton("Samsung Health direct") { open() }
-        }
-        onOpenHealthArchive?.let { open->
-            WideButton("Health Connect · archive multi-sources",onClick=open)
-            Text("Import complet avec séries, nuits et rapprochement des sources. L’ancien import simplifié vers le journal reste disponible ci-dessous.",style=MaterialTheme.typography.bodySmall)
-        }
+        if(onOpenSamsungHealth!=null || onOpenHealthArchive!=null)
+            HealthArchiveOverview(onOpenSamsungHealth,onOpenHealthArchive)
 
         Panel(elevated = true) {
-            Overline("Health Connect")
+            Overline("Health Connect · ancien import simplifié vers le journal")
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

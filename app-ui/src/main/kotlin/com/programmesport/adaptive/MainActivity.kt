@@ -412,7 +412,7 @@ fun Empty(text: String) {
 }
 
 // These destinations are pages, not dialogs. They replace the current Scaffold content.
-private enum class SyncPage { SAMSUNG, HEALTH_CONNECT, FILE_IMPORT }
+private enum class SyncPage { SAMSUNG, HEALTH_CONNECT, FILE_IMPORT, HEALTH_BACKUP }
 
 @Composable
 fun SportApp(vm: AppModel, state: Snapshot) {
@@ -735,6 +735,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         SyncPage.SAMSUNG -> SamsungHealthEntry { syncPage = null }
                         SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"}) { syncPage=null }
                         SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null }
+                        SyncPage.HEALTH_BACKUP -> HealthBackupScreen { syncPage = null }
                         null -> Unit
                     }
                 }
@@ -780,6 +781,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 import.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                             },
                             openReset = { modal = "reset" },
+                            openHealthBackup = { syncPage = SyncPage.HEALTH_BACKUP },
                         )
                     } else {
                         SettingsScreen(

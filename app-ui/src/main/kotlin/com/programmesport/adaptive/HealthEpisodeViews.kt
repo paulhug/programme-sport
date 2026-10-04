@@ -21,6 +21,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.*
 import kotlinx.serialization.json.*
+import kotlinx.coroutines.*
 
 internal fun confidenceLabel(confidence: ContextConfidence)=when(confidence) {
     ContextConfidence.OBSERVED->"Contexte observé"
@@ -52,13 +53,20 @@ private fun phaseColor(stage: String)=when(stage) {
     var showAlternatives by rememberSaveable(episode.id) { mutableStateOf(false) }
     var selectedTime by remember(episode.id) { mutableStateOf<Instant?>(null) }
     val zone=ZoneId.systemDefault()
-    val series=remember(episode) { HealthEpisodes.series(episode) }
+    var prepared by remember(episode) { mutableStateOf<EpisodeDisplayData?>(null) }
+    var preparationError by remember(episode) { mutableStateOf(false) }
+    LaunchedEffect(episode) {
+        try { prepared=withContext(Dispatchers.Default) { EpisodeDisplayData.of(episode) } }
+        catch(c:CancellationException) { throw c }
+        catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;preparationError=true }
+    }
+    val series=prepared?.series.orEmpty()
     FormDialog(episode.title,dismiss) {
         Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.titleMedium)
         Text(TrustedHealthDisplay.localTime(episode.start.toString(),zone))
         Text("Fin : ${TrustedHealthDisplay.localTime(episode.end.toString(),zone)}")
         Text(episode.explanation,style=MaterialTheme.typography.bodySmall)
-        if(episode.kind==HealthEpisodeKind.SLEEP) SleepEpisodeOverview(episode)
+        if(episode.kind==HealthEpisodeKind.SLEEP) prepared?.sleep?.let { SleepEpisodeOverview(episode,it) }
         else {
             Text("Fenêtre observée : ${TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end))} (temps écoulé, pauses comprises)")
             episode.canonicalMetrics.forEach { metric->
@@ -79,14 +87,16 @@ private fun phaseColor(stage: String)=when(stage) {
         if(correct!=null && episode.seeds.isNotEmpty())HealthEpisodeCorrections(episode,correct)
         EpisodeProgrammeContext(episode)
         Text("Mesures réunies",style=MaterialTheme.typography.titleLarge)
-        if(series.isEmpty())Text("Aucune série interprétable reçue pour cet épisode. Les records source restent consultables.")
+        if(preparationError)Text("Affichage des séries indisponible ; les sources restent conservées et consultables.")
+        else if(prepared==null) { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Préparation des courbes et des valeurs…") }
+        else if(series.isEmpty())Text("Aucune série interprétable reçue pour cet épisode. Les records source restent consultables.")
         series.forEachIndexed { index,s ->
             HorizontalDivider()
             Text(metricLabel(s.metric),style=MaterialTheme.typography.titleMedium)
             Text("${s.points.size} observations · ${s.unit}")
             Text("Min ${TrustedHealthDisplay.decimal(s.minimum)} · moyenne ${TrustedHealthDisplay.decimal(s.mean)} · max ${TrustedHealthDisplay.decimal(s.maximum)} ${s.unit}")
             Text("Calcul local : moyenne des observations reçues, non pondérée par le temps (arrondi à 6 décimales). Aucune valeur manquante remplacée.",style=MaterialTheme.typography.bodySmall)
-            if(s.points.size>=2)MetricTimeline(s,episode,index,selectedTime) { selectedTime=it } else Text("Observation isolée ; courbe non disponible.",style=MaterialTheme.typography.bodySmall)
+            if(s.points.size>=2)MetricTimeline(s,prepared!!.vertices[index],episode,index,selectedTime) { selectedTime=it } else Text("Observation isolée ; courbe non disponible.",style=MaterialTheme.typography.bodySmall)
             selectedTime?.let { selected->
                 val point=nearestMetricPoint(s,selected)
                 if(Duration.between(point.start,selected).abs()>Duration.ofMinutes(5))Text("Aucun point à moins de 5 minutes de l’instant inspecté ; aucune interpolation.",style=MaterialTheme.typography.bodySmall)
@@ -123,8 +133,7 @@ private fun phaseColor(stage: String)=when(stage) {
     }
 }
 
-@Composable private fun SleepEpisodeOverview(episode: HealthEpisode) {
-    val sleep=remember(episode) { HealthEpisodes.sleep(episode) }
+@Composable private fun SleepEpisodeOverview(episode: HealthEpisode,sleep:SleepOverview) {
     var showTable by rememberSaveable { mutableStateOf(false) }
     var phasePage by rememberSaveable { mutableIntStateOf(0) }
     Text("Votre nuit",style=MaterialTheme.typography.headlineSmall)
@@ -184,14 +193,24 @@ internal fun nearestMetricPoint(series: EpisodeMetricSeries,at: Instant): Episod
     return if(Duration.between(points[previous].start,at).abs()<=Duration.between(points[next].start,at).abs())points[previous] else points[next]
 }
 
-@Composable private fun MetricTimeline(series: EpisodeMetricSeries, episode: HealthEpisode, index: Int,
-    selected: Instant?,select: (Instant)->Unit) {
-    val points=remember(series) {
-        val all=series.points
-        if(all.size<=400)all else all.chunked((all.size+199)/200).flatMap { bucket ->
-            listOf(bucket.minBy { it.evidence.normalizedValue!! },bucket.maxBy { it.evidence.normalizedValue!! }).distinctBy { it.id }.sortedBy { it.start }
+/** Pure preparation stays on Default; recomposition only reads a bounded drawing envelope. */
+internal data class EpisodeDisplayData(val series:List<EpisodeMetricSeries>,val vertices:List<List<EpisodeMetricPoint>>,val sleep:SleepOverview?) {
+    companion object {
+        fun of(episode:HealthEpisode):EpisodeDisplayData {
+            val series=HealthEpisodes.series(episode)
+            return EpisodeDisplayData(series,series.map { s->
+                val all=s.points
+                if(all.size<=400)all else all.chunked((all.size+199)/200).flatMap { bucket->
+                    listOf(bucket.minBy { it.evidence.normalizedValue!! },bucket.maxBy { it.evidence.normalizedValue!! })
+                        .distinctBy { it.id }.sortedBy { it.start }
+                }
+            },if(episode.kind==HealthEpisodeKind.SLEEP)HealthEpisodes.sleep(episode) else null)
         }
     }
+}
+
+@Composable private fun MetricTimeline(series: EpisodeMetricSeries,points:List<EpisodeMetricPoint>,episode: HealthEpisode, index: Int,
+    selected: Instant?,select: (Instant)->Unit) {
     val color=MaterialTheme.colorScheme.primary
     Canvas(Modifier.fillMaxWidth().height(132.dp).testTag("samsung-metric-chart-$index")
         .pointerInput(series,episode.start,episode.end) { detectTapGestures { tap->

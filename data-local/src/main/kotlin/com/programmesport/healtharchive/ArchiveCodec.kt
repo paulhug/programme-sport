@@ -7,6 +7,8 @@ import java.security.MessageDigest
 /** Bounded decoder for untrusted imports; unknown fields inside raw fields remain preserved. */
 object ArchiveCodec {
     private val json = Json { encodeDefaults = true; ignoreUnknownKeys = false; isLenient = false }
+    fun revisionId(record:RawHealthRecord,fingerprint:String=sourceFingerprint(record)):String =
+        sha256((json.encodeToString(RecordKey.serializer(),record.key)+"|"+fingerprint+"|"+record.sourceChangedAt.orEmpty()).toByteArray())
     fun encode(batch: ArchiveBatch): ByteArray {
         ArchiveLimits.batch(batch)
         // Validate object depth/node count before serialization (including unknown raw metrics).

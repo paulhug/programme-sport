@@ -72,6 +72,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     private fun <T> importTx(stage: HealthImportStage,block: ()->T): T =
         try { tx(block=block) } catch(t: Throwable) { throw healthStorageFailure(t,stage) }
+    /** Portable restore validation and merge use the same encrypted transaction as imports. */
+    internal fun <T> portableTransaction(commit:Boolean,block:(SupportSQLiteDatabase)->T):T = tx(commit) { block(db) }
+    internal fun portablePage(id:String):ArchiveBatch = page(id)
+    internal fun finishPortableRun(id:String) {
+        val run=requireNotNull(run(id));check(run.status==HealthImportStatus.REVIEW)
+        save(run.copy(status=HealthImportStatus.CONFIRMED,report=HealthImportReport(run.records,run.records,0,0,0,0,0)))
+        db.execSQL("DELETE FROM pending_keys WHERE runId=?",arrayOf<Any?>(id))
+    }
     fun run(id: String): HealthImportRun? = synchronized(gate) {
         sql("SELECT payload FROM imports WHERE id=?",id).use { if(it.moveToFirst()) json.decodeFromString(HealthImportRun.serializer(),it.getString(0)) else null }
     }
@@ -81,6 +89,24 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             try { add(json.decodeFromString(HealthImportRun.serializer(),c.getString(0))) }
             catch(t: IllegalArgumentException) { if(c.getString(1)=="CONFIRMED")throw t }
         } } }
+    }
+    /** First attempt and last confirmed run for each channel, without the history UI's
+     * 100-row cutoff. Reads import metadata only; never decodes raw health pages. */
+    fun importMilestones(): Map<HealthImportSource,List<HealthImportRun>> = synchronized(gate) {
+        val selected=mutableMapOf<HealthImportSource,MutableList<HealthImportRun>>()
+        sql("SELECT payload,status FROM imports ORDER BY rowid DESC").use { c->while(c.moveToNext()) {
+            val run=try { json.decodeFromString(HealthImportRun.serializer(),c.getString(0)) }
+                catch(t:IllegalArgumentException) {
+                    if(c.getString(1)=="CONFIRMED")throw t // never describe unreadable confirmed history as empty
+                    continue // damaged staging remains visible through pendingImports
+                }
+            val source=HealthImportIdentity.source(run)
+            if(source !in setOf(HealthImportSource.SAMSUNG_DIRECT,HealthImportSource.HEALTH_CONNECT))continue
+            val rows=selected.getOrPut(source) { mutableListOf() }
+            if(rows.isEmpty() || run.status==HealthImportStatus.CONFIRMED && rows.none { it.status==HealthImportStatus.CONFIRMED })rows.add(run)
+            if(selected.size==2 && selected.values.all { rowsForSource->rowsForSource.any { it.status==HealthImportStatus.CONFIRMED } })break
+        } }
+        selected
     }
     private fun pending(id: String,payload: String,status: String): PendingHealthImport {
         val objectValue=try { Json.parseToJsonElement(payload) as? JsonObject } catch(_: IllegalArgumentException) { null }
@@ -302,7 +328,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             batch.upserts.forEachIndexed { index, incoming ->
                 val k=key(incoming.key);val old=head(k)
                 val fingerprint=ArchiveCodec.sourceFingerprint(incoming)
-                val revision=ArchiveCodec.sha256((k+"|"+fingerprint+"|"+incoming.sourceChangedAt.orEmpty()).toByteArray())
+                val revision=ArchiveCodec.revisionId(incoming,fingerprint)
                 val previous=old?.revision?.let(::oldSource)
                 val decision=if(hcOrdered && old?.deleted==true && (previous?.provenance?.modifiedAt==null || incoming.provenance.modifiedAt?.let { Instant.parse(it)>=Instant.parse(previous.provenance.modifiedAt) }==true))RevisionDecision.NEWER else ArchiveRevisions.decide(previous,incoming,previous?.let(ArchiveCodec::sourceFingerprint)==fingerprint,
                     old?.deleted==true,batch.mode,old?.deletedAt)

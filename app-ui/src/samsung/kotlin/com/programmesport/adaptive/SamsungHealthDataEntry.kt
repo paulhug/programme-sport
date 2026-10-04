@@ -78,7 +78,8 @@ import kotlinx.serialization.json.*
     var diagnostic by rememberSaveable { mutableStateOf(false) }
     var healthConnect by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    val busy=job!=null
+    var backupBusy by remember { mutableStateOf(false) }
+    val busy=job!=null || backupBusy
     fun importer()=(importerOverride ?: { d,t -> SamsungDataImport(d,t) })(requireNotNull(data),transport.value)
     fun choice()=SamsungImportChoice(from,until,ZoneId.systemDefault().id,families,route,automatic)
     suspend fun refreshPending() {
@@ -93,7 +94,7 @@ import kotlinx.serialization.json.*
         }
     }
     fun action(block: suspend ()->Unit) {
-        if(job!=null)return
+        if(busy)return
         completionMessage=null
         val task=scope.launch(start=CoroutineStart.LAZY) {
             try { block() }
@@ -246,7 +247,7 @@ import kotlinx.serialization.json.*
         Text(message,Modifier.testTag("samsung-data-status"))
         localIssue?.let { Text(it,color=MaterialTheme.colorScheme.error) }
         Text("Chiffré sur cet appareil, sans envoi à l’Assistant. Les captures et l’aperçu des applications récentes sont protégés. La fiche reste ouverte lors d’un aller-retour dans Samsung Health.",style=MaterialTheme.typography.bodySmall)
-        if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
+        if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         if(resolution!=null && activity!=null)Button(enabled=!busy,onClick={action { resolution?.resolve(activity);resolution=null }}) { Text("Ouvrir la résolution Samsung") }
         pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)
             TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
@@ -326,13 +327,14 @@ import kotlinx.serialization.json.*
         if(viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
         if(runs.any { it.status==HealthImportStatus.CONFIRMED }) {
             Text("Derniers imports confirmés",style=MaterialTheme.typography.titleMedium)
-            runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach { Text("${if(it.partial)"Import partiel · " else ""}${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
+            runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach { Text("${if(it.request["portableSnapshot"]?.jsonPrimitive?.intOrNull==1)"Restauration d’archive · " else if(it.partial)"Import partiel · " else ""}${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
                 HealthImportDiagnosticPanel(it) { value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') }
                 TextButton(enabled=!busy,onClick={ action { inspectedRunId=it.id;pendingIndex=0;pendingRecordIndex=-1 } }) { Text("Sources de cet import · ${it.records} records") }
             }
         }
         }
         TextButton(enabled=!busy,onClick={diagnostic=true}) { Text("Mode recette / diagnostic") }
+        data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
         TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
     }
     detailedEpisode?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedRunId==null && raw==null && history==null }?.let { episode ->

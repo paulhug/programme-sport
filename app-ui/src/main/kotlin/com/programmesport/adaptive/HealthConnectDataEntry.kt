@@ -71,7 +71,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var auditPage by remember { mutableStateOf<ArchiveBatch?>(null) }
     var auditRun by remember { mutableStateOf<HealthImportRun?>(null) }
     var history by remember { mutableStateOf<List<VersionedHealthRecord>?>(null) }
-    val busy=job!=null
+    var backupBusy by remember { mutableStateOf(false) }
+    val busy=job!=null || backupBusy
     fun importer()=HealthConnectDataImport(requireNotNull(data),transport.value)
     fun choice()=HealthConnectImportChoice(from,until,ZoneId.systemDefault().id,types,automatic)
     suspend fun refreshPending() {
@@ -94,7 +95,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         imports=withContext(Dispatchers.IO) { d.runs().filter { HealthImportIdentity.source(it)==HealthImportSource.HEALTH_CONNECT } }
     }
     fun action(block: suspend ()->Unit) {
-        if(job!=null)return
+        if(busy)return
         completionStatus=null
         val task=scope.launch(start=CoroutineStart.LAZY) {
             try { block() }
@@ -183,8 +184,9 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     Page("Health Connect · données complètes","Activités, nuits et sources complémentaires") {
         Secondary("Retour",dismiss)
         Text(status,Modifier.testTag("hc-data-status"))
-        Text("Stockage chiffré sur cet appareil, exclu des sauvegardes générales. Aucun envoi à l’Assistant. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
-        if(busy) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
+        Text("Stockage chiffré sur cet appareil. Sauvegarde santé distincte du journal sportif. Aucun envoi à l’Assistant. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
+        data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
+        if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)
             TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
         }

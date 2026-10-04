@@ -22,7 +22,14 @@ une validation finale : compléter les tests/transactions/parcours avant tout bu
 Consolidation suivante : choix personnels durables d’identité et de source métrique,
 inspection des courbes et tableaux exacts raccordés aux deux entrées santé.
 [Portée, stockage et tests de ce checkpoint](docs/samsung-health/CORRECTIONS-ET-CONSULTATION-RUN50.md).
-Le travail continue : sauvegarde/restauration portable, couverture de la directive et gate final.
+La sauvegarde portable santé est maintenant raccordée et testée sur données synthétiques,
+avec restauration transactionnelle additive et reçu durable.
+[Format, périmètre, preuves et limites](docs/samsung-health/SAUVEGARDE-PORTABLE-RUN50.md).
+Le centre commun lit maintenant les bilans durables Samsung/HC ; les séries et tris des fiches
+sortent du thread UI. Le profil de relief devient inspectable et les capacités hors ligne sont
+séparées dans l’écran. [Organisation, composants et roadmap vérifiée](docs/samsung-health/UX-ET-OUTDOOR-RUN50.md).
+[Matrice unique des 29 sections](docs/samsung-health/MATRICE-DIRECTIVE-RUN49.md).
+Le travail continue : corrections ponctuelles/type d’activité, consolidation transversale et gate final.
 
 ---
 
