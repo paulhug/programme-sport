@@ -1,5 +1,20 @@
 # Limites, anomalies et essais ouverts
 
+## 2026-10-04 — dette UX systémique : produit riche mais trop difficile à lire
+
+Le retour physique Run51 confirme une classe de défaut transverse : plusieurs fonctions existent
+mais restent trop difficiles à trouver, comprendre ou vérifier. Santé/Samsung peut contenir les
+données tout en empêchant l'utilisateur de savoir simplement ce qui a été importé ; Outdoor
+possède du point-à-point sans le rendre évident ; les listes techniques et centaines de POI
+peuvent écraser l'information utile ; l'Assistant peut répondre hors sujet malgré des ports de
+données existants.
+
+Ce défaut n'est pas traité comme une série de textes à corriger écran par écran. Il ouvre la
+refonte totale Run52 : architecture d'information, navigation, design system, graphes, recherche,
+historique, drill-down, Santé, Entraînement/Progrès, Outdoor et Assistant. Les anomalies physiques
+déjà listées plus bas restent ouvertes jusqu'à preuve et servent de critères de non-régression.
+Voir [REFONTE-TOTALE-RUN52](docs/REFONTE-TOTALE-RUN52.md).
+
 ## 2026-10-04 — retour physique Run51 : navigation, Assistant et lisibilité santé
 
 - **Outdoor / trek :** le point-à-point est trop enfoui et le parcours réel
