@@ -66,6 +66,8 @@ import kotlinx.serialization.json.*
     var form by rememberSaveable { mutableStateOf(false) }
     var chooseFamilies by rememberSaveable { mutableStateOf(false) }
     var filter by rememberSaveable { mutableStateOf("ALL") }
+    var search by rememberSaveable { mutableStateOf("") }
+    var manage by rememberSaveable { mutableStateOf(true) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     val episodeState=rememberSaveableStateHolder()
     var selectedEpisode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -169,6 +171,9 @@ import kotlinx.serialization.json.*
             localIssue="Copie des anciennes archives incomplète (HEALTH_LEGACY_COPY). Les originaux sont conservés et restent accessibles dans le lecteur direct."
         }
         refresh();initialized=true
+        // Une archive déjà remplie s'ouvre sur les données, pas sur la plomberie d'import.
+        // Un import en attente ou une archive vide garde au contraire les actions de récupération visibles.
+        manage=pendingState?.item!=null || archiveBounds==null
         completionMessage="Vos données sont organisées par épisodes. Les sources originales restent disponibles dans chaque fiche."
     }
     // onStop may cancel the FIRST opening too. A return must retry that opening,
@@ -242,101 +247,218 @@ import kotlinx.serialization.json.*
     Page("Samsung Health direct","Sommeil, activités et contexte · données locales") {
         Text(RecipeIdentity.label,style=MaterialTheme.typography.bodySmall)
         Secondary("Retour") { job?.cancel();dismiss() }
-        TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
+
+        if(data!=null) {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                FilterChip(!manage,{manage=false;form=false},label={Text("Mes données")},modifier=Modifier.testTag("health-tab-data"))
+                FilterChip(manage,{manage=true},label={Text("Sources et imports")},modifier=Modifier.testTag("health-tab-sources"))
+            }
+        }
+
         Text(message,Modifier.testTag("samsung-data-status"))
         localIssue?.let { Text(it,color=MaterialTheme.colorScheme.error) }
-        Text("Chiffré sur cet appareil, résumés accessibles à l’Assistant local uniquement pour vos questions santé. Les captures et l’aperçu des applications récentes sont protégés. La fiche reste ouverte lors d’un aller-retour dans Samsung Health.",style=MaterialTheme.typography.bodySmall)
-        if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
-        if(resolution!=null && activity!=null)Button(enabled=!busy,onClick={action { resolution?.resolve(activity);resolution=null }}) { Text("Ouvrir la résolution Samsung") }
-        pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)
-            TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
+        if(job!=null) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+            TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") }
         }
-        HealthPendingImportPanel(pendingState,activeRun,busy,"Samsung","Reprendre toutes les pages restantes","Importer et conserver",
-            resume={ id->action { collect(id) } },
-            confirm={ run->action {
-                val saved=SamsungImportChoice.decode(run.request)
-                val receipt=importer().confirm(run.id)
-                withContext(Dispatchers.IO) { if(saved.automatic && !run.partial) { requireNotNull(data).setting("auto_choice",saved.json().toString());requireNotNull(data).setting("auto_last",run.startedAt) } }
-                refreshPending();form=false
-                completionMessage=if(run.partial)"Import partiel conservé : ${receipt.newRecords} nouveaux enregistrements. Certaines tâches ont échoué ; la sélection n’est pas complète."
-                    else "Import conservé : ${receipt.newRecords} nouveaux enregistrements. Épisodes recalculés depuis les sources."
-                refresh()
-            } },
-            cancel={ id->action {
-                withContext(Dispatchers.IO) { requireNotNull(data).cancel(id,true,HealthImportSource.SAMSUNG_DIRECT) }
-                pendingPage=null;inspectedRunId=null;inspectedRun=null;raw=null;pendingRecordIndex=-1
-                refreshPending();completionMessage="Import en attente annulé. Données confirmées conservées."
-                refresh()
-            } },details={ id->inspectedRunId=id;pendingIndex=0;pendingRecordIndex=-1 },
-            familyLabel={ value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') })
-        OutlinedButton(enabled=!busy,onClick={if(data==null)diagnostic=true else form=!form}) { Text(if(form)"Fermer les réglages d’import" else "Importer / choisir la période") }
-        if(form && data!=null) {
-            OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
-            OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
-            Text("Heure locale ${ZoneId.systemDefault().id}. L’historique choisi est lu par fenêtres de 28 jours ; sa disponibilité dépend de Samsung.",style=MaterialTheme.typography.bodySmall)
-            TextButton(enabled=!busy,onClick={action { browseDay=LocalDate.parse(from).toString();browseDays=28;browseOffset=null;page=0;refresh() }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
-            TextButton(enabled=!busy,onClick={chooseFamilies=!chooseFamilies}) { Text("Mesures à autoriser · ${families.size} familles") }
-            if(chooseFamilies) {
-                (SamsungRecordType.entries.map { "RECORD:${it.name}" to (samsungLabels[it.name] ?: it.name) }+
-                    SamsungAggregateKind.entries.map { "TOTAL:${it.name}" to "Total · ${it.name.replace('_',' ')}" }).forEach { (id,label) ->
-                    Row(Modifier.fillMaxWidth()) {
-                        Checkbox(id in families,{ checked -> families=if(checked)(families+id).distinct() else families-id;if("RECORD:EXERCISE" !in families)route=false },enabled=!busy)
-                        Text(label,Modifier.weight(1f).padding(top=12.dp))
+        if(resolution!=null && activity!=null)
+            Button(enabled=!busy,onClick={action { resolution?.resolve(activity);resolution=null }}) { Text("Ouvrir la résolution Samsung") }
+
+        if(data!=null && !manage) {
+            Text(
+                "Lecture locale de vos données conservées. Cette vue ne relance aucun import.",
+                style=MaterialTheme.typography.bodySmall,
+            )
+            archiveBounds?.let { bounds->
+                Text("Données disponibles : ${bounds.first} → ${bounds.second}",style=MaterialTheme.typography.bodySmall)
+            }
+            HorizontalDivider()
+            Text("Mes données",style=MaterialTheme.typography.headlineSmall)
+            HealthArchiveNavigation(
+                com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes),
+                archiveBounds,busy,limited,
+            ) { window->
+                action {
+                    browseDay=window.day;browseDays=window.days;browseOffset=window.offsetMinutes
+                    browseMinutes=window.minutes;page=0;selectedEpisode=null;selectedSeed=null;refresh()
+                }
+            }
+            Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"}",style=MaterialTheme.typography.bodySmall)
+
+            OutlinedTextField(
+                search,
+                { search=it;page=0 },
+                label={Text("Rechercher dans cette période")},
+                placeholder={Text("Vélo, course, sommeil…")},
+                singleLine=true,
+                modifier=Modifier.fillMaxWidth().testTag("health-search"),
+            )
+            val sportKinds=setOf(
+                HealthEpisodeKind.RUN,HealthEpisodeKind.TRAIL,HealthEpisodeKind.BIKE,
+                HealthEpisodeKind.WALK,HealthEpisodeKind.TRAINING,HealthEpisodeKind.SPORT,
+            )
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "ALL" to "Tout",
+                    "SPORT" to "Activités",
+                    "SLEEP" to "Sommeil",
+                    "OTHER" to "Quotidien",
+                ).forEach { (id,label)->
+                    FilterChip(filter==id,{filter=id;page=0},label={Text(label)})
+                }
+            }
+            val query=search.trim()
+            val visible=episodes.filter { episode->
+                val category=when(filter) {
+                    "SLEEP"->episode.kind==HealthEpisodeKind.SLEEP
+                    "SPORT"->episode.kind in sportKinds
+                    "OTHER"->episode.kind in setOf(HealthEpisodeKind.DAILY_ACTIVITY,HealthEpisodeKind.REST,HealthEpisodeKind.UNASSIGNED)
+                    else->true
+                }
+                val matches=query.isBlank() || episode.title.contains(query,ignoreCase=true) ||
+                    episode.kind.name.contains(query,ignoreCase=true)
+                category && matches
+            }
+            val sportCount=episodes.count { it.kind in sportKinds }
+            val sleepCount=episodes.count { it.kind==HealthEpisodeKind.SLEEP }
+            Text("${episodes.size} épisodes sur la période · ${sportCount} activités · ${sleepCount} sommeils")
+            if(visible.size!=episodes.size)Text("${visible.size} résultat(s)",style=MaterialTheme.typography.bodySmall)
+            if(viewFrom!=null && visible.isEmpty() && !limited)
+                Text(if(query.isBlank())"Aucune donnée dans cette période. Changez de période ou vérifiez les sources."
+                    else "Aucun résultat pour « $query » dans cette période.")
+            visible.drop(page*20).take(20).forEach { episode->
+                OutlinedButton(
+                    onClick={
+                        selectedEpisode=episode.id
+                        selectedSeed=episode.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)
+                    },
+                    modifier=Modifier.fillMaxWidth().testTag("samsung-episode-${episode.kind}"),
+                ) {
+                    Column(Modifier.fillMaxWidth()) {
+                        Text(episode.title)
+                        Text(TrustedHealthDisplay.localTime(episode.start.toString(),ZoneId.systemDefault()),style=MaterialTheme.typography.bodySmall)
+                        Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.bodySmall)
                     }
                 }
             }
-            if("RECORD:EXERCISE" in families)Row { Checkbox(route,{route=it},enabled=!busy);Text("Inclure la localisation GPS (autorisation distincte)",Modifier.weight(1f)) }
-            Row { Checkbox(automatic,{automatic=it},enabled=!busy);Text("Après confirmation, autoriser la synchronisation automatique de cette sélection à l’ouverture de cet écran (au plus toutes les 15 min).",Modifier.weight(1f)) }
-            Text("Les lectures intermédiaires sont conservées chiffrées pour reprendre. Elles restent séparées de vos données confirmées. Une seule confirmation à la fin ; la synchronisation automatique exige le choix explicite ci-dessus.",style=MaterialTheme.typography.bodySmall)
-            Button(enabled=!busy && activity!=null,onClick={action {
-                val requested=choice().permissions();val granted=sdk.value.requestPermissions(requested,requireNotNull(activity))
-                completionMessage=if(granted.containsAll(requested))"Sélection autorisée. Vous pouvez lire la période." else "Autorisation partielle. Les familles autorisées pourront être lues ; les autres seront indiquées comme permission absente."
-            }}) { Text("Autoriser la sélection") }
-            Button(enabled=!busy && pendingState!=null && pendingState?.item==null && pendingIssue==null && families.isNotEmpty(),onClick={action { val run=importer().begin(choice());activeRun=run;collect(run.id) }}) { Text("Lire toute la période") }
-            when {
-                busy -> Text("Une opération locale est en cours ; attendez sa fin ou mettez la lecture en pause.")
-                pendingIssue!=null -> Text("La lecture attend la vérification des imports en attente : utilisez Réessayer ci-dessus.")
-                pendingState==null -> Text("Vérification des imports Samsung en attente…")
-                pendingState?.item!=null -> Text("Un import Samsung est en attente : son état et les actions Reprendre, Confirmer ou Annuler sont affichés au-dessus des réglages.")
-                families.isEmpty() -> Text("Choisissez au moins une famille de mesures avant de lire la période.")
-                else -> Text("Aucun import Samsung en attente. Vous pouvez lire toute la période.")
+            if(page>0)TextButton(onClick={page--}) { Text("Résultats précédents") }
+            if((page+1)*20<visible.size)TextButton(onClick={page++}) { Text("Résultats suivants") }
+            if(!limited && viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
+            Text(
+                "Les détails techniques et les imports sont séparés dans « Sources et imports » pour garder cette vue lisible.",
+                style=MaterialTheme.typography.bodySmall,
+            )
+        } else {
+            Text(
+                "Gestion des sources. Les archives restent chiffrées sur cet appareil ; les captures et l’aperçu des applications récentes sont protégés sur cet écran.",
+                style=MaterialTheme.typography.bodySmall,
+            )
+            TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
+            pendingIssue?.let {
+                Text(it,color=MaterialTheme.colorScheme.error)
+                TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
             }
-        }
-        if(autoEnabled) {
-            Text("Synchronisation automatique autorisée à l’ouverture de cet écran. Aucun travail en arrière-plan lorsque l’application est fermée.")
-            TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_choice",null) };autoEnabled=false;automatic=false }}) { Text("Désactiver la synchronisation automatique") }
-        }
-        if(data!=null) {
-        HorizontalDivider();Text("Vos épisodes",style=MaterialTheme.typography.headlineSmall)
-        HealthArchiveNavigation(com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes),archiveBounds,busy,limited) { window->
-            action { browseDay=window.day;browseDays=window.days;browseOffset=window.offsetMinutes;browseMinutes=window.minutes;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
-        }
-        Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"} · heure locale ${ZoneId.systemDefault().id}")
-        listOf("ALL" to "Tous les épisodes","SLEEP" to "Sommeil","SPORT" to "Activités sportives","OTHER" to "Quotidien / non attribué").forEach { (id,label) ->
-            TextButton(onClick={filter=id;page=0}) { Text(if(filter==id)"• $label" else label) }
-        }
-        val visible=episodes.filter { when(filter) { "SLEEP"->it.kind==HealthEpisodeKind.SLEEP;"SPORT"->it.kind in setOf(HealthEpisodeKind.RUN,HealthEpisodeKind.TRAIL,HealthEpisodeKind.BIKE,HealthEpisodeKind.WALK,HealthEpisodeKind.TRAINING,HealthEpisodeKind.SPORT);"OTHER"->it.kind in setOf(HealthEpisodeKind.DAILY_ACTIVITY,HealthEpisodeKind.REST,HealthEpisodeKind.UNASSIGNED);else->true } }
-        Text("${visible.size} épisodes · sources conservées séparément")
-        if(viewFrom!=null && visible.isEmpty() && !limited)Text("Aucun épisode dans cette période. Choisissez une autre période ou importez vos données Samsung.")
-        visible.drop(page*20).take(20).forEach { episode ->
-            OutlinedButton(onClick={selectedEpisode=episode.id;selectedSeed=episode.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)},modifier=Modifier.fillMaxWidth().testTag("samsung-episode-${episode.kind}")) {
-                Column(Modifier.fillMaxWidth()) { Text(episode.title);Text(TrustedHealthDisplay.localTime(episode.start.toString(),ZoneId.systemDefault()),style=MaterialTheme.typography.bodySmall);Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.bodySmall) }
+            HealthPendingImportPanel(
+                pendingState,activeRun,busy,"Samsung","Reprendre toutes les pages restantes","Importer et conserver",
+                resume={ id->action { collect(id) } },
+                confirm={ run->action {
+                    val saved=SamsungImportChoice.decode(run.request)
+                    val receipt=importer().confirm(run.id)
+                    withContext(Dispatchers.IO) {
+                        if(saved.automatic && !run.partial) {
+                            requireNotNull(data).setting("auto_choice",saved.json().toString())
+                            requireNotNull(data).setting("auto_last",run.startedAt)
+                        }
+                    }
+                    refreshPending();form=false
+                    completionMessage=if(run.partial)
+                        "Import partiel conservé : ${receipt.newRecords} nouveaux enregistrements. Certaines tâches ont échoué ; la sélection n’est pas complète."
+                    else "Import conservé : ${receipt.newRecords} nouveaux enregistrements. Épisodes recalculés depuis les sources."
+                    refresh();manage=false
+                } },
+                cancel={ id->action {
+                    withContext(Dispatchers.IO) { requireNotNull(data).cancel(id,true,HealthImportSource.SAMSUNG_DIRECT) }
+                    pendingPage=null;inspectedRunId=null;inspectedRun=null;raw=null;pendingRecordIndex=-1
+                    refreshPending();completionMessage="Import en attente annulé. Données confirmées conservées."
+                    refresh()
+                } },
+                details={ id->inspectedRunId=id;pendingIndex=0;pendingRecordIndex=-1 },
+                familyLabel={ value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') },
+            )
+            OutlinedButton(enabled=!busy,onClick={if(data==null)diagnostic=true else form=!form}) {
+                Text(if(form)"Fermer les réglages d’import" else "Importer / choisir la période")
             }
-        }
-        if(page>0)TextButton(onClick={page--}) { Text("Épisodes précédents") }
-        if((page+1)*20<visible.size)TextButton(onClick={page++}) { Text("Épisodes suivants") }
-        if(!limited && viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
-        if(runs.any { it.status==HealthImportStatus.CONFIRMED }) {
-            Text("Derniers imports confirmés",style=MaterialTheme.typography.titleMedium)
-            runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach { Text("${if(it.request["portableSnapshot"]?.jsonPrimitive?.intOrNull==1)"Restauration d’archive · " else if(it.partial)"Import partiel · " else ""}${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
-                HealthImportDiagnosticPanel(it) { value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') }
-                TextButton(enabled=!busy,onClick={ action { inspectedRunId=it.id;pendingIndex=0;pendingRecordIndex=-1 } }) { Text("Sources de cet import · ${it.records} records") }
+            if(form && data!=null) {
+                OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
+                OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
+                Text("Heure locale ${ZoneId.systemDefault().id}. L’historique choisi est lu par fenêtres de 28 jours ; sa disponibilité dépend de Samsung.",style=MaterialTheme.typography.bodySmall)
+                TextButton(enabled=!busy,onClick={action {
+                    browseDay=LocalDate.parse(from).toString();browseDays=28;browseOffset=null;page=0;refresh();manage=false
+                }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
+                TextButton(enabled=!busy,onClick={chooseFamilies=!chooseFamilies}) { Text("Mesures à autoriser · ${families.size} familles") }
+                if(chooseFamilies) {
+                    (SamsungRecordType.entries.map { "RECORD:${it.name}" to (samsungLabels[it.name] ?: it.name) }+
+                        SamsungAggregateKind.entries.map { "TOTAL:${it.name}" to "Total · ${it.name.replace('_',' ')}" }).forEach { (id,label)->
+                        Row(Modifier.fillMaxWidth()) {
+                            Checkbox(id in families,{ checked->
+                                families=if(checked)(families+id).distinct() else families-id
+                                if("RECORD:EXERCISE" !in families)route=false
+                            },enabled=!busy)
+                            Text(label,Modifier.weight(1f).padding(top=12.dp))
+                        }
+                    }
+                }
+                if("RECORD:EXERCISE" in families)Row {
+                    Checkbox(route,{route=it},enabled=!busy)
+                    Text("Inclure la localisation GPS (autorisation distincte)",Modifier.weight(1f))
+                }
+                Row {
+                    Checkbox(automatic,{automatic=it},enabled=!busy)
+                    Text("Après confirmation, autoriser la synchronisation automatique de cette sélection à l’ouverture de cet écran (au plus toutes les 15 min).",Modifier.weight(1f))
+                }
+                Text("Les lectures intermédiaires sont conservées chiffrées pour reprendre. Elles restent séparées de vos données confirmées. Une seule confirmation à la fin.",style=MaterialTheme.typography.bodySmall)
+                Button(enabled=!busy && activity!=null,onClick={action {
+                    val requested=choice().permissions()
+                    val granted=sdk.value.requestPermissions(requested,requireNotNull(activity))
+                    completionMessage=if(granted.containsAll(requested))
+                        "Sélection autorisée. Vous pouvez lire la période."
+                    else "Autorisation partielle. Les familles autorisées pourront être lues ; les autres seront indiquées comme permission absente."
+                }}) { Text("Autoriser la sélection") }
+                Button(
+                    enabled=!busy && pendingState!=null && pendingState?.item==null && pendingIssue==null && families.isNotEmpty(),
+                    onClick={action { val run=importer().begin(choice());activeRun=run;collect(run.id) }},
+                ) { Text("Lire toute la période") }
+                when {
+                    busy->Text("Une opération locale est en cours ; attendez sa fin ou mettez la lecture en pause.")
+                    pendingIssue!=null->Text("La lecture attend la vérification des imports en attente : utilisez Réessayer ci-dessus.")
+                    pendingState==null->Text("Vérification des imports Samsung en attente…")
+                    pendingState?.item!=null->Text("Un import Samsung est en attente : son état et les actions Reprendre, Confirmer ou Annuler sont affichés au-dessus.")
+                    families.isEmpty()->Text("Choisissez au moins une famille de mesures avant de lire la période.")
+                    else->Text("Aucun import Samsung en attente. Vous pouvez lire toute la période.")
+                }
             }
+            if(autoEnabled) {
+                Text("Synchronisation automatique autorisée à l’ouverture de cet écran. Aucun travail en arrière-plan lorsque l’application est fermée.")
+                TextButton(enabled=!busy,onClick={action {
+                    withContext(Dispatchers.IO) { requireNotNull(data).setting("auto_choice",null) }
+                    autoEnabled=false;automatic=false
+                }}) { Text("Désactiver la synchronisation automatique") }
+            }
+            if(runs.any { it.status==HealthImportStatus.CONFIRMED }) {
+                HorizontalDivider()
+                Text("Imports confirmés",style=MaterialTheme.typography.titleMedium)
+                runs.filter { it.status==HealthImportStatus.CONFIRMED }.take(5).forEach {
+                    Text("${if(it.request["portableSnapshot"]?.jsonPrimitive?.intOrNull==1)"Restauration d’archive · " else if(it.partial)"Import partiel · " else ""}${it.records} records · ${it.pages} pages · ${TrustedHealthDisplay.localTime(it.startedAt,ZoneId.systemDefault())}",style=MaterialTheme.typography.bodySmall)
+                    HealthImportDiagnosticPanel(it) { value->samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') }
+                    TextButton(enabled=!busy,onClick={action {
+                        inspectedRunId=it.id;pendingIndex=0;pendingRecordIndex=-1
+                    }}) { Text("Sources de cet import · ${it.records} records") }
+                }
+            }
+            TextButton(enabled=!busy,onClick={diagnostic=true}) { Text("Mode recette / diagnostic") }
+            data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
+            TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
         }
-        }
-        TextButton(enabled=!busy,onClick={diagnostic=true}) { Text("Mode recette / diagnostic") }
-        data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
-        TextButton(enabled=!busy && data!=null,onClick={deleting=true}) { Text("Effacer toutes les archives santé locales") }
     }
     episodes.firstOrNull { it.id==selectedEpisode || selectedSeed!=null && it.seeds.any { seed->HealthEpisodes.stableId(seed.raw.key)==selectedSeed } }?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedRunId==null && raw==null && history==null }?.let { episode ->
         episodeState.SaveableStateProvider(selectedSeed ?: episode.id) {
