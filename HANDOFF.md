@@ -19,6 +19,11 @@ reprise sélective et partition atomique des réponses source trop grandes pour 
 **Pas encore de nouvel APK ni de validation Galaxy.** Les résultats intermédiaires ne sont pas
 une validation finale : compléter les tests/transactions/parcours avant tout build signé.
 
+Consolidation suivante : choix personnels durables d’identité et de source métrique,
+inspection des courbes et tableaux exacts raccordés aux deux entrées santé.
+[Portée, stockage et tests de ce checkpoint](docs/samsung-health/CORRECTIONS-ET-CONSULTATION-RUN50.md).
+Le travail continue : sauvegarde/restauration portable, couverture de la directive et gate final.
+
 ---
 
 ## Historique — correctif du blocage physique Samsung du run 48, 4 octobre 2026

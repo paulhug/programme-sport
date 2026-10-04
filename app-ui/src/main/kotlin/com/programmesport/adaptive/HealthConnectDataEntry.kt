@@ -249,7 +249,9 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         legacy?.let { TextButton(onClick=it) { Text("Ancien import simplifié vers le journal") } }
     }
     detailedEpisode?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedId==null && raw==null && history==null }?.let { episode->episodeState.SaveableStateProvider(selectedSeed ?: episode.id) {
-        SamsungEpisodeDetail(episode,{selectedRevision=it}) { selectedEpisode=null;selectedSeed=null }
+        SamsungEpisodeDetail(episode,{selectedRevision=it},correct={ command->
+            withContext(Dispatchers.IO) { requireNotNull(data).correct(command) };refresh()
+        }) { selectedEpisode=null;selectedSeed=null }
     } }
     auditPage?.takeIf { inspectedId!=null && inspectedRecord<0 && raw==null && history==null }?.let { batch->FormDialog("Détail de l’import Health Connect",{inspectedId=null;auditPage=null;inspectedRecord=-1}) {
         Text("Page technique ${inspectedPage+1} / ${auditRun?.pages ?: 0}. ${if(auditRun?.status==HealthImportStatus.CONFIRMED)"Sources confirmées." else "En attente de confirmation."}")

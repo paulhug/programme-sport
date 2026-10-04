@@ -12,7 +12,8 @@ object HealthDataWorkspace {
     suspend fun overview(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
         val window=withContext(Dispatchers.IO) { data.current(from,until,types=overviewTypes) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
-        val episodes=HealthEpisodes.build(window.records,zone=zone).filter { it.kind!=HealthEpisodeKind.UNASSIGNED }.toMutableList()
+        val corrections=withContext(Dispatchers.IO) { data.corrections() }
+        val episodes=HealthEpisodes.build(window.records,zone=zone,corrections=corrections).filter { it.kind!=HealthEpisodeKind.UNASSIGNED }.toMutableList()
         val days=withContext(Dispatchers.IO) { data.measurementDays(from,until,zone,episodes.map { it.start to it.end }) }
         days.forEach { (day,count)->episodes.add(HealthEpisode("day:$day:${zone.id}",HealthEpisodeKind.UNASSIGNED,"Mesures du jour · $count sources",
             day.atStartOfDay(zone).toInstant(),day.plusDays(1).atStartOfDay(zone).toInstant(),ContextConfidence.UNKNOWN,emptyList(),emptyList(),emptyList(),
@@ -29,7 +30,8 @@ object HealthDataWorkspace {
     suspend fun detail(data: HealthDataStore,overview: HealthEpisode,zone: ZoneId): HealthEpisode = withContext(Dispatchers.Default) {
         val window=withContext(Dispatchers.IO) { data.current(overview.start,overview.end) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
-        val rebuilt=HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone)
+        val rebuilt=HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone,
+            withContext(Dispatchers.IO) { data.corrections() })
         if(overview.id.startsWith("day:")) {
             // A day is a browsing scope, not one activity. No totals across its episodes.
             overview.copy(attachments=rebuilt.flatMap { it.attachments },sourceRevisions=window.records.map { it.revision },
@@ -40,19 +42,23 @@ object HealthDataWorkspace {
         require(from<until && Duration.between(from,until)<=Duration.ofDays(2)) { "HEALTH_SESSION_WINDOW_LIMIT" }
         val window=withContext(Dispatchers.IO) { data.current(from,until) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
-        HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone)
+        HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone,
+            withContext(Dispatchers.IO) { data.corrections() })
     }
     private fun audit(data: HealthDataStore,episodes: List<HealthEpisode>) {
         data.recordDerivations(episodes.map { e->e.id to buildJsonObject {
             put("rule",e.rule);put("identityRule",EventIdentityResolver.VERSION);put("metricRule",EventMetricResolver.VERSION)
             put("start",e.start.toString());put("end",e.end.toString())
             put("revisions",JsonArray(e.sourceRevisions.map(::JsonPrimitive)))
+            put("personalDecisions",JsonArray(e.corrections.map { JsonPrimitive(it.id) }))
             putJsonArray("decisions") { e.identity.forEach { d->add(buildJsonObject {
                 put("left",d.left);put("right",d.right);put("kind",d.kind.name);put("score",d.score)
+                put("rule",d.rule)
                 put("factors",JsonArray(d.factors.map { JsonPrimitive("${it.code}:${it.points}:${it.detail}") }));put("contradictions",JsonArray(d.contradictions.map(::JsonPrimitive)))
             }) } }
             putJsonArray("metrics") { e.canonicalMetrics.forEach { m->add(buildJsonObject {
                 put("metric",m.metric);put("canonicalRevision",m.canonical?.revision);put("canonicalPath",m.canonical?.evidence?.path)
+                put("rule",m.rule)
                 put("alternatives",JsonArray(m.alternatives.map { JsonPrimitive("${it.revision}:${it.evidence.path}") }));put("confidence",m.confidence.name);put("reason",m.reason)
             }) } }
         } })

@@ -1,5 +1,15 @@
 # Décisions de référence
 
+## 2026-10-04 — corrections personnelles et consultation exacte
+
+Les commandes personnelles s’appliquent au moteur existant, par identité source stable et
+chemin de métrique. Elles ne réécrivent pas le fournisseur. Une préférence dont la source
+disparaît reste explicite et ne bascule pas silencieusement vers une autre mesure. Annulation
+par retour automatique et rétablissement sont journalisés dans SQLCipher. La fusion reste
+complète par paires, sans pont transitif. Les tableaux et l’inspection utilisent les points
+originaux, indépendamment de la décimation du dessin.
+[Portée et limites](docs/samsung-health/CORRECTIONS-ET-CONSULTATION-RUN50.md).
+
 ## 2026-10-04 — directive Run49 et diagnostic de l’import réel
 
 Le retour Galaxy invalide la lecture globale Samsung du run49 malgré le progrès de reprise.

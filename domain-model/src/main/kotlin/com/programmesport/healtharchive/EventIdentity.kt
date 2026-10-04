@@ -23,12 +23,12 @@ data class SourceLineage(
     }
 }
 
-enum class EventIdentityKind { SAME_SOURCE_DUPLICATE, SAME_REAL_EVENT_HIGH_CONFIDENCE, SAME_REAL_EVENT_PROBABLE, AMBIGUOUS, DISTINCT }
+enum class EventIdentityKind { SAME_SOURCE_DUPLICATE, SAME_REAL_EVENT_HIGH_CONFIDENCE, SAME_REAL_EVENT_CONFIRMED, SAME_REAL_EVENT_PROBABLE, AMBIGUOUS, DISTINCT }
 data class IdentityFactor(val code: String, val points: Int, val detail: String)
 data class EventIdentityDecision(val left: String, val right: String, val kind: EventIdentityKind,
     val score: Int, val factors: List<IdentityFactor>, val contradictions: List<String>,
     val rule: String = EventIdentityResolver.VERSION) {
-    val groupsAutomatically get() = kind in setOf(EventIdentityKind.SAME_SOURCE_DUPLICATE,EventIdentityKind.SAME_REAL_EVENT_HIGH_CONFIDENCE)
+    val groupsAutomatically get() = kind in setOf(EventIdentityKind.SAME_SOURCE_DUPLICATE,EventIdentityKind.SAME_REAL_EVENT_HIGH_CONFIDENCE,EventIdentityKind.SAME_REAL_EVENT_CONFIRMED)
     override fun toString() = "EventIdentityDecision(REDACTED)"
 }
 data class EventObservation(val id: String, val revision: String, val lineage: SourceLineage,
@@ -47,7 +47,8 @@ data class ResolvedEvent(val id: String, val observations: List<EventObservation
     override fun toString() = "ResolvedEvent(REDACTED)"
 }
 data class EventResolution(val events: List<ResolvedEvent>, val candidates: List<EventIdentityDecision>,
-    val comparisons: Int, val rule: String = EventIdentityResolver.VERSION)
+    val comparisons: Int, val rule: String = EventIdentityResolver.VERSION,
+    val decisions: List<EventIdentityDecision> = emptyList())
 
 /** Explainable bounded complete-link clustering. No transitive A~B~C shortcut, no raw mutation.
  * Scores are rule scores, NOT calibrated probabilities. Similarity never proves transport identity. */
@@ -124,7 +125,7 @@ object EventIdentityResolver {
             else->EventIdentityKind.AMBIGUOUS
         })
     }
-    fun resolve(observations: List<EventObservation>): EventResolution {
+    fun resolve(observations: List<EventObservation>, corrections: HealthCorrections = HealthCorrections()): EventResolution {
         require(observations.size<=MAX_OBSERVATIONS)
         require(observations.map { it.id }.distinct().size==observations.size)
         val ordered=observations.sortedWith(compareBy({it.start},{it.id}))
@@ -132,7 +133,16 @@ object EventIdentityResolver {
         fun compareCached(a: EventObservation,b: EventObservation): EventIdentityDecision {
             val key=if(a.id<b.id)a.id to b.id else b.id to a.id
             return decisions.getOrPut(key) {
-                check(++count<=MAX_COMPARISONS) { "HEALTH_IDENTITY_COMPARISON_LIMIT" };compare(a,b)
+                check(++count<=MAX_COMPARISONS) { "HEALTH_IDENTITY_COMPARISON_LIMIT" }
+                val automatic=compare(a,b)
+                val choice=corrections.identity(a.id,b.id)
+                when(choice?.kind) {
+                    HealthCorrectionKind.SAME_EVENT -> automatic.copy(kind=EventIdentityKind.SAME_REAL_EVENT_CONFIRMED,
+                        factors=automatic.factors+IdentityFactor("USER_CONFIRMED",0,"Même événement déclaré par vous ; observations originales conservées"),rule="personal-identity-1")
+                    HealthCorrectionKind.DISTINCT_EVENTS -> automatic.copy(kind=EventIdentityKind.DISTINCT,
+                        contradictions=automatic.contradictions+"Événements distincts déclarés par vous",rule="personal-identity-1")
+                    else -> automatic
+                }
             }
         }
         val groups=mutableListOf<MutableList<EventObservation>>()
@@ -150,6 +160,6 @@ object EventIdentityResolver {
         val unresolved=decisions.values.filter { membership[it.left]!=membership[it.right] && it.kind!=EventIdentityKind.DISTINCT }.map {
             if(it.groupsAutomatically)it.copy(kind=EventIdentityKind.AMBIGUOUS,contradictions=it.contradictions+"Groupe concurrent : toutes les paires ne concordent pas") else it
         }
-        return EventResolution(events,unresolved,count)
+        return EventResolution(events,unresolved,count,decisions=decisions.values.toList())
     }
 }

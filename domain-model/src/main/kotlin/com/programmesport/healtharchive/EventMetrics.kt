@@ -5,7 +5,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 
 enum class MetricSourceRole { UNKNOWN, WATCH, CHEST_STRAP, MACHINE, CONFIRMED_USER, PROGRAMME_SPORT }
-enum class MetricConfidence { PREFERRED_FOR_CONTEXT, CONCORDANT, UNCERTAIN, CONFLICT }
+enum class MetricConfidence { PREFERRED_FOR_CONTEXT, PERSONAL_CHOICE, CONCORDANT, UNCERTAIN, CONFLICT }
 data class MetricObservation(val metric: String, val revision: String, val evidence: DisplayEvidence,
     val role: MetricSourceRole = MetricSourceRole.UNKNOWN, val roleEvidence: String? = null,
     val confirmed: Boolean = false) {
@@ -22,6 +22,24 @@ data class MetricResolution(val metric: String, val canonical: MetricObservation
  * gives no quality points. Roles require a device/source declaration, not a guessed package name. */
 object EventMetricResolver {
     const val VERSION="metric-context-1"
+    fun eligible(o: MetricObservation)=o.evidence.interpreted && o.evidence.normalizedValue?.let { compatible(o.metric,o.evidence.normalizedUnit) && valid(o.metric,it) }==true
+    /** A missing/revised source never silently transfers the personal preference to another source. */
+    fun applyCorrections(resolutions: List<MetricResolution>, anchors: Set<String>,
+        revisionSources: Map<String,String>, corrections: HealthCorrections): List<MetricResolution> {
+        val missing=corrections.selectedMetrics(anchors)-resolutions.map { it.metric }.toSet()
+        return (resolutions+missing.map { MetricResolution(it,null,emptyList(),MetricConfidence.UNCERTAIN,"Source personnelle absente",false) }).map { r->
+        val choices=corrections.metric(anchors,r.metric)
+        if(choices.isEmpty())r else {
+            val all=listOfNotNull(r.canonical)+r.alternatives
+            val choice=choices.singleOrNull()
+            val selected=choice?.let { c->all.singleOrNull { revisionSources[it.revision]==c.target && it.evidence.path==c.path && eligible(it) } }
+            r.copy(canonical=selected,alternatives=all.filter { it!==selected },confidence=if(selected!=null)MetricConfidence.PERSONAL_CHOICE else MetricConfidence.UNCERTAIN,
+                reason=when { choices.size>1->"Choix personnels concurrents après rapprochement ; choisissez à nouveau une source."
+                    selected==null->"Votre source choisie est absente ou sa valeur n’est plus interprétable ; choix conservé, sans remplacement automatique."
+                    else->"Source choisie par vous pour cette métrique. Ce choix suit ses révisions ; alternatives originales conservées." },rule="personal-metric-1")
+        }
+      }
+    }
     private fun compatible(metric: String,unit: String?)=unit in when(metric) {
         "distance","elevation","descent","altitude","min_altitude","max_altitude"->setOf("m")
         "duration","planned_rest","observed_rest"->setOf("s")

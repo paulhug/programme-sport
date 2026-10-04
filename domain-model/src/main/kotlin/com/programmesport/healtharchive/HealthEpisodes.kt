@@ -8,7 +8,7 @@ import java.time.*
 import kotlinx.serialization.json.*
 
 enum class HealthEpisodeKind { RUN, TRAIL, BIKE, WALK, TRAINING, SPORT, SLEEP, DAILY_ACTIVITY, REST, UNASSIGNED }
-enum class ContextConfidence { OBSERVED, STRONG_CONCORDANCE, PROBABLE, UNKNOWN }
+enum class ContextConfidence { OBSERVED, STRONG_CONCORDANCE, PERSONAL_DECISION, PROBABLE, UNKNOWN }
 enum class HealthFindingNature { OBSERVATION, CALCULATION, TREND, CORRELATION, INTERPRETATION, HYPOTHESIS, ESTABLISHED_CAUSE, INSUFFICIENT_DATA }
 data class EpisodeMetricPoint(val revision: String, val key: RecordKey, val path: String,
     val metric: String, val start: Instant, val end: Instant, val evidence: DisplayEvidence,
@@ -25,7 +25,10 @@ data class HealthEpisode(val id: String, val kind: HealthEpisodeKind, val title:
     val rule: String = HealthEpisodes.VERSION,
     val identity: List<EventIdentityDecision> = emptyList(),
     val identityCandidates: List<EventIdentityDecision> = emptyList(),
-    val canonicalMetrics: List<MetricResolution> = emptyList()) {
+    val canonicalMetrics: List<MetricResolution> = emptyList(),
+    val identityOptions: List<EventIdentityDecision> = emptyList(),
+    val identitySources: List<EventObservation> = emptyList(),
+    val corrections: List<HealthCorrection> = emptyList()) {
     override fun toString() = "HealthEpisode(REDACTED)"
 }
 data class EpisodeMetricSeries(val metric: String, val unit: String, val source: String,
@@ -54,7 +57,7 @@ data class EpisodeQuery(val kinds: Set<HealthEpisodeKind>, val metrics: Set<Stri
 /** Rebuildable, versioned derived view. Never mutates a provider record or claims a cause.
  * Strong multi-source identity is resolved above immutable records; ambiguities remain visible. */
 object HealthEpisodes {
-    const val VERSION="health-context-3"
+    const val VERSION="health-context-4"
     fun stableId(k: RecordKey) = MessageDigest.getInstance("SHA-256").digest(Json.encodeToString(RecordKey.serializer(),k).toByteArray()).joinToString("") { "%02x".format(it) }
     private fun text(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
     private fun instant(s: String?) = s?.let { runCatching { Instant.parse(it) }.getOrNull() }
@@ -139,18 +142,27 @@ object HealthEpisodes {
         if(p.end==p.start)p.start<e.end else p.end<=e.end && p.start<e.end
 
     fun build(records: List<VersionedHealthRecord>, links: List<HealthSourceLink> = emptyList(),
-        zone: ZoneId = ZoneId.systemDefault()): List<HealthEpisode> {
+        zone: ZoneId = ZoneId.systemDefault(), corrections: HealthCorrections = HealthCorrections()): List<HealthEpisode> {
         require(records.size<=20_000)
         val original=records.mapNotNull(::seed).associateBy { it.id }
-        val identity=EventIdentityResolver.resolve(records.mapNotNull(EventProjection::observation))
+        val observations=records.mapNotNull(EventProjection::observation)
+        val observationIndex=observations.associateBy { it.id }
+        val revisionSources=records.associate { it.revision to stableId(it.raw.key) }
+        val identity=EventIdentityResolver.resolve(observations,corrections)
+        val options=identity.decisions.flatMap { listOf(it.left to it,it.right to it) }.groupBy({it.first},{it.second})
         val candidates=identity.candidates.flatMap { listOf(it.left to it,it.right to it) }.groupBy({it.first},{it.second})
         val seeds=identity.events.map { event ->
             val members=event.observations.map { original.getValue(it.id) }
             val sources=members.flatMap { it.seeds }
+            val anchors=event.observations.map { it.id }.toSet()
+            val choices=anchors.flatMap { options[it].orEmpty() }.distinct()
             members.first().copy(id=event.id,start=event.start,end=event.end,seeds=sources,sourceRevisions=sources.map { it.revision },
-                confidence=if(members.size>1)ContextConfidence.STRONG_CONCORDANCE else ContextConfidence.OBSERVED,
-                explanation=if(members.size>1)"Un événement probable, ${members.size} observations conservées. Le détail du rapprochement est disponible dans les sources et l’audit." else members.first().explanation,
+                confidence=if(event.decisions.any { it.kind==EventIdentityKind.SAME_REAL_EVENT_CONFIRMED })ContextConfidence.PERSONAL_DECISION else if(members.size>1)ContextConfidence.STRONG_CONCORDANCE else ContextConfidence.OBSERVED,
+                explanation=if(event.decisions.any { it.kind==EventIdentityKind.SAME_REAL_EVENT_CONFIRMED })"Rapprochement incluant votre décision personnelle, ${members.size} observations conservées. Le détail de chaque paire reste disponible."
+                    else if(members.size>1)"Un événement probable, ${members.size} observations conservées. Le détail du rapprochement est disponible dans les sources et l’audit." else members.first().explanation,
                 identity=event.decisions,identityCandidates=event.observations.flatMap { candidates[it.id].orEmpty() }.distinct(),
+                identityOptions=choices,identitySources=choices.flatMap { listOf(it.left,it.right) }.distinct().mapNotNull(observationIndex::get),
+                corrections=corrections.relevant(anchors),
                 canonicalMetrics=EventMetricResolver.resolve(sources.flatMap(EventProjection::scalars),MetricContext(event.observations.first().activity,sources.any { EventProjection.indoorMachine(it.raw) })))
         }.sortedWith(compareBy({it.start},{it.id}))
         val points=ArrayList<EpisodeMetricPoint>()
@@ -188,8 +200,9 @@ object HealthEpisodes {
             val outside=a.map { it.point }.filter { p -> p.revision !in e.seeds.map { it.revision } && p.metric in setOf("distance","calories","elevation") &&
                 seconds(p.start,p.end)>=seconds(e.start,e.end).multiply(BigDecimal("0.8")) }.map(EventProjection::pointMetric)
             e.copy(attachments=a,sourceRevisions=(e.sourceRevisions+a.map { it.point.revision }).distinct(),
-                canonicalMetrics=EventMetricResolver.resolve(e.seeds.flatMap(EventProjection::scalars)+outside,
-                    MetricContext(EventProjection.activity(e.seeds.first().raw),e.seeds.any { EventProjection.indoorMachine(it.raw) })))
+                canonicalMetrics=EventMetricResolver.applyCorrections(EventMetricResolver.resolve(e.seeds.flatMap(EventProjection::scalars)+outside,
+                    MetricContext(EventProjection.activity(e.seeds.first().raw),e.seeds.any { EventProjection.indoorMachine(it.raw) })),
+                    e.seeds.map { stableId(it.raw.key) }.toSet(),revisionSources,corrections))
         }.toMutableList()
         // Evidence windows are intentionally explicit, conservative and non-clinical. Daily totals
         // cannot explain a five-minute event. Heart rate alone is never evidence of physical activity.

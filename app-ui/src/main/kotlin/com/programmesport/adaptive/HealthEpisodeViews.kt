@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -10,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -23,6 +25,7 @@ import kotlinx.serialization.json.*
 internal fun confidenceLabel(confidence: ContextConfidence)=when(confidence) {
     ContextConfidence.OBSERVED->"Contexte observé"
     ContextConfidence.STRONG_CONCORDANCE->"Contexte déduit · forte concordance"
+    ContextConfidence.PERSONAL_DECISION->"Rapprochement avec décision personnelle"
     ContextConfidence.PROBABLE->"Contexte probable"
     ContextConfidence.UNKNOWN->"Contexte inconnu"
 }
@@ -43,10 +46,11 @@ private fun phaseColor(stage: String)=when(stage) {
 }
 
 @Composable internal fun SamsungEpisodeDetail(episode: HealthEpisode,
-    source: (String)->Unit, dismiss: ()->Unit) {
+    source: (String)->Unit, correct: (suspend (HealthCorrection)->Unit)? = null, dismiss: ()->Unit) {
     var sourcesPage by rememberSaveable(episode.id) { mutableIntStateOf(0) }
     var showSources by rememberSaveable(episode.id) { mutableStateOf(false) }
     var showAlternatives by rememberSaveable(episode.id) { mutableStateOf(false) }
+    var selectedTime by remember(episode.id) { mutableStateOf<Instant?>(null) }
     val zone=ZoneId.systemDefault()
     val series=remember(episode) { HealthEpisodes.series(episode) }
     FormDialog(episode.title,dismiss) {
@@ -72,6 +76,7 @@ private fun phaseColor(stage: String)=when(stage) {
             }
         }
         if(episode.identityCandidates.isNotEmpty())Text("Rapprochement encore ambigu avec une autre observation : aucun total global fiable n’est annoncé pour ces candidats.")
+        if(correct!=null && episode.seeds.isNotEmpty())HealthEpisodeCorrections(episode,correct)
         EpisodeProgrammeContext(episode)
         Text("Mesures réunies",style=MaterialTheme.typography.titleLarge)
         if(series.isEmpty())Text("Aucune série interprétable reçue pour cet épisode. Les records source restent consultables.")
@@ -81,9 +86,20 @@ private fun phaseColor(stage: String)=when(stage) {
             Text("${s.points.size} observations · ${s.unit}")
             Text("Min ${TrustedHealthDisplay.decimal(s.minimum)} · moyenne ${TrustedHealthDisplay.decimal(s.mean)} · max ${TrustedHealthDisplay.decimal(s.maximum)} ${s.unit}")
             Text("Calcul local : moyenne des observations reçues, non pondérée par le temps (arrondi à 6 décimales). Aucune valeur manquante remplacée.",style=MaterialTheme.typography.bodySmall)
-            if(s.points.size>=2)MetricTimeline(s,episode,index) else Text("Observation isolée ; courbe non disponible.",style=MaterialTheme.typography.bodySmall)
+            if(s.points.size>=2)MetricTimeline(s,episode,index,selectedTime) { selectedTime=it } else Text("Observation isolée ; courbe non disponible.",style=MaterialTheme.typography.bodySmall)
+            selectedTime?.let { selected->
+                val point=nearestMetricPoint(s,selected)
+                if(Duration.between(point.start,selected).abs()>Duration.ofMinutes(5))Text("Aucun point à moins de 5 minutes de l’instant inspecté ; aucune interpolation.",style=MaterialTheme.typography.bodySmall)
+                else {
+                    val local=point.start.atZone(zone)
+                    Text("Point inspecté : ${local.toLocalDate()}\n${local.toLocalTime()}\nUTC${local.offset.id.replace("Z","+00:00")} · ${point.evidence.text}",Modifier.testTag("health-exact-point-$index"))
+                    if(point.end>point.start)Text("Fin de l’intervalle : ${point.end.atZone(zone).toOffsetDateTime()}",style=MaterialTheme.typography.bodySmall)
+                    TextButton(onClick={source(point.revision)}) { Text("Source du point inspecté") }
+                }
+            }
             Text(s.source,style=MaterialTheme.typography.bodySmall)
             TextButton(onClick={source(s.points.first().revision)}) { Text("Vérifier la source · ${metricLabel(s.metric)}") }
+            HealthMetricTable(s,zone,source)
         }
         if(series.size>1)Text("Les courbes partagent la même fenêtre temporelle pour comparer FC, allure/vitesse et autres signaux. Une concordance temporelle n’établit aucune causalité.",style=MaterialTheme.typography.bodySmall)
         if(episode.attachments.any { it.candidates.size>1 })Text("Certaines mesures chevauchent plusieurs épisodes : attribution volontairement laissée inconnue.")
@@ -109,6 +125,8 @@ private fun phaseColor(stage: String)=when(stage) {
 
 @Composable private fun SleepEpisodeOverview(episode: HealthEpisode) {
     val sleep=remember(episode) { HealthEpisodes.sleep(episode) }
+    var showTable by rememberSaveable { mutableStateOf(false) }
+    var phasePage by rememberSaveable { mutableIntStateOf(0) }
     Text("Votre nuit",style=MaterialTheme.typography.headlineSmall)
     Text("Fenêtre coucher–réveil : ${TrustedHealthDisplay.duration(sleep.windowSeconds)}")
     episode.seeds.forEach { s ->
@@ -142,13 +160,32 @@ private fun phaseColor(stage: String)=when(stage) {
             Text("${phaseLabel(stage)} : ${TrustedHealthDisplay.duration(duration)}${percentage?.let { " · ${TrustedHealthDisplay.decimal(it)} % du temps couvert" } ?: ""}")
         }
         Text("Proportions calculées uniquement sur les phases reçues. Les trous restent inconnus ; les arrondis peuvent ne pas totaliser exactement 100 %.",style=MaterialTheme.typography.bodySmall)
+        TextButton(onClick={showTable=!showTable}) { Text(if(showTable)"Masquer le tableau des phases" else "Tableau des phases · ${sleep.phases.size} intervalles") }
+        if(showTable) {
+            Text("Début → fin, fuseau ${ZoneId.systemDefault()}. Les intervalles source restent distincts, y compris en cas de chevauchement.",style=MaterialTheme.typography.bodySmall)
+            sleep.phases.drop(phasePage*20).take(20).forEach { phase->
+                Text(phaseLabel(phase.stage),style=MaterialTheme.typography.titleSmall)
+                Text("${phase.start.atZone(ZoneId.systemDefault()).toOffsetDateTime()} → ${phase.end.atZone(ZoneId.systemDefault()).toOffsetDateTime()}",style=MaterialTheme.typography.bodySmall)
+            }
+            if(phasePage>0)TextButton(onClick={phasePage--}) { Text("Phases précédentes") }
+            if((phasePage+1)*20<sleep.phases.size)TextButton(onClick={phasePage++}) { Text("Phases suivantes") }
+        }
     }
     sleep.warnings.forEach { Text(it,color=MaterialTheme.colorScheme.error) }
     Text("FC nocturne, SpO₂, température et autres séries autorisées sont réunies ci-dessous lorsqu’elles sont reçues. HRV, respiration et composants du score ne sont pas fabriqués s’ils ne sont pas exposés.",style=MaterialTheme.typography.bodySmall)
 }
 
 /** Display-only min/max envelope, at most 400 vertices; original samples remain untouched. */
-@Composable private fun MetricTimeline(series: EpisodeMetricSeries, episode: HealthEpisode, index: Int) {
+internal fun nearestMetricPoint(series: EpisodeMetricSeries,at: Instant): EpisodeMetricPoint {
+    val points=series.points
+    val match=points.binarySearchBy(at) { it.start }
+    if(match>=0)return points[match]
+    val next=(-match-1).coerceAtMost(points.lastIndex);val previous=(next-1).coerceAtLeast(0)
+    return if(Duration.between(points[previous].start,at).abs()<=Duration.between(points[next].start,at).abs())points[previous] else points[next]
+}
+
+@Composable private fun MetricTimeline(series: EpisodeMetricSeries, episode: HealthEpisode, index: Int,
+    selected: Instant?,select: (Instant)->Unit) {
     val points=remember(series) {
         val all=series.points
         if(all.size<=400)all else all.chunked((all.size+199)/200).flatMap { bucket ->
@@ -157,6 +194,11 @@ private fun phaseColor(stage: String)=when(stage) {
     }
     val color=MaterialTheme.colorScheme.primary
     Canvas(Modifier.fillMaxWidth().height(132.dp).testTag("samsung-metric-chart-$index")
+        .pointerInput(series,episode.start,episode.end) { detectTapGestures { tap->
+            val fraction=(tap.x/size.width.coerceAtLeast(1)).toDouble().coerceIn(0.0,1.0)
+            val at=episode.start.plusNanos((Duration.between(episode.start,episode.end).toNanos()*fraction).toLong())
+            select(nearestMetricPoint(series,at).start)
+        } }
         .semantics { contentDescription="${metricLabel(series.metric)} dans cet épisode, ${series.points.size} observations, minimum ${series.minimum}, maximum ${series.maximum} ${series.unit}" }) {
         val duration=Duration.between(episode.start,episode.end).toNanos().toDouble().coerceAtLeast(1.0)
         val min=series.minimum.toDouble();val span=(series.maximum-series.minimum).toDouble().takeIf { it>0 } ?: 1.0
@@ -164,6 +206,10 @@ private fun phaseColor(stage: String)=when(stage) {
             (size.height-8-((p.evidence.normalizedValue!!.toDouble()-min)/span)*(size.height-16)).toFloat())
         points.forEach { drawCircle(color,2f,position(it)) }
         points.zipWithNext().forEach { (a,b) -> if(Duration.between(a.start,b.start)<=Duration.ofMinutes(5)) drawLine(color,position(a),position(b),2f) }
+        selected?.let { at->
+            val x=(Duration.between(episode.start,at).toNanos()/duration*size.width).toFloat()
+            drawLine(color.copy(alpha=0.5f),Offset(x,0f),Offset(x,size.height),2f)
+        }
     }
-    Text("Gauche : début · droite : fin de l’épisode. Axe vertical min–max ; coupure si plus de 5 min sans point.${if(points.size<series.points.size)" Courbe résumée par enveloppe min/max ; ${series.points.size} points conservés." else ""}",style=MaterialTheme.typography.bodySmall)
+    Text("Touchez la courbe pour inspecter le point reçu le plus proche. Le repère temporel est partagé entre les courbes. Gauche : début · droite : fin de l’épisode. Axe vertical min–max ; coupure si plus de 5 min sans point.${if(points.size<series.points.size)" Courbe résumée par enveloppe min/max ; ${series.points.size} points conservés." else ""}",style=MaterialTheme.typography.bodySmall)
 }

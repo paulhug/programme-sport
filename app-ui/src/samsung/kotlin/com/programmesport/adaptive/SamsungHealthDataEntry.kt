@@ -337,7 +337,9 @@ import kotlinx.serialization.json.*
     }
     detailedEpisode?.takeIf { selectedEpisode!=null && selectedRevision==null && inspectedRunId==null && raw==null && history==null }?.let { episode ->
         episodeState.SaveableStateProvider(selectedSeed ?: episode.id) {
-            SamsungEpisodeDetail(episode,{selectedRevision=it;history=null}) { selectedEpisode=null;selectedSeed=null }
+            SamsungEpisodeDetail(episode,{selectedRevision=it;history=null},correct={ command->
+                withContext(Dispatchers.IO) { requireNotNull(data).correct(command) };refresh()
+            }) { selectedEpisode=null;selectedSeed=null }
         }
     }
     pendingPage?.takeIf { inspectedRunId!=null && pendingRecordIndex<0 && raw==null && history==null }?.let { batch -> FormDialog("Détail de l’import",{inspectedRunId=null;pendingPage=null;raw=null;pendingRecordIndex=-1}) {

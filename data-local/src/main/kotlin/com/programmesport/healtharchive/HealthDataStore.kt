@@ -407,6 +407,20 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         result
     }
     fun setting(name: String): String? = synchronized(gate) { sql("SELECT payload FROM settings WHERE name=?",name).use { if(it.moveToFirst())it.getString(0) else null } }
+    fun corrections(): HealthCorrections = synchronized(gate) {
+        val encoded=setting("personal_corrections") ?: return@synchronized HealthCorrections()
+        HealthCorrections(json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(HealthCorrection.serializer()),encoded))
+    }
+    fun correct(command: HealthCorrection) = tx {
+        command.validate()
+        val previous=corrections().history
+        val existing=previous.firstOrNull { it.id==command.id }
+        if(existing!=null) { require(existing==command) { "HEALTH_CORRECTION_ID_CONFLICT" };return@tx }
+        val next=HealthCorrections(previous+command)
+        val encoded=json.encodeToString(kotlinx.serialization.builtins.ListSerializer(HealthCorrection.serializer()),next.history)
+        require(encoded.toByteArray().size<=900_000) { "HEALTH_CORRECTION_LIMIT" }
+        setting("personal_corrections",encoded)
+    }
     private fun hcCheckpointName(type: String): String {
         require(type.matches(Regex("[A-Za-z]{1,60}")))
         return "hc_checkpoint."+type.lowercase(java.util.Locale.ROOT)
