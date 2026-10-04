@@ -44,7 +44,7 @@ object RouteItinerary {
         // et le signaler ensuite ; ne jamais fabriquer une liaison droite à travers le terrain.
         val explicitItinerary=request.shape!=RouteShape.GENERATED_LOOP && request.venue==null
         val startTolerance=if(explicitItinerary)250 else 100
-        val destinationTolerance=if(explicitItinerary)400 else 100
+        val destinationTolerance=if(explicitItinerary)350 else 100
         val waypointTolerance=if(explicitItinerary)250 else 120
         require(RouteMath.distance(geometry.first(),required.first())<=startTolerance &&
             RouteMath.distance(geometry.last(),required.last())<=destinationTolerance) {

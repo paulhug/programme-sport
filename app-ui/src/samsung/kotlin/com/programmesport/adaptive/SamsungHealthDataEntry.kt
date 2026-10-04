@@ -170,7 +170,18 @@ import kotlinx.serialization.json.*
             if(com.programmesport.ScreenFailures.fatal(t))throw t
             localIssue="Copie des anciennes archives incomplète (HEALTH_LEGACY_COPY). Les originaux sont conservés et restent accessibles dans le lecteur direct."
         }
-        refresh();initialized=true
+        refresh()
+        // Si l'archive existe mais que les 28 derniers jours sont vides, ouvrir directement
+        // autour de la dernière mesure conservée : l'utilisateur voit des données au lieu d'un
+        // écran vide qui lui ferait croire que l'import a échoué.
+        if(episodes.isEmpty())archiveBounds?.let { bounds->
+            val last=runCatching { LocalDate.parse(bounds.second) }.getOrNull()
+            if(last!=null) {
+                browseDay=last.minusDays(27).toString();browseDays=28;browseOffset=null;page=0
+                refresh()
+            }
+        }
+        initialized=true
         // Une archive déjà remplie s'ouvre sur les données, pas sur la plomberie d'import.
         // Un import en attente ou une archive vide garde au contraire les actions de récupération visibles.
         manage=pendingState?.item!=null || archiveBounds==null

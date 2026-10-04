@@ -73,6 +73,8 @@ class SamsungEpisodesJourneyTest {
                 SamsungHealthEntry(dataOverride=d,transportOverride=SyntheticSamsungTransport()) {}
             } }
             waitFor("Vos données sont organisées")
+            compose.onNodeWithTag("health-tab-data").assertIsSelected()
+            compose.onAllNodesWithText("Mode recette / diagnostic").assertCountEquals(0)
             click("Sources et imports")
             click("Importer / choisir la période")
             compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-01")

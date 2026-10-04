@@ -21,7 +21,17 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
     val parsed=runCatching { LocalDate.parse(date) }.getOrNull()
     val zone=ZoneId.systemDefault()
     Text("Parcourir l’archive",style=MaterialTheme.typography.titleMedium)
-    bounds?.let { Text("Dates de mesure conservées : ${it.first} → ${it.second}",style=MaterialTheme.typography.bodySmall) }
+    bounds?.let { bounds->
+        Text("Dates de mesure conservées : ${bounds.first} → ${bounds.second}",style=MaterialTheme.typography.bodySmall)
+        TextButton(enabled=!busy,onClick={
+            val last=runCatching { LocalDate.parse(bounds.second) }.getOrNull()
+            if(last!=null) {
+                val start=last.minusDays((window.days.coerceAtLeast(1)-1).toLong())
+                date=start.toString()
+                change(window.copy(day=start.toString(),offsetMinutes=null))
+            }
+        }) { Text("Aller aux dernières données") }
+    }
     Text("La consultation par fenêtres ne change pas la période importée ni les années conservées.",style=MaterialTheme.typography.bodySmall)
     OutlinedTextField(date,{date=it},label={Text("Consulter à partir du (AAAA-MM-JJ)")},isError=parsed==null,
         enabled=!busy,modifier=Modifier.fillMaxWidth().testTag("health-browse-date"))
