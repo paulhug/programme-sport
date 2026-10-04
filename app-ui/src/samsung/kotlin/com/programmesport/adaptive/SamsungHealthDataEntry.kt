@@ -184,7 +184,7 @@ import kotlinx.serialization.json.*
         initialized=true
         // Une archive déjà remplie s'ouvre sur les données, pas sur la plomberie d'import.
         // Un import en attente ou une archive vide garde au contraire les actions de récupération visibles.
-        manage=pendingState?.item!=null || archiveBounds==null
+        manage=pendingState?.item!=null || pendingIssue!=null || archiveBounds==null
         completionMessage="Vos données sont organisées par épisodes. Les sources originales restent disponibles dans chaque fiche."
     }
     // onStop may cancel the FIRST opening too. A return must retry that opening,
