@@ -539,4 +539,21 @@ class UiJourneyTest {
         compose.onNodeWithText("Préférences et disponibilités").performScrollTo().performClick()
         compose.onNodeWithText("Allure facile actuelle (min/km)").assertTextContains("6,25")
     }
+    @Test
+    fun assistantConversationDoesNotBlockScreenshots() {
+        ready()
+        compose.onNodeWithTag("nav-assistant").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("assistant-input").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.runOnIdle {
+            val secure = compose.activity.window.attributes.flags and
+                android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+            org.junit.Assert.assertFalse(
+                "Le fil Assistant ordinaire ne doit pas hériter de la protection des écrans santé",
+                secure,
+            )
+        }
+    }
+
 }
