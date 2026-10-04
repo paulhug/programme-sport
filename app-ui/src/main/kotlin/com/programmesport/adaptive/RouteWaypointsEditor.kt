@@ -71,7 +71,7 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
                     }
                 }
             } }
-            Secondary(if(stops.isEmpty()) "Ajouter l’arrivée" else "Ajouter une destination ou étape") { onAdd(stops.size,false) }
+            Secondary(if(shape=="ORDERED" && stops.isEmpty()) "Ajouter l’arrivée" else "Ajouter une destination ou étape") { onAdd(stops.size,false) }
             Secondary("Ajouter une étape sur la carte") { onAdd(stops.size,true) }
             if(shape=="CIRCUIT")Text("Retour au départ après la dernière étape. Pour un autre retour, ajoutez ses étapes dans l’ordre voulu.")
             if(shape=="OUT_AND_BACK")Text("Retour par les mêmes étapes dans l’ordre inverse. Un demi-tour à la destination est volontaire.")
