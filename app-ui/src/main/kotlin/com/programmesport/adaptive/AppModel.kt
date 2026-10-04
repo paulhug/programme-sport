@@ -193,6 +193,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val routeController = RouteController(viewModelScope, app.cacheDir)
     val pack = ContentPack.load()
     val repo = (app as SportApplication).repo
+    internal val offlineMaps by lazy {
+        val http=MapHttp(java.io.File(app.cacheDir,"map-responses"))
+        OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) })) { route->
+            repo.put("route",route.id,Codec.json.encodeToString(route),route.computedAt)
+        }
+    }
     val health = (app as SportApplication).healthImporter()
     val healthAuto = (app as SportApplication).healthAuto
     val message = MutableStateFlow<String?>(null)
@@ -1120,6 +1126,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun reset() = run {
+        offlineMaps.stopAndJoin()
+        withContext(Dispatchers.IO) { OfflineMapFiles.purge(getApplication<Application>()) }
         withContext(Dispatchers.IO) { SamsungArchiveFiles.purge(getApplication<Application>()) }
         cancelBackupImport()
         cancelBackupExport()

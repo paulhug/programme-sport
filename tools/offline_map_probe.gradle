@@ -1,0 +1,12 @@
+// Opt-in, after collecting a public Ceillac WFS extract. Not part of the ordinary test gate.
+allprojects { p -> p.afterEvaluate {
+    if (p.path == ':app-ui') {
+        p.tasks.register('offlineMapPublicProbe', JavaExec) {
+            dependsOn p.tasks.named('compileDebugUnitTestKotlin')
+            classpath = p.tasks.named('testDebugUnitTest').get().classpath
+            mainClass = 'com.programmesport.OfflineMapPublicProbe'
+            maxHeapSize = '256m'
+            args p.rootDir.absolutePath, System.getProperty('offlineProbeInputs', '/tmp/run51-ceillac-extract')
+        }
+    }
+} }

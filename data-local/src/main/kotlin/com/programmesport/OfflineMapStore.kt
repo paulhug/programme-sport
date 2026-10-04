@@ -43,6 +43,7 @@ class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
         c.updateAAD(aad(routeId,name));return c.doFinal(bytes,12,bytes.size-12)
     }
     private fun usedBytes():Long {
+        require(!Files.isSymbolicLink(root.toPath()))
         if(!root.exists())return 0
         val dirs=requireNotNull(root.listFiles());require(dirs.size<=20) { "Vingt paquets maximum ; retirez une ancienne zone" }
         return dirs.sumOf { dir->
@@ -86,6 +87,21 @@ class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
         if(!file(routeId,"manifest.omap").exists())return@synchronized null
         val plain=open(routeId,"manifest.omap",read(routeId,"manifest.omap"))
         try { Codec.json.decodeFromString<OfflineMapManifest>(InputLimits.utf8(plain)).also { validate(it);require(it.route.id==routeId) } } finally { plain.fill(0) }
+    }
+    fun summaries():List<OfflineMapSummary> = synchronized(gate) {
+        usedBytes()
+        root.listFiles().orEmpty().mapNotNull { dir->
+            val f=File(dir,"manifest.omap");if(!f.exists())return@mapNotNull null
+            require(Files.isRegularFile(f.toPath(),LinkOption.NOFOLLOW_LINKS) && f.length() in 28..OfflineMapLimits.PAGE_BYTES+28L)
+            val bytes=f.inputStream().use { it.readNBytes(OfflineMapLimits.PAGE_BYTES+29) };require(bytes.size<=OfflineMapLimits.PAGE_BYTES+28)
+            val c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,bytes.copyOfRange(0,12)))
+            c.updateAAD("ProgrammeSport.offline-map.v1|${dir.name}|manifest.omap".toByteArray())
+            val plain=c.doFinal(bytes,12,bytes.size-12)
+            try {
+                val m=Codec.json.decodeFromString<OfflineMapManifest>(InputLimits.utf8(plain));validate(m);require(hash(m.route.id.toByteArray())==dir.name)
+                OfflineMapSummary(m.route.id,m.route.name,m.downloadedAt,m.storedBytes+bytes.size,m.bounds)
+            } finally { plain.fill(0) }
+        }.sortedByDescending { it.downloadedAt }
     }
     private fun page(routeId:String,ref:OfflineMapPageRef):OfflineMapPage {
         val bytes=read(routeId,ref.name);require(bytes.size==ref.bytes && hash(bytes)==ref.sha256) { "Intégrité du paquet cartographique non vérifiée" }

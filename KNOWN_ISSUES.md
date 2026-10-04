@@ -25,6 +25,9 @@
   accès réels et obstacles non exposés restent à vérifier sur place.
 - **Hors ligne :** le tracé/profil seuls ne constituent pas une zone cartographique téléchargée.
   Vrai paquet avec marge, contenu/taille/couverture explicites et sources autorisées demandé.
+  Run51 : carte vectorielle IGN WFS chiffrée raccordée, 19 tests ciblés du lot hors ligne passent.
+  Recette de réouverture/zoom sans réseau simulée ; clé Android et mode avion Galaxy restent
+  matériels. Pas de relief ombré, de grille d’altitude ni de routage hors ligne annoncé.
 
 Mandat actif : DIRECTIVE-RUN51. L’accès santé de l’Assistant est maintenant autorisé dans ce
 périmètre local contrôlé. Les mentions antérieures d’absence de recette Run50 et de gel total

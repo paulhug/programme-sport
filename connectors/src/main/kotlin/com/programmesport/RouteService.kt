@@ -30,17 +30,17 @@ class MapHttp(
             "ProgrammeSport/0.5.0 (com.programmesport.adaptive; personal Android training app)"
     }
 
-    suspend fun text(url: String, ttlSeconds: Long = 86400): String = gate.withLock {
+    suspend fun text(url: String, ttlSeconds: Long = 86400, cacheResponse: Boolean = true): String = gate.withLock {
         withContext(Dispatchers.IO) {
             val target = MapNetworkPolicy.url(url)
-            directory.mkdirs()
+            if(cacheResponse)directory.mkdirs()
             val name =
                 MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") {
                     "%02x".format(it)
                 }
             val cache = File(directory, name)
             if (
-                cache.isFile &&
+                cacheResponse && cache.isFile &&
                     System.currentTimeMillis() - cache.lastModified() < ttlSeconds * 1000
             )
                 return@withContext cache.inputStream().use {
@@ -54,7 +54,7 @@ class MapHttp(
                 withTimeoutOrNull(callTimeoutMillis) { read(connection) }
                     ?: throw SocketTimeoutException("Map request exceeded its total deadline")
             coroutineContext.ensureActive()
-            MapDiskCache(directory, 32L * 1024 * 1024, 512).write(cache, text.toByteArray())
+            if(cacheResponse)MapDiskCache(directory, 32L * 1024 * 1024, 512).write(cache, text.toByteArray())
             text
         }
     }

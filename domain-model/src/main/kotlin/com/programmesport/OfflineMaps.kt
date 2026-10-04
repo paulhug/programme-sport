@@ -53,6 +53,7 @@ data class OfflineMapManifest(val schema:Int=1,val route:RunningRoute,val bounds
 }
 data class OfflineMapViewport(val features:List<OfflineMapFeature>,val limited:Boolean=false,
     val insideCoverage:Boolean=true,val message:String?=null)
+data class OfflineMapSummary(val routeId:String,val name:String,val downloadedAt:Long,val bytes:Long,val bounds:MapBounds)
 
 object OfflineMapLimits {
     const val PAGE_BYTES=4*1024*1024

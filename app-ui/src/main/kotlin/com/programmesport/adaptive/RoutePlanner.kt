@@ -37,15 +37,19 @@ val runModes =
 val travelModes = linkedMapOf("RUN" to "Course", "WALK" to "Marche", "BIKE" to "Vélo")
 
 @Composable
-fun RoutePlannerScreen(
+internal fun RoutePlannerScreen(
     vm: AppModel,
     snapshot: Snapshot,
     plan: Plan?,
     returnLabel: String,
     onBack: () -> Unit,
     controller: RouteController = vm.routeController,
+    offlineController: OfflineRouteController = vm.offlineMaps,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
+    val offline by offlineController.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { offlineController.refresh() }
+    LaunchedEffect(state.selected) { offlineController.select(state.selected) }
     val pageScroll = rememberScrollState()
     val uiScope = rememberCoroutineScope()
     var savedOffset by rememberSaveable {mutableIntStateOf(0)}
@@ -220,7 +224,7 @@ fun RoutePlannerScreen(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
                     state.selected,
                     if (special) venue else null,
-                    online,
+                    online && !offline.busy,
                     if (pickOnMap)
                         { point ->
                             choose(
@@ -231,12 +235,21 @@ fun RoutePlannerScreen(
                         }
                     else null,
                     alternatives = state.routes,
+                    offlineManifest = offline.manifest?.takeUnless { offline.outdated },
+                    offlineView = offline.viewport,
+                    onOfflineViewport = offlineController::viewport,
                 )
             }
             Empty(
                 "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
             )
             RouteOfflineCapabilities()
+            OfflineMapPanel(offline,offlineController) { route->
+                lat=route.origin.lat.toString();lon=route.origin.lon.toString()
+                shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
+                mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
+                controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
+            }
             if(!special) RouteWaypointsEditor(shape,stops,startLabel,
                 onShape={shape=it;searchingStop=null;invalidate()},
                 onStops={stopsJson=Codec.json.encodeToString(it);invalidate()},
@@ -583,7 +596,7 @@ fun RoutePlannerScreen(
                         }
                     }
                     Empty(
-                        "${state.routes.size} parcours disponibles. Chaque recherche essaie 5 orientations ; les tracés distincts des relances s’ajoutent à la liste. Ils restent proposés tant que les paramètres ne changent pas. Enregistrez ceux à conserver après fermeture."
+                        "${state.routes.size} parcours disponibles. Une boucle automatique essaie 5 orientations ; un parcours par étapes respecte leur ordre. Les tracés distincts des relances s’ajoutent à la liste. Ils restent proposés tant que les paramètres ne changent pas. Enregistrez ceux à conserver après fermeture."
                     )
                     TextButton({ controller.invalidate() }) {
                         Text("Effacer les propositions")
@@ -782,7 +795,7 @@ internal fun ElevationChart(points: List<GeoPoint>) {
     TextButton(onClick={open=!open}) { Text("Que reste-t-il disponible sans réseau ?") }
     if(open) {
         Text("Trace enregistrée / GPX : consultable localement, segments conservés.")
-        Text("Fond cartographique : pas de téléchargement de zone préparé. Les éventuelles tuiles en cache ne garantissent pas une couverture hors ligne.")
+        Text("Fond cartographique de la zone téléchargée : carte vectorielle IGN, courbes et POI dans la couverture affichée, détails conservés au zoom. Les tuiles déjà consultées hors de cette zone restent un simple cache sans garantie.")
         Text("Position GPS et guidage : pas de suivi live dans ce planificateur.")
         Text("Calcul ou recalcul : services distants, réseau requis. Un parcours enregistré reste consultable sans recalcul.")
         Text("Altitude : profil déjà conservé consultable ; ajout d’altitudes manquantes via service distant.")

@@ -125,3 +125,13 @@ bornée, annulation des lectures anciennes et état explicite si densité excess
 avant accord de téléchargement, taille réelle et contenu après ; suppression disponible et
 raccordée à la remise à zéro locale. Aucune promesse de routage hors ligne tant qu’un graphe
 routable complet et ses restrictions ne sont pas embarqués et vérifiés.
+
+
+Raccordement Android Run51 : clé `programme-sport-offline-maps-v1` indépendante, stockage
+noBackup et effacement local branchés. `MapHttp(cacheResponse=false)` pour les extractions :
+pas de doublon de géométries hors du paquet chiffré. Rejet des liens symboliques racine et
+pages, noms opaques, taille bornée avant déchiffrement, contrôle d’authenticité avant publication.
+Le contrôle réseau du paquet ne porte pas sur les fonds raster interactifs : l’UI sélectionne
+explicitement la zone locale et arrête leur lecture. Les limites géographiques / par vue sont
+visibles. Contre-tests : clé incorrecte, page altérée, traversée de chemin, lien racine,
+remplacement incomplet et absence de cache HTTP en clair. Validation Keystore matérielle ouverte.

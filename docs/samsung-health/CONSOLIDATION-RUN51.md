@@ -218,3 +218,40 @@ sur un nouvel objet sans aucun port HTTP, conservation de 1 001 points/altitudes
 interruption/remplacement, mauvais secret, altération, chemins interdits, pagination et source
 répétée. Clé aléatoire de test ; aucune validation Keystore matériel. Raccordement Android/UI,
 prévisualisation/taille/contenu, gestion/suppression et recette utilisateur restent à effectuer.
+
+
+## Paquet hors ligne raccordé à Outdoor
+
+Le téléchargement est explicite après estimation : rectangle de l’itinéraire + marge choisie
+250 m à 5 km, 500 km² maximum, 30 000 objets, 64 Mio par téléchargement/paquet, 256 Mio total.
+Une limite est visible ; l’ancien paquet complet reste publié. Les extractions WFS ne passent
+pas dans le cache HTTP en clair. Stockage privé `noBackupFilesDir`, clé Keystore indépendante,
+AES-GCM par page ; une clé absente avec des pages existantes n’est jamais régénérée en silence.
+Suppression depuis Outdoor et remise à zéro raccordées ; liens symboliques rejetés, y compris
+à la racine avant lecture/liste/effacement.
+
+Carte native : routes, bâtiments, eau, végétation, courbes et lieux, à la précision source
+conservée ; relecture seulement des pages intersectant le viewport puis clipping. Budget de
+60 000 points / 2 500 objets par vue, message demandant le zoom en cas de densité. Les données
+restent dans le paquet. Couverture bordée, absence de couverture nommée. Liste de POI par
+fenêtre avec noms, nature, altitude et provenance, dix à la fois. Ni potable ni ouvert ni
+franchissable ne sont déduits de la seule présence sur une carte. Aucune géométrie dessinée
+ne devient un graphe de routage.
+
+Les zones enregistrées conservent la trace et l’ajoutent aussi aux parcours prévus. Leur liste
+reste accessible après réouverture ; un changement de géométrie demande de télécharger la
+nouvelle couverture ou de rouvrir la trace du paquet. Altitude du profil et courbes distinguées
+du relief ombré et de la grille altimétrique non inclus ; calcul/routage hors ligne non fourni.
+Une carte téléchargée n’effectue pas de requête de tuile. Le changement explicite de fond
+raster retrouve le fonctionnement interactif existant, sans extraction massive de tuiles.
+
+Preuves ciblées : **19 tests** (4 UI, 9 connecteur, 6 stockage), zéro échec/erreur/ignoré,
+`docs/evidence/run51-offline`. La recette UI utilise une nouvelle instance de stockage et de
+contrôleur après fermeture/recréation avec une fonction réseau qui échoue à tout appel.
+Les deux validations physiques Run50 restent distinctes : le test du point de profil et celui
+du pincement passent ici ; cela ne transforme pas le simulateur en téléphone Galaxy.
+
+Protocole public vérifié le 4 octobre : les douze couches WFS répondent en EPSG:4326 avec
+ordre stable, dont les polygones multiples, courbes, hameaux, lieux-dits et transport. Une
+extraction complète du circuit Ceillac est en cours de vérification ; elle n’est pas encore
+une preuve de paquet prêt dans ce checkpoint. Aucune nouvelle CI, version ou APK.

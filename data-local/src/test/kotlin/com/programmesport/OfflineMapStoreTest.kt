@@ -69,4 +69,17 @@ class OfflineMapStoreTest {
         try { store.publish(m.copy(pages=listOf(m.pages.single().copy(name="../outside"))));fail("Traversal") } catch(_:IllegalArgumentException){}
         store.delete(route.id);assertNull(store.manifest(route.id));assertEquals(0,root.walkTopDown().count { it.isFile })
     }
+    @Test fun packageRootSymlinkCannotReadOrDeleteAnOutsideFolder() {
+        val dir=Files.createTempDirectory("SYNTHETIC-map-links").toFile()
+        try {
+            val outside=File(dir,"outside").apply {mkdir()};val keep=File(outside,"keep.txt").apply {writeText("SYNTHETIC keep")}
+            val link=File(dir,"maps");Files.createSymbolicLink(link.toPath(),outside.toPath())
+            val store=OfflineMapStore(link) {error("Must not open key")}
+            assertThrows(IllegalArgumentException::class.java) {store.deleteAll()}
+            assertThrows(IllegalArgumentException::class.java) {store.summaries()}
+            assertEquals("SYNTHETIC keep",keep.readText())
+            Files.delete(link.toPath())
+        } finally {dir.deleteRecursively()}
+    }
+
 }

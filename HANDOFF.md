@@ -46,8 +46,14 @@ lecture de carte par fenêtre (revue du modèle de menace déjà faite), puis hu
 Socle hors ligne ajouté : modèles de couches/couverture, extraction WFS paginée et bornée,
 clipping cartographique, stockage AES-GCM par pages et publication atomique du manifeste.
 7 premiers tests passent : réouverture sans port réseau, zoom détaillé, clés/intégrité,
-remplacement incomplet et pagination répétée. Pas encore raccordé à l’écran ni à la clé Android :
-prochaine étape immédiate, puis recette UI complète téléchargement → fermeture → sans réseau.
+remplacement incomplet et pagination répétée. Raccordement Android effectué ensuite : clé Keystore
+séparée, espace noBackup, liste des zones, marge/taille/couches, téléchargement annulable et carte
+vectorielle par viewport. La recette Compose ouvre une nouvelle instance de contrôleur/stockage
+avec tout appel réseau d’extraction interdit, retrouve la zone et zoome. 19 tests ciblés passent,
+zéro échec/erreur/ignoré (ce total remplace les 7 premiers, il ne s’y ajoute pas).
+Douze couches IGN publiques réelles vérifiées ; extraction complète Ceillac en vérification.
+Aucun essai matériel mode avion n’est revendiqué. Suite : profil/terrain, hubs, fenêtres denses,
+gate transversal et unique APK signé.
 
 ---
 

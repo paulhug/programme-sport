@@ -112,7 +112,10 @@ object OfflineMapGeometry {
         require(page.features.size<=100)
         require(page.features.sumOf { f->f.paths.sumOf { it.size } }<=200000)
         page.features.forEach { f->
-            require(f.id.length<=200 && f.bounds.valid() && f.paths.size<=200000 && f.paths.all { it.isNotEmpty() && it.all(GeoPoint::valid) })
+            require(f.geometry in setOf("Point","MultiPoint","LineString","MultiLineString","Polygon","MultiPolygon"))
+            require(f.altitudeM?.let { it.isFinite() && it in -500.0..9000.0 } != false)
+            require(f.paths.isNotEmpty())
+            require(f.id.length in 1..200 && f.bounds.valid() && f.paths.size<=200000 && f.paths.all { it.isNotEmpty() && it.all(GeoPoint::valid) })
             require((f.name?.length ?: 0)<=200 && (f.nature?.length ?: 0)<=120 && (f.access?.length ?: 0)<=160)
         }
     }

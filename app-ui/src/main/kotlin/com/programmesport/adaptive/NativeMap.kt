@@ -144,6 +144,9 @@ fun NativeRouteMap(
     online: Boolean,
     onPick: ((GeoPoint) -> Unit)? = null,
     alternatives: List<RunningRoute> = emptyList(),
+    offlineManifest: OfflineMapManifest? = null,
+    offlineView: OfflineMapViewport? = null,
+    onOfflineViewport: (MapBounds)->Unit = {},
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -159,6 +162,9 @@ fun NativeRouteMap(
     var slopes by rememberSaveable { mutableStateOf(false) }
     var winter by rememberSaveable { mutableStateOf(false) }
     var showAll by rememberSaveable { mutableStateOf(true) }
+    var offlineSelected by rememberSaveable(route?.id) { mutableStateOf(offlineManifest!=null) }
+    val local=offlineSelected && offlineManifest!=null
+    LaunchedEffect(offlineManifest?.downloadedAt) { if(offlineManifest!=null)offlineSelected=true }
     val layer = MapLayer.valueOf(layerName)
     val layers =
         listOf(layer) +
@@ -227,7 +233,16 @@ fun NativeRouteMap(
     LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue, pixels) {
         fit(framingPoints(showAll))
     }
-    LaunchedEffect(visible, online) {
+    LaunchedEffect(local,offlineManifest?.downloadedAt,lat,lon,zoom,pixels) {
+        if(local && pixels.width>1 && pixels.height>1) {
+            val nw=geographic(sx/scale,sy/scale)
+            val se=geographic((sx+pixels.width)/scale,(sy+pixels.height)/scale)
+            val box=MapBounds(nw.lon,se.lat,se.lon,nw.lat)
+            if(box.valid())onOfflineViewport(box)
+        }
+    }
+    LaunchedEffect(visible, online, local) {
+        if(local) { images.clear();return@LaunchedEffect }
         delay(250) // settle gestures before fetching only the actual viewport
         failed = false
         for (t in visible) if (images[t] == null) {
@@ -247,13 +262,14 @@ fun NativeRouteMap(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
                 FilterChip(
-                    layer == choice,
-                    { layerName = choice.name },
+                    !local && layer == choice,
+                    { layerName = choice.name;offlineSelected=false },
                     label = { Text(if (choice == MapLayer.OSM) "OSM" else choice.title) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                 )
             }
         }
+        if(offlineManifest!=null)FilterChip(local,{offlineSelected=true},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
         TextButton(
             { uri.openUri(topo25ViewerUrl(GeoPoint(lat, lon), zoom)) },
             modifier = Modifier.testTag("open-topo25"),
@@ -327,7 +343,7 @@ fun NativeRouteMap(
             ) {
                 clipRect {
                     drawRect(bg)
-                    for (t in visible) {
+                    for (t in if(local)emptyList() else visible) {
                         val renderedTileSize = scale / (1 shl t.z)
                         val x = (t.x * renderedTileSize - sx).toFloat()
                         val y = (t.y * renderedTileSize - sy).toFloat()
@@ -358,6 +374,17 @@ fun NativeRouteMap(
                             (w.first * scale - sx).toFloat(),
                             (w.second * scale - sy).toFloat(),
                         )
+                    }
+                    if(local) {
+                        drawOfflineFeatures(offlineView?.features.orEmpty(),::position,density,zoom)
+                        offlineManifest?.bounds?.let { b->
+                            val path=Path().apply {
+                                listOf(GeoPoint(b.south,b.west),GeoPoint(b.north,b.west),GeoPoint(b.north,b.east),GeoPoint(b.south,b.east)).forEachIndexed { i,p->
+                                    val pt=position(p);if(i==0)moveTo(pt.x,pt.y) else lineTo(pt.x,pt.y)
+                                };close()
+                            }
+                            drawPath(path,Color(0xFF7B4AA0),style=androidx.compose.ui.graphics.drawscope.Stroke(2*density,pathEffect=PathEffect.dashPathEffect(floatArrayOf(6*density,4*density))))
+                        }
                     }
                     fun drawRoute(r: RunningRoute, selected: Boolean) {
                         val path = Path()
@@ -423,12 +450,13 @@ fun NativeRouteMap(
             ) {
                 TextButton({
                     uri.openUri(
-                        if (layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright"
+                        if (!local && layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright"
                         else "https://cartes.gouv.fr"
                     )
                 }) {
                     Text(
-                        if (layer == MapLayer.OSM)
+                        if(local) "IGN · Licence Ouverte 2.0"
+                        else if (layer == MapLayer.OSM)
                             "© OpenStreetMap contributors" +
                                 (if (relief || contours || slopes || winter) " · IGN" else "") +
                                 (if (winter) " · Petzl" else "")
@@ -442,6 +470,7 @@ fun NativeRouteMap(
             "Écartez deux doigts pour zoomer, rapprochez-les pour dézoomer. Glissez pour déplacer la carte.",
             style = MaterialTheme.typography.labelSmall,
         )
+        if(!local) {
         Text("Couches facultatives", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
@@ -479,11 +508,19 @@ fun NativeRouteMap(
                 "Traces de ski et de raquette publiées dans certaines zones alpines. Ailleurs, leur absence est normale. Vérifiez les conditions et l’accès sur place."
             )
         if (winter && zoom < 6) Empty("Zoomez avec + pour les traces hivernales.")
+        }
         if (showAll && alternatives.size > 1)
             Empty(
-                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez une boucle dans la liste pour la mettre en avant."
+                "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez un parcours dans la liste pour la mettre en avant."
             )
-        if (!online)
+        if(local) {
+            Text("Carte locale détaillée · zoom jusqu’à 18 · aucune requête réseau",Modifier.testTag("offline-map-active"))
+            if(offlineView==null)Text("Chargement des détails locaux…")
+            if(offlineView?.insideCoverage==false)Text("Une partie de la vue est hors de la zone téléchargée. Revenez à l’intérieur de la bordure ou zoomez.",Modifier.testTag("offline-coverage"))
+            if(offlineView?.limited==true)Text("Vue dense : certains objets ne sont pas affichés. Zoomez pour charger leur détail.",Modifier.testTag("offline-view-limit"))
+            offlineView?.message?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+            OfflinePoiDetails(offlineView)
+        } else if (!online)
             Empty(
                 "Hors ligne : tracé et tuiles déjà consultées en cache. Les zones non chargées restent vides."
             )
