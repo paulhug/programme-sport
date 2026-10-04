@@ -27,7 +27,7 @@ object RouteItinerary {
     }
     fun label(request:RouteRequest)=when {
         request.venue!=null->"Accès au terrain · aller-retour"
-        request.shape==RouteShape.ORDERED->"Parcours par étapes"
+        request.shape==RouteShape.ORDERED->"Trek / point à point"
         request.shape==RouteShape.CIRCUIT->"Circuit par étapes"
         request.shape==RouteShape.OUT_AND_BACK->"Aller-retour par étapes"
         else->"Boucle proposée"
