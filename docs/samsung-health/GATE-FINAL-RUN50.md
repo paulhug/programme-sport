@@ -59,9 +59,11 @@ le comportement testé.
 L’audit de l’index final, l’inventaire d’outillage et la chaîne CI/signature sont suivis
 dans HANDOFF. **Aucun nouvel APK ni résultat Galaxy n’est revendiqué à ce checkpoint.**
 Index final : 1 403 couples chemin–blob, aucune détection non autorisée. Lot final poussé
-en `32f3aebe734e955b2dc5b2b09304232194201f47`. GitHub exige **Confirm access** avant la mise
-à jour du pointeur SDK : authentification du propriétaire attendue, aucun dispatch effectué.
-La livraison exige encore un seul dispatch sur le HEAD exact, puis contrôle des octets
+en `32f3aebe734e955b2dc5b2b09304232194201f47`. La confirmation d’accès GitHub a été accomplie par le propriétaire et le pointeur SDK mis à jour.
+Un seul run **50 / 37190504157** est en cours sur le HEAD documentaire
+`1e0c66cf9476d5171abad1983c1b98a9c930a2bd` ; le SDK officiel est vérifié par le runner.
+Le pointeur SDK est déjà neutralisé après vérification réussie du SDK par le runner.
+La livraison exige la réussite de ce run unique, puis le contrôle des octets
 téléchargés : source, SHA-256, certificat, package/version, composants et audit APK.
 
 La cause exacte du 0 page observé sur le Galaxy au run49 n’est toujours pas mesurée. Deux

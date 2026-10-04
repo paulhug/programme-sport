@@ -1,32 +1,38 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-## État de reprise immédiat — confirmation d’accès GitHub avant build Run50
+## État de reprise immédiat — unique build signé Run50 en cours
 
-Le 4 octobre 2026, la consolidation finale et ses preuves ont été poussées sur
-`chatgpt/samsung-health-android-043`, source **`32f3aebe734e955b2dc5b2b09304232194201f47`**,
-arbre **`f73ca3bc780cfa74d2c0fd6543aca17e9486902a`**. Version **0.43.0 / 53** ; Assistant,
-package Preview et signature historique inchangés. Cette passation est documentaire.
+Le gate local du lot a été poussé en `32f3aebe734e955b2dc5b2b09304232194201f47`.
+La passation documentaire suivante porte le **HEAD de build exact**
+`1e0c66cf9476d5171abad1983c1b98a9c930a2bd`, arbre
+`6e3c2d569cf4c857c597603404492f71dea3f4b2`, sur
+`chatgpt/samsung-health-android-043`. Version **0.43.0 / 53** ; Assistant,
+package Preview et signature historique inchangés. Cette mise à jour est documentaire.
 
 **Terminé localement :** 1 679 tests sans échec/erreur/ignoré, 154 tests Python, 12 contrôles
 statiques, Lint Preview **0 erreur / 26 avertissements**. Index final contrôlé : 1 403 couples
 chemin–blob, aucune détection non autorisée. Réponses OSV complètes : runtime 128 coordonnées,
 outillage résolu 134, aucun avis retourné. Voir [gate final](docs/samsung-health/GATE-FINAL-RUN50.md).
 
-**Blocage externe constaté :** la mise à jour du seul pointeur `SAMSUNG_HEALTH_SDK_AAR_URL`
-vers le blob SDK privé préexistant déclenche la fenêtre GitHub **Confirm access** pour paulhug.
-Elle propose GitHub Mobile, application d’authentification ou mot de passe. La mise à jour
-du pointeur n’est pas confirmée ; aucune valeur de connexion n’a été demandée dans le chat,
-extraite ou contournée. Les secrets de signature et RELEASE_TOKEN n’ont pas été modifiés.
+La confirmation d’accès GitHub a été effectuée par le propriétaire via GitHub Mobile ;
+**Secret updated** a été constaté. Seul le pointeur SDK privé préexistant a été réapprovisionné,
+sans toucher aux secrets de signature ni à RELEASE_TOKEN.
 
-**Aucun dispatch Run50, aucun nouvel APK signé, aucun essai Galaxy.** Après confirmation
-d’accès par le propriétaire : vérifier « Secret updated », puis ouvrir le workflow existant,
-sélectionner la branche Samsung et son **HEAD GitHub alors courant** comme `source_ref`, garder
-`publish_release=false`, lancer une seule fois. Ne pas utiliser `main` affiché par défaut.
-Ne pas relancer les gates locaux verts pour une passation documentaire. Suivre le run à
-intervalle raisonnable, récupérer l’unique APK, contrôler les octets/source/certificat/composants,
-neutraliser le pointeur SDK puis documenter la livraison et fournir la
-[recette courte](docs/samsung-health/RECETTE-CONSOLIDATION-RUN50.md). L’authentification externe
-est la seule intervention demandée ; ne pas reconstruire le cycle ni l’Assistant.
+**Un seul dispatch effectué :** [Run50 / 37190504157](https://github.com/paulhug/programme-sport/actions/runs/37190504157),
+créé le **4 octobre 2026 à 08:55:50 UTC**, `publish_release=false`. Source et branche vérifiées
+par le workflow. Job `111401486558` : préparation et vérification du SDK officiel réussies,
+contrôles statiques puis gate multi-sources en cours. **Aucun nouvel APK livré ni essai Galaxy.**
+Ne pas lancer un second run pendant cette exécution.
+
+Point suivant : suivre ce run à intervalle raisonnable ; diagnostiquer toute erreur avant
+correction ; récupérer l’unique APK, vérifier les octets/source/certificat/composants et la
+réussite réelle de la publication d’artefact. Neutraliser le pointeur SDK dès que son utilisation
+par le runner est terminée, puis consigner le résultat. **Déjà fait à 08:57 UTC :**
+`DISABLED_AFTER_SDK_VERIFIED_RUN_37190504157`, confirmation « Secret updated » observée.
+Le runner avait terminé la vérification du SDK (étape 5 success) avant cette neutralisation.
+Aucun effacement serveur du blob privé n’est promis. Mettre à jour la passation et fournir la
+[recette courte](docs/samsung-health/RECETTE-CONSOLIDATION-RUN50.md). Ne pas réexécuter les gates
+locaux verts pour une modification documentaire ; ne pas reconstruire le cycle ni l’Assistant.
 
 ---
 
