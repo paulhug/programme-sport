@@ -84,19 +84,34 @@ private fun phaseColor(stage: String)=when(stage) {
             }
         }
         if(episode.identityCandidates.isNotEmpty())Text("Rapprochement encore ambigu avec une autre observation : aucun total global fiable n’est annoncé pour ces candidats.")
-        if(correct!=null && episode.seeds.isNotEmpty())HealthEpisodeCorrections(episode,correct)
+        if(correct!=null && (episode.seeds.isNotEmpty() || episode.corrections.isNotEmpty()))HealthEpisodeCorrections(episode,correct)
+        prepared?.excluded?.takeIf { it.isNotEmpty() }?.let { excluded->
+            var showExcluded by rememberSaveable(episode.id) { mutableStateOf(false) }
+            var excludedPage by rememberSaveable(episode.id) { mutableIntStateOf(0) }
+            TextButton(onClick={showExcluded=!showExcluded}) { Text("Points exclus des calculs locaux · ${excluded.size}") }
+            if(showExcluded) {
+                Text("Originaux conservés. Les graphiques et calculs locaux ci-dessous omettent ces points ; les résumés du fournisseur ne sont pas réécrits.",style=MaterialTheme.typography.bodySmall)
+                excluded.drop(excludedPage*20).take(20).forEach { point->
+                    Text("${point.start.atZone(zone).toOffsetDateTime()} · ${point.evidence.text}")
+                    TextButton(onClick={source(point.revision)}) { Text("Voir l’original exclu") }
+                    if(correct!=null)HealthPointDecision(point,correct)
+                }
+                if(excludedPage>0)TextButton(onClick={excludedPage--}) { Text("Exclusions précédentes") }
+                if((excludedPage+1)*20<excluded.size)TextButton(onClick={excludedPage++}) { Text("Exclusions suivantes") }
+            }
+        }
         EpisodeProgrammeContext(episode)
         Text("Mesures réunies",style=MaterialTheme.typography.titleLarge)
         if(preparationError)Text("Affichage des séries indisponible ; les sources restent conservées et consultables.")
         else if(prepared==null) { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Préparation des courbes et des valeurs…") }
-        else if(series.isEmpty())Text("Aucune série interprétable reçue pour cet épisode. Les records source restent consultables.")
+        else if(series.isEmpty())Text("Aucune série active interprétable pour cet épisode. Les points exclus et les records source restent consultables.")
         series.forEachIndexed { index,s ->
             HorizontalDivider()
             Text(metricLabel(s.metric),style=MaterialTheme.typography.titleMedium)
             Text("${s.points.size} observations · ${s.unit}")
             Text("Min ${TrustedHealthDisplay.decimal(s.minimum)} · moyenne ${TrustedHealthDisplay.decimal(s.mean)} · max ${TrustedHealthDisplay.decimal(s.maximum)} ${s.unit}")
             Text("Calcul local : moyenne des observations reçues, non pondérée par le temps (arrondi à 6 décimales). Aucune valeur manquante remplacée.",style=MaterialTheme.typography.bodySmall)
-            if(s.points.size>=2)MetricTimeline(s,prepared!!.vertices[index],episode,index,selectedTime) { selectedTime=it } else Text("Observation isolée ; courbe non disponible.",style=MaterialTheme.typography.bodySmall)
+            if(s.points.size>=2)MetricTimeline(s,prepared!!.vertices[index],episode,index,selectedTime) { selectedTime=it } else { Text("Observation isolée ; courbe non disponible.",style=MaterialTheme.typography.bodySmall);if(correct!=null)HealthPointDecision(s.points.single(),correct) }
             selectedTime?.let { selected->
                 val point=nearestMetricPoint(s,selected)
                 if(Duration.between(point.start,selected).abs()>Duration.ofMinutes(5))Text("Aucun point à moins de 5 minutes de l’instant inspecté ; aucune interpolation.",style=MaterialTheme.typography.bodySmall)
@@ -105,6 +120,7 @@ private fun phaseColor(stage: String)=when(stage) {
                     Text("Point inspecté : ${local.toLocalDate()}\n${local.toLocalTime()}\nUTC${local.offset.id.replace("Z","+00:00")} · ${point.evidence.text}",Modifier.testTag("health-exact-point-$index"))
                     if(point.end>point.start)Text("Fin de l’intervalle : ${point.end.atZone(zone).toOffsetDateTime()}",style=MaterialTheme.typography.bodySmall)
                     TextButton(onClick={source(point.revision)}) { Text("Source du point inspecté") }
+                    if(correct!=null)HealthPointDecision(point,correct)
                 }
             }
             Text(s.source,style=MaterialTheme.typography.bodySmall)
@@ -194,7 +210,7 @@ internal fun nearestMetricPoint(series: EpisodeMetricSeries,at: Instant): Episod
 }
 
 /** Pure preparation stays on Default; recomposition only reads a bounded drawing envelope. */
-internal data class EpisodeDisplayData(val series:List<EpisodeMetricSeries>,val vertices:List<List<EpisodeMetricPoint>>,val sleep:SleepOverview?) {
+internal data class EpisodeDisplayData(val series:List<EpisodeMetricSeries>,val vertices:List<List<EpisodeMetricPoint>>,val sleep:SleepOverview?,val excluded:List<EpisodeMetricPoint>) {
     companion object {
         fun of(episode:HealthEpisode):EpisodeDisplayData {
             val series=HealthEpisodes.series(episode)
@@ -204,7 +220,7 @@ internal data class EpisodeDisplayData(val series:List<EpisodeMetricSeries>,val 
                     listOf(bucket.minBy { it.evidence.normalizedValue!! },bucket.maxBy { it.evidence.normalizedValue!! })
                         .distinctBy { it.id }.sortedBy { it.start }
                 }
-            },if(episode.kind==HealthEpisodeKind.SLEEP)HealthEpisodes.sleep(episode) else null)
+            },if(episode.kind==HealthEpisodeKind.SLEEP)HealthEpisodes.sleep(episode) else null,episode.attachments.map { it.point }.filter { it.excludedByUser }.distinctBy { it.id }.sortedBy { it.start })
         }
     }
 }

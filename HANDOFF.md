@@ -29,7 +29,8 @@ Le centre commun lit maintenant les bilans durables Samsung/HC ; les séries et 
 sortent du thread UI. Le profil de relief devient inspectable et les capacités hors ligne sont
 séparées dans l’écran. [Organisation, composants et roadmap vérifiée](docs/samsung-health/UX-ET-OUTDOOR-RUN50.md).
 [Matrice unique des 29 sections](docs/samsung-health/MATRICE-DIRECTIVE-RUN49.md).
-Le travail continue : corrections ponctuelles/type d’activité, consolidation transversale et gate final.
+Le type personnel d’activité et l’exclusion/réintégration d’un point sont raccordés aux mêmes
+commandes durables et à la sauvegarde. Le travail continue : consolidation transversale et gate final.
 
 ---
 

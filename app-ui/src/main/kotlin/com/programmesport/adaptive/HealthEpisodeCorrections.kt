@@ -41,6 +41,17 @@ import kotlinx.coroutines.Dispatchers
         }},modifier=Modifier.testTag("health-correction-confirm")) { Text(if(busy)"Enregistrement…" else "Confirmer ce choix") }
         TextButton(enabled=!busy,onClick={pending=null}) { Text("Annuler ce choix") }
     }
+    if(anchors.isNotEmpty() && episode.kind in HealthCorrection.PERSONAL_ACTIVITIES) {
+        Text("Type d’activité personnel",style=MaterialTheme.typography.titleMedium)
+        Text("Ce choix concerne cet événement et ses filtres/analyses. Il ne change ni le type déclaré par le fournisseur ni les règles de rapprochement.",style=MaterialTheme.typography.bodySmall)
+        HealthCorrection.PERSONAL_ACTIVITIES.forEach { kind->
+            TextButton(enabled=!busy,onClick={pending=HealthCorrection(kind=HealthCorrectionKind.ACTIVITY_TYPE,anchors=anchors,activity=kind) to
+                "Préciser ${HealthEpisodes.activityTitle(kind)} pour cet événement ?"}) { Text("Type : ${HealthEpisodes.activityTitle(kind)}") }
+        }
+        if(episode.corrections.any { it.kind==HealthCorrectionKind.ACTIVITY_TYPE })TextButton(enabled=!busy,onClick={
+            pending=HealthCorrection(kind=HealthCorrectionKind.AUTOMATIC_ACTIVITY,anchors=anchors) to "Rétablir le type calculé à partir des sources ?"
+        }) { Text("Rétablir le type source") }
+    }
     episode.canonicalMetrics.forEach { metric->
         HorizontalDivider(Modifier.padding(vertical=8.dp))
         Text(metricLabel(metric.metric),style=MaterialTheme.typography.titleMedium)
@@ -55,7 +66,7 @@ import kotlinx.coroutines.Dispatchers
                     "Utiliser $label pour ${metricLabel(metric.metric)} dans cet événement ?"},modifier=Modifier.fillMaxWidth()) { Text("Choisir $label") }
             }
         }
-        if(episode.corrections.any { it.metric==metric.metric })TextButton(enabled=!busy,onClick={
+        if(episode.corrections.any { it.metric==metric.metric && it.kind in setOf(HealthCorrectionKind.METRIC_SOURCE,HealthCorrectionKind.AUTOMATIC_METRIC) })TextButton(enabled=!busy,onClick={
             pending=HealthCorrection(kind=HealthCorrectionKind.AUTOMATIC_METRIC,anchors=anchors,metric=metric.metric) to "Revenir au choix automatique pour ${metricLabel(metric.metric)} ?"
         }) { Text("Revenir au choix automatique") }
     }
@@ -94,6 +105,10 @@ import kotlinx.coroutines.Dispatchers
                 HealthCorrectionKind.METRIC_SOURCE->"Source choisie : ${metricLabel(c.metric!!)}"
                 HealthCorrectionKind.AUTOMATIC_IDENTITY->"Rapprochement automatique rétabli"
                 HealthCorrectionKind.AUTOMATIC_METRIC->"Source automatique rétablie : ${metricLabel(c.metric!!)}"
+                HealthCorrectionKind.ACTIVITY_TYPE->"Type personnel : ${HealthEpisodes.activityTitle(c.activity!!)}"
+                HealthCorrectionKind.AUTOMATIC_ACTIVITY->"Type source rétabli"
+                HealthCorrectionKind.EXCLUDE_POINT->"Point exclu des calculs locaux : ${metricLabel(c.metric!!)}"
+                HealthCorrectionKind.RESTORE_POINT->"Point réintégré aux calculs locaux : ${metricLabel(c.metric!!)}"
             }}",style=MaterialTheme.typography.bodySmall)
         }
     }
@@ -131,4 +146,29 @@ import kotlinx.coroutines.Dispatchers
     Text("Page ${page+1} / ${(series.points.size+24)/25}",style=MaterialTheme.typography.bodySmall)
     if(page>0)TextButton(onClick={page--}) { Text("25 observations précédentes") }
     if((page+1)*25<series.points.size)TextButton(onClick={page++}) { Text("25 observations suivantes") }
+}
+
+/** Exclusion is an auditable personal decision, not deletion of a provider observation. */
+@Composable internal fun HealthPointDecision(point:EpisodeMetricPoint,save:suspend (HealthCorrection)->Unit) {
+    var confirming by remember(point.id) { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    var feedback by remember(point.id) { mutableStateOf<String?>(null) }
+    val scope=rememberCoroutineScope()
+    val restore=point.excludedByUser
+    TextButton(enabled=!busy,onClick={confirming=!confirming},modifier=Modifier.testTag("health-point-decision")) {
+        Text(if(restore)"Réintégrer ce point aux calculs" else "Exclure ce point des calculs")
+    }
+    if(confirming) {
+        Text("${point.start.atZone(ZoneId.systemDefault()).toOffsetDateTime()} · ${point.evidence.text}")
+        Text(if(restore)"Réintégrer cette observation source aux calculs locaux ?" else
+            "Exclure cette observation des séries, moyennes et inférences locales ? Son original et les résumés fournis restent conservés. Une valeur corrigée par le fournisseur ne sera pas exclue automatiquement.",style=MaterialTheme.typography.bodySmall)
+        Button(enabled=!busy,onClick={busy=true;scope.launch {
+            try { save(HealthCorrection.exclude(point,restore));confirming=false;feedback="Décision enregistrée." }
+            catch(c:CancellationException) { throw c }
+            catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;feedback="Décision ou actualisation non terminée. Rouvrez la fiche pour vérifier l’état conservé." }
+            finally { busy=false }
+        }},modifier=Modifier.testTag("health-point-confirm")) { Text("Confirmer la décision sur ce point") }
+        TextButton(enabled=!busy,onClick={confirming=false}) { Text("Annuler la décision sur ce point") }
+    }
+    feedback?.let { Text(it) }
 }

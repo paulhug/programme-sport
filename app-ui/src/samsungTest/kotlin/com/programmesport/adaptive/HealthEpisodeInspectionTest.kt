@@ -43,6 +43,7 @@ class HealthEpisodeInspectionTest {
         compose.setContent { MaterialTheme { CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density,1.3f)) {
             SamsungEpisodeDetail(e,{opened=it}) {}
         } } }
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("samsung-metric-chart-0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("samsung-metric-chart-0").performScrollTo().performTouchInput { click(Offset(width*500f/1001f,height/2f)) }
         compose.onNodeWithTag("health-exact-point-0").performScrollTo().assertTextContains("08:20.123456789",substring=true).assertTextContains("100,5 bpm",substring=true)
         capture("exact-point-130")
@@ -56,10 +57,12 @@ class HealthEpisodeInspectionTest {
             Page("SYNTHETIC","Inspection") { HealthMetricTable(series,ZoneOffset.UTC) {} }
         } } }
         compose.onNodeWithText("Tableau exact · 1001 observations").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Page 1 / 41").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("25 observations suivantes").performScrollTo().performClick()
         compose.onNodeWithText("Page 2 / 41").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Valeur ").performScrollTo().performClick()
         compose.onNodeWithText("Valeur ↑").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("101 bpm").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("101 bpm").performScrollTo().assertIsDisplayed()
         capture("sorted-table-130")
         assertEquals(before,series.points.map { it.id })

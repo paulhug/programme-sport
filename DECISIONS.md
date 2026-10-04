@@ -1,5 +1,15 @@
 # Décisions de référence
 
+## 2026-10-04 — type personnel et point exclu sans réécriture de source
+
+Le type personnel est une annotation de l’événement, distincte de la classification fournisseur
+et des règles d’identité. Une exclusion ponctuelle porte sur une identité source et une empreinte
+valeur/unité/temps ; une valeur corrigée par le fournisseur ne doit pas hériter silencieusement
+de l’exclusion. Les originaux et résumés source restent consultables. Seuls les calculs locaux
+concernés omettent le point ; réintégration et restauration restent auditables. Aucun effet sur
+l’adaptation automatique du programme. Voir CORRECTIONS-ET-CONSULTATION-RUN50.
+
+
 ## 2026-10-04 — destinations partagées et Outdoor explicite
 
 Réutiliser le centre et la fiche santé communs, sans multiplier des copies par fournisseur.

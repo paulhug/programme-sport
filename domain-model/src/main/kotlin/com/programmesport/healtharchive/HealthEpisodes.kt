@@ -12,7 +12,7 @@ enum class ContextConfidence { OBSERVED, STRONG_CONCORDANCE, PERSONAL_DECISION, 
 enum class HealthFindingNature { OBSERVATION, CALCULATION, TREND, CORRELATION, INTERPRETATION, HYPOTHESIS, ESTABLISHED_CAUSE, INSUFFICIENT_DATA }
 data class EpisodeMetricPoint(val revision: String, val key: RecordKey, val path: String,
     val metric: String, val start: Instant, val end: Instant, val evidence: DisplayEvidence,
-    val isSummary: Boolean = false) {
+    val isSummary: Boolean = false, val excludedByUser:Boolean = false) {
     val id get() = "$revision:$path"
     override fun toString() = "EpisodeMetricPoint(REDACTED)"
 }
@@ -28,7 +28,8 @@ data class HealthEpisode(val id: String, val kind: HealthEpisodeKind, val title:
     val canonicalMetrics: List<MetricResolution> = emptyList(),
     val identityOptions: List<EventIdentityDecision> = emptyList(),
     val identitySources: List<EventObservation> = emptyList(),
-    val corrections: List<HealthCorrection> = emptyList()) {
+    val corrections: List<HealthCorrection> = emptyList(),
+    val personalActivity:HealthEpisodeKind? = null,val activityCorrectionConflict:Boolean=false) {
     override fun toString() = "HealthEpisode(REDACTED)"
 }
 data class EpisodeMetricSeries(val metric: String, val unit: String, val source: String,
@@ -57,7 +58,7 @@ data class EpisodeQuery(val kinds: Set<HealthEpisodeKind>, val metrics: Set<Stri
 /** Rebuildable, versioned derived view. Never mutates a provider record or claims a cause.
  * Strong multi-source identity is resolved above immutable records; ambiguities remain visible. */
 object HealthEpisodes {
-    const val VERSION="health-context-4"
+    const val VERSION="health-context-5"
     fun stableId(k: RecordKey) = MessageDigest.getInstance("SHA-256").digest(Json.encodeToString(RecordKey.serializer(),k).toByteArray()).joinToString("") { "%02x".format(it) }
     private fun text(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
     private fun instant(s: String?) = s?.let { runCatching { Instant.parse(it) }.getOrNull() }
@@ -167,7 +168,7 @@ object HealthEpisodes {
         }.sortedWith(compareBy({it.start},{it.id}))
         val points=ArrayList<EpisodeMetricPoint>()
         records.forEach { record->
-            val batch=points(record);check(points.size+batch.size<=1_000_000) { "HEALTH_CONTEXT_POINT_LIMIT" };points.addAll(batch)
+            val batch=corrections.markPoints(stableId(record.raw.key),points(record));check(points.size+batch.size<=1_000_000) { "HEALTH_CONTEXT_POINT_LIMIT" };points.addAll(batch)
         }
         val linked=links.groupBy { it.child }
         val embeddedByKey=seeds.flatMap { e -> e.seeds.map { it.raw.key to e } }.groupBy({it.first},{it.second})
@@ -197,7 +198,7 @@ object HealthEpisodes {
         }
         val result=seeds.map { e ->
             val a=attached.getValue(e.id)
-            val outside=a.map { it.point }.filter { p -> p.revision !in e.seeds.map { it.revision } && p.metric in setOf("distance","calories","elevation") &&
+            val outside=a.map { it.point }.filter { p -> !p.excludedByUser && p.revision !in e.seeds.map { it.revision } && p.metric in setOf("distance","calories","elevation") &&
                 seconds(p.start,p.end)>=seconds(e.start,e.end).multiply(BigDecimal("0.8")) }.map(EventProjection::pointMetric)
             e.copy(attachments=a,sourceRevisions=(e.sourceRevisions+a.map { it.point.revision }).distinct(),
                 canonicalMetrics=EventMetricResolver.applyCorrections(EventMetricResolver.resolve(e.seeds.flatMap(EventProjection::scalars)+outside,
@@ -207,7 +208,7 @@ object HealthEpisodes {
         // Evidence windows are intentionally explicit, conservative and non-clinical. Daily totals
         // cannot explain a five-minute event. Heart rate alone is never evidence of physical activity.
         val consumed=mutableSetOf<String>()
-        val windows=unassigned.filter { it.candidates.isEmpty() && Duration.between(it.point.start,it.point.end)<=Duration.ofMinutes(5) }
+        val windows=unassigned.filter { !it.point.excludedByUser && it.candidates.isEmpty() && Duration.between(it.point.start,it.point.end)<=Duration.ofMinutes(5) }
             .groupBy { Math.floorDiv(it.point.start.epochSecond,300) }
         windows.forEach { (bucket, candidates) ->
             val values=candidates.filter { it.point.end<=Instant.ofEpochSecond(bucket*300+300) }
@@ -249,9 +250,21 @@ object HealthEpisodes {
             else result.add(HealthEpisode(id,HealthEpisodeKind.UNASSIGNED,"Contexte non attribué",day.atStartOfDay(zone).toInstant(),day.plusDays(1).atStartOfDay(zone).toInstant(),ContextConfidence.UNKNOWN,
                 emptyList(),emptyList(),rs.map { it.revision },"Données conservées ; aucun contexte ou calcul n’est supposé."))
         }
-        return result.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
+        return result.map { e->
+            val anchors=e.seeds.map { stableId(it.raw.key) }.toSet()
+            val relevant=corrections.relevant(anchors+e.attachments.asSequence().mapNotNull { revisionSources[it.point.revision] }.toSet())
+            val activity=corrections.activities(anchors)
+            if(e.kind in HealthCorrection.PERSONAL_ACTIVITIES && activity.size==1)e.copy(kind=activity.single(),
+                title=activityTitle(activity.single())+" · type précisé par vous",corrections=relevant,personalActivity=activity.single(),
+                explanation=e.explanation+" Type personnel appliqué à cet événement ; les types fournisseur et le rapprochement source sont conservés.")
+            else e.copy(corrections=relevant,activityCorrectionConflict=activity.size>1,explanation=e.explanation+if(activity.size>1)" Types personnels concurrents : précisez de nouveau le type de cet événement." else "")
+        }.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
     }
-    fun series(episode: HealthEpisode): List<EpisodeMetricSeries> = episode.attachments.map { it.point }.filter { !it.isSummary }
+    fun activityTitle(kind:HealthEpisodeKind)=when(kind) {
+        HealthEpisodeKind.RUN->"Course";HealthEpisodeKind.TRAIL->"Trail";HealthEpisodeKind.BIKE->"Vélo"
+        HealthEpisodeKind.WALK->"Marche";HealthEpisodeKind.TRAINING->"Musculation";else->"Autre activité sportive"
+    }
+    fun series(episode: HealthEpisode): List<EpisodeMetricSeries> = episode.attachments.map { it.point }.filter { !it.isSummary && !it.excludedByUser }
         .groupBy { Triple(it.metric,it.evidence.normalizedUnit,
             MeasurementComparability.attributes(it.key,it.evidence.provenance,it.evidence.mapperVersion,it.evidence.rule)) }.values.map { points ->
             val first=points.first();val values=points.map { it.evidence.normalizedValue!! }
@@ -272,7 +285,7 @@ object HealthEpisodes {
     fun analyze(episodes: List<HealthEpisode>,request: EpisodeQuery): EpisodeAnalysisResult {
         val selected=episodes.filter { it.kind in request.kinds && it.start<request.until && it.end>request.from }
         return EpisodeAnalysisResult(query(episodes,request),selected.size>request.limit,request.from,request.until,
-            selected.flatMap { it.attachments }.filter { it.point.start>=request.from && it.point.start<request.until && it.point.end<=request.until }
+            selected.flatMap { it.attachments }.filter { !it.point.excludedByUser && it.point.start>=request.from && it.point.start<request.until && it.point.end<=request.until }
                 .map { it.point.metric }.toSet())
     }
     fun sleep(episode: HealthEpisode): SleepOverview {

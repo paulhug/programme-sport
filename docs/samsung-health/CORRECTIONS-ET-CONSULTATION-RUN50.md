@@ -2,7 +2,7 @@
 
 Le mandat reste la directive Run49. Ce document décrit le travail après le socle P0
 `be02600e337e3e040122a64803c484028a3a9d9f`, pas une livraison Galaxy. Aucun nouvel APK
-n'est encore signé ; la sauvegarde portable et le balayage transversal restent à terminer.
+n'est encore signé ; la sauvegarde portable est raccordée et testée, le gate transversal reste à terminer.
 
 ## Parcours raccordés
 
@@ -38,10 +38,24 @@ La purge autorisée des données santé purge aussi ces décisions. Les commande
 vont ni dans les logs ni dans SavedState ; les flags d'ouverture et numéros de page seulement.
 Les protections existantes des écrans et dialogues restent actives.
 
-Portée livrée à ce checkpoint : paire d'observations pour l'identité et événement/métrique
-pour le choix de source. La saisie d'une valeur personnelle remplaçante, le changement de
-type déclaré et l'exclusion arbitraire d'un point ne sont pas présentés comme livrés ici.
-La restauration des commandes reste à raccorder au parcours portable du même cycle.
+Portée raccordée : paire d'observations pour l'identité, événement/métrique pour le choix de
+source, type personnel d'une activité et exclusion/réintégration d'une observation ponctuelle.
+Le type personnel agit sur la fiche, les filtres et la classe de comparaison ; il reste distinct
+du type fournisseur et ne force pas un rapprochement. Des types personnels concurrents après
+fusion empêchent la comparaison jusqu'à un nouveau choix. Le retour au type source est journalisé.
+
+Une exclusion vise la clé source et l'empreinte canonique de l'instant, de la fin, de la métrique
+et de sa quantité brute (valeur/unité). Une révision de métadonnées ou un changement d'ordre ne
+l'efface pas ; une mesure corrigée, une unité ou une date différente n'est pas exclue implicitement.
+Les observations identiques dans la même source partagent cette portée. Les points exclus restent
+dans l'archive et dans la section paginée « Points exclus » avec accès à l'original et réintégration.
+Ils sont écartés des séries/moyennes locales, des indices de contexte et des inférences de séance.
+Les résumés fournis par le fournisseur ne sont pas recalculés ni falsifiés. La saisie d'une valeur
+personnelle remplaçant un original n'est pas proposée.
+
+Le parcours portable conserve ces commandes ; une décision plus récente sur l'appareil cible
+reste prioritaire. Moteur de contexte `health-context-5`, comparabilité `episode-evidence-query-3`.
+Les données brutes et le schéma SQLCipher restent inchangés.
 
 ## Graphiques et tableaux
 
@@ -58,6 +72,15 @@ possèdent un tableau de 20 intervalles par page, avec bornes et fuseau, même s
 se chevauchent. Les comptes et bornes d'affichage ne réduisent pas l'import.
 
 ## Vérification locale
+
+Extension type/point : **95 tests ciblés passent** (82 domaine, 13 UI/stockage), sans échec
+ni cas ignoré. Le parcours natif exclut puis réintègre une observation isolée après confirmation,
+change le type et vérifie les originaux. La restauration chiffrée sur une base distincte garde
+ces décisions et n'écrase pas une réintégration locale plus récente. Les tests de révision
+vérifient séparément métadonnée modifiée et valeur corrigée. Preuve :
+`docs/evidence/samsung-run50/personal-scope-tests.json`.
+
+Historique du premier checkpoint :
 
 77 tests de domaine ciblés santé/identité/métriques passent, dont 7 nouveaux tests de
 corrections. Les 3 nouveaux tests de stockage SQLite natif et le parcours Compose de correction

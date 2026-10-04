@@ -126,4 +126,25 @@ class HealthPortableStoreTest {
             assertEquals(0,rawCount(destination,"imports"));assertEquals(0,rawCount(destination,"pages"))
         } finally { original.helper.close();destination.helper.close() }
     }
+    @Test fun personalActivityAndPointExclusionSurvivePortableRestoreAndUndo()=runBlocking {
+        val original=SyntheticHealthDatabase();val fresh=SyntheticHealthDatabase()
+        try {
+            val a=CorrectionFixtures.activity(1,5000);val p=EpisodeFixtures.record(2)
+            original.data.confirm(EpisodeFixtures.put(original.data,listOf(a,p)).id,true)
+            val point=HealthEpisodes.points(records(original.data).single { it.raw.key==p.key }).single()
+            original.data.correct(HealthCorrection(kind=HealthCorrectionKind.ACTIVITY_TYPE,anchors=listOf(HealthEpisodes.stableId(a.key)),activity=HealthEpisodeKind.TRAIL))
+            original.data.correct(HealthCorrection.exclude(point))
+            val bytes=export(original.data);assertEquals(2,restore(fresh.data,bytes,true).addedCorrections)
+            fresh.reopen()
+            fun rebuilt()=HealthEpisodes.build(records(fresh.data),corrections=fresh.data.corrections()).single()
+            assertEquals(HealthEpisodeKind.TRAIL,rebuilt().kind);assertTrue(HealthEpisodes.series(rebuilt()).isEmpty())
+            assertTrue(rebuilt().attachments.single().point.excludedByUser)
+            assertEquals(p,records(fresh.data).single { it.raw.key==p.key }.raw)
+            fresh.data.correct(HealthCorrection.exclude(point,true))
+            fresh.reopen();assertEquals(1,HealthEpisodes.series(rebuilt()).single().points.size)
+            restore(fresh.data,bytes,true) // local restore-point decision keeps priority over backup
+            assertEquals(1,HealthEpisodes.series(rebuilt()).single().points.size)
+        } finally { original.helper.close();fresh.helper.close() }
+    }
+
 }

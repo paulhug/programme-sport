@@ -79,4 +79,51 @@ class HealthCorrectionsTest {
         assertThrows(IllegalArgumentException::class.java) { HealthCorrections(listOf(command.copy(anchors=listOf("PII")))) }
         assertFalse(command.toString().contains("fields"))
     }
+    private fun pulse(value:Int,revision:String="pulse",at:Instant=t)=VersionedHealthRecord(revision,
+        RawHealthRecord(RecordKey("samsung_direct","HeartRateType","pulse-$at"),MeasureTime(at.toString()),
+            Provenance("SYNTHETIC.pulse",sdkVersion="SYNTHETIC"),t.toString(),buildJsonObject {
+                put("HEART_RATE",buildJsonObject { put("value",value);put("unit","bpm") })
+            }))
+    @Test fun activityTypeIsPersonalReversibleAndDoesNotRewriteProvider() {
+        val a=record("a");val type=HealthCorrection(kind=HealthCorrectionKind.ACTIVITY_TYPE,anchors=listOf(key(a)),activity=HealthEpisodeKind.TRAIL)
+        val decoded=Json.decodeFromString(HealthCorrection.serializer(),Json.encodeToString(HealthCorrection.serializer(),type))
+        val episode=build(listOf(a),decoded).single()
+        assertEquals(HealthEpisodeKind.TRAIL,episode.kind);assertTrue(episode.title.contains("par vous"))
+        assertEquals(a.raw,episode.seeds.single().raw)
+        assertEquals(HealthEpisodeKind.TRAIL,build(listOf(a.copy(revision="late")),type).single().kind)
+        val reset=type.copy(id="reset-type",kind=HealthCorrectionKind.AUTOMATIC_ACTIVITY,activity=null)
+        assertEquals(HealthEpisodeKind.RUN,build(listOf(a),type,reset).single().kind)
+        assertThrows(IllegalArgumentException::class.java) { type.copy(activity=HealthEpisodeKind.SLEEP).validate() }
+    }
+    @Test fun pointExclusionSurvivesMetadataRevisionButNotAChangedValueAndCanBeRestored() {
+        val a=record("a");val regular=pulse(100);val suspect=pulse(200,at=t.plusSeconds(1))
+        val point=HealthEpisodes.points(suspect).single();val exclude=HealthCorrection.exclude(point)
+        val episode=build(listOf(a,regular,suspect),exclude).single()
+        assertEquals("100.000000",HealthEpisodes.series(episode).single().mean.toPlainString())
+        assertEquals(1,episode.attachments.count { it.point.excludedByUser });assertEquals(suspect.raw.fields["HEART_RATE"],episode.attachments.single { it.point.excludedByUser }.point.evidence.raw)
+        val revised=suspect.copy(revision="metadata-revised",raw=suspect.raw.copy(importedAt=t.plusSeconds(100).toString()))
+        assertEquals(1,build(listOf(revised,regular,a),exclude).single().attachments.count { it.point.excludedByUser })
+        val corrected=pulse(120,"corrected",t.plusSeconds(1))
+        assertEquals("110.000000",HealthEpisodes.series(build(listOf(a,regular,corrected),exclude).single()).single().mean.toPlainString())
+        val restore=HealthCorrection.exclude(point,true)
+        assertEquals("150.000000",HealthEpisodes.series(build(listOf(a,regular,suspect),exclude,restore).single()).single().mean.toPlainString())
+        assertEquals(2,build(listOf(a,regular,suspect),exclude,restore).single().corrections.size)
+    }
+    @Test fun allExcludedOrphanPointsRemainAuditableAndNeverBecomeZero() {
+        val p=pulse(170);val c=HealthCorrection.exclude(HealthEpisodes.points(p).single())
+        val episode=build(listOf(p),c).single()
+        assertTrue(HealthEpisodes.series(episode).isEmpty());assertEquals(listOf("pulse"),episode.sourceRevisions)
+        assertTrue(episode.attachments.single().point.excludedByUser);assertEquals(c,episode.corrections.single())
+        assertTrue(HealthEpisodes.analyze(listOf(episode),EpisodeQuery(setOf(HealthEpisodeKind.UNASSIGNED),setOf("heart_rate"),t.minusSeconds(1),t.plusSeconds(2))).availableMetrics.isEmpty())
+    }
+    @Test fun simultaneousActivityChoicesRequireResolutionWithoutAProviderPriority() {
+        val a=record("a");val b=record("b")
+        val ca=HealthCorrection(kind=HealthCorrectionKind.ACTIVITY_TYPE,anchors=listOf(key(a)),activity=HealthEpisodeKind.TRAIL)
+        val cb=ca.copy(id="second-choice",anchors=listOf(key(b)),activity=HealthEpisodeKind.WALK)
+        val ambiguous=build(listOf(a,b),ca,cb).single()
+        assertEquals(HealthEpisodeKind.RUN,ambiguous.kind);assertTrue(ambiguous.explanation.contains("concurrents"))
+        val resolved=ca.copy(id="resolve",anchors=listOf(key(a),key(b)))
+        assertEquals(HealthEpisodeKind.TRAIL,build(listOf(a,b),ca,cb,resolved).single().kind)
+    }
+
 }

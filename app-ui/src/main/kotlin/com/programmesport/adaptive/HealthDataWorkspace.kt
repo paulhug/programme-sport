@@ -35,6 +35,7 @@ object HealthDataWorkspace {
         if(overview.id.startsWith("day:")) {
             // A day is a browsing scope, not one activity. No totals across its episodes.
             overview.copy(attachments=rebuilt.flatMap { it.attachments },sourceRevisions=window.records.map { it.revision },
+                corrections=rebuilt.flatMap { it.corrections }.distinctBy { it.id },
                 explanation="Mesures de cette journée, sources distinctes. Les activités et nuits restent des événements séparés ; aucun cumul de leurs séries.")
         } else rebuilt.firstOrNull { it.id==overview.id || it.seeds.any { r->overview.seeds.any { s->s.raw.key==r.raw.key } } } ?: overview
     }

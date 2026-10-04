@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.Density
 import com.programmesport.healtharchive.*
 import java.io.File
 import kotlinx.serialization.json.*
+import kotlinx.serialization.encodeToString
 import org.junit.*
 import org.junit.Assert.*
 import org.junit.runner.RunWith

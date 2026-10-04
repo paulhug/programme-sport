@@ -135,4 +135,14 @@ class EventReconstructionTest {
         assertNotEquals(first.comparison,other.comparison)
         assertEquals(first.value,other.value)
     }
+    @Test fun personalActivityClassIsExplicitInComparabilityAndConflictStopsComparison() {
+        val a=exercise("SYNTHETIC-personal","samsung",samsung=true)
+        val choice=HealthCorrection(kind=HealthCorrectionKind.ACTIVITY_TYPE,
+            anchors=listOf(HealthEpisodes.stableId(a.raw.key)),activity=HealthEpisodeKind.TRAIL)
+        val e=HealthEpisodes.build(listOf(a),corrections=HealthCorrections(listOf(choice))).single()
+        assertTrue(EpisodeEvidenceQuery.points(listOf(e)).single().comparison.startsWith("PERSONAL:TRAIL:"))
+        assertTrue(EpisodeEvidenceQuery.points(listOf(e.copy(activityCorrectionConflict=true))).isEmpty())
+        assertEquals(a.raw,e.seeds.single().raw)
+    }
+
 }

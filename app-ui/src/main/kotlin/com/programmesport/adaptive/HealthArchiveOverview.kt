@@ -50,7 +50,11 @@ internal data class HealthArchiveChannel(val source:HealthImportSource,val attem
         TextButton(onClick={refresh++}) { Text("Relire l’état local") }
         openSamsung?.let { WideButton("Samsung Health direct",onClick=it) }
         openHc?.let { WideButton("Health Connect · archive multi-sources",onClick=it) }
-    } else if(channels==null) { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Lecture des derniers bilans locaux…") }
+    } else if(channels==null) {
+        LinearProgressIndicator(Modifier.fillMaxWidth());Text("Lecture des derniers bilans locaux…")
+        openSamsung?.let { WideButton("Samsung Health direct",onClick=it) }
+        openHc?.let { WideButton("Health Connect · archive multi-sources",onClick=it) }
+    }
     else channels!!.forEach { channel->
         HealthArchiveChannelCard(channel,if(channel.source==HealthImportSource.SAMSUNG_DIRECT)openSamsung else openHc)
     }

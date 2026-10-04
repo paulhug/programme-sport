@@ -127,6 +127,10 @@ jobs:
             --tests '*NavigationRoutesTest' --tests '*LiveEditJourneyTest' \
             --tests '*HealthAuto*' --tests '*HealthJourneyTest' --tests '*HealthSyncIntegrationTest' --tests '*HealthIntegrationTest' \
             --tests '*SecurityIntegrationTest' --tests '*UpgradeTest' \
+            --tests '*HealthBackup*' --tests '*HealthPortableStoreTest' --tests '*HealthArchiveOverviewTest' \
+            --tests '*HealthCorrection*' --tests '*HealthPointCorrectionJourneyTest' --tests '*HealthEpisodeInspectionTest' \
+            --tests '*DataManagementJourneyTest' --tests '*RouteProfileInspectionTest' \
+            --tests '*CoachCycleJourneyTest' --tests '*CoachCycleIntegrationTest' --tests '*LiveEditIntegrationTest' \
             --dependency-verification=strict --no-daemon --no-build-cache
           python3 tools/health_gate_report.py --output build/beta/test-summary.json
 

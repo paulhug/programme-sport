@@ -96,7 +96,7 @@ object ActivityTimeline {
             SessionEpisodeAssociation(session.id,e.id,confidence,if(contradiction)"Type observé contradictoire avec le programme : lien temporel seulement" else "Chevauchement avec une intention de séance déclarée ; attribution dérivée réévaluable",contradiction)
         }
         val physiology=episodes.filter { it.kind==HealthEpisodeKind.UNASSIGNED }.flatMap { it.attachments }.map { it.point }
-            .filter { it.metric=="heart_rate" && it.start>=session.start && it.end<=end && it.evidence.normalizedUnit=="bpm" && it.evidence.normalizedValue?.signum()==1 }
+            .filter { !it.excludedByUser && it.metric=="heart_rate" && it.start>=session.start && it.end<=end && it.evidence.normalizedUnit=="bpm" && it.evidence.normalizedValue?.signum()==1 }
             .distinctBy { it.id }.sortedBy { it.start }
         if(!stale && physiology.isNotEmpty()) {
             items.add(HealthTimelineItem("physiology:${session.id}",TimelineNature.OBSERVED,

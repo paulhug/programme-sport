@@ -8,11 +8,11 @@ import kotlinx.serialization.json.*
 /** Structured, bounded input for local analysis. Never consumes human display strings or SQL.
  * No cross-effort physiological comparison without an observed speed and explicit activity class. */
 object EpisodeEvidenceQuery {
-    const val VERSION="episode-evidence-query-2"
+    const val VERSION="episode-evidence-query-3"
     fun points(episodes:List<HealthEpisode>):List<ComparableHealthPoint> {
         require(episodes.size<=10_000)
         return episodes.flatMap { e->
-            if(e.identityCandidates.isNotEmpty())return@flatMap emptyList()
+            if(e.identityCandidates.isNotEmpty() || e.activityCorrectionConflict)return@flatMap emptyList()
             if(e.kind==HealthEpisodeKind.SLEEP) {
                 val sleep=HealthEpisodes.sleep(e)
                 // A partial night cannot be turned into a short night's sleep for a trend.
@@ -27,7 +27,7 @@ object EpisodeEvidenceQuery {
             val values=e.canonicalMetrics.filter { !it.conflicting }.mapNotNull { r->r.canonical?.let { r.metric to it } }.toMap()
             val speed=values["speed"]?.evidence?.takeIf { it.normalizedUnit=="m/s" }?.normalizedValue?.takeIf { it>BigDecimal.ZERO }
                 ?: return@flatMap emptyList()
-            val classifications=e.seeds.map { r->
+            val classifications=e.personalActivity?.let { listOf("PERSONAL:${it.name}") } ?: e.seeds.map { r->
                 val f=r.raw.fields
                 if(r.raw.key.type=="ExerciseType") (f["EXERCISE_TYPE"] as? JsonPrimitive)?.contentOrNull
                 else (f["exerciseType"] as? JsonPrimitive)?.contentOrNull?.let { code->when(code) { "56"->"RUNNING";"57"->"TREADMILL";"8"->"BIKING";"9"->"STATIONARY_BIKING";"79"->"WALKING";"37"->"HIKING";else->"HC:$code" } }
