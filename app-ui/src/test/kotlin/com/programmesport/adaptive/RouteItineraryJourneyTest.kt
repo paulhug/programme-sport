@@ -34,8 +34,8 @@ class RouteItineraryJourneyTest {
         val restore=StateRestorationTester(compose)
         try {
             restore.setContent { MaterialTheme { Surface { RoutePlannerScreen(vm,snapshot,null,"Retour",{},controller) } } }
-            compose.onNodeWithTag("choice-Forme du parcours").performScrollTo().performClick()
-            compose.onNode(hasText("Circuit par étapes") and hasClickAction()).performScrollTo().performClick()
+            compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("route-shape-CIRCUIT").performScrollTo().performClick()
             fun add(name:String) {
                 compose.onNodeWithText("Ajouter une destination ou étape").performScrollTo().performClick()
                 compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement(name)
@@ -49,10 +49,9 @@ class RouteItineraryJourneyTest {
             restore.emulateSavedInstanceStateRestore()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
             compose.onNodeWithContentDescription("Supprimer l’étape 1").performScrollTo().performClick()
-            compose.onNodeWithTag("choice-Forme du parcours").performScrollTo().performClick()
-            compose.onNode(hasText("Destination / étapes") and hasClickAction()).performScrollTo().performClick()
+            compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithText("L’arrivée est la dernière étape ; aucun retour au départ n’est ajouté.").assertExists()
+            compose.onNodeWithText("La dernière étape est l’arrivée.",substring=true).assertExists()
             assertTrue(runBlocking { vm.repo.current() }.none { it.kind in setOf("route","activity","session") })
         } finally { controller.cancel();scope.cancel() }
     }
