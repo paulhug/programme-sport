@@ -169,7 +169,8 @@ internal fun RoutePlannerScreen(
                     if(map)online=true
                     invalidate();uiScope.launch { pageScroll.animateScrollTo(0) }
                 })
-            Panel(if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
+            val searchingArrival=shape=="ORDERED" && searchingStop!=null && stops.isEmpty()
+            Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
                         "Choisissez votre départ ; aucune adresse n’est présumée."
@@ -199,7 +200,7 @@ internal fun RoutePlannerScreen(
                     Switch(searchAround,{searchAround=it})
                 }
                 WideButton(
-                    if(searchingStop!=null) "Rechercher cette étape" else if (searchingVenue) "Rechercher le terrain" else "Rechercher le départ",
+                    if(searchingArrival) "Rechercher l’arrivée" else if(searchingStop!=null) "Rechercher cette étape" else if (searchingVenue) "Rechercher le terrain" else "Rechercher le départ",
                     !state.loading,
                 ) {
                     localError = null
