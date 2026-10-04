@@ -244,7 +244,7 @@ import kotlinx.serialization.json.*
         TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
         Text(message,Modifier.testTag("samsung-data-status"))
         localIssue?.let { Text(it,color=MaterialTheme.colorScheme.error) }
-        Text("Chiffré sur cet appareil, sans envoi à l’Assistant. Les captures et l’aperçu des applications récentes sont protégés. La fiche reste ouverte lors d’un aller-retour dans Samsung Health.",style=MaterialTheme.typography.bodySmall)
+        Text("Chiffré sur cet appareil, résumés accessibles à l’Assistant local uniquement pour vos questions santé. Les captures et l’aperçu des applications récentes sont protégés. La fiche reste ouverte lors d’un aller-retour dans Samsung Health.",style=MaterialTheme.typography.bodySmall)
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         if(resolution!=null && activity!=null)Button(enabled=!busy,onClick={action { resolution?.resolve(activity);resolution=null }}) { Text("Ouvrir la résolution Samsung") }
         pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)

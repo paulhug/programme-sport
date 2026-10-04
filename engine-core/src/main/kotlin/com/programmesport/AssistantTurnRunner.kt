@@ -108,8 +108,12 @@ object AssistantTurnRunner {
         clock: () -> Long = System::currentTimeMillis,
         /** Tours déjà échangés dans le fil, au total — [previous] n'en est que la fin. */
         turnCount: Int = previous.size,
+        healthAnswer:AssistantHealthAnswer?=null,
     ): Outcome {
-        val plan = AssistantTurnPlanner.plan(text, world, previous)
+        val plan = healthAnswer?.let { answer->AssistantTurnPlan(AssistantTopic.ANALYSIS,
+            AssistantProposal(text,emptyList(),emptyList()),answer.facts,
+            answer.choices.map { (label,question)->AssistantActions.ask(label,question) },answer.text) }
+            ?: AssistantTurnPlanner.plan(text, world, previous)
         val intent = plan.topic.label
 
         if (backend == null || !modelEnabled) {
@@ -127,12 +131,15 @@ object AssistantTurnRunner {
             replay = AssistantConversationPrompt.replay(previous),
             turnCount = turnCount,
             correction = AssistantConversationPrompt.correction(previous),
-            library = if (!JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
+            library = if (healthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
         )
-        val message = AssistantConversationPrompt.turn(text, plan)
+        val message = AssistantConversationPrompt.turn(text, plan)+if(healthAnswer!=null)
+            "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
+                AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
         val started = clock()
         val reply = try {
-            backend.chat(conversation, message, onChunk)
+            if(healthAnswer!=null)onChunk(healthAnswer.text)
+            backend.chat(conversation, message, if(healthAnswer==null)onChunk else { _:String -> })
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Seul un délai dépassé devient un repli ; une vraie annulation remonte.
             if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e
@@ -145,7 +152,7 @@ object AssistantTurnRunner {
         // ce que « Voir pourquoi » doit montrer.
         val grounding = AssistantConversationPrompt.grounding(preface, previous, text, plan) + reply.searches.joinToString("\n", "\n")
         val searched = if (reply.searches.isEmpty()) plan else plan.copy(facts = plan.facts + reply.searches.map { "Recherche du modèle — $it" })
-        val health = plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
+        val health = healthAnswer!=null || plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
         val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label }, health)
         val stats = reply.stats
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
@@ -159,9 +166,9 @@ object AssistantTurnRunner {
         )
 
         if (reply.stopped) {
-            val partial = if (review.usable) review.text + STOPPED_SUFFIX else plan.fallback
+            val partial = if(healthAnswer!=null)healthAnswer.text else if (review.usable) review.text + STOPPED_SUFFIX else plan.fallback
             return Outcome(partial, searched, report(
-                if (review.usable) AssistantEngine.LOCAL_MODEL else AssistantEngine.DETERMINISTIC,
+                if (review.usable && healthAnswer==null) AssistantEngine.LOCAL_MODEL else AssistantEngine.DETERMINISTIC,
                 AssistantFallbackReason.NONE, "Génération interrompue par la personne.",
             ), stopped = true)
         }
@@ -173,7 +180,14 @@ object AssistantTurnRunner {
                     (blocking?.detail ?: "aucun détail") + " La réponse du moteur est affichée à la place.",
             ))
         }
-        return Outcome(review.text, searched, report(
+        if(healthAnswer!=null && !AssistantHealthExplanation.allowed(review.text)) {
+            val check=AssistantCheck("contrôle santé","reply.health-deterministic",AssistantCheckCause.BUSINESS_HALLUCINATION,
+                "Le commentaire ne respecte pas le périmètre explicatif sans réécriture des valeurs, dates ou conclusions personnelles.",blocking=true)
+            return Outcome(healthAnswer.text,searched,report(AssistantEngine.DETERMINISTIC,AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
+                "Calcul local conservé intégralement ; commentaire du modèle écarté par le contrôle santé.").let { it.copy(checks=it.checks+check) })
+        }
+        val answer=if(healthAnswer==null)review.text else healthAnswer.text+"\n\n"+review.text
+        return Outcome(answer, searched, report(
             AssistantEngine.LOCAL_MODEL, AssistantFallbackReason.NONE,
             AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),
         ))

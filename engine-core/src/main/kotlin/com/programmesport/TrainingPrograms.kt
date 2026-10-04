@@ -84,6 +84,7 @@ object TrainingPrograms {
         programs: List<GoalProgram>,
         now: Long,
         activitiesRecorded: Int = 0,
+        activities:List<Activity> = emptyList(),
     ): List<ProgramEntry> {
         val entries = mutableListOf<ProgramEntry>()
 
@@ -124,6 +125,10 @@ object TrainingPrograms {
             )
         }
 
+        if(programs.any { it.status!=GoalProgramStatus.ACTIVE })entries+=ProgramEntry(
+            ProgramFamily.GOAL_PLAN,"saved-programs","Programmes en pause ou archivés",
+            "Tous vos programmes enregistrés restent consultables.","goal-projects")
+
         // A goal already carried by a programme is shown once, through that programme: listing
         // it twice is exactly the duplication the recette asked to remove.
         val grouped = livePrograms.map { it.id }.toSet()
@@ -139,6 +144,16 @@ object TrainingPrograms {
                     destinationId = goal.id,
                 )
             }
+
+        val planned=activities.filter { it.state==ActivityState.PLANNED }.sortedBy { it.at }
+        planned.take(20).forEach { activity->entries+=ProgramEntry(
+            ProgramFamily.FREE_SESSION,"planned:${activity.id}",
+            "Séance prévue · "+when(activity.sport) { "run"->"Course";"bike"->"Vélo";"walk"->"Marche";"strength"->"Musculation";else->activity.sport },
+            java.time.Instant.ofEpochMilli(activity.at).atZone(java.time.ZoneId.of(activity.zone)).toLocalDateTime().toString().replace('T',' '),
+            "activity",activity.id)
+        }
+        if(planned.size>20)entries+=ProgramEntry(ProgramFamily.FREE_SESSION,"all-sessions","Toutes les séances enregistrées",
+            "20 séances prévues affichées ici ; toutes restent dans le journal.","progress")
 
         entries += ProgramEntry(
             family = ProgramFamily.FREE_SESSION,

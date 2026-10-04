@@ -75,6 +75,15 @@ internal fun AssistantSettingsScreen(
             Empty("Désactivée, l'Assistant calcule toujours juste, mais ne converse plus.")
         }
 
+        Panel("Données santé locales") {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Switch(settings.assistantHealthAccess,{ checked->update { copy(assistantHealthAccess=checked) } },
+                    modifier=Modifier.testTag("assistant-settings-health-access"))
+                Text("Répondre à mes questions avec les archives santé",Modifier.padding(start=12.dp))
+            }
+            Empty("Uniquement à votre demande : période et familles utiles, calculées sur ce téléphone. Le modèle reçoit un résumé et ses références, jamais la base brute, les coordonnées GPS ou les commentaires source. Aucun envoi distant.")
+        }
+
         ModelManagerCard(
             vm = vm, installed = installed, analysing = importing,
             onInstallChange = { installed = it },

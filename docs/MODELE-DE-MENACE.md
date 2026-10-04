@@ -81,3 +81,30 @@ C'est la donnée la plus sensible du produit : elle mêle santé et vie privée,
 3. Toute nouvelle sortie réseau est déclenchée par la personne, nommée à l'écran, et listée ici.
 4. Aucune donnée personnelle dans un journal système, un nom de fichier, une URL ou un artefact CI.
 5. Toute suppression demandée par la personne est effective, ou ce document dit pourquoi pas.
+
+
+## Revue Run51 — accès santé local explicitement demandé (4 octobre 2026)
+
+Le propriétaire autorise le chantier après recette physique Run50. Le modèle de menace a été
+relu avant les modifications ; cette revue couvre l’élargissement en cours, pas une validation
+matérielle ou du modèle natif.
+
+- `AssistantHealthPort` expose des requêtes typées et des réponses bornées. Seul l’adaptateur
+  de confiance ouvre SQLCipher et choisit les familles/périodes ; aucun SQL, base brute, GPS,
+  commentaire ou titre fournisseur libre n’est donné au modèle.
+- Lecture uniquement pour les questions reconnues ; les dates/conversions/dédoublonnage/
+  distances sont calculés localement. Les dates contradictoires et identités ambiguës sont
+  exclues des totaux. Le modèle ne remplace pas le résultat déterministe affiché ; son ajout
+  éventuel sélectionne au plus deux paragraphes de méthode dans une liste vérifiée ; aucun
+  ajout libre personnel/numerique. Ses fragments bruts ne sont pas diffusés
+  pour une réponse santé.
+- Le réglage `assistantHealthAccess` bloque les nouvelles lectures ; il ne supprime pas les
+  anciens tours explicitement demandés et chiffrés. L’écran Assistant acquiert la même
+  protection des captures/aperçus récents que les fiches santé.
+- Pas de nouveau réseau, cloud, permission Android ou outil d’écriture. Les confirmations
+  d’enregistrement existantes restent obligatoires ; leurs reçus pointent vers les identifiants
+  réellement écrits dans la transaction. Un lien vers un objet supprimé donne un état explicite.
+- Tests ciblés passés : périmètre/absence d’appel hors sujet, désactivation, absence de notes/GPS,
+  chiffres/dates non remplacés ou diffusés par le modèle, contournement en lettres rejeté,
+  archive et conversation rouvertes, reçu et hub après recréation. Gate global, mémoire et
+  modèle natif restent à vérifier au périmètre final.

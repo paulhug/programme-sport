@@ -35,12 +35,13 @@ fun ProgramsHubScreen(
     // « Maintenant » est capturé une fois pour l'écran : le relire à chaque recomposition
     // ferait varier les échéances affichées sans qu'aucune donnée n'ait changé.
     val now = rememberSaveable { System.currentTimeMillis() }
-    val entries = remember(state.goals, state.goalPrograms, state.activities.size, now) {
+    val entries = remember(state.goals, state.goalPrograms, state.activities, now) {
         TrainingPrograms.overview(
             goals = state.goals,
             programs = state.goalPrograms,
             now = now,
             activitiesRecorded = state.activities.size,
+            activities = state.activities,
         )
     }
     val byFamily = remember(entries) { TrainingPrograms.byFamily(entries) }

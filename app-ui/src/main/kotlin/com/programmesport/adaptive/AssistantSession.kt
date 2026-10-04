@@ -67,12 +67,16 @@ internal suspend fun interpretAssistant(
     backend: LocalChatBackend?,
     text: String,
     conversation: String,
+    health:AssistantHealthPort?=null,
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
     val now = System.currentTimeMillis()
     val zone = ZoneId.systemDefault()
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
+    val healthScope=AssistantHealthRequests.parse(text,java.time.Instant.ofEpochMilli(now),zone)
+    val healthAnswer=if(healthScope==null || health==null)null else if(!state.settings.assistantHealthAccess)
+        AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") else health.read(healthScope)
     val outcome = AssistantTurnRunner.run(
         text = text,
         world = assistantWorld(state, pack, now, zone),
@@ -83,6 +87,7 @@ internal suspend fun interpretAssistant(
         modelEnabled = state.settings.localAssistantEnabled,
         onChunk = onChunk,
         turnCount = repo.conversationTurnCount(conversation),
+        healthAnswer = healthAnswer,
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) backend?.modelId.orEmpty() else "moteur"
     val turn = AssistantTurn(

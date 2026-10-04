@@ -718,8 +718,18 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 screenStates.SaveableStateProvider("assistant") {
                     AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""}, assistantInitialPrompt) { destination ->
                         when(destination.kind) {
-                            "program" -> { selectFeature("goal-projects"); assistantProgramId=destination.id }
-                            "goal" -> { selectFeature("coach"); if(state.goals.any{it.id==destination.id}) coachRoadmapId=destination.id }
+                            "program" -> if(state.goalPrograms.any { it.id==destination.id }) {
+                                selectFeature("goal-projects");assistantProgramId=destination.id
+                            } else vm.message.value="Ce programme a été supprimé ou n’est plus disponible."
+                            "goal" -> if(state.goals.any { it.id==destination.id }) {
+                                selectFeature("coach");coachRoadmapId=destination.id
+                            } else vm.message.value="Cet objectif a été supprimé ou n’est plus disponible."
+                            "activity" -> state.activities.firstOrNull { it.id==destination.id }?.let { activity=it;modal="activity" }
+                                ?: run { vm.message.value="Cette séance a été supprimée ou n’est plus disponible." }
+                            "observation" -> state.observations.firstOrNull { it.id==destination.id }?.let { observation=it;modal="observation" }
+                                ?: run { vm.message.value="Cette mesure a été supprimée ou n’est plus disponible." }
+                            "pain" -> state.pain.firstOrNull { it.id==destination.id }?.let { pain=it;modal="pain" }
+                                ?: run { vm.message.value="Cette déclaration a été supprimée ou n’est plus disponible." }
                             else -> selectFeature(destination.kind)
                         }
                     }
@@ -824,6 +834,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 assistantProgramId = entry.destinationId
                                 goalProgramsOpen = true
                             }
+                            "activity" -> state.activities.firstOrNull { it.id==entry.destinationId }?.let { activity=it;modal="activity" }
+                                ?: run { vm.message.value="Cette séance n’est plus disponible." }
                             else -> selectFeature(entry.destination)
                         }
                     }

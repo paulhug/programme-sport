@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantProgramIntegrationTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-10-04T11:54:56.586Z" hostname="683851a5e427" time="3.577">
+  <properties/>
+  <testcase name="file reimport is idempotent and enriches without replacing manual facts" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="2.836"/>
+  <testcase name="manual duplicate enriches an imported activity through the universal path" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.058"/>
+  <testcase name="ambiguous activity confirmation rolls back every proposed fact" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.114"/>
+  <testcase name="assistant program composition commits together and stale attachment writes nothing" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.074"/>
+  <testcase name="manual declaration cannot silently choose between duplicate activities" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.037"/>
+  <testcase name="program pause preserves children and rejects stale confirmation" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.083"/>
+  <testcase name="assistant declaration enriches matching canonical activity instead of duplicating it" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.08"/>
+  <testcase name="explicit activity binding cannot enrich a different compatible activity" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.099"/>
+  <testcase name="program and child edits are committed together with inheritance intact" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.048"/>
+  <testcase name="stale composer cannot overwrite a changed goal or partially create its program" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.037"/>
+  <testcase name="planned assistant activity is stored but excluded from adaptive input" classname="com.programmesport.adaptive.AssistantProgramIntegrationTest" time="0.044"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

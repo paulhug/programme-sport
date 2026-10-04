@@ -69,14 +69,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE browse_pages(pageId TEXT PRIMARY KEY NOT NULL,rule TEXT NOT NULL)")
                 db.execSQL("CREATE TABLE browse_pending(pageId TEXT PRIMARY KEY NOT NULL)")
                 db.execSQL("CREATE INDEX revisions_page ON revisions(pageId,item)")
-                db.execSQL("INSERT INTO browse_pending SELECT DISTINCT pageId FROM revisions WHERE type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord')")
+                db.execSQL("INSERT INTO browse_pending SELECT DISTINCT pageId FROM revisions WHERE type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord','RestingHeartRateRecord')")
             }
         }
     }
     // Historical schema tests can still exercise v2 imports; production always opens v3.
     private val hasBrowseIndex by lazy { sql("SELECT 1 FROM sqlite_master WHERE type='table' AND name='browse_pending'").use { it.moveToFirst() } }
     private fun enqueueBrowse(runId:String) {
-        if(hasBrowseIndex)db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r JOIN pages p ON p.id=r.pageId LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE p.runId=? AND b.pageId IS NULL AND r.type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord')",arrayOf<Any?>(runId))
+        if(hasBrowseIndex)db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r JOIN pages p ON p.id=r.pageId LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE p.runId=? AND b.pageId IS NULL AND r.type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord','RestingHeartRateRecord')",arrayOf<Any?>(runId))
     }
     private fun key(k: RecordKey) = json.encodeToString(RecordKey.serializer(), k)
     private fun runText(r: HealthImportRun) = json.encodeToString(HealthImportRun.serializer(), r)
@@ -457,11 +457,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         true
     }
     /** Bounded index projection; raw page bytes are never read by a warm overview. */
-    fun overviewRecords(from:Instant,until:Instant,limit:Int=2000):HealthRecordWindow = synchronized(gate) {
+    fun overviewRecords(from:Instant,until:Instant,limit:Int=2000,types:Set<String>?=null):HealthRecordWindow = synchronized(gate) {
         require(from<until && limit in 1..2000)
+        require(types==null || types.isNotEmpty() && types.all { it in HealthBrowseProjection.overviewTypes })
+        val filter=types?.let { " AND r.type IN (${it.joinToString(",") { "?" }})" }.orEmpty()
+        val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.orEmpty().toList()+(limit+1)
         var bytes=0L;var limited=false
-        val records=sql("SELECT r.id,b.payload,b.problem FROM heads h JOIN revisions r ON h.revision=r.id JOIN browse_records b ON b.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? ORDER BY r.startSecond DESC,r.id LIMIT ?",
-            until.epochSecond+1,from.epochSecond,limit+1).use { c->buildList {
+        val records=sql("SELECT r.id,b.payload,b.problem FROM heads h JOIN revisions r ON h.revision=r.id JOIN browse_records b ON b.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.startSecond DESC,r.id LIMIT ?",
+            *args.toTypedArray()).use { c->buildList {
                 while(c.moveToNext()) {
                     if(size==limit) { limited=true;break }
                     val payload=c.getString(1);bytes+=payload.toByteArray().size

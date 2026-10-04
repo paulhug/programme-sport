@@ -533,6 +533,8 @@ data class Settings(
      *  source of truth regardless of this value; turning it off simply stops every attempt to
      *  start Gemma, for a device where it only produces ENGINE_PROCESS_LOST/TIMEOUT. */
     val localAssistantEnabled: Boolean = true,
+    /** Read-only local summaries, only for an explicit health question. Never raw database/GPS. */
+    val assistantHealthAccess: Boolean = true,
     /** Whether the engine badge ("Gemma local · 4,2 s" / "Repli déterministe · …") shows inline
      *  under every reply. False by default since cycle 0.36: shown by default in 0.35, it was
      *  reported back as still being the normal user experience rather than the secondary,

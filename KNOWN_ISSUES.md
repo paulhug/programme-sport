@@ -17,6 +17,8 @@
 - **Découvrabilité :** un ProgramCreate confirmé est enregistré mais son emplacement dans
   les programmes d’objectifs est mal découvert. Reçu explicite et lien vers l’objet nécessaires,
   y compris séances ponctuelles et autres plans, avec accès immédiat depuis les hubs.
+  Correction Run51 raccordée et testée : reçus transactionnels, liens vers les IDs canoniques,
+  programmes et séances prévues dans Programmes, navigation conservée après recréation.
 - **Outdoor :** modèle trop centré sur les boucles, recherche POI insuffisante, branches et
   demi-tours inutiles rapportés. Généraliser sans confondre croisement géométrique et connexion.
 - **Hors ligne :** le tracé/profil seuls ne constituent pas une zone cartographique téléchargée.

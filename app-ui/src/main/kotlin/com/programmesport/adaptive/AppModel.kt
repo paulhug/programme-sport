@@ -163,7 +163,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 localAssistant.backendPreference = state.settings.assistantBackend
                 val before = repo.conversation(conversation, 2)
                 val installed = localAssistant.installed()
-                val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation) { chunk ->
+                val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation, health=AssistantHealthArchive.forApplication(getApplication())) { chunk ->
                     assistantStreamed.update { it + chunk }
                 }
                 result.plan.accepted?.let { accepted ->
@@ -261,7 +261,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         val permit = assistantGateway.approveReviewed(request, false)
         check(assistantGateway.consume(request, permit)) { "Confirmation expirée : relisez la proposition." }
         val count=repo.confirmAssistant(proposal,pack,turnId=turnId)
-        message.value="$count information(s) enregistrée(s) dans les données principales"
+        message.value=if(proposal.intents.any { it is AssistantIntent.ProgramCreate })"Programme enregistré · Voir le programme dans la conversation"
+            else "$count information(s) enregistrée(s) · Ouvrez la fiche depuis le reçu"
         done()
     }
 

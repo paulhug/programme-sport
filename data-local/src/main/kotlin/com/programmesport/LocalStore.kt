@@ -476,6 +476,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         require(proposal.intents.isNotEmpty())
         val now=clock.millis()
         var written=0
+        val savedLinks=mutableListOf<AssistantAction>()
         db.withTransaction {
             val turn=turnId?.let { id ->
                 val row=requireNotNull(dao.head("assistant_turn:$id")) {"Conversation introuvable."}
@@ -493,12 +494,19 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
             AssistantIntake.materialize(proposal,now,zone,pack,goals,programs).forEach { value ->
                 when(value) {
-                    is Observation -> append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                    is Observation -> {
+                        append("observation",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_OBSERVATION,"Voir la mesure",value.id)
+                    }
                     is Pain -> {
                         append("pain",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_PAIN,"Voir la déclaration",value.id)
                         if(value.status != "resolved") pauseForPain()
                     }
-                    is Activity -> append("activity",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                    is Activity -> {
+                        append("activity",value.id,Codec.json.encodeToString(value),value.at,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir la séance",value.id)
+                    }
                     is RawActivityObservation -> {
                         append("raw_activity",value.id,Codec.json.encodeToString(value),value.receivedAt,source="assistant",sourceId=value.id)
                         val matches = dao.currentKinds(listOf("activity")).asSequence().map {Codec.json.decodeFromString<Activity>(it.payload)}
@@ -516,10 +524,15 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                                 id=compatible.first.id,
                                 rawObservationIds=(compatible.first.rawObservationIds+value.id).filterNot {it.startsWith("canonical:")}.toSet())
                         append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir l’activité",canonical.id)
                     }
-                    is GoalProgram -> append("goal_program",value.id,Codec.json.encodeToString(value),value.modified,source="assistant",sourceId=value.id)
+                    is GoalProgram -> {
+                        append("goal_program",value.id,Codec.json.encodeToString(value),value.modified,source="assistant",sourceId=value.id)
+                        savedLinks+=AssistantAction(AssistantActions.OPEN_PROGRAM,"Voir le programme",value.id)
+                    }
                     is Goal -> {
                         append("goal",value.id,Codec.json.encodeToString(value),value.created,source="assistant",sourceId=value.id)
+                        if(value.programId==null)savedLinks+=AssistantActions.openGoal(value)
                     }
                 }
                 written++
@@ -528,8 +541,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 // La réponse lue reste celle du fil : la remplacer par un reçu effaçait, à la
                 // réouverture, ce que l'Assistant avait dit. Le reçu a son propre champ, et le
                 // bouton « Enregistrer » disparaît pour ne pas pouvoir rejouer l'écriture.
-                val updated=it.copy(confirmed=true,answer=AssistantReplyComposer.confirmed(it.answer),receipt="Déclarations confirmées et enregistrées dans le journal local.",
-                    actions=it.actions.filterNot {a -> a.kind=="review"})
+                val receipt=when {
+                    savedLinks.any { a->a.kind==AssistantActions.OPEN_PROGRAM }->"Programme enregistré. Retrouvez-le aussi dans Programmes."
+                    savedLinks.any { a->a.kind==AssistantActions.OPEN_ACTIVITY }->"Séance enregistrée. Retrouvez-la dans le journal ; les séances prévues sont aussi dans Programmes."
+                    savedLinks.any { a->a.kind==AssistantActions.OPEN_GOAL }->"Objectif enregistré. Retrouvez-le dans Entraînement."
+                    else->"Informations enregistrées dans vos données locales. Ouvrez la fiche ci-dessous pour les retrouver."
+                }
+                val updated=it.copy(confirmed=true,answer=AssistantReplyComposer.confirmed(it.answer),receipt=receipt,
+                    actions=(savedLinks+it.actions.filterNot {a -> a.kind==AssistantActions.REVIEW}).distinctBy { a->a.kind to a.target })
                 append("assistant_turn",updated.id,Codec.json.encodeToString(updated),updated.at,source="assistant",sourceId=updated.id)
             }
         }

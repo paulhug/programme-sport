@@ -73,10 +73,15 @@ object AssistantActions {
     const val REVIEW = "review"
     const val OPEN_GOAL = "open_goal"
     const val OPEN_COACH = "open_coach"
+    const val OPEN_PROGRAM = "open_program"
+    const val OPEN_ACTIVITY = "open_activity"
+    const val OPEN_OBSERVATION = "open_observation"
+    const val OPEN_PAIN = "open_pain"
     /** Envoie [AssistantAction.target] comme message suivant (« Préparer le plan », « Adapter »). */
     const val ASK = "ask"
     const val CONFIGURE = "configure"
-    val kinds = setOf(REVIEW, OPEN_GOAL, OPEN_COACH, ASK, CONFIGURE)
+    val savedDestinations = setOf(OPEN_PROGRAM,OPEN_ACTIVITY,OPEN_GOAL,OPEN_OBSERVATION,OPEN_PAIN)
+    val kinds = setOf(REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE)
 
     fun review(label: String) = AssistantAction(REVIEW, label)
     fun ask(label: String, message: String) = AssistantAction(ASK, label, message)

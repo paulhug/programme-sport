@@ -42,7 +42,7 @@ Corrections engagées :
 Les deux lecteurs existants utilisent les `startTime/endTime` de mesure ; `importedAt` et
 `modifiedAt` sont des champs d’audit distincts. La reconstruction prend aussi les dates de
 mesure, sans repli sur l’import. Le cas mars → réception/mise à jour octobre passe sur le
-stockage et la reconstruction synthétiques ; les contre-tests SDK multi-familles sont en cours.
+stockage et la reconstruction synthétiques ; les contre-tests SDK multi-familles Samsung et HC passent.
 
 L’audit compare l’enveloppe avec les sessions imbriquées, signale les intervalles invalides,
 les sessions extérieures, chevauchantes ou l’écart enveloppe/session unique. Il ne déplace
@@ -93,3 +93,45 @@ Une régression de feedback après correction a été détectée puis corrigée 
 démonter la fiche pendant sa relecture, conserver son état pour le même épisode/fenêtre.
 Le gate global du cycle et les essais volumétriques pluriannuels restent à exécuter après
 les autres chantiers. Version inchangée ; aucun APK/CI supplémentaire.
+
+## Checkpoint Assistant local et destinations d’enregistrement
+
+Cinq requêtes typées : distance course/trail d’un mois, dernières sorties vélo, évolution de FC
+explicitement au repos, deux sorties de 4,9–5,1 km, indices descriptifs de difficulté. Fuseau et
+bornes exclusives visibles, dates de mesure seules, distances canoniques et ambiguïtés exclues.
+Une demande « cette séance » demande le référent ; une insuffisance n’est ni zéro ni incapacité.
+Recherche récente par fenêtres de 28 jours vers l’historique, sans charger les logs des séances.
+Bornes de lecture explicites : 2 000 résumés/fenêtre, 4 000 épisodes/analyse ; aucune limite
+sur la conservation brute ni troncature présentée comme résultat complet.
+
+FC au repos : uniquement la famille HC explicitement nommée, médianes quotidiennes puis par
+moitié de période, appareils/méthodes séparés, trois jours minimum par moitié. Une FC basse
+ordinaire ne se substitue jamais à cette mesure. Comparaison 5 km : distances réelles, temps
+écoulé avec pauses, aucun chrono artificiellement recalé. Difficulté : écarts descriptifs,
+contexte absent nommé, causalité jamais établie.
+
+Le modèle ne reçoit que les faits pertinents et références bornées ; aucune base brute, GPS,
+note ni titre source libre. Résultat déterministe intact, fragments modèle non diffusés.
+L’ajout éventuel sélectionne des paragraphes de méthode vérifiés : une liste noire de mots
+ou de chiffres ne suffirait pas à empêcher une réattribution ou un nombre écrit en lettres.
+« Voir pourquoi » et réglage d’accès local disponibles ; protection des captures Assistant.
+
+Les confirmations enregistrent le reçu explicite et les liens vers les identifiants réellement
+écrits : programme, objectif, séance, activité rapprochée, mesure, douleur. Programmes affiche
+les séances prévues et l’accès aux programmes inactifs. Le lien reste dans les anciens tours.
+Une destination supprimée est signalée, sans création d’un objet fantôme.
+
+Preuves locales : **17 tests moteur + 27 tests Android/Robolectric**, zéro échec/erreur/ignoré,
+rapports dans `docs/evidence/run51-assistant/`. Archive multi-fenêtres et conversation après
+réouverture, absence d’appel hors sujet/désactivation, modèle mal attribuant septembre/octobre,
+valeurs en lettres, reçus canoniques, programme après recréation puis hub. Sources synthétiques ;
+aucun test Galaxy, chiffrement natif SQLCipher ou exécution du modèle natif prétendus ici.
+
+Recherche Outdoor : requêtes publiques réelles WFS/complétion IGN du 4 octobre 2026 réussies.
+`BDTOPO_V3:troncon_de_route` expose géométrie 3D, nature, privé, accès piéton et restrictions ;
+`detail_hydrographique` expose cascade/source ; la complétion renvoie Lac Sainte-Anne, Ceillac,
+05600 avec catégorie lac. `ELEVATION.CONTOUR.LINE:courbe` est annoncé par GetCapabilities,
+licence et contenu encore à vérifier avant activation. Aucune nouvelle source réseau activée
+par ce checkpoint. BD TOPO sous Licence Ouverte 2.0, confirmée par l’IGN et sa fiche publiée :
+https://www.ign.fr/institut/des-donnees-et-logiciels-ouverts-au-service-de-la-nation
+https://www.data.gouv.fr/datasets/bd-topo-r

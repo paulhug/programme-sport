@@ -11,6 +11,16 @@ provenance consultable ; revue du modèle de menace avant élargissement. Aucun 
 Outdoor doit réutiliser IGN et ses intermédiaires, généraliser les destinations/étapes et créer
 un vrai paquet hors ligne autorisé. Directive complète : docs/samsung-health/DIRECTIVE-RUN51.md.
 
+## 2026-10-04 — frontière santé Assistant et reçus canoniques Run51
+
+Un port local typé sélectionne uniquement les familles et fenêtres pertinentes. L’index compact
+sert les agrégats ; aucun SQL, GPS, note ni titre fournisseur n’entre dans le contexte modèle.
+Le résultat du calcul est toujours affiché intégralement. Un filtre de nombres ne prouvant pas
+leur bonne attribution, le modèle peut seulement sélectionner des explications de méthode
+vérifiées pour ces réponses santé. Le reste de l’Assistant conserve son comportement existant.
+Les reçus de confirmation et leurs liens sont écrits dans la même transaction que les objets ;
+un rapprochement d’activité pointe vers l’ID canonique réellement conservé.
+
 ## 2026-10-04 — livraison unique de consolidation Run50
 
 Le lot est livré par un seul dispatch signé, source exacte `1e0c66c`, version 0.43.0 / 53,

@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
@@ -55,6 +56,11 @@ fun AssistantScreen(
     initialPrompt: String = "",
     navigate: (AssistantNavigation) -> Unit = {},
 ) {
+    val window=LocalContext.current.samsungActivity()?.window
+    DisposableEffect(window) {
+        val release=HealthWindowPrivacy.acquire(window)
+        onDispose { release() }
+    }
     val scope = rememberCoroutineScope()
     val runtime = vm.localAssistant
     val settings = state.settings
@@ -140,6 +146,10 @@ fun AssistantScreen(
             AssistantActions.ASK -> send(action.target ?: action.label)
             AssistantActions.OPEN_COACH -> navigate(AssistantNavigation("coach"))
             AssistantActions.OPEN_GOAL -> navigate(AssistantNavigation("goal", action.target))
+            AssistantActions.OPEN_PROGRAM -> navigate(AssistantNavigation("program",action.target))
+            AssistantActions.OPEN_ACTIVITY -> navigate(AssistantNavigation("activity",action.target))
+            AssistantActions.OPEN_OBSERVATION -> navigate(AssistantNavigation("observation",action.target))
+            AssistantActions.OPEN_PAIN -> navigate(AssistantNavigation("pain",action.target))
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
         }
     }
@@ -386,6 +396,10 @@ private fun ChatThread(
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
                 if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)
+                else if(turn.confirmed) {
+                    val destinations=turn.actions.filter { it.kind in AssistantActions.savedDestinations }
+                    if(destinations.isNotEmpty())ActionRow(turn.copy(actions=destinations),onAction)
+                }
             }
         }
         if (pendingUserText != null) item(key = "pending-user") { UserBubble(pendingUserText) }
@@ -430,7 +444,8 @@ private fun AssistantBubble(
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
-                    if (turn.confirmed) Text("✓ Enregistré", style = MaterialTheme.typography.labelSmall,
+                    if(turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it })TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
+                    if (turn.confirmed) Text(turn.receipt.ifBlank { "✓ Enregistré" }, style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary)
                 }
             }

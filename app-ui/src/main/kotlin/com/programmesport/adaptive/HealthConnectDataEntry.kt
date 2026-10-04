@@ -184,7 +184,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     Page("Health Connect · données complètes","Activités, nuits et sources complémentaires") {
         Secondary("Retour",dismiss)
         Text(status,Modifier.testTag("hc-data-status"))
-        Text("Stockage chiffré sur cet appareil. Sauvegarde santé distincte du journal sportif. Aucun envoi à l’Assistant. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
+        Text("Stockage chiffré sur cet appareil. Sauvegarde santé distincte du journal sportif. L’Assistant local peut expliquer les résumés utiles à vos questions santé. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
         data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
         pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)

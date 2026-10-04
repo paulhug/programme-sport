@@ -28,6 +28,15 @@ années doivent rester conservées ; fenêtres/index/pagination/détails à la d
 jamais réduction arbitraire de l’import. Un seul APK substantiel après gate cohérent, pas de
 micro-bêta. Aucune nouvelle livraison, modification de signature ou nouvelle CI à ce stade.
 
+Checkpoint suivant : accès santé Assistant typé local et reçus avec destinations enregistrées
+raccordés. Le lot ciblé passe : 27 tests Android/Robolectric, 17 tests moteur (dont 9 nouveaux
+santé), aucune erreur/ignoré. Recréation et accès au programme par le reçu puis le hub testés.
+Pas de modèle natif ni Galaxy revendiqués. Les calculs restent intégraux ; le modèle peut
+sélectionner des paragraphes explicatifs vérifiés, sans réécrire chiffres/dates ni inventer
+une conclusion. Voir CONSOLIDATION-RUN51 et docs/evidence/run51-assistant.
+Suite immédiate : modèle générique des étapes Outdoor, qualité topologique, recherche/POI,
+paquet vectoriel hors ligne légal, consolidation navigation puis gate global et unique APK.
+
 ---
 
 ## Historique de livraison — bêta substantielle Run50

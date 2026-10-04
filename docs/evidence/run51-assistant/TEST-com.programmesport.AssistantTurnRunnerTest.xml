@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantTurnRunnerTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-04T11:56:27.081Z" hostname="683851a5e427" time="0.114">
+  <properties/>
+  <testcase name="sans modele, le moteur repond et dit pourquoi" classname="com.programmesport.AssistantTurnRunnerTest" time="0.014"/>
+  <testcase name="une reponse entierement inventee est ecartee, avec sa cause et sa sortie brute" classname="com.programmesport.AssistantTurnRunnerTest" time="0.019"/>
+  <testcase name="une phrase inventee est retiree sans perdre le reste, et le tour suivant le dit au modele" classname="com.programmesport.AssistantTurnRunnerTest" time="0.048"/>
+  <testcase name="une generation interrompue garde ce qui a ete dit et le signale" classname="com.programmesport.AssistantTurnRunnerTest" time="0.006"/>
+  <testcase name="une reponse affichee telle quelle ne force aucune reconstruction" classname="com.programmesport.AssistantTurnRunnerTest" time="0.007"/>
+  <testcase name="le modele recoit le calcul du moteur et sa reponse est diffusee puis affichee" classname="com.programmesport.AssistantTurnRunnerTest" time="0.006"/>
+  <testcase name="la conversation rejoue les tours precedents et compte ceux deja echanges" classname="com.programmesport.AssistantTurnRunnerTest" time="0.01"/>
+  <testcase name="un delai depasse retombe sur le moteur avec la cause exacte" classname="com.programmesport.AssistantTurnRunnerTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
