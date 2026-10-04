@@ -310,7 +310,30 @@ object AssistantTurnPlanner {
             return painTriage(pains, triage, proposal)
         }
 
-        // 9 bis. « Et moi, tu en penses quoi ? » : chercher dans les données, comparer, dire ce qui manque.
+        // 9 bis. Question de capacité : dire exactement quelles données sont accessibles,
+        // sans détour vers un programme, un objectif ou un conseil santé.
+        if (AssistantSignals.asksDataAccess(text)) {
+            val health = if (world.settings.assistantHealthAccess)
+                "activé : l'Assistant peut interroger à la demande des résumés locaux typés de l'archive Samsung/Health Connect"
+            else
+                "désactivé dans Paramètres : l'Assistant n'interroge pas l'archive Samsung/Health Connect"
+            val fallback = if (world.settings.assistantHealthAccess)
+                "Oui, en partie. J'ai accès au journal sportif et aux objectifs de l'application, et l'accès local aux résumés Samsung/Health Connect est activé pour les questions prises en charge. Je n'ai pas accès à la base santé brute, au GPS brut ni aux notes fournisseur, et rien n'est envoyé dans le cloud."
+            else
+                "Oui, au journal sportif et aux objectifs de l'application. En revanche, l'accès de l'Assistant aux archives Samsung/Health Connect est désactivé dans Paramètres ; je n'ai pas accès à la base santé brute, au GPS brut ni aux notes fournisseur."
+            return AssistantTurnPlan(
+                AssistantTopic.ANALYSIS, proposal,
+                listOf(
+                    "Capacité — journal sportif, objectifs et objets enregistrés de l'application : accessibles en lecture pour répondre à la conversation.",
+                    "Capacité santé — $health.",
+                    "Limite — jamais de SQL, GPS brut, note fournisseur ou base santé brute dans le contexte du modèle ; aucun envoi cloud implicite.",
+                    "Consigne — réponds directement en deux à quatre phrases. Ne propose ni programme, ni séance, ni conseil santé : la question porte uniquement sur l'accès aux données.",
+                ),
+                emptyList(), fallback,
+            )
+        }
+
+        // 9 ter. « Et moi, tu en penses quoi ? » : chercher dans les données, comparer, dire ce qui manque.
         if (AssistantSignals.asksPersonalAnalysis(text) || (AssistantSignals.asksToCompare(text) && JournalLookup.namesPeriod(text))) return AssistantTurnPlan(
             AssistantTopic.ANALYSIS, proposal,
             // Une période nommée (« cet été », « en juin ») : le moteur va chercher ses résumés datés,
@@ -394,7 +417,7 @@ object AssistantTurnPlanner {
                 "réponds sur le fond, sans le mentionner ni proposer de le préparer.")
             actions = actions.filterNot { it.kind == AssistantActions.ASK && it.target.orEmpty().contains("plan", ignoreCase = true) }
         } else if (active.isNotEmpty() && plan.topic in GENERAL_TOPICS && !AssistantSignals.mentionsGoal(text) && AssistantSignals.aboutSport(text)) {
-            facts += "Pertinence — l'objectif enregistré n'est pas le sujet de ce message : ne le mentionne que s'il sert vraiment la réponse."
+            facts += "Pertinence — l'objectif enregistré n'est pas le sujet de ce message : n'en parle pas et ne propose pas de plan, sauf si la personne le relie explicitement à sa question."
         }
         // Une définition sûre du glossaire, quand la question en nomme une : au banc réel, E2B
         // développait « VMA » en « vitesse maximale sans alvéoles ». Le modèle explique ; la
@@ -406,11 +429,12 @@ object AssistantTurnPlanner {
             AssistantTopic.TODAY_ADVICE, AssistantTopic.PLAN_REQUEST, AssistantTopic.COMEBACK -> setOf(ContextTopic.PLANNING)
             else -> emptySet()
         }
-        // L'analyse et le « pourquoi » ont déjà leurs observations ; le recalibrage ne doit pas être distrait.
-        if (plan.topic !in setOf(AssistantTopic.ANALYSIS, AssistantTopic.WHY, AssistantTopic.RECALIBRATION, AssistantTopic.SMALL_TALK,
-                AssistantTopic.THANKS, AssistantTopic.CONFIRM, AssistantTopic.DECLINE, AssistantTopic.PACE_CALC)) {
+        // Les observations proactives ne remontent que lorsqu'une décision d'entraînement est
+        // réellement en jeu. Une conversation, une explication ou une question de capacité ne
+        // doit pas se transformer spontanément en bilan santé ou en proposition de programme.
+        if (plan.topic in DECISION_TOPICS) {
             val notices = runCatching { AssistantNotices.detect(world.pack, world.sources, world.now, world.zone) }.getOrDefault(emptyList())
-            AssistantNotices.select(notices, topics, previous, decision = plan.topic in DECISION_TOPICS)
+            AssistantNotices.select(notices, topics, previous, decision = true)
                 .filterNot { n -> facts.any { it.contains(n.text) } }
                 // Une reprise dit déjà l'interruption, avec ses chiffres.
                 .filterNot { n -> plan.topic == AssistantTopic.COMEBACK && (n.key.startsWith("gap:") || n.key.startsWith("return:")) }

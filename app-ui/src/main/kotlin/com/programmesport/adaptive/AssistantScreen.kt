@@ -17,7 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
@@ -56,11 +55,9 @@ fun AssistantScreen(
     initialPrompt: String = "",
     navigate: (AssistantNavigation) -> Unit = {},
 ) {
-    val window=LocalContext.current.samsungActivity()?.window
-    DisposableEffect(window) {
-        val release=HealthWindowPrivacy.acquire(window)
-        onDispose { release() }
-    }
+    // Une conversation n'est pas, par elle-même, un écran de dossier santé. Les écrans
+    // Samsung/Health Connect gardent FLAG_SECURE ; le fil Assistant reste capturable pour
+    // pouvoir partager un échange ou un défaut sans exposer automatiquement l'archive brute.
     val scope = rememberCoroutineScope()
     val runtime = vm.localAssistant
     val settings = state.settings

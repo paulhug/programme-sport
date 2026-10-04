@@ -297,6 +297,20 @@ object AssistantSignals {
         return has(flat, PERSONAL) && has(flat, ANALYSE_VERB)
     }
 
+    /**
+     * « As-tu accès à mes données ? », « quelles données vois-tu ? ». Ce n'est ni une demande
+     * d'analyse ni une demande de programme : répondre sur les capacités réelles, brièvement.
+     */
+    private val DATA_ACCESS = Regex(
+        "\\b(?:as tu|tu as|est ce que tu as|est ce que tu peux|peux tu|tu peux|quelles? donnees|a quelles? donnees)\\b" +
+            ".{0,60}\\b(?:acces|acceder|voir|vois|lire|lis|consulter|utiliser)\\b.{0,60}" +
+            "\\b(?:donnees|samsung|health|historique|journal|archives?)\\b|" +
+            "\\b(?:donnees|samsung health|health connect|historique|journal|archives?)\\b.{0,60}" +
+            "\\b(?:acces|accessibles?|voir|vois|lire|lis|consulter)\\b",
+    )
+
+    fun asksDataAccess(text: String): Boolean = has(flatten(text), DATA_ACCESS)
+
     /** « Pourquoi tu me dis ça ? », « Sur quoi tu te bases ? » : justifier la réponse précédente. */
     private val WHY_YOU = Regex(
         "\\b(?:pourquoi (?:tu|me) (?:me )?(?:dis|conseilles|proposes|recommandes|penses|crois|parles|demandes|insistes)|" +
