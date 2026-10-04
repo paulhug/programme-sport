@@ -1,5 +1,25 @@
 # Décisions de référence
 
+## 2026-10-04 — Run52 devient la refonte totale du produit
+
+Le propriétaire demande une transformation visible et globale de l'application, pas un reskin
+ni une micro-bêta. Les critiques Run51 et celles héritées de 0.43 sont conservées ensemble.
+La refonte doit s'inspirer explicitement des meilleures pratiques de Samsung Health, Apple Health/
+Fitness, Google Health/Fitbit, Huawei Health, Garmin Connect, Oura, WHOOP, Strava, Hevy/Strong,
+Komoot/AllTrails et Technogym : résumé personnalisable, cartes lisibles, familles claires,
+historique/tendances, recherche, graphiques cohérents, drill-down, filtres sport, route planner
+explicite et données techniques reléguées en second niveau.
+
+La navigation cible est limitée à cinq destinations : Aujourd'hui / Entraînement / Assistant /
+Santé / Progrès. "Objectifs" et "Plus" cessent d'être des destinations fourre-tout. Santé devient
+une expérience de lecture avant d'être un outil d'import ; provenance et diagnostic restent
+accessibles sans dominer. Outdoor expose dès l'entrée Boucle / A→B / Trek. L'Assistant répond
+normalement aux questions ordinaires et n'injecte santé/programme que si pertinent.
+
+La directive complète est [REFONTE-TOTALE-RUN52](docs/REFONTE-TOTALE-RUN52.md). Aucun APK ne
+doit être produit tant que cette transformation n'est pas suffisamment substantielle pour
+rentabiliser une vraie recette utilisateur.
+
 ## 2026-10-04 — retour physique Run51 : route explicite, conversation normale, données retrouvables
 
 Le mode point-à-point doit être visible avant la carte et les outils hors ligne : une fonction
