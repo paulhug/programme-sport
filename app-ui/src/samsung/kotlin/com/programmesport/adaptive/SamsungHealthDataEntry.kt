@@ -255,8 +255,7 @@ import kotlinx.serialization.json.*
         HealthConnectDataEntry(dataOverride=dataOverride) { healthConnect=false;action { refresh() } }
         return
     }
-    Page("Samsung Health direct","Sommeil, activités et contexte · données locales") {
-        Text(RecipeIdentity.label,style=MaterialTheme.typography.bodySmall)
+    Page("Données Samsung Health","Activités, sommeil et mesures conservées localement") {
         Secondary("Retour") { job?.cancel();dismiss() }
 
         if(data!=null) {
@@ -294,7 +293,9 @@ import kotlinx.serialization.json.*
                     browseMinutes=window.minutes;page=0;selectedEpisode=null;selectedSeed=null;refresh()
                 }
             }
-            Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"}",style=MaterialTheme.typography.bodySmall)
+            val shownFrom=viewFrom?.let { runCatching { ZonedDateTime.parse(it).toLocalDate().toString() }.getOrDefault(it) } ?: "non chargée"
+            val shownUntil=viewUntil?.let { runCatching { ZonedDateTime.parse(it).toLocalDate().toString() }.getOrDefault(it) } ?: "non chargée"
+            Text("Période : $shownFrom → $shownUntil",style=MaterialTheme.typography.bodySmall)
 
             OutlinedTextField(
                 search,
@@ -360,6 +361,7 @@ import kotlinx.serialization.json.*
                 style=MaterialTheme.typography.bodySmall,
             )
         } else {
+            Text(RecipeIdentity.label,style=MaterialTheme.typography.bodySmall)
             Text(
                 "Gestion des sources. Les archives restent chiffrées sur cet appareil ; les captures et l’aperçu des applications récentes sont protégés sur cet écran.",
                 style=MaterialTheme.typography.bodySmall,
