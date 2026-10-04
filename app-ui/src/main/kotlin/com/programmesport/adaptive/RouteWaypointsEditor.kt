@@ -32,7 +32,17 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
     }
     Panel("Départ, arrivée et étapes") {
         Text("Choisissez d'abord la forme du trajet. Pour un trek, utilisez « Trek / point à point » : la dernière étape est l'arrivée.")
-        Choose("Forme du parcours",shape,routeShapes,onShape)
+        Text("Forme du parcours",style=MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            routeShapes.forEach { (id,label)->
+                FilterChip(
+                    selected=shape==id,
+                    onClick={onShape(id)},
+                    label={Text(label)},
+                    modifier=Modifier.testTag("route-shape-$id"),
+                )
+            }
+        }
         if(shape!="GENERATED_LOOP") {
             Text("Départ · ${startLabel.ifBlank { "à choisir" }}")
             Secondary("Ajouter une étape avant les autres") { onAdd(0,false) }
