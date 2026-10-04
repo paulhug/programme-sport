@@ -302,7 +302,9 @@ object AssistantSignals {
      * d'analyse ni une demande de programme : répondre sur les capacités réelles, brièvement.
      */
     private val DATA_ACCESS = Regex(
-        "\\b(?:as tu|tu as|est ce que tu as|est ce que tu peux|peux tu|tu peux|quelles? donnees|a quelles? donnees)\\b" +
+        "\\b(?:tu vois|est ce que tu vois|peux tu voir|vois tu)\\b.{0,60}" +
+            "\\b(?:donnees|samsung|health|historique|journal|archives?)\\b|" +
+            "\\b(?:as tu|tu as|est ce que tu as|est ce que tu peux|peux tu|tu peux|quelles? donnees|a quelles? donnees)\\b" +
             ".{0,60}\\b(?:acces|acceder|voir|vois|lire|lis|consulter|utiliser)\\b.{0,60}" +
             "\\b(?:donnees|samsung|health|historique|journal|archives?)\\b|" +
             "\\b(?:donnees|samsung health|health connect|historique|journal|archives?)\\b.{0,60}" +
