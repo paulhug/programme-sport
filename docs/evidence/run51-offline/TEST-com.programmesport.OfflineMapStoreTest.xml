@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OfflineMapStoreTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-04T12:25:55.753Z" hostname="683851a5e427" time="0.901">
+  <properties/>
+  <testcase name="uncommittedOrMissingPageNeverReplacesReadyPackage" classname="com.programmesport.OfflineMapStoreTest" time="0.131"/>
+  <testcase name="downloadCloseAirplaneReopenKeepsEveryDetailedPointAndAltitudeWithoutAnyNetworkPort" classname="com.programmesport.OfflineMapStoreTest" time="0.079"/>
+  <testcase name="corruptionAndWrongKeyFailClosedWithoutDeletingOriginal" classname="com.programmesport.OfflineMapStoreTest" time="0.006"/>
+  <testcase name="denseViewportIsExplicitAndZoomedWindowRemainsNavigable" classname="com.programmesport.OfflineMapStoreTest" time="0.677"/>
+  <testcase name="pageNamesCannotEscapeAndDeleteRemovesOnlyRequestedPackage" classname="com.programmesport.OfflineMapStoreTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

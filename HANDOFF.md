@@ -43,6 +43,12 @@ Ceillac réelles vérifiées, dont arrivée à Sainte-Anne à 113 m du POI annon
 Suite précise : implémenter le paquet vectoriel WFS chiffré/atomique avec marge, couverture et
 lecture de carte par fenêtre (revue du modèle de menace déjà faite), puis hubs et gate final.
 
+Socle hors ligne ajouté : modèles de couches/couverture, extraction WFS paginée et bornée,
+clipping cartographique, stockage AES-GCM par pages et publication atomique du manifeste.
+7 premiers tests passent : réouverture sans port réseau, zoom détaillé, clés/intégrité,
+remplacement incomplet et pagination répétée. Pas encore raccordé à l’écran ni à la clé Android :
+prochaine étape immédiate, puis recette UI complète téléchargement → fermeture → sans réseau.
+
 ---
 
 ## Historique de livraison — bêta substantielle Run50

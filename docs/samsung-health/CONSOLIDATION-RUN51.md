@@ -192,3 +192,29 @@ Le parcours UI ajoute les deux lacs, les réordonne, recrée l’écran, en reti
 à une arrivée ouverte. La vérification tactile du profil et la découverte de terrains sont
 préservées. Les recettes publiques ci-dessus passent dans le parseur réel. Pas d’APK nouveau ;
 paquet hors ligne, consolidation des hubs et gate transversal restent en cours.
+
+## Socle du paquet hors ligne — premier checkpoint, UI à raccorder
+
+Douze couches vectorielles WFS : chemins/routes, bâtiments, plans d’eau, cours d’eau, végétation,
+courbes, détails hydrographiques/orographiques, sites/refuges, transport, hameaux et lieux-dits.
+Zone rectangulaire couvrant le tracé et une marge de 250 m à 5 km (limite d’extraction 500 km²,
+30 000 objets, transfert et stockage par paquet bornés à 64 Mio). Ce rectangle inclut aussi
+les espaces entre les branches du parcours ; il ne prétend pas être un corridor exact.
+
+Pré-estimation par comptage et échantillon, explicitement approximative. Pagination ordonnée
+par identifiant source, nombre total contrôlé et répétition de page rejetée ; aucune tuile OSMF
+préchargée. Les deux clés de tri WFS `cleabs` / `id` ont été testées sur le service IGN réel.
+Les géométries sont découpées à la zone sans simplification du détail. Les attributs non utiles
+sont abandonnés. Ces géométries cartographiques ne créent jamais de réseau routable.
+
+Stockage par pages AES-GCM avec AAD liant paquet et nom, SHA-256 de chaque page, fichier de
+manifeste publié en dernier par remplacement atomique après relecture/intégrité. L’ancien
+paquet reste consultable si le remplacement n’aboutit pas. La lecture par fenêtre conserve
+au maximum 60 000 points / 2 500 objets ; une densité excessive est explicite, un zoom plus
+étroit reste consultable. Les originaux stockés ne sont pas dégradés par ce plafond de vue.
+
+**7 tests ciblés** du socle passent, rapports dans `docs/evidence/run51-offline/` : réouverture
+sur un nouvel objet sans aucun port HTTP, conservation de 1 001 points/altitudes, zoom, densité,
+interruption/remplacement, mauvais secret, altération, chemins interdits, pagination et source
+répétée. Clé aléatoire de test ; aucune validation Keystore matériel. Raccordement Android/UI,
+prévisualisation/taille/contenu, gestion/suppression et recette utilisateur restent à effectuer.
