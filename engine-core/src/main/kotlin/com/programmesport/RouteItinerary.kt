@@ -91,13 +91,17 @@ object RouteQuality {
             if(!seen.add(edge))repeated+=RouteMath.distance(a,b)
         }
         val deliberate=request.shape==RouteShape.OUT_AND_BACK || request.venue!=null
+        // IGN pédestre renvoie parfois le même chemin aller/retour avec quelques mètres de
+        // jitter. BRouter vélo, lui, peut avoir deux branches parallèles proches sans qu'elles
+        // soient le même tronçon : conserver pour le vélo l'égalité historique des sommets tant
+        // qu'on n'exploite pas un identifiant d'arête fournisseur fiable.
+        fun sameCorridor(a:Int,b:Int)=if(request.travel==TravelMode.BIKE)keys[a]==keys[b]
+            else RouteMath.distance(points[a],points[b])<=20
         var comparisons=0
         if(!deliberate)for(tip in 1 until points.lastIndex) {
-            // Le même chemin peut revenir avec quelques mètres de jitter dans la géométrie IGN.
-            // L'égalité exacte des sommets laissait donc passer des culs-de-sac physiques.
-            if(RouteMath.distance(points[tip-1],points[tip+1])>20)continue
+            if(!sameCorridor(tip-1,tip+1))continue
             var n=1;var length=0.0
-            while(tip-n>=0 && tip+n<points.size && RouteMath.distance(points[tip-n],points[tip+n])<=20) {
+            while(tip-n>=0 && tip+n<points.size && sameCorridor(tip-n,tip+n)) {
                 require(++comparisons<=200000) { "Trop de retracements pour valider ce parcours ; proposition écartée" }
                 length+=RouteMath.distance(points[tip-n],points[tip-n+1]);n++
             }

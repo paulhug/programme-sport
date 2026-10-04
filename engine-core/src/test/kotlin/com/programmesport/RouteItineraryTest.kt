@@ -91,4 +91,14 @@ class RouteItineraryTest {
         reject { RouteQuality.inspect(listOf(a,b,spur,returnNearB,c,d,a),RouteRequest(a,distanceM=2000.0)) }
     }
 
+    @Test fun bicycleParallelGeometryIsNotRejectedByPedestrianJitterHeuristic() {
+        val spur=RouteMath.destination(b,300.0,0.0)
+        val returnNearB=RouteMath.destination(b,8.0,90.0)
+        val result=RouteQuality.inspect(
+            listOf(a,b,spur,returnNearB,c,d,a),
+            RouteRequest(a,distanceM=2000.0,travel=TravelMode.BIKE),
+        )
+        assertEquals(0.0,result.unjustifiedSpurM,0.0)
+    }
+
 }
