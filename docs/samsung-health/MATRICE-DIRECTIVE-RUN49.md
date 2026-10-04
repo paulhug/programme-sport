@@ -6,6 +6,10 @@ pas des pourcentages de conformité. Cette matrice suit les 29 sections de la di
 Les preuves locales citées sont synthétiques ; le gate final et les octets livrés auront leur
 propre rapport. « Raccordé » signifie accessible dans l’application, pas validé sur Galaxy.
 
+Le gate local de consolidation est désormais réussi : **1 679 tests Kotlin/JVM/Robolectric**,
+154 tests Python, 12 contrôles statiques et Lint Preview. Détail et périmètre réel dans
+[GATE-FINAL-RUN50](GATE-FINAL-RUN50.md). La CI signée et l’audit de l’APK restent à terminer.
+
 | § / priorité | Besoin et implantation réelle | Accès / raccordement | Preuves et état | Manque / prochaine étape |
 | --- | --- | --- | --- | --- |
 | 1–2 / P0 | Reprise GitHub et directive conservée ; branche autorisée ; P0 avant P1 | PROJECT-LAWS, HANDOFF, DECISIONS ; aucune copie de l’Assistant | Base et concurrence vérifiées ; checkpoints cohérents | Gate du lot puis APK unique |
@@ -29,7 +33,7 @@ propre rapport. « Raccordé » signifie accessible dans l’application, pas va
 | 21 / P1 | Archive santé portable authentifiée, inventaire, vérification, ajout transactionnel, priorités locales | Gestion des données et deux sources ; deux fichiers complémentaires journal/santé | PortableHealthBackupTest, HealthPortableStoreTest, HealthBackupVolumeTest, UI | SAF/biométrie Galaxy à exercer ; clés/permissions/auto-sync/bilans techniques exclus explicitement |
 | 22 / P0–P1 | SQLCipher sans repli clair, secret éphémère, fichiers de travail chiffrés, messages bornés, restauration rollback | Modèle de menace et frontières de stockage existantes | Tests transactions, crypto, import hostile, auth UI ; contrôles statiques à repasser sur index final | Vérification SQLCipher/Keystore/WAL matériel et audit des octets APK restent distincts |
 | 23 / P1 | Historique volumineux, fenêtres, streaming borné, calcul/tri hors UI, état durable indépendant de l’écran | Store/imports/workspace/sauvegarde | 20 000 records sur 4,56 ans et heap échantillonné ; navigation/recréation existantes | Pas d’extrapolation JVM SQLite vers SQLCipher Galaxy ; budgets batterie physiques ouverts |
-| 24 / P0–P2 | Repro → correction → contre-épreuve ; balayage transversal de l’existant | Suites de parcours, security gates et tests Python | Tests ciblés nouveaux ; gate complet encore à exécuter | Corriger tout gate rouge avant APK ; Assistant seulement non-régression |
+| 24 / P0–P2 | Repro → correction → contre-épreuve ; balayage transversal de l’existant | Suites de parcours, security gates et tests Python | Gate local complet réussi ; 1 679 tests et Lint, voir GATE-FINAL-RUN50 | Gate CI et audit APK à terminer ; Assistant seulement non-régression |
 | 25 / suivi | Cette matrice et preuves compactes remplacent tout pourcentage global | HANDOFF / COUVERTURE pointent ici | Chaque section a implantation et manque explicites | Mettre à jour les statuts après gate et recette, sans transformer test synthétique en preuve réelle |
 | 26–27 / exécution | Travail autonome, commits cohérents, pas de merge général ni force-push, CI regroupée | Branche Samsung autorisée | Aucun build signé intermédiaire ; aucune signature/secret historique modifié | Transport SDK privé et un dispatch final selon procédure autorisée |
 | 28–29 / livraison | Noyau substantiel : import, consultation/corrections, continuité, navigation et sécurité | APK Preview historique, identité source/run embarquée | Pas encore construit/signé dans ce checkpoint | Gate → source exacte → APK unique → audit SHA/certificat/package/composants → recette humaine courte |

@@ -1,0 +1,5 @@
+{
+  "scope": "24 locally reachable commits before final consolidation commit; does not cover unreachable server objects or all GitHub history",
+  "path_blob_pairs": 1851,
+  "findings": []
+}

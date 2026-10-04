@@ -42,6 +42,8 @@ Application concrète :
 - `HealthArchiveOverview` réutilise Panel pour les deux canaux, avant l’ancien import simplifié.
   Dernier essai, dernière lecture confirmée, pages, bilan et action viennent des métadonnées
   durables. Une longue série d’essais HC ne masque pas la dernière confirmation Samsung.
+  Les boutons d’accès restent au-dessus des bilans, dans les mêmes emplacements pendant leur
+  chargement ou leur échec : une mise à jour asynchrone ne remplace plus la cible d’un appui.
 - Les fiches communes fournissent des courbes partageant un repère temporel et sélectionnent un
   vrai point original ; tableaux de 25 lignes triables ; phases du sommeil paginées par 20.
   Les dates exactes et offsets restent accessibles, sans interpolation au-delà des trous.

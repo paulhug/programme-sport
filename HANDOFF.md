@@ -32,6 +32,23 @@ séparées dans l’écran. [Organisation, composants et roadmap vérifiée](doc
 Le type personnel d’activité et l’exclusion/réintégration d’un point sont raccordés aux mêmes
 commandes durables et à la sauvegarde. Le travail continue : consolidation transversale et gate final.
 
+### Reprise après interruption — gate local terminé
+
+Le HEAD `7731485f159ade83fb4d0d4ecf3fdff7f682dda5` a été revérifié sur GitHub le 4 octobre.
+Le travail non poussé a été conservé. Le défaut de navigation pendant le chargement des bilans
+est corrigé pour Samsung et HC ; les parcours reprise/premier plan/recréation/sauvegarde passent.
+Gate local final réussi : **1 679 tests Kotlin/JVM/Robolectric**, aucun échec ni ignoré,
+dont 609 UI réexécutés ; modules non modifiés UP-TO-DATE. **154 tests Python**, 12 contrôles
+statiques et Lint Preview réussis. Version **0.43.0 / 53** conservée, Assistant inchangé.
+[Preuves, revue et limites du gate](docs/samsung-health/GATE-FINAL-RUN50.md).
+[Recette humaine courte](docs/samsung-health/RECETTE-CONSOLIDATION-RUN50.md).
+
+Point suivant exact : pousser ce lot cohérent, préparer le pointeur SDK privé existant selon
+RECETTE-SIGNEE-GALAXY, puis **un seul dispatch** `build-preview.yml` sur cette branche et son
+HEAD exact, `publish_release=false`. Télécharger et contrôler les octets avant toute annonce
+de livraison. Aucun APK Run50 n’existe encore ; la validation physique du gros import reste
+ouverte. Ne pas retester/reconstruire les checkpoints précédents et ne pas modifier l’Assistant.
+
 ---
 
 ## Historique — correctif du blocage physique Samsung du run 48, 4 octobre 2026

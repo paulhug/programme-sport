@@ -45,23 +45,24 @@ internal data class HealthArchiveChannel(val source:HealthImportSource,val attem
     }
     Text("Archives santé",style=MaterialTheme.typography.titleLarge)
     Text(RecipeIdentity.label,style=MaterialTheme.typography.bodySmall)
+    // Keep navigation at the same composition slot and position during metadata IO.
+    // A slow/failed overview must never block the historical reader or lose a tap
+    // when the loading placeholder is replaced by the durable channel summaries.
+    openSamsung?.let { WideButton("Samsung Health direct",onClick=it) }
+    openHc?.let { WideButton("Health Connect · archive multi-sources",onClick=it) }
     if(error) {
         Text("État local indisponible ; aucune absence de données déduite. Les sources n’ont pas été relues.")
         TextButton(onClick={refresh++}) { Text("Relire l’état local") }
-        openSamsung?.let { WideButton("Samsung Health direct",onClick=it) }
-        openHc?.let { WideButton("Health Connect · archive multi-sources",onClick=it) }
     } else if(channels==null) {
         LinearProgressIndicator(Modifier.fillMaxWidth());Text("Lecture des derniers bilans locaux…")
-        openSamsung?.let { WideButton("Samsung Health direct",onClick=it) }
-        openHc?.let { WideButton("Health Connect · archive multi-sources",onClick=it) }
     }
     else channels!!.forEach { channel->
-        HealthArchiveChannelCard(channel,if(channel.source==HealthImportSource.SAMSUNG_DIRECT)openSamsung else openHc)
+        HealthArchiveChannelCard(channel)
     }
     Text("Une permission accordée ne prouve pas un import. Les autorisations actuelles, familles et fenêtres sont vérifiées dans chaque source. Les fiches réunissent ensuite les observations confirmées des deux canaux.",style=MaterialTheme.typography.bodySmall)
 }
 
-@Composable internal fun HealthArchiveChannelCard(channel:HealthArchiveChannel,open:(()->Unit)?) {
+@Composable internal fun HealthArchiveChannelCard(channel:HealthArchiveChannel) {
     val samsung=channel.source==HealthImportSource.SAMSUNG_DIRECT
     val title=if(samsung)"Samsung direct" else "Health Connect"
     val latest=channel.attempts.firstOrNull()
@@ -93,8 +94,6 @@ internal data class HealthArchiveChannel(val source:HealthImportSource,val attem
             run.report?.let { Text("${it.newRecords} nouveaux · ${it.alreadyKnown} déjà connus dans ce canal · ${it.updates} révisions · ${it.conflicts} conflits · ${it.deletions} suppressions source.",style=MaterialTheme.typography.bodySmall) }
         }
         if(channel.pending.size>1)Text("${channel.pending.size} imports en attente pour ce canal.")
-        if(open!=null)OutlinedButton(onClick=open,modifier=Modifier.fillMaxWidth()) {
-            Text(if(pending!=null)"Examiner / reprendre · $title" else if(samsung)"Samsung Health direct" else "Health Connect · archive multi-sources")
-        }
+        if(pending!=null)Text("Ouvrez $title avec le bouton en haut pour examiner ou reprendre cet import.",style=MaterialTheme.typography.bodySmall)
     }
 }

@@ -13,14 +13,21 @@ La preuve locale distingue les tests JCA du conteneur, SQLite natif synthétique
 police 130 %, contrôles statiques et mesures JVM. Elle ne prouve pas le comportement réel du
 sélecteur SAF, des biométries, de SQLCipher/Keystore sur Galaxy ou de la consommation maximale.
 Les sources Android et OWASP primaires sont liées dans le document ; aucun label de certification.
+Le centre commun acquiert également la protection de fenêtre avant d’exposer dates et bilans.
+Les empreintes des corrections ponctuelles et types personnels restent dans SQLCipher ; aucune
+valeur source ne passe dans l’historique technique expurgé. Une nouvelle valeur fournisseur ne
+réutilise pas silencieusement une exclusion ancienne. Le dialogue de récupération est sécurisé,
+défilable et ne restaure pas la phrase lors d’une recréation. Les trois phrases de tests sont
+explicitement SYNTHETIC et reconnues par empreinte exacte dans le contrôle de secrets ; aucun
+mot de passe utilisateur/service/signature n’est autorisé par ces exceptions de fixtures.
 Pas de format ZIP, de chemins extraits, de SQL fourni par l’archive, d’activation cloud ni d’export
 réel sans geste utilisateur. Deux fichiers complémentaires sont nécessaires pour journal + santé.
 
 
-## Mise à jour du méga-cycle — 3 octobre 2026
+## Historique du méga-cycle — 3 octobre 2026
 
-Cette section décrit le code courant ; les tableaux WIP datés du 2 octobre plus bas sont
-historiques. Aucun audit externe ni test de résistance physique Galaxy n'est revendiqué.
+Cette section décrit le code du 3 octobre ; la section post-run49 ci-dessus et les documents
+liés font référence pour les corrections et sauvegardes désormais raccordées. Aucun audit externe ni test de résistance physique Galaxy n'est revendiqué.
 
 | Frontière nouvelle | Protection codée / vérification | Limite réelle |
 | --- | --- | --- |

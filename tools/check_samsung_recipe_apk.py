@@ -21,6 +21,16 @@ REQUIRED = {
     "Lcom/programmesport/healtharchive/ActivityTimeline;",
     "Lcom/programmesport/healtharchive/HealthEvidenceAnalysis;",
     "Lcom/programmesport/adaptive/HealthWindowPrivacy;",
+    "Lcom/programmesport/adaptive/SamsungDataImport;",
+    "Lcom/programmesport/healtharchive/HealthImportFailure;",
+    "Lcom/programmesport/healtharchive/ArchivePagePartitioner;",
+    "Lcom/programmesport/healtharchive/HealthCorrections;",
+    "Lcom/programmesport/healtharchive/HealthPortableStore;",
+    "Lcom/programmesport/PortableHealthBackup;",
+    "Lcom/programmesport/adaptive/HealthArchiveOverviewKt;",
+    "Lcom/programmesport/adaptive/HealthBackupPanelKt;",
+    "Lcom/programmesport/adaptive/HealthBackupScreenKt;",
+    "Lcom/programmesport/adaptive/HealthEpisodeCorrectionsKt;",
 }
 
 

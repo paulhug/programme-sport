@@ -52,7 +52,7 @@ class HealthArchiveOverviewTest {
             } } }
             compose.waitUntil(15000) { compose.onAllNodesWithTag("health-archive-state-SAMSUNG_DIRECT").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("health-archive-state-SAMSUNG_DIRECT").performScrollTo().assertTextContains("Import partiel",substring=true)
-            compose.onNodeWithText("Examiner / reprendre · Samsung direct").performScrollTo().performClick()
+            compose.onNodeWithText("Samsung Health direct").performScrollTo().performClick()
             assertTrue(samsungOpened);assertFalse(hcOpened)
             val file=File("build/screenshots/samsung-run50-common-centre-130.png");file.parentFile!!.mkdirs()
             file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,it) }

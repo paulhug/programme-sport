@@ -1,5 +1,14 @@
 # Décisions de référence
 
+## 2026-10-04 — accès aux sources stable pendant la lecture du bilan
+
+Les deux accès Samsung/HC du centre commun gardent leur position et leur identité de
+composition pendant le chargement, la réussite ou l’échec des métadonnées locales. Les bilans
+se mettent à jour sous ces accès. Le gate transversal avait révélé un appui perdu quand le
+bouton du placeholder était remplacé par celui d’une carte. La correction concerne les deux
+canaux ; l’ouverture d’une source ne dépend pas de la réussite du bilan. Les parcours existants
+de reprise et de recréation vérifient la navigation sans attendre artificiellement ce chargement.
+
 ## 2026-10-04 — type personnel et point exclu sans réécriture de source
 
 Le type personnel est une annotation de l’événement, distincte de la classification fournisseur

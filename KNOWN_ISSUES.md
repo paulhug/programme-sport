@@ -1,5 +1,41 @@
 # Limites, anomalies et essais ouverts
 
+## Cycle correctif post-run49 — état produit et limites physiques
+
+Le correctif et la consolidation sont raccordés : diagnostics par tâche, bilans partiels,
+reprise sûre, corrections d’identité/métrique/type/point, consultation exacte et sauvegarde
+portable santé additive. Les deux sauvegardes (journal et santé) sont complémentaires.
+Les mentions plus bas « pas d’export portable / corrections futures » sont historiques.
+La matrice active est [MATRICE-DIRECTIVE-RUN49](docs/samsung-health/MATRICE-DIRECTIVE-RUN49.md).
+
+La tentative Samsung privée du run49 n’est pas expliquée rétroactivement par un message SDK
+qui n’a pas été conservé. Deux régressions concrètes ont été reproduites et corrigées ; le
+prochain essai donnera la première tâche/méthode/fenêtre et l’étape réelle si une autre cause
+persiste. Aucun test physique du nouveau lot n’est revendiqué. Ne pas réduire la sélection
+comme prétendue solution ni demander une recherche manuelle famille par famille.
+
+Restent matériels : IPC Samsung/HC réel, invalidation de clé, SQLCipher/WAL sur Galaxy,
+recréation/process death réels, SAF et authentification système, mémoire/batterie, clavier,
+soleil/accessibilité. Le chiffrement portable a été exercé sur deux bases de test distinctes,
+pas par restauration destructive sur l’installation du propriétaire. Les sources déjà
+confirmées et le journal ne sont pas remplacés par la restauration santé.
+
+Le dialogue de phrase de sauvegarde a bloqué le banc Compose sur petit écran, même isolé :
+remplacé par un dialogue sécurisé à hauteur bornée, défilable et tenant compte du clavier.
+Les quatre parcours natifs de sauvegarde passent, dont saisie et absence de secret restauré.
+Un rendu local ne vaut pas validation du clavier physique.
+
+Le gate transversal a révélé un appui perdu quand le centre remplaçait ses boutons de
+chargement par les cartes chargées. Les entrées Samsung/HC sont maintenant fixes et restent
+actives même pendant une panne de lecture locale. Une attente ajoutée au test a été écartée :
+elle bloquait le cas voulu de retour pendant l’ouverture. Le parcours historique garde ses
+assertions de recréation, reprise/annulation et conservation des 17 archives.
+
+Cartes : trace/profil conservés accessibles sans réseau ; fonds par zone, GPS live, guidage,
+recalcul local et exclusions topologiques ne sont pas livrés. Le panneau de disponibilité le
+dit explicitement. Aucun Assistant modifié, aucune nouvelle intégration externe/cloud activée.
+
+
 ## 2026-10-04 — run49 : création possible, lecture Samsung toujours en échec physique
 
 Le retour utilisateur est maintenant reçu : autorisation/création fonctionnent, puis pause
