@@ -24,12 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 class UiJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    /**
-     * Depuis la refonte de navigation de la 0.34, « Exercices », « Carte » et « Profil » ne sont
-     * plus des onglets de la barre inférieure : ils vivent derrière « Plus ». Ces parcours
-     * naviguaient encore par les anciens libellés, qui n'existent nulle part dans l'interface
-     * actuelle. Ils passent désormais par la feuille, comme un utilisateur.
-     */
+    /** Use the real Run52 hubs and feature search; retain the historical business assertions. */
     private fun openSurface(id: String) { compose.openProductDestination(id) }
 
     private fun ready() {
@@ -111,9 +106,14 @@ class UiJourneyTest {
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Enregistrer").fetchSemanticsNodes().isEmpty()
         }
+        // The save snackbar overlaps the lower training row on this phone. Let its normal
+        // duration finish before sending the actual touch, as in EquipmentRangeJourneyTest.
+        compose.mainClock.advanceTimeBy(5000)
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("Aujourd’hui", useUnmergedTree = true).performClick()
-        openSurface("exercises")
-        compose.onNodeWithText("Rechercher un matériel").assertTextContains(saved.name)
+        openSurface("equipment")
+        try { compose.onNodeWithText("Rechercher un matériel").assertTextContains(saved.name) }
+        catch(t:AssertionError) { throw AssertionError(compose.onRoot().printToString(),t) }
         org.junit.Assert.assertEquals(
             listOf(10.0, 12.5, 15.0, 17.5),
             model.state.value.equipment.single { it.id == saved.id }.values,
@@ -210,7 +210,7 @@ class UiJourneyTest {
     @Test
     fun routePlannerRequiresAChosenDepartureAndKeepsTheDistanceOnReturn() {
         ready()
-        compose.onNodeWithText("Préparer un parcours sur la carte").performScrollTo().performClick()
+        openSurface("routes")
         compose
             .onNodeWithText("Choisissez votre départ ; aucune adresse n’est présumée.")
             .assertExists()
@@ -219,7 +219,7 @@ class UiJourneyTest {
         compose.onNodeWithText("Proposer des boucles").performScrollTo().performClick()
         compose.onNodeWithText("Choisissez le départ avant le calcul").assertExists()
         compose.onNodeWithTag("return-from-routes").performClick()
-        compose.onNodeWithText("Préparer un parcours sur la carte").performScrollTo().performClick()
+        openSurface("routes")
         compose.onNodeWithText("Distance souhaitée (km)").performScrollTo().assertTextContains("15")
         compose.onNodeWithText("Afficher la carte en ligne").assertExists()
     }
@@ -229,7 +229,7 @@ class UiJourneyTest {
         ready()
         openSurface("routes")
         compose.onNodeWithText("Carte et parcours").assertExists()
-        compose.onNodeWithText("Importer un fichier GPX").assertIsDisplayed()
+        compose.onNodeWithText("Importer un fichier GPX").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Plan IGN").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("route-map").performScrollTo().assertIsDisplayed()
         screenshot("09-onglet-carte")
@@ -482,7 +482,7 @@ class UiJourneyTest {
     fun mapMakesAllThreeTravelModesDiscoverable() {
         ready()
         openSurface("routes")
-        compose.onNodeWithTag("travel-WALK").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("travel-WALK").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("travel-WALK").assertIsSelected()
         compose.onNodeWithText("Allure prévue (min/km)").performScrollTo().performTextInput("12")
         compose.onNodeWithTag("travel-BIKE").performScrollTo().performClick()

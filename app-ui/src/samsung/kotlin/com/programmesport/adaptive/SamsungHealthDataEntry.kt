@@ -68,6 +68,7 @@ import kotlinx.serialization.json.*
     var filter by rememberSaveable { mutableStateOf("ALL") }
     var search by rememberSaveable { mutableStateOf("") }
     var manage by rememberSaveable { mutableStateOf(true) }
+    var initialSurfaceChosen by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     val episodeState=rememberSaveableStateHolder()
     var selectedEpisode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -173,8 +174,9 @@ import kotlinx.serialization.json.*
         refresh()
         // Si l'archive existe mais que les 28 derniers jours sont vides, ouvrir directement
         // autour de la dernière mesure conservée : l'utilisateur voit des données au lieu d'un
-        // écran vide qui lui ferait croire que l'import a échoué.
-        if(episodes.isEmpty())archiveBounds?.let { bounds->
+        // écran vide qui lui ferait croire que l'import a échoué. Seulement au premier accès :
+        // une période vide choisie volontairement doit survivre à la recréation.
+        if(!initialSurfaceChosen && episodes.isEmpty())archiveBounds?.let { bounds->
             val last=runCatching { LocalDate.parse(bounds.second) }.getOrNull()
             if(last!=null) {
                 browseDay=last.minusDays(27).toString();browseDays=28;browseOffset=null;page=0
@@ -184,7 +186,10 @@ import kotlinx.serialization.json.*
         initialized=true
         // Une archive déjà remplie s'ouvre sur les données, pas sur la plomberie d'import.
         // Un import en attente ou une archive vide garde au contraire les actions de récupération visibles.
-        manage=pendingState?.item!=null || pendingIssue!=null || archiveBounds==null
+        if(pendingState?.item!=null || pendingIssue!=null) manage=true
+        else if(!initialSurfaceChosen) manage=archiveBounds==null
+        // Preserve the user's data/source surface across Activity recreation. Recovery still wins.
+        initialSurfaceChosen=true
         completionMessage="Vos données sont organisées par épisodes. Les sources originales restent disponibles dans chaque fiche."
     }
     // onStop may cancel the FIRST opening too. A return must retry that opening,

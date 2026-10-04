@@ -33,6 +33,7 @@ class CalibrationJourneyTest {
     }
 
     private fun open() {
+        compose.openProductDestination("training")
         compose.onNodeWithText("Prendre des repères sur un exercice")
             .performScrollTo()
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
@@ -199,7 +200,7 @@ class CalibrationJourneyTest {
             )
         }
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
-        compose.onNodeWithText("Consulter le journal").performScrollTo().performClick()
+        compose.onNodeWithTag("progress-history").performScrollTo().performClick()
         compose
             .onNodeWithTag("calibration-summary")
             .performScrollTo()

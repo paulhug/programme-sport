@@ -44,6 +44,18 @@ REQUIRED = {
     "Lcom/programmesport/adaptive/OfflineMapFiles;",
     "Lcom/programmesport/adaptive/OfflineRouteController;",
     "Lcom/programmesport/adaptive/OfflineMapPanelKt;",
+    # Run52 product implementations must be present, not only named in strings.
+    "Lcom/programmesport/adaptive/ProductHomeScreensKt;",
+    "Lcom/programmesport/adaptive/HealthHomeScreenKt;",
+    "Lcom/programmesport/adaptive/ProgressHomeScreenKt;",
+    "Lcom/programmesport/adaptive/ProductComponentsKt;",
+    "Lcom/programmesport/adaptive/ProductActivityVisualsKt;",
+    "Lcom/programmesport/adaptive/AssistantContextPickerKt;",
+    "Lcom/programmesport/healtharchive/HealthDashboard;",
+    "Lcom/programmesport/ChartSampling;",
+    "Lcom/programmesport/RouteSegments;",
+    "Lcom/programmesport/AssistantSelectedContext;",
+    "Lcom/programmesport/AssistantContextSelection;",
 }
 
 

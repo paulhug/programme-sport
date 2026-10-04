@@ -1,0 +1,23 @@
+{
+  "baseCommit": "d6612e0e278fef9ab0008426fe5a3b2c010f9e9f",
+  "sourceDirty": true,
+  "modules": {
+    "data-local": {
+      "tests": 30,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "tests": 126,
+      "failures": 10,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "remaining": [
+    "Route first arrival label",
+    "Samsung data/source paths and preserving chosen surface on recreation",
+    "Equipment return: rendered state to diagnose"
+  ]
+}

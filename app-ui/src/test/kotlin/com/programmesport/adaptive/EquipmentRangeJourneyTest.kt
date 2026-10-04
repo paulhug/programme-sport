@@ -84,7 +84,7 @@ class EquipmentRangeJourneyTest {
         // Let the save snackbar finish before tapping the control it may cover.
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        compose.onNodeWithTag("nav-today").performClick()
+        compose.openProductDestination("training")
         click("Prendre des repères sur un exercice")
         compose.waitUntil(10000) {
             compose

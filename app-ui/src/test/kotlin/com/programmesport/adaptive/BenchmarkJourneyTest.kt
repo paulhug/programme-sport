@@ -108,7 +108,7 @@ class BenchmarkJourneyTest {
             )
         runBlocking { vm.repo.put("activity", ref.id, Codec.json.encodeToString(ref), ref.at) }
         waitFor(vm) { vm.state.value.activities.size == 1 }
-        click("Tests physiques guidés")
+        compose.openProductDestination("tests")
         compose.onNodeWithText("Tests physiques").assertIsDisplayed()
         capture("52-tests-physiques")
         click("Préparer : Pompes · 2 minutes")
@@ -203,7 +203,7 @@ class BenchmarkJourneyTest {
         assertEquals(1, vm.state.value.activities.size)
         compose.mainClock.advanceTimeBy(5000)
         compose.onNodeWithText("Progrès").performClick()
-        compose.onNodeWithTag("benchmark-progress").performClick()
+        compose.onNodeWithText("Tests et records").performScrollTo().performClick()
         click("Résultats : Pompes · 2 minutes")
         compose
             .onNodeWithTag("benchmark-result-attempt")

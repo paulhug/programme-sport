@@ -1,13 +1,16 @@
 # Limites, anomalies et essais ouverts
 
-## Run52 — état intermédiaire après rétablissement Android
+## Run52 — état avant construction finale 0.45.0 / 55
 
 - **Licence SDK : résolu avec accord explicite du propriétaire le 4 octobre 2026.** SDK réinstallé,
   modules Android compilés avec Samsung, tests ciblés et rendus réels exécutés. L’ancien blocage
   ne doit pas être redemandé.
-- Refonte intégrée mais **gate transversal, CI, signature et recette Galaxy Run52 non exécutés**.
-  Les changements de navigation des suites historiques doivent être contrôlés dans l’ensemble
-  du lot. Les preuves ciblées ne valent pas validation complète du produit.
+- Refonte intégrée, gate local complet puis corrections ciblées : **1772 cas verts, zéro ignoré**.
+  **CI, signature et recette Galaxy Run52 non exécutées à ce checkpoint.** Les résultats locaux
+  composés ne sont pas une preuve de construction propre sur le futur commit signé.
+- Défauts révélés et corrigés : recherche SQLite JSON1 indisponible sur Android 14 ; volet Samsung
+  choisi et période historique vide remplacés lors de la recréation. Régressions ciblées vertes.
+  Les dates privées signalées par le propriétaire restent à vérifier sur son appareil.
 - Synthèse Santé bornée : 2000 résumés par jour, 20000 valeurs et 10000 épisodes sur une lecture.
   Au dépassement, état explicite de lecture limitée sans total partiel rassurant ; les archives
   restent accessibles. Les types non scalaires et les mesures fines restent dans Toutes mes
@@ -18,7 +21,7 @@
   restent à confirmer sur cet appareil : conservation et audit sont testés sur fixtures, pas
   sur l’archive personnelle inaccessible à ce runtime.
 - Les autres défauts physiques Run51/0.43 ci-dessous restent des critères de recette obligatoires.
-  Aucun changement de version ni micro-bêta à ce checkpoint.
+  Version finale préparée 0.45.0 / 55 ; aucune micro-bêta produite.
 
 ## 2026-10-04 — dette UX systémique : produit riche mais trop difficile à lire
 

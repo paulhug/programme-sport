@@ -105,7 +105,7 @@ class PlanningJourneyTest {
             }
         }
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
-        compose.onNodeWithText("Consulter le journal").performScrollTo().performClick()
+        compose.onNodeWithTag("progress-history").performScrollTo().performClick()
         compose.waitUntil(10000) {
             compose
                 .onAllNodesWithText("Préparer la suite de cette séance")

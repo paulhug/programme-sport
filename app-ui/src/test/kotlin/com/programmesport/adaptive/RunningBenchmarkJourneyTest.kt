@@ -86,8 +86,7 @@ class RunningBenchmarkJourneyTest {
         waitFor(vm) {
             vm.state.value.settings.easyPace == 420 && vm.state.value.activities.size == 1
         }
-        compose.onNodeWithText("Tests physiques guidés").performScrollTo().assertIsEnabled()
-            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) { it() }
+        compose.openProductDestination("tests")
         waitFor(vm) {
             compose.onAllNodesWithText("Préparer : Course · 5 km").fetchSemanticsNodes().isNotEmpty()
         }
@@ -192,7 +191,7 @@ class RunningBenchmarkJourneyTest {
         assertEquals(4800.0, vm.state.value.activities.single().distanceM!!, 0.0)
         compose.mainClock.advanceTimeBy(5000)
         compose.onNodeWithText("Progrès").performClick()
-        compose.onNodeWithTag("benchmark-progress").performClick()
+        compose.onNodeWithText("Tests et records").performScrollTo().performClick()
         click("Résultats : Course · 5 km")
         compose
             .onNode(hasText("Corriger ce score", substring = true))

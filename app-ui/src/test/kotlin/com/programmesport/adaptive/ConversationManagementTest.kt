@@ -14,7 +14,7 @@ import org.robolectric.annotation.Config
 /** Conversation threads must survive rename/archive without losing turns, and deletion must
  *  remove every turn of a long conversation, not just the first page. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = TestSportApplication::class)
+@Config(sdk = [34, 36], application = TestSportApplication::class)
 class ConversationManagementTest {
     @Test fun `renaming and archiving a conversation does not touch its turns`() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
@@ -38,7 +38,7 @@ class ConversationManagementTest {
         val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
         try {
             val repo=Repository(db)
-            repeat(25) { i->
+            repeat(125) { i->
                 val turn=AssistantTurn("turn-$i","conv-$i",1000L+i,"Question $i",if(i==0)"Le mélèze perd ses aiguilles" else "Réponse $i","fixture")
                 repo.put("assistant_turn",turn.id,Codec.json.encodeToString(AssistantTurn.serializer(),turn),turn.at)
             }
@@ -50,6 +50,10 @@ class ConversationManagementTest {
             assertEquals("conv-0",repo.conversations(query="meleze",archived=true).single().id)
             assertEquals(11,repo.conversations(archived=false).size)
             assertTrue(repo.conversations(query="\" OR *",archived=false).isEmpty())
+            // More than one raw batch of recent archived threads must not hide older results.
+            for(i in 10..124) repo.setConversationMeta("conv-$i",ConversationMeta("Ancien $i",true))
+            assertEquals(listOf("conv-7","conv-6","conv-5"),repo.conversations(offset=2,limit=3,archived=false).map { it.id })
+            assertEquals("conv-0",repo.conversations(offset=115,limit=1,archived=true).single().id)
             repo.deleteConversation("conv-0")
             assertTrue(repo.conversations(query="meleze",archived=true).isEmpty())
         } finally { db.close() }

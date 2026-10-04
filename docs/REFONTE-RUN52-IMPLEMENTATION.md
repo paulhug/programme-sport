@@ -1,8 +1,8 @@
 # Run52 — matrice de reprise de l’implémentation
 
 Mandat : [REFONTE-TOTALE-RUN52](REFONTE-TOTALE-RUN52.md). Base du lot courant :
-36dc102b99f1bf0d098c5c0e41b1947f5e7c05d5. Refonte intégrée, **pas encore de gate transversal
-ni de bêta Run52**. SDK réinstallé après accord explicite. Aucune micro-bêta.
+d6612e0e278fef9ab0008426fe5a3b2c010f9e9f. Refonte intégrée, **1772 cas locaux verts après
+gate complet et corrections ciblées ; pas encore de CI ni de bêta signée Run52**. SDK réinstallé après accord explicite. Aucune micro-bêta.
 
 | Surface | État réel | Validation restant à consolider |
 |---|---|---|
@@ -52,12 +52,22 @@ ni de bêta Run52**. SDK réinstallé après accord explicite. Aucune micro-bêt
 - Les résultats et captures sont des preuves locales sur données SYNTHETIC ou cartographie
   publique. Pas de CI Run52, APK signé, Galaxy ou validation utilisateur à ce stade.
 
+## Gate local final
+
+Les 1772 cas consolidés couvrent toutes les suites (644 UI) ; aucune suite/cas ignoré. Les échecs
+initiaux, corrections et résultat composé sont conservés dans `docs/evidence/run52-product/`.
+Les dix missions ont leur couverture locale décrite ci-dessus et leur recette physique en
+[RECETTE-RUN52](samsung-health/RECETTE-RUN52.md). Le dernier contrôle conserve aussi une période
+historique vide et le volet Sources après recréation. Les colonnes de consolidation du tableau
+ci-dessus décrivent les risques contrôlés dans ce gate ; leurs dimensions matérielles restent
+à recetter sur Galaxy.
+
 ## Suite exacte
 
 1. Revue 360 dp / 130 % passée : résumé d’accueil compact et navigation complète en deux rangées.
    Les captures et assertions des glyphes sont dans `Run52ProductShellTest`. Consolider les dix missions.
-2. Gate local transversal unique du lot complet avec Samsung, toutes les suites et lint ; corriger
-   les vrais défauts, puis reprendre seulement les vérifications concernées.
+2. Gate local terminé : passage complet, corrections groupées et contrôles concernés verts.
+   Ne pas le recommencer pour la documentation.
 3. Inclure les nouvelles suites Run52 dans le gate CI, version cohérente, push et unique
    `build-preview.yml` SHA exact / `publish_release=false`. Signature et contrôles historiques,
    SDK privé seulement pendant l’action, neutralisation du pointeur après vérification.

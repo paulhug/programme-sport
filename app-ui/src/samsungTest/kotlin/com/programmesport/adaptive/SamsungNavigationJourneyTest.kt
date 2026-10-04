@@ -32,18 +32,17 @@ class SamsungNavigationJourneyTest {
         // TestSportApplication provides a fresh in-memory database; no test writes to it.
         try {
             compose.waitUntil(20_000) {
-                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty()
             }
         } catch (e: ComposeTimeoutException) {
             throw AssertionError(compose.onRoot().printToString(), e)
         }
         compose.onNodeWithTag("nav-today").performClick()
-        compose.onNodeWithText("À votre rythme").assertExists()
+        compose.onNodeWithText("VOS 7 DERNIERS JOURS").assertExists()
     }
 
     private fun openSync() {
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.onNodeWithTag("more-Synchronisation").performScrollTo().performClick()
+        compose.openProductDestination("sync")
         compose.onNodeWithText("Vos sources locales", substring = true).assertExists()
     }
 
@@ -58,7 +57,7 @@ class SamsungNavigationJourneyTest {
             compose.onAllNodesWithText("Autoriser cette famille").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isEmpty()
         }
-        compose.onAllNodesWithText("À votre rythme").assertCountEquals(0)
+        compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
         compose.onAllNodesWithText("Voir la séance complète").assertCountEquals(0)
         compose.onAllNodesWithText("Vos sources locales", substring = true).assertCountEquals(0)
         compose.onAllNodes(isRoot()).assertCountEquals(1)
@@ -118,14 +117,14 @@ class SamsungNavigationJourneyTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("Vos sources locales", substring = true).assertExists()
         compose.onNodeWithText("Importer un fichier d'activité").performScrollTo().performClick()
-        compose.onAllNodesWithText("À votre rythme").assertCountEquals(0)
+        compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
         reachable("Choisir un fichier TCX").assertIsEnabled()
         screenshot("$name-tcx")
         reachable("Retour").performClick()
         compose.onNodeWithText("Vos sources locales", substring = true).assertExists()
         openSamsung()
         compose.onNodeWithTag("nav-today").performClick()
-        compose.onNodeWithText("À votre rythme").assertExists()
+        compose.onNodeWithText("VOS 7 DERNIERS JOURS").assertExists()
         compose.onAllNodesWithText("Autoriser cette famille").assertCountEquals(0)
         openSync()
         openSamsung()

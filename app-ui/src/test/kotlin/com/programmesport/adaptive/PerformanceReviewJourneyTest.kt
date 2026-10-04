@@ -135,7 +135,7 @@ class PerformanceReviewJourneyTest {
         compose.setContent {
             MaterialTheme { Surface { ProgressScreen(state, pack, {}, {}, {}, {}, {}) } }
         }
-        compose.onNodeWithTag("quality-progress").performClick()
+        compose.onNodeWithTag("quality-progress").performScrollTo().performClick()
         val q = pack.qualities.first { it.id == "pull" }
         compose.onNodeWithTag("choice-Qualité suivie").performScrollTo().performClick()
         compose
@@ -149,7 +149,8 @@ class PerformanceReviewJourneyTest {
         compose.onNodeWithText("Suivre $name").performScrollTo().performClick()
         compose.onNodeWithText("Progrès par exercice").assertIsDisplayed()
         compose.onNodeWithTag("choice-Exercice suivi").assertTextEquals(name)
-        compose.onNodeWithTag("quality-progress").performClick()
+        compose.onNodeWithTag("progress-back").performClick()
+        compose.onNodeWithTag("quality-progress").performScrollTo().performClick()
         compose.onNodeWithTag("choice-Qualité suivie").assertTextEquals(q.name)
     }
 

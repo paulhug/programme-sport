@@ -77,6 +77,12 @@ class ShadowUpgradeArchiveFiles {
 class SamsungUpgradeJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     private lateinit var appContext:Context
+    // The 17 UTC fixture records span two local dates in America/Los_Angeles.
+    // Select all of them using the actual calendar zone, without pretending UTC is local time.
+    private val fixtureLocalDay get()=Instant.parse("2026-10-01T00:00:00Z")
+        .atZone(java.time.ZoneId.systemDefault()).toLocalDate().toString()
+    private val fixtureLocalUntil get()=Instant.parse("2026-10-01T16:10:00Z")
+        .atZone(java.time.ZoneId.systemDefault()).toLocalDate().plusDays(1).toString()
     @Before fun setup() {
         appContext=compose.activity.applicationContext
         appContext.getSharedPreferences("device-lock",0).edit().clear().commit()
@@ -102,8 +108,7 @@ class SamsungUpgradeJourneyTest {
     }
     private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
     private fun navigate() {
-        waitFor("À votre rythme");compose.onNodeWithTag("nav-more").performClick()
-        compose.onNodeWithTag("more-Synchronisation").performScrollTo().performClick()
+        waitFor("VOS 7 DERNIERS JOURS");compose.openProductDestination("sync")
         click("Samsung Health direct")
     }
     private fun open() {
@@ -117,9 +122,10 @@ class SamsungUpgradeJourneyTest {
             compose.onAllNodesWithText("Ouverture de vos données locales…").fetchSemanticsNodes().isEmpty() }
     }
     private fun period() {
+        click("Sources et imports")
         click("Importer / choisir la période")
-        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-01")
-        compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-10-02")
+        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement(fixtureLocalDay)
+        compose.onNodeWithText("Jusqu’au (exclu, AAAA-MM-JJ)").performScrollTo().performTextReplacement(fixtureLocalUntil)
         click("Consulter depuis cette date (fenêtre de 28 j)");waitForLocalOperation();waitFor("17 épisodes")
     }
     private fun backgroundAndUnlock() {
@@ -134,16 +140,26 @@ class SamsungUpgradeJourneyTest {
         open();waitFor("Vos données sont organisées")
         assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
         period()
+        click("Sources et imports")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         compose.activityRule.scenario.recreate()
         waitFor("Vos données sont organisées")
-        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains("2026-10-01")
+        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains(fixtureLocalDay)
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertEquals(1,SamsungUpgradeFixture.database().runs().size)
+        // A deliberately empty historical window must not jump back to recent data on restore.
+        click("Mes données")
+        compose.onNodeWithTag("health-browse-date").performScrollTo().performTextReplacement("2020-01-01")
+        click("1 j");waitForLocalOperation();waitFor("0 épisodes sur la période")
+        compose.activityRule.scenario.recreate();waitFor("Vos données sont organisées");waitForLocalOperation()
+        compose.onNodeWithTag("health-tab-data").assertIsSelected()
+        compose.onNodeWithTag("health-browse-date").performScrollTo().assertTextContains("2020-01-01")
+        compose.onNodeWithText("0 épisodes sur la période",substring=true).assertExists()
+        assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
     }
     @Test @Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp")
     fun confirmedImportDetailSurvivesActualActivityBackgroundAndLock() {
-        open();waitFor("Vos données sont organisées");period()
+        open();waitFor("Vos données sont organisées");period();click("Sources et imports")
         click("Sources de cet import · 17 records");waitFor("Détail de l’import")
         compose.onNodeWithTag("samsung-record-0").performScrollTo().performClick()
         waitFor("Données techniques brutes")
@@ -194,6 +210,7 @@ class SamsungUpgradeJourneyTest {
             open();waitFor("Vos données sont organisées")
             assertEquals(1,SamsungUpgradeFixture.database().runs().size)
             assertEquals(17,SamsungUpgradeFixture.database().runs().single().records)
+            click("Sources et imports")
             click("Importer / choisir la période")
             compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
             assertEquals(before,SamsungUpgradeFixture.archive().page("c".repeat(32),0))
@@ -201,7 +218,10 @@ class SamsungUpgradeJourneyTest {
     }
     @Test fun emptyInstallationIsExplicitAndStillAllowsFirstImport() {
         SamsungUpgradeFixture.count=0
-        open();waitFor("Aucun épisode dans cette période")
+        open();waitFor("Vos données sont organisées");click("Mes données")
+        waitFor("Aucune donnée dans cette période")
+        compose.onNodeWithText("0 épisodes sur la période",substring=true).assertExists()
+        click("Sources et imports")
         click("Importer / choisir la période")
         compose.onNodeWithText("Lire toute la période").performScrollTo().assertIsEnabled()
         assertTrue(SamsungUpgradeFixture.database().runs().isEmpty())
@@ -237,10 +257,11 @@ class SamsungUpgradeJourneyTest {
         compose.runOnIdle { controller.success(controller.begin(LockAction.UNLOCK)!!) }
         waitFor("Ouvrir le record source 1")
         compose.onNodeWithText("Fermer").performClick()
-        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains("2026-10-01")
+        click("Sources et imports")
+        compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().assertTextContains(fixtureLocalDay)
     }
     @Test fun legacyArchiveAndPeriodSurviveActivityRecreation() {
-        open();waitFor("Vos données sont organisées");click("Mode recette / diagnostic")
+        open();waitFor("Vos données sont organisées");click("Sources et imports");click("Mode recette / diagnostic")
         waitFor("Archives confirmées (1)")
         compose.onNodeWithText("Du (AAAA-MM-JJ)").performScrollTo().performTextReplacement("2026-09-01")
         click("Voir les 17 éléments")

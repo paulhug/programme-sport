@@ -1,6 +1,51 @@
 # HANDOFF — reprise technique et passation Claude Code
 
 
+
+## Run52 — lot final 0.45.0 / 55, gate local terminé, construction à lancer
+
+Branche `chatgpt/samsung-health-android-043`, base du dernier lot `d6612e0e278fef9ab0008426fe5a3b2c010f9e9f`.
+**La refonte substantielle est intégrée et validée localement. Aucun dispatch ni APK Run52 à ce
+checkpoint.** La licence SDK est acceptée avec l’accord explicite du propriétaire ; ne pas la redemander.
+
+Le gate complet a exécuté 1769 tests et trouvé 52 échecs. Leur correction groupée, puis les
+parcours ciblés nécessaires, donnent **1772 tests distincts réussis, zéro échec/erreur/ignoré** :
+83 domain-model, 894 engine-core, 3 content, 118 connectors, 30 data-local, 644 app-ui.
+Il s’agit d’un passage complet suivi de corrections ciblées, pas d’une unique invocation CI
+sur source propre. Preuve compacte et identification des cas dans `docs/evidence/run52-product/`.
+Lint Android exécuté sans erreur (26 avertissements conservés), contrôles statiques verts.
+Le dernier ajustement de conservation de période vide a sa vérification Android ciblée ; lint
+Preview sera exécuté sur le commit final dans le même run que la signature.
+
+Défauts réels corrigés : recherche de conversations sans dépendance à SQLite JSON1 (Android 14),
+archives filtrées avant pagination par lots bornés ; conservation du volet Samsung choisi et
+d’une période historique vide après recréation. Tests 14/16, 125 conversations, anciens messages,
+archives, restauration et 17 records originaux. Les anciennes suites utilisent maintenant les
+hubs Run52 et les volets lecture/sources. Les fenêtres de fixture suivent le fuseau local réel ;
+les messages temporaires terminent leur durée avant un clic recouvert. Aucune assertion métier
+ni suite n’a été supprimée. Le protocole complet de recette est `docs/samsung-health/RECETTE-RUN52.md`.
+
+Le workflow final inclut désormais **toutes** les suites UI, conserve les matrices, les refus
+release/autre arbre, la signature historique et la rétention privée 3 jours. Délai borné 55 min
+pour le gate UI borné 40 min plus installation/lint/signature. Le contrôle DEX exige 45 définitions,
+dont les hubs, graphiques, contexte Assistant et tronçons Run52. Aucun autre workflow ne change.
+
+**Suite exacte, sans redéveloppement ni micro-bêta :** vérifier le HEAD actuel et l’absence d’un
+run déjà déclenché pour lui ; réapprovisionner seulement le pointeur SDK privé existant via le
+chemin web autorisé ; unique dispatch `build-preview.yml` sur cette branche, `source_ref=HEAD`
+exact, `publish_release=false`. Vérifier toutes les étapes et les octets téléchargés, signature,
+source embarquée et 45 composants ; neutraliser le pointeur SDK après lecture vérifiée et
+livrer l’unique APK Run52. Aucun build pour les seules mises à jour documentaires ultérieures.
+Au moment de ce checkpoint, le pointeur reste celui neutralisé après Run51 ; aucune clé ni
+aucun autre secret n’a été modifié. L’interface GitHub connectée et le formulaire du pointeur
+ont été vérifiés accessibles, sans écriture.
+
+Les critiques physiques Run51/0.43 restent des critères de recette : archive privée et dates,
+IPC Samsung/HC, matériel/Keystore, arrêt réel du processus, hors ligne et praticabilité du trek.
+Le test public du trek et les captures SYNTHETIC ne sont pas une validation Galaxy.
+
+### Historique du lot intégré précédent
+
 ## Reprise Run52 — SDK rétabli, refonte intégrée et tests ciblés (4 octobre 2026, soirée)
 
 Branche `chatgpt/samsung-health-android-043`. Base de ce lot vérifiée sur GitHub :

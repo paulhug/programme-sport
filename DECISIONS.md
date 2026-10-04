@@ -1,5 +1,21 @@
 # Décisions de référence
 
+## 2026-10-04 — Run52 : gate complet, compatibilité SQLite et état de lecture conservé
+
+- La refonte passe en 0.45.0 / 55, sans APK intermédiaire. Le gate CI final englobe toutes les
+  suites UI ; le contrôle du binaire inclut les nouvelles implémentations Run52 (45 classes DEX).
+- Recherche FTS avant pagination ; décodage des seuls petits objets de métadonnées par lots de
+  100 pour filtrer les archives. Aucune dépendance JSON1 ni migration Room supplémentaire : le
+  journal reste canonique et compatible Android 14. Le test couvre plus de 100 fils archivés.
+- Samsung : le choix Mes données / Sources et imports survit à la recréation. La sélection
+  automatique autour des dernières données ne se fait qu’au premier accès ; une période vide
+  choisie volontairement reste vide et datée. Les imports en attente gardent leur accès de reprise.
+- Les tests historiques suivent les nouveaux gestes sans abandonner leurs assertions. Une
+  fixture datée en UTC se sélectionne selon ses véritables jours locaux ; un snackbar termine
+  sa durée normale avant un clic qu’il recouvre. Aucune correction de données pour faire passer un test.
+- Validation locale composée : passage complet puis corrections ciblées, 1772 cas verts.
+  La CI finale devra prouver séparément le commit exact, la signature et les octets livrés.
+
 
 ## 2026-10-04 — Run52 : licence autorisée, contexte choisi et géométries par tronçon
 

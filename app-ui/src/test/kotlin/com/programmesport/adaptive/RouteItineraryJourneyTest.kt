@@ -35,14 +35,15 @@ class RouteItineraryJourneyTest {
         try {
             restore.setContent { MaterialTheme { Surface { RoutePlannerScreen(vm,snapshot,null,"Retour",{},controller) } } }
             compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Circuit et aller-retour").performScrollTo().performClick()
             compose.onNodeWithTag("route-shape-CIRCUIT").performScrollTo().performClick()
-            fun add(name:String) {
-                compose.onNodeWithText("Ajouter une destination ou étape").performScrollTo().performClick()
+            fun add(name:String,first:Boolean=false) {
+                compose.onNodeWithText(if(first) "Ajouter l’arrivée" else "Ajouter une destination ou étape").performScrollTo().performClick()
                 compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement(name)
                 compose.onNodeWithText("Rechercher cette étape").performScrollTo().performClick()
                 compose.onNodeWithText("$name — Ceillac, France").performScrollTo().performClick()
             }
-            add("Lac Sainte-Anne");add("Lac Miroir")
+            add("Lac Sainte-Anne",first=true);add("Lac Miroir")
             compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
             compose.onNodeWithContentDescription("Monter l’étape 2").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
