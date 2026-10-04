@@ -156,14 +156,27 @@ fun HistoryScreen(
     preview: (Plan) -> Unit,
 ) {
     var count by rememberSaveable { mutableIntStateOf(30) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var sport by rememberSaveable { mutableStateOf("all") }
+    val matching = remember(state.activities, query, sport) {
+        val words = searchText(query).split(' ').filter { it.isNotBlank() }
+        state.activities.filter { activity ->
+            val day = java.time.Instant.ofEpochMilli(activity.at).atZone(java.time.ZoneId.of(activity.zone))
+            val haystack = searchText(listOf(sports[activity.sport], activity.notes, date(activity.at), day.toLocalDate().toString(),
+                day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH)),
+                activity.sources.joinToString { it.name }, activity.sets.joinToString { row -> vm.pack.exercises.find { it.id == row.exercise }?.fr.orEmpty() }).joinToString(" "))
+            (sport == "all" || activity.sport == sport) && words.all(haystack::contains)
+        }.sortedByDescending { it.at }
+    }
     var deleting by remember { mutableStateOf<Activity?>(null) }
     var correctingBenchmark by rememberSaveable { mutableStateOf<String?>(null) }
     Page("Journal", "Le réalisé et ses corrections sont conservés localement.") {
         Secondary("Revenir à la progression", back)
         if (state.activities.isEmpty()) Panel { Empty("Aucune activité enregistrée.") }
-        state.activities
-            .sortedByDescending { it.at }
-            .take(count)
+        OutlinedTextField(query, { query = it; count = 30 }, label = { Text("Sport, exercice, date, source ou note…") }, modifier = Modifier.fillMaxWidth().testTag("activity-history-search"))
+        Choose("Sport", sport, linkedMapOf("all" to "Tous les sports") + state.activities.map { it.sport }.distinct().associateWith { sports[it] ?: it }) { sport = it; count = 30 }
+        Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge)
+        matching.take(count)
             .forEach { a ->
                 Panel(sports[a.sport] ?: a.sport) {
                     Text(date(a.at))
@@ -219,7 +232,7 @@ fun HistoryScreen(
                     TextButton({ deleting = a }) { Text("Supprimer cette activité") }
                 }
             }
-        if (count < state.activities.size) Secondary("Afficher les 30 suivantes") { count += 30 }
+        if (count < matching.size) Secondary("Afficher les 30 suivantes") { count += 30 }
     }
     state.benchmarks
         .find { it.id == correctingBenchmark }

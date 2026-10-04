@@ -44,7 +44,7 @@ class EquipmentRangeJourneyTest {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         runBlocking { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty()
         }
         val exercise = vm.pack.exercises.first { it.id == "lat_pulldown" }
         val machine =
@@ -58,9 +58,7 @@ class EquipmentRangeJourneyTest {
         }
         // The bottom bar holds five destinations since the mobile navigation rework; Exercices
         // is still tab 2, reached through the "Plus" sheet.
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Exercices").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("more-Exercices").performClick()
+        compose.openProductDestination("exercises")
         compose.waitUntil(15000) { compose.onAllNodesWithTag("open-equipment").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("open-equipment").performClick()
         click(machine.name + " · confirmé")

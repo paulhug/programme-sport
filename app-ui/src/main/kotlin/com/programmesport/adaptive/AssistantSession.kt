@@ -68,6 +68,7 @@ internal suspend fun interpretAssistant(
     text: String,
     conversation: String,
     health:AssistantHealthPort?=null,
+    selectedContext:AssistantContextSelection?=null,
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
@@ -88,6 +89,7 @@ internal suspend fun interpretAssistant(
         onChunk = onChunk,
         turnCount = repo.conversationTurnCount(conversation),
         healthAnswer = healthAnswer,
+        selectedContext = selectedContext,
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) backend?.modelId.orEmpty() else "moteur"
     val turn = AssistantTurn(
@@ -101,6 +103,7 @@ internal suspend fun interpretAssistant(
         engineFacts = outcome.plan.facts,
         actions = outcome.plan.actions,
         recalibration = outcome.plan.recalibration,
+        selectedContext = selectedContext,
     )
     withContext(NonCancellable) { repo.put("assistant_turn", turn.id, Codec.json.encodeToString(turn), now) }
     return AssistantReply(turn, outcome.plan, outcome.stopped)

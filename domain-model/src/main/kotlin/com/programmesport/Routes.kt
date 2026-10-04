@@ -30,7 +30,7 @@ enum class RunMode {
 }
 
 @Serializable
-enum class RouteShape { GENERATED_LOOP, ORDERED, CIRCUIT, OUT_AND_BACK }
+enum class RouteShape { GENERATED_LOOP, ORDERED, CIRCUIT, OUT_AND_BACK, POINT_TO_POINT }
 
 @Serializable
 data class RouteWaypoint(val id:String,val label:String,val point:GeoPoint)
@@ -76,6 +76,8 @@ data class RunningRoute(
     val notes: List<String> = emptyList(),
     val elevationProfile: List<GeoPoint> = emptyList(),
     val segments: List<List<GeoPoint>> = emptyList(),
+    /** Per-leg sampled relief; empty entries mean unavailable, never interpolate across legs. */
+    val elevationSegments: List<List<GeoPoint>> = emptyList(),
     val imported: Boolean = false,
     val closed: Boolean = true,
     val travel: TravelMode = TravelMode.RUN,

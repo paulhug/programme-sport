@@ -147,14 +147,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantPending = MutableStateFlow<String?>(null)
     internal val assistantStreamed = MutableStateFlow("")
     internal val assistantFailed = MutableStateFlow<String?>(null)
+    internal val assistantFailedContext = MutableStateFlow<AssistantContextSelection?>(null)
     internal val assistantTurns = MutableStateFlow(0)
     /** L'action qu'un « oui » vient d'accepter, et le tour qui la portait : l'écran l'exécute. */
     internal val assistantAccepted = MutableStateFlow<Pair<AssistantAction, AssistantTurn>?>(null)
     private var assistantJob: Job? = null
 
-    internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String) {
+    internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null) {
         if (prompt.isBlank() || assistantPending.value != null) return
         assistantFailed.value = null
+        assistantFailedContext.value = null
         assistantStreamed.value = ""
         assistantPending.value = prompt
         assistantJob = viewModelScope.launch {
@@ -163,7 +165,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 localAssistant.backendPreference = state.settings.assistantBackend
                 val before = repo.conversation(conversation, 2)
                 val installed = localAssistant.installed()
-                val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation, health=AssistantHealthArchive.forApplication(getApplication())) { chunk ->
+                val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation, health=AssistantHealthArchive.forApplication(getApplication()),selectedContext=selectedContext) { chunk ->
                     assistantStreamed.update { it + chunk }
                 }
                 result.plan.accepted?.let { accepted ->
@@ -174,6 +176,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (_: Throwable) {
                 assistantFailed.value = prompt
+                assistantFailedContext.value = selectedContext
             } finally {
                 assistantPending.value = null
                 assistantStreamed.value = ""

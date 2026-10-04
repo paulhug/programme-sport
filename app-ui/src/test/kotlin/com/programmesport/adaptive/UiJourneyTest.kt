@@ -30,12 +30,7 @@ class UiJourneyTest {
      * naviguaient encore par les anciens libellés, qui n'existent nulle part dans l'interface
      * actuelle. Ils passent désormais par la feuille, comme un utilisateur.
      */
-    private fun openFromMore(tag: String) {
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag(tag).performScrollTo().performClick()
-        compose.waitForIdle()
-    }
+    private fun openSurface(id: String) { compose.openProductDestination(id) }
 
     private fun ready() {
         // Reset the actual screen model: Robolectric may retain an AndroidViewModel factory
@@ -44,7 +39,7 @@ class UiJourneyTest {
         kotlinx.coroutines.runBlocking { model.repo.reset() }
         try {
             compose.waitUntil(15000) {
-                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded &&
                     model.state.value.entries.isEmpty() &&
                     compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
@@ -77,9 +72,9 @@ class UiJourneyTest {
         compose.onNodeWithText("Voir la séance complète").assertExists()
         screenshot("01-aujourdhui")
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
-        compose.onNodeWithText("Votre progression").assertExists()
+        compose.onNodeWithText("Ce qui évolue, à partir de votre réalisé").assertExists()
         screenshot("02-progression")
-        openFromMore("more-Profil")
+        openSurface("profile")
         compose.onNodeWithText("Votre profil").assertExists()
         screenshot("03-profil")
     }
@@ -95,9 +90,9 @@ class UiJourneyTest {
         kotlinx.coroutines.runBlocking {
             model.repo.put("equipment", saved.id, Codec.json.encodeToString(saved))
         }
-        openFromMore("more-Profil")
+        openSurface("profile")
         compose.onNodeWithText("Matériel disponible").assertDoesNotExist()
-        openFromMore("more-Exercices")
+        openSurface("exercises")
         compose.onNodeWithTag("open-equipment").performClick()
         compose.onNodeWithText("Matériel disponible").assertIsDisplayed()
         compose.onNodeWithText("Rechercher un matériel").performTextInput(saved.name)
@@ -117,7 +112,7 @@ class UiJourneyTest {
             compose.onAllNodesWithText("Enregistrer").fetchSemanticsNodes().isEmpty()
         }
         compose.onNodeWithText("Aujourd’hui", useUnmergedTree = true).performClick()
-        openFromMore("more-Exercices")
+        openSurface("exercises")
         compose.onNodeWithText("Rechercher un matériel").assertTextContains(saved.name)
         org.junit.Assert.assertEquals(
             listOf(10.0, 12.5, 15.0, 17.5),
@@ -232,7 +227,7 @@ class UiJourneyTest {
     @Test
     fun dedicatedMapTabShowsIgnLayersAndGpxWithoutOpeningASession() {
         ready()
-        openFromMore("more-Parcours")
+        openSurface("routes")
         compose.onNodeWithText("Carte et parcours").assertExists()
         compose.onNodeWithText("Importer un fichier GPX").assertIsDisplayed()
         compose.onNodeWithText("Plan IGN").performScrollTo().assertIsDisplayed()
@@ -462,7 +457,7 @@ class UiJourneyTest {
     @Test
     fun lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise() {
         ready()
-        openFromMore("more-Exercices")
+        openSurface("exercises")
         compose.onNodeWithTag("open-glossary").performClick()
         val input = compose.onNodeWithText("Rechercher un terme ou une abréviation")
         input.performTextInput("anteversion")
@@ -486,7 +481,7 @@ class UiJourneyTest {
     @Test
     fun mapMakesAllThreeTravelModesDiscoverable() {
         ready()
-        openFromMore("more-Parcours")
+        openSurface("routes")
         compose.onNodeWithTag("travel-WALK").assertIsDisplayed().performClick()
         compose.onNodeWithTag("travel-WALK").assertIsSelected()
         compose.onNodeWithText("Allure prévue (min/km)").performScrollTo().performTextInput("12")
@@ -503,7 +498,7 @@ class UiJourneyTest {
     @Test
     fun decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity() {
         ready()
-        openFromMore("more-Parcours")
+        openSurface("routes")
         compose.onNodeWithText("Allure prévue (min/km)").performScrollTo().performTextInput("5,5")
         compose.onNodeWithText("5 min 30 s pour parcourir 1 km").assertExists()
         screenshot("13-allure-minutes")
@@ -522,7 +517,7 @@ class UiJourneyTest {
     @Test
     fun preferencesSaveDecimalMinutesAndReopenTheSamePace() {
         ready()
-        openFromMore("more-Profil")
+        openSurface("profile")
         compose.onNodeWithText("Préférences et disponibilités").performScrollTo().performClick()
         compose
             .onNodeWithText("Allure facile actuelle (min/km)")

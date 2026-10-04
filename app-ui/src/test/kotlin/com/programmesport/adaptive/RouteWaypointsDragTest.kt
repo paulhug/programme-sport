@@ -39,7 +39,7 @@ class RouteWaypointsDragTest {
         }
         compose.onNodeWithTag("route-shape-ORDERED").assertIsDisplayed().assertIsSelected()
         compose.onNodeWithText("Ajouter l’arrivée").assertIsDisplayed()
-        compose.onNodeWithText("Trek / point à point").assertExists()
+        compose.onNodeWithText("Trek multiétapes").assertExists()
     }
 
 }

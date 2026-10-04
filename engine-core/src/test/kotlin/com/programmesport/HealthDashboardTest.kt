@@ -49,6 +49,22 @@ class HealthDashboardTest {
         assertEquals(listOf("a", "c"), rows.single { it.size == 2 }.map { it.revision })
     }
 
+    @Test fun globalSearchCombinesAccentsSourceDateSportAndDevice() {
+        val at=Instant.parse("2024-03-12T10:00:00Z");val zone=java.time.ZoneId.of("Europe/Paris")
+        assertTrue(HealthDashboard.matches("vélo en mars 2024", "Vélo Samsung Watch",at,zone))
+        assertTrue(HealthDashboard.matches("velo watch 2024-03-12", "Vélo Samsung Watch",at,zone))
+        assertFalse(HealthDashboard.matches("vélo octobre 2026", "Vélo Samsung Watch",at,zone))
+        assertFalse(HealthDashboard.matches("velo apple", "Vélo Samsung Watch",at,zone))
+    }
+
+    @Test fun providedCardioAndNutritionScalarsKeepTheirActualDimensions() {
+        assertEquals("bpm",HealthDashboard.values(sample(type="HeartRateType",field="HEART_RATE",value="62",unit="bpm")).single().unit)
+        assertEquals("kcal",HealthDashboard.values(sample(type="NutritionType",field="CALORIES",value="600",unit="kcal")).single().unit)
+        val water=HealthDashboard.values(sample(type="BodyWaterMassRecord",field="mass",value="42",unit="kg")).single()
+        assertEquals("body_water_mass",water.metric);assertEquals("kg",water.unit)
+        assertTrue(HealthDashboard.values(sample(type="BloodOxygenType",field="OXYGEN_SATURATION",value="98",unit="UNVERIFIED_SOURCE_UNIT")).isEmpty())
+    }
+
     @Test fun historicalSettingsStillDecodeAndHomeChoicesSurviveBackupEncoding() {
         val legacy = Codec.json.decodeFromString<Settings>("{\"theme\":\"dark\"}")
         assertTrue("week" in legacy.homeSections)

@@ -38,19 +38,19 @@ class RecetteGalaxyRegressionTest {
     /** Point 3: five destinations, every label rendered in full, nothing truncated. */
     @Test fun `the bottom bar holds five destinations at phone width`() {
         ready()
-        listOf("nav-today", "nav-objectifs", "nav-assistant", "nav-progress", "nav-more")
+        listOf("nav-today", "nav-training", "nav-assistant", "nav-health", "nav-progress")
             .forEach { compose.onNodeWithTag(it).assertExists() }
-        compose.onNodeWithText("Aujourd’hui").assertExists()
+        compose.onNodeWithTag("nav-today").assertTextContains("Aujourd’hui")
         compose.onNodeWithText("Assistant").assertExists()
     }
 
-    /** Point 3: everything removed from the bar stays one tap away, not deleted. */
-    @Test fun `screens moved out of the bar remain reachable through Plus`() {
+    /** The training hub retains the former secondary destinations. */
+    @Test fun secondaryTrainingDestinationsRemainReachable() {
         ready()
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Exercices").fetchSemanticsNodes().isNotEmpty() }
-        listOf("more-Exercices", "more-Carte corporelle", "more-Profil", "more-Synchronisation", "more-Tests guidés")
-            .forEach { compose.onNodeWithTag(it).assertExists() }
+        compose.openProductDestination("training")
+        listOf("Bibliothèque d’exercices","Douleurs et restrictions","Tests physiques","Matériel et charges","Historique des séances").forEach {
+            compose.onNodeWithText(it).performScrollTo().assertIsDisplayed()
+        }
     }
 
     /**
@@ -113,9 +113,7 @@ class RecetteGalaxyRegressionTest {
      *  "Plus" en un tap, plutôt qu'à trois niveaux (Plus → Profil → Préférences). */
     @Test fun `settings is reachable from Plus and its toggles persist`() {
         val vm = ready()
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("more-Paramètres").performClick()
+        compose.openProductDestination("settings")
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("settings-local-ai").assertExists().performScrollTo().performClick()
         compose.waitUntil(15000) {
@@ -129,9 +127,7 @@ class RecetteGalaxyRegressionTest {
      *  natif (non exercé ici : voir RawInferenceMetricsTest côté engine-core pour la mesure). */
     @Test fun `the raw model smoke test is reachable from settings with its three canned prompts`() {
         ready()
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("more-Paramètres").performClick()
+        compose.openProductDestination("settings")
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Test brut du modèle · diagnostic isolé").performScrollTo().performClick()
         compose.waitUntil(15000) { compose.onAllNodesWithText("Test brut du modèle").fetchSemanticsNodes().isNotEmpty() }
@@ -157,9 +153,7 @@ class RecetteGalaxyRegressionTest {
             "developer mode must not be the out-of-the-box experience",
             vm.state.value.settings.developerDiagnosticsEnabled,
         )
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("more-Paramètres").performClick()
+        compose.openProductDestination("settings")
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("settings-diagnostics-visible").assertDoesNotExist()
         compose.onNodeWithTag("settings-developer-diagnostics").assertExists().performScrollTo().performClick()
@@ -183,17 +177,16 @@ class RecetteGalaxyRegressionTest {
         }
     }
 
-    /** Cycle 0.37, point 2 : la feuille « Plus » n'est plus une liste de grandes cartes, mais
-     *  les neuf destinations restent atteignables en un tap, avec les mêmes testTags. */
-    @Test fun `every destination of the Plus sheet is still one tap away`() {
+    /** Every old secondary destination remains discoverable by the universal finder. */
+    @Test fun theFinderStillListsEverySecondaryDestination() {
         ready()
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        listOf(
-            "more-Paramètres", "more-Exercices", "more-Programmes",
-            "more-Tests guidés", "more-Parcours", "more-Carte corporelle", "more-Profil",
-            "more-Synchronisation",
-        ).forEach { tag -> compose.onNodeWithTag(tag).assertExists() }
+        compose.onNodeWithTag("find-feature").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty() }
+        listOf("settings","exercises","programs","tests","routes","body","profile","sync").forEach { id ->
+            val destination=AppDestinations.all.first { it.id==id }
+            compose.onNodeWithText("Que cherchez-vous ?").performTextReplacement(destination.title)
+            compose.onAllNodesWithText(destination.title).onLast().assertExists()
+        }
     }
 
     /** Cycle 0.37, point 3 : une seule famille PROGRAMMES, ses trois usages nommés, et les deux
@@ -201,9 +194,7 @@ class RecetteGalaxyRegressionTest {
      *  carrefour plutôt que comme une seconde entrée aux deux mots près identique. */
     @Test fun `the Programmes hub names the three usages and keeps every plan reachable`() {
         ready()
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Programmes").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("more-Programmes").performClick()
+        compose.openProductDestination("programs")
         // On attend une marque propre au carrefour, pas le mot « Programmes » : celui-ci est
         // déjà le titre de la ligne de la feuille « Plus », donc l'attente serait satisfaite
         // avant même d'avoir navigué.
@@ -223,9 +214,7 @@ class RecetteGalaxyRegressionTest {
     @Test fun `the inference memory profile is an explicit persisted choice`() {
         val vm = ready()
         assertEquals(InferenceBudgets.default.id, vm.state.value.settings.inferenceBudgetId)
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("more-Paramètres").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("more-Paramètres").performClick()
+        compose.openProductDestination("settings")
         compose.waitUntil(15000) { compose.onAllNodesWithText("Paramètres").fetchSemanticsNodes().isNotEmpty() }
         // Depuis la 0.42, tout ce qui règle l'Assistant vit dans Paramètres → Assistant / IA.
         compose.onNodeWithText("Ouvrir les réglages de l'Assistant").performScrollTo().performClick()

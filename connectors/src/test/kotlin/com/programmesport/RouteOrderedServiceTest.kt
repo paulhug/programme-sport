@@ -7,28 +7,74 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RouteOrderedServiceTest {
-    @Test fun controllerKeepsOrderedDestinationAndOneAttemptWithoutLoopTarget()=runBlocking {
-        val a=GeoPoint(44.66,6.77);val b=RouteMath.destination(a,400.0,90.0);val c=RouteMath.destination(b,400.0,180.0)
-        val points=listOf(a,b,c);val urls=mutableListOf<String>()
-        val response=buildJsonObject {
-            put("profile","pedestrian");put("distance",800)
-            putJsonObject("geometry") { put("type","LineString");putJsonArray("coordinates") { points.forEach { p->addJsonArray { add(p.lon);add(p.lat) } } } }
-        }.toString()
+    private val a=GeoPoint(44.66,6.77)
+    private val b=RouteMath.destination(a,400.0,90.0)
+    private val c=RouteMath.destination(b,400.0,180.0)
+    private val request=RouteRequest(a,shape=RouteShape.ORDERED,waypoints=listOf(RouteWaypoint("b","B",b),RouteWaypoint("c","C",c)))
+    private fun response(from:GeoPoint,to:GeoPoint)=buildJsonObject {
+        put("profile","pedestrian");put("distance",RouteMath.distance(from,to))
+        putJsonObject("geometry") { put("type","LineString");putJsonArray("coordinates") { listOf(from,to).forEach { p->addJsonArray { add(p.lon);add(p.lat) } } } }
+    }.toString()
+
+    @Test fun controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget()=runBlocking {
+        val urls=mutableListOf<String>()
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
         val controller=RouteController(scope,RouteService { url->
-            urls+=URLDecoder.decode(url,"UTF-8")
+            val decoded=URLDecoder.decode(url,"UTF-8");urls+=decoded
             if("altimetrie" in url)throw java.io.IOException("SYNTHETIC optional relief unavailable")
-            response
+            if("start=${a.lon},${a.lat}" in decoded)response(a,b) else response(b,c)
         })
         try {
-            controller.calculate(RouteRequest(a,shape=RouteShape.ORDERED,waypoints=listOf(RouteWaypoint("b","B",b),RouteWaypoint("c","C",c))))
+            controller.calculate(request)
             val s=controller.state.value
             assertNull(s.error);assertEquals(1,s.routes.size);assertEquals(1,s.attempts.size)
-            assertFalse(s.selected!!.closed);assertEquals("Parcours par étapes",s.selected!!.name)
-            assertTrue(urls.first().contains("end=${c.lon},${c.lat}"));assertTrue(urls.first().contains("intermediates=${b.lon},${b.lat}"))
-            assertEquals(2,urls.size);assertTrue(s.selected!!.notes.any { it.contains("indisponible") })
+            assertFalse(s.selected!!.closed);assertEquals("Trek multiétapes",s.selected!!.name)
+            assertTrue(urls.first().contains("end=${b.lon},${b.lat}"));assertFalse(urls.first().contains("intermediates=${b.lon},${b.lat}"))
+            assertEquals(4,urls.size);assertTrue(s.selected!!.notes.any { it.contains("indisponible") })
+            assertEquals(2,s.segments.size);assertTrue(s.segments.all { it.status==RouteSegmentStatus.READY })
+            assertEquals(listOf(listOf(a,b),listOf(b,c)),s.selected!!.segments)
+            assertEquals(800.0,s.selected!!.distanceM,0.1)
         } finally { scope.cancel() }
     }
+
+    @Test fun failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall()=runBlocking {
+        var broken=true;var firstCalls=0;var secondCalls=0
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
+        val controller=RouteController(scope,RouteService { url->
+            val decoded=URLDecoder.decode(url,"UTF-8")
+            if("altimetrie" in url)throw java.io.IOException("No relief")
+            if("start=${a.lon},${a.lat}" in decoded) { firstCalls++;response(a,b) }
+            else { secondCalls++;if(broken)throw java.io.IOException("No route");response(b,c) }
+        })
+        try {
+            controller.calculate(request)
+            val partial=controller.state.value
+            assertNotNull(partial.error);assertTrue(partial.canRetry);assertEquals(1,partial.routes.size)
+            assertEquals("B",partial.segments[1].from);assertEquals("C",partial.segments[1].to)
+            assertEquals(RouteSegmentStatus.FAILED,partial.segments[1].status)
+            assertEquals(listOf(a,b),partial.routes.single().points)
+            broken=false;controller.retry()
+            val complete=controller.state.value
+            assertNull(complete.error);assertEquals(1,firstCalls);assertEquals(2,secondCalls)
+            assertTrue(complete.segments.first().reused);assertEquals(1,complete.routes.size)
+            assertEquals(800.0,complete.selected!!.distanceM,0.1)
+        } finally { scope.cancel() }
+    }
+
+    @Test fun editedLastStopReusesTheUnchangedFirstLeg()=runBlocking {
+        var firstCalls=0
+        val d=RouteMath.destination(b,500.0,180.0)
+        var destination=c
+        val service=RouteService { url->
+            val decoded=URLDecoder.decode(url,"UTF-8")
+            if("altimetrie" in url)throw java.io.IOException("No relief")
+            if("start=${a.lon},${a.lat}" in decoded) { firstCalls++;response(a,b) } else response(b,destination)
+        }
+        service.compute(request);destination=d
+        val changed=service.compute(request.copy(waypoints=request.waypoints.dropLast(1)+RouteWaypoint("d","D",d))).single()
+        assertEquals(1,firstCalls);assertEquals(d,changed.points.last());assertEquals(900.0,changed.distanceM,0.1)
+    }
+
     @Test fun autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates()=runBlocking {
         var seen=""
         val service=RouteService { seen=URLDecoder.decode(it,"UTF-8");"""{"status":"OK","results":[{"x":6.811687,"y":44.61678,"names":["Lac Sainte-Anne"],"city":"Ceillac","zipcode":"05600","kind":"lac"},{"x":181,"y":95,"names":["Invalid"]}]}""" }

@@ -28,7 +28,7 @@ private data class DashboardRead(val values: List<HealthDashboardValue>, val epi
 
 /** Read small scalar windows from SQLCipher; neither raw sample arrays nor years of JSON in UI memory. */
 private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, through: LocalDate, zone: ZoneId,
-    progress: (LocalDate) -> Unit): DashboardRead = withContext(Dispatchers.Default) {
+    query: String = "", progress: (LocalDate) -> Unit): DashboardRead = withContext(Dispatchers.Default) {
     if (java.time.temporal.ChronoUnit.DAYS.between(from, through) > 36_600)
         return@withContext DashboardRead(emptyList(), emptyList(), true)
     withContext(Dispatchers.IO) { data.prepareDashboardIndex() }
@@ -47,10 +47,10 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
         // A limited period has no reassuring partial total or trend. The archive remains accessible.
         if (records.limited) return@withContext DashboardRead(emptyList(), emptyList(), true)
         records.records.flatMap { HealthDashboard.values(it, corrections) }.forEach { v ->
-            if (v.at >= from.atStartOfDay(zone).toInstant() && v.at < through.plusDays(1).atStartOfDay(zone).toInstant()) values[v.id] = v
+            if (v.at >= from.atStartOfDay(zone).toInstant() && v.at < through.plusDays(1).atStartOfDay(zone).toInstant() && HealthDashboard.matches(query, "${v.label} ${v.family} ${v.source}", v.at, zone)) values[v.id] = v
         }
         HealthEpisodes.build(records.records.filter { it.raw.key.type in HealthBrowseProjection.eventTypes }, zone = zone, corrections = corrections)
-            .filter { it.kind != HealthEpisodeKind.UNASSIGNED }.forEach { episodes[it.id] = it }
+            .filter { it.kind != HealthEpisodeKind.UNASSIGNED && HealthDashboard.matches(query, it.title + " " + it.seeds.joinToString { seed -> "${seed.raw.provenance.application} ${seed.raw.provenance.model}" }, it.start, zone) }.forEach { episodes[it.id] = it }
         if (values.size > 20_000 || episodes.size > 10_000) return@withContext DashboardRead(emptyList(), emptyList(), true)
         withContext(Dispatchers.Main) { progress(day) }
         day = day.plusDays(1)
@@ -69,6 +69,12 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
     var end by rememberSaveable { mutableStateOf(LocalDate.now(zone).toString()) }
     var family by rememberSaveable { mutableStateOf("Tout") }
     var query by rememberSaveable { mutableStateOf("") }
+    var searchAll by rememberSaveable { mutableStateOf(true) }
+    var settledQuery by remember { mutableStateOf("") }
+    LaunchedEffect(query) { delay(300); settledQuery = query }
+    var inspectedPoint by rememberSaveable { mutableStateOf<String?>(null) }
+    var comparison by remember { mutableStateOf<DashboardRead?>(null) }
+    var comparisonBusy by remember { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedEpisode by remember { mutableStateOf<HealthEpisode?>(null) }
     var rawRevision by rememberSaveable { mutableStateOf<String?>(null) }
@@ -95,12 +101,14 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
         } catch (c: CancellationException) { throw c }
         catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t; error = true }
     }
-    val through = LocalDate.parse(end)
-    val from = period.start(through, bounds?.first)
-    LaunchedEffect(data, from, through, retry) {
+    val searchingHistory = searchAll && settledQuery.isNotBlank()
+    val searchDates=remember(settledQuery,zone) { com.programmesport.MemoryQuery.fromNaturalText(settledQuery,zone) }
+    val through = if (searchingHistory) minOf(bounds?.second ?: LocalDate.parse(end),Instant.ofEpochMilli(searchDates.until).atZone(zone).toLocalDate()) else LocalDate.parse(end)
+    val from = if (searchingHistory) maxOf(bounds?.first ?: period.start(through, null),Instant.ofEpochMilli(searchDates.from).atZone(zone).toLocalDate()) else period.start(through, bounds?.first)
+    LaunchedEffect(data, from, through, retry, settledQuery) {
         val d = data ?: return@LaunchedEffect
         result = null; error = false; loadedThrough = null
-        try { result = readDashboard(d, maxOf(from, bounds?.first ?: from), through, zone) { loadedThrough = it } }
+        try { result = readDashboard(d, maxOf(from, bounds?.first ?: from), through, zone, settledQuery) { loadedThrough = it } }
         catch (c: CancellationException) { throw c }
         catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t; error = true }
     }
@@ -114,6 +122,18 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
     fun key(values: List<HealthDashboardValue>) = values.first().let { "${it.metric}|${it.unit}|${it.sourceKey}" }
     val series = remember(result) { HealthDashboard.series(result?.values.orEmpty()) }
     val selectedSeries = series.firstOrNull { key(it) == selected }
+    LaunchedEffect(data, selected, from, through, period, searchingHistory) {
+        comparison = null; comparisonBusy = false
+        val d = data ?: return@LaunchedEffect
+        if (selected == null || period == ProductPeriod.ALL || searchingHistory) return@LaunchedEffect
+        comparisonBusy = true
+        try {
+            val days = java.time.temporal.ChronoUnit.DAYS.between(from, through) + 1
+            comparison = readDashboard(d, from.minusDays(days), from.minusDays(1), zone) { }
+        } catch (c: CancellationException) { throw c }
+        catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t }
+        finally { comparisonBusy = false }
+    }
     BackHandler(selected != null) { selected = null }
     fun saveFavorites(next: List<String>) {
         scope.launch {
@@ -130,6 +150,12 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             TextButton({ end = through.plusDays(period.days ?: 365).toString() }, enabled = through < LocalDate.now(zone)) { Text("Suivant →") }
         }
         Text("$from → $through", style = MaterialTheme.typography.labelLarge)
+        if (selected == null) {
+            OutlinedTextField(query, { query = it.take(200); eventLimit = 20 }, label = { Text("Mesure, sport, date, source, appareil…") },
+                modifier = Modifier.fillMaxWidth().testTag("health-global-search"), singleLine = true)
+            if (query.isNotBlank()) FilterChip(searchAll, { searchAll = !searchAll }, label = { Text("Dans tout l’historique") }, modifier = Modifier.testTag("health-search-all"))
+        }
+
         if (error) {
             Text("Lecture indisponible. Vos archives sont conservées.", color = MaterialTheme.colorScheme.error)
             TextButton({ retry++ }) { Text("Réessayer") }
@@ -142,7 +168,7 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
         } else if (selectedSeries != null) {
             val latest = selectedSeries.last()
             ProductHero("Dernière observation", latest.label) {
-                Metric(TrustedHealthDisplay.decimal(latest.value), latest.unit)
+                Metric(if(latest.unit=="s")TrustedHealthDisplay.duration(latest.value) else TrustedHealthDisplay.decimal(latest.value), if(latest.unit=="s")null else latest.unit)
                 Text(latest.at.atZone(zone).toLocalDateTime().toString(), style = MaterialTheme.typography.bodySmall)
                 if (selectedSeries.size > 1) {
                     val before = selectedSeries[selectedSeries.lastIndex - 1]
@@ -151,26 +177,41 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             }
             val chart = selectedSeries.map { value -> ProductChartPoint(value.id,
                 value.at.atZone(zone).format(DateTimeFormatter.ofPattern("d MMM · HH:mm", Locale.FRENCH)), value.value.toDouble(),
-                "${TrustedHealthDisplay.decimal(value.value)} ${value.unit}") }
-            ProductChart(chart, latest.unit, bars = latest.metric in setOf("steps", "water"), tag = "health-metric-chart")
+                (if(value.unit=="s")TrustedHealthDisplay.duration(value.value) else "${TrustedHealthDisplay.decimal(value.value)} ${value.unit}"), value.at.toEpochMilli()) }
+            ProductChart(chart, latest.unit, bars = latest.metric in setOf("steps", "water"), tag = "health-metric-chart") { inspectedPoint = it.id }
+            val previous = comparison?.takeUnless { it.limited }?.values.orEmpty().filter {
+                it.metric == latest.metric && it.unit == latest.unit && it.sourceKey == latest.sourceKey
+            }
+            if (comparisonBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            else if (previous.isNotEmpty()) {
+                fun mean(values: List<HealthDashboardValue>) = values.map { it.value }.reduce(java.math.BigDecimal::add).divide(java.math.BigDecimal(values.size), 6, RoundingMode.HALF_UP)
+                val currentMean = mean(selectedSeries); val previousMean = mean(previous)
+                Panel("Comparaison à la période précédente", elevated = true) {
+                    Metric(TrustedHealthDisplay.decimal(currentMean - previousMean), latest.unit)
+                    Text("Écart des moyennes observées : ${selectedSeries.size} observations contre ${previous.size}. Moyennes non pondérées, même source et même unité ; fenêtres de même durée calendaire.", style = MaterialTheme.typography.bodySmall)
+                    Text("Actuelle : ${TrustedHealthDisplay.decimal(currentMean)} · précédente : ${TrustedHealthDisplay.decimal(previousMean)} ${latest.unit}", style = MaterialTheme.typography.bodySmall)
+                }
+            } else if (period != ProductPeriod.ALL) Text("Comparaison indisponible : aucune observation comparable de la période précédente ou lecture limitée.", style = MaterialTheme.typography.bodySmall)
+            selectedSeries.firstOrNull { it.id == inspectedPoint }?.let { point ->
+                TextButton({ rawRevision = point.revision }) { Text("Source du point inspecté") }
+            }
             Text("Observations de la même source et de la même unité. Aucune valeur manquante remplacée, aucun score médical calculé.", style = MaterialTheme.typography.bodySmall)
             TextButton({ rawRevision = latest.revision }) { Text("Source de la dernière observation") }
             TextButton({ assistant("Explique mes données ${latest.label} sur la période du $from au $through.") }) { Text("Comprendre avec l’Assistant") }
         } else {
-            OutlinedTextField(query, { query = it; eventLimit = 20 }, label = { Text("Mesure, sport, date, source, appareil…") },
-                modifier = Modifier.fillMaxWidth().testTag("health-global-search"), singleLine = true)
             val families = listOf("Tout") + (series.map { it.first().family } + result!!.episodes.map { if (it.kind == HealthEpisodeKind.SLEEP) "Sommeil" else "Activité" }).distinct().sorted()
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 families.forEach { item -> FilterChip(family == item, { family = item; eventLimit = 20 }, label = { Text(item) }) }
             }
-            val visible = series.filter { row -> (family == "Tout" || row.first().family == family) &&
-                (query.isBlank() || row.any { "${it.label} ${it.source} ${it.at.atZone(zone).toLocalDate()}".contains(query.trim(), true) }) }
+            val visible = series.filter { row -> family == "Tout" || row.first().family == family }
                 .sortedWith(compareBy<List<HealthDashboardValue>> { favorites.indexOf(key(it)).takeIf { i -> i >= 0 } ?: Int.MAX_VALUE }.thenBy { it.first().label })
             if (visible.isNotEmpty()) SectionHeader("Vos repères", trailing = { TextButton({ arranging = !arranging }) { Text(if (arranging) "Terminer" else "Personnaliser") } })
-            visible.forEach { row ->
+            visible.forEachIndexed { index,row ->
                 val latest = row.last(); val id = key(row)
-                SummaryTile(latest.label, TrustedHealthDisplay.decimal(latest.value.setScale(2, RoundingMode.HALF_UP)), latest.unit,
-                    "${latest.at.atZone(zone).toLocalDate()} · ${row.size} observations") { selected = id }
+                val value=if(latest.unit=="s")TrustedHealthDisplay.duration(latest.value) else TrustedHealthDisplay.decimal(latest.value.setScale(2,RoundingMode.HALF_UP))
+                val detail="${latest.at.atZone(zone).toLocalDate()} · ${latest.source} · ${row.size} observations"
+                if(index<2 || id in favorites) SummaryTile(latest.label,value,if(latest.unit=="s")null else latest.unit,detail) { selected=id }
+                else ListRow("",latest.label,"$value ${if(latest.unit=="s")"" else latest.unit} · $detail",icon=SportIcons.Progress) { selected=id }
                 if (arranging) Row {
                     TextButton({ saveFavorites(if (id in favorites) favorites - id else favorites + id) }) { Text(if (id in favorites) "Retirer des favoris" else "Épingler") }
                     if (id in favorites) TextButton({ saveFavorites(listOf(id) + (favorites - id)) }) { Text("Placer en premier") }
@@ -178,14 +219,12 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             }
             val events = result!!.episodes.filter { event ->
                 val group = if (event.kind == HealthEpisodeKind.SLEEP) "Sommeil" else "Activité"
-                (family == "Tout" || family == group) && (query.isBlank() ||
-                    (event.title + " " + event.start.atZone(zone).format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)) + " " +
-                        event.start.atZone(zone).toLocalDate() + " " + event.seeds.joinToString { "${it.raw.provenance.application} ${it.raw.provenance.model}" }).contains(query.trim(), true))
+                family == "Tout" || family == group
             }
             if (events.isNotEmpty()) {
                 SectionHeader("Activités et nuits · ${events.size}")
                 events.take(eventLimit).forEach { event -> ListRow("", event.title,
-                    event.start.atZone(zone).format(DateTimeFormatter.ofPattern("EEE d MMM · HH:mm", Locale.FRENCH)),
+                    event.start.atZone(zone).format(DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm", Locale.FRENCH)),
                     icon = SportIcons.Archive) { selectedEpisode = event } }
                 if (eventLimit < events.size) TextButton({ eventLimit += 20 }) { Text("Afficher les suivantes") }
             }
@@ -193,6 +232,9 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
                 EmptyState(SportIcons.Body, "Aucune donnée dans cette vue", "Changez la période ou les filtres pour retrouver votre historique.")
                 bounds?.let { b -> TextButton({ end = b.second.toString(); query = ""; family = "Tout" }) { Text("Aller aux dernières données · ${b.second}") } }
             }
+
+        }
+        if(selected==null) {
             ListRow("", "Toutes mes données", "Mesures fines, historique complet, sources et corrections", icon = SportIcons.Archive, onClick = archive)
             ListRow("", "Sources et imports", "Samsung Health, Health Connect, fichiers et sauvegardes", icon = SportIcons.Sync, onClick = sources)
         }

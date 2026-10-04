@@ -27,7 +27,7 @@ class FeatureDiscoveryJourneyTest {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         runBlocking { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithTag("shortcut-tests").fetchSemanticsNodes().isNotEmpty() &&
+            compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() &&
                 vm.state.value.loaded && vm.state.value.entries.isEmpty()
         }
         return vm
@@ -55,7 +55,7 @@ class FeatureDiscoveryJourneyTest {
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.settings.theme == "dark" }
         compose.waitForIdle()
         capture("accueil-sombre")
-        compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
+        compose.openProductDestination("tests")
         try {
             compose.waitUntil(15000) { compose.onAllNodesWithText("Rechercher un test").fetchSemanticsNodes().isNotEmpty() }
         } catch (e: ComposeTimeoutException) {
@@ -77,7 +77,7 @@ class FeatureDiscoveryJourneyTest {
     @Test
     fun BodyShortcutSelectsTheBackWithoutInventingAPainRecord() {
         val vm = ready()
-        compose.onNodeWithTag("shortcut-body").performScrollTo().performClick()
+        compose.openProductDestination("body")
         try {
             compose.waitUntil(15000) { compose.onAllNodesWithTag("body-view-back").fetchSemanticsNodes().isNotEmpty() }
         } catch (e: ComposeTimeoutException) {

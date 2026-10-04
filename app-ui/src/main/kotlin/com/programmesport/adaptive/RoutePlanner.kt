@@ -168,8 +168,15 @@ internal fun RoutePlannerScreen(
                     searchingStop=index;searchingVenue=false;query="";pickOnMap=map
                     if(map)online=true
                     invalidate();uiScope.launch { pageScroll.animateScrollTo(0) }
+                },onReverse=if(origin==null || stops.isEmpty())null else {
+                    {
+                        val last=stops.last()
+                        val reversed=stops.dropLast(1).reversed()+RouteWaypoint(java.util.UUID.randomUUID().toString(),startLabel.ifBlank { "Départ initial" },origin)
+                        lat=last.point.lat.toString();lon=last.point.lon.toString();startLabel=last.label
+                        stopsJson=Codec.json.encodeToString(reversed);searchingStop=null;invalidate()
+                    }
                 })
-            val searchingArrival=shape=="ORDERED" && searchingStop!=null && stops.isEmpty()
+            val searchingArrival=shape in setOf("ORDERED","POINT_TO_POINT") && searchingStop!=null && stops.isEmpty()
             Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
@@ -581,6 +588,24 @@ internal fun RoutePlannerScreen(
                         } ?: "Vérifiez les nombres ; l’allure se renseigne en minutes par km."
                 }
             }
+            if(state.segments.isNotEmpty()) Panel("Votre itinéraire, tronçon par tronçon") {
+                Text("${state.segments.count { it.status==RouteSegmentStatus.READY }}/${state.segments.size} tronçons validés")
+                state.segments.forEach { segment ->
+                    val status=when(segment.status) {
+                        RouteSegmentStatus.WAITING->"En attente"
+                        RouteSegmentStatus.RUNNING->"Calcul en cours…"
+                        RouteSegmentStatus.READY->"${number(segment.route!!.distanceM/1000)} km${if(segment.reused) " · conservé" else ""}"
+                        RouteSegmentStatus.FAILED->segment.error ?: "À corriger"
+                    }
+                    Text("${segment.index+1}. ${segment.from} → ${segment.to}",style=MaterialTheme.typography.titleSmall)
+                    Text(status,style=MaterialTheme.typography.bodySmall)
+                    if(segment.route!=null) TextButton({controller.selectSegment(segment.index)}) { Text("Voir le tronçon ${segment.index+1}") }
+                    if(segment.status==RouteSegmentStatus.FAILED) TextButton({
+                        uiScope.launch { pageScroll.animateScrollTo(0) }
+                    }) { Text("Revoir les étapes sur la carte") }
+                }
+                if(state.segments.any { it.status==RouteSegmentStatus.FAILED }) Text("Les tronçons valides restent disponibles. Réessayer reprend les portions manquantes ; aucune liaison n’est inventée.")
+            }
             if (state.routes.isNotEmpty())
                 Panel(
                     if (state.routes.any { it.imported }) "Traces du fichier GPX"
@@ -636,6 +661,9 @@ internal fun RoutePlannerScreen(
                     if (r.elevationProfile.isNotEmpty()) {
                         ElevationChart(r.elevationProfile)
                         RouteSlopeSummary(r.elevationProfile)
+                    }
+                    else if(r.elevationSegments.isNotEmpty()) r.elevationSegments.forEachIndexed { index, points ->
+                        if(points.size>1) { Text("Altitude · tronçon ${index+1}"); ElevationChart(points) }
                     }
                     else if (r.imported)
                         RouteMath.segments(r)

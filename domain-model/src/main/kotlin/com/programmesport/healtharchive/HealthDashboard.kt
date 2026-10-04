@@ -15,6 +15,14 @@ data class HealthDashboardValue(val metric: String, val family: String, val labe
 
 object HealthDashboard {
     const val VERSION = "health-dashboard-source-scalars-1"
+    /** Search source dates, not import dates. Every meaningful word must match. */
+    fun matches(query: String, text: String, at: Instant, zone: java.time.ZoneId): Boolean {
+        fun words(value: String) = Regex("[a-z0-9]+").findAll(java.text.Normalizer.normalize(value.lowercase(java.util.Locale.FRENCH), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")).map { it.value }.toList()
+        val date = at.atZone(zone)
+        val haystack = words(text + " " + date.toLocalDate() + " " + date.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.FRENCH))).joinToString(" ")
+        return words(query).filterNot { it in setOf("le", "la", "les", "de", "du", "des", "en", "mes", "mon", "ma", "au") }.all(haystack::contains)
+    }
     private data class Field(val metric: String, val family: String, val label: String, val units: Set<String>)
     private fun field(type: String, name: String): Field? = when {
         type in setOf("SleepType", "SleepSessionRecord") && name in setOf("DURATION", "duration") ->
@@ -35,6 +43,30 @@ object HealthDashboard {
             Field("steps", "Activité", "Pas · intervalle source", setOf("step", "count"))
         type in setOf("WaterIntakeType", "HydrationRecord") && name in setOf("AMOUNT", "volume") ->
             Field("water", "Nutrition", "Eau enregistrée", setOf("L"))
+        type == "HeartRateType" && name == "HEART_RATE" ->
+            Field("heart_rate", "Cardio", "Fréquence cardiaque fournie", setOf("bpm"))
+        type in setOf("BloodOxygenType","OxygenSaturationRecord") && name in setOf("OXYGEN_SATURATION","percentage") ->
+            Field("oxygen", "Cardio", "Saturation en oxygène", setOf("%"))
+        type in setOf("BloodPressureType","BloodPressureRecord") && name in setOf("SYSTOLIC","systolic") ->
+            Field("systolic", "Cardio", "Pression systolique", setOf("mmHg"))
+        type in setOf("BloodPressureType","BloodPressureRecord") && name in setOf("DIASTOLIC","diastolic") ->
+            Field("diastolic", "Cardio", "Pression diastolique", setOf("mmHg"))
+        type in setOf("BodyTemperatureType","BodyTemperatureRecord") && name in setOf("BODY_TEMPERATURE","temperature") ->
+            Field("temperature", "Récupération", "Température corporelle", setOf("degC"))
+        type == "RespiratoryRateRecord" && name == "rate" ->
+            Field("respiration", "Récupération", "Fréquence respiratoire", setOf("breaths/min"))
+        type == "LeanBodyMassRecord" && name == "mass" || type == "BodyCompositionType" && name == "FAT_FREE_MASS" ->
+            Field("lean_mass", "Corps", "Masse maigre", setOf("kg"))
+        type == "BodyWaterMassRecord" && name == "mass" ->
+            Field("body_water_mass", "Corps", "Eau corporelle · masse", setOf("kg"))
+        type == "BodyCompositionType" && name == "TOTAL_BODY_WATER" ->
+            Field("body_water_volume", "Corps", "Eau corporelle · volume", setOf("L"))
+        type in setOf("NutritionType","NutritionRecord") && name in setOf("CALORIES","energy") ->
+            Field("food_energy", "Nutrition", "Énergie alimentaire enregistrée", setOf("kcal"))
+        type == "ActiveCaloriesBurnedRecord" && name == "energy" ->
+            Field("active_energy", "Activité", "Énergie active · intervalle source", setOf("kcal"))
+        type == "TotalCaloriesBurnedRecord" && name == "energy" ->
+            Field("total_energy", "Activité", "Énergie totale · intervalle source", setOf("kcal"))
         else -> null
     }
 

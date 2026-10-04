@@ -15,15 +15,18 @@ import com.programmesport.*
 import kotlin.math.abs
 
 internal val routeShapes=linkedMapOf(
-    "GENERATED_LOOP" to "Boucle automatique",
-    "ORDERED" to "Trek / point à point",
+    "GENERATED_LOOP" to "Boucle",
+    "POINT_TO_POINT" to "A → B",
+    "ORDERED" to "Trek multiétapes",
     "CIRCUIT" to "Circuit avec étapes",
     "OUT_AND_BACK" to "Aller-retour sur le même chemin",
 )
 
 @Composable
 internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLabel:String,
-    onShape:(String)->Unit,onStops:(List<RouteWaypoint>)->Unit,onAdd:(Int,Boolean)->Unit) {
+    onShape:(String)->Unit,onStops:(List<RouteWaypoint>)->Unit,onAdd:(Int,Boolean)->Unit,
+    onReverse:(()->Unit)?=null) {
+    var advanced by remember { mutableStateOf(shape in setOf("CIRCUIT","OUT_AND_BACK")) }
     val centers=remember {mutableStateMapOf<String,Float>()}
     fun move(id:String,delta:Int) {
         val from=stops.indexOfFirst { it.id==id };if(from<0)return
@@ -31,10 +34,9 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
         onStops(stops.toMutableList().also { it.add(to,it.removeAt(from)) })
     }
     Panel("Départ, arrivée et étapes") {
-        Text("Choisissez d'abord la forme du trajet. Pour un trek, utilisez « Trek / point à point » : la dernière étape est l'arrivée.")
-        Text("Forme du parcours",style=MaterialTheme.typography.labelLarge)
+        Text("Quel trajet préparez-vous ?",style=MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            routeShapes.forEach { (id,label)->
+            routeShapes.filterKeys { advanced || it !in setOf("CIRCUIT","OUT_AND_BACK") }.forEach { (id,label)->
                 FilterChip(
                     selected=shape==id,
                     onClick={onShape(id)},
@@ -43,9 +45,10 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
                 )
             }
         }
+        TextButton({ advanced=!advanced }) { Text(if(advanced) "Masquer les variantes" else "Circuit et aller-retour") }
         if(shape!="GENERATED_LOOP") {
             Text("Départ · ${startLabel.ifBlank { "à choisir" }}")
-            Secondary("Ajouter une étape avant les autres") { onAdd(0,false) }
+            if(shape!="POINT_TO_POINT") Secondary("Ajouter une étape avant les autres") { onAdd(0,false) }
             stops.forEachIndexed { index,stop->key(stop.id) {
                 var drag by remember { mutableFloatStateOf(0f) }
                 var dragStart by remember { mutableFloatStateOf(0f) }
@@ -67,16 +70,20 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
                             TextButton({move(stop.id,1)},enabled=index<stops.lastIndex,modifier=Modifier.semantics { contentDescription="Descendre l’étape ${index+1}" }) { Text("Descendre") }
                             TextButton({onStops(stops.filterNot { it.id==stop.id })},modifier=Modifier.semantics { contentDescription="Supprimer l’étape ${index+1}" }) { Text("Retirer") }
                         }
-                        TextButton({onAdd(index+1,false)}) { Text("Insérer après l’étape ${index+1}") }
+                        if(shape!="POINT_TO_POINT") TextButton({onAdd(index+1,false)}) { Text("Insérer après l’étape ${index+1}") }
                     }
                 }
             } }
-            Secondary(if(shape=="ORDERED" && stops.isEmpty()) "Ajouter l’arrivée" else "Ajouter une destination ou étape") { onAdd(stops.size,false) }
-            Secondary("Ajouter une étape sur la carte") { onAdd(stops.size,true) }
+            if(shape!="POINT_TO_POINT" || stops.isEmpty()) {
+                Secondary(if(stops.isEmpty()) "Ajouter l’arrivée" else "Ajouter une destination ou étape") { onAdd(stops.size,false) }
+                Secondary(if(shape=="POINT_TO_POINT") "Choisir l’arrivée sur la carte" else "Ajouter une étape sur la carte") { onAdd(stops.size,true) }
+            }
+            if(onReverse!=null && stops.isNotEmpty()) TextButton(onReverse,Modifier.testTag("route-reverse")) { Text("Inverser départ et arrivée") }
+            if(shape=="POINT_TO_POINT" && stops.size>1) Text("Plusieurs étapes sont conservées. Choisissez Trek, ou retirez les étapes intermédiaires pour A → B.")
             if(shape=="CIRCUIT")Text("Retour au départ après la dernière étape. Pour un autre retour, ajoutez ses étapes dans l’ordre voulu.")
             if(shape=="OUT_AND_BACK")Text("Retour par les mêmes étapes dans l’ordre inverse. Un demi-tour à la destination est volontaire.")
-            if(shape=="ORDERED")Text("La dernière étape est l’arrivée. Le départ peut être différent : c’est le mode à utiliser pour un trek de point en point.")
-            Empty("Ordre obligatoire. Maintenez la poignée puis glissez, ou utilisez Monter/Descendre. Le réseau peut recaler un point jusqu’à proximité d’un accès.")
+            if(shape=="ORDERED")Text("La dernière étape est l’arrivée. Chaque tronçon est contrôlé séparément.")
+            if(stops.size>1) Text("Maintenez ↕ pour déplacer une étape, ou utilisez Monter / Descendre.",style=MaterialTheme.typography.bodySmall)
         }
     }
 }

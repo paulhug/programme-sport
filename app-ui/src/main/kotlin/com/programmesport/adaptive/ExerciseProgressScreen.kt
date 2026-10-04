@@ -29,52 +29,21 @@ fun ProgressScreen(
     editMeasure: (Observation) -> Unit = {},
     deleteMeasure: (Observation) -> Unit = {},
 ) {
-    var section by rememberSaveable { mutableStateOf("overview") }
+    var section by rememberSaveable { mutableStateOf("summary") }
     val holder = rememberSaveableStateHolder()
     var requestedExercise by rememberSaveable { mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(section != "summary") { section = "summary" }
     Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                section == "overview",
-                { section = "overview" },
-                label = { Text("Vue générale") },
-                modifier = Modifier.weight(1f),
-            )
-            FilterChip(
-                section == "exercise",
-                { section = "exercise" },
-                label = { Text("Par exercice") },
-                modifier = Modifier.weight(1f).testTag("exercise-progress"),
-            )
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                section == "quality",
-                { section = "quality" },
-                label = { Text("Par qualité") },
-                modifier = Modifier.weight(1f).testTag("quality-progress"),
-            )
-            FilterChip(
-                section == "endurance",
-                { section = "endurance" },
-                label = { Text("Course / ruck") },
-                modifier = Modifier.weight(1f).testTag("endurance-progress"),
-            )
-        }
-        TextButton(
-            onClick = tests,
-            modifier = Modifier.fillMaxWidth().testTag("benchmark-progress"),
-        ) {
-            Text("Tests physiques et résultats")
-        }
+        if (section != "summary") TextButton({ section = "summary" }, Modifier.testTag("progress-back")) { Text("← Progrès") }
+
         holder.SaveableStateProvider(section) {
             when (section) {
+                "summary" -> ProgressHomeScreen(state, pack, history, { section = it },
+                    { requestedExercise = it; section = "exercise" }, newGoal, editGoal, tests)
+                "body" -> Page("Évolution corporelle", "Mesures observées, sources conservées") {
+                    WideButton("Ajouter une mesure", onClick = measure)
+                    ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
+                }
                 "overview" ->
                     OverviewProgressScreen(state, pack, history, newGoal, editGoal, measure, editMeasure, deleteMeasure)
                 "quality" ->

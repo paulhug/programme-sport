@@ -34,7 +34,7 @@ class CoachCycleJourneyTest {
     private fun setup() {
         runBlocking {vm().repo.reset();vm().repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390)))}
         settled {vm().state.value.loaded && vm().state.value.settings.easyPace==390}
-        compose.onNodeWithTag("shortcut-coach").performScrollTo().performClick()
+        compose.openProductDestination("coach")
         compose.waitUntil(15000) {compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()}
     }
     private fun capture(name:String) {

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
 
 /**
  * L'Assistant, comme une messagerie.
@@ -81,6 +82,9 @@ fun AssistantScreen(
     val usable = installed && settings.localAssistantEnabled
 
     var text by rememberSaveable { mutableStateOf(initialPrompt) }
+    var contextJson by rememberSaveable(conversation) { mutableStateOf<String?>(null) }
+    val selectedContext=remember(contextJson) { contextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) } }
+    var choosingContext by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialPrompt) { if (initialPrompt.isNotBlank() && text.isBlank()) text = initialPrompt }
     // Le tour en cours appartient au modèle de vue : il survit à la sortie de l'écran.
     val pendingUserText by vm.assistantPending.collectAsState()
@@ -134,7 +138,8 @@ fun AssistantScreen(
     fun send(prompt: String) {
         if (prompt.isBlank() || generating) return
         historyOffset = 0
-        vm.sendToAssistant(prompt, state, conversation)
+        vm.sendToAssistant(prompt, state, conversation, selectedContext)
+        contextJson=null
     }
 
     fun perform(action: AssistantAction, turn: AssistantTurn) {
@@ -184,13 +189,21 @@ fun AssistantScreen(
             moreOlderAvailable = moreOlderAvailable,
             diagnostics = settings.developerDiagnosticsEnabled,
             onLoadOlder = { historyOffset += 20 },
-            onRetry = { failedText?.let { send(it) } },
+            onRetry = { failedText?.let { vm.sendToAssistant(it,state,conversation,vm.assistantFailedContext.value) } },
             onAction = ::perform,
             onWhy = { whyTurn = it },
             onDiagnostic = { diagnosticTurn = it },
             onSuggestion = { send(it) },
             modifier = Modifier.weight(1f),
         )
+        Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
+            TextButton({choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
+            selectedContext?.let { selection->
+                val label=AssistantSelectedContext.resolve(selection,assistantWorld(state,vm.pack,System.currentTimeMillis())).label
+                Text(label,Modifier.weight(1f),style=MaterialTheme.typography.labelMedium,maxLines=2)
+                TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
+            }
+        }
         Composer(
             text = text,
             onTextChange = { text = it.take(4000) },
@@ -200,6 +213,7 @@ fun AssistantScreen(
         )
     }
 
+    if(choosingContext) AssistantContextPicker(state,{choosingContext=false}) { contextJson=Codec.json.encodeToString(it);choosingContext=false }
     if (showConversations) ConversationListSheet(
         vm = vm,
         current = conversation,
@@ -390,6 +404,7 @@ private fun ChatThread(
         }
         items(history, key = { it.id }) { turn ->
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
                 if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)
@@ -429,6 +444,7 @@ private fun AssistantBubble(
     onDiagnostic: (AssistantTurn) -> Unit,
 ) {
     val clipboard = LocalClipboardManager.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Box {
@@ -448,6 +464,13 @@ private fun AssistantBubble(
             }
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem(text = { Text("Copier") }, onClick = { menu = false; clipboard.setText(AnnotatedString(turn.answer)) })
+                DropdownMenuItem(text={Text("Partager cet échange")},onClick={
+                    menu=false
+                    val share=android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type="text/plain";putExtra(android.content.Intent.EXTRA_TEXT,turn.userText+"\n\n"+turn.answer)
+                    }
+                    context.startActivity(android.content.Intent.createChooser(share,"Partager cet échange"))
+                })
                 if (turn.engineFacts.isNotEmpty()) DropdownMenuItem(
                     text = { Text("Voir pourquoi") }, onClick = { menu = false; onWhy(turn) },
                     modifier = Modifier.testTag("assistant-why"),
@@ -660,6 +683,7 @@ private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity
 private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> Unit, onOpen: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     var threadsOffset by rememberSaveable { mutableIntStateOf(0) }
+    var search by rememberSaveable { mutableStateOf("") }
     var threads by remember { mutableStateOf<List<ConversationSummary>>(emptyList()) }
     var metas by remember { mutableStateOf<Map<String, ConversationMeta>>(emptyMap()) }
     var showArchived by rememberSaveable { mutableStateOf(false) }
@@ -667,19 +691,21 @@ private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> 
     var renameText by remember { mutableStateOf("") }
     var confirmingDelete by remember { mutableStateOf<String?>(null) }
     var reload by remember { mutableIntStateOf(0) }
-    LaunchedEffect(threadsOffset, reload) {
-        val page = vm.repo.conversations(threadsOffset)
+    LaunchedEffect(threadsOffset, reload, search, showArchived) {
+        kotlinx.coroutines.delay(250)
+        val page = vm.repo.conversations(threadsOffset,query=search,archived=showArchived)
         threads = page
         metas = page.associate { it.id to (vm.repo.conversationMeta(it.id) ?: ConversationMeta()) }
     }
     ModalBottomSheet(onDismissRequest = dismiss) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Conversations", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            OutlinedTextField(search,{search=it.take(200);threadsOffset=0},label={Text("Rechercher une conversation")},singleLine=true,modifier=Modifier.fillMaxWidth().testTag("conversation-search"))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!showArchived, { showArchived = false }, label = { Text("Actives") })
-                FilterChip(showArchived, { showArchived = true }, label = { Text("Archivées") })
+                FilterChip(!showArchived, { showArchived = false;threadsOffset=0 }, label = { Text("Actives") })
+                FilterChip(showArchived, { showArchived = true;threadsOffset=0 }, label = { Text("Archivées") })
             }
-            val visible = threads.filter { (metas[it.id]?.archived ?: false) == showArchived }
+            val visible = threads
             if (visible.isEmpty()) Empty("Aucune conversation sur cette page.")
             visible.forEach { thread ->
                 val meta = metas[thread.id] ?: ConversationMeta()

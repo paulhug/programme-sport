@@ -12,6 +12,7 @@ object RouteItinerary {
         require(stops.size in 1..16 && stops.all { it.id.isNotBlank() && it.id.length<=100 && it.label.length<=240 && it.point.valid() } && stops.map { it.id }.distinct().size==stops.size) {
             "Ajoutez une destination et au maximum seize étapes valides"
         }
+        require(request.shape!=RouteShape.POINT_TO_POINT || stops.size==1) { "Le mode A → B accepte une arrivée ; choisissez Trek pour plusieurs étapes" }
         val outward=listOf(request.origin)+stops.map { it.point }
         val result=when(request.shape) {
             RouteShape.CIRCUIT->if(RouteMath.distance(outward.last(),request.origin)<5)outward else outward+request.origin
@@ -27,7 +28,8 @@ object RouteItinerary {
     }
     fun label(request:RouteRequest)=when {
         request.venue!=null->"Accès au terrain · aller-retour"
-        request.shape==RouteShape.ORDERED->"Trek / point à point"
+        request.shape==RouteShape.ORDERED->"Trek multiétapes"
+        request.shape==RouteShape.POINT_TO_POINT->"Parcours A → B"
         request.shape==RouteShape.CIRCUIT->"Circuit par étapes"
         request.shape==RouteShape.OUT_AND_BACK->"Aller-retour par étapes"
         else->"Boucle proposée"
@@ -67,7 +69,7 @@ object RouteItinerary {
         }
     }
     fun endpointNotes(geometry:List<GeoPoint>,request:RouteRequest):List<String> {
-        if(request.shape!=RouteShape.ORDERED)return emptyList()
+        if(request.shape !in setOf(RouteShape.ORDERED,RouteShape.POINT_TO_POINT))return emptyList()
         val gap=RouteMath.distance(geometry.last(),points(request).last())
         return if(gap>10)listOf("L’accès calculé s’arrête à ${gap.roundToInt()} m du point recherché. Le centre d’un lieu (village, lac, sommet…) n’est pas forcément sur le réseau ; aucune liaison à travers le terrain n’est ajoutée. Vérifiez le dernier tronçon sur la carte.") else emptyList()
     }

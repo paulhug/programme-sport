@@ -1,0 +1,52 @@
+[
+  {
+    "leg": 0,
+    "from": "Guillestre",
+    "to": "Ceillac",
+    "url": "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-pgr&start=6.651105%2C44.660287&end=6.774191%2C44.6702&intermediates=&profile=pedestrian&optimization=shortest&geometryFormat=geojson&distanceUnit=meter&timeUnit=second&getSteps=true&getBbox=true&waysAttributes=nature%7Cacces_pieton%7Cname%7Cposition_par_rapport_au_sol%7Cnature_de_la_restriction%7Ccleabs",
+    "bytes": 66550,
+    "sha256": "492c6a956c3bf430e59d4d9304e62de727740f59070d2321b1575b45861dfa0e",
+    "distance": 12557.9,
+    "points": 924
+  },
+  {
+    "leg": 1,
+    "from": "Ceillac",
+    "to": "Lac Miroir",
+    "url": "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-pgr&start=6.774191%2C44.6702&end=6.791902%2C44.634269&intermediates=&profile=pedestrian&optimization=shortest&geometryFormat=geojson&distanceUnit=meter&timeUnit=second&getSteps=true&getBbox=true&waysAttributes=nature%7Cacces_pieton%7Cname%7Cposition_par_rapport_au_sol%7Cnature_de_la_restriction%7Ccleabs",
+    "bytes": 30616,
+    "sha256": "92c56d30cd76e2dab5d5db1dd7e2848e682a43c5298056e47a73918c3d7d6321",
+    "distance": 5094.4,
+    "points": 350
+  },
+  {
+    "leg": 2,
+    "from": "Lac Miroir",
+    "to": "Lac Sainte-Anne",
+    "url": "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-pgr&start=6.791902%2C44.634269&end=6.811687%2C44.61678&intermediates=&profile=pedestrian&optimization=shortest&geometryFormat=geojson&distanceUnit=meter&timeUnit=second&getSteps=true&getBbox=true&waysAttributes=nature%7Cacces_pieton%7Cname%7Cposition_par_rapport_au_sol%7Cnature_de_la_restriction%7Ccleabs",
+    "bytes": 19067,
+    "sha256": "e7d7c3014f25b0b4decb726e390a664b9ebff20d5c2a0d80f2185f983a2d0a02",
+    "distance": 2865.9,
+    "points": 271
+  },
+  {
+    "leg": 3,
+    "from": "Lac Sainte-Anne",
+    "to": "Saint-V\u00e9ran",
+    "url": "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-pgr&start=6.811687%2C44.61678&end=6.867623%2C44.70008&intermediates=&profile=pedestrian&optimization=shortest&geometryFormat=geojson&distanceUnit=meter&timeUnit=second&getSteps=true&getBbox=true&waysAttributes=nature%7Cacces_pieton%7Cname%7Cposition_par_rapport_au_sol%7Cnature_de_la_restriction%7Ccleabs",
+    "bytes": 123193,
+    "sha256": "7849417b60d7ae9547383a37f14c7743b457e2193c2f97caf06add49f780cdfc",
+    "distance": 18954.9,
+    "points": 2154
+  },
+  {
+    "leg": 4,
+    "from": "Saint-V\u00e9ran",
+    "to": "Ceillac",
+    "url": "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-pgr&start=6.867623%2C44.70008&end=6.774191%2C44.6702&intermediates=&profile=pedestrian&optimization=shortest&geometryFormat=geojson&distanceUnit=meter&timeUnit=second&getSteps=true&getBbox=true&waysAttributes=nature%7Cacces_pieton%7Cname%7Cposition_par_rapport_au_sol%7Cnature_de_la_restriction%7Ccleabs",
+    "bytes": 92850,
+    "sha256": "430086d930f6b653ea0e29bc374c3ef32631b7eb9f2d2686350ee03541251dac",
+    "distance": 12322.9,
+    "points": 1640
+  }
+]

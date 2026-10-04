@@ -35,8 +35,8 @@ class DetailedBodyJourneyTest {
     @Test fun AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         runBlocking { vm.repo.reset() }
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("shortcut-body").fetchSemanticsNodes().isNotEmpty() && vm.state.value.pain.isEmpty() }
-        compose.onNodeWithTag("shortcut-body").performScrollTo().performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() && vm.state.value.pain.isEmpty() }
+        compose.openProductDestination("body")
         try {
             compose.waitUntil(15000) { compose.onAllNodesWithTag("body-layer-detailed").fetchSemanticsNodes().isNotEmpty() }
         } catch (e: ComposeTimeoutException) {
@@ -64,7 +64,7 @@ class DetailedBodyJourneyTest {
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.pain.singleOrNull()==p }
         compose.mainClock.advanceTimeBy(5000)
-        compose.onNodeWithTag("shortcut-body").performScrollTo().performClick()
+        compose.openProductDestination("body")
         try {
             compose.waitUntil(15000) { compose.onAllNodesWithTag("body-layer-detailed").fetchSemanticsNodes().isNotEmpty() }
         } catch (e: ComposeTimeoutException) {

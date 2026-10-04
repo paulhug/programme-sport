@@ -46,7 +46,7 @@ import java.time.LocalDate
     }
 }
 
-internal data class ProductChartPoint(val id: String, val label: String, val value: Double?, val exact: String)
+internal data class ProductChartPoint(val id: String, val label: String, val value: Double?, val exact: String, val epochMillis: Long? = null)
 
 /** Null is a gap, never zero. Exact observations stay available to TalkBack and in a paged table. */
 @Composable internal fun ProductChart(points: List<ProductChartPoint>, unit: String, bars: Boolean = false,
@@ -54,7 +54,15 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
     var selected by rememberSaveable(points.map { it.id }) { mutableStateOf<String?>(null) }
     var table by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable(points.map { it.id }) { mutableIntStateOf(0) }
-    val actual = points.filter { it.value?.isFinite() == true }
+    val actual = remember(points) { points.filter { it.value?.isFinite() == true } }
+    val displayed = remember(points) { com.programmesport.ChartSampling.indices(points.map { it.value }) }
+    val missing = remember(points) { IntArray(points.size + 1).also { counts -> points.forEachIndexed { i, p -> counts[i + 1] = counts[i] + if (p.value?.isFinite() == true) 0 else 1 } } }
+    val timeAxis = points.isNotEmpty() && points.all { it.epochMillis != null } && points.zipWithNext().all { (a, b) -> a.epochMillis!! <= b.epochMillis!! }
+    val firstTime = points.firstOrNull()?.epochMillis ?: 0L
+    val lastTime = points.lastOrNull()?.epochMillis ?: 0L
+    fun fraction(index: Int): Float = if (timeAxis && lastTime > firstTime) ((points[index].epochMillis!! - firstTime).toDouble() / (lastTime - firstTime)).toFloat()
+        else if (points.size == 1) .5f else index.toFloat() / (points.size - 1)
+
     if (actual.isEmpty()) { Empty("Aucune valeur disponible sur cette période."); return }
     val low = if (bars) minOf(0.0, actual.minOf { it.value!! }) else actual.minOf { it.value!! }
     val high = actual.maxOf { it.value!! }
@@ -67,13 +75,15 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
     Canvas(Modifier.fillMaxWidth().height(152.dp).testTag(tag)
         .semantics { contentDescription = "Graphique de ${actual.size} observations en $unit. Valeurs exactes dans le tableau." }
         .pointerInput(points) { detectTapGestures { at ->
-            val index = ((at.x / size.width) * (points.size - 1)).toInt().coerceIn(points.indices)
+            val touch = ((at.x - 8f) / (size.width - 16f).coerceAtLeast(1f)).coerceIn(0f, 1f)
+            val index = points.indices.minByOrNull { kotlin.math.abs(fraction(it) - touch) } ?: 0
             selected = points[index].id; onInspect(points[index])
         } }) {
-        fun x(i: Int) = if (points.size == 1) size.width / 2 else 8f + i * (size.width - 16f) / (points.size - 1)
+        fun x(i: Int) = 8f + fraction(i) * (size.width - 16f)
         fun y(value: Double) = size.height - 8f - ((value - low) / spread * (size.height - 16f)).toFloat()
         repeat(3) { i -> val top = 8f + i * (size.height - 16f) / 2; drawLine(grid, Offset(0f, top), Offset(size.width, top), 1f) }
-        points.forEachIndexed { i, point ->
+        displayed.forEachIndexed { position, i ->
+            val point = points[i]
             val value = point.value?.takeIf(Double::isFinite) ?: return@forEachIndexed
             val at = Offset(x(i), y(value))
             if (bars) {
@@ -81,8 +91,9 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
                 val zero = y(0.0)
                 drawRect(color, Offset(at.x - width / 2, minOf(at.y, zero)), Size(width, kotlin.math.abs(zero - at.y).coerceAtLeast(2f)))
             } else {
-                if (i > 0) points[i - 1].value?.takeIf(Double::isFinite)?.let { before ->
-                    drawLine(color, Offset(x(i - 1), y(before)), at, 3.dp.toPx())
+                val previous = displayed.getOrNull(position - 1)
+                if (previous != null && missing[i + 1] == missing[previous]) points[previous].value?.takeIf(Double::isFinite)?.let { before ->
+                    drawLine(color, Offset(x(previous), y(before)), at, 3.dp.toPx())
                 }
                 drawCircle(color, if (point.id == selected) 6.dp.toPx() else 3.dp.toPx(), at)
             }
@@ -92,6 +103,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
         Text(points.first().label, style = MaterialTheme.typography.labelSmall)
         Text(points.last().label, style = MaterialTheme.typography.labelSmall)
     }
+    if (displayed.size < points.size) Text("Courbe simplifiée : extrêmes et lacunes conservés. Le tableau contient les ${points.size} observations.", style = MaterialTheme.typography.bodySmall)
     TextButton({ table = !table }, Modifier.testTag("$tag-table")) { Text(if (table) "Masquer les valeurs" else "Toutes les valeurs exactes") }
     if (table) {
         points.drop(page * 20).take(20).forEach { point ->

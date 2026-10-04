@@ -167,7 +167,7 @@ private fun enduranceSummary(point: EndurancePoint, sport: String): String =
         .joinToString(" · ")
         .ifBlank { "Distance et durée inconnues" }
 
-private fun endurancePace(seconds: Double?): String =
+internal fun endurancePace(seconds: Double?): String =
     seconds?.takeIf { it.isFinite() && it > 0 }?.roundToInt()?.let(::pace) ?: "inconnue"
 
 private fun enduranceDuration(seconds: Long): String {

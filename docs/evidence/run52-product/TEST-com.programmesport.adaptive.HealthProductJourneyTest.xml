@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthProductJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-04T20:55:27.003Z" hostname="732c9cfc0556" time="6.803">
+  <properties/>
+  <testcase name="sleepThreeMonthsAndGlobalMarchBikeSearchKeepSourceDatesAndSourceBytes" classname="com.programmesport.adaptive.HealthProductJourneyTest" time="6.317"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

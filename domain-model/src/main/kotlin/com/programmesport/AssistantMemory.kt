@@ -209,7 +209,8 @@ data class AssistantTurn(val id: String, val conversation: String, val at: Long,
     val receipt: String = "", val engineReport: AssistantEngineReport = AssistantEngineReport(),
     val engineFacts: List<String> = emptyList(), val actions: List<AssistantAction> = emptyList(),
     /** Le recalibrage en cours après ce tour, s'il y en a un : le tour suivant le reprend. */
-    val recalibration: RecalibrationState? = null)
+    val recalibration: RecalibrationState? = null,
+    val selectedContext: AssistantContextSelection? = null)
 
 /**
  * Un recalibrage de charge dialogué, série après série, après une interruption. Le moteur décide

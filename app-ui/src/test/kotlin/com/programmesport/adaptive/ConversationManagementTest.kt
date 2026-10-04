@@ -34,6 +34,27 @@ class ConversationManagementTest {
         } finally { db.close() }
     }
 
+    @Test fun searchFindsOldAnswersAndRenamedTitlesBeforePagingAndSeparatesArchives()=runBlocking {
+        val db=Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(),LocalDatabase::class.java).build()
+        try {
+            val repo=Repository(db)
+            repeat(25) { i->
+                val turn=AssistantTurn("turn-$i","conv-$i",1000L+i,"Question $i",if(i==0)"Le mélèze perd ses aiguilles" else "Réponse $i","fixture")
+                repo.put("assistant_turn",turn.id,Codec.json.encodeToString(AssistantTurn.serializer(),turn),turn.at)
+            }
+            repo.setConversationMeta("conv-0",ConversationMeta("Randonnée d’été"))
+            assertEquals("conv-0",repo.conversations(query="meleze",archived=false).single().id)
+            assertEquals("conv-0",repo.conversations(query="ete",archived=false).single().id)
+            repo.setConversationMeta("conv-0",ConversationMeta("Randonnée d’été",true))
+            assertTrue(repo.conversations(query="meleze",archived=false).isEmpty())
+            assertEquals("conv-0",repo.conversations(query="meleze",archived=true).single().id)
+            assertEquals(11,repo.conversations(archived=false).size)
+            assertTrue(repo.conversations(query="\" OR *",archived=false).isEmpty())
+            repo.deleteConversation("conv-0")
+            assertTrue(repo.conversations(query="meleze",archived=true).isEmpty())
+        } finally { db.close() }
+    }
+
     @Test fun `deleting a conversation removes every turn beyond the first page`() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), LocalDatabase::class.java).build()
         try {

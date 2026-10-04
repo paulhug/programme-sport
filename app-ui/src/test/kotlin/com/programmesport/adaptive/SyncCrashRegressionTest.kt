@@ -93,11 +93,7 @@ class SyncCrashRegressionTest {
 
     private fun openSyncHub(): AppModel {
         val vm = ready()
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.awaitOrDump("la feuille « Plus » ouverte") {
-            compose.onAllNodesWithTag("more-Synchronisation").fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag("more-Synchronisation").performScrollTo().performClick()
+        compose.openProductDestination("sync")
         compose.awaitOrDump("le Centre de synchronisation ouvert") {
             compose.onAllNodesWithText("Vos sources locales", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
@@ -330,11 +326,7 @@ class SyncCrashRegressionTest {
             compose.onAllNodesWithText("Vos sources locales", substring = true)
                 .fetchSemanticsNodes().isEmpty()
         }
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.awaitOrDump("la feuille « Plus » rouverte") {
-            compose.onAllNodesWithTag("more-Synchronisation").fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag("more-Synchronisation").performScrollTo().performClick()
+        compose.openProductDestination("sync")
         compose.awaitOrDump("le centre rouvert") {
             compose.onAllNodesWithText("Vos sources locales", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()

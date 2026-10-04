@@ -1,20 +1,24 @@
 # Limites, anomalies et essais ouverts
 
-## Run52 — checkpoint de refonte du 4 octobre 2026, aucun APK
+## Run52 — état intermédiaire après rétablissement Android
 
-- **Bloquant local : SDK Android disparu du runtime temporaire.** Réinstallation des paquets
-  `platforms;android-37.0` et `build-tools;37.0.0` soumise à l’acceptation de la licence Google
-  Android SDK (16 janvier 2019). Aucun accord fourni ; loi VII/cas 8 exige la décision du
-  propriétaire. Gradle/JDK/banc JVM restaurés ; les anciens diagnostics d’égress ne s’appliquent
-  pas aux téléchargements actuellement réussis.
-- **Nouveaux écrans Android et index SQLCipher codés, pas encore compilés ni testés.** Ne pas
-  présenter les tests JVM comme preuve des parcours ou de la migration réelle du stockage.
-- Tests UI encore basés sur Plus/Objectifs à migrer sans perdre les scénarios métier.
-- Refonte encore incomplète : Progrès, Outdoor/segments partiels, Assistant contextuel,
-  recherche Santé transversale aux périodes, graphiques longues séries et comparaison des
-  périodes. `docs/REFONTE-RUN52-IMPLEMENTATION.md` donne la liste de reprise. Aucune micro-bêta.
-- Tous les défauts physiques Run51/0.43 ci-dessous restent ouverts tant que leur recette n’est
-  pas démontrée. Aucun gate Run52 ni appareil Galaxy validé par ce checkpoint.
+- **Licence SDK : résolu avec accord explicite du propriétaire le 4 octobre 2026.** SDK réinstallé,
+  modules Android compilés avec Samsung, tests ciblés et rendus réels exécutés. L’ancien blocage
+  ne doit pas être redemandé.
+- Refonte intégrée mais **gate transversal, CI, signature et recette Galaxy Run52 non exécutés**.
+  Les changements de navigation des suites historiques doivent être contrôlés dans l’ensemble
+  du lot. Les preuves ciblées ne valent pas validation complète du produit.
+- Synthèse Santé bornée : 2000 résumés par jour, 20000 valeurs et 10000 épisodes sur une lecture.
+  Au dépassement, état explicite de lecture limitée sans total partiel rassurant ; les archives
+  restent accessibles. Les types non scalaires et les mesures fines restent dans Toutes mes
+  données. Aucune durée de sommeil n’est déduite de la seule enveloppe coucher-réveil.
+- Une géométrie de trek validée et une carte publique ne prouvent pas la praticabilité du
+  terrain. Le probe public complet a réussi sans relief ; une donnée absente n’est pas inventée.
+- Les causes exactes des imports/dates historiques signalées sur l’archive privée physique
+  restent à confirmer sur cet appareil : conservation et audit sont testés sur fixtures, pas
+  sur l’archive personnelle inaccessible à ce runtime.
+- Les autres défauts physiques Run51/0.43 ci-dessous restent des critères de recette obligatoires.
+  Aucun changement de version ni micro-bêta à ce checkpoint.
 
 ## 2026-10-04 — dette UX systémique : produit riche mais trop difficile à lire
 

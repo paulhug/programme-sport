@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssistantSelectedContextTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-04T20:36:09.193Z" hostname="732c9cfc0556" time="0.246">
+  <properties/>
+  <testcase name="attachmentSurvivesTurnEncodingAndLegacyTurnsStillDecode" classname="com.programmesport.AssistantSelectedContextTest" time="0.056"/>
+  <testcase name="chosenGoalIsResolvedFromTheCurrentJournalAndHasANavigableCitation" classname="com.programmesport.AssistantSelectedContextTest" time="0.175"/>
+  <testcase name="noSelectionLeavesGeneralConversationUntouched" classname="com.programmesport.AssistantSelectedContextTest" time="0.005"/>
+  <testcase name="chosenPeriodCountsOnlyCompletedActivitiesAndKeepsMissingDurationsUnknown" classname="com.programmesport.AssistantSelectedContextTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

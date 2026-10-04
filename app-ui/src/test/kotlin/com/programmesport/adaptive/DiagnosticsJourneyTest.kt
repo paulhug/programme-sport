@@ -29,12 +29,7 @@ class DiagnosticsJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     /** Voir UiJourneyTest.openFromMore : « Profil » n'est plus un onglet depuis la 0.34. */
-    private fun openFromMore(tag: String) {
-        compose.onNodeWithTag("nav-more").performClick()
-        compose.waitUntil(15000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag(tag).performScrollTo().performClick()
-        compose.waitForIdle()
-    }
+    private fun openSurface(id: String) { compose.openProductDestination(id) }
 
 
     @Test
@@ -63,11 +58,11 @@ class DiagnosticsJourneyTest {
                 )
             }
             compose.waitUntil(15000) {
-                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded
             }
             val before = runBlocking { model.repo.backup().entries }
-            openFromMore("more-Profil")
+            openSurface("profile")
             compose.onNodeWithText("Informations de diagnostic").performScrollTo().performClick()
             compose.waitUntil(15000) {
                 compose.onAllNodesWithTag("diagnostics-report").fetchSemanticsNodes().isNotEmpty()

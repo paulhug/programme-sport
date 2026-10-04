@@ -40,7 +40,7 @@ class AppLockJourneyTest {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         runBlocking { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty()
         }
         val plan = vm.pack.templates.first()
         val first = plan.steps.first { it.block == Block.MAIN }

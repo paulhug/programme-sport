@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
@@ -104,64 +105,7 @@ class MainActivity : ComponentActivity() {
             val state by vm.state.collectAsStateWithLifecycle()
             val theme = state.settings.theme
             val dark = theme == "dark" || (theme == "system" && isSystemInDarkTheme())
-            val colors =
-                // Coral primary + teal secondary + amber tertiary: a distinctive sport/energy
-                // identity, not another blue-on-dark reskin (see DECISIONS.md, 2026-09-19).
-                if (dark)
-                    // Cycle 0.38 — « je dois encore chercher pour voir les différences ».
-                    // Le fond était un bleu-gris clair (#121820) surmonté de cartes à peine
-                    // plus claires : l'écran entier se lisait comme un empilement de
-                    // rectangles de la même valeur, ce qui est exactement le reproche.
-                    // Le fond descend au quasi-noir, les surfaces ne montent que de quelques
-                    // points, et le contraste du texte augmente : la hiérarchie vient de la
-                    // typographie et de l'espace, pas d'un dégradé de gris.
-                    darkColorScheme(
-                        primary = Color(0xFFFF7847),
-                        onPrimary = Color(0xFF2A0A00),
-                        primaryContainer = Color(0xFF6B2409),
-                        onPrimaryContainer = Color(0xFFFFE2D6),
-                        tertiary = Color(0xFFFFC46B), onTertiary = Color(0xFF3A2500),
-                        secondary = Color(0xFF5EE0BE),
-                        onSecondary = Color(0xFF00291F),
-                        secondaryContainer = Color(0xFF004537),
-                        onSecondaryContainer = Color(0xFFA8F5DE),
-                        surface = Color(0xFF07080A),
-                        surfaceContainerLow = Color(0xFF101114),
-                        surfaceContainer = Color(0xFF15171B),
-                        surfaceContainerHigh = Color(0xFF1C1E23),
-                        surfaceContainerHighest = Color(0xFF24272D),
-                        onSurface = Color(0xFFF2F4F7),
-                        onSurfaceVariant = Color(0xFF9AA2AF),
-                        outline = Color(0xFF6B7280),
-                        outlineVariant = Color(0xFF272A30),
-                        background = Color(0xFF07080A),
-                    )
-                else
-                    // Même raisonnement en clair : fond papier franc plutôt que gris bleuté,
-                    // encre noire plutôt que gris ardoise, et des surfaces qui se distinguent
-                    // de quelques points seulement. Un écran clair se lit alors comme une page
-                    // imprimée — titres, chiffres, filets — et non comme des cartes grises
-                    // posées sur un gris à peine différent.
-                    lightColorScheme(
-                        primary = Color(0xFFC03A12),
-                        onPrimary = Color.White,
-                        primaryContainer = Color(0xFFFFE2D6),
-                        onPrimaryContainer = Color(0xFF3A0900),
-                        tertiary = Color(0xFF7A4600), onTertiary = Color.White,
-                        secondary = Color(0xFF0E6151),
-                        secondaryContainer = Color(0xFFCCF3E7),
-                        onSecondaryContainer = Color(0xFF002D24),
-                        surface = Color(0xFFFFFFFF),
-                        surfaceContainerLow = Color(0xFFF7F7F8),
-                        surfaceContainer = Color(0xFFF1F2F4),
-                        surfaceContainerHigh = Color(0xFFEAECEF),
-                        surfaceContainerHighest = Color(0xFFE2E5E9),
-                        onSurface = Color(0xFF0C0F14),
-                        onSurfaceVariant = Color(0xFF5A6472),
-                        outline = Color(0xFF8B94A1),
-                        outlineVariant = Color(0xFFE2E5E9),
-                        background = Color(0xFFFFFFFF),
-                    )
+            val colors = sportColors(dark)
             // The platform theme is resolved from resource qualifiers, so it follows the *system*
             // mode only. When the user overrides it (Clair/Sombre), the window background and the
             // system bar icons would stay in the other mode and the choice would look ignored —
@@ -208,95 +152,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        }
-    }
-}
-
-/** A phone bar holds five destinations legibly; the rest belongs behind an explicit "Plus"
- *  rather than being squeezed until labels truncate (point 3 of the Galaxy recette). */
-private class MoreDestination(
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val title: String,
-    val subtitle: String,
-    val action: () -> Unit,
-)
-
-/**
- * Everything that left the bottom bar stays one tap away here.
- *
- * Cycle 0.36 grouped these nine destinations and labelled the groups, but kept them as full
- * cards — and the 0.36 recette came back with the same complaint: "largement une liste de
- * grosses cartes". A card announces something worth its own surface; a menu entry is not that.
- * They are rows now ([ListRow]), so the sheet is read as three short lists rather than scrolled
- * through, and rarely-used destinations stop carrying the same visual weight as important ones.
- * Same nine destinations, same testTags, one tap each.
- */
-@Composable
-private fun MoreDestinationGroup(label: String, items: List<MoreDestination>) {
-    Overline(label, Modifier.padding(top = 14.dp, bottom = 6.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.rowGap)) {
-        items.forEach { item ->
-            ListRow("", item.title, item.subtitle, Modifier.testTag("more-${item.title}"), item.icon, item.action)
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MoreDestinationsSheet(dismiss: () -> Unit, onTab: (Int) -> Unit, onFeature: (String) -> Unit) {
-    ModalBottomSheet(onDismissRequest = dismiss) {
-        // Dix lignes, trois intitulés de groupe et un titre : sur un téléphone, la feuille
-        // n'ouvre pas toujours assez haut pour les montrer toutes. Sans défilement propre, les
-        // dernières destinations — « Synchronisation » en particulier — sont hors d'atteinte
-        // plutôt que simplement plus bas. Le contenu défile donc, comme n'importe quelle page.
-        Column(
-            Modifier.fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.pageMargin)
-                .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(Spacing.rowGap),
-        ) {
-            Text("Vos espaces", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 6.dp))
-            // Settings sits alone above the divider: it is the one destination every other
-            // setting now lives behind, so it is not one entry among nine.
-            ListRow(
-                "", "Paramètres", "Apparence, IA, données et diagnostics",
-                Modifier.testTag("more-Paramètres"), SportIcons.Settings,
-            ) { onFeature("settings") }
-            GroupDivider()
-            MoreDestinationGroup(
-                "Entraînement",
-                listOf(
-                    MoreDestination(SportIcons.Library, "Exercices", "Bibliothèque et matériel") { onTab(2) },
-                    // One PROGRAMMES entry, as the 0.37 recette asked. Two destinations whose
-                    // names differed by two words, and whose subtitles described neither
-                    // accurately, are now one hub that names the three usages (TrainingPrograms).
-                    MoreDestination(SportIcons.Programs, "Programmes", "Plan adaptatif, plans d’objectif, séance libre") { onFeature("programs") },
-                    MoreDestination(SportIcons.Tests, "Tests guidés", "Repères et protocoles") { onFeature("tests") },
-                ),
-            )
-            MoreDestinationGroup(
-                "Santé",
-                listOf(
-                    MoreDestination(SportIcons.Sync, "Santé", "Archive locale · activités, nuits, mesures et sources") { onFeature("health") },
-                    // Cette entrée ouvrait l'onglet 3, c'est-à-dire le planificateur de
-                    // parcours — déjà atteignable par « Parcours » juste au-dessus. Son libellé
-                    // et son sous-titre décrivaient pourtant la carte corporelle. Elle ouvre
-                    // maintenant ce qu'elle annonce ; le doublon disparaît.
-                    MoreDestination(SportIcons.Body, "Carte corporelle", "Zones, douleurs et charge") { onFeature("body") },
-                    MoreDestination(SportIcons.Profile, "Profil", "Douleurs, mesures et carte corporelle") { onTab(4) },
-                ),
-            )
-            MoreDestinationGroup(
-                "Outdoor",
-                listOf(MoreDestination(SportIcons.Routes,"Parcours","Étapes, lieux, relief et zones hors ligne") {onFeature("routes")}),
-            )
-            MoreDestinationGroup(
-                "Paramètres et données",
-                listOf(
-                    MoreDestination(SportIcons.Sync, "Synchronisation", "Health Connect, imports et provenance") { onFeature("sync") },
-                ),
-            )
         }
     }
 }
@@ -371,8 +226,11 @@ fun Panel(
  */
 @Composable
 fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
+    val motion=android.animation.ValueAnimator.areAnimatorsEnabled()
+    val opacity=remember(title) { androidx.compose.animation.core.Animatable(if(motion)0f else 1f) }
+    LaunchedEffect(title,motion) { if(motion)opacity.animateTo(1f,androidx.compose.animation.core.tween(240)) else opacity.snapTo(1f) }
     Column(
-        Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth()
+        Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth().graphicsLayer { alpha=opacity.value }
             .verticalScroll(scrollState)
             .padding(horizontal = Spacing.pageMargin, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.pageGap),
@@ -491,7 +349,6 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
-    var moreOpen by rememberSaveable { mutableStateOf(false) }
     // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
@@ -515,11 +372,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         syncPage = null
         coachOpen = false
         settingsOpen = false
-        moreOpen = false
         if (target == 2) librarySection = "exercises"
     }
     val selectFeature: (String) -> Unit = { feature ->
-        moreOpen = false
         modal = null
         chosenPlanJson = null
         detailId = null
@@ -634,14 +489,17 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 tab == 6 -> 6
                 else -> 0
             }
-            NavigationBar(Modifier.testTag("primary-navigation")) {
-                listOf(
+            val destinations = listOf(
                     Triple(0, "Aujourd’hui", SportIcons.Today),
                     Triple(5, "Entraînement", SportIcons.Library),
                     Triple(7, "Assistant", SportIcons.Assistant),
                     Triple(6, "Santé", SportIcons.Body),
                     Triple(1, "Progrès", SportIcons.Progress),
-                ).forEach { (destination, label, icon) ->
+                )
+            val columns=if(androidx.compose.ui.platform.LocalDensity.current.fontScale>1.15f)3 else 5
+            Column(Modifier.testTag("primary-navigation")) {
+                destinations.chunked(columns).forEach { group -> NavigationBar {
+                    group.forEach { (destination,label,icon) ->
                     NavigationBarItem(
                         selected = primary == destination,
                         onClick = { goToTab(destination) },
@@ -651,16 +509,11 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                             0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; else -> "progress"
                         }),
                     )
-                }
+                    }
+                } }
             }
         },
     ) { padding ->
-        if (moreOpen) MoreDestinationsSheet(
-            dismiss = { moreOpen = false },
-            onTab = goToTab,
-            onFeature = selectFeature,
-        )
-
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
             if (!state.loaded) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

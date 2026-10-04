@@ -109,11 +109,13 @@ object AssistantTurnRunner {
         /** Tours déjà échangés dans le fil, au total — [previous] n'en est que la fin. */
         turnCount: Int = previous.size,
         healthAnswer:AssistantHealthAnswer?=null,
+        selectedContext:AssistantContextSelection?=null,
     ): Outcome {
-        val plan = healthAnswer?.let { answer->AssistantTurnPlan(AssistantTopic.ANALYSIS,
+        val basePlan = healthAnswer?.let { answer->AssistantTurnPlan(AssistantTopic.ANALYSIS,
             AssistantProposal(text,emptyList(),emptyList()),answer.facts,
             answer.choices.map { (label,question)->AssistantActions.ask(label,question) },answer.text) }
             ?: AssistantTurnPlanner.plan(text, world, previous)
+        val plan = AssistantSelectedContext.attach(basePlan,selectedContext,world)
         val intent = plan.topic.label
 
         if (backend == null || !modelEnabled) {

@@ -135,6 +135,9 @@ interface EventDao {
     @Query("SELECT m.conversation AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, MIN(m.excerpt) AS excerpt FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' GROUP BY m.conversation ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
     suspend fun conversationSummaries(limit:Int,offset:Int): List<ConversationSummary>
 
+    @Query("SELECT m.conversation AS id, MAX(j.at) AS updatedAt, COUNT(*) AS turnCount, MIN(m.excerpt) AS excerpt FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id LEFT JOIN heads mh ON mh.key='conversation_meta:' || m.conversation LEFT JOIN journal meta ON meta.id=mh.event AND meta.deleted=0 WHERE j.deleted=0 AND j.kind='assistant_turn' AND (:archived IS NULL OR COALESCE(json_extract(meta.payload,'$.archived'),0)=:archived) AND (:filtered=0 OR m.conversation IN (SELECT COALESCE(sm.conversation,sj.entity) FROM journal_search s JOIN journal sj ON sj.rowid=s.rowid JOIN heads sh ON sh.event=sj.id LEFT JOIN journal_metadata sm ON sm.event=sj.id WHERE journal_search MATCH :query AND sj.deleted=0 AND sj.kind IN ('assistant_turn','conversation_meta'))) GROUP BY m.conversation ORDER BY updatedAt DESC,id LIMIT :limit OFFSET :offset")
+    suspend fun findConversations(query:String,filtered:Boolean,archived:Boolean?,limit:Int,offset:Int):List<ConversationSummary>
+
     @Query("SELECT j.* FROM journal_search s JOIN journal j ON j.rowid=s.rowid JOIN heads h ON h.event=j.id LEFT JOIN journal_metadata m ON m.event=j.id WHERE journal_search MATCH :query AND j.deleted=0 AND j.kind IN (:kinds) AND j.at>=:from AND j.at<=:until AND (:distanceM IS NULL OR (j.kind='activity' AND m.distanceM>=:distanceM*0.95 AND m.distanceM<=:distanceM*1.05)) ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
     suspend fun searchMemory(query: String, kinds: List<String>, from: Long, until: Long, limit: Int, offset: Int, distanceM:Double?): List<EventRow>
 
@@ -802,9 +805,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** One committed snapshot, independent of when the UI receives Room's invalidation. */
-    suspend fun conversations(offset:Int=0,limit:Int=11): List<ConversationSummary> = mutex.withLock {
-        require(offset>=0 && limit in 1..100)
-        dao.conversationSummaries(limit,offset)
+    suspend fun conversations(offset:Int=0,limit:Int=11,query:String="",archived:Boolean?=null): List<ConversationSummary> = mutex.withLock {
+        require(offset>=0 && limit in 1..100 && query.length<=200)
+        val match=MemoryQuery.match(query)
+        dao.findConversations(match.ifBlank { "\"all\"" },match.isNotBlank(),archived,limit,offset)
     }
 
     suspend fun conversation(conversation: String, limit: Int = 30, offset: Int = 0): List<AssistantTurn> = mutex.withLock {

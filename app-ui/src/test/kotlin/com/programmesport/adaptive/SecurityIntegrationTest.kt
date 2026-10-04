@@ -132,7 +132,7 @@ class SecurityIntegrationTest {
                 resolver.registerInputStream(uri, ByteArrayInputStream(bytes))
                 compose.runOnIdle { model.inspect(uri) }
                 compose.waitUntil(15000) {
-                    compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes()
+                    compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes()
                     !model.busy.value
                 }
             }
@@ -143,7 +143,7 @@ class SecurityIntegrationTest {
             assertNotNull(model.message.value)
             compose.runOnIdle { model.restore() }
             compose.waitUntil(15000) {
-                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes()
+                compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes()
                 !model.busy.value
             }
             val after = runBlocking { repo.backup() }

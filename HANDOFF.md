@@ -1,5 +1,74 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+
+## Reprise Run52 — SDK rétabli, refonte intégrée et tests ciblés (4 octobre 2026, soirée)
+
+Branche `chatgpt/samsung-health-android-043`. Base de ce lot vérifiée sur GitHub :
+`36dc102b99f1bf0d098c5c0e41b1947f5e7c05d5`. **Le méga-cycle reste actif : aucun APK Run52,
+aucun dispatch CI, aucune nouvelle version et aucun changement de secret.** Version de travail
+encore 0.44.0 / 54 ; seul APK signé historique Run51, source
+`58dc4f9cf4b4d046bbf8c4fcb8dba6ab1ce1c119`. Ne pas redémarrer Run51.
+
+**L’ancien blocage de licence est levé.** Le propriétaire a explicitement autorisé l’acceptation
+le 4 octobre 2026. La licence a été acceptée dans sdkmanager, puis `platforms;android-37.0` et
+`build-tools;37.0.0` installés. Compilation Android et tests avec le véritable AAR Samsung
+réussis. Ne pas redemander cet accord. L’AAR original terminé par `.aar.zip` doit être copié
+avec l’extension `.aar` pour que Gradle applique la transformation Android ; ses 501608 octets
+et son SHA-256 officiel restent identiques. Ne pas modifier le SDK ni ses dépendances.
+
+Socle réellement intégré :
+- Aujourd’hui compact, semaine détaillable, séance moteur conservée ; Entraînement expose la
+  séance, son explication, les suivantes, programmes, exercices, Outdoor et l’historique.
+- Progrès possède une synthèse, endurance comparable, force, objectifs, corps, tests,
+  répartition sportive, calendrier et accès au journal filtrable avant pagination.
+- Santé recherche dans toute l’archive (sport, date source, source/appareil), restreint la
+  lecture aux dates explicitement demandées, compare les périodes à source/unité identiques,
+  conserve favoris/ordre, détail, table exacte et provenance du point touché. L’index dérivé
+  `health-browse-4` ajoute les scalaires corporels, cardio, récupération et nutrition présents.
+- Graphiques bornés à 320 sommets de rendu en conservant extrêmes/lacunes ; originaux et
+  valeurs exactes intacts. Anneau d’activité, calendrier et distributions ne prétendent pas
+  mesurer les activités non enregistrées. Transitions 240 ms désactivées si Android retire
+  les animations. Navigation adaptée aux grands caractères.
+- Outdoor distingue Boucle / A → B / Trek, garde les variantes circuit/aller-retour, inverse
+  les étapes et valide chaque tronçon. Un échec conserve les bons tronçons ; la relance ne
+  redemande pas leurs géométries pendant une heure. Aucun pont droit entre accès recalés.
+- Assistant : contexte explicite facultatif pour un objectif, une activité ou une période,
+  résolu depuis les objets courants, conservé dans le tour avec citations ouvrables ; recherche
+  FTS des anciens messages/titres avant pagination, archives séparées, partage natif. Conversation
+  générale, confirmation des écritures, captures et faits calculés du moteur restent conservés.
+
+Preuves locales : compilation Android Samsung ; migration de l’index et conservation des sources ;
+recherche/réouverture des conversations ; 19 destinations réelles et 14 scénarios de recette ;
+parcours sommeil 3 mois → point exact → source → vélo de mars 2024 ; contexte Assistant sans
+écriture implicite ; écrans réels clair/sombre et téléphone 360 dp. Les gestes des anciens tests
+Plus/Objectifs ont été migrés vers les hubs, sans retirer leurs assertions métier.
+Le trek public demandé a été rejoué avec les réponses IGN collectées ce jour : **5 tronçons
+validés, 51796 m, 5339 points**, géométrie source conservée, pas de liaison inventée. Fixtures,
+SHA des réponses et test reproductible sont dans `connectors/src/test/resources/run52-public-trek/`.
+Ce test ne prouve ni l’ouverture actuelle des chemins ni une recette Galaxy. Le relief du probe
+n’a pas été téléchargé ; son absence reste annoncée. Voir `docs/evidence/run52-product/`.
+
+**Point de reprise exact :** terminer la revue visuelle et les dix missions de
+`docs/REFONTE-TOTALE-RUN52.md`, puis lancer le gate transversal du lot complet. Corriger ses
+vrais défauts sans refaire les développements ci-dessus, sans multiplier les gates par patch et
+sans micro-bêta. Vérifier en particulier les anciens parcours Progrès/pause-reprise, les grands
+volumes santé, le calendrier/source/exclusions, l’Assistant général multitour et l’Outdoor.
+Compléter la sélection de tests CI pour inclure les nouveaux scénarios Run52 avant l’unique
+construction finale. Ensuite incrément cohérent de version, push source, unique dispatch
+`build-preview.yml` avec SHA exact et `publish_release=false`, validation CI, signature
+historique, contrôles source/octets/certificat/composants et nettoyage du pointeur SDK privé.
+Aucun build pour les seuls changements documentaires.
+
+Runtime local de cette session : `/tmp/ps-gradle.sh`, Gradle 9.6.0 vérifié, JDK 21 + JDK 17,
+SDK sous `/tmp/programme-sport-android-tools/`, caches sous `/tmp/programme-sport-gradle/`.
+Le proxy change à chaque commande d’exécution : le wrapper reconstruit ses propriétés Gradle
+à chaque invocation à partir de l’environnement courant. Le certificat proxy fourni par le
+runtime est ajouté à une copie du truststore ; vérification TLS et dépendances strictes conservées.
+Ne pas interpréter un ancien port de proxy comme une dépendance absente.
+
+### Historique du checkpoint précédent — son blocage SDK est désormais levé
+
+
 ## Reprise Run52 — premier socle produit, SDK Android à rétablir (4 octobre 2026)
 
 **Ce checkpoint ne constitue ni un gate Run52 ni une bêta livrable.** Base GitHub vérifiée et

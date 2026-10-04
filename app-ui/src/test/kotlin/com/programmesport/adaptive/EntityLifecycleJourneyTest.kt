@@ -52,7 +52,7 @@ class EntityLifecycleJourneyTest {
      * état interne : c'est le geste que fait la personne.
      */
     private fun openGoalActions(vm: AppModel, name: String) {
-        compose.onNodeWithTag("nav-objectifs").performClick()
+        compose.openProductDestination("coach")
         compose.awaitOrDump("le sélecteur « Vue du Coach » affiché") {
             compose.onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()
         }
@@ -136,7 +136,7 @@ class EntityLifecycleJourneyTest {
         // `RunningGoals.protocol` le reconnaît, donc que l'écran l'affiche.
         val goal = RunningGoals.timedGoal(vm.pack, RunningGoalRequest(10_000.0, 3_000.0), 1L, "r1")
         runBlocking { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
-        compose.onNodeWithTag("shortcut-tests").performScrollTo().performClick()
+        compose.openProductDestination("tests")
         compose.awaitOrDump("l'écran des tests, avec « Mes objectifs de course »") {
             compose.onAllNodesWithText("Mes objectifs de course").fetchSemanticsNodes().isNotEmpty()
         }

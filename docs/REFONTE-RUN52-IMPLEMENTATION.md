@@ -1,47 +1,65 @@
 # Run52 — matrice de reprise de l’implémentation
 
-Base : 423b173409707cc6c32c4d508a598319fb060755. Mandat inchangé :
-[REFONTE-TOTALE-RUN52](REFONTE-TOTALE-RUN52.md). Ce document décrit un checkpoint de travail,
-jamais une déclaration de bêta prête. Aucun changement de version, aucun dispatch.
+Mandat : [REFONTE-TOTALE-RUN52](REFONTE-TOTALE-RUN52.md). Base du lot courant :
+36dc102b99f1bf0d098c5c0e41b1947f5e7c05d5. Refonte intégrée, **pas encore de gate transversal
+ni de bêta Run52**. SDK réinstallé après accord explicite. Aucune micro-bêta.
 
-## État des surfaces
-
-| Surface | Code repris ou ajouté | Prochaine preuve / travail |
+| Surface | État réel | Validation restant à consolider |
 |---|---|---|
-| Navigation | Cinq entrées ; recherche globale et paramètres ; anciens objets conservés | Compiler, migration des gestes des tests, retour système et rotation |
-| Aujourd’hui | Semaine sans durée inventée, séance moteur existante, récent, objectifs ; choix persistés | Lisibilité 360/411 dp, sombre/clair/grands caractères, actualisation aux changements de jour |
-| Entraînement | Prochaine séance, explication, quatre suivantes, programmes, exercices, activité libre, historique, matériel, Outdoor | Parcours réel séance → pause/reprise et retours ; aucune cible calculée par UI |
-| Santé | Jour/semaine/mois/3 mois/an/tout, familles réellement alimentées, mesures par source/appareil/unité, favoris/ordre chiffrés, épisodes, source brute | Compiler et tester SQLCipher/migration ; recherche globale avec date/sport/appareil ; compléter les familles disponibles |
-| Détail mesure | Dernière valeur datée, écart à précédente observation, courbe/table exactes, source | Ajouter comparaison de périodes séparée, source du point choisi, graphiques bornés sans masquer les pics ni les lacunes |
-| Progrès | Écrans existants préservés | Nouvelle synthèse, objectifs/records/endurance/force/corps/historique ; conserver corrections/reprise |
-| Outdoor | Tous les correctifs présents à 423b173 conservés | Trois modes Boucle/A→B/Trek, résultats intermédiaires par segment, trek réel et boucles sans branches artificielles |
-| Assistant | Correctifs Run52 capture/capacité/contexte conservés | Attachement explicite, recherche/reprise des conversations, citations navigables ; conversation générale multitour sans dérive |
-| Design | Héros, résumés, lignes compactes ; période et graphique tactile avec tableau | Rendus réels, autres types de graphes, transitions et mouvement réduit, accessibilité |
+| Navigation | Cinq espaces ; destinations anciennes par hubs/recherche, 19 parcours ciblés passent | Suite historique complète, retour/rotation et grands caractères |
+| Aujourd’hui | Résumé compact, détails de semaine tactiles, séance moteur, récent/cap et personnalisation | Contrôle final de la hiérarchie sur écran peuplé et vide |
+| Entraînement | Séance, pourquoi, quatre suivantes, programmes/Outdoor/exercices/historique | Pause/reprise, charges/PDC/RPE-RIR/allures dans le gate |
+| Santé | Familles à partir des sources réelles ; favoris ordonnés ; recherche dans toute l’archive et dates explicites | Grandes archives, tous les types non scalaires via le lecteur détaillé, erreurs/reprise |
+| Détail | Périodes, comparaison explicable, abscisse source, rendu réduit, valeurs exactes et source du point touché | Contrôle transversal des exclusions, unités et sources ; pas de faux score |
+| Progrès | Synthèse, endurance comparable, force, objectifs, corps, tests, calendrier, distribution, journal filtré | Parcours comparatifs et corrections historiques dans le gate |
+| Outdoor | Boucle/A→B/Trek ; ordre/poignée/inversion ; tronçons validés/cache borné/reprise ; relief segmenté | Boucles avec et sans retours volontaires, profils, GPX, cartes hors ligne dans le gate |
+| Assistant | Choix facultatif objectif/activité/période ; preuve moteur et citation ; recherche/reprise/partage | Multitour général, capacité Samsung, mémoire et confirmations dans le gate |
+| Design | Thèmes partagés, chiffres/hiérarchie, anneau/barres/courbes/calendrier/distributions et tableaux ; transitions 240 ms avec réduction système | Derniers rendus 360/411 dp, grands caractères et contrat complet des dix missions |
 
-## Conservation et limites
+## Missions et preuves
 
-- Aucun octet d’archive brute n’est remplacé ; `health-browse-3` est une projection dérivée.
-  `prepareDashboardIndex` remet uniquement les pages périmées dans une file ; chaque page
-  est indexée transactionnellement et la lecture est annulable entre pages.
-- Un plafond de records/valeurs/événements produit un état de lecture limitée sans résultat
-  partiel rassurant. Les originaux restent accessibles dans Toutes mes données.
-- Le sommeil scalaire utilise DURATION du fournisseur ; jamais la durée coucher-réveil.
-- Unités, canal, application et identité de l’appareil séparent les courbes. Aucune moyenne
-  multisource n’est produite. Les dates d’import n’entrent pas dans les abscisses.
-- Les exclusions de points utilisent les mêmes empreintes que les écrans détaillés existants.
-- La recherche du premier socle porte sur la période affichée. Elle ne remplit pas encore
-  l’exigence finale de recherche dans tout l’historique : ne pas annoncer cette mission validée.
-- La courbe du premier socle n’a pas encore de réduction déterministe pour les longues séries.
-  Ce point et les rendus Android sont obligatoires avant tout gate complet / build signé.
+1. Semaine : anneau des jours enregistrés, durées connues et barres quotidiennes ; accès aux valeurs
+   exactes, absence de durée distincte de zéro. Rendu réel clair/sombre.
+2. Sommeil sur trois mois : test `HealthProductJourneyTest`, durée fournie par la source,
+   point tactile, comparaison et source ; aucune enveloppe temporelle transformée en sommeil.
+3. Vélo de mars : le même test retrouve mars 2024 alors que l’import date d’octobre 2026.
+   Date source avec année, recherche avant pagination ; l’enregistrement brut est comparé inchangé.
+4. Course récente/meilleure : la nouvelle synthèse utilise `EnduranceProgress` existant et sa
+   comparabilité ±5 % et contexte ; consolider dans les suites historiques.
+5. Trek public demandé : cinq réponses IGN collectées le 4 octobre 2026, contrôlées par le code
+   du produit : 51796 m / 5339 points. Test `RoutePublicTrekTest`, même géométrie, ordre, cinq appels
+   puis zéro rappel des bons tronçons. Altitudes non collectées dans ce probe et non inventées.
+6. Boucles : tests existants de `RouteQuality` conservés ; critères physiques Run51 restent ouverts.
+7. Force : accès direct au comparateur existant, charge/matériel/convention conservés séparément.
+8. Pourquoi cette séance : bouton explicite et raisons du moteur, testé via le vrai hub.
+9. Capacité Samsung : réponse déterministe courte préexistante Run52 conservée ; test moteur à
+   garder dans le gate, pas une preuve d’accès aux données privées de l’appareil.
+10. Général multitour : socle Run52 sélectif conservé. Aucun contexte joint par défaut ; un contexte
+    choisi est enregistré dans le seul tour concerné et ne constitue pas une écriture métier.
 
-## Prochaines vérifications utiles
+## Intégrité et limites
 
-1. Compilation Android avec Samsung ; test `HealthDashboardStoreTest` (ancien index → nouvelles
-   mesures corporelles, page brute conservée, index à chaud sans réindexation).
-2. Nouveaux parcours Aujourd’hui/Entraînement/Santé ; migration des tests de navigation existants,
-   notamment ceux qui utilisent `nav-more`, `nav-objectifs` et « À votre rythme ».
-3. Couverture des dix missions de la directive, grands volumes et antécédents physiques.
-4. Gate transversal unique une fois le produit substantiellement transformé, signature et
-   contrôles source/octets/certificat/composants selon le protocole de livraison du dépôt.
+- `health-browse-4` reste un index dérivé SQLCipher, réindexé par page, sans réécriture des octets
+  sources ; le test de migration ancien index → nouveaux résumés compare les originaux.
+- Lecture annulable et bornée. Au plafond (2000 résumés/jour, 20000 valeurs, 10000 épisodes), aucun
+  total partiel rassurant. Le lecteur complet reste joignable, y compris après une erreur.
+- Recherche source/appareil/date/sport à tous les âges ; dates explicites réduisent la fenêtre
+  SQL. Une date d’import n’est jamais une date d’observation.
+- Valeurs et comparaisons séparées par métrique/unité/canal/application/appareil. Les exclusions
+  réutilisent les mêmes identités de points que le détail existant.
+- Réduction graphique : 320 sommets au maximum, extrêmes et lacunes conservés ; tableau et
+  calculs emploient les observations exactes. Les graphiques ne remplacent aucune donnée absente.
+- Les résultats et captures sont des preuves locales sur données SYNTHETIC ou cartographie
+  publique. Pas de CI Run52, APK signé, Galaxy ou validation utilisateur à ce stade.
 
-Le blocage local de licence SDK et les commandes/outils repris sont consignés en tête de HANDOFF.
+## Suite exacte
+
+1. Revue 360 dp / 130 % passée : résumé d’accueil compact et navigation complète en deux rangées.
+   Les captures et assertions des glyphes sont dans `Run52ProductShellTest`. Consolider les dix missions.
+2. Gate local transversal unique du lot complet avec Samsung, toutes les suites et lint ; corriger
+   les vrais défauts, puis reprendre seulement les vérifications concernées.
+3. Inclure les nouvelles suites Run52 dans le gate CI, version cohérente, push et unique
+   `build-preview.yml` SHA exact / `publish_release=false`. Signature et contrôles historiques,
+   SDK privé seulement pendant l’action, neutralisation du pointeur après vérification.
+
+Commandes et runtime sont en tête de HANDOFF. Preuves ciblées : `docs/evidence/run52-product/`.

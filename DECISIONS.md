@@ -1,5 +1,24 @@
 # Décisions de référence
 
+
+## 2026-10-04 — Run52 : licence autorisée, contexte choisi et géométries par tronçon
+
+- Accord explicite du propriétaire sur la licence Android SDK. Réinstallation autorisée et
+  effectuée ; il ne subsiste aucun blocage de décision à ce sujet.
+- Un contexte Assistant est une sélection typée, facultative, valable pour un message. Les
+  identifiants sont résolus depuis le journal courant ; aucune valeur copiée dans un libellé
+  d’interface ne devient un fait moteur. Le tour conserve la sélection et ses citations.
+- L’historique des conversations applique recherche et filtre d’archive en SQL avant pagination.
+  Un ancien fil et un titre renommé restent retrouvables ; supprimer le fil supprime ses résultats.
+- Un trek est une liste ordonnée de calculs source validés. La reprise conserve les bons
+  tronçons, chaque accès reste borné, et des géométries séparées ne sont jamais raccordées par
+  un segment fictif. Les points administratifs et les lieux habités ne sont pas interchangeables.
+- Les courbes d’affichage peuvent être réduites, jamais les observations servant aux calculs
+  ni à la table exacte. Les périodes comparées gardent source, appareil et unité identiques.
+- Les tests de parcours suivent la navigation nouvelle ; aucune ancienne destination factice
+  ni ancien testTag « Plus » n’est réintroduit pour rendre la suite verte.
+- Ce checkpoint reste un travail Run52 : pas de nouvelle bêta avant revue complète et gate.
+
 ## 2026-10-04 — Run52 : premier socle de la refonte, validation Android séparée
 
 - Les cinq entrées permanentes deviennent Aujourd’hui, Entraînement, Assistant, Santé et

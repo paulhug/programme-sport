@@ -19,6 +19,7 @@ data class PlannerState(
     val routes: List<RunningRoute> = emptyList(),
     val selected: RunningRoute? = null,
     val attempts: List<RouteAttempt> = emptyList(),
+    val segments: List<RouteSegmentResult> = emptyList(),
 )
 
 /** Owned by the screen's model. No journal or activity is written by a search. */
@@ -57,6 +58,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         }
     }
 
+    fun selectSegment(index:Int) {
+        mutableState.update { s -> s.segments.firstOrNull { it.index==index }?.route?.let { s.copy(selected=it) } ?: s }
+    }
+
     fun showImported(routes: List<RunningRoute>) {
         invalidate()
         mutableState.value = PlannerState(routes = routes, selected = routes.firstOrNull())
@@ -70,7 +75,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
 
     private fun results(token: Long, routes: List<RunningRoute>, request: RouteRequest) =
         update(token) { s ->
-            val merged = RouteCollection.merge(s.routes, routes, request)
+            val merged = if(request.shape!=RouteShape.GENERATED_LOOP) routes else RouteCollection.merge(s.routes, routes, request)
             s.copy(
                 routes = merged,
                 selected = merged.firstOrNull { it.id == s.selected?.id } ?: merged.firstOrNull(),
@@ -186,6 +191,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                     routes = if (keepPrevious) it.routes else emptyList(),
                     selected = if (keepPrevious) it.selected else null,
                     places = emptyList(),
+                    segments = emptyList(),
                     attempts =
                         (0 until if (request.venue == null && request.shape==RouteShape.GENERATED_LOOP) 5 else 1).map { index ->
                             RouteAttempt(index, RouteAttemptStatus.WAITING)
@@ -201,6 +207,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                     },
                     progress = { label -> update(token) { it.copy(progress = label) } },
                     onNotice = { label -> update(token) { it.copy(notice = label) } },
+                    onSegments = { segments -> update(token) { it.copy(segments=segments) } },
                     onAttempt = { attempt ->
                         val candidate = latest.firstOrNull {
                             it.name == "Boucle ${attempt.index + 1}"

@@ -35,7 +35,7 @@ class RunningBenchmarkJourneyTest {
         runBlocking { vm.repo.reset() }
         waitFor(vm) {
             vm.state.value.entries.isEmpty() &&
-                compose.onAllNodesWithText("À votre rythme").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty()
         }
         return vm
     }

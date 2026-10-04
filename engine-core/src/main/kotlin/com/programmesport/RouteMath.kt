@@ -302,6 +302,8 @@ object RouteMath {
             (r.ascentM?.let { it.isFinite() && it >= 0 } != false) &&
             (r.trailShare?.let { it.isFinite() && it in 0.0..1.0 } != false) &&
             (r.durationEstimateSeconds?.let { it > 0 } != false) &&
+            r.elevationSegments.size <= 16 && r.elevationSegments.all { segment ->
+                segment.size <= 180 && segment.all { it.valid() && it.elevation != null } } &&
             r.elevationProfile.size <= 180 &&
             r.elevationProfile.all { it.valid() && it.elevation != null } &&
             r.waypoints.size<=16 && r.waypoints.all { it.id.isNotBlank() && it.id.length<=100 && it.label.length<=240 && it.point.valid() } &&
