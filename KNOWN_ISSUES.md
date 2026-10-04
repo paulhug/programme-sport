@@ -1,5 +1,28 @@
 # Limites, anomalies et essais ouverts
 
+## 2026-10-04 — retour physique Run51 : navigation, Assistant et lisibilité santé
+
+- **Outdoor / trek :** le point-à-point est trop enfoui et le parcours réel
+  Guillestre → Ceillac → Lac Miroir → Lac Sainte-Anne → Saint-Véran → Ceillac échoue. Le message
+  observé correspond au contrôle de proximité départ/arrivée ; les centres géocodés peuvent être
+  décalés du réseau piéton. Un recalage doit rester borné, annoncé et ne jamais tracer de liaison
+  fictive. Les boucles laissent aussi encore passer des culs-de-sac avec demi-tour lorsque le
+  retour IGN diffère de quelques mètres : l’égalité exacte des sommets est insuffisante.
+- **Assistant :** les captures sont bloquées dans tout le fil parce que l’écran Assistant acquiert
+  la protection santé FLAG_SECURE. Cette protection est trop large. « As-tu accès à mes données ? »
+  n’est pas une requête santé typée actuelle et peut donc être répondue à tort ; les observations
+  proactives peuvent en outre détourner une conversation ordinaire vers santé/programme.
+- **Santé / Samsung :** aucun verdict fiable « fonctionne / ne fonctionne pas » n’est possible
+  depuis l’UX actuelle : import, navigation d’archive, filtres, analyse, sources et diagnostics
+  sont empilés. La retrouvabilité et une lecture simple deviennent un critère de correction, sans
+  supprimer l’audit technique ni réduire l’historique.
+- **Hors ligne :** marge 5 km observée au-dessus du plafond d’objets ; comportement sûr mais
+  récupération peu guidée. La carte locale peut afficher des centaines de POI et jusqu’à 40
+  libellés génériques simultanément, ce qui rend le fond illisible.
+
+Ce retour est physique. Les corrections codées après lui ne seront pas dites validées Galaxy
+avant une nouvelle recette utilisateur.
+
 ## 2026-10-04 — Run51 signé, incident de test à conserver
 
 Run51 est livré en **0.44.0 / 54**, source `58dc4f9`, après **un dispatch et deux tentatives**

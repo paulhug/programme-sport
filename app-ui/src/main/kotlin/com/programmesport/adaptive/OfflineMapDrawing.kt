@@ -10,6 +10,12 @@ internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,posi
     val order=listOf(OfflineMapLayer.VEGETATION,OfflineMapLayer.WATER,OfflineMapLayer.BUILDINGS,OfflineMapLayer.CONTOURS,
         OfflineMapLayer.STREAMS,OfflineMapLayer.ROADS)+offlinePoiLayers.toList()
     var labels=0
+    val labelBudget=when {
+        zoom<13.0 -> 4
+        zoom<15.0 -> 10
+        zoom<17.0 -> 18
+        else -> 28
+    }
     val text=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {textSize=11*density;color=android.graphics.Color.rgb(36,50,45)}
     val halo=android.graphics.Paint(text).apply {color=android.graphics.Color.WHITE;style=android.graphics.Paint.Style.STROKE;strokeWidth=3*density}
     for(f in features.sortedBy { order.indexOf(it.layer) }) {
@@ -33,8 +39,15 @@ internal fun DrawScope.drawOfflineFeatures(features:List<OfflineMapFeature>,posi
                 drawPath(path,color,style=Stroke(if(f.layer==OfflineMapLayer.CONTOURS).65f*density else 1.6f*density))
             }
         }
-        val label=if(f.layer in offlinePoiLayers)f.name ?: f.nature else if(f.layer==OfflineMapLayer.CONTOURS && zoom>=14)f.altitudeM?.toInt()?.toString() else null
-        if(label!=null && labels<40) {
+        // Les libellés génériques répétés ("aire de détente", "élément naturel"...) rendaient
+        // la carte physique Run51 illisible. Les objets restent dessinés et inspectables, mais
+        // seuls les POI réellement nommés sont étiquetés, avec une densité liée au zoom.
+        val label=when {
+            f.layer in offlinePoiLayers && zoom>=12.5 -> f.name?.takeIf { it.isNotBlank() }
+            f.layer==OfflineMapLayer.CONTOURS && zoom>=15 -> f.altitudeM?.toInt()?.toString()
+            else -> null
+        }
+        if(label!=null && labels<labelBudget) {
             val at=position(if(f.geometry.contains("Point"))f.paths.first().first() else GeoPoint((f.bounds.south+f.bounds.north)/2,(f.bounds.west+f.bounds.east)/2))
             if(at.x in 0f..size.width && at.y in 0f..size.height) {
                 labels++;drawContext.canvas.nativeCanvas.apply {drawText(label.take(48),at.x+5*density,at.y-5*density,halo);drawText(label.take(48),at.x+5*density,at.y-5*density,text)}

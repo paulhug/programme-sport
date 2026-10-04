@@ -40,7 +40,17 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
             Text(state.progress ?: "Lecture du stockage local…")
             TextButton(controller::cancel) { Text("Annuler la préparation") }
         }
-        state.error?.let { Text(it,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("offline-error")) }
+        state.error?.let { error->
+            Text(error,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("offline-error"))
+            if(error.contains("trop d’objets",ignoreCase=true)) {
+                Text("La marge choisie est trop large pour un seul paquet. Le parcours reste intact ; essayez une couverture plus proche du tracé.")
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    if(margin>2000)TextButton({margin=2000;controller.estimate(2000)},enabled=!state.busy) { Text("Réessayer à 2 km") }
+                    if(margin>1000)TextButton({margin=1000;controller.estimate(1000)},enabled=!state.busy) { Text("Réessayer à 1 km") }
+                    if(margin>500)TextButton({margin=500;controller.estimate(500)},enabled=!state.busy) { Text("Réessayer à 500 m") }
+                }
+            }
+        }
         state.manifest?.let { m->
             Text("Zone téléchargée · ${mapSize(m.storedBytes)} · ${date(m.downloadedAt)}",Modifier.testTag("offline-ready"))
             Text("Carte : routes, chemins, bâtiments, eau et végétation disponibles selon les objets de la source. Bordure sur la carte = couverture téléchargée.")
