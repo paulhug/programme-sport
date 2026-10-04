@@ -1,6 +1,59 @@
 # HANDOFF — reprise technique et passation Claude Code
 
-## Cycle actif après retour physique Run50 — 4 octobre 2026
+## Run51 livré — point de reprise au 4 octobre 2026
+
+**Construction signée terminée : 0.44.0 / code 54**, branche
+`chatgpt/samsung-health-android-043`. Source exacte de l’APK :
+`58dc4f9cf4b4d046bbf8c4fcb8dba6ab1ce1c119`, arbre
+`a6e39bf60954007101154250a3c7c82ced4b03b9`. Aucun développement, changement de test ou de workflow
+pendant cette reprise ; le gate local déjà validé n’a pas été recommencé.
+
+**Un seul dispatch** `build-preview.yml`, `publish_release=false` :
+[Run51 / 37209464562](https://github.com/paulhug/programme-sport/actions/runs/37209464562),
+créé à **14:29:49 UTC**, terminé **success à 15:14:46 UTC**. La première tentative a échoué
+avant tout assemblage/signature : un test UI sur 323 a levé une exception de Looper lors de
+la création d’un dialogue depuis un worker du banc Compose. La suite concernée a été vérifiée
+seule, inchangée (**3/3**), puis **le seul job échoué a été rejoué dans ce même Run51**.
+Tentative 2, job `111461245107` : **1 428 tests CI**, dont **323 UI**, aucun échec/erreur/ignoré ;
+Lint, assemblage, signature, audits, publication de l’artefact et nettoyage réussis.
+La cause déterministe de l’incident n’est pas présentée comme corrigée : voir KNOWN_ISSUES
+et `docs/evidence/samsung-run51/ci-attempt1-incident.json`. Aucun second dispatch.
+
+### Identité de l’unique APK
+
+- **Programme-Sport-0.44.0-consolidation-run51.apk**, **94 401 037 octets** ; simple renommage
+  de `Programme-Sport-0.44.0-Samsung-recette.apk`, sans modification des octets signés.
+- SHA-256 : `05bbe6049d3b6e044c7f0d4eb2c17113057d1ac43de0ebf1a80a004ae0b0dc82`.
+- Package `com.programmesport.adaptive.preview`, version **0.44.0 / 54**, min SDK **34**,
+  target SDK **37**. Source embarquée et `source-sha.txt` identiques au SHA ci-dessus.
+- Certificat SHA-256 historique :
+  `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
+- Artefact privé `programme-sport-samsung-recette`, ID `11306554685`, ZIP **39 362 806 octets**,
+  SHA-256 `0c9687bbd5e8ce7f5cdf3bfa387bf226d399603876338ba147d858b01b1131d2`.
+  Expiration GitHub : **2026-10-07T15:14:38Z**. Copie de livraison récupérée et enregistrée.
+- Après téléchargement : taille et digest ZIP, SHA APK, signature, identité/source,
+  audit **22/22** et **34 définitions de classes DEX** vérifiés sur les octets livrés.
+  Preuves et rapports CI dans `docs/evidence/samsung-run51`.
+
+Le SDK officiel 1.1.0 (**501 608 octets**, empreinte attendue) a été vérifié avant chaque
+tentative. Seul le pointeur privé préexistant a été réapprovisionné puis neutralisé après
+lecture vérifiée, avec confirmation « Secret updated ». Valeur finale non URL :
+`DISABLED_AFTER_SDK_VERIFIED_RUN_37209464562_ATTEMPT_2`. Clé et SDK éphémères effacés sur le
+runner ; secrets de signature et RELEASE_TOKEN inchangés. Aucun effacement serveur du blob
+privé n’est promis. **Aucun tag ni Release créé.**
+
+**Prochaine étape exacte : recette physique Run51**, installation en mise à jour sans
+désinstallation ni effacement, selon [RECETTE-RUN51](docs/samsung-health/RECETTE-RUN51.md).
+Consultation volumineuse/dates privées, IPC Samsung/HC, SQLCipher/Keystore matériel, mémoire,
+arrêt réel du processus et zone hors ligne en mode avion restent à vérifier sur Galaxy.
+**Aucune validation physique Run51 revendiquée.** Les références physiques Run50 restent
+limitées au point tactile de courbe et à la pause/reprise de séance.
+Les commits de cette passation ne changent que documentation et preuves : **ne pas reconstruire,
+ne pas relancer les gates verts, ne pas reprendre les checkpoints historiques ci-dessous**.
+
+---
+
+## Historique du checkpoint local après retour physique Run50 — 4 octobre 2026
 
 **Checkpoint prêt pour la construction unique Run51 — 0.44.0 / code 54.** Les corrections,
 Assistant santé local contrôlé, objets retrouvables, parcours généraux, vraie zone hors ligne

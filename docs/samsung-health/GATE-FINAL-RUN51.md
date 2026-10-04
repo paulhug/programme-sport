@@ -79,3 +79,22 @@ Le prochain dispatch autorisé construit l’unique APK substantiel. `publish_re
 aucun tag/Release, clé Preview historique. Le contrôle final exige 34 définitions de classes
 réelles dans les DEX, la signature, le package/version, l’identité source et l’audit APK.
 À ce checkpoint local, aucun nouvel APK n’est encore signé ni présenté comme livré.
+
+## Clôture signée — 4 octobre 2026
+
+Le checkpoint ci-dessus a été construit depuis le SHA propre exact
+`58dc4f9cf4b4d046bbf8c4fcb8dba6ab1ce1c119`. **Un seul dispatch**, Run51 `37209464562`,
+`publish_release=false` ; succès final à **15:14:46 UTC**. Une première tentative a échoué
+sur une exception de Looper dans un test Compose, avant assemblage. Après contrôle ciblé
+inchangé **3/3**, le job échoué a été rejoué dans le même run : **1 428 tests CI / 323 UI**,
+zéro échec/erreur/ignoré. Le gate local 1 737 / 632 UI n’a pas été relancé ; les périmètres
+local et CI sont distincts. Incident détaillé conservé, pas de cause définitivement corrigée
+revendiquée. Aucun code produit, test, workflow ou secret de signature modifié.
+
+Lint et assemblage signé réussis. APK **94 401 037 octets**, SHA-256
+`05bbe6049d3b6e044c7f0d4eb2c17113057d1ac43de0ebf1a80a004ae0b0dc82`.
+Contrôles répétés sur le fichier téléchargé : digest ZIP/API, SHA APK/CI, source embarquée,
+package/version, certificat historique, **22 contrôles APK et 34 classes DEX requises**.
+SDK/pointeur et clé éphémères nettoyés selon la procédure ; aucun tag/Release créé.
+Manifeste complet dans HANDOFF et preuves dans `docs/evidence/samsung-run51`.
+La suite est la recette Galaxy, pas un nouveau build pour cette passation documentaire.

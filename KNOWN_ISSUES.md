@@ -1,5 +1,19 @@
 # Limites, anomalies et essais ouverts
 
+## 2026-10-04 — Run51 signé, incident de test à conserver
+
+Run51 est livré en **0.44.0 / 54**, source `58dc4f9`, après **un dispatch et deux tentatives**
+du même run. Tentative 1 : `SamsungEpisodesJourneyTest.galaxySleepActivityAuditAndBackgroundReturn`
+échoue avec `Can't create handler ... DefaultDispatcher-worker-1 ... Looper.prepare()` lors
+d’une recomposition de dialogue du banc Compose. Aucun APK produit à cette tentative.
+La règle Compose historique utilise un `UnconfinedTestDispatcher` ; la pile traverse
+`TestMonotonicFrameClock` et `FrameDeferringContinuationInterceptor`. Cela étaye une piste
+d’ordonnancement du test, sans établir une cause déterministe ni un correctif produit.
+La suite ciblée inchangée passe **3/3**, puis la tentative 2 du même job passe **1 428/1 428**,
+dont **323 UI**. Aucun test ignoré, assertion supprimée ou code modifié. Incident conservé dans
+`docs/evidence/samsung-run51/ci-attempt1-incident.json` ; ne pas le déclarer définitivement corrigé.
+La CI verte et les contrôles du binaire ne valident pas les cas physiques Run51 ci-dessous.
+
 ## 2026-10-04 — retour physique Run50 prioritaire
 
 - **P0 consultation volumineuse :** l’import Samsung 01/01/2026–04/10/2026 semble avoir lu un
