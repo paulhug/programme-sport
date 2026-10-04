@@ -161,95 +161,6 @@ internal fun RoutePlannerScreen(
             Text("← $returnLabel")
         }
         Page("Carte et parcours", "Préparer une sortie · France · sans suivi GPS", scrollState = pageScroll) {
-            Panel("Carte") {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    travelModes.forEach { (key, label) ->
-                        FilterChip(
-                            travel == key,
-                            {
-                                travel = key
-                                if (key != "RUN" && special) {
-                                    mode = "EASY"
-                                    searchingVenue = false
-                                    pickOnMap = false
-                                }
-                                invalidate()
-                            },
-                            label = { Text(label) },
-                            modifier =
-                                Modifier.weight(1f).heightIn(min = 48.dp).testTag("travel-$key"),
-                        )
-                    }
-                }
-                Secondary("Importer un fichier GPX") {
-                    importer.launch(
-                        arrayOf(
-                            "application/gpx+xml",
-                            "application/xml",
-                            "text/xml",
-                            "application/octet-stream",
-                            "*/*",
-                        )
-                    )
-                }
-                if (!online) WideButton("Afficher la carte en ligne") { online = true }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        {
-                            searchingVenue = false
-                            searchingStop = null
-                            pickOnMap = true
-                            online = true
-                        },
-                        Modifier.weight(1f),
-                    ) {
-                        Text("Placer le départ")
-                    }
-                    if (online)
-                        OutlinedButton(
-                            {
-                                online = false
-                                pickOnMap = false
-                            },
-                            Modifier.weight(1f),
-                        ) {
-                            Text("Couper les fonds en ligne")
-                        }
-                }
-                if (pickOnMap)
-                    Text(
-                        "Touchez la carte pour placer ${if(searchingStop!=null) "l’étape" else if(searchingVenue) "le terrain" else "le départ"}. Glissez pour déplacer ; pincez à deux doigts ou utilisez + et − pour zoomer."
-                    )
-                NativeRouteMap(
-                    state.selected?.takeIf { it.imported }?.origin ?: origin,
-                    state.selected,
-                    if (special) venue else null,
-                    online && !offline.busy,
-                    if (pickOnMap)
-                        { point ->
-                            choose(
-                                point,
-                                if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
-                                else "Départ choisi sur la carte",
-                            )
-                        }
-                    else null,
-                    alternatives = state.routes,
-                    offlineManifest = offline.manifest?.takeUnless { offline.outdated },
-                    offlineView = offline.viewport,
-                    onOfflineViewport = offlineController::viewport,
-                )
-            }
-            Empty(
-                "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
-            )
-            RouteOfflineCapabilities()
-            OfflineMapPanel(offline,offlineController) { route->
-                lat=route.origin.lat.toString();lon=route.origin.lon.toString()
-                shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
-                mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
-                controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
-            }
             if(!special) RouteWaypointsEditor(shape,stops,startLabel,
                 onShape={shape=it;searchingStop=null;invalidate()},
                 onStops={stopsJson=Codec.json.encodeToString(it);invalidate()},
@@ -353,6 +264,95 @@ internal fun RoutePlannerScreen(
                             Text("Oublier le départ mémorisé")
                         }
                 }
+            }
+            Panel("Carte") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    travelModes.forEach { (key, label) ->
+                        FilterChip(
+                            travel == key,
+                            {
+                                travel = key
+                                if (key != "RUN" && special) {
+                                    mode = "EASY"
+                                    searchingVenue = false
+                                    pickOnMap = false
+                                }
+                                invalidate()
+                            },
+                            label = { Text(label) },
+                            modifier =
+                                Modifier.weight(1f).heightIn(min = 48.dp).testTag("travel-$key"),
+                        )
+                    }
+                }
+                Secondary("Importer un fichier GPX") {
+                    importer.launch(
+                        arrayOf(
+                            "application/gpx+xml",
+                            "application/xml",
+                            "text/xml",
+                            "application/octet-stream",
+                            "*/*",
+                        )
+                    )
+                }
+                if (!online) WideButton("Afficher la carte en ligne") { online = true }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        {
+                            searchingVenue = false
+                            searchingStop = null
+                            pickOnMap = true
+                            online = true
+                        },
+                        Modifier.weight(1f),
+                    ) {
+                        Text("Placer le départ")
+                    }
+                    if (online)
+                        OutlinedButton(
+                            {
+                                online = false
+                                pickOnMap = false
+                            },
+                            Modifier.weight(1f),
+                        ) {
+                            Text("Couper les fonds en ligne")
+                        }
+                }
+                if (pickOnMap)
+                    Text(
+                        "Touchez la carte pour placer ${if(searchingStop!=null) "l’étape" else if(searchingVenue) "le terrain" else "le départ"}. Glissez pour déplacer ; pincez à deux doigts ou utilisez + et − pour zoomer."
+                    )
+                NativeRouteMap(
+                    state.selected?.takeIf { it.imported }?.origin ?: origin,
+                    state.selected,
+                    if (special) venue else null,
+                    online && !offline.busy,
+                    if (pickOnMap)
+                        { point ->
+                            choose(
+                                point,
+                                if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
+                                else "Départ choisi sur la carte",
+                            )
+                        }
+                    else null,
+                    alternatives = state.routes,
+                    offlineManifest = offline.manifest?.takeUnless { offline.outdated },
+                    offlineView = offline.viewport,
+                    onOfflineViewport = offlineController::viewport,
+                )
+            }
+            Empty(
+                "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
+            )
+            RouteOfflineCapabilities()
+            OfflineMapPanel(offline,offlineController) { route->
+                lat=route.origin.lat.toString();lon=route.origin.lon.toString()
+                shape=route.shape.name;stopsJson=Codec.json.encodeToString(route.waypoints)
+                mode=route.mode.name;travel=route.travel.name;startLabel="Départ du parcours enregistré"
+                controller.showSaved(route);uiScope.launch { pageScroll.animateScrollTo(0) }
             }
             Panel("Quelle sortie ?") {
                 Choose(

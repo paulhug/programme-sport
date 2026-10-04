@@ -39,9 +39,16 @@ object RouteItinerary {
             request.shape!=RouteShape.GENERATED_LOOP->points(request)
             else->listOf(request.origin,request.origin)
         }
-        val destinationTolerance=if(request.shape==RouteShape.ORDERED)150 else 100
-        require(RouteMath.distance(geometry.first(),required.first())<=100 && RouteMath.distance(geometry.last(),required.last())<=destinationTolerance) {
-            "Le tracé ne rejoint pas le départ et la destination demandés"
+        // Le géocodeur peut renvoyer le centre d'un lieu alors que le graphe piéton ne peut
+        // terminer que sur un chemin. Pour un itinéraire explicite, accepter un recalage borné
+        // et le signaler ensuite ; ne jamais fabriquer une liaison droite à travers le terrain.
+        val explicitItinerary=request.shape!=RouteShape.GENERATED_LOOP && request.venue==null
+        val startTolerance=if(explicitItinerary)250 else 100
+        val destinationTolerance=if(explicitItinerary)400 else 100
+        val waypointTolerance=if(explicitItinerary)250 else 120
+        require(RouteMath.distance(geometry.first(),required.first())<=startTolerance &&
+            RouteMath.distance(geometry.last(),required.last())<=destinationTolerance) {
+            "Le réseau piéton ne rejoint pas assez près le départ ou l’arrivée demandés"
         }
         if(RouteMath.distance(required.first(),required.last())<5) require(RouteMath.distance(geometry.first(),geometry.last())<=30) {
             "Le circuit reçu n’est pas fermé au départ demandé"
@@ -55,14 +62,14 @@ object RouteItinerary {
                 val at=i+fraction
                 if(at>=earliest && distance<nearest) { nearest=distance;position=at }
             }
-            require(nearest<=120) { "Une étape obligatoire n’est pas desservie dans l’ordre demandé" }
+            require(nearest<=waypointTolerance) { "Une étape obligatoire n’est pas desservie assez près dans l’ordre demandé" }
             earliest=position
         }
     }
     fun endpointNotes(geometry:List<GeoPoint>,request:RouteRequest):List<String> {
         if(request.shape!=RouteShape.ORDERED)return emptyList()
         val gap=RouteMath.distance(geometry.last(),points(request).last())
-        return if(gap>10)listOf("L’accès calculé s’arrête à ${gap.roundToInt()} m du point recherché. Le centre d’un lieu (lac, sommet…) n’est pas forcément sur le réseau ; aucune liaison à travers le terrain n’est ajoutée.") else emptyList()
+        return if(gap>10)listOf("L’accès calculé s’arrête à ${gap.roundToInt()} m du point recherché. Le centre d’un lieu (village, lac, sommet…) n’est pas forcément sur le réseau ; aucune liaison à travers le terrain n’est ajoutée. Vérifiez le dernier tronçon sur la carte.") else emptyList()
     }
     /** Short-segment projection, only for validation/coverage, never a graph connection. */
     fun segmentDistance(p:GeoPoint,a:GeoPoint,b:GeoPoint):Pair<Double,Double> {
@@ -86,9 +93,11 @@ object RouteQuality {
         val deliberate=request.shape==RouteShape.OUT_AND_BACK || request.venue!=null
         var comparisons=0
         if(!deliberate)for(tip in 1 until points.lastIndex) {
-            if(keys[tip-1]!=keys[tip+1])continue
+            // Le même chemin peut revenir avec quelques mètres de jitter dans la géométrie IGN.
+            // L'égalité exacte des sommets laissait donc passer des culs-de-sac physiques.
+            if(RouteMath.distance(points[tip-1],points[tip+1])>20)continue
             var n=1;var length=0.0
-            while(tip-n>=0 && tip+n<points.size && keys[tip-n]==keys[tip+n]) {
+            while(tip-n>=0 && tip+n<points.size && RouteMath.distance(points[tip-n],points[tip+n])<=20) {
                 require(++comparisons<=200000) { "Trop de retracements pour valider ce parcours ; proposition écartée" }
                 length+=RouteMath.distance(points[tip-n],points[tip-n+1]);n++
             }

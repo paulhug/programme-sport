@@ -73,4 +73,22 @@ class RouteItineraryTest {
         assertTrue(one.notes.any { it.contains("113 m") && it.contains("aucune liaison") })
         assertEquals(456,one.points.size) // no fabricated extra vertex to the lake centre
     }
+    @Test fun explicitDestinationMayUseBoundedNetworkSnapButNeverFabricatesConnector() {
+        val requested=RouteMath.destination(a,1800.0,90.0)
+        val routed=RouteMath.destination(requested,250.0,180.0)
+        val r=request(RouteShape.ORDERED,requested)
+        val parsed=RouteMath.parseRoute(json(listOf(a,b,routed)),r,0)
+        assertFalse(parsed.closed)
+        assertTrue(parsed.notes.any { it.contains("250 m") && it.contains("aucune liaison") })
+        assertEquals(routed,parsed.points.last())
+        val tooFar=RouteMath.destination(requested,450.0,180.0)
+        reject { RouteMath.parseRoute(json(listOf(a,b,tooFar)),r,0) }
+    }
+
+    @Test fun deadSpurWithSmallCoordinateJitterIsStillRejected() {
+        val spur=RouteMath.destination(b,300.0,0.0)
+        val returnNearB=RouteMath.destination(b,8.0,90.0)
+        reject { RouteQuality.inspect(listOf(a,b,spur,returnNearB,c,d,a),RouteRequest(a,distanceM=2000.0)) }
+    }
+
 }
