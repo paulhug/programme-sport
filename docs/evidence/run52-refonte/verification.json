@@ -1,0 +1,38 @@
+{
+  "base_commit": "423b173409707cc6c32c4d508a598319fb060755",
+  "status": "CHECKPOINT_NOT_A_BETA",
+  "jvm_modules_compiled": [
+    "domain-model",
+    "content",
+    "engine-core"
+  ],
+  "junit_targeted_tests": 58,
+  "junit_failures": 0,
+  "suites": [
+    "HealthDashboardTest",
+    "AppDestinationsTest",
+    "AssistantSignalsTest",
+    "AssistantTurnPlannerTest",
+    "RouteItineraryTest"
+  ],
+  "android_compiled": false,
+  "android_tests_run": false,
+  "screenshots_rendered": false,
+  "ci_dispatched": false,
+  "signed_apk_built": false,
+  "android_blocker": "Android SDK license acceptance required; PROJECT-LAWS VII exception 8; acceptance not supplied",
+  "changed_kotlin_sha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHomeScreen.kt": "e583457a73b070ba3d0a8e2f4ecf08a0c137e3a57ac23eefb4c6aa3523bcdd5a",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductComponents.kt": "a0dd4b5ec7577ba3ecf71545ee2ca8f77acc8939fc12ad1832f7d88aa4d667d1",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt": "56e77c63739a247992ab41e25363a75a970889475e4c981a648b1acd81caa1c9",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthDashboardStoreTest.kt": "807a5cafbf132e57718c89744782c5579d823368fce086530c1833daeb21a7b2",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthDashboard.kt": "c8cb2cff50f595b3ad2cd36a8e51b8d7b5c879dfba5db8992875738e87c86172",
+    "engine-core/src/test/kotlin/com/programmesport/HealthDashboardTest.kt": "e900ae4cd958ed927306d15a746b63068c62c9f2e5c8de4f457bcf05d2d000a6",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "76eaea70c7d638ad6aa1af8db6f0ab1bc8887ff7c48aa17c82755b2456fbd631",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt": "51e6be28b681eba4cad64580b9336cf5b94b13202c0b0a4290fd05842451e32e",
+    "domain-model/src/main/kotlin/com/programmesport/Model.kt": "59f23ca6864cd339fb960ad2a9fc87bfa0e48be274ff32c5b65d4a21198e3a88",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt": "16755c8b737e87b2f49d849986538743fa60e90fcdd5fe13477ae3ad39206b22",
+    "engine-core/src/main/kotlin/com/programmesport/AppDestinations.kt": "3820ed52928e3fd8d177cf7ba9f432f99f0ba62868f7de6aa57bd603be99b400",
+    "engine-core/src/test/kotlin/com/programmesport/AppDestinationsTest.kt": "e7f31b3a7711170b4bda9f16624543b10f8a1a48134abf510d077b831f70de63"
+  }
+}

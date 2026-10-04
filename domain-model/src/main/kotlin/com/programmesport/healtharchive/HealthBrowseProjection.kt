@@ -5,9 +5,12 @@ import kotlinx.serialization.json.*
 
 /** Rebuildable navigation projection. Never a replacement for an archived source record. */
 object HealthBrowseProjection {
-    const val VERSION = "health-browse-2"
+    const val VERSION = "health-browse-3"
     val eventTypes = setOf("ExerciseType", "ExerciseSessionRecord", "SleepType", "SleepSessionRecord")
     val overviewTypes = eventTypes + setOf("DistanceRecord", "ActiveCaloriesBurnedRecord", "RestingHeartRateRecord")
+    val dashboardTypes = eventTypes + setOf("BodyCompositionType", "WeightRecord", "BodyFatRecord",
+        "RestingHeartRateRecord", "HeartRateVariabilityRmssdRecord", "StepsRecord", "WaterIntakeType", "HydrationRecord")
+    val summaryTypes = overviewTypes + dashboardTypes
     private fun scalar(value: JsonElement): Boolean = value is JsonPrimitive ||
         value is JsonObject && "unit" in value && value.values.all { it is JsonPrimitive }
 

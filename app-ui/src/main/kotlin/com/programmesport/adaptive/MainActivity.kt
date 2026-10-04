@@ -372,7 +372,7 @@ fun Panel(
 @Composable
 fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxSize()
+        Modifier.fillMaxHeight().widthIn(max = 720.dp).fillMaxWidth()
             .verticalScroll(scrollState)
             .padding(horizontal = Spacing.pageMargin, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.pageGap),
@@ -501,7 +501,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             if (routePlanJson != null) vm.routeController.invalidate()
             routePlanJson = null
         }
-        tab = target
+        tab = if (target == 7) 0 else target
         detailId = null
         routeOpen = target == 3
         chosenPlanJson = null
@@ -510,7 +510,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         programsOpen = false
         programsHubOpen = false
         goalProgramsOpen = false
-        assistantOpen = false
+        assistantOpen = target == 7
         syncHubOpen = false
         syncPage = null
         coachOpen = false
@@ -538,14 +538,16 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         settingsOpen = false
         assistantSettingsOpen = false
         when (feature) {
-            "coach" -> coachOpen = true
+            "coach" -> { tab = 5; coachOpen = true }
             "assistant" -> assistantOpen = true
             "roadmap" -> {
                 coachRoadmapId = state.goals.firstOrNull { Coach.active(it) }?.id ?: "sample"
                 coachOpen = true
             }
             "sync" -> syncHubOpen = true
-            "health" -> syncPage = SyncPage.HEALTH_LIBRARY
+            "health" -> goToTab(6)
+            "training" -> goToTab(5)
+            "exercises" -> goToTab(2)
             "goal-projects" -> goalProgramsOpen = true
             "tests" -> testsOpen = true
             "programs" -> programsHubOpen = true
@@ -614,6 +616,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 if (!syncHubOpen) IconButton({ selectFeature("sync") }, Modifier.testTag("top-sync")) {
                     Icon(SportIcons.Sync, "Synchronisation", Modifier.size(22.dp))
                 }
+                IconButton({ selectFeature("settings") }, Modifier.testTag("top-settings")) {
+                    Icon(SportIcons.Settings, "Paramètres", Modifier.size(22.dp))
+                }
                 IconButton({ modal = "navigate" }, Modifier.testTag("find-feature")) {
                     Icon(SportIcons.Search, "Rechercher", Modifier.size(22.dp))
                 }
@@ -621,48 +626,32 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            // Six destinations plus five top-bar controls did not fit a phone: "Aujourd'hui" was
-            // truncated and the items were cramped (point 3). The bar is reduced to five, and the
-            // less frequent screens move behind "Plus" rather than being removed. The numeric
-            // `tab` indices are deliberately unchanged — Exercices, Carte and Profil are still
-            // tabs 2, 3 and 4, simply reached through the sheet, so no navigation logic moves.
-            val overlayOpen = coachOpen || assistantOpen || testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || syncHubOpen
+            val primary = when {
+                assistantOpen -> 7
+                syncHubOpen || syncPage != null -> 6
+                coachOpen || testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || routeOpen || tab == 2 || tab == 5 -> 5
+                tab == 1 -> 1
+                tab == 6 -> 6
+                else -> 0
+            }
             NavigationBar(Modifier.testTag("primary-navigation")) {
-                NavigationBarItem(
-                    selected = tab == 0 && !overlayOpen,
-                    onClick = { goToTab(0) },
-                    icon = { Icon(SportIcons.Today, null, Modifier.size(24.dp)) },
-                    label = { Text("Aujourd’hui", maxLines = 1) },
-                    modifier = Modifier.testTag("nav-today"),
-                )
-                NavigationBarItem(
-                    selected = coachOpen,
-                    onClick = { selectFeature("coach") },
-                    icon = { Icon(SportIcons.Goals, null, Modifier.size(24.dp)) },
-                    label = { Text("Objectifs", maxLines = 1) },
-                    modifier = Modifier.testTag("nav-objectifs"),
-                )
-                NavigationBarItem(
-                    selected = assistantOpen,
-                    onClick = { selectFeature("assistant") },
-                    icon = { Icon(SportIcons.Assistant, null, Modifier.size(24.dp)) },
-                    label = { Text("Assistant", maxLines = 1) },
-                    modifier = Modifier.testTag("nav-assistant"),
-                )
-                NavigationBarItem(
-                    selected = tab == 1 && !overlayOpen,
-                    onClick = { goToTab(1) },
-                    icon = { Icon(SportIcons.Progress, null, Modifier.size(24.dp)) },
-                    label = { Text("Progrès", maxLines = 1) },
-                    modifier = Modifier.testTag("nav-progress"),
-                )
-                NavigationBarItem(
-                    selected = moreOpen,
-                    onClick = { moreOpen = true },
-                    icon = { Icon(SportIcons.More, null, Modifier.size(24.dp)) },
-                    label = { Text("Plus", maxLines = 1) },
-                    modifier = Modifier.testTag("nav-more"),
-                )
+                listOf(
+                    Triple(0, "Aujourd’hui", SportIcons.Today),
+                    Triple(5, "Entraînement", SportIcons.Library),
+                    Triple(7, "Assistant", SportIcons.Assistant),
+                    Triple(6, "Santé", SportIcons.Body),
+                    Triple(1, "Progrès", SportIcons.Progress),
+                ).forEach { (destination, label, icon) ->
+                    NavigationBarItem(
+                        selected = primary == destination,
+                        onClick = { goToTab(destination) },
+                        icon = { Icon(icon, null, Modifier.size(23.dp)) },
+                        label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+                        modifier = Modifier.testTag("nav-" + when(destination) {
+                            0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; else -> "progress"
+                        }),
+                    )
+                }
             }
         },
     ) { padding ->
@@ -672,7 +661,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             onFeature = selectFeature,
         )
 
-        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
             if (!state.loaded) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -935,6 +924,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     },
                                     { vm.deleteObservation(it) },
                                 )
+                        5 -> TrainingHomeScreen(vm, state, showPlan, selectFeature,
+                            { history = true; tab = 1 }, { modal = "activity" }, { modal = "calibration" })
+                        6 -> HealthHomeScreen(
+                            sources = { selectFeature("sync") },
+                            archive = { syncPage = SyncPage.HEALTH_LIBRARY },
+                            assistant = openAssistantWithPrompt,
+                        )
                         2 ->
                             LibraryScreen(
                                 vm,
@@ -1147,11 +1143,12 @@ fun Today(
     val rec=calculation.value?.first
     val trajectory=calculation.value?.second
     Page(
-        "À votre rythme",
+        "Aujourd’hui",
         LocalDate.now()
             .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH))
             .replaceFirstChar { it.uppercase() },
     ) {
+        if ("week" in state.settings.homeSections) ActivityWeekSummary(state.activities) { navigate("progress") }
         // The session of the day is the reason this screen exists, so it is what the eye lands
         // on: its name at headline weight, its duration as a figure, and the rest demoted. The
         // engine's own message and the reasons behind the choice are still here — folded, not
@@ -1231,223 +1228,8 @@ fun Today(
                 declined = !declined
             }
         }
-        QuickAccess(navigate)
-        Card(
-            modifier = Modifier.fillMaxWidth().testTag("card-assistant-hero"),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("✦", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
-                        Text(
-                            "Assistant Sport & Santé",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                    ) {
-                        Text(
-                            "Hors ligne",
-                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                }
-                Text(
-                    "Pilotez vos entraînements, adaptez vos séances selon vos douleurs ou posez vos questions en langage naturel.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    AssistChip(
-                        onClick = { openAssistantPrompt("Adapter ma séance selon ma forme") },
-                        label = { Text("Adapter séance") },
-                    )
-                    AssistChip(
-                        onClick = { openAssistantPrompt("Signaler une douleur") },
-                        label = { Text("Signaler douleur") },
-                    )
-                    AssistChip(
-                        onClick = { openAssistantPrompt("Créer un programme") },
-                        label = { Text("Créer programme") },
-                    )
-                }
-                WideButton("Ouvrir l'Assistant", onClick = { navigate("assistant") })
-            }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth().testTag("card-adaptive-roadmap"),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "Feuille de route adaptative",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                    ) {
-                        Text(
-                            "Tous sports",
-                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        )
-                    }
-                }
-                val activeGoals = state.goals.filter { Coach.active(it) }
-                val activeProgram = state.goalPrograms.firstOrNull { it.status == GoalProgramStatus.ACTIVE }
-                if (activeProgram != null) {
-                    Text(
-                        "Programme actif : ${activeProgram.title}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        "${activeProgram.goalOrder.size.coerceAtLeast(1)} objectif(s) articulé(s) dans une trajectoire cohérente sans semaine fixe.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                } else if (activeGoals.isNotEmpty()) {
-                    Text(
-                        "Objectif prioritaire : ${activeGoals.first().name}",
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        "${activeGoals.size} objectif(s) suivi(s) ensemble dans le Coach multisport.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                } else {
-                    Text(
-                        "Visualisez vos phases, jalons et signaux de progression sans promesse irréaliste. Applicable à la course, force, répétitions et poids.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                WideButton(
-                    if (activeProgram != null || activeGoals.isNotEmpty()) "Consulter la feuille de route complète" else "Découvrir la feuille de route",
-                    onClick = {
-                        if (activeProgram != null) navigate("goal-projects")
-                        else navigate("roadmap")
-                    },
-                )
-            }
-        }
-        Card(
-            modifier = Modifier.fillMaxWidth().testTag("card-sync-status"),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        ) {
-            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        "Centre de synchronisation",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                    ) {
-                        Text(
-                            "Sur l'appareil",
-                            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                        )
-                    }
-                }
-                // Deux corrections, même famille que celles du cycle 0.38 au Centre de
-                // synchronisation, restées ici parce que personne n'avait relu cette carte.
-                //
-                // 1. « GPX/FIT/TCX » : l'import d'activités ne lit que du TCX. FIT n'a aucun
-                //    analyseur, et les traces GPX sont des parcours, traités par le
-                //    planificateur — pas des activités réalisées. Annoncer un format sans
-                //    analyseur envoie quelqu'un chercher une fonction qui n'existe pas.
-                // 2. Le bouton « Synchroniser Health Connect » posait
-                //    « Synchronisation Health Connect terminée » après une simple
-                //    actualisation, quel que soit le résultat : le faux succès exact que le
-                //    cycle 0.38 a corrigé au Centre de synchronisation, survivant dans un
-                //    second écran. Il n'écrivait par ailleurs aucun compte rendu, donc
-                //    l'affirmation disparaissait sans laisser de trace. Retiré plutôt que
-                //    réparé : le Centre de synchronisation fait déjà cela correctement, et
-                //    deux boutons pour la même action dont l'un ment n'est pas un choix.
-                Text(
-                    "Health Connect, import de fichiers TCX et saisies directes. Chiffrement local garanti.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                WideButton("Ouvrir le centre de synchro", onClick = { navigate("sync") })
-            }
-        }
-        if (trajectory!=null && trajectory.candidates.size > 1)
-            Panel("Autres possibilités") {
-                trajectory.candidates.filter {it.id!=trajectory.sessions.firstOrNull()?.plan?.id}.take(3).forEach { p -> Secondary(p.name) { preview(p) } }
-            }
-        Panel("Plus d’outils") {
-            Text("Construire une référence", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Empty("Un exercice précis, une charge choisie et une séance sous-maximale guidée.")
-            Secondary("Prendre des repères sur un exercice", calibration)
-            Secondary("Tests physiques guidés", tests)
-            HorizontalDivider()
-            Text("Course à pied", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            WideButton("Programme de course adaptatif", onClick = programs)
-            Secondary("Préparer un parcours sur la carte", routes)
-            HorizontalDivider()
-            Text("Ce que vous avez fait", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-            Empty("Une activité libre, même partielle, a sa place dans le journal.")
-            WideButton("Ajouter une activité", !busy, add)
-            Secondary("Signaler une douleur ou restriction", pain)
-        }
-        Panel("Pourquoi ces choix ?") {
-            rec?.qualities?.values.orEmpty()
-                .sortedByDescending { it.urgency }
-                .take(4)
-                .forEach { q ->
-                    Text(
-                        "${vm.pack.qualities.first{it.id==q.id}.name} · " +
-                            (q.last?.let { "dernière exposition ${date(it)}" }
-                                ?: "référence non établie")
-                    )
-                }
-            if (rec!=null && rec.excluded.isNotEmpty()) {
-                var expanded by remember { mutableStateOf(false) }
-                TextButton({ expanded = !expanded }) {
-                    Text(
-                        if (expanded) "Masquer les séances écartées"
-                        else "Voir les séances écartées"
-                    )
-                }
-                if (expanded)
-                    rec.excluded.forEach { (id, why) ->
-                        Text(
-                            "${vm.pack.templates.find{it.id==id}?.name?:id} : ${why.joinToString(" ; ")}",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-            }
-        }
+        TodayContext(state, navigate, openAssistantPrompt)
+        HomePersonalization(vm, state)
     }
 }
 

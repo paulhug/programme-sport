@@ -434,13 +434,13 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             while(c.moveToNext())add(c.getString(0) to c.getInt(1))
         } }
         // Pages with no summary-bearing records need no JSON decode at all.
-        val eligible=sql("SELECT 1 FROM revisions WHERE pageId=? AND type IN (${HealthBrowseProjection.overviewTypes.joinToString(",") { "?" }}) LIMIT 1",
-            *(listOf<Any?>(id)+HealthBrowseProjection.overviewTypes).toTypedArray()).use { it.moveToFirst() }
+        val eligible=sql("SELECT 1 FROM revisions WHERE pageId=? AND type IN (${HealthBrowseProjection.summaryTypes.joinToString(",") { "?" }}) LIMIT 1",
+            *(listOf<Any?>(id)+HealthBrowseProjection.summaryTypes).toTypedArray()).use { it.moveToFirst() }
         if(eligible) {
             val decoded=page(id)
             rows.forEach { (revision,item)->
                 val raw=decoded.upserts[item]
-                if(raw.key.type in HealthBrowseProjection.overviewTypes) {
+                if(raw.key.type in HealthBrowseProjection.summaryTypes) {
                     var problem:String?=null
                     val compact=try { HealthBrowseProjection.compact(raw) } catch(e:IllegalArgumentException) {
                         // Only projection limits are recoverable here; the original stays accessible.
@@ -452,14 +452,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 }
             }
         }
-        db.execSQL("INSERT INTO browse_pages VALUES(?,?)",arrayOf<Any?>(id,HealthBrowseProjection.VERSION))
+        db.execSQL("INSERT OR REPLACE INTO browse_pages VALUES(?,?)",arrayOf<Any?>(id,HealthBrowseProjection.VERSION))
         db.execSQL("DELETE FROM browse_pending WHERE pageId=?",arrayOf<Any?>(id))
         true
     }
     /** Bounded index projection; raw page bytes are never read by a warm overview. */
-    fun overviewRecords(from:Instant,until:Instant,limit:Int=2000,types:Set<String>?=null):HealthRecordWindow = synchronized(gate) {
+    fun overviewRecords(from:Instant,until:Instant,limit:Int=2000,types:Set<String>?=HealthBrowseProjection.overviewTypes):HealthRecordWindow = synchronized(gate) {
         require(from<until && limit in 1..2000)
-        require(types==null || types.isNotEmpty() && types.all { it in HealthBrowseProjection.overviewTypes })
+        require(types==null || types.isNotEmpty() && types.all { it in HealthBrowseProjection.summaryTypes })
         val filter=types?.let { " AND r.type IN (${it.joinToString(",") { "?" }})" }.orEmpty()
         val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.orEmpty().toList()+(limit+1)
         var bytes=0L;var limited=false
@@ -475,6 +475,13 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 }
             } }
         HealthRecordWindow(records,limited)
+    }
+    /** Queue only derived pages requiring the current summary rule. Raw bytes are untouched.
+     * Called on opening/reloading the dashboard, outside composition and off the main thread. */
+    fun prepareDashboardIndex() = tx {
+        val types=HealthBrowseProjection.summaryTypes
+        db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE (b.rule IS NULL OR b.rule<>?) AND r.type IN (${types.joinToString(",") { "?" }})",
+            (listOf<Any?>(HealthBrowseProjection.VERSION)+types).toTypedArray())
     }
     /** Range of actual source measurement dates. Import and modification timestamps are excluded. */
     fun bounds():Pair<Instant,Instant>? = synchronized(gate) {

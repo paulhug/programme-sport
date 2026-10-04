@@ -1,5 +1,54 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## Reprise Run52 — premier socle produit, SDK Android à rétablir (4 octobre 2026)
+
+**Ce checkpoint ne constitue ni un gate Run52 ni une bêta livrable.** Base GitHub vérifiée et
+reprise : `423b173409707cc6c32c4d508a598319fb060755`. Tous les correctifs Run52 préexistants
+sont conservés. Aucun dispatch CI, build signé, changement de version ou de secret effectué.
+
+Codé dans ce checkpoint : cinq entrées principales Aujourd’hui / Entraînement / Assistant /
+Santé / Progrès ; accueil recentré sur semaine, prochaine séance, derniers résultats et cap ;
+hub Entraînement réutilisant le moteur et les écrans existants ; composants héros, résumés,
+graphiques tactiles avec valeurs exactes ; premier espace Santé avec périodes, familles réelles,
+recherche dans la période, favoris ordonnés chiffrés, détails, épisodes et accès aux sources.
+La projection SQLCipher passe à `health-browse-3` pour les résumés corporels et autres mesures
+scalaires, avec réindexation par page des anciennes archives, sans réécrire les originaux.
+Les exclusions explicites de points restent appliquées à ces résumés.
+
+**Blocage réel nécessitant l’accord utilisateur, conformément à la loi VII, cas 8 :**
+les anciens `/tmp/ps-gradle.sh`, SDK Android et caches Gradle ont disparu avec le renouvellement
+du runtime. Gradle 9.6.0 (SHA vérifié contre le wrapper), JDK 21 et les outils en ligne de commande
+ont été retéléchargés. L’installation de `platforms;android-37.0` et `build-tools;37.0.0`
+a présenté la licence Android SDK datée du 16 janvier 2019, puis a refusé l’installation sans
+acceptation. **Aucune acceptation n’a été fournie.** Demander l’autorisation de cet accord,
+ou utiliser une installation déjà licenciée fournie par le propriétaire. Ne pas contourner
+le dialogue en fabriquant un fichier de licence. Conditions : https://developer.android.com/studio/terms.
+Il ne s’agit pas du pointeur privé Samsung ; celui-ci reste neutralisé depuis Run51.
+
+**Point exact de reprise après accord :**
+1. Rétablir le SDK Android local et la commande Gradle stricte avec l’AAR Samsung déjà disponible
+   `/workspace/scratch/samsung-health-data-api-1.1.0.aar.zip` (501608 octets, SHA officiel connu).
+   Outils actuellement dans `/tmp/programme-sport-android-tools/`. Ne pas rediagnostiquer les
+   anciens échecs réseau : les téléchargements fonctionnent dans ce runtime. Le nom de paquet
+   SDK disponible est `platforms;android-37.0`, pas `platforms;android-37`.
+2. Compiler les écrans et le stockage Android. Exécuter `HealthDashboardStoreTest` et créer les
+   parcours/snapshots réels des nouveaux écrans. Les contrôles statiques et les tests JVM ne
+   prouvent PAS que les modules Android compilent. Les anciens tests UI utilisant `nav-more`,
+   `nav-objectifs`, « À votre rythme » et les trois cartes promotionnelles doivent être migrés
+   vers les nouveaux gestes, en conservant leurs assertions métier ; ne pas supprimer ces tests.
+3. Continuer la refonte substantielle : Progrès, recherche globale Santé au-delà de la période,
+   métriques/familles restantes, comparaison de périodes, densité des grandes séries, sélection
+   de source au point inspecté, variantes graphiques/mouvement réduit, Outdoor trois modes et
+   segments partiels, Assistant/contextes/historique. Les détails sont dans
+   [la matrice d’implémentation](docs/REFONTE-RUN52-IMPLEMENTATION.md).
+4. Seulement après les dix missions et le lot complet, gate transversal puis unique bêta signée
+   selon le processus existant. Aucun APK intermédiaire pour ce socle.
+
+Preuves actuelles : compilation JVM pure des modules domain-model/content/engine-core ; suites
+ciblées de la projection Santé, du catalogue de destinations et des correctifs Assistant/trek.
+Voir `docs/evidence/run52-refonte/`. Aucun résultat de compilation Android, rendu, CI Run52,
+installation Galaxy ou validation utilisateur ne doit être déduit de ce checkpoint.
+
 ## Mandat élargi Run52 — refonte totale produit décidée le 4 octobre 2026
 
 Le propriétaire confirme que Run52 ne doit plus être un simple cycle correctif post-Run51 :

@@ -1,5 +1,19 @@
 # Décisions de référence
 
+## 2026-10-04 — Run52 : premier socle de la refonte, validation Android séparée
+
+- Les cinq entrées permanentes deviennent Aujourd’hui, Entraînement, Assistant, Santé et
+  Progrès. Les destinations historiques restent joignables par les hubs et la recherche ; les
+  fonctions et objets canoniques ne sont pas recréés.
+- L’accueil quitte les grandes cartes promotionnelles Assistant/synchronisation/feuille de
+  route. La semaine, la séance proposée et les derniers résultats portent la lecture.
+- Le tableau Santé utilise un index scalaire chiffré versionné, reconstruit par pages, et des
+  lectures bornées. Aucune somme multisource ou durée de sommeil déduite d’une enveloppe
+  coucher-réveil. Sources/appareils/unités restent séparés, dates source et exclusions préservées.
+- Le socle n’est pas une bêta : refonte Progrès/Outdoor/Assistant et tests UI restent à poursuivre.
+- Réinstallation du SDK Android suspendue à l’accord sur la licence SDK (loi VII, exception 8).
+  Pas de fichier d’acceptation fabriqué, pas de dispatch CI utilisé comme boucle de compilation.
+
 ## 2026-10-04 — Run52 devient la refonte totale du produit
 
 Le propriétaire demande une transformation visible et globale de l'application, pas un reskin

@@ -1,5 +1,21 @@
 # Limites, anomalies et essais ouverts
 
+## Run52 — checkpoint de refonte du 4 octobre 2026, aucun APK
+
+- **Bloquant local : SDK Android disparu du runtime temporaire.** Réinstallation des paquets
+  `platforms;android-37.0` et `build-tools;37.0.0` soumise à l’acceptation de la licence Google
+  Android SDK (16 janvier 2019). Aucun accord fourni ; loi VII/cas 8 exige la décision du
+  propriétaire. Gradle/JDK/banc JVM restaurés ; les anciens diagnostics d’égress ne s’appliquent
+  pas aux téléchargements actuellement réussis.
+- **Nouveaux écrans Android et index SQLCipher codés, pas encore compilés ni testés.** Ne pas
+  présenter les tests JVM comme preuve des parcours ou de la migration réelle du stockage.
+- Tests UI encore basés sur Plus/Objectifs à migrer sans perdre les scénarios métier.
+- Refonte encore incomplète : Progrès, Outdoor/segments partiels, Assistant contextuel,
+  recherche Santé transversale aux périodes, graphiques longues séries et comparaison des
+  périodes. `docs/REFONTE-RUN52-IMPLEMENTATION.md` donne la liste de reprise. Aucune micro-bêta.
+- Tous les défauts physiques Run51/0.43 ci-dessous restent ouverts tant que leur recette n’est
+  pas démontrée. Aucun gate Run52 ni appareil Galaxy validé par ce checkpoint.
+
 ## 2026-10-04 — dette UX systémique : produit riche mais trop difficile à lire
 
 Le retour physique Run51 confirme une classe de défaut transverse : plusieurs fonctions existent

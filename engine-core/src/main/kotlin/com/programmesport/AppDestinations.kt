@@ -36,6 +36,8 @@ object AppDestinations {
     )
 
     val all: List<Destination> = listOf(
+        Destination("training", "Entraînement", "Prochaine séance, trajectoire, programmes et Outdoor"),
+        Destination("exercises", "Bibliothèque d’exercices", "Techniques, matériel et historique de force"),
         Destination("coach", "Coach multisport",
             "Trajectoire actuelle · objectifs, priorités, analyses et projections"),
         Destination("assistant", "Assistant sportif",

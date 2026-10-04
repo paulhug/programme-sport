@@ -514,6 +514,8 @@ data class Pain(
 @Serializable
 data class Settings(
     val theme: String = "system",
+    /** Presentation choices, preserved in the encrypted journal and portable backups. */
+    val homeSections: List<String> = listOf("week", "session", "recent", "trajectory"),
     val easyPace: Int? = null,
     val keepScreen: Boolean = true,
     val haptics: Boolean = true,
