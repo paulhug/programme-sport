@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
             // application looked like a default Android application whatever colours it wore.
             // That is why three recettes in a row asked for a redesign and got adjustments.
             MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
-                CompositionLocalProvider(LocalAppLock provides lockControls) {
+                CompositionLocalProvider(LocalAppLock provides lockControls, LocalSportHaptics provides state.settings.haptics) {
                     // A reset/restore invalidates all old forms; a simple app lock preserves them.
                     key(dataEpoch) {
                         val contentHolder = rememberSaveableStateHolder()
@@ -226,7 +226,7 @@ fun Panel(
  */
 @Composable
 fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
-    val motion=android.animation.ValueAnimator.areAnimatorsEnabled()
+    val motion=rememberSportMotion()
     val opacity=remember(title) { androidx.compose.animation.core.Animatable(if(motion)0f else 1f) }
     LaunchedEffect(title,motion) { if(motion)opacity.animateTo(1f,androidx.compose.animation.core.tween(240)) else opacity.snapTo(1f) }
     Column(
@@ -235,7 +235,7 @@ fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rem
             .padding(horizontal = Spacing.pageMargin, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.pageGap),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
+        if (title.isNotBlank()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
             Text(
                 title,
                 modifier = Modifier.semantics { heading() },
@@ -496,22 +496,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     Triple(6, "Santé", SportIcons.Body),
                     Triple(1, "Progrès", SportIcons.Progress),
                 )
-            val columns=if(androidx.compose.ui.platform.LocalDensity.current.fontScale>1.15f)3 else 5
-            Column(Modifier.testTag("primary-navigation")) {
-                destinations.chunked(columns).forEach { group -> NavigationBar {
-                    group.forEach { (destination,label,icon) ->
-                    NavigationBarItem(
-                        selected = primary == destination,
-                        onClick = { goToTab(destination) },
-                        icon = { Icon(icon, null, Modifier.size(23.dp)) },
-                        label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
-                        modifier = Modifier.testTag("nav-" + when(destination) {
-                            0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; else -> "progress"
-                        }),
-                    )
-                    }
-                } }
-            }
+            SignatureNavigation(destinations, primary, ::goToTab)
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
@@ -995,13 +980,8 @@ fun Today(
     }
     val rec=calculation.value?.first
     val trajectory=calculation.value?.second
-    Page(
-        "Aujourd’hui",
-        LocalDate.now()
-            .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH))
-            .replaceFirstChar { it.uppercase() },
-    ) {
-        if ("week" in state.settings.homeSections) ActivityWeekSummary(state.activities) { navigate("progress") }
+    Page("") {
+        TodaySignature(state, rec?.message, navigate)
         // The session of the day is the reason this screen exists, so it is what the eye lands
         // on: its name at headline weight, its duration as a figure, and the rest demoted. The
         // engine's own message and the reasons behind the choice are still here — folded, not
@@ -1010,7 +990,7 @@ fun Today(
         // Cycle 0.38 : c'est LE panneau surélevé de cet écran. Depuis que `Panel` est plat par
         // défaut, une surface est redevenue une promesse — « ceci mérite son propre plan » — et
         // la séance du jour est la seule chose de l'écran d'accueil qui la mérite.
-        Panel(elevated = true) {
+        SignatureSurface(SignatureTone.WARM) {
             val session = trajectory?.sessions?.firstOrNull()
             if (session == null) {
                 Text(
@@ -1026,8 +1006,8 @@ fun Today(
                 ) { navigate("tests") }
             } else {
                 val p = session.plan
-                Overline("Séance du jour")
-                Text(p.name, style = MaterialTheme.typography.headlineSmall)
+                Overline("Prochaine séance")
+                Text(p.name, style = MaterialTheme.typography.displaySmall)
                 Row(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -1081,6 +1061,7 @@ fun Today(
                 declined = !declined
             }
         }
+        if ("week" in state.settings.homeSections) ActivityWeekSummary(state.activities) { navigate("progress") }
         TodayContext(state, navigate, openAssistantPrompt)
         HomePersonalization(vm, state)
     }

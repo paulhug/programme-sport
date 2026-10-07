@@ -1,5 +1,38 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 — premier socle produit sauvegardé, cycle toujours actif (7 octobre 2026)
+
+Base vérifiée et restaurée exactement : `b77170725bca1198281431e742ede1fe4397c86a`, arbre
+`79cb6fa0316997c9b21a5ad8f0025fcef17c3d3e`, branche `chatgpt/samsung-health-android-043`.
+Les fichiers locaux de l'exécution précédente n'avaient pas été modifiés : son patch initial
+avait été refusé avant application. Le checkout a été reconstitué avec vérification des SHA
+de chaque blob, sans nouveau jeton ni perte de code GitHub.
+
+**Ce checkpoint contient du code raccordé, pas une bêta.** Version encore 0.45.0 / 55,
+aucun APK utilisateur, dispatch CI, tag, changement de signature ou migration destructive.
+
+- Socle V2 : palettes clair/sombre lilas/menthe/lumière chaude, surfaces expressives distinctes
+  des détails calmes, navigation flottante à cinq destinations, grands caractères conservés.
+- Aujourd'hui : objet de rythme issu des activités réellement enregistrées et prochaine séance
+  du moteur dans une surface chaude. Aucun score physiologique inventé.
+- Mouvement/haptique : sélection et tracés interactifs ; réduction système observée pendant
+  l'ouverture des écrans, préférence haptique conservée ; courbes inspectables par glissement,
+  réticule et navigation accessible dans les observations exactes.
+- Entraînement, Programmes et Progrès : premières compositions V2 raccordées aux destinations
+  et moteurs existants ; données absentes distinctes de zéro.
+
+**Vérifié à ce stade :** contrôles d'imports Compose, scripts Gradle et bornage des workflows
+réussis. **Compilation Android encore en cours de rétablissement/validation**, tests UI et rendu
+V2 non exécutés ; aucune CI ou recette Galaxy V2 revendiquée. Le premier essai de compilation
+a révélé un chemin JDK 17 manquant dans le runtime, corrigé dans le lanceur local sans changer
+les contraintes Gradle du dépôt.
+
+**Suite exacte :** valider ce socle puis continuer Santé/drill-down et couverture Samsung,
+Outdoor/MapLibre, anatomie/médias, programmes détaillés/Assistant/profil/paramètres et cohérence
+des écrans secondaires. Les travaux partiels hors de ce checkpoint doivent être conservés et
+intégrés lorsqu'ils sont cohérents. Lire `docs/REFONTE-V2-IMPLEMENTATION.md`. Gate transversal et
+unique bêta seulement lorsque la directive V2 entière est satisfaite.
+
 ## V2 radicale active — mandat canonique du 7 octobre 2026
 
 **Le développement produit est rouvert par décision explicite du propriétaire.** L'ancienne phrase

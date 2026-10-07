@@ -66,8 +66,8 @@ object Spacing {
     /** The grid everything else is a multiple of. */
     val unit = 4.dp
 
-    val panelCorner = 18.dp
-    val panelPadding = 16.dp
+    val panelCorner = 26.dp
+    val panelPadding = 20.dp
     val panelGap = 12.dp
     /**
      * Entre deux groupes d'une page.
@@ -77,7 +77,7 @@ object Spacing {
      * points suffisaient à séparer deux cartes ; ils ne suffisent pas à séparer deux blocs de
      * texte posés sur le même fond.
      */
-    val pageGap = 28.dp
+    val pageGap = 24.dp
     val pageMargin = 16.dp
 
     /** Between a section heading and its content: tighter than between sections. */
@@ -153,8 +153,8 @@ val SportShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 // ---------------------------------------------------------------------------------------------
