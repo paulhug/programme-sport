@@ -120,6 +120,10 @@ class MediaValidator(private val taxonomy: AnatomyTaxonomy, private val catalogu
             val raw = asset.anatomyOverlay.elementAt(i)
             if (id == null || taxonomy.resolveStored(id.value) == null) error("UNKNOWN_ANATOMY", "Structure anatomique inconnue : $raw")
         }
+        if (asset.review == PedagogicalReview.APPROVED && asset.reviewedBy.isNullOrBlank())
+            error("REVIEW_UNSIGNED", "Une relecture approuvée indique qui l'a faite et quand")
+        if (asset.review == PedagogicalReview.POSES_TO_REWORK)
+            warn("POSES_TO_REWORK", "Poses sources incohérentes : illustration à reprendre avant de servir d'illustration principale")
         asset.renditions.forEachIndexed { i, r -> out += validateRendition(asset, i, r, bytesOf) }
         if (asset.renditions.map { it.theme }.toSet().let { ThemeVariant.ANY !in it && !(ThemeVariant.LIGHT in it && ThemeVariant.DARK in it) })
             warn("THEME", "Ni rendu commun ni paire clair/sombre complète")
@@ -194,7 +198,7 @@ class MediaValidator(private val taxonomy: AnatomyTaxonomy, private val catalogu
     }
 
     companion object {
-        val KNOWN_GENERATORS = setOf("anatomy-v2/muscle-map", "media-v2/posed-figure")
+        val KNOWN_GENERATORS = setOf("anatomy-v2/muscle-map", "media-v2/posed-figure", "media-factory-v2")
         private val ID = Regex("^[a-z0-9][a-z0-9._-]{2,95}$")
         private val SHA = Regex("^[0-9a-f]{64}$")
         private val DATE = Regex("^\\d{4}-\\d{2}-\\d{2}$")

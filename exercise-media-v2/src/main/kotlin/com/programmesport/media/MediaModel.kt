@@ -130,6 +130,18 @@ data class MediaAccessibility(
     val decorative: Boolean = false,
 )
 
+/**
+ * Relecture pédagogique d'un média. Une illustration synthétique n'est jamais « validée » par sa
+ * seule production : elle le devient quand une personne qualifiée l'a relue (nom et date).
+ */
+@Serializable
+enum class PedagogicalReview(val labelFr: String) {
+    NOT_REVIEWED("Illustration synthétique, non relue"),
+    /** Les poses sources présentent des incohérences mesurées (proportions, contacts) : à reprendre. */
+    POSES_TO_REWORK("Poses sources à reprendre"),
+    APPROVED("Relue et approuvée"),
+}
+
 @Serializable
 data class MediaAsset(
     val id: String,
@@ -148,6 +160,9 @@ data class MediaAsset(
     val provenance: MediaProvenance,
     val accessibility: MediaAccessibility,
     val version: String = "1.0.0",
+    val review: PedagogicalReview = PedagogicalReview.NOT_REVIEWED,
+    /** Qui a relu et quand (« Prénom N., AAAA-MM-JJ ») : obligatoire si `review == APPROVED`. */
+    val reviewedBy: String? = null,
 ) {
     val animated: Boolean get() = kind == MediaKind.ANIMATION || kind == MediaKind.VIDEO || renditions.any { it.format.animated }
     fun overlayIds(): List<StructureId?> = anatomyOverlay.map { runCatching { StructureId(it) }.getOrNull() }
