@@ -78,6 +78,11 @@ REQUIRED_V2 = {
     "Lcom/programmesport/adaptive/MapLibreRouteRendererKt;",
     "Lcom/programmesport/adaptive/GuardedMapResources;",
     "Lcom/programmesport/adaptive/GuardedTileRequest;",
+    "Lcom/programmesport/adaptive/OutdoorLocationController;",
+    "Lcom/programmesport/adaptive/OutdoorLocationControlsKt;",
+    "Lcom/programmesport/OutdoorLocationFix;",
+    "Lcom/programmesport/OutdoorLocationState;",
+    "Lcom/programmesport/OutdoorProgress;",
     "Lorg/maplibre/android/MapLibre;",
     "Lorg/maplibre/android/maps/MapView;",
 }

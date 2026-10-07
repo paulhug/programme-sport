@@ -98,6 +98,21 @@ de test distincte.
 
 ## 5. Préparer un vrai parcours, avec carte et profil — missions 15 à 18
 
+- Première entrée Outdoor sans activation : aucun dialogue de localisation. Activer **Ma
+  position**, essayer Refuser, approximative puis précise dans les réglages ; le marqueur,
+  l'incertitude et les états doivent correspondre à Android. Éteindre la localisation système,
+  vérifier l'indisponibilité, réactiver ; aucun point ancien présenté comme live.
+- Suivre un parcours enregistré : distance au tracé, progression et prochaine étape uniquement
+  lorsque fiables. Sur boucle/aller-retour/intersection ambiguë ou précision dégradée, lire
+  l'indisponibilité. Le profil suit un vrai échantillon source, sans altitude GPS inventée.
+- Glisser la carte pendant le suivi : caméra libre, marqueur toujours actualisé. **Recentrer
+  sur moi** agit une fois ; **Suivre ma position** réactive le suivi. Vérifier les retours
+  visuels/haptiques, l'arrêt manuel, la sortie Outdoor, écran éteint et passage en arrière-plan.
+  Au retour après processus détruit, aucun suivi restauré sans activation.
+- Sans accord réseau live, fonds IGN/OSM suspendus, y compris après arrêt à la dernière position.
+  Carte téléchargée, tracé et position Android restent locaux ; approximation peut être espacée
+  par Android. Tester l'accord explicite aux tuiles et la confirmation d'ouverture Topo25.
+
 - Entraînement → Outdoor : **Boucle**, **A → B**, **Trek multiétapes** doivent être compris
   immédiatement. Essayer A → B pour vérifier que l'arrivée ne revient pas automatiquement au départ.
 - Trek : rechercher les lieux et vérifier les homonymes. Reprendre le parcours public Run52

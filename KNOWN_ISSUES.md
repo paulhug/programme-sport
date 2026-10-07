@@ -1,5 +1,26 @@
 # KNOWN_ISSUES — défauts, limites et validations ouvertes
 
+## 2026-10-07 — Outdoor live local validé ciblé, gate et permissions APK ouverts
+
+Septième checkpoint basé sur **`98cb4fed5a5b64d6bc3158c168f5fdadcac80129`**, candidate
+**0.46.0 / 56** : localisation opt-in Android, point/précision MapLibre, caméra libre/suivi,
+progression conservative, profil existant et consentements réseau/IGN sont codés. Le dernier
+viewport live reste protégé après arrêt. Les mesures approximatives peuvent être espacées par
+Android ; une position ancienne, imprécise ou ambiguë ne devient pas une progression fiable.
+Pas de suivi arrière-plan, trace GPS automatique ni intégration montre complète.
+
+**100/100 cas ciblés** (moteur 22, UI 78 ; 86 nouveaux), 156 tests Python et 12 contrôles
+statiques verts ; lint Preview zéro erreur/fatal, 29 avertissements. XML Preview packagé :
+47 permissions avec FINE/COARSE, sans WIFI/BACKGROUND/services de localisation.
+Preuves : [tests](docs/evidence/v2/checkpoint-7-tests.json) et
+[manifeste](docs/evidence/v2/checkpoint-7-manifest.json). Ce n’est ni un gate transversal
+propre, ni une CI verte, ni un audit des octets d’un APK. GPU/gestes, dialogues Android,
+cadence/précision réelle, arrêt physique, batterie, offline et terrain restent à recetter Galaxy.
+
+Le navigateur fonctionne à nouveau ; le blocage de capacité du sixième checkpoint décrit
+plus bas est historique. Aucun nouveau dispatch, réapprovisionnement SDK ou changement de
+clé à ce stade. Pousser le septième checkpoint puis valider son SHA exact ; aucun APK V2.
+
 ## 2026-10-07 — Run53 V2 échoué, calibration API 34 à revalider en CI
 
 [Run53 / 37663211886](https://github.com/paulhug/programme-sport/actions/runs/37663211886),

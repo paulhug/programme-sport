@@ -56,6 +56,18 @@ internal fun RoutePlannerScreen(
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val offline by offlineController.state.collectAsStateWithLifecycle()
+    val location = rememberOutdoorLocationSession()
+    var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
+    var liveTilesConsent by remember { mutableStateOf(false) }
+    // Stopping GPS doesn't make the retained camera centre public again.
+    var privateViewport by remember { mutableStateOf(false) }
+    var progress by remember(state.selected, location.state, trackingRoute) { mutableStateOf<OutdoorRouteProgress?>(null) }
+    LaunchedEffect(state.selected,location.state,trackingRoute) {
+        if(trackingRoute)progress=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            OutdoorProgress.calculate(state.selected,location.state.fix,
+                android.os.SystemClock.elapsedRealtimeNanos(),location.state.permission)
+        }
+    }
     LaunchedEffect(Unit) { offlineController.refresh() }
     LaunchedEffect(state.selected) { offlineController.select(state.selected) }
     val pageScroll = rememberScrollState()
@@ -64,6 +76,22 @@ internal fun RoutePlannerScreen(
     val savedRoutes by remember(vm.repo,savedOffset) {vm.repo.routeSummaries(savedOffset)}.collectAsStateWithLifecycle(initialValue=emptyList())
     var inspectedRoutePoint by remember { mutableStateOf<GeoPoint?>(null) }
     LaunchedEffect(state.selected?.id) { inspectedRoutePoint=null }
+    LaunchedEffect(progress?.snappedPoint,trackingRoute) {
+        val currentProgress=progress
+        if(trackingRoute && currentProgress?.reliable==true) {
+            val route=state.selected
+            val samples=when {
+                route==null -> emptyList()
+                route.elevationSegments.isNotEmpty() -> route.elevationSegments.getOrNull(currentProgress.segmentIndex ?: -1).orEmpty()
+                route.elevationProfile.isNotEmpty() -> route.elevationProfile
+                else -> RouteMath.segments(route).getOrNull(currentProgress.segmentIndex ?: -1).orEmpty().filter {it.elevation!=null}
+            }
+            // Select an existing retained altitude sample. Never synthesize a GPS altitude.
+            currentProgress.snappedPoint?.let { point ->
+                inspectedRoutePoint=samples.minByOrNull {RouteMath.distance(point,it)}
+            }
+        }
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var lat by rememberSaveable {
         mutableStateOf(snapshot.settings.departure?.lat?.toString() ?: "")
@@ -289,6 +317,22 @@ internal fun RoutePlannerScreen(
                 }
             }
             Panel("Carte") {
+                OutdoorLocationControls(location.state,location.requested,
+                    onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},
+                    onStop={trackingRoute=false;liveTilesConsent=false;location.stop()},
+                    onRetry=location.retry,progress=progress,
+                    onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
+                    settingsError=location.settingsError)
+                if(state.selected!=null) {
+                    OutlinedButton(onClick={
+                        trackingRoute=!trackingRoute
+                        if(trackingRoute && !location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
+                    },modifier=Modifier.fillMaxWidth().testTag("outdoor-track-route")) {
+                        Text(if(trackingRoute) "Arrêter le suivi du parcours" else "Suivre ce parcours")
+                    }
+                    if(trackingRoute)Text("Progression locale sur le tracé sélectionné · profil synchronisé lorsque la position est fiable. Aucun recalcul ou enregistrement GPS automatique.",style=MaterialTheme.typography.bodySmall)
+                    if(trackingRoute && progress?.reliable!=true)Text("Profil en consultation : synchronisation de la position suspendue.",style=MaterialTheme.typography.bodySmall)
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     travelModes.forEach { (key, label) ->
                         FilterChip(
@@ -319,7 +363,10 @@ internal fun RoutePlannerScreen(
                         )
                     )
                 }
-                if (!online) WideButton("Afficher la carte en ligne") { online = true }
+                if(privateViewport && !liveTilesConsent) {
+                    Text("La carte peut montrer votre position, même après l’arrêt du suivi. Les fonds en ligne sont suspendus : leurs requêtes de tuiles révèlent la zone affichée à IGN / OpenStreetMap.",style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("outdoor-live-network-paused"))
+                    Secondary("Autoriser les fonds IGN / OSM autour de ma position") {liveTilesConsent=true;online=true}
+                } else if (!online) WideButton("Afficher la carte en ligne") { online = true }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         {
@@ -336,6 +383,7 @@ internal fun RoutePlannerScreen(
                         OutlinedButton(
                             {
                                 online = false
+                                liveTilesConsent=false
                                 pickOnMap = false
                             },
                             Modifier.weight(1f),
@@ -351,7 +399,7 @@ internal fun RoutePlannerScreen(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
                     state.selected,
                     if (special) venue else null,
-                    online && !offline.busy,
+                    outdoorOnlineAllowed(online,privateViewport,liveTilesConsent) && !offline.busy,
                     if (pickOnMap)
                         { point ->
                             choose(
@@ -367,6 +415,7 @@ internal fun RoutePlannerScreen(
                     onOfflineViewport = offlineController::viewport,
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
+                    location=location.state,locationEnabled=location.requested,privateViewport=privateViewport,
                 )
             }
             Empty(
@@ -882,8 +931,12 @@ internal fun ElevationChart(points: List<GeoPoint>,selectedPoint: GeoPoint? = nu
     if(open) {
         Text("Trace enregistrée / GPX : consultable localement, segments conservés.")
         Text("Fond cartographique de la zone téléchargée : carte vectorielle IGN, courbes et POI dans la couverture affichée, détails conservés au zoom. Les tuiles déjà consultées hors de cette zone restent un simple cache sans garantie.")
-        Text("Position GPS et guidage : pas de suivi live dans ce planificateur.")
+        Text("Position GPS et guidage : Ma position fonctionne localement lorsque vous l’activez et que la localisation Android est disponible. Position approximative, ancienne ou peu précise : progression fiable indisponible. Écran fermé ou en pause : acquisition arrêtée. Aucune navigation vocale ni recalcul automatique.")
         Text("Calcul ou recalcul : services distants, réseau requis. Un parcours enregistré reste consultable sans recalcul.")
         Text("Altitude : profil déjà conservé consultable ; ajout d’altitudes manquantes via service distant.")
     }
 }
+
+/** Online map consent predating GPS cannot silently authorize revealing a live viewport. */
+internal fun outdoorOnlineAllowed(online:Boolean,privateViewport:Boolean,liveTilesConsent:Boolean):Boolean =
+    online && (!privateViewport || liveTilesConsent)

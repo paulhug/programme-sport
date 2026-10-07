@@ -3,6 +3,22 @@
 Directive prioritaire : [REFONTE-RADICALE-V2](REFONTE-RADICALE-V2.md). Les missions Run52 et les
 critères physiques Run51/0.43 restent obligatoires. Une ligne codée n'est jamais une validation.
 
+## Checkpoint 7 — localisation Outdoor réelle opt-in
+
+Base distante vérifiée : `98cb4fed5a5b64d6bc3158c168f5fdadcac80129`, sixième checkpoint.
+Candidate **0.46.0 / 56**, aucune micro-bêta. Le mandat du propriétaire supersède le retrait
+historique de FINE/COARSE décrit au checkpoint 3 ; WIFI reste retirée, BACKGROUND interdite.
+
+Ma position et suivi de parcours utilisent Android au premier plan et MapLibre localement.
+États permission/qualité/fraîcheur, précision, marqueur, recentrage, caméra libre, progression
+sur segments réels et profil synchronisé sont intégrés. Les couches IGN/OSM/photo/relief/
+courbes/pentes/hiver, POI, offline, Boucle/A→B/Trek, GPX et export protégé sont conservés.
+Le centre live ne devient pas implicitement une requête de tuile, de trajet ou de Topo25.
+
+Architecture et limites : [OUTDOOR-LOCALISATION-V2](OUTDOOR-LOCALISATION-V2.md).
+Le gate transversal propre du nouveau SHA, la CI, la signature, le manifeste de l'APK réellement
+livré et la recette physique Galaxy restent des niveaux de preuve distincts.
+
 ## Checkpoint 1 — socle visuel et premiers parcours, 7 octobre 2026
 
 Base `b77170725bca1198281431e742ede1fe4397c86a`. Version inchangée 0.45.0 / 55.

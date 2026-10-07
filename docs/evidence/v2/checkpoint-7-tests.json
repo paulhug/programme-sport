@@ -1,0 +1,136 @@
+{
+  "baseCommit": "98cb4fed5a5b64d6bc3158c168f5fdadcac80129",
+  "sourceDirty": true,
+  "candidate": "0.46.0 / 56",
+  "scope": "Local targeted JVM/Robolectric; no full transversal gate, CI, signed APK, real GPS, MapLibre GPU or Galaxy validation claimed",
+  "tests": 100,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "newCases": 86,
+  "suites": [
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "timestamp": "2026-10-07T20:26:18.229Z",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "84b13f4c1711857c9d3faa23ed36ab36557517564d34eddb88b32818510c53be"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthMappingTest",
+      "timestamp": "2026-10-07T20:27:32.719Z",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "631b833557784fb5518ab350bf65bbfd4287c71d4d9cad60fe7557531e130485"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreStyleTest",
+      "timestamp": "2026-10-07T20:27:38.794Z",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "f505ae66467991f961157f6e0a4d4b8803537fc87ccd18153e01c1e4cdb18970"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreTransportTest",
+      "timestamp": "2026-10-07T20:27:38.895Z",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "c99c27c4b80c54181fd891bf1ec6f68891a9c941cb9509c5fc33a60e31ade33c"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "timestamp": "2026-10-07T20:27:38.987Z",
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "d7a312f52a6c8a5ce03efcb6dc08c2d5cfe181bc7c03af609d789d15be6e34ca"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "timestamp": "2026-10-07T20:27:41.258Z",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "bcb89c56f59810e50f955940593a4ddcd5667c8b6b8bd69725a262318c3980b1"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorMapLocationTest",
+      "timestamp": "2026-10-07T20:27:59.432Z",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "6f7fd98c397e36dc024cc2538d4863ef4824400e3fd40ac7d5fa509500256faa"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "timestamp": "2026-10-07T20:28:02.955Z",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "1808b8d2fb7acea8e206ac9891fdfe727ce2232526961a6089f1be70d0e933da"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RouteProfileInspectionTest",
+      "timestamp": "2026-10-07T20:28:06.854Z",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "3ad1a695e4ed9adb604916f4c1f4c938b34b9918cd32ac98cc4a168e4c12e6d2"
+    }
+  ],
+  "sourceSha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt": "557667437201afc9a137c50605c7176c91e727926a119e9e8fff43dd0556f974",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationControls.kt": "c32b0f1a647b79c1bdd239df89883809ab8313dd015f95e7c5752695846e2946",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationControllerTest.kt": "013a776ce8b165fb57fb983eca70b2aa7c9368f4c16b641b66277ad62f0bc7e1",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationUiTest.kt": "f37e6b76f9ce416a8739712f1c9500a90815f2b626a8a3024caf075771368465",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorMapLocationTest.kt": "2441a6d59a087d490c2db38841228b0dc63d89ace8c2c24a178758e6fb4ffac1",
+    "domain-model/src/main/kotlin/com/programmesport/OutdoorLocation.kt": "e1195039a9aa06b6c952187478a6b7b83ab207ba9c4025e715d2d0765ab8d33a",
+    "engine-core/src/main/kotlin/com/programmesport/OutdoorProgress.kt": "5e4f2779e87958d3d8c4242ef80ac258dfa9274579cc08eb1679a3d2d822aac6",
+    "engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt": "c9a4f63f41276da96ed0bf2d45d5ce03d5f696276c1e319b99bfd83c7e1f7cc0",
+    "app-ui/src/main/AndroidManifest.xml": "076b7bd64d216d962c7435aefe919d495dac07e9eca7f0a32d99ef552d51d8ef",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "7fd29abb0dd2c3f8a22fadfa812872e501b9d9b87ef0b64785be3390842cc3d6",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt": "486cfdcb8ba5fe51ff45102753cfec47b516a6189d0b9ded529f86d4861f88e7",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt": "2bf784df3ede425006797903d1cdf31c1aa5290f1c468b413211cd7b69599e0e",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMappingTest.kt": "35cb780e084e3da4b4ff4cc21f30feda53cd1bb0e560ec01e48ae6f485939e9c",
+    "tools/audit_apk_security.py": "7ed1f8c7c0545e7ab139efd36339f9c6b11b0ba1c667eb4cf483f7b34a1a7317",
+    "tools/check_samsung_recipe_apk.py": "c882044a7d4b9c48cd1f3ed6446d81206fdd1a57a154fb4604e8605c4c61b27b"
+  },
+  "syntheticCanvasCaptureSha256": {
+    "SYNTHETIC-local-map-api34.png": "eb95432e0669401844cae06cec231eb7b4fe690531aed0b96578511c3d99df64",
+    "SYNTHETIC-local-map-api36.png": "5a7b6c2c68581f625e73f581ddc5f12eb044ffadf0fa12849525f81862676b6a"
+  },
+  "lintPreview": {
+    "errors": 0,
+    "fatal": 0,
+    "warnings": 29
+  },
+  "pythonTests": 156,
+  "staticChecks": 12,
+  "sdk": {
+    "version": "1.1.0",
+    "bytes": 501608,
+    "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654"
+  }
+}

@@ -1,5 +1,41 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 — septième checkpoint, localisation Outdoor opt-in (7 octobre 2026)
+
+Base locale et distante vérifiée : **`98cb4fed5a5b64d6bc3158c168f5fdadcac80129`**, sixième
+checkpoint déjà sauvegardé. Branche **`chatgpt/samsung-health-android-043`**, candidate
+**0.46.0 / code 56**. Le commit contenant cette section identifie le lot Outdoor suivant.
+L’ancien Run53 reste l’échec historique sur `4fb67ff` ; ne pas rejouer cette source comme si
+elle contenait les corrections matériel/anatomie du sixième checkpoint ou la localisation.
+
+**Lot codé et testé localement :** Ma position et suivi du parcours activés explicitement,
+permissions précise/approximative au runtime, acquisition Android limitée à Outdoor actif,
+marqueur/précision MapLibre inline, recentrage ponctuel et caméra libre/suivi. Progression
+conservative sur les seuls segments réels, prochaine étape lorsqu’elle est fiable, profil
+conservé synchronisé ; aucune liaison, altitude ou distance parcourue inventée. Fonds online
+soumis à un accord distinct, protection du dernier viewport live après arrêt, ouverture IGN
+confirmée. Pas de stockage automatique, suivi en arrière-plan ou intégration montre annoncée.
+Les capacités Outdoor existantes et l’export GPX prévu protégé sont conservés.
+[Contrat fonctionnel et confidentialité](docs/OUTDOOR-LOCALISATION-V2.md).
+
+**Validation ciblée : 100/100 cas distincts** (moteur 22, UI 78), dont **86 nouveaux**,
+zéro échec/erreur/ignoré. **156 tests Python**, **12 contrôles statiques** ; lint Preview
+zéro erreur/fatal, **29 avertissements**. Ces résultats sur les sources locales modifiées
+ne constituent pas un gate transversal propre ni une CI verte.
+[checkpoint-7-tests.json](docs/evidence/v2/checkpoint-7-tests.json).
+Manifeste XML Preview packagé : **47 permissions**, FINE/COARSE présentes, WIFI/BACKGROUND
+et services de localisation absents. Cela ne prouve pas les permissions d’un APK signé :
+[checkpoint-7-manifest.json](docs/evidence/v2/checkpoint-7-manifest.json).
+
+**Suite exacte :** pousser ce checkpoint, vérifier son HEAD distant complet, puis gate
+transversal sur checkout propre de ce SHA et `build-preview.yml`, `source_ref=<ce SHA>`,
+`publish_release=false`. Le navigateur fonctionne de nouveau ; aucun nouveau dispatch,
+réapprovisionnement du pointeur SDK ni changement de clé n’a encore eu lieu. La procédure
+SDK déjà autorisée reste valable : approvisionnement temporaire du seul pointeur existant,
+neutralisation dès lecture/empreinte officielles vérifiées, nettoyage éphémère. Poursuivre
+jusqu’au seul APK V2 signé et audité si le gate est vert. **Aucun APK V2 construit ou livré,
+aucune micro-bêta ni recette physique revendiquée** ; dernière livraison utilisateur : Run52.
+
 ## V2 — sixième checkpoint, incident CI Run53 et corrections ciblées (7 octobre 2026)
 
 Parent poussé : **`4fb67ff7130ea2efd2c48b262d923385ff3dd87b`**, arbre

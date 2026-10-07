@@ -1,5 +1,22 @@
 # Changements
 
+## V2 — candidate 0.46.0 / 56, localisation Outdoor opt-in
+
+- Septième checkpoint basé sur le sixième sauvegardé `98cb4fed` : Ma position et suivi du
+  parcours, permissions Android précise/approximative uniquement après activation, arrêt
+  hors Outdoor actif ; aucune permission BACKGROUND/WIFI ni service de localisation.
+- Point et précision MapLibre locaux, caméra libre/suivi, recentrage haptique ; progression
+  et prochaine étape sur les tracés réels lorsqu’elles sont fiables, profil conservé synchronisé.
+  Couches, POI, offline, Boucle/A→B/Trek et export GPX prévu préservés.
+- Accord distinct pour les fonds autour du live, protection conservée après arrêt et
+  confirmation d’ouverture IGN ; aucune trace GPS ou transmission automatique.
+- **100/100 tests ciblés** (moteur 22, UI 78), dont 86 nouveaux, 156 Python et 12 contrôles
+  statiques verts ; lint Preview zéro erreur/fatal, 29 avertissements. XML Preview packagé :
+  47 permissions attendues, dont FINE/COARSE ; **aucune preuve d’APK signé** à ce stade.
+  Preuves : `docs/evidence/v2/checkpoint-7-tests.json` et `checkpoint-7-manifest.json`.
+- Navigateur rétabli ; prochain gate propre/CI sur le nouveau HEAD exact après push.
+  Aucun nouveau dispatch, changement de pointeur/clé, APK, micro-bêta ou essai Galaxy annoncé.
+
 ## V2 — candidate 0.46.0 / 56, incident Run53 et correction ciblée
 
 - Première CI V2 sur `4fb67ff` terminée en échec : 737/738 UI réussis, timeout du parcours

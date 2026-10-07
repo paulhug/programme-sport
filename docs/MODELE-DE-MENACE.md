@@ -13,6 +13,25 @@ et leur historique, sommeil, fréquence cardiaque, VFC, poids, mesures corporell
 départ des itinéraires, et des **conversations en texte libre** où la personne décrit son corps.
 C'est la donnée la plus sensible du produit : elle mêle santé et vie privée, sans structure.
 
+## Revue Outdoor V2 — position live opt-in (7 octobre 2026)
+
+Nouvelle donnée : position Android éphémère, activée volontairement. Elle n'est ni enregistrée
+dans le journal, ni sérialisée, ni envoyée à l'Assistant, au calcul de trajet, au géocodage ou à
+l'altimétrie distante. Le contrôleur s'arrête hors Outdoor repris, efface le fix et ignore les
+callbacks tardifs. Pas de permission background/Wi-Fi/service de localisation. Les niveaux de
+permission et la fraîcheur/qualité réelle restent séparés, avec absence explicite d'estimation.
+
+Nouvelle menace : les requêtes de tuiles révèlent la zone visible si la caméra suit la position.
+Le consentement ancien au fond en ligne ne couvre pas cet effet : un drapeau privé en mémoire
+bloque les fonds après activation et après arrêt, jusqu'à un accord spécifique IGN/OSM.
+Topo25 peut envoyer le centre actuel à cartes.gouv.fr ; confirmation nommée avant ouverture
+d'une vue privée. Les coordonnées de caméra ne vont plus dans le saved instance state.
+Un accord explicite aux fonds peut conserver leur cache de tuiles existant ; aucune série de
+fixes ni historique GPS n'est conservé. Android reste responsable de ses fournisseurs système.
+
+Tests synthétiques couvrant ces frontières et audit de l'APK final sont exigés ; ils ne prouvent
+pas l'enforcement des fournisseurs OEM, la précision terrain, le GPU ni la batterie Galaxy.
+
 ## Qui peut menacer quoi
 
 | Adversaire | Ce qu'il pourrait viser | Probabilité pour ce produit |

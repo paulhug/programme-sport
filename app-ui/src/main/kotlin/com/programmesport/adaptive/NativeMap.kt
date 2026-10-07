@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -153,6 +154,9 @@ fun NativeRouteMap(
     onOfflineViewport: (MapBounds)->Unit = {},
     inspectedPoint: GeoPoint? = null,
     onInspectPoint: (GeoPoint)->Unit = {},
+    location: OutdoorLocationState = OutdoorLocationState(),
+    locationEnabled: Boolean = false,
+    privateViewport: Boolean = false,
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -162,8 +166,9 @@ fun NativeRouteMap(
     val native = remember(context) { nativeMapSupported(context) }
     val nativeFailures by GuardedMapResources.failures.collectAsState()
     val inspectCallback = rememberUpdatedState(onInspectPoint)
-    var lat by rememberSaveable { mutableDoubleStateOf(origin?.lat ?: 46.6) }
-    var lon by rememberSaveable { mutableDoubleStateOf(origin?.lon ?: 2.5) }
+    // Camera coordinates can contain a live fix; never put them in saved instance state.
+    var lat by remember { mutableDoubleStateOf(origin?.lat ?: 46.6) }
+    var lon by remember { mutableDoubleStateOf(origin?.lon ?: 2.5) }
     var zoom by rememberSaveable { mutableDoubleStateOf(if (origin == null) 5.0 else 14.0) }
     var pixels by remember { mutableStateOf(IntSize(1, 1)) }
     val images = remember { mutableStateMapOf<Tile, ImageBitmap>() }
@@ -173,6 +178,31 @@ fun NativeRouteMap(
     var slopes by rememberSaveable { mutableStateOf(false) }
     var winter by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable {mutableStateOf(false)}
+    var following by remember { mutableStateOf(false) }
+    var firstCenter by remember { mutableStateOf(false) }
+    var confirmExternalMap by remember { mutableStateOf(false) }
+    val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
+        location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
+    fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    fun freeCamera() { following=false;firstCenter=false }
+    fun recenter() {
+        liveFix?.let { fix ->
+            lat=fix.point.lat;lon=fix.point.lon
+            zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
+            firstCenter=false
+            feedback()
+        }
+    }
+    LaunchedEffect(locationEnabled) { following=locationEnabled;firstCenter=locationEnabled }
+    LaunchedEffect(liveFix,following) {
+        if(following && liveFix!=null) {
+            lat=liveFix.point.lat;lon=liveFix.point.lon
+            if(firstCenter) {
+                zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
+                firstCenter=false
+            }
+        }
+    }
     var selectedPlace by remember {mutableStateOf<OfflineMapFeature?>(null)}
     fun selectPlace(place:OfflineMapFeature) {
         selectedPlace=place
@@ -267,10 +297,10 @@ fun NativeRouteMap(
         if (all && alternatives.isNotEmpty()) alternatives.flatMap { it.points }
         else route?.points ?: listOfNotNull(origin, venue)
     LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue, pixels) {
-        fit(framingPoints(showAll))
+        if(!following || liveFix==null)fit(framingPoints(showAll))
     }
     LaunchedEffect(inspectedPoint) {
-        inspectedPoint?.let { point->
+        inspectedPoint?.takeUnless { locationEnabled }?.let { point->
             val at=world(point)
             val cameraScale=(if(native)512 else 256)*density*2.0.pow(zoom)
             if(abs(at.first-wx)*cameraScale>pixels.width*.4 || abs(at.second-wy)*cameraScale>pixels.height*.4) {
@@ -317,7 +347,10 @@ fun NativeRouteMap(
         }
         if(offlineManifest!=null)FilterChip(local,{offlineSelected=true},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
         TextButton(
-            { uri.openUri(topo25ViewerUrl(GeoPoint(lat, lon), zoom)) },
+            {
+                if(locationEnabled || privateViewport)confirmExternalMap=true
+                else uri.openUri(topo25ViewerUrl(GeoPoint(lat, lon), zoom))
+            },
             modifier = Modifier.testTag("open-topo25"),
         ) {
             Text("Topo 25 · ouvrir chez IGN ↗")
@@ -332,6 +365,7 @@ fun NativeRouteMap(
             TextButton(
                 {
                     showAll = true
+                    freeCamera()
                     fit(framingPoints(true))
                 },
                 modifier = Modifier.testTag("fit-all-routes"),
@@ -344,7 +378,8 @@ fun NativeRouteMap(
                 local,offlineView,offlineManifest,inspectedPoint,
                 onCamera={at,z->lat=at.lat;lon=at.lon;zoom=z},
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
-                modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it})
+                modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
+                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera)
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
@@ -352,11 +387,13 @@ fun NativeRouteMap(
                     .onSizeChanged { pixels = it }
                     .semantics {
                         contentDescription =
-                            "Carte de préparation, sans suivi GPS. ${route?.name ?: "Choisissez un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés."
-                        stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom)
+                            "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if (showAll && alternatives.isNotEmpty()) alternatives.size else if (route != null) 1 else 0} parcours affichés."
+                        stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
+                            if(locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
                     }
                     .pointerInput(density) {
                         detectTransformGestures(panZoomLock = true) { centroid, pan, factor, _ ->
+                            freeCamera()
                             // Keep the geographic point under the fingers fixed while zooming.
                             // Stable keys prevent cancelling an ongoing two-finger gesture.
                             val w = world(GeoPoint(lat, lon))
@@ -487,13 +524,23 @@ fun NativeRouteMap(
                         drawCircle(Color.White, 10 * density, position(it))
                         drawCircle(Color(0xFFB75520), 7 * density, position(it))
                     }
+                    liveFix?.let { fix ->
+                        val at=position(fix.point)
+                        fix.accuracyM?.let { accuracy ->
+                            val radius=(accuracy/(156543.03392*cos(Math.toRadians(fix.point.lat)))*density*2.0.pow(zoom)).toFloat()
+                            drawCircle(Color(0xFF267BC4).copy(alpha=.18f),radius,at)
+                            drawCircle(Color(0xFF267BC4).copy(alpha=.5f),radius,at,style=Stroke(density))
+                        }
+                        drawCircle(Color(0xFF267BC4).copy(alpha=.18f),11*density,at)
+                        drawCircle(Color.White,8*density,at);drawCircle(Color(0xFF267BC4),6*density,at)
+                    }
                 }
             }
             Surface(Modifier.align(Alignment.TopStart).padding(12.dp),shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.92f)) {
                 TextButton({expanded=!expanded},modifier=Modifier.testTag("map-expand")) {Text(if(expanded)"Réduire" else "Agrandir")}
             }
             Column(Modifier.align(Alignment.TopEnd).padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                FilledTonalButton({fit(framingPoints(showAll))},modifier=Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp).testTag("map-fit-route")
+                FilledTonalButton({freeCamera();fit(framingPoints(showAll));feedback()},modifier=Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp).testTag("map-fit-route")
                     .semantics {contentDescription="Recentrer sur les parcours affichés"}) { Text("⌖") }
                 FilledTonalButton(
                     { zoom = (zoom + 1).coerceAtMost(18.0) },
@@ -530,6 +577,19 @@ fun NativeRouteMap(
                 }
             }
         }
+        if(locationEnabled) {
+            Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick={recenter()},enabled=liveFix!=null,modifier=Modifier.weight(1f).testTag("outdoor-recenter")) {Text("Recentrer sur moi")}
+                FilterChip(selected=following,onClick={following=!following;if(following)recenter();feedback()},enabled=liveFix!=null,
+                    label={Text("Suivre ma position")},modifier=Modifier.weight(1f).testTag("outdoor-camera-follow"))
+            }
+            Text("Point bleu : position Android. Le disque indique la précision fournie, pas une zone garantie.",style=MaterialTheme.typography.bodySmall)
+        }
+        if(confirmExternalMap)AlertDialog(onDismissRequest={confirmExternalMap=false},title={Text("Ouvrir la zone chez IGN ?")},
+            text={Text("Le centre visible de la carte sera envoyé à cartes.gouv.fr. Il peut correspondre à votre position actuelle. Cette ouverture est facultative.")},
+            confirmButton={TextButton({confirmExternalMap=false;uri.openUri(topo25ViewerUrl(GeoPoint(lat,lon),zoom))}) {Text("Ouvrir chez IGN")}},
+            dismissButton={TextButton({confirmExternalMap=false}) {Text("Rester sur l’appareil")}})
         selectedPlace?.let {place->
             Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -603,6 +663,7 @@ fun NativeRouteMap(
             if(offlineView?.limited==true)Text("Vue dense : certains objets ne sont pas affichés. Zoomez pour charger leur détail.",Modifier.testTag("offline-view-limit"))
             offlineView?.message?.let { Text(it,color=MaterialTheme.colorScheme.error) }
             OfflinePoiDetails(offlineView) { place->
+                freeCamera()
                 selectPlace(place)
                 val point=if(place.geometry.contains("Point"))place.paths.first().first() else
                     GeoPoint((place.bounds.north+place.bounds.south)/2,(place.bounds.west+place.bounds.east)/2)

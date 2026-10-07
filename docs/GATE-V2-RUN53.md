@@ -1,5 +1,30 @@
 # V2 — Run53 et checkpoint de reprise, candidate 0.46.0 / 56
 
+## Point de reprise actuel — septième checkpoint Outdoor live
+
+Le sixième checkpoint corrigé est sauvegardé sur
+**`98cb4fed5a5b64d6bc3158c168f5fdadcac80129`**. Le nouveau lot sur
+`chatgpt/samsung-health-android-043` ajoute la localisation Outdoor opt-in à la candidate
+**0.46.0 / code 56** : acquisition Android, précision/approximation, point MapLibre,
+caméra libre/suivi, progression fiable sur segments réels, profil conservé et consentements
+réseau/IGN. Contrat : [OUTDOOR-LOCALISATION-V2](OUTDOOR-LOCALISATION-V2.md).
+
+Validation locale ciblée : **100/100** (moteur 22, UI 78), dont **86 nouveaux**, zéro
+échec/erreur/ignoré ; **156 Python**, **12 contrôles statiques**, lint Preview zéro
+erreur/fatal et **29 avertissements**. XML Preview packagé : **47 permissions**, FINE/COARSE
+présentes, WIFI/BACKGROUND/services de localisation absents. Preuves :
+[checkpoint-7-tests.json](evidence/v2/checkpoint-7-tests.json) et
+[checkpoint-7-manifest.json](evidence/v2/checkpoint-7-manifest.json). L’XML ne constitue pas
+un audit d’APK et les tests ciblés ne constituent pas un gate transversal propre ou une CI verte.
+
+**Suite :** push du septième checkpoint, vérification du nouveau HEAD complet, gate sur
+checkout propre et `build-preview.yml` avec ce `source_ref` exact et `publish_release=false`.
+Le navigateur est rétabli ; aucun nouveau dispatch, approvisionnement SDK ou changement de
+clé n’a encore eu lieu. Appliquer la procédure SDK déjà autorisée, neutraliser le pointeur
+dès vérification runner, puis vérifier le seul APK signé si le gate est vert. Aucun APK V2,
+micro-bêta ou résultat physique revendiqué. **Ne pas rejouer `4fb67ff`**, source historique
+du premier Run53 ci-dessous, comme si elle contenait ces corrections et cette fonction.
+
 ## Résultat du premier lancement V2
 
 [Run53 / 37663211886](https://github.com/paulhug/programme-sport/actions/runs/37663211886),
@@ -96,7 +121,7 @@ Les passages historiques ne sont pas ajoutés à ces cinq cas. Cette validation 
 sources locales modifiées n'est **pas** un gate transversal propre du checkpoint suivant.
 Aucun assemblage APK local ni signature supplémentaire.
 
-## Prochaine action
+## Point de reprise du sixième checkpoint — historique
 
 Sauvegarder le checkpoint puis vérifier le nouveau HEAD distant. La mission, les
 checkpoints/builds et la procédure SDK restent couverts

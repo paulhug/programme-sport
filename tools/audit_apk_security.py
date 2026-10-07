@@ -100,6 +100,7 @@ def audit(apk, aapt):
     allowed_permissions = {'android.permission.INTERNET', 'android.permission.USE_BIOMETRIC', own_permission,
         'android.permission.WAKE_LOCK', 'android.permission.ACCESS_NETWORK_STATE',
         'android.permission.RECEIVE_BOOT_COMPLETED',
+        'android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND'} | {
         'android.permission.health.READ_' + name for name in [
             'EXERCISE', 'WEIGHT', 'STEPS', 'SLEEP',
@@ -114,6 +115,9 @@ def audit(apk, aapt):
             'WHEELCHAIR_PUSHES', 'HEALTH_DATA_HISTORY']}
     permissions = [n['attrs'].get('name') for n in manifest['children'] if n['tag'].startswith('uses-permission')]
     check('permissions_allowlist', set(permissions) == allowed_permissions, permissions)
+    check('outdoor_foreground_only_no_wifi', not set(permissions) & {
+        'android.permission.ACCESS_BACKGROUND_LOCATION', 'android.permission.ACCESS_WIFI_STATE',
+        'android.permission.FOREGROUND_SERVICE_LOCATION', 'android.permission.FOREGROUND_SERVICE'}, permissions)
     custom = [n['attrs'] for n in manifest['children'] if n['tag'] == 'permission']
     check('internal_receiver_signature_permission', len(custom) == 1 and custom[0].get('name') == own_permission and int(custom[0].get('protectionLevel', '0'), 16) == 2, custom)
     # API 34+ uses framework Health Connect. The legacy SDK callback is removed.

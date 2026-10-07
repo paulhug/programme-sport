@@ -43,6 +43,7 @@ import java.net.URLDecoder
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
+import kotlin.math.*
 
 /** Only the existing allowlisted tile transport can cross the renderer's network boundary.
  * Inline styles, inline private geometry and local labels never request remote styles/fonts.
@@ -141,6 +142,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     offlineManifest: OfflineMapManifest?, inspected: GeoPoint?,
     onCamera: (GeoPoint, Double) -> Unit, onViewport: (MapBounds) -> Unit,
     onPick: ((GeoPoint) -> Unit)?, onInspect: (GeoPoint) -> Unit, modifier: Modifier = Modifier,
+    liveFix: OutdoorLocationFix? = null, locationEnabled: Boolean = false,
+    following: Boolean = false, onUserGesture: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -151,6 +154,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val camera = rememberUpdatedState(onCamera)
     val viewport = rememberUpdatedState(onViewport)
     val isLocal = rememberUpdatedState(local)
+    val gesture = rememberUpdatedState(onUserGesture)
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var loaded by remember { mutableStateOf(false) }
     val view = remember(context) {
@@ -165,6 +169,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 ready.setMaxZoomPreference(18.0)
                 ready.setPrefetchesTiles(false)
                 ready.setPrefetchZoomDelta(0)
+                ready.addOnCameraMoveStartedListener { reason ->
+                    if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
+                        gesture.value()
+                }
                 ready.addOnCameraIdleListener {
                     val at = ready.cameraPosition
                     at.target?.let { camera.value(GeoPoint(it.latitude, it.longitude), at.zoom) }
@@ -261,9 +269,18 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     LaunchedEffect(map, loaded, inspected) {
         if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(inspected)))
     }
+    // Android fixes stay in inline GeoJSON. No MapLibre location engine, network endpoint,
+    // style reload or history journal is involved in a live update.
+    LaunchedEffect(map, loaded, liveFix) {
+        if (loaded) map?.style?.let { style ->
+            style.getSourceAs<GeoJsonSource>("live-position")?.setGeoJson(mapPointsJson(listOfNotNull(liveFix?.point)))
+            style.getSourceAs<GeoJsonSource>("live-accuracy")?.setGeoJson(mapLocationAccuracyJson(liveFix))
+        }
+    }
     AndroidView(factory = { view }, modifier = modifier.testTag("map-gestures").semantics {
-        contentDescription = "Carte de préparation, sans suivi GPS. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés."
-        stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom)
+        contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés."
+        stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
+            if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
     })
 }
 
@@ -302,6 +319,27 @@ internal fun mapPointsJson(points: List<GeoPoint>): String = JsonObject(mapOf("t
     "features" to JsonArray(points.filter { it.valid() }.map { point -> JsonObject(mapOf("type" to JsonPrimitive("Feature"),
         "properties" to JsonObject(emptyMap()), "geometry" to JsonObject(mapOf("type" to JsonPrimitive("Point"),
             "coordinates" to JsonArray(listOf(JsonPrimitive(point.lon),JsonPrimitive(point.lat))))))) }))).toString()
+
+/** Geodesic uncertainty disk, not a path or a measured geographical feature. Unknown
+ * accuracy stays absent. Longitudes are unwrapped around the fix to preserve a small disk
+ * at the date line; they are rendering coordinates only, never routing vertices. */
+internal fun mapLocationAccuracyJson(fix: OutdoorLocationFix?): String {
+    val radius = fix?.accuracyM?.takeIf { it.isFinite() && it > 0 && fix.valid() }
+        ?: return mapPointsJson(emptyList())
+    val latitude = Math.toRadians(fix.point.lat)
+    val longitude = Math.toRadians(fix.point.lon)
+    val angular = radius / 6371000.0
+    val ring = (0..64).map { i ->
+        val bearing = 2 * PI * i / 64
+        val lat = asin((sin(latitude)*cos(angular) + cos(latitude)*sin(angular)*cos(bearing)).coerceIn(-1.0,1.0))
+        val lon = longitude + atan2(sin(bearing)*sin(angular)*cos(latitude), cos(angular)-sin(latitude)*sin(lat))
+        JsonArray(listOf(JsonPrimitive(Math.toDegrees(lon)),JsonPrimitive(Math.toDegrees(lat))))
+    }
+    return JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),"features" to JsonArray(listOf(
+        JsonObject(mapOf("type" to JsonPrimitive("Feature"),"properties" to JsonObject(emptyMap()),
+            "geometry" to JsonObject(mapOf("type" to JsonPrimitive("Polygon"),"coordinates" to JsonArray(listOf(JsonArray(ring)))))))
+    )))).toString()
+}
 
 /** Every LineString is an existing connected source segment. No flatten/reconnect operation. */
 internal fun mapRouteJson(routes: List<RunningRoute>): String = JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
@@ -396,6 +434,14 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     rendered+=JsonObject(mapOf("id" to literal("place-labels"),"type" to literal("symbol"),"source" to literal("labels"),"minzoom" to JsonPrimitive(12.5),
         "layout" to JsonObject(mapOf("icon-image" to JsonArray(listOf(literal("get"),literal("image"))),"icon-anchor" to literal("left"),
             "icon-offset" to JsonArray(listOf(JsonPrimitive(8),JsonPrimitive(-8))),"icon-allow-overlap" to JsonPrimitive(false),"icon-padding" to JsonPrimitive(4)))))
+    data("live-accuracy",mapPointsJson(emptyList()))
+    layer("live-accuracy-disk","fill","live-accuracy",paint("fill-color" to literal("#267BC4"),
+        "fill-opacity" to JsonPrimitive(.18f),"fill-outline-color" to literal("#267BC4")))
+    data("live-position",mapPointsJson(emptyList()))
+    layer("live-position-halo","circle","live-position",paint("circle-radius" to JsonPrimitive(11),
+        "circle-color" to literal("#267BC4"),"circle-opacity" to JsonPrimitive(.18f)))
+    layer("live-position-dot","circle","live-position",paint("circle-radius" to JsonPrimitive(6),
+        "circle-color" to literal("#267BC4"),"circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFFFF")))
     bounds?.let { area ->
         val ring=listOf(GeoPoint(area.south,area.west),GeoPoint(area.north,area.west),GeoPoint(area.north,area.east),GeoPoint(area.south,area.east),GeoPoint(area.south,area.west))
         sources["coverage"]=JsonObject(mapOf("type" to literal("geojson"),"data" to JsonObject(mapOf("type" to literal("Feature"),"properties" to JsonObject(emptyMap()),

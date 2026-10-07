@@ -1,5 +1,30 @@
 # Décisions de référence
 
+## 2026-10-07 — Outdoor V2 : localisation réelle opt-in
+
+- Mandat explicite du propriétaire : Ma position et suivi de parcours font partie de la
+  V2 0.46.0 / 56. Le retrait historique des permissions FINE/COARSE est supersédé pour ce besoin.
+- Demande runtime FINE + COARSE ensemble, uniquement après activation. La précision accordée
+  et la précision réellement fournie sont distinctes. L'approximation reste utilisable.
+- Android LocationManager fournit les fixes ; MapLibre reçoit uniquement des sources GeoJSON
+  locales. Pas de composant de localisation MapLibre, service GPS, permission BACKGROUND,
+  permission Wi-Fi, nouvelle dépendance, télémétrie ou enregistrement de traces live.
+- Acquisition uniquement dans Outdoor repris au premier plan ; pause/sortie/arrêt enlèvent les
+  callbacks et le point. Consentement, coordonnées de caméra et fixes restent en mémoire.
+- Une caméra ayant montré le GPS reste privée après l'arrêt : fonds distants suspendus sans
+  accord spécifique pour IGN/OSM, et ouverture Topo25 confirmée explicitement. Le routage,
+  géocodage, altimétrie distante et Assistant ne reçoivent jamais automatiquement un fix live.
+- Distance/progression calculées sur les arcs sources, sans joindre les segments séparés.
+  Fix ancien, approximatif, précision inconnue/>50 m, éloignement ou branche ambiguë : pas de
+  progression fiable annoncée. Le profil sélectionne un échantillon cartographique existant.
+- Le GPX canonique et son export volontaire protégé restent la frontière préparée pour une
+  future application/montre. Aucune intégration montre complète ni envoi live implicite.
+- La procédure SDK et `build-preview.yml` sur le nouveau HEAD exact, `publish_release=false`,
+  puis neutralisation immédiate après vérification restent autorisés. Ne pas rejouer Run53
+  sur l'ancien SHA ni demander une nouvelle autorisation de cette même procédure.
+
+Contrats, limitations et recette : [OUTDOOR-LOCALISATION-V2](docs/OUTDOOR-LOCALISATION-V2.md).
+
 ## 2026-10-07 — V2 radicale : saut 2008 → 2027, sans angle mort
 
 - `docs/REFONTE-RADICALE-V2.md` devient la référence produit/UX/UI prioritaire. La cible
