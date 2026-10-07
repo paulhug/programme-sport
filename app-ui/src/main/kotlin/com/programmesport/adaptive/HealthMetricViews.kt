@@ -38,10 +38,11 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
     values: List<HealthDashboardValue>, episodes: List<HealthEpisode>, previous: List<HealthDashboardValue>,
     comparisonBusy: Boolean, range: HealthMetricRange, period: HealthMetricPeriod,
     fine: Boolean, source: (String) -> Unit, openEvent: (HealthEpisode) -> Unit,
-    inspect: (String) -> Unit, archive: () -> Unit, sources: () -> Unit, assistant: () -> Unit) {
+    inspect: (String) -> Unit, archive: () -> Unit, sources: () -> Unit, initialInspectedId: String? = null, assistant: () -> Unit) {
     val zone = ZoneId.systemDefault()
     var contextFilter by rememberSaveable(descriptor.key) { mutableStateOf("Tout") }
     var inspectedId by rememberSaveable(descriptor.key, range.from.toString(), range.until.toString()) { mutableStateOf<String?>(null) }
+    LaunchedEffect(initialInspectedId, values) { if (initialInspectedId != null && values.any { it.id == initialInspectedId }) inspectedId = initialInspectedId }
     var associations by remember(values, episodes) { mutableStateOf<Map<String, List<HealthEpisode>>>(emptyMap()) }
     var contextLimited by remember(values, episodes) { mutableStateOf(false) }
     LaunchedEffect(values, episodes) {
@@ -71,6 +72,7 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
             if (descriptor.metric == "resting_heart_rate") Text("Repos déclaré par la source", style = MaterialTheme.typography.labelLarge)
         } else Text("Aucune valeur dans cette fenêtre", style = MaterialTheme.typography.titleLarge)
         Text(descriptor.source, style = MaterialTheme.typography.bodySmall)
+        if (descriptor.metric == "sleep_window") Text("Calcul exact entre les horaires de coucher et de réveil reçus. Les réveils sont inclus ; cette fenêtre ne représente pas une durée réelle de sommeil.", style = MaterialTheme.typography.bodySmall)
     }
     if (contextLimited) Text("Le contexte de cette fenêtre est trop dense. Les mesures restent lisibles ; ouvrez les événements dans l’archive pour leurs associations.", style = MaterialTheme.typography.bodySmall)
     if (episodes.isNotEmpty() && !contextLimited) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -86,7 +88,7 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
             HealthStatistic("Moyenne observée", healthMetricValue(statistics.mean, descriptor.unit), descriptor.unit)
             HealthStatistic("Maximum observé", healthMetricValue(statistics.maximum.value, descriptor.unit), descriptor.unit) { inspectedId = statistics.maximum.id; inspect(statistics.maximum.id) }
         }
-        Text("${statistics.observations} observations · ${statistics.daysObserved} jours représentés. Moyenne descriptive non pondérée ; les intervalles manquants restent inconnus.",
+        Text("${statistics.observations} observations · ${statistics.daysObserved} ${if (statistics.daysObserved == 1) "jour représenté" else "jours représentés"}. Moyenne descriptive non pondérée ; les intervalles manquants restent inconnus.",
             style = MaterialTheme.typography.bodySmall)
         val chart = visible.map { value -> ProductChartPoint(value.id,
             value.at.atZone(zone).format(healthExactDate), value.value.toDouble(),
@@ -123,7 +125,7 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
                     Text(healthMetricValue(statistics.mean.subtract(previousStats.mean), descriptor.unit) + if (descriptor.unit == "s") "" else " ${descriptor.unit}",
                         style = MaterialTheme.typography.headlineMedium)
                     Text("Écart des moyennes à la fenêtre précédente", style = MaterialTheme.typography.bodyMedium)
-                    Text("${statistics.observations} observations contre ${previousStats.observations}. Même source, appareil et unité ; durée réelle identique. Une différence ne prouve pas une amélioration clinique.", style = MaterialTheme.typography.bodySmall)
+                    Text("${statistics.observations} observations contre ${previousStats.observations}. Même provenance déclarée et unité ; durée réelle identique. Un appareil non identifié ne prouve pas un même capteur. Une différence ne prouve pas une amélioration clinique.", style = MaterialTheme.typography.bodySmall)
                     val lowerQuartile = previousStats.lowerQuartile
                     val upperQuartile = previousStats.upperQuartile
                     if (lowerQuartile != null && upperQuartile != null) {
@@ -151,7 +153,7 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
     ListRow("", "Sources et diagnostic", "Provenance, appareils et audit", icon = SportIcons.Sync, onClick = sources)
 }
 
-@Composable private fun HealthStatistic(label: String, value: String, unit: String, open: (() -> Unit)? = null) {
+@Composable internal fun HealthStatistic(label: String, value: String, unit: String, open: (() -> Unit)? = null) {
     Column(Modifier.widthIn(min = 98.dp).then(if (open != null) Modifier.clickable(onClick = open) else Modifier).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleLarge)

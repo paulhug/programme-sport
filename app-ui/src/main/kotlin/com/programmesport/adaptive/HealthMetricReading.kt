@@ -12,13 +12,16 @@ internal data class HealthMetricRead(val values: List<HealthDashboardValue>, val
 
 /** Fine observations are loaded only for an explicit, bounded window; source arrays stay off the UI thread. */
 internal suspend fun readHealthMetricWindow(data: HealthDataStore, range: HealthMetricRange,
-    zone: ZoneId): HealthMetricRead = withContext(Dispatchers.Default) {
+    zone: ZoneId, types: Set<String> = HealthBrowseProjection.dashboardTypes,
+    includeSourceSummaries: Boolean = false): HealthMetricRead = withContext(Dispatchers.Default) {
     require(Duration.between(range.from, range.until) <= Duration.ofHours(25))
     val window = withContext(Dispatchers.IO) {
         data.current(range.from, range.until, limit = 2000,
-            types = HealthBrowseProjection.dashboardTypes, detailWindow = true)
+            types = types, detailWindow = true)
     }
     if (window.limited) return@withContext HealthMetricRead(emptyList(), emptyList(), true)
+    if (window.records.any { it.navigationIssue != null || !HealthTimeAudit.inspect(it.raw).coherent })
+        return@withContext HealthMetricRead(emptyList(), emptyList(), true)
     val corrections = withContext(Dispatchers.IO) { data.corrections() }
     val values = linkedMapOf<String, HealthDashboardValue>()
     window.records.forEach { record ->
@@ -29,7 +32,10 @@ internal suspend fun readHealthMetricWindow(data: HealthDataStore, range: Health
         val hasSeries = listOf("SERIES_DATA", "samples").any { field ->
             (record.raw.fields[field] as? JsonArray)?.isNotEmpty() == true
         }
-        if (!hasSeries) HealthDashboard.values(record, corrections).filter { range.contains(it.at) }.forEach { values[it.id] = it }
+        val scalarOnly = setOf("skin_temperature_min_source", "skin_temperature_max_source")
+        HealthDashboard.values(record, corrections).filter {
+            range.contains(it.at) && (!hasSeries || includeSourceSummaries || it.metric in scalarOnly)
+        }.forEach { values[it.id] = it }
         val points = corrections.markPoints(HealthEpisodes.stableId(record.raw.key), HealthEpisodes.points(record))
         points.asSequence().filter { range.contains(it.start) }.mapNotNull { HealthMetricExplorer.value(it, record.raw) }
             .forEach { values[it.id] = it }
@@ -39,4 +45,80 @@ internal suspend fun readHealthMetricWindow(data: HealthDataStore, range: Health
     val episodes = HealthEpisodes.build(window.records, links, zone, corrections)
         .filter { it.kind != HealthEpisodeKind.UNASSIGNED }
     HealthMetricRead(values.values.toList(), episodes, false)
+}
+
+internal data class HealthMetricAggregationRead(val days: List<HealthMetricDayAggregate>, val limited: Boolean) {
+    override fun toString() = "HealthMetricAggregationRead(REDACTED)"
+}
+
+private fun metricRecordTypes(metric: String): Set<String> = when (metric) {
+    "heart_rate" -> setOf("HeartRateType", "HeartRateRecord", "ExerciseType")
+    "skin_temperature" -> setOf("SkinTemperatureType", "SkinTemperatureRecord", "ExerciseType")
+    "skin_temperature_delta" -> setOf("SkinTemperatureRecord")
+    "speed" -> setOf("SpeedRecord", "ExerciseType")
+    "cadence" -> setOf("StepsCadenceRecord", "CyclingPedalingCadenceRecord", "ExerciseType")
+    "power" -> setOf("PowerRecord", "ExerciseType")
+    "altitude" -> setOf("ExerciseType")
+    "oxygen" -> setOf("BloodOxygenType", "OxygenSaturationRecord")
+    "temperature" -> setOf("BodyTemperatureType", "BodyTemperatureRecord")
+    "respiration" -> setOf("RespiratoryRateRecord")
+    "hrv_rmssd" -> setOf("HeartRateVariabilityRmssdRecord")
+    else -> HealthBrowseProjection.dashboardTypes
+}
+
+/** Source/unit-specific streaming. Original points exist only in a bounded batch, then become
+ * count/sum plus the true extrema. A limit discards the whole requested result. */
+internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: String, unit: String,
+    sourceKey: String, range: HealthMetricRange, zone: ZoneId,
+    progress: (LocalDate) -> Unit = {}): HealthMetricAggregationRead = withContext(Dispatchers.Default) {
+    if (Duration.between(range.from, range.until) > Duration.ofDays(3661))
+        return@withContext HealthMetricAggregationRead(emptyList(), true)
+    val days = ArrayList<HealthMetricDayAggregate>()
+    val types = metricRecordTypes(metric)
+    var day = range.from.atZone(zone).toLocalDate()
+    val last = range.until.minusNanos(1).atZone(zone).toLocalDate()
+    var observations = 0L; var readings = 0
+    suspend fun batch(from: Instant, until: Instant): HealthMetricRead {
+        ensureActive()
+        check(++readings <= 30_000) { "HEALTH_AGGREGATION_READ_LIMIT" }
+        return try { readHealthMetricWindow(data, HealthMetricRange(from, until), zone, types) }
+        catch (c: CancellationException) { throw c }
+        catch (t: Throwable) {
+            if (!healthViewLimit(t)) throw t
+            HealthMetricRead(emptyList(), emptyList(), true)
+        }
+    }
+    fun add(accumulator: HealthMetricDayAccumulator, read: HealthMetricRead) {
+        val actual = read.values.filter { it.metric == metric && it.unit == unit && it.sourceKey == sourceKey }
+        observations += actual.size
+        check(observations <= 20_000_000) { "HEALTH_AGGREGATION_POINT_LIMIT" }
+        accumulator.add(actual)
+    }
+    try {
+        while (day <= last) {
+            ensureActive()
+            val from = maxOf(range.from, day.atStartOfDay(zone).toInstant())
+            val until = minOf(range.until, day.plusDays(1).atStartOfDay(zone).toInstant())
+            val accumulator = HealthMetricDayAccumulator(day, from, until)
+            val daily = batch(from, until)
+            if (!daily.limited) add(accumulator, daily)
+            else {
+                var at = from
+                while (at < until) {
+                    ensureActive()
+                    val next = minOf(at.plusSeconds(3600), until)
+                    val hourly = batch(at, next)
+                    if (hourly.limited) return@withContext HealthMetricAggregationRead(emptyList(), true)
+                    add(accumulator, hourly); at = next
+                }
+            }
+            accumulator.build()?.let(days::add)
+            ensureActive(); progress(day)
+            day = day.plusDays(1)
+        }
+    } catch (failure: IllegalStateException) {
+        if (failure.message !in setOf("HEALTH_AGGREGATION_POINT_LIMIT", "HEALTH_AGGREGATION_READ_LIMIT")) throw failure
+        return@withContext HealthMetricAggregationRead(emptyList(), true)
+    }
+    HealthMetricAggregationRead(days, false)
 }

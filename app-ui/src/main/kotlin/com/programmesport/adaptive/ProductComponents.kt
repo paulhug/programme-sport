@@ -7,6 +7,9 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -17,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.pointerInput
@@ -61,6 +65,11 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
     var page by rememberSaveable(points.map { it.id }) { mutableIntStateOf(0) }
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
+    val motion = rememberSportMotion()
+    var revealed by remember(points.map { it.id }) { mutableStateOf(false) }
+    LaunchedEffect(points.map { it.id }) { revealed = true }
+    val reveal by animateFloatAsState(if (revealed) 1f else 0f,
+        animationSpec = if (motion) spring(dampingRatio = 1f, stiffness = 180f) else snap(), label = "chart-reveal")
     val actual = remember(points) { points.filter { it.value?.isFinite() == true } }
     val displayed = remember(points) { com.programmesport.ChartSampling.indices(points.map { it.value }) }
     val missing = remember(points) { IntArray(points.size + 1).also { counts -> points.forEachIndexed { i, p -> counts[i + 1] = counts[i] + if (p.value?.isFinite() == true) 0 else 1 } } }
@@ -105,6 +114,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
         fun y(value: Double) = if (high == low && !bars) size.height / 2f
             else size.height - 8f - ((value - low) / spread * (size.height - 16f)).toFloat()
         repeat(3) { i -> val top = 8f + i * (size.height - 16f) / 2; drawLine(grid, Offset(0f, top), Offset(size.width, top), 1f) }
+        clipRect(right = size.width * reveal.coerceIn(0f, 1f)) {
         if (!bars) {
             var run = mutableListOf<Int>()
             fun fillRun() {
@@ -146,6 +156,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
                 drawCircle(color.copy(alpha = .18f), 12.dp.toPx(), Offset(x(i), y(value)))
                 drawCircle(color, 5.dp.toPx(), Offset(x(i), y(value)))
             }
+        }
         }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

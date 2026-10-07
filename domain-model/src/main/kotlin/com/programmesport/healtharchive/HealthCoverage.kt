@@ -10,6 +10,10 @@ import kotlinx.serialization.json.contentOrNull
 /** Presence of confirmed source records, never a percentage of provider completeness.
  * Counts refer to records, not to the number of fine samples hidden inside a record. */
 data class HealthCoverageDay(val day: LocalDate, val records: Int, val categories: Map<String, Int>)
+/** A producer is proven only by source provenance.application. Null means that the source
+ * actually omitted it, which is distinct from a derived index not yet rebuilt. */
+data class HealthCoverageProducer(val application: String?, val days: List<HealthCoverageDay>,
+    val categories: Map<String, Int>, val records: Int)
 data class HealthCoverageChannel(
     val source: HealthImportSource,
     val days: List<HealthCoverageDay>,
@@ -17,6 +21,10 @@ data class HealthCoverageChannel(
     val records: Int,
     val archiveFrom: Instant? = null,
     val archiveUntil: Instant? = null,
+    val producers: List<HealthCoverageProducer> = emptyList(),
+    val producerCoverageComplete: Boolean = false,
+    val producerRecordsUnclassified: Int = 0,
+    val producerRecordsUnreadable: Int = 0,
 )
 data class HealthCoverageWindow(
     val from: LocalDate,
@@ -96,21 +104,46 @@ object HealthCoverage {
  * samples or an assertion that every day between its endpoints contains measurements. */
 class HealthCoverageAccumulator(private val from: LocalDate, private val through: LocalDate, private val zone: ZoneId) {
     private val daily = HealthCoverage.sources.associateWith { sortedMapOf<LocalDate, MutableMap<String, Int>>() }
-    fun add(provider: String, type: String, start: Instant) {
-        val buckets = daily[HealthCoverage.channel(provider)] ?: return
+    private val producerDays = HealthCoverage.sources.associateWith { linkedMapOf<String?, java.util.SortedMap<LocalDate, MutableMap<String, Int>>>() }
+    private val unclassified = HealthCoverage.sources.associateWith { 0 }.toMutableMap()
+    private val unreadable = HealthCoverage.sources.associateWith { 0 }.toMutableMap()
+    fun add(provider: String, type: String, start: Instant, application: String? = null, producerIndexed: Boolean = false,
+        producerReadError: Boolean = false) {
+        val source = HealthCoverage.channel(provider)
+        val buckets = daily[source] ?: return
         val day = start.atZone(zone).toLocalDate()
         if (day !in from..through) return
-        val categories = buckets.getOrPut(day) { linkedMapOf() }
         val category = HealthCoverage.category(type)
-        categories[category] = Math.addExact(categories[category] ?: 0, 1)
+        fun count(target: MutableMap<LocalDate, MutableMap<String, Int>>) {
+            val categories = target.getOrPut(day) { linkedMapOf() }
+            categories[category] = Math.addExact(categories[category] ?: 0, 1)
+        }
+        count(buckets)
+        if (producerReadError) unreadable[source] = Math.addExact(unreadable.getValue(source), 1)
+        val applications = producerDays.getValue(source)
+        val producer = application?.takeIf { it.isNotBlank() }
+        // An adversarial archive cannot allocate one calendar per arbitrary application string.
+        if (!producerIndexed || applications.size >= 128 && producer !in applications) {
+            unclassified[source] = Math.addExact(unclassified.getValue(source), 1)
+        } else count(applications.getOrPut(producer) { sortedMapOf() })
+    }
+
+    private fun summarize(buckets: Map<LocalDate, Map<String, Int>>): Pair<List<HealthCoverageDay>, Map<String, Int>> {
+        val days = buckets.map { (day, counts) -> HealthCoverageDay(day, counts.values.sum(), counts.toMap()) }
+        val categories = linkedMapOf<String, Int>()
+        days.forEach { day -> day.categories.forEach { (category, count) -> categories[category] = Math.addExact(categories[category] ?: 0, count) } }
+        return days to categories
     }
 
     fun finish(limited: Boolean, bounds: Map<HealthImportSource, Pair<Instant, Instant>> = emptyMap()): HealthCoverageWindow {
         return HealthCoverageWindow(from, through, HealthCoverage.sources.map { source ->
-            val days = daily.getValue(source).map { (day, counts) -> HealthCoverageDay(day, counts.values.sum(), counts.toMap()) }
-            val categories = linkedMapOf<String, Int>()
-            days.forEach { day -> day.categories.forEach { (category, count) -> categories[category] = Math.addExact(categories[category] ?: 0, count) } }
-            HealthCoverageChannel(source, days, categories.toMap(), days.sumOf { it.records }, bounds[source]?.first, bounds[source]?.second)
+            val (days, categories) = summarize(daily.getValue(source))
+            val producers = producerDays.getValue(source).map { (application, buckets) ->
+                val (producerDays, producerCategories) = summarize(buckets)
+                HealthCoverageProducer(application, producerDays, producerCategories, producerDays.sumOf { it.records })
+            }.sortedWith(compareBy<HealthCoverageProducer> { it.application == null }.thenBy { it.application })
+            HealthCoverageChannel(source, days, categories, days.sumOf { it.records }, bounds[source]?.first, bounds[source]?.second,
+                producers, !limited && unclassified.getValue(source) == 0, unclassified.getValue(source), unreadable.getValue(source))
         }, limited)
     }
 }

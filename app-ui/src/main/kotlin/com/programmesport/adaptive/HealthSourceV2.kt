@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 
 /** Visible state precedes the form; a failure always retains a direct recovery action. */
 @Composable internal fun HealthSourceState(title: String, detail: String? = null, busy: Boolean = false,
-    failure: Boolean = false, retry: (() -> Unit)? = null, modifier: Modifier = Modifier) {
+    failure: Boolean = false, retry: (() -> Unit)? = null, retryLabel: String = "Réessayer", modifier: Modifier = Modifier) {
     Surface(modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, shape = RoundedCornerShape(24.dp),
         color = if (failure) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = if (failure) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface) {
@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
             Text(title, style = MaterialTheme.typography.titleMedium)
             detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            retry?.let { TextButton(it) { Text("Réessayer") } }
+            retry?.let { TextButton(it) { Text(retryLabel) } }
         }
     }
 }

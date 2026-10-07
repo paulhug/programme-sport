@@ -89,6 +89,8 @@ import java.util.Locale
         }
         ListRow("", "Tous mes objectifs et mesures", "Historique, projections et corrections", icon = SportIcons.Goals) { section("overview") }
         SectionHeader("Explorer vos dimensions")
+        ListRow("", "Forme et capacités", "Corps · cardio · force · endurance · souplesse", icon = SportIcons.Progress,
+            modifier = Modifier.testTag("capacities-progress")) { section("capacities") }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TrainingDestination("Évolution corporelle", "Mesures déclarées et corrections", SportIcons.Body, Modifier.weight(1f)) { section("body") }
             TrainingDestination("Tests et records", "Protocoles et résultats mesurés", SportIcons.Tests, Modifier.weight(1f), tests)

@@ -45,7 +45,7 @@ data class HealthMetricRange(val from: Instant, val until: Instant) {
 }
 
 data class HealthMetricDescriptor(val metric: String, val family: String, val label: String,
-    val unit: String, val source: String, val sourceKey: String, val revision: String, val at: Instant) {
+    val unit: String, val source: String, val sourceKey: String, val revision: String, val at: Instant, val fine: Boolean = false) {
     val key get() = "$metric|$unit|$sourceKey"
     override fun toString() = "HealthMetricDescriptor(REDACTED)"
 }
@@ -64,8 +64,14 @@ object HealthMetricExplorer {
     fun sourceKey(raw: RawHealthRecord) = JsonArray(listOf(raw.key.provider, raw.provenance.application,
         raw.provenance.deviceId, raw.provenance.manufacturer, raw.provenance.model)
         .map { it?.let(::JsonPrimitive) ?: JsonNull }).toString()
-    fun sourceLabel(raw: RawHealthRecord) = listOfNotNull(raw.provenance.application ?: raw.key.provider,
-        raw.provenance.model).joinToString(" · ")
+    fun sourceLabel(raw: RawHealthRecord): String {
+        val producer = HealthProducerLabels.known(raw.provenance.application)
+            ?: if (raw.provenance.application == null) "Producteur non fourni" else "Autre application"
+        val channel = when (raw.key.provider) {
+            "samsung_direct" -> "Samsung direct"; "health_connect" -> "Health Connect"; else -> "Source locale"
+        }
+        return listOfNotNull(producer, channel, raw.provenance.model).joinToString(" · ")
+    }
     fun metricName(metric: String) = when (metric) {
         "spo2" -> "oxygen"; "body_temperature" -> "temperature"; "respiratory_rate" -> "respiration"
         else -> metric
@@ -119,7 +125,7 @@ object HealthMetricExplorer {
             fun s(name: String) = (row[name] as? JsonPrimitive)?.contentOrNull
             HealthMetricDescriptor(s("metric") ?: return@mapNotNull null, s("family") ?: return@mapNotNull null,
                 s("label") ?: return@mapNotNull null, s("unit") ?: return@mapNotNull null,
-                sourceLabel(record.raw), sourceKey(record.raw), record.revision, Instant.parse(s("at") ?: record.raw.time.start))
+                sourceLabel(record.raw), sourceKey(record.raw), record.revision, Instant.parse(s("at") ?: record.raw.time.start), fine = true)
         }
     }
     fun value(point: EpisodeMetricPoint, raw: RawHealthRecord): HealthDashboardValue? {

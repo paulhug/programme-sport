@@ -43,7 +43,7 @@ class HealthSleepV2InteractionTest {
         }
         compose.onNodeWithText("Phase inspectée", ignoreCase = true).performScrollTo().assertExists()
         val capture = File("build/screenshots/v2-sleep-phase-SYNTHETIC.png"); capture.parentFile!!.mkdirs()
-        capture.outputStream().use { compose.onNode(isDialog()).captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        capture.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
         compose.onNodeWithText("Source de cette phase").performScrollTo().performClick()
         assertEquals("sleep-original", opened)
         assertEquals(raw, episode.seeds.single().raw)

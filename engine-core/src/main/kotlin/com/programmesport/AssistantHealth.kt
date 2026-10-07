@@ -7,10 +7,15 @@ import java.text.Normalizer
 import java.time.*
 import java.util.Locale
 
-enum class AssistantHealthNeed { RUN_DISTANCE, RECENT_BIKE, RESTING_TREND, COMPARE_5K, SESSION_DIFFICULTY }
+enum class AssistantHealthNeed { RUN_DISTANCE, RECENT_BIKE, RESTING_TREND, COMPARE_5K, SESSION_DIFFICULTY, METRIC }
 data class AssistantHealthScope(val need:AssistantHealthNeed,val from:Instant,val until:Instant,
-    val zone:ZoneId,val explicitPeriod:Boolean=false,val reference:String?=null,val latestSession:Boolean=false) {
-    init { require(from<until && Duration.between(from,until)<=Duration.ofDays(3661)) }
+    val zone:ZoneId,val explicitPeriod:Boolean=false,val reference:String?=null,val latestSession:Boolean=false,
+    val metric:AssistantHealthMetricContext?=null) {
+    init {
+        require(from<until && Duration.between(from,until)<=Duration.ofDays(3661))
+        require((need==AssistantHealthNeed.METRIC)==(metric!=null))
+        if(metric!=null)require(explicitPeriod && from==Instant.ofEpochMilli(metric.from) && until==Instant.ofEpochMilli(metric.until))
+    }
     override fun toString()="AssistantHealthScope(REDACTED)"
 }
 data class AssistantHealthAnswer(val text:String,val facts:List<String>,val choices:List<Pair<String,String>> = emptyList()) {
@@ -26,7 +31,7 @@ object AssistantHealthRequests {
         require(text.length<=4000)
         val n=Normalizer.normalize(text.lowercase(Locale.ROOT),Normalizer.Form.NFD).replace(Regex("\\p{M}+"),"")
         // Pain/safety questions stay with the existing triage pipeline.
-        if(Regex("\\b(douleur|malaise|poitrine|evanoui|blessure)\\b").containsMatchIn(n))return null
+        if(safetyQuestion(text))return null
         val need=when {
             Regex("(compare|comparaison)").containsMatchIn(n) && Regex("5\\s*(km|kilometre)").containsMatchIn(n)->AssistantHealthNeed.COMPARE_5K
             ("fc" in n || "frequence cardiaque" in n || "cardio" in n) && "repos" in n && Regex("(evol|tendance|montre|quelle|comment)").containsMatchIn(n)->AssistantHealthNeed.RESTING_TREND
@@ -50,6 +55,13 @@ object AssistantHealthRequests {
         val until=when { date!=null->date.plusDays(2);month!=null->month.plusMonths(1).atDay(1);else->today.plusDays(1) }
         return AssistantHealthScope(need,from.atStartOfDay(zone).toInstant(),until.atStartOfDay(zone).toInstant(),zone,
             month!=null || date!=null,reference,"derniere" in n || "dernier" in n)
+    }
+    fun safetyQuestion(text:String):Boolean {
+        val n=Normalizer.normalize(text.lowercase(Locale.ROOT),Normalizer.Form.NFD).replace(Regex("\\p{M}+"),"")
+        // Share the existing clinical routing instead of letting an attached metric
+        // intercept a real pain declaration such as "J’ai mal à l’épaule".
+        return Regex("\\b(douleur|malaise|poitrine|evanoui|blessure)\\b").containsMatchIn(n) ||
+            PainPhrases.parse(text).mentions.isNotEmpty() || PainTriage.cardiacAlarm(text)
     }
 }
 
@@ -85,6 +97,7 @@ object AssistantHealthAnalysis {
         }
         fun empty(what:String)=result("Je peux $what. Aucune donnée importée exploitable ne correspond à cette recherche. Cela ne signifie pas absence d’activité : vérifiez la période et les sources dans Santé.",emptyList())
         return when(scope.need) {
+            AssistantHealthNeed.METRIC -> unavailable("La métrique choisie doit être relue par son adaptateur local dédié.")
             AssistantHealthNeed.RUN_DISTANCE->{
                 val runs=distinct.filter { it.kind in running && it.start>=scope.from && it.start<scope.until }
                 if(runs.isEmpty())return empty("additionner vos distances de course")

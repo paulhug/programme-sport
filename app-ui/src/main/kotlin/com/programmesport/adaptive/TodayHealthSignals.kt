@@ -26,6 +26,8 @@ internal suspend fun readTodayHealthSignals(data: HealthDataStore, now: Instant,
         withContext(Dispatchers.IO) { data.prepareDashboardIndex() }
         val corrections = withContext(Dispatchers.IO) { data.corrections() }
         val observations = linkedMapOf<String, HealthDashboardValue>()
+        val cardioSources = linkedMapOf<String, HealthMetricDescriptor>()
+        val cardioFrom = now.minus(Duration.ofHours(24))
         var day = first
         while (day <= today) {
             ensureActive()
@@ -34,14 +36,28 @@ internal suspend fun readTodayHealthSignals(data: HealthDataStore, now: Instant,
             val window = withContext(Dispatchers.IO) {
                 while (data.indexBrowsePage(from, until)) { ensureActive(); yield() }
                 data.overviewRecords(from, until, limit = 1000,
-                    types = setOf("SleepType", "SleepSessionRecord", "RestingHeartRateRecord", "HeartRateType", "StepsRecord"))
+                    types = setOf("SleepType", "SleepSessionRecord", "RestingHeartRateRecord", "HeartRateType", "HeartRateRecord", "StepsRecord"))
             }
             check(!window.limited) { "HEALTH_VIEW_LIMIT" }
             window.records.forEach { record ->
-                HealthDashboard.values(record, corrections).filter { it.at >= first.atStartOfDay(zone).toInstant() && it.at <= now }
+                check(record.navigationIssue == null && HealthTimeAudit.inspect(record.raw).coherent) { "HEALTH_VIEW_LIMIT" }
+                val scalar = HealthDashboard.values(record, corrections)
+                scalar.filter { it.at >= first.atStartOfDay(zone).toInstant() && it.at <= now && it.metric != "heart_rate" }
                     .forEach { observations[it.id] = it }
+                // Discovery supplies an identity only: the sampled catalog timestamp/value is
+                // never accepted as the latest observation from a fine Health Connect series.
+                if (until > cardioFrom && from <= now) {
+                    scalar.filter { it.metric == "heart_rate" && it.unit == "bpm" }.forEach { value ->
+                        val identity = HealthMetricDescriptor(value.metric, value.family, value.label, value.unit,
+                            value.source, value.sourceKey, value.revision, value.at)
+                        cardioSources[identity.key] = identity
+                    }
+                    HealthMetricExplorer.descriptors(record).filter { it.metric == "heart_rate" && it.unit == "bpm" }
+                        .forEach { cardioSources[it.key] = it }
+                }
             }
             check(observations.size <= 5000) { "HEALTH_VIEW_LIMIT" }
+            check(cardioSources.size <= 16) { "HEALTH_VIEW_LIMIT" }
             day = day.plusDays(1)
         }
         fun signal(metric: String, label: String, maxAge: Duration): TodayHealthSignal? =
@@ -51,10 +67,18 @@ internal suspend fun readTodayHealthSignals(data: HealthDataStore, now: Instant,
                         healthMetricValue(observation.value, observation.unit) + if (observation.unit == "s") "" else " ${observation.unit}",
                         observation.source, observation.at)
                 }
+        val resting = signal("resting_heart_rate", "FC au repos · source", Duration.ofDays(3))
+        if (resting == null) cardioSources.values.forEach { descriptor ->
+            ensureActive()
+            val actual = readHealthMetricAggregation(data, descriptor.metric, descriptor.unit,
+                descriptor.sourceKey, HealthMetricRange(cardioFrom, now.plusNanos(1)), zone)
+            check(!actual.limited) { "HEALTH_VIEW_LIMIT" }
+            actual.days.maxByOrNull { it.latest.at }?.latest?.let { observations[it.id] = it }
+        }
         listOfNotNull(
-            signal("sleep_duration", "Sommeil fourni", Duration.ofHours(48)),
-            signal("resting_heart_rate", "FC au repos · source", Duration.ofDays(3))
-                ?: signal("heart_rate", "Dernier cardio fourni", Duration.ofHours(24)),
+            signal("sleep_duration", "Sommeil fourni", Duration.ofHours(48))
+                ?: signal("sleep_window", "Coucher → réveil", Duration.ofHours(48)),
+            resting ?: signal("heart_rate", "Dernier cardio fourni", Duration.ofHours(24)),
             signal("steps", "Pas · dernier intervalle", Duration.ofHours(24)),
         )
     }

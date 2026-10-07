@@ -1,5 +1,33 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 — troisième checkpoint de profondeur et continuité (7 octobre 2026)
+
+Parent local/distant vérifié : `b8f60a3c9212deacdd82838ce2c6d8a9923ba829`, arbre
+`c8275742408c39de5ea58d8bca03026e6d1f9a2a`. Les deux premiers checkpoints sont déjà sauvegardés.
+Version toujours **0.45.0 / 55** ; aucun APK, dispatch CI, tag ou changement de signature.
+
+Séries Santé longues agrégées à partir des échantillons réels, retour aux extrema/points exacts,
+énergie/température Samsung et fenêtre sommeil HC distincte de durée réelle sont raccordés.
+Today relit le vrai dernier point FC, jamais le point de découverte. Couverture par producteur
+HC avec cache SQLCipher v4 additif, reprise bornée et traitement des pages illisibles sans perte
+des originaux. Assistant reçoit une identité typée, relit les corrections au Send et respecte
+le consentement vivant ; triage douleur/palpitations prioritaire corrigé après tests.
+Capacités, compositeur, adaptation live, corrections, verrouillage et diagnostics utilisent les
+compositions V2. Journal ouvre les faits/sources et distingue heure inconnue d'un vrai minuit.
+MapLibre n'ajoute aucune permission GPS/Wi-Fi ; audit packaging V2 et ELF arm64 renforcé.
+
+**Preuves locales :** compilation réussie ; couverture domaine 8/8 ; moteur 52 tests puis
+16 tests recouvrants réussis. UI 126 tests : 102 réussis, 24 échecs en correction groupée.
+Animations système et Observations passent désormais. Archives, migrations, anatomie,
+signaux, capacités et diagnostics passent. Audit packaging Python 13/13. Aucun gate global vert
+ou essai Galaxy revendiqué. Détails : `docs/REFONTE-V2-IMPLEMENTATION.md`.
+
+**Travail suivant encore actif :** derniers formulaires/gardes et restauration, dateOnly dans
+toutes les synthèses, Endurance en présence de conflits, filtre de contexte Santé au changement
+de fenêtre, corrections de fixtures/clics hors viewport et vérification du triage. Préserver
+les modifications locales postérieures à l'index de ce checkpoint. Compiler/tester en lots,
+mettre à jour la matrice des 23 missions, puis un gate transversal et l'unique bêta signée.
+
 ## V2 — intégration substantielle, deuxième checkpoint de travail (7 octobre 2026)
 
 Premier checkpoint poussé : `2fa8e60db40933e42c00d8c04753448934d29014`, arbre

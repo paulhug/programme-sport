@@ -2,6 +2,12 @@
 
 Ce dossier rend la direction V2 indépendante de Figma, de son quota MCP et d'un navigateur externe.
 
+**État documentaire contrôlé le 7 octobre 2026 :** les quatre blobs binaires du HEAD initial
+`b771707` sont tronqués, y compris le ZIP. Leurs empreintes concordent avec le distant ; ils
+ne constituent donc pas des copies complètes exploitables. La refonte utilise les captures
+visibles jointes à la conversation. Voir la preuve et la limite dans
+[KNOWN_ISSUES](../../KNOWN_ISSUES.md). Ne pas prétendre avoir décodé ces fichiers entièrement.
+
 ## Règle de lecture
 
 ### Programme Sport / direction issue de l'exploration Figma

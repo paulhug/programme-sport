@@ -1,16 +1,21 @@
 package com.programmesport.adaptive
 
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.programmesport.EffortScale
 import com.programmesport.TempoInput
 
 @Composable
 fun RirTargetField(value: String, change: (String) -> Unit) {
+    var help by rememberSaveable { mutableStateOf(false) }
+    Text("La marge visée", style = MaterialTheme.typography.titleMedium)
     Field(
         "RIR cible · facultatif",
         value,
@@ -18,24 +23,26 @@ fun RirTargetField(value: String, change: (String) -> Unit) {
         "Un entier de 0 à 10 ; laisser vide si la cible est inconnue.",
         keyboardType = KeyboardType.Number,
     )
-    Empty(
-        "RIR = répétitions en réserve. Saisir 3 signifie viser une fin de série où environ 3 répétitions supplémentaires propres seraient encore possibles. 0 signifie aucune répétition en réserve."
-    )
+    Text("Une cible avant la série. Le ressenti réel est saisi après.", style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
     val n = value.toIntOrNull()
     if (value.isNotBlank() && (n == null || n !in 0..10))
         Text(
             "Saisissez un seul entier : par exemple 3, sans unité ni intervalle.",
             color = MaterialTheme.colorScheme.error,
         )
-    Empty(
-        "C’est une cible avant l’exercice. Après la série, renseignez séparément ce que vous avez réellement ressenti ; cette estimation peut rester inconnue."
-    )
+    TextButton({ help = !help }, Modifier.testTag("rir-target-help")) { Text(if (help) "Masquer l’explication du RIR" else "Que signifie cette marge (RIR) ?") }
+    if (help) {
+        Empty("RIR = répétitions en réserve. Saisir 3 signifie viser une fin de série où environ 3 répétitions supplémentaires propres seraient encore possibles. 0 signifie aucune répétition en réserve.")
+        Empty("C’est une cible avant l’exercice. Après la série, renseignez séparément ce que vous avez réellement ressenti ; cette estimation peut rester inconnue.")
+    }
 }
 
 @Composable
 fun TempoFields(exercise: String, value: String, change: (String) -> Unit) {
     var help by rememberSaveable(exercise) { mutableStateOf(false) }
-    Text("Tempo · rythme d’une répétition", style = MaterialTheme.typography.titleSmall)
+    var phase by rememberSaveable(exercise) { mutableIntStateOf(0) }
+    Text("Tempo · rythme d’une répétition", style = MaterialTheme.typography.titleMedium)
     val parts = TempoInput.parts(value)
     if (parts != null) {
         val labels =
@@ -45,15 +52,30 @@ fun TempoFields(exercise: String, value: String, change: (String) -> Unit) {
                 "Effort · secondes",
                 "Pause après l’effort · secondes",
             )
-        parts.forEachIndexed { index, part ->
-            Field(
-                labels[index],
-                part,
-                { text ->
-                    change(parts.toMutableList().apply { set(index, text) }.joinToString(" / "))
-                },
-                keyboardType = KeyboardType.Decimal,
-            )
+        val selected = phase.coerceIn(parts.indices)
+        val phaseNames = listOf("Retour", "Pause", "Effort", "Pause finale")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            parts.forEachIndexed { index, part ->
+                FilterChip(selected == index, { phase = index }, label = {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("${index + 1} · ${phaseNames[index]}", style = MaterialTheme.typography.labelMedium)
+                        Text(if (part.isBlank()) "Non renseigné" else if (part.equals("X", true)) "Rapide maîtrisé" else "$part s",
+                            style = MaterialTheme.typography.titleMedium)
+                    }
+                }, modifier = Modifier.testTag("tempo-phase-$index"))
+            }
+        }
+        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val part = parts[selected]
+                Field(
+                    labels[selected],
+                    part,
+                    { text -> change(parts.toMutableList().apply { set(selected, text) }.joinToString(" / ")) },
+                    keyboardType = KeyboardType.Decimal,
+                )
+                Text("Touchez une phase pour la modifier. Les autres valeurs restent conservées.", style = MaterialTheme.typography.bodySmall)
+            }
         }
         Empty(
             "Renseignez les secondes de chaque phase. 0 = aucune pause. Ces durées ne sont pas le repos entre les séries."
@@ -126,6 +148,7 @@ fun SetEffortFields(
     repsExpected: Boolean,
 ) {
     if (repsExpected) {
+        Text("Votre ressenti après la série", style = MaterialTheme.typography.titleMedium)
         Field(
             "${EffortScale.RIR_LABEL} · facultatif (0–10)", rir, onRir, "Inconnu si vide",
             KeyboardType.Decimal,

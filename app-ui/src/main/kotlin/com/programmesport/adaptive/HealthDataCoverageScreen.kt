@@ -31,7 +31,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.programmesport.ScreenFailures
 import com.programmesport.healtharchive.*
-import com.programmesport.healtharchive.presentation.TrustedHealthDisplay
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -39,6 +38,14 @@ import kotlinx.coroutines.*
 
 private fun coverageSourceName(source: HealthImportSource) =
     if (source == HealthImportSource.SAMSUNG_DIRECT) "Samsung direct" else "Health Connect"
+
+internal fun coverageReadTime(value: String, zone: ZoneId): String = runCatching {
+    Instant.parse(value).atZone(zone).format(DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.FRENCH))
+}.getOrDefault("Date de lecture non vérifiable")
+
+private const val ALL_PRODUCERS = "all"
+private const val UNKNOWN_PRODUCER = "unknown"
+private fun coverageProducerKey(application: String?) = application?.let { "application:$it" } ?: UNKNOWN_PRODUCER
 
 private data class CoverageLocalState(
     val windows: HealthCoverageWindow,
@@ -58,7 +65,7 @@ private data class CoverageLocalState(
                 data.importMilestones().values.flatten().filter { it.status == HealthImportStatus.CONFIRMED }
                     .mapNotNull { it.finishedAt }.maxByOrNull { Instant.parse(it) }
             }
-            lastRead = date?.let { TrustedHealthDisplay.localTime(it, ZoneId.systemDefault()) }
+            lastRead = date?.let { coverageReadTime(it, ZoneId.systemDefault()) }
         } catch (c: CancellationException) { throw c }
         catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; failed = true }
     }
@@ -89,12 +96,14 @@ private data class CoverageLocalState(
     var monthText by rememberSaveable { mutableStateOf(initialMonth.toString()) }
     var selectedSource by rememberSaveable { mutableStateOf(HealthImportSource.SAMSUNG_DIRECT.name) }
     var category by rememberSaveable { mutableStateOf("Tout") }
+    var producerKey by rememberSaveable { mutableStateOf(ALL_PRODUCERS) }
     var selectedDayText by rememberSaveable { mutableStateOf<String?>(null) }
     var retry by remember { mutableIntStateOf(0) }
     var result by remember { mutableStateOf<CoverageLocalState?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf(false) }
     var information by rememberSaveable { mutableStateOf(false) }
+    var producerInformation by rememberSaveable { mutableStateOf(false) }
     val month = YearMonth.parse(monthText)
     val source = HealthImportSource.valueOf(selectedSource)
     val dates = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
@@ -113,6 +122,19 @@ private data class CoverageLocalState(
         try {
             result = withContext(Dispatchers.IO) {
                 val data = dataOverride ?: HealthDataFiles.open(context)
+                val from = month.atDay(1).atStartOfDay(zone).toInstant()
+                val until = through.plusDays(1).atStartOfDay(zone).toInstant()
+                // A historical cache is rebuilt only for this displayed month. Bound total work
+                // as well as each source page; an incomplete classification stays visible.
+                data.retryCoverageProblems(from, until)
+                var pages = 0
+                var bytes = 0L
+                while(pages < 64 && bytes < 64L * 1024 * 1024) {
+                    ensureActive()
+                    val budget = (64L * 1024 * 1024 - bytes).coerceAtMost(ArchiveLimits.MAX_PAGE_BYTES.toLong()).toInt()
+                    val pageBytes = data.indexCoveragePage(from, until, budget) ?: break
+                    pages++; bytes += pageBytes; yield()
+                }
                 val window = data.coverageWindow(month.atDay(1), through, zone)
                 ensureActive()
                 CoverageLocalState(window, data.importMilestones(), HealthCoverage.sources.associateWith { data.pendingImports(it) })
@@ -132,7 +154,7 @@ private data class CoverageLocalState(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HealthCoverage.sources.forEach { item ->
                 FilterChip(source == item, {
-                    selectedSource = item.name; category = "Tout"; selectedDayText = null
+                    selectedSource = item.name; producerKey = ALL_PRODUCERS; category = "Tout"; selectedDayText = null
                 }, label = { Text(coverageSourceName(item)) }, modifier = Modifier.testTag("coverage-source-${item.name}"))
             }
         }
@@ -155,7 +177,50 @@ private data class CoverageLocalState(
                 TextButton({ retry++ }) { Text("Réessayer") }
             }
             else -> result?.let { local ->
-                val channel = local.windows.channels.single { it.source == source }
+                val sourceChannel = local.windows.channels.single { it.source == source }
+                val canChooseProducer = source == HealthImportSource.HEALTH_CONNECT && sourceChannel.producerCoverageComplete
+                val effectiveProducerKey = if(canChooseProducer)producerKey else ALL_PRODUCERS
+                val selectedProducer = if(effectiveProducerKey == ALL_PRODUCERS)null else
+                    sourceChannel.producers.firstOrNull { coverageProducerKey(it.application) == effectiveProducerKey }
+                        ?: HealthCoverageProducer(if(effectiveProducerKey == UNKNOWN_PRODUCER)null else effectiveProducerKey.removePrefix("application:"), emptyList(), emptyMap(), 0)
+                val channel = selectedProducer?.let { sourceChannel.copy(days=it.days,categories=it.categories,records=it.records,archiveFrom=null,archiveUntil=null) } ?: sourceChannel
+                val producerChoices = sourceChannel.producers + listOfNotNull(selectedProducer?.takeIf { selected -> sourceChannel.producers.none { it.application == selected.application } })
+                val unknownNames = HealthProducerLabels.unknownNames(producerChoices.map { it.application })
+                fun producerName(application:String?) = if(application == null) "Application non renseignée"
+                    else HealthProducerLabels.known(application) ?: unknownNames.getValue(application)
+                val producerLabel = selectedProducer?.let { producerName(it.application) }
+                if(source == HealthImportSource.HEALTH_CONNECT) {
+                    SectionHeader("Applications productrices")
+                    Text("Le canal Health Connect et l’application ayant produit chaque enregistrement sont deux informations distinctes.",style=MaterialTheme.typography.bodySmall)
+                    if(!sourceChannel.producerCoverageComplete) {
+                        HealthSourceState("Classement par application incomplet", if(local.windows.limited) "Ce mois dépasse le plafond du bilan. Les comptes et la provenance ne peuvent pas être établis dans cette vue ; ouvrez toutes les données."
+                            else "${coverageRecords(sourceChannel.producerRecordsUnclassified)} ne ${if(sourceChannel.producerRecordsUnclassified==1) "peut" else "peuvent"} pas être ${if(sourceChannel.producerRecordsUnclassified==1) "classé" else "classés"} dans cette vue. ${if(sourceChannel.producerRecordsUnreadable>0) "La source locale de ${coverageRecords(sourceChannel.producerRecordsUnreadable)} ne peut pas être relue. Les enregistrements lisibles restent pris en compte. " else ""}Le calendrier du canal reste consultable ; aucune provenance manquante n’est attribuée à Samsung.",
+                            retry=if(local.windows.limited)archive else ({retry++; Unit}),retryLabel=if(local.windows.limited)"Explorer l’archive" else if(sourceChannel.producerRecordsUnreadable>0)"Réessayer la lecture locale" else "Reprendre le classement",modifier=Modifier.testTag("coverage-producer-incomplete"))
+                    } else {
+                        Row(Modifier.horizontalScroll(rememberScrollState()).testTag("coverage-producer-options"),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            FilterChip(effectiveProducerKey == ALL_PRODUCERS,{producerKey=ALL_PRODUCERS;category="Tout";selectedDayText=null},label={Text("Toutes les applications")},modifier=Modifier.testTag("coverage-producer-all"))
+                            producerChoices.forEach { producer ->
+                                val key = coverageProducerKey(producer.application)
+                                FilterChip(effectiveProducerKey == key,{producerKey=key;category="Tout";selectedDayText=null},
+                                    label={Text("${producerName(producer.application)} · ${producer.records}",modifier=Modifier.widthIn(max=240.dp),maxLines=2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)},modifier=Modifier.testTag("coverage-producer-$key"))
+                            }
+                        }
+                    }
+                    producerLabel?.let { label ->
+                        Text("Vue filtrée · $label",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("coverage-producer-selected"))
+                        if(selectedProducer?.application == null)Text("L’application productrice n’était pas renseignée dans ces enregistrements. Leur origine n’est pas déduite du canal.",style=MaterialTheme.typography.bodySmall)
+                        Text("Les dernières lectures ci-dessous concernent le canal Health Connect, toutes applications réunies.",style=MaterialTheme.typography.bodySmall)
+                    }
+                    if(sourceChannel.producerCoverageComplete && sourceChannel.producers.isNotEmpty()) {
+                        TextButton({producerInformation=!producerInformation},modifier=Modifier.testTag("coverage-producer-diagnostic-toggle")) { Text(if(producerInformation)"Masquer les identités source" else "Sources · identités des applications") }
+                        if(producerInformation) {
+                            Text("Identités déclarées dans provenance.application, sans modification ni attribution supposée.",style=MaterialTheme.typography.bodySmall)
+                            producerChoices.forEach { producer ->
+                                Text("${producerName(producer.application)} · ${producer.application ?: "Identité non fournie"}",style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("coverage-producer-diagnostic-${coverageProducerKey(producer.application)}"))
+                            }
+                        }
+                    }
+                }
                 val attempts = local.milestones[source].orEmpty()
                 val pending = local.pending[source].orEmpty()
                 val latest = HealthCoverage.latestAttempt(attempts + pending.mapNotNull { it.run })
@@ -165,6 +230,7 @@ private data class CoverageLocalState(
                 val readState = HealthCoverage.readState(latest, confirmed, pendingProblem)
                 SignatureSurface(SignatureTone.AURORA, Modifier.testTag("coverage-summary")) {
                     Overline(coverageSourceName(source))
+                    producerLabel?.let { Text(it,style=MaterialTheme.typography.titleLarge) }
                     Text(readState.label, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("coverage-read-state"))
                     if (local.windows.limited) {
                         Text("Mois trop dense pour ce bilan", style = MaterialTheme.typography.titleLarge)
@@ -178,10 +244,10 @@ private data class CoverageLocalState(
                     Text("Exhaustivité de la source non vérifiable", style = MaterialTheme.typography.labelLarge, modifier = Modifier.testTag("coverage-completeness"))
                 }
                 confirmed?.let { run ->
-                    Text("Dernière lecture confirmée · ${TrustedHealthDisplay.localTime(run.finishedAt ?: run.startedAt, zone)}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("coverage-last-confirmed"))
+                    Text("Dernière lecture confirmée · ${coverageReadTime(run.finishedAt ?: run.startedAt, zone)}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("coverage-last-confirmed"))
                 }
                 latest?.let { run ->
-                    if (run != confirmed) Text("Dernier essai commencé · ${TrustedHealthDisplay.localTime(run.startedAt, zone)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-latest-attempt"))
+                    if (run != confirmed) Text("Dernier essai commencé · ${coverageReadTime(run.startedAt, zone)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-latest-attempt"))
                     HealthCoverage.requested(run)?.let { requested ->
                         Text("Période demandée · ${coverageRequestedDate(requested.first, zone)} → ${coverageRequestedDate(requested.second, zone)} (fin exclue)", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("coverage-request-window"))
                     }
@@ -207,7 +273,7 @@ private data class CoverageLocalState(
                         categories.forEach { item -> FilterChip(category == item, { category = item; selectedDayText = null }, label = { Text(item) }, modifier = Modifier.testTag("coverage-category-$item")) }
                     }
                     val selectedDay = selectedDayText?.let(LocalDate::parse)
-                    HealthCoverageCalendar(month, channel, category, selectedDay, local.windows.through) { selectedDayText = it.toString() }
+                    HealthCoverageCalendar(month, channel, category, selectedDay, local.windows.through, producerLabel) { selectedDayText = it.toString() }
                     Text("Un jour coloré contient un enregistrement dont la date source commence ce jour. Une case vide indique une absence reçue dans ce canal, pas une absence d’activité ou de mesure chez le fournisseur.", style = MaterialTheme.typography.bodySmall)
                     val presentDays = channel.days.filter { category == "Tout" || (it.categories[category] ?: 0) > 0 }
                     val missingDays = local.windows.through.dayOfMonth - presentDays.size
@@ -216,6 +282,7 @@ private data class CoverageLocalState(
                         val bucket = channel.days.firstOrNull { it.day == day }
                         SignatureSurface(SignatureTone.CALM, Modifier.testTag("coverage-selected-day")) {
                             Text(day.format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRENCH)), style = MaterialTheme.typography.titleLarge)
+                            producerLabel?.let { Text("Health Connect · $it",style=MaterialTheme.typography.bodyMedium) }
                             val count = if (category == "Tout") bucket?.records ?: 0 else bucket?.categories?.get(category) ?: 0
                             Text(if (count == 0) "Aucun enregistrement reçu dans cette vue" else "${coverageRecords(count)} source", style = MaterialTheme.typography.titleMedium)
                             bucket?.categories?.filter { category == "Tout" || it.key == category }?.forEach { (name, quantity) ->
@@ -230,7 +297,7 @@ private data class CoverageLocalState(
                         channel.categories.toSortedMap().forEach { (name, quantity) -> CoverageQuantityRow(name, quantity) { category = name; selectedDayText = null } }
                     }
                 }
-                if (source == HealthImportSource.HEALTH_CONNECT) Text("Health Connect est le canal de lecture. Samsung et les autres applications productrices restent identifiées dans la provenance des enregistrements ; ce bilan ne leur attribue pas les données sans preuve.", style = MaterialTheme.typography.bodySmall)
+                if (source == HealthImportSource.HEALTH_CONNECT) Text("La ventilation par application vient uniquement de l’identité productrice conservée avec les sources. « Application non renseignée » indique une valeur absente, tandis qu’un classement incomplet empêche le filtre. Les comptes restent des enregistrements, pas des échantillons ni une preuve d’exhaustivité fournisseur.", style = MaterialTheme.typography.bodySmall)
                 TextButton({ information = !information }) { Text(if (information) "Masquer les explications" else "Comment lire ce bilan ?") }
                 if (information) {
                     Text("La dernière lecture est datée par le compte rendu d’import, le calendrier par les dates des enregistrements confirmés. Les données en attente, annulées, supprimées par la source ou remplacées par une révision ne gonflent pas ces comptes.", style = MaterialTheme.typography.bodyMedium)
@@ -255,7 +322,7 @@ private fun coverageRequestedDate(raw: String, zone: ZoneId): String = runCatchi
 }
 
 @Composable internal fun HealthCoverageCalendar(month: YearMonth, channel: HealthCoverageChannel, category: String,
-    selected: LocalDate?, through: LocalDate = month.atEndOfMonth(), select: (LocalDate) -> Unit) {
+    selected: LocalDate?, through: LocalDate = month.atEndOfMonth(), producerLabel:String?=null, select: (LocalDate) -> Unit) {
     val motion = rememberSportMotion()
     val haptics = LocalSportHaptics.current
     val feedback = LocalHapticFeedback.current
@@ -286,7 +353,7 @@ private fun coverageRequestedDate(raw: String, zone: ZoneId): String = runCatchi
                         val background by animateColorAsState(target, if (motion) tween(220) else snap(), label = "coverage-day")
                         Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(background)
                             .semantics {
-                                contentDescription = if (future) "$day · jour à venir" else "$day · ${coverageSourceName(channel.source)} · ${coverageRecords(count)}${if (category != "Tout") " · $category" else ""}"
+                                contentDescription = if (future) "$day · jour à venir" else "$day · ${coverageSourceName(channel.source)}${producerLabel?.let { " · $it" }.orEmpty()} · ${coverageRecords(count)}${if (category != "Tout") " · $category" else ""}"
                                 this.selected = selected == day
                             }
                             .clickable(enabled = !future, role = Role.Button) { if (haptics) feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove); select(day) }

@@ -33,10 +33,8 @@ import kotlinx.serialization.encodeToString
     val known = week.mapNotNull { it.duration }
     ProductHero("Vos 7 derniers jours", if (week.isEmpty()) "Chaque mouvement compte" else "${week.size} activités réalisées") {
         val activeDays=week.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
-        if(week.isNotEmpty()) Row(horizontalArrangement=Arrangement.spacedBy(20.dp)) {
-            if(known.isNotEmpty()) Metric("${known.sum()/60}","min",modifier=Modifier.weight(1f))
-            Metric(activeDays.toString(),"jours actifs",modifier=Modifier.weight(1f))
-        } else Text("Vos activités enregistrées apparaîtront ici.",style=MaterialTheme.typography.bodyMedium)
+        if(week.isNotEmpty()) SignatureWeekMetrics(known.takeIf { it.isNotEmpty() }?.sum()?.div(60), activeDays, expanded)
+        else Text("Vos activités enregistrées apparaîtront ici.",style=MaterialTheme.typography.bodyMedium)
         val points = (6 downTo 0).map { offset ->
             val day = today.minusDays(offset.toLong())
             val records = week.filter { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() == day }
@@ -46,7 +44,6 @@ import kotlinx.serialization.encodeToString
                 if (durations.isEmpty()) "Aucune durée renseignée" else "${number(durations.sum() / 60.0)} min · ${records.size} activités")
         }
         if(expanded && week.isNotEmpty()) {
-            ProductActivityRing(activeDays,7)
             if(known.isNotEmpty()) ProductChart(points,"min",bars=true,tag="week-activity-chart")
         }
         if (known.size != week.size && week.isNotEmpty()) Text("${week.size - known.size} activités sans durée ; elles restent dans le journal.", style = MaterialTheme.typography.bodySmall)

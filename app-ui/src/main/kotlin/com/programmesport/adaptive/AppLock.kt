@@ -2,8 +2,11 @@ package com.programmesport.adaptive
 
 import android.app.Application
 import android.os.SystemClock
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -140,31 +143,36 @@ internal val LocalAppLock = staticCompositionLocalOf<LockControls?> { null }
 @Composable
 internal fun AppLockSettingsPanel() {
     val controls = LocalAppLock.current ?: return
-    Panel("Verrouillage de l’application") {
-        Text(if (controls.state.enabled) "Activé sur cet appareil" else "Désactivé")
-        Empty(
-            "Vous pouvez demander l’empreinte, la biométrie compatible ou le code de verrouillage de votre téléphone à chaque retour dans l’application. L’application ne reçoit ni votre code ni votre empreinte. Les saisies et les minuteurs sont conservés."
-        )
-        Empty(
-            "Lorsque ce verrou est activé, les captures d’écran et l’aperçu des applications récentes sont masqués. Le réglage reste propre à cet appareil."
-        )
+    SignatureSurface(SignatureTone.CALM) {
+        Icon(SportIcons.Protection, null, Modifier.size(32.dp), MaterialTheme.colorScheme.primary)
+        Text("Verrouillage de l’application", style = MaterialTheme.typography.titleLarge)
+        Text(if (controls.state.enabled) "Activé sur cet appareil" else "Désactivé", style = MaterialTheme.typography.headlineSmall)
+        Text("À chaque retour, utilisez la biométrie compatible ou le code de votre téléphone. Vos saisies et minuteurs sont conservés.", style = MaterialTheme.typography.bodyMedium)
+        Text("Programme Sport ne reçoit ni votre code ni votre empreinte. Le réglage reste propre à cet appareil.", style = MaterialTheme.typography.bodySmall)
+        Text("Lorsque ce verrou est activé, les captures d’écran et l’aperçu des applications récentes sont masqués.", style = MaterialTheme.typography.bodySmall)
         Secondary(
             if (controls.state.enabled) "Désactiver le verrouillage" else "Activer le verrouillage"
         ) {
             controls.request(if (controls.state.enabled) LockAction.DISABLE else LockAction.ENABLE)
         }
-        controls.state.message?.let { Empty(it) }
+        controls.state.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     }
 }
 
 @Composable
 internal fun LockedAppScreen(controls: LockControls) {
     Page("Programme Sport verrouillé", "Déverrouillez avec la protection de votre téléphone.") {
-        Empty(
-            "Votre séance et vos minuteurs sont conservés. Le verrou n’arrête pas les lectures de santé que vous avez autorisées séparément."
-        )
-        controls.state.message?.let { Empty(it) }
-        WideButton("Déverrouiller", !controls.state.busy) { controls.request(LockAction.UNLOCK) }
-        if (controls.state.busy) Secondary("Annuler la vérification", controls.cancel)
+        SignatureSurface(SignatureTone.AURORA) {
+            Icon(SportIcons.Protection, null, Modifier.size(56.dp), MaterialTheme.colorScheme.primary)
+            Text("Votre espace personnel", style = MaterialTheme.typography.headlineLarge)
+            Text("Votre séance et vos minuteurs sont conservés.", style = MaterialTheme.typography.bodyLarge)
+            controls.state.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            WideButton("Déverrouiller", !controls.state.busy) { controls.request(LockAction.UNLOCK) }
+            if (controls.state.busy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Secondary("Annuler la vérification", controls.cancel)
+            }
+        }
+        Text("Le verrou n’arrête pas les lectures de santé que vous avez autorisées séparément.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -38,6 +38,7 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 
 val sports =
     linkedMapOf(
@@ -332,6 +333,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
     var assistantInitialPrompt by rememberSaveable { mutableStateOf("") }
+    var assistantInitialContextJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantContextRequestId by rememberSaveable { mutableLongStateOf(0L) }
     var assistantOpen by rememberSaveable { mutableStateOf(false) }
     var syncHubOpen by rememberSaveable { mutableStateOf(false) }
     var syncPage by rememberSaveable { mutableStateOf<SyncPage?>(null) }
@@ -341,7 +344,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var assistantSettingsOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false; coachRoadmapId = null }
     BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
-    BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false; assistantInitialPrompt = "" }
+    BackHandler(enabled = assistantOpen && detailId == null) {
+        assistantOpen = false; assistantInitialPrompt = ""; assistantInitialContextJson = null
+    }
     BackHandler(enabled = syncHubOpen && syncPage == null && detailId == null) { syncHubOpen = false }
     BackHandler(enabled = syncPage != null) { syncPage = null }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
@@ -428,6 +433,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     }
     val openAssistantWithPrompt: (String) -> Unit = { prompt ->
         assistantInitialPrompt = prompt
+        assistantInitialContextJson = null
+        selectFeature("assistant")
+    }
+    val openAssistantWithContext: (String, AssistantContextSelection?) -> Unit = { prompt, selection ->
+        assistantInitialPrompt = prompt
+        assistantInitialContextJson = selection?.let { Codec.json.encodeToString(it) }
+        assistantContextRequestId++
         selectFeature("assistant")
     }
     val openHealthMetric: (String) -> Unit = { key ->
@@ -555,7 +567,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 }
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
-                    AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""}, assistantInitialPrompt) { destination ->
+                    AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null}, assistantInitialPrompt,
+                        initialContext = assistantInitialContextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) },
+                        contextRequestId = assistantContextRequestId) { destination ->
                         when(destination.kind) {
                             "program" -> if(state.goalPrograms.any { it.id==destination.id }) {
                                 selectFeature("goal-projects");assistantProgramId=destination.id
@@ -769,13 +783,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                         modal = "observation"
                                     },
                                     { vm.deleteObservation(it) },
+                                    openHealth = { selectFeature("health") },
                                 )
                         5 -> TrainingHomeScreen(vm, state, showPlan, selectFeature,
                             { history = true; tab = 1 }, { modal = "activity" }, { modal = "calibration" })
                         6 -> HealthHomeScreen(
                             sources = { selectFeature("sync") },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
-                            assistant = openAssistantWithPrompt,
+                            assistant = openAssistantWithContext,
                             initialMetricKey = healthMetricKey,
                         )
                         2 ->

@@ -27,6 +27,15 @@ import androidx.compose.ui.unit.dp
 import java.time.*
 import kotlin.math.*
 
+/** The canonical date-only context is explicit; an actual midnight remains a known time. */
+internal fun activityDateLabel(activity: Activity): String {
+    val dateOnly = activity.context == "Date déclarée ; heure inconnue"
+    val pattern = if (dateOnly) "d MMM yyyy" else "d MMM yyyy · HH:mm"
+    val label = Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone))
+        .format(java.time.format.DateTimeFormatter.ofPattern(pattern, java.util.Locale.FRENCH))
+    return label + if (dateOnly) " · heure inconnue" else ""
+}
+
 @Composable internal fun ProductActivityRing(activeDays:Int,totalDays:Int) {
     val color=MaterialTheme.colorScheme.primary;val track=MaterialTheme.colorScheme.outlineVariant
     val motion = rememberSportMotion()
@@ -142,13 +151,12 @@ import kotlin.math.*
 @Composable internal fun ActivityRecordDetails(activity: Activity, pack: Pack? = null, dismiss: () -> Unit) {
     var seriesLimit by rememberSaveable(activity.id) { mutableIntStateOf(30) }
     var diagnostic by rememberSaveable(activity.id) { mutableStateOf(false) }
-    val stamp = Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone))
-        .format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", java.util.Locale.FRENCH))
+    val stamp = activityDateLabel(activity)
     FormDialog("Séance et sources", dismiss) {
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("activity-record-details")) {
             Overline(when(activity.state) { ActivityState.COMPLETED -> "Activité réalisée"; ActivityState.PLANNED -> "Activité prévue"; ActivityState.CANCELLED -> "Activité annulée" })
             Text(sports[activity.sport] ?: activity.sport, style=MaterialTheme.typography.headlineLarge)
-            Text(stamp, style=MaterialTheme.typography.titleMedium)
+            Text(stamp, Modifier.testTag("activity-record-time"), style=MaterialTheme.typography.titleMedium)
             Text("${contextLabel(activity.context)} · ${activity.zone}", style=MaterialTheme.typography.bodyMedium)
         }
         val facts = listOf(

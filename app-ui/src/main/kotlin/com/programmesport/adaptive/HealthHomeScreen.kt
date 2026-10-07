@@ -67,7 +67,7 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
     DashboardRead(values.values.toList(), episodes.values.sortedByDescending { it.start }, false, descriptors.values.toList())
 }
 
-@Composable internal fun HealthHomeScreen(sources: () -> Unit, archive: () -> Unit, assistant: (String) -> Unit,
+@Composable internal fun HealthHomeScreen(sources: () -> Unit, archive: () -> Unit, assistant: (String, com.programmesport.AssistantContextSelection?) -> Unit,
     dataOverride: HealthDataStore? = null, initialMetricKey: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -88,6 +88,12 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
     var comparisonBusy by remember { mutableStateOf(false) }
     var fineRead by remember { mutableStateOf<HealthMetricRead?>(null) }
     var fineError by remember { mutableStateOf(false) }
+    var aggregateRead by remember { mutableStateOf<HealthMetricAggregationRead?>(null) }
+    var aggregatePrevious by remember { mutableStateOf<HealthMetricAggregationRead?>(null) }
+    var aggregateError by remember { mutableStateOf(false) }
+    var aggregateThrough by remember { mutableStateOf<LocalDate?>(null) }
+    var aggregateToken by remember { mutableStateOf<String?>(null) }
+    var aggregatePreviousToken by remember { mutableStateOf<String?>(null) }
     var showingCoverage by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable(initialMetricKey) { mutableStateOf(initialMetricKey) }
     LaunchedEffect(initialMetricKey) {
@@ -150,18 +156,23 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
     val selectedSeries = series.firstOrNull { key(it) == selected }
     val descriptors = remember(result, series) {
         (series.map { row -> row.last().let { HealthMetricDescriptor(it.metric, it.family, it.label, it.unit, it.source, it.sourceKey, it.revision, it.at) } } +
-            result?.descriptors.orEmpty()).distinctBy { it.key }
+            result?.descriptors.orEmpty()).groupBy { it.key }.values.map { rows ->
+                val sampled = rows.firstOrNull { it.fine }
+                (sampled ?: rows.first()).copy(at = rows.maxOf { it.at }, fine = sampled != null)
+            }
     }
     val selectedDescriptor = descriptors.firstOrNull { it.key == selected } ?: selectedMetadata?.let { encoded ->
         runCatching {
             val row = Json.parseToJsonElement(encoded).jsonObject
             fun s(name: String) = row.getValue(name).jsonPrimitive.content
-            HealthMetricDescriptor(s("metric"), s("family"), s("label"), s("unit"), s("source"), s("sourceKey"), s("revision"), Instant.parse(s("at")))
+            HealthMetricDescriptor(s("metric"), s("family"), s("label"), s("unit"), s("source"), s("sourceKey"), s("revision"), Instant.parse(s("at")),
+                fine = (row["fine"] as? JsonPrimitive)?.booleanOrNull == true)
         }.getOrNull()
     }?.takeIf { it.key == selected }
     fun metadata(descriptor: HealthMetricDescriptor) = buildJsonObject {
             put("metric", descriptor.metric); put("family", descriptor.family); put("label", descriptor.label); put("unit", descriptor.unit)
             put("source", descriptor.source); put("sourceKey", descriptor.sourceKey); put("revision", descriptor.revision); put("at", descriptor.at.toString())
+            put("fine", descriptor.fine)
         }.toString()
     LaunchedEffect(selectedDescriptor) { selectedDescriptor?.let { selectedMetadata = metadata(it) } }
     fun selectMetric(descriptor: HealthMetricDescriptor) {
@@ -174,31 +185,61 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
         }
     }
     val fine = selected != null && period in setOf(HealthMetricPeriod.HOUR, HealthMetricPeriod.DAY)
-    LaunchedEffect(data, selected, range, fine, retry) {
+    val aggregated = selectedDescriptor?.fine == true && !fine
+    val aggregateRequest = "$selected:${range.from}:${range.until}"
+    LaunchedEffect(data, selected, range, fine, selectedDescriptor?.fine, retry) {
         fineRead = null; fineError = false
         val d = data ?: return@LaunchedEffect
         if (!fine) return@LaunchedEffect
-        try { fineRead = readHealthMetricWindow(d, range, zone) }
+        try { fineRead = readHealthMetricWindow(d, range, zone, includeSourceSummaries = selectedDescriptor?.fine != true) }
         catch (c: CancellationException) { throw c }
         catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t; fineError = true }
+    }
+    LaunchedEffect(data, selectedDescriptor, range, aggregated, retry) {
+        aggregateRead = null; aggregateToken = null; aggregateError = false; aggregateThrough = null
+        val d = data ?: return@LaunchedEffect
+        val descriptor = selectedDescriptor ?: return@LaunchedEffect
+        if (!aggregated) return@LaunchedEffect
+        try {
+            aggregateRead = readHealthMetricAggregation(d, descriptor.metric, descriptor.unit, descriptor.sourceKey, range, zone) { aggregateThrough = it }
+            aggregateToken = aggregateRequest
+        }
+        catch (c: CancellationException) { throw c }
+        catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t; aggregateError = true }
     }
     val metricValues = remember(fine, fineRead, selectedSeries, selected, range) {
         (if (fine) fineRead?.values.orEmpty() else selectedSeries.orEmpty()).filter { "${it.metric}|${it.unit}|${it.sourceKey}" == selected && range.contains(it.at) }
     }
-    LaunchedEffect(data, selected, range, period, searchingHistory, fine) {
-        comparison = null; comparisonBusy = false
+    LaunchedEffect(data, selected, range, period, searchingHistory, fine, aggregated, selectedDescriptor?.fine) {
+        comparison = null; aggregatePrevious = null; aggregatePreviousToken = null; comparisonBusy = false
         val d = data ?: return@LaunchedEffect
         if (selected == null || period == HealthMetricPeriod.ALL || searchingHistory) return@LaunchedEffect
         comparisonBusy = true
         try {
             val previous = range.previous()
-            comparison = if (fine) {
-                val read = readHealthMetricWindow(d, previous, zone)
+            if (aggregated && selectedDescriptor != null) {
+                aggregatePrevious = readHealthMetricAggregation(d,
+                    selectedDescriptor.metric, selectedDescriptor.unit, selectedDescriptor.sourceKey, previous, zone)
+                aggregatePreviousToken = aggregateRequest
+            }
+            else comparison = if (fine) {
+                val read = readHealthMetricWindow(d, previous, zone, includeSourceSummaries = selectedDescriptor?.fine != true)
                 DashboardRead(read.values, read.episodes, read.limited)
             } else readDashboard(d, previous.from.atZone(zone).toLocalDate(), previous.until.minusNanos(1).atZone(zone).toLocalDate(), zone) { }
         } catch (c: CancellationException) { throw c }
         catch (t: Throwable) { if (com.programmesport.ScreenFailures.fatal(t)) throw t }
         finally { comparisonBusy = false }
+    }
+    fun explainMetric(descriptor: HealthMetricDescriptor) {
+        assistant("Explique ces données.", com.programmesport.AssistantContextSelection("health_metric",
+            healthMetric = com.programmesport.AssistantHealthMetricContext(descriptor.metric, descriptor.sourceKey,
+                descriptor.unit, range.from.toEpochMilli(), range.until.toEpochMilli())))
+    }
+    fun openExact(day: LocalDate, point: HealthDashboardValue?) {
+        end = day.toString()
+        period = if (point == null) HealthMetricPeriod.DAY else HealthMetricPeriod.HOUR
+        hourOffset = point?.let { Duration.between(day.atStartOfDay(zone).toInstant(), it.at).seconds / 3600 * 3600 } ?: 0
+        inspectedPoint = point?.id
     }
     fun returnToOverview() { selected = null; if (period == HealthMetricPeriod.HOUR) period = HealthMetricPeriod.DAY }
     BackHandler(selected != null || showingCoverage) { if (showingCoverage) showingCoverage = false else returnToOverview() }
@@ -258,6 +299,16 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             EmptyState(SportIcons.Progress, "Mesure indisponible dans cette vue", "Aucune observation de cette métrique et de cette source n’a été retrouvée dans la période. Changez la fenêtre ou vérifiez les données originales.")
             TextButton(archive) { Text("Toutes mes données") }
             TextButton(sources) { Text("Sources et diagnostic") }
+        } else if (aggregated && selectedDescriptor != null) {
+            if (aggregateError || aggregateRead?.limited == true) {
+                EmptyState(SportIcons.Progress, "Fenêtre limitée ou non vérifiable", "Cette synthèse n’est pas affichée partiellement. Choisissez une période plus courte ou consultez les mesures originales.")
+                TextButton({ period = HealthMetricPeriod.WEEK; retry++ }) { Text("Consulter une semaine") }
+                TextButton(archive) { Text("Toutes mes données") }
+            } else if (aggregateRead == null || aggregateToken != aggregateRequest) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text(aggregateThrough?.let { "Lecture des mesures originales · $it" } ?: "Calcul local des jours observés…", style = MaterialTheme.typography.bodySmall)
+            } else HealthMetricAggregatedDetails(selectedDescriptor, aggregateRead!!, aggregatePrevious.takeIf { aggregatePreviousToken == aggregateRequest },
+                comparisonBusy, range, ::openExact, { rawRevision = it }, archive, sources) { explainMetric(selectedDescriptor) }
         } else if (selected != null && fine) {
             if (fineError || fineRead?.limited == true) {
                 EmptyState(SportIcons.Progress, "Fenêtre trop dense ou indisponible", "Choisissez 15 min, avancez dans la journée ou ouvrez les données originales. Vos archives restent intactes.")
@@ -269,8 +320,8 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             } else selectedDescriptor?.let { descriptor ->
                 HealthMetricDetails(descriptor, metricValues, fineRead!!.episodes,
                     comparison?.takeUnless { it.limited }?.values.orEmpty().filter { "${it.metric}|${it.unit}|${it.sourceKey}" == selected && range.previous().contains(it.at) },
-                    comparisonBusy, range, period, true, { rawRevision = it }, { selectedEpisode = it },
-                    { inspectedPoint = it }, archive, sources) { assistant("Explique mes données ${descriptor.label} du ${range.from} au ${range.until}.") }
+                    comparisonBusy, range, period, descriptor.fine, { rawRevision = it }, { selectedEpisode = it },
+                    { inspectedPoint = it }, archive, sources, initialInspectedId = inspectedPoint) { explainMetric(descriptor) }
             }
         } else if (error) {
             EmptyState(SportIcons.Archive, "Lecture indisponible", "Vos archives sont conservées. Vous pouvez réessayer ou ouvrir vos sources.")
@@ -285,15 +336,7 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             HealthMetricDetails(selectedDescriptor, metricValues, result!!.episodes,
                 comparison?.takeUnless { it.limited }?.values.orEmpty().filter { "${it.metric}|${it.unit}|${it.sourceKey}" == selected && range.previous().contains(it.at) },
                 comparisonBusy, range, period, false, { rawRevision = it }, { selectedEpisode = it },
-                { inspectedPoint = it }, archive, sources) { assistant("Explique mes données ${selectedDescriptor.label} sur la période du $from au $through.") }
-            if (metricValues.isEmpty() && selectedDescriptor.metric in setOf("heart_rate", "power", "speed", "cadence", "skin_temperature", "skin_temperature_delta")) {
-                Text("Cette source conserve des séries fines sans résumé scalaire pour cette période. Ouvrez les heures d’une journée pour les valeurs exactes ; aucun agrégat mensuel n’est inventé.", style = MaterialTheme.typography.bodySmall)
-                TextButton({
-                    val at = selectedDescriptor.at.atZone(zone)
-                    period = HealthMetricPeriod.HOUR; end = at.toLocalDate().toString()
-                    hourOffset = Duration.between(at.toLocalDate().atStartOfDay(zone).toInstant(), at.toInstant()).seconds / 3600 * 3600
-                }) { Text("Explorer les mesures horaires") }
-            }
+                { inspectedPoint = it }, archive, sources) { explainMetric(selectedDescriptor) }
         } else {
             val families = listOf("Tout") + (descriptors.map { it.family } + result!!.episodes.map { if (it.kind == HealthEpisodeKind.SLEEP) "Sommeil" else "Activité" }).distinct().sorted()
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

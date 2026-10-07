@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check actual class definitions in the unminified Preview DEX, not string mentions.
 
-This is a packaging check, not proof of Galaxy permission or successful Samsung reads.
+This is a packaging check, not proof of Galaxy permission, successful Samsung reads
+or native map rendering on a physical device.
 """
 import argparse
 import json
@@ -58,6 +59,31 @@ REQUIRED = {
     "Lcom/programmesport/AssistantContextSelection;",
 }
 
+# Stable, non-inlined class definitions in the unminified Preview. Source SHA and
+# the full gate establish the revision; these checks establish actual packaging.
+REQUIRED_V2 = {
+    "Lcom/programmesport/adaptive/SignatureV2Kt;",
+    "Lcom/programmesport/adaptive/BodyMapKt;",
+    "Lcom/programmesport/adaptive/ExerciseDetailsKt;",
+    "Lcom/programmesport/adaptive/HealthMetricReadingKt;",
+    "Lcom/programmesport/adaptive/HealthMetricViewsKt;",
+    "Lcom/programmesport/adaptive/HealthMetricAggregateViewsKt;",
+    "Lcom/programmesport/adaptive/HealthDataCoverageScreenKt;",
+    "Lcom/programmesport/adaptive/TodayHealthSignalsKt;",
+    "Lcom/programmesport/healtharchive/HealthMetricExplorer;",
+    "Lcom/programmesport/healtharchive/HealthMetricAggregates;",
+    "Lcom/programmesport/healtharchive/HealthCoverage;",
+    "Lcom/programmesport/AssistantHealthMetricContext;",
+    "Lcom/programmesport/AssistantHealthMetricAnalysis;",
+    "Lcom/programmesport/adaptive/MapLibreRouteRendererKt;",
+    "Lcom/programmesport/adaptive/GuardedMapResources;",
+    "Lcom/programmesport/adaptive/GuardedTileRequest;",
+    "Lorg/maplibre/android/MapLibre;",
+    "Lorg/maplibre/android/maps/MapView;",
+}
+REQUIRED |= REQUIRED_V2
+MAPLIBRE_ARM64 = "lib/arm64-v8a/libmaplibre.so"
+
 
 def class_definitions(data):
     if not data.startswith(b"dex\n"):
@@ -83,11 +109,23 @@ def check(apk):
         for name in archive.namelist():
             if name.startswith("classes") and name.endswith(".dex") and "/" not in name:
                 definitions.update(class_definitions(archive.read(name)))
+        try:
+            with archive.open(MAPLIBRE_ARM64) as library:
+                header = library.read(64)
+        except KeyError as error:
+            raise ValueError("APK V2 incomplet : bibliothèque MapLibre arm64 absente") from error
+        # A filename or another ABI is not evidence of an arm64 native library.
+        # ELF64, little-endian, EM_AARCH64; no execution or GPU result is inferred.
+        if (len(header) < 64 or header[:6] != b"\x7fELF\x02\x01" or
+                struct.unpack_from("<H", header, 18)[0] != 183):
+            raise ValueError("APK V2 incomplet : bibliothèque MapLibre arm64 invalide")
     missing = REQUIRED - definitions
     if missing:
         raise ValueError(f"APK Samsung incomplet : {sorted(missing)}")
     return {"sdkVersion": "1.1.0", "classDefinitions": sorted(REQUIRED),
-            "packagingVerified": True, "galaxyReadVerified": False}
+            "v2ClassDefinitions": sorted(REQUIRED_V2), "nativeLibraries": [MAPLIBRE_ARM64],
+            "packagingVerified": True, "galaxyReadVerified": False,
+            "nativeMapPackagingVerified": True, "nativeMapRenderingVerified": False}
 
 
 def main():
@@ -97,7 +135,7 @@ def main():
     args = parser.parse_args()
     result = check(args.apk)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print("APK : SDK réel, transport et session Samsung présents ; recette Galaxy non exécutée.")
+    print("APK : SDK réel, transport Samsung, classes V2 et MapLibre arm64 présents ; lecture Samsung et rendu GPU Galaxy non exécutés.")
 
 
 if __name__ == "__main__":

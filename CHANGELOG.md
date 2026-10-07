@@ -10,6 +10,10 @@
   reconstruits autour des données et actions canoniques.
 - Compilation et lots locaux ciblés ; revue transversale toujours active. Version 0.45.0 / 55
   inchangée : aucun nouvel APK, tag ou recette Galaxy revendiquée. État exact dans HANDOFF.
+- Troisième checkpoint : séries longues Santé, énergie/température Samsung, fenêtre sommeil HC,
+  couverture par producteurs, contexte Assistant typé et consentement vivant, capacités et
+  adaptations de séance. Migration de cache SQLCipher additive ; archives conservées.
+  UI locale 102/126, corrections groupées toujours ouvertes ; aucune bêta intermédiaire.
 
 ## Run52 — 0.45.0 / 55, refonte livrée pour recette complète
 

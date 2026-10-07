@@ -81,4 +81,47 @@ class HealthDashboardTest {
         assertEquals(1, HealthDashboard.values(source, HealthCorrections(listOf(excluded, restored))).size)
         assertEquals(1, HealthDashboard.values(source).size)
     }
+
+    @Test fun samsungEnergyAndSkinTemperatureUseOnlyTheirDeclaredQuantities() {
+        val energy = sample(type = "EnergyScoreType", field = "ENERGY_SCORE", value = "0", unit = "score Samsung 0..100")
+        val value = HealthDashboard.values(energy).single()
+        assertEquals("energy_score", value.metric); assertEquals(BigDecimal.ZERO, value.value)
+        assertEquals(Instant.parse(energy.raw.time.start), value.at)
+        assertTrue("EnergyScoreType" in HealthBrowseProjection.dashboardTypes)
+        assertTrue("SkinTemperatureType" in HealthBrowseProjection.dashboardTypes)
+        listOf("-1", "101", "NaN").forEach { n ->
+            assertTrue(HealthDashboard.values(sample(type = "EnergyScoreType", field = "ENERGY_SCORE", value = n, unit = "score Samsung 0..100")).isEmpty())
+        }
+        assertTrue(HealthDashboard.values(energy.copy(raw = energy.raw.copy(fields = JsonObject(emptyMap())))).isEmpty())
+        assertTrue(HealthDashboard.values(sample(type = "EnergyScoreType", field = "ENERGY_SCORE", unit = "kcal")).isEmpty())
+        val skin = HealthDashboard.values(sample(type = "SkinTemperatureType", field = "SKIN_TEMPERATURE", value = "-0.2", unit = "degC")).single()
+        assertEquals("skin_temperature", skin.metric); assertEquals(BigDecimal("-0.2"), skin.value)
+        assertTrue(HealthDashboard.values(sample(type = "SkinTemperatureType", field = "SKIN_TEMPERATURE", value = "0.2", unit = "degC_delta")).isEmpty())
+        val evidence = com.programmesport.healtharchive.presentation.TrustedHealthDisplay.quantity(energy.raw, value.path, energy.raw.fields.getValue("ENERGY_SCORE") as JsonObject)!!
+        val point = EpisodeMetricPoint(energy.revision, energy.raw.key, value.path, value.metric, value.at, value.at, evidence)
+        assertTrue(HealthDashboard.values(energy, HealthCorrections(listOf(HealthCorrection.exclude(point)))).isEmpty())
+        assertEquals(BigDecimal.ZERO, HealthDashboard.values(energy).single().value)
+    }
+
+    @Test fun healthConnectDeclaredSleepWindowIsDistinctFromSuppliedSleepAndUsesExactInstants() {
+        val a = Instant.parse("2026-10-24T22:00:00.123456789Z")
+        val b = Instant.parse("2026-10-25T07:00:00.623456789Z")
+        val raw = sample(type = "SleepSessionRecord", field = "unrelated").raw.copy(
+            key = RecordKey("health_connect", "SleepSessionRecord", "sleep"),
+            time = MeasureTime(a.toString(), b.toString()), fields = JsonObject(emptyMap()))
+        val value = HealthDashboard.values(VersionedHealthRecord("sleep", raw)).single()
+        assertEquals("sleep_window", value.metric); assertEquals("s", value.unit)
+        assertEquals(0, BigDecimal("32400.5").compareTo(value.value))
+        assertEquals(a, value.at); assertEquals("time.interval", value.path)
+        assertTrue(value.label.contains("calcul"))
+        val compact = VersionedHealthRecord("sleep", HealthBrowseProjection.compact(raw))
+        assertEquals(value, HealthDashboard.values(compact).single())
+        val supplied = raw.copy(fields = buildJsonObject { put("duration", buildJsonObject { put("value", 390); put("unit", "min") }) })
+        val both = HealthDashboard.values(VersionedHealthRecord("sleep", supplied))
+        assertEquals(setOf("sleep_window", "sleep_duration"), both.map { it.metric }.toSet())
+        assertEquals(BigDecimal("23400"), both.single { it.metric == "sleep_duration" }.value)
+        assertTrue(HealthDashboard.values(VersionedHealthRecord("bad", raw.copy(time = MeasureTime(a.toString(), a.toString())))).isEmpty())
+        assertTrue(HealthDashboard.values(VersionedHealthRecord("bad", raw.copy(time = MeasureTime(a.toString())))).isEmpty())
+        assertTrue(HealthDashboard.values(VersionedHealthRecord("bad", raw, navigationIssue = "HEALTH_VIEW_SUMMARY_LIMIT")).isEmpty())
+    }
 }

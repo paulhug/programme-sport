@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -57,11 +58,12 @@ fun AssistantScreen(
     state: Snapshot,
     dismiss: () -> Unit,
     initialPrompt: String = "",
+    initialContext:AssistantContextSelection?=null,
+    contextRequestId:Long=0,
     navigate: (AssistantNavigation) -> Unit = {},
 ) {
-    // Une conversation n'est pas, par elle-même, un écran de dossier santé. Les écrans
-    // Samsung/Health Connect gardent FLAG_SECURE ; le fil Assistant reste capturable pour
-    // pouvoir partager un échange ou un défaut sans exposer automatiquement l'archive brute.
+    // Ordinary conversations remain shareable. A deliberately attached metric or a health
+    // question acquires the same window privacy owner as the source detail, including retries.
     val scope = rememberCoroutineScope()
     val runtime = vm.localAssistant
     val settings = state.settings
@@ -87,13 +89,35 @@ fun AssistantScreen(
     var text by rememberSaveable { mutableStateOf(initialPrompt) }
     var contextJson by rememberSaveable(conversation) { mutableStateOf<String?>(null) }
     val selectedContext=remember(contextJson) { contextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) } }
+    var handledContextRequest by rememberSaveable { mutableLongStateOf(Long.MIN_VALUE) }
+    LaunchedEffect(contextRequestId,initialContext) {
+        if(initialContext!=null && handledContextRequest!=contextRequestId) {
+            contextJson=Codec.json.encodeToString(initialContext)
+            handledContextRequest=contextRequestId
+            text=initialPrompt
+        }
+    }
     var choosingContext by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialPrompt) { if (initialPrompt.isNotBlank() && text.isBlank()) text = initialPrompt }
     // Le tour en cours appartient au modèle de vue : il survit à la sortie de l'écran.
     val pendingUserText by vm.assistantPending.collectAsState()
+    val pendingContext by vm.assistantPendingContext.collectAsState()
     val streamed by vm.assistantStreamed.collectAsState()
     val failedText by vm.assistantFailed.collectAsState()
+    val failedContext by vm.assistantFailedContext.collectAsState()
     val generating = pendingUserText != null
+    var privateMessageSent by rememberSaveable(conversation) { mutableStateOf(false) }
+    fun privateQuestion(question:String)=AssistantHealthRequests.safetyQuestion(question) ||
+        AssistantHealthRequests.parse(question,java.time.Instant.now(),java.time.ZoneId.systemDefault())!=null
+    val privateContent=selectedContext?.kind=="health_metric" || initialContext?.kind=="health_metric" && handledContextRequest!=contextRequestId ||
+        privateMessageSent || history.any { it.selectedContext?.kind=="health_metric" || privateQuestion(it.userText) } ||
+        failedContext?.kind=="health_metric" || failedText?.let(::privateQuestion)==true ||
+        pendingContext?.kind=="health_metric" || pendingUserText?.let(::privateQuestion)==true
+    val window=LocalContext.current.healthActivity()?.window
+    DisposableEffect(window,privateContent) {
+        val release=if(privateContent)HealthWindowPrivacy.acquire(window) else ({})
+        onDispose { release() }
+    }
 
     var showConversations by rememberSaveable { mutableStateOf(false) }
     var showAlerts by rememberSaveable { mutableStateOf(false) }
@@ -141,6 +165,7 @@ fun AssistantScreen(
     fun send(prompt: String) {
         if (prompt.isBlank() || generating) return
         historyOffset = 0
+        if(selectedContext?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
         vm.sendToAssistant(prompt, state, conversation, selectedContext)
         contextJson=null
     }
@@ -192,7 +217,10 @@ fun AssistantScreen(
             moreOlderAvailable = moreOlderAvailable,
             diagnostics = settings.developerDiagnosticsEnabled,
             onLoadOlder = { historyOffset += 20 },
-            onRetry = { failedText?.let { vm.sendToAssistant(it,state,conversation,vm.assistantFailedContext.value) } },
+            onRetry = { failedText?.let {
+                if(failedContext?.kind=="health_metric" || privateQuestion(it))privateMessageSent=true
+                vm.sendToAssistant(it,state,conversation,failedContext)
+            } },
             onAction = ::perform,
             onWhy = { whyTurn = it },
             onDiagnostic = { diagnosticTurn = it },
@@ -203,7 +231,7 @@ fun AssistantScreen(
             TextButton({choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
             selectedContext?.let { selection->
                 val label=AssistantSelectedContext.resolve(selection,assistantWorld(state,vm.pack,System.currentTimeMillis())).label
-                Text(label,Modifier.weight(1f),style=MaterialTheme.typography.labelMedium,maxLines=2)
+                Text(label,Modifier.weight(1f).testTag("assistant-selected-context"),style=MaterialTheme.typography.labelMedium,maxLines=2)
                 TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
             }
         }
@@ -419,7 +447,7 @@ private fun ChatThread(
         }
         items(history, key = { it.id }) { turn ->
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
+                turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";"health_metric"->"Santé";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
                 if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)

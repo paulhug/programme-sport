@@ -136,13 +136,14 @@ fun HistoryScreen(
         val words = searchText(query).split(' ').filter { it.isNotBlank() }
         state.activities.filter { activity ->
             val day = java.time.Instant.ofEpochMilli(activity.at).atZone(java.time.ZoneId.of(activity.zone))
-            val haystack = searchText(listOf(sports[activity.sport], activity.notes, date(activity.at), day.toLocalDate().toString(),
+            val haystack = searchText(listOf(sports[activity.sport], activity.notes, activityDateLabel(activity), day.toLocalDate().toString(),
                 day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH)),
                 activity.sources.joinToString { it.name }, activity.sets.joinToString { row -> vm.pack.exercises.find { it.id == row.exercise }?.fr.orEmpty() }).joinToString(" "))
             (sport == "all" || activity.sport == sport) && words.all(haystack::contains)
         }.sortedByDescending { it.at }
     }
     var deleting by remember { mutableStateOf<Activity?>(null) }
+    var inspectedActivity by rememberSaveable { mutableStateOf<String?>(null) }
     var correctingBenchmark by rememberSaveable { mutableStateOf<String?>(null) }
     Page("Journal", "Votre histoire sportive, activité par activité.") {
         Secondary("Revenir à la progression", back)
@@ -169,7 +170,11 @@ fun HistoryScreen(
                         Text(sports[a.sport] ?: a.sport, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                         Text(when (a.state) { ActivityState.COMPLETED -> "Réalisée"; ActivityState.PLANNED -> "Prévue"; else -> "Annulée" }, style = MaterialTheme.typography.labelMedium)
                     }
-                    Text(date(a.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()) Text(
+                        if (a.conflicts.isNotEmpty()) "Valeurs source en conflit · activité à relire" else "Activité à relire · données à vérifier",
+                        Modifier.testTag("activity-history-review-${a.id}"), color = MaterialTheme.colorScheme.tertiary,
+                        style = MaterialTheme.typography.labelLarge)
                     Text(
                         listOfNotNull(
                                 a.duration?.let { "${number(it/60.0)} min" },
@@ -181,6 +186,9 @@ fun HistoryScreen(
                     )
                     a.notes?.let { Text(it) }
                     Empty(a.sources.joinToString(" · ") { it.name })
+                    TextButton({ inspectedActivity = a.id }, Modifier.testTag("activity-history-detail-${a.id}")) {
+                        Text("Voir l’activité et ses sources")
+                    }
                     if (a.sets.isNotEmpty()) {
                         var expanded by remember { mutableStateOf(false) }
                         TextButton({ expanded = !expanded }) {
@@ -226,6 +234,9 @@ fun HistoryScreen(
             }
         if (count < matching.size) Secondary("Afficher les 30 suivantes") { count += 30 }
     }
+    inspectedActivity?.let { id -> state.activities.firstOrNull { it.id == id }?.let { activity ->
+        ActivityRecordDetails(activity, vm.pack) { inspectedActivity = null }
+    } }
     state.benchmarks
         .find { it.id == correctingBenchmark }
         ?.let { BenchmarkCorrectionDialog(vm, it) { correctingBenchmark = null } }

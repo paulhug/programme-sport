@@ -11,6 +11,11 @@ services de calcul et les archives restent les mêmes.
 - [MapLibre Native Android](https://maplibre.org/maplibre-native/android/examples/) est le moteur
   Android établi ; l'artefact Maven officiel 13.6.1 téléchargé mesure **18 451 147 octets**.
   Ce chiffre est la taille de l'AAR, pas une mesure de taille installée ni de performance Galaxy.
+- L'artefact `android-sdk` 13.6.1 embarque le backend **Vulkan**, selon la
+  [documentation du moteur](https://maplibre.org/maplibre-native/android/examples/data/rendering-engine/).
+  Il ne contient pas un deuxième backend OpenGL. Le manifeste rend cette capacité facultative
+  pour l'application ; un chargement natif impossible conserve le secours local explicite.
+  Le rendu Vulkan et ses pilotes restent à éprouver sur Galaxy avant toute affirmation de fluidité.
 - [MapLibre Compose](https://maplibre.org/maplibre-compose/) 0.19 expose les mêmes capacités mais
   annonce explicitement une API encore instable. Son nouveau runtime et ses packs offline
   ajouteraient une deuxième politique de stockage. Le bridge Native évite cette migration inutile.
@@ -39,6 +44,9 @@ Les changements de viewport WFS mettent à jour les sources GeoJSON en place : l
 la caméra et le tracé restent installés pendant l'exploration locale.
 La verbosité des logs natifs est désactivée : les échecs de ressources peuvent sinon inclure une
 URL de tuile et révéler une zone géographique. Le statut produit reste disponible sans URL.
+Les permissions GPS fine/grossière et lecture Wi-Fi introduites par le manifeste de la bibliothèque
+sont retirées au merge : Outdoor utilise les points choisis, sans composant de suivi de position.
+L'audit APK conserve sa liste de permissions stricte ; elle n'est pas élargie pour la dépendance.
 
 Les paquets de carte IGN WFS existants restent chiffrés, bornés et chargés par viewport. Native ne
 remplace ni SQLCipher ni le stockage des originaux. Les anneaux polygonaux conservent leurs trous ;
@@ -74,7 +82,7 @@ styles distants même lorsque le fond est autorisé. `MapLibreStyleTest` couvre 
 les seules tuiles autorisées et les trous des polygones. Les suites historiques restent à exécuter :
 MapGestureTest, MapLayersTest, OfflineMapJourneyTest, RoutePublicTrekTest et contrôles de route.
 
-Robolectric ne fournit pas le contexte OpenGL d'un appareil : le Canvas conservé est un **rendu de
+Robolectric ne fournit pas le contexte GPU d'un appareil : le Canvas conservé est un **rendu de
 secours réel** du même tracé et des mêmes fonds, utilisé aussi si le chargement de la bibliothèque
 native est impossible. Il ne constitue pas une preuve GPU. La compilation/gate et la recette Galaxy
 restent des niveaux distincts. La vitesse de rendu, les gestes AndroidView dans la page défilable,

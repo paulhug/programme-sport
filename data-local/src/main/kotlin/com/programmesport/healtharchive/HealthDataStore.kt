@@ -4,6 +4,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SimpleSQLiteQuery
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.CancellationException
 import kotlinx.serialization.json.*
 
 /** SQLCipher in production. Each transaction commits the raw chunks AND its exact resume cursor.
@@ -15,7 +16,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         private const val CHUNK = 256 * 1024 // below Android CursorWindow limits, including 8 MiB records
         const val MAX_BYTES = 1024L * 1024 * 1024
         const val MAX_PAGES = 100_000
-        const val SCHEMA_VERSION = 3
+        const val SCHEMA_VERSION = 4
+        private const val COVERAGE_PRODUCER_RULE = "source-provenance-application-1"
+        private const val COVERAGE_PAGE_UNREADABLE = "COVERAGE_SOURCE_PAGE_UNREADABLE"
         fun configureDatabase(db: SupportSQLiteDatabase) {
             // Assignment returns a row. execSQL rejects SQLITE_ROW on Android/SQLCipher;
             // Robolectric's legacy SQLite shadow used to conceal this startup failure.
@@ -42,7 +45,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         /** Called inside SQLiteOpenHelper's upgrade transaction. Original pages/heads/keys stay
          * untouched. A failure rolls back the whole schema change and retries on next open. */
         fun upgradeSchema(db: SupportSQLiteDatabase,old: Int,new: Int) {
-            require(old in 1..2 && new in 2..3 && old<new) { "HEALTH_DATA_MIGRATION_REQUIRED" }
+            require(old in 1..3 && new in 2..4 && old<new) { "HEALTH_DATA_MIGRATION_REQUIRED" }
             if(old<2) {
             db.execSQL("ALTER TABLE imports ADD COLUMN status TEXT NOT NULL DEFAULT 'LEGACY'")
             db.execSQL("CREATE INDEX imports_status ON imports(status)")
@@ -62,7 +65,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             val size=db.query("SELECT COALESCE(SUM(byteCount),0) FROM pages").use { it.moveToFirst();it.getLong(0) }
             db.execSQL("INSERT OR REPLACE INTO settings VALUES('raw_bytes',?)",arrayOf<Any?>(size.toString()))
             }
-            if(new>=3) {
+            if(old<3 && new>=3) {
                 // Derived projection lives in SQLCipher too. No raw rewrite and no huge decode
                 // in onUpgrade: resumable, bounded backfill runs from the browsing IO boundary.
                 db.execSQL("CREATE TABLE browse_records(revision TEXT PRIMARY KEY NOT NULL,payload TEXT,problem TEXT)")
@@ -71,10 +74,24 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE INDEX revisions_page ON revisions(pageId,item)")
                 db.execSQL("INSERT INTO browse_pending SELECT DISTINCT pageId FROM revisions WHERE type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord','RestingHeartRateRecord')")
             }
+            if(old<4 && new>=4) {
+                // Provenance metadata is a reconstructible encrypted cache, not a source rewrite.
+                // Backfill runs one bounded source page at a time from the coverage IO boundary.
+                db.execSQL("CREATE TABLE coverage_producers(revision TEXT PRIMARY KEY NOT NULL,application TEXT,rule TEXT NOT NULL,problem TEXT)")
+                db.execSQL("CREATE INDEX coverage_application ON coverage_producers(application,revision)")
+            }
         }
     }
-    // Historical schema tests can still exercise v2 imports; production always opens v3.
+    // Historical schema tests can still exercise v2/v3 imports; production opens the current version.
     private val hasBrowseIndex by lazy { sql("SELECT 1 FROM sqlite_master WHERE type='table' AND name='browse_pending'").use { it.moveToFirst() } }
+    private val hasCoverageIndex by lazy { sql("SELECT 1 FROM sqlite_master WHERE type='table' AND name='coverage_producers'").use { it.moveToFirst() } }
+    private fun indexCoverageProducer(revision: String, raw: RawHealthRecord) {
+        if(!hasCoverageIndex)return
+        val application = raw.provenance.application?.takeIf { it.isNotBlank() }
+        val oversized = application != null && application.toByteArray().size > 4096
+        db.execSQL("INSERT OR REPLACE INTO coverage_producers VALUES(?,?,?,?)", arrayOf<Any?>(revision,
+            if(oversized)null else application,COVERAGE_PRODUCER_RULE,if(oversized)"COVERAGE_APPLICATION_LIMIT" else null))
+    }
     private fun enqueueBrowse(runId:String) {
         if(hasBrowseIndex)db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r JOIN pages p ON p.id=r.pageId LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE p.runId=? AND b.pageId IS NULL AND r.type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord','RestingHeartRateRecord')",arrayOf<Any?>(runId))
     }
@@ -362,6 +379,9 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                     old?.deleted==true,batch.mode,old?.deletedAt)
                 db.execSQL("INSERT OR IGNORE INTO revisions VALUES(?,?,?,?,?,?,?,?)",arrayOf<Any?>(revision,k,pageId,index,
                     Instant.parse(incoming.time.start).epochSecond,Instant.parse(incoming.time.end ?: incoming.time.start).epochSecond,decision.name,incoming.key.type))
+                // The import already decoded and validated this raw source. Cache only its
+                // exact application identity in the same transaction; cancelled previews roll back.
+                indexCoverageProducer(revision,incoming)
                 when(decision) {
                     RevisionDecision.NEWER -> {
                         if(old==null)fresh++ else updated++
@@ -489,8 +509,43 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             it.moveToFirst();if(it.isNull(0))null else Instant.ofEpochSecond(it.getLong(0)) to Instant.ofEpochSecond(it.getLong(1))
         }
     }
+    /** A retry forgets only failed derived cache entries for current heads in this displayed
+     * month. Original pages, revisions and previously proven producer identities are untouched. */
+    fun retryCoverageProblems(from:Instant,until:Instant) = tx {
+        require(from<until && java.time.Duration.between(from,until)<=java.time.Duration.ofDays(42))
+        if(hasCoverageIndex)db.execSQL("DELETE FROM coverage_producers WHERE problem=? AND revision IN (SELECT r.id FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond>=? AND r.startSecond<?)",
+            arrayOf<Any?>(COVERAGE_PAGE_UNREADABLE,from.epochSecond,until.epochSecond))
+    }
+    /** Rebuild only a source page containing a current head in this date window. One page is
+     * at most 8 MiB/250 records, and commits independently so cancellation is resumable.
+     * The caller owns the total page/byte budget; no historical-all-years decode is hidden here.
+     * A corrupt source page is recorded as unclassified, allowing later valid pages to proceed;
+     * retryCoverageProblems makes those failures retryable without inventing unknown producers.
+     * Null means no work fits the remaining byte budget, no page needs rebuilding, or no cache. */
+    fun indexCoveragePage(from:Instant,until:Instant,byteBudget:Int=ArchiveLimits.MAX_PAGE_BYTES):Int? = tx {
+        require(from<until && java.time.Duration.between(from,until)<=java.time.Duration.ofDays(42) && byteBudget in 1..ArchiveLimits.MAX_PAGE_BYTES)
+        if(!hasCoverageIndex)return@tx null
+        val pageId=sql("SELECT r.pageId FROM heads h JOIN revisions r ON h.revision=r.id LEFT JOIN coverage_producers c ON c.revision=r.id WHERE h.deleted=0 AND r.startSecond>=? AND r.startSecond<? AND (c.revision IS NULL OR c.rule<>?) ORDER BY r.startSecond,r.id LIMIT 1",
+            from.epochSecond,until.epochSecond,COVERAGE_PRODUCER_RULE).use { c->if(c.moveToFirst())c.getString(0) else null } ?: return@tx null
+        val pageBytes=sql("SELECT byteCount FROM pages WHERE id=?",pageId).use { c->check(c.moveToFirst());c.getInt(0).coerceIn(1,ArchiveLimits.MAX_PAGE_BYTES) }
+        if(pageBytes>byteBudget)return@tx null
+        val decoded=try { page(pageId) } catch(t:Throwable) {
+            // Integrity/encoding failures are per-source-page problems. Storage, cancellation,
+            // allocation and fatal failures still propagate to the outer local-read boundary.
+            if(t is CancellationException || t !is IllegalArgumentException && t !is IllegalStateException)throw t
+            db.execSQL("INSERT OR REPLACE INTO coverage_producers SELECT r.id,NULL,?,? FROM revisions r LEFT JOIN coverage_producers c ON c.revision=r.id WHERE r.pageId=? AND (c.revision IS NULL OR c.rule<>?)",
+                arrayOf<Any?>(COVERAGE_PRODUCER_RULE,COVERAGE_PAGE_UNREADABLE,pageId,COVERAGE_PRODUCER_RULE))
+            return@tx pageBytes
+        }
+        sql("SELECT id,item FROM revisions WHERE pageId=?",pageId).use { c->while(c.moveToNext()) {
+            indexCoverageProducer(c.getString(0),decoded.upserts[c.getInt(1)])
+        } }
+        pageBytes
+    }
     /** V2 coverage is an index-only presence read. No chunks, raw JSON, sample arrays or
-     * derived browse payloads are decoded. Current heads exclude cancelled staging,
+     * derived browse payloads are decoded. Producer identities come from a tiny rebuildable
+     * provenance index, with unindexed rows distinct from genuinely missing application names.
+     * Current heads exclude cancelled staging,
      * superseded revisions and source deletions. Dates always come from the source index.
      * A record is counted on its source START date, never expanded across its envelope. */
     fun coverageWindow(from:java.time.LocalDate,through:java.time.LocalDate,zone:java.time.ZoneId,
@@ -501,12 +556,17 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val end=through.plusDays(1).atStartOfDay(zone).toInstant()
         var read=0
         var limited=false
-        sql("SELECT r.recordKey,r.startSecond FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond>=? AND r.startSecond<? ORDER BY r.startSecond,r.id LIMIT ?",
+        val producerColumns=if(hasCoverageIndex)
+            "c.revision,c.application,c.rule,c.problem" else "NULL,NULL,NULL,NULL"
+        val producerJoin=if(hasCoverageIndex) " LEFT JOIN coverage_producers c ON c.revision=r.id" else ""
+        sql("SELECT r.recordKey,r.startSecond,$producerColumns FROM heads h JOIN revisions r ON h.revision=r.id$producerJoin WHERE h.deleted=0 AND r.startSecond>=? AND r.startSecond<? ORDER BY r.startSecond,r.id LIMIT ?",
             begin.epochSecond,end.epochSecond,limit+1).use { c->
             while(c.moveToNext()) {
                 if(read++==limit) { limited=true;break }
                 val recordKey=json.decodeFromString(RecordKey.serializer(),c.getString(0))
-                accumulator.add(recordKey.provider,recordKey.type,Instant.ofEpochSecond(c.getLong(1)))
+                val indexed=!c.isNull(2) && c.getString(4)==COVERAGE_PRODUCER_RULE && c.isNull(5)
+                accumulator.add(recordKey.provider,recordKey.type,Instant.ofEpochSecond(c.getLong(1)),
+                    if(c.isNull(3))null else c.getString(3),indexed,producerReadError=!c.isNull(5) && c.getString(5)==COVERAGE_PAGE_UNREADABLE)
             }
         }
         val bounds=HealthCoverage.sources.mapNotNull { source->
@@ -636,7 +696,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     fun clear(userConfirmed: Boolean) = tx {
         require(userConfirmed)
-        listOf("browse_records","browse_pages","browse_pending","heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings").forEach { db.execSQL("DELETE FROM $it") }
+        (listOfNotNull(if(hasCoverageIndex)"coverage_producers" else null) + listOf("browse_records","browse_pages","browse_pending","heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings")).forEach { db.execSQL("DELETE FROM $it") }
         setting("raw_bytes","0")
     }
 }

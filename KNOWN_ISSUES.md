@@ -1,5 +1,21 @@
 # KNOWN_ISSUES — défauts, limites et validations ouvertes
 
+## 2026-10-07 — copies binaires des références V2 tronquées dans le HEAD initial
+
+Vérification des blobs du parent `b771707` : les quatre fichiers image/ZIP de `docs/design-v2`
+mesurent environ 7,5 Ko et sont tronqués. Leurs SHA Git et tailles concordent avec le dépôt distant :
+ce défaut documentaire est antérieur à la reprise, pas une modification des originaux par la V2.
+Les trois JPEG ne se décodent pas entièrement et le ZIP n'a plus son répertoire central.
+Les captures visibles jointes à la conversation restent les références utilisées ; aucun accès
+live à Figma n'est nécessaire et aucune image manquante n'est fabriquée.
+
+L'audit Git signale exactement `unreadable-archive` pour ce ZIP historique, blob
+`2e9bd540312c2b9fcf2af884f186275debcec298`. Le delta du troisième checkpoint est scanné séparément
+sans finding. Le scanner n'est ni affaibli ni présenté comme un audit historique intégral sans
+finding. Les octets défectueux sont conservés pour la provenance ; une copie complète des
+références sera nécessaire pour réparer cette archive documentaire. Ces fichiers ne sont pas
+des assets de l'APK et ce constat ne vaut pas une validation du produit ou de ses rendus.
+
 ## 2026-10-07 — dette V2 globale : rupture visuelle et continuité produit insuffisantes
 
 Le principal défaut restant n’est pas un écran isolé mais une **dette produit systémique** :

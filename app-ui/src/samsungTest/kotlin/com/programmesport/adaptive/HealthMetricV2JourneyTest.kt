@@ -54,7 +54,7 @@ class HealthMetricV2JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
         try {
             compose.setContent { MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
-                HealthHomeScreen({}, {}, {}, data)
+                HealthHomeScreen({}, {}, { _, _ -> }, data)
             } }
             compose.waitUntil(20000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("Fréquence cardiaque").performScrollTo().performClick()
@@ -70,8 +70,9 @@ class HealthMetricV2JourneyTest {
             compose.onNodeWithText("Source du point inspecté").assertExists()
             capture("heart-rate-hour-evidence")
             compose.onNodeWithTag("period-DAY").performScrollTo().performClick()
+            compose.onNodeWithTag("period-DAY").assertIsSelected()
             compose.waitUntil(20000) { compose.onAllNodesWithText("3 observations", substring = true).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("health-metric-chart").performScrollTo()
+            compose.onNodeWithTag("period-DAY").performScrollTo()
             capture("heart-rate-day")
             assertEquals(raw, data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single().raw)
         } finally { database.helper.close() }
@@ -114,7 +115,7 @@ class HealthMetricV2JourneyTest {
                     Column {
                         Button({ health = false }, Modifier.testTag("fixture-today")) { Text("Aujourd’hui") }
                         Button({ incoming = key; health = true }, Modifier.testTag("fixture-signal")) { Text("Signal cardio") }
-                        if (health) state.SaveableStateProvider("health-tab") { HealthHomeScreen({}, {}, {}, data, incoming) }
+                        if (health) state.SaveableStateProvider("health-tab") { HealthHomeScreen({}, {}, { _, _ -> }, data, incoming) }
                     }
                 }
             }
@@ -141,7 +142,7 @@ class HealthMetricV2JourneyTest {
         }).copy(time = MeasureTime(LocalDate.now(zone).atTime(8, 0).atZone(zone).toInstant().toString()))
         data.confirm(EpisodeFixtures.put(data, listOf(old, recent)).id, true)
         try {
-            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, {}, data) } }
+            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, { _, _ -> }, data) } }
             compose.waitUntil(20000) { compose.onAllNodesWithText("Poids").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("health-global-search").performScrollTo().performTextReplacement("fréquence cardiaque")
             compose.waitUntil(30000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
@@ -152,6 +153,10 @@ class HealthMetricV2JourneyTest {
             compose.onNodeWithTag("health-point-evidence").performScrollTo().assertExists()
             val expected = Instant.parse(old.time.start).plusSeconds(12 * 60 + 34).atZone(zone).format(healthExactDate)
             compose.onNode(hasText(expected) and hasAnyAncestor(hasTestTag("health-point-evidence"))).assertExists()
+            compose.onNodeWithTag("health-metric-chart-inspected").assertTextContains("$expected · 62 bpm", substring = true)
+            compose.onNodeWithText("Maximum observé").performScrollTo().performClick()
+            val maximumTime = Instant.parse(old.time.start).plusSeconds(13 * 60 + 34).atZone(zone).format(healthExactDate)
+            compose.onNodeWithTag("health-metric-chart-inspected").assertTextContains("$maximumTime · 84 bpm", substring = true)
             compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
             compose.onNodeWithTag("health-global-search").assertTextContains("fréquence cardiaque")
             assertEquals(old, data.current(Instant.parse(old.time.start), Instant.parse(old.time.end!!)).records.single().raw)
@@ -164,7 +169,7 @@ class HealthMetricV2JourneyTest {
         val raw = record()
         data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
         try {
-            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, {}, data) } }
+            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, { _, _ -> }, data) } }
             compose.waitUntil(20000) { compose.onAllNodesWithText("Mesures à explorer").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("period-ALL").performScrollTo().performClick()
             compose.onNodeWithText("← Précédent").assertIsNotEnabled()
@@ -218,7 +223,7 @@ class HealthMetricV2JourneyTest {
         data.confirm(EpisodeFixtures.put(data, listOf(previous, current)).id, true)
         try {
             compose.setContent { MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
-                HealthHomeScreen({}, {}, {}, data)
+                HealthHomeScreen({}, {}, { _, _ -> }, data)
             } }
             compose.waitUntil(20000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("Fréquence cardiaque").performScrollTo().performClick()

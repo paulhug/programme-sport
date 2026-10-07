@@ -7,13 +7,18 @@ import java.time.*
 import kotlinx.coroutines.*
 
 /** The only archive-facing Assistant adapter. The model cannot call the store or select columns. */
-internal class AssistantHealthArchive(private val open:suspend ()->HealthDataStore):AssistantHealthPort {
+internal class AssistantHealthArchive(private val permitted:suspend ()->Boolean={true},
+    private val open:suspend ()->HealthDataStore):AssistantHealthPort {
     companion object {
-        fun forApplication(app:Application)=AssistantHealthArchive { withContext(Dispatchers.IO) { HealthDataFiles.open(app) } }
+        fun forApplication(app:Application,permitted:suspend ()->Boolean={true})=
+            AssistantHealthArchive(permitted=permitted,open={ withContext(Dispatchers.IO) { HealthDataFiles.open(app) } })
     }
+    private fun denied()=AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.")
     override suspend fun read(scope:AssistantHealthScope):AssistantHealthAnswer = try {
-        withContext(Dispatchers.Default) {
+        if(!permitted())denied() else {
+        val answer=withContext(Dispatchers.Default) {
             val data=open()
+            if(scope.need==AssistantHealthNeed.METRIC)return@withContext readMetric(data,scope)
             val corrections=withContext(Dispatchers.IO) { data.corrections() }
             val types=when(scope.need) {
                 AssistantHealthNeed.RESTING_TREND->setOf("RestingHeartRateRecord")
@@ -69,10 +74,35 @@ internal class AssistantHealthArchive(private val open:suspend ()->HealthDataSto
             if(earliest>=latest)AssistantHealthAnalysis.answer(scope,emptyList())
             else AssistantHealthAnalysis.answer(scope.copy(from=earliest,until=latest),if(limited)emptyList() else episodes.values.toList(),limited)
         }
+        // Revocation during a long bounded read also prevents delivering the just-read facts.
+        if(permitted())answer else denied()
+        }
     } catch(c:CancellationException) { throw c }
     catch(t:Throwable) {
         if(ScreenFailures.fatal(t))throw t
         AssistantHealthAnalysis.unavailable(if(healthViewLimit(t))"La vue demandée est trop dense ; choisissez un mois précis dans la question."
             else "La lecture locale n’a pas abouti ; les archives sont conservées. Réessayez depuis Santé.")
+    }
+
+    private suspend fun readMetric(data:HealthDataStore,scope:AssistantHealthScope):AssistantHealthAnswer {
+        val context=scope.metric!!
+        val range=HealthMetricRange(scope.from,scope.until)
+        if(Duration.between(scope.from,scope.until)<=Duration.ofHours(25)) {
+            val read=readHealthMetricWindow(data,range,scope.zone)
+            if(read.limited)return AssistantHealthMetricAnalysis.answer(context,scope.zone,null,true)
+            val values=read.values.filter { it.metric==context.metric && it.unit==context.unit && it.sourceKey==context.sourceKey }
+            val stats=HealthMetricExplorer.statistics(values,scope.zone)
+            val latest=values.maxByOrNull { it.at }
+            val evidence=stats?.let { AssistantHealthMetricEvidence(it.observations.toLong(),it.daysObserved,
+                it.minimum.value,it.minimum.at,it.maximum.value,it.maximum.at,it.mean,latest!!.value,latest.at,
+                it.lowerQuartile,it.upperQuartile) }
+            return AssistantHealthMetricAnalysis.answer(context,scope.zone,evidence)
+        }
+        val read=readHealthMetricAggregation(data,context.metric,context.unit,context.sourceKey,range,scope.zone)
+        if(read.limited)return AssistantHealthMetricAnalysis.answer(context,scope.zone,null,true)
+        val evidence=HealthMetricAggregates.statistics(read.days)?.let { AssistantHealthMetricEvidence(
+            it.observations,it.daysObserved,it.minimum.value,it.minimum.at,it.maximum.value,it.maximum.at,
+            it.mean,it.latest.value,it.latest.at,it.dayLowerQuartile,it.dayUpperQuartile,dailyQuartiles=true) }
+        return AssistantHealthMetricAnalysis.answer(context,scope.zone,evidence)
     }
 }

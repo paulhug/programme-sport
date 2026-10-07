@@ -61,3 +61,49 @@ licences/notices originales sont embarquées. Évaluation : `design-v2/OUTDOOR-M
 
 La revue finale reste active : un agrégat calculé à partir de mesures observées est explicable,
 mais un score physiologique ou une période non mesurée ne doit jamais être inventé.
+
+## Checkpoint 3 — profondeur et continuité, 7 octobre 2026
+
+Parent : `b8f60a3c9212deacdd82838ce2c6d8a9923ba829`, arbre parent
+`c8275742408c39de5ea58d8bca03026e6d1f9a2a`. Version inchangée 0.45.0 / 55. Aucun APK ou CI.
+
+- Séries fines longues : lecture par jours/heures bornés, nombre réel de mesures, moyenne
+  pondérée par échantillons, extrema originaux et retour au jour/point source. Une limite
+  rend la synthèse entière indisponible ; les jours absents ne deviennent pas des zéros.
+- Énergie et température Samsung : scores et unités fournis, températures absolues et extrema
+  sources séparés. Sommeil HC : fenêtre coucher–réveil calculée explicitement, réveils inclus,
+  distincte de la durée réelle de sommeil. La découverte d'une série n'est jamais sa dernière mesure.
+- Couverture : cache SQLCipher v4 additif par révision et producteurs HC réels. Application
+  absente, classement incomplet et source illisible restent distincts. Reprise mensuelle bornée ;
+  une page illisible ne bloque plus les suivantes. Identités techniques repliées.
+- Assistant : contexte typé sans copie des mesures, relecture actuelle au Send, consentement
+  vérifié avant l'ouverture et avant la réponse, confidentialité des échanges Santé ciblée.
+  Correction de priorité douleur/palpitations écrite après le lot UI ; régression à réexécuter.
+- Forme et capacités : cinq axes ouvrent leurs faits datés et leurs sources ; absence de score
+  global vérifiable explicitée. Compositeur, adaptation live, tempo/RIR, corrections de séance,
+  verrouillage, imports et diagnostics reconstruits. Journal : conflits visibles et détail source.
+- Mouvement : expansion hebdomadaire partagée, tracés progressifs et préférence système observée.
+  MapLibre : permissions GPS/Wi-Fi inutilisées retirées, Vulkan facultatif, notices conservées.
+  L'audit APK exige désormais les classes V2 et la bibliothèque ELF arm64 sans prétendre prouver le GPU.
+
+### Preuves et limites de ce checkpoint
+
+Compilation principale et tests Kotlin réussies avec dépendances vérifiées strictement.
+Moteur : lot de 52 tests réussi, puis 16 tests sommeil/contexte réussis après ajout de la fenêtre
+HC (lots recouvrants). Domaine couverture : 8/8 après reprise dédiée. UI : 126 exécutés,
+102 réussis, 24 échecs. Parmi les réussites : archives, migration/reprise de couverture,
+signaux du jour, anatomie, capacités, tempo/RIR, réduction système des animations, contexte
+Assistant et diagnostics. Les échecs de fixtures/cibles défilantes, la priorité du triage et
+les derniers raccords Santé sont corrigés ou en correction ; **le gate UI n'est pas déclaré vert**.
+Audit packaging : 13 tests Python réussis. Aucun contrôle historique retiré.
+
+Captures synthétiques natives relues pour courbes mensuelles, phases sommeil, atlas/exercices,
+couverture et plusieurs espaces principaux. Cela ne prouve ni la fluidité GPU ni la recette Galaxy.
+Suite : propager l'heure inconnue aux dernières synthèses, exclure les activités à relire des
+comparaisons Endurance sans effacer leurs sources, terminer les derniers formulaires et leurs
+gardes d'abandon, réexécuter les corrections groupées, puis un gate transversal cohérent.
+Ce checkpoint sauvegarde le travail substantiel ; ce n'est pas une bêta intermédiaire.
+
+Audit Git : delta de ce checkpoint sans finding ; l'historique conserve un finding
+`unreadable-archive` sur le ZIP documentaire déjà tronqué dans `b771707`. Les empreintes du
+HEAD initial/distant sont identiques. Scanner inchangé ; détail dans `KNOWN_ISSUES.md`.

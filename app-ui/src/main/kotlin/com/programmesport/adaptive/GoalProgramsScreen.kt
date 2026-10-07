@@ -15,11 +15,14 @@ import java.util.UUID
 
 @Composable
 fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String? = null) {
+    val busy by vm.busy.collectAsState()
     var selectedId by rememberSaveable(initialId) { mutableStateOf(initialId) }
     var editing by remember { mutableStateOf<GoalProgram?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
-    if (creating) GoalProgramComposer(state, vm.pack, { creating = false }) { program, goals, expected ->
-        vm.saveGoalProgram(program, goals, expected) { creating = false; selectedId = program.id }
+    var creationError by rememberSaveable(creating) { mutableStateOf<String?>(null) }
+    if (creating) GoalProgramComposer(state, vm.pack, { creating = false }, busy = busy, failure = creationError) { program, goals, expected ->
+        creationError = null
+        vm.saveGoalProgram(program, goals, expected, onError = { creationError = it }) { creating = false; selectedId = program.id }
     }
     val selected = state.goalPrograms.find { it.id == selectedId }
     if (editing != null) {

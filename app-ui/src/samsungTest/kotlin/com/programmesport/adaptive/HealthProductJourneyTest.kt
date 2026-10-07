@@ -39,7 +39,7 @@ class HealthProductJourneyTest {
         val run=EpisodeFixtures.put(data,sleeps+ bike);data.confirm(run.id,true)
         var sources=false
         try {
-            compose.setContent { MaterialTheme(colorScheme=sportColors(false),typography=SportTypography,shapes=SportShapes) { HealthHomeScreen({sources=true},{},{},data) } }
+            compose.setContent { MaterialTheme(colorScheme=sportColors(false),typography=SportTypography,shapes=SportShapes) { HealthHomeScreen({sources=true},{},{ _, _ -> },data) } }
             compose.waitUntil(20000) { compose.onAllNodesWithText("Durée de sommeil fournie").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("period-QUARTER").performScrollTo().performClick()
             compose.waitUntil(20000) { compose.onAllNodesWithText("3 observations",substring=true).fetchSemanticsNodes().isNotEmpty() }

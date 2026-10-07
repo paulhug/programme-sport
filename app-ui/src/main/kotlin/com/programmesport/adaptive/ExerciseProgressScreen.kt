@@ -29,6 +29,7 @@ fun ProgressScreen(
      */
     editMeasure: (Observation) -> Unit = {},
     deleteMeasure: (Observation) -> Unit = {},
+    openHealth: () -> Unit = {},
 ) {
     var section by rememberSaveable { mutableStateOf("summary") }
     val holder = rememberSaveableStateHolder()
@@ -53,6 +54,10 @@ fun ProgressScreen(
                         section = "exercise"
                     }
                 "endurance" -> EnduranceProgressScreen(state, history)
+                "capacities" -> CapacitiesScreen(state, pack,
+                    { section = "body" }, openHealth,
+                    { requestedExercise = it; section = "exercise" },
+                    { section = "endurance" }, tests, tests)
                 else ->
                     ExerciseProgressScreen(state, pack, history, exercise, requestedExercise) {
                         requestedExercise = null

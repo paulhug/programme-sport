@@ -5,8 +5,16 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -61,6 +69,28 @@ internal val LocalSportHaptics = staticCompositionLocalOf { true }
 }
 
 internal enum class SignatureTone { AURORA, WARM, CALM }
+
+/** The same journal figures keep their place while the weekly object unfolds. */
+@Composable internal fun SignatureWeekMetrics(minutes: Long?, activeDays: Int, expanded: Boolean) {
+    val motion = rememberSportMotion()
+    SharedTransitionLayout {
+        AnimatedContent(expanded, label = "weekly-rhythm-expansion", transitionSpec = {
+            if (motion) fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+            else EnterTransition.None togetherWith ExitTransition.None
+        }) { detail ->
+            Column(Modifier.fillMaxWidth().sharedBounds(
+                rememberSharedContentState("weekly-rhythm"), animatedVisibilityScope = this,
+                boundsTransform = { _, _ -> if (motion) spring(dampingRatio = .88f, stiffness = 200f) else snap() },
+            ), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    minutes?.let { Metric(it.toString(), "min", modifier = Modifier.weight(1f)) }
+                    Metric(activeDays.toString(), "jours actifs", modifier = Modifier.weight(1f))
+                }
+                if (detail) ProductActivityRing(activeDays, 7)
+            }
+        }
+    }
+}
 
 /** Expressive summaries have light; analytic surfaces inherit the quieter theme. */
 @Composable internal fun SignatureSurface(

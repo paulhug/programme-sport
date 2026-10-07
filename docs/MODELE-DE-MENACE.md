@@ -109,6 +109,30 @@ matérielle ou du modèle natif.
   archive et conversation rouvertes, reçu et hub après recréation. Gate global, mémoire et
   modèle natif restent à vérifier au périmètre final.
 
+## Revue V2 — métrique Santé explicitement jointe (7 octobre 2026)
+
+Revue relue avant cet élargissement. Le bouton d’une fiche Santé joint uniquement une sélection
+typée métrique/source/appareil/unité et fenêtre source, valable pour un message. Aucun chiffre
+copié à l’écran, JSON brut, nom libre de fournisseur, identifiant technique, GPS ou commentaire
+ne devient un fait du modèle. Les identités techniques restent dans la sélection interne
+chiffrée ; ses représentations `toString` sont expurgées.
+
+Le port relit l’archive et les corrections actuelles au moment de l’envoi. Le réglage
+`assistantHealthAccess` est vérifié avant toute ouverture et de nouveau avant livraison des
+faits : une révocation pendant la lecture retire le résultat. Les fenêtres ont au plus 3 661
+jours ; lecteurs et agrégats conservent leurs plafonds et refusent un résultat limité ou non
+vérifiable. Minima/maxima/dernière mesure restent des observations exactes datées ; la moyenne
+dérivée est explicitement pondérée et arrondie. Une absence demeure inconnue, sans score,
+total, contexte repos/sommeil/activité ou cause inventés.
+
+La réponse personnelle reste calculée par le moteur et n’est pas réécrite par le modèle ;
+son ajout suit la liste explicative vérifiée existante. Un contexte Santé ou une question
+sensible acquiert la protection des captures/aperçus récents pendant l’affichage du fil,
+y compris reprises et anciens tours affichés. Une conversation ordinaire conserve son
+comportement de partage. Aucun nouveau réseau, outil du modèle, permission Android ou chemin
+d’écriture ; les confirmations existantes sont inchangées. Ces garanties demandent des
+tests ciblés et une recette finale ; ce paragraphe ne constitue pas une validation physique.
+
 ## Revue Run51 — géographie et futur paquet de sortie (4 octobre 2026)
 
 Revue avant l’implémentation du paquet : les coordonnées publiques de l’extraction sont envoyées

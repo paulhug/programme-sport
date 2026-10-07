@@ -35,6 +35,19 @@ import androidx.compose.ui.unit.dp
  */
 object SportIcons {
 
+    val Protection: ImageVector by lazy { stroked("protection") {
+        moveTo(12f, 3f)
+        lineTo(20f, 6f)
+        lineTo(20f, 11f)
+        curveTo(20f, 16f, 16.5f, 19.3f, 12f, 21f)
+        curveTo(7.5f, 19.3f, 4f, 16f, 4f, 11f)
+        lineTo(4f, 6f)
+        close()
+        moveTo(8.5f, 11.5f)
+        lineTo(11f, 14f)
+        lineTo(16f, 9f)
+    } }
+
     val ChevronDown: ImageVector by lazy { stroked("chevron-down") {
         moveTo(7f, 9.5f); lineTo(12f, 14.5f); lineTo(17f, 9.5f)
     } }

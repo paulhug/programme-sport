@@ -35,6 +35,48 @@ class HealthCoverageTest {
         assertFalse(result.limited)
     }
 
+    @Test fun producerIdentityComesOnlyFromIndexedProvenanceAndUnknownIsNotAnUnbuiltIndex() {
+        val month = YearMonth.of(2024, 3)
+        val accumulator = HealthCoverageAccumulator(month.atDay(1), month.atEndOfMonth(), ZoneOffset.UTC)
+        val at = Instant.parse("2024-03-12T10:00:00Z")
+        accumulator.add("health_connect", "HeartRateRecord", at, "com.sec.android.app.shealth", true)
+        accumulator.add("health_connect", "ExerciseSessionRecord", at.plusSeconds(86400), "com.strava", true)
+        accumulator.add("health_connect", "SleepSessionRecord", at.plusSeconds(2 * 86400), null, true)
+        accumulator.add("health_connect", "HeartRateRecord", at.plusSeconds(3 * 86400), producerReadError = true) // unreadable is not unknown
+        accumulator.add("samsung_direct", "HeartRateType", at, "com.sec.android.app.shealth", true)
+        val window = accumulator.finish(false)
+        val hc = window.channels.single { it.source == HealthImportSource.HEALTH_CONNECT }
+        assertEquals(4, hc.records)
+        assertEquals(3, hc.producers.size)
+        assertEquals(1, hc.producers.single { it.application == null }.records)
+        assertEquals(1, hc.producerRecordsUnclassified)
+        assertEquals(1, hc.producerRecordsUnreadable)
+        assertFalse(hc.producerCoverageComplete)
+        assertEquals(listOf(month.atDay(13)), hc.producers.single { it.application == "com.strava" }.days.map { it.day })
+        assertEquals(1, window.channels.single { it.source == HealthImportSource.SAMSUNG_DIRECT }.records)
+    }
+
+    @Test fun labelsDoNotGuessAnApplicationFromLookalikeIdsAndNumberedUnknownsKeepDistinctIdentities() {
+        assertEquals("Samsung Health",HealthProducerLabels.known("com.sec.android.app.shealth"))
+        assertNull(HealthProducerLabels.known("com.sec.android.app.shealth.debug"))
+        assertNull(HealthProducerLabels.known("com.whoopconnect"))
+        assertNull(HealthProducerLabels.known(null))
+        val names=HealthProducerLabels.unknownNames(listOf("synthetic.beta","com.strava",null,"synthetic.alpha","synthetic.beta"))
+        assertEquals(mapOf("synthetic.alpha" to "Autre application 1","synthetic.beta" to "Autre application 2"),names)
+        assertEquals(names,HealthProducerLabels.unknownNames(listOf("synthetic.alpha","synthetic.beta")))
+    }
+
+    @Test fun producerCalendarAllocationIsBoundedWithoutDroppingChannelPresence() {
+        val month = YearMonth.of(2024, 3)
+        val accumulator = HealthCoverageAccumulator(month.atDay(1), month.atEndOfMonth(), ZoneOffset.UTC)
+        repeat(129) { index -> accumulator.add("health_connect", "HeartRateRecord", Instant.parse("2024-03-12T10:00:00Z"), "synthetic.application.$index", true) }
+        val hc = accumulator.finish(false).channels.single { it.source == HealthImportSource.HEALTH_CONNECT }
+        assertEquals(129, hc.records)
+        assertEquals(128, hc.producers.size)
+        assertEquals(1, hc.producerRecordsUnclassified)
+        assertFalse(hc.producerCoverageComplete)
+    }
+
     @Test fun completedTasksProveTraversalButNeverProviderExhaustivity() {
         val cursor = ArchiveCursor("test", "test", null, complete = true)
         val task = HealthImportTask("task", buildJsonObject { put("kind", "RECORD:HEART_RATE") }, cursor = cursor)
