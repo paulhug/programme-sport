@@ -132,6 +132,35 @@ Suite : sauvegarder ce checkpoint, puis un seul workflow `build-preview.yml` sur
 octets de l'APK livré, source embarquée, certificat et accessibilité ne sont pas encore établis.
 La recette matérielle des 23 missions reste ouverte.
 
+## Checkpoint 6 — Run53, synchronisation du banc matériel et pose haute de traction
+
+Parent poussé **`4fb67ff7130ea2efd2c48b262d923385ff3dd87b`**, arbre
+`11413ba69d763ab2fa4a3df1b65232347594f8dd`. Candidate **0.46.0 / code 56**, sans APK V2 livré.
+
+| Étape | Résultat réel | Limite / suite |
+|---|---|---|
+| CI Run53, tentative 1 | Run `37663211886`, job `112935725414`, terminé en échec à 18:17 UTC ; UI 737/738, timeout calibration API 34 ; cinq autres modules réussis | Aucun APK/artefact ; assemblage/signature/audits sautés |
+| SDK et nettoyage | SDK officiel 1.1.0, 501608 octets/SHA validés à 17:58:37 UTC ; pointeur neutralisé ; nettoyage clé/SDK réussi | Aucun autre secret/certificat modifié, statut ancien de job en cours non réutilisé |
+| Correctif du banc matériel | Fermeture du formulaire et du message réellement attendue avant le clic ; budgets/assertions conservés, diagnostic et non-écriture renforcés | Aucun correctif produit de calibration ; causalité du timeout non définitivement établie |
+| Tests ciblés finaux | Anatomie 2/2 à 18:42 UTC + matériel 3/3 à 18:46 UTC, cinq cas distincts, zéro échec/erreur/ignoré | Deux lots locaux finaux ; passages antérieurs historiques, pas un gate CI complet |
+| Lint et contrôles statiques | lint Preview zéro erreur/fatal, 29 avertissements ; 12 contrôles statiques verts | Pas un assemblage/signature APK |
+| Illustration de traction | Pullup/chinup/neutral relus clair/sombre ; chest_bar corrigé et relu, tête entière, barre au sternum supérieur, mains fixes | Rendus natifs synthétiques 360 dp / texte 130 % ; aucune validation Galaxy anticipée |
+| Capacité de lancement | Quatre appels navigateur expirés après 300 s, reset/état compris ; GitHub lecture/push disponible | Dispatch et administration SDK absents du connecteur, aucune nouvelle autorisation requise |
+
+Preuve durable : [run53-first-ci.json](evidence/v2/run53-first-ci.json), run et job terminés.
+Validation finale liée aux sources actuelles :
+[checkpoint-6-tests.json](evidence/v2/checkpoint-6-tests.json).
+
+Le lot local est vérifié ; sauvegarder le checkpoint, vérifier son HEAD distant, puis,
+quand la capacité d'outil revient, lancer `build-preview.yml`, `source_ref` égal à son
+**nouveau SHA complet**, `publish_release=false`.
+La procédure SDK reste couverte par l'autorisation acquise de la mission, avec neutralisation
+après lecture vérifiée et nettoyage du runner. Rejouer le cinquième checkpoint ne testerait
+pas ces corrections. L'indisponibilité observée du navigateur est une limite d'outil, sans
+blocage d'authentification constaté.
+Le run Run53 échoué reste une preuve d'incident ; les 1917 cas consolidés localement ne sont
+pas présentés comme 1917 cas CI verts. Matériel GPU/IPC et recette Galaxy restent ouverts.
+
 ## Matrice des 23 missions V2 — raccords et recette
 
 Revue du 7 octobre 2026, après le checkpoint 3 et les corrections groupées suivantes.
@@ -178,7 +207,8 @@ Candidate prévue **0.46.0 / code 56**, sans APK construit ou livré à ce stade
 transversal local et sa consolidation après corrections sont décrits au checkpoint 5 ci-dessus.
 La CI complète, lint dans ce checkout propre, manifeste fusionné, classes/ELF dans l'APK signé
 et identité exacte restent une étape de livraison distincte. Un paquet ELF présent ne prouve
-pas le rendu GPU.
+pas le rendu GPU. Le premier essai CI V2 Run53 a échoué ; son incident et le correctif suivant
+sont conservés au checkpoint 6 ci-dessus.
 
 Recette physique unique, toutes surfaces et non-régressions :
 [RECETTE-V2-GALAXY](RECETTE-V2-GALAXY.md). Toute absence de données, limite ou fonction

@@ -1,5 +1,63 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 — sixième checkpoint, incident CI Run53 et corrections ciblées (7 octobre 2026)
+
+Parent poussé : **`4fb67ff7130ea2efd2c48b262d923385ff3dd87b`**, arbre
+`11413ba69d763ab2fa4a3df1b65232347594f8dd`. Candidate toujours **0.46.0 / code 56**.
+Le commit contenant cette section identifie le correctif suivant ; aucune micro-bêta.
+
+Première CI V2 : [Run53 / 37663211886](https://github.com/paulhug/programme-sport/actions/runs/37663211886),
+tentative **1**, job **112935725414**, source exacte du cinquième checkpoint. Le run est
+**terminé en échec le 7 octobre 2026 à 18:17 UTC**. Les cinq autres modules réussissent ;
+UI : **738 tests, 737 réussis, un échec**. Le cas
+`EquipmentRangeJourneyTest.EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]`
+expire après 10 000 ms à la ligne 93, dans l'attente du formulaire de calibration.
+Ce résultat ne constitue pas un gate CI vert. Lint/assemblage/signature/audits et publication
+sont sautés : **aucun APK ni artefact V2 produit ou livré**. L'échec du dernier contrôle
+d'accessibilité de l'APK découle de cette absence, pas d'une seconde panne d'artefact.
+Preuve durable, run et job terminés :
+[run53-first-ci.json](docs/evidence/v2/run53-first-ci.json).
+
+SDK Samsung **1.1.0**, **501 608 octets**, SHA-256 officiel
+`f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`, vérifié sur le
+runner à **17:58:37 UTC**. Pointeur privé neutralisé dès cette vérification, confirmation UI
+« Secret updated. », valeur `DISABLED_AFTER_SDK_VERIFIED_RUN_37663211886`. Nettoyage de la
+clé et du SDK éphémères réussi ; aucun autre secret ou certificat changé. La preuve du run
+global terminé prévaut sur le snapshot ancien où le job de nettoyage apparaissait encore
+`in_progress` ; ne pas reproduire ce statut périmé comme état actuel.
+
+**Correction ciblée du test :** attendre la fermeture effective du formulaire matériel puis
+du message d'enregistrement avant le geste de calibration, au lieu d'un délai virtuel qui
+pouvait précéder leur émission. Budgets du clic et assertions charges/travail/échauffement
+conservés ; assertions de non-écriture et diagnostic des fenêtres ajoutés. Ce correctif ne
+modifie pas le code produit du matériel et ne prétend pas attribuer avec certitude la cause CI.
+**Validation finale ciblée :** **5/5 cas distincts**, zéro échec/erreur/ignoré, dans deux
+lots finaux : anatomie 2/2 (XML à 18:42 UTC) et matériel 3/3 sur SDK 34/35/36 (18:46 UTC).
+Les passages précédents sont historiques, pas des cas supplémentaires. lint Preview :
+zéro erreur/fatal, 29 avertissements ; 12 contrôles statiques repassés, zéro échec.
+[checkpoint-6-tests.json](docs/evidence/v2/checkpoint-6-tests.json) lie ces résultats aux
+SHA-256 des trois fichiers produit et deux tests actuels. Cette validation locale sur sources
+modifiées ne remplace pas le gate CI complet du nouveau SHA.
+**Illustration :** pose haute des tractions dans `MoreSketches` ajustée pour aligner le menton
+avec la barre, mains fixes et corps remonté ensemble ; variantes chinup/neutral/chest_bar
+ajoutées à la revue de rendu anatomique. Rendus natifs synthétiques pullup/chinup/neutral
+relus en clair et sombre. La pose spécifique chest_bar est corrigée : suspension en clair,
+position haute en clair/sombre relues, tête entière, mains/barre immobiles, barre au sternum
+supérieur, suspension et retour cohérents. Rendus synthétiques à 360 dp / texte 130 % ;
+aucun rendu Galaxy ni pédagogie physique anticipés.
+
+**Suite exacte :** sauvegarder le sixième checkpoint puis vérifier son HEAD distant.
+Lorsque la capacité d'exécution sera rétablie, lancer `build-preview.yml` avec
+`source_ref` égal à **ce nouveau SHA complet** et `publish_release=false` ; ne pas rejouer
+le cinquième checkpoint comme s'il contenait les corrections. L'autorisation de la mission,
+des checkpoints/builds et de la procédure SDK persiste ; aucune nouvelle approbation n'est
+requise pour cette suite déjà autorisée. Neutralisation du pointeur dès lecture vérifiée et
+nettoyage inchangés. **Interruption technique de capacité :** quatre appels navigateur
+expirent après 300 s, y compris réinitialisation et inventaire d'état, sans mur d'authentification.
+Le connecteur GitHub conserve lecture/push, mais n'expose ni dispatch du workflow ni
+administration du pointeur SDK. Il manque ces capacités d'outil, pas une nouvelle permission.
+Signature, octets livrés, GPU/IPC et recette Galaxy restent ouverts ; aucun APK V2.
+
 ## V2 — cinquième checkpoint, validation locale consolidée prête pour la CI unique (7 octobre 2026)
 
 Parent local vérifié : **`06dc7b9007f01327f3e9373e3fada8710029fc69`**, arbre

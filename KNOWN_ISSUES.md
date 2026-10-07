@@ -1,5 +1,36 @@
 # KNOWN_ISSUES — défauts, limites et validations ouvertes
 
+## 2026-10-07 — Run53 V2 échoué, calibration API 34 à revalider en CI
+
+[Run53 / 37663211886](https://github.com/paulhug/programme-sport/actions/runs/37663211886),
+source `4fb67ff7130ea2efd2c48b262d923385ff3dd87b`, tentative 1, termine en échec à
+18:17 UTC : UI 738 cas, 737 réussis, un timeout 10 000 ms du choix d'exercice après ouverture
+de la calibration dans `EquipmentRangeJourneyTest` API 34. Les cinq autres modules réussissent.
+Aucun APK/artefact produit ; la construction signée et sa vérification n'ont pas été exécutées.
+Preuve durable : [run53-first-ci.json](docs/evidence/v2/run53-first-ci.json), run/job terminés.
+
+Le test est corrigé pour observer le formulaire et le message de sauvegarde réellement fermés
+avant le clic ; une avance virtuelle pouvait intervenir avant l'apparition tardive du message.
+Cette piste est étayée par le code et les diagnostics, **pas une cause CI définitivement prouvée**.
+Le budget du clic et les assertions métier sont conservés ; aucun code produit de calibration
+modifié. Validation finale : **5/5 cas distincts**, anatomie 2/2 à 18:42 UTC et matériel 3/3
+sur SDK 34/35/36 à 18:46 UTC, zéro échec/erreur/ignoré. lint Preview : zéro erreur/fatal,
+29 avertissements ; 12 contrôles statiques verts. Preuve liée aux sources actuelles :
+[checkpoint-6-tests.json](docs/evidence/v2/checkpoint-6-tests.json). Les anciens passages
+ne sont pas additionnés. Rendus natifs synthétiques pullup/chinup/neutral relus en clair/sombre.
+Chest_bar corrigé et relu : tête entière, mains fixes, barre au sternum supérieur,
+suspension/retour cohérents. Pédagogie et rendu Galaxy restent à recetter.
+Un nouveau checkpoint/SHA doit être testé en CI, sans
+rejouer la source précédente ni présenter les 1917 cas locaux comme succès CI.
+
+SDK officiel lu et vérifié, pointeur neutralisé, nettoyage clé/SDK réussi. Pas de changement
+de certificat ou autre secret. L'autorisation acquise de la mission et de la procédure SDK
+reste valable pour le prochain HEAD et son workflow exact. **Interruption technique de
+capacité :** quatre appels navigateur ont expiré après 300 s, réinitialisation et inventaire
+compris, sans mur d'authentification. Le connecteur GitHub permet encore lecture/push mais
+n'expose pas dispatch/admin SDK. Cette indisponibilité ne crée aucune nouvelle demande
+d'autorisation ; le prochain gate et le binaire V2 restent à produire.
+
 ## 2026-10-07 — V2 locale consolidée, CI/signature et recette physique ouvertes
 
 Les quatre lots reconstruisent les cinq espaces, Santé détaillée et couverture, Outdoor

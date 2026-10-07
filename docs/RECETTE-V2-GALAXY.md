@@ -8,6 +8,14 @@ et ses preuves doivent être renseignées dans HANDOFF après le gate complet, a
 Candidate prévue : **0.46.0 / code 56** ; cette mention ne signifie pas qu'un APK est déjà
 construit, signé ou livré.
 
+**État après Run53 : aucun APK V2.** Le gate du 7 octobre 2026 sur `4fb67ff` a échoué sur
+un timeout UI (737/738 tests UI réussis), avant assemblage/signature. La synchronisation du
+test matériel, les diagnostics et les poses hautes de traction sont vérifiés dans le lot CP6,
+dont chest-bar. Validation locale finale : cinq cas distincts réussis (anatomie 2 + matériel 3),
+sans succès CI ou Galaxy présumé. La recette ci-dessous reste à faire après un futur gate
+propre et la vérification du binaire ; son lancement attend le retour des capacités d'outil.
+Preuves et suite déjà autorisée : [GATE-V2-RUN53](GATE-V2-RUN53.md).
+
 ## Préparer la recette
 
 Installer en **mise à jour** de la Preview existante, sans désinstallation ni effacement.

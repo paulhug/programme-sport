@@ -125,7 +125,9 @@ class AnatomyMediaV2Test {
                 }
             }
         }
-        val representatives = listOf("squat", "pushup", "pullup", "leg_press", "handstand")
+        // Pull-up variants inherit the authored top pose; review their native renders too.
+        val representatives = listOf("squat", "pushup", "pullup", "chinup", "neutral_pullup",
+            "chest_bar", "leg_press", "handstand")
         for (id in representatives) {
             compose.runOnIdle { exerciseId = id }
             val sketch = ExerciseSketches.getValue(id)

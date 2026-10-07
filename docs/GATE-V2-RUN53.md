@@ -1,0 +1,118 @@
+# V2 — Run53 et checkpoint de reprise, candidate 0.46.0 / 56
+
+## Résultat du premier lancement V2
+
+[Run53 / 37663211886](https://github.com/paulhug/programme-sport/actions/runs/37663211886),
+tentative 1, **échec** en 18 min 40 s ; run et job `112935725414` terminés le 7 octobre 2026
+à **18:17 UTC**. Premier dispatch V2 de `.github/workflows/build-preview.yml`,
+`source_ref=4fb67ff7130ea2efd2c48b262d923385ff3dd87b`, `publish_release=false`, branche
+`chatgpt/samsung-health-android-043`. Source extraite identique au HEAD demandé,
+arbre `11413ba69d763ab2fa4a3df1b65232347594f8dd` ; version **0.46.0 / 56**.
+
+**Aucun APK V2 produit, signé ou livré.** La dernière bêta disponible reste Run52.
+Le gate Debug a compilé le code avec le vrai SDK Samsung et vérification stricte des dépendances.
+Il a terminé toutes les suites UI avant d'échouer ; aucune suite n'a été interrompue/rejouée en CI.
+
+| Tâche de tests CI | Résultat |
+|---|---|
+| domain-model:test | Réussie |
+| engine-core:test | Réussie |
+| content:test | Réussie |
+| connectors:testDebugUnitTest | Réussie |
+| data-local:testDebugUnitTest | Réussie |
+| app-ui:testDebugUnitTest | 738 exécutés, 737 réussis, un échec |
+
+Le seul échec : `EquipmentRangeJourneyTest.EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]`,
+`ComposeTimeoutException` à la ligne 93, après 10000 ms d'attente du choix d'exercice dans la
+modale de prise de repères. La sauvegarde des bornes de machine était déjà vérifiée.
+Les douze contrôles statiques et les tests Python SDK ont passé. Le rapport transversal
+`health_gate_report.py` n'a pas été créé, le processus Gradle ayant échoué avant cette commande.
+Les comptes locaux historiques ne sont donc pas présentés comme un rapport CI complet vert.
+
+Lint/assemblage signé, contrôle d'identité/certificat, audits APK et publication ont été sautés.
+La liste des artefacts est vide. La dernière étape « APK atteignable » échoue par conséquence ;
+elle ne constitue pas une seconde cause ni un problème de quota établi. Les annotations de
+dépréciation des actions et de migration future Ubuntu ne sont pas la cause de ce gate rouge.
+
+Preuve durable principale : [run53-first-ci.json](evidence/v2/run53-first-ci.json).
+[run53-ci.json](evidence/v2/run53-ci.json) et
+[run53-ci-log.txt](evidence/v2/run53-ci-log.txt) conservent également la collecte de ce run,
+sans secret ni donnée personnelle.
+
+## Cycle de vie du SDK et de la clé
+
+SDK officiel 1.1.0 vérifié par le runner à **17:58:37 UTC**, **501608 octets**,
+SHA-256 `f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`.
+Seul `SAMSUNG_HEALTH_SDK_AAR_URL` a été temporairement remis vers le blob privé préexistant.
+Son identité locale et le SHA-256 officiel ont été vérifiés, puis confirmés par la lecture CI.
+
+Immédiatement après cette lecture vérifiée, le pointeur a été neutralisé à
+`DISABLED_AFTER_SDK_VERIFIED_RUN_37663211886`. GitHub a confirmé « Secret updated » ;
+les dates des autres secrets sont restées inchangées. Nettoyage clé/AAR éphémères réussi
+à 18:16:57–18:16:58 UTC. Aucune modification de clé, autre secret, autre branche/workflow,
+Release ou tag. La neutralisation ne promet pas une suppression serveur du blob privé.
+
+## Correction et diagnostic locaux après collecte complète
+
+Une revue indépendante des captures a révélé un autre écart, pédagogique : la position haute
+de traction dessinait le menton sous la barre alors que la consigne demande sa hauteur.
+Le renderer raccourcit le cou ; la pose a donc été ajustée, sans changer le renderer global,
+les mains/barre, les phases de départ/retour ni les proportions du tronc et des jambes.
+
+Les rendus natifs synthétiques traction, supination et prise neutre ont été relus en
+clair/sombre, 360 dp et texte 130 %. La pose chest-bar a reçu un correctif spécifique :
+suspension en clair et position haute en clair/sombre relues, tête entière, mains/barre
+immobiles, barre au sternum supérieur, suspension et retour cohérents.
+La différence graphique pronation/supination reste subtile ; les consignes sont nécessaires.
+La revue concerne ces images isolées, pas la fluidité, le layout exhaustif ni Galaxy.
+
+**Timeout CI non reproduit et non expliqué.** Le sélecteur existe et se compose sans condition.
+Le test attend désormais la fermeture effective du formulaire matériel et du message de
+sauvegarde. Une avance d'horloge virtuelle pouvait précéder l'émission tardive du message ;
+il s'agit d'une piste de synchronisation, pas d'une cause CI prouvée. Budgets du clic et
+assertions de charges conservés, contrôles de non-écriture renforcés. Aucun code produit
+de calibration modifié. Diagnostic synthétique : coordonnées et état avant/après tap,
+toutes les fenêtres au timeout. Les en-têtes avant/après et l'arbre d'échec sont imprimés au
+timeout pour être accessibles même lorsque la CI saute la livraison. Aucun remplacement du
+clic physique, élargissement du délai, retrait d'assertion ou test ignoré.
+
+Première exécution locale ciblée, conservée comme historique, avec dépendances strictement
+vérifiées hors ligne et SDK réel : **5/5**, deux tests anatomie et trois matériel sur SDK
+34/35/36, zéro échec/erreur/ignoré.
+Dans ces passages, les bornes de cible restent `Rect(16,745,395,804)`, les fenêtres passent
+de 1 à 2, la modale s'ouvre et le choix apparaît. Séance et trajectoire étaient déjà composées ;
+aucune snackbar ni dialogue matériel résiduel. Ces observations n'établissent pas la cause CI
+et l'instrumentation peut modifier l'ordonnancement. L'hypothèse de reflow n'est pas confirmée.
+Rapport du premier lot ciblé :
+[run53-local-targeted.json](evidence/v2/run53-local-targeted.json).
+Il ne vaut pas validation de la correction chest-bar ultérieure.
+
+**Validation finale des sources CP6 : 5/5 cas distincts**, anatomie 2/2 à 18:42 UTC après
+correction chest-bar puis matériel 3/3 à 18:46 UTC avec synchronisation/diagnostic actuels.
+Zéro échec/erreur/ignoré ; lint Preview zéro erreur/fatal, 29 avertissements ; 12 contrôles
+statiques verts. [checkpoint-6-tests.json](evidence/v2/checkpoint-6-tests.json) lie ces
+résultats aux SHA-256 des trois fichiers produit et deux tests actuels.
+Les passages historiques ne sont pas ajoutés à ces cinq cas. Cette validation ciblée sur
+sources locales modifiées n'est **pas** un gate transversal propre du checkpoint suivant.
+Aucun assemblage APK local ni signature supplémentaire.
+
+## Prochaine action
+
+Sauvegarder le checkpoint puis vérifier le nouveau HEAD distant. La mission, les
+checkpoints/builds et la procédure SDK restent couverts
+par l'autorisation persistante ; aucune nouvelle approbation n'est nécessaire pour cette suite.
+Lorsque la capacité d'outil sera rétablie, lancer le même `build-preview.yml`,
+`source_ref` égal au **nouveau SHA complet** et
+`publish_release=false`, avec pointeur temporaire neutralisé après lecture vérifiée.
+Le workflow doit refaire les six modules sur checkout propre, lint et le seul APK signé ;
+s'il échoue à nouveau, collecter les diagnostics avant les corrections groupées suivantes.
+Ne pas rejouer l'ancien SHA comme s'il contenait les corrections, ni rejouer Run52.
+La limite opérationnelle observée est l'indisponibilité du runtime navigateur : quatre
+appels expirent après 300 s, réinitialisation et inventaire d'état compris. Le connecteur
+GitHub fonctionne pour lecture/push, mais n'expose ni dispatch ni administration du pointeur
+SDK. Aucun mur d'authentification ni nouveau droit requis n'a été constaté : interruption
+technique de capacité, aucune nouvelle approbation à demander.
+
+La recette des [23 missions Galaxy](RECETTE-V2-GALAXY.md) reste ouverte : GPU/gestes MapLibre,
+IPC Samsung/HC, archive privée volumineuse, Keystore matériel, processus, offline et terrain.
+Sans APK nouveau, aucune mise à jour V2 n'est proposée et aucune acceptation physique annoncée.

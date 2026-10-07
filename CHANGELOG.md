@@ -1,5 +1,22 @@
 # Changements
 
+## V2 — candidate 0.46.0 / 56, incident Run53 et correction ciblée
+
+- Première CI V2 sur `4fb67ff` terminée en échec : 737/738 UI réussis, timeout du parcours
+  matériel/calibration API 34 ; cinq autres modules réussis. Aucun APK ni artefact produit.
+- Test matériel synchronisé sur fermeture réelle du formulaire et du message de sauvegarde,
+  sans augmenter le budget du clic ni retirer les assertions de charges ; diagnostic ciblé ajouté.
+- Pose haute de traction ajustée au dessin anatomique, variantes chinup/neutral/chest_bar
+  relues en rendu natif synthétique ; chest_bar corrigé, tête entière et barre au sternum supérieur.
+- Validation finale ciblée : **5/5 cas distincts** (anatomie 2 + matériel 3), zéro échec/erreur/
+  ignoré ; lint Preview zéro erreur, 29 avertissements ; 12 contrôles statiques verts.
+  Les anciens lots restent historiques, sans additionner leurs passages.
+- SDK officiel vérifié puis pointeur neutralisé, clé/SDK éphémères nettoyés. Prochaine CI
+  sur le nouveau checkpoint ; aucune signature, livraison ou recette Galaxy V2 revendiquée.
+  Preuves : `docs/evidence/v2/run53-first-ci.json` et `checkpoint-6-tests.json`.
+- Lancement du prochain gate empêché par l'indisponibilité du runtime navigateur ; connecteur
+  GitHub limité à lecture/push pour ce parcours. Aucune nouvelle autorisation n'est requise.
+
 ## V2 — candidate 0.46.0 / 56, validation locale consolidée avant CI
 
 - Refonte globale raccordée : cinq univers, drill-downs Santé et séries longues, couverture

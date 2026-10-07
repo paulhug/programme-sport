@@ -592,7 +592,11 @@ private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier
         if ("wall" in apparatus) line(p(82, 5), p(82, 91), support, .015f)
         if ("backwall" in apparatus)
             for (x in listOf(15, 50, 85)) line(p(x, 3), p(x, 93), support.copy(alpha = .15f), .005f)
-        if ("scap" in apparatus || "pullbar" in apparatus) {
+        if ("chestbar" in apparatus) {
+            line(Offset(.16f, .222f), Offset(.84f, .222f), support, .025f)
+            line(Offset(.17f, .222f), Offset(.17f, .1646f), support, .012f)
+            line(Offset(.83f, .222f), Offset(.83f, .1646f), support, .012f)
+        } else if ("scap" in apparatus || "pullbar" in apparatus) {
             line(p(16, 10), p(84, 10), support, .025f)
             line(p(17, 10), p(17, 3), support, .012f)
             line(p(83, 10), p(83, 3), support, .012f)
@@ -614,6 +618,10 @@ private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier
         drawAnatomicalAthlete(body, front, side, origin, dark, apparatus, phase)
         if ("calf" in apparatus && phase == 1) line(body.foot, p(54, 90), ink, .018f)
         drawSketchEquipment(apparatus, body, side, origin, phase, true, dark)
+        // This bar meets the front of the upper chest, rather than disappearing behind
+        // the torso. Its location stays fixed in suspension, at the top and on return.
+        if ("chestbar" in apparatus)
+            line(Offset(.16f, .222f), Offset(.84f, .222f), support, .025f)
         if ("scap" in apparatus) {
             val sy = if (phase == 1) 50 else 49
             line(p(44, sy - 3), p(41, sy + 3), accent, .011f)
