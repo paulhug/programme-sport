@@ -47,6 +47,7 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | 2026-10-07 16:25 | `eb058ea144426aab5f7924ee02d3ffbd31f3f7db` | feat(v2): approfondir Santé, couverture et parcours secondaires | 1 commit, 77 fichiers ; surface touchée : `AndroidManifest.xml` (retrait des permissions MapLibre, Vulkan facultatif), `SignatureV2.kt` (`SignatureWeekMetrics`, `SharedTransitionLayout`), `ProductComponents.kt` (révélation du graphique sous l'interrupteur) ; `domain-model` touché hors surface (Santé, contexte Assistant) | A/B/C **recompilés et testés contre `domain-model`/`content`/`engine-core` de ce HEAD : 49/49** ; constats 3 résolu, 4 en partie, 2 reconnu par Work ; D : 0 erreur, mêmes 7 avertissements, plus aucun fichier « `Panel` seul » |
 | 2026-10-07 18:55 | `98cb4fed5a5b64d6bc3158c168f5fdadcac80129` | fix(v2): fiabiliser le parcours matériel et les poses de traction (+ `06dc7b9`, `4fb67ff`) | 3 commits, 59 fichiers ; surface touchée : `CatalogueSketches.kt`, `MoreSketches.kt` (nouvelles poses, `SketchPose` inchangé), `ExerciseDetails.kt` (+9 lignes) ; version 0.46.0, toujours sans `abiFilters` | A/B/C recompilés et testés contre ce HEAD : 49/49 ; fusion à blanc sans conflit ; D : 0 erreur, mêmes 7 avertissements ; **constat 4 (ABI) toujours ouvert à la veille d'une bêta** |
 | 2026-10-07 20:50 | `3d66b681f01cb44d570c127db0481a0135fc1479` | feat(v2): intégrer la localisation Outdoor opt-in et la progression fiable | 1 commit, 26 fichiers ; nouveaux `OutdoorLocationFix` (horloge monotone seule, pas d'heure murale), `OutdoorProgress` (sans état), contrôleur Android, couches `live-*` ; permission `ACCESS_FINE_LOCATION` déclarée | F adapté : `PositionFix.timeMillis` facultatif, autorisation approximative sans progression, adaptateur candidat compilé contre ce HEAD ; `MapStyleV2` gagne les couches `live-*` ; laboratoire : 84/84, fusion à blanc sans conflit, styles 6/6 valides, contrôle D 0 erreur ; **constat 7** |
+| 2026-10-07 21:35 | `347fe2cf1407f4879d05d7ddf954473282d6c9a8` | test(v2): préserver le gate de gestes avec le statut GPS Outdoor | 1 commit, 7 fichiers ; aucune surface de contrat touchée | laboratoire complet : 93/93 contre ce HEAD, adaptateurs compilés, fusion à blanc sans conflit, contrôle D 0 erreur ; audit Run50 fait sur ce HEAD ([rapport phase 2](INTEGRATION-REPORT-PHASE2.md)) |
 
 ## Recouvrements annoncés avec Work
 
@@ -164,10 +165,11 @@ ou, au minimum, un seuil de jonction réaliste (25 m) dans `hasGapAfter` et `nex
 Ce que Work fait mieux et que Claude a repris : horloge monotone seule, autorisation
 approximative sans progression, bornes de distance par la précision.
 
-## Rapport d'intégration
+## Rapports d'intégration
 
-État final des chantiers, preuves de compatibilité avec `eb058ea`, risques et reprise :
-[INTEGRATION-REPORT.md](INTEGRATION-REPORT.md).
+- Phase 1 (A–E) : [INTEGRATION-REPORT.md](INTEGRATION-REPORT.md).
+- Phase 2 (F–I), matrice des retours Run50 et décisions ouvertes : [INTEGRATION-REPORT-PHASE2.md](INTEGRATION-REPORT-PHASE2.md).
+- Avant chaque reprise : `tools/v2/compat/run_compat.sh` (lecture seule sur Work).
 
 ## Règle de mise à jour
 

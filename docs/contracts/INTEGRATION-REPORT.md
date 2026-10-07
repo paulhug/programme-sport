@@ -1,4 +1,7 @@
-# Rapport d'intégration — chantiers parallèles Claude V2
+# Rapport d'intégration — chantiers parallèles Claude V2 (phase 1)
+
+> **Suite** : la phase 2 (navigation, export, fabrique de médias, laboratoire de compatibilité, matrice
+> Run50) et l'état au HEAD Work `347fe2c` sont dans [INTEGRATION-REPORT-PHASE2.md](INTEGRATION-REPORT-PHASE2.md).
 
 > Branche `claude/v2-specialized-systems` (jamais fusionnée, jamais poussée ailleurs).
 > HEAD Work le plus récent observé : **`98cb4fe`** (`chatgpt/samsung-health-android-043`,
