@@ -128,7 +128,9 @@ class HealthMetricV2JourneyTest {
             compose.onNodeWithTag("fixture-today").performClick()
             compose.onNodeWithTag("fixture-signal").performClick()
             compose.waitUntil(20000) { compose.onAllNodesWithText("Retour à Santé").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Retour à Santé").performScrollTo()
             compose.onNodeWithTag("period-HOUR").performScrollTo().performClick()
+            compose.onNodeWithTag("period-HOUR").assertIsSelected()
             compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
         } finally { database.helper.close() }
     }
@@ -280,5 +282,12 @@ class HealthMetricV2JourneyTest {
         compose.onNodeWithTag("health-context-Tout").assertIsSelected()
         compose.onNodeWithTag("health-metric-chart-inspected").assertTextContains("84 bpm", substring = true)
         compose.onNode(hasText(maximum.at.atZone(zone).format(healthExactDate)) and hasAnyAncestor(hasTestTag("health-point-evidence"))).assertExists()
+    }
+
+    @Test fun calculatedMeansUseReadablePrecisionWhileOriginalObservationValuesRemainExact() {
+        assertEquals("≈ 86,67", healthCalculatedMetricValue(java.math.BigDecimal("86.666667"), "bpm"))
+        assertEquals("72", healthCalculatedMetricValue(java.math.BigDecimal("72.000000"), "bpm"))
+        assertEquals("120", healthMetricValue(java.math.BigDecimal("120"), "bpm"))
+        assertEquals("120,123456789", healthMetricValue(java.math.BigDecimal("120.123456789"), "bpm"))
     }
 }

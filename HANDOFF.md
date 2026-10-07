@@ -1,5 +1,46 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 — cinquième checkpoint, validation locale consolidée prête pour la CI unique (7 octobre 2026)
+
+Parent local vérifié : **`06dc7b9007f01327f3e9373e3fada8710029fc69`**, arbre
+`63cc2c1e14c0f93e4fe03bcaa9c66038985cae69`. Les quatre checkpoints de développement sont
+sauvegardés. Le commit contenant cette section identifie les corrections finales et leur
+passation. Candidate **0.46.0 / code 56** ; **aucun APK V2 construit, signé ou livré**,
+aucun dispatch CI, tag ou nouvelle clé à ce stade. La dernière bêta livrée reste Run52.
+
+**Le premier gate local n'était pas vert.** Sur le quatrième checkpoint propre, les six
+modules ont exécuté **1916 tests**, dont **737 UI** : neuf échecs UI, zéro erreur/ignoré.
+Rapport conservé : [transversal-first.json](docs/evidence/v2/transversal-first.json).
+Après collecte et corrections groupées, sept classes UI ont été réexécutées : **35/35**,
+sans échec/erreur/ignoré. Les assertions de sauvegarde, prescriptions complètes, références
+datées et provenance sont conservées ; la navigation et les sélecteurs suivent les surfaces V2.
+Un nouveau cas vérifie le format des moyennes calculées : lecture arrondie avec `≈` si nécessaire,
+calcul détaillé accessible, observations/extrema et horodatages source inchangés.
+
+Consolidation par suite du passage complet et des sept réexécutions : **1917 cas distincts
+verts**, dont **738 UI**, sans échec/erreur/ignoré. Ce résultat **n'est pas une seconde
+exécution intégrale verte sur un arbre propre** : les corrections locales sont indiquées
+`sourceDirty=true` dans [local-final.json](docs/evidence/v2/local-final.json).
+Répartition : domaine 93, moteur 935, contenu 3, connecteurs 118, données locales 30, UI 738.
+**lintPreview : zéro erreur/fatal, 29 avertissements** sur le passage initial et après les corrections groupées. Les derniers
+contrôles outils conservés comptent 156 tests Python et 12 vérifications statiques réussis.
+Aucun test métier ignoré ni invariant supprimé pour obtenir ce résultat.
+
+**Suite exacte :** checkpoint de ces sources/documents et vérification du HEAD GitHub réel,
+puis **un seul** `build-preview.yml` sur ce SHA exact, `publish_release=false`. Ce workflow
+refait le gate intégral des six modules sur checkout propre, lint Preview, assemblage/signature
+historique et audits du seul APK. Le pointeur SDK privé préexistant peut être réapprovisionné
+selon la procédure déjà autorisée ; le neutraliser dès la lecture du SDK vérifiée sur le runner.
+Ne pas lancer un APK intermédiaire, relancer Run52 ni demander à nouveau l'autorisation acquise.
+Une CI réussie, le téléchargement du binaire, son SHA, sa source embarquée, le certificat,
+les audits manifeste/classes V2/ELF arm64 et son accessibilité restent à établir.
+
+La [matrice des 23 missions](docs/REFONTE-V2-IMPLEMENTATION.md) et la
+[recette Galaxy unique](docs/RECETTE-V2-GALAXY.md) sont prêtes. GPU Vulkan/fluidité MapLibre,
+IPC Samsung/HC, archive privée volumineuse, Keystore/processus, offline, qualité ressentie et
+praticabilité terrain ne sont pas prouvés par JVM/Robolectric. Le défaut historique de ZIP
+documentaire tronqué reste conservé ; aucun asset APK concerné, scanner inchangé.
+
 ## V2 — quatrième checkpoint, fermeture des parcours secondaires (7 octobre 2026)
 
 Parent local/distant vérifié : **`eb058ea144426aab5f7924ee02d3ffbd31f3f7db`**, arbre

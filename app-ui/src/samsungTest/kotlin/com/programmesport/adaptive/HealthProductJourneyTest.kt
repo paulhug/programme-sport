@@ -54,8 +54,10 @@ class HealthProductJourneyTest {
             capture("sleep-detail")
             compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
             compose.onNodeWithTag("health-global-search").performScrollTo().performTextReplacement("vélo mars 2024")
-            compose.awaitOrDump("vélo de mars 2024 retrouvé",20000) { compose.onAllNodesWithText("12 mars 2024",substring=true).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("12 mars 2024",substring=true).assertExists()
+            val activityDate=hasText("12 mars 2024",substring=true) and hasAnyAncestor(hasClickAction())
+            compose.awaitOrDump("vélo de mars 2024 retrouvé",20000) { compose.onAllNodes(activityDate,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(activityDate,useUnmergedTree=true).assertExists()
+            compose.onNode(hasText("Vélo") and hasText("12 mars 2024",substring=true) and hasClickAction()).assertExists()
             compose.onAllNodesWithText("Durée de sommeil fournie").assertCountEquals(0)
             capture("global-history-search")
             compose.onNodeWithText("Sources et imports").performScrollTo().performClick();assertTrue(sources)

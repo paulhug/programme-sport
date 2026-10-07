@@ -94,6 +94,8 @@ class HealthMetricAggregationJourneyTest {
             compose.onNodeWithTag("period-MONTH").performScrollTo().performClick()
             compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-daily-chart").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithText("3 mesures · 2 jours représentés").assertExists()
+            compose.onNode(hasText("≈ 86,67") and hasAnyAncestor(hasTestTag("health-metric-aggregate-summary"))).assertExists()
+            compose.onNodeWithText("120").assertExists()
             compose.onNodeWithTag("health-metric-aggregate-summary").performScrollTo()
             capture("heart-rate-month-summary")
             compose.onNodeWithTag("health-metric-daily-chart").performScrollTo()

@@ -1,14 +1,22 @@
 # KNOWN_ISSUES — défauts, limites et validations ouvertes
 
-## 2026-10-07 — V2 codée, validation transversale et recette physique ouvertes
+## 2026-10-07 — V2 locale consolidée, CI/signature et recette physique ouvertes
 
 Les quatre lots reconstruisent les cinq espaces, Santé détaillée et couverture, Outdoor
 MapLibre, anatomie/médias, programmes, historique, capacités, profil, paramètres et formulaires.
 La dette décrite ci-dessous est le constat initial, pas une description du nouveau code.
-Les derniers échecs de fixtures, sélecteurs et fuseau sont corrigés sans retirer d'assertions.
+Les échecs de fixtures, sélecteurs et fuseau sont corrigés sans retirer d'assertions.
 L'exclusion originale SpO₂ et les activités en conflit ont leurs régressions réussies.
-Les lots ciblés sont verts ; **le gate transversal, la signature V2 et la recette Galaxy restent
-ouverts**. Aucun résultat Run52 n'est recyclé comme preuve V2.
+Le premier gate des six modules sur `06dc7b9` comptait **1916 tests, dont 737 UI et neuf
+échecs UI** ; il n'est pas présenté comme vert. Les corrections groupées passent **35/35**
+dans sept classes, avec une régression supplémentaire. La consolidation atteint **1917 cas
+distincts verts, dont 738 UI**, zéro échec/erreur/ignoré ; elle réunit le passage complet et
+les réexécutions, sans prétendre à une nouvelle exécution intégrale sur checkout propre.
+lint Preview initial et après corrections : zéro erreur/fatal, 29 avertissements. Preuves :
+`docs/evidence/v2/transversal-first.json` et `local-final.json` ; ce dernier conserve
+`sourceDirty=true` pour les corrections locales. **La CI complète, la signature V2 et la
+recette Galaxy restent ouvertes**. Aucun résultat Run52 n'est recyclé comme preuve V2.
+Candidate 0.46.0 / 56 prête pour le checkpoint puis l'unique CI ; aucun APK V2 livré.
 
 Limites physiques : rendu Vulkan et fluidité MapLibre, mémoire, gestes/caméra, IPC Samsung/HC,
 volumes de l'archive privée, arrêt réel du processus et Keystore, offline et praticabilité du trek.

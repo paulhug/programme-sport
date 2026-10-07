@@ -102,11 +102,11 @@ class PerformanceReviewJourneyTest {
                 }
             }
         }
-        compose.onNodeWithTag("reference-latest").assertTextContains("20 rép.", substring = true)
+        compose.onNodeWithTag("reference-latest", useUnmergedTree = true).assertTextContains("20 rép.", substring = true)
         compose
-            .onNodeWithTag("reference-historical")
+            .onNodeWithTag("reference-historical", useUnmergedTree = true)
             .assertTextContains("30 rép.", substring = true)
-        compose.onNodeWithTag("reference-recent").assertTextContains("20 rép.", substring = true)
+        compose.onNodeWithTag("reference-recent", useUnmergedTree = true).assertTextContains("20 rép.", substring = true)
         capture("49-reperes-dates")
         compose
             .onNodeWithTag("reference-comparable")

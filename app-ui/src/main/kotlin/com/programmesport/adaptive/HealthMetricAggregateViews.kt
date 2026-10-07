@@ -32,7 +32,7 @@ import kotlinx.coroutines.withContext
         Text(descriptor.label, style = MaterialTheme.typography.headlineLarge)
         if (summary == null) Text("Aucune mesure reçue dans cette fenêtre", style = MaterialTheme.typography.titleLarge)
         else {
-            Metric(healthMetricValue(summary.mean, descriptor.unit), descriptor.unit, "Moyenne des mesures reçues")
+            Metric(healthCalculatedMetricValue(summary.mean, descriptor.unit), descriptor.unit, "Moyenne des mesures reçues")
             Text("${summary.observations} mesures · ${summary.daysObserved} ${if (summary.daysObserved == 1) "jour représenté" else "jours représentés"}", style = MaterialTheme.typography.labelLarge)
         }
         Text(descriptor.source, style = MaterialTheme.typography.bodySmall)
@@ -79,7 +79,7 @@ import kotlinx.coroutines.withContext
             Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Overline("Évolution observée")
-                    Text("${healthMetricValue(summary.mean.subtract(reference.mean), descriptor.unit)} ${descriptor.unit}", style = MaterialTheme.typography.headlineMedium)
+                    Text("${healthCalculatedMetricValue(summary.mean.subtract(reference.mean), descriptor.unit)} ${descriptor.unit}", style = MaterialTheme.typography.headlineMedium)
                     Text("Écart des moyennes pondérées à la fenêtre précédente", style = MaterialTheme.typography.bodyMedium)
                     Text("${summary.observations} mesures contre ${reference.observations}. Même provenance déclarée et unité ; durée réelle identique. Un appareil non identifié ne prouve pas un capteur identique. Aucune conclusion médicale.", style = MaterialTheme.typography.bodySmall)
                     val lower = reference.dayLowerQuartile; val upper = reference.dayUpperQuartile
@@ -95,4 +95,5 @@ import kotlinx.coroutines.withContext
     TextButton(assistant) { Text("Comprendre avec l’Assistant") }
     ListRow("", "Toutes mes données", "Mesures originales et corrections", icon = SportIcons.Archive, onClick = archive)
     ListRow("", "Sources et diagnostic", "Provenance, appareils et audit", icon = SportIcons.Sync, onClick = sources)
+    summary?.let { HealthMeanCalculationDetails(it.mean, descriptor.unit) }
 }

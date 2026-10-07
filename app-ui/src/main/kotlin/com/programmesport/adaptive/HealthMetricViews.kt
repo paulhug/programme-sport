@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.healtharchive.*
 import com.programmesport.healtharchive.presentation.TrustedHealthDisplay
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
@@ -23,6 +24,22 @@ import kotlinx.coroutines.withContext
 
 internal fun healthMetricValue(value: BigDecimal, unit: String): String =
     if (unit == "s") (if (value.signum() < 0) "−" else "") + TrustedHealthDisplay.duration(value.abs()) else TrustedHealthDisplay.decimal(value)
+/** Presentation of a calculated mean only. Original observations keep all their source precision. */
+internal fun healthCalculatedMetricValue(value: BigDecimal, unit: String): String {
+    val rounded = value.setScale(2, RoundingMode.HALF_UP)
+    return (if (rounded.compareTo(value) != 0) "≈ " else "") + healthMetricValue(rounded, unit)
+}
+
+@Composable internal fun HealthMeanCalculationDetails(value: BigDecimal, unit: String) {
+    var expanded by rememberSaveable(value.toPlainString(), unit) { mutableStateOf(false) }
+    TextButton({ expanded = !expanded }) { Text(if (expanded) "Masquer le calcul et la précision" else "Calcul et précision") }
+    if (expanded) SignatureSurface(SignatureTone.CALM) {
+        Overline("Calcul local · moyenne")
+        Text("${TrustedHealthDisplay.decimal(value)} $unit", style = MaterialTheme.typography.titleMedium)
+        Text("Somme des valeurs normalisées divisée par le nombre d’observations. Le résultat du calcul est arrondi à six décimales avec HALF_UP ; il n’est pas présenté comme une mesure source exacte.", style = MaterialTheme.typography.bodySmall)
+        Text("Pour la lecture, la moyenne est arrondie à deux décimales au maximum. ≈ indique une différence avec le résultat du calcul. Les mesures originales, extrêmes et horodatages conservent leur précision source.", style = MaterialTheme.typography.bodySmall)
+    }
+}
 internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().appendPattern("d MMM yyyy · HH:mm:ss")
     .appendFraction(ChronoField.NANO_OF_SECOND, 0, 9, true).appendPattern(" XXX").toFormatter(Locale.FRENCH)
 
@@ -99,7 +116,7 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
     if (statistics != null) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             HealthStatistic("Minimum observé", healthMetricValue(statistics.minimum.value, descriptor.unit), descriptor.unit) { inspectedId = statistics.minimum.id; inspect(statistics.minimum.id) }
-            HealthStatistic("Moyenne observée", healthMetricValue(statistics.mean, descriptor.unit), descriptor.unit)
+            HealthStatistic("Moyenne observée", healthCalculatedMetricValue(statistics.mean, descriptor.unit), descriptor.unit)
             HealthStatistic("Maximum observé", healthMetricValue(statistics.maximum.value, descriptor.unit), descriptor.unit) { inspectedId = statistics.maximum.id; inspect(statistics.maximum.id) }
         }
         Text("${statistics.observations} observations · ${statistics.daysObserved} ${if (statistics.daysObserved == 1) "jour représenté" else "jours représentés"}. Moyenne descriptive non pondérée ; les intervalles manquants restent inconnus.",
@@ -136,7 +153,7 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
             Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Overline("Évolution observée")
-                    Text(healthMetricValue(statistics.mean.subtract(previousStats.mean), descriptor.unit) + if (descriptor.unit == "s") "" else " ${descriptor.unit}",
+                    Text(healthCalculatedMetricValue(statistics.mean.subtract(previousStats.mean), descriptor.unit) + if (descriptor.unit == "s") "" else " ${descriptor.unit}",
                         style = MaterialTheme.typography.headlineMedium)
                     Text("Écart des moyennes à la fenêtre précédente", style = MaterialTheme.typography.bodyMedium)
                     Text("${statistics.observations} observations contre ${previousStats.observations}. Même provenance déclarée et unité ; durée réelle identique. Un appareil non identifié ne prouve pas un même capteur. Une différence ne prouve pas une amélioration clinique.", style = MaterialTheme.typography.bodySmall)
@@ -165,6 +182,7 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
     TextButton(assistant) { Text("Comprendre avec l’Assistant") }
     ListRow("", "Toutes mes données", "Mesures originales, détails et corrections", icon = SportIcons.Archive, onClick = archive)
     ListRow("", "Sources et diagnostic", "Provenance, appareils et audit", icon = SportIcons.Sync, onClick = sources)
+    statistics?.let { HealthMeanCalculationDetails(it.mean, descriptor.unit) }
 }
 
 @Composable internal fun HealthStatistic(label: String, value: String, unit: String, open: (() -> Unit)? = null) {

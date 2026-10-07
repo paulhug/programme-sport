@@ -1,5 +1,20 @@
 # Changements
 
+## V2 — candidate 0.46.0 / 56, validation locale consolidée avant CI
+
+- Refonte globale raccordée : cinq univers, drill-downs Santé et séries longues, couverture
+  Samsung par canal/producteur, MapLibre protégé, atlas/aperçus originaux, programmes,
+  progression, contexte Assistant choisi, paramètres et formulaires.
+- Moyennes calculées lisibles à deux décimales avec indication d'approximation et détail du
+  calcul ; observations originales, extrema, dates et unités conservent leur précision.
+- Premier gate local complet : 1916 tests, dont 737 UI, **neuf échecs UI conservés dans le
+  rapport initial**. Corrections groupées puis sept classes réexécutées : 35/35 ; un cas ajouté.
+  Consolidation : **1917 cas distincts verts, dont 738 UI**, zéro erreur/ignoré. Ce n'est pas
+  une seconde exécution intégrale verte ; lint Preview initial et après corrections : zéro erreur, 29 avertissements.
+- Candidate prête au checkpoint puis à l'unique CI complète/signée ; **aucun APK V2 livré**,
+  aucune signature ou recette Galaxy V2 revendiquée. Sources et preuves exactes dans HANDOFF,
+  `docs/evidence/v2/local-final.json` et `docs/RECETTE-V2-GALAXY.md`.
+
 ## V2 radicale — cycle en cours, checkpoints de développement
 
 - Nouveau langage visuel expressif/calme dans les cinq espaces et leurs parcours secondaires.
@@ -8,12 +23,13 @@
 - Outdoor : intégration MapLibre Native protégée, caméra, profil, POI, couches et segments réels.
 - Atlas anatomique et médias d'exercices originaux, programmes, historique, Assistant et réglages
   reconstruits autour des données et actions canoniques.
-- Compilation et lots locaux ciblés ; revue transversale toujours active. Version 0.45.0 / 55
-  inchangée : aucun nouvel APK, tag ou recette Galaxy revendiquée. État exact dans HANDOFF.
+- Historique des premiers checkpoints : compilation et lots locaux ciblés sur 0.45.0 / 55,
+  sans nouvel APK, tag ou recette Galaxy. L'état courant de la candidate figure en tête de HANDOFF.
 - Troisième checkpoint : séries longues Santé, énergie/température Samsung, fenêtre sommeil HC,
   couverture par producteurs, contexte Assistant typé et consentement vivant, capacités et
   adaptations de séance. Migration de cache SQLCipher additive ; archives conservées.
-  UI locale 102/126, corrections groupées toujours ouvertes ; aucune bêta intermédiaire.
+  UI locale 102/126 à ce troisième checkpoint, suivie des corrections et gates documentés ;
+  aucune bêta intermédiaire.
 
 ## Run52 — 0.45.0 / 55, refonte livrée pour recette complète
 

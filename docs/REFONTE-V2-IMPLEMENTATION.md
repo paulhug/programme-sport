@@ -108,6 +108,30 @@ Audit Git : delta de ce checkpoint sans finding ; l'historique conserve un findi
 `unreadable-archive` sur le ZIP documentaire déjà tronqué dans `b771707`. Les empreintes du
 HEAD initial/distant sont identiques. Scanner inchangé ; détail dans `KNOWN_ISSUES.md`.
 
+## Checkpoint 5 — gate local et corrections consolidés, prêt pour l'unique CI
+
+Parent **`06dc7b9007f01327f3e9373e3fada8710029fc69`**, arbre
+`63cc2c1e14c0f93e4fe03bcaa9c66038985cae69`. Candidate **0.46.0 / 56** ; aucun APK V2,
+dispatch CI ou nouvelle signature. Les assertions métier historiques restent conservées.
+
+| Étape | Résultat établi | Portée exacte |
+|---|---|---|
+| Passage complet sur checkpoint 4 propre | 1916 tests, dont 737 UI ; neuf échecs UI, zéro erreur/ignoré | Six modules ; [rapport initial](evidence/v2/transversal-first.json), premier passage non vert |
+| Corrections groupées et réexécution | Sept classes UI, 35/35, aucun échec/erreur/ignoré | Navigation sauvegardes/programmes, sélecteurs des références et Santé ; nouveau test du format des moyennes |
+| Consolidation des rapports par suite | 1917 cas distincts verts, dont 738 UI ; zéro échec/erreur/ignoré | [local-final.json](evidence/v2/local-final.json) ; corrections locales `sourceDirty=true`, pas une seconde exécution intégrale |
+| Lint Preview initial et après corrections | Zéro erreur/fatal, 29 avertissements | Aucun assemblage/signature APK ni résultat matériel déduit |
+
+Répartition consolidée : domaine 93, moteur 935, contenu 3, connecteurs 118, données locales
+30, UI 738. Les résultats ciblés antérieurs ne sont pas ajoutés à ce total. La présentation
+des moyennes calculées est arrondie à deux décimales et marquée `≈` si différente ; le volet
+Calcul et précision montre le résultat dérivé à six décimales et sa méthode. Les mesures
+originales, extrema, unités et horodatages ne sont pas arrondis par ce changement.
+
+Suite : sauvegarder ce checkpoint, puis un seul workflow `build-preview.yml` sur HEAD exact,
+`publish_release=false`, gate complet propre, lint, signature historique et audits. CI V2,
+octets de l'APK livré, source embarquée, certificat et accessibilité ne sont pas encore établis.
+La recette matérielle des 23 missions reste ouverte.
+
 ## Matrice des 23 missions V2 — raccords et recette
 
 Revue du 7 octobre 2026, après le checkpoint 3 et les corrections groupées suivantes.
@@ -150,9 +174,11 @@ leurs gates archivés ; elles ne prouvent pas les modifications V2. Le passage a
 est conservé dans [checkpoint-4-tests.json](evidence/v2/checkpoint-4-tests.json) : **60 UI,
 35 moteur, 13 domaine**, sans échec/erreur/ignoré ; **156 tests Python et 12 contrôles statiques**
 réussis. Ce sont des contrôles ciblés de correction, pas un passage intégral des six modules.
-Candidate prévue **0.46.0 / code 56**, sans APK construit ou livré à ce stade.
-Le gate transversal, lint, manifeste fusionné, classes/ELF dans l'APK signé et identité exacte
-restent une étape de livraison distincte. Un paquet ELF présent ne prouve pas le rendu GPU.
+Candidate prévue **0.46.0 / code 56**, sans APK construit ou livré à ce stade. Le passage
+transversal local et sa consolidation après corrections sont décrits au checkpoint 5 ci-dessus.
+La CI complète, lint dans ce checkout propre, manifeste fusionné, classes/ELF dans l'APK signé
+et identité exacte restent une étape de livraison distincte. Un paquet ELF présent ne prouve
+pas le rendu GPU.
 
 Recette physique unique, toutes surfaces et non-régressions :
 [RECETTE-V2-GALAXY](RECETTE-V2-GALAXY.md). Toute absence de données, limite ou fonction
