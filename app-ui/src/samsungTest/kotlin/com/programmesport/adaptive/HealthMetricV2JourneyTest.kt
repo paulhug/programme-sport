@@ -69,6 +69,7 @@ class HealthMetricV2JourneyTest {
             compose.onNodeWithText("Contexte non établi", substring = true).assertExists()
             compose.onNodeWithText("Source du point inspecté").assertExists()
             capture("heart-rate-hour-evidence")
+            compose.onNodeWithText("Retour à Santé").performScrollTo()
             compose.onNodeWithTag("period-DAY").performScrollTo().performClick()
             compose.onNodeWithTag("period-DAY").assertIsSelected()
             compose.waitUntil(20000) { compose.onAllNodesWithText("3 observations", substring = true).fetchSemanticsNodes().isNotEmpty() }
@@ -234,5 +235,50 @@ class HealthMetricV2JourneyTest {
             capture("heart-rate-baseline")
             assertEquals(setOf(previous, current), data.current(from, Instant.parse(current.time.end!!)).records.map { it.raw }.toSet())
         } finally { database.helper.close() }
+    }
+
+    @Test fun changingWindowDropsAnUnavailableContextAndAnExplicitExtremeShowsItsActualPoint() {
+        val zone = ZoneId.systemDefault()
+        val from = Instant.parse(record().time.start)
+        val raw = record()
+        val sourceKey = HealthMetricExplorer.sourceKey(raw)
+        fun point(id: String, seconds: Long, number: Int) = HealthDashboardValue("heart_rate", "Cardio", "Fréquence cardiaque",
+            java.math.BigDecimal(number), "bpm", from.plusSeconds(seconds), id, "Source synthétique", "samples[$id]", sourceKey)
+        val a = point("context-a", 600, 62)
+        val b = point("context-b", 4200, 74)
+        val c = point("context-c", 7800, 70)
+        val maximum = point("context-maximum", 8100, 84)
+        fun run(start: Instant, end: Instant) = HealthEpisode("context-run", HealthEpisodeKind.RUN, "Course observée",
+            start, end, ContextConfidence.OBSERVED, emptyList(), emptyList(), emptyList(), "Intervalle source synthétique")
+        val descriptor = HealthMetricDescriptor(a.metric, a.family, a.label, a.unit, a.source, a.sourceKey, a.revision, a.at, fine = true)
+        compose.setContent { MaterialTheme {
+            var phase by remember { mutableIntStateOf(0) }
+            var chosen by remember { mutableStateOf<String?>(null) }
+            val start = from.plusSeconds(phase * 3600L)
+            Page("Contexte de la mesure") {
+                Button({ phase = (phase + 1).coerceAtMost(2); chosen = null }, Modifier.testTag("fixture-next-window")) { Text("Fenêtre suivante") }
+                Button({ chosen = maximum.id }, Modifier.testTag("fixture-open-extreme")) { Text("Ouvrir l’extrême reçu") }
+                HealthMetricDetails(descriptor, when (phase) { 0 -> listOf(a); 1 -> listOf(b); else -> listOf(c, maximum) },
+                    when (phase) { 0 -> listOf(run(from, from.plusSeconds(1800))); 1 -> emptyList(); else -> listOf(run(c.at.minusSeconds(1), c.at.plusSeconds(1))) },
+                    emptyList(), false, HealthMetricRange(start, start.plusSeconds(3600)), HealthMetricPeriod.HOUR, true,
+                    {}, {}, {}, {}, {}, initialInspectedId = chosen) {}
+            }
+        } }
+        compose.waitUntil(20000) { compose.onAllNodesWithTag("health-context-Course").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("health-context-Course").performClick()
+        compose.onNodeWithTag("health-context-Course").assertIsSelected()
+        compose.onNodeWithTag("fixture-next-window").performScrollTo().performClick()
+        compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("health-context-Course").assertDoesNotExist()
+        assertTrue(compose.onAllNodesWithText("74").fetchSemanticsNodes().isNotEmpty())
+        compose.onNodeWithTag("fixture-next-window").performScrollTo().performClick()
+        compose.waitUntil(20000) { compose.onAllNodesWithTag("health-context-Course").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("health-context-Course").performClick()
+        compose.onNodeWithTag("health-context-Course").assertIsSelected()
+        compose.onNodeWithTag("fixture-open-extreme").performScrollTo().performClick()
+        compose.waitUntil(20000) { compose.onAllNodesWithTag("health-point-evidence").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("health-context-Tout").assertIsSelected()
+        compose.onNodeWithTag("health-metric-chart-inspected").assertTextContains("84 bpm", substring = true)
+        compose.onNode(hasText(maximum.at.atZone(zone).format(healthExactDate)) and hasAnyAncestor(hasTestTag("health-point-evidence"))).assertExists()
     }
 }

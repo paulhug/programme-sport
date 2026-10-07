@@ -1,0 +1,100 @@
+{
+  "baseCommit": "eb058ea144426aab5f7924ee02d3ffbd31f3f7db",
+  "sourceDirty": true,
+  "testedVersion": "0.45.0 / 55 (before preparing 0.46.0 / 56 identity)",
+  "scope": "Grouped local corrections, not a complete gate or Galaxy validation",
+  "modules": {
+    "domain-model": {
+      "suites": [
+        {
+          "name": "com.programmesport.healtharchive.HealthCorrectionsTest",
+          "timestamp": "2026-10-07T16:27:25.066Z",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "suites": [
+        {
+          "name": "com.programmesport.AssistantHealthMetricContextTest",
+          "timestamp": "2026-10-07T16:27:49.809Z",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.EnduranceProgressTest",
+          "timestamp": "2026-10-07T16:27:50.164Z",
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.HealthDashboardTest",
+          "timestamp": "2026-10-07T16:27:49.580Z",
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "tests": 35,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.ActivityTimestampJourneyTest",
+          "timestamp": "2026-10-07T16:28:53.597Z",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.EnduranceReviewV2JourneyTest",
+          "timestamp": "2026-10-07T16:29:01.616Z",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.HealthMetricAggregationJourneyTest",
+          "timestamp": "2026-10-07T16:29:02.808Z",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.UiJourneyTest",
+          "timestamp": "2026-10-07T16:29:10.892Z",
+          "tests": 45,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "tests": 60,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "tooling": {
+    "pythonTests": 156,
+    "staticChecks": 12
+  }
+}

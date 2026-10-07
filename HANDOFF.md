@@ -1,5 +1,40 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 — quatrième checkpoint, fermeture des parcours secondaires (7 octobre 2026)
+
+Parent local/distant vérifié : **`eb058ea144426aab5f7924ee02d3ffbd31f3f7db`**, arbre
+`b0222bfefa5beaad846088bf2aa1a0b78c94d2e0`. Les trois checkpoints antérieurs sont poussés.
+Le commit contenant cette section identifie le quatrième lot. Version candidate préparée
+**0.46.0 / 56** pour l'unique bêta V2 ; **aucun APK, dispatch CI, tag ou nouvelle signature**.
+
+Huit formulaires utilisent les compositions V2, actions fixes, gardes d'abandon et restauration
+des brouillons. Programmes, objectifs, matériel et préférences gardent leurs validations et
+confirmations. Toutes les synthèses distinguent une heure inconnue d'un vrai minuit.
+Les activités en conflit restent consultables avec leurs sources ; leurs valeurs sont exclues
+des volumes et comparaisons, sans devenir zéro ni être remplacées par une performance ancienne.
+Santé conserve l'identifiant original des mesures exclues, notamment SpO₂, jusque dans les
+statistiques longues. L'ouverture d'un extremum revient à l'heure originale ; les filtres de
+contexte ne cachent plus le point choisi. Les moyennes journalières calculées sont identifiées.
+
+**Preuves locales :** lot de 143 tests UI, 22 échecs collectés puis corrections regroupées ;
+réexécution des quatre classes concernées : **60/60**, dont 45 parcours historiques sur trois
+SDK. Corrections Santé **13/13**, Dashboard/contexte Assistant/Endurance **35/35**. Aucun
+échec, erreur ou ignoré dans cette réexécution. Les autres nouveaux formulaires, compositeur,
+adaptation live, contexte Santé, filtres et navigation passent dans le premier lot.
+**156 tests Python** et **12 contrôles statiques** réussis. Captures natives synthétiques
+clair/sombre, 360dp et texte 130 %, relues. Cela ne constitue pas un gate global ni un essai Galaxy.
+
+**Suite exacte :** garder les sources gelées, exécuter un gate transversal des six modules et
+lint Preview sans APK intermédiaire ; collecter tous les échecs éventuels et corriger par familles.
+Puis unique construction signée avec la clé historique, sur HEAD exact, via `build-preview.yml`,
+`publish_release=false`. Réapprovisionner seulement le pointeur privé SDK préexistant selon la
+procédure déjà autorisée et le neutraliser après lecture vérifiée. Ne pas relancer Run52.
+Matrice des 23 missions et recette : `docs/REFONTE-V2-IMPLEMENTATION.md`,
+`docs/RECETTE-V2-GALAXY.md`. GPU/IPC/terrain et qualité ressentie restent des contrôles physiques.
+
+**Limite documentaire conservée :** archive de références tronquée dans le HEAD initial ;
+finding historique `unreadable-archive`, scanner inchangé. Aucun asset APK affecté.
+
 ## V2 — troisième checkpoint de profondeur et continuité (7 octobre 2026)
 
 Parent local/distant vérifié : `b8f60a3c9212deacdd82838ce2c6d8a9923ba829`, arbre

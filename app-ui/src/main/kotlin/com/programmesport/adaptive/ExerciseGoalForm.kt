@@ -31,49 +31,22 @@ fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->U
     var due by rememberSaveable { mutableStateOf(old?.deadline?.let(GoalDates::display) ?: "") }
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    FormDialog(if(old==null) "Objectif par exercice" else "Modifier l’objectif par exercice",dismiss) {
-        Surface(Modifier.fillMaxWidth().testTag("exercise-goal-preview"), shape=RoundedCornerShape(26.dp), color=MaterialTheme.colorScheme.surfaceContainerLow) {
-            Row(Modifier.padding(18.dp), horizontalArrangement=Arrangement.spacedBy(16.dp), verticalAlignment=Alignment.CenterVertically) {
-                ExerciseSketchPreview(exercise.id, Modifier.size(84.dp,104.dp))
-                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                    Overline("Mouvement choisi")
-                    Text(exercise.fr, style=MaterialTheme.typography.titleLarge)
-                    Text(exercise.en, style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(if(exercise.unilateral) "Performance par côté" else "Performance du mouvement", style=MaterialTheme.typography.labelLarge)
-                }
-            }
-        }
-        Field("Rechercher un exercice",query,{query=it},"Ex. : traction, squat, portage")
-        val matches=pack.exercises.filter { searchText(it.fr+" "+it.en+" "+it.aliases.joinToString()).contains(searchText(query)) }.take(30)
-        Choose("Exercice",exerciseId,(listOf(exercise)+matches).distinctBy { it.id }.associate { it.id to it.fr }) {
-            exerciseId=it
-            val selected=pack.exercises.first { e -> e.id==it }
-            val required=selected.equipment.mapNotNull { id -> inventory.find { it.id==id } }.firstOrNull { it.kind!=LoadKind.BODYWEIGHT }
-            gear=required?.id ?: "";loadKind=required?.kind?.name ?: "BODYWEIGHT";kg=""
-        }
-        SectionHeader("Votre cible")
-        Field("Nom de l’objectif",name,{name=it},exercise.fr)
-        Choose("Performance suivie",measure,GoalMeasure.entries.associate {it.name to it.label}) {measure=it;window=""}
-        val selectedMeasure=GoalMeasure.valueOf(measure)
-        Field("Cible · ${selectedMeasure.unit} · facultatif",target,{target=it},keyboardType=KeyboardType.Decimal)
-        SectionHeader("Conditions comparables")
-        Choose("Convention de charge",loadKind,linkedMapOf("BODYWEIGHT" to "Poids du corps","BODYWEIGHT_PLUS" to "Poids du corps avec lest","BAR_TOTAL" to "Total barre comprise","PAIR" to "Par main","OBJECT" to "Par objet","MACHINE" to "Machine identifiée")) {loadKind=it;gear="";kg=""}
-        val kind=LoadKind.valueOf(loadKind)
-        if(kind!=LoadKind.BODYWEIGHT) {
-            val choices=inventory.filter {it.kind==kind}
-            Choose("Matériel de référence",gear,mapOf("" to "Choisir le matériel")+choices.associate {it.id to it.name}) {gear=it}
-            Field(if(selectedMeasure==GoalMeasure.LOAD) "Charge de comparaison · kg" else "Charge fixe de l’objectif · kg",kg,{kg=it},keyboardType=KeyboardType.Decimal)
-            Empty("Une charge cible peut dépasser le matériel actuel ; elle ne devient jamais une prescription. La convention et le matériel restent distincts.")
-        }
-        if(selectedMeasure==GoalMeasure.LOAD) Field("Nombre de répétitions à cette charge",reps,{reps=it},keyboardType=KeyboardType.Number)
-        if(selectedMeasure in setOf(GoalMeasure.REPS,GoalMeasure.DENSITY)) Field("Fenêtre chronométrée · secondes · facultatif",window,{window=it},"Ex. : 120 pour les pompes en 2 min",KeyboardType.Number)
-        if(exercise.unilateral) Empty("Les quantités sont exprimées par côté ; elles ne sont pas doublées dans l’objectif.")
-        SectionHeader("Place dans vos programmes")
-        Choose("Priorité",priority,priorityChoices) {priority=it}
-        Field("Échéance facultative",due,{due=it},"JJ/MM/AAAA")
-        Choose("Statut",status,GoalStatus.entries.associate {it.name to goalLabel(it)}) {status=it}
-        Empty("Le suivi utilise les séries réellement enregistrées avec les mêmes conditions. Un objectif ne mesure pas votre maximum.")
-        error?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    val selectedMeasure=GoalMeasure.valueOf(measure)
+    val kind=LoadKind.valueOf(loadKind)
+    val changed=query.isNotBlank() || listOf(exerciseId,name,measure,loadKind,gear,kg,reps,window,target,priority,due,status)!=listOf(
+        existing?.exercise ?: "pullup",old?.name ?: "",existing?.measure?.name ?: "REPS",
+        existing?.load?.kind?.name ?: "BODYWEIGHT",existing?.load?.equipment ?: "",
+        existing?.load?.kg?.let(::number) ?: "",existing?.reps?.toString() ?: "",
+        existing?.windowSeconds?.toString() ?: "",old?.target?.let(::number) ?: "",
+        ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString(),old?.deadline?.let(GoalDates::display) ?: "",
+        old?.status?.name ?: "ACTIVE")
+    val close:()->Unit={if(changed) discard=true else dismiss()}
+    FormDialog(if(old==null) "Objectif par exercice" else "Modifier l’objectif par exercice",close,actions={
+        error?.let { Text(it,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("exercise-goal-error")) }
+        Text("${goalLabel(GoalStatus.valueOf(status))} · ${ProgrammingPriority.from(priority.toDouble()).label}"+
+            if(due.isBlank()) " · sans échéance" else " · échéance saisie : $due",
+            style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer l’objectif") {
             try {
                 val amount=if(target.isBlank()) null else requireNotNull(decimal(target)) {"Cible numérique attendue."}
@@ -94,5 +67,58 @@ fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->U
                     priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now,exerciseTarget=spec,lowerIsBetter=false))
             } catch(e:Exception) {error=e.message ?: "Vérifiez l’objectif."}
         }
+    }) {
+        SignatureSurface(SignatureTone.CALM,Modifier.testTag("exercise-goal-preview")) {
+            Row(horizontalArrangement=Arrangement.spacedBy(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                ExerciseSketchPreview(exercise.id, Modifier.size(84.dp,104.dp))
+                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    Overline("Mouvement choisi")
+                    Text(exercise.fr, style=MaterialTheme.typography.titleLarge)
+                    Text(exercise.en, style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if(exercise.unilateral) "Performance par côté" else "Performance du mouvement", style=MaterialTheme.typography.labelLarge)
+                }
+            }
+            Text(if(target.isBlank()) "Cible libre · sans valeur imposée" else "Cible saisie · $target ${selectedMeasure.unit}",
+                style=MaterialTheme.typography.titleMedium)
+            Text("Le suivi compare vos séries réellement enregistrées. Cette cible ne devient pas une charge prescrite.",
+                style=MaterialTheme.typography.bodySmall)
+        }
+        SectionHeader("Choisir le mouvement")
+        Field("Rechercher un exercice",query,{query=it},"Ex. : traction, squat, portage")
+        val matches=pack.exercises.filter { searchText(it.fr+" "+it.en+" "+it.aliases.joinToString()).contains(searchText(query)) }.take(30)
+        Choose("Exercice",exerciseId,(listOf(exercise)+matches).distinctBy { it.id }.associate { it.id to it.fr }) {
+            exerciseId=it
+            val selected=pack.exercises.first { e -> e.id==it }
+            val required=selected.equipment.mapNotNull { id -> inventory.find { it.id==id } }.firstOrNull { it.kind!=LoadKind.BODYWEIGHT }
+            gear=required?.id ?: "";loadKind=required?.kind?.name ?: "BODYWEIGHT";kg=""
+        }
+        SignatureSurface(SignatureTone.WARM) {
+            SectionHeader("Votre cible")
+            Field("Nom de l’objectif",name,{name=it},exercise.fr)
+            Choose("Performance suivie",measure,GoalMeasure.entries.associate {it.name to it.label}) {measure=it;window=""}
+            Field("Cible · ${selectedMeasure.unit} · facultatif",target,{target=it},keyboardType=KeyboardType.Decimal)
+        }
+        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surfaceContainerLowest) {
+            Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+                SectionHeader("Conditions comparables")
+                Choose("Convention de charge",loadKind,linkedMapOf("BODYWEIGHT" to "Poids du corps","BODYWEIGHT_PLUS" to "Poids du corps avec lest","BAR_TOTAL" to "Total barre comprise","PAIR" to "Par main","OBJECT" to "Par objet","MACHINE" to "Machine identifiée")) {loadKind=it;gear="";kg=""}
+                if(kind!=LoadKind.BODYWEIGHT) {
+                    val choices=inventory.filter {it.kind==kind}
+                    Choose("Matériel de référence",gear,mapOf("" to "Choisir le matériel")+choices.associate {it.id to it.name}) {gear=it}
+                    Field(if(selectedMeasure==GoalMeasure.LOAD) "Charge de comparaison · kg" else "Charge fixe de l’objectif · kg",kg,{kg=it},keyboardType=KeyboardType.Decimal)
+                    Empty("Une charge cible peut dépasser le matériel actuel ; elle ne devient jamais une prescription. La convention et le matériel restent distincts.")
+                }
+                if(selectedMeasure==GoalMeasure.LOAD) Field("Nombre de répétitions à cette charge",reps,{reps=it},keyboardType=KeyboardType.Number)
+                if(selectedMeasure in setOf(GoalMeasure.REPS,GoalMeasure.DENSITY)) Field("Fenêtre chronométrée · secondes · facultatif",window,{window=it},"Ex. : 120 pour les pompes en 2 min",KeyboardType.Number)
+                if(exercise.unilateral) Empty("Les quantités sont exprimées par côté ; elles ne sont pas doublées dans l’objectif.")
+            }
+        }
+        SectionHeader("Place dans vos programmes")
+        Choose("Priorité",priority,priorityChoices) {priority=it}
+        Field("Échéance facultative",due,{due=it},"JJ/MM/AAAA")
+        Choose("Statut",status,GoalStatus.entries.associate {it.name to goalLabel(it)}) {status=it}
+        Empty("Le suivi utilise les séries réellement enregistrées avec les mêmes conditions. Un objectif ne mesure pas votre maximum.")
     }
+    if(discard) Confirm("Abandonner les saisies ?","Les saisies de ce formulaire seront abandonnées. Les objectifs déjà enregistrés restent inchangés.",
+        "Abandonner",{discard=false},dismiss)
 }

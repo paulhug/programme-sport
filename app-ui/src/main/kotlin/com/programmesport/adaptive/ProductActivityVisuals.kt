@@ -36,6 +36,10 @@ internal fun activityDateLabel(activity: Activity): String {
     return label + if (dateOnly) " · heure inconnue" else ""
 }
 
+/** Canonical contradictions remain visible as activities, but their unresolved values are not totals. */
+internal fun activityNeedsReview(activity: Activity) =
+    activity.reviewState == ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty()
+
 @Composable internal fun ProductActivityRing(activeDays:Int,totalDays:Int) {
     val color=MaterialTheme.colorScheme.primary;val track=MaterialTheme.colorScheme.outlineVariant
     val motion = rememberSportMotion()
@@ -102,7 +106,7 @@ internal fun activityDateLabel(activity: Activity): String {
             Surface(onClick = { selectedActivity = activity.id }, shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth().testTag("calendar-activity-${activity.id}")) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(sports[activity.sport] ?: activity.sport, style = MaterialTheme.typography.titleLarge)
-                    Text(date(activity.at), style = MaterialTheme.typography.bodySmall)
+                    Text(activityDateLabel(activity), Modifier.testTag("calendar-activity-time-${activity.id}"), style = MaterialTheme.typography.bodySmall)
                     Text(listOfNotNull(activity.duration?.let { "${number(it / 60.0)} min" }, activity.distanceM?.let { "${number(it / 1000)} km" },
                         activity.rpe?.let { "RPE ${number(it)}" }).joinToString(" · ").ifBlank { "Durée, distance et RPE non renseignés" })
                     Text(contextLabel(activity.context), style = MaterialTheme.typography.labelLarge)
@@ -134,11 +138,17 @@ internal fun activityDateLabel(activity: Activity): String {
                 LinearProgressIndicator(progress = { count.toFloat() / maximum }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
                 if (inspected == sport) {
                     val records = activities.filter { it.sport == sport }
-                    val durations = records.mapNotNull { it.duration }
+                    val durations = records.filterNot(::activityNeedsReview).mapNotNull { it.duration }
+                    val missingDurations = records.count { !activityNeedsReview(it) && it.duration == null }
+                    val toReview = records.count(::activityNeedsReview)
                     Text("${number(count * 100.0 / activities.size)} % des activités enregistrées", style = MaterialTheme.typography.bodyMedium)
-                    Text(if (durations.isEmpty()) "Durée non renseignée" else "${number(durations.sum() / 60.0)} min renseignées", style = MaterialTheme.typography.bodyMedium)
-                    if (durations.size < records.size) Text("${records.size - durations.size} activités sans durée", style = MaterialTheme.typography.bodySmall)
-                    records.maxByOrNull { it.at }?.let { Text("Dernière activité · ${date(it.at)}", style = MaterialTheme.typography.bodySmall) }
+                    Text(if (durations.isEmpty()) {
+                        if (toReview > 0) "Volume indisponible · durées à relire" else "Durée non renseignée"
+                    } else "${number(durations.sum() / 60.0)} min renseignées", style = MaterialTheme.typography.bodyMedium)
+                    if (missingDurations > 0) Text("$missingDurations activité${if (missingDurations > 1) "s" else ""} sans durée", style = MaterialTheme.typography.bodySmall)
+                    if (toReview > 0) Text("$toReview activité${if (toReview > 1) "s" else ""} à relire · durées exclues du volume",
+                        Modifier.testTag("sport-distribution-review-$sport"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+                    records.maxByOrNull { it.at }?.let { Text("Dernière activité · ${activityDateLabel(it)}", style = MaterialTheme.typography.bodySmall) }
                 }
             }
         }
@@ -171,7 +181,7 @@ internal fun activityDateLabel(activity: Activity): String {
                 Text(value,style=MaterialTheme.typography.bodyLarge)
             }
         }
-        if(activity.reviewState==ReviewState.TO_REVIEW) Text("Activité à relire : certaines données demandent une vérification.",color=MaterialTheme.colorScheme.tertiary)
+        if(activity.reviewState==ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty()) Text("Activité à relire : certaines données demandent une vérification.",color=MaterialTheme.colorScheme.tertiary)
         activity.notes?.takeIf { it.isNotBlank() }?.let { SectionHeader("Votre note"); Text(it) }
         if (activity.sets.isNotEmpty()) {
             SectionHeader("${activity.sets.size} séries enregistrées")

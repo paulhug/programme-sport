@@ -33,7 +33,11 @@ class FeatureDiscoveryJourneyTest {
         return vm
     }
 
-    private fun click(text: String) = compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+    private fun click(text: String) {
+        val node = compose.onAllNodesWithText(text).onLast()
+        if (text == "Enregistrer") node.assertIsDisplayed().performClick()
+        else node.performScrollTo().performClick()
+    }
     private fun field(text: String, value: String) = compose.onNodeWithText(text).performScrollTo().performTextReplacement(value)
 
     private fun capture(name: String) {

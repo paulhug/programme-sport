@@ -26,6 +26,8 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
     val days = period.toIntOrNull()
     val rows =
         review.rows.filter { days == null || now - it.at <= days * 86_400_000L }
+    fun dateLabel(point: EndurancePoint) = state.activities.firstOrNull { it.id == point.activity }
+        ?.let(::activityDateLabel) ?: date(point.at)
 
     Page(
         if (sport == "run") "Progression course" else "Progression marche chargée",
@@ -64,15 +66,17 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
-                Text(date(latest.at), style = MaterialTheme.typography.bodyMedium)
+                Text(dateLabel(latest), Modifier.testTag("endurance-latest-time"), style = MaterialTheme.typography.bodyMedium)
                 Empty("Contexte : ${contextLabel(latest.context)}")
                 latest.rpe?.let { Text("RPE déclaré : ${number(it)} / 10") }
                 TextButton({ selectedActivity=latest.activity }) { Text("Voir cette activité et ses sources") }
-                if (latest.paceSecondsPerKm == null)
+                if (latest.reviewRequired) Text("Activité à relire · valeurs exclues des allures, comparaisons, records et volumes.",
+                    Modifier.testTag("endurance-latest-review"), color = MaterialTheme.colorScheme.tertiary)
+                else if (latest.paceSecondsPerKm == null)
                     Empty(
                         "Distance ou durée inconnue : cette dernière activité reste visible mais ne fournit aucun repère d’allure."
                     )
-                if (sport == "ruck" && latest.carriedKg == null)
+                if (!latest.reviewRequired && sport == "ruck" && latest.carriedKg == null)
                     Empty(
                         "Charge portée inconnue : aucune comparaison de marche chargée n’est calculée."
                     )
@@ -86,16 +90,17 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
             if (historical == null || latest == null) {
                 Text("Comparaison indisponible", Modifier.testTag("endurance-comparison"))
                 Empty(
-                    "Il faut une dernière activité avec distance et durée connues, en contexte habituel ou test. La marche chargée exige aussi une charge déclarée."
+                    if (latest?.reviewRequired == true) "La dernière activité reste affichée et demande une vérification. Ses valeurs ne sont pas comparées ; une activité plus ancienne ne la remplace pas."
+                    else "Il faut une dernière activité avec distance et durée connues, en contexte habituel ou test. La marche chargée exige aussi une charge déclarée."
                 )
             } else {
                 Text(
-                    "Meilleure allure comparable : ${endurancePace(historical.paceSecondsPerKm)} · ${date(historical.at)}",
+                    "Meilleure allure comparable : ${endurancePace(historical.paceSecondsPerKm)} · ${dateLabel(historical)}",
                     Modifier.testTag("endurance-comparison"),
                 )
                 Text(
                     "Meilleure des 28 derniers jours : " +
-                        (recent?.let { "${endurancePace(it.paceSecondsPerKm)} · ${date(it.at)}" }
+                        (recent?.let { "${endurancePace(it.paceSecondsPerKm)} · ${dateLabel(it)}" }
                             ?: "inconnue")
                 )
                 TextButton({selectedActivity=historical.activity}) {Text("Explorer le meilleur repère")}
@@ -114,7 +119,7 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
                         }
                     )
                     ProductChart(comparison.points.map { point -> ProductChartPoint(
-                        point.activity, date(point.at), point.paceSecondsPerKm,
+                        point.activity, dateLabel(point), point.paceSecondsPerKm,
                         "${endurancePace(point.paceSecondsPerKm)} · ${contextLabel(point.context)}", point.at)
                     }, "s/km", tag = "endurance-comparable-chart", onInspect = { point -> chartActivity=point.id })
                     chartActivity?.takeIf { id -> comparison.points.any {it.activity==id} }?.let { id ->
@@ -138,15 +143,18 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
             Text("${rows.size} activité${if (rows.size > 1) "s" else ""}")
             val distances = rows.mapNotNull { it.distanceM }
             val durations = rows.mapNotNull { it.durationSeconds }
-            Text("Distance connue : ${if (distances.isEmpty()) "inconnue" else "${number(distances.sum() / 1_000)} km"} · durée connue : ${if (durations.isEmpty()) "inconnue" else enduranceDuration(durations.sum())}")
-            val incomplete = rows.count { it.paceSecondsPerKm == null }
+            Text("Distance connue : ${if (distances.isEmpty()) "inconnue" else "${number(distances.sum() / 1_000)} km"} · durée connue : ${if (durations.isEmpty()) "inconnue" else enduranceDuration(durations.sum())}", Modifier.testTag("endurance-volume"))
+            val toReview = rows.count { it.reviewRequired }
+            if (toReview > 0) Text("$toReview activité${if (toReview > 1) "s" else ""} à relire : valeurs exclues des volumes et repères.",
+                Modifier.testTag("endurance-volume-review"), color = MaterialTheme.colorScheme.tertiary)
+            val incomplete = rows.count { !it.reviewRequired && it.paceSecondsPerKm == null }
             if (incomplete > 0)
                 Empty(
                     "$incomplete activité${if (incomplete > 1) "s ont" else " a"} une distance ou une durée inconnue ; aucune valeur n’est complétée automatiquement."
                 )
             review.longest?.let {
                 Text(
-                    "Plus longue distance de tout l’historique : ${number(it.distanceM!! / 1_000)} km · ${date(it.at)}"
+                    "Plus longue distance de tout l’historique : ${number(it.distanceM!! / 1_000)} km · ${dateLabel(it)}"
                 )
                 Empty("Contexte : ${contextLabel(it.context)}")
                 TextButton({selectedActivity=it.activity}) {Text("Explorer la plus longue activité")}
@@ -156,8 +164,10 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
         Panel("Activités et contexte") {
             if (rows.isEmpty()) Empty("Aucune activité sur la période choisie.")
             rows.takeLast(30).asReversed().forEach { point ->
-                Text(date(point.at), style = MaterialTheme.typography.titleSmall)
+                Text(dateLabel(point), Modifier.testTag("endurance-activity-time-${point.activity}"), style = MaterialTheme.typography.titleSmall)
                 Text(enduranceSummary(point, sport))
+                if (point.reviewRequired) Text("À relire · valeurs non comparées", Modifier.testTag("endurance-activity-review-${point.activity}"),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(contextLabel(point.context))
                     Text(point.rpe?.let { "RPE ${number(it)}" } ?: "RPE inconnu")
@@ -174,7 +184,7 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
 }
 
 private fun enduranceSummary(point: EndurancePoint, sport: String): String =
-    listOfNotNull(
+    if (point.reviewRequired) "Activité à relire · valeurs non comparées" else listOfNotNull(
             point.distanceM?.let { "${number(it / 1_000)} km" },
             point.durationSeconds?.let(::enduranceDuration),
             point.paceSecondsPerKm?.let(::endurancePace),

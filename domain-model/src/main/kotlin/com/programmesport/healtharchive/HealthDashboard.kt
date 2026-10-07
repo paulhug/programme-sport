@@ -93,7 +93,11 @@ object HealthDashboard {
             val unit = evidence.normalizedUnit ?: return@mapNotNull null
             if (!evidence.interpreted || unit !in field.units || value.signum() < 0 && !field.allowNegative ||
                 field.maximum?.let { value > it } == true) return@mapNotNull null
-            val point = EpisodeMetricPoint(record.revision, raw.key, path, field.metric, Instant.parse(raw.time.start),
+            val correctionMetric = when (field.metric) {
+                "oxygen" -> "spo2"; "temperature" -> "body_temperature"; "respiration" -> "respiratory_rate"
+                else -> field.metric
+            }
+            val point = EpisodeMetricPoint(record.revision, raw.key, path, correctionMetric, Instant.parse(raw.time.start),
                 Instant.parse(raw.time.end ?: raw.time.start), evidence)
             if (corrections.markPoints(HealthEpisodes.stableId(raw.key), listOf(point)).single().excludedByUser) return@mapNotNull null
             HealthDashboardValue(field.metric, field.family, field.label, value, unit,

@@ -31,7 +31,9 @@ class CoachJourneyTest {
                 compose.onAllNodesWithText("Proposition écartée pour aujourd’hui ; aucune séance à rattraper.").fetchSemanticsNodes().isEmpty()
         }
         compose.waitUntil(10000) {compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()}
-        compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+        val node = compose.onAllNodesWithText(text).onLast()
+        if (text == "Enregistrer l’objectif") node.assertIsDisplayed().performClick()
+        else node.performScrollTo().performClick()
     }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     private fun view(label:String) {

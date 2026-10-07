@@ -111,9 +111,9 @@ jobs:
           python3 -m unittest discover -s tools -p test_samsung_ci.py
 
       # One substantial final gate, in the same authorized run as the only signed APK.
-      # No push trigger, no extra workflow, no publication. All UI suites including Run52.
+      # No push trigger, no extra workflow, no publication. All UI suites including V2 and Run52.
       # App test timeout remains 40 min; job leaves 15 min for cold setup, lint and signing.
-      - name: Gate complet Run52, produit et non-régressions
+      - name: Gate complet V2, Run52 et non-régressions
         shell: bash
         run: |
           set -euo pipefail

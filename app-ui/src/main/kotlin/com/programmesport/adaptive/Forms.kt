@@ -473,50 +473,19 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
     var baselineAt by rememberSaveable { mutableStateOf(old?.baselineAt?.let(::inputDate) ?: "") }
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
     var lower by rememberSaveable { mutableStateOf((old?.lowerIsBetter ?: true).toString()) }
-    var error by remember { mutableStateOf(false) }
-    FormDialog(if (old == null) "Nouvel objectif" else "Modifier l’objectif", dismiss) {
-        Field("Nom", name, { name = it })
-        Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
-        Choose("Mesure suivie", metric, metrics.mapValues { it.value.first }) {
-            metric = it
-            unit = metrics.getValue(it).second
-        }
-        Choose("Sens de l’objectif",lower,linkedMapOf("true" to "Diminuer la valeur","false" to "Augmenter la valeur")) {lower=it}
-        Field("Cible chiffrée · facultatif", target, { target = it })
-        Field("Unité", unit, { unit = it })
-        Choose(
-            "Priorité",
-            priority,
-            linkedMapOf(
-                "0.5" to "FAIBLE",
-                "1.0" to "MOYENNE",
-                "1.5" to "HAUTE",
-            ),
-        ) {
-            priority = it
-        }
-        Field("Échéance facultative", deadline, { deadline = it }, "JJ/MM/AAAA")
-        Field("Référence initiale · facultatif", baseline, { baseline = it })
-        Field("Date de la référence", baselineAt, { baselineAt = it }, "AAAA-MM-JJ HH:MM")
-        Choose(
-            "Statut",
-            status,
-            linkedMapOf(
-                "ACTIVE" to "Actif",
-                "MAINTAIN" to "Entretien",
-                "PAUSED" to "En pause",
-                "COMPLETE" to "Atteint",
-                "ABANDONED" to "Abandonné",
-                "ARCHIVED" to "Archivé",
-            ),
-        ) {
-            status = it
-        }
-        if (error)
-            Text(
-                "Vérifiez le nom, l’unité, les valeurs et les dates.",
-                color = MaterialTheme.colorScheme.error,
-            )
+    var error by rememberSaveable { mutableStateOf(false) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "aerobic") ||
+        metric != (old?.metric ?: "weight") || target != (old?.target?.let(::number) ?: "") ||
+        unit != (old?.unit ?: "kg") || priority != ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString() ||
+        deadline != (old?.deadline?.let(GoalDates::display) ?: "") || baseline != (old?.baseline?.let(::number) ?: "") ||
+        baselineAt != (old?.baselineAt?.let(::inputDate) ?: "") || status != (old?.status?.name ?: "ACTIVE") ||
+        lower != (old?.lowerIsBetter ?: true).toString()
+    val close = { if (dirty) discard = true else dismiss() }
+    FormDialog(if (old == null) "Nouvel objectif" else "Modifier l’objectif", close, actions = {
+        if (error) Text("Vérifiez le nom, l’unité, les valeurs et les dates.", color = MaterialTheme.colorScheme.error)
+        Text("Enregistrer confirme uniquement cet objectif.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer l’objectif") {
             try {
                 require(name.isNotBlank() && unit.isNotBlank() && metric.isNotBlank())
@@ -551,7 +520,39 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
                 error = true
             }
         }
+    }) {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("VOTRE REPÈRE")
+            Text(name.ifBlank { "Une mesure, un cap." }, style = MaterialTheme.typography.headlineSmall)
+            Text(metrics[metric]?.first ?: metric, style = MaterialTheme.typography.titleMedium)
+            Text(if (target.isBlank()) "Cible chiffrée non renseignée" else "Cible saisie : $target $unit",
+                style = MaterialTheme.typography.bodyLarge)
+            Text(if (lower.toBoolean()) "Progression vers une valeur plus basse." else "Progression vers une valeur plus haute.",
+                style = MaterialTheme.typography.bodyMedium)
+        }
+        SectionHeader("Ce que vous suivez")
+        Field("Nom", name, { name = it })
+        Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
+        Choose("Mesure suivie", metric, metrics.mapValues { it.value.first }) {
+            metric = it
+            unit = metrics.getValue(it).second
+        }
+        Choose("Sens de l’objectif", lower, linkedMapOf("true" to "Diminuer la valeur", "false" to "Augmenter la valeur")) { lower = it }
+        Field("Cible chiffrée · facultatif", target, { target = it })
+        Field("Unité", unit, { unit = it })
+        SectionHeader("Votre point de départ")
+        Text("Une référence datée permet de comparer les valeurs réelles. Laissez-la vide si elle est inconnue.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Field("Référence initiale · facultatif", baseline, { baseline = it })
+        Field("Date de la référence", baselineAt, { baselineAt = it }, "AAAA-MM-JJ HH:MM")
+        SectionHeader("Place dans votre entraînement")
+        Choose("Priorité", priority, linkedMapOf("0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { priority = it }
+        Field("Échéance facultative", deadline, { deadline = it }, "JJ/MM/AAAA")
+        Choose("Statut", status, linkedMapOf("ACTIVE" to "Actif", "MAINTAIN" to "Entretien", "PAUSED" to "En pause",
+            "COMPLETE" to "Atteint", "ABANDONED" to "Abandonné", "ARCHIVED" to "Archivé")) { status = it }
     }
+    if (discard) Confirm("Abandonner les modifications ?", "Les valeurs saisies n’ont pas été enregistrées.",
+        "Abandonner", { discard = false }, dismiss)
 }
 
 @Composable
@@ -747,8 +748,77 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
     }
     var bands by rememberSaveable { mutableStateOf(old.bands.joinToString(" ; ")) }
     var confirmed by rememberSaveable { mutableStateOf(old.confirmed) }
-    var error by remember { mutableStateOf(false) }
-    FormDialog(old.name, dismiss) {
+    var error by rememberSaveable { mutableStateOf(false) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    val initialMode = if (old.hasRange || old.values.isEmpty() || old.kind in setOf(LoadKind.MACHINE, LoadKind.ADDED_UNKNOWN_TARE)) "range" else "list"
+    val dirty = chargeMode != initialMode || values != old.values.joinToString(" ; ", transform = ::number) ||
+        minimum != ((old.minKg ?: old.values.minOrNull())?.let(::number) ?: "") ||
+        maximum != ((old.maxKg ?: old.values.maxOrNull())?.let(::number) ?: "") ||
+        bands != old.bands.joinToString(" ; ") || confirmed != old.confirmed
+    val close = { if (dirty) discard = true else dismiss() }
+    FormDialog(old.name, close, actions = {
+        if (error) Text("Vérifiez les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
+            color = MaterialTheme.colorScheme.error)
+        Text("Enregistrer conserve les valeurs saisies et leur état de vérification.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        WideButton("Enregistrer") {
+            try {
+                val v =
+                    values
+                        .takeIf { !useRange && it.isNotBlank() }
+                        ?.split(';')
+                        ?.map {
+                            requireNotNull(decimal(it)).also { n ->
+                                require(n >= 0 && n >= (old.tare ?: 0.0))
+                            }
+                        } ?: emptyList()
+                require(
+                    !confirmed ||
+                        old.kind == LoadKind.BODYWEIGHT ||
+                        old.kind == LoadKind.BAND ||
+                        useRange ||
+                        v.isNotEmpty()
+                )
+                save(
+                    old.copy(
+                            values = v.distinct().sorted(),
+                            bands = bands.split(';').map { it.trim() }.filter { it.isNotBlank() },
+                            confirmed = confirmed,
+                            minKg =
+                                if (useRange)
+                                    minimum
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { requireNotNull(decimal(it)) }
+                                else null,
+                            maxKg =
+                                if (useRange)
+                                    maximum
+                                        .takeIf { it.isNotBlank() }
+                                        ?.let { requireNotNull(decimal(it)) }
+                                else null,
+                        )
+                        .also {
+                            require(it.valid() && (!confirmed || !useRange || it.hasRange))
+                        }
+                )
+            } catch (_: Exception) {
+                error = true
+            }
+        }
+    }) {
+        SignatureSurface(SignatureTone.WARM) {
+            Overline("VOTRE MATÉRIEL")
+            Text(old.name, style = MaterialTheme.typography.headlineSmall)
+            Text(if (confirmed) "Vérification sur place confirmée" else "À vérifier sur place",
+                style = MaterialTheme.typography.titleMedium)
+            Text(when {
+                old.kind == LoadKind.BODYWEIGHT -> "Charge au poids du corps."
+                old.kind == LoadKind.BAND -> if (bands.isBlank()) "Niveaux non renseignés" else "Niveaux saisis : $bands"
+                useRange -> "Plage saisie : ${minimum.ifBlank { "?" }} → ${maximum.ifBlank { "?" }} kg"
+                else -> if (values.isBlank()) "Charges non renseignées" else "Charges saisies : $values kg"
+            }, style = MaterialTheme.typography.bodyLarge)
+        }
+        SectionHeader("Charges et conventions")
         if (old.canUseRange) {
             Choose("Saisie des charges", chargeMode, linkedMapOf("range" to "Minimum et maximum", "list" to "Liste de charges précises")) {
                 chargeMode = it
@@ -803,64 +873,18 @@ fun EquipmentForm(old: Equipment, dismiss: () -> Unit, save: (Equipment) -> Unit
         }
         if (old.kind == LoadKind.BAND)
             Field("Niveaux identifiés, séparés par ;", bands, { bands = it })
-        Row {
+        SectionHeader("Vérification sur place")
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Checkbox(confirmed, { confirmed = it })
-            Text("J’ai vérifié ce matériel et ces valeurs sur place", Modifier.padding(top = 12.dp))
+            Text("J’ai vérifié ce matériel et ces valeurs sur place", Modifier.weight(1f))
         }
         if (old.kind == LoadKind.ADDED_UNKNOWN_TARE)
             Empty(
                 "La masse de la barre reste inconnue : seuls les disques ajoutés sont enregistrés."
             )
-        if (error)
-            Text(
-                "Vérifiez les charges : minimum positif ou nul, maximum au moins égal au minimum ; les autres charges respectent la tare connue.",
-                color = MaterialTheme.colorScheme.error,
-            )
-        WideButton("Enregistrer") {
-            try {
-                val v =
-                    values
-                        .takeIf { !useRange && it.isNotBlank() }
-                        ?.split(';')
-                        ?.map {
-                            requireNotNull(decimal(it)).also { n ->
-                                require(n >= 0 && n >= (old.tare ?: 0.0))
-                            }
-                        } ?: emptyList()
-                require(
-                    !confirmed ||
-                        old.kind == LoadKind.BODYWEIGHT ||
-                        old.kind == LoadKind.BAND ||
-                        useRange ||
-                        v.isNotEmpty()
-                )
-                save(
-                    old.copy(
-                            values = v.distinct().sorted(),
-                            bands = bands.split(';').map { it.trim() }.filter { it.isNotBlank() },
-                            confirmed = confirmed,
-                            minKg =
-                                if (useRange)
-                                    minimum
-                                        .takeIf { it.isNotBlank() }
-                                        ?.let { requireNotNull(decimal(it)) }
-                                else null,
-                            maxKg =
-                                if (useRange)
-                                    maximum
-                                        .takeIf { it.isNotBlank() }
-                                        ?.let { requireNotNull(decimal(it)) }
-                                else null,
-                        )
-                        .also {
-                            require(it.valid() && (!confirmed || !useRange || it.hasRange))
-                        }
-                )
-            } catch (_: Exception) {
-                error = true
-            }
-        }
     }
+    if (discard) Confirm("Abandonner les modifications ?", "Votre saisie et votre vérification n’ont pas été enregistrées.",
+        "Abandonner", { discard = false }, dismiss)
 }
 
 @Composable
@@ -872,50 +896,16 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
     }
     var keep by rememberSaveable { mutableStateOf(old.keepScreen) }
     var availability by rememberJsonDraft(old.availability)
-    var error by remember { mutableStateOf(false) }
-    FormDialog("Préférences", dismiss) {
-        Choose("Niveau de détail", interfaceLevel,
-            linkedMapOf("simple" to "Simple", "advanced" to "Avancé", "expert" to "Expert")) { interfaceLevel = it }
-        Empty("Le niveau change les détails affichés. L’analyse, la sécurité et votre historique restent complets.")
-        Choose(
-            "Apparence",
-            theme,
-            linkedMapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre"),
-        ) {
-            theme = it
-        }
-        PaceField(
-            "Allure facile actuelle (min/km)",
-            pace,
-            { pace = it },
-        )
-        Empty(
-            "Renseignez une allure récemment observée à laquelle vous pouvez parler. Elle sert de point de départ à la course facile ; elle n’est pas un objectif à forcer."
-        )
-        Row {
-            Checkbox(keep, { keep = it })
-            Text("Garder l’écran allumé pendant une séance", Modifier.padding(top = 12.dp))
-        }
-        sports
-            .filterKeys { it != "other" }
-            .forEach { (id, label) ->
-                Choose(
-                    label,
-                    availability[id] ?: "active",
-                    linkedMapOf(
-                        "active" to "Disponible",
-                        "paused" to "En pause",
-                        "unavailable" to "Indisponible",
-                    ),
-                ) {
-                    availability = availability + (id to it)
-                }
-            }
-        if (error)
-            Text(
-                "Vérifiez l’allure en minutes par km, par exemple 6,5. Laissez vide si elle est inconnue.",
-                color = MaterialTheme.colorScheme.error,
-            )
+    var error by rememberSaveable { mutableStateOf(false) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    val dirty = theme != old.theme || interfaceLevel != old.interfaceLevel ||
+        pace != (old.easyPace?.let(PaceInput::minutesText) ?: "") || keep != old.keepScreen || availability != old.availability
+    val close = { if (dirty) discard = true else dismiss() }
+    FormDialog("Préférences", close, actions = {
+        if (error) Text("Vérifiez l’allure en minutes par km, par exemple 6,5. Laissez vide si elle est inconnue.",
+            color = MaterialTheme.colorScheme.error)
+        Text("Vos choix prennent effet après Enregistrer.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer") {
             try {
                 val p = PaceInput.parseMinutes(pace)
@@ -932,5 +922,36 @@ fun SettingsForm(old: Settings, dismiss: () -> Unit, save: (Settings) -> Unit) {
                 error = true
             }
         }
+    }) {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("À VOTRE MESURE")
+            Text("Votre façon de pratiquer.", style = MaterialTheme.typography.headlineSmall)
+            Text("${mapOf("simple" to "Simple", "advanced" to "Avancé", "expert" to "Expert")[interfaceLevel] ?: interfaceLevel} · ${mapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre")[theme] ?: theme}",
+                style = MaterialTheme.typography.titleMedium)
+            val availableCount = sports.keys.filter { it != "other" }.count { (availability[it] ?: "active") == "active" }
+            Text("$availableCount activité(s) disponible(s)", style = MaterialTheme.typography.bodyLarge)
+        }
+        SectionHeader("Lecture et apparence")
+        Choose("Niveau de détail", interfaceLevel,
+            linkedMapOf("simple" to "Simple", "advanced" to "Avancé", "expert" to "Expert")) { interfaceLevel = it }
+        Empty("Le niveau change les détails affichés. L’analyse, la sécurité et votre historique restent complets.")
+        Choose("Apparence", theme, linkedMapOf("system" to "Système", "light" to "Clair", "dark" to "Sombre")) { theme = it }
+        SectionHeader("Pendant votre séance")
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(keep, { keep = it })
+            Text("Garder l’écran allumé pendant une séance", Modifier.weight(1f))
+        }
+        PaceField("Allure facile actuelle (min/km)", pace, { pace = it })
+        Empty("Renseignez une allure récemment observée à laquelle vous pouvez parler. Elle sert de point de départ à la course facile ; elle n’est pas un objectif à forcer.")
+        SectionHeader("Activités disponibles")
+        Text("Adaptez les propositions à ce que vous pouvez pratiquer aujourd’hui.", style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        sports.filterKeys { it != "other" }.forEach { (id, label) ->
+            Choose(label, availability[id] ?: "active", linkedMapOf("active" to "Disponible", "paused" to "En pause", "unavailable" to "Indisponible")) {
+                availability = availability + (id to it)
+            }
+        }
     }
+    if (discard) Confirm("Abandonner les préférences ?", "Les choix de ce brouillon n’ont pas été enregistrés.",
+        "Abandonner", { discard = false }, dismiss)
 }

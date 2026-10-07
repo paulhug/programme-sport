@@ -351,15 +351,17 @@ fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
     var mode by rememberSaveable { mutableStateOf("general") }
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    if(mode=="measurement") { GoalForm(old,pack,dismiss,save);return }
-    FormDialog("Objectif général",dismiss) {
-        if(old==null) Choose("Type",mode,linkedMapOf("general" to "Améliorer une qualité","measurement" to "Suivre une mesure de santé")) {mode=it}
-        Field("Nom de l’objectif",name,{name=it},"Ex. : améliorer mon grip")
-        Choose("Qualité",quality,pack.qualities.associate { it.id to it.name }) {quality=it}
-        Choose("Priorité",priority,priorityChoices) {priority=it}
-        Field("Échéance facultative",due,{due=it},"JJ/MM/AAAA")
-        Choose("Statut",status,GoalStatus.entries.associate {it.name to goalLabel(it)}) {status=it}
-        error?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    var changeType by rememberSaveable { mutableStateOf(false) }
+    val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "aerobic") ||
+        priority != ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString() ||
+        due != (old?.deadline?.let(GoalDates::display) ?: "") || status != (old?.status?.name ?: "ACTIVE")
+    if (mode == "measurement") { GoalForm(old, pack, dismiss, save); return }
+    val close = { if (dirty) discard = true else dismiss() }
+    FormDialog("Objectif général", close, actions = {
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Text("L’objectif est confirmé après Enregistrer.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer l’objectif") {
             try {
                 require(name.isNotBlank()) {"Donnez un nom à l’objectif."}
@@ -368,5 +370,26 @@ fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
                 save(g.copy(name=name.trim(),quality=quality,metric="general_$quality",priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now))
             } catch(e:Exception) {error=e.message}
         }
+    }) {
+        SignatureSurface(SignatureTone.WARM) {
+            Overline("UNE QUALITÉ À DÉVELOPPER")
+            Text(name.ifBlank { "Qu’est-ce qui compte pour vous ?" }, style = MaterialTheme.typography.headlineSmall)
+            Text(pack.qualities.find { it.id == quality }?.name ?: quality, style = MaterialTheme.typography.titleMedium)
+            Text("Objectif qualitatif · aucune cible chiffrée", style = MaterialTheme.typography.bodyMedium)
+        }
+        SectionHeader("Votre intention")
+        if (old == null) Choose("Type", mode, linkedMapOf("general" to "Améliorer une qualité", "measurement" to "Suivre une mesure de santé")) {
+            if (it != mode) { if (dirty) changeType = true else mode = it }
+        }
+        Field("Nom de l’objectif", name, { name = it }, "Ex. : améliorer mon grip")
+        Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
+        SectionHeader("Place dans votre entraînement")
+        Choose("Priorité", priority, priorityChoices) { priority = it }
+        Field("Échéance facultative", due, { due = it }, "JJ/MM/AAAA")
+        Choose("Statut", status, GoalStatus.entries.associate { it.name to goalLabel(it) }) { status = it }
     }
+    if (discard) Confirm("Abandonner l’objectif ?", "Votre intention et vos choix n’ont pas été enregistrés.",
+        "Abandonner", { discard = false }, dismiss)
+    if (changeType) Confirm("Changer de type d’objectif ?", "Le formulaire de mesure démarre avec de nouveaux champs. Le brouillon qualitatif actuel sera abandonné.",
+        "Changer de type", { changeType = false }, { changeType = false; mode = "measurement" })
 }

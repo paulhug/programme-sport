@@ -1,5 +1,22 @@
 # KNOWN_ISSUES — défauts, limites et validations ouvertes
 
+## 2026-10-07 — V2 codée, validation transversale et recette physique ouvertes
+
+Les quatre lots reconstruisent les cinq espaces, Santé détaillée et couverture, Outdoor
+MapLibre, anatomie/médias, programmes, historique, capacités, profil, paramètres et formulaires.
+La dette décrite ci-dessous est le constat initial, pas une description du nouveau code.
+Les derniers échecs de fixtures, sélecteurs et fuseau sont corrigés sans retirer d'assertions.
+L'exclusion originale SpO₂ et les activités en conflit ont leurs régressions réussies.
+Les lots ciblés sont verts ; **le gate transversal, la signature V2 et la recette Galaxy restent
+ouverts**. Aucun résultat Run52 n'est recyclé comme preuve V2.
+
+Limites physiques : rendu Vulkan et fluidité MapLibre, mémoire, gestes/caméra, IPC Samsung/HC,
+volumes de l'archive privée, arrêt réel du processus et Keystore, offline et praticabilité du trek.
+Les aperçus d'exercices sont des illustrations originales animées/manuelles et liens médias ;
+aucune vidéo intégrée absente n'est annoncée. Forme et capacités montrent les faits datés et
+les cinq axes disponibles, sans inventer un score global physiologique. Les sources absentes,
+lectures plafonnées et exhaustivités non prouvées restent explicitement indisponibles.
+
 ## 2026-10-07 — copies binaires des références V2 tronquées dans le HEAD initial
 
 Vérification des blobs du parent `b771707` : les quatre fichiers image/ZIP de `docs/design-v2`

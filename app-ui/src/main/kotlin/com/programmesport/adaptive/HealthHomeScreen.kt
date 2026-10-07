@@ -238,6 +238,7 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
     fun openExact(day: LocalDate, point: HealthDashboardValue?) {
         end = day.toString()
         period = if (point == null) HealthMetricPeriod.DAY else HealthMetricPeriod.HOUR
+        if (point != null) hourMinutes = 60
         hourOffset = point?.let { Duration.between(day.atStartOfDay(zone).toInstant(), it.at).seconds / 3600 * 3600 } ?: 0
         inspectedPoint = point?.id
     }
@@ -289,7 +290,7 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             Text("${range.from.atZone(zone).format(healthExactDate)} → ${range.until.atZone(zone).format(healthExactDate)}", style = MaterialTheme.typography.labelLarge)
             Row { listOf(15, 60, 360).forEach { minutes -> FilterChip(hourMinutes == minutes, { hourMinutes = minutes },
                 label = { Text(if (minutes < 60) "$minutes min" else "${minutes / 60} h") }) } }
-        } else Text("$from → $through", style = MaterialTheme.typography.labelLarge)
+        } else Text("${from.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH))} → ${through.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH))}", style = MaterialTheme.typography.labelLarge)
         if (selected == null) {
             OutlinedTextField(query, { query = it.take(200); eventLimit = 20 }, label = { Text("Mesure, sport, date, source, appareil…") },
                 modifier = Modifier.fillMaxWidth().testTag("health-global-search"), singleLine = true)

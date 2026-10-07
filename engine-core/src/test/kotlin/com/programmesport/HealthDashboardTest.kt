@@ -124,4 +124,23 @@ class HealthDashboardTest {
         assertTrue(HealthDashboard.values(VersionedHealthRecord("bad", raw.copy(time = MeasureTime(a.toString())))).isEmpty())
         assertTrue(HealthDashboard.values(VersionedHealthRecord("bad", raw, navigationIssue = "HEALTH_VIEW_SUMMARY_LIMIT")).isEmpty())
     }
+
+    private fun verifyAliasExclusion(type: String, field: String, unit: String, sourceMetric: String, dashboardMetric: String) {
+        val source = sample(type = type, field = field, value = "98", unit = unit)
+        val original = HealthEpisodes.points(source).single()
+        assertEquals(sourceMetric, original.metric)
+        assertEquals(dashboardMetric, HealthDashboard.values(source).single().metric)
+        val exclude = HealthCorrection.exclude(original)
+        assertTrue(HealthDashboard.values(source, HealthCorrections(listOf(exclude))).isEmpty())
+        val restore = HealthCorrection.exclude(original, restore = true)
+        assertEquals(BigDecimal("98"), HealthDashboard.values(source, HealthCorrections(listOf(exclude, restore))).single().value)
+        assertEquals(dashboardMetric, HealthDashboard.values(source).single().metric)
+    }
+
+    @Test fun anOriginalOxygenExclusionAlsoSuppressesTheCanonicalDashboardScalar() =
+        verifyAliasExclusion("OxygenSaturationRecord", "percentage", "%", "spo2", "oxygen")
+    @Test fun anOriginalTemperatureExclusionAlsoSuppressesTheCanonicalDashboardScalar() =
+        verifyAliasExclusion("BodyTemperatureRecord", "temperature", "degC", "body_temperature", "temperature")
+    @Test fun anOriginalRespirationExclusionAlsoSuppressesTheCanonicalDashboardScalar() =
+        verifyAliasExclusion("RespiratoryRateRecord", "rate", "breaths/min", "respiratory_rate", "respiration")
 }

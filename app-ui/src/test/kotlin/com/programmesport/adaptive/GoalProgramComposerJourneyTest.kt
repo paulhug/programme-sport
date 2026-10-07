@@ -21,7 +21,12 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class GoalProgramComposerJourneyTest {
     @get:Rule val compose=createComposeRule()
-    private fun click(text:String)=compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+    private fun click(text:String) {
+        val node = compose.onAllNodesWithText(text).onLast()
+        if (text in setOf("Ajouter au brouillon", "Mettre à jour le brouillon", "Créer le programme et ses objectifs"))
+            node.assertIsDisplayed().assertIsEnabled().performClick()
+        else node.performScrollTo().assertIsEnabled().performClick()
+    }
     private fun field(label:String,value:String)=compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
     @Test fun `multiple free objectives keep order draft and fixed save through restoration`() {
         val restoration=StateRestorationTester(compose)
@@ -132,7 +137,7 @@ class GoalProgramComposerJourneyTest {
         compose.onNodeWithText("Rattacher · Objectif 22").performScrollTo().assertExists()
         field("Rechercher un objectif à rattacher","Objectif 22")
         click("Rattacher · Objectif 22")
-        compose.onNodeWithText("Avant le rattachement").performScrollTo().assertExists()
+        compose.onNodeWithText("AVANT LE RATTACHEMENT").performScrollTo().assertExists()
         assertNull(saved)
         assertEquals(22,state.goals.size)
         assertTrue(state.goals.all {it.programId==null})

@@ -30,7 +30,9 @@ import kotlinx.serialization.encodeToString
         activities.filter { it.state == ActivityState.COMPLETED &&
             Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() in today.minusDays(6)..today }
     }
-    val known = week.mapNotNull { it.duration }
+    val verified = week.filterNot(::activityNeedsReview)
+    val known = verified.mapNotNull { it.duration }
+    val toReview = week.size - verified.size
     ProductHero("Vos 7 derniers jours", if (week.isEmpty()) "Chaque mouvement compte" else "${week.size} activités réalisées") {
         val activeDays=week.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
         if(week.isNotEmpty()) SignatureWeekMetrics(known.takeIf { it.isNotEmpty() }?.sum()?.div(60), activeDays, expanded)
@@ -38,15 +40,18 @@ import kotlinx.serialization.encodeToString
         val points = (6 downTo 0).map { offset ->
             val day = today.minusDays(offset.toLong())
             val records = week.filter { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() == day }
-            val durations = records.mapNotNull { it.duration }
+            val durations = records.filterNot(::activityNeedsReview).mapNotNull { it.duration }
+            val uncertain = records.count(::activityNeedsReview)
             ProductChartPoint(day.toString(), day.format(DateTimeFormatter.ofPattern("EEE d", Locale.FRENCH)),
                 durations.takeIf { it.isNotEmpty() }?.sum()?.div(60.0),
-                if (durations.isEmpty()) "Aucune durée renseignée" else "${number(durations.sum() / 60.0)} min · ${records.size} activités")
+                (if (durations.isEmpty()) "Aucune durée vérifiable renseignée" else "${number(durations.sum() / 60.0)} min · ${records.size} activités") +
+                    if (uncertain > 0) " · $uncertain à relire, exclues du volume" else "")
         }
         if(expanded && week.isNotEmpty()) {
             if(known.isNotEmpty()) ProductChart(points,"min",bars=true,tag="week-activity-chart")
         }
-        if (known.size != week.size && week.isNotEmpty()) Text("${week.size - known.size} activités sans durée ; elles restent dans le journal.", style = MaterialTheme.typography.bodySmall)
+        if (toReview > 0) Text("$toReview activités à relire ; leurs durées sont exclues du volume. Les sources restent dans le journal.", style = MaterialTheme.typography.bodySmall)
+        if (known.size != verified.size) Text("${verified.size - known.size} activités sans durée ; elles restent dans le journal.", style = MaterialTheme.typography.bodySmall)
         Row {
             if(week.isNotEmpty()) TextButton({expanded=!expanded},Modifier.testTag("today-week-expand")) { Text(if(expanded)"Replier la semaine" else "Voir les 7 jours") }
             TextButton(open,Modifier.testTag("today-week-details")) { Text("Explorer mes progrès") }
@@ -58,7 +63,9 @@ import kotlinx.serialization.encodeToString
     val latest = state.activities.filter { it.state == ActivityState.COMPLETED }.maxByOrNull { it.at }
     if ("recent" in state.settings.homeSections && latest != null) {
         SectionHeader("Dernière activité")
-        ListRow("", sports[latest.sport] ?: latest.sport, "${date(latest.at)} · ${latest.duration?.let { "${it / 60} min" } ?: "durée non renseignée"}",
+        val duration = if (activityNeedsReview(latest)) "données à relire" else
+            latest.duration?.let { "${it / 60} min" } ?: "durée non renseignée"
+        ListRow("", sports[latest.sport] ?: latest.sport, "${activityDateLabel(latest)} · $duration",
             icon = SportIcons.Progress) { navigate("progress") }
     }
     if ("trajectory" in state.settings.homeSections) {

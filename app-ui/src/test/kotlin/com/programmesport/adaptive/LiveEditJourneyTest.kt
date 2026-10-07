@@ -53,8 +53,12 @@ class LiveEditJourneyTest {
         return vm to session
     }
 
-    private fun click(text: String) =
-        compose.onNodeWithText(text).performScrollTo().assertIsEnabled().performClick()
+    private fun click(text: String) {
+        val node = compose.onNodeWithText(text)
+        if (text in setOf("Vérifier l’adaptation", "Appliquer à la suite de la séance", "Revenir aux choix"))
+            node.assertIsDisplayed().assertIsEnabled().performClick()
+        else node.performScrollTo().assertIsEnabled().performClick()
+    }
 
     private fun field(label: String, value: String) =
         compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
@@ -75,7 +79,9 @@ class LiveEditJourneyTest {
         field("Durée en secondes", "40")
         field("Repos en secondes", "90")
         field("Retour contrôlé · secondes", "2")
+        compose.onNodeWithTag("tempo-phase-1").performScrollTo().performClick()
         field("Pause après le retour · secondes", "1")
+        compose.onNodeWithTag("tempo-phase-2").performScrollTo().performClick()
         field("Effort · secondes", "2")
         field("RIR cible · facultatif", "4")
         choose("Matériel et convention de charge", "Poids du corps")
@@ -101,6 +107,7 @@ class LiveEditJourneyTest {
         assertEquals("squat", adapted.exercise)
         assertEquals(8, adapted.reps)
         assertEquals(40, adapted.seconds)
+        assertEquals(listOf("2", "1", "2"), TempoInput.parts(adapted.tempo)?.take(3))
         assertTrue(original.current in changed.retired)
         click("Annuler la dernière adaptation")
         compose.waitUntil(15000) {

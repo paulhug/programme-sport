@@ -126,4 +126,47 @@ class HealthCorrectionsTest {
         assertEquals(HealthEpisodeKind.TRAIL,build(listOf(a,b),ca,cb,resolved).single().kind)
     }
 
+    @Test fun originalSpo2ExclusionAndRestoreSurviveSerializationWithoutRewritingTheSource() {
+        val source=VersionedHealthRecord("oxygen-original",RawHealthRecord(
+            RecordKey("health_connect","OxygenSaturationRecord","oxygen"),MeasureTime(t.toString()),
+            Provenance("SYNTHETIC.oxygen",sdkVersion="SYNTHETIC"),t.toString(),buildJsonObject {
+                put("percentage",buildJsonObject { put("value",98);put("unit","%") })
+            }))
+        val original=source.raw.copy()
+        val point=HealthEpisodes.points(source).single()
+        assertEquals("spo2",point.metric)
+        val exclude=HealthCorrection.exclude(point)
+        val decoded=Json.decodeFromString(HealthCorrection.serializer(),Json.encodeToString(HealthCorrection.serializer(),exclude))
+        val excluded=HealthCorrections(listOf(decoded))
+        assertTrue(excluded.markPoints(key(source),listOf(point)).single().excludedByUser)
+        assertTrue(HealthDashboard.values(source,excluded).isEmpty())
+        val restore=HealthCorrection.exclude(point,true)
+        val restored=HealthCorrections(listOf(decoded,restore))
+        assertFalse(restored.markPoints(key(source),listOf(point)).single().excludedByUser)
+        val scalar=HealthDashboard.values(source,restored).single()
+        assertEquals("oxygen",scalar.metric);assertEquals(java.math.BigDecimal("98"),scalar.value)
+        assertEquals(original,source.raw)
+        val preference=HealthCorrection(kind=HealthCorrectionKind.METRIC_SOURCE,anchors=listOf(key(source)),
+            target=key(source),metric="spo2",path="fields.percentage")
+        preference.validate()
+        preference.copy(kind=HealthCorrectionKind.AUTOMATIC_METRIC,target=null,path=null).validate()
+    }
+
+    @Test fun spo2CompatibilityDoesNotAllowHostileIdentifiersOrWeakenCorrectionScopes() {
+        val source=record("oxygen-scope")
+        val point=HealthEpisodes.points(pulse(98)).single().copy(metric="spo2")
+        val exclude=HealthCorrection.exclude(point)
+        val preference=HealthCorrection(kind=HealthCorrectionKind.METRIC_SOURCE,anchors=listOf(key(source)),
+            target=key(source),metric="spo2",path="fields.percentage")
+        listOf("", "SPO2", "2spo", "spo3", "spo2/value", "fields.spo2", "https://example.test", "spo2\n", "a".repeat(65)).forEach { invalid ->
+            assertThrows(IllegalArgumentException::class.java) { exclude.copy(metric=invalid).validate() }
+            assertThrows(IllegalArgumentException::class.java) { preference.copy(metric=invalid).validate() }
+        }
+        assertThrows(IllegalArgumentException::class.java) { exclude.copy(point="not-a-fingerprint").validate() }
+        assertThrows(IllegalArgumentException::class.java) { exclude.copy(anchors=listOf("PII")).validate() }
+        assertThrows(IllegalArgumentException::class.java) { exclude.copy(path="fields.percentage").validate() }
+        assertThrows(IllegalArgumentException::class.java) { preference.copy(path="outside").validate() }
+        assertThrows(IllegalArgumentException::class.java) { preference.copy(target="https://example.test").validate() }
+    }
+
 }

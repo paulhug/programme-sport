@@ -42,7 +42,21 @@ internal val healthExactDate: DateTimeFormatter = DateTimeFormatterBuilder().app
     val zone = ZoneId.systemDefault()
     var contextFilter by rememberSaveable(descriptor.key) { mutableStateOf("Tout") }
     var inspectedId by rememberSaveable(descriptor.key, range.from.toString(), range.until.toString()) { mutableStateOf<String?>(null) }
-    LaunchedEffect(initialInspectedId, values) { if (initialInspectedId != null && values.any { it.id == initialInspectedId }) inspectedId = initialInspectedId }
+    LaunchedEffect(initialInspectedId, values) {
+        if (initialInspectedId != null && values.any { it.id == initialInspectedId }) {
+            contextFilter = "Tout"
+            inspectedId = initialInspectedId
+        }
+    }
+    LaunchedEffect(episodes, contextFilter) {
+        val available = when (contextFilter) {
+            "Sommeil" -> episodes.any { it.kind == HealthEpisodeKind.SLEEP }
+            "Course" -> episodes.any { it.kind in setOf(HealthEpisodeKind.RUN, HealthEpisodeKind.TRAIL) }
+            "Activité" -> episodes.any { it.kind != HealthEpisodeKind.SLEEP }
+            else -> true
+        }
+        if (!available) contextFilter = "Tout"
+    }
     var associations by remember(values, episodes) { mutableStateOf<Map<String, List<HealthEpisode>>>(emptyMap()) }
     var contextLimited by remember(values, episodes) { mutableStateOf(false) }
     LaunchedEffect(values, episodes) {

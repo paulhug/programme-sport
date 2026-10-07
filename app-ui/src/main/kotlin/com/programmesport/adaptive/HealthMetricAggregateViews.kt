@@ -60,6 +60,8 @@ import kotlinx.coroutines.withContext
                 }
             }
         }
+        Overline("Moyennes journalières calculées · ${descriptor.unit}")
+        Text("Les extrêmes de ce graphe portent sur les moyennes journalières. Les cartes au-dessus indiquent les extrêmes des mesures originales.", style = MaterialTheme.typography.bodySmall)
         ProductChart(chart, descriptor.unit, tag = "health-metric-daily-chart") { point ->
             if (!point.id.startsWith("gap:")) openExact(LocalDate.parse(point.id), null)
         }

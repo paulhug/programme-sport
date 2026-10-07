@@ -26,11 +26,11 @@ class HealthMetricAggregationJourneyTest {
     @get:Rule val compose = createComposeRule()
     private val zone = ZoneId.systemDefault()
     private fun q(number: Number, unit: String) = buildJsonObject { put("value", number); put("unit", unit) }
-    private fun record(id: Int, day: LocalDate, vararg values: Int): RawHealthRecord {
+    private fun record(id: Int, day: LocalDate, vararg values: Int, secondsOffset: Long = 0): RawHealthRecord {
         val from = day.atTime(10, 0).atZone(zone).toInstant()
         return EpisodeFixtures.record(id, "HeartRateRecord", buildJsonObject {
             putJsonArray("samples") { values.forEachIndexed { index, value -> add(buildJsonObject {
-                put("time", from.plusSeconds(index * 60L).plusNanos(123456789).toString()); put("beatsPerMinute", q(value, "bpm"))
+                put("time", from.plusSeconds(secondsOffset + index * 60L).plusNanos(123456789).toString()); put("beatsPerMinute", q(value, "bpm"))
             }) } }
         }).copy(time = MeasureTime(from.toString(), from.plusSeconds(1800).toString()))
     }
@@ -124,7 +124,9 @@ class HealthMetricAggregationJourneyTest {
             compose.onNodeWithText("Source de la dernière observation").performScrollTo().assertExists()
             compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
             compose.onNodeWithText("Température cutanée minimale · source").performScrollTo().performClick()
+            compose.onNodeWithText("Retour à Santé").performScrollTo()
             compose.onNodeWithTag("period-DAY").performScrollTo().performClick()
+            compose.onNodeWithTag("period-DAY").assertIsSelected()
             compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
             assertTrue(compose.onAllNodesWithText("33,8").fetchSemanticsNodes().isNotEmpty())
             compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
@@ -177,6 +179,64 @@ class HealthMetricAggregationJourneyTest {
             compose.onNodeWithTag("health-metric-chart").performScrollTo()
             capture("sleep-health-connect-window")
             assertEquals(originals.toSet(), data.current(today.minusDays(50).atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()).records.map { it.raw }.toSet())
+        } finally { database.helper.close() }
+    }
+
+    @Test fun openingAnAggregateExtremeIncludesThePointAfterAFifteenMinutePreference() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val day = LocalDate.now(zone)
+        val raw = record(30, day, 80, 120, secondsOffset = 1200)
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        try {
+            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, { _, _ -> }, data) } }
+            compose.waitUntil(20000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Fréquence cardiaque").performScrollTo().performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Retour à Santé").performScrollTo()
+            compose.onNodeWithText("15 min").performScrollTo().performClick()
+            compose.onNodeWithText("15 min").assertIsSelected()
+            compose.onNodeWithText("Retour à Santé").performScrollTo()
+            compose.onNodeWithTag("period-MONTH").performScrollTo().performClick()
+            compose.onNodeWithTag("period-MONTH").assertIsSelected()
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-daily-chart").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Maximum observé").performScrollTo().performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-point-evidence").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("period-HOUR").assertIsSelected()
+            compose.onNodeWithText("1 h").assertIsSelected()
+            compose.onNodeWithTag("health-metric-chart-inspected").assertTextContains("120 bpm", substring = true)
+            assertEquals(raw, data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single().raw)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun excludedOriginalAliasesCannotReappearInLongSourceStatistics() = runBlocking {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val day = LocalDate.now(zone); val from = day.atTime(10, 0).atZone(zone).toInstant()
+        val cases = listOf(
+            Triple("OxygenSaturationRecord", "percentage", "oxygen" to "%"),
+            Triple("BodyTemperatureRecord", "temperature", "temperature" to "degC"),
+            Triple("RespiratoryRateRecord", "rate", "respiration" to "breaths/min"),
+        )
+        val raws = cases.mapIndexed { index, (type, field, identity) ->
+            EpisodeFixtures.record(40 + index, type, buildJsonObject { put(field, q(if (index == 0) 98 else if (index == 1) 36 else 18, identity.second)) })
+                .copy(time = MeasureTime(from.toString()))
+        }
+        data.confirm(EpisodeFixtures.put(data, raws).id, true)
+        try {
+            val range = HealthMetricRange(day.minusDays(2).atStartOfDay(zone).toInstant(), day.plusDays(1).atStartOfDay(zone).toInstant())
+            raws.forEachIndexed { index, raw ->
+                val identity = cases[index].third
+                assertEquals(1L, HealthMetricAggregates.statistics(readHealthMetricAggregation(data, identity.first, identity.second,
+                    HealthMetricExplorer.sourceKey(raw), range, zone).days)!!.observations)
+            }
+            data.current(from, from.plusSeconds(1)).records.forEach { original ->
+                data.correct(HealthCorrection.exclude(HealthEpisodes.points(original).single()))
+            }
+            raws.forEachIndexed { index, raw ->
+                val identity = cases[index].third
+                val corrected = readHealthMetricAggregation(data, identity.first, identity.second, HealthMetricExplorer.sourceKey(raw), range, zone)
+                assertFalse(corrected.limited); assertTrue(corrected.days.isEmpty())
+            }
+            assertEquals(raws.toSet(), data.current(range.from, range.until).records.map { it.raw }.toSet())
         } finally { database.helper.close() }
     }
 }

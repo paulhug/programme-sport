@@ -17,7 +17,7 @@ import java.util.UUID
 fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialId: String? = null) {
     val busy by vm.busy.collectAsState()
     var selectedId by rememberSaveable(initialId) { mutableStateOf(initialId) }
-    var editing by remember { mutableStateOf<GoalProgram?>(null) }
+    var editing by rememberJsonDraft<GoalProgram?>(null)
     var creating by rememberSaveable { mutableStateOf(false) }
     var creationError by rememberSaveable(creating) { mutableStateOf<String?>(null) }
     if (creating) GoalProgramComposer(state, vm.pack, { creating = false }, busy = busy, failure = creationError) { program, goals, expected ->
@@ -231,7 +231,7 @@ internal fun GoalBatchDialog(program:GoalProgram,goals:List<Goal>,selected:Set<S
 }
 
 @Composable
-private fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram,Boolean,Boolean)->Unit) {
+internal fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram,Boolean,Boolean)->Unit) {
     var title by rememberSaveable {mutableStateOf(old?.title ?: "")}
     var description by rememberSaveable {mutableStateOf(old?.description ?: "")}
     var status by rememberSaveable {mutableStateOf(old?.status?.name ?: GoalProgramStatus.ACTIVE.name)}
@@ -239,19 +239,18 @@ private fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram,
     var deadline by rememberSaveable {mutableStateOf(old?.defaultDeadline?.let(GoalDates::display) ?: "")}
     var applyPriority by rememberSaveable {mutableStateOf(false)}
     var applyDeadline by rememberSaveable {mutableStateOf(false)}
-    var error by remember {mutableStateOf(false)}
-    FormDialog(if(old?.title.isNullOrBlank()) "Nouveau programme" else "Modifier le programme",dismiss) {
-        Field("Titre",title,{title=it})
-        Field("Description facultative",description,{description=it})
-        Choose("État",status,GoalProgramStatus.entries.associate {it.name to programStatus(it)}) {status=it}
-        Choose("Priorité commune facultative",priority,linkedMapOf("" to "Aucune","0.5" to "FAIBLE","1.0" to "MOYENNE","1.5" to "HAUTE")){priority=it}
-        ProgramDateField("Échéance commune facultative",deadline,{deadline=it})
-        if(old?.title?.isNotBlank()==true) {
-            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(applyPriority,{applyPriority=it});Text("Appliquer la priorité à tous")}
-            Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {Checkbox(applyDeadline,{applyDeadline=it});Text("Appliquer l’échéance à tous")}
-        }
-        Empty("Ces valeurs servent de défaut. Chaque objectif peut conserver une exception.")
-        if(error) Text("Vérifiez le titre, la priorité et l’échéance.",color=MaterialTheme.colorScheme.error)
+    var error by rememberSaveable {mutableStateOf(false)}
+    var discard by rememberSaveable { mutableStateOf(false) }
+    val dirty = title != (old?.title ?: "") || description != (old?.description ?: "") ||
+        status != (old?.status?.name ?: GoalProgramStatus.ACTIVE.name) ||
+        priority != (old?.defaultPriority?.toString() ?: "") ||
+        deadline != (old?.defaultDeadline?.let(GoalDates::display) ?: "") || applyPriority || applyDeadline
+    val close = { if (dirty) discard = true else dismiss() }
+    FormDialog(if (old?.title.isNullOrBlank()) "Nouveau programme" else "Modifier le programme", close, actions = {
+        if (error) Text("Vérifiez le titre, la priorité et l’échéance.", color = MaterialTheme.colorScheme.error)
+        Text(if (applyPriority || applyDeadline) "Enregistrer confirme le programme et les valeurs communes cochées."
+            else "Enregistrer confirme les paramètres de ce programme.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer") {
             try {
                 val now=System.currentTimeMillis()
@@ -261,7 +260,39 @@ private fun GoalProgramForm(old:GoalProgram?,dismiss:()->Unit,save:(GoalProgram,
                 require(GoalPrograms.valid(p));save(p,applyPriority,applyDeadline)
             } catch(_:Exception) {error=true}
         }
+    }) {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("VOTRE DESTINATION COMMUNE")
+            Text(title.ifBlank { "Rassembler vos objectifs." }, style = MaterialTheme.typography.headlineSmall)
+            Text(programStatus(GoalProgramStatus.valueOf(status)), style = MaterialTheme.typography.titleMedium)
+            Text("Priorité commune : ${priorityChoices[priority] ?: "aucune"}", style = MaterialTheme.typography.bodyMedium)
+            Text(if (deadline.isBlank()) "Échéance commune non renseignée" else "Échéance saisie : $deadline",
+                style = MaterialTheme.typography.bodyMedium)
+        }
+        SectionHeader("Le programme")
+        Field("Titre", title, { title = it })
+        Field("Description facultative", description, { description = it }, singleLine = false, maxLines = 8)
+        Choose("État", status, GoalProgramStatus.entries.associate { it.name to programStatus(it) }) { status = it }
+        SectionHeader("Valeurs communes")
+        Choose("Priorité commune facultative", priority, linkedMapOf("" to "Aucune", "0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { priority = it }
+        ProgramDateField("Échéance commune facultative", deadline, { deadline = it })
+        Empty("Ces valeurs servent de défaut. Chaque objectif peut conserver une exception.")
+        if (old?.title?.isNotBlank() == true) {
+            SectionHeader("Application aux objectifs")
+            Text("Cochez les valeurs à appliquer à tous les objectifs rattachés. Les autres exceptions restent conservées.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(applyPriority, { applyPriority = it })
+                Text("Appliquer la priorité à tous", Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(applyDeadline, { applyDeadline = it })
+                Text("Appliquer l’échéance à tous", Modifier.weight(1f))
+            }
+        }
     }
+    if (discard) Confirm("Abandonner les modifications ?", "La description, les valeurs communes et leur application n’ont pas été enregistrées.",
+        "Abandonner", { discard = false }, dismiss)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

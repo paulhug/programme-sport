@@ -27,7 +27,9 @@ import java.util.Locale
     val start = period.start(today, first)
     val from = start.atStartOfDay(zone).toInstant().toEpochMilli()
     val completed = state.activities.filter { it.state == ActivityState.COMPLETED && it.at in from..now }
-    val knownDurations = completed.mapNotNull { it.duration }
+    val knownDurations = completed.filterNot(::activityNeedsReview).mapNotNull { it.duration }
+    val missingDurations = completed.count { !activityNeedsReview(it) && it.duration == null }
+    val toReview = completed.count(::activityNeedsReview)
     val minutes = knownDurations.sum() / 60
     val days = completed.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
     val run = remember(state.activities) { EnduranceProgress.build(state.activities, "run", now) }
@@ -43,8 +45,10 @@ import java.util.Locale
                 if (knownDurations.isNotEmpty()) Metric(minutes.toString(), "min renseignées", modifier = Modifier.weight(1f))
                 Metric(days.toString(), "jours actifs", modifier = Modifier.weight(1f))
             }
-            if (knownDurations.size < completed.size) Text("${completed.size - knownDurations.size} activités sans durée renseignée.",
+            if (missingDurations > 0) Text("$missingDurations activité${if (missingDurations > 1) "s" else ""} sans durée renseignée.",
                 style = MaterialTheme.typography.bodySmall)
+            if (toReview > 0) Text("$toReview activité${if (toReview > 1) "s" else ""} à relire · durées exclues du volume.",
+                Modifier.testTag("progress-volume-review"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
             TextButton(history, Modifier.testTag("progress-history")) { Text("Explorer tout l’historique →") }
         }
         SectionHeader("Endurance", trailing = { TextButton({ section("endurance") }, Modifier.testTag("endurance-progress")) { Text("Comparer") } })
@@ -63,7 +67,11 @@ import java.util.Locale
                         Metric(latest.distanceM?.let { number(it / 1000) } ?: "—", "km", modifier = Modifier.weight(1f))
                         Metric(endurancePace(latest.paceSecondsPerKm), "allure", modifier = Modifier.weight(1f))
                     }
-                    Text(date(latest.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    state.activities.firstOrNull { it.id == latest.activity }?.let {
+                        Text(activityDateLabel(it), Modifier.testTag("progress-latest-activity-time"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (latest.reviewRequired) Text("Activité à relire · valeurs exclues des comparaisons", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("progress-latest-activity-review"))
                     HorizontalDivider()
                     Text("Meilleure comparable", style = MaterialTheme.typography.labelLarge)
                     Text(run.fastestHistorical?.paceSecondsPerKm?.let(::endurancePace) ?: "Aucune comparaison disponible",

@@ -21,7 +21,7 @@ import kotlinx.coroutines.*
 /** A dated fact is not a fitness score. No normalization across unlike measures or movements. */
 internal data class CapacityFact(val id: String, val label: String, val value: String, val at: Long,
     val source: String, val context: String? = null, val activity: String? = null,
-    val exercise: String? = null)
+    val exercise: String? = null, val timeLabel: String? = null)
 
 internal data class CapacityFacts(val body: List<CapacityFact>, val cardio: List<CapacityFact>,
     val strength: List<CapacityFact>, val endurance: List<CapacityFact>, val mobility: List<CapacityFact>)
@@ -59,18 +59,20 @@ internal fun capacityFacts(state: Snapshot, pack: Pack, now: Long): CapacityFact
         EnduranceProgress.build(completed, sport, now).latest?.let { row ->
             val activity = completed.first { it.id == row.activity }
             CapacityFact(activity.id, if (sport == "run") "Dernière course" else "Dernière marche chargée",
-                listOfNotNull(row.distanceM?.let { "${number(it / 1000)} km" },
+                if (row.reviewRequired) "Activité à relire · valeurs non comparées" else listOfNotNull(row.distanceM?.let { "${number(it / 1000)} km" },
                     row.durationSeconds?.let { "${number(it / 60.0)} min" },
                     row.paceSecondsPerKm?.let { endurancePace(it) },
                     row.carriedKg?.let { "${number(it)} kg portés" }).joinToString(" · ")
-                    .ifBlank { "Distance et durée inconnues" }, row.at, source(activity), contextLabel(row.context), activity.id)
+                    .ifBlank { "Distance et durée inconnues" }, row.at, source(activity), contextLabel(row.context), activity.id,
+                timeLabel = activityDateLabel(activity))
         }
     }.sortedByDescending { it.at }
     val mobility = completed.filter { activity -> activity.sport == "mobility" || activity.sets.any { result ->
         result.block == Block.MOBILITY && ResultValidation.valid(result) && result.at <= now
     } }.sortedByDescending { it.at }.map { activity ->
         CapacityFact(activity.id, "Pratique de mobilité", activity.duration?.let { "${number(it / 60.0)} min renseignées" }
-            ?: "Durée non renseignée", activity.at, source(activity), contextLabel(activity.context), activity.id)
+            ?: "Durée non renseignée", activity.at, source(activity), contextLabel(activity.context), activity.id,
+            timeLabel = activityDateLabel(activity))
     }
     return CapacityFacts(observations(setOf("weight", "fat", "fat_pct", "muscle", "muscle_pct", "water", "water_pct", "waist")),
         observations(setOf("rhr", "hrv")), strength, endurance, mobility)
@@ -163,7 +165,7 @@ private fun capacityOrigin(origin: Origin) = when (origin) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(fact.label, style = MaterialTheme.typography.labelLarge)
                     Text(fact.value, style = MaterialTheme.typography.titleLarge)
-                    Text(date(fact.at), style = MaterialTheme.typography.bodySmall)
+                    Text(fact.timeLabel ?: date(fact.at), Modifier.testTag("capacity-$key-fact-time-${fact.id}"), style = MaterialTheme.typography.bodySmall)
                     fact.context?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                     Text(fact.source, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

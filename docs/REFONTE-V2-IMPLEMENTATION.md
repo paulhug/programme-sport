@@ -107,3 +107,53 @@ Ce checkpoint sauvegarde le travail substantiel ; ce n'est pas une bêta interm�
 Audit Git : delta de ce checkpoint sans finding ; l'historique conserve un finding
 `unreadable-archive` sur le ZIP documentaire déjà tronqué dans `b771707`. Les empreintes du
 HEAD initial/distant sont identiques. Scanner inchangé ; détail dans `KNOWN_ISSUES.md`.
+
+## Matrice des 23 missions V2 — raccords et recette
+
+Revue du 7 octobre 2026, après le checkpoint 3 et les corrections groupées suivantes.
+Les fichiers et objets/fonctions cités ci-dessous désignent le code réel : UI dans
+`app-ui/src/main/kotlin/com/programmesport/adaptive/`, moteurs dans
+`engine-core/src/main/kotlin/com/programmesport/`, archive/domaine dans
+`domain-model/src/main/kotlin/com/programmesport/healtharchive/` et `data-local`.
+Les suites citées existent ; leurs lots ciblés recouvrants ne constituent pas le gate final.
+Les rapports de compilation/JUnit sont consolidés par le gate, sans additionner plusieurs
+passages d'un même cas. **Aucune ligne de cette matrice n'affirme une validation Galaxy.**
+
+| Mission | Comportement réellement raccordé / fichiers | Preuve ciblée existante / limite |
+|---|---|---|
+| 1 · État du jour | `MainActivity`, `SignatureV2`, `TodayHealthSignals` : état/semaine du journal, jusqu'à trois signaux reçus ouvrables, prochaine séance moteur | `Run52ProductShellTest`, `TodayHealthSignalsTest` ; première impression et données privées à recetter |
+| 2 · Univers BPM | `HealthHomeScreen`, `HealthMetricReading`, `HealthMetricViews` : séries fines, dernière valeur, extrema, moyenne, exacts/source | `HealthMetricV2JourneyTest`, `HealthMetricExplorerTest` ; réception réelle Samsung/HC non prouvée |
+| 3 · Heures/jour/semaine/mois | `HealthMetricExplorer`, `HealthMetricAggregateViews` : périodes, jours calculés, retour aux mesures originales | `HealthMetricV2JourneyTest`, `HealthMetricAggregationJourneyTest` ; plafonds explicites, aucune synthèse partielle |
+| 4 · Point précis | `ProductComponents`, `HealthMetricViews` : glissement/réticule, point exact et boutons accessibles | `HealthMetricV2JourneyTest`, parcours graphiques Run52 ; tactile/haptique Galaxy à éprouver |
+| 5 · Contexte de mesure | `HealthMetricExplorer.contextIndex`, `HealthMetricViews` : événements chevauchants, filtres disponibles et source du point | `HealthMetricV2JourneyTest`, `HealthSessionContextTest` ; contexte absent/limité annoncé, repos jamais déduit d'un BPM |
+| 6 · Sommeil trois mois | `HealthDashboard`, `HealthMetricReading`, `HealthMetricAggregateViews` : durée fournie ou fenêtre HC calculée séparée, accès jour/source | `HealthProductJourneyTest`, `HealthMetricAggregationJourneyTest`, `HealthSleepV2InteractionTest` ; phases/scores seulement si reçus |
+| 7 · Tendance | `HealthMetricExplorer`, `HealthMetricAggregates` : comparaison précédente, moyenne pondérée par mesures, Q1–Q3 explicables | `HealthMetricExplorerTest`, `HealthMetricAggregatesTest` ; période/comparables insuffisants restent indisponibles |
+| 8 · Activité historique | `HealthHomeScreen`, `HealthArchiveOverview`, `HealthArchiveNavigation` : recherche globale et détail daté avant import | `HealthProductJourneyTest`, `HealthArchiveBrowseRegressionTest`, `HealthSourceDatesRegressionTest` ; archive privée pluriannuelle à éprouver |
+| 9 · Récente/meilleure | `ProgressHomeScreen`, `EnduranceProgressScreen`, moteur `EnduranceProgress` : distances/contexte comparables, résultats à relire exclus | `EnduranceProgressTest` ; absence et non-comparabilité conservées |
+| 10 · Forme et axes | `ExerciseProgressScreen`, `CapacitiesScreen` : cinq dimensions ouvrent faits datés, sources, exercices/tests/activités | `CapacitiesJourneyTest` ; aucun score global vérifiable fourni, pratique de mobilité distincte d'amplitude mesurée |
+| 11 · Évolution exercice | `ExerciseProgressScreen`, moteur `ExerciseProgress` : dernier/précédent, records, charge/reps/volume et séances liées | `ExerciseProgressTest`, parcours Progrès/Force ; matériel, convention et technique restent séparés |
+| 12 · Couverture Samsung | `HealthDataCoverageScreen`, `HealthCoverage`, `HealthDataStore` : lectures/fenêtres/quantités/catégories/erreurs, calendrier dérivé SQLCipher | `HealthCoverageTest`, `HealthCoverageStoreTest`, `HealthCoverageJourneyTest` ; archive reçue distincte d'exhaustivité fournisseur |
+| 13 · Périodes manquantes | Mêmes fichiers : mois/jour/catégorie, absence reçue visible, index mensuel borné/reprenable | Suites couverture ; enveloppe d'événement non transformée en jours observés |
+| 14 · Canaux/producteurs | `HealthProducerLabels`, `HealthDataCoverageScreen`, `HealthSourceV2` : direct/HC, Samsung/autres/provenance absente/cache incomplet distincts | Suites couverture ; IDs exacts au diagnostic, aucune attribution Samsung devinée |
+| 15 · Trek | `RouteWaypointsEditor`, `RoutePlanner`, `RouteItinerary`/contrôleur : étapes, poignée/boutons, inversion, calcul par tronçon/cache | `RouteItineraryJourneyTest`, `RouteWaypointsDragTest`, preuve publique `RoutePublicTrekTest` Run52 ; praticabilité terrain non validée |
+| 16 · Boucle | `RoutePlanner`, `RouteQuality` : pénalité impasse/retracement, aller-retour volontaire distinct | Suites qualité/itinéraires conservées ; contrôler les nouvelles boucles réelles |
+| 17 · Carte/profil | `RoutePlanner.ElevationChart`, `MapLibreRouteRenderer` : sélection partagée carte/profil, altitudes et segments conservés | `RouteProfileInspectionTest`, `RouteProgressUiTest` ; altitude absente non inventée |
+| 18 · Carte moderne | `MapLibreRouteRenderer.routeMapStyle`, transport protégé, `OfflineMapPanel` : moteur natif, halo/labels locaux, caméra, couches/POI/offline | `MapLibreStyleTest`, `MapLibreTransportTest`, parcours map/offline ; GPU Vulkan, mémoire et fluidité non validés par Robolectric |
+| 19 · Pourquoi séance | `ProductHomeScreens.TrainingHomeScreen`, Coach/programmes : raisons moteur et quatre prochaines, prescriptions conservées | Parcours Programmes/Entraînement Run52, `LiveEditJourneyTest` ; pause/reprise physique à conserver |
+| 20 · Corps crédible | `BodyMap`, zones canoniques `BodyLocation` : atlas face/dos, latéralité, sélection précise | `AnatomyMediaV2Test`, `DetailedBodyJourneyTest`, captures synthétiques ; jugement anatomique/tactile physique ouvert |
+| 21 · Apprendre exercice | `ExerciseDetails` : poses originales volumétriques, phases manuelles/animation, atelier agrandi, consignes et liens médias explicites | `AnatomyMediaV2Test` ; cinq familles relues, vidéos externes non intégrées, pédagogie physique à recetter |
+| 22 · Toute l'application | `GoalProgramsScreen`, `GoalProgramComposer`, `Screens`, `Forms`, `SettingsScreen`, `AppLock`, composants/modales partagés | `SecondaryFormsJourneyTest`, `GoalProgramComposerJourneyTest`, navigation, live/import/diagnostic ; cohérence de toutes surfaces sur Galaxy à juger |
+| 23 · Assistant général | `AssistantScreen`, `AssistantSession`, `AssistantSelectedContext`, adaptateur `AssistantHealthArchive` : général sans contexte forcé, contexte choisi au seul message, faits frais/consentement/triage | `AssistantContextV2JourneyTest`, `AssistantHealthMetricArchiveTest`, `AssistantHealthMetricContextTest`, suites multitour historiques ; génération/performance du modèle réel à éprouver |
+
+Les preuves durables Run51/Run52 restent dans `docs/evidence/run51-*`, `run52-product/` et
+leurs gates archivés ; elles ne prouvent pas les modifications V2. Le passage après corrections
+est conservé dans [checkpoint-4-tests.json](evidence/v2/checkpoint-4-tests.json) : **60 UI,
+35 moteur, 13 domaine**, sans échec/erreur/ignoré ; **156 tests Python et 12 contrôles statiques**
+réussis. Ce sont des contrôles ciblés de correction, pas un passage intégral des six modules.
+Candidate prévue **0.46.0 / code 56**, sans APK construit ou livré à ce stade.
+Le gate transversal, lint, manifeste fusionné, classes/ELF dans l'APK signé et identité exacte
+restent une étape de livraison distincte. Un paquet ELF présent ne prouve pas le rendu GPU.
+
+Recette physique unique, toutes surfaces et non-régressions :
+[RECETTE-V2-GALAXY](RECETTE-V2-GALAXY.md). Toute absence de données, limite ou fonction
+conditionnelle y est explicitée ; la recette ne demande ni effacement ni données privées.

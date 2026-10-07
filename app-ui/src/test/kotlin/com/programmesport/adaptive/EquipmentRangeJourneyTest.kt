@@ -26,7 +26,11 @@ import org.robolectric.annotation.GraphicsMode
 class EquipmentRangeJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
+    private fun click(text: String) {
+        val node = compose.onNodeWithText(text)
+        if (text == "Enregistrer") node.assertIsDisplayed().performClick()
+        else node.performScrollTo().performClick()
+    }
 
     private fun field(label: String, value: String) =
         compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
