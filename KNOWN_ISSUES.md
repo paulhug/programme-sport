@@ -1,3 +1,30 @@
+# KNOWN_ISSUES — défauts, limites et validations ouvertes
+
+## 2026-10-07 — dette V2 globale : rupture visuelle et continuité produit insuffisantes
+
+Le principal défaut restant n’est pas un écran isolé mais une **dette produit systémique** :
+Run52 a amélioré l’architecture et de nombreux parcours, mais la perception reste trop proche
+d’une bêta technique et trop incrémentale pour la cible utilisateur.
+
+La correction doit porter sur l’ensemble du produit, pas sur quelques composants :
+- hiérarchie, motion, profondeur, identité et continuité visuelle ;
+- drill-down de toutes les métriques importantes ;
+- lisibilité et confiance de la couverture Samsung ;
+- Maps/Outdoor : beauté, chaleur, fluidité et interactions ;
+- carte du corps : anatomie stylisée crédible et sélection précise ;
+- croquis/illustrations/vidéos d’exercices : qualité pédagogique et graphique premium ;
+- programmes, exercices, historique, Assistant, paramètres, profil, formulaires, états secondaires ;
+- élimination des vestiges V1 qui feraient tache dans une V2 flagship.
+
+Référence normative : [docs/REFONTE-RADICALE-V2.md](docs/REFONTE-RADICALE-V2.md).
+Les captures de [docs/design-v2/](docs/design-v2/README.md) doivent permettre une reprise sans
+Figma live.
+
+Cette dette n’est **pas résolue** par les deux commits documentaires du 7 octobre : ils enregistrent
+le mandat pour Work, ils ne constituent aucune implémentation, compilation, validation CI ou bêta.
+
+
+
 # Limites, anomalies et essais ouverts
 
 ## Run52 — bêta 0.45.0 / 55 livrée, recette physique ouverte
