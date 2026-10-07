@@ -1,3 +1,15 @@
+> **SUPERSEDÉE POUR LA CIBLE VISUELLE/UX DEPUIS LE 7 OCTOBRE 2026.**
+>
+> Ce document reste obligatoire pour ses acquis fonctionnels, ses non-régressions, son architecture
+> et ses missions historiques. Pour toute décision de direction produit, esthétique, interaction,
+> profondeur de drill-down, cohérence globale, Maps, illustrations ou niveau de rupture, la référence
+> prioritaire est désormais **[REFONTE-RADICALE-V2.md](REFONTE-RADICALE-V2.md)**.
+>
+> Les captures statiques de référence sont archivées sous **[design-v2/](design-v2/README.md)** ;
+> aucun accès live à Figma n’est requis pour reprendre.
+
+
+
 # REFONTE TOTALE PRODUIT — RUN52
 
 ## Mandat utilisateur — 4 octobre 2026
