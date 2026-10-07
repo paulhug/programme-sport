@@ -64,7 +64,7 @@ Rapport complet : [`visual-quality-baseline-98cb4fe.md`](visual-quality-baseline
 | `drilldown.no-value` × 2 : `ProductHomeScreens.kt:79–80` | « Entraînement → » et « Santé → » sont des raccourcis de navigation rendus avec la tuile de métrique : la valeur lue est une flèche. Une ligne de navigation (`ListRow`) ou une vraie valeur conviendrait. |
 
 Inventaire (79 fichiers d'interface) : signature V2 **60**, système de conception 5, `Panel` seul
-**0**, aucun composant partagé 15 (dialogues, champs de formulaire, dessins, carte, audio, aides
+**0**, aucun composant partagé 14 (dialogues, champs de formulaire, dessins, carte, audio, aides
 de diagnostic).
 
 **Ce que l'inventaire a vu venir.** À `b8f60a3`, il listait cinq fichiers « `Panel` seul » ou
