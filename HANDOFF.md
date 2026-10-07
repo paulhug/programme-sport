@@ -1,5 +1,45 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 radicale active — mandat canonique du 7 octobre 2026
+
+**Le développement produit est rouvert par décision explicite du propriétaire.** L'ancienne phrase
+Run52 « aucun nouveau développement sans retour » reste l'historique de la bêta 0.45.0, mais ne
+bloque plus le nouveau méga-cycle V2.
+
+Référence prioritaire : **[docs/REFONTE-RADICALE-V2.md](docs/REFONTE-RADICALE-V2.md)**.
+Cette directive impose une refonte sans angle mort et un saut de perception **2008 → 2027** :
+flagship/Ultra, interactive, vivante, cohérente, avec profondeur fonctionnelle et simplicité
+d'usage. Elle supersède la cible visuelle Run52, sans supprimer ses moteurs, données, tests,
+sécurités, preuves ni non-régressions.
+
+Références durables : **[docs/design-v2/](docs/design-v2/README.md)**. Les deux captures
+Programme Sport sont normatives pour l'identité V2 ; la planche Samsung Health et l'archive des
+captures originales sont des références fonctionnelles **et esthétiques** (drill-down, richesse,
+élégance, continuité accueil → détail → historique). **Aucun accès live à Figma n'est requis.**
+
+Le périmètre couvre réellement **toute l'application** : Aujourd'hui, Santé, Entraînement,
+programmes, exercices, historique, Assistant, Progrès, Outdoor/maps, synchronisation Samsung,
+paramètres, profil, formulaires, états secondaires, carte du corps humain, blessures/douleurs,
+croquis/illustrations/vidéos d'exercices. Aucun vestige V1 grossier ne doit faire tache au milieu
+d'une V2 premium.
+
+Décision concurrentielle : cas par cas. Ne pas copier pour copier et ne pas inventer pour
+inventer. Reprendre un principe tiers s'il est excellent, l'améliorer ou le combiner lorsque
+c'est meilleur, inventer lorsque nécessaire, tout en conservant une identité Programme Sport
+cohérente et sans copier code/assets propriétaires.
+
+**Point de reprise Work :**
+1. vérifier le HEAD réel de `chatgpt/samsung-health-android-043` et lire les lois/documentation ;
+2. considérer `REFONTE-RADICALE-V2.md` et les références statiques comme source de vérité V2 ;
+3. pousser un **premier checkpoint substantiel assez tôt**, puis continuer avec des checkpoints
+   cohérents : une conversation/runtime ne doit plus pouvoir emporter plusieurs heures de travail ;
+4. travailler de façon autonome, sans validation frame/onglet/écran par écran ;
+5. ne produire aucune micro-bêta ; revenir uniquement pour un vrai blocage décisionnel ou lorsque
+   la bêta complète mérite une recette physique Galaxy.
+
+**Ce checkpoint est documentaire uniquement.** Il ne prétend ni avoir implémenté la V2, ni
+compilé, ni exécuté un gate, ni produit un APK. La dernière bêta signée reste Run52 0.45.0 / 55.
+
 ## Run52 — bêta substantielle 0.45.0 / 55 signée, vérifiée et livrée
 
 **Ne plus déclencher de build Run52. Prochaine étape : recette utilisateur complète sur Galaxy.**

@@ -1,5 +1,29 @@
 # Décisions de référence
 
+## 2026-10-07 — V2 radicale : saut 2008 → 2027, sans angle mort
+
+- `docs/REFONTE-RADICALE-V2.md` devient la référence produit/UX/UI prioritaire. La cible
+  visuelle Run52 est supersédée ; ses acquis fonctionnels et non-régressions restent obligatoires.
+- La transformation attendue est générationnelle : **2008 → flagship 2027**, pas un reskin.
+  Toute l'application est dans le périmètre, y compris programmes, exercices, Assistant,
+  paramètres, cartes, corps humain, blessures/douleurs, illustrations et vidéos.
+- Les références Programme Sport archivées sous `docs/design-v2/` fixent l'identité esthétique.
+  Les références Samsung Health fixent à la fois la profondeur fonctionnelle **et** un niveau
+  d'élégance/continuité à atteindre. Figma live n'est plus une dépendance.
+- Toute métrique importante doit proposer un drill-down riche lorsque les données le permettent :
+  périodes, valeurs exactes, min/max/moyennes pertinentes, tendances, contexte, événements liés,
+  provenance et source, sans valeur inventée.
+- Samsung doit devenir vérifiable : couverture temporelle, trous, catégories, fenêtre lue et
+  statut honnête ; jamais « 100 % synchronisé » si l'exhaustivité n'est pas prouvable.
+- Outdoor/maps doit être revu en esthétique **et** interaction/performances. MapLibre
+  Native/Compose doit être évalué sérieusement, sans migration dogmatique si un blocage réel
+  le rend mauvais.
+- Benchmark concurrentiel au cas par cas : reprendre une excellente idée si elle est optimale,
+  l'améliorer/combiner si possible, inventer si nécessaire. Pas de copie de code/assets
+  propriétaires ni reproduction servile.
+- Work est autonome sur les choix réversibles. Pas de validation écran par écran et pas de
+  micro-bêta. Les longs cycles doivent pousser des checkpoints GitHub substantiels assez tôt.
+
 ## 2026-10-04 — Run52 : gate complet, compatibilité SQLite et état de lecture conservé
 
 - La refonte passe en 0.45.0 / 55, sans APK intermédiaire. Le gate CI final englobe toutes les
