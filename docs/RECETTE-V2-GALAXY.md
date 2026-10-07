@@ -5,16 +5,11 @@ et conserve les contrôles [Run51](samsung-health/RECETTE-RUN51.md) et
 [Run52](samsung-health/RECETTE-RUN52.md). Elle décrit un essai à faire ; aucun résultat physique,
 GPU, accès Samsung privé ou état des chemins n'est présumé. L'identité de l'unique APK signé
 et ses preuves doivent être renseignées dans HANDOFF après le gate complet, avant livraison.
-Candidate prévue : **0.46.0 / code 56** ; cette mention ne signifie pas qu'un APK est déjà
-construit, signé ou livré.
-
-**État après Run53 : aucun APK V2.** Le gate du 7 octobre 2026 sur `4fb67ff` a échoué sur
-un timeout UI (737/738 tests UI réussis), avant assemblage/signature. La synchronisation du
-test matériel, les diagnostics et les poses hautes de traction sont vérifiés dans le lot CP6,
-dont chest-bar. Validation locale finale : cinq cas distincts réussis (anatomie 2 + matériel 3),
-sans succès CI ou Galaxy présumé. La recette ci-dessous reste à faire après un futur gate
-propre et la vérification du binaire ; son lancement attend le retour des capacités d'outil.
-Preuves et suite déjà autorisée : [GATE-V2-RUN53](GATE-V2-RUN53.md).
+Candidate **0.46.0 / code 56**. Run55 est vert sur `347fe2cf` (2 003 tests, APK signé
+et contrôlé), mais ce binaire de base n’est pas la livraison finale. La consolidation CP9
+corrige les courses Santé/matériel et intègre les seuls apports Claude retenus ; son gate
+complet et les empreintes du binaire final sont à consigner avant remise.
+Preuves et état courant : [GATE-V2-RUN53](GATE-V2-RUN53.md).
 
 ## Préparer la recette
 

@@ -96,8 +96,12 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
     var aggregatePreviousToken by remember { mutableStateOf<String?>(null) }
     var showingCoverage by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable(initialMetricKey) { mutableStateOf(initialMetricKey) }
+    // A user can choose hours while the incoming metric is still being resolved. Keep
+    // that explicit request, then align once to its source observation when it is known.
+    var pendingHourMetricKey by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(initialMetricKey) {
         if (initialMetricKey != null && selected != initialMetricKey) {
+            pendingHourMetricKey = null
             selected = initialMetricKey
             period = HealthMetricPeriod.MONTH
             query = ""
@@ -175,7 +179,20 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             put("fine", descriptor.fine)
         }.toString()
     LaunchedEffect(selectedDescriptor) { selectedDescriptor?.let { selectedMetadata = metadata(it) } }
+    LaunchedEffect(pendingHourMetricKey, selectedDescriptor, selected, period) {
+        val requested = pendingHourMetricKey ?: return@LaunchedEffect
+        if (selected != requested || period != HealthMetricPeriod.HOUR) {
+            pendingHourMetricKey = null
+            return@LaunchedEffect
+        }
+        val descriptor = selectedDescriptor?.takeIf { it.key == requested } ?: return@LaunchedEffect
+        val at = descriptor.at.atZone(zone)
+        end = at.toLocalDate().toString()
+        hourOffset = Duration.between(at.toLocalDate().atStartOfDay(zone).toInstant(), at.toInstant()).seconds / 3600 * 3600
+        pendingHourMetricKey = null
+    }
     fun selectMetric(descriptor: HealthMetricDescriptor) {
+        pendingHourMetricKey = null
         selected = descriptor.key
         selectedMetadata = metadata(descriptor)
         if (series.none { key(it) == descriptor.key }) {
@@ -236,13 +253,14 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
                 descriptor.unit, range.from.toEpochMilli(), range.until.toEpochMilli())))
     }
     fun openExact(day: LocalDate, point: HealthDashboardValue?) {
+        pendingHourMetricKey = null
         end = day.toString()
         period = if (point == null) HealthMetricPeriod.DAY else HealthMetricPeriod.HOUR
         if (point != null) hourMinutes = 60
         hourOffset = point?.let { Duration.between(day.atStartOfDay(zone).toInstant(), it.at).seconds / 3600 * 3600 } ?: 0
         inspectedPoint = point?.id
     }
-    fun returnToOverview() { selected = null; if (period == HealthMetricPeriod.HOUR) period = HealthMetricPeriod.DAY }
+    fun returnToOverview() { pendingHourMetricKey = null; selected = null; if (period == HealthMetricPeriod.HOUR) period = HealthMetricPeriod.DAY }
     BackHandler(selected != null || showingCoverage) { if (showingCoverage) showingCoverage = false else returnToOverview() }
     fun saveFavorites(next: List<String>) {
         scope.launch {
@@ -263,15 +281,22 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
             Text("Consultez vos mesures, ouvrez leur histoire et vérifiez ce que vos sources ont réellement conservé.", style = MaterialTheme.typography.bodyMedium)
         }
         HealthMetricPeriods(period, includeHours = selected != null) { next ->
-            if (next == HealthMetricPeriod.HOUR && selectedDescriptor != null && period != HealthMetricPeriod.HOUR) {
-                val at = selectedDescriptor.at.atZone(zone)
-                end = at.toLocalDate().toString()
-                hourOffset = Duration.between(at.toLocalDate().atStartOfDay(zone).toInstant(), at.toInstant()).seconds / 3600 * 3600
-            }
+            if (next == HealthMetricPeriod.HOUR && period != HealthMetricPeriod.HOUR) {
+                val descriptor = selectedDescriptor
+                if (descriptor == null) pendingHourMetricKey = selected
+                else {
+                    pendingHourMetricKey = null
+                    val at = descriptor.at.atZone(zone)
+                    end = at.toLocalDate().toString()
+                    hourOffset = Duration.between(at.toLocalDate().atStartOfDay(zone).toInstant(), at.toInstant()).seconds / 3600 * 3600
+                }
+            } else if (next != HealthMetricPeriod.HOUR) pendingHourMetricKey = null
             period = next; eventLimit = 20
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton({
+                // Explicit window movement takes precedence over a pending source alignment.
+                pendingHourMetricKey = null
                 if (period == HealthMetricPeriod.HOUR) {
                     val target = range.from.minusSeconds(hourMinutes * 60L).atZone(zone)
                     end = target.toLocalDate().toString()
@@ -279,6 +304,8 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
                 } else { end = period.move(through, -1).toString(); hourOffset = 0 }
             }, enabled = period != HealthMetricPeriod.ALL) { Text("← Précédent") }
             TextButton({
+                // Explicit window movement takes precedence over a pending source alignment.
+                pendingHourMetricKey = null
                 if (period == HealthMetricPeriod.HOUR) {
                     val target = range.until.atZone(zone)
                     end = target.toLocalDate().toString()

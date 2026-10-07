@@ -1,5 +1,61 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## 7 octobre 2026 — Run55 vert, consolidation CP9 avant recette finale
+
+[Run55 / 37689655076](https://github.com/paulhug/programme-sport/actions/runs/37689655076)
+a terminé avec succès à **22:01 UTC**, sur le SHA exact
+`347fe2cf1407f4879d05d7ddf954473282d6c9a8`, `publish_release=false` :
+**2 003 tests réussis**, lint/assemblage signé, identité/contenu et artefact privé vérifiés.
+Le SDK officiel a été vérifié à 21:28:42 UTC puis son pointeur neutralisé immédiatement.
+L’APK 0.46.0 / 56 existe désormais ; il reste une preuve de la base et **n’est pas livré
+comme micro-bêta**. Preuve : [run55-ci.json](docs/evidence/v2/run55-ci.json).
+
+Le présent checkpoint consolide la course Santé reproduite localement, la synchronisation
+du test matériel, les options Assistant au toucher, la réduction des animations et l’export
+GPX décimal/XML. La [revue Claude](docs/REVUE-INTEGRATION-CLAUDE-V2.md) compare contrats,
+performances, tests, risques et recouvrements jusqu’au HEAD Claude `26c24e3` en lecture seule.
+Seuls son contrôle qualité ciblé et ses constats utiles d’export sont repris ; Outdoor live
+reste inchangé. Validation locale groupée : 28 Kotlin, 156 Python et 28 contrôle V2 réussis ;
+lint zéro erreur/fatal, 32 avertissements déjà présents dans le lot local précédent.
+
+**Suite immédiate :** pousser ce checkpoint, vérifier le nouveau HEAD puis lancer une seule
+CI complète sur ce SHA exact, branche figée, avec le même cycle SDK temporaire et
+`publish_release=false`. Vérifier et remettre uniquement cet APK consolidé après succès.
+La recette physique Galaxy reste intégralement ouverte ; les exigences Run50/51 sont conservées.
+
+## V2 — neuvième checkpoint, corrections groupées du gate (7 octobre 2026)
+
+Le huitième checkpoint est sauvegardé sur **`347fe2cf1407f4879d05d7ddf954473282d6c9a8`**,
+arbre `0a1751bd1045a4c5eb35e63d36486e715c171627`. Outdoor live et le test de zoom corrigé y
+sont présents. Candidate toujours **0.46.0 / code 56** ; aucun APK intermédiaire.
+
+**Second gate local intégral propre : 2 003 cas, 802 UI, deux échecs**, zéro erreur/ignoré ; cinq
+modules hors UI verts. Le test de zoom passe. Le test matériel API 34 est strictement celui
+corrigé au CP6 : même blob `3331af11a0a3ebd2e70afc9aea5bc1452c6d4042`, attente de fermeture
+du message incluse. Les diagnostics montrent le calcul Coach enrichissant la page entre
+scroll et clic, déplaçant la rangée hors écran ; aucun message n’est présent. Le test attend
+maintenant la proposition réellement rendue avant le scroll, avec le budget existant de 10 s.
+Gestes, bornes 10/70, charges 52,5/20,5 et assertions de non-écriture conservés.
+[Gate rouge complet](docs/evidence/v2/checkpoint-8-transversal.json),
+[diagnostics synthétiques](docs/evidence/v2/checkpoint-8-equipment-diagnostics.json).
+
+L’autre échec attendait le graphique après une sélection « Heure » dans Santé. Une fixture
+SQLite contrôlée reproduit le défaut produit : le choix avant résolution des métadonnées
+conserve 00:00–01:00, malgré les observations source à 10:12–10:14. Cette preuve est cohérente
+avec le timeout du gate, dont l’état interne exact n’avait pas été capturé.
+[Reproduction avant correctif](docs/evidence/v2/checkpoint-9-health-hour-baseline.json).
+Santé conserve désormais cette demande et aligne une fois la fenêtre sur l’heure observée
+lorsque la métrique se résout. Une navigation/période explicite ultérieure l’annule. Trois
+régressions SQLite contrôlées protègent alignement, fenêtre manuelle et période choisie ;
+observations originales, budgets et assertions existantes conservés.
+Validation groupée après intégration sélective : **28/28 tests Kotlin** (9 moteur, 19 UI), zéro échec/erreur/ignoré ; **156 tests Python** et **28 tests du contrôle V2**, zéro ignoré. Lint Preview : zéro erreur/fatal, **32 avertissements**, mêmes catégories et comptes que le lot local précédent. Preuve : `docs/evidence/v2/checkpoint-9-grouped-integration.json`.
+
+**Suite :** finir la collecte Run55, pousser le checkpoint groupé puis lancer le gate complet
+CI sur son SHA exact, branche figée, `publish_release=false`. Pas de second gate local lourd
+équivalent. Le pointeur SDK a été réapprovisionné pour Run55 puis neutralisé après vérification ;
+autres secrets et certificat inchangés.
+Aucun résultat local ne constitue une CI verte, un audit d’APK ou une recette Galaxy.
+
 ## V2 — huitième checkpoint, test de gestes adapté au statut GPS (7 octobre 2026)
 
 Le lot Outdoor est sauvegardé sur **`3d66b681f01cb44d570c127db0481a0135fc1479`**,

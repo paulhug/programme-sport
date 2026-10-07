@@ -144,6 +144,11 @@ class EquipmentRangeJourneyTest {
         assertEquals(70.0, savedMachine.maxKg!!, 0.0)
         val savedEntries = vm.state.value.entries.toList()
         compose.openProductDestination("training")
+        // Coach completes off the Compose dispatcher. Its rendered proposal expands the
+        // content above calibration; scroll only after that real layout transition.
+        compose.awaitOrDump("la proposition d’entraînement rendue avant le clic de calibration", 10000) {
+            compose.onAllNodesWithText("Voir et commencer la séance").fetchSemanticsNodes().isNotEmpty()
+        }
         click("Prendre des repères sur un exercice")
         try {
             compose.awaitOrDump("le choix de l’exercice dans le formulaire de calibration", 10000) {

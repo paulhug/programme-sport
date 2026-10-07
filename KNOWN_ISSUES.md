@@ -1,5 +1,44 @@
 # KNOWN_ISSUES — défauts, limites et validations ouvertes
 
+## 7 octobre 2026 — Run55 vert, consolidation CP9 avant recette finale
+
+[Run55 / 37689655076](https://github.com/paulhug/programme-sport/actions/runs/37689655076)
+a terminé avec succès à **22:01 UTC**, sur le SHA exact
+`347fe2cf1407f4879d05d7ddf954473282d6c9a8`, `publish_release=false` :
+**2 003 tests réussis**, lint/assemblage signé, identité/contenu et artefact privé vérifiés.
+Le SDK officiel a été vérifié à 21:28:42 UTC puis son pointeur neutralisé immédiatement.
+L’APK 0.46.0 / 56 existe désormais ; il reste une preuve de la base et **n’est pas livré
+comme micro-bêta**. Preuve : [run55-ci.json](docs/evidence/v2/run55-ci.json).
+
+Le présent checkpoint consolide la course Santé reproduite localement, la synchronisation
+du test matériel, les options Assistant au toucher, la réduction des animations et l’export
+GPX décimal/XML. La [revue Claude](docs/REVUE-INTEGRATION-CLAUDE-V2.md) compare contrats,
+performances, tests, risques et recouvrements jusqu’au HEAD Claude `26c24e3` en lecture seule.
+Seuls son contrôle qualité ciblé et ses constats utiles d’export sont repris ; Outdoor live
+reste inchangé. Validation locale groupée : 28 Kotlin, 156 Python et 28 contrôle V2 réussis ;
+lint zéro erreur/fatal, 32 avertissements déjà présents dans le lot local précédent.
+
+**Suite immédiate :** pousser ce checkpoint, vérifier le nouveau HEAD puis lancer une seule
+CI complète sur ce SHA exact, branche figée, avec le même cycle SDK temporaire et
+`publish_release=false`. Vérifier et remettre uniquement cet APK consolidé après succès.
+La recette physique Galaxy reste intégralement ouverte ; les exigences Run50/51 sont conservées.
+
+## 2026-10-07 — second gate V2 rouge, corrections groupées avant la CI
+
+**2 003 tests locaux**, dont **802 UI**, deux échecs et zéro erreur/ignoré sur le checkout propre
+`347fe2cf1407f4879d05d7ddf954473282d6c9a8`. Les cinq autres modules et le test de zoom
+réussissent. La correction matérielle du CP6 est présente ; la panne actuelle révèle un calcul
+Coach tardif qui déplace la rangée avant le clic. Attente de la proposition rendue ajoutée,
+budget 10 s et assertions conservés. Le graphique Santé manquant après Heure correspond à
+une course reproduite avec les vraies lectures SQLite de la fixture : minuit conservé lorsque
+les métadonnées arrivent après le clic. Alignement différé annulable et trois régressions ajoutés.
+Validation groupée après intégration sélective : **28/28 tests Kotlin** (9 moteur, 19 UI), zéro échec/erreur/ignoré ; **156 tests Python** et **28 tests du contrôle V2**, zéro ignoré. Lint Preview : zéro erreur/fatal, **32 avertissements**, mêmes catégories et comptes que le lot local précédent. Preuve : `docs/evidence/v2/checkpoint-9-grouped-integration.json`.
+
+Preuves : `checkpoint-8-transversal.json`, `checkpoint-8-equipment-diagnostics.json`,
+`checkpoint-9-health-hour-baseline.json` dans `docs/evidence/v2`. Les résultats initiaux restent
+rouges. Le résultat du Run55 sur ce HEAD initial doit être collecté avant le nouveau checkpoint
+et son gate complet. Le SDK a été vérifié puis son pointeur neutralisé ; aucune recette physique revendiquée. Les limites physiques restent inchangées.
+
 ## 2026-10-07 — gate Outdoor CP7 : un test de gestes à revalider
 
 Passage complet sur `3d66b681f01cb44d570c127db0481a0135fc1479`, checkout propre :

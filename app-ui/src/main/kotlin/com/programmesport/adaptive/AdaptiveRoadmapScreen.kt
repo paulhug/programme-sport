@@ -1,7 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.background
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
@@ -152,6 +152,7 @@ private fun TrajectoryCard(roadmap: AdaptiveRoadmap, onAdvanceMilestone: (() -> 
 @Composable
 private fun ChapterCard(chapter: RoadmapChapter, isCurrent: Boolean) {
     var expanded by rememberSaveable(chapter.id) { mutableStateOf(false) }
+    val motion = rememberSportMotion()
     val cardBackground = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
     else MaterialTheme.colorScheme.surfaceContainerLow
 
@@ -201,7 +202,9 @@ private fun ChapterCard(chapter: RoadmapChapter, isCurrent: Boolean) {
 
             if (chapter.entryPrerequisites.isNotEmpty() || chapter.exitCriteria.isNotEmpty()) {
                 TextButton({ expanded = !expanded }) { Text(if (expanded) "Replier les critères" else "Comprendre cette étape") }
-                AnimatedVisibility(expanded) {
+                AnimatedVisibility(expanded,
+                    enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
+                    exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (chapter.entryPrerequisites.isNotEmpty()) {
                             Text("Avant cette étape", style = MaterialTheme.typography.labelLarge)

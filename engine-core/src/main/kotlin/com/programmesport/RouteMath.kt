@@ -1,6 +1,7 @@
 package com.programmesport
 
 import java.net.URLEncoder
+import java.math.BigDecimal
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.*
@@ -350,20 +351,31 @@ object RouteMath {
 
     fun gpx(route: RunningRoute): String {
         require(valid(route))
+        // GPX uses xsd:decimal: Double.toString may emit an exponent near the equator
+        // or Greenwich. Preserve the value without rounding it to a fixed precision.
+        fun decimal(value: Double) = BigDecimal.valueOf(value).toPlainString()
         fun xml(s: String) =
-            s.replace("&", "&amp;")
+            buildString {
+                s.codePoints().forEach { cp ->
+                    if (cp == 9 || cp == 10 || cp == 13 || cp in 0x20..0xd7ff ||
+                        cp in 0xe000..0xfffd || cp in 0x10000..0x10ffff) appendCodePoint(cp)
+                }
+            }.replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")
                 .replace("\"", "&quot;")
                 .replace("'", "&apos;")
+        fun coordinates(point: GeoPoint) = "lat=\"${decimal(point.lat)}\" lon=\"${decimal(point.lon)}\""
+        fun elevation(point: GeoPoint) = point.elevation?.let { "<ele>${decimal(it)}</ele>" } ?: ""
         return """<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="Programme Sport" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>Parcours prévu, non réalisé. ${xml(route.source)}</desc></metadata><trk><name>${xml(route.name)}</name>""" +
+<gpx version="1.1" creator="Programme Sport" xmlns="http://www.topografix.com/GPX/1/1"><metadata><desc>Parcours prévu, non réalisé. ${xml(route.source)}</desc></metadata>""" +
+            route.waypoints.joinToString("") {
+                "<wpt ${coordinates(it.point)}>${elevation(it.point)}<name>${xml(it.label)}</name></wpt>"
+            } + "<trk><name>${xml(route.name)}</name>" +
             segments(route).joinToString("") { segment ->
                 "<trkseg>" +
                     segment.joinToString("") {
-                        "<trkpt lat=\"${it.lat}\" lon=\"${it.lon}\">" +
-                            (it.elevation?.let { z -> "<ele>$z</ele>" } ?: "") +
-                            "</trkpt>"
+                        "<trkpt ${coordinates(it)}>${elevation(it)}</trkpt>"
                     } +
                     "</trkseg>"
             } +

@@ -1,0 +1,26 @@
+{
+  "_comment": "Registre du controle de qualite visuelle V2 (chantier D). Tout ce qui est une DECISION de Work vit ici, pas dans le code du controle : interrupteur de mouvement, composants par generation, composants declares obsoletes, ecrans tenus aux trois etats. Les listes vides le sont volontairement : aucun composant obsolete ni contrat d'etat supplementaire n'est impose. Voir tools/v2/quality/README.md.",
+  "work_head_observed": "347fe2cf1407f4879d05d7ddf954473282d6c9a8",
+  "source_roots": ["app-ui/src/main/kotlin"],
+  "asset_roots": ["app-ui/src/main/res", "app-ui/src/main/assets"],
+  "motion": {
+    "gate_functions": ["rememberSportMotion", "areAnimatorsEnabled"],
+    "parameter_pattern": "\\w*[Mm]otion\\w*"
+  },
+  "generations": {
+    "signature_v2": ["SignatureSurface", "SignatureNavigation", "TodaySignature"],
+    "product": ["ProductHero", "SummaryTile", "ProductChart", "ProductPeriods"],
+    "design_system": ["Overline", "Metric", "SectionHeader", "ListRow", "EmptyState", "GroupDivider"],
+    "containers": ["Panel"]
+  },
+  "legacy_components": [],
+  "metric_tiles": [
+    {"name": "SummaryTile", "value_param": "value", "value_position": 1, "click_param": "onClick"}
+  ],
+  "state_evidence": {
+    "loading": ["\\bCircularProgressIndicator\\s*\\(", "\\bLinearProgressIndicator\\s*\\(", "testTag\\(\\s*\"[^\"]*-loading\"\\s*\\)"],
+    "empty": ["\\bEmptyState\\s*\\(", "testTag\\(\\s*\"[^\"]*-empty\"\\s*\\)"],
+    "error": ["testTag\\(\\s*\"[^\"]*-error\"\\s*\\)", "\\bErrorState\\s*\\("]
+  },
+  "screens_with_states": []
+}

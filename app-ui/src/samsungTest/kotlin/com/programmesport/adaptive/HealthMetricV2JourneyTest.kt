@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import android.graphics.Bitmap
+import android.database.Cursor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -12,9 +13,14 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteQuery
 import com.programmesport.healtharchive.*
 import java.time.*
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
@@ -133,6 +139,130 @@ class HealthMetricV2JourneyTest {
             compose.onNodeWithTag("period-HOUR").assertIsSelected()
             compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
         } finally { database.helper.close() }
+    }
+
+    @Test fun anHourSelectedBeforeIncomingMetricMetadataLoadsUsesTheObservedHour() {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val raw = record()
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        val original = data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single()
+        val metric = HealthMetricExplorer.value(HealthEpisodes.points(original).first(), raw)!!
+        val key = "${metric.metric}|${metric.unit}|${metric.sourceKey}"
+        val metadata = DeferredMetadata(database.helper.writableDatabase)
+        try {
+            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, { _, _ -> }, metadata.data, key) } }
+            compose.awaitOrDump("La lecture des métadonnées synthétiques est bloquée", 20000) {
+                metadata.entered.count == 0L && compose.onAllNodesWithText("Ouverture de l’archive locale…")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            // The return action and hour choice are already live while metadata is pending.
+            compose.onNodeWithText("Retour à Santé").assertExists()
+            compose.onNodeWithTag("period-HOUR").performScrollTo().performClick()
+            compose.onNodeWithTag("period-HOUR").assertIsSelected()
+            compose.onNodeWithTag("health-metric-chart").assertDoesNotExist()
+            println("SYNTHETIC_PENDING_METADATA_HOUR\n${compose.screen()}")
+            metadata.release.countDown()
+            compose.awaitOrDump("La métrique synthétique est résolue", 20000) {
+                compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty()
+            }
+            val zone = ZoneId.systemDefault()
+            val start = Instant.parse(raw.time.start).atZone(zone).withMinute(0).withSecond(0).withNano(0)
+            val expected = "${start.format(healthExactDate)} → ${start.plusHours(1).format(healthExactDate)}"
+            println("SYNTHETIC_RESOLVED_METADATA_HOUR\n${compose.screen()}")
+            compose.awaitOrDump("L’heure demandée rejoint l’observation source résolue", 20000) {
+                compose.onAllNodesWithText(expected).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(expected).assertExists()
+            compose.onNodeWithTag("period-HOUR").assertIsSelected()
+            compose.awaitOrDump("Les mesures de l’heure source sont affichées", 20000) {
+                compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("3 observations", substring = true).assertExists()
+            assertEquals(raw, data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single().raw)
+        } finally { metadata.release.countDown(); database.helper.close() }
+    }
+
+    @Test fun explicitPreviousHourCancelsThePendingAlignmentWithoutMovingTheUsersWindow() {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val zone = ZoneId.systemDefault()
+        val day = LocalDate.now(zone)
+        val raw = record(day.minusDays(1))
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        val original = data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single()
+        val metric = HealthMetricExplorer.value(HealthEpisodes.points(original).first(), raw)!!
+        val key = "${metric.metric}|${metric.unit}|${metric.sourceKey}"
+        val metadata = DeferredMetadata(database.helper.writableDatabase)
+        try {
+            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, { _, _ -> }, metadata.data, key) } }
+            compose.awaitOrDump("Les métadonnées sont en attente avant navigation horaire", 20000) {
+                metadata.entered.count == 0L && compose.onAllNodesWithText("Ouverture de l’archive locale…")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("period-HOUR").performScrollTo().performClick()
+            compose.onNodeWithTag("period-HOUR").assertIsSelected()
+            compose.onNodeWithText("← Précédent").performScrollTo().performClick()
+            val end = day.atStartOfDay(zone)
+            val expected = "${end.minusHours(1).format(healthExactDate)} → ${end.format(healthExactDate)}"
+            compose.onNodeWithText(expected).assertExists()
+            metadata.release.countDown()
+            compose.awaitOrDump("La source se résout sans déplacer la fenêtre choisie", 20000) {
+                compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodesWithText("Aucune valeur dans cette fenêtre").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText(expected).assertExists()
+            compose.onNodeWithTag("period-HOUR").assertIsSelected()
+            compose.onNodeWithTag("health-metric-chart").assertDoesNotExist()
+            assertEquals(raw, data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single().raw)
+        } finally { metadata.release.countDown(); database.helper.close() }
+    }
+
+    @Test fun selectingDayWhileMetadataIsPendingKeepsThatPeriodAfterResolution() {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val raw = record()
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        val original = data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single()
+        val metric = HealthMetricExplorer.value(HealthEpisodes.points(original).first(), raw)!!
+        val key = "${metric.metric}|${metric.unit}|${metric.sourceKey}"
+        val metadata = DeferredMetadata(database.helper.writableDatabase)
+        try {
+            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, { _, _ -> }, metadata.data, key) } }
+            compose.awaitOrDump("Les métadonnées sont en attente avant choix du jour", 20000) {
+                metadata.entered.count == 0L && compose.onAllNodesWithText("Ouverture de l’archive locale…")
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("period-HOUR").performScrollTo().performClick()
+            compose.onNodeWithTag("period-HOUR").assertIsSelected()
+            compose.onNodeWithTag("period-DAY").performScrollTo().performClick()
+            compose.onNodeWithTag("period-DAY").assertIsSelected()
+            metadata.release.countDown()
+            compose.awaitOrDump("Le jour demandé charge ses mesures exactes", 20000) {
+                compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("period-DAY").assertIsSelected()
+            compose.onNodeWithTag("period-HOUR").assertIsNotSelected()
+            compose.onNodeWithText("3 observations", substring = true).assertExists()
+            assertEquals(raw, data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single().raw)
+        } finally { metadata.release.countDown(); database.helper.close() }
+    }
+
+    /** Pause the real asynchronous SQL boundary; no metric values or metadata are mocked. */
+    private class DeferredMetadata(sqlite: SupportSQLiteDatabase) {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        private val armed = AtomicBoolean(true)
+        val data = HealthDataStore(object : SupportSQLiteDatabase by sqlite {
+            override fun query(query: SupportSQLiteQuery): Cursor {
+                if (query.sql.startsWith("SELECT MIN(r.startSecond),MAX(r.endSecond)") &&
+                    armed.compareAndSet(true, false)) {
+                    entered.countDown()
+                    check(release.await(20, TimeUnit.SECONDS)) { "SYNTHETIC_METADATA_GATE_TIMEOUT" }
+                }
+                return sqlite.query(query)
+            }
+        })
     }
 
     @Test fun globalSearchOpensTheOldFineMetricInsteadOfAnotherMetricsLatestYear() {

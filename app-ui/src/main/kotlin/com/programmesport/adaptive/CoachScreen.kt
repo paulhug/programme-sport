@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -30,6 +30,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     var creating by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    val motion = rememberSportMotion()
     var drafts by rememberSaveable { mutableStateOf(false) }
     var history by rememberSaveable { mutableStateOf<String?>(null) }
     var qualityDetails by rememberSaveable { mutableStateOf<String?>(null) }
@@ -136,7 +137,9 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                         val gear=item.plan.steps.flatMap { s -> vm.pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty() }.distinct()
                         Text("Matériel : ${gear.joinToString { id -> input.equipment.find { it.id==id }?.name ?: id }.ifBlank { "aucun équipement requis" }}")
                         Secondary(if(expanded=="slot-$index") "Fermer les explications" else "Pourquoi cette séance ?") { expanded=if(expanded=="slot-$index") null else "slot-$index" }
-                        AnimatedVisibility(expanded == "slot-$index") {
+                        AnimatedVisibility(expanded == "slot-$index",
+                            enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
+                            exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 item.reasons.forEach { Text("• $it") }
                                 Empty("Compatible avec les restrictions renseignées au calcul ; vérification renouvelée au démarrage.")

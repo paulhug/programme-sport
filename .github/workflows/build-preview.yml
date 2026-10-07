@@ -108,6 +108,7 @@ jobs:
           python3 tools/check_journal_kinds.py
           python3 tools/check_cloud_activation.py
           python3 tools/check_field_keyboards.py
+          python3 tools/v2/quality/gate.py --strict
           python3 -m unittest discover -s tools -p test_samsung_ci.py
 
       # One substantial final gate, in the same authorized run as the only signed APK.

@@ -1,5 +1,26 @@
 # Décisions de référence
 
+
+## 7 octobre 2026 — consolidation V2, reprise SDK et intégration Claude sélective
+
+- Base distante vérifiée `347fe2cf1407f4879d05d7ddf954473282d6c9a8`. Run54 avait échoué
+  avant tout build sur l’approvisionnement SDK ; ne pas le présenter comme un gate produit.
+- Run55 `37689655076` lancé une seule fois sur cette base, `publish_release=false`.
+  Le runner a vérifié l’AAR officiel (501608 octets, SHA-256 inchangé), puis seul le pointeur
+  existant a été neutralisé. L’autorisation explicite couvre le même cycle pour le SHA consolidé.
+- Corrections groupées : course de chargement du choix horaire Santé, synchronisation du test
+  matériel sur le calcul réellement rendu, export GPX conforme aux décimaux/XML, options
+  Assistant au toucher, navigation et mouvement réduit cohérents.
+- Revue Claude en lecture seule sur `d16ebf1`, puis `26c24e3`, sans fusion : adoption ciblée du
+  contrôle D et du constat GPX ; moteurs A/B/C/F et fabrique H non embarqués. Comparaisons,
+  chiffres rapportés, contrats, risques et limites :
+  [REVUE-INTEGRATION-CLAUDE-V2](docs/REVUE-INTEGRATION-CLAUDE-V2.md).
+- Le contrôle D devient strict dans Preview après résolution des sept avertissements réels.
+  Il ne constitue ni une validation esthétique ni une relecture pédagogique des illustrations.
+- Après les suites ciblées gratuites, un seul gate complet CI sur le nouveau SHA significatif ;
+  aucune répétition des suites Outdoor ciblées déjà validées, aucune micro-bêta ni Release/tag.
+
+
 ## 2026-10-07 — Outdoor V2 : localisation réelle opt-in
 
 - Mandat explicite du propriétaire : Ma position et suivi de parcours font partie de la

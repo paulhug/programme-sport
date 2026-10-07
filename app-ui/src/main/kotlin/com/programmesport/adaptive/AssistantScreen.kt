@@ -497,7 +497,7 @@ private fun AssistantBubble(
                 color = MaterialTheme.colorScheme.background,
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.widthIn(max = BubbleMax)
-                    .combinedClickable(onClick = {}, onLongClick = {
+                    .combinedClickable(onClick = { menu = true }, onClickLabel = "Options de la réponse", onLongClick = {
                         if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         menu = true
                     })

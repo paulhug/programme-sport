@@ -1,7 +1,6 @@
 package com.programmesport.adaptive
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -76,8 +75,8 @@ import kotlinx.serialization.encodeToString
             icon = SportIcons.Goals) { navigate("coach") }
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        SummaryTile("Entraînement", "→", null, "Programmes, exercices et Outdoor", Modifier.weight(1f)) { navigate("training") }
-        SummaryTile("Santé", "→", null, "Tendances et historique", Modifier.weight(1f)) { navigate("health") }
+        TrainingDestination("Entraînement", "Programmes, exercices et Outdoor", SportIcons.Programs, Modifier.weight(1f)) { navigate("training") }
+        TrainingDestination("Santé", "Tendances et historique", SportIcons.Body, Modifier.weight(1f)) { navigate("health") }
     }
     TextButton({ assistant("Pourquoi cette séance aujourd’hui ?") }) { Text("Comprendre ma prochaine séance") }
 }
@@ -90,6 +89,7 @@ import kotlinx.serialization.encodeToString
     val calculation = computed(state.entries, tick / 60000) { Coach.build(vm.pack, state.input(vm.pack), state.tests, tick, false) }
     val report = calculation.value
     var why by rememberSaveable { mutableStateOf(false) }
+    val motion = rememberSportMotion()
     Page("Entraînement", "Une trajectoire vivante. À votre rythme.") {
         val next = report?.sessions?.firstOrNull()
         SignatureSurface(SignatureTone.WARM, Modifier.testTag("training-next-session")) {
@@ -104,7 +104,9 @@ import kotlinx.serialization.encodeToString
                 Text(next.goals.joinToString { it.name }.ifBlank { "Entretien général" }, style = MaterialTheme.typography.bodyLarge)
                 WideButton("Voir et commencer la séance") { preview(next.plan) }
                 TextButton({ why = !why }, Modifier.testTag("training-why")) { Text("Pourquoi cette séance ?") }
-                AnimatedVisibility(why) {
+                AnimatedVisibility(why,
+                    enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
+                    exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         next.plan.reasons.forEach { reason ->
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -127,7 +129,7 @@ import kotlinx.serialization.encodeToString
             SectionHeader("Votre trajectoire", trailing = { TextButton({ navigate("coach") }) { Text("Tout voir") } })
             Text("L’ordre évolue avec le réalisé et votre récupération.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Column(Modifier.fillMaxWidth().animateContentSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().then(if (motion) Modifier.animateContentSize() else Modifier), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 report!!.sessions.drop(1).take(4).forEachIndexed { index, session ->
                     Card(onClick = { preview(session.plan) }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                         shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
