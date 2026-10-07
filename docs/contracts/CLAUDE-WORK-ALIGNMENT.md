@@ -30,6 +30,9 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | `app-ui/src/main/AndroidManifest.xml` | permissions (aucune localisation) | C — dépendance MapLibre |
 | `settings.gradle.kts`, `gradle/verification-metadata.xml`, `*/gradle.lockfile` | modules et verrouillage | tous (intégration) |
 | `app-ui/.../DesignSystem.kt`, `DesignTokens.kt` | rôles de couleur et composants communs (en reconstruction par Work) | A, B, C — rendu |
+| `app-ui/.../MapLibreRouteRenderer.kt` | moteur de rendu MapLibre de Work (implémentation de fait d'`OutdoorMapEngine`) | C — intégration |
+| `app-ui/.../ExerciseDetails.kt` | figure d'exercice (segments volumiques depuis `b8f60a3`) | B — repli ; D — `figures.stick` |
+| `app-ui/.../SignatureV2.kt`, `ProductComponents.kt` | interrupteur `rememberSportMotion`, `SignatureSurface`, `SummaryTile` (noms lus par `tools/v2/quality/registry.json`) | D — contrôle de qualité |
 
 ## Journal des observations
 
@@ -37,8 +40,8 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | --- | --- | --- | --- | --- |
 | 2026-10-07 14:36 | `b77170725bca1198281431e742ede1fe4397c86a` | docs: figer la direction V2 et ses references visuelles | aucun : la branche Claude = ce HEAD + `a67655f` (cadrage documentaire) | aucun ; contrats A/B/C écrits contre ce HEAD |
 | 2026-10-07 15:05 | `2fa8e60db40933e42c00d8c04753448934d29014` | feat(v2): reconstruire le socle visuel et les premiers parcours | 1 commit, 10 fichiers ; surface touchée : `DesignSystem.kt` (rayons/espacements), `SportColors.kt` (nouvelle palette lilas/menthe/lumière chaude) | palettes d'aperçu A/B réalignées sur les rôles du `ColorScheme` V2 ; aucun type partagé modifié. Le HANDOFF de Work annonce aussi « évaluation MapLibre » et « reconstruction des illustrations » **en cours hors checkpoint** : recouvrement possible avec les chantiers B et C, à arbitrer à l'intégration (voir §Recouvrements) |
-
 | 2026-10-07 15:40 | `b8f60a3c9212deacdd82838ce2c6d8a9923ba829` | feat(v2): intégrer Santé détaillée, MapLibre et les univers sportifs | 1 commit, 101 fichiers ; surface touchée : `BodyMap.kt` (atlas vectoriel, toujours sur les 19 zones `BodyLocation` et leurs repères), `NativeMap.kt` + nouveau `MapLibreRouteRenderer.kt` (MapLibre Native 13.6.1), `SketchEquipment.kt`, `DesignSystem.kt`, `app-ui/gradle.lockfile`, `verification-metadata.xml` | A : compatible (pont exact vers `BodyLocation`, inchangé) ; B : poses `SketchPose` inchangées ; C : pas d'adaptateur concurrent, `MapStyleV2` aligné sur les identifiants de couches de Work et son style réel validé en laboratoire ; **constats 3–5 ci-dessous** |
+| 2026-10-07 16:05 | `b8f60a3c9212deacdd82838ce2c6d8a9923ba829` | (inchangé) | aucun nouveau commit Work | chantier D calibré sur ce HEAD et sur `b771707` : 0 erreur, 7 avertissements (**constat 6**) |
 
 ## Recouvrements annoncés avec Work
 
@@ -109,6 +112,21 @@ L'atlas de `b8f60a3` reste fondé sur les 19 zones et les repères de `BodyLocat
 est un sur-ensemble (141 structures, sélection multi-zone, lexique, mapping des exercices) avec un
 pont exact. Les deux peuvent coexister : Work peut garder son dessin et brancher la sélection fine,
 la surbrillance et le lexique de A.
+
+### 6. Contrôle de qualité visuelle V2 sur `b8f60a3` : 0 erreur, 7 avertissements — constaté le 2026-10-07
+
+Le contrôle du chantier D ([`VISUAL-QUALITY-V2.md`](VISUAL-QUALITY-V2.md), rapport
+[`visual-quality-baseline-b8f60a3.md`](visual-quality-baseline-b8f60a3.md)) ne trouve aucun
+bonhomme bâton, faux bouton, texte provisoire ni composant obsolète. Il relève :
+
+- 4 animations hors de l'interrupteur `rememberSportMotion()` (`AdaptiveRoadmapScreen.kt:204`,
+  `CoachScreen.kt:139`, `ProductHomeScreens.kt:103` et `:126`) : écart à la règle de Work, sans
+  mouvement forcé (Compose applique déjà l'échelle système à ces primitives) ;
+- `AssistantScreen.kt:472` : `combinedClickable(onClick = {})`, action annoncée à TalkBack sans
+  effet, Copier/Partager cachés derrière l'appui long ;
+- `ProductHomeScreens.kt:75–76` : tuiles de métrique dont la valeur est « → ».
+
+Aucun de ces points n'est corrigé par Claude (fichiers de Work).
 
 ## Règle de mise à jour
 

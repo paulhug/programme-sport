@@ -48,6 +48,10 @@ SURFACE = {
     "app-ui/src/main/kotlin/com/programmesport/adaptive/DesignSystem.kt": "A B C D",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/DesignTokens.kt": "A B C D",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/Destinations*.kt": "D",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "C",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt": "B D",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SignatureV2.kt": "D",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductComponents.kt": "D",
 }
 
 
