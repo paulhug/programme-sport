@@ -1,5 +1,5 @@
 #!/bin/bash
-# Banc local des modules V2 de Claude (anatomy-v2, exercise-media-v2, map-v2), sans Gradle ni SDK.
+# Banc local des modules V2 de Claude (liste V2_MODULES ci-dessous), sans Gradle ni SDK.
 #
 # Même principe et même strictesse que tools/local-jvm-harness (dont il réutilise les jars, à
 # télécharger une fois avec tools/local-jvm-harness/fetch.sh) : le classpath de chaque module est
@@ -8,7 +8,7 @@
 # servir de dépendances ; leurs propres tests restent l'affaire du banc de Work.
 #
 #   tools/v2/harness.sh build   # compile (incrémental par module ; CLEAN=1 pour tout refaire)
-#   tools/v2/harness.sh test    # compile puis exécute les suites JUnit des modules V2
+#   tools/v2/harness.sh test    # compile puis exécute les suites JUnit des modules V2 (ONLY=<module> pour un seul)
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
 SRC="$(cd "$H/../.." && pwd)"
@@ -45,32 +45,47 @@ tests() { # module, classpath
   kc -cp "$2" -d $OUT/$1-test -module-name $1 -Xfriend-paths=$OUT/$1 $SRC/$1/src/test/kotlin > $OUT/.log 2>&1
   fail_on_error $OUT/.log; require_classes $OUT/$1-test
 }
+# Modules V2 : nom | dépendances de compilation (sorties de modules) | dépendances de test.
+# Ce sont les classpaths des build.gradle.kts, rien de plus.
+V2_MODULES="
+anatomy-v2|domain-model|domain-model content anatomy-v2
+exercise-media-v2|domain-model anatomy-v2|domain-model content anatomy-v2 exercise-media-v2
+map-v2|domain-model|domain-model engine-core map-v2
+navigation-v2|domain-model map-v2|domain-model engine-core map-v2 navigation-v2
+route-export-v2|domain-model map-v2|domain-model engine-core map-v2 route-export-v2
+media-factory-v2|domain-model anatomy-v2 exercise-media-v2|domain-model content anatomy-v2 exercise-media-v2 media-factory-v2
+"
+cp_of() { local c="$1"; shift; for d in "$@"; do c="$c$OUT/$d:"; done; echo "$c"; }
+v2_names() { echo "$V2_MODULES" | grep -v '^$' | cut -d'|' -f1; }
 build() {
   [ "${CLEAN:-0}" = 1 ] && rm -rf $OUT
   mkdir -p $OUT
   main domain-model "$DEPS"
   main content "$DEPS$OUT/domain-model"
   main engine-core "$DEPS$OUT/domain-model"
-  # Classpaths V2 : ceux des build.gradle.kts, rien de plus.
-  # Un module V2 dépend d'un module recompilé : sa sortie doit être refaite aussi.
-  for m in anatomy-v2 exercise-media-v2 map-v2; do
-    [ -f $OUT/$m/.stamp ] && [ -n "$(find $OUT/domain-model/.stamp $OUT/anatomy-v2/.stamp -newer $OUT/$m/.stamp 2>/dev/null)" ] && rm -f $OUT/$m/.stamp
+  echo "$V2_MODULES" | grep -v '^$' | while IFS='|' read -r m deps tdeps; do
+    # Une dépendance recompilée invalide la sortie du module.
+    for d in $deps; do
+      [ -f $OUT/$m/.stamp ] && [ -f $OUT/$d/.stamp ] && [ $OUT/$d/.stamp -nt $OUT/$m/.stamp ] && rm -f $OUT/$m/.stamp
+    done
+    main $m "$(cp_of "$DEPS" $deps)"
   done
-  main anatomy-v2 "$DEPS$OUT/domain-model"
-  main exercise-media-v2 "$DEPS$OUT/domain-model:$OUT/anatomy-v2"
-  main map-v2 "$DEPS$OUT/domain-model"
-  R=$SRC/anatomy-v2/src/main/resources:$SRC/exercise-media-v2/src/main/resources:$SRC/map-v2/src/main/resources
-  tests anatomy-v2 "$TESTDEPS$OUT/domain-model:$OUT/content:$OUT/anatomy-v2"
-  tests exercise-media-v2 "$TESTDEPS$OUT/domain-model:$OUT/content:$OUT/anatomy-v2:$OUT/exercise-media-v2"
-  tests map-v2 "$TESTDEPS$OUT/domain-model:$OUT/engine-core:$OUT/map-v2"
+  echo "$V2_MODULES" | grep -v '^$' | while IFS='|' read -r m deps tdeps; do
+    tests $m "$(cp_of "$TESTDEPS" $tdeps)"
+  done
   echo "BUILD OK"
 }
+all_cp() {
+  local CP="$TESTDEPS$OUT/domain-model:$OUT/content:$OUT/engine-core:$SRC/content/src/main/resources"
+  for m in $(v2_names); do CP="$CP:$OUT/$m:$SRC/$m/src/main/resources"; done
+  echo "$CP"
+}
 run_tests() {
-  CP="$TESTDEPS$OUT/domain-model:$OUT/content:$OUT/engine-core:$OUT/anatomy-v2:$OUT/exercise-media-v2:$OUT/map-v2"
-  CP="$CP:$SRC/content/src/main/resources:$SRC/anatomy-v2/src/main/resources:$SRC/exercise-media-v2/src/main/resources:$SRC/map-v2/src/main/resources"
+  CP="$(all_cp)"
   CLASSES=""
-  for m in anatomy-v2 exercise-media-v2 map-v2; do
+  for m in $(v2_names); do
     [ -d $OUT/$m-test ] || continue
+    [ -n "${ONLY:-}" ] && [ "$ONLY" != "$m" ] && continue
     CP="$CP:$OUT/$m-test:$SRC/$m/src/test/resources"
     CLASSES="$CLASSES $(cd $OUT/$m-test && find . -name '*Test.class' ! -name '*$*' | sed 's|^\./||;s|\.class$||;s|/|.|g')"
   done
@@ -79,6 +94,6 @@ run_tests() {
 case "${1:-test}" in
   build) build ;;
   test) build; run_tests ;;
-  run) shift; CP="$TESTDEPS$OUT/domain-model:$OUT/content:$OUT/engine-core:$OUT/anatomy-v2:$OUT/exercise-media-v2:$OUT/map-v2:$SRC/content/src/main/resources:$SRC/anatomy-v2/src/main/resources:$SRC/exercise-media-v2/src/main/resources:$SRC/map-v2/src/main/resources:$OUT/anatomy-v2-test:$OUT/exercise-media-v2-test:$OUT/map-v2-test"; java -cp "$CP" "$@" ;;
+  run) shift; CP="$(all_cp)"; for m in $(v2_names); do CP="$CP:$OUT/$m-test:$SRC/$m/src/test/resources"; done; java -Dstdout.encoding=UTF-8 -cp "$CP" "$@" ;;
   *) echo "usage: $0 build|test|run <MainClass> [args]"; exit 2 ;;
 esac

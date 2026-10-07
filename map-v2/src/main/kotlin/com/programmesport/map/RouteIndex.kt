@@ -83,6 +83,22 @@ class RouteIndex(val route: RunningRoute) {
 
     /** Toutes les positions distinctes de l'itinéraire à portée du toucher, dans l'ordre du parcours. */
     fun locateAll(at: GeoPoint, toleranceM: Double): List<RoutePosition> {
+        val hits = hits(at, toleranceM)
+        if (hits.isEmpty()) return emptyList()
+        val best = hits.minOf { it.offsetM }
+        // Passages distincts : on regroupe les segments voisins d'un même passage (< 2 × tolérance le long du parcours)
+        // et on garde, dans chaque passage, la projection la plus proche ; on écarte les passages nettement plus loin.
+        return passes(hits.filter { it.offsetM <= best + maxOf(3.0, toleranceM * 0.25) }, toleranceM)
+    }
+
+    /**
+     * Toutes les projections à portée, une par segment du tracé, triées le long du parcours, SANS
+     * regroupement ni filtre relatif. Un moteur de navigation choisit par continuité (là où la
+     * personne était) : regrouper par distance fusionnerait l'aller et le retour près d'un demi-tour.
+     */
+    fun candidates(at: GeoPoint, toleranceM: Double): List<RoutePosition> = hits(at, toleranceM).sortedBy { it.distanceM }
+
+    private fun hits(at: GeoPoint, toleranceM: Double): List<RoutePosition> {
         val cx = floor(at.lon / cellDeg).toLong(); val cy = floor(at.lat / cellDeg).toLong()
         val reach = (toleranceM / 150.0).toLong() + 1
         val hits = mutableListOf<RoutePosition>()
@@ -99,18 +115,41 @@ class RouteIndex(val route: RunningRoute) {
                 }
             }
         }
-        if (hits.isEmpty()) return emptyList()
-        val best = hits.minOf { it.offsetM }
-        // Passages distincts : on regroupe les segments voisins d'un même passage (< 2 × tolérance le long du parcours)
-        // et on garde, dans chaque passage, la projection la plus proche ; on écarte les passages nettement plus loin.
+        return hits
+    }
+
+    private fun passes(hits: List<RoutePosition>, toleranceM: Double): List<RoutePosition> {
         val passes = mutableListOf<RoutePosition>()
-        hits.filter { it.offsetM <= best + maxOf(3.0, toleranceM * 0.25) }.sortedBy { it.distanceM }.forEach { h ->
+        hits.sortedBy { it.distanceM }.forEach { h ->
             val last = passes.lastOrNull()
             if (last != null && h.distanceM - last.distanceM < 2 * toleranceM) { if (h.offsetM < last.offsetM) passes[passes.lastIndex] = h }
             else passes += h
         }
         return passes
     }
+
+    /** Projection exacte sur toute la géométrie (sans grille) : la plus proche, quelle que soit la distance. */
+    fun nearest(at: GeoPoint): RoutePosition? {
+        var best: RoutePosition? = null
+        legs.forEach { leg ->
+            if (leg.points.size == 1) {
+                val d = haversine(at, leg.points[0])
+                if (best == null || d < best!!.offsetM) best = RoutePosition(leg.index, leg.startM, leg.points[0], d)
+            }
+            for (k in 0 until leg.points.size - 1) {
+                val (f, offset) = project(at, leg.points[k], leg.points[k + 1])
+                if (best == null || offset < best!!.offsetM) {
+                    val a = leg.points[k]; val b = leg.points[k + 1]
+                    val along = leg.cumulative[k] + (leg.cumulative[k + 1] - leg.cumulative[k]) * f
+                    best = RoutePosition(leg.index, leg.startM + along, GeoPoint(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f), offset)
+                }
+            }
+        }
+        return best
+    }
+
+    /** Tronçon contenant une distance depuis le départ (le dernier en cas d'égalité de bornes : jamais entre deux). */
+    fun legAt(distanceM: Double): Leg? = legs.firstOrNull { distanceM <= it.endM + 1e-9 } ?: legs.lastOrNull()
 
     private fun key(x: Long, y: Long) = (x shl 32) xor (y and 0xffffffffL)
 
