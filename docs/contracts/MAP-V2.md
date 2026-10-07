@@ -1,9 +1,10 @@
 # Contrat MAP-V2 — moteur cartographique Outdoor V2 (laboratoire MapLibre)
 
-> Statut : **contrat v1, écrit avant implémentation** (2026-10-07), contre le HEAD Work
-> `b77170725bca1198281431e742ede1fe4397c86a`. Révisions datées en fin de document.
+> Statut : **implémenté, testé localement (banc JVM) ; style validé par l'outil officiel et rendu
+> par MapLibre GL JS en laboratoire** — contrat v1 écrit contre `b771707`, révisé (§14) contre
+> `b8f60a3`, où Work a intégré MapLibre Native. Rien n'a été exécuté sur Android ni sur Galaxy.
 > Module : `:map-v2` (Kotlin/JVM pur), paquet `com.programmesport.map`.
-> Adaptateur Android expérimental : `labs/maplibre-android/` (hors `settings.gradle.kts`).
+> Laboratoire : `tools/v2/maplibre-lab/` ; évaluation : [MAPLIBRE-EVALUATION.md](MAPLIBRE-EVALUATION.md).
 
 ## 1. Rôle et frontières
 
@@ -97,9 +98,10 @@ couleur (motif de trait + libellé) ; animations caméra supprimées en réducti
 
 ## 10. Dépendances
 
-Module pur : `:domain-model`, kotlinx-serialization. Adaptateur : MapLibre Native Android
-(BSD-2-Clause), **non ajouté au build de l'application** dans ce lot ; décision et mesures dans
-`MAPLIBRE-EVALUATION.md`.
+Module pur : `:domain-model`, kotlinx-serialization (tests : `:engine-core` pour comparer à
+`RouteMath`). MapLibre Native Android (BSD-2-Clause) est la dépendance de **Work** depuis `b8f60a3`
+(`org.maplibre.gl:android-sdk:13.6.1`) ; le laboratoire utilise, hors application,
+`@maplibre/maplibre-gl-style-spec` 26.4.4 (ISC) et `maplibre-gl` 6.13.0 (BSD-3-Clause).
 
 ## 11. Points d'extension
 
@@ -117,3 +119,61 @@ douze couches.
 | Date | HEAD Work | Changement |
 | --- | --- | --- |
 | 2026-10-07 | `b771707` | contrat initial |
+| 2026-10-07 | `b8f60a3` | Work a intégré MapLibre Native (`MapLibreRouteRenderer`) : pas d'adaptateur Android concurrent ; `:map-v2` fournit la logique pure et un style compatible avec ses identifiants ; ajout de `locateAll` (passages répétés) |
+
+## 14. Ce qui est livré (révision 1)
+
+| Élément | Fichier | Rôle |
+| --- | --- | --- |
+| Index carte ↔ profil | `RouteIndex.kt` | tronçons, distances (haversine de `RouteMath`), `pointAt`, `locate(at, tolérance, near)`, `locateAll` |
+| Profil | `RouteProfile.kt` | échantillons par tronçon, `elevationAt`, D+/D- (hystérésis 3 m), total refusé si relief partiel |
+| Caméra | `MapCamera.kt` | `CameraPlanner.fit` (Web Mercator, marges, tuile 512/256), `CameraAnimation.forMotion`, `CameraCommand` |
+| Données de couches | `MapLayersData.kt` | `RenderSimplifier`, `RouteGeoJson` (tronçons indexés, étapes typées), `PoiHierarchy`, `RouteAccessibility` |
+| Style | `MapStyleV2.kt` | `BaseRasterLayer` (miroir exact de `MapLayer`), `MapPalette` clair/sombre, `MapStyleV2.build`, `StyleLint` |
+| Contrat de moteur | `OutdoorMapEngine.kt` | interface, `MapEvent`, `MapTapRouter` |
+
+### Correspondance avec le rendu de Work (`MapLibreRouteRenderer.kt`, b8f60a3)
+
+| Work | `:map-v2` | Intérêt |
+| --- | --- | --- |
+| `routeMapStyle(...)` | `MapStyleV2.build(Options)` | mêmes identifiants de sources et couches ; + thème sombre, étapes typées, curseur, `symbol-sort-key` |
+| `mapRouteJson`, `mapPointsJson` | `RouteGeoJson.legs/waypoints/point` | propriétés `leg`, `role`, `order` ; simplification de rendu optionnelle |
+| `mapLabels` (16 premiers noms distincts) | `PoiHierarchy.labels` | rang et budget par zoom, intitulés génériques exclus |
+| `ElevationChart` (plus proche échantillon < 25 m, 180 points) | `RouteIndex` + `RouteProfile` | géométrie complète, passages répétés, interpolation intra-tronçon |
+| clic → `onInspect(point)` | `MapTapRouter.route(at, index, zoom, cursorM)` | tolérance 48 dp en mètres, événement typé |
+| `easeCamera(update, 280)` / `moveCamera` | `CameraPlanner` + `CameraAnimation` | cadrage avec marges ; même règle de mouvement réduit |
+
+### Branchement proposé (non compilé ici)
+
+```kotlin
+// Hors fil principal :
+val index = RouteIndex(route); val profile = RouteProfile(index)
+val style = MapStyleV2.build(MapStyleV2.Options(if (dark) MapThemeMode.DARK else MapThemeMode.LIGHT, layers.map { BaseRasterLayer.valueOf(it.name) }, local, coverage))
+// Fil principal (MapLibre) :
+map.setStyle(Style.Builder().fromJson(style.toString()))
+style.getSourceAs<GeoJsonSource>("route")?.setGeoJson(RouteGeoJson.legs(route, RenderSimplifier.toleranceFor(zoom, lat)))
+style.getSourceAs<GeoJsonSource>("profile-cursor")?.setGeoJson(RouteGeoJson.point(index.pointAt(cursorM)?.point))
+map.addOnMapClickListener { at -> when (val e = MapTapRouter.route(GeoPoint(at.latitude, at.longitude), index, map.cameraPosition.zoom, cursorM)) {
+    is MapEvent.RouteTapped -> cursorM = e.position.distanceM   // le profil suit
+    is MapEvent.MapTapped -> onPick(e.at)
+    else -> Unit }; true }
+```
+
+### Tests (11, verts sur le banc local) et mesures
+
+Trek public réel : 5 tronçons, distance égale à `RouteMath` à 1e-6 m près et à IGN à 1 % près ;
+aller-retour profil → carte → profil < 1 m sur 401 positions ; passages répétés de Ceillac rendus
+tous les deux et départagés par le curseur ; tolérance stricte ; relief absent sans total ni
+altitude ; relief construit (synthétique, étiqueté) : hystérésis identique à `RouteMath.ascent`,
+aucune interpolation entre tronçons ; cadrage contenant tout le trek au-dessus d'une feuille ;
+simplification fidèle à la tolérance (−60 % de points minimum) ; GeoJSON par tronçon ; hiérarchie
+des lieux ; style V2 conforme, identifiants de Work présents, URL WMTS identiques à `RouteMath.query` ;
+chaque défaut de style connu nommé. Mesures : voir [MAPLIBRE-EVALUATION.md](MAPLIBRE-EVALUATION.md).
+
+### Limites connues
+
+- Pas de relief `raster-dem` ni de courbes vectorielles : seulement les rasters IGN existants.
+- Le thème sombre calme les tuiles raster (luminosité, saturation) mais ne les « inverse » pas :
+  un fond IGN reste clair de nature ; le rendu sombre est surtout pleinement maîtrisé hors ligne.
+- Les mesures de rendu viennent d'un Chromium logiciel : aucune valeur de fluidité ou de mémoire
+  n'est revendiquée pour un téléphone.

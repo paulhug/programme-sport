@@ -38,6 +38,8 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | 2026-10-07 14:36 | `b77170725bca1198281431e742ede1fe4397c86a` | docs: figer la direction V2 et ses references visuelles | aucun : la branche Claude = ce HEAD + `a67655f` (cadrage documentaire) | aucun ; contrats A/B/C écrits contre ce HEAD |
 | 2026-10-07 15:05 | `2fa8e60db40933e42c00d8c04753448934d29014` | feat(v2): reconstruire le socle visuel et les premiers parcours | 1 commit, 10 fichiers ; surface touchée : `DesignSystem.kt` (rayons/espacements), `SportColors.kt` (nouvelle palette lilas/menthe/lumière chaude) | palettes d'aperçu A/B réalignées sur les rôles du `ColorScheme` V2 ; aucun type partagé modifié. Le HANDOFF de Work annonce aussi « évaluation MapLibre » et « reconstruction des illustrations » **en cours hors checkpoint** : recouvrement possible avec les chantiers B et C, à arbitrer à l'intégration (voir §Recouvrements) |
 
+| 2026-10-07 15:40 | `b8f60a3c9212deacdd82838ce2c6d8a9923ba829` | feat(v2): intégrer Santé détaillée, MapLibre et les univers sportifs | 1 commit, 101 fichiers ; surface touchée : `BodyMap.kt` (atlas vectoriel, toujours sur les 19 zones `BodyLocation` et leurs repères), `NativeMap.kt` + nouveau `MapLibreRouteRenderer.kt` (MapLibre Native 13.6.1), `SketchEquipment.kt`, `DesignSystem.kt`, `app-ui/gradle.lockfile`, `verification-metadata.xml` | A : compatible (pont exact vers `BodyLocation`, inchangé) ; B : poses `SketchPose` inchangées ; C : pas d'adaptateur concurrent, `MapStyleV2` aligné sur les identifiants de couches de Work et son style réel validé en laboratoire ; **constats 3–5 ci-dessous** |
+
 ## Recouvrements annoncés avec Work
 
 | Domaine | Ce que Work annonce (HANDOFF `2fa8e60`) | Ce que Claude livre | Proposition d'arbitrage |
@@ -83,6 +85,30 @@ Le contrôle ouvre toute archive pour y chercher des secrets ; l'archive tronqu�
 « Audit du dépôt »** tant que l'archive n'est pas republiée entière ; avec `--history`, la version
 tronquée reste dans l'historique et devra être traitée explicitement (liste d'exceptions motivée
 ou réécriture, décision de Work). Claude ne modifie ni l'archive ni le contrôle.
+
+### 3. MapLibre : l'APK signé échouera à l'audit des permissions — constaté le 2026-10-07 (HEAD `b8f60a3`)
+
+`org.maplibre.gl:android-sdk:13.6.1` (ajouté par `b8f60a3`) déclare dans son manifeste
+`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_WIFI_STATE` et `ACCESS_NETWORK_STATE`
+(lecture de l'AAR de Maven Central, SHA-256 `3863ef50…01aa`). Le manifeste de l'application ne les
+retire pas (`tools:node="remove"` absent). Or `tools/audit_apk_security.py`, exécuté par
+`build-preview.yml` (ligne 185), exige l'égalité exacte avec sa liste autorisée : le contrôle
+`permissions_allowlist` échouera, et l'application déclarerait la localisation sans usage (loi XI-12).
+Correctif proposé : trois `tools:node="remove"` (localisation fine, approximative, Wi-Fi). Détails et
+autres conditions : [MAPLIBRE-EVALUATION.md](MAPLIBRE-EVALUATION.md).
+
+### 4. MapLibre : variante Vulkan et quatre ABI embarquées — constaté le 2026-10-07
+
+La variante choisie exige Vulkan 1.0 (`uses-feature required=true`) et, faute d'`abiFilters`,
+les quatre ABI sont embarquées : +48,9 Mo de bibliothèques natives non compressées (mesuré sur
+l'AAR). Avec `arm64-v8a` seul : +12,8 Mo. Décision à Work ; mesures dans l'évaluation.
+
+### 5. Atlas anatomique de Work et moteur A — recouvrement compatible
+
+L'atlas de `b8f60a3` reste fondé sur les 19 zones et les repères de `BodyLocation` ; le moteur A en
+est un sur-ensemble (141 structures, sélection multi-zone, lexique, mapping des exercices) avec un
+pont exact. Les deux peuvent coexister : Work peut garder son dessin et brancher la sélection fine,
+la surbrillance et le lexique de A.
 
 ## Règle de mise à jour
 
