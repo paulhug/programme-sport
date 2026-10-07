@@ -18,21 +18,25 @@ object AnatomySvg {
         val roles: Map<HighlightRole, String>,
     )
 
+    /**
+     * Proposition alignée sur le schéma de couleurs V2 de Work (`SportColors.kt`, HEAD 2fa8e60) :
+     * principal = tertiaire, secondaire = primaire, stabilisateur = secondaire, symptôme = erreur.
+     */
     val DARK = Palette(
-        background = "#0d1120", body = "#2d3550", muscle = "#46507a", region = "#343c5a", separator = "#0d1120", detail = "#8e9bc4",
+        background = "#0A0D16", body = "#1B2030", muscle = "#30364B", region = "#252A3D", separator = "#0A0D16", detail = "#858DA4",
         roles = mapOf(
-            HighlightRole.SELECTED to "#7ee0c3", HighlightRole.SYMPTOM_ACTIVE to "#ff6f7d", HighlightRole.PRIMARY to "#ff8a5c",
-            HighlightRole.SECONDARY to "#ffc46b", HighlightRole.STABILIZER to "#8fb4ff", HighlightRole.JOINT to "#c9a7ff",
-            HighlightRole.SYMPTOM_HISTORY to "#ffb3bb", HighlightRole.LOAD to "#ffd28a",
+            HighlightRole.SELECTED to "#F4F2FB", HighlightRole.SYMPTOM_ACTIVE to "#FFB4AB", HighlightRole.PRIMARY to "#FFBB9E",
+            HighlightRole.SECONDARY to "#C3B2FF", HighlightRole.STABILIZER to "#84DCCA", HighlightRole.JOINT to "#E9E0FF",
+            HighlightRole.SYMPTOM_HISTORY to "#F2B8B5", HighlightRole.LOAD to "#FFE0D0",
         ),
     )
 
     val LIGHT = Palette(
-        background = "#f6f4fc", body = "#dde1ee", muscle = "#eef0f8", region = "#e3e7f3", separator = "#ffffff", detail = "#9aa3c2",
+        background = "#F7F7FC", body = "#DADAE7", muscle = "#F0EFF8", region = "#E9E8F2", separator = "#F7F7FC", detail = "#77788C",
         roles = mapOf(
-            HighlightRole.SELECTED to "#22a786", HighlightRole.SYMPTOM_ACTIVE to "#e5485a", HighlightRole.PRIMARY to "#f2643a",
-            HighlightRole.SECONDARY to "#f5a83c", HighlightRole.STABILIZER to "#5f84d9", HighlightRole.JOINT to "#9b6fe0",
-            HighlightRole.SYMPTOM_HISTORY to "#f29aa4", HighlightRole.LOAD to "#e9b45a",
+            HighlightRole.SELECTED to "#242332", HighlightRole.SYMPTOM_ACTIVE to "#BA1A1A", HighlightRole.PRIMARY to "#C8643E",
+            HighlightRole.SECONDARY to "#6750B7", HighlightRole.STABILIZER to "#276B5F", HighlightRole.JOINT to "#302056",
+            HighlightRole.SYMPTOM_HISTORY to "#E8A09A", HighlightRole.LOAD to "#915139",
         ),
     )
 

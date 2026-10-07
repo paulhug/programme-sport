@@ -1,7 +1,9 @@
 # Contrat ANATOMY-V2 — moteur anatomique
 
-> Statut : **contrat v1, écrit avant implémentation** (2026-10-07), contre le HEAD Work
-> `b77170725bca1198281431e742ede1fe4397c86a`. Les révisions sont datées en fin de document.
+> Statut : **implémenté, testé localement (banc JVM), non intégré** — contrat v1 écrit avant
+> implémentation contre le HEAD Work `b771707`, révisé après implémentation (§14) contre `2fa8e60`.
+> Niveau de vérification (loi IV) : **codé, compilé, testé localement**. Ni validé CI, ni rendu
+> Compose, ni testé sur Galaxy.
 > Module : `:anatomy-v2` (Kotlin/JVM pur), paquet `com.programmesport.anatomy`.
 
 ## 1. Rôle et frontières
@@ -139,3 +141,94 @@ nouvelle. La géométrie est une **création originale** générée par
 | Date | HEAD Work | Changement |
 | --- | --- | --- |
 | 2026-10-07 | `b771707` | contrat initial |
+| 2026-10-07 | `2fa8e60` | implémentation (§14) ; palettes d'aperçu alignées sur `SportColors.kt` V2 ; ajout de `region:neck_side` ; « dos » seul reconnu ambigu (haut/bas) |
+
+## 14. Ce qui est livré (révision 1)
+
+![Figure face/dos](previews/anatomy-v2-figure.png)
+
+![Surbrillances : squat face/dos, développé couché, tractions, sélection multi-zone](previews/anatomy-v2-highlights.png)
+
+### Contenu
+
+| Élément | Fichier | Volume |
+| --- | --- | --- |
+| Taxonomie publiée | `AnatomyCatalogV2.kt` | 141 structures : 51 régions (17 larges, 34 fines), 64 muscles (dont 7 groupes : deltoïde, trapèze, coiffe, grand pectoral, quadriceps, ischio-jambiers, gastrocnémien), 16 articulations, 10 tissus (identifiants figés par `anatomy-ids-v2.txt`, liste en ajout seul) |
+| Géométrie | `resources/anatomy/figure-v2.json` (source : `tools/v2/anatomy/figure_source.py`) | 71 formes de face, 63 de dos, silhouette, détails décoratifs ; 205 Ko |
+| Mapping exercices | `ExerciseAnatomy.kt` | 201/201 exercices du catalogue ; 35 schémas moteurs |
+| Écarts avec le catalogue | `CatalogueDiscrepancies.kt`, [rapport](ANATOMY-CATALOGUE-DISCREPANCIES.md) | 71 articulations mobilisées absentes des zones legacy (49 « coude ») |
+
+### API publique (paquet `com.programmesport.anatomy`)
+
+```kotlin
+val anatomy = AnatomyV2.default                       // ou AnatomyV2.load(), hors fil principal
+anatomy.taxonomy[StructureId.muscle("soleus")]        // AnatomyStructure : libellés, latéralité, région, vues…
+anatomy.taxonomy.structuresIn(StructureId.region("lower_leg"))   // structures présentes, superficielles d'abord
+anatomy.taxonomy.selectableTree()                     // liste accessible (aucune zone réservée à la figure)
+val figure = anatomy.geometry[BodyView.POSTERIOR]     // BodyFigure : viewBox, silhouette, formes, détails
+val hit = anatomy.hitTester(BodyView.POSTERIOR).hit(x, y, Granularity.REGION_FINE, tolerance = 12f)
+val sel = AnatomySelection.EMPTY.toggle(hit!!.site)   // multi-zone ; .encode() / AnatomySelection.decode(...)
+sel.describeFr(anatomy.taxonomy)                      // « Bas du dos, arrière de la cuisse, côté gauche et … »
+anatomy.highlighter.paint(view, anatomy.highlighter.forExercise(anatomy.exercises["bench"]!!))  // List<ShapePaint>
+anatomy.lexicon.resolve("mal au mollet gauche")       // sites certains + ce qui demande précision
+LegacyBodyBridge.fromPain(anatomy.taxonomy, pain)     // Pain legacy → sélection V2 (précise ou non)
+LegacyBodyBridge.affects(anatomy.taxonomy, sel, exercise)   // = BodyLocation.affects, inchangé
+LegacyBodyBridge.primaryLegacy(anatomy.taxonomy, sel) // projection sur Pain.zone/side/bodyView
+AnatomyHistory.summarize(anatomy.taxonomy, reports, now)    // récurrence (≥ 3 en 28 j, seuil de PainTriage), tendance
+AnatomySvg.render(figure, paints, AnatomySvg.DARK, "titre accessible")
+```
+
+### Adaptateur Compose proposé à Work (non compilé ici : Compose exige le SDK Android)
+
+```kotlin
+// Le moteur ne connaît pas Compose : un PathSink suffit.
+fun VectorPath.toComposePath(): androidx.compose.ui.graphics.Path = Path().also { p ->
+    replay(object : PathSink {
+        override fun moveTo(x: Float, y: Float) = p.moveTo(x, y)
+        override fun lineTo(x: Float, y: Float) = p.lineTo(x, y)
+        override fun cubicTo(x1: Float, y1: Float, x2: Float, y2: Float, x: Float, y: Float) = p.cubicTo(x1, y1, x2, y2, x, y)
+        override fun close() = p.close()
+    })
+}
+// Dans un Canvas : scale(size.width / viewBox.width) puis drawPath pour la silhouette (PathFillType.EvenOdd),
+// chaque forme (couleur selon ShapePaint.role → jeton du thème), puis les détails en trait fin.
+// Toucher : Modifier.pointerInput { detectTapGestures { o -> hitTester.hit(o.x / scale, o.y / scale,
+//   granularité, tolerance = 48.dp.toPx() / 2 / scale) } } ; annoncer BodySite via AnatomySites.describe().
+// Mettre en cache les Path convertis (immuables) : aucune allocation par image.
+```
+
+Correspondance de couleurs proposée (rôles du `ColorScheme` V2 de Work) : principal → `tertiary`,
+secondaire → `primary`, stabilisateur → `secondary`, zone choisie → `onSurface`, symptôme → `error`,
+silhouette → `surfaceContainer`, muscle → `surfaceContainerHighest`, séparations → `background`.
+
+### Mesures (JVM de développement, pas Galaxy)
+
+`AnatomyBench` : chargement complet à froid **240 ms** (classes et JSON), à chaud **36 ms** ;
+test de toucher **4,5 µs** par appel (20 000 touchers aléatoires) ; génération d'un SVG complet
+négligeable. La cible « < 50 ms » n'est tenue qu'à chaud : le premier chargement doit se faire hors
+fil principal (contrat §5). Aucune mesure Android n'a été faite.
+
+### Tests (28, verts sur le banc local `tools/v2/harness.sh test`)
+
+Taxonomie saine, identifiants figés, zones legacy = `BodyLocation.zones` réel, structures médianes
+jamais dans une région paire, liste accessible complète, aucun synonyme d'affection ; géométrie
+complète (chaque structure dessinée dans chaque vue déclarée, jumeaux en miroir, ≥ 85 % des
+formes atteignables au toucher, convention des côtés) ; granularités ; toucher dans le vide ;
+lecteur SVG strict ; sélection multi-zone (exemple « bas du dos → arrière de cuisse → mollet
+gauche ») ; pont legacy aller-retour sur 18 zones × 4 côtés ; **décision de restriction identique
+à `BodyLocation.affects` sur 18 zones × 3 côtés × 201 exercices** ; lexique ; mapping 201/201 ;
+écarts documentés ; surbrillance (groupes, structures profondes « via », priorité, côté) ; charge
+legacy ; historique ; export SVG accessible.
+
+### Limites connues
+
+- La figure est une **création originale stylisée** (mannequin anatomique) ; un illustrateur peut
+  la raffiner en modifiant `figure_source.py` : les tests garantissent identifiants, miroirs,
+  couverture et atteignabilité. Pas de vue latérale.
+- Granularité musculaire volontairement limitée (pas de chefs du triceps, ni de faisceaux
+  distincts du grand dorsal) ; les structures profondes passent par la liste.
+- Le lexique localise sans interpréter (négations, fautes de frappe et périphrases restent au
+  triage de Work) ; pluriels simples seulement.
+- Le mapping exercice → muscles est une description experte, non une mesure (EMG) ; les rôles
+  « secondaire / stabilisateur » restent des catégories pédagogiques.
+- `AnatomyHistory` n'est raccordé à aucune donnée réelle : le modèle `Pain` n'a pas de sites V2.

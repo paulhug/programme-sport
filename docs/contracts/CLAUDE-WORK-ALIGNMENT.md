@@ -36,6 +36,14 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | Date (UTC) | HEAD Work observé | Sujet du commit | Écart avec la base Claude | Impact sur les contrats |
 | --- | --- | --- | --- | --- |
 | 2026-10-07 14:36 | `b77170725bca1198281431e742ede1fe4397c86a` | docs: figer la direction V2 et ses references visuelles | aucun : la branche Claude = ce HEAD + `a67655f` (cadrage documentaire) | aucun ; contrats A/B/C écrits contre ce HEAD |
+| 2026-10-07 15:05 | `2fa8e60db40933e42c00d8c04753448934d29014` | feat(v2): reconstruire le socle visuel et les premiers parcours | 1 commit, 10 fichiers ; surface touchée : `DesignSystem.kt` (rayons/espacements), `SportColors.kt` (nouvelle palette lilas/menthe/lumière chaude) | palettes d'aperçu A/B réalignées sur les rôles du `ColorScheme` V2 ; aucun type partagé modifié. Le HANDOFF de Work annonce aussi « évaluation MapLibre » et « reconstruction des illustrations » **en cours hors checkpoint** : recouvrement possible avec les chantiers B et C, à arbitrer à l'intégration (voir §Recouvrements) |
+
+## Recouvrements annoncés avec Work
+
+| Domaine | Ce que Work annonce (HANDOFF `2fa8e60`) | Ce que Claude livre | Proposition d'arbitrage |
+| --- | --- | --- | --- |
+| Corps et exercices | « reconstruction des illustrations en cours, hors checkpoint » | moteur anatomique, carte du corps vectorielle, figure posée volumique, résolveur média | Work garde l'écran et le style ; il branche ses illustrations sur `MediaAsset`/`PosedFigure` ou remplace la géométrie en gardant les `StructureId`. Rien n'oblige à jeter son travail. |
+| Outdoor | « évaluation MapLibre Native en cours, hors checkpoint » | contrat de moteur, style MapLibre v8 généré et validé, données de couches, profil synchronisé, mesures de la dépendance | Une seule évaluation devrait trancher : celle de Claude documente ce qui est mesurable hors appareil ; Work mesure GPU/mémoire sur Galaxy. |
 
 ## Problèmes constatés chez Work (consignés, non corrigés par Claude)
 
