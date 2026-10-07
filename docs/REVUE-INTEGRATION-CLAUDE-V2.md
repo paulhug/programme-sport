@@ -1,5 +1,11 @@
 # Revue d’intégration V2 — Work / Claude
 
+**Validation consolidée :** Run57 est vert sur Work `a5616c75` (2 015 tests, APK signé
+et audité). Avant la remise, les deux HEAD ont été revérifiés à 23:19 UTC : Work inchangé,
+Claude toujours `ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`. Les deux rapports lus sur ce
+HEAD restent donc ceux comparés ci-dessous ; aucun nouvel apport à intégrer ni fusion globale.
+Le seul blocage restant concerne le transfert du ZIP, consigné dans `evidence/v2/run57-ci.json`.
+
 7 octobre 2026. Base Work distante vérifiée :
 `347fe2cf1407f4879d05d7ddf954473282d6c9a8`.
 Branche Claude consultée **en lecture seule** : `claude/v2-specialized-systems`,

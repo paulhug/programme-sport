@@ -1,5 +1,13 @@
 # Décisions de référence
 
+## 7 octobre 2026 — conserver le binaire Run57, ne pas reconstruire pour un transfert
+
+Run57 est vert sur `a5616c75`, avec 2 015 tests, signature Preview et 23 audits APK réussis.
+Le blocage de téléchargement est externe au produit. Conserver cet artefact privé exact et
+demander seulement son ZIP ; aucun nouveau build, secret, changement de code ou élargissement
+de droits n’est justifié. Les octets locaux et la recette Galaxy restent non vérifiés.
+Preuve : `docs/evidence/v2/run57-ci.json`.
+
 ## 7 octobre 2026 — attendre le contenu après une navigation pendant l’ouverture Room
 
 Run56 échoue une fois sur 805 cas UI, avant assemblage. Les annotations et le journal

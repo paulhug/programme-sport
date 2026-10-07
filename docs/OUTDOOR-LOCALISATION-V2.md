@@ -1,5 +1,11 @@
 # Outdoor V2 — Ma position et progression locale
 
+**État actualisé au 7 octobre, Run57 :** le gate complet de `a5616c75` est vert (2 015 tests),
+le SDK réel, les classes V2 et MapLibre arm64 sont présents dans l’APK signé et contrôlé en CI.
+Le transfert local de cet artefact reste bloqué ; la recette Galaxy reste à exécuter.
+Voir [GATE-V2-RUN53](GATE-V2-RUN53.md). Le bilan CP7 ci-dessous est historique ; Outdoor
+et ses tests ciblés n’ont pas été recommencés pendant cette reprise.
+
 Exigence intégrée à la candidate **0.46.0 / code 56**, sur la branche
 `chatgpt/samsung-health-android-043`. Elle complète la V2 entière ; elle ne donne pas lieu à une
 micro-bêta. Le premier Run53 concernait `4fb67ff7130ea2efd2c48b262d923385ff3dd87b` et a échoué

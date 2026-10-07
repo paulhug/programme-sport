@@ -5,11 +5,12 @@ et conserve les contrôles [Run51](samsung-health/RECETTE-RUN51.md) et
 [Run52](samsung-health/RECETTE-RUN52.md). Elle décrit un essai à faire ; aucun résultat physique,
 GPU, accès Samsung privé ou état des chemins n'est présumé. L'identité de l'unique APK signé
 et ses preuves doivent être renseignées dans HANDOFF après le gate complet, avant livraison.
-Candidate **0.46.0 / code 56**. Run55 est vert sur `347fe2cf` (2 003 tests, APK signé
-et contrôlé), mais ce binaire de base n’est pas la livraison finale. La consolidation CP9
-corrige les courses Santé/matériel et intègre les seuls apports Claude retenus ; son gate
-complet et les empreintes du binaire final sont à consigner avant remise.
-Preuves et état courant : [GATE-V2-RUN53](GATE-V2-RUN53.md).
+Candidate **0.46.0 / code 56**, construite et contrôlée par **Run57 / 37698230808** sur
+`a5616c75f26888676e8d61477f66e70edfdee46c` : **2 015 tests réussis**, APK signé avec le
+certificat Preview historique, 23 audits de sécurité et contenu V2 vérifiés en CI.
+L’artefact privé est disponible sur le run. Son transfert local est bloqué ; le ZIP doit être
+joint pour la dernière vérification des octets et la remise. Aucun essai physique n’est acquis.
+Identité, empreintes et action de reprise : [GATE-V2-RUN53](GATE-V2-RUN53.md).
 
 ## Préparer la recette
 

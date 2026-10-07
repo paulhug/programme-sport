@@ -1,5 +1,39 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## 7 octobre 2026 — Run57 vert, APK signé ; transfert local bloqué
+
+[Run57 / 37698230808](https://github.com/paulhug/programme-sport/actions/runs/37698230808)
+est **vert**, terminé à **23:21:14 UTC**, sur le SHA exact
+**`a5616c75f26888676e8d61477f66e70edfdee46c`**, `publish_release=false`.
+**2 015 tests réussis**, zéro échec/erreur/ignoré selon le rapport JUnit des six modules ;
+lint/assemblage, identité, certificat Preview historique, contenu Samsung/V2/MapLibre arm64
+et **23 contrôles de sécurité** réussis. Nettoyage clé/SDK et verdict d’artefact atteignable verts.
+SDK officiel vérifié à 22:46:09 UTC ; pointeur neutralisé dès constat de cette étape verte.
+Aucune Release ni tag créé. Les références Work et Claude sont restées inchangées pendant le run.
+
+L’unique APK consolidé est **Programme-Sport-0.46.0-Samsung-recette.apk**, code **56**.
+SHA-256 APK rapporté par le runner :
+`5aa83527739ca293364ec15001ef7e9162edb806f9a61e27849489fad9de0fc3`.
+Artefact privé **11518090890**, `programme-sport-samsung-recette`, ZIP **59 202 881 octets**,
+SHA-256 `2273e81a0227ac556dd6076c8c6e91384b45e6f08c80c387eb3a3c7b6bc7630d`,
+expiration annoncée **10 octobre 2026 à 23:21 UTC**. Preuve : `docs/evidence/v2/run57-ci.json`.
+
+**Seul blocage restant : transfert du ZIP vers l’environnement de travail.** Le connecteur
+renvoie bien sa référence de fichier, mais son URL de transfert répond 403 (`error code: 1010`).
+Le téléchargement navigateur et son API documentée expirent ; les actions navigateur suivantes
+sont refusées par la politique de sécurité d’URL. Aucun APK n’a été obtenu localement ni joint.
+Les contrôles du runner sont acquis ; ne pas prétendre avoir revérifié les octets téléchargés.
+
+**Action manuelle exacte :** ouvrir Run57 → Artifacts → `programme-sport-samsung-recette`,
+télécharger le ZIP et le joindre à la conversation. Reprendre ensuite la comparaison des deux
+empreintes, la vérification locale de signature/contenu et la remise du fichier. **Ne relancer
+aucun workflow, ne réapprovisionner aucun secret, ne refaire ni Outdoor ni ses tests ciblés.**
+La recette physique Galaxy complète reste ouverte. Les critiques Run50/51 restent obligatoires.
+
+La revue Claude couvre `ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`, relu/vérifié en lecture seule,
+et les décisions sélectives documentées dans `docs/REVUE-INTEGRATION-CLAUDE-V2.md`.
+Ce checkpoint documentaire ne change aucun produit, test ni workflow du SHA construit.
+
 ## 7 octobre 2026 — Run56 collecté, dixième checkpoint de non-régression
 
 Le checkpoint produit **`122a2bfd42eaad238c255e48a952f0afb24a0919`** est sauvegardé.
