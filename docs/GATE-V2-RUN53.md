@@ -1,5 +1,22 @@
 # V2 — Run53 et checkpoint de reprise, candidate 0.46.0 / 56
 
+## Point de reprise actuel — correction du gate transversal Outdoor CP7
+
+Le lot live est poussé sur **`3d66b681f01cb44d570c127db0481a0135fc1479`**.
+Le passage local intégral sur checkout propre a terminé **2 003 tests**, dont **802 UI**,
+avec un seul échec et zéro erreur/ignoré. Les cinq autres modules sont verts. L’échec
+`MapGestureTest` est une `NumberFormatException` : le lecteur du zoom inclut désormais
+le statut « Localisation inactive ». Preuve :
+[checkpoint-7-transversal-first.json](evidence/v2/checkpoint-7-transversal-first.json).
+
+Le lecteur est corrigé ; statut inactif, gestes, seuils de zoom et assertions du départ sont
+conservés. Aucun code produit ou budget modifié.
+Validation ciblée : **1/1 cas**, zéro échec/erreur/ignoré, sur le test corrigé ; preuve `docs/evidence/v2/checkpoint-8-gesture.json`. Cette réexécution ne remplace pas le prochain gate complet.
+**Suite :** checkpoint corrigé, nouveau HEAD exact et gate intégral propre, puis CI sur ce SHA,
+`publish_release=false`. Garder la branche figée pendant le run. Le pointeur SDK reste
+neutralisé ; aucune nouvelle CI ni construction/signature/livraison V2 n’a encore eu lieu.
+Ne rejouer ni l’ancien Run53 `4fb67ff` ni CP7 comme si ces SHAs contenaient ce correctif.
+
 ## Point de reprise actuel — septième checkpoint Outdoor live
 
 Le sixième checkpoint corrigé est sauvegardé sur

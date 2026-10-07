@@ -1,5 +1,20 @@
 # KNOWN_ISSUES — défauts, limites et validations ouvertes
 
+## 2026-10-07 — gate Outdoor CP7 : un test de gestes à revalider
+
+Passage complet sur `3d66b681f01cb44d570c127db0481a0135fc1479`, checkout propre :
+**2 003 cas**, **802 UI**, un échec, zéro erreur/ignoré ; cinq autres modules verts.
+Le seul échec `MapGestureTest` vient du parsing numérique de « 15.00 · Localisation inactive ».
+Le test est adapté au séparateur et vérifie le statut inactif ; gestes et assertions conservés.
+Validation ciblée : **1/1 cas**, zéro échec/erreur/ignoré, sur le test corrigé ; preuve `docs/evidence/v2/checkpoint-8-gesture.json`. Cette réexécution ne remplace pas le prochain gate complet.
+Le résultat initial reste rouge, documenté dans
+[checkpoint-7-transversal-first.json](docs/evidence/v2/checkpoint-7-transversal-first.json).
+Ne pas le présenter comme un gate vert ni additionner les réexécutions aux cas distincts.
+
+La suite exige un checkpoint corrigé, puis une nouvelle exécution complète sur ce HEAD propre.
+Pointeur SDK toujours neutralisé, aucun nouveau dispatch ou APK V2. GPS réel, dialogues OEM,
+MapLibre GPU, batterie et terrain restent la recette physique de la bêta signée à produire.
+
 ## 2026-10-07 — Outdoor live local validé ciblé, gate et permissions APK ouverts
 
 Septième checkpoint basé sur **`98cb4fed5a5b64d6bc3158c168f5fdadcac80129`**, candidate

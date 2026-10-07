@@ -1,5 +1,30 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 — huitième checkpoint, test de gestes adapté au statut GPS (7 octobre 2026)
+
+Le lot Outdoor est sauvegardé sur **`3d66b681f01cb44d570c127db0481a0135fc1479`**,
+arbre `d7bfbc968ca2c8de02b93ec2129bc91ae44ecc11`, après le sixième checkpoint corrigé.
+Candidate **0.46.0 / code 56**, branche `chatgpt/samsung-health-android-043`.
+
+**Premier gate transversal propre sur ce SHA : 2 003 tests exécutés**, dont **802 UI**,
+**un échec**, zéro erreur/ignoré. Les cinq autres modules réussissent. Le seul échec est
+`MapGestureTest.pinchZoomsBothWaysInsideTheScrollablePlannerWithoutChoosingADeparture` :
+son lecteur de zoom convertissait aussi le nouveau suffixe « Localisation inactive » en nombre.
+La cause `NumberFormatException` précède les gestes ; ce résultat n’est pas un gate vert.
+Preuve complète : [checkpoint-7-transversal-first.json](docs/evidence/v2/checkpoint-7-transversal-first.json).
+
+Le test extrait maintenant la valeur avant le séparateur et exige explicitement le statut
+inactif. Tous les gestes, seuils de zoom, assertions de non-sélection du départ et clic final
+restent inchangés. Aucun code produit ou budget de test n’est modifié.
+Validation ciblée : **1/1 cas**, zéro échec/erreur/ignoré, sur le test corrigé ; preuve `docs/evidence/v2/checkpoint-8-gesture.json`. Cette réexécution ne remplace pas le prochain gate complet.
+
+**Suite :** pousser ce correctif avec sa preuve, vérifier le nouveau HEAD complet, réexécuter
+les six modules sans filtre sur son checkout propre, puis le seul workflow autorisé avec
+`source_ref=<ce nouveau SHA>` et `publish_release=false`. La branche reste figée jusqu’à la
+fin du run. Le pointeur SDK est toujours neutralisé : aucun nouveau réapprovisionnement ou
+dispatch CI n’a eu lieu. Le réapprovisionner seulement juste avant ce prochain lancement,
+le neutraliser dès lecture officielle vérifiée. **Aucun APK V2 ni recette Galaxy revendiqué.**
+
 ## V2 — septième checkpoint, localisation Outdoor opt-in (7 octobre 2026)
 
 Base locale et distante vérifiée : **`98cb4fed5a5b64d6bc3158c168f5fdadcac80129`**, sixième

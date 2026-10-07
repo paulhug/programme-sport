@@ -1,5 +1,16 @@
 # Changements
 
+## V2 — candidate 0.46.0 / 56, correction du test de gestes après le gate Outdoor
+
+- Septième checkpoint Outdoor poussé sur `3d66b681f01cb44d570c127db0481a0135fc1479`.
+- Gate local complet et propre : 2 003 cas, 802 UI, un échec de parsing du nouveau libellé GPS
+  dans `MapGestureTest` ; cinq autres modules verts, zéro erreur/ignoré. Preuve conservée.
+- Lecteur de zoom adapté au séparateur, statut GPS inactif explicitement vérifié. Gestes,
+  seuils et assertions de sélection du départ conservés ; aucun code produit modifié.
+- Validation ciblée : **1/1 cas**, zéro échec/erreur/ignoré, sur le test corrigé ; preuve `docs/evidence/v2/checkpoint-8-gesture.json`. Cette réexécution ne remplace pas le prochain gate complet.
+- Nouveau SHA requis pour le prochain gate complet et la CI. Aucun dispatch, APK V2,
+  changement de pointeur SDK ou de clé à ce stade.
+
 ## V2 — candidate 0.46.0 / 56, localisation Outdoor opt-in
 
 - Septième checkpoint basé sur le sixième sauvegardé `98cb4fed` : Ma position et suivi du
