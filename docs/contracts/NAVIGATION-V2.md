@@ -1,11 +1,12 @@
 # Contrat NAVIGATION-V2 — suivi d'itinéraire à partir de positions (chantier F)
 
 > Branche `claude/v2-specialized-systems`, module `:navigation-v2` (paquet
-> `com.programmesport.navigation`). HEAD Work observé : `98cb4fe` (2026-10-07 20:52 +0200) —
-> la localisation live annoncée par Work n'y est **pas encore** : ce contrat définit le type que le
-> moteur consomme et l'adaptateur à écrire quand le type de Work existera.
+> `com.programmesport.navigation`). HEAD Work observé : `3d66b68` (2026-10-07 22:38 +0200), qui
+> intègre la localisation live opt-in (`OutdoorLocationFix`) et sa propre progression
+> (`OutdoorProgress`). Le moteur a été **adapté à ce type** ; l'adaptateur candidat est compilé
+> contre ce HEAD par `tools/v2/compat/run_compat.sh` (§13).
 >
-> Niveaux (loi IV) : codé, compilé, **testé localement** (21 tests, simulations sur le trek public
+> Niveaux (loi IV) : codé, compilé, **testé localement** (23 tests, simulations sur le trek public
 > réel). Positions **simulées** uniquement : aucune sortie terrain, aucun Galaxy.
 
 ## 1. Rôle et frontières
@@ -20,26 +21,30 @@ n'écrit **aucun journal** (vérifié par test sur ses sources).
 | Champ | Sens | Règle |
 | --- | --- | --- |
 | `point: GeoPoint` | latitude, longitude, altitude éventuelle | refusée si `!valid()` |
-| `timeMillis` | instant UTC **de la mesure** | jamais l'instant de réception (règle Run50 n° 2) ; jamais réécrit |
-| `monotonicNanos?` | horloge monotone (`Location.elapsedRealtimeNanos`) | préférée pour les écarts de temps ; l'heure murale peut reculer |
+| `monotonicNanos?` | horloge monotone (`Location.elapsedRealtimeNanos`) | **référence** (seule horloge de `OutdoorLocationFix`) ; l'heure murale peut reculer |
+| `timeMillis?` | instant UTC **de la mesure**, si connu | jamais l'instant de réception (règle Run50 n° 2) ; jamais inventé ni réécrit ; au moins une des deux horloges est exigée |
+| `approximate` | autorisation Android approximative | distance au tracé seulement, **jamais de progression** (même règle que Work) |
 | `accuracyM?` | rayon à 68 % | `null` = inconnue → 25 m supposés, jamais « parfaite » |
 | `speedMps?`, `bearingDeg?` | facultatifs | la vitesse sert à prévoir la position attendue |
 | `source` | `DEVICE` / `REPLAY` / `SIMULATED` | une position simulée n'est jamais présentée comme vécue |
 
 `toString()` masque les coordonnées.
 
-### Adaptateur à écrire chez Work (non compilé ici)
+### Adaptateur candidat (compilé contre `3d66b68`)
+
+`tools/v2/compat/adapters/WorkOutdoorAdapter.kt` :
 
 ```kotlin
-fun android.location.Location.toPositionFix() = PositionFix(
-    point = GeoPoint(latitude, longitude, if (hasAltitude()) altitude else null),
-    timeMillis = time,                                   // instant de la mesure, UTC
-    accuracyM = if (hasAccuracy()) accuracy.toDouble() else null,
-    monotonicNanos = elapsedRealtimeNanos,
-    speedMps = if (hasSpeed()) speed.toDouble() else null,
-    bearingDeg = if (hasBearing()) bearing.toDouble() else null,
-)
+fun OutdoorLocationFix.toPositionFix(permission: OutdoorLocationPermission) = PositionFix(
+    point = point, timeMillis = null, accuracyM = accuracyM, monotonicNanos = elapsedRealtimeNanos,
+    source = FixSource.DEVICE, approximate = permission == OutdoorLocationPermission.APPROXIMATE)
+
+/** Rend l'état dans le modèle que l'écran de Work affiche déjà. */
+fun NavigationState.toOutdoorRouteProgress(route: RunningRoute, accuracyM: Double?): OutdoorRouteProgress
 ```
+
+Work garde `OutdoorLocationController`, les permissions, la caméra, l'écran et
+`OutdoorRouteProgress` ; seul le calcul change (un `RouteNavigator` par session « Suivre ce parcours »).
 
 ## 3. Sortie : `NavigationState`
 
@@ -48,7 +53,7 @@ fun android.location.Location.toPositionFix() = PositionFix(
 | `status` | `WAITING`, `ON_ROUTE` (≤ 20 m + précision, plafonnée à +30), `DRIFTING` (écart modéré, ≤ 50 m + précision), `OFF_ROUTE` (au-delà, **2 positions consécutives**), `REACQUIRING` (sur une autre partie de l'itinéraire, confirmation en cours) |
 | `reason` | nombres exacts et phrase : « Hors tracé : à 92 m du tracé, au-delà de 56 m (précision ±6 m). » |
 | `signal` | `GOOD`, `IMPRECISE` (> 75 m : position non utilisée), `STALE` (> 15 s), `LOST` (> 60 s), via `tick()` |
-| `lastOutcome` | `USED`, `REJECTED_IMPRECISE`, `REJECTED_INVALID`, `REJECTED_OUT_OF_ORDER`, `DUPLICATE` : rien n'est jeté en silence |
+| `lastOutcome` | `USED`, `APPROXIMATE_ONLY`, `REJECTED_IMPRECISE`, `REJECTED_INVALID`, `REJECTED_OUT_OF_ORDER`, `REJECTED_CLOCK_MISMATCH`, `DUPLICATE` : rien n'est jeté en silence |
 | `match` | projection retenue (tronçon, distance, point, écart) ; `null` hors tracé |
 | `progressM`, `remainingM`, `fraction` | le long de l'itinéraire ; **n'avance pas hors tracé** |
 | `travelledM` | distance vécue : avancée le long du tracé, plus le trajet hors tracé ; le bruit à l'arrêt ne compte pas ; un saut (raccourci) n'est pas compté |
@@ -77,6 +82,10 @@ fun android.location.Location.toPositionFix() = PositionFix(
 
 ## 5. Reprise après déplacement libre de la carte
 
+**Recouvrement** : Work a livré dans `3d66b68` son propre suivi de caméra (geste manuel →
+carte libre, « Recentrer sur moi », « Suivre ma position »). C'est celui-là qui doit rester ;
+`CameraFollow` n'est qu'une référence testée de la même règle, utile si Work veut l'extraire.
+
 `CameraFollow` est indépendant du suivi : `onUserGesture()` passe en mode libre (la caméra ne
 bouge plus seule) **sans rien changer à la progression** ; `resume()` recentre sur la dernière
 position retenue (projection sur le tracé, ou position brute hors tracé : montrer la personne
@@ -101,7 +110,7 @@ sur l'itinéraire alors qu'elle n'y est pas serait faux), 0 ms en mouvement réd
 Les pires erreurs du profil médiocre sont dans les lacets serrés, où deux branches voisines
 sont à moins de 50 m : avec un GPS à ±20 m, l'ambiguïté est réelle.
 
-## 8. Tests (21)
+## 8. Tests (23)
 
 Parcours complet sans saut de passage (étapes 0–4 dans l'ordre, une seule arrivée) ; section
 commune de l'aller-retour de Saint-Véran (10,4 km) et demi-tour du lac Sainte-Anne ; GPS médiocre
@@ -110,7 +119,7 @@ devant sans recalage) ; écart modéré et sa phrase ; raccourci (recalage aprè
 sautées non annoncées) ; reprise lointaine après 30 min ; perte puis retour du signal ; positions
 imprécises et aberration isolée ; pause de 10 min ; positions invalides, en retard, en double ;
 horloge monotone contre saut de l'heure ; départ à un lieu traversé deux fois ; départ loin du
-tracé ; étapes ordonnées et étape lointaine non placée ; tronçons non reliés ; aller-retour sur la
+tracé ; positions de Work sans heure murale ; autorisation approximative sans progression ; étapes ordonnées et étape lointaine non placée ; tronçons non reliés ; aller-retour sur la
 même trace ; caméra libre puis recentrage ; guidage géométrique ; confidentialité (aucune
 coordonnée dans les textes, aucune horloge ni réseau dans les sources).
 
@@ -142,3 +151,25 @@ Construction : index du trek en ≈ 1,4 ms. Aucune coroutine, aucun état global
 - Pas de fusion de capteurs (boussole, accéléromètre) : c'est le rôle de Work si nécessaire.
 - Le retour sur le parcours est une direction, pas un itinéraire : calculer un chemin de retour
   exigerait un routage (IGN), donc une décision et une requête réseau, hors de ce moteur.
+
+## 13. Comparaison avec `OutdoorProgress` de Work (`3d66b68`)
+
+Mêmes positions simulées du trek public, moteurs réels des deux côtés
+(`tools/v2/compat/bench/OutdoorProgressComparison.kt`) :
+
+| | Work `OutdoorProgress` (sans état) | Claude `RouteNavigator` (continuité) |
+| --- | --- | --- |
+| GPS ±8 m : progression disponible / p99 | 51,9 % / 11,1 m | 100 % / 10,6 m |
+| GPS ±20 m : progression disponible / p99 | 46,1 % / 34,1 m | 100 % / 36,5 m |
+| distance restante connue (±8 m) | 18,8 % | 100 % |
+| prochaine étape connue (±8 m) | 23,8 % | 100 % |
+| coût par position (JVM de développement) | 3,8 ms | 37 µs |
+
+Lecture : Work ne se trompe pas, il se tait — honnête, mais muet sur l'aller-retour de
+Saint-Véran, le demi-tour de Sainte-Anne et, à cause d'un seuil de jonction de 0,01 m (jonctions
+réelles : 0,24 m et 3,42 m), sur la distance restante de presque tout le trek. Ce que Work fait
+mieux et qui a été repris ici : horloge monotone seule, autorisation approximative sans
+progression, bornes de distance par la précision. Ce que Work garde : projection sphérique
+(antiméridien), qui pourrait remplacer la projection locale de `RouteIndex` si un itinéraire
+traversait ±180°.
+

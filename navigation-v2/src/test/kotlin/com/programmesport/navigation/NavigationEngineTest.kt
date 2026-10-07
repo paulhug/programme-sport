@@ -145,9 +145,9 @@ class NavigationEngineTest {
         val before = samples.filter { it.trueAlongM < 15_000 }
         before.forEach { nav.update(it.fix) }
         val last = before.last().fix
-        assertEquals(SignalState.GOOD, nav.tick(last.timeMillis + 5_000, last.monotonicNanos!! + 5_000_000_000).signal)
-        assertEquals(SignalState.STALE, nav.tick(last.timeMillis + 20_000, last.monotonicNanos!! + 20_000_000_000).signal)
-        val lost = nav.tick(last.timeMillis + 70_000, last.monotonicNanos!! + 70_000_000_000)
+        assertEquals(SignalState.GOOD, nav.tick(last.timeMillis!! + 5_000, last.monotonicNanos!! + 5_000_000_000).signal)
+        assertEquals(SignalState.STALE, nav.tick(last.timeMillis!! + 20_000, last.monotonicNanos!! + 20_000_000_000).signal)
+        val lost = nav.tick(last.timeMillis!! + 70_000, last.monotonicNanos!! + 70_000_000_000)
         assertEquals(SignalState.LOST, lost.signal)
         assertEquals(listOf(NavigationEvent.SignalLost), lost.events)
         val firstBack = samples.first { it.trueAlongM > 16_500 }
@@ -195,6 +195,29 @@ class NavigationEngineTest {
         assertEquals(FixOutcome.REJECTED_INVALID, nav.update(PositionFix(GeoPoint(Double.NaN, 6.7), 11_000, 5.0)).lastOutcome)
         assertEquals(FixOutcome.REJECTED_INVALID, nav.update(PositionFix(a, 12_000, -1.0)).lastOutcome)
         assertEquals(first.progressM, nav.state.progressM, 0.0)
+    }
+
+    @Test
+    fun workOutdoorFixesWithOnlyAMonotonicClockAreEnough() {
+        // OutdoorLocationFix de Work (3d66b68) ne porte que elapsedRealtimeNanos : aucune heure n'est inventée.
+        val nav = RouteNavigator(route, index = index)
+        val samples = sim().walk(1.3, 5.0, 3.0, 6.0, toM = 2_000.0).map { PositionFix(it.fix.point, accuracyM = it.fix.accuracyM, monotonicNanos = it.fix.monotonicNanos) }
+        samples.forEach { nav.update(it) }
+        assertEquals(2_000.0, nav.state.progressM, 20.0)
+        assertNull(nav.state.lastFixTimeMillis)
+        assertEquals(SignalState.LOST, nav.tick(nowMonotonicNanos = samples.last().monotonicNanos!! + 61_000_000_000).signal)
+        assertEquals(FixOutcome.REJECTED_CLOCK_MISMATCH, nav.update(PositionFix(route.points[300], timeMillis = 5)).lastOutcome)
+    }
+
+    @Test
+    fun anApproximatePermissionGivesDistanceButNeverProgress() {
+        val nav = RouteNavigator(route, index = index)
+        nav.update(PositionFix(index.pointAt(1_000.0)!!.point, 1, 5.0))
+        val s = nav.update(PositionFix(TrackSimulator.shift(index.pointAt(3_000.0)!!.point, 300.0, 0.0), 600_000, 1_500.0, approximate = true))
+        assertEquals(FixOutcome.APPROXIMATE_ONLY, s.lastOutcome)
+        assertEquals(1_000.0, s.progressM, 5.0)
+        assertTrue(s.distanceToRouteM!! > 100.0)
+        assertNull(s.match)
     }
 
     @Test

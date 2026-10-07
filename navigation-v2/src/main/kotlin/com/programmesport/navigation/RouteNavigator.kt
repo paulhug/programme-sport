@@ -68,12 +68,19 @@ class RouteNavigator(
         val accuracyOk = fix.accuracyM == null || (fix.accuracyM.isFinite() && fix.accuracyM >= 0)
         if (!fix.point.valid() || !accuracyOk) return keep(FixOutcome.REJECTED_INVALID)
         lastSeen?.let { previous ->
-            val dt = elapsedMs(previous, fix)
+            val dt = elapsedMs(previous, fix) ?: return keep(FixOutcome.REJECTED_CLOCK_MISMATCH)
             if (dt < 0) return keep(FixOutcome.REJECTED_OUT_OF_ORDER)
             if (dt == 0L) return keep(FixOutcome.DUPLICATE)
         }
         if (signal == SignalState.LOST) events += NavigationEvent.SignalBack
         lastSeen = fix
+        if (fix.approximate) {
+            signal = SignalState.IMPRECISE
+            // Même règle que Work : une position approximative montre où l'on est et à quelle
+            // distance du tracé, mais ne fait ni avancer ni reculer la progression.
+            val nearest = index.nearest(fix.point)
+            return publish(FixOutcome.APPROXIMATE_ONLY, null, nearest?.offsetM, null, null, events, fix.point)
+        }
         val accuracy = fix.accuracyM ?: config.unknownAccuracyM
         if (accuracy > config.rejectAccuracyM) {
             signal = SignalState.IMPRECISE
@@ -157,10 +164,13 @@ class RouteNavigator(
      * Le temps passe sans position (fil de l'écran, toutes les secondes par exemple). `nowMonotonicNanos`
      * doit venir de la même horloge que [PositionFix.monotonicNanos] quand celle-ci est fournie.
      */
-    fun tick(nowMillis: Long, nowMonotonicNanos: Long? = null): NavigationState {
+    fun tick(nowMillis: Long? = null, nowMonotonicNanos: Long? = null): NavigationState {
         val seen = lastSeen ?: return lastState
-        val age = if (nowMonotonicNanos != null && seen.monotonicNanos != null) (nowMonotonicNanos - seen.monotonicNanos) / 1_000_000
-        else nowMillis - seen.timeMillis
+        val age = when {
+            nowMonotonicNanos != null && seen.monotonicNanos != null -> (nowMonotonicNanos - seen.monotonicNanos) / 1_000_000
+            nowMillis != null && seen.timeMillis != null -> nowMillis - seen.timeMillis
+            else -> return lastState
+        }
         val events = mutableListOf<NavigationEvent>()
         val next = when {
             age >= config.lostAfterMs -> SignalState.LOST
@@ -195,7 +205,7 @@ class RouteNavigator(
         val jitter = maxOf(10.0, fix.accuracyM ?: config.unknownAccuracyM)
         val p = if (!relocated && previous != null && at.distanceM < previous && previous - at.distanceM < jitter) previous else at.distanceM
         if (previous != null && !relocated) {
-            val dt = lastPace?.let { elapsedMs(it, fix) / 1000.0 }
+            val dt = lastPace?.let { elapsedMs(it, fix) }?.let { it / 1000.0 }
             if (dt != null && dt > 0) {
                 val v = ((p - previous) / dt).coerceIn(0.0, config.maxSpeedMps)
                 pace = pace?.let { it * 0.7 + v * 0.3 } ?: v
@@ -308,9 +318,12 @@ class RouteNavigator(
         /** Le saut de tronçon est annoncé à partir de cette distance restante dans le tronçon. */
         const val GAP_NOTICE_M = 300.0
 
-        fun elapsedMs(a: PositionFix, b: PositionFix): Long =
-            if (a.monotonicNanos != null && b.monotonicNanos != null) (b.monotonicNanos - a.monotonicNanos) / 1_000_000
-            else b.timeMillis - a.timeMillis
+        /** Écart de temps entre deux mesures : horloge monotone si les deux l'ont, sinon heure de mesure ; `null` si aucune commune. */
+        fun elapsedMs(a: PositionFix, b: PositionFix): Long? = when {
+            a.monotonicNanos != null && b.monotonicNanos != null -> (b.monotonicNanos - a.monotonicNanos) / 1_000_000
+            a.timeMillis != null && b.timeMillis != null -> b.timeMillis - a.timeMillis
+            else -> null
+        }
 
         /** Regroupe des projections triées le long du parcours en passages (écart le long du parcours < `gapM`). */
         fun passes(sorted: List<RouteIndex.RoutePosition>, gapM: Double): List<List<RouteIndex.RoutePosition>> {

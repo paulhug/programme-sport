@@ -52,6 +52,8 @@ data class MapPalette(
     val roads: String, val poi: String, val poiStroke: String, val routeGlow: String, val routeHalo: String, val routeLine: String,
     val alternativeHalo: String, val alternativeLine: String, val start: String, val stage: String, val finish: String,
     val inspection: String, val cursor: String, val coverage: String,
+    /** Position live (même bleu que Work, `3d66b68`) et contour du point. */
+    val live: String = "#267BC4", val liveStroke: String = "#FFFFFF",
     /** Ajustements des tuiles raster (IGN est claire : on la calme en sombre). */
     val rasterSaturation: Double, val rasterContrast: Double, val rasterBrightnessMin: Double, val rasterBrightnessMax: Double,
 ) {
@@ -158,6 +160,14 @@ object MapStyleV2 {
             "icon-image" to arr(p("get"), p("image")), "icon-anchor" to p("left"), "icon-offset" to arr(n(8), n(-8)),
             "icon-allow-overlap" to JsonPrimitive(false), "icon-padding" to n(4), "symbol-sort-key" to arr(p("get"), p("rank")),
         ), minzoom = 12.5)
+        // Position live de Work (3d66b68) : sources GeoJSON locales mises à jour sur le style chargé,
+        // sans moteur de localisation MapLibre ni réseau ; mêmes identifiants et même ordre.
+        sources["live-accuracy"] = geojson()
+        layer("live-accuracy-disk", "fill", "live-accuracy", obj("fill-color" to p(pal.live), "fill-opacity" to n(0.18), "fill-outline-color" to p(pal.live)))
+        sources["live-position"] = geojson()
+        layer("live-position-halo", "circle", "live-position", obj("circle-radius" to n(11), "circle-color" to p(pal.live), "circle-opacity" to n(0.18)))
+        layer("live-position-dot", "circle", "live-position", obj("circle-radius" to n(6), "circle-color" to p(pal.live),
+            "circle-stroke-width" to n(2.5), "circle-stroke-color" to p(pal.liveStroke)))
         o.coverage?.let { b ->
             val ring = listOf(b.west to b.south, b.west to b.north, b.east to b.north, b.east to b.south, b.west to b.south)
             sources["coverage"] = geojson(obj("type" to p("Feature"), "properties" to obj(),

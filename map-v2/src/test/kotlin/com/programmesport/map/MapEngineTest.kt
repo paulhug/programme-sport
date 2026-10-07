@@ -156,7 +156,7 @@ class MapEngineTest {
         val ids = MapStyleV2.build(MapStyleV2.Options(local = true, coverage = MapBounds(6.6, 44.6, 6.9, 44.75))).getValue("layers").jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content }.toSet()
         val workIds = setOf("warm-ground", "local-VEGETATION", "local-WATER", "local-BUILDINGS", "local-CONTOURS", "local-STREAMS", "local-ROADS", "local-poi",
             "alternative-halo", "alternative-lines", "route-glow", "route-halo", "route-line", "waypoints-marker", "origin-marker", "venue-marker", "inspection-marker",
-            "place-labels", "coverage-border")
+            "place-labels", "coverage-border", "live-accuracy-disk", "live-position-halo", "live-position-dot")
         assertTrue("identifiants de Work manquants : ${workIds - ids}", ids.containsAll(workIds))
         // Même URL que MapLayer.url de Work (RouteMath.query, même ordre de paramètres).
         val expected = "https://data.geopf.fr/wmts?" + RouteMath.query(linkedMapOf("SERVICE" to "WMTS", "REQUEST" to "GetTile", "VERSION" to "1.0.0",

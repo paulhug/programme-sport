@@ -52,6 +52,11 @@ SURFACE = {
     "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt": "B D",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/SignatureV2.kt": "D",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductComponents.kt": "D",
+    "domain-model/src/main/kotlin/com/programmesport/OutdoorLocation.kt": "F",
+    "engine-core/src/main/kotlin/com/programmesport/OutdoorProgress.kt": "F",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocation*.kt": "F",
+    "engine-core/src/main/kotlin/com/programmesport/GpxImport.kt": "G",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt": "B H",
 }
 
 

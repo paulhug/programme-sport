@@ -8,25 +8,32 @@ import com.programmesport.map.RouteIndex
  * Une position fournie par Work (contrat docs/contracts/NAVIGATION-V2.md). Le moteur ne lit
  * JAMAIS l'horloge ni le GPS : tout ce qu'il sait du temps vient de ces champs.
  *
- * - [timeMillis] : instant UTC de la MESURE (source), jamais l'instant de réception ou de
- *   traitement (règle Run50 : date de réalisation ≠ date de réception).
+ * Aligné sur `OutdoorLocationFix` de Work (`3d66b68`) : l'horloge monotone est la référence.
  * - [monotonicNanos] : horloge monotone de l'appareil au moment de la mesure
- *   (`Location.elapsedRealtimeNanos`) ; préférée pour les écarts de temps quand elle existe, car
- *   l'heure murale peut sauter (fuseau, synchronisation réseau).
+ *   (`Location.elapsedRealtimeNanos`) ; préférée pour les écarts de temps, car l'heure murale
+ *   peut sauter (fuseau, synchronisation réseau).
+ * - [timeMillis] : instant UTC de la MESURE si l'appelant le connaît, jamais l'instant de
+ *   réception (règle Run50 : date de réalisation ≠ date de réception). Facultatif : Work ne le
+ *   transmet pas, et le moteur ne l'invente pas.
  * - [accuracyM] : rayon de précision horizontale à 68 % ; `null` = inconnue (traitée comme
  *   médiocre, jamais comme parfaite).
+ * - [approximate] : autorisation Android « approximative » : la distance au tracé est donnée,
+ *   jamais une progression (même règle que `OutdoorProgress` de Work).
  */
 class PositionFix(
     val point: GeoPoint,
-    val timeMillis: Long,
+    val timeMillis: Long? = null,
     val accuracyM: Double? = null,
     val monotonicNanos: Long? = null,
     val speedMps: Double? = null,
     val bearingDeg: Double? = null,
     val source: FixSource = FixSource.DEVICE,
+    val approximate: Boolean = false,
 ) {
+    init { require(timeMillis != null || monotonicNanos != null) { "une position sans horloge ne peut pas être ordonnée" } }
+
     /** Coordonnées masquées : une position est une donnée personnelle, elle ne part pas dans un journal. */
-    override fun toString() = "PositionFix(t=$timeMillis, ±${accuracyM?.toInt() ?: "?"} m, $source, position masquée)"
+    override fun toString() = "PositionFix(t=${timeMillis ?: "-"}, mono=${monotonicNanos ?: "-"}, ±${accuracyM?.toInt() ?: "?"} m, $source, position masquée)"
 }
 
 /** Provenance d'une position. Une position simulée ou rejouée n'est jamais présentée comme vécue. */
@@ -94,7 +101,15 @@ enum class TrackStatus {
 enum class SignalState { NONE, GOOD, IMPRECISE, STALE, LOST }
 
 /** Ce que le moteur a fait de la dernière position reçue. */
-enum class FixOutcome { USED, REJECTED_IMPRECISE, REJECTED_INVALID, REJECTED_OUT_OF_ORDER, DUPLICATE, NONE }
+enum class FixOutcome {
+    USED, REJECTED_IMPRECISE,
+    /** Autorisation approximative : position et distance au tracé affichables, progression non calculée. */
+    APPROXIMATE_ONLY,
+    REJECTED_INVALID, REJECTED_OUT_OF_ORDER, DUPLICATE,
+    /** Deux positions sans horloge commune (l'une monotone seulement, l'autre murale seulement). */
+    REJECTED_CLOCK_MISMATCH,
+    NONE,
+}
 
 /** Pourquoi ce statut : les nombres exacts, pour une phrase à l'écran et pour les tests. */
 data class StatusReason(val offsetM: Double?, val onThresholdM: Double, val offThresholdM: Double, val accuracyM: Double?) {

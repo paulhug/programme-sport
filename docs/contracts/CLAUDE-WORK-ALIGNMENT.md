@@ -33,6 +33,8 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | `app-ui/.../MapLibreRouteRenderer.kt` | moteur de rendu MapLibre de Work (implémentation de fait d'`OutdoorMapEngine`) | C — intégration |
 | `app-ui/.../ExerciseDetails.kt` | figure d'exercice (segments volumiques depuis `b8f60a3`) | B — repli ; D — `figures.stick` |
 | `app-ui/.../SignatureV2.kt`, `ProductComponents.kt` | interrupteur `rememberSportMotion`, `SignatureSurface`, `SummaryTile` (noms lus par `tools/v2/quality/registry.json`) | D — contrôle de qualité |
+| `domain-model/.../OutdoorLocation.kt`, `engine-core/.../OutdoorProgress.kt`, `app-ui/.../OutdoorLocation*.kt` | type de position live (`OutdoorLocationFix`, horloge monotone seule), permission, progression de Work | F — adaptateur `tools/v2/compat/adapters/WorkOutdoorAdapter.kt` |
+| `engine-core/.../GpxImport.kt`, `RouteMath.gpx` | lecture et export GPX de Work | G — relecture aller-retour, constat Greenwich |
 
 ## Journal des observations
 
@@ -44,6 +46,7 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | 2026-10-07 16:05 | `b8f60a3c9212deacdd82838ce2c6d8a9923ba829` | (inchangé) | aucun nouveau commit Work | chantier D calibré sur ce HEAD et sur `b771707` : 0 erreur, 7 avertissements (**constat 6**) |
 | 2026-10-07 16:25 | `eb058ea144426aab5f7924ee02d3ffbd31f3f7db` | feat(v2): approfondir Santé, couverture et parcours secondaires | 1 commit, 77 fichiers ; surface touchée : `AndroidManifest.xml` (retrait des permissions MapLibre, Vulkan facultatif), `SignatureV2.kt` (`SignatureWeekMetrics`, `SharedTransitionLayout`), `ProductComponents.kt` (révélation du graphique sous l'interrupteur) ; `domain-model` touché hors surface (Santé, contexte Assistant) | A/B/C **recompilés et testés contre `domain-model`/`content`/`engine-core` de ce HEAD : 49/49** ; constats 3 résolu, 4 en partie, 2 reconnu par Work ; D : 0 erreur, mêmes 7 avertissements, plus aucun fichier « `Panel` seul » |
 | 2026-10-07 18:55 | `98cb4fed5a5b64d6bc3158c168f5fdadcac80129` | fix(v2): fiabiliser le parcours matériel et les poses de traction (+ `06dc7b9`, `4fb67ff`) | 3 commits, 59 fichiers ; surface touchée : `CatalogueSketches.kt`, `MoreSketches.kt` (nouvelles poses, `SketchPose` inchangé), `ExerciseDetails.kt` (+9 lignes) ; version 0.46.0, toujours sans `abiFilters` | A/B/C recompilés et testés contre ce HEAD : 49/49 ; fusion à blanc sans conflit ; D : 0 erreur, mêmes 7 avertissements ; **constat 4 (ABI) toujours ouvert à la veille d'une bêta** |
+| 2026-10-07 20:50 | `3d66b681f01cb44d570c127db0481a0135fc1479` | feat(v2): intégrer la localisation Outdoor opt-in et la progression fiable | 1 commit, 26 fichiers ; nouveaux `OutdoorLocationFix` (horloge monotone seule, pas d'heure murale), `OutdoorProgress` (sans état), contrôleur Android, couches `live-*` ; permission `ACCESS_FINE_LOCATION` déclarée | F adapté : `PositionFix.timeMillis` facultatif, autorisation approximative sans progression, adaptateur candidat compilé contre ce HEAD ; `MapStyleV2` gagne les couches `live-*` ; laboratoire : 84/84, fusion à blanc sans conflit, styles 6/6 valides, contrôle D 0 erreur ; **constat 7** |
 
 ## Recouvrements annoncés avec Work
 
@@ -137,6 +140,29 @@ bonhomme bâton, faux bouton, texte provisoire ni composant obsolète. Il relèv
 À `eb058ea`, les mêmes sept points demeurent (lignes décalées : `AssistantScreen.kt:500`, `ProductHomeScreens.kt:72–73`, `:100`, `:123`). Les cinq fichiers que l'inventaire de `b8f60a3` montrait encore en `Panel` seul (`LiveSessionEditor`, `GoalProgramComposer`, `SessionCorrections`, `HealthArchiveOverview`, `AppLock`) sont passés à la signature V2.
 
 Aucun de ces points n'est corrigé par Claude (fichiers de Work).
+
+### 7. Progression Outdoor de Work : prudente, mais muette sur la moitié du trek — constaté le 2026-10-07 (`3d66b68`)
+
+`OutdoorProgress.calculate` juge chaque position seule. C'est un choix honnête — il répond
+`AMBIGUOUS` plutôt que de choisir un passage au hasard —, mais mesuré sur les mêmes positions
+simulées du trek public (`tools/v2/compat/run_compat.sh`) :
+
+| GPS simulé ±8 m | Work `OutdoorProgress` | Claude `RouteNavigator` |
+| --- | --- | --- |
+| progression disponible | 51,9 % (reste : `AMBIGUOUS`) | 100 % |
+| erreur p99 quand disponible | 11,1 m | 10,6 m |
+| distance restante connue | 18,8 % | 100 % |
+| prochaine étape connue | 23,8 % | 100 % |
+| coût (JVM de développement) | 3,8 ms / position | 37 µs / position |
+
+Deux causes : l'aller-retour de Saint-Véran et le demi-tour du lac Sainte-Anne (passages
+superposés, que seule la continuité départage) ; et `hasGapAfter` qui traite tout écart
+> 0,01 m entre tronçons comme une rupture alors que les jonctions réelles du trek mesurent
+0,24 m et 3,42 m. Proposition : brancher `RouteNavigator` derrière l'interface de Work par
+l'adaptateur candidat (Work garde contrôleur, permissions, caméra, écran et `OutdoorRouteProgress`),
+ou, au minimum, un seuil de jonction réaliste (25 m) dans `hasGapAfter` et `nextWaypoint`.
+Ce que Work fait mieux et que Claude a repris : horloge monotone seule, autorisation
+approximative sans progression, bornes de distance par la précision.
 
 ## Rapport d'intégration
 
