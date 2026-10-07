@@ -27,6 +27,15 @@ relayé, mémoire basse). Mais l'état actuel de la dépendance casse deux garde
 | 3 | **Borner le poids des bibliothèques natives** | Aucun `abiFilters` dans `app-ui/build.gradle.kts` : les **4 ABI** sont embarquées. Mesuré sur l'AAR : 48,9 Mo de `.so` (Vulkan) / 41,0 Mo (OpenGL), stockés non compressés avec l'empaquetage moderne (ou ≈ 17,6 / 14,7 Mo compressés). L'APK Run52 pesait 94,7 Mo. | `ndk { abiFilters += "arm64-v8a" }` pour l'APK utilisateur (Galaxy = arm64) : + 12,8 Mo (Vulkan) ou + 10,8 Mo (OpenGL) seulement ; vérifier que l'audit APK et les autres bibliothèques natives (LiteRT) le supportent |
 | 4 | **Mesurer sur Galaxy** avant de supprimer le rendu Canvas | Le repli Robolectric de Work prouve un parcours, pas un rendu GPU ; ce laboratoire non plus. | Protocole ci-dessous |
 
+### Statut des conditions au HEAD Work `eb058ea` (2026-10-07 18:17 +0200)
+
+| # | Statut | Constat (lecture seule du manifeste et de `app-ui/build.gradle.kts`) |
+| --- | --- | --- |
+| 1 | **Résolue** | `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `ACCESS_WIFI_STATE` retirées par `tools:node="remove"` ; liste de l'audit APK non élargie. À confirmer sur le prochain APK signé. |
+| 2 | **Tranchée par Work** | Vulkan conservé mais rendu facultatif (`android.hardware.vulkan.version` `required="false"`), repli local si le chargement natif échoue. L'alternative OpenGL (`android-sdk-opengl`, −16 % de natif) reste disponible si la recette Galaxy le demande. |
+| 3 | **Ouverte** | Toujours aucun `abiFilters` : quatre ABI, +48,9 Mo non compressés. |
+| 4 | **Ouverte** | Aucune mesure Galaxy publiée ; Work l'écrit lui-même (« à éprouver sur Galaxy avant toute affirmation de fluidité »). |
+
 ## Ce que MapLibre résout / ne résout pas
 
 | Besoin (directive V2 §35–38) | MapLibre | Commentaire |

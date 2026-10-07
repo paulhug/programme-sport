@@ -1,6 +1,6 @@
 {
   "_comment": "Registre du controle de qualite visuelle V2 (chantier D). Tout ce qui est une DECISION de Work vit ici, pas dans le code du controle : interrupteur de mouvement, composants par generation, composants declares obsoletes, ecrans tenus aux trois etats. Les listes vides le sont volontairement : Work n'a encore rien declare obsolete ni exige d'etats. Voir tools/v2/quality/README.md.",
-  "work_head_observed": "b8f60a3c9212deacdd82838ce2c6d8a9923ba829",
+  "work_head_observed": "98cb4fed5a5b64d6bc3158c168f5fdadcac80129",
   "source_roots": ["app-ui/src/main/kotlin"],
   "asset_roots": ["app-ui/src/main/res", "app-ui/src/main/assets"],
   "motion": {

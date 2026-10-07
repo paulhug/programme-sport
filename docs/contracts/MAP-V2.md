@@ -120,6 +120,7 @@ douze couches.
 | --- | --- | --- |
 | 2026-10-07 | `b771707` | contrat initial |
 | 2026-10-07 | `b8f60a3` | Work a intégré MapLibre Native (`MapLibreRouteRenderer`) : pas d'adaptateur Android concurrent ; `:map-v2` fournit la logique pure et un style compatible avec ses identifiants ; ajout de `locateAll` (passages répétés) |
+| 2026-10-07 | `eb058ea` | manifeste : permissions de localisation et Wi-Fi retirées, Vulkan facultatif (conditions 1–2 de l'évaluation) ; `MapLibreRouteRenderer.kt`, `NativeMap.kt`, `Routes.kt`, `RouteMath.kt` inchangés ; module recompilé et testé contre ce HEAD : vert |
 
 ## 14. Ce qui est livré (révision 1)
 

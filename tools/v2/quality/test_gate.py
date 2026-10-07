@@ -311,7 +311,9 @@ class RealWorkCode(unittest.TestCase):
     """Le controle est juge sur le code reel de Work, lu en lecture seule."""
 
     OLD = "b771707"   # direction V2 figee : croquis encore en traits
-    HEAD = "b8f60a3"  # HEAD Work observe : croquis volumiques, MapLibre, Sante detaillee
+    HEAD = "b8f60a3"  # croquis volumiques, MapLibre, Sante detaillee
+    NEXT = "eb058ea"
+    LATEST = "98cb4fe"  # dernier HEAD Work observe
 
     def findings(self, ref):
         if not has_ref(ref):
@@ -336,6 +338,28 @@ class RealWorkCode(unittest.TestCase):
             ("ProductHomeScreens.kt", 103), ("ProductHomeScreens.kt", 126)])
         self.assertEqual(self.where(found, "buttons.empty-primary"), [("AssistantScreen.kt", 472)])
         self.assertEqual(self.where(found, "drilldown.no-value"), [("ProductHomeScreens.kt", 75), ("ProductHomeScreens.kt", 76)])
+        self.assertEqual(len(found), 7)
+
+    def test_eb058ea(self):
+        """eb058ea : memes sept avertissements, lignes decalees ; aucune regression introduite."""
+        found = self.findings(self.NEXT)
+        self.assertEqual([f for f in found if f.severity == gate.ERROR], [])
+        self.assertEqual(self.where(found, "motion.ungated"), [
+            ("AdaptiveRoadmapScreen.kt", 204), ("CoachScreen.kt", 139),
+            ("ProductHomeScreens.kt", 100), ("ProductHomeScreens.kt", 123)])
+        self.assertEqual(self.where(found, "buttons.empty-primary"), [("AssistantScreen.kt", 500)])
+        self.assertEqual(self.where(found, "drilldown.no-value"), [("ProductHomeScreens.kt", 72), ("ProductHomeScreens.kt", 73)])
+        self.assertEqual(len(found), 7)
+
+    def test_latest_observed_head(self):
+        found = self.findings(self.LATEST)
+        self.assertEqual([f for f in found if f.severity == gate.ERROR], [])
+        self.assertEqual(self.where(found, "figures.stick"), [])
+        self.assertEqual(self.where(found, "motion.ungated"), [
+            ("AdaptiveRoadmapScreen.kt", 204), ("CoachScreen.kt", 139),
+            ("ProductHomeScreens.kt", 107), ("ProductHomeScreens.kt", 130)])
+        self.assertEqual(self.where(found, "buttons.empty-primary"), [("AssistantScreen.kt", 500)])
+        self.assertEqual(self.where(found, "drilldown.no-value"), [("ProductHomeScreens.kt", 79), ("ProductHomeScreens.kt", 80)])
         self.assertEqual(len(found), 7)
 
 

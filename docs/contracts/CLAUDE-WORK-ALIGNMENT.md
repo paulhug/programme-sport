@@ -42,6 +42,8 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | 2026-10-07 15:05 | `2fa8e60db40933e42c00d8c04753448934d29014` | feat(v2): reconstruire le socle visuel et les premiers parcours | 1 commit, 10 fichiers ; surface touchée : `DesignSystem.kt` (rayons/espacements), `SportColors.kt` (nouvelle palette lilas/menthe/lumière chaude) | palettes d'aperçu A/B réalignées sur les rôles du `ColorScheme` V2 ; aucun type partagé modifié. Le HANDOFF de Work annonce aussi « évaluation MapLibre » et « reconstruction des illustrations » **en cours hors checkpoint** : recouvrement possible avec les chantiers B et C, à arbitrer à l'intégration (voir §Recouvrements) |
 | 2026-10-07 15:40 | `b8f60a3c9212deacdd82838ce2c6d8a9923ba829` | feat(v2): intégrer Santé détaillée, MapLibre et les univers sportifs | 1 commit, 101 fichiers ; surface touchée : `BodyMap.kt` (atlas vectoriel, toujours sur les 19 zones `BodyLocation` et leurs repères), `NativeMap.kt` + nouveau `MapLibreRouteRenderer.kt` (MapLibre Native 13.6.1), `SketchEquipment.kt`, `DesignSystem.kt`, `app-ui/gradle.lockfile`, `verification-metadata.xml` | A : compatible (pont exact vers `BodyLocation`, inchangé) ; B : poses `SketchPose` inchangées ; C : pas d'adaptateur concurrent, `MapStyleV2` aligné sur les identifiants de couches de Work et son style réel validé en laboratoire ; **constats 3–5 ci-dessous** |
 | 2026-10-07 16:05 | `b8f60a3c9212deacdd82838ce2c6d8a9923ba829` | (inchangé) | aucun nouveau commit Work | chantier D calibré sur ce HEAD et sur `b771707` : 0 erreur, 7 avertissements (**constat 6**) |
+| 2026-10-07 16:25 | `eb058ea144426aab5f7924ee02d3ffbd31f3f7db` | feat(v2): approfondir Santé, couverture et parcours secondaires | 1 commit, 77 fichiers ; surface touchée : `AndroidManifest.xml` (retrait des permissions MapLibre, Vulkan facultatif), `SignatureV2.kt` (`SignatureWeekMetrics`, `SharedTransitionLayout`), `ProductComponents.kt` (révélation du graphique sous l'interrupteur) ; `domain-model` touché hors surface (Santé, contexte Assistant) | A/B/C **recompilés et testés contre `domain-model`/`content`/`engine-core` de ce HEAD : 49/49** ; constats 3 résolu, 4 en partie, 2 reconnu par Work ; D : 0 erreur, mêmes 7 avertissements, plus aucun fichier « `Panel` seul » |
+| 2026-10-07 18:55 | `98cb4fed5a5b64d6bc3158c168f5fdadcac80129` | fix(v2): fiabiliser le parcours matériel et les poses de traction (+ `06dc7b9`, `4fb67ff`) | 3 commits, 59 fichiers ; surface touchée : `CatalogueSketches.kt`, `MoreSketches.kt` (nouvelles poses, `SketchPose` inchangé), `ExerciseDetails.kt` (+9 lignes) ; version 0.46.0, toujours sans `abiFilters` | A/B/C recompilés et testés contre ce HEAD : 49/49 ; fusion à blanc sans conflit ; D : 0 erreur, mêmes 7 avertissements ; **constat 4 (ABI) toujours ouvert à la veille d'une bêta** |
 
 ## Recouvrements annoncés avec Work
 
@@ -89,6 +91,8 @@ Le contrôle ouvre toute archive pour y chercher des secrets ; l'archive tronqu�
 tronquée reste dans l'historique et devra être traitée explicitement (liste d'exceptions motivée
 ou réécriture, décision de Work). Claude ne modifie ni l'archive ni le contrôle.
 
+**Statut à `eb058ea`** : reconnu par Work (`KNOWN_ISSUES.md` : blob tronqué antérieur à la reprise, contrôle ni affaibli ni présenté comme vert, delta des checkpoints scanné séparément). Reste ouvert tant qu'une copie complète des références n'est pas republiée.
+
 ### 3. MapLibre : l'APK signé échouera à l'audit des permissions — constaté le 2026-10-07 (HEAD `b8f60a3`)
 
 `org.maplibre.gl:android-sdk:13.6.1` (ajouté par `b8f60a3`) déclare dans son manifeste
@@ -100,11 +104,15 @@ retire pas (`tools:node="remove"` absent). Or `tools/audit_apk_security.py`, ex�
 Correctif proposé : trois `tools:node="remove"` (localisation fine, approximative, Wi-Fi). Détails et
 autres conditions : [MAPLIBRE-EVALUATION.md](MAPLIBRE-EVALUATION.md).
 
+**Statut à `eb058ea` : résolu par Work.** Le manifeste retire les trois permissions (`tools:node="remove"`) et la liste stricte de l'audit APK n'est pas élargie. Reste à le constater sur le prochain APK signé (contrôle `permissions_allowlist`).
+
 ### 4. MapLibre : variante Vulkan et quatre ABI embarquées — constaté le 2026-10-07
 
 La variante choisie exige Vulkan 1.0 (`uses-feature required=true`) et, faute d'`abiFilters`,
 les quatre ABI sont embarquées : +48,9 Mo de bibliothèques natives non compressées (mesuré sur
 l'AAR). Avec `arm64-v8a` seul : +12,8 Mo. Décision à Work ; mesures dans l'évaluation.
+
+**Statut à `eb058ea` : en partie résolu.** Vulkan devient facultatif (`required="false"`, repli Canvas local si le chargement natif échoue) : l'application reste installable partout. Toujours aucun `abiFilters` : les quatre ABI restent embarquées (+48,9 Mo non compressés). Work note à juste titre que l'artefact `android-sdk` ne contient pas de second moteur OpenGL ; la variante OpenGL est un **autre** artefact (`android-sdk-opengl:13.6.1`), mesuré dans l'évaluation.
 
 ### 5. Atlas anatomique de Work et moteur A — recouvrement compatible
 
@@ -113,10 +121,10 @@ est un sur-ensemble (141 structures, sélection multi-zone, lexique, mapping des
 pont exact. Les deux peuvent coexister : Work peut garder son dessin et brancher la sélection fine,
 la surbrillance et le lexique de A.
 
-### 6. Contrôle de qualité visuelle V2 sur `b8f60a3` : 0 erreur, 7 avertissements — constaté le 2026-10-07
+### 6. Contrôle de qualité visuelle V2 : 0 erreur, 7 avertissements — constaté le 2026-10-07 (`b8f60a3`, inchangé à `eb058ea`)
 
 Le contrôle du chantier D ([`VISUAL-QUALITY-V2.md`](VISUAL-QUALITY-V2.md), rapport
-[`visual-quality-baseline-b8f60a3.md`](visual-quality-baseline-b8f60a3.md)) ne trouve aucun
+[`visual-quality-baseline-98cb4fe.md`](visual-quality-baseline-98cb4fe.md)) ne trouve aucun
 bonhomme bâton, faux bouton, texte provisoire ni composant obsolète. Il relève :
 
 - 4 animations hors de l'interrupteur `rememberSportMotion()` (`AdaptiveRoadmapScreen.kt:204`,
@@ -126,7 +134,14 @@ bonhomme bâton, faux bouton, texte provisoire ni composant obsolète. Il relèv
   effet, Copier/Partager cachés derrière l'appui long ;
 - `ProductHomeScreens.kt:75–76` : tuiles de métrique dont la valeur est « → ».
 
+À `eb058ea`, les mêmes sept points demeurent (lignes décalées : `AssistantScreen.kt:500`, `ProductHomeScreens.kt:72–73`, `:100`, `:123`). Les cinq fichiers que l'inventaire de `b8f60a3` montrait encore en `Panel` seul (`LiveSessionEditor`, `GoalProgramComposer`, `SessionCorrections`, `HealthArchiveOverview`, `AppLock`) sont passés à la signature V2.
+
 Aucun de ces points n'est corrigé par Claude (fichiers de Work).
+
+## Rapport d'intégration
+
+État final des chantiers, preuves de compatibilité avec `eb058ea`, risques et reprise :
+[INTEGRATION-REPORT.md](INTEGRATION-REPORT.md).
 
 ## Règle de mise à jour
 

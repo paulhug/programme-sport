@@ -1,10 +1,11 @@
 # Contrat VISUAL-QUALITY-V2 — garde-fous contre les vestiges V1 (chantier D)
 
-> Branche `claude/v2-specialized-systems`. HEAD Work observé : `b8f60a3`
-> (`chatgpt/samsung-health-android-043`, 2026-10-07 17:23 +0200). Outil : `tools/v2/quality/`.
+> Branche `claude/v2-specialized-systems`. HEAD Work observé : `98cb4fe`
+> (`chatgpt/samsung-health-android-043`, 2026-10-07 20:52 +0200) ; calibration faite à `b771707`
+> et `b8f60a3`, vérifiée à `eb058ea`. Outil : `tools/v2/quality/`.
 >
-> Niveaux de vérification (loi IV) : **codé**, **testé localement** (26 tests, dont la
-> validation sur le code réel de Work à deux commits). **Non branché sur la CI**, volontairement :
+> Niveaux de vérification (loi IV) : **codé**, **testé localement** (28 tests, dont la
+> validation sur le code réel de Work à quatre commits). **Non branché sur la CI**, volontairement :
 > la directive demande de ne l'intégrer qu'après validation du principe par Work.
 
 ## 1. Ce que c'est, et ce que ce n'est pas
@@ -51,23 +52,27 @@ depuis une référence (`--since`).
 - **Types** : `Finding(rule, severity, path, line, message, evidence)`,
   `InventoryRow(path, composables, counts, states, tier, changed)`.
 
-## 4. Référence sur le HEAD Work `b8f60a3`
+## 4. Référence sur le HEAD Work `98cb4fe`
 
-Rapport complet : [`visual-quality-baseline-b8f60a3.md`](visual-quality-baseline-b8f60a3.md).
-**0 erreur, 7 avertissements.**
+Rapport complet : [`visual-quality-baseline-98cb4fe.md`](visual-quality-baseline-98cb4fe.md).
+**0 erreur, 7 avertissements** — les mêmes qu'à `b8f60a3` et `eb058ea`, lignes décalées.
 
 | Signalement | Lecture |
 | --- | --- |
-| `motion.ungated` × 4 : `AdaptiveRoadmapScreen.kt:204`, `CoachScreen.kt:139` (`AnimatedVisibility`), `ProductHomeScreens.kt:103` (`AnimatedVisibility`), `:126` (`animateContentSize`) | Écart à la règle de Work, **pas** un mouvement forcé : Compose applique l'échelle d'animation du système à ces primitives (`WindowRecomposer` lit `ANIMATOR_DURATION_SCALE`, vérifié dans les sources AndroidX). D'où l'avertissement. Une animation **hors** Compose (caméra MapLibre, `ValueAnimator`) non conditionnée serait une erreur : Work conditionne déjà la sienne (`MapLibreRouteRenderer.kt:259`). |
-| `buttons.empty-primary` : `AssistantScreen.kt:472` | La bulle de réponse est annoncée « appuyer deux fois pour activer » sans effet ; Copier/Partager ne sont accessibles que par appui long. Correctif proposé : `onClick = { menu = true }` ou une action d'accessibilité nommée. |
-| `drilldown.no-value` × 2 : `ProductHomeScreens.kt:75–76` | « Entraînement → » et « Santé → » sont des raccourcis de navigation rendus avec la tuile de métrique : la valeur lue est une flèche. Une ligne de navigation (`ListRow`) ou une vraie valeur conviendrait. |
+| `motion.ungated` × 4 : `AdaptiveRoadmapScreen.kt:204`, `CoachScreen.kt:139` (`AnimatedVisibility`), `ProductHomeScreens.kt:107` (`AnimatedVisibility`), `:130` (`animateContentSize`) | Écart à la règle de Work, **pas** un mouvement forcé : Compose applique l'échelle d'animation du système à ces primitives (`WindowRecomposer` lit `ANIMATOR_DURATION_SCALE`, vérifié dans les sources AndroidX). D'où l'avertissement. Une animation **hors** Compose (caméra MapLibre, `ValueAnimator`) non conditionnée serait une erreur : Work conditionne déjà la sienne (`MapLibreRouteRenderer.kt:259`). Les nouvelles animations d'`eb058ea` (`SignatureWeekMetrics`, révélation de `ProductChart`) passent toutes par l'interrupteur. |
+| `buttons.empty-primary` : `AssistantScreen.kt:500` | La bulle de réponse est annoncée « appuyer deux fois pour activer » sans effet ; Copier/Partager ne sont accessibles que par appui long. Correctif proposé : `onClick = { menu = true }` ou une action d'accessibilité nommée. |
+| `drilldown.no-value` × 2 : `ProductHomeScreens.kt:79–80` | « Entraînement → » et « Santé → » sont des raccourcis de navigation rendus avec la tuile de métrique : la valeur lue est une flèche. Une ligne de navigation (`ListRow`) ou une vraie valeur conviendrait. |
 
-Inventaire (77 fichiers d'interface) : signature V2 **48**, système de conception 6, `Panel`
-seul 5, aucun composant partagé 18 (dialogues, champs de formulaire, dessins, carte, audio, aides de diagnostic). 59 fichiers retouchés depuis
-`b771707`. Fichiers « `Panel` seul » ou non retouchés à regarder en premier pour la fin de la
-migration : `LiveSessionEditor.kt` (3 `Panel`, non retouché), `RawModelSmokeTestScreen.kt`
-(8 `Panel`, non retouché, écran de diagnostic), `GoalProgramComposer.kt`, `SessionCorrections.kt`,
-`HealthArchiveOverview.kt`, `AppLock.kt`. `CoachScreen.kt` garde 12 `Panel` sous sa surface V2.
+Inventaire (79 fichiers d'interface) : signature V2 **60**, système de conception 5, `Panel` seul
+**0**, aucun composant partagé 15 (dialogues, champs de formulaire, dessins, carte, audio, aides
+de diagnostic).
+
+**Ce que l'inventaire a vu venir.** À `b8f60a3`, il listait cinq fichiers « `Panel` seul » ou
+non retouchés depuis `b771707` : `LiveSessionEditor.kt`, `GoalProgramComposer.kt`,
+`SessionCorrections.kt`, `HealthArchiveOverview.kt`, `AppLock.kt`. Le commit suivant de Work
+(`eb058ea`) les a précisément migrés, sans avoir lu ce rapport. Restent à regarder :
+`RawModelSmokeTestScreen.kt` (8 `Panel`, non retouché, écran de diagnostic) et les écrans qui
+gardent beaucoup de `Panel` sous leur surface V2, comme `CoachScreen.kt` (12).
 
 Sur la branche Claude elle-même (`app-ui` = état `b771707`), le contrôle rend 2 erreurs : les
 bonhommes bâtons que Work a depuis remplacés. C'est attendu : Claude ne modifie pas `app-ui`.
@@ -78,7 +83,7 @@ bonhommes bâtons que Work a depuis remplacés. C'est attendu : Claude ne modifi
   (`--json`, `--markdown`). Lecture seule sur git.
 - **Fils** : un seul ; pas de concurrence.
 - **Performance** (poste de développement, pas un appareil) : ≈ **1,9 s** pour les 112 fichiers
-  Kotlin d'`app-ui` à `b8f60a3` (1,5 Mo), git compris ; 26 tests en ≈ 2,6 s.
+  Kotlin d'`app-ui` à `b8f60a3` (1,5 Mo), git compris ; 28 tests en ≈ 5,8 s.
 - **Persistance** : aucune. Le rapport de référence est régénéré à la demande.
 
 ## 6. Confidentialité, sécurité
@@ -116,7 +121,7 @@ d'accroche aux tests Robolectric.
    fonction.
 3. **Mouvement** : seules les primitives listées sont reconnues ; une animation conditionnée
    par un `when` ou par une variable intermédiaire non nommée « motion » serait signalée à tort.
-   Aucun cas à `b8f60a3`.
+   Aucun cas de `b8f60a3` à `98cb4fe`.
 4. **Inventaire indicatif** : « signature V2 » veut dire « appelle `SignatureSurface` au moins
    une fois », pas « entièrement migré » ; `CoachScreen.kt` le montre.
 5. **États et obsolescence** : sans inscription par Work, ces règles ne signalent rien.

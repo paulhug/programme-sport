@@ -142,6 +142,7 @@ nouvelle. La géométrie est une **création originale** générée par
 | --- | --- | --- |
 | 2026-10-07 | `b771707` | contrat initial |
 | 2026-10-07 | `2fa8e60` | implémentation (§14) ; palettes d'aperçu alignées sur `SportColors.kt` V2 ; ajout de `region:neck_side` ; « dos » seul reconnu ambigu (haut/bas) |
+| 2026-10-07 | `eb058ea` | aucune interface touchée (`BodyLocation`, `Model.kt`, `base-fr.json`, `BodyMap.kt` inchangés) ; module recompilé et testé contre `domain-model`/`content`/`engine-core` de ce HEAD : vert |
 
 ## 14. Ce qui est livré (révision 1)
 

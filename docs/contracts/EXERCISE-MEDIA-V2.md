@@ -130,6 +130,7 @@ par Work).
 | --- | --- | --- |
 | 2026-10-07 | `b771707` | contrat initial |
 | 2026-10-07 | `2fa8e60` | implémentation (§15) ; `LegacyStoryboard` devient `PoseStoryboard` (rendu volumique des poses de Work) ; figure posée V2 ajoutée |
+| 2026-10-07 | `eb058ea` | aucune interface touchée (`SketchPose`, croquis, `Technique`, `base-fr.json` inchangés) ; module recompilé et testé contre ce HEAD : vert |
 
 ## 15. Ce qui est livré (révision 1)
 
