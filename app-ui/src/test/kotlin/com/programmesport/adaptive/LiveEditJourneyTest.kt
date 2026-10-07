@@ -69,6 +69,47 @@ class LiveEditJourneyTest {
     }
 
     @Test
+    fun pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults() {
+        val (vm, original) = seed()
+        click("Mettre en pause")
+        compose.awaitOrDump("la séance réellement enregistrée en pause") {
+            !vm.busy.value && vm.state.value.live?.stage == Stage.PAUSED &&
+                compose.onAllNodesWithText("Séance en pause").fetchSemanticsNodes().isNotEmpty()
+        }
+        val paused = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        assertEquals(original.id, paused.id)
+        assertEquals(original.current, paused.current)
+        assertEquals(original.done, paused.done)
+        assertEquals(original.actual, paused.actual)
+
+        compose.onNodeWithTag("nav-progress").performClick()
+        compose.awaitOrDump("Progrès ouvert après avoir quitté la séance") {
+            compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.activityRule.scenario.recreate()
+        compose.awaitOrDump("Progrès restauré après recréation de l’activité") {
+            compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isNotEmpty()
+        }
+        val restored = ViewModelProvider(compose.activity)[AppModel::class.java]
+        assertEquals(paused, runBlocking { Snapshot(restored.repo.current(), true).live })
+        compose.onNodeWithTag("nav-today").performClick()
+        compose.awaitOrDump("la même séance en pause retrouvée depuis Aujourd’hui") {
+            compose.onAllNodesWithText("Séance en pause").fetchSemanticsNodes().isNotEmpty()
+        }
+        click("Reprendre")
+        compose.awaitOrDump("la reprise explicitement enregistrée") {
+            !restored.busy.value && restored.state.value.live?.stage == Stage.WORK
+        }
+        val resumed = runBlocking { Snapshot(restored.repo.current(), true).live!! }
+        assertEquals(original.id, resumed.id)
+        assertEquals(original.current, resumed.current)
+        assertEquals(original.done, resumed.done)
+        assertEquals(original.actual, resumed.actual)
+        assertNull(resumed.finished)
+        compose.onNodeWithText("Adapter la séance").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults() {
         val (vm, original) = seed()
         click("Adapter la séance")

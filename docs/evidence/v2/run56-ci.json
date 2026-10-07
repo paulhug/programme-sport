@@ -1,0 +1,87 @@
+{
+  "runId": 37694206212,
+  "jobId": 113041662478,
+  "sourceSha": "122a2bfd42eaad238c255e48a952f0afb24a0919",
+  "conclusion": "failure",
+  "completedAt": "2026-10-07T22:29:54Z",
+  "jobDuration": "21m29s",
+  "gateDuration": "20m31s",
+  "publishRelease": false,
+  "firstFailure": {
+    "step": 10,
+    "task": ":app-ui:testDebugUnitTest",
+    "suite": "EncryptedBackupIntegrationTest",
+    "test": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery",
+    "message": "Action performScrollTo() failed: no node with text Ouvrir la gestion des données",
+    "sourceLine": 120
+  },
+  "ui": {
+    "tests": 805,
+    "failed": 1,
+    "passed": 804
+  },
+  "otherModules": [
+    {
+      "module": "domain-model",
+      "testTask": "completed without reported failure"
+    },
+    {
+      "module": "engine-core",
+      "testTask": "completed without reported failure"
+    },
+    {
+      "module": "content",
+      "testTask": "completed without reported failure"
+    },
+    {
+      "module": "connectors",
+      "testTask": "completed without reported failure"
+    },
+    {
+      "module": "data-local",
+      "testTask": "completed without reported failure"
+    }
+  ],
+  "annotations": {
+    "errors": [
+      {
+        "step": 10,
+        "message": "Process completed with exit code 1."
+      },
+      {
+        "step": 15,
+        "message": "Process completed with exit code 1.; final artifact verdict after failed gate"
+      }
+    ],
+    "warnings": [
+      "Node.js 20 actions forced to Node.js 24",
+      "setup-java v4 deprecated"
+    ],
+    "notice": "ubuntu-latest migration scheduled for October 19"
+  },
+  "sdk": {
+    "verifiedAt": "2026-10-07T22:08:31Z",
+    "bytes": 501608,
+    "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "pointerNeutralized": true,
+    "runnerEphemeralCleanup": "success"
+  },
+  "packaging": "skipped",
+  "artifacts": [],
+  "releasePublished": false,
+  "quotaObserved": {
+    "at": "2026-10-07T22:33Z",
+    "plan": "GitHub Free",
+    "minutesUsed": 1019,
+    "minutesIncluded": 2000,
+    "storageDisplayed": "0.4 GB / 0.5 GB",
+    "billableUsageDisplayed": "$0",
+    "interpretation": "No quota failure reported. Artifact upload was skipped, not rejected."
+  },
+  "diagnostic": "Same missing-node failure reproduced with actual Room queries held and journalLoaded=false: 4/4 baseline failures on API 34/36; 38/38 grouped tests pass after awaiting the real destination with existing timeout. Original CI did not dump internal screen state.",
+  "followupEvidence": [
+    "checkpoint-10-startup-baseline.json",
+    "checkpoint-10-startup-fixed.json",
+    "checkpoint-10-pause-recreation.json"
+  ]
+}

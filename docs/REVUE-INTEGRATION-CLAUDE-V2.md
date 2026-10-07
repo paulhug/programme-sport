@@ -14,6 +14,15 @@ Relecture avant consolidation : Claude a avancé sur
 d’entrée ont été relus sur ce nouveau SHA ; leur contenu A–G est inchangé. Contrat
 `MEDIA-FACTORY-V2.md` et rapport des poses `media-factory-report-3d66b68.md` consultés.
 
+Relecture après Run56 : `ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`, les deux rapports
+obligatoires et le nouveau `INTEGRATION-REPORT-PHASE2.md` sont consultés. Ce dernier commit
+ajoute la matrice des neuf retours Run50 et l’alignement au HEAD Work `347fe2c`, sans nouveau
+moteur produit. Les avertissements D et l’export qu’il cite sont corrigés par Work dans
+`122a2bf` ; ne pas lire ses constats historiques comme l’état du nouveau HEAD. La revue relève
+un manque réel de test UI de pause/sortie/recréation/reprise. Un parcours est ajouté dans
+`LiveEditJourneyTest`, sans changer la séance. **3/3 cas réussis (API 34/35/36)**, identité et résultats enregistrés inchangés ; preuve `checkpoint-10-pause-recreation.json`.
+Les autres arbitrages ci-dessous sont maintenus ; aucune fusion globale ni écriture Claude.
+
 ## Comparaison et décisions
 
 | Système | Work déjà présent | Apport Claude, vérifications et performances rapportées | Décision pour la candidate |

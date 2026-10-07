@@ -1,5 +1,18 @@
 # Décisions de référence
 
+## 7 octobre 2026 — attendre le contenu après une navigation pendant l’ouverture Room
+
+Run56 échoue une fois sur 805 cas UI, avant assemblage. Les annotations et le journal
+établissent un échec de test, sans rejet SDK ou quota. Reproduction contrôlée : les actions
+hautes Paramètres/Synchronisation sont cliquables avant la première émission du journal ;
+`waitForIdle` de Compose ne couvre pas cette lecture asynchrone. Le helper partagé attend
+le contenu propre à la destination, avec le délai et les assertions existants. Le produit,
+la sauvegarde et les politiques de sécurité restent inchangés.
+
+La matrice Run50 de Claude (`ef70fb3`) justifie aussi un test UI de pause, sortie de séance,
+recréation d’activité et reprise explicite. Cette preuve ne sera pas assimilée à une mort
+réelle de processus ou à la recette Galaxy. Corrections de tests groupées, preuves conservées,
+puis un seul gate final ; aucun test Outdoor ciblé répété ni micro-bêta.
 
 ## 7 octobre 2026 — consolidation V2, reprise SDK et intégration Claude sélective
 

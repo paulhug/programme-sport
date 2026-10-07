@@ -1,5 +1,35 @@
 # Changements
 
+## 7 octobre 2026 — Run56 collecté, dixième checkpoint de non-régression
+
+Le checkpoint produit **`122a2bfd42eaad238c255e48a952f0afb24a0919`** est sauvegardé.
+[Run56 / 37694206212](https://github.com/paulhug/programme-sport/actions/runs/37694206212),
+terminé à **22:29 UTC**, échoue dans le gate : **804/805 tests UI réussis**, cinq autres
+modules sans échec rapporté. Unique panne : `EncryptedBackupIntegrationTest` cherche
+« Ouvrir la gestion des données » avant de trouver la destination. Assemblage, signature et
+upload non exécutés ; aucun artefact. Le second échec est le verdict final d’absence d’APK.
+Annotations, journal, source, nettoyage et quotas vérifiés : [run56-ci.json](docs/evidence/v2/run56-ci.json).
+SDK officiel vérifié, pointeur neutralisé immédiatement, clé/SDK éphémères effacés.
+
+La même panne est **reproduite sur les API 34 et 36** avec les vraies lectures Room retenues :
+le helper revient avec `journalLoaded=false`, alors que la barre reste cliquable. Quatre cas
+Paramètres/Synchronisation rouges avant correction, sans modifier le produit. Le helper partagé
+attend désormais le sous-titre propre à la destination, avec le budget commun existant de
+15 secondes et un diagnostic sémantique. Aucune assertion de sécurité ni geste n’est retiré.
+**38/38 cas groupés réussissent** : démarrage lent, sauvegarde chiffrée/CSV, gestion des données,
+réglages historiques, états de synchronisation et navigation Samsung. Preuves `checkpoint-10-startup-*`.
+
+La revue Claude est actualisée en lecture seule jusqu’à **`ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`**,
+rapports phase 1, phase 2 et alignement compris. Les arbitrages produit restent inchangés.
+Le manque de couverture « pause → quitter → recréer → revenir → reprendre » relevé par la
+matrice Run50 est comblé par un parcours réel supplémentaire. **3/3 cas réussis (API 34/35/36)**, identité et résultats enregistrés inchangés ; preuve `checkpoint-10-pause-recreation.json`.
+Cette recréation d’activité n’est ni un arrêt matériel du processus ni une recette Galaxy.
+
+**Suite :** checkpoint de tests/preuves (produit identique à `122a2bf`), puis une seule nouvelle
+CI complète sur son SHA exact, branche figée, `publish_release=false`, cycle SDK temporaire
+inchangé. Candidate **0.46.0 / code 56**. Ne pas relancer de gate local équivalent, ne pas
+refaire Outdoor, ne pas livrer l’APK de base Run55 à la place de la candidate consolidée.
+
 ## 7 octobre 2026 — Run55 vert, consolidation CP9 avant recette finale
 
 [Run55 / 37689655076](https://github.com/paulhug/programme-sport/actions/runs/37689655076)
