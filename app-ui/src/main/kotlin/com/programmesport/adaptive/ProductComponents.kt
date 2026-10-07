@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.programmesport.number
 import java.time.LocalDate
 
 /** Three visual levels: one hero, summary tiles, then compact destination rows. */
@@ -51,8 +52,11 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
 
 /** Null is a gap, never zero. Exact observations stay available to TalkBack and in a paged table. */
 @Composable internal fun ProductChart(points: List<ProductChartPoint>, unit: String, bars: Boolean = false,
-    tag: String = "product-chart", onInspect: (ProductChartPoint) -> Unit = {}) {
+    tag: String = "product-chart", inspectedId: String? = null, onInspect: (ProductChartPoint) -> Unit = {}) {
     var selected by rememberSaveable(points.map { it.id }) { mutableStateOf<String?>(null) }
+    LaunchedEffect(inspectedId, points.map { it.id }) {
+        if (inspectedId != null) selected = inspectedId.takeIf { id -> points.any { it.id == id } }
+    }
     var table by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable(points.map { it.id }) { mutableIntStateOf(0) }
     val haptic = LocalHapticFeedback.current
@@ -171,7 +175,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
 
 internal enum class ProductPeriod(val label: String, val days: Long?) {
     DAY("Jour", 1), WEEK("Semaine", 7), MONTH("Mois", 30), QUARTER("3 mois", 90), YEAR("Année", 365), ALL("Tout", null);
-    fun start(end: LocalDate, first: LocalDate?) = days?.let { end.minusDays(it - 1) } ?: first ?: end.minusDays(29)
+    fun start(end: LocalDate, first: LocalDate?) = days?.let { end.minusDays(it - 1) } ?: first?.coerceAtMost(end) ?: end.minusDays(29)
 }
 
 @Composable internal fun ProductPeriods(selected: ProductPeriod, change: (ProductPeriod) -> Unit) {

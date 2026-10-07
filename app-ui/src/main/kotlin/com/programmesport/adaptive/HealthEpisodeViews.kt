@@ -1,15 +1,22 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
@@ -43,7 +50,7 @@ internal fun metricLabel(metric: String)=when(metric) {
 }
 private fun phaseLabel(stage: String)=when(stage) { "AWAKE"->"Éveil";"REM"->"REM";"LIGHT"->"Léger";"DEEP"->"Profond";"SLEEPING"->"Sommeil non précisé";"OUT_OF_BED"->"Hors du lit";else->"Non interprété ($stage)" }
 private fun phaseColor(stage: String)=when(stage) {
-    "AWAKE"->Color(0xFFD57C2D);"REM"->Color(0xFFBC67D8);"LIGHT"->Color(0xFF429AD5);"DEEP"->Color(0xFF3259A3);else->Color.Gray
+    "AWAKE"->Color(0xFFEA7EAA);"REM"->Color(0xFFC9B5F8);"LIGHT"->Color(0xFF9279EE);"DEEP"->Color(0xFF5843AC);else->Color.Gray
 }
 
 @Composable internal fun SamsungEpisodeDetail(episode: HealthEpisode,
@@ -62,17 +69,28 @@ private fun phaseColor(stage: String)=when(stage) {
     }
     val series=prepared?.series.orEmpty()
     FormDialog(episode.title,dismiss) {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline(if (episode.kind == HealthEpisodeKind.SLEEP) "Votre nuit" else "Événement observé")
+            Metric(TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end)), label = "Fenêtre source")
+            Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.labelLarge)
+            Text(TrustedHealthDisplay.localTime(episode.start.toString(),zone))
+            Text("Fin : ${TrustedHealthDisplay.localTime(episode.end.toString(),zone)}", style = MaterialTheme.typography.bodySmall)
+        }
         navigation()
-        Text(confidenceLabel(episode.confidence),style=MaterialTheme.typography.titleMedium)
-        Text(TrustedHealthDisplay.localTime(episode.start.toString(),zone))
-        Text("Fin : ${TrustedHealthDisplay.localTime(episode.end.toString(),zone)}")
         Text(episode.explanation,style=MaterialTheme.typography.bodySmall)
         if(episode.sourceTimeIssues.isNotEmpty())Text("Dates source contradictoires entre l’enveloppe et les sessions. Date non corrigée automatiquement ; cet épisode est exclu des comparaisons temporelles. Ouvrez la source pour vérifier.",color=MaterialTheme.colorScheme.error)
-        if(episode.kind==HealthEpisodeKind.SLEEP) prepared?.sleep?.let { SleepEpisodeOverview(episode,it) }
+        if(episode.kind==HealthEpisodeKind.SLEEP) prepared?.sleep?.let { SleepEpisodeOverview(episode,it,source) }
         else {
             Text("Fenêtre observée : ${TrustedHealthDisplay.duration(HealthEpisodes.seconds(episode.start,episode.end))} (temps écoulé, pauses comprises)")
             episode.canonicalMetrics.forEach { metric->
-                Text("${metricLabel(metric.metric)} : ${metric.canonical?.evidence?.text ?: "valeurs concurrentes / non interprétées"}",style=MaterialTheme.typography.titleMedium)
+                val observation = metric.canonical
+                if (observation != null) Card(onClick = { source(observation.revision) }, modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("${metricLabel(metric.metric)} : ${observation.evidence.text}",style=MaterialTheme.typography.titleMedium)
+                        Text("Ouvrir la mesure et sa source", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    }
+                } else Text("${metricLabel(metric.metric)} : valeurs concurrentes / non interprétées",style=MaterialTheme.typography.titleMedium)
                 if(metric.conflicting)Text("Divergence entre sources conservée",color=MaterialTheme.colorScheme.error)
             }
             if(episode.canonicalMetrics.any { it.alternatives.isNotEmpty() })TextButton(onClick={showAlternatives=!showAlternatives}) { Text("Comparer les valeurs des sources") }
@@ -151,9 +169,13 @@ private fun phaseColor(stage: String)=when(stage) {
     }
 }
 
-@Composable private fun SleepEpisodeOverview(episode: HealthEpisode,sleep:SleepOverview) {
+@Composable private fun SleepEpisodeOverview(episode: HealthEpisode,sleep:SleepOverview,source:(String)->Unit) {
     var showTable by rememberSaveable { mutableStateOf(false) }
     var phasePage by rememberSaveable { mutableIntStateOf(0) }
+    var selectedPhase by rememberSaveable(episode.id) { mutableStateOf<String?>(null) }
+    var inspectedGap by rememberSaveable(episode.id) { mutableStateOf(false) }
+    val haptic=LocalHapticFeedback.current
+    val allowHaptic=LocalSportHaptics.current
     Text("Votre nuit",style=MaterialTheme.typography.headlineSmall)
     Text("Fenêtre coucher–réveil : ${TrustedHealthDisplay.duration(sleep.windowSeconds)}")
     episode.seeds.forEach { s ->
@@ -172,14 +194,33 @@ private fun phaseColor(stage: String)=when(stage) {
         Row(Modifier.fillMaxWidth()) {
             Column(Modifier.width(90.dp).height(chartHeight),verticalArrangement=Arrangement.SpaceAround) { names.forEach { Text(phaseLabel(it),style=MaterialTheme.typography.bodySmall) } }
             Canvas(Modifier.weight(1f).height(chartHeight).testTag("samsung-sleep-timeline")
+                .pointerInput(sleep.phases,episode.start,episode.end,allowHaptic) { detectTapGestures { tap ->
+                    val at=episode.start.plusMillis((Duration.between(episode.start,episode.end).toMillis()*(tap.x/size.width).coerceIn(0f,1f)).toLong())
+                    val stage=names.getOrNull((tap.y/size.height*names.size).toInt())
+                    val phase=sleep.phases.firstOrNull { it.stage==stage && at>=it.start && at<it.end }
+                    val next=phase?.let { "${it.revision}:${it.path}" }
+                    if(next!=selectedPhase && next!=null && allowHaptic)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    selectedPhase=next;inspectedGap=phase==null
+                } }
                 .semantics { contentDescription="Chronologie des phases de sommeil ; intervalles sans couleur non renseignés" }) {
-                val total=Duration.between(episode.start,episode.end).toNanos().toDouble().coerceAtLeast(1.0)
+                val total=HealthEpisodes.seconds(episode.start,episode.end).toDouble().coerceAtLeast(.001)
                 sleep.phases.forEach { phase ->
                     val row=names.indexOf(phase.stage).takeIf { it>=0 } ?: return@forEach
-                    val x=Duration.between(episode.start,phase.start).toNanos()/total*size.width
-                    val w=Duration.between(phase.start,phase.end).toNanos()/total*size.width
-                    drawRect(phaseColor(phase.stage),Offset(x.toFloat(),row*size.height/names.size+4),Size(w.toFloat().coerceAtLeast(1f),size.height/names.size-8))
+                    val x=HealthEpisodes.seconds(episode.start,phase.start).toDouble()/total*size.width
+                    val w=HealthEpisodes.seconds(phase.start,phase.end).toDouble()/total*size.width
+                    drawRoundRect(phaseColor(phase.stage),Offset(x.toFloat(),row*size.height/names.size+4),Size(w.toFloat().coerceAtLeast(1f),size.height/names.size-8),CornerRadius(6.dp.toPx()))
+                    if("${phase.revision}:${phase.path}"==selectedPhase)drawLine(Color.White.copy(alpha=.8f),Offset(x.toFloat(),row*size.height/names.size+4),Offset((x+w).toFloat(),row*size.height/names.size+4),2.dp.toPx())
                 }
+            }
+        }
+        if(inspectedGap)Text("Cet intervalle n’a pas de phase reçue dans la ligne touchée. Aucun stade n’est déduit.",style=MaterialTheme.typography.bodySmall)
+        sleep.phases.firstOrNull { "${it.revision}:${it.path}"==selectedPhase }?.let { phase ->
+            SignatureSurface(SignatureTone.CALM) {
+                Overline("Phase inspectée")
+                Text(phaseLabel(phase.stage),style=MaterialTheme.typography.titleLarge)
+                Text("${phase.start.atZone(ZoneId.systemDefault()).format(healthExactDate)} → ${phase.end.atZone(ZoneId.systemDefault()).format(healthExactDate)}",style=MaterialTheme.typography.bodySmall)
+                Text(TrustedHealthDisplay.duration(HealthEpisodes.seconds(phase.start,phase.end)),style=MaterialTheme.typography.titleMedium)
+                TextButton({source(phase.revision)}) {Text("Source de cette phase")}
             }
         }
         sleep.secondsByStage.forEach { (stage,duration) ->
@@ -230,22 +271,42 @@ internal data class EpisodeDisplayData(val series:List<EpisodeMetricSeries>,val 
 @Composable private fun MetricTimeline(series: EpisodeMetricSeries,points:List<EpisodeMetricPoint>,episode: HealthEpisode, index: Int,
     selected: Instant?,select: (Instant)->Unit) {
     val color=MaterialTheme.colorScheme.primary
-    Canvas(Modifier.fillMaxWidth().height(132.dp).testTag("samsung-metric-chart-$index")
-        .pointerInput(series,episode.start,episode.end) { detectTapGestures { tap->
-            val fraction=(tap.x/size.width.coerceAtLeast(1)).toDouble().coerceIn(0.0,1.0)
-            val at=episode.start.plusNanos((Duration.between(episode.start,episode.end).toNanos()*fraction).toLong())
-            select(nearestMetricPoint(series,at).start)
+    val grid=MaterialTheme.colorScheme.outlineVariant
+    val haptic=LocalHapticFeedback.current
+    val allowHaptic=LocalSportHaptics.current
+    var lastPoint by remember(series) { mutableStateOf<String?>(null) }
+    fun inspect(fraction: Double) {
+        val at=episode.start.plusMillis((Duration.between(episode.start,episode.end).toMillis()*fraction.coerceIn(0.0,1.0)).toLong())
+        val point=nearestMetricPoint(series,at)
+        if(point.id!=lastPoint) {
+            lastPoint=point.id
+            if(allowHaptic)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+        select(point.start)
+    }
+    Canvas(Modifier.fillMaxWidth().height(164.dp).clip(MaterialTheme.shapes.large)
+        .background(MaterialTheme.colorScheme.surfaceContainer).testTag("samsung-metric-chart-$index")
+        .pointerInput(series,episode.start,episode.end,allowHaptic) { detectTapGestures { tap->
+            inspect((tap.x/size.width.coerceAtLeast(1)).toDouble())
+        } }
+        .pointerInput(series,episode.start,episode.end,allowHaptic) { detectHorizontalDragGestures(onDragStart={ at->inspect((at.x/size.width.coerceAtLeast(1)).toDouble()) }) { change,_->
+            change.consume();inspect((change.position.x/size.width.coerceAtLeast(1)).toDouble())
         } }
         .semantics { contentDescription="${metricLabel(series.metric)} dans cet épisode, ${series.points.size} observations, minimum ${series.minimum}, maximum ${series.maximum} ${series.unit}" }) {
-        val duration=Duration.between(episode.start,episode.end).toNanos().toDouble().coerceAtLeast(1.0)
+        val duration=HealthEpisodes.seconds(episode.start,episode.end).toDouble().coerceAtLeast(.001)
         val min=series.minimum.toDouble();val span=(series.maximum-series.minimum).toDouble().takeIf { it>0 } ?: 1.0
-        fun position(p: EpisodeMetricPoint)=Offset((Duration.between(episode.start,p.start).toNanos()/duration*size.width).toFloat(),
+        fun position(p: EpisodeMetricPoint)=Offset((HealthEpisodes.seconds(episode.start,p.start).toDouble()/duration*size.width).toFloat(),
             (size.height-8-((p.evidence.normalizedValue!!.toDouble()-min)/span)*(size.height-16)).toFloat())
-        points.forEach { drawCircle(color,2f,position(it)) }
-        points.zipWithNext().forEach { (a,b) -> if(Duration.between(a.start,b.start)<=Duration.ofMinutes(5)) drawLine(color,position(a),position(b),2f) }
+        repeat(3) { row -> val y=8f+row*(size.height-16)/2;drawLine(grid.copy(alpha=.5f),Offset(0f,y),Offset(size.width,y),1f) }
+        points.forEach { drawCircle(color,2.5.dp.toPx(),position(it)) }
+        points.zipWithNext().forEach { (a,b) -> if(Duration.between(a.start,b.start)<=Duration.ofMinutes(5)) drawLine(color,position(a),position(b),3.dp.toPx(),cap=StrokeCap.Round) }
         selected?.let { at->
-            val x=(Duration.between(episode.start,at).toNanos()/duration*size.width).toFloat()
-            drawLine(color.copy(alpha=0.5f),Offset(x,0f),Offset(x,size.height),2f)
+            val x=(HealthEpisodes.seconds(episode.start,at).toDouble()/duration*size.width).toFloat()
+            drawLine(color.copy(alpha=0.5f),Offset(x,0f),Offset(x,size.height),1.dp.toPx())
+            val point=nearestMetricPoint(series,at)
+            if(Duration.between(point.start,at).abs()<=Duration.ofMinutes(5)) {
+                drawCircle(color.copy(alpha=.14f),11.dp.toPx(),position(point));drawCircle(color,5.dp.toPx(),position(point))
+            }
         }
     }
     Text("Touchez la courbe pour inspecter le point reçu le plus proche. Le repère temporel est partagé entre les courbes. Gauche : début · droite : fin de l’épisode. Axe vertical min–max ; coupure si plus de 5 min sans point.${if(points.size<series.points.size)" Courbe résumée par enveloppe min/max ; ${series.points.size} points conservés." else ""}",style=MaterialTheme.typography.bodySmall)

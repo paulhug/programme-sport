@@ -94,11 +94,20 @@ class SyncCrashRegressionTest {
     private fun openSyncHub(): AppModel {
         val vm = ready()
         compose.openProductDestination("sync")
-        compose.awaitOrDump("le Centre de synchronisation ouvert") {
-            compose.onAllNodesWithText("Vos sources locales", substring = true)
+        compose.awaitOrDump("le centre Données et sources ouvert") {
+            compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        openDiagnostics()
         return vm
+    }
+
+    private fun openDiagnostics() {
+        if (compose.onAllNodesWithTag("sync-last-run").fetchSemanticsNodes().isEmpty())
+            compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
+        compose.awaitOrDump("les outils de vérification de source ouverts") {
+            compose.onAllNodesWithTag("sync-last-run").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     /**
@@ -164,7 +173,7 @@ class SyncCrashRegressionTest {
     private fun assertStillAlive() {
         compose.awaitOrDump("l'écran toujours vivant après la vérification") {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes().isNotEmpty() &&
-                compose.onAllNodesWithText("Vos sources locales", substring = true)
+                compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true)
                     .fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -323,14 +332,15 @@ class SyncCrashRegressionTest {
         // partagé par une dizaine d'écrans.
         compose.onNodeWithTag("nav-today").performClick()
         compose.awaitOrDump("le centre refermé") {
-            compose.onAllNodesWithText("Vos sources locales", substring = true)
+            compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true)
                 .fetchSemanticsNodes().isEmpty()
         }
         compose.openProductDestination("sync")
         compose.awaitOrDump("le centre rouvert") {
-            compose.onAllNodesWithText("Vos sources locales", substring = true)
+            compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        openDiagnostics()
         assertNotNull("le compte rendu doit survivre à la fermeture de l'écran",
             SyncRuns.latest(vm.state.value.syncRuns, "health_connect"))
         compose.onNodeWithTag("sync-last-run").assertTextContains("Dernière tentative", substring = true)

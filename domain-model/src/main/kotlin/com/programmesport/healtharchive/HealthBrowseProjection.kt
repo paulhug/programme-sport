@@ -5,20 +5,22 @@ import kotlinx.serialization.json.*
 
 /** Rebuildable navigation projection. Never a replacement for an archived source record. */
 object HealthBrowseProjection {
-    const val VERSION = "health-browse-4"
+    const val VERSION = "health-browse-5"
     val eventTypes = setOf("ExerciseType", "ExerciseSessionRecord", "SleepType", "SleepSessionRecord")
     val overviewTypes = eventTypes + setOf("DistanceRecord", "ActiveCaloriesBurnedRecord", "RestingHeartRateRecord")
     val dashboardTypes = eventTypes + setOf("BodyCompositionType", "WeightRecord", "BodyFatRecord",
         "RestingHeartRateRecord", "HeartRateVariabilityRmssdRecord", "StepsRecord", "WaterIntakeType", "HydrationRecord",
         "HeartRateType", "BloodOxygenType", "OxygenSaturationRecord", "BloodPressureType", "BloodPressureRecord",
         "BodyTemperatureType", "BodyTemperatureRecord", "RespiratoryRateRecord", "LeanBodyMassRecord",
-        "BodyWaterMassRecord", "NutritionType", "NutritionRecord", "ActiveCaloriesBurnedRecord", "TotalCaloriesBurnedRecord")
+        "BodyWaterMassRecord", "NutritionType", "NutritionRecord", "ActiveCaloriesBurnedRecord", "TotalCaloriesBurnedRecord") + HealthMetricExplorer.fineTypes
     val summaryTypes = overviewTypes + dashboardTypes
     private fun scalar(value: JsonElement): Boolean = value is JsonPrimitive ||
         value is JsonObject && "unit" in value && value.values.all { it is JsonPrimitive }
 
     fun compact(raw: RawHealthRecord): RawHealthRecord {
         val fields = raw.fields.filterValues(::scalar).toMutableMap()
+        val catalog = HealthMetricExplorer.catalog(raw)
+        if (catalog.isNotEmpty()) fields[HealthMetricExplorer.CATALOG_FIELD] = catalog
         // Keep scalar source summaries and session dates, never exercise logs, GPS or sleep stages.
         (raw.fields["SESSIONS"] as? JsonArray)?.let { sessions ->
             require(sessions.size <= 256) { "HEALTH_VIEW_SESSION_LIMIT" }

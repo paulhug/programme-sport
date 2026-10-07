@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,6 +25,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.programmesport.healtharchive.*
 import java.time.*
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.*
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.*
@@ -42,6 +46,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var job by remember { mutableStateOf<Job?>(null) }
     var status by remember { mutableStateOf("Ouverture des données locales…") }
     var completionStatus by remember { mutableStateOf<String?>(null) }
+    var actionFailure by remember { mutableStateOf(false) }
+    var coverageOpen by rememberSaveable { mutableStateOf(false) }
     var tick by remember { mutableIntStateOf(0) };var tried by remember { mutableIntStateOf(-1) }
     var autoAttempt by remember { mutableIntStateOf(-1) }
     var browseDay by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
@@ -107,12 +113,14 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     }
     fun action(block: suspend ()->Unit) {
         if(busy)return
+        actionFailure=false
         completionStatus=null
         val task=scope.launch(start=CoroutineStart.LAZY) {
             try { block() }
             catch(c: CancellationException) { completionStatus="Lecture en pause ; reprise chiffrée conservée.";throw c }
             catch(t: Throwable) {
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
+                actionFailure=true
                 completionStatus=when(t.message) {
                     "HEALTH_PERMISSION_REQUIRED","HEALTH_PERMISSION_REVOKED"->"Autorisation absente, retirée ou famille non disponible. Ajustez la sélection ; les données existantes restent conservées."
                     "HEALTH_HISTORY_PERMISSION_REQUIRED"->"Pour cette période ancienne, activez l’autorisation d’historique étendu. La date du premier accord n’étant pas exposée, l’application n’annonce pas une lecture ancienne complète sans cette permission."
@@ -185,20 +193,27 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;status="Source locale indisponible, sans remplacement supposé." }
     }
 
-    Page(if(browseOnly)"Santé" else "Health Connect · données complètes","Activités, nuits et mesures · dates de réalisation et sources conservées") {
+    if(coverageOpen) {
+        HealthDataCoverageScreen({coverageOpen=false},{coverageOpen=false},{coverageOpen=false;diagnostic=true;form=true},dataOverride=data)
+        return
+    }
+    Page(if(browseOnly)"Santé" else "Health Connect","Activités, nuits et mesures · dates de réalisation et sources conservées") {
         Secondary("Retour",dismiss)
         if(browseOnly) {
             Text("Consultez les données déjà archivées, toutes sources réunies. Les imports et sauvegardes sont accessibles depuis leurs espaces dédiés.")
             onSources?.let { Secondary("Gérer les sources et imports",it) }
             onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
         }
-        Text(status,Modifier.testTag("hc-data-status"))
-        if(browseOnly && busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+        HealthSourceState(if(browseOnly)"Votre archive locale" else "État de la lecture",status,busy=busy,failure=actionFailure,
+            retry=if(!busy && actionFailure && (browseOnly || data==null))({action {
+                if(data==null)data=withContext(Dispatchers.IO) { dataOverride ?: HealthDataFiles.open(context) }
+                refresh();completionStatus="Archive locale relue ; sources et dates conservées."
+            }}) else null,modifier=Modifier.testTag("hc-data-status"))
         Text("Stockage chiffré sur cet appareil. Sauvegarde santé distincte du journal sportif. L’Assistant local peut expliquer les résumés utiles à vos questions santé. Captures et aperçu des applications récentes protégés.",style=MaterialTheme.typography.bodySmall)
         if(!browseOnly) {
-        data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
+        HealthDataCoverageEntry({coverageOpen=true},dataOverride=data)
         if(job!=null) { LinearProgressIndicator(Modifier.fillMaxWidth());TextButton(onClick={job?.cancel()}) { Text("Mettre en pause") } }
-        pendingIssue?.let { Text(it,color=MaterialTheme.colorScheme.error)
+        pendingIssue?.let { HealthSourceState("Import en attente à vérifier",it,failure=true)
             TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
         }
         HealthPendingImportPanel(pendingState,run,busy,"Health Connect","Reprendre l’import Health Connect","Importer et conserver Health Connect",
@@ -215,24 +230,28 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             } },details={ id->inspectedId=id;inspectedPage=0;inspectedRecord=-1 })
         OutlinedButton(enabled=!busy,onClick={form=!form}) { Text(if(form)"Masquer les réglages d’import" else "Importer / choisir la période") }
         if(form) {
+            SectionHeader("1 · La période à lire")
             OutlinedTextField(from,{from=it},label={Text("Du (AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             OutlinedTextField(until,{until=it},label={Text("Jusqu’au (exclu, AAAA-MM-JJ)")},enabled=!busy,modifier=Modifier.fillMaxWidth())
             Text("Heure locale ${ZoneId.systemDefault().id}. Fenêtres automatiques de 28 jours ; historique réel limité par les permissions et les sources.")
             TextButton(enabled=!busy && data!=null,onClick={action { browseDay=LocalDate.parse(from).toString();browseDays=28;browseOffset=null;page=0;refresh() }}) { Text("Consulter depuis cette date (fenêtre de 28 j)") }
+            SectionHeader("2 · Les données choisies")
+            Text(types.joinToString(" · ",transform=::hcLabel),style=MaterialTheme.typography.bodyMedium)
             TextButton(onClick={choicesOpen=!choicesOpen}) { Text("Choisir les mesures · ${types.size} familles") }
             if(choicesOpen)AndroidHealthConnectArchiveTransport.types.keys.sortedBy(::hcLabel).forEach { type->
-                Row(Modifier.fillMaxWidth()) { Checkbox(type in types,{ checked->types=if(checked)(types+type).distinct() else types-type },enabled=!busy);Text(hcLabel(type),Modifier.weight(1f).padding(top=12.dp)) }
+                HealthSourceChoice(hcLabel(type),checked=type in types,change={ checked->types=if(checked)(types+type).distinct() else types-type },enabled=!busy)
             }
-            Row { Checkbox(historyPermission,{historyPermission=it},enabled=!busy);Text("Demander l’historique au-delà de 30 jours (autorisation distincte, si disponible)",Modifier.weight(1f)) }
-            Row { Checkbox(automatic,{automatic=it},enabled=!busy);Text("Après confirmation, synchroniser cette sélection à l’ouverture de cet écran, au plus toutes les 15 min",Modifier.weight(1f)) }
+            HealthSourceChoice("Demander l’historique au-delà de 30 jours (autorisation distincte, si disponible)",checked=historyPermission,change={historyPermission=it},enabled=!busy)
+            HealthSourceChoice("Après confirmation, synchroniser cette sélection à l’ouverture de cet écran, au plus toutes les 15 min",checked=automatic,change={automatic=it},enabled=!busy)
+            SectionHeader("3 · Autoriser puis préparer l’import")
             Button(enabled=!busy && types.isNotEmpty(),onClick={action {
                 val required=types.map(AndroidHealthConnectArchiveTransport::permission).toMutableSet()
                 if(historyPermission) {
                     check(client.value.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)==HealthConnectFeatures.FEATURE_STATUS_AVAILABLE) { "HEALTH_PERMISSION_REQUIRED" }
                     required.add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
                 };permissions.launch(required)
-            }}) { Text("Autoriser la sélection Health Connect") }
-            Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice());run=started;collect(started.id) }}) { Text("Lire toute la période") }
+            }},modifier=Modifier.fillMaxWidth()) { Text("Autoriser la sélection Health Connect") }
+            Button(enabled=!busy && data!=null && pendingState!=null && pendingState?.item==null && pendingIssue==null && types.isNotEmpty(),onClick={action { val started=importer().begin(choice());run=started;collect(started.id) }},modifier=Modifier.fillMaxWidth()) { Text("Lire toute la période") }
             when {
                 busy -> Text("Une opération locale est en cours ; attendez sa fin ou mettez la lecture en pause.")
                 data==null || pendingIssue!=null -> Text("Stockage ou imports en attente indisponibles. Réessayez avant de lire la période.")
@@ -246,18 +265,25 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         }
         if(autoEnabled)TextButton(enabled=!busy,onClick={action { withContext(Dispatchers.IO) { requireNotNull(data).setting("hc_auto_choice",null) };automatic=false;autoEnabled=false }}) { Text("Désactiver la synchronisation automatique Health Connect") }
         }
-        HorizontalDivider();Text("Vos épisodes multi-sources",style=MaterialTheme.typography.headlineSmall)
+        SectionHeader("Vos épisodes multi-sources")
         HealthArchiveNavigation(com.programmesport.HealthBrowseWindow(browseDay,browseDays,browseOffset,browseMinutes),archiveBounds,busy,limited) { window->
             action { browseDay=window.day;browseDays=window.days;browseOffset=window.offsetMinutes;browseMinutes=window.minutes;page=0;selectedEpisode=null;selectedSeed=null;refresh() }
         }
-        Text("Période affichée : ${viewFrom ?: "non chargée"} → ${viewUntil ?: "non chargée"}")
-        listOf("ALL" to "Tous","SPORT" to "Activités","SLEEP" to "Nuits").forEach { (id,label)->TextButton(onClick={filter=id;page=0}) { Text(if(filter==id)"• $label" else label) } }
+        fun displayedTime(value:String?)=value?.let { ZonedDateTime.parse(it).format(DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm",Locale.FRENCH)) } ?: "non chargée"
+        Text("Période affichée : ${displayedTime(viewFrom)} → ${displayedTime(viewUntil)}",style=MaterialTheme.typography.labelLarge)
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            listOf("ALL" to "Tous","SPORT" to "Activités","SLEEP" to "Nuits").forEach { (id,label)->FilterChip(filter==id,onClick={filter=id;page=0},label={Text(label)}) }
+        }
         val visible=episodes.filter { when(filter) { "SLEEP"->it.kind==HealthEpisodeKind.SLEEP;"SPORT"->it.seeds.any { r->r.raw.key.type in setOf("ExerciseType","ExerciseSessionRecord") };else->true } }
-        if(viewFrom!=null && visible.isEmpty() && !busy && !limited)Text("Aucun épisode reçu dans cette période. Cela ne signifie pas absence d’activité.")
-        visible.drop(page*20).take(20).forEach { e->OutlinedButton(onClick={selectedEpisode=e.id;selectedSeed=e.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)},modifier=Modifier.fillMaxWidth().testTag("hc-episode-${e.kind}")) { Text("${e.title} · ${e.start.atZone(ZoneId.systemDefault()).toLocalDate()} · ${e.seeds.size} observation(s)") } }
+        if(viewFrom!=null && visible.isEmpty() && !busy && !limited)EmptyState(SportIcons.Archive,"Aucun épisode reçu dans cette période", "Cela ne signifie pas absence d’activité. Changez la période pour explorer votre historique.")
+        visible.drop(page*20).take(20).forEach { e->ListRow("",e.title,
+            "${e.start.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm",Locale.FRENCH))} · ${e.seeds.size} observation(s)",
+            modifier=Modifier.testTag("hc-episode-${e.kind}"),icon=SportIcons.Archive,
+            onClick={selectedEpisode=e.id;selectedSeed=e.seeds.firstOrNull()?.raw?.key?.let(HealthEpisodes::stableId)}) }
         if(!limited && viewFrom!=null && viewUntil!=null)HealthPeriodAnalysis(episodes,viewFrom!!,viewUntil!!)
         if(page>0)TextButton(onClick={page--}) { Text("Épisodes précédents") }
         if((page+1)*20<visible.size)TextButton(onClick={page++}) { Text("Épisodes suivants") }
+        if(!browseOnly)data?.let { d->HealthBackupPanel(d,enabled=!busy,onBusyChange={backupBusy=it},onRestored={refresh()}) }
         TextButton(onClick={diagnostic=!diagnostic}) { Text(if(diagnostic)"Masquer le diagnostic Health Connect" else "Mode diagnostic Health Connect") }
         if(diagnostic) {
             Text("Imports Health Connect parmi les 100 derniers imports locaux. Les pages sont conservées pour audit, même après confirmation.")

@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -9,7 +10,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -42,6 +48,11 @@ fun Field(
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         supportingText = help?.let { { Text(it) } },
         isError = invalid,
+        shape = RoundedCornerShape(18.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
     )
 }
 
@@ -67,19 +78,24 @@ fun PaceField(
 @Composable
 fun Choose(label: String, value: String, options: Map<String, String>, onChange: (String) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
-    Column {
+    val haptic = LocalHapticFeedback.current
+    val haptics = LocalSportHaptics.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         OutlinedButton(
             { expanded = true },
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("choice-$label"),
+            Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("choice-$label"),
+            shape = RoundedCornerShape(18.dp),
         ) {
-            Text(options[value] ?: value)
+            Text(options[value] ?: value, Modifier.weight(1f))
+            Icon(SportIcons.ChevronDown, null, Modifier.size(20.dp).rotate(if (expanded) 180f else 0f))
         }
         DropdownMenu(expanded, { expanded = false }) {
             options.forEach { (k, v) ->
                 DropdownMenuItem(
                     text = { Text(v) },
                     onClick = {
+                        if (k != value && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onChange(k)
                         expanded = false
                     },
@@ -110,22 +126,22 @@ fun FormDialog(
             Surface(
                 Modifier.fillMaxWidth().heightIn(max = maxHeight * maxHeightFraction),
                 shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
-                Column(Modifier.padding(18.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 2)
+                Column(Modifier.padding(22.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                         TextButton(onDismiss) { Text("Fermer") }
                     }
-                    HorizontalDivider()
                     Column(
                         Modifier.weight(1f, fill = false)
                             .verticalScroll(rememberScrollState())
                             .imePadding()
-                            .padding(top = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                            .padding(top = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                         content = content,
                     )
-                    actions?.let { HorizontalDivider(); it() }
+                    actions?.let { Spacer(Modifier.height(16.dp)); it() }
                 }
             }
         }
@@ -171,6 +187,8 @@ fun Confirm(title: String, text: String, action: String, dismiss: () -> Unit, co
         text = { Text(text) },
         confirmButton = { TextButton(confirm) { Text(action) } },
         dismissButton = { TextButton(dismiss) { Text("Annuler") } },
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     )
 }
 

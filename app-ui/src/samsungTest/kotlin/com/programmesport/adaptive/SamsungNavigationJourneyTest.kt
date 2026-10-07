@@ -43,7 +43,7 @@ class SamsungNavigationJourneyTest {
 
     private fun openSync() {
         compose.openProductDestination("sync")
-        compose.onNodeWithText("Vos sources locales", substring = true).assertExists()
+        compose.onNodeWithText("Votre historique, relié à ses origines.", substring = true).assertExists()
     }
 
     private fun openSamsung() {
@@ -59,7 +59,7 @@ class SamsungNavigationJourneyTest {
         }
         compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
         compose.onAllNodesWithText("Voir la séance complète").assertCountEquals(0)
-        compose.onAllNodesWithText("Vos sources locales", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true).assertCountEquals(0)
         compose.onAllNodes(isRoot()).assertCountEquals(1)
         compose.onNodeWithTag("nav-today").assertIsNotSelected()
     }
@@ -111,17 +111,17 @@ class SamsungNavigationJourneyTest {
         reachable("Retour").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithText("Mode recette / diagnostic").fetchSemanticsNodes().isNotEmpty() }
         reachable("Retour").performClick()
-        compose.onNodeWithText("Vos sources locales", substring = true).assertExists()
+        compose.onNodeWithText("Votre historique, relié à ses origines.", substring = true).assertExists()
         compose.onAllNodesWithText("Autoriser cette famille").assertCountEquals(0)
         openSamsung()
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.onNodeWithText("Vos sources locales", substring = true).assertExists()
-        compose.onNodeWithText("Importer un fichier d'activité").performScrollTo().performClick()
+        compose.onNodeWithText("Votre historique, relié à ses origines.", substring = true).assertExists()
+        compose.onNodeWithText("Importer une activité").performScrollTo().performClick()
         compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
         reachable("Choisir un fichier TCX").assertIsEnabled()
         screenshot("$name-tcx")
         reachable("Retour").performClick()
-        compose.onNodeWithText("Vos sources locales", substring = true).assertExists()
+        compose.onNodeWithText("Votre historique, relié à ses origines.", substring = true).assertExists()
         openSamsung()
         compose.onNodeWithTag("nav-today").performClick()
         compose.onNodeWithText("VOS 7 DERNIERS JOURS").assertExists()

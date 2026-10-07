@@ -1,11 +1,13 @@
 package com.programmesport.adaptive
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
@@ -52,38 +54,48 @@ fun RunningGoalsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, prepare:
     var customOpen by rememberSaveable { mutableStateOf(false) }
     var managing by rememberSaveable { mutableStateOf<String?>(null) }
     val protocol = protocols.first { it.id == selected }
+    val goals = state.goals.filter { RunningGoals.protocol(vm.pack, it) != null }.sortedByDescending { it.modified }
     Page("Objectifs de course", "Un objectif choisi, des repères réellement enregistrés") {
         Secondary("Retour", back)
-        WideButton("Créer un objectif sur une distance libre") { customOpen = true }
-        Text("Créer un objectif pour une épreuve", style = MaterialTheme.typography.titleMedium)
-        protocols.forEach { p ->
-            Secondary("Nouvel objectif · ${p.name}") { selected = p.id; editing = "new" }
+        SignatureSurface(SignatureTone.AURORA, Modifier.testTag("running-goals-v2")) {
+            Overline("Course · vos objectifs")
+            Text("Une épreuve. Votre trajectoire.", style = MaterialTheme.typography.displaySmall)
+            Text("${goals.size} objectifs enregistrés", style = MaterialTheme.typography.titleLarge)
+            Text("Choisissez ce que vous visez. Les résultats enregistrés restent les seuls repères de votre niveau actuel.")
         }
-        Choose("Épreuve", selected, protocols.associate { it.id to it.name }) { selected = it }
-        WideButton("Définir un objectif") { editing = "new" }
-        Secondary("Préparer le test") { prepare(selected) }
-        Panel("Mes objectifs") {
-            val goals = state.goals.filter { RunningGoals.protocol(vm.pack, it) != null }.sortedByDescending { it.modified }
-            if (goals.isEmpty()) Empty("Aucun objectif pour cette épreuve.")
-            goals.forEach { goal ->
-                Text(goal.name, style = MaterialTheme.typography.titleMedium)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${goalLabel(goal.status)} · priorité")
-                    Text(
-                        ProgrammingPriority.from(goal.priority).label,
-                        color = Tokens.priorityColor(ProgrammingPriority.from(goal.priority)),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                goal.deadline?.let { Empty("Échéance choisie : ${GoalDates.display(it)}") }
-                RunningGoalFacts(goal, vm.pack, state.tests)
-                // Même composant que « Tous mes objectifs » (CoachScreen) : c'est ici la même
-                // liste d'objectifs, avec les mêmes actions. Deux implémentations jumelles
-                // avaient déjà divergé une fois ; il n'y en a plus qu'une (EntityLifecycle).
-                Secondary("Gérer : ${goal.name}") { managing = goal.id }
-                HorizontalDivider()
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                SectionHeader("Créer un objectif pour une épreuve")
+                Choose("Épreuve", selected, protocols.associate { it.id to it.name }) { selected = it }
+                WideButton("Définir un objectif") { editing = "new" }
+                Secondary("Préparer le test") { prepare(selected) }
+                Empty("La préparation ouvre le protocole choisi ; aucun résultat n’est créé.")
             }
-
+        }
+        SignatureSurface(SignatureTone.WARM) {
+            Overline("Une autre distance ?")
+            Text("Un parcours qui vous ressemble", style = MaterialTheme.typography.headlineSmall)
+            Text("Définissez une distance libre, un temps cible facultatif et votre échéance.")
+            WideButton("Créer un objectif sur une distance libre") { customOpen = true }
+        }
+        SectionHeader("Mes objectifs")
+        if (goals.isEmpty()) EmptyState(SportIcons.Goals, "Aucun objectif de course enregistré",
+            "Une cible ne remplace pas un résultat. Choisissez une épreuve pour créer votre premier objectif.", "Créer mon premier objectif", { editing = "new" })
+        goals.forEach { goal ->
+            Surface(Modifier.fillMaxWidth().testTag("running-goal-${goal.id}"), shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Overline(RunningGoals.protocol(vm.pack, goal)?.name ?: "Course")
+                    Text(goal.name, style = MaterialTheme.typography.headlineSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("${goalLabel(goal.status)} · priorité", style = MaterialTheme.typography.bodyMedium)
+                        Text(ProgrammingPriority.from(goal.priority).label,
+                            color = Tokens.priorityColor(ProgrammingPriority.from(goal.priority)), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    goal.deadline?.let { Empty("Échéance choisie : ${GoalDates.display(it)}") }
+                    RunningGoalFacts(goal, vm.pack, state.tests)
+                    Secondary("Gérer : ${goal.name}") { managing = goal.id }
+                }
+            }
         }
         Empty("Les résultats libres, les autres distances et les anciennes versions de protocole restent dans le journal. Ils ne servent pas de repères comparables ici.")
         Empty("Vos objectifs alimentent le programme de course adaptatif. Échéance facultative ; aucun test lancé automatiquement.")
@@ -118,7 +130,12 @@ fun RunningGoalForm(old: Goal?, protocol: TestProtocol, dismiss: () -> Unit, sav
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     FormDialog(if (old == null) "Objectif de course" else "Modifier l’objectif de course", dismiss) {
-        Text(protocol.name, style = MaterialTheme.typography.titleMedium)
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("Épreuve choisie")
+            Text(protocol.name, style = MaterialTheme.typography.headlineSmall)
+            Text("La cible décrit votre intention. Elle ne crée aucun résultat ni séance réalisée.", style = MaterialTheme.typography.bodySmall)
+        }
+        SectionHeader("Votre cible")
         Field("Nom de l’objectif", name, { name = it })
         when (mode) {
             BenchmarkMode.RUN_TIME -> Field("Temps visé · facultatif", target, { target = it }, "Ex. : 3:30:00", help="h:mm:ss, mm:ss ou secondes pour la distance exacte de cette épreuve.")
@@ -131,6 +148,7 @@ fun RunningGoalForm(old: Goal?, protocol: TestProtocol, dismiss: () -> Unit, sav
             }
             else -> Unit
         }
+        SectionHeader("Place dans vos programmes")
         Choose("Priorité", priority, linkedMapOf("0.5" to "FAIBLE", "1.0" to "MOYENNE", "1.5" to "HAUTE")) { priority = it }
         Field("Échéance facultative", deadline, { deadline = it }, "JJ/MM/AAAA")
         Choose("Statut", status, GoalStatus.entries.associate { it.name to goalLabel(it) }) { status = it }

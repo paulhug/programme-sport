@@ -1,6 +1,9 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -80,12 +83,15 @@ fun AdaptiveRoadmapScreen(
         }
 
         // Chapters & Milestones
-        Panel("Progression par chapitres & jalons") {
-            roadmap.chapters.forEachIndexed { index, chapter ->
-                ChapterCard(chapter, isCurrent = index == roadmap.currentChapterIndex)
-                if (index < roadmap.chapters.size - 1) {
-                    Spacer(Modifier.height(8.dp))
+        SectionHeader("Progression par chapitres & jalons")
+        Text("Les jalons relient vos repères à la prochaine étape.", style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        roadmap.chapters.forEachIndexed { index, chapter ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(shape = CircleShape, color = if (index == roadmap.currentChapterIndex) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Text(chapter.order.toString(), Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.titleMedium)
                 }
+                Box(Modifier.weight(1f)) { ChapterCard(chapter, isCurrent = index == roadmap.currentChapterIndex) }
             }
         }
 
@@ -108,13 +114,9 @@ fun AdaptiveRoadmapScreen(
                                 Text(session.sport.capitalizeFirst(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 Text(session.stability, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                             }
-                            if (session.reasons.isNotEmpty()) {
-                                Text(
-                                    session.reasons.joinToString(" · "),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            if (session.reasons.isNotEmpty()) Text(session.reasons.joinToString(" · "),
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (onOpenSession != null) TextButton({ onOpenSession(session.planId) }) { Text("Voir cette séance") }
                         }
                     }
                 }
@@ -125,85 +127,47 @@ fun AdaptiveRoadmapScreen(
 
 @Composable
 private fun TrajectoryCard(roadmap: AdaptiveRoadmap, onAdvanceMilestone: (() -> Unit)?) {
-    val (containerColor, contentColor) = when (roadmap.trajectoryAppreciation) {
-        TrajectoryAppreciation.EN_AVANCE -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        TrajectoryAppreciation.CONFORME -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-        TrajectoryAppreciation.MARGE_FAIBLE -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-        TrajectoryAppreciation.INSUFFISANTE -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
-        TrajectoryAppreciation.DONNEES_INSUFFISANTES -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = containerColor,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = roadmap.trajectoryAppreciation.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = contentColor
-                )
-                roadmap.deadline?.let {
-                    Text(
-                        text = "Échéance : ${GoalDates.display(it)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = contentColor
-                    )
-                }
+    SignatureSurface(SignatureTone.AURORA) {
+        Overline("VOTRE TRAJECTOIRE")
+        Text(roadmap.trajectoryAppreciation.label, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        roadmap.deadline?.let { Text("Échéance : ${GoalDates.display(it)}", style = MaterialTheme.typography.titleMedium) }
+        Text(roadmap.trajectoryExplanation, style = MaterialTheme.typography.bodyLarge)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Point de départ", style = MaterialTheme.typography.labelMedium)
+                Text(roadmap.startingPoint.value?.let { "${number(it)} ${roadmap.startingPoint.unit}" } ?: "Non mesuré",
+                    style = MaterialTheme.typography.titleLarge)
             }
-            Text(
-                text = roadmap.trajectoryExplanation,
-                style = MaterialTheme.typography.bodyMedium,
-                color = contentColor
-            )
-
-            // Starting point vs Target summary
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Column {
-                    Text("Point de départ", style = MaterialTheme.typography.labelSmall, color = contentColor.copy(alpha = 0.8f))
-                    val startTxt = roadmap.startingPoint.value?.let { "${number(it)} ${roadmap.startingPoint.unit}" } ?: "Non mesuré"
-                    Text(startTxt, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = contentColor)
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("Cible visée", style = MaterialTheme.typography.labelSmall, color = contentColor.copy(alpha = 0.8f))
-                    Text(roadmap.target.description, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = contentColor)
-                }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Cible visée", style = MaterialTheme.typography.labelMedium)
+                Text(roadmap.target.description, style = MaterialTheme.typography.titleLarge)
             }
-
-            if (roadmap.canAdvanceMilestone && onAdvanceMilestone != null) {
-                Spacer(Modifier.height(4.dp))
-                Button(
-                    onClick = onAdvanceMilestone,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Valider / Avancer le jalon en avance")
-                }
-            }
+        }
+        if (roadmap.canAdvanceMilestone && onAdvanceMilestone != null) {
+            WideButton("Valider / Avancer le jalon en avance", onClick = onAdvanceMilestone)
         }
     }
 }
 
 @Composable
 private fun ChapterCard(chapter: RoadmapChapter, isCurrent: Boolean) {
-    val borderColor = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-    val cardBackground = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.15f)
-    else MaterialTheme.colorScheme.surface
+    var expanded by rememberSaveable(chapter.id) { mutableStateOf(false) }
+    val cardBackground = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.22f)
+    else MaterialTheme.colorScheme.surfaceContainerLow
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(24.dp),
         color = cardBackground,
         tonalElevation = if (isCurrent) 2.dp else 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "${chapter.order}. ${chapter.title}",
+                    modifier = Modifier.weight(1f),
                     fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleMedium
                 )
                 ChapterStatusBadge(chapter.status)
             }
@@ -235,7 +199,22 @@ private fun ChapterCard(chapter: RoadmapChapter, isCurrent: Boolean) {
                 }
             }
 
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            if (chapter.entryPrerequisites.isNotEmpty() || chapter.exitCriteria.isNotEmpty()) {
+                TextButton({ expanded = !expanded }) { Text(if (expanded) "Replier les critères" else "Comprendre cette étape") }
+                AnimatedVisibility(expanded) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (chapter.entryPrerequisites.isNotEmpty()) {
+                            Text("Avant cette étape", style = MaterialTheme.typography.labelLarge)
+                            chapter.entryPrerequisites.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        }
+                        if (chapter.exitCriteria.isNotEmpty()) {
+                            Text("Pour avancer", style = MaterialTheme.typography.labelLarge)
+                            chapter.exitCriteria.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Durée : ${chapter.estimatedDurationRange}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                 Text("Confiance : ${chapter.confidence.label}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
             }

@@ -2,9 +2,12 @@ package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -27,83 +30,74 @@ fun OverviewProgressScreen(
     newGoal: () -> Unit,
     editGoal: (Goal) -> Unit,
     measure: () -> Unit,
-    /** Corriger une mesure déjà enregistrée. Identifié au cycle 0.35, livré en 0.39. */
     editMeasure: (Observation) -> Unit = {},
-    /** Supprimer une mesure à l'unité, après confirmation. */
     deleteMeasure: (Observation) -> Unit = {},
+    openQualities: () -> Unit = {},
 ) {
-    Page("Votre progression", "Les mesures observées restent distinctes des estimations.") {
-        Panel {
-            WideButton("Consulter le journal", onClick = history)
-            Secondary("Ajouter une mesure", measure)
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
+    var source by rememberSaveable(opened) { mutableStateOf<String?>(null) }
+    val goal = state.goals.firstOrNull { it.id == opened }
+    if (goal != null) {
+        androidx.activity.compose.BackHandler { opened = null }
+        val now = System.currentTimeMillis()
+        val calculation = computed(state.entries, goal, now/60000) {
+            GoalProgress.series(pack, goal, state.input(pack), state.tests, state.observations, now)
         }
-        ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
-        Panel("Objectifs") {
-            if (state.goals.isEmpty())
-                Empty("Ajoutez un objectif mesurable ou une intention d’entretien.")
-            state.goals
-                .sortedByDescending { it.modified }
-                .forEach { g ->
-                    Text(g.name, style = MaterialTheme.typography.titleMedium)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        Text("${goalLabel(g.status)} · priorité")
-                        Text(
-                            ProgrammingPriority.from(g.priority).label,
-                            color = Tokens.priorityColor(ProgrammingPriority.from(g.priority)),
-                        )
-                        g.target?.takeIf { RunningGoals.protocol(pack, g) == null }?.let { Text("· cible ${number(it)} ${g.unit}") }
-                    }
-                    g.baseline?.let {
-                        Empty(
-                            "Référence initiale : ${number(it)} ${g.unit}" +
-                                (g.baselineAt?.let { at -> " · ${date(at)}" } ?: "")
-                        )
-                    }
-                    g.deadline?.let { Empty("Échéance choisie : ${date(it)}") }
-                    if (RunningGoals.protocol(pack, g) != null) {
-                        RunningGoalFacts(g, pack, state.tests)
-                    } else {
-                    val points =
-                        state.observations
-                            .filter { it.metric == g.metric && it.unit == g.unit }
-                            .map {
-                                Point(
-                                    it.at,
-                                    it.value,
-                                    it.context ?: "normal",
-                                    it.source.origin != Origin.ESTIMATED,
-                                )
-                            }
-                    val forecast = g.target?.let { Analytics.forecast(points, it, pack.policy) }
-                    if (forecast == null)
-                        Empty(
-                            "Projection indisponible : observations comparables ou tendance suffisante non établies."
-                        )
-                    else {
-                        Text(
-                            "Scénarios : prudent ${forecast.prudent} j · central ${forecast.central} j · favorable ${forecast.favorable} j"
-                        )
-                        Empty(forecast.explanation)
-                    }
-                    }
-                    Secondary("Modifier cet objectif") { editGoal(g) }
-                    HorizontalDivider()
-                }
-            WideButton("Ajouter un objectif", onClick = newGoal)
-        }
-        Panel("Équilibre des qualités") {
-            val qualities = Engine(pack, Clock.systemUTC()).replay(state.input(pack))
-            qualities.forEach { (id, q) ->
-                Text(pack.qualities.first { it.id == id }.name, fontWeight = FontWeight.SemiBold)
-                Text(
-                    "Couverture ${number(q.coverage)} · fatigue ${number(q.fatigue)} · besoin ${number(q.urgency)}",
-                    style = MaterialTheme.typography.bodySmall,
-                )
+        Page(goal.name, "Progression observée · chaque source garde sa propre série") {
+            Secondary("Revenir aux objectifs et mesures") { opened = null }
+            SignatureSurface(SignatureTone.CALM) {
+                Overline("Votre objectif · ${goalLabel(goal.status)}")
+                Text(goal.name, style=MaterialTheme.typography.headlineLarge)
+                Text(goal.target?.let { "Cible : ${number(it)} ${goal.unit}" } ?: "Sans cible chiffrée", style=MaterialTheme.typography.titleMedium)
+                goal.deadline?.let { Empty("Échéance choisie : ${GoalDates.display(it)}") }
+                Secondary("Modifier cet objectif") {editGoal(goal)}
             }
-            Empty(
-                "Indices du modèle logiciel, sans unité physiologique. Ils expliquent la sélection des séances ; ils ne mesurent pas votre état de santé."
-            )
+            val sources = calculation.value
+            if(sources==null) {
+                calculation.error?.let { EmptyState(SportIcons.Progress,"Analyse indisponible",it) }
+                    ?: run { LinearProgressIndicator(Modifier.fillMaxWidth()); Empty("Lecture des repères comparables…") }
+            } else {
+                val chosen=sources.firstOrNull {it.id==source} ?: sources.firstOrNull()
+                if(chosen==null) EmptyState(SportIcons.Progress,"Aucune source exploitable","Les sources réellement enregistrées apparaîtront ici sans compléter les valeurs absentes.")
+                else {
+                    Choose("Source suivie pour ${goal.name}",chosen.id,sources.associate {it.id to it.label}) {source=it}
+                    Empty("Changer de source ne mélange ni les tests guidés, ni les séries de travail, ni les mesures déclarées.")
+                    GoalAnalysisPanel(chosen.review)
+                }
+            }
         }
+        return
+    }
+    Page("Votre progression", "Les mesures observées restent distinctes des estimations.") {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("Objectifs et mesures")
+            Text("Des repères pour avancer.",style=MaterialTheme.typography.displaySmall)
+            Text("${state.goals.size} objectifs enregistrés · ${state.observations.size} mesures datées",style=MaterialTheme.typography.bodyLarge)
+            WideButton("Consulter le journal",onClick=history)
+            Secondary("Ajouter une mesure",measure)
+        }
+        ObservationProgressPanel(state.observations,editMeasure,deleteMeasure)
+        SectionHeader("Objectifs")
+        if(state.goals.isEmpty()) EmptyState(SportIcons.Goals,"Un prochain cap à choisir","Ajoutez un objectif mesurable ou une intention d’entretien.")
+        state.goals.sortedByDescending {it.modified}.forEach { goal ->
+            Card(onClick={opened=goal.id},modifier=Modifier.fillMaxWidth().testTag("progress-goal-${goal.id}"),shape=RoundedCornerShape(26.dp),
+                colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surfaceContainerLow)) {
+                Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Overline(goalLabel(goal.status))
+                    Text(goal.name,style=MaterialTheme.typography.headlineSmall)
+                    Text("Priorité ${ProgrammingPriority.from(goal.priority).label}",color=Tokens.priorityColor(ProgrammingPriority.from(goal.priority)))
+                    if(RunningGoals.protocol(pack,goal)!=null) RunningGoalFacts(goal,pack,state.tests)
+                    else Text(goal.target?.let {"Cible : ${number(it)} ${goal.unit}"} ?: "Sans cible chiffrée")
+                    goal.baseline?.let {Empty("Référence initiale : ${number(it)} ${goal.unit}"+(goal.baselineAt?.let {at -> " · ${date(at)}"} ?: ""))}
+                    goal.deadline?.let {Empty("Échéance choisie : ${GoalDates.display(it)}")}
+                    Text("Explorer les repères, tendances et sources",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary)
+                    TextButton({editGoal(goal)}) {Text("Modifier cet objectif")}
+                }
+            }
+        }
+        WideButton("Ajouter un objectif",onClick=newGoal)
+        ListRow("","Équilibre des qualités","Contributions des activités · résultats par mouvement · indices du modèle",icon=SportIcons.Progress,onClick=openQualities)
+        Empty("Les indices du modèle expliquent la sélection des séances ; ils ne mesurent pas votre état de santé.")
     }
 }
 
@@ -117,34 +111,14 @@ fun goalLabel(s: GoalStatus) =
         GoalStatus.ARCHIVED -> "Archivé"
     }
 
+/** Legacy callers share the same exact, tactile chart as metric details. */
 @Composable
 fun TrendChart(points: List<Point>) {
-    val color = MaterialTheme.colorScheme.primary
-    val grid = MaterialTheme.colorScheme.outlineVariant
-    Canvas(
-        Modifier.fillMaxWidth().height(160.dp).semantics {
-            contentDescription =
-                "Courbe de ${points.size} mesures ; valeurs et dates dans la liste sous le graphique."
-        }
-    ) {
-        val min = points.minOf { it.value }
-        val range = (points.maxOf { it.value } - min).takeIf { it > 0 } ?: 1.0
-        val start = points.first().at
-        val span = (points.last().at - start).coerceAtLeast(1)
-        fun pos(p: Point) =
-            Offset(
-                10 + (size.width - 20) * ((p.at - start).toDouble() / span).toFloat(),
-                size.height - 12 - (size.height - 24) * ((p.value - min) / range).toFloat(),
-            )
-        drawLine(grid, Offset(0f, size.height - 10), Offset(size.width, size.height - 10), 1f)
-        val path = Path()
-        points.forEachIndexed { i, p ->
-            val xy = pos(p)
-            if (i == 0) path.moveTo(xy.x, xy.y) else path.lineTo(xy.x, xy.y)
-        }
-        drawPath(path, color, style = Stroke(3f))
-        points.forEach { drawCircle(color, 5f, pos(it)) }
-    }
+    val chronological = remember(points) { points.sortedBy { it.at } }
+    ProductChart(chronological.mapIndexed { index, point ->
+        ProductChartPoint("${point.at}:$index", date(point.at), point.value,
+            "${number(point.value)} · ${contextLabel(point.context)} · ${if (point.observed) "observé" else "estimé"}", point.at)
+    }, "valeur déclarée", tag = "progress-trend")
 }
 
 @Composable
@@ -170,16 +144,32 @@ fun HistoryScreen(
     }
     var deleting by remember { mutableStateOf<Activity?>(null) }
     var correctingBenchmark by rememberSaveable { mutableStateOf<String?>(null) }
-    Page("Journal", "Le réalisé et ses corrections sont conservés localement.") {
+    Page("Journal", "Votre histoire sportive, activité par activité.") {
         Secondary("Revenir à la progression", back)
-        if (state.activities.isEmpty()) Panel { Empty("Aucune activité enregistrée.") }
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("LE JOURNAL SPORTIF")
+            Text("${state.activities.size}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
+            Text("activités enregistrées", style = MaterialTheme.typography.titleMedium)
+            Text("Recherchez une séance, retrouvez ses résultats, corrigez vos repères.", style = MaterialTheme.typography.bodyMedium)
+        }
+        if (state.activities.isEmpty()) EmptyState(SportIcons.Archive, "Aucune activité enregistrée", "Vos séances réalisées ou prévues apparaîtront ici.")
         OutlinedTextField(query, { query = it; count = 30 }, label = { Text("Sport, exercice, date, source ou note…") }, modifier = Modifier.fillMaxWidth().testTag("activity-history-search"))
         Choose("Sport", sport, linkedMapOf("all" to "Tous les sports") + state.activities.map { it.sport }.distinct().associateWith { sports[it] ?: it }) { sport = it; count = 30 }
         Text("${matching.size} activités trouvées", style = MaterialTheme.typography.labelLarge)
         matching.take(count)
-            .forEach { a ->
-                Panel(sports[a.sport] ?: a.sport) {
-                    Text(date(a.at))
+            .forEachIndexed { index, a ->
+                val month = java.time.Instant.ofEpochMilli(a.at).atZone(java.time.ZoneId.of(a.zone)).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH))
+                val previous = matching.getOrNull(index - 1)?.let { old -> java.time.Instant.ofEpochMilli(old.at).atZone(java.time.ZoneId.of(old.zone)).format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH)) }
+                if (month != previous) Overline(month)
+                key(a.id) {
+                Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(SportIcons.Today, null, tint = MaterialTheme.colorScheme.primary)
+                        Text(sports[a.sport] ?: a.sport, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                        Text(when (a.state) { ActivityState.COMPLETED -> "Réalisée"; ActivityState.PLANNED -> "Prévue"; else -> "Annulée" }, style = MaterialTheme.typography.labelMedium)
+                    }
+                    Text(date(a.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         listOfNotNull(
                                 a.duration?.let { "${number(it/60.0)} min" },
@@ -230,6 +220,8 @@ fun HistoryScreen(
                             Secondary("Corriger le score du test") { correctingBenchmark = a.id }
                     } else Secondary("Corriger les informations") { edit(a) }
                     TextButton({ deleting = a }) { Text("Supprimer cette activité") }
+                }
+                }
                 }
             }
         if (count < matching.size) Secondary("Afficher les 30 suivantes") { count += 30 }
@@ -306,25 +298,31 @@ fun EquipmentScreen(vm: AppModel, state: Snapshot, edit: (Equipment) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var onlyConfirmed by rememberSaveable { mutableStateOf(false) }
     val equipment = state.input(vm.pack).equipment
-    Page("Matériel disponible", "Vos appareils et vos charges pour composer les séances.") {
-        Empty(
-            "${equipment.count { it.confirmed }} matériels confirmés sur ${equipment.size}. Ouvrez une fiche pour vérifier les charges et les réglages disponibles."
-        )
-        Field("Rechercher un matériel", query, { query = it })
-        FilterChip(
-            onlyConfirmed,
-            { onlyConfirmed = !onlyConfirmed },
-            label = { Text("Confirmé uniquement") },
-        )
-        val filtered = equipment.filter {
-            (!onlyConfirmed || it.confirmed) && searchText(it.name).contains(searchText(query))
+    Page("Matériel disponible", "Votre terrain de jeu, vos réglages, vos charges.") {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("VOTRE ÉQUIPEMENT")
+            Text("${equipment.count { it.confirmed }}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
+            Text("matériels confirmés sur ${equipment.size}", style = MaterialTheme.typography.titleMedium)
+            Text("Ouvrez une fiche pour vérifier les charges et les réglages disponibles.", style = MaterialTheme.typography.bodyMedium)
         }
-        if (filtered.isEmpty()) Empty("Aucun matériel ne correspond à cette recherche.")
+        Field("Rechercher un matériel", query, { query = it })
+        FilterChip(onlyConfirmed, { onlyConfirmed = !onlyConfirmed }, label = { Text("Confirmé uniquement") })
+        val filtered = equipment.filter { (!onlyConfirmed || it.confirmed) && searchText(it.name).contains(searchText(query)) }
+        if (filtered.isEmpty()) EmptyState(SportIcons.Settings, "Aucun matériel trouvé", "Essayez un autre mot ou désactivez le filtre.")
         filtered.forEach { item ->
-            Secondary(item.name + if (item.confirmed) " · confirmé" else " · à confirmer") {
-                edit(item)
+            Card(onClick = { edit(item) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Icon(SportIcons.Settings, null, tint = MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(item.name + if (item.confirmed) " · confirmé" else " · à confirmer", style = MaterialTheme.typography.titleMedium)
+                        item.rangeLabel()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (item.kind == LoadKind.BODYWEIGHT) Text("Poids du corps", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Text("→", style = MaterialTheme.typography.titleLarge)
+                }
             }
-            item.rangeLabel()?.let { Text(it) }
         }
     }
 }
@@ -339,17 +337,18 @@ private fun ExerciseCatalogueScreen(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var family by rememberSaveable { mutableStateOf("all") }
+    val recommendation = remember(state.entries, vm.pack) { Engine(vm.pack, Clock.systemUTC()).recommend(state.input(vm.pack)) }
     Page("Exercices et séances", "${vm.pack.exercises.size} fiches consultables sans connexion.") {
-        Panel {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("APPRENDRE · COMPOSER · PRATIQUER")
+            Text("Chaque geste compte.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Text("Technique, amplitude et repères. Des fiches pour comprendre ce que vous faites avant de le faire.", style = MaterialTheme.typography.bodyLarge)
             WideButton("Composer une séance", onClick = builder)
-            Empty(
-                "Les échauffements et le retour au calme restent présents. Matériel et restrictions sont contrôlés au démarrage."
-            )
         }
-        Panel("Séances compatibles") {
-            val rec = Engine(vm.pack, Clock.systemUTC()).recommend(state.input(vm.pack))
-            if (rec.plans.isEmpty()) Empty(rec.message)
-            rec.plans.forEach { p -> Secondary(p.name) { plan(p) } }
+        SectionHeader("Séances compatibles")
+        if (recommendation.plans.isEmpty()) Empty(recommendation.message)
+        recommendation.plans.forEach { suggested ->
+            ListRow("", suggested.name, "Échauffement, exercices et retour au calme", icon = SportIcons.Programs) { plan(suggested) }
         }
         Field("Rechercher en français ou en anglais", query, { query = it })
         Choose(
@@ -373,14 +372,18 @@ private fun ExerciseCatalogueScreen(
             Empty("Aucun exercice ne correspond. Essayez un autre mot ou une autre famille.")
         var visibleCount by remember(query, family) { mutableIntStateOf(30) }
         filtered.take(visibleCount).forEach { e ->
-            Panel(e.fr) {
-                Empty(e.en)
-                Text(
-                    e.level + " · " + e.families.joinToString(" · "),
-                    style = MaterialTheme.typography.labelSmall,
-                )
-                Text(e.technique.setup)
-                ExerciseDetailsTag { exercise(e) }
+            Card(onClick = { exercise(e) }, modifier = Modifier.fillMaxWidth().testTag("exercise-catalogue-${e.id}"),
+                shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    ExerciseSketchPreview(e.id, Modifier.width(80.dp).height(104.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(e.fr, style = MaterialTheme.typography.titleLarge)
+                        Text(e.en, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(e.level + " · " + e.families.joinToString(" · "), style = MaterialTheme.typography.labelSmall)
+                        Text(e.technique.setup, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
+                        ExerciseDetailsTag { exercise(e) }
+                    }
+                }
             }
         }
         if (visibleCount < filtered.size)
@@ -409,15 +412,22 @@ fun ProfileScreen(
     if(activityImportOpen) { ActivityFileImportScreen(vm) {activityImportOpen=false}; return }
     var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
     if(knowledgeOpen) { KnowledgeScreen {knowledgeOpen=false}; return }
-    Page("Votre profil", "Préférences, santé et données.") {
-        FeatureTile("Importer une activité TCX", "Strava ou autre export local, avec aperçu", action={activityImportOpen=true})
-        FeatureTile("Connaissances et sources", "Comprendre les règles, consulter leurs limites", action={knowledgeOpen=true})
-        FeatureTile("Carte corporelle", "Voir le corps, vos douleurs et restrictions", action = body)
-        Panel {
+    Page("Votre profil", "Vos repères et votre espace personnel.") {
+        SignatureSurface(SignatureTone.AURORA) {
+            Overline("MON ESPACE PERSONNEL")
+            Text("Vous, aujourd’hui.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Text("Les mesures, les préférences et les restrictions qui rendent les propositions pertinentes pour vous.", style = MaterialTheme.typography.bodyLarge)
             WideButton("Préférences et disponibilités", onClick = settings)
-            Secondary("Ajouter une mesure", measure)
-            Secondary("Signaler une douleur ou restriction", newPain)
         }
+        SectionHeader("Corps et repères")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TrainingDestination("Carte corporelle", "Voir le corps, vos douleurs et restrictions", SportIcons.Body, Modifier.weight(1f), body)
+            TrainingDestination("Ajouter une mesure", "Garder une trace datée", SportIcons.Progress, Modifier.weight(1f), measure)
+        }
+        ListRow("", "Signaler une douleur ou restriction", "Localiser et décrire votre ressenti", icon = SportIcons.Body, onClick = newPain)
+        SectionHeader("Vos ressources")
+        ListRow("", "Importer une activité TCX", "Strava ou autre export local, avec aperçu", icon = SportIcons.Sync) { activityImportOpen = true }
+        ListRow("", "Connaissances et sources", "Comprendre les règles, consulter leurs limites", icon = SportIcons.Library) { knowledgeOpen = true }
         if (state.pain.isNotEmpty())
             Panel("Douleurs et restrictions") {
                 state.pain
@@ -475,7 +485,7 @@ fun ProfileScreen(
                 "Application native hors ligne. Moteur ${Versions.ENGINE} · pack ${vm.pack.version} · paramètres ${vm.pack.policy.version}."
             )
             Empty(
-                "Incrément de développement : import Health Connect et lectures automatiques facultatives ; autres connexions et validation sur Galaxy S25 encore à compléter."
+                "Les capacités et limites de chaque connexion sont indiquées dans leur fiche. Une lecture automatique reste facultative."
             )
             Secondary("Informations de diagnostic") { diagnosticsOpen = true }
         }
@@ -507,6 +517,13 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var steps by rememberJsonDraft<List<Step>>(emptyList())
     var error by remember { mutableStateOf<String?>(null) }
     FormDialog("Composer une séance", dismiss) {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("Votre atelier de séance")
+            Text("Choisir. Doser. Assembler.",style=MaterialTheme.typography.headlineMedium)
+            Text(if(steps.isEmpty()) "Aucun exercice ajouté" else "${steps.size} exercices · ${steps.sumOf {it.sets}} séries prescrites",style=MaterialTheme.typography.titleMedium)
+            Text("L’aperçu vous permettra de vérifier la séance complète avant de la commencer.",style=MaterialTheme.typography.bodySmall)
+        }
+        SectionHeader("Intention de la séance")
         Field("Nom de la séance", name, { name = it })
         FilterChip(
             calibration,
@@ -519,6 +536,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             else
                 "Séance habituelle : les références, restrictions et conditions de reprise seront contrôlées au démarrage."
         )
+        SectionHeader("Ajouter un mouvement")
         Field("Chercher un exercice", search, { search = it })
         val matches = vm.pack.exercises.filter {
             it.type !in setOf("run", "walk", "recovery") &&
@@ -539,6 +557,17 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         }
         if (selectedVisible) {
         val e = vm.pack.exercises.first { it.id == selected }
+        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
+            Row(Modifier.padding(18.dp),horizontalArrangement=Arrangement.spacedBy(16.dp),verticalAlignment=Alignment.CenterVertically) {
+                ExerciseSketchPreview(e.id,Modifier.size(88.dp,112.dp))
+                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Overline("Mouvement choisi")
+                    Text(e.fr,style=MaterialTheme.typography.titleLarge)
+                    Text(e.technique.counting.ifBlank {if(e.unilateral) "Dose par côté" else "Dose du mouvement"},style=MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        SectionHeader("Dose et exécution")
         Field("Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
         Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
             keyboardType = KeyboardType.Number)
@@ -559,6 +588,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             state.input(vm.pack).equipment.filter {
                 it.confirmed && it.id in e.equipment && it.kind != LoadKind.BODYWEIGHT
             }
+        SectionHeader("Matériel et charge")
         Choose(
             "Convention de charge",
             loadId,
@@ -623,8 +653,13 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             }
         }
         }
+        SectionHeader("Ordre de votre séance")
+        if(steps.isEmpty()) EmptyState(SportIcons.Programs,"Votre séance prend forme ici","Ajoutez un mouvement pour composer l’ordre et relire chaque prescription.")
         steps.forEachIndexed { i, s ->
-            Panel("${i+1}. ${vm.pack.exercises.first{it.id==s.exercise}.fr}") {
+            Surface(Modifier.fillMaxWidth().testTag("builder-step-${s.id}"),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Overline("Mouvement ${i+1}")
+                Text(vm.pack.exercises.first{it.id==s.exercise}.fr,style=MaterialTheme.typography.titleLarge)
                 Text(s.label())
                 if (i > 0)
                     TextButton({
@@ -637,6 +672,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                         Text("Monter dans l’ordre")
                     }
                 TextButton({ steps = steps.filterNot { it.id == s.id } }) { Text("Retirer") }
+                }
             }
         }
         WideButton("Vérifier la séance complète", steps.isNotEmpty()) {

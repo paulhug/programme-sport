@@ -1,10 +1,12 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -17,6 +19,8 @@ import kotlin.math.roundToInt
 fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
     var sport by rememberSaveable { mutableStateOf("run") }
     var period by rememberSaveable { mutableStateOf("90") }
+    var selectedActivity by rememberSaveable { mutableStateOf<String?>(null) }
+    var chartActivity by rememberSaveable { mutableStateOf<String?>(null) }
     val now = System.currentTimeMillis()
     val review = EnduranceProgress.build(state.activities, sport, now)
     val days = period.toIntOrNull()
@@ -48,7 +52,8 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
         }
         Secondary("Consulter et corriger le journal", history)
 
-        Panel("Dernière activité") {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("DERNIÈRE ACTIVITÉ")
             val latest = review.latest
             if (latest == null) {
                 Empty("Aucune activité enregistrée pour cette discipline.")
@@ -56,11 +61,13 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
                 Text(
                     enduranceSummary(latest, sport),
                     Modifier.testTag("endurance-latest"),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
                 )
-                Text(date(latest.at))
+                Text(date(latest.at), style = MaterialTheme.typography.bodyMedium)
                 Empty("Contexte : ${contextLabel(latest.context)}")
                 latest.rpe?.let { Text("RPE déclaré : ${number(it)} / 10") }
+                TextButton({ selectedActivity=latest.activity }) { Text("Voir cette activité et ses sources") }
                 if (latest.paceSecondsPerKm == null)
                     Empty(
                         "Distance ou durée inconnue : cette dernière activité reste visible mais ne fournit aucun repère d’allure."
@@ -91,6 +98,8 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
                         (recent?.let { "${endurancePace(it.paceSecondsPerKm)} · ${date(it.at)}" }
                             ?: "inconnue")
                 )
+                TextButton({selectedActivity=historical.activity}) {Text("Explorer le meilleur repère")}
+                recent?.let { point -> TextButton({selectedActivity=point.activity}) {Text("Explorer le repère récent")} }
                 review.comparable?.let { comparison ->
                     Text(
                         "Médiane récente : ${endurancePace(comparison.medianPaceSecondsPerKm)}",
@@ -104,9 +113,13 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
                             else -> "Écart première → dernière : allure identique"
                         }
                     )
-                    TrendChart(
-                        comparison.points.map { Point(it.at, it.paceSecondsPerKm!!) }
-                    )
+                    ProductChart(comparison.points.map { point -> ProductChartPoint(
+                        point.activity, date(point.at), point.paceSecondsPerKm,
+                        "${endurancePace(point.paceSecondsPerKm)} · ${contextLabel(point.context)}", point.at)
+                    }, "s/km", tag = "endurance-comparable-chart", onInspect = { point -> chartActivity=point.id })
+                    chartActivity?.takeIf { id -> comparison.points.any {it.activity==id} }?.let { id ->
+                        TextButton({selectedActivity=id}) {Text("Explorer l’activité sélectionnée")}
+                    }
                     Empty(
                         "${comparison.points.size} activités comparables sur 28 jours. Une allure plus basse est plus rapide."
                     )
@@ -123,11 +136,9 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
 
         Panel("Volume sur la période") {
             Text("${rows.size} activité${if (rows.size > 1) "s" else ""}")
-            val distance = rows.mapNotNull { it.distanceM }.sum()
-            val duration = rows.mapNotNull { it.durationSeconds }.sum()
-            Text(
-                "Distance connue : ${number(distance / 1_000)} km · durée connue : ${enduranceDuration(duration)}"
-            )
+            val distances = rows.mapNotNull { it.distanceM }
+            val durations = rows.mapNotNull { it.durationSeconds }
+            Text("Distance connue : ${if (distances.isEmpty()) "inconnue" else "${number(distances.sum() / 1_000)} km"} · durée connue : ${if (durations.isEmpty()) "inconnue" else enduranceDuration(durations.sum())}")
             val incomplete = rows.count { it.paceSecondsPerKm == null }
             if (incomplete > 0)
                 Empty(
@@ -138,6 +149,7 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
                     "Plus longue distance de tout l’historique : ${number(it.distanceM!! / 1_000)} km · ${date(it.at)}"
                 )
                 Empty("Contexte : ${contextLabel(it.context)}")
+                TextButton({selectedActivity=it.activity}) {Text("Explorer la plus longue activité")}
             }
         }
 
@@ -150,11 +162,15 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
                     Text(contextLabel(point.context))
                     Text(point.rpe?.let { "RPE ${number(it)}" } ?: "RPE inconnu")
                 }
+                TextButton({selectedActivity=point.activity}) {Text("Voir cette activité et ses sources")}
             }
             if (rows.size > 30)
                 Empty("Les 30 dernières activités sont affichées ; les repères utilisent l’historique applicable.")
         }
     }
+    selectedActivity?.let { id -> state.activities.firstOrNull {it.id==id}?.let { activity ->
+        ActivityRecordDetails(activity, dismiss = { selectedActivity=null })
+    } }
 }
 
 private fun enduranceSummary(point: EndurancePoint, sport: String): String =

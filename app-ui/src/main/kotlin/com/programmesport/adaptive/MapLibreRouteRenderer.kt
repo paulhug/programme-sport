@@ -1,0 +1,407 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.os.Build
+import android.os.Bundle
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.programmesport.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.serialization.json.*
+import org.maplibre.android.MapLibre
+import org.maplibre.android.ModuleProvider
+import org.maplibre.android.ModuleProviderImpl
+import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.http.HttpRequest
+import org.maplibre.android.http.HttpResponder
+import org.maplibre.android.log.Logger
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
+import org.maplibre.android.maps.MapView
+import org.maplibre.android.maps.Style
+import org.maplibre.android.style.sources.GeoJsonSource
+import java.net.URI
+import java.net.URLDecoder
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.abs
+
+/** Only the existing allowlisted tile transport can cross the renderer's network boundary.
+ * Inline styles, inline private geometry and local labels never request remote styles/fonts.
+ * Native offline packs are deliberately disabled: our encrypted, licensed IGN packs remain
+ * authoritative. Prefetch and journals are off, and HTTP cancellation reaches the connection. */
+internal object GuardedMapResources {
+    val online = AtomicBoolean(false)
+    val failures=MutableStateFlow(0)
+    private val requests=ConcurrentHashMap.newKeySet<GuardedTileRequest>()
+    fun register(request:GuardedTileRequest) {requests.add(request)}
+    fun unregister(request:GuardedTileRequest) {requests.remove(request)}
+    fun setOnline(enabled:Boolean) {online.set(enabled);if(!enabled)requests.toList().forEach {it.cancelRequest()} }
+    private var installed = false
+    @Synchronized fun initialize(context: Context): Boolean {
+        if (Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) return false
+        return runCatching {
+            if (!installed) {
+                val standard = ModuleProviderImpl()
+                MapLibre.setModuleProvider(object : ModuleProvider by standard {
+                    override fun createHttpRequest(): HttpRequest = GuardedTileRequest()
+                })
+                // SDK resource errors may contain tile URLs (and therefore map coordinates).
+                // The product's generic status remains available without a native URL log.
+                Logger.setVerbosity(Logger.NONE)
+                MapLibre.getInstance(context.applicationContext)
+                installed = true
+            }
+            true
+        }.getOrDefault(false)
+    }
+}
+
+internal class GuardedTileRequest : HttpRequest {
+    private val gate = Any()
+    private var job: Job? = null
+    override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
+        dataRange: String, etag: String, modified: String, offlineUsage: Boolean) {
+        synchronized(gate) {
+            job?.cancel()
+            GuardedMapResources.register(this)
+            job = CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    if (!GuardedMapResources.online.get() || offlineUsage)
+                        throw IllegalStateException("Fond distant désactivé")
+                    // Reject style/fonts/sprites, redirects and unapproved hosts before I/O.
+                    require(nativeTileRequestAllowed(resourceUrl)) { "Ressource cartographique non autorisée" }
+                    val bytes = requireNotNull(MapTileHttp().bytes(resourceUrl))
+                    require(SafeTileImages.decode(bytes) != null) { "Tuile illisible" }
+                    currentCoroutineContext().ensureActive()
+                    synchronized(gate) {
+                        if (isActive && GuardedMapResources.online.get())
+                            responder.onResponse(200, "", "", "max-age=604800", "", "", "", bytes)
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    if(GuardedMapResources.online.get())GuardedMapResources.failures.update {it+1}
+                    synchronized(gate) {
+                        if (isActive) responder.handleFailure(1, "Fond cartographique indisponible")
+                    }
+                } finally { GuardedMapResources.unregister(this@GuardedTileRequest) }
+            }
+        }
+    }
+    override fun cancelRequest() = synchronized(gate) { job?.cancel(); job = null;GuardedMapResources.unregister(this) }
+}
+
+/** Restrict the specialized engine to the exact published layers and visible raster tile URLs. */
+internal fun nativeTileRequestAllowed(value:String):Boolean = runCatching {
+    MapNetworkPolicy.url(value,tile=true)
+    val uri=URI(value)
+    if(uri.host=="tile.openstreetmap.org") {
+        val match=Regex("/([0-9]{1,2})/([0-9]{1,6})/([0-9]{1,6})\\.png").matchEntire(uri.path) ?: return@runCatching false
+        val (zText,xText,yText)=match.destructured
+        val z=zText.toInt();val x=xText.toInt();val y=yText.toInt()
+        z in 0..19 && x in 0 until (1 shl z) && y in 0 until (1 shl z) && value==MapLayer.OSM.url(x,y,z)
+    } else {
+        val query=uri.rawQuery.orEmpty().split('&').associate { pair->
+            val parts=pair.split('=',limit=2);parts[0] to URLDecoder.decode(parts.getOrElse(1){""},"UTF-8")
+        }
+        val layer=MapLayer.entries.firstOrNull {it!=MapLayer.OSM && it.layer==query["LAYER"]} ?: return@runCatching false
+        val z=query["TILEMATRIX"]?.toIntOrNull() ?: return@runCatching false
+        val x=query["TILECOL"]?.toIntOrNull() ?: return@runCatching false
+        val y=query["TILEROW"]?.toIntOrNull() ?: return@runCatching false
+        z in layer.minZoom..layer.maxZoom && x in 0 until (1 shl z) && y in 0 until (1 shl z) &&
+            layer.covers(x,y,z) && value==layer.url(x,y,z)
+    }
+}.getOrDefault(false)
+
+internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources.initialize(context)
+
+@Composable internal fun MapLibreRouteRenderer(
+    center: GeoPoint, zoom: Double, layers: List<MapLayer>, online: Boolean,
+    route: RunningRoute?, alternatives: List<RunningRoute>, showAll: Boolean,
+    origin: GeoPoint?, venue: GeoPoint?, local: Boolean, offlineView: OfflineMapViewport?,
+    offlineManifest: OfflineMapManifest?, inspected: GeoPoint?,
+    onCamera: (GeoPoint, Double) -> Unit, onViewport: (MapBounds) -> Unit,
+    onPick: ((GeoPoint) -> Unit)?, onInspect: (GeoPoint) -> Unit, modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    val density = LocalDensity.current.density
+    val motion = rememberSportMotion()
+    val pick = rememberUpdatedState(onPick)
+    val inspect = rememberUpdatedState(onInspect)
+    val camera = rememberUpdatedState(onCamera)
+    val viewport = rememberUpdatedState(onViewport)
+    val isLocal = rememberUpdatedState(local)
+    var map by remember { mutableStateOf<MapLibreMap?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    val view = remember(context) {
+        MapView(context, MapLibreMapOptions()
+            .textureMode(true).logoEnabled(false).attributionEnabled(false)
+            .compassEnabled(false).rotateGesturesEnabled(false).tiltGesturesEnabled(false)
+            .setPrefetchesTiles(false).setPrefetchZoomDelta(0).actionJournalEnabled(false)).apply {
+            onCreate(Bundle())
+            getMapAsync { ready ->
+                map = ready
+                ready.setMinZoomPreference(3.0)
+                ready.setMaxZoomPreference(18.0)
+                ready.setPrefetchesTiles(false)
+                ready.setPrefetchZoomDelta(0)
+                ready.addOnCameraIdleListener {
+                    val at = ready.cameraPosition
+                    at.target?.let { camera.value(GeoPoint(it.latitude, it.longitude), at.zoom) }
+                    if (isLocal.value) {
+                        val bounds = ready.projection.visibleRegion.latLngBounds
+                        val area = MapBounds(bounds.longitudeWest, bounds.latitudeSouth,
+                            bounds.longitudeEast, bounds.latitudeNorth)
+                        if (area.valid()) viewport.value(area)
+                    }
+                }
+                ready.addOnMapClickListener { at ->
+                    val point = GeoPoint(at.latitude, at.longitude)
+                    val action = pick.value
+                    if (action != null) action(point) else inspect.value(point)
+                    true
+                }
+            }
+        }
+    }
+    SideEffect {
+        GuardedMapResources.setOnline(online && !local)
+        map?.uiSettings?.setAllVelocityAnimationsEnabled(motion)
+    }
+    DisposableEffect(view, owner) {
+        var started=false
+        var resumed=false
+        var destroyed=false
+        fun pause() {if(resumed){view.onPause();resumed=false}}
+        fun stop() {pause();if(started){view.onStop();started=false}}
+        fun destroy() {stop();if(!destroyed){view.onDestroy();destroyed=true}}
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> if(!started && !destroyed){view.onStart();started=true}
+                Lifecycle.Event.ON_RESUME -> if(!resumed && !destroyed){view.onResume();resumed=true}
+                Lifecycle.Event.ON_PAUSE -> pause()
+                Lifecycle.Event.ON_STOP -> stop()
+                Lifecycle.Event.ON_DESTROY -> destroy()
+                else -> Unit
+            }
+        }
+        val memory=object:ComponentCallbacks2 {
+            override fun onConfigurationChanged(configuration:Configuration) = Unit
+            override fun onLowMemory() {if(!destroyed)view.onLowMemory()}
+            override fun onTrimMemory(level:Int) {if(level>=ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && !destroyed)view.onLowMemory()}
+        }
+        context.applicationContext.registerComponentCallbacks(memory)
+        // LifecycleRegistry replays the current lifecycle to a newly added observer.
+        owner.lifecycle.addObserver(observer)
+        onDispose {
+            GuardedMapResources.setOnline(false)
+            owner.lifecycle.removeObserver(observer)
+            context.applicationContext.unregisterComponentCallbacks(memory)
+            destroy()
+        }
+    }
+    val styleJson = remember(layers, route, alternatives, showAll, origin, venue, local, offlineManifest) {
+        routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
+            emptyList(),
+            if (local) offlineManifest?.bounds else null, local)
+    }
+    // Turning the authorized background on must retry visible tiles immediately. Without
+    // reinstalling the style the SDK may keep the earlier denial until its retry backoff.
+    LaunchedEffect(map, styleJson, online && !local) {
+        GuardedMapResources.failures.value=0
+        loaded = false
+        map?.setStyle(Style.Builder().fromJson(styleJson)) { style ->
+            mapLabels(route,emptyList()).forEachIndexed {index,label->
+                style.addImage("local-label-$index",localLabelBitmap(label.second,density))
+            }
+            loaded = true
+        }
+    }
+    // A new local viewport updates data in place. Reloading the entire style at every pan
+    // would flash the map and rebuild route/label layers needlessly.
+    LaunchedEffect(map,loaded,local,offlineView,route,density) {
+        if(loaded)map?.style?.let { style->
+            val features=if(local)offlineView?.features.orEmpty() else emptyList()
+            if(local)style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(offlineFeatureJson(features).toString())
+            val labels=mapLabels(route,features)
+            labels.forEachIndexed {index,label->style.addImage("local-label-$index",localLabelBitmap(label.second,density))}
+            style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(mapLabelJson(labels).toString())
+        }
+    }
+    LaunchedEffect(map, center, zoom, motion) {
+        val current = map ?: return@LaunchedEffect
+        val at = current.cameraPosition
+        val target = at.target
+        if (target != null && abs(target.latitude-center.lat)<1e-7 &&
+            abs(target.longitude-center.lon)<1e-7 && abs(at.zoom-zoom)<1e-4) return@LaunchedEffect
+        val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
+            .target(LatLng(center.lat, center.lon)).zoom(zoom).build())
+        if (motion) current.easeCamera(update, 280) else current.moveCamera(update)
+    }
+    LaunchedEffect(map, loaded, inspected) {
+        if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(inspected)))
+    }
+    AndroidView(factory = { view }, modifier = modifier.testTag("map-gestures").semantics {
+        contentDescription = "Carte de préparation, sans suivi GPS. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés."
+        stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom)
+    })
+}
+
+private fun mapLabels(route:RunningRoute?,features:List<OfflineMapFeature>):List<Pair<GeoPoint,String>> {
+    val waypoints=route?.waypoints.orEmpty().mapIndexed {index,w->w.point to "${index+1}. ${w.label.take(30)}"}
+    val places=features.filter {it.layer in offlinePoiLayers && !it.name.isNullOrBlank()}
+        .distinctBy {it.name}.take(16).map {feature->
+            val at=if(feature.geometry.contains("Point"))feature.paths.first().first() else
+                GeoPoint((feature.bounds.north+feature.bounds.south)/2,(feature.bounds.west+feature.bounds.east)/2)
+            at to feature.name!!.take(32)
+        }
+    return waypoints+places
+}
+
+private fun mapLabelJson(labels:List<Pair<GeoPoint,String>>)=JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
+    "features" to JsonArray(labels.mapIndexed {index,label->JsonObject(mapOf("type" to JsonPrimitive("Feature"),
+        "properties" to JsonObject(mapOf("image" to JsonPrimitive("local-label-$index"))),
+        "geometry" to JsonObject(mapOf("type" to JsonPrimitive("Point"),"coordinates" to
+            JsonArray(listOf(JsonPrimitive(label.first.lon),JsonPrimitive(label.first.lat))))))) })))
+
+/** Font shaping stays on the device. Native symbols use these local bitmaps, no font endpoint. */
+private fun localLabelBitmap(label:String,density:Float):Bitmap {
+    val text=Paint(Paint.ANTI_ALIAS_FLAG).apply {textSize=12*density;color=android.graphics.Color.rgb(45,58,52);typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL)}
+    val width=(text.measureText(label)+18*density).toInt().coerceAtLeast(1)
+    val height=(28*density).toInt().coerceAtLeast(1)
+    val bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).apply {this.density=(density*160).toInt()}
+    val canvas=Canvas(bitmap)
+    val background=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=android.graphics.Color.argb(236,255,253,247)}
+    canvas.drawRoundRect(0f,0f,width.toFloat(),height.toFloat(),8*density,8*density,background)
+    canvas.drawText(label,9*density,height/2f-(text.ascent()+text.descent())/2,text)
+    return bitmap
+}
+
+private fun jsonArrayOf(values: List<GeoPoint>) = JsonArray(values.map { JsonArray(listOf(JsonPrimitive(it.lon), JsonPrimitive(it.lat))) })
+internal fun mapPointsJson(points: List<GeoPoint>): String = JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
+    "features" to JsonArray(points.filter { it.valid() }.map { point -> JsonObject(mapOf("type" to JsonPrimitive("Feature"),
+        "properties" to JsonObject(emptyMap()), "geometry" to JsonObject(mapOf("type" to JsonPrimitive("Point"),
+            "coordinates" to JsonArray(listOf(JsonPrimitive(point.lon),JsonPrimitive(point.lat))))))) }))).toString()
+
+/** Every LineString is an existing connected source segment. No flatten/reconnect operation. */
+internal fun mapRouteJson(routes: List<RunningRoute>): String = JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
+    "features" to JsonArray(routes.flatMap { route -> RouteMath.segments(route).filter { it.size>1 }.map { segment ->
+        JsonObject(mapOf("type" to JsonPrimitive("Feature"), "properties" to JsonObject(emptyMap()),
+            "geometry" to JsonObject(mapOf("type" to JsonPrimitive("LineString"), "coordinates" to jsonArrayOf(segment)))))
+    } }))).toString()
+
+/** Rebuild polygon nesting from retained rings for rendering only. This preserves holes and
+ * disconnected areas; it never changes source geometry or creates routing connections. */
+private fun polygonCoordinates(paths:List<List<GeoPoint>>):JsonArray {
+    val rings=paths.filter {it.size>=3}.map { if(it.first()==it.last())it else it+it.first() }
+    fun inside(p:GeoPoint,ring:List<GeoPoint>):Boolean {
+        var result=false
+        ring.zipWithNext().forEach { (a,b)->
+            if((a.lat>p.lat)!=(b.lat>p.lat) && p.lon<(b.lon-a.lon)*(p.lat-a.lat)/(b.lat-a.lat)+a.lon)result=!result
+        }
+        return result
+    }
+    val containers=rings.indices.associateWith {index->rings.indices.filter {it!=index && inside(rings[index].first(),rings[it])} }
+    return JsonArray(rings.indices.filter {containers.getValue(it).size%2==0}.map {outer->
+        val holes=rings.indices.filter {index->containers.getValue(index).size==containers.getValue(outer).size+1 && outer in containers.getValue(index)}
+        JsonArray(listOf(jsonArrayOf(rings[outer]))+holes.map {jsonArrayOf(rings[it])})
+    })
+}
+
+internal fun offlineFeatureJson(features: List<OfflineMapFeature>): JsonObject = JsonObject(mapOf("type" to JsonPrimitive("FeatureCollection"),
+    "features" to JsonArray(features.flatMap { feature ->
+        val polygon=feature.geometry.contains("Polygon")
+        val point=feature.geometry.contains("Point")
+        val kind=if(polygon)"MultiPolygon" else if(point)"Point" else "LineString"
+        val geometries=if(polygon)listOf(polygonCoordinates(feature.paths)) else feature.paths.filter {it.isNotEmpty()}.map {path->
+            if(point)JsonArray(listOf(JsonPrimitive(path.first().lon),JsonPrimitive(path.first().lat))) else jsonArrayOf(path)
+        }
+        geometries.map {coordinates->JsonObject(mapOf("type" to JsonPrimitive("Feature"), "properties" to JsonObject(mapOf(
+                "layer" to JsonPrimitive(feature.layer.name),"name" to JsonPrimitive(feature.name.orEmpty()),
+                "kind" to JsonPrimitive(kind))), "geometry" to JsonObject(mapOf("type" to JsonPrimitive(kind),"coordinates" to coordinates)))) }
+    })))
+
+internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alternatives: List<RunningRoute>,
+    origin: GeoPoint?, venue: GeoPoint?, features: List<OfflineMapFeature>, bounds: MapBounds?, local: Boolean): String {
+    val sources = linkedMapOf<String, JsonElement>()
+    val rendered = mutableListOf<JsonElement>()
+    fun layer(id:String,type:String,source:String?=null,paint:JsonObject,filter:JsonElement?=null,minzoom:Int?=null) {
+        rendered += JsonObject(buildMap {
+            put("id",JsonPrimitive(id));put("type",JsonPrimitive(type));source?.let {put("source",JsonPrimitive(it))}
+            put("paint",paint);filter?.let {put("filter",it)};minzoom?.let {put("minzoom",JsonPrimitive(it))}
+            if(type=="line")put("layout",JsonObject(mapOf("line-cap" to JsonPrimitive("round"),"line-join" to JsonPrimitive("round"))))
+        })
+    }
+    fun paint(vararg pairs:Pair<String,JsonElement>)=JsonObject(mapOf(*pairs))
+    fun literal(value:String)=JsonPrimitive(value)
+    fun data(id:String,json:String) {sources[id]=JsonObject(mapOf("type" to literal("geojson"),"data" to Codec.json.parseToJsonElement(json)))}
+    fun line(id:String,source:String,color:String,width:Float,opacity:Float=1f) { layer(id,"line",source,paint(
+        "line-color" to literal(color),"line-width" to JsonPrimitive(width),"line-opacity" to JsonPrimitive(opacity))) }
+    layer("warm-ground","background",paint=paint("background-color" to literal("#F0EEE5")))
+    if (!local) layers.forEach { choice ->
+        val id="tiles-${choice.name}"
+        val template=if(choice==MapLayer.OSM)"https://tile.openstreetmap.org/{z}/{x}/{y}.png" else
+            choice.url(17001,17002,17).replace("TILEMATRIX=17","TILEMATRIX={z}").replace("TILEROW=17002","TILEROW={y}").replace("TILECOL=17001","TILECOL={x}")
+        sources[id]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(template))),
+            "tileSize" to JsonPrimitive(256),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
+        layer(id,"raster",id,paint("raster-opacity" to JsonPrimitive(if(choice==MapLayer.RELIEF).32f else 1f),
+            "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN)-.12f else 0f),
+            "raster-contrast" to JsonPrimitive(if(choice==MapLayer.IGN)-.06f else 0f),"raster-fade-duration" to JsonPrimitive(0)))
+    }
+    if (local) {
+        sources["offline"]=JsonObject(mapOf("type" to literal("geojson"),"data" to offlineFeatureJson(features)))
+        val colors=linkedMapOf(OfflineMapLayer.VEGETATION to "#CDDCC8",OfflineMapLayer.WATER to "#8DBDCF",
+            OfflineMapLayer.BUILDINGS to "#C9BFB2",OfflineMapLayer.CONTOURS to "#C2AD89",
+            OfflineMapLayer.STREAMS to "#79AFC5",OfflineMapLayer.ROADS to "#8A7D6C")
+        colors.forEach { (kind,color) ->
+            val filter=JsonArray(listOf(literal("=="),literal("layer"),literal(kind.name)))
+            val type=if(kind in setOf(OfflineMapLayer.VEGETATION,OfflineMapLayer.WATER,OfflineMapLayer.BUILDINGS))"fill" else "line"
+            layer("local-${kind.name}",type,"offline",if(type=="fill")paint("fill-color" to literal(color),"fill-opacity" to JsonPrimitive(.9f))
+                else paint("line-color" to literal(color),"line-width" to JsonPrimitive(if(kind==OfflineMapLayer.CONTOURS).65f else 1.8f)),filter)
+        }
+        val pointFilter=JsonArray(listOf(literal("=="),literal("kind"),literal("Point")))
+        layer("local-poi","circle","offline",paint("circle-radius" to JsonPrimitive(3),"circle-color" to literal("#527364"),
+            "circle-stroke-color" to literal("#FFFDF7"),"circle-stroke-width" to JsonPrimitive(1.5)),pointFilter,minzoom=12)
+    }
+    data("alternatives",mapRouteJson(alternatives.filter {it.id!=route?.id}));line("alternative-halo","alternatives","#FFFDF7",5f,.85f);line("alternative-lines","alternatives","#8C8198",2.5f,.72f)
+    data("route",mapRouteJson(listOfNotNull(route)));line("route-glow","route","#B599E6",14f,.25f);line("route-halo","route","#FFFDF7",8f);line("route-line","route","#7051CA",4.5f)
+    data("waypoints",mapPointsJson(route?.waypoints?.map {it.point}.orEmpty()))
+    data("origin",mapPointsJson(listOfNotNull(origin)));data("venue",mapPointsJson(listOfNotNull(venue)));data("inspection",mapPointsJson(emptyList()))
+    listOf("waypoints" to "#FFFDF7","origin" to "#237E73","venue" to "#C06D45","inspection" to "#7051CA").forEach { (id,color)->
+        layer("$id-marker","circle",id,paint("circle-radius" to JsonPrimitive(if(id=="inspection")7 else 5),"circle-color" to literal(color),
+            "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
+    }
+    val labels=mapLabels(route,features)
+    sources["labels"]=JsonObject(mapOf("type" to literal("geojson"),"data" to mapLabelJson(labels)))
+    rendered+=JsonObject(mapOf("id" to literal("place-labels"),"type" to literal("symbol"),"source" to literal("labels"),"minzoom" to JsonPrimitive(12.5),
+        "layout" to JsonObject(mapOf("icon-image" to JsonArray(listOf(literal("get"),literal("image"))),"icon-anchor" to literal("left"),
+            "icon-offset" to JsonArray(listOf(JsonPrimitive(8),JsonPrimitive(-8))),"icon-allow-overlap" to JsonPrimitive(false),"icon-padding" to JsonPrimitive(4)))))
+    bounds?.let { area ->
+        val ring=listOf(GeoPoint(area.south,area.west),GeoPoint(area.north,area.west),GeoPoint(area.north,area.east),GeoPoint(area.south,area.east),GeoPoint(area.south,area.west))
+        sources["coverage"]=JsonObject(mapOf("type" to literal("geojson"),"data" to JsonObject(mapOf("type" to literal("Feature"),"properties" to JsonObject(emptyMap()),
+            "geometry" to JsonObject(mapOf("type" to literal("LineString"),"coordinates" to jsonArrayOf(ring)))))))
+        line("coverage-border","coverage","#9483A6",1.5f,.75f)
+    }
+    return JsonObject(mapOf("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
+        "sources" to JsonObject(sources),"layers" to JsonArray(rendered))).toString()
+}

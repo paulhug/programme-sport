@@ -1,6 +1,12 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -57,48 +63,49 @@ internal fun DataManagementScreen(
     ) {
         Secondary("Retour", back)
 
-        Panel("Ce qui est enregistré") {
-            Metric(total.toString(), "entrées", "Total effaçable")
-            Empty(
-                "Le compte porte sur les entrées actuelles. Vos réglages, vos intégrations et " +
-                    "vos préférences n'en font pas partie et ne sont jamais effacés par catégorie."
-            )
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("CE QUI EST ENREGISTRÉ")
+            Text(total.toString(), style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
+            Text("entrées actuelles effaçables", style = MaterialTheme.typography.titleMedium)
+            Text("Vos réglages, intégrations et préférences ne sont jamais effacés par catégorie.", style = MaterialTheme.typography.bodyMedium)
         }
-
-        Panel("Avant d'effacer") {
-            Empty("Un effacement ne peut pas être annulé depuis l'application. Une sauvegarde chiffrée, elle, se restaure.")
-            Empty("Deux fichiers complémentaires : le journal sportif (programmes, objectifs, parcours et préférences enregistrées), puis les sources santé et leurs corrections. Les boutons du journal ci-dessous ne sauvegardent pas l’archive santé.")
-            WideButton("Créer une sauvegarde chiffrée", onClick = openBackup)
-            Secondary("Exporter un CSV non chiffré", openCsvExport)
-            Secondary("Vérifier et restaurer une sauvegarde", openRestore)
-            WideButton("Sauvegarde des sources santé et corrections", onClick = openHealthBackup)
-        }
-
-        Panel("Effacer par catégorie") {
-            Empty(
-                "Pour nettoyer les objectifs et programmes créés pendant un test sans perdre " +
-                    "le reste. Chaque effacement demande une authentification."
-            )
-            counts.forEach { (category, count) ->
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(category.title, style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        if (count == 0) "aucune" else "$count entrée(s)",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Empty(category.consequence)
-                if (count > 0) Secondary("Effacer : ${category.title}") { confirming = category.id }
-                else Empty("Rien à effacer dans cette catégorie.")
-                GroupDivider()
+        SectionHeader("Sauvegarder et restaurer")
+        Text("Deux archives complémentaires : le journal sportif et les sources santé avec leurs corrections.",
+            style = MaterialTheme.typography.bodyLarge)
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Journal sportif", style = MaterialTheme.typography.titleLarge)
+                Text("Programmes, objectifs, parcours et préférences enregistrées. Les boutons du journal ne sauvegardent pas l’archive santé.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WideButton("Créer une sauvegarde chiffrée", onClick = openBackup)
+                Secondary("Vérifier et restaurer une sauvegarde", openRestore)
+                Secondary("Exporter un CSV non chiffré", openCsvExport)
             }
         }
-
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Sources santé", style = MaterialTheme.typography.titleLarge)
+                Text("Les données originales et vos corrections, dans leur propre sauvegarde.", style = MaterialTheme.typography.bodyMedium)
+                WideButton("Sauvegarde des sources santé et corrections", onClick = openHealthBackup)
+            }
+        }
+        SectionHeader("Effacer par catégorie")
+        Text("Un effacement demande une authentification et ne peut pas être annulé depuis l’application. Une sauvegarde chiffrée reste restaurable.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        counts.forEach { (category, count) ->
+            Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(category.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        Text(if (count == 0) "aucune" else "$count entrée(s)", style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(category.consequence, style = MaterialTheme.typography.bodyMedium)
+                    if (count > 0) Secondary("Effacer : ${category.title}") { confirming = category.id }
+                    else Text("Rien à effacer dans cette catégorie.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
         Panel("Tout réinitialiser") {
             Empty(
                 "Efface l'intégralité du journal local, ses révisions et les caches, et remet " +
@@ -111,7 +118,7 @@ internal fun DataManagementScreen(
             Empty(
                 "Le modèle local installé, lui, reste : ce ne sont pas vos données, et le " +
                     "retélécharger coûterait plusieurs centaines de mégaoctets. Pour le " +
-                    "supprimer, passez par Assistant → outils → Modèle local."
+                    "supprimer, passez par Paramètres → Assistant / IA."
             )
             Secondary("Réinitialiser toutes les données locales", openReset)
         }

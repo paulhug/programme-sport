@@ -132,7 +132,8 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
 }
 
 /** Journal-backed rhythm, never a fabricated physiological score. */
-@Composable internal fun TodaySignature(state: Snapshot, message: String?, navigate: (String) -> Unit) {
+@Composable internal fun TodaySignature(state: Snapshot, message: String?, navigate: (String) -> Unit,
+    openHealthMetric: (String) -> Unit = { navigate("health") }) {
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
     val recent = remember(state.activities, today) { state.activities.filter {
@@ -165,6 +166,7 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
                 }
             }
         }
+        TodayHealthSignals(openHealthMetric)
         Text(message ?: "Vos repères se préparent…", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton({ navigate("health") }, Modifier.weight(1f)) { Text("Ma santé") }

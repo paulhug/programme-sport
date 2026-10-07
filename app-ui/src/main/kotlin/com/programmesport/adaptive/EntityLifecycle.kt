@@ -10,6 +10,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.programmesport.Goal
 import com.programmesport.Observation
@@ -78,24 +81,24 @@ fun EntityActionsSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.pageMargin)
                 .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(Spacing.rowGap),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge)
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
             Text(
                 subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = Spacing.headingGap),
             )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             actions.forEach { action ->
-                ListRow(
-                    "",
-                    action.label,
-                    action.detail,
-                    Modifier.testTag(action.testTag),
-                    action.icon,
-                    action.onClick,
-                )
+                val colors = MaterialTheme.colorScheme
+                MaterialTheme(colorScheme = if (action.destructive) colors.copy(
+                    primary = colors.error, surface = colors.errorContainer, onSurface = colors.onErrorContainer,
+                    onSurfaceVariant = colors.onErrorContainer,
+                ) else colors) {
+                    ListRow("", action.label, action.detail, Modifier.testTag(action.testTag), action.icon, action.onClick)
+                }
             }
         }
     }

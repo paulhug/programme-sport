@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -15,7 +16,9 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
     var margin by rememberSaveable { mutableIntStateOf(500) }
     var layers by rememberSaveable { mutableStateOf(false) }
     var remove by remember { mutableStateOf<String?>(null) }
-    Panel("Zones hors ligne") {
+    SignatureSurface(SignatureTone.CALM) {
+        Text("Zones hors ligne",style=MaterialTheme.typography.titleLarge)
+        Text(if(state.manifest!=null)"Emportez le terrain avec vous." else "Votre carte, même sans réseau.",style=MaterialTheme.typography.headlineSmall)
         Text("Préparez une zone depuis le parcours sélectionné, puis retrouvez-la ici après fermeture.")
         state.route?.let { route->
             Text(route.name,style=MaterialTheme.typography.titleMedium)
@@ -83,20 +86,30 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
 internal val offlinePoiLayers=setOf(OfflineMapLayer.WATER,OfflineMapLayer.HYDRO_POI,OfflineMapLayer.SUMMIT_POI,OfflineMapLayer.PLACES,
     OfflineMapLayer.TRANSPORT,OfflineMapLayer.SETTLEMENTS,OfflineMapLayer.LOCALITIES)
 
-@Composable internal fun OfflinePoiDetails(view:OfflineMapViewport?) {
+@Composable internal fun OfflinePoiDetails(view:OfflineMapViewport?,onSelect:(OfflineMapFeature)->Unit = {}) {
     var open by rememberSaveable { mutableStateOf(false) }
+    var diagnostic by rememberSaveable { mutableStateOf(false) }
     var offset by rememberSaveable { mutableIntStateOf(0) }
     val points=remember(view) { view?.features.orEmpty().filter { it.layer in offlinePoiLayers }.distinctBy { it.id }.sortedBy { it.name ?: it.nature ?: it.layer.label } }
     LaunchedEffect(view) { offset=0 }
     TextButton({open=!open}) { Text("${if(open)"Masquer" else "Voir"} les lieux de la zone affichée (${points.size})") }
     if(open) {
+        if(points.isEmpty())Text("Aucun lieu fourni dans la vue affichée. Déplacez ou zoomez la carte pour explorer une autre zone.",style=MaterialTheme.typography.bodySmall)
         points.drop(offset).take(10).forEach { p->
-            Text(p.name ?: p.nature ?: p.layer.label,style=MaterialTheme.typography.titleSmall)
-            Text(listOfNotNull(p.nature,p.altitudeM?.let { "${number(it)} m" },p.access).distinct().joinToString(" · "))
-            Text("IGN · ${p.layer.label} · ${p.id}",style=MaterialTheme.typography.labelSmall)
+            Surface(onClick={onSelect(p)},shape=RoundedCornerShape(20.dp),color=MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier=Modifier.fillMaxWidth().testTag("offline-poi-${p.id}")) {
+                Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Text(p.name ?: p.nature ?: p.layer.label,style=MaterialTheme.typography.titleSmall)
+                    val attributes=listOfNotNull(p.nature,p.altitudeM?.let { "${number(it)} m" },p.access).distinct()
+                    Text(if(attributes.isEmpty())"Détails non renseignés par la source." else attributes.joinToString(" · "),style=MaterialTheme.typography.bodySmall)
+                    Text("Voir sur la carte ↗",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+                    if(diagnostic)Text("IGN · ${p.layer.label} · ${p.id}",style=MaterialTheme.typography.labelSmall)
+                }
+            }
         }
         if(offset>0)TextButton({offset=(offset-10).coerceAtLeast(0)}) {Text("Lieux précédents")}
         if(offset+10<points.size)TextButton({offset+=10}) {Text("Lieux suivants")}
         Text("Eau : potabilité non renseignée. Refuges, passages et transports : disponibilité à vérifier. Zoomez ou déplacez la carte pour voir d’autres lieux.")
+        TextButton({diagnostic=!diagnostic}) {Text(if(diagnostic)"Masquer les sources des lieux" else "Sources et diagnostic des lieux")}
     }
 }

@@ -83,10 +83,10 @@ class NavigationRoutesTest {
     @Test fun `the bottom bar opens progress`() {
         ready()
         compose.onNodeWithTag("nav-progress").performClick()
-        awaitText("Ce qui évolue, à partir de votre réalisé")
+        awaitText("Lire le chemin parcouru. Choisir la suite.")
     }
 
-    @Test fun `the product hub opens settings`() = assertDestinationOpens("settings", "Apparence, Assistant, intégrations")
+    @Test fun `the product hub opens settings`() = assertDestinationOpens("settings", "Votre expérience, vos choix, vos données.")
 
     @Test fun `the product hub opens the exercise library`() =
         assertDestinationOpens("exercises", "fiches consultables sans connexion")
@@ -94,17 +94,17 @@ class NavigationRoutesTest {
     /** Le sous-titre, pas le titre : « Programmes » ouvre un écran du même nom, donc vérifier
      *  le titre passerait même si l'entrée n'ouvrait rien. */
     @Test fun `the product hub opens the programmes hub`() =
-        assertDestinationOpens("programs", "Trois façons de vous entraîner")
+        assertDestinationOpens("programs", "Votre cap, votre rythme, votre liberté.")
 
-    @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Tests physiques")
+    @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Protocoles internes · repères datés, sans échéance obligatoire")
 
-    @Test fun `the product hub opens routes`() = assertDestinationOpens("routes", "Préparer une sortie")
+    @Test fun `the product hub opens routes`() = assertDestinationOpens("routes", "À ciel ouvert · préparez votre prochaine sortie")
 
     @Test fun `the product hub opens the local health destination and keeps imports in the source hub`() {
-        assertDestinationOpens("health","Vos mesures, votre historique")
+        assertDestinationOpens("health","Les repères qui comptent pour vous")
         compose.onAllNodesWithText("Lire toute la période").assertCountEquals(0)
         compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
-        awaitText("Vos sources locales, ce qu'elles ont apporté et quand")
+        awaitText("Votre historique, relié à ses origines.")
     }
 
 
@@ -116,14 +116,14 @@ class NavigationRoutesTest {
         ready()
         compose.openProductDestination("body")
         awaitText("Cette carte ne mesure pas la fatigue musculaire")
-        compose.onAllNodesWithText("Préparer une sortie", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("À ciel ouvert · préparez votre prochaine sortie", substring = true).assertCountEquals(0)
     }
 
-    @Test fun `the product hub opens the profile`() = assertDestinationOpens("profile", "Préférences, santé et données")
+    @Test fun `the product hub opens the profile`() = assertDestinationOpens("profile", "Vos repères et votre espace personnel.")
 
-    /** Le sous-titre, comme au-dessus : « Synchronisation » est aussi le début du titre. */
+    /** Le sous-titre propre à la destination, comme au-dessus. */
     @Test fun `the product hub opens synchronisation`() =
-        assertDestinationOpens("sync", "Vos sources locales, ce qu'elles ont apporté et quand")
+        assertDestinationOpens("sync", "Votre historique, relié à ses origines.")
 
     /**
      * Le chercheur de fonctions est la seconde porte vers les mêmes écrans. Une refonte qui
@@ -152,7 +152,7 @@ class NavigationRoutesTest {
     @Test fun `the quick access shortcut for tests opens the tests screen`() {
         ready()
         compose.openProductDestination("tests")
-        awaitText("Tests physiques")
+        awaitText("Protocoles internes · repères datés, sans échéance obligatoire")
     }
 
     /**
@@ -167,11 +167,12 @@ class NavigationRoutesTest {
     private fun openSyncHub() {
         ready()
         compose.openProductDestination("sync")
-        awaitText("Vos sources locales")
+        awaitText("Votre historique, relié à ses origines.")
     }
 
     @Test fun `the sync hub actually opens Health Connect`() {
         openSyncHub()
+        compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
         compose.onNodeWithText("Ouvrir Health Connect").performScrollTo().performClick()
         awaitText("Import manuel facultatif")
     }
@@ -194,7 +195,7 @@ class NavigationRoutesTest {
 
     @Test fun `the sync hub actually opens the file import`() {
         openSyncHub()
-        compose.onNodeWithText("Importer un fichier d'activité").performScrollTo().performClick()
+        compose.onNodeWithText("Importer une activité").performScrollTo().performClick()
         awaitText("Fichiers TCX, dont les exports Strava")
         compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
     }
@@ -206,6 +207,7 @@ class NavigationRoutesTest {
      */
     @Test fun `the sync hub does not claim a synchronisation that never happened`() {
         openSyncHub()
+        compose.onNodeWithText("Sources et diagnostic").performScrollTo().performClick()
         compose.onNodeWithTag("sync-last-run").assertTextContains("Jamais synchronisé depuis cet appareil.")
     }
 }

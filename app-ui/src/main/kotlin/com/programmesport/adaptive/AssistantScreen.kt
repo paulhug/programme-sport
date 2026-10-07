@@ -3,6 +3,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,6 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
@@ -167,7 +170,7 @@ fun AssistantScreen(
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
         state.activities.count { it.state == ActivityState.PLANNED }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AssistantTopBar(
             subtitle = assistantStatus(vm, settings, installed, generating),
             dismiss = dismiss,
@@ -334,10 +337,10 @@ private fun LocalModelBanner(vm: AppModel, settings: Settings, onConfigure: () -
  * demander une explication ou ce que l'Assistant voit dans ses données, sans rien créer.
  */
 private val SUGGESTIONS = listOf(
-    "Qu'est-ce que tu me conseilles aujourd'hui ?",
+    "Explique-moi un sujet simplement.",
+    "Aide-moi à réfléchir à une idée.",
     "Qu'est-ce que tu vois dans mes données ?",
     "Comment améliorer ma foulée ?",
-    "Adapte ma séance.",
 )
 
 @Composable
@@ -359,17 +362,29 @@ private fun ChatThread(
 ) {
     if (history.isEmpty() && !generating && pendingUserText == null && failedText == null) {
         Column(
-            modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
         ) {
-            Text("Comment puis-je t'aider ?", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Pose une question, demande une explication, décris une séance, une douleur ou un objectif. Tout reste sur ce téléphone.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SUGGESTIONS.forEach { s -> SuggestionChip(onClick = { onSuggestion(s) }, label = { Text(s) }) }
+            SignatureSurface(SignatureTone.AURORA) {
+                Icon(SportIcons.Assistant, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+                Text("Comment puis-je t’aider ?", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                Text("Une question, une idée, une explication. On peut aussi explorer tes séances et tes repères quand c’est utile.",
+                    style = MaterialTheme.typography.bodyLarge)
+                Text("Conversation sur ce téléphone · aucune modification sans confirmation", style = MaterialTheme.typography.bodySmall)
+            }
+            Text("POUR COMMENCER", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SUGGESTIONS.forEach { suggestion ->
+                    Card(onClick = { onSuggestion(suggestion) }, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                        Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(suggestion, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                            Text("↗", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
             }
         }
         return
@@ -394,8 +409,8 @@ private fun ChatThread(
     LazyColumn(
         modifier.fillMaxWidth().testTag("assistant-thread"),
         state = listState,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         if (moreOlderAvailable) item(key = "load-older") {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -403,7 +418,7 @@ private fun ChatThread(
             }
         }
         items(history, key = { it.id }) { turn ->
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
@@ -420,17 +435,17 @@ private fun ChatThread(
     }
 }
 
-private val BubbleMax = 320.dp
+private val BubbleMax = 560.dp
 
 @Composable
 private fun UserBubble(text: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Surface(
-            color = MaterialTheme.colorScheme.primary,
-            shape = RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            shape = RoundedCornerShape(24.dp, 24.dp, 8.dp, 24.dp),
             modifier = Modifier.widthIn(max = BubbleMax),
         ) {
-            Text(text, Modifier.padding(horizontal = 14.dp, vertical = 9.dp), color = MaterialTheme.colorScheme.onPrimary,
+            Text(text, Modifier.padding(horizontal = 18.dp, vertical = 14.dp), color = MaterialTheme.colorScheme.onSecondaryContainer,
                 style = MaterialTheme.typography.bodyLarge)
         }
     }
@@ -445,17 +460,22 @@ private fun AssistantBubble(
 ) {
     val clipboard = LocalClipboardManager.current
     val context = androidx.compose.ui.platform.LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    val hapticsEnabled = LocalSportHaptics.current
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Box {
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
+                color = MaterialTheme.colorScheme.background,
+                shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.widthIn(max = BubbleMax)
-                    .combinedClickable(onClick = {}, onLongClick = { menu = true })
+                    .combinedClickable(onClick = {}, onLongClick = {
+                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menu = true
+                    })
                     .testTag("assistant-reply"),
             ) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.padding(horizontal = 4.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
                     if(turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it })TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
                     if (turn.confirmed) Text(turn.receipt.ifBlank { "✓ Enregistré" }, style = MaterialTheme.typography.labelSmall,
@@ -536,11 +556,11 @@ private fun ErrorBubble(onRetry: () -> Unit) {
  */
 @Composable
 private fun Composer(text: String, onTextChange: (String) -> Unit, generating: Boolean, onSend: () -> Unit, onStop: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+    Surface(color = MaterialTheme.colorScheme.background) {
         Row(
             Modifier.fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -548,13 +568,15 @@ private fun Composer(text: String, onTextChange: (String) -> Unit, generating: B
                 value = text,
                 onValueChange = onTextChange,
                 modifier = Modifier.weight(1f).testTag("assistant-input"),
-                placeholder = { Text("Message") },
-                shape = RoundedCornerShape(24.dp),
+                placeholder = { Text("Poser une question…") },
+                shape = RoundedCornerShape(28.dp),
                 minLines = 1,
                 maxLines = 5,
             )
             if (generating) FilledIconButton(onClick = onStop, modifier = Modifier.testTag("assistant-stop")) { Text("■") }
-            else FilledIconButton(onClick = onSend, enabled = text.isNotBlank(), modifier = Modifier.testTag("assistant-send")) { Text("➤") }
+            else FilledIconButton(onClick = onSend, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp).testTag("assistant-send")) {
+                Icon(SportIcons.Resume, contentDescription = "Envoyer le message")
+            }
         }
     }
 }

@@ -13,11 +13,12 @@ internal fun DrawScope.drawSketchEquipment(
     origin: Offset,
     phase: Int,
     foreground: Boolean,
+    night: Boolean = false,
 ) {
-    val steel = Color(0xFF687C87)
-    val dark = Color(0xFF344F5B)
-    val pale = Color(0xFFC9D5DA)
-    val cable = Color(0xFFB17620)
+    val steel = if (night) Color(0xFFAABAB6) else Color(0xFF83938E)
+    val dark = if (night) Color(0xFFABB2CE) else Color(0xFF4D5168)
+    val pale = if (night) Color(0xFF53676B) else Color(0xFFD4E1D9)
+    val cable = if (night) Color(0xFFF3BD99) else Color(0xFFB27C59)
     fun at(v: Offset) = origin + v * side
     fun line(a: Offset, z: Offset, color: Color = steel, w: Float = .012f) =
         drawLine(color, at(a), at(z), side * w, StrokeCap.Round)
@@ -26,7 +27,8 @@ internal fun DrawScope.drawSketchEquipment(
         else drawCircle(color, side * r, at(c))
     }
     fun rect(x: Float, y: Float, w: Float, h: Float, color: Color = steel) {
-        drawRoundRect(color, at(Offset(x, y)), Size(side * w, side * h), CornerRadius(side * .01f))
+        drawRoundRect(Brush.linearGradient(listOf(color.copy(alpha = .75f), color), at(Offset(x,y)), at(Offset(x+w,y+h))),
+            at(Offset(x, y)), Size(side * w, side * h), CornerRadius(side * .012f))
     }
     fun bench(a: Offset, z: Offset) {
         line(a, z, dark, .045f)
@@ -52,9 +54,11 @@ internal fun DrawScope.drawSketchEquipment(
         circle(to, .013f, dark, true)
     }
     fun db(hand: Offset) {
-        line(hand - Offset(.037f, 0f), hand + Offset(.037f, 0f), dark, .014f)
-        line(hand + Offset(-.04f, -.03f), hand + Offset(-.04f, .03f), dark, .027f)
-        line(hand + Offset(.04f, -.03f), hand + Offset(.04f, .03f), dark, .027f)
+        line(hand - Offset(.037f, 0f), hand + Offset(.037f, 0f), steel, .014f)
+        for (x in listOf(-.04f,.04f)) {
+            rect(hand.x+x-.014f,hand.y-.034f,.028f,.068f,dark)
+            line(hand+Offset(x-.006f,-.025f),hand+Offset(x-.006f,.025f),pale,.004f)
+        }
     }
     fun bar(center: Offset, ez: Boolean = false) {
         if (ez) {
@@ -401,5 +405,5 @@ internal fun DrawScope.drawSketchEquipment(
         line(p(45, 46), p(55, 52), dark, .07f)
         line(p(72, 87), p(93, 87), dark, .026f)
     }
-    if ("mat" in tokens) rect(.04f, .025f, .92f, .91f, Color(0xFFE8EFF1))
+    if ("mat" in tokens) rect(.04f, .025f, .92f, .91f, if (night) Color(0xFF314A46) else Color(0xFFD6E7DE))
 }

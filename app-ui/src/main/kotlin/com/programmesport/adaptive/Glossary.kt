@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,6 +29,11 @@ fun GlossaryScreen(pack: Pack, openExercise: (Exercise) -> Unit) {
     var category by rememberSaveable { mutableStateOf("all") }
     val uri = LocalUriHandler.current
     Page("Lexique des sports", "${pack.glossary.size} termes expliqués · consultables hors ligne") {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("COMPRENDRE LE LANGAGE DU GESTE")
+            Text("Les mots pour progresser.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Text("Un terme, une explication claire, un exemple et le geste associé.", style = MaterialTheme.typography.bodyLarge)
+        }
         Field(
             "Rechercher un terme ou une abréviation",
             query,
@@ -58,20 +65,23 @@ fun GlossaryScreen(pack: Pack, openExercise: (Exercise) -> Unit) {
         if (terms.isEmpty())
             Empty("Aucun terme trouvé. Essayez une autre orthographe ou catégorie.")
         var visibleCount by remember(query, category) { mutableIntStateOf(30) }
-        terms.take(visibleCount).forEach { t ->
-            Panel(t.term) {
-                Text(t.category, style = MaterialTheme.typography.labelSmall)
-                Text(t.definition)
-                Text("Exemple : ${t.example}", style = MaterialTheme.typography.bodyMedium)
-                t.exercises
-                    .mapNotNull { id -> pack.exercises.find { it.id == id } }
-                    .forEach { e ->
-                        TextButton({ openExercise(e) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text("Voir le geste : ${e.fr}")
-                        }
+        terms.take(visibleCount).forEach { term -> key(term.id) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Overline(term.category)
+                Text(term.term, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                Text(term.definition, style = MaterialTheme.typography.bodyLarge)
+                Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("EN PRATIQUE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text("Exemple : ${term.example}", style = MaterialTheme.typography.bodyMedium)
                     }
+                }
+                term.exercises.mapNotNull { id -> pack.exercises.find { it.id == id } }.forEach { exercise ->
+                    TextButton({ openExercise(exercise) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Voir le geste : ${exercise.fr}") }
+                }
+                HorizontalDivider()
             }
-        }
+        } }
         if (visibleCount < terms.size)
             Secondary("Afficher 30 termes de plus") { visibleCount += 30 }
         Panel("Références pour approfondir") {

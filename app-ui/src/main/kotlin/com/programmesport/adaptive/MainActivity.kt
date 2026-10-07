@@ -349,10 +349,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
+    var healthMetricKey by rememberSaveable { mutableStateOf<String?>(null) }
     // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
     val goToTab: (Int) -> Unit = { target ->
+        healthMetricKey = null
         if (target == 3 && tab != 3) {
             routeOriginTab = tab.takeIf { it != 3 } ?: 0
             if (routePlanJson != null) vm.routeController.invalidate()
@@ -375,6 +377,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         if (target == 2) librarySection = "exercises"
     }
     val selectFeature: (String) -> Unit = { feature ->
+        healthMetricKey = null
         modal = null
         chosenPlanJson = null
         detailId = null
@@ -426,6 +429,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     val openAssistantWithPrompt: (String) -> Unit = { prompt ->
         assistantInitialPrompt = prompt
         selectFeature("assistant")
+    }
+    val openHealthMetric: (String) -> Unit = { key ->
+        selectFeature("health")
+        healthMetricKey = key
     }
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
@@ -496,7 +503,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     Triple(6, "Santé", SportIcons.Body),
                     Triple(1, "Progrès", SportIcons.Progress),
                 )
-            SignatureNavigation(destinations, primary, ::goToTab)
+            SignatureNavigation(destinations, primary, goToTab)
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
@@ -724,6 +731,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     { programsOpen = true },
                                     selectFeature,
                                     openAssistantWithPrompt,
+                                    openHealthMetric,
                                 )
                         1 ->
                             if (history)
@@ -768,6 +776,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                             sources = { selectFeature("sync") },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
                             assistant = openAssistantWithPrompt,
+                            initialMetricKey = healthMetricKey,
                         )
                         2 ->
                             LibraryScreen(
@@ -962,6 +971,7 @@ fun Today(
     programs: () -> Unit = {},
     navigate: (String) -> Unit = {},
     openAssistantPrompt: (String) -> Unit = {},
+    openHealthMetric: (String) -> Unit = { navigate("health") },
 ) {
     val scope = rememberCoroutineScope()
     var declined by rememberSaveable { mutableStateOf(false) }
@@ -981,7 +991,7 @@ fun Today(
     val rec=calculation.value?.first
     val trajectory=calculation.value?.second
     Page("") {
-        TodaySignature(state, rec?.message, navigate)
+        TodaySignature(state, rec?.message, navigate, openHealthMetric)
         // The session of the day is the reason this screen exists, so it is what the eye lands
         // on: its name at headline weight, its duration as a figure, and the rest demoted. The
         // engine's own message and the reasons behind the choice are still here — folded, not
@@ -1079,13 +1089,22 @@ fun PlanDialog(
     error: String? = null,
 ) {
     FormDialog(plan.name, onDismiss) {
+        SignatureSurface(SignatureTone.WARM) {
+            Overline(if (plan.calibration) "Prise de repères" else "Votre parcours de séance")
+            Metric(plan.steps.size.toString(), "étapes")
+            Text(plan.steps.map { blockLabel(it.block) }.distinct().joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium)
+        }
         Empty(
             if (plan.calibration)
                 "Prise de repères sous-maximale. Les quantités sont des cibles ajustables, pas une mesure de votre capacité."
             else "Les cibles sont distinctes du réalisé. Arrêtez ou adaptez si nécessaire."
         )
-        plan.steps.forEach { s ->
-            Panel("${blockLabel(s.block)} · ${pack.exercises.first{it.id==s.exercise}.fr}") {
+        plan.steps.forEachIndexed { index, s ->
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+              Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Overline("${index + 1} · ${blockLabel(s.block)}")
+                Text(pack.exercises.first{it.id==s.exercise}.fr, style = MaterialTheme.typography.titleLarge)
                 ExerciseDetailsTag { exercise(pack.exercises.first { it.id == s.exercise }) }
                 Text(s.label())
                 s.adjustment?.let { change ->
@@ -1098,6 +1117,7 @@ fun PlanDialog(
                 }
                 Text(s.instruction)
                 Empty(s.purpose)
+              }
             }
         }
         if (plan.sport == "run") Secondary("Préparer le parcours de cette course", route)
@@ -1144,12 +1164,17 @@ fun LiveScreen(
     }
     val current = s.plan.steps.find { it.id == s.current }
     val e = vm.pack.exercises.find { it.id == current?.exercise }
-    Page("Séance en cours", s.plan.name) {
+    Page("") {
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Séance en cours", style = SportType.overline)
+            Text(s.plan.name, style = MaterialTheme.typography.displaySmall)
+            if (s.plan.steps.isNotEmpty()) LinearProgressIndicator(progress = { s.done.size.toFloat()/s.plan.steps.size },
+                modifier = Modifier.fillMaxWidth())
+            Text("${s.actual.size} séries ou étapes enregistrées · ${s.done.size}/${s.plan.steps.size} exercices terminés",
+                style = MaterialTheme.typography.bodyMedium)
+        }
         if (s.plan.sport == "run") Secondary("Voir ou préparer le parcours", routes)
         Panel {
-            Text(
-                "${s.actual.size} séries ou étapes enregistrées · ${s.done.size}/${s.plan.steps.size} exercices terminés"
-            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ full = !full }, Modifier.weight(1f)) {
                     Text(if (full) "Revenir au guidage" else "Toute la séance")
@@ -1157,11 +1182,6 @@ fun LiveScreen(
                 OutlinedButton(pain, Modifier.weight(1f)) { Text("Douleur") }
             }
         }
-        Secondary("Adapter la séance") { editor = true }
-        SessionContextControls(vm,s,busy)
-        if (LiveSessionEditing.canUndo(s))
-            Secondary("Annuler la dernière adaptation") { vm.undoLiveEdit(s) }
-        SessionCorrections(vm, s)
         if (full)
             s.plan.steps.forEach { step ->
                 Panel(vm.pack.exercises.first { it.id == step.exercise }.fr) {
@@ -1184,10 +1204,10 @@ fun LiveScreen(
                 }
             }
         else {
-            Panel(
-                if (current != null) blockLabel(current.block) else "Fin des étapes disponibles"
-            ) {
+            SignatureSurface(SignatureTone.CALM) {
+                Overline(if (current != null) blockLabel(current.block) else "Fin des étapes disponibles")
                 if (current != null && e != null) {
+                    ExerciseSketchPreview(e.id, Modifier.fillMaxWidth().height(160.dp))
                     ExerciseHeading(e.fr) { exercise(e) }
                     Text(current.label())
                     Text(current.instruction)
@@ -1308,6 +1328,12 @@ fun LiveScreen(
                     }
                 }
         }
+        SectionHeader("Adapter et contrôler")
+        Secondary("Adapter la séance") { editor = true }
+        SessionContextControls(vm,s,busy)
+        if (LiveSessionEditing.canUndo(s))
+            Secondary("Annuler la dernière adaptation") { vm.undoLiveEdit(s) }
+        SessionCorrections(vm, s)
         if (s.stage != Stage.PAUSED) Secondary("Mettre en pause") { vm.action(ActionKind.PAUSE) }
         Secondary("Terminer ou arrêter ici") { finish = true }
     }

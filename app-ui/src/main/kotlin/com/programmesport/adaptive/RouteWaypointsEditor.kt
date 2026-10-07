@@ -1,5 +1,18 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -33,13 +46,30 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
         val to=(from+delta).coerceIn(0,stops.lastIndex);if(to==from)return
         onStops(stops.toMutableList().also { it.add(to,it.removeAt(from)) })
     }
-    Panel("Départ, arrivée et étapes") {
-        Text("Quel trajet préparez-vous ?",style=MaterialTheme.typography.titleMedium)
+    val feedback=LocalHapticFeedback.current
+    val haptics=LocalSportHaptics.current
+    fun select(value:String) { if(haptics)feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove);onShape(value) }
+    SignatureSurface(SignatureTone.CALM) {
+        Text("Départ, arrivée et étapes",style=MaterialTheme.typography.titleLarge)
+        Text("Quel trajet préparez-vous ?",style=MaterialTheme.typography.bodyLarge)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            listOf("GENERATED_LOOP","POINT_TO_POINT","ORDERED").forEach { id->
+                val active=shape==id
+                Surface(Modifier.weight(1f).heightIn(min=120.dp).testTag("route-shape-$id").semantics { selected=active;role=Role.RadioButton }.clickable {select(id)},
+                    shape=RoundedCornerShape(24.dp), color=if(active)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface.copy(alpha=.8f),
+                    contentColor=if(active)MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) {
+                    Column(Modifier.padding(horizontal=8.dp,vertical=16.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        RouteIntentGlyph(id,LocalContentColor.current)
+                        Text(routeShapes.getValue(id),style=MaterialTheme.typography.labelLarge,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
+            }
+        }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            routeShapes.filterKeys { advanced || it !in setOf("CIRCUIT","OUT_AND_BACK") }.forEach { (id,label)->
+            routeShapes.filterKeys { advanced && it in setOf("CIRCUIT","OUT_AND_BACK") }.forEach { (id,label)->
                 FilterChip(
                     selected=shape==id,
-                    onClick={onShape(id)},
+                    onClick={select(id)},
                     label={Text(label)},
                     modifier=Modifier.testTag("route-shape-$id"),
                 )
@@ -52,18 +82,21 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
             stops.forEachIndexed { index,stop->key(stop.id) {
                 var drag by remember { mutableFloatStateOf(0f) }
                 var dragStart by remember { mutableFloatStateOf(0f) }
-                Surface(tonalElevation=2.dp,modifier=Modifier.fillMaxWidth().testTag("waypoint-${stop.id}").onGloballyPositioned {centers[stop.id]=it.positionInRoot().y+it.size.height/2f}) {
-                    Column(Modifier.padding(8.dp)) {
+                var dragCenters by remember { mutableStateOf<Map<String,Float>>(emptyMap()) }
+                Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surface,shadowElevation=if(drag!=0f)6.dp else 0.dp,modifier=Modifier.fillMaxWidth().graphicsLayer {translationY=drag}.zIndex(if(drag!=0f)1f else 0f).testTag("waypoint-${stop.id}").onGloballyPositioned {centers[stop.id]=it.positionInRoot().y+it.size.height/2f}) {
+                    Column(Modifier.padding(12.dp)) {
                         Row(Modifier.fillMaxWidth()) {
                             Text("↕",Modifier.padding(12.dp).semantics { contentDescription="Maintenir puis glisser l’étape ${index+1}" }
                                 .pointerInput(stop.id,stops) {
-                                    detectDragGesturesAfterLongPress(onDragStart={drag=0f;dragStart=centers[stop.id] ?: 0f},onDragCancel={drag=0f},
+                                    detectDragGesturesAfterLongPress(onDragStart={drag=0f;dragCenters=centers.toMap();dragStart=dragCenters[stop.id] ?: 0f;if(haptics)feedback.performHapticFeedback(HapticFeedbackType.LongPress)},onDragCancel={drag=0f},
                                         onDragEnd={
-                                            val target=stops.indices.minByOrNull {abs((centers[stops[it].id] ?: Float.MAX_VALUE)-(dragStart+drag))} ?: index
+                                            // The dragged card moves visually; use the original layout
+                                            // positions so its own translated center cannot win every drop.
+                                            val target=stops.indices.minByOrNull {abs((dragCenters[stops[it].id] ?: Float.MAX_VALUE)-(dragStart+drag))} ?: index
                                             move(stop.id,target-index);drag=0f
                                         }) { change,amount->change.consume();drag+=amount.y }
                                 })
-                            Text("${index+1}. ${stop.label}",Modifier.weight(1f))
+                            Text("${index+1}. ${stop.label}",Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
                         }
                         Row {
                             TextButton({move(stop.id,-1)},enabled=index>0,modifier=Modifier.semantics { contentDescription="Monter l’étape ${index+1}" }) { Text("Monter") }
@@ -85,5 +118,25 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
             if(shape=="ORDERED")Text("La dernière étape est l’arrivée. Chaque tronçon est contrôlé séparément.")
             if(stops.size>1) Text("Maintenez ↕ pour déplacer une étape, ou utilisez Monter / Descendre.",style=MaterialTheme.typography.bodySmall)
         }
+    }
+}
+
+/** Three route intentions are pictograms, never purported geographical routes. */
+@Composable private fun RouteIntentGlyph(shape:String,ink:Color) {
+    Canvas(Modifier.size(42.dp)) {
+        val a=Offset(size.width*.12f,size.height*.72f)
+        val b=Offset(size.width*.88f,size.height*.28f)
+        val stroke=Stroke(width=3.dp.toPx(),cap=StrokeCap.Round)
+        val path=Path().apply {
+            when(shape) {
+                "GENERATED_LOOP"->{moveTo(a.x,a.y);cubicTo(-size.width*.03f,-size.height*.02f,size.width*1.14f,-size.height*.05f,b.x,b.y);cubicTo(size.width*.65f,size.height*1.17f,size.width*.15f,size.height*.96f,a.x,a.y)}
+                "POINT_TO_POINT"->{moveTo(a.x,a.y);cubicTo(size.width*.56f,size.height*.95f,size.width*.34f,size.height*.05f,b.x,b.y)}
+                else->{moveTo(a.x,a.y);lineTo(size.width*.35f,size.height*.28f);lineTo(size.width*.65f,size.height*.75f);lineTo(b.x,b.y)}
+            }
+        }
+        drawPath(path,ink,style=stroke)
+        drawCircle(ink,4.dp.toPx(),a)
+        if(shape!="GENERATED_LOOP")drawCircle(ink,4.dp.toPx(),b)
+        if(shape=="ORDERED") {drawCircle(ink,3.dp.toPx(),Offset(size.width*.35f,size.height*.28f));drawCircle(ink,3.dp.toPx(),Offset(size.width*.65f,size.height*.75f))}
     }
 }

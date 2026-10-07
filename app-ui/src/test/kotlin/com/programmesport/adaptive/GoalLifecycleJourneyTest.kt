@@ -41,7 +41,10 @@ class GoalLifecycleJourneyTest {
         compose.onNodeWithText("Objectifs de course").assertExists()
         capture("objectifs")
         for(p in RunningGoals.protocols(vm.pack)) {
-            click("Nouvel objectif · ${p.name}")
+            compose.onNodeWithTag("choice-Épreuve").performScrollTo().performClick()
+            compose.onNode(hasText(p.name) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
+            compose.onNodeWithTag("choice-Épreuve").assertTextEquals(p.name)
+            click("Définir un objectif")
             field("Échéance facultative","25/11/2026")
             click("Enregistrer l’objectif")
             compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.any{it.metric==p.metric} }

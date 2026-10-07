@@ -1,5 +1,16 @@
 # Changements
 
+## V2 radicale — cycle en cours, checkpoints de développement
+
+- Nouveau langage visuel expressif/calme dans les cinq espaces et leurs parcours secondaires.
+- Santé : métriques inspectables, sources et fenêtres explicites, couverture temporelle Samsung
+  vérifiable, données absentes distinctes de zéro et diagnostics au second niveau.
+- Outdoor : intégration MapLibre Native protégée, caméra, profil, POI, couches et segments réels.
+- Atlas anatomique et médias d'exercices originaux, programmes, historique, Assistant et réglages
+  reconstruits autour des données et actions canoniques.
+- Compilation et lots locaux ciblés ; revue transversale toujours active. Version 0.45.0 / 55
+  inchangée : aucun nouvel APK, tag ou recette Galaxy revendiquée. État exact dans HANDOFF.
+
 ## Run52 — 0.45.0 / 55, refonte livrée pour recette complète
 
 - Cinq espaces permanents : Aujourd’hui, Entraînement, Assistant, Santé, Progrès. Accueil compact

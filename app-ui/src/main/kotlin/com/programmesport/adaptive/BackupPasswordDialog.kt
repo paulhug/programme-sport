@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -38,16 +39,17 @@ internal fun ScopedBackupPasswordDialog(
     Dialog(onDismissRequest={if(!busy)dismiss()},properties=DialogProperties(
         securePolicy=androidx.compose.ui.window.SecureFlagPolicy.SecureOn,usePlatformDefaultWidth=false)) {
         BoxWithConstraints(Modifier.fillMaxSize().imePadding().padding(12.dp),contentAlignment=Alignment.Center) {
-            Surface(Modifier.fillMaxWidth().heightIn(max=maxHeight*.9f),shape=MaterialTheme.shapes.extraLarge) {
-                Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Text(if(create)"Protéger la sauvegarde" else "Ouvrir la sauvegarde",style=MaterialTheme.typography.titleLarge)
-                    Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Surface(Modifier.fillMaxWidth().heightIn(max=maxHeight*.9f),shape=MaterialTheme.shapes.extraLarge,color=MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+                    Icon(SportIcons.Archive,null,Modifier.size(32.dp),tint=MaterialTheme.colorScheme.primary)
+                    Text(if(create)"Protéger la sauvegarde" else "Ouvrir la sauvegarde",style=MaterialTheme.typography.headlineSmall)
+                    Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
                         Text(if(create)"Choisissez un mot de passe de 12 à 256 caractères, par exemple une longue phrase. Conservez-le séparément : il ne peut pas être récupéré par l’application." else restoreExplanation)
                         OutlinedTextField(password,{if(it.length<=256)password=it},modifier=Modifier.fillMaxWidth(),
-                            label={Text("Mot de passe")},enabled=!busy,singleLine=true,
+                            label={Text("Mot de passe")},enabled=!busy,singleLine=true,shape=RoundedCornerShape(18.dp),
                             visualTransformation=PasswordVisualTransformation(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password))
                         if(create)OutlinedTextField(confirmation,{if(it.length<=256)confirmation=it},modifier=Modifier.fillMaxWidth(),
-                            label={Text("Confirmer le mot de passe")},enabled=!busy,singleLine=true,
+                            label={Text("Confirmer le mot de passe")},enabled=!busy,singleLine=true,shape=RoundedCornerShape(18.dp),
                             visualTransformation=PasswordVisualTransformation(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password))
                         if(!valid)Text(if(password.length !in 12..256)"Saisissez au moins 12 caractères." else "Les deux mots de passe doivent correspondre.",style=MaterialTheme.typography.bodySmall)
                         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())

@@ -1,9 +1,15 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.util.UUID
 
@@ -26,6 +32,17 @@ fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->U
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     FormDialog(if(old==null) "Objectif par exercice" else "Modifier l’objectif par exercice",dismiss) {
+        Surface(Modifier.fillMaxWidth().testTag("exercise-goal-preview"), shape=RoundedCornerShape(26.dp), color=MaterialTheme.colorScheme.surfaceContainerLow) {
+            Row(Modifier.padding(18.dp), horizontalArrangement=Arrangement.spacedBy(16.dp), verticalAlignment=Alignment.CenterVertically) {
+                ExerciseSketchPreview(exercise.id, Modifier.size(84.dp,104.dp))
+                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    Overline("Mouvement choisi")
+                    Text(exercise.fr, style=MaterialTheme.typography.titleLarge)
+                    Text(exercise.en, style=MaterialTheme.typography.bodySmall, color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if(exercise.unilateral) "Performance par côté" else "Performance du mouvement", style=MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
         Field("Rechercher un exercice",query,{query=it},"Ex. : traction, squat, portage")
         val matches=pack.exercises.filter { searchText(it.fr+" "+it.en+" "+it.aliases.joinToString()).contains(searchText(query)) }.take(30)
         Choose("Exercice",exerciseId,(listOf(exercise)+matches).distinctBy { it.id }.associate { it.id to it.fr }) {
@@ -34,10 +51,12 @@ fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->U
             val required=selected.equipment.mapNotNull { id -> inventory.find { it.id==id } }.firstOrNull { it.kind!=LoadKind.BODYWEIGHT }
             gear=required?.id ?: "";loadKind=required?.kind?.name ?: "BODYWEIGHT";kg=""
         }
+        SectionHeader("Votre cible")
         Field("Nom de l’objectif",name,{name=it},exercise.fr)
         Choose("Performance suivie",measure,GoalMeasure.entries.associate {it.name to it.label}) {measure=it;window=""}
         val selectedMeasure=GoalMeasure.valueOf(measure)
         Field("Cible · ${selectedMeasure.unit} · facultatif",target,{target=it},keyboardType=KeyboardType.Decimal)
+        SectionHeader("Conditions comparables")
         Choose("Convention de charge",loadKind,linkedMapOf("BODYWEIGHT" to "Poids du corps","BODYWEIGHT_PLUS" to "Poids du corps avec lest","BAR_TOTAL" to "Total barre comprise","PAIR" to "Par main","OBJECT" to "Par objet","MACHINE" to "Machine identifiée")) {loadKind=it;gear="";kg=""}
         val kind=LoadKind.valueOf(loadKind)
         if(kind!=LoadKind.BODYWEIGHT) {
@@ -49,6 +68,7 @@ fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->U
         if(selectedMeasure==GoalMeasure.LOAD) Field("Nombre de répétitions à cette charge",reps,{reps=it},keyboardType=KeyboardType.Number)
         if(selectedMeasure in setOf(GoalMeasure.REPS,GoalMeasure.DENSITY)) Field("Fenêtre chronométrée · secondes · facultatif",window,{window=it},"Ex. : 120 pour les pompes en 2 min",KeyboardType.Number)
         if(exercise.unilateral) Empty("Les quantités sont exprimées par côté ; elles ne sont pas doublées dans l’objectif.")
+        SectionHeader("Place dans vos programmes")
         Choose("Priorité",priority,priorityChoices) {priority=it}
         Field("Échéance facultative",due,{due=it},"JJ/MM/AAAA")
         Choose("Statut",status,GoalStatus.entries.associate {it.name to goalLabel(it)}) {status=it}

@@ -489,6 +489,38 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             it.moveToFirst();if(it.isNull(0))null else Instant.ofEpochSecond(it.getLong(0)) to Instant.ofEpochSecond(it.getLong(1))
         }
     }
+    /** V2 coverage is an index-only presence read. No chunks, raw JSON, sample arrays or
+     * derived browse payloads are decoded. Current heads exclude cancelled staging,
+     * superseded revisions and source deletions. Dates always come from the source index.
+     * A record is counted on its source START date, never expanded across its envelope. */
+    fun coverageWindow(from:java.time.LocalDate,through:java.time.LocalDate,zone:java.time.ZoneId,
+        limit:Int=250_000):HealthCoverageWindow = synchronized(gate) {
+        require(from<=through && java.time.temporal.ChronoUnit.DAYS.between(from,through)<=40 && limit in 1..250_000)
+        val accumulator=HealthCoverageAccumulator(from,through,zone)
+        val begin=from.atStartOfDay(zone).toInstant()
+        val end=through.plusDays(1).atStartOfDay(zone).toInstant()
+        var read=0
+        var limited=false
+        sql("SELECT r.recordKey,r.startSecond FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond>=? AND r.startSecond<? ORDER BY r.startSecond,r.id LIMIT ?",
+            begin.epochSecond,end.epochSecond,limit+1).use { c->
+            while(c.moveToNext()) {
+                if(read++==limit) { limited=true;break }
+                val recordKey=json.decodeFromString(RecordKey.serializer(),c.getString(0))
+                accumulator.add(recordKey.provider,recordKey.type,Instant.ofEpochSecond(c.getLong(1)))
+            }
+        }
+        val bounds=HealthCoverage.sources.mapNotNull { source->
+            // keys are encoded here by RecordKey.serializer in the canonical field order;
+            // exact prefix comparison avoids LIKE's wildcard treatment of underscores.
+            val provider=if(source==HealthImportSource.SAMSUNG_DIRECT)"samsung_direct" else "health_connect"
+            val prefix="{\"provider\":\"$provider\","
+            sql("SELECT MIN(r.startSecond),MAX(r.endSecond) FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND substr(r.recordKey,1,length(?))=?",prefix,prefix).use { c->
+                c.moveToFirst()
+                if(c.isNull(0))null else source to (Instant.ofEpochSecond(c.getLong(0)) to Instant.ofEpochSecond(c.getLong(1)))
+            }
+        }.toMap()
+        accumulator.finish(limited,bounds)
+    }
     /** Index-only overview: never decode years of heart-rate samples to list 30 days of episodes. */
     fun measurementDays(from: Instant,until: Instant,zone: java.time.ZoneId,
         covered: List<Pair<Instant,Instant>> = emptyList()): Map<java.time.LocalDate,Int> = synchronized(gate) {

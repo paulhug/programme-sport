@@ -45,7 +45,7 @@ class Run52ProductShellTest {
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.activities.size==8 && vm.state.value.settings.theme=="dark" }
         capture("today-dark-360")
-        compose.onNodeWithTag("today-week-expand").performClick()
+        compose.onNodeWithTag("today-week-expand").performScrollTo().performClick()
         compose.onNodeWithTag("week-activity-chart").performScrollTo().assertExists()
         capture("week-dark-360")
         compose.openProductDestination("training")

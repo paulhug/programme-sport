@@ -9,11 +9,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -54,6 +62,8 @@ internal fun RoutePlannerScreen(
     val uiScope = rememberCoroutineScope()
     var savedOffset by rememberSaveable {mutableIntStateOf(0)}
     val savedRoutes by remember(vm.repo,savedOffset) {vm.repo.routeSummaries(savedOffset)}.collectAsStateWithLifecycle(initialValue=emptyList())
+    var inspectedRoutePoint by remember { mutableStateOf<GeoPoint?>(null) }
+    LaunchedEffect(state.selected?.id) { inspectedRoutePoint=null }
     var query by rememberSaveable { mutableStateOf("") }
     var lat by rememberSaveable {
         mutableStateOf(snapshot.settings.departure?.lat?.toString() ?: "")
@@ -160,7 +170,12 @@ internal fun RoutePlannerScreen(
         ) {
             Text("← $returnLabel")
         }
-        Page("Carte et parcours", "Préparer une sortie · France · sans suivi GPS", scrollState = pageScroll) {
+        Page("Carte et parcours", "À ciel ouvert · préparez votre prochaine sortie", scrollState = pageScroll) {
+            SignatureSurface(SignatureTone.AURORA) {
+                Text("OUTDOOR",style=MaterialTheme.typography.labelLarge)
+                Text(state.selected?.name ?: "Choisissez votre horizon.",style=MaterialTheme.typography.headlineLarge)
+                Text(state.selected?.let { "${number(it.distanceM/1000)} km · ${travelModes.getValue(it.travel.name)}" } ?: "Une boucle près de vous, une traversée ou un trek par étapes.",style=MaterialTheme.typography.bodyLarge)
+            }
             if(!special) RouteWaypointsEditor(shape,stops,startLabel,
                 onShape={shape=it;searchingStop=null;invalidate()},
                 onStops={stopsJson=Codec.json.encodeToString(it);invalidate()},
@@ -350,6 +365,8 @@ internal fun RoutePlannerScreen(
                     offlineManifest = offline.manifest?.takeUnless { offline.outdated },
                     offlineView = offline.viewport,
                     onOfflineViewport = offlineController::viewport,
+                    inspectedPoint = inspectedRoutePoint,
+                    onInspectPoint = { inspectedRoutePoint=it },
                 )
             }
             Empty(
@@ -518,7 +535,14 @@ internal fun RoutePlannerScreen(
                         "Le calcul ci-dessous prépare l’aller-retour piéton pour rejoindre ce terrain. Les répétitions sur place restent celles de la séance et ne sont pas ajoutées à la distance d’accès."
                     )
                 }
-            localError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            localError?.let { message->
+                Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.errorContainer,modifier=Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                        Text("Un détail à compléter",style=MaterialTheme.typography.titleSmall)
+                        Text(message,style=MaterialTheme.typography.bodyMedium)
+                    }
+                }
+            }
             RouteSearchStatus(state, controller::cancel, controller::retry)
             WideButton(
                 if (special) "Calculer l’accès aller-retour"
@@ -588,7 +612,8 @@ internal fun RoutePlannerScreen(
                         } ?: "Vérifiez les nombres ; l’allure se renseigne en minutes par km."
                 }
             }
-            if(state.segments.isNotEmpty()) Panel("Votre itinéraire, tronçon par tronçon") {
+            if(state.segments.isNotEmpty()) SignatureSurface(SignatureTone.CALM) {
+                Text("Votre itinéraire, tronçon par tronçon",style=MaterialTheme.typography.titleLarge)
                 Text("${state.segments.count { it.status==RouteSegmentStatus.READY }}/${state.segments.size} tronçons validés")
                 state.segments.forEach { segment ->
                     val status=when(segment.status) {
@@ -597,12 +622,21 @@ internal fun RoutePlannerScreen(
                         RouteSegmentStatus.READY->"${number(segment.route!!.distanceM/1000)} km${if(segment.reused) " · conservé" else ""}"
                         RouteSegmentStatus.FAILED->segment.error ?: "À corriger"
                     }
-                    Text("${segment.index+1}. ${segment.from} → ${segment.to}",style=MaterialTheme.typography.titleSmall)
-                    Text(status,style=MaterialTheme.typography.bodySmall)
-                    if(segment.route!=null) TextButton({controller.selectSegment(segment.index)}) { Text("Voir le tronçon ${segment.index+1}") }
-                    if(segment.status==RouteSegmentStatus.FAILED) TextButton({
-                        uiScope.launch { pageScroll.animateScrollTo(0) }
-                    }) { Text("Revoir les étapes sur la carte") }
+                    Surface(shape=RoundedCornerShape(22.dp),color=when(segment.status) {
+                        RouteSegmentStatus.FAILED->MaterialTheme.colorScheme.errorContainer
+                        RouteSegmentStatus.READY->MaterialTheme.colorScheme.secondaryContainer
+                        else->MaterialTheme.colorScheme.surfaceContainerLow
+                    },modifier=Modifier.fillMaxWidth().testTag("route-segment-${segment.index}")) {
+                        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Text("${segment.index+1}. ${segment.from} → ${segment.to}",style=MaterialTheme.typography.titleSmall)
+                            if(segment.status==RouteSegmentStatus.RUNNING)LinearProgressIndicator(Modifier.fillMaxWidth())
+                            Text(status,style=MaterialTheme.typography.bodySmall)
+                            if(segment.route!=null) TextButton({controller.selectSegment(segment.index)}) { Text("Voir le tronçon ${segment.index+1}") }
+                            if(segment.status==RouteSegmentStatus.FAILED) TextButton({
+                                uiScope.launch { pageScroll.animateScrollTo(0) }
+                            }) { Text("Revoir les étapes sur la carte") }
+                        }
+                    }
                 }
                 if(state.segments.any { it.status==RouteSegmentStatus.FAILED }) Text("Les tronçons valides restent disponibles. Réessayer reprend les portions manquantes ; aucune liaison n’est inventée.")
             }
@@ -659,11 +693,11 @@ internal fun RoutePlannerScreen(
                         } ?: "Répartition route / chemins non renseignée"
                     )
                     if (r.elevationProfile.isNotEmpty()) {
-                        ElevationChart(r.elevationProfile)
+                        ElevationChart(r.elevationProfile,inspectedRoutePoint) {inspectedRoutePoint=it}
                         RouteSlopeSummary(r.elevationProfile)
                     }
                     else if(r.elevationSegments.isNotEmpty()) r.elevationSegments.forEachIndexed { index, points ->
-                        if(points.size>1) { Text("Altitude · tronçon ${index+1}"); ElevationChart(points) }
+                        if(points.size>1) { Text("Altitude · tronçon ${index+1}"); ElevationChart(points,inspectedRoutePoint) {inspectedRoutePoint=it} }
                     }
                     else if (r.imported)
                         RouteMath.segments(r)
@@ -674,16 +708,10 @@ internal fun RoutePlannerScreen(
                             .take(10)
                             .forEach { (i, segment) ->
                                 if (r.segments.size > 1) Text("Altitude · segment ${i + 1}")
-                                ElevationChart(RouteMath.sampled(segment))
+                                ElevationChart(RouteMath.sampled(segment),inspectedRoutePoint) {inspectedRoutePoint=it}
                             }
                     if(r.waypoints.isNotEmpty())Text("Étapes : "+r.waypoints.mapIndexed { i,w->"${i+1}. ${w.label}" }.joinToString(" → "))
-                    if(r.terrain.isNotEmpty()) {
-                        Text("Terrain cartographié (nature, pas une garantie de revêtement)")
-                        r.terrain.groupBy { it.nature }.entries.take(12).forEach { (nature,parts)->Text("$nature · ${number(parts.sumOf { it.distanceM }/1000)} km") }
-                        RouteTerrainDetails(r)
-                    } else {
-                        Text("Surfaces et difficulté technique : non renseignées par cette source.")
-                    }
+                    RouteTerrainDetails(r)
                     r.notes.forEach { Text(it) }
                     Empty(
                         "Vérifiez accès, traversées et conditions sur place. Le calcul piéton ne garantit pas un passage libre de circulation ni un parcours adapté au fractionné."
@@ -737,7 +765,11 @@ internal fun RoutePlannerScreen(
 
 @Composable
 fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> Unit) {
-    state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    state.error?.let { message->
+        Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.errorContainer,modifier=Modifier.fillMaxWidth()) {
+            Text(message,Modifier.padding(16.dp),style=MaterialTheme.typography.bodyMedium)
+        }
+    }
     state.notice?.let { Text(it) }
     if (state.loading) {
         LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -785,7 +817,7 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
 /** Each call handles one connected segment. A tap selects an existing profile sample;
  * no interpolated altitude is presented as an observation. */
 @Composable
-internal fun ElevationChart(points: List<GeoPoint>) {
+internal fun ElevationChart(points: List<GeoPoint>,selectedPoint: GeoPoint? = null,onPoint: (GeoPoint)->Unit = {}) {
     val profile=remember(points) {
         if(points.size<2 || points.any { it.elevation?.isFinite()!=true })null else {
             var distance=0.0
@@ -796,22 +828,41 @@ internal fun ElevationChart(points: List<GeoPoint>) {
         }
     } ?: return
     var selected by remember(points) { mutableIntStateOf(-1) }
+    val feedback=LocalHapticFeedback.current
+    val haptics=LocalSportHaptics.current
+    fun select(index:Int) {
+        if(selected!=index && haptics)feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        selected=index;onPoint(profile[index].second)
+    }
+    LaunchedEffect(selectedPoint,profile) {
+        if(selectedPoint!=null) {
+            val index=profile.indices.minBy {RouteMath.distance(profile[it].second,selectedPoint)}
+            if(RouteMath.distance(profile[index].second,selectedPoint)<25.0)selected=index
+        }
+    }
     val low=remember(profile) { profile.minOf { it.second.elevation!! } }
     val high=remember(profile) { profile.maxOf { it.second.elevation!! } }
     val range=(high-low).coerceAtLeast(10.0)
     val total=profile.last().first.coerceAtLeast(1.0)
     val ink=MaterialTheme.colorScheme.primary
     Text("Profil de relief estimé · ${low.roundToInt()} à ${high.roundToInt()} m",style=MaterialTheme.typography.labelMedium)
-    Canvas(Modifier.fillMaxWidth().height(120.dp).testTag("route-elevation-inspect")
+    Canvas(Modifier.fillMaxWidth().height(150.dp).testTag("route-elevation-inspect")
         .pointerInput(profile) { detectTapGestures { at->
             val target=(at.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f)*total
-            selected=profile.indices.minBy { abs(profile[it].first-target) }
+            select(profile.indices.minBy { abs(profile[it].first-target) })
         } }
+        .pointerInput(profile) { detectDragGestures {change,_->change.consume();val target=(change.position.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f)*total;select(profile.indices.minBy {abs(profile[it].first-target)})} }
         .semantics { contentDescription="Profil altimétrique estimé, ${profile.size} points ; détails accessibles par les boutons précédent et suivant." }) {
         fun at(i:Int)=Offset((profile[i].first/total*size.width).toFloat(),
             (size.height-8-(profile[i].second.elevation!!-low)/range*(size.height-16)).toFloat())
-        profile.indices.drop(1).forEach { drawLine(ink,at(it-1),at(it),4f) }
-        if(selected>=0)drawCircle(ink,6f,at(selected))
+        val path=Path().apply {moveTo(at(0).x,at(0).y);profile.indices.drop(1).forEach {lineTo(at(it).x,at(it).y)} }
+        val area=Path().apply {addPath(path);lineTo(size.width,size.height);lineTo(0f,size.height);close()}
+        drawPath(area,Brush.verticalGradient(listOf(ink.copy(alpha=.25f),ink.copy(alpha=.02f))))
+        drawPath(path,ink,style=Stroke(3.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
+        if(selected>=0) {
+            drawLine(ink.copy(alpha=.28f),Offset(at(selected).x,0f),Offset(at(selected).x,size.height),1.dp.toPx())
+            drawCircle(ink.copy(alpha=.18f),9.dp.toPx(),at(selected));drawCircle(Color.White,5.dp.toPx(),at(selected));drawCircle(ink,3.dp.toPx(),at(selected))
+        }
     }
     Text("Touchez le profil pour un point existant. Altitude du fichier ou du modèle de terrain, pas une mesure live ni une garantie de praticabilité.",style=MaterialTheme.typography.bodySmall)
     if(selected>=0) {
@@ -820,8 +871,8 @@ internal fun ElevationChart(points: List<GeoPoint>) {
         Text("Coordonnées du point : ${point.lat}, ${point.lon}",style=MaterialTheme.typography.bodySmall)
     }
     Row(Modifier.fillMaxWidth()) {
-        TextButton(enabled=selected>0,onClick={selected--},modifier=Modifier.weight(1f)) { Text("Point précédent") }
-        TextButton(enabled=selected<profile.lastIndex,onClick={selected++},modifier=Modifier.weight(1f)) { Text(if(selected<0)"Inspecter les points" else "Point suivant") }
+        TextButton(enabled=selected>0,onClick={select(selected-1)},modifier=Modifier.weight(1f)) { Text("Point précédent") }
+        TextButton(enabled=selected<profile.lastIndex,onClick={select(selected+1)},modifier=Modifier.weight(1f)) { Text(if(selected<0)"Inspecter les points" else "Point suivant") }
     }
 }
 

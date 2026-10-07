@@ -1,10 +1,14 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.util.UUID
@@ -38,13 +42,39 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
         if (managing) GoalProgramActionsSheet(vm, selected, state.goals, { managing = false }) { editing = selected }
         return
     }
-    Page("Programmes d’objectifs", "Regroupez plusieurs performances, compétences et capacités sans créer un second moteur.") {
+    Page("Programmes d’objectifs", "Plusieurs objectifs. Une destination commune.") {
         Secondary("Retour", dismiss)
-        if (state.goalPrograms.isEmpty()) Empty("Aucun programme. Les objectifs existants restent disponibles et inchangés.")
+        SignatureSurface(SignatureTone.AURORA) {
+            Overline("VOS TRAJECTOIRES")
+            Text("Dessiner votre cap.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+            Text("Rassemblez les performances et les capacités qui comptent pour vous. Chaque objectif garde ses propres repères.",
+                style = MaterialTheme.typography.bodyLarge)
+        }
+        if (state.goalPrograms.isEmpty()) EmptyState(SportIcons.Programs, "Votre premier ensemble d’objectifs",
+            "Les objectifs déjà enregistrés restent disponibles. Regroupez-les pour suivre une même destination.")
         state.goalPrograms.sortedByDescending { it.modified }.forEach { program ->
-            val p=GoalPrograms.progress(program,state.goals)
-            FeatureTile(program.title,"${programStatus(program.status)} · ${p.complete}/${p.total} atteint(s)" +
-                (p.active.takeIf {it>0 && program.status==GoalProgramStatus.ACTIVE}?.let {" · $it actif(s)"} ?: "")) {selectedId=program.id}
+            val progress = GoalPrograms.progress(program, state.goals)
+            Card(onClick = { selectedId = program.id }, shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth().testTag("goal-program-${program.id}")) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(programStatus(program.status), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        Text("→", style = MaterialTheme.typography.titleLarge)
+                    }
+                    Text(program.title, style = MaterialTheme.typography.headlineSmall)
+                    program.description?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (progress.total > 0) {
+                        LinearProgressIndicator(progress = { progress.complete.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
+                        Text("${progress.complete}/${progress.total} atteint(s)" +
+                            (progress.active.takeIf { it > 0 && program.status == GoalProgramStatus.ACTIVE }?.let { " · $it actif(s)" } ?: ""),
+                            style = MaterialTheme.typography.bodyMedium)
+                    } else Text("Aucun objectif rattaché", style = MaterialTheme.typography.bodyMedium)
+                    program.defaultDeadline?.let { Text("Échéance · ${GoalDates.display(it)}", style = MaterialTheme.typography.labelMedium) }
+                }
+            }
         }
         WideButton("Créer un programme") {
             creating = true
@@ -101,17 +131,26 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
         return
     }
 
-    Page(program.title,program.description ?: "Objectifs du programme uniquement.") {
+    Page(program.title, program.description ?: "Votre trajectoire, objectif par objectif.") {
         Secondary("Retour aux programmes", back)
-        WideButton("Feuille de route adaptative du programme") { showingProgramRoadmap = true }
-        Panel {
-            Text(programStatus(program.status),style=MaterialTheme.typography.titleMedium)
-            if(program.status!=GoalProgramStatus.ACTIVE) Empty("Les objectifs de ce programme sont conservés mais ne pilotent pas les propositions d’entraînement. Réactivez le programme pour les reprendre.")
-            program.defaultPriority?.let {Empty("Priorité commune : ${ProgrammingPriority.from(it).label}")}
-            program.defaultDeadline?.let {Empty("Échéance commune : ${GoalDates.display(it)}")}
-            Secondary("Historique des modifications") {vm.run {history=vm.repo.goalProgramHistory(program.id)}}
-            Secondary("Gérer ce programme",manage)
+        val progress = GoalPrograms.progress(program, state.goals)
+        SignatureSurface(SignatureTone.AURORA) {
+            Overline(programStatus(program.status))
+            Text(if (progress.total > 0) "${progress.complete} / ${progress.total}" else "Votre prochain cap",
+                style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold)
+            Text(if (progress.total > 0) "objectifs atteints" else "Ajoutez ou rattachez vos objectifs pour suivre cet ensemble.",
+                style = MaterialTheme.typography.bodyMedium)
+            if (progress.total > 0) LinearProgressIndicator(progress = { progress.complete.toFloat() / progress.total }, modifier = Modifier.fillMaxWidth())
+            if (program.status != GoalProgramStatus.ACTIVE) Text("Les objectifs sont conservés. Réactivez le programme pour reprendre ses propositions d’entraînement.",
+                style = MaterialTheme.typography.bodyMedium)
+            program.defaultDeadline?.let { Text("Échéance commune : ${GoalDates.display(it)}", style = MaterialTheme.typography.titleMedium) }
+            WideButton("Feuille de route adaptative du programme") { showingProgramRoadmap = true }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(manage, Modifier.weight(1f)) { Text("Gérer ce programme") }
+            TextButton({ vm.run { history = vm.repo.goalProgramHistory(program.id) } }, Modifier.weight(1f)) { Text("Historique des modifications") }
+        }
+        program.defaultPriority?.let { Text("Priorité commune : ${ProgrammingPriority.from(it).label}", style = MaterialTheme.typography.bodyMedium) }
         Panel("Objectifs") {
             if(children.isEmpty()) Empty("Aucun objectif rattaché.")
             children.forEach { goal ->

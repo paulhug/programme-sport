@@ -35,6 +35,14 @@ import androidx.compose.ui.unit.dp
  */
 object SportIcons {
 
+    val ChevronDown: ImageVector by lazy { stroked("chevron-down") {
+        moveTo(7f, 9.5f); lineTo(12f, 14.5f); lineTo(17f, 9.5f)
+    } }
+
+    val ChevronForward: ImageVector by lazy { stroked("chevron-forward") {
+        moveTo(9.5f, 7f); lineTo(14.5f, 12f); lineTo(9.5f, 17f)
+    } }
+
     private const val STROKE = 1.8f
 
     private fun stroked(name: String, block: PathBuilder.() -> Unit): ImageVector =

@@ -46,7 +46,9 @@ class HealthProductJourneyTest {
             capture("health-overview")
             compose.onNodeWithText("Durée de sommeil fournie").performScrollTo().performClick()
             compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("6 h 30 min").assertExists()
+            // Latest source duration and the observed minimum genuinely share the same value.
+            compose.onAllNodesWithText("6 h 30 min").assertCountEquals(2)
+            compose.onNodeWithText("Minimum observé").assertExists()
             compose.onNodeWithTag("health-metric-chart").performScrollTo().performTouchInput { click(center) }
             compose.onNodeWithText("Source du point inspecté").performScrollTo().assertExists()
             capture("sleep-detail")

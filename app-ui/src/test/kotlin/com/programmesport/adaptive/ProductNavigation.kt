@@ -20,7 +20,7 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                 "coach" to "Objectifs et trajectoire","tests" to "Tests physiques","body" to "Douleurs et restrictions",
                 "running-program" to "Programme de course adaptatif","equipment" to "Matériel et charges","builder" to "Composer une séance").getValue(id)
             onNodeWithTag("nav-training").performClick()
-            waitUntil(15000) { onAllNodesWithText("Votre prochaine séance, puis la suite").fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(15000) { onAllNodesWithTag("training-next-session").fetchSemanticsNodes().isNotEmpty() }
             onNodeWithText(label).performScrollTo().performClick()
         }
     }

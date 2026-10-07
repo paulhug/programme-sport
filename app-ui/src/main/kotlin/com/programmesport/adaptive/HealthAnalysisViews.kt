@@ -1,8 +1,11 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.programmesport.healtharchive.*
 import com.programmesport.healtharchive.presentation.TrustedHealthDisplay
 import java.time.*
@@ -28,12 +31,21 @@ import kotlinx.coroutines.*
         issue?.let { Text(it) }
         if(report==null && issue==null)LinearProgressIndicator()
         report?.let { r->
-            Text("${r.observations} observation(s) utilisable(s) · ${r.baselines.size} référence(s) personnelle(s)")
+            SignatureSurface(SignatureTone.CALM) {
+                Overline("Votre évolution observée")
+                Text("${r.observations} observation(s) utilisable(s) · ${r.baselines.size} référence(s) personnelle(s)", style = MaterialTheme.typography.titleLarge)
+                Text("La comparaison conserve les mêmes sources, appareils et conditions connues.", style = MaterialTheme.typography.bodySmall)
+            }
             r.findings.forEach { f->
-                HorizontalDivider()
-                Text(when(f.nature) { HealthFindingNature.HYPOTHESIS->"Hypothèse";HealthFindingNature.TREND->"Tendance descriptive";HealthFindingNature.INSUFFICIENT_DATA->"Données comparables absentes";else->"Observation" },style=MaterialTheme.typography.titleMedium)
-                Text(f.text);f.limitations.forEach { Text(it,style=MaterialTheme.typography.bodySmall) }
-                Text("${f.events.size} événement(s) référencé(s) · ${f.references.size} preuve(s) source",style=MaterialTheme.typography.bodySmall)
+                Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Overline(when(f.nature) { HealthFindingNature.HYPOTHESIS->"Hypothèse";HealthFindingNature.TREND->"Tendance descriptive";HealthFindingNature.INSUFFICIENT_DATA->"Données comparables absentes";else->"Observation" })
+                        Text(f.text, style = MaterialTheme.typography.titleMedium)
+                        f.limitations.forEach { Text(it,style=MaterialTheme.typography.bodySmall) }
+                        Text("${f.events.size} événement(s) référencé(s) · ${f.references.size} preuve(s) source",style=MaterialTheme.typography.labelMedium)
+                    }
+                }
             }
             if(r.limited)Text("Rapport borné : certaines observations supplémentaires ne sont pas affichées.")
             r.baselines.forEach { b->Text("${if(b.metric=="sleep_duration")"Durée du sommeil" else metricLabel(b.metric)} : médiane ${TrustedHealthDisplay.decimal(b.median)} ${b.unit} ; dispersion absolue médiane ${TrustedHealthDisplay.decimal(b.medianAbsoluteDeviation)} (${b.count} références).",style=MaterialTheme.typography.bodySmall) }

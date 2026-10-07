@@ -1,0 +1,233 @@
+package com.programmesport.adaptive
+
+import android.graphics.Bitmap
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.programmesport.healtharchive.*
+import java.time.*
+import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class HealthMetricV2JourneyTest {
+    @get:Rule val compose = createComposeRule()
+    private fun capture(name: String) {
+        val file = File("build/screenshots/v2-$name-SYNTHETIC.png"); file.parentFile!!.mkdirs()
+        file.outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    private fun record(day: LocalDate = LocalDate.now(ZoneId.systemDefault())): RawHealthRecord {
+        val zone = ZoneId.systemDefault()
+        val start = day.atTime(10, 0).atZone(zone).toInstant()
+        return EpisodeFixtures.record(99, "HeartRateRecord", buildJsonObject {
+            put("samples", buildJsonArray {
+                listOf(62, 84, 70).forEachIndexed { index, value -> add(buildJsonObject {
+                    put("time", start.plusSeconds(12 * 60 + 34 + index * 60L).toString())
+                    put("beatsPerMinute", buildJsonObject { put("value", value); put("unit", "bpm") })
+                }) }
+            })
+        }).copy(time = MeasureTime(start.toString(), start.plusSeconds(1800).toString()))
+    }
+
+    @Test fun fineOnlyHeartRateOpensHonestHourlyUniverseAndExactPointSource() {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val raw = record()
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        try {
+            compose.setContent { MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                HealthHomeScreen({}, {}, {}, data)
+            } }
+            compose.waitUntil(20000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Fréquence cardiaque").performScrollTo().performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Minimum observé").assertExists()
+            compose.onNodeWithText("Maximum observé").assertExists()
+            compose.onNodeWithText("3 observations", substring = true).assertExists()
+            compose.onNodeWithText("Minimum observé").performScrollTo()
+            capture("heart-rate-hour-minmax")
+            compose.onNodeWithTag("health-metric-chart").performScrollTo().performTouchInput { click(center) }
+            compose.onNodeWithTag("health-point-evidence").performScrollTo().assertExists()
+            compose.onNodeWithText("Contexte non établi", substring = true).assertExists()
+            compose.onNodeWithText("Source du point inspecté").assertExists()
+            capture("heart-rate-hour-evidence")
+            compose.onNodeWithTag("period-DAY").performScrollTo().performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithText("3 observations", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("health-metric-chart").performScrollTo()
+            capture("heart-rate-day")
+            assertEquals(raw, data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single().raw)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun detailReaderNeverConvertsAnExcludedSampleOrMissingWindowIntoZero() = runBlocking {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val raw = record()
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        try {
+            val from = Instant.parse(raw.time.start); val until = Instant.parse(raw.time.end!!)
+            val original = data.current(from, until).records.single()
+            val point = HealthEpisodes.points(original).first()
+            data.correct(HealthCorrection.exclude(point))
+            val read = readHealthMetricWindow(data, HealthMetricRange(from, until), ZoneId.systemDefault())
+            assertFalse(read.limited)
+            assertEquals(listOf(70, 84), read.values.map { it.value.toInt() }.sorted())
+            assertFalse(read.values.any { it.id == point.id })
+            val empty = readHealthMetricWindow(data, HealthMetricRange(until, until.plusSeconds(3600)), ZoneId.systemDefault())
+            assertTrue(empty.values.isEmpty())
+            assertEquals(raw, data.current(from, until).records.single().raw)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun anIncomingMetricReopensAfterOverviewWasSavedInTheHealthTab() {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val raw = record()
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        val point = HealthEpisodes.points(data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single()).first()
+        val metric = HealthMetricExplorer.value(point, raw)!!
+        val key = "${metric.metric}|${metric.unit}|${metric.sourceKey}"
+        try {
+            compose.setContent {
+                var health by remember { mutableStateOf(true) }
+                var incoming by remember { mutableStateOf<String?>(null) }
+                val state = rememberSaveableStateHolder()
+                MaterialTheme {
+                    Column {
+                        Button({ health = false }, Modifier.testTag("fixture-today")) { Text("Aujourd’hui") }
+                        Button({ incoming = key; health = true }, Modifier.testTag("fixture-signal")) { Text("Signal cardio") }
+                        if (health) state.SaveableStateProvider("health-tab") { HealthHomeScreen({}, {}, {}, data, incoming) }
+                    }
+                }
+            }
+            compose.waitUntil(20000) { compose.onAllNodesWithText("Mesures à explorer").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("fixture-today").performClick()
+            compose.onNodeWithTag("fixture-signal").performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithText("Retour à Santé").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
+            compose.onNodeWithTag("fixture-today").performClick()
+            compose.onNodeWithTag("fixture-signal").performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithText("Retour à Santé").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("period-HOUR").performScrollTo().performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
+        } finally { database.helper.close() }
+    }
+
+    @Test fun globalSearchOpensTheOldFineMetricInsteadOfAnotherMetricsLatestYear() {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val zone = ZoneId.systemDefault()
+        val old = record(LocalDate.now(zone).minusYears(2))
+        val recent = EpisodeFixtures.record(100, "WeightRecord", buildJsonObject {
+            put("weight", buildJsonObject { put("value", 81); put("unit", "kg") })
+        }).copy(time = MeasureTime(LocalDate.now(zone).atTime(8, 0).atZone(zone).toInstant().toString()))
+        data.confirm(EpisodeFixtures.put(data, listOf(old, recent)).id, true)
+        try {
+            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, {}, data) } }
+            compose.waitUntil(20000) { compose.onAllNodesWithText("Poids").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("health-global-search").performScrollTo().performTextReplacement("fréquence cardiaque")
+            compose.waitUntil(30000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Fréquence cardiaque").performScrollTo().performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("3 observations", substring = true).assertExists()
+            compose.onNodeWithText("Minimum observé").performScrollTo().performClick()
+            compose.onNodeWithTag("health-point-evidence").performScrollTo().assertExists()
+            val expected = Instant.parse(old.time.start).plusSeconds(12 * 60 + 34).atZone(zone).format(healthExactDate)
+            compose.onNode(hasText(expected) and hasAnyAncestor(hasTestTag("health-point-evidence"))).assertExists()
+            compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
+            compose.onNodeWithTag("health-global-search").assertTextContains("fréquence cardiaque")
+            assertEquals(old, data.current(Instant.parse(old.time.start), Instant.parse(old.time.end!!)).records.single().raw)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun allHistoryHasNoPreviousWindowToInvertAnArchiveBoundary() {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val raw = record()
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        try {
+            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, {}, data) } }
+            compose.waitUntil(20000) { compose.onAllNodesWithText("Mesures à explorer").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("period-ALL").performScrollTo().performClick()
+            compose.onNodeWithText("← Précédent").assertIsNotEnabled()
+            compose.onNodeWithText("Suivant →").assertIsNotEnabled()
+        } finally { database.helper.close() }
+    }
+
+    @Test fun sourceSummaryNeverBecomesAnExtraFineSampleOrFallbackAfterExclusion() = runBlocking {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val from = LocalDate.now(ZoneId.systemDefault()).atTime(10, 0).atZone(ZoneId.systemDefault()).toInstant()
+        val at = from.plusSeconds(1).plusNanos(123456789)
+        fun q(number: Number, unit: String) = buildJsonObject { put("value", number); put("unit", unit) }
+        val raw = EpisodeFixtures.record(102, "HeartRateType", buildJsonObject {
+            put("HEART_RATE", q(99, "bpm"))
+            put("SERIES_DATA", buildJsonArray {
+                add(buildJsonObject { put("startTime", at.toString()); put("endTime", from.plusSeconds(2).toString()); put("heartRate", q(101.25, "bpm")) })
+                add(buildJsonObject { put("heartRate", JsonNull) })
+                add(buildJsonObject { put("heartRate", q(42, "UNVERIFIED")) })
+            })
+        }).copy(time = MeasureTime(from.toString(), from.plusSeconds(300).toString()))
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        try {
+            val original = data.current(from, from.plusSeconds(300)).records.single()
+            val point = HealthEpisodes.points(original).single()
+            val range = HealthMetricRange(from, from.plusSeconds(300))
+            val read = readHealthMetricWindow(data, range, ZoneId.systemDefault())
+            val statistics = HealthMetricExplorer.statistics(read.values, ZoneId.systemDefault())!!
+            assertEquals(1, statistics.observations)
+            assertEquals(0, statistics.mean.compareTo(java.math.BigDecimal("101.25")))
+            assertEquals(at, read.values.single().at)
+            data.correct(HealthCorrection.exclude(point))
+            assertTrue(readHealthMetricWindow(data, range, ZoneId.systemDefault()).values.isEmpty())
+            val withoutPoint = HealthMetricRange(from.plusSeconds(3), from.plusSeconds(300))
+            assertTrue(readHealthMetricWindow(data, withoutPoint, ZoneId.systemDefault()).values.isEmpty())
+            assertEquals(raw, data.current(from, from.plusSeconds(300)).records.single().raw)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun theObservedBaselineUsesEightActualComparablePreviousHourPoints() {
+        val database = SyntheticHealthDatabase()
+        val data = database.data
+        val current = record()
+        val from = Instant.parse(current.time.start).minusSeconds(3600)
+        val previous = EpisodeFixtures.record(98, "HeartRateRecord", buildJsonObject {
+            put("samples", buildJsonArray { repeat(8) { index -> add(buildJsonObject {
+                put("time", from.plusSeconds(12 * 60 + 34 + index * 60L).toString())
+                put("beatsPerMinute", buildJsonObject { put("value", 60 + index * 2); put("unit", "bpm") })
+            }) } })
+        }).copy(time = MeasureTime(from.toString(), from.plusSeconds(1800).toString()))
+        data.confirm(EpisodeFixtures.put(data, listOf(previous, current)).id, true)
+        try {
+            compose.setContent { MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                HealthHomeScreen({}, {}, {}, data)
+            } }
+            compose.waitUntil(20000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Fréquence cardiaque").performScrollTo().performClick()
+            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-observed-baseline").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("health-observed-baseline").performScrollTo()
+                .assertTextContains("63,5 – 70,5 bpm", substring = true)
+            compose.onNodeWithText("3 observations contre 8", substring = true).assertExists()
+            capture("heart-rate-baseline")
+            assertEquals(setOf(previous, current), data.current(from, Instant.parse(current.time.end!!)).records.map { it.raw }.toSet())
+        } finally { database.helper.close() }
+    }
+}

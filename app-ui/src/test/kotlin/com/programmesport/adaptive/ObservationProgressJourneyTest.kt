@@ -2,6 +2,12 @@ package com.programmesport.adaptive
 
 import android.graphics.Bitmap
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -69,7 +75,7 @@ class ObservationProgressJourneyTest {
 
     private fun choose(current: String, next: String) {
         click(current)
-        compose.onNodeWithText(next).performClick()
+        compose.onNode(hasText(next) and hasClickAction()).performClick()
     }
 
     private fun capture(name: String) {
@@ -236,4 +242,38 @@ class ObservationProgressJourneyTest {
         assertEquals(18.5, saved!!.value, 0.0)
         assertEquals(Origin.ESTIMATED, saved!!.source.origin)
     }
+
+    @Test
+    fun previousPeriodAndHabitualRangeKeepSourcesSeparateAt360DpAndLargeText() {
+        val from=Instant.ofEpochMilli(now).atZone(java.time.ZoneId.of("UTC")).toLocalDate()
+            .minusDays(89).atStartOfDay(java.time.ZoneId.of("UTC")).toInstant().toEpochMilli()
+        fun fact(id:String,value:Double,at:Long,source:String)=Observation(id,"weight",value,"kg",at,"UTC",Source(Origin.MANUAL,source,at=at))
+        val values=(0..7).map {fact("previous-$it",70.0+it*2,from-1-it*1000L,"Balance personnelle") } + listOf(
+            fact("current",84.0,now,"Balance personnelle"),
+            fact("other-source",120.0,now,"Autre appareil"),
+        )
+        compose.setContent {
+            val density=LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density,1.3f)) {
+                MaterialTheme { Surface(Modifier.width(360.dp)) {
+                    Page("Progression · données de test") { ObservationProgressPanel(values,now=now,zone="UTC") }
+                } }
+            }
+        }
+        // Alphabetical source order: the unrelated current-only device remains unknown before.
+        compose.onNodeWithTag("measure-previous-mean-0").performScrollTo()
+            .assertTextEquals("Moyenne précédente : inconnue")
+        compose.onNodeWithTag("measure-habitual-unavailable-0").assertExists()
+        compose.onNodeWithTag("measure-current-mean-1").performScrollTo()
+            .assertTextEquals("Moyenne de cette période : 84 kg")
+        compose.onNodeWithTag("measure-previous-mean-1").assertTextEquals("Moyenne précédente : 77 kg")
+        compose.onNodeWithTag("measure-period-delta-1").assertTextEquals("Écart des moyennes : +7 kg")
+        compose.onNodeWithTag("measure-habitual-range-1").performScrollTo()
+            .assertTextEquals("73,5 à 80,5 kg").assertIsDisplayed()
+        capture("v2-observations-reference-360-130")
+        choose("90 jours","Tout l’historique")
+        compose.onNodeWithTag("measure-habitual-range-1").assertDoesNotExist()
+        compose.onNodeWithText("Comparer les 28 derniers jours").performScrollTo().assertExists()
+    }
+
 }

@@ -85,6 +85,7 @@ android {
  testOptions { unitTests.isIncludeAndroidResources=true; unitTests.all { it.jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED","--add-opens=java.base/java.util=ALL-UNNAMED","--add-opens=java.base/java.io=ALL-UNNAMED","--add-opens=java.base/java.net=ALL-UNNAMED","--add-opens=java.base/java.security=ALL-UNNAMED","--add-opens=java.base/java.text=ALL-UNNAMED","--add-opens=java.base/jdk.internal.access=ALL-UNNAMED","--add-opens=java.desktop/java.awt.font=ALL-UNNAMED","--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED") } }
 }
 dependencies {
+ implementation("org.maplibre.gl:android-sdk:13.6.1")
  implementation("com.google.ai.edge.litertlm:litertlm-android:0.16.0")
  implementation("androidx.work:work-runtime-ktx:2.11.2")
  testImplementation("androidx.work:work-testing:2.11.2")

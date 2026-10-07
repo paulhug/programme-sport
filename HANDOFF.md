@@ -1,5 +1,39 @@
 # HANDOFF — reprise technique et passation Claude Code
 
+## V2 — intégration substantielle, deuxième checkpoint de travail (7 octobre 2026)
+
+Premier checkpoint poussé : `2fa8e60db40933e42c00d8c04753448934d29014`, arbre
+`7e8cfd6ab897e840b5832223d1310a16235dadce`. Ce lot poursuit la même branche ; version
+toujours **0.45.0 / 55**, aucun APK utilisateur, gate CI, tag ou nouvelle clé de signature.
+
+Santé dispose désormais de fiches par métrique/source/unité, heures/jour et périodes,
+min/max/moyenne, points exacts, comparaison et plage personnelle lorsqu'elles sont établies.
+Les signaux du jour ouvrent ces fiches ; les lectures restent bornées et protégées contre
+les captures. La couverture Samsung affiche les vrais jours indexés, les fenêtres demandées,
+les quantités, erreurs et confirmations, sans promettre une exhaustivité non prouvée.
+
+Outdoor utilise MapLibre Native 13.6.1 avec transport protégé et style local, segments réels,
+caméra, couches, POI, profil synchronisé et offline existant. Le fallback Robolectric reste
+une preuve de parcours, pas une preuve GPU. Atlas anatomique face/dos et médias de mouvements
+originaux remplacent les silhouettes anciennes. Assistant, programmes, progression, profil,
+paramètres, imports, sauvegardes, formulaires et exécution bénéficient des nouvelles compositions.
+
+Compilation principale et tests Kotlin réussies avec dépendances strictement vérifiées.
+Premier lot ciblé : domaine couverture 5/5, exploration Santé 9/9 ; UI 64 tests, 46 réussis,
+18 échecs principalement de sélecteurs anciens. Après corrections groupées : comparaison
+observations 12/12 ; UI 44 tests, 41 réussis, 3 échecs encore en correction (deux sélecteurs
+source ambigus et notification système du test Robolectric). Navigation 19/19, Santé détaillée
+7/7, couverture 5/5, anatomie 2/2 et shell 2/2 passent dans ce second lot.
+Les résultats des lots ne s'additionnent pas en un gate global. Captures synthétiques natives
+360dp / police 130 % relues pour anatomie, exercices et plusieurs surfaces produit ; recette
+Galaxy, GPU MapLibre, performance et gate transversal **restent ouverts**.
+
+Suite exacte : fermer les écarts identifiés par la revue des 23 missions (énergie/température
+Samsung, agrégats explicables des séries fines longues, ventilation des producteurs HC,
+contexte de l'Assistant, forme/capacités sans score inventé, compositeur et adaptation live),
+revoir tous les rendus et non-régressions, puis gate transversal et une seule bêta substantielle.
+Voir `docs/REFONTE-V2-IMPLEMENTATION.md`. Les travaux suivants ne doivent pas être perdus.
+
 ## V2 — premier socle produit sauvegardé, cycle toujours actif (7 octobre 2026)
 
 Base vérifiée et restaurée exactement : `b77170725bca1198281431e742ede1fe4397c86a`, arbre

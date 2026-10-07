@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -12,6 +14,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
@@ -53,7 +58,10 @@ private val statisticLabels =
 private val originLabels =
     linkedMapOf(
         "" to "Toutes les provenances",
+        "MEASURED" to "Mesures d’appareil",
         "MANUAL" to "Saisies manuelles",
+        "ASSISTANT" to "Déclaré via l’Assistant",
+        "CALCULATED" to "Valeurs calculées",
         "IMPORTED" to "Données importées",
         "ESTIMATED" to "Estimations",
     )
@@ -134,7 +142,12 @@ fun ObservationProgressPanel(
                 source.takeIf { it.isNotBlank() },
             )
         }
-    Panel("Mesures dans le temps") {
+    val periodComparison = remember(observations, metric, unit, from, now, zone, origin, source) {
+        ObservationComparison.build(observations, metric, unit, from, now, zone,
+            origin.takeIf {it.isNotBlank()}?.let(Origin::valueOf), source.takeIf {it.isNotBlank()})
+    }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        SectionHeader("Mesures dans le temps")
         Choose("Mesure", metric, metricOptions) {
             metric = it
             chosenUnit = metrics[it]?.second.orEmpty()
@@ -182,19 +195,20 @@ fun ObservationProgressPanel(
             )
         }
         if (series.raw.isEmpty()) {
-            Empty(
-                "Aucune mesure sur cette période avec ces filtres. Une absence de donnée ne vaut pas zéro."
-            )
+            EmptyState(SportIcons.Progress, "Aucune mesure dans cette vue",
+                "Aucune mesure sur cette période avec ces filtres. Une absence de donnée ne vaut pas zéro.",
+                "Élargir la période", { period="all"; source=""; origin="" })
         } else {
             val last = series.raw.last()
-            Text(
-                "Dernière mesure · ${measureNumber(last.value)} $unit",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.testTag("measure-last"),
-            )
-            Empty(
-                "${measureDate(last.at, zone, true)} · ${last.source.name} · ${originLabels.getValue(last.source.origin.name)}"
-            )
+            SignatureSurface(SignatureTone.CALM) {
+                Overline("${metricOptions[metric] ?: metric} · dernière mesure")
+                Text("Dernière mesure · ${measureNumber(last.value)} $unit",
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.testTag("measure-last"))
+                Text(measureDate(last.at, zone, true), style = MaterialTheme.typography.bodyLarge)
+                Text("${last.source.name} · ${originLabels.getValue(last.source.origin.name)}",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 chartStyles.forEach { (id, title) ->
                     FilterChip(
@@ -239,15 +253,18 @@ fun ObservationProgressPanel(
                     "Chaque barre compte les mesures dans un intervalle de valeurs. Le dernier intervalle inclut sa borne supérieure."
                 )
             val s = requireNotNull(series.summary)
-            HorizontalDivider()
-            Text("Statistiques de la période", style = MaterialTheme.typography.titleMedium)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MeasureStat("Moyenne", s.mean, unit, Modifier.weight(1f).testTag("measure-mean"))
-                MeasureStat("Médiane", s.median, unit, Modifier.weight(1f))
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MeasureStat("Minimum", s.minimum, unit, Modifier.weight(1f).testTag("measure-min"))
-                MeasureStat("Maximum", s.maximum, unit, Modifier.weight(1f).testTag("measure-max"))
+            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Text("Statistiques de la période", style = MaterialTheme.typography.titleMedium)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MeasureStat("Moyenne", s.mean, unit, Modifier.weight(1f).testTag("measure-mean"))
+                        MeasureStat("Médiane", s.median, unit, Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        MeasureStat("Minimum", s.minimum, unit, Modifier.weight(1f).testTag("measure-min"))
+                        MeasureStat("Maximum", s.maximum, unit, Modifier.weight(1f).testTag("measure-max"))
+                    }
+                }
             }
             s.change?.let {
                 Text(
@@ -271,6 +288,7 @@ fun ObservationProgressPanel(
                 )
             Secondary("Consulter les valeurs brutes (${series.raw.size})") { rawOpen = true }
         }
+        MeasurePeriodContext(periodComparison, unit, zone) {period="28"}
     }
     if (rawOpen)
         FormDialog("Valeurs brutes", { rawOpen = false }) {
@@ -316,23 +334,73 @@ fun ObservationProgressPanel(
     }
 }
 
+/** A personal reference from complete, same-source records; no clinical range is inferred. */
+@Composable
+private fun MeasurePeriodContext(comparison: ObservationPeriodComparison, unit: String, zone: String, choosePeriod: () -> Unit) {
+    var visible by rememberSaveable(comparison.previousFrom, comparison.previousUntil, unit) {mutableIntStateOf(10)}
+    SectionHeader("Votre évolution par source")
+    val previousFrom=comparison.previousFrom
+    val previousUntil=comparison.previousUntil
+    if(previousFrom==null || previousUntil==null) {
+        Empty("Tout l’historique n’a pas de période précédente comparable. Choisissez une fenêtre datée pour comparer les moyennes et établir une plage habituelle personnelle.")
+        Secondary("Comparer les 28 derniers jours",choosePeriod)
+        return
+    }
+    Text("Fenêtre précédente de même durée : ${measureDate(previousFrom,zone,true)} → ${measureDate(previousUntil,zone,true)}",
+        style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.testTag("measure-previous-period"))
+    if(comparison.sources.isEmpty()) {
+        Empty("Aucune mesure dans ces deux périodes avec les filtres choisis. Comparaison et plage habituelle restent inconnues.")
+        return
+    }
+    comparison.sources.take(visible).forEachIndexed { index, row ->
+        Surface(Modifier.fillMaxWidth().testTag("measure-period-source-$index"),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
+            Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Text(row.sourceName,style=MaterialTheme.typography.titleMedium)
+                Text(originLabels.getValue(row.origin.name),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${row.currentCount} mesures ici · ${row.previousCount} précédemment",style=MaterialTheme.typography.bodySmall)
+                Text("Moyenne de cette période : ${row.currentMean?.let {"${measureNumber(it)} $unit"} ?: "inconnue"}",
+                    style=MaterialTheme.typography.bodyLarge,modifier=Modifier.testTag("measure-current-mean-$index"))
+                Text("Moyenne précédente : ${row.previousMean?.let {"${measureNumber(it)} $unit"} ?: "inconnue"}",
+                    style=MaterialTheme.typography.bodyLarge,modifier=Modifier.testTag("measure-previous-mean-$index"))
+                val delta=row.meanDelta
+                if(delta!=null) {
+                    Text("Écart des moyennes : ${if(delta>0) "+" else ""}${measureNumber(delta)} ${if(unit=="%") "points de pourcentage" else unit}",
+                        style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("measure-period-delta-$index"))
+                    Text("Écart relatif : ${row.relativeMeanDeltaPercent?.let {"${if(it>0) "+" else ""}${measureNumber(it)} %"} ?: if(row.previousMean==0.0) "non calculable depuis une moyenne précédente nulle" else "non calculable pour ces valeurs"}",style=MaterialTheme.typography.bodySmall)
+                } else Empty("Comparaison de moyennes indisponible : une des périodes n’a pas de mesure.")
+                HorizontalDivider()
+                val range=row.habitualRange
+                if(range!=null) {
+                    Text("Plage habituelle observée",style=MaterialTheme.typography.labelLarge)
+                    Text("${measureNumber(range.lowerQuartile)} à ${measureNumber(range.upperQuartile)} $unit",
+                        style=MaterialTheme.typography.titleLarge,modifier=Modifier.testTag("measure-habitual-range-$index"))
+                    Empty("La moitié centrale des ${range.count} valeurs de cette source dans la période précédente : quartiles 25 % à 75 %.")
+                } else {
+                    Text("Plage habituelle non établie",style=MaterialTheme.typography.labelLarge,modifier=Modifier.testTag("measure-habitual-unavailable-$index"))
+                    Empty(if(row.origin in setOf(Origin.ESTIMATED,Origin.CALCULATED))
+                        "Une source estimée ou calculée ne suffit pas à établir une plage de mesures observées."
+                    else "Il faut au moins ${ObservationComparison.MIN_BASELINE_OBSERVATIONS} observations de cette source dans la période précédente ; ${row.previousCount} sont disponibles.")
+                }
+            }
+        }
+    }
+    if(visible<comparison.sources.size) Secondary("Afficher 10 sources de plus") {visible+=10}
+    Empty("Même mesure, même unité, même source et même provenance. Ces repères décrivent les valeurs enregistrées, sans norme clinique ni conclusion automatique de progrès. Les jours absents restent absents.")
+}
+
 @Composable
 private fun MeasurePieChart(series: MeasureSeries, unit: String) {
     val bins = series.distribution.withIndex().filter { it.value.count > 0 }
     val total = series.raw.size
     var selected by rememberSaveable(series.distribution) { mutableIntStateOf(0) }
     val index = selected.coerceIn(0, bins.lastIndex)
-    val colors =
-        listOf(
-            Color(0xFF176B87),
-            Color(0xFFB95813),
-            Color(0xFF7956A5),
-            Color(0xFF228467),
-            Color(0xFFB83D63),
-            Color(0xFF6F7221),
-            Color(0xFF386FC1),
-            Color(0xFF86503B),
-        )
+    val colors = listOf(
+        MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.secondary,
+        MaterialTheme.colorScheme.tertiary, Color(0xFF9583DD),
+        Color(0xFFCB897B), Color(0xFF599F95), Color(0xFF789FC5), Color(0xFFC29864),
+    )
+    val haptic = LocalHapticFeedback.current
+    val haptics = LocalSportHaptics.current
     val outline = MaterialTheme.colorScheme.onSurface
     fun label(i: Int): String {
         val (originalIndex, bin) = bins[i]
@@ -362,11 +430,12 @@ private fun MeasurePieChart(series: MeasureSeries, unit: String) {
                     if (dx * dx + dy * dy > radius * radius) return@detectTapGestures
                     val angle = (Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())) + 450) % 360
                     var end = 0.0
-                    selected =
-                        bins.indices.firstOrNull { i ->
+                    val next = bins.indices.firstOrNull { i ->
                             end += bins[i].value.count * 360.0 / total
                             angle < end
                         } ?: bins.lastIndex
+                    if (next != selected && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    selected = next
                 }
             }
     ) {
@@ -396,7 +465,10 @@ private fun MeasurePieChart(series: MeasureSeries, unit: String) {
     )
     Text("Légende · intervalles en $unit", style = MaterialTheme.typography.labelLarge)
     bins.forEachIndexed { i, _ ->
-        OutlinedButton({ selected = i }, Modifier.fillMaxWidth().testTag("measure-pie-part-$i")) {
+        OutlinedButton({
+            if (selected != i && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            selected = i
+        }, Modifier.fillMaxWidth().testTag("measure-pie-part-$i")) {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -456,6 +528,8 @@ private fun MeasureChart(
     val color = MaterialTheme.colorScheme.primary
     val lineColor = MaterialTheme.colorScheme.outlineVariant
     val selectedColor = MaterialTheme.colorScheme.tertiary
+    val haptic = LocalHapticFeedback.current
+    val haptics = LocalSportHaptics.current
     val desc =
         "${chartStyles.getValue(style)}, ${count} ${if (histogram) "intervalles" else "points"}. Axe vertical : ${if (histogram) "nombre de mesures" else unit}. Valeurs accessibles avec les boutons précédent et suivant."
     fun xFraction(i: Int): Float =
@@ -485,12 +559,23 @@ private fun MeasureChart(
             .height(210.dp)
             .testTag("measure-chart")
             .semantics { contentDescription = desc }
-            .pointerInput(buckets, distribution, style) {
+            .pointerInput(buckets, distribution, style, haptics) {
                 detectTapGestures { position ->
                     val margin = 12.dp.toPx()
-                    val fraction =
-                        ((position.x - margin) / (size.width - 2 * margin)).coerceIn(0f, 1f)
-                    chosen = (0 until count).minBy { abs(xFraction(it) - fraction) }
+                    val fraction = ((position.x - margin) / (size.width - 2 * margin).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    val next = (0 until count).minBy { abs(xFraction(it) - fraction) }
+                    if (next != chosen && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    chosen = next
+                }
+            }
+            .pointerInput(buckets, distribution, style, haptics) {
+                detectHorizontalDragGestures { change, _ ->
+                    change.consume()
+                    val margin = 12.dp.toPx()
+                    val fraction = ((change.position.x - margin) / (size.width - 2 * margin).coerceAtLeast(1f)).coerceIn(0f, 1f)
+                    val next = (0 until count).minBy { abs(xFraction(it) - fraction) }
+                    if (next != chosen && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    chosen = next
                 }
             }
     ) {
@@ -499,6 +584,7 @@ private fun MeasureChart(
         val height = size.height - 2 * margin
         fun x(i: Int) = margin + width * xFraction(i)
         fun y(v: Double) = margin + height * (1 - (v - low) / span).toFloat()
+        drawLine(selectedColor.copy(alpha = .35f), Offset(x(index), margin), Offset(x(index), size.height - margin), 1.dp.toPx())
         for (step in 0..4) {
             val yy = margin + height * step / 4
             drawLine(lineColor, Offset(margin, yy), Offset(size.width - margin, yy), 1.dp.toPx())
@@ -526,7 +612,7 @@ private fun MeasureChart(
                     if (i == 0) path.moveTo(x(i), y(b.value(stat)))
                     else path.lineTo(x(i), y(b.value(stat)))
                 }
-                drawPath(path, color, style = Stroke(2.dp.toPx()))
+                drawPath(path, color, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
             }
             buckets.forEachIndexed { i, b ->
                 val c = if (i == index) selectedColor else color
@@ -596,10 +682,16 @@ private fun MeasureChart(
                 else "${measureNumber(b.value(stat))} $unit")
         },
         Modifier.testTag("measure-selected"),
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyLarge,
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton({ chosen = index - 1 }, enabled = index > 0) { Text("Précédent") }
-        TextButton({ chosen = index + 1 }, enabled = index < count - 1) { Text("Suivant") }
+        TextButton({
+            if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            chosen = index - 1
+        }, enabled = index > 0) { Text("Précédent") }
+        TextButton({
+            if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            chosen = index + 1
+        }, enabled = index < count - 1) { Text("Suivant") }
     }
 }

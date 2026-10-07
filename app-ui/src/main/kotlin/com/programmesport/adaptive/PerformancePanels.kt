@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -10,29 +11,33 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.*
 
 @Composable
-fun PerformanceReferences(review: PerformanceReview, metric: PerformanceMetric, key: ExerciseLoad) {
+fun PerformanceReferences(review: PerformanceReview, metric: PerformanceMetric, key: ExerciseLoad,
+    activities: List<Activity> = emptyList(), pack: Pack? = null) {
+    var selectedActivity by rememberSaveable { mutableStateOf<String?>(null) }
+    var chartActivity by rememberSaveable { mutableStateOf<String?>(null) }
     val unit = metric.unit + if (key.perSide) " par côté" else ""
     fun formatted(p: PerformancePoint?) =
         p?.value?.let { "${number(it)} $unit · ${date(p.at)}" } ?: "Inconnu"
-    Panel("Repères datés · ${metric.label}") {
-        Text("Dernier résultat brut", style = MaterialTheme.typography.titleSmall)
-        Text(formatted(review.latest), Modifier.testTag("reference-latest"))
-        review.latest
-            ?.takeIf { it.value == null }
-            ?.let {
-                Empty("${date(it.at)} · résultat incomplet pour cet indicateur.")
+    SectionHeader("Repères datés · ${metric.label}")
+    listOf(
+        Triple("Dernier résultat brut", review.latest, "reference-latest"),
+        Triple("Meilleur historique", review.bestHistorical, "reference-historical"),
+        Triple("Meilleur des 28 derniers jours", review.bestRecent, "reference-recent"),
+    ).forEach { (label, point, tag) ->
+        val activity = activities.firstOrNull { it.id == point?.activity }
+        Surface(onClick = { selectedActivity = activity?.id }, enabled = activity != null,
+            modifier = Modifier.fillMaxWidth().testTag("record-$tag"), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(formatted(point), Modifier.testTag(tag), style = MaterialTheme.typography.titleLarge)
+                if (point != null && point.value == null)
+                    Empty("${date(point.at)} · résultat incomplet pour cet indicateur.")
+                if (activity != null) Text("Voir la séance et ses sources", style=MaterialTheme.typography.labelLarge, color=MaterialTheme.colorScheme.primary)
             }
-        Text("Meilleur historique", style = MaterialTheme.typography.titleSmall)
-        Text(formatted(review.bestHistorical), Modifier.testTag("reference-historical"))
-        Text("Meilleur des 28 derniers jours", style = MaterialTheme.typography.titleSmall)
-        Text(formatted(review.bestRecent), Modifier.testTag("reference-recent"))
-        Empty(
-            "Records de cet indicateur en contexte habituel avec technique confirmée, à la charge choisie. Le nombre de séries et les repos peuvent différer. Un record historique ne mesure pas votre niveau actuel."
-        )
-        Empty(
-            "Ces repères couvrent l’historique et les 28 derniers jours, indépendamment du filtre de la courbe."
-        )
+        }
     }
+    Empty("Records de cet indicateur en contexte habituel avec technique confirmée, à la charge choisie. Le nombre de séries et les repos peuvent différer. Un record historique ne mesure pas votre niveau actuel.")
+    Empty("Ces repères couvrent l’historique et les 28 derniers jours, indépendamment du filtre de la courbe.")
     Panel("Comparaison récente") {
         val comparable = review.comparable
         if (comparable == null) {
@@ -52,7 +57,15 @@ fun PerformanceReferences(review: PerformanceReview, metric: PerformanceMetric, 
             Text(
                 "Écart du premier au dernier repère : ${if (comparable.change > 0) "+" else ""}${number(comparable.change)} $unit"
             )
-            TrendChart(comparable.points.map { Point(it.at, it.value!!) })
+            ProductChart(comparable.points.map { point ->
+                ProductChartPoint(point.activity, date(point.at), point.value,
+                    "${point.value?.let(::number) ?: "Inconnu"} $unit · charge ${key.load.label()} · même prescription · technique confirmée", point.at)
+            }, unit, tag = "reference-comparable-chart", onInspect = { point ->
+                if (activities.any { it.id == point.id }) chartActivity = point.id
+            })
+            chartActivity?.takeIf { id -> comparable.points.any {it.activity==id} }?.let { id ->
+                TextButton({selectedActivity=id}) {Text("Explorer la séance sélectionnée")}
+            }
             if (!comparable.restsKnown)
                 Empty(
                     "Repos réels partiellement inconnus : seuls les repos prescrits et les repos déclarés disponibles sont comparés."
@@ -92,12 +105,18 @@ fun PerformanceReferences(review: PerformanceReview, metric: PerformanceMetric, 
                 "${number(estimate.value)} ${if (key.load.kind == LoadKind.PAIR) "kg/main" else "kg"} · ${date(estimate.set.at)}",
                 Modifier.testTag("reference-e1rm"),
             )
+            val sourceActivity = activities.firstOrNull { activity -> activity.sets.any { it.id == estimate.set.id } }
+            if (sourceActivity != null) TextButton({selectedActivity = sourceActivity.id}) { Text("Voir la série de référence") }
             Empty(
                 "Calcul d’Epley à partir de ${estimate.set.reps} répétitions à ${estimate.set.load.label()}, avec ${estimate.set.rir} répétition(s) en réserve déclarée(s). Ce n’est ni un maximum testé ni une charge à utiliser aujourd’hui."
             )
         }
         Empty("Capacité maximale actuelle : non établie par ces seules données.")
     }
+    selectedActivity?.let { id -> activities.firstOrNull { it.id==id }?.let { activity ->
+        ActivityRecordDetails(activity, pack) { selectedActivity = null }
+    } }
+
 }
 
 @Composable
@@ -112,14 +131,24 @@ fun QualityProgressScreen(
     val now = System.currentTimeMillis()
     val review = QualityReview.build(pack, state.input(pack), quality.id, now)
     Page("Suivi par qualité", "Contributions des activités et repères du moteur.") {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("Contribution des activités")
+            Text(quality.name, style = MaterialTheme.typography.displaySmall)
+            Text(if (review.events.isEmpty()) "Aucune contribution enregistrée" else "${review.events.size} activités contributrices",
+                style = MaterialTheme.typography.titleLarge)
+            Text("Dernier stimulus direct : ${review.state.directAt?.let(::date) ?: "non établi"}",
+                style = MaterialTheme.typography.bodyLarge)
+            Text("Le modèle décrit les activités déclarées. Votre capacité et votre récupération réelle restent distinctes de ces indices.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Choose("Qualité suivie", quality.id, pack.qualities.associate { it.id to it.name }) {
             selected = it
         }
         Panel("Stimulus et fatigue") {
             if (review.events.isEmpty()) {
-                Empty(
-                    "Aucune contribution enregistrée pour cette qualité. Votre capacité et votre fatigue réelle restent inconnues."
-                )
+                EmptyState(SportIcons.Progress, "Pas encore de contribution",
+                    "Aucune activité enregistrée ne contribue à cette qualité. Votre capacité et votre fatigue réelle restent inconnues.",
+                    "Consulter le journal", history)
             } else {
                 Text(
                     "Couverture du stimulus · ${number(review.state.coverage)} / ${number(pack.policy.capCoverage)}",
@@ -171,12 +200,14 @@ fun QualityProgressScreen(
                 Empty("Aucune série de travail disponible pour une comparaison par mouvement.")
             review.exercises.forEach { id ->
                 val e = pack.exercises.first { it.id == id }
-                Secondary("Suivre ${e.fr}") { openExercise(id) }
+                ListRow("", "Suivre ${e.fr}", "Historique du mouvement · matériel et charges séparés", icon = SportIcons.Progress) { openExercise(id) }
             }
             Empty("Les résultats de mouvements, charges et matériels différents restent séparés.")
         }
         Panel("Activités contributrices") {
             review.events.takeLast(20).asReversed().forEach { event ->
+                Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     "${date(event.activity.at)} · ${event.activity.sport}",
                     style = MaterialTheme.typography.titleSmall,
@@ -189,7 +220,8 @@ fun QualityProgressScreen(
                 )
                 if (event.activity.rpe == null && event.activity.sets.isEmpty())
                     Empty("Effort non renseigné : contribution prudente du modèle.")
-                HorizontalDivider()
+                    }
+                }
             }
             if (review.events.isEmpty()) Empty("Aucune activité contributrice enregistrée.")
             if (review.events.size > 20)

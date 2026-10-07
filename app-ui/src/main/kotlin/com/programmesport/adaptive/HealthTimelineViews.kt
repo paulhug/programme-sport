@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.border
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -64,17 +66,37 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
     var showPlan by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     val zone=ZoneId.systemDefault()
-    Text("Prévu ≠ observé ≠ inféré ≠ confirmé. Une absence de clic ne signifie pas une absence d’effort.",style=MaterialTheme.typography.bodySmall)
+    SignatureSurface(SignatureTone.CALM) {
+        Overline("Chronologie personnelle")
+        Text("Le fil de votre séance", style = MaterialTheme.typography.headlineSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TimelineNature.entries.filter { nature -> timeline.items.any { it.nature == nature } }.forEach { nature ->
+                val label = when (nature) { TimelineNature.PLANNED -> "Prévu"; TimelineNature.OBSERVED -> "Observé"; TimelineNature.INFERRED -> "Inféré"; TimelineNature.CONFIRMED -> "Confirmé" }
+                Text("$label · ${timeline.items.count { it.nature == nature }}", style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        Text("Prévu ≠ observé ≠ inféré ≠ confirmé. Une absence de clic ne signifie pas une absence d’effort.",style=MaterialTheme.typography.bodySmall)
+    }
     timeline.warnings.forEach { Text(it,style=MaterialTheme.typography.bodySmall) }
     TextButton(onClick={showPlan=!showPlan;page=0}) { Text(if(showPlan)"Voir les événements datés" else "Voir les prescriptions prévues") }
     val items=timeline.items.filter { (it.nature==TimelineNature.PLANNED)==showPlan }.let { if(showPlan)it else it.sortedBy { row->row.at } }
     items.drop(page*30).take(30).forEach { row->
-        HorizontalDivider()
-        Text(when(row.nature) { TimelineNature.PLANNED->"Prévu";TimelineNature.OBSERVED->"Observé";TimelineNature.INFERRED->"Inféré · ${confidenceLabel(row.confidence)}";TimelineNature.CONFIRMED->"Confirmé par action utilisateur" },style=MaterialTheme.typography.labelLarge)
-        Text(row.label)
-        row.at?.let { Text(TrustedHealthDisplay.localTime(it.toString(),zone),style=MaterialTheme.typography.bodySmall) }
-        row.end?.let { Text("Jusqu’à ${TrustedHealthDisplay.localTime(it.toString(),zone)}",style=MaterialTheme.typography.bodySmall) }
+        val accent = when (row.nature) {
+            TimelineNature.PLANNED -> MaterialTheme.colorScheme.outline
+            TimelineNature.OBSERVED -> MaterialTheme.colorScheme.tertiary
+            TimelineNature.INFERRED -> MaterialTheme.colorScheme.secondary
+            TimelineNature.CONFIRMED -> MaterialTheme.colorScheme.primary
+        }
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.fillMaxWidth().border(1.dp, accent.copy(alpha = .22f), MaterialTheme.shapes.large)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(when(row.nature) { TimelineNature.PLANNED->"Prévu";TimelineNature.OBSERVED->"Observé";TimelineNature.INFERRED->"Inféré · ${confidenceLabel(row.confidence)}";TimelineNature.CONFIRMED->"Confirmé par action utilisateur" },style=MaterialTheme.typography.labelLarge, color = accent)
+                Text(row.label, style = MaterialTheme.typography.titleMedium)
+                row.at?.let { Text(TrustedHealthDisplay.localTime(it.toString(),zone),style=MaterialTheme.typography.bodySmall) }
+                row.end?.let { Text("Jusqu’à ${TrustedHealthDisplay.localTime(it.toString(),zone)}",style=MaterialTheme.typography.bodySmall) }
         row.quantities.forEach { (metric,value)->Text("${when(metric) { "planned_rest"->"Repos prévu";"observed_interval"->"Intervalle observé";"rest"->"Repos";"sets"->"Séries";"repetitions"->"Répétitions";"load"->"Charge";"pace_low"->"Allure basse prévue";"pace_high"->"Allure haute prévue";"rpe"->"Effort ressenti";else->metricLabel(metric) }} : ${if(value.unit=="s")TrustedHealthDisplay.duration(value.value.toBigDecimal()) else if(value.unit=="s/km")TrustedHealthDisplay.duration(value.value.toBigDecimal())+" / km" else if(value.unit=="count")value.value.replace('.',',') else "${value.value.replace('.',',')} ${value.unit}"}") }
+            }
+        }
     }
     if(page>0)TextButton(onClick={page--}) { Text("Événements précédents") }
     if((page+1)*30<items.size)TextButton(onClick={page++}) { Text("Événements suivants") }
