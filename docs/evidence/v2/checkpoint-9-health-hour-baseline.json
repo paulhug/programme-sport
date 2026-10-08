@@ -1,0 +1,17 @@
+{
+  "baseCommit": "347fe2cf1407f4879d05d7ddf954473282d6c9a8",
+  "sourceDirty": true,
+  "scope": "Controlled synthetic SQL bounds latch holds actual HealthDataStore metadata; baseline product unchanged; demonstrates explicit HOUR selected before metadata stays at midnight after resolution instead of observation hour. Not real patient data or provider IPC. Consistent with failed full gate but historical internal state was not captured there.",
+  "tests": 1,
+  "failures": 1,
+  "errors": 0,
+  "skipped": 0,
+  "timestamp": "2026-10-07T21:13:30.228Z",
+  "sourceSha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHomeScreen.kt": "e6dc06e395fbe524eca568c728826dee4287c8e1f472e94154dae1cde7e08977",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthMetricV2JourneyTest.kt": "5b88c332fce337ae1ae27ee54f353166081f50679374f43047420fe90f832987"
+  },
+  "failureMessage": "java.lang.AssertionError: Failed: assertExists.\nReason: Expected exactly '1' node but could not find any node that satisfies: (Text + InputText + EditableText contains '7 oct. 2026 · 10:00:00 +02:00 → 7 oct. 2026 · 11:00:00 +02:00' (ignoreCase: false))\n",
+  "syntheticUiStates": "SYNTHETIC_PENDING_METADATA_HOUR\n— fenêtre 1 sur 1 —\nText = '[Santé]'\nText = '[Historique personnel]'\nText = '[Retour à Santé]'\nText = '[Heures]'\nText = '[Jour]'\nText = '[Semaine]'\nText = '[Mois]'\nText = '[3 mois]'\nText = '[Année]'\nText = '[Tout]'\nText = '[← Précédent]'\nText = '[Suivant →]'\nText = '[7 oct. 2026 · 00:00:00 +02:00 → 7 oct. 2026 · 01:00:00 +02:00]'\nText = '[15 min]'\nText = '[1 h]'\nText = '[6 h]'\nText = '[Chargement des mesures exactes de cette fenêtre…]'\nSYNTHETIC_RESOLVED_METADATA_HOUR\n— fenêtre 1 sur 1 —\nText = '[Fréquence cardiaque]'\nText = '[Historique personnel]'\nText = '[Retour à Santé]'\nText = '[Heures]'\nText = '[Jour]'\nText = '[Semaine]'\nText = '[Mois]'\nText = '[3 mois]'\nText = '[Année]'\nText = '[Tout]'\nText = '[← Précédent]'\nText = '[Suivant →]'\nText = '[7 oct. 2026 · 00:00:00 +02:00 → 7 oct. 2026 · 01:00:00 +02:00]'\nText = '[15 min]'\nText = '[1 h]'\nText = '[6 h]'\nText = '[MESURES EXACTES]'\nText = '[Fréquence cardiaque]'\nText = '[Aucune valeur dans cette fenêtre]'\nText = '[Autre application · Samsung direct]'\nText = '[Fenêtre sans mesure]'\nText = '[Le graphe et les statistiques apparaissent seulement lorsque des valeurs existent.]'\nText = '[Fenêtre réellement consultée : 7 oct. 2026 · 00:00:00 +02:00 → 7 oct. 2026 · 01:00:00 +02:00]'\nText = '[Comprendre avec l’Assistant]'\nText = '[Toutes mes données, Mesures originales, détails et corrections]'\nText = '[Sources et diagnostic, Provenance, appareils et audit]'\n",
+  "xmlSha256": "51c5365955fe64576e4056ca711bc86f0a5a5c248df9e22083900ba733114bac"
+}

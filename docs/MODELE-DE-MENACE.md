@@ -1,3 +1,11 @@
+> **Audit de gouvernance — 8 octobre 2026.** Ce modèle reste utile pour menaces/garanties ; ses constats sont datés, pas un audit permanent du HEAD futur. Les [lois](../PROJECT-LAWS.md) et [BOUNDARIES-2027](BOUNDARIES-2027.md) gouvernent les extensions.
+>
+> **SUPERSEDED comme obligations générales :** « chaque valeur importée exige une validation individuelle » (lot/auto-sync consentis autorisés), aucune évolution des outils/ports/types autorisée, `FLAG_SECURE` sur toute UI/conversation par principe. Les capacités réseau/SQL/écriture arbitraires du modèle restent interdites ; des actions typées passent par validation/confirmation canonique. Confidentialité du verrou et surfaces sensibles à conserver, portée/transitions à auditer (P46-07) ; aucun changement de flag codé ici.
+>
+> Localisation actuelle : opt-in/foreground, caméra GPS privée et pas de trace live persistée ; avant élargissement, revue de menace et consentement distinct. Les anciennes affirmations sur classes/écrans/providers précis ne figent pas l’Experience Layer.
+>
+> [Copie intégrale avant ce préambule](archive/pre-experience-2027/docs/MODELE-DE-MENACE.md). Le corps ci-dessous est la revue historique dans ses dates, pas une preuve nouvelle Galaxy/CI.
+
 # Modèle de menace — Programme Sport
 
 > Exigé par la loi XI, conséquence 12 : **une revue du modèle de menace précède tout
@@ -12,6 +20,25 @@ Plus l'application fonctionne, plus elle connaît son propriétaire : séances, 
 et leur historique, sommeil, fréquence cardiaque, VFC, poids, mesures corporelles, position de
 départ des itinéraires, et des **conversations en texte libre** où la personne décrit son corps.
 C'est la donnée la plus sensible du produit : elle mêle santé et vie privée, sans structure.
+
+## Revue Outdoor V2 — position live opt-in (7 octobre 2026)
+
+Nouvelle donnée : position Android éphémère, activée volontairement. Elle n'est ni enregistrée
+dans le journal, ni sérialisée, ni envoyée à l'Assistant, au calcul de trajet, au géocodage ou à
+l'altimétrie distante. Le contrôleur s'arrête hors Outdoor repris, efface le fix et ignore les
+callbacks tardifs. Pas de permission background/Wi-Fi/service de localisation. Les niveaux de
+permission et la fraîcheur/qualité réelle restent séparés, avec absence explicite d'estimation.
+
+Nouvelle menace : les requêtes de tuiles révèlent la zone visible si la caméra suit la position.
+Le consentement ancien au fond en ligne ne couvre pas cet effet : un drapeau privé en mémoire
+bloque les fonds après activation et après arrêt, jusqu'à un accord spécifique IGN/OSM.
+Topo25 peut envoyer le centre actuel à cartes.gouv.fr ; confirmation nommée avant ouverture
+d'une vue privée. Les coordonnées de caméra ne vont plus dans le saved instance state.
+Un accord explicite aux fonds peut conserver leur cache de tuiles existant ; aucune série de
+fixes ni historique GPS n'est conservé. Android reste responsable de ses fournisseurs système.
+
+Tests synthétiques couvrant ces frontières et audit de l'APK final sont exigés ; ils ne prouvent
+pas l'enforcement des fournisseurs OEM, la précision terrain, le GPU ni la batterie Galaxy.
 
 ## Qui peut menacer quoi
 
@@ -108,6 +135,30 @@ matérielle ou du modèle natif.
   chiffres/dates non remplacés ou diffusés par le modèle, contournement en lettres rejeté,
   archive et conversation rouvertes, reçu et hub après recréation. Gate global, mémoire et
   modèle natif restent à vérifier au périmètre final.
+
+## Revue V2 — métrique Santé explicitement jointe (7 octobre 2026)
+
+Revue relue avant cet élargissement. Le bouton d’une fiche Santé joint uniquement une sélection
+typée métrique/source/appareil/unité et fenêtre source, valable pour un message. Aucun chiffre
+copié à l’écran, JSON brut, nom libre de fournisseur, identifiant technique, GPS ou commentaire
+ne devient un fait du modèle. Les identités techniques restent dans la sélection interne
+chiffrée ; ses représentations `toString` sont expurgées.
+
+Le port relit l’archive et les corrections actuelles au moment de l’envoi. Le réglage
+`assistantHealthAccess` est vérifié avant toute ouverture et de nouveau avant livraison des
+faits : une révocation pendant la lecture retire le résultat. Les fenêtres ont au plus 3 661
+jours ; lecteurs et agrégats conservent leurs plafonds et refusent un résultat limité ou non
+vérifiable. Minima/maxima/dernière mesure restent des observations exactes datées ; la moyenne
+dérivée est explicitement pondérée et arrondie. Une absence demeure inconnue, sans score,
+total, contexte repos/sommeil/activité ou cause inventés.
+
+La réponse personnelle reste calculée par le moteur et n’est pas réécrite par le modèle ;
+son ajout suit la liste explicative vérifiée existante. Un contexte Santé ou une question
+sensible acquiert la protection des captures/aperçus récents pendant l’affichage du fil,
+y compris reprises et anciens tours affichés. Une conversation ordinaire conserve son
+comportement de partage. Aucun nouveau réseau, outil du modèle, permission Android ou chemin
+d’écriture ; les confirmations existantes sont inchangées. Ces garanties demandent des
+tests ciblés et une recette finale ; ce paragraphe ne constitue pas une validation physique.
 
 ## Revue Run51 — géographie et futur paquet de sortie (4 octobre 2026)
 

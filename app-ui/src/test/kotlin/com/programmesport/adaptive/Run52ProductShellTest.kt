@@ -45,7 +45,7 @@ class Run52ProductShellTest {
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.activities.size==8 && vm.state.value.settings.theme=="dark" }
         capture("today-dark-360")
-        compose.onNodeWithTag("today-week-expand").performClick()
+        compose.onNodeWithTag("today-week-expand").performScrollTo().performClick()
         compose.onNodeWithTag("week-activity-chart").performScrollTo().assertExists()
         capture("week-dark-360")
         compose.openProductDestination("training")
@@ -94,5 +94,11 @@ class Run52ProductShellTest {
         assertEquals(listOf(goal),vm.state.value.goals)
         compose.onAllNodesWithText("Retirer").assertCountEquals(0)
         assertTrue(turn.actions.any { it.kind==AssistantActions.OPEN_GOAL && it.target==goal.id })
+        compose.waitUntil(10000) { compose.onAllNodesWithTag("assistant-reply").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("assistant-reply").performClick()
+        compose.onNodeWithText("Copier").assertIsDisplayed()
+        compose.onNodeWithText("Partager cet échange").assertIsDisplayed()
+        compose.onNodeWithText("Copier").performClick()
+        compose.onAllNodesWithText("Partager cet échange").assertCountEquals(0)
     }
 }

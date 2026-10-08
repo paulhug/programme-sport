@@ -1,0 +1,49 @@
+{
+  "scope": "Synthetic API34 snapshots from failed second gate; no real data",
+  "sourceCommit": "347fe2cf1407f4879d05d7ddf954473282d6c9a8",
+  "unchangedCp6TestBlob": "3331af11a0a3ebd2e70afc9aea5bc1452c6d4042",
+  "diagnostics": {
+    "after-scroll-before-tap": {
+      "sha256": "6f954fc01aefea969eb0241e6d169352102f0a53ba7c67d83f62a93db27ae769",
+      "header": [
+        "stage=after-scroll-before-tap; wallNano=51292399584445; composeClockMs=7472",
+        "target=id=15451; boundsInRoot=Rect.fromLTRB(16.0, 605.0, 395.0, 664.0); boundsInWindow=Rect.fromLTRB(16.0, 605.0, 395.0, 664.0)",
+        "roots=1; latestDialogShowing=false",
+        "loaded=true; busy=false; entries=1; message=null",
+        "calibrationChoiceCount=0"
+      ],
+      "rawNodeLines": [
+        "    | VerticalScrollAxisRange = 'ScrollAxisRange(value=581.0, maxValue=1350.0, reverseScrolling=false)'",
+        "    |  |-Node #15451 at (l=16.0, t=1286.0, r=395.0, b=1345.0)px"
+      ]
+    },
+    "after-tap": {
+      "sha256": "a183e09c446d33fdf57f51cb7c913171fa6f5bb96fcf749d2fc302f0e381e5b4",
+      "header": [
+        "stage=after-tap; wallNano=51292408509194; composeClockMs=7488",
+        "target=id=15451; boundsInRoot=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0); boundsInWindow=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)",
+        "roots=1; latestDialogShowing=false",
+        "loaded=true; busy=false; entries=1; message=null",
+        "calibrationChoiceCount=0"
+      ],
+      "rawNodeLines": [
+        "    | VerticalScrollAxisRange = 'ScrollAxisRange(value=581.0, maxValue=1350.0, reverseScrolling=false)'",
+        "    |  |-Node #15451 at (l=16.0, t=1286.0, r=395.0, b=1345.0)px"
+      ]
+    },
+    "timeout": {
+      "sha256": "7243e0645ad6f58db051b740681532ae7361009b3e38f3dfe52369d9d3b6db0c",
+      "header": [
+        "stage=timeout; wallNano=51302416884808; composeClockMs=22880",
+        "target=id=15451; boundsInRoot=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0); boundsInWindow=Rect.fromLTRB(0.0, 0.0, 0.0, 0.0)",
+        "roots=1; latestDialogShowing=false",
+        "loaded=true; busy=false; entries=1; message=null",
+        "calibrationChoiceCount=0"
+      ],
+      "rawNodeLines": [
+        "    | VerticalScrollAxisRange = 'ScrollAxisRange(value=581.0, maxValue=1350.0, reverseScrolling=false)'",
+        "    |  |-Node #15451 at (l=16.0, t=1286.0, r=395.0, b=1345.0)px"
+      ]
+    }
+  }
+}

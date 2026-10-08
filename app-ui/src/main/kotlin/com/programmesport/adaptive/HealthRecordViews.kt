@@ -21,9 +21,10 @@ internal fun SamsungRecordList(records: List<RawHealthRecord>, onOpen: (RawHealt
     val zone = ZoneId.systemDefault()
     Text("${records.size} éléments sur cette page source · heure locale ${zone.id}")
     records.drop(page * 20).take(20).forEachIndexed { i, record ->
-        OutlinedButton(onClick = { onOpen(record) }, modifier = Modifier.fillMaxWidth().testTag("samsung-record-${page * 20 + i}")) {
-            Column(Modifier.fillMaxWidth()) {
-                Text("${page * 20 + i + 1}. ${SamsungPresentation.title(record)}")
+        Card(onClick = { onOpen(record) }, modifier = Modifier.fillMaxWidth().testTag("samsung-record-${page * 20 + i}"),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("${page * 20 + i + 1}. ${SamsungPresentation.title(record)}", style = MaterialTheme.typography.titleMedium)
                 Text(TrustedHealthDisplay.localTime(record.time.start, zone), style = MaterialTheme.typography.bodySmall)
                 val summary = SamsungPresentation.summary(record).take(3).joinToString(" · ") { it.second.text }
                 if (summary.isNotEmpty()) Text(summary, style = MaterialTheme.typography.bodySmall)
@@ -97,8 +98,12 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
         } else {
             TextButton(onClick = { technical = true }) { Text("Données techniques brutes") }
             if (route.isEmpty()) {
-                Text("Début : ${TrustedHealthDisplay.localTime(record.time.start, zone)}")
-                record.time.end?.let { Text("Fin : ${TrustedHealthDisplay.localTime(it, zone)}") }
+                SignatureSurface(SignatureTone.CALM) {
+                    Overline("Donnée originale")
+                    Text("Source : ${SamsungPresentation.application(record)}", style = MaterialTheme.typography.titleMedium)
+                    Text("Début : ${TrustedHealthDisplay.localTime(record.time.start, zone)}")
+                    record.time.end?.let { Text("Fin : ${TrustedHealthDisplay.localTime(it, zone)}", style = MaterialTheme.typography.bodySmall) }
+                }
                 val timeAudit=remember(record) { HealthTimeAudit.inspect(record) }
                 Text("Import local (audit) : ${TrustedHealthDisplay.localTime(timeAudit.importedAt,zone)}",style=MaterialTheme.typography.bodySmall)
                 timeAudit.modifiedAt?.let { Text("Mise à jour chez le fournisseur (audit) : ${TrustedHealthDisplay.localTime(it,zone)}",style=MaterialTheme.typography.bodySmall) }
@@ -111,13 +116,17 @@ internal fun SamsungRecordDetail(record: RawHealthRecord, position: String? = nu
                     timeAudit.sessionIntervals.take(256).forEachIndexed { i,(a,b)->Text("Session ${i+1} UTC : $a → $b",style=MaterialTheme.typography.bodySmall) }
                     if(timeAudit.sessionIntervals.size>256)Text("Premières 256 sessions ; suite dans les champs paginés de la fiche.")
                 }
-                Text("Source : ${SamsungPresentation.application(record)}", style = MaterialTheme.typography.bodySmall)
                 record.provenance.deviceId?.let { Text("Identifiant appareil fourni : $it", style = MaterialTheme.typography.bodySmall) }
                 record.provenance.model?.let { Text("Modèle : $it") }
                 record.provenance.manufacturer?.let { Text("Fabricant : $it") }
                 SamsungPresentation.summary(record).forEach { (label, evidence) ->
-                    Text("$label : ${evidence.text}")
-                    TextButton(onClick = { audit = evidence }) { Text("Vérifier · $label") }
+                    Card(onClick = { audit = evidence }, modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("$label : ${evidence.text}", style = MaterialTheme.typography.titleMedium)
+                            TextButton(onClick = { audit = evidence }) { Text("Vérifier · $label") }
+                        }
+                    }
                 }
                 Text("Heures converties dans le fuseau du téléphone. Valeurs absentes masquées ; elles ne valent pas zéro.", style = MaterialTheme.typography.bodySmall)
             } else {

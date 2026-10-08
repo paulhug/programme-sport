@@ -6,6 +6,8 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.healtharchive.*
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
@@ -134,6 +136,41 @@ class HealthSchemaMigrationTest {
             assertEquals(raw, d.overviewRecords(EpisodeFixtures.t,EpisodeFixtures.t.plusSeconds(7200)).records.single().raw)
         }
         helper(name,3).use { assertFalse(HealthDataStore(it.writableDatabase).indexBrowsePage()) }
+        context.deleteDatabase(name)
+    }
+
+    @Test fun v3ToV4ProducerCacheRollsBackAndRebuildsByWindowWithoutTouchingArchivedBytes() {
+        val name="SYNTHETIC-v4-${UUID.randomUUID()}.db"
+        helper(name,1).use { seed(it.writableDatabase) }
+        val raw=EpisodeFixtures.record(50,"HeartRateRecord").copy(key=RecordKey("health_connect","HeartRateRecord","HC-migration"),
+            time=MeasureTime("2024-03-12T10:00:00Z"),provenance=EpisodeFixtures.record(50).provenance.copy(application="com.strava"))
+        lateinit var runId:String
+        lateinit var original:ByteArray
+        helper(name,3).use { h->
+            val data=HealthDataStore(h.writableDatabase)
+            val run=EpisodeFixtures.put(data,listOf(raw));data.confirm(run.id,true);runId=run.id
+            original=ArchiveCodec.encode(data.pendingPage(run.id,0))
+            h.writableDatabase.query("SELECT name FROM sqlite_master WHERE name='coverage_producers'").use { assertFalse(it.moveToFirst()) }
+        }
+        helper(name,4,true).use { h->assertThrows(IllegalStateException::class.java) { h.writableDatabase } }
+        helper(name,3).use { h->
+            assertEquals(3,h.writableDatabase.version)
+            h.writableDatabase.query("SELECT name FROM sqlite_master WHERE name='coverage_producers'").use { assertFalse(it.moveToFirst()) }
+            assertArrayEquals(original,ArchiveCodec.encode(HealthDataStore(h.writableDatabase).pendingPage(runId,0)))
+        }
+        val from=LocalDate.parse("2024-03-01");val through=LocalDate.parse("2024-03-31")
+        helper(name,4).use { h->
+            val data=HealthDataStore(h.writableDatabase)
+            val before=data.coverageWindow(from,through,ZoneOffset.UTC).channels.single { it.source==HealthImportSource.HEALTH_CONNECT }
+            assertEquals(1,before.records);assertFalse(before.producerCoverageComplete);assertTrue(before.producers.isEmpty())
+            assertNotNull(data.indexCoveragePage(from.atStartOfDay(ZoneOffset.UTC).toInstant(),through.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()))
+            assertNull(data.indexCoveragePage(from.atStartOfDay(ZoneOffset.UTC).toInstant(),through.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()))
+            val after=data.coverageWindow(from,through,ZoneOffset.UTC).channels.single { it.source==HealthImportSource.HEALTH_CONNECT }
+            assertTrue(after.producerCoverageComplete);assertEquals("com.strava",after.producers.single().application)
+            assertEquals(raw,data.current(from.atStartOfDay(ZoneOffset.UTC).toInstant(),through.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()).records.single().raw)
+            assertArrayEquals(original,ArchiveCodec.encode(data.pendingPage(runId,0)))
+        }
+        helper(name,4).use { h->assertNull(HealthDataStore(h.writableDatabase).indexCoveragePage(from.atStartOfDay(ZoneOffset.UTC).toInstant(),through.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant())) }
         context.deleteDatabase(name)
     }
 

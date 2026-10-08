@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,11 +43,17 @@ class HealthPrivacyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
+            MaterialTheme(colorScheme = sportColors(isSystemInDarkTheme()), typography = SportTypography, shapes = SportShapes) {
                 Surface {
                     Page("Données Health Connect", "Confidentialité et autorisations") {
-                        healthPrivacy.forEach { Text(it) }
-                        Button(onClick = { finish() }) { Text("Fermer") }
+                        SignatureSurface(SignatureTone.CALM) {
+                            Overline("VOS DONNÉES, VOTRE ACCORD")
+                            Text("Vous gardez la main", style = MaterialTheme.typography.headlineSmall)
+                            Text("L’accès se choisit par catégorie. La lecture, la vérification et l’enregistrement restent des étapes distinctes.")
+                        }
+                        val titles = listOf("Ce que vous autorisez", "Sur cet appareil", "Le réseau", "Vos exports", "Retirer l’accès", "Changements et reprises")
+                        healthPrivacy.forEachIndexed { index, text -> SectionHeader(titles[index]); Text(text) }
+                        Button(onClick = { finish() }, modifier = Modifier.fillMaxWidth()) { Text("Fermer") }
                     }
                 }
             }
@@ -206,34 +213,31 @@ fun HealthConnectContent(
         }
     var visibleCount by remember(state.review) { mutableIntStateOf(30) }
     FormDialog("Health Connect", dismiss) {
-        Empty("Import manuel facultatif · aperçu avant enregistrement")
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("IMPORT MANUEL FACULTATIF")
+            Text(if (state.review == null) "Choisir, lire, vérifier" else "Votre aperçu est prêt", style = MaterialTheme.typography.headlineSmall)
+            Text("Import manuel facultatif · aperçu avant enregistrement", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                when (state.access?.availability) {
+                    HealthAvailability.AVAILABLE -> "Service disponible · ${granted.size} catégories autorisées"
+                    HealthAvailability.UPDATE_REQUIRED -> "Le module Health Connect du système doit être mis à jour. Vérifiez les mises à jour Android."
+                    HealthAvailability.UNAVAILABLE -> "Health Connect indisponible sur cet appareil. La saisie manuelle reste disponible."
+                    null -> "Vérification du service…"
+                }, style = MaterialTheme.typography.labelLarge,
+            )
+        }
         automaticSettings?.let { open ->
-            OutlinedButton(onClick = open, enabled = !state.busy) {
+            OutlinedButton(onClick = open, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                 Text("Lectures automatiques et horaires")
             }
         }
-        Text(
-            when (state.access?.availability) {
-                HealthAvailability.AVAILABLE ->
-                    "Service disponible · ${granted.size} catégories autorisées"
-                HealthAvailability.UPDATE_REQUIRED ->
-                    "Le module Health Connect du système doit être mis à jour. Vérifiez les mises à jour Android."
-                HealthAvailability.UNAVAILABLE ->
-                    "Health Connect indisponible sur cet appareil. La saisie manuelle reste disponible."
-                null -> "Vérification du service…"
-            }
-        )
         if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth().testTag("health-busy"))
         state.message?.let {
-            Text(
-                it,
-                color =
-                    if (state.error) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.testTag("health-message"),
-            )
+            HealthSourceState(if (state.error) "Lecture à reprendre" else "État de la lecture", it,
+                failure = state.error, retry = if (state.error && !state.busy) refresh else null,
+                modifier = Modifier.testTag("health-message"))
         }
-        extraError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        extraError?.let { HealthSourceState("Accès à vérifier", it, failure = true, retry = if (!state.busy) refresh else null) }
         state.checkedAt?.let {
             Empty(
                 "Dernière lecture complète : ${healthDate(it, state.window?.zone ?: ZoneId.systemDefault().id)}"
@@ -244,28 +248,18 @@ fun HealthConnectContent(
         }
         if (privacy) healthPrivacy.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (state.access?.availability == HealthAvailability.AVAILABLE && state.review == null) {
-            Text("Choisir les données à lire")
+            SectionHeader("Choisir les données à lire")
             HealthCategory.entries.forEach { category ->
-                Row(Modifier.fillMaxWidth()) {
-                    Checkbox(
-                        category.name in selected,
-                        onCheckedChange = { checked ->
-                            selected =
-                                if (checked) selected + category.name else selected - category.name
-                            discard()
-                        },
-                        enabled = !state.busy,
-                        modifier = Modifier.testTag("health-type-${category.name}"),
-                    )
-                    Column(Modifier.weight(1f).padding(top = 8.dp)) {
-                        Text(category.title)
-                        Empty(if (category in granted) "Autorisé" else "Non autorisé")
-                    }
-                }
+                HealthSourceChoice(category.title, if (category in granted) "Autorisé" else "Non autorisé",
+                    category.name in selected, { checked ->
+                        selected = if (checked) selected + category.name else selected - category.name
+                        discard()
+                    }, enabled = !state.busy, tag = "health-type-${category.name}")
             }
             Button(
                 onClick = { authorize(categories) },
                 enabled = categories.isNotEmpty() && !state.busy,
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Autoriser les catégories choisies")
             }
@@ -286,7 +280,7 @@ fun HealthConnectContent(
             Button(
                 onClick = { read(allowed, days.toInt()) },
                 enabled = allowed.isNotEmpty() && !state.busy,
-                modifier = Modifier.testTag("health-read"),
+                modifier = Modifier.fillMaxWidth().testTag("health-read"),
             ) {
                 Text(
                     if (state.resumable) "Actualiser les données et l’aperçu"
@@ -296,7 +290,7 @@ fun HealthConnectContent(
         }
         state.review?.let { review ->
             HorizontalDivider()
-            Text("Aperçu de l’import", style = MaterialTheme.typography.titleLarge)
+            SectionHeader("Aperçu de l’import")
             Empty(
                 "Samsung Health est proposé en priorité pour les copies reconnues d’une même séance ou mesure cardiaque. Le poids garde ses sources de balance. Les rapprochements incertains et vos corrections restent à vérifier."
             )
@@ -341,7 +335,7 @@ fun HealthConnectContent(
                 val r = item.record
                 val choice = choices[r.entity] ?: HealthImportChoice(HealthImportAction.SKIP)
                 Panel {
-                    Text(healthSummary(r.kind, r.payload))
+                    Text(healthSummary(r.kind, r.payload), style = MaterialTheme.typography.titleMedium)
                     Text(
                         healthRecordDate(r.kind, r.payload),
                         style = MaterialTheme.typography.bodySmall,
@@ -639,7 +633,7 @@ fun HealthConnectContent(
             Button(
                 onClick = { confirm(choices) },
                 enabled = !state.busy && (count > 0 || state.resumable),
-                modifier = Modifier.testTag("health-confirm"),
+                modifier = Modifier.fillMaxWidth().testTag("health-confirm"),
             ) {
                 Text(
                     if (state.resumable) "Confirmer la vérification ($count changements choisis)"
@@ -651,6 +645,7 @@ fun HealthConnectContent(
             )
         }
         HorizontalDivider()
+        SectionHeader("Accès et outils")
         if (state.resumable) {
             Empty(
                 "La fermeture conserve les changements en attente. Confirmer termine cet aperçu, y compris les éléments laissés décochés. Les pas et le sommeil absents de la source ne deviennent jamais zéro ; leurs anciennes valeurs restent conservées."
@@ -700,7 +695,7 @@ fun HealthConnectContent(
 private fun healthSummary(kind: String, payload: String): String =
     if (kind == "activity") {
         val a = Codec.json.decodeFromString<Activity>(payload)
-        "${sports[a.sport] ?: "Autre activité"} · ${a.duration?.let { number(it / 60.0) } ?: "?"} min"
+        "${sports[a.sport] ?: "Autre activité"} · ${a.duration?.let { HumanDuration.seconds(it) } ?: "Durée inconnue"}"
     } else {
         val o = Codec.json.decodeFromString<Observation>(payload)
         "${metrics[o.metric]?.first ?: o.metric} : ${number(o.value)} ${o.unit}"

@@ -31,7 +31,7 @@ class LiveEditJourneyTest {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         runBlocking { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("today-signature-v2").fetchSemanticsNodes().isNotEmpty()
         }
         val plan = vm.pack.templates.first()
         val first = plan.steps.first { it.block == Block.MAIN }
@@ -53,8 +53,12 @@ class LiveEditJourneyTest {
         return vm to session
     }
 
-    private fun click(text: String) =
-        compose.onNodeWithText(text).performScrollTo().assertIsEnabled().performClick()
+    private fun click(text: String) {
+        val node = compose.onNodeWithText(text)
+        if (text in setOf("Vérifier l’adaptation", "Appliquer à la suite de la séance", "Revenir aux choix"))
+            node.assertIsDisplayed().assertIsEnabled().performClick()
+        else node.performScrollTo().assertIsEnabled().performClick()
+    }
 
     private fun field(label: String, value: String) =
         compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
@@ -65,6 +69,47 @@ class LiveEditJourneyTest {
     }
 
     @Test
+    fun pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults() {
+        val (vm, original) = seed()
+        click("Mettre en pause")
+        compose.awaitOrDump("la séance réellement enregistrée en pause") {
+            !vm.busy.value && vm.state.value.live?.stage == Stage.PAUSED &&
+                compose.onAllNodesWithText("Séance en pause").fetchSemanticsNodes().isNotEmpty()
+        }
+        val paused = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        assertEquals(original.id, paused.id)
+        assertEquals(original.current, paused.current)
+        assertEquals(original.done, paused.done)
+        assertEquals(original.actual, paused.actual)
+
+        compose.onNodeWithTag("nav-progress").performClick()
+        compose.awaitOrDump("Progrès ouvert après avoir quitté la séance") {
+            compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.activityRule.scenario.recreate()
+        compose.awaitOrDump("Progrès restauré après recréation de l’activité") {
+            compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isNotEmpty()
+        }
+        val restored = ViewModelProvider(compose.activity)[AppModel::class.java]
+        assertEquals(paused, runBlocking { Snapshot(restored.repo.current(), true).live })
+        compose.onNodeWithTag("nav-today").performClick()
+        compose.awaitOrDump("la même séance en pause retrouvée depuis Aujourd’hui") {
+            compose.onAllNodesWithText("Séance en pause").fetchSemanticsNodes().isNotEmpty()
+        }
+        click("Reprendre")
+        compose.awaitOrDump("la reprise explicitement enregistrée") {
+            !restored.busy.value && restored.state.value.live?.stage == Stage.WORK
+        }
+        val resumed = runBlocking { Snapshot(restored.repo.current(), true).live!! }
+        assertEquals(original.id, resumed.id)
+        assertEquals(original.current, resumed.current)
+        assertEquals(original.done, resumed.done)
+        assertEquals(original.actual, resumed.actual)
+        assertNull(resumed.finished)
+        compose.onNodeWithText("Adapter la séance").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults() {
         val (vm, original) = seed()
         click("Adapter la séance")
@@ -72,9 +117,12 @@ class LiveEditJourneyTest {
         choose("Nouveau mouvement", vm.pack.exercises.first { it.id == "squat" }.fr)
         field("Séries à effectuer", "1")
         field("Répétitions", "8")
+        field("Durée en secondes", "40")
         field("Repos en secondes", "90")
         field("Retour contrôlé · secondes", "2")
+        compose.onNodeWithTag("tempo-phase-1").performScrollTo().performClick()
         field("Pause après le retour · secondes", "1")
+        compose.onNodeWithTag("tempo-phase-2").performScrollTo().performClick()
         field("Effort · secondes", "2")
         field("RIR cible · facultatif", "4")
         choose("Matériel et convention de charge", "Poids du corps")
@@ -96,7 +144,11 @@ class LiveEditJourneyTest {
         }
         val changed = runBlocking { Snapshot(vm.repo.current(), true).live!! }
         assertTrue(changed.actual.isEmpty())
-        assertEquals("squat", changed.plan.steps.first { it.id == changed.current }.exercise)
+        val adapted=changed.plan.steps.first { it.id == changed.current }
+        assertEquals("squat", adapted.exercise)
+        assertEquals(8, adapted.reps)
+        assertEquals(40, adapted.seconds)
+        assertEquals(listOf("2", "1", "2"), TempoInput.parts(adapted.tempo)?.take(3))
         assertTrue(original.current in changed.retired)
         click("Annuler la dernière adaptation")
         compose.waitUntil(15000) {
@@ -118,6 +170,9 @@ class LiveEditJourneyTest {
         val first = original.current!!
         compose.onNodeWithTag("move-down-$first").performScrollTo().performClick()
         compose.onNodeWithText("Fermer").performClick()
+        compose.onNodeWithText("Abandonner l’adaptation ?").assertExists()
+        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        compose.onNodeWithText("Abandonner").performClick()
         compose.onNodeWithText("123").performScrollTo().assertExists()
         assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
         click("Adapter la séance")
@@ -191,7 +246,7 @@ class LiveEditJourneyTest {
             !vm.busy.value &&
                 compose
                     .onAllNodesWithText(
-                        "Les champs ci-dessous reprennent cette proposition. Vous pouvez les modifier ; rien n’est appliqué avant votre validation."
+                        "Les champs reprennent ce point de départ et restent modifiables. La vérification utilise vos valeurs finales."
                     )
                     .fetchSemanticsNodes()
                     .isNotEmpty()

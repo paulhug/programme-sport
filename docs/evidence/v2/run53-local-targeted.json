@@ -1,0 +1,161 @@
+{
+  "scope": "Two targeted UI classes on modified local sources, not a full transversal or clean CI gate",
+  "baseCommit": "4fb67ff7130ea2efd2c48b262d923385ff3dd87b",
+  "sourceDirty": true,
+  "exitCode": 0,
+  "gradleDurationSeconds": 78,
+  "tests": 5,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.AnatomyMediaV2Test",
+      "timestamp": "2026-10-07T18:34:33.473Z",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "frontAndBackSelectionPreserveCanonicalSidesAndTargetsWithLargeText",
+        "representativeAuthoredPhasesRenderAndRemainManuallyNavigableWhenMotionIsReduced"
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "timestamp": "2026-10-07T18:34:42.282Z",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "cases": [
+        "EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34]",
+        "EditMachineBoundsThenChooseExactWorkAndWarmupLoads[35]",
+        "EditMachineBoundsThenChooseExactWorkAndWarmupLoads"
+      ]
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt",
+      "sha256": "4cea9131400bad1179900f70e726621405793b4fda36c7430297bca3c436acf9"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AnatomyMediaV2Test.kt",
+      "sha256": "3ce9bb7296914e1b25f3379e2da08352b7ad5e0b11df1f30ef591c85ac2bef10"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt",
+      "sha256": "5eba7be061df6daec70d9ae543f6472ca4d7ae4520b9bd62469f57f5ab0e1f1c"
+    }
+  ],
+  "sdk": "Official Samsung 1.1.0, checksum verified; no signing credentials used",
+  "dependencyVerification": "strict, offline, no build cache",
+  "nativeCaptures": [
+    {
+      "file": "v2-anatomy-exercise-pullup-phase-2-light-360-font130-SYNTHETIC.png",
+      "bytes": 40135,
+      "sha256": "1d770d5750e27b8918ccbc3f827a0551a5a9432182d6f1f29654c81a59ecf917"
+    },
+    {
+      "file": "v2-anatomy-exercise-pullup-phase-2-dark-360-font130-SYNTHETIC.png",
+      "bytes": 47443,
+      "sha256": "6b24a23478ad3dfaa2dfb972519db42f3cc3ba2e9be907e4ca88f0191a29fbb2"
+    },
+    {
+      "file": "v2-anatomy-exercise-chinup-phase-2-light-360-font130-SYNTHETIC.png",
+      "bytes": 40177,
+      "sha256": "5fff495075be167db8c59ee472f14121b1d334440627f50e99ae5e291db96a01"
+    },
+    {
+      "file": "v2-anatomy-exercise-chinup-phase-2-dark-360-font130-SYNTHETIC.png",
+      "bytes": 47466,
+      "sha256": "6d7b89f3dab6fe3a0234cf5d827f4dcd3d8d492f54b1077c0443feb4a52d794d"
+    },
+    {
+      "file": "v2-anatomy-exercise-neutral_pullup-phase-2-light-360-font130-SYNTHETIC.png",
+      "bytes": 40071,
+      "sha256": "ad72f074fa12db2a4ab8e49a2d593882260562f5f637658e45281d9f338093a9"
+    },
+    {
+      "file": "v2-anatomy-exercise-neutral_pullup-phase-2-dark-360-font130-SYNTHETIC.png",
+      "bytes": 47539,
+      "sha256": "00688fa1a686d288160ae50568c6ccfd26f3684b9b57add3e6f18b7e56d3bf15"
+    },
+    {
+      "file": "v2-anatomy-exercise-chest_bar-phase-2-light-360-font130-SYNTHETIC.png",
+      "bytes": 39890,
+      "sha256": "a286750dfce01d89ddabf2cf84da7a86f910f59cad596dd2477d2b8f3397bd1d"
+    },
+    {
+      "file": "v2-anatomy-exercise-chest_bar-phase-2-dark-360-font130-SYNTHETIC.png",
+      "bytes": 47575,
+      "sha256": "ca1b7409d54797c476f3e25c283083a8cc418ed0b918e727605840ca5c804ac8"
+    }
+  ],
+  "equipmentTapDiagnostics": [
+    {
+      "sdk": 34,
+      "stages": {
+        "after-scroll-before-tap": [
+          "stage=after-scroll-before-tap; wallNano=42381272663239; composeClockMs=7856",
+          "target=id=1326; boundsInRoot=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0); boundsInWindow=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0)",
+          "roots=1; latestDialogShowing=false",
+          "loaded=true; busy=false; entries=1; message=null",
+          "calibrationChoiceCount=0"
+        ],
+        "after-tap": [
+          "stage=after-tap; wallNano=42381539021899; composeClockMs=8176",
+          "target=id=1326; boundsInRoot=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0); boundsInWindow=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0)",
+          "roots=2; latestDialogShowing=true",
+          "loaded=true; busy=false; entries=1; message=null",
+          "calibrationChoiceCount=1"
+        ]
+      }
+    },
+    {
+      "sdk": 35,
+      "stages": {
+        "after-scroll-before-tap": [
+          "stage=after-scroll-before-tap; wallNano=42390901831170; composeClockMs=7872",
+          "target=id=1326; boundsInRoot=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0); boundsInWindow=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0)",
+          "roots=1; latestDialogShowing=false",
+          "loaded=true; busy=false; entries=1; message=null",
+          "calibrationChoiceCount=0"
+        ],
+        "after-tap": [
+          "stage=after-tap; wallNano=42391020280241; composeClockMs=7936",
+          "target=id=1326; boundsInRoot=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0); boundsInWindow=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0)",
+          "roots=2; latestDialogShowing=true",
+          "loaded=true; busy=false; entries=1; message=null",
+          "calibrationChoiceCount=1"
+        ]
+      }
+    },
+    {
+      "sdk": 36,
+      "stages": {
+        "after-scroll-before-tap": [
+          "stage=after-scroll-before-tap; wallNano=42396390911488; composeClockMs=7872",
+          "target=id=1712; boundsInRoot=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0); boundsInWindow=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0)",
+          "roots=1; latestDialogShowing=false",
+          "loaded=true; busy=false; entries=1; message=null",
+          "calibrationChoiceCount=0"
+        ],
+        "after-tap": [
+          "stage=after-tap; wallNano=42396468558178; composeClockMs=7936",
+          "target=id=1712; boundsInRoot=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0); boundsInWindow=Rect.fromLTRB(16.0, 745.0, 395.0, 804.0)",
+          "roots=2; latestDialogShowing=true",
+          "loaded=true; busy=false; entries=1; message=null",
+          "calibrationChoiceCount=1"
+        ]
+      }
+    }
+  ],
+  "ciFailureReproduced": false,
+  "ciFailureRootCauseEstablished": false,
+  "ciFailureClaimedFixed": false,
+  "apkBuilt": false,
+  "signed": false,
+  "galaxyVerified": false
+}

@@ -2,7 +2,8 @@ package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.programmesport.healtharchive.*
@@ -50,15 +51,17 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
         run?.status==HealthImportStatus.REVIEW -> "Import $sourceLabel terminé · confirmation attendue"
         else -> "Import $sourceLabel en pause"
     }
-    HorizontalDivider();Text(title,Modifier.testTag("health-pending-state"),style=MaterialTheme.typography.titleLarge)
     val request=(item.request["hcChoice"] as? JsonObject) ?: item.request
     fun text(key: String)=(request[key] as? JsonPrimitive)?.contentOrNull ?: "indisponible"
-    Text("Période : ${text("from")} → ${text("until")} (fin exclue) · ${text("zone")}")
+    val zone=importDisplayZone(request)
+    var diagnostic by rememberSaveable(item.id) {mutableStateOf(false)}
+    SignatureSurface(SignatureTone.CALM) {
+    Text(title,Modifier.testTag("health-pending-state"),style=MaterialTheme.typography.titleLarge)
+    Text("Période : ${importDisplayDate(text("from"),zone)} → ${importDisplayDate(text("until"),zone)} (fin exclue)",style=MaterialTheme.typography.bodyMedium)
     val families=(request["families"] ?: request["types"]) as? JsonArray
-    Text("Familles : "+(families?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.joinToString(transform=familyLabel) ?: "indisponibles"))
-    Text("${run?.records?.toString() ?: "Nombre inconnu d’"} enregistrements · ${run?.pages ?: item.pages} pages conservées")
-    if(run?.diagnostic==null)run?.errorCodes?.distinct()?.forEach { Text("Code : $it",style=MaterialTheme.typography.bodySmall) }
-    if(problem==null && run!=null)HealthImportDiagnosticPanel(run,familyLabel)
+    Text("Familles : "+(families?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.joinToString(transform=familyLabel) ?: "indisponibles"),style=MaterialTheme.typography.bodyMedium)
+    Text("${run?.records?.toString() ?: "Nombre inconnu d’"} enregistrements lus",style=MaterialTheme.typography.headlineSmall)
+    if(reading)LinearProgressIndicator(Modifier.fillMaxWidth())
     if(problem!=null)Text("Cet import ne peut pas être repris ou confirmé en sécurité. Annulez uniquement cet import en attente, puis relancez une lecture. Les données déjà confirmées restent conservées.",color=MaterialTheme.colorScheme.error)
     else if(!reading && run?.status!=HealthImportStatus.REVIEW)Button(enabled=!busy,onClick={resume(item.id)}) { Text(resumeLabel) }
     if(problem==null && run?.status==HealthImportStatus.REVIEW && run.partial)Button(enabled=!busy,onClick={resume(item.id)}) { Text("Réessayer les tâches en échec") }
@@ -73,4 +76,12 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     TextButton(enabled=!busy,onClick={cancel(item.id)}) { Text("Annuler cet import en attente") }
     Text("L’annulation retire seulement les pages non confirmées de cet import $sourceLabel. Les autres imports et les archives confirmées restent intacts.",style=MaterialTheme.typography.bodySmall)
     if((state?.otherPending ?: 0)>0)Text("${state!!.otherPending} autre(s) import(s) de cette source attendent ; ils seront présentés ensuite.")
+    TextButton({diagnostic=!diagnostic},Modifier.testTag("health-pending-diagnostic")) {Text(if(diagnostic)"Masquer les sources et le diagnostic" else "Sources et diagnostic de cet import")}
+    if(diagnostic) {
+        Text("Période (ISO) : ${text("from")} → ${text("until")} (fin exclue) · ${text("zone")}",style=MaterialTheme.typography.bodySmall)
+        Text("${run?.records?.toString() ?: "Nombre inconnu d’"} enregistrements · ${run?.pages ?: item.pages} pages conservées")
+        if(run?.diagnostic==null)run?.errorCodes?.distinct()?.forEach {Text("Code : $it",style=MaterialTheme.typography.bodySmall)}
+        if(problem==null && run!=null)HealthImportDiagnosticContent(run,familyLabel)
+    }
+    }
 }

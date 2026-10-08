@@ -83,4 +83,29 @@ class RouteOrderedServiceTest {
         assertEquals(6.811687,places.single().point.lon,0.0)
         assertTrue(seen.contains("lonlat=6.777,44.667"));assertTrue(seen.contains("maximumResponses=15"))
     }
+    @Test fun sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation()=runBlocking {
+        val oldResponse=CompletableDeferred<Unit>()
+        val d=RouteMath.destination(b,500.0,180.0)
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
+        val controller=RouteController(scope,RouteService { url ->
+            val decoded=URLDecoder.decode(url,"UTF-8")
+            if("altimetrie" in url)throw java.io.IOException("SYNTHETIC no relief")
+            if("start=${a.lon},${a.lat}" in decoded)response(a,b)
+            else if("end=${c.lon},${c.lat}" in decoded) {
+                withContext(NonCancellable) { oldResponse.await() };response(b,c)
+            } else response(b,d)
+        })
+        try {
+            controller.calculate(request)
+            assertTrue(controller.state.value.loading)
+            controller.invalidate()
+            assertNull(controller.state.value.selected)
+            controller.calculate(request.copy(waypoints=request.waypoints.dropLast(1)+request.waypoints.last().copy(point=d)))
+            val fresh=controller.state.value.selected!!
+            assertEquals(d,fresh.points.last())
+            oldResponse.complete(Unit);yield()
+            assertEquals(fresh,controller.state.value.selected)
+            assertEquals(d,controller.state.value.segments.last().route!!.points.last())
+        } finally { oldResponse.complete(Unit);scope.cancel() }
+    }
 }

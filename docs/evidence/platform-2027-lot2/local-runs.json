@@ -1,0 +1,74 @@
+{
+  "runtime": {
+    "gradle": "9.6.0",
+    "compileJdk": 17,
+    "androidTestJdk": 21,
+    "compileSdk": "37.0",
+    "variant": "withoutSamsung",
+    "dependencyVerification": "strict"
+  },
+  "completed": [
+    {
+      "log": "lot2-main3.log",
+      "sha256": "f8efea72b0e4bd13cf68cb19b4e78d1fe609d63978005a9f297bef55a4d12322",
+      "buildSuccessful": true
+    },
+    {
+      "log": "lot2-stress-final.log",
+      "sha256": "b33b45a158bb182a8d8fcdda3e772c7e1d446104b787d381787fda958ccdc0ed",
+      "buildSuccessful": true
+    },
+    {
+      "log": "lot2-stress-revision-final.log",
+      "sha256": "35024647a8c738f8c688debda772725d260d5bfde4416cc1841ff571f6e78d78",
+      "buildSuccessful": true
+    },
+    {
+      "log": "lot2-rotation2.log",
+      "sha256": "2cb9d211af68cf3a37026a43fe815884da9c63d39807d9e9314dd67e9c4ae82d",
+      "buildSuccessful": true
+    },
+    {
+      "log": "lot2-route.log",
+      "sha256": "4d5ec2f6cba10abf56606aaf4bbac5c8e25ea59c790c551f40448840293b82c0",
+      "buildSuccessful": true
+    },
+    {
+      "log": "lot2-claude-module.log",
+      "sha256": "9ad54df82d69dc35f8727b7c80afa3a90696a47d18b2cf7073995a8416217e8b",
+      "buildSuccessful": true
+    },
+    {
+      "log": "lot2-claude-android.log",
+      "sha256": "965572e90d0770a5acf9febc0c02780655893db9f8370df42255ecc7c6e84b5a",
+      "buildSuccessful": true
+    },
+    {
+      "log": "lot2-assistant-final.log",
+      "sha256": "c29ac2d4a390ee4fb142b356cb014b6e90c8ba8972606d7cc2a85d9165b11cf4",
+      "buildSuccessful": true
+    }
+  ],
+  "run57MetricOracle": {
+    "commit": "a5616c75f26888676e8d61477f66e70edfdee46c",
+    "gitBlob": "37f3fe913f542a9ada29b9fbd3b4b95e6084adcf",
+    "identicalPrePlatformWork": "9f168bcb922e4715cd2f2f42681fbbedbbdd9ba5"
+  },
+  "sqlcipherInspection": {
+    "aar": "net.zetetic:sqlcipher-android:4.19.0",
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "needed": [
+      "libdl.so",
+      "liblog.so",
+      "libc.so",
+      "libm.so"
+    ],
+    "measured": false,
+    "reason": "Android Bionic JNI without local Android device/runtime; no substitution"
+  }
+}

@@ -11,6 +11,8 @@ data class EndurancePoint(
     val carriedKg: Double?,
     val rpe: Double?,
     val context: String,
+    /** The canonical activity remains readable; unresolved facts cannot become a benchmark. */
+    val reviewRequired: Boolean = false,
 )
 
 data class EnduranceComparison(
@@ -40,6 +42,8 @@ object EnduranceProgress {
      * manufacture a current trend: missing distance, duration or carried load keeps the comparison
      * unavailable. A comparison only joins activities within ±5% of the latest distance and, for
      * ruck, with the exact same declared load.
+     * Activities awaiting review remain dated rows, with their numeric evidence available in the
+     * canonical detail. Their unresolved values cannot feed pace, volume, records or comparisons.
      */
     fun build(activities: List<Activity>, sport: String, now: Long): EnduranceReview {
         require(sport in setOf("run", "ruck"))
@@ -90,6 +94,9 @@ object EnduranceProgress {
     }
 
     private fun point(activity: Activity): EndurancePoint {
+        if (activity.reviewState == ReviewState.TO_REVIEW || activity.conflicts.isNotEmpty())
+            return EndurancePoint(activity.id, activity.at, null, null, null, null, null,
+                activity.context, reviewRequired = true)
         val distance = activity.distanceM?.takeIf { it.isFinite() && it > 0 }
         val duration = activity.duration?.takeIf { it > 0 }
         val pace =

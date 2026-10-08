@@ -23,7 +23,9 @@ class GoalLifecycleJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     private fun click(s:String) {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() && compose.onAllNodesWithText("Supprimé de l’affichage ; correction conservée dans le journal").fetchSemanticsNodes().isEmpty() }
-        compose.onAllNodesWithText(s).onLast().performScrollTo().performClick()
+        val node=compose.onAllNodesWithText(s).onLast()
+        if(s in setOf("Enregistrer l’objectif","Continuer vers l’objectif")) node.assertIsDisplayed().performClick()
+        else node.performScrollTo().performClick()
     }
     fun field(s:String,v:String)=compose.onNodeWithText(s).performScrollTo().performTextReplacement(v)
     private fun capture(name:String) {
@@ -41,7 +43,10 @@ class GoalLifecycleJourneyTest {
         compose.onNodeWithText("Objectifs de course").assertExists()
         capture("objectifs")
         for(p in RunningGoals.protocols(vm.pack)) {
-            click("Nouvel objectif · ${p.name}")
+            compose.onNodeWithTag("choice-Épreuve").performScrollTo().performClick()
+            compose.onNode(hasText(p.name) and hasAnyAncestor(isPopup())).performScrollTo().performClick()
+            compose.onNodeWithTag("choice-Épreuve").assertTextEquals(p.name)
+            click("Définir un objectif")
             field("Échéance facultative","25/11/2026")
             click("Enregistrer l’objectif")
             compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.any{it.metric==p.metric} }

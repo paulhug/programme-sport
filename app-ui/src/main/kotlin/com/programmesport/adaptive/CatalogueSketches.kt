@@ -858,11 +858,43 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
                 startText = "Paumes face à face sur des poignées parallèles.",
                 backdrop = "neutralbar",
             )
+    // Only this higher pull needs extra space above the bar. Both grips and the apparatus
+    // share the same framing; the return reuses the exact starting pose.
+    fun chestBarFrame(body: SketchPose): SketchPose {
+        fun framed(point: Offset) = Offset(point.x, .14f + .82f * point.y)
+        return body.copy(
+            head = framed(body.head),
+            shoulder = framed(body.shoulder),
+            hip = framed(body.hip),
+            elbow = framed(body.elbow),
+            hand = framed(body.hand),
+            knee = framed(body.knee),
+            foot = framed(body.foot),
+            otherElbow = framed(body.otherElbow),
+            otherHand = framed(body.otherHand),
+            otherKnee = framed(body.otherKnee),
+            otherFoot = framed(body.otherFoot),
+        )
+    }
+    val chestBarTop =
+        pullTop.copy(
+            head = p(50, -3),
+            shoulder = p(50, 5),
+            hip = p(50, 30),
+            elbow = p(33, 31),
+            knee = p(44, 45),
+            foot = p(44, 61),
+            otherElbow = p(67, 31),
+            otherKnee = p(56, 45),
+            otherFoot = p(56, 61),
+        )
     drawings["chest_bar"] =
         drawings
             .getValue("chest_bar")
             .copy(
-                second = pullTop.copy(head = p(50, 5), shoulder = p(50, 12), hip = p(50, 38)),
+                first = chestBarFrame(hang),
+                second = chestBarFrame(chestBarTop),
+                backdrop = "pullbar|chestbar",
                 endText =
                     "Tirer haut pour approcher la poitrine de la barre sans projeter la tête.",
             )

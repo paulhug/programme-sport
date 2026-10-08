@@ -22,6 +22,11 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RunningProgramsJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private fun previewStep(block: Block, exercise: String) {
+        compose.onNode(hasText(exercise) and
+            hasAnySibling(hasText(blockLabel(block), substring = true, ignoreCase = true)))
+            .performScrollTo().assertIsDisplayed()
+    }
     private fun capture(name:String) {
         val f=File("build/screenshots/026-$name-api${android.os.Build.VERSION.SDK_INT}.png");f.parentFile!!.mkdirs()
         val d=org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf{it.isShowing}
@@ -63,10 +68,10 @@ class RunningProgramsJourneyTest {
         compose.onNodeWithText("Le travail spécifique attend un résultat standardisé de cette épreuve.").assertExists()
         capture("programme")
         compose.onAllNodesWithText("Voir et adapter cette séance").onFirst().performScrollTo().performClick()
-        compose.onNodeWithText("Échauffement · Marche facile").assertExists()
-        compose.onNodeWithText("Gainage · Insecte mort alterné").performScrollTo().assertExists()
-        compose.onNodeWithText("Mobilité · Rotations de hanche assises").performScrollTo().assertExists()
-        compose.onAllNodesWithText("Retour au calme · Course facile").onFirst().performScrollTo().assertExists()
+        previewStep(Block.WARMUP, "Marche facile")
+        previewStep(Block.CORE, "Insecte mort alterné")
+        previewStep(Block.MOBILITY, "Rotations de hanche assises")
+        previewStep(Block.COOLDOWN, "Course facile")
         capture("aperçu-endurance")
         compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
         compose.waitUntil(15000){compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.live!=null}

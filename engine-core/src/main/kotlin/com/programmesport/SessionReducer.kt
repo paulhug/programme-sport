@@ -4,7 +4,7 @@ package com.programmesport
 object SessionReducer {
     fun minutesLabel(seconds: Int): String {
         val value = seconds.coerceAtLeast(0)
-        return "${value / 60} min ${(value % 60).toString().padStart(2, '0')} s"
+        return HumanDuration.seconds(value.toLong(), HumanDuration.Precision.SECONDS)
     }
 
     fun remaining(t: Timer, wall: Long, mono: Long, boot: String): Int {

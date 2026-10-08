@@ -1,8 +1,13 @@
 package com.programmesport.adaptive
 
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.programmesport.healtharchive.*
 import kotlinx.serialization.json.*
 import java.time.*
@@ -54,11 +59,19 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
 @Composable internal fun HealthImportDiagnosticPanel(run: HealthImportRun,familyLabel: (String)->String) {
     if(HealthImportIdentity.source(run)!=HealthImportSource.SAMSUNG_DIRECT)return
     var expanded by rememberSaveable(run.id) { mutableStateOf(false) }
-    var page by rememberSaveable(run.id) { mutableIntStateOf(0) }
-    if(run.status==HealthImportStatus.CONFIRMED && !expanded) {
-        TextButton(onClick={expanded=true}) { Text("Diagnostic de cet import${if(run.partial)" partiel" else ""}") }
-        return
+    val failures=run.tasks.count {it.failed}
+    if(run.partial)Text("Import partiel · $failures tâche(s) à examiner. Les données conservées ne couvrent pas toute la sélection.",style=MaterialTheme.typography.bodyMedium)
+    TextButton(onClick={expanded=!expanded},modifier=Modifier.testTag("health-import-diagnostic")) {
+        Text(if(expanded)"Masquer les sources et le diagnostic" else "Sources et diagnostic de cet import${if(run.partial)" partiel" else ""}")
     }
+    if(expanded)SignatureSurface(SignatureTone.CALM) {HealthImportDiagnosticContent(run,familyLabel)}
+}
+
+/** Kept behind Sources and diagnostic, including when embedded in pending-import recovery. */
+@Composable internal fun HealthImportDiagnosticContent(run:HealthImportRun,familyLabel:(String)->String) {
+    if(HealthImportIdentity.source(run)!=HealthImportSource.SAMSUNG_DIRECT)return
+    var page by rememberSaveable(run.id) { mutableIntStateOf(0) }
+    Text("Bilan du traitement",style=MaterialTheme.typography.titleMedium)
     run.firstTaskId?.let { id -> run.tasks.indexOfFirst { it.id==id }.takeIf { it>=0 }?.let { index ->
         Text("Première tâche observée : n°${index+1}\n${samsungTaskContext(run.tasks[index],familyLabel)}",style=MaterialTheme.typography.bodySmall)
     } }
@@ -77,8 +90,7 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
             diagnostic.fault?.let { fault -> Text("${fault.code} · ${fault.reason}${fault.sdkCode?.let { " · code SDK $it" }.orEmpty()}",style=MaterialTheme.typography.bodySmall) }
         }
     }
-    TextButton(onClick={expanded=!expanded}) { Text(if(expanded)"Masquer le bilan des tâches" else "Diagnostic local · bilan des tâches (${run.tasks.size})") }
-    if(expanded) {
+    Text("Bilan des tâches (${run.tasks.size})",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("health-import-tasks"))
         Text("${RecipeIdentity.label}\n${BuildConfig.SOURCE_REVISION}",style=MaterialTheme.typography.bodySmall)
         Text("Une tâche correspond à une famille, un mode et une fenêtre. « Vide » signifie lecture réussie sans élément, jamais erreur ignorée.",style=MaterialTheme.typography.bodySmall)
         run.tasks.groupBy { it.spec["kind"]?.jsonPrimitive?.content.orEmpty()+":"+(it.spec["child"]?.jsonPrimitive?.content.orEmpty()) }.values.forEach { tasks ->
@@ -86,12 +98,14 @@ internal fun samsungTaskContext(task: HealthImportTask,label: (String)->String):
             Text(samsungTaskContext(tasks.first(),familyLabel).substringBefore('\n')+" : "+counts.entries.joinToString { "${it.value} ${taskResultLabel(it.key)}" },style=MaterialTheme.typography.bodySmall)
         }
         run.tasks.drop(page*20).take(20).forEachIndexed { offset,task ->
-            HorizontalDivider()
+            Surface(shape=RoundedCornerShape(18.dp),color=MaterialTheme.colorScheme.surfaceContainerLow,modifier=Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Text("Tâche ${page*20+offset+1} · ${taskResultLabel(task.effectiveResult)} · ${task.cursor?.page ?: 0} page(s) conservée(s)")
             Text(samsungTaskContext(task,familyLabel),style=MaterialTheme.typography.bodySmall)
             task.diagnostic?.fault?.let { Text("${it.code} · ${importStageLabel(it.stage)} · ${it.reason}",style=MaterialTheme.typography.bodySmall) }
+            }
+            }
         }
         if(page>0)TextButton(onClick={page--}) { Text("Tâches précédentes") }
         if((page+1)*20<run.tasks.size)TextButton(onClick={page++}) { Text("Tâches suivantes") }
-    }
 }

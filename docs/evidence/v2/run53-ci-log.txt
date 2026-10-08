@@ -1,0 +1,22 @@
+2026-10-07T17:58:33.6106136Z   SOURCE_REF: 4fb67ff7130ea2efd2c48b262d923385ff3dd87b
+2026-10-07T17:58:33.6714711Z   ref: 4fb67ff7130ea2efd2c48b262d923385ff3dd87b
+2026-10-07T17:58:34.0171472Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4fb67ff7130ea2efd2c48b262d923385ff3dd87b
+2026-10-07T17:58:36.7453303Z  * branch            4fb67ff7130ea2efd2c48b262d923385ff3dd87b -> FETCH_HEAD
+2026-10-07T17:58:36.7542315Z [command]/usr/bin/git checkout --progress --force 4fb67ff7130ea2efd2c48b262d923385ff3dd87b
+2026-10-07T17:58:36.8658177Z Note: switching to '4fb67ff7130ea2efd2c48b262d923385ff3dd87b'.
+2026-10-07T17:58:37.0016949Z 4fb67ff7130ea2efd2c48b262d923385ff3dd87b
+2026-10-07T17:58:37.1096035Z   SOURCE_REF: 4fb67ff7130ea2efd2c48b262d923385ff3dd87b
+2026-10-07T17:58:37.1231785Z | Référence demandée | `4fb67ff7130ea2efd2c48b262d923385ff3dd87b` |
+2026-10-07T17:58:37.1235864Z | Commit obtenu | `4fb67ff7130ea2efd2c48b262d923385ff3dd87b` |
+2026-10-07T17:58:37.6124069Z SDK Samsung 1.1.0 vérifié : 501608 octets ; SHA-256 f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654
+2026-10-07T18:01:39.3273261Z > Task :domain-model:test
+2026-10-07T18:01:45.5255596Z > Task :content:test
+2026-10-07T18:02:40.7243185Z > Task :connectors:testDebugUnitTest
+2026-10-07T18:02:55.7243419Z > Task :engine-core:test
+2026-10-07T18:03:31.5262877Z > Task :data-local:testDebugUnitTest
+2026-10-07T18:08:47.4303677Z EquipmentRangeJourneyTest > EditMachineBoundsThenChooseExactWorkAndWarmupLoads[34] FAILED
+2026-10-07T18:08:47.4333577Z     ***x.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 10000 ms
+2026-10-07T18:08:47.4459782Z         at com.programmesport.adaptive.EquipmentRangeJourneyTest.EditMachineBoundsThenChooseExactWorkAndWarmupLoads(EquipmentRangeJourneyTest.kt:93)
+2026-10-07T18:16:57.0265347Z 738 tests completed, 1 failed
+2026-10-07T18:16:57.6348500Z BUILD FAILED in 17m 51s
+2026-10-07T18:16:58.2183446Z Aucun APK de recette livré : consulter le premier pas en échec et le quota des artefacts.

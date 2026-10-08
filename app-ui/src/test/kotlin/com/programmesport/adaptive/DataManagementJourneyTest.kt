@@ -39,7 +39,7 @@ class DataManagementJourneyTest {
         // l'entrée cliquée juste avant, donc attendre ce mot laisserait passer une feuille qui
         // ne s'est pas fermée.
         compose.awaitOrDump("l'écran Paramètres ouvert") {
-            compose.onAllNodesWithText("Apparence, Assistant, intégrations", substring = true)
+            compose.onAllNodesWithText("Votre expérience, vos choix, vos données.", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText("Ouvrir la gestion des données").performScrollTo().performClick()

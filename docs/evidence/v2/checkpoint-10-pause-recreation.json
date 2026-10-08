@@ -1,0 +1,21 @@
+{
+  "sourceBase": "122a2bfd42eaad238c255e48a952f0afb24a0919",
+  "scope": "Real UI pause, leave to Progress, ActivityScenario.recreate, return to Today, resume; persisted session identity/current/done/actual unchanged and finished null",
+  "totals": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "timestamp": "2026-10-07T22:40:01.877Z",
+  "cases": [
+    "pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults[34]",
+    "pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults[35]",
+    "pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults"
+  ],
+  "xmlSha256": "ff0bf3df2321876e9af96ad528ee3efb05d1acedfd2867e76e7075b74680a4f0",
+  "sourceSha256": {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/LiveEditJourneyTest.kt": "45a1e3b7063fcba546fbe0e0e723e8af76ecdafd51ea1e6ae24e946bdabef994"
+  },
+  "limits": "Robolectric API 34/35/36; activity recreation is not OS process death or physical Galaxy validation."
+}

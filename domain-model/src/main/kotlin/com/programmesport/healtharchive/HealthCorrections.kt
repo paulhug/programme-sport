@@ -32,9 +32,9 @@ import kotlinx.serialization.Serializable
                     (if(kind==HealthCorrectionKind.ACTIVITY_TYPE)activity in PERSONAL_ACTIVITIES else activity==null)) { "HEALTH_CORRECTION_ACTIVITY" }
             HealthCorrectionKind.EXCLUDE_POINT,HealthCorrectionKind.RESTORE_POINT ->
                 require(anchors.size==1 && target==null && path==null && activity==null && point?.let(::validSource)==true &&
-                    metric?.matches(Regex("[a-z_]{1,64}"))==true) { "HEALTH_CORRECTION_POINT" }
+                    metric?.let(::validMetric)==true) { "HEALTH_CORRECTION_POINT" }
             HealthCorrectionKind.METRIC_SOURCE,HealthCorrectionKind.AUTOMATIC_METRIC -> {
-                require(activity==null && point==null && metric?.matches(Regex("[a-z_]{1,64}"))==true) { "HEALTH_CORRECTION_METRIC" }
+                require(activity==null && point==null && metric?.let(::validMetric)==true) { "HEALTH_CORRECTION_METRIC" }
                 if(kind==HealthCorrectionKind.METRIC_SOURCE)require(target?.let(::validSource)==true && path!=null && path.length in 1..512 && path.startsWith("fields.")) { "HEALTH_CORRECTION_TARGET" }
                 else require(target==null && path==null) { "HEALTH_CORRECTION_RESET" }
             }
@@ -61,6 +61,9 @@ import kotlinx.serialization.Serializable
     }
 
     private fun validSource(id: String)=id.matches(Regex("[0-9a-f]{64}"))
+    // The original physiological identifier includes a digit. Preserve its fingerprint;
+    // do not broaden commands to arbitrary numeric identifiers, paths or provider text.
+    private fun validMetric(id: String)=id=="spo2" || id.matches(Regex("[a-z_]{1,64}"))
 }
 
 class HealthCorrections(val history: List<HealthCorrection> = emptyList()) {

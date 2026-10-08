@@ -1,11 +1,13 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.time.Clock
 import java.util.UUID
@@ -36,9 +38,11 @@ fun CalibrationForm(
     val weighted = needed.firstOrNull { it.kind != LoadKind.BODYWEIGHT }
 
     FormDialog("Prendre des repères", dismiss) {
-        Empty(
-            "Choisissez un mouvement que vous savez exécuter et une difficulté facile aujourd’hui. Les anciens records ne préremplissent pas la charge."
-        )
+        SignatureSurface(SignatureTone.WARM) {
+            Text("Un point de départ, à votre mesure", style = MaterialTheme.typography.headlineSmall)
+            Text("Choisissez un mouvement que vous savez exécuter et une difficulté facile aujourd’hui. Les anciens records ne préremplissent pas la charge.")
+        }
+        Text("01 · Choisir le geste", style = MaterialTheme.typography.titleMedium)
         Field("Rechercher un mouvement", query, { query = it })
         Choose(
             "Exercice à évaluer",
@@ -54,7 +58,9 @@ fun CalibrationForm(
             selected = it
             error = null
         }
+        ExerciseSketchPreview(e.id, Modifier.fillMaxWidth().height(180.dp))
         ExerciseDetailsTag { exercise(e) }
+        Text("02 · Régler la dose", style = MaterialTheme.typography.titleMedium)
         missing.forEach { item ->
             Secondary("Confirmer le matériel : ${item.name}") { equipment(item) }
         }
@@ -81,11 +87,15 @@ fun CalibrationForm(
             { rest = it },
             keyboardType = KeyboardType.Number,
         )
-        Text("2 séries de travail · RIR cible 4 · tempo 2 / 1 / 2")
-        Empty(TempoInput.example(e.id))
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Votre cadre de travail", style = MaterialTheme.typography.titleMedium)
+            Text("2 séries de travail · RIR cible 4 · tempo 2 / 1 / 2")
+            Text(TempoInput.example(e.id), style = MaterialTheme.typography.bodySmall)
+        }
         Empty(
             "RIR 4 signifie terminer la série en pensant pouvoir faire encore environ 4 répétitions propres. Le RIR réellement ressenti sera à renseigner après chaque série ; il n’est jamais copié depuis la cible."
         )
+        Text("03 · Vérifier avant de démarrer", style = MaterialTheme.typography.titleMedium)
         FilterChip(
             acknowledged,
             { acknowledged = !acknowledged },
@@ -147,12 +157,14 @@ fun CalibrationForm(
 @Composable
 fun CalibrationSummary(plan: Plan, activity: Activity) {
     val review = CalibrationPlanning.review(plan, activity, System.currentTimeMillis())
-    Panel("Bilan de la prise de repères") {
+    SignatureSurface(SignatureTone.CALM) {
+        Text("Bilan de la prise de repères", style = MaterialTheme.typography.labelLarge)
+        Text(date(activity.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             if (review.usable) "Repère exploitable pour préparer la suite"
             else "Repère à compléter",
             modifier = Modifier.testTag("calibration-summary"),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.headlineSmall,
         )
         if (review.usable)
             Empty(

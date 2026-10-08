@@ -44,10 +44,14 @@ class HealthSessionJourneyTest {
         // Query rendered state so Robolectric drains the main looper/Room continuations.
         // Polling only StateFlow here leaves the UI scheduler idle indefinitely.
         waitFor("Interruption notée")
+        // Let the displayed snackbar leave the touch target before opening the timeline.
+        compose.mainClock.advanceTimeBy(5000);compose.waitForIdle()
         val raw=EpisodeFixtures.record(999,"ExerciseType",buildJsonObject { put("EXERCISE_TYPE","RUNNING") }).copy(
             time=MeasureTime(Instant.ofEpochMilli(started+60000).toString(),Instant.ofEpochMilli(started+540000).toString()))
         val data=SamsungUpgradeFixture.database();data.confirm(EpisodeFixtures.put(data,listOf(raw)).id,true)
-        click("Chronologie de cette séance");waitFor("Effort compatible")
+        click("Chronologie de cette séance")
+        compose.awaitOrDump("le dialogue de chronologie ouvert",20000) { compose.onAllNodesWithText("Chronologie prévu / réalisé").fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("l’effort appareil concordant sans validation manuelle",20000) { compose.onAllNodesWithText("Effort compatible",substring=true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Interruption annotée : remplissage gourde").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Effort compatible",substring=true).performScrollTo().assertTextContains("sans validation manuelle",substring=true)
         assertTrue(compose.activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE!=0)

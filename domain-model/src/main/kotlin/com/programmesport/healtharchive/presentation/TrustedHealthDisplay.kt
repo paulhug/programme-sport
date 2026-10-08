@@ -59,17 +59,7 @@ object TrustedHealthDisplay {
         if (value.length > 100) null else BigDecimal(value).takeIf { it.precision() <= 40 && it.scale() in -40..40 }
     } catch (_: NumberFormatException) { null }
     fun decimal(value: BigDecimal): String = value.stripTrailingZeros().toPlainString().replace('.', ',')
-    fun duration(seconds: BigDecimal): String {
-        require(seconds.signum() >= 0)
-        var rest = seconds
-        val hours = rest.divideToIntegralValue(BigDecimal("3600")); rest = rest.remainder(BigDecimal("3600"))
-        val minutes = rest.divideToIntegralValue(BigDecimal("60")); rest = rest.remainder(BigDecimal("60"))
-        return buildList {
-            if (hours.signum() > 0) add("${decimal(hours)} h")
-            if (minutes.signum() > 0) add("${decimal(minutes)} min")
-            if (rest.signum() > 0 || isEmpty()) add("${decimal(rest)} s")
-        }.joinToString(" ")
-    }
+    fun duration(seconds: BigDecimal): String = com.programmesport.HumanDuration.seconds(seconds, com.programmesport.HumanDuration.Precision.EXACT, Locale.FRANCE)
     /** Exact inverse for the supported linear normalizations. Original lexical form stays in raw. */
     fun originalNumber(normalized: BigDecimal, originalUnit: String): BigDecimal =
         normalized.divide(requireNotNull(rule(originalUnit)).factor)

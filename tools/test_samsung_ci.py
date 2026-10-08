@@ -30,6 +30,14 @@ def synthetic_dex(descriptors, defined=()):
     return bytes(data)
 
 
+def synthetic_arm64_elf():
+    """ELF header fixture only; no executable native renderer or GPU proof."""
+    data = bytearray(64)
+    data[:6] = b"\x7fELF\x02\x01"
+    struct.pack_into("<H", data, 18, 183)
+    return bytes(data)
+
+
 class SamsungCiTests(unittest.TestCase):
     def test_https_direct_url_only(self):
         url = "https://example.invalid/sdk.aar?SYNTHETIC_TOKEN=test"
@@ -115,17 +123,54 @@ class SamsungCiTests(unittest.TestCase):
             with zipfile.ZipFile(apk, "w") as archive:
                 for index, descriptor in enumerate(sorted(apk_check.REQUIRED), 1):
                     archive.writestr(f"classes{index}.dex", synthetic_dex([descriptor], (0,)))
+                archive.writestr(apk_check.MAPLIBRE_ARM64, synthetic_arm64_elf())
             result = apk_check.check(apk)
             self.assertTrue(result["packagingVerified"])
             self.assertFalse(result["galaxyReadVerified"])
+            self.assertEqual(result["v2ClassDefinitions"], sorted(apk_check.REQUIRED_V2))
+            self.assertEqual(result["nativeLibraries"], [apk_check.MAPLIBRE_ARM64])
+            self.assertTrue(result["nativeMapPackagingVerified"])
+            self.assertFalse(result["nativeMapRenderingVerified"])
 
     def test_missing_implementation_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             apk = Path(directory) / "SYNTHETIC.apk"
             with zipfile.ZipFile(apk, "w") as archive:
                 archive.writestr("classes.dex", synthetic_dex(sorted(apk_check.REQUIRED), (0, 1)))
+                archive.writestr(apk_check.MAPLIBRE_ARM64, synthetic_arm64_elf())
             with self.assertRaises(ValueError):
                 apk_check.check(apk)
+
+    def test_run52_definitions_cannot_attest_v2_even_when_v2_names_are_mentioned(self):
+        descriptors = sorted(apk_check.REQUIRED)
+        historical = [index for index, descriptor in enumerate(descriptors)
+                      if descriptor not in apk_check.REQUIRED_V2]
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "SYNTHETIC.apk"
+            with zipfile.ZipFile(apk, "w") as archive:
+                archive.writestr("classes.dex", synthetic_dex(descriptors, historical))
+                archive.writestr(apk_check.MAPLIBRE_ARM64, synthetic_arm64_elf())
+            with self.assertRaisesRegex(ValueError, "SignatureV2Kt"):
+                apk_check.check(apk)
+
+    def test_complete_dex_with_missing_empty_or_wrong_abi_map_library_is_refused(self):
+        descriptors = sorted(apk_check.REQUIRED)
+        dex = synthetic_dex(descriptors, range(len(descriptors)))
+        wrong_machine = bytearray(synthetic_arm64_elf())
+        struct.pack_into("<H", wrong_machine, 18, 62)  # x86-64, even under the arm64 name.
+        cases = ((None, None), (apk_check.MAPLIBRE_ARM64, b""),
+                 (apk_check.MAPLIBRE_ARM64, bytes(wrong_machine)),
+                 ("lib/x86_64/libmaplibre.so", synthetic_arm64_elf()))
+        for library, payload in cases:
+            with self.subTest(library=library, payload_size=len(payload or b"")), \
+                    tempfile.TemporaryDirectory() as directory:
+                apk = Path(directory) / "SYNTHETIC.apk"
+                with zipfile.ZipFile(apk, "w") as archive:
+                    archive.writestr("classes.dex", dex)
+                    if library is not None:
+                        archive.writestr(library, payload)
+                with self.assertRaisesRegex(ValueError, "MapLibre arm64"):
+                    apk_check.check(apk)
 
 
 if __name__ == "__main__":

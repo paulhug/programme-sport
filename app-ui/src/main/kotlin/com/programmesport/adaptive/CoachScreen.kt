@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -10,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import com.programmesport.*
 import java.util.UUID
 import kotlinx.serialization.encodeToString
@@ -27,6 +30,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     var creating by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
+    val motion = rememberSportMotion()
     var drafts by rememberSaveable { mutableStateOf(false) }
     var history by rememberSaveable { mutableStateOf<String?>(null) }
     var qualityDetails by rememberSaveable { mutableStateOf<String?>(null) }
@@ -62,21 +66,6 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         return
     }
     val activeGoalRoadmap = state.goals.find { it.id == activeGoalRoadmapId }
-        ?: if (activeGoalRoadmapId == "sample") {
-            Goal(
-                id = "sample",
-                name = "Progression générale & endurance",
-                quality = "run",
-                metric = "run_5k_seconds",
-                target = 1200.0,
-                unit = "s",
-                priority = 1.0,
-                deadline = System.currentTimeMillis() + 90L * 86400000L,
-                status = GoalStatus.ACTIVE,
-                created = System.currentTimeMillis() - 14L * 86400000L,
-                modified = System.currentTimeMillis()
-            )
-        } else null
     if (activeGoalRoadmap != null) {
         val roadmap = remember(activeGoalRoadmap, state.activities, state.observations) {
             AdaptiveRoadmapEngine.buildForGoal(
@@ -101,7 +90,10 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
         Choose("Vue du Coach",section,linkedMapOf("trajectory" to "Trajectoire actuelle","goals" to "Tous mes objectifs","analysis" to "Analyse et progression","needs" to "Besoins par qualité")) { section=it }
         when(section) {
             "trajectory" -> {
-                Panel("Objectifs suivis ensemble") {
+                SignatureSurface(SignatureTone.AURORA) {
+                    Overline("OBJECTIFS SUIVIS ENSEMBLE")
+                    Text(if (activeGoals.isEmpty()) "Choisir votre cap." else "${activeGoals.size} objectifs. Une trajectoire.",
+                        style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                     if(activeGoals.isEmpty()) Empty("Aucun objectif actif. Le Coach peut seulement proposer un entretien compatible avec les données disponibles.")
                     activeGoals.forEach { goal ->
                         val kind=when {
@@ -120,7 +112,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                     if(activeGoals.isNotEmpty()) {
                         WideButton("Feuille de route adaptative : ${activeGoals.first().name}") { activeGoalRoadmapId = activeGoals.first().id }
                     } else {
-                        WideButton("Découvrir la feuille de route adaptative") { activeGoalRoadmapId = "sample" }
+                        WideButton("Créer mon premier objectif") { section = "goals" }
                     }
                 }
                 if(state.settings.interfaceLevel=="expert") Panel("Traçabilité de l’analyse") {
@@ -129,6 +121,35 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 }
                 Text("Prochains entraînements",style=MaterialTheme.typography.titleLarge)
                 Empty("L’ordre est glissant. Les étapes suivantes dépendent du réalisé et de la récupération ; aucune semaine fixe ni séance à rattraper.")
+                if (report == null) {
+                    if (calculation.error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    else Text(calculation.error!!, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+                report?.sessions.orEmpty().forEachIndexed { index,item ->
+                    CoachSessionSurface(index, "${index+1} · ${item.plan.name}") {
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Text("Priorité ${item.priority.label}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
+                            IntensityBadge(item.intensity)
+                        }
+                        Text("${item.stability} · environ ${HumanDuration.minutes(item.estimatedMinutes.toLong())}")
+                        Text("Objectifs : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}")
+                        Text("Qualités : ${vm.pack.qualities.filter { it.id in item.qualities }.joinToString { it.name }}")
+                        val gear=item.plan.steps.flatMap { s -> vm.pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty() }.distinct()
+                        Text("Matériel : ${gear.joinToString { id -> input.equipment.find { it.id==id }?.name ?: id }.ifBlank { "aucun équipement requis" }}")
+                        Secondary(if(expanded=="slot-$index") "Fermer les explications" else "Pourquoi cette séance ?") { expanded=if(expanded=="slot-$index") null else "slot-$index" }
+                        AnimatedVisibility(expanded == "slot-$index",
+                            enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
+                            exit = if (motion) fadeOut() + shrinkVertically() else ExitTransition.None) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                item.reasons.forEach { Text("• $it") }
+                                Empty("Compatible avec les restrictions renseignées au calcul ; vérification renouvelée au démarrage.")
+                            }
+                        }
+                        WideButton(if(index==0) "Voir la séance complète" else "Examiner cette séance envisagée") { preview(item.plan) }
+                        if(index==0) Secondary("Pas aujourd’hui") { vm.deferCoach(item.plan) }
+                        else Secondary("Préférer cette séance en prochain") { vm.coachPreference(plan=item.plan.id) }
+                    }
+                }
                 if(!detailed) Secondary("Afficher les explications détaillées") { revealDetails=true }
                 if(detailed) report?.periodization?.takeIf {it.isNotEmpty()}?.let { rows ->
                     Panel("Périodisation conditionnelle") {
@@ -177,28 +198,6 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 } }
                 Secondary(if(withoutEquipment) "Rétablir mon matériel habituel" else "Sans matériel / ailleurs") { withoutEquipment=!withoutEquipment }
                 Empty("Durées estimées hors transitions ; les répétitions non chronométrées sont estimées à 4 s chacune.")
-                if(report==null) Empty(calculation.error ?: "Recalcul de la trajectoire…")
-                report?.sessions.orEmpty().forEachIndexed { index,item ->
-                    Panel("${index+1} · ${item.plan.name}") {
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Text("Priorité ${item.priority.label}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
-                            IntensityBadge(item.intensity)
-                        }
-                        Text("${item.stability} · environ ${item.estimatedMinutes} min")
-                        Text("Objectifs : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}")
-                        Text("Qualités : ${vm.pack.qualities.filter { it.id in item.qualities }.joinToString { it.name }}")
-                        val gear=item.plan.steps.flatMap { s -> vm.pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty() }.distinct()
-                        Text("Matériel : ${gear.joinToString { id -> input.equipment.find { it.id==id }?.name ?: id }.ifBlank { "aucun équipement requis" }}")
-                        Secondary(if(expanded=="slot-$index") "Fermer les explications" else "Pourquoi cette séance ?") { expanded=if(expanded=="slot-$index") null else "slot-$index" }
-                        if(expanded=="slot-$index") {
-                            item.reasons.forEach { Text("• $it") }
-                            Empty("Compatible avec les restrictions renseignées au calcul ; vérification renouvelée au démarrage.")
-                        }
-                        WideButton(if(index==0) "Voir la séance complète" else "Examiner cette séance envisagée") { preview(item.plan) }
-                        if(index==0) Secondary("Pas aujourd’hui") { vm.deferCoach(item.plan) }
-                        else Secondary("Préférer cette séance en prochain") { vm.coachPreference(plan=item.plan.id) }
-                    }
-                }
                 report?.notices.orEmpty().forEach { Empty(it) }
                 Panel("Ce qui a changé depuis la dernière décision") { CoachInsights.changes(input,state.tests,tick,state.entries,sports).forEach {Empty(it)} }
                 Panel("Adapter à ma situation") {
@@ -299,6 +298,21 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
 }
 
 @Composable
+private fun CoachSessionSurface(index: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
+    if (index == 0) SignatureSurface(SignatureTone.WARM) {
+        Overline("PROCHAINE SÉANCE")
+        Text(title, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+        content()
+    } else Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+            content()
+        }
+    }
+}
+
+@Composable
 fun GoalAnalysisPanel(review: GoalAnalysis) {
     val goal=review.goal
     Panel(goal.name) {
@@ -322,7 +336,10 @@ fun GoalAnalysisPanel(review: GoalAnalysis) {
             Text("Scénarios conditionnels : favorable ${f.favorable} j · central ${f.central} j · prudent ${f.prudent} j, depuis le dernier relevé.")
             Empty(f.explanation)
         }
-        if(review.facts.size>=2) TrendChart(review.facts.takeLast(180).map { it.point })
+        if (review.facts.size >= 2) ProductChart(review.facts.takeLast(180).mapIndexed { index, fact ->
+            ProductChartPoint("${fact.point.at}:$index", date(fact.point.at), fact.point.value,
+                "${number(fact.point.value)} ${goal.unit} · ${fact.source} · ${contextLabel(fact.point.context)}", fact.point.at)
+        }, goal.unit, tag = "goal-analysis-chart")
         review.facts.takeLast(5).forEach { row -> Text("${date(row.point.at)} · ${number(row.point.value)} ${goal.unit} · ${row.source}") }
         if(review.facts.isEmpty()) Empty("Aucun relevé comparable disponible. La cible ne constitue pas une capacité actuelle.")
     }
@@ -337,15 +354,17 @@ fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
     var mode by rememberSaveable { mutableStateOf("general") }
     var status by rememberSaveable { mutableStateOf(old?.status?.name ?: "ACTIVE") }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    if(mode=="measurement") { GoalForm(old,pack,dismiss,save);return }
-    FormDialog("Objectif général",dismiss) {
-        if(old==null) Choose("Type",mode,linkedMapOf("general" to "Améliorer une qualité","measurement" to "Suivre une mesure de santé")) {mode=it}
-        Field("Nom de l’objectif",name,{name=it},"Ex. : améliorer mon grip")
-        Choose("Qualité",quality,pack.qualities.associate { it.id to it.name }) {quality=it}
-        Choose("Priorité",priority,priorityChoices) {priority=it}
-        Field("Échéance facultative",due,{due=it},"JJ/MM/AAAA")
-        Choose("Statut",status,GoalStatus.entries.associate {it.name to goalLabel(it)}) {status=it}
-        error?.let { Text(it,color=MaterialTheme.colorScheme.error) }
+    var discard by rememberSaveable { mutableStateOf(false) }
+    var changeType by rememberSaveable { mutableStateOf(false) }
+    val dirty = name != (old?.name ?: "") || quality != (old?.quality ?: "aerobic") ||
+        priority != ProgrammingPriority.from(old?.priority ?: 1.0).weight.toString() ||
+        due != (old?.deadline?.let(GoalDates::display) ?: "") || status != (old?.status?.name ?: "ACTIVE")
+    if (mode == "measurement") { GoalForm(old, pack, dismiss, save); return }
+    val close = { if (dirty) discard = true else dismiss() }
+    FormDialog("Objectif général", close, actions = {
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Text("L’objectif est confirmé après Enregistrer.", style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         WideButton("Enregistrer l’objectif") {
             try {
                 require(name.isNotBlank()) {"Donnez un nom à l’objectif."}
@@ -354,5 +373,26 @@ fun GeneralGoalForm(old: Goal?,pack:Pack,dismiss:()->Unit,save:(Goal)->Unit) {
                 save(g.copy(name=name.trim(),quality=quality,metric="general_$quality",priority=priority.toDouble(),deadline=GoalDates.parse(due), inheritProgramPriority=old?.inheritProgramPriority == true && priority.toDouble() == old.priority, inheritProgramDeadline=old?.inheritProgramDeadline == true && GoalDates.parse(due) == old.deadline,status=GoalStatus.valueOf(status),modified=now))
             } catch(e:Exception) {error=e.message}
         }
+    }) {
+        SignatureSurface(SignatureTone.WARM) {
+            Overline("UNE QUALITÉ À DÉVELOPPER")
+            Text(name.ifBlank { "Qu’est-ce qui compte pour vous ?" }, style = MaterialTheme.typography.headlineSmall)
+            Text(pack.qualities.find { it.id == quality }?.name ?: quality, style = MaterialTheme.typography.titleMedium)
+            Text("Objectif qualitatif · aucune cible chiffrée", style = MaterialTheme.typography.bodyMedium)
+        }
+        SectionHeader("Votre intention")
+        if (old == null) Choose("Type", mode, linkedMapOf("general" to "Améliorer une qualité", "measurement" to "Suivre une mesure de santé")) {
+            if (it != mode) { if (dirty) changeType = true else mode = it }
+        }
+        Field("Nom de l’objectif", name, { name = it }, "Ex. : améliorer mon grip")
+        Choose("Qualité", quality, pack.qualities.associate { it.id to it.name }) { quality = it }
+        SectionHeader("Place dans votre entraînement")
+        Choose("Priorité", priority, priorityChoices) { priority = it }
+        Field("Échéance facultative", due, { due = it }, "JJ/MM/AAAA")
+        Choose("Statut", status, GoalStatus.entries.associate { it.name to goalLabel(it) }) { status = it }
     }
+    if (discard) Confirm("Abandonner l’objectif ?", "Votre intention et vos choix n’ont pas été enregistrés.",
+        "Abandonner", { discard = false }, dismiss)
+    if (changeType) Confirm("Changer de type d’objectif ?", "Le formulaire de mesure démarre avec de nouveaux champs. Le brouillon qualitatif actuel sera abandonné.",
+        "Changer de type", { changeType = false }, { changeType = false; mode = "measurement" })
 }

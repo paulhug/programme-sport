@@ -75,9 +75,24 @@ internal suspend fun interpretAssistant(
     val now = System.currentTimeMillis()
     val zone = ZoneId.systemDefault()
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
-    val healthScope=AssistantHealthRequests.parse(text,java.time.Instant.ofEpochMilli(now),zone)
-    val healthAnswer=if(healthScope==null || health==null)null else if(!state.settings.assistantHealthAccess)
-        AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") else health.read(healthScope)
+    val selectedMetric=selectedContext?.healthMetric
+    // An explicit selector carries identity only. Consent precedes opening the archive, and the
+    // current archive/corrections are read at Send. Safety questions retain the triage pipeline.
+    val healthAnswer=if(AssistantHealthRequests.safetyQuestion(text))null else if(selectedMetric!=null) {
+        val from=java.time.Instant.ofEpochMilli(selectedMetric.from)
+        val until=java.time.Instant.ofEpochMilli(selectedMetric.until)
+        when {
+            !state.settings.assistantHealthAccess -> AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.")
+            java.time.Duration.between(from,until)>java.time.Duration.ofDays(3661) ->
+                AssistantHealthAnalysis.unavailable("La période choisie est trop longue ; choisissez au plus dix ans dans Santé.")
+            health==null -> AssistantHealthAnalysis.unavailable("La lecture de l’archive choisie n’est pas disponible.")
+            else -> health.read(AssistantHealthScope(AssistantHealthNeed.METRIC,from,until,zone,true,metric=selectedMetric))
+        }
+    } else {
+        val healthScope=AssistantHealthRequests.parse(text,java.time.Instant.ofEpochMilli(now),zone)
+        if(healthScope==null || health==null)null else if(!state.settings.assistantHealthAccess)
+            AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") else health.read(healthScope)
+    }
     val outcome = AssistantTurnRunner.run(
         text = text,
         world = assistantWorld(state, pack, now, zone),

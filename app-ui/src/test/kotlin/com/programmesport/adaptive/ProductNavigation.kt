@@ -7,7 +7,17 @@ import com.programmesport.AppDestinations
 /** Real Run52 gestures shared by the regression journeys; no direct state navigation. */
 internal fun ComposeTestRule.openProductDestination(id:String) {
     when(id) {
-        "settings","sync" -> onNodeWithTag("top-$id").performClick()
+        "settings","sync" -> {
+            onNodeWithTag("top-$id").performClick()
+            // The toolbar is already interactive while Room is loading the journal.
+            // Compose idle does not await that IO. Wait for the destination itself,
+            // not the toolbar label that existed before the click (Run56).
+            val marker = if (id == "settings") "Votre expérience, vos choix, vos données."
+                else "Votre historique, relié à ses origines."
+            awaitOrDump("la destination $id rendue après le chargement du journal") {
+                onAllNodesWithText(marker).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
         "health","training","assistant","progress" -> onNodeWithTag("nav-$id").performClick()
         "profile" -> {
             onNodeWithTag("find-feature").performClick()
@@ -20,7 +30,7 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                 "coach" to "Objectifs et trajectoire","tests" to "Tests physiques","body" to "Douleurs et restrictions",
                 "running-program" to "Programme de course adaptatif","equipment" to "Matériel et charges","builder" to "Composer une séance").getValue(id)
             onNodeWithTag("nav-training").performClick()
-            waitUntil(15000) { onAllNodesWithText("Votre prochaine séance, puis la suite").fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(15000) { onAllNodesWithTag("training-next-session").fetchSemanticsNodes().isNotEmpty() }
             onNodeWithText(label).performScrollTo().performClick()
         }
     }

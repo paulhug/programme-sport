@@ -3,6 +3,7 @@ package com.programmesport.healtharchive
 import com.programmesport.healtharchive.presentation.TrustedHealthDisplay
 import java.math.BigDecimal
 import java.time.Instant
+import java.time.Duration
 import kotlinx.serialization.json.*
 
 /** A scalar observation is never a total across competing sources or a diagnostic score. */
@@ -14,7 +15,7 @@ data class HealthDashboardValue(val metric: String, val family: String, val labe
 }
 
 object HealthDashboard {
-    const val VERSION = "health-dashboard-source-scalars-1"
+    const val VERSION = "health-dashboard-source-observations-2"
     /** Search source dates, not import dates. Every meaningful word must match. */
     fun matches(query: String, text: String, at: Instant, zone: java.time.ZoneId): Boolean {
         fun words(value: String) = Regex("[a-z0-9]+").findAll(java.text.Normalizer.normalize(value.lowercase(java.util.Locale.FRENCH), java.text.Normalizer.Form.NFD)
@@ -23,12 +24,21 @@ object HealthDashboard {
         val haystack = words(text + " " + date.toLocalDate() + " " + date.format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.FRENCH))).joinToString(" ")
         return words(query).filterNot { it in setOf("le", "la", "les", "de", "du", "des", "en", "mes", "mon", "ma", "au") }.all(haystack::contains)
     }
-    private data class Field(val metric: String, val family: String, val label: String, val units: Set<String>)
+    private data class Field(val metric: String, val family: String, val label: String, val units: Set<String>,
+        val allowNegative: Boolean = false, val maximum: BigDecimal? = null)
     private fun field(type: String, name: String): Field? = when {
         type in setOf("SleepType", "SleepSessionRecord") && name in setOf("DURATION", "duration") ->
             Field("sleep_duration", "Sommeil", "Durée de sommeil fournie", setOf("s"))
         type == "SleepType" && name == "SLEEP_SCORE" ->
             Field("sleep_score", "Sommeil", "Score de sommeil Samsung", setOf("score Samsung", "score Samsung 0..100"))
+        type == "EnergyScoreType" && name == "ENERGY_SCORE" ->
+            Field("energy_score", "Récupération", "Score d’énergie Samsung", setOf("score Samsung", "score Samsung 0..100"), maximum = BigDecimal("100"))
+        type == "SkinTemperatureType" && name == "SKIN_TEMPERATURE" ->
+            Field("skin_temperature", "Récupération", "Température cutanée", setOf("degC"), allowNegative = true)
+        type == "SkinTemperatureType" && name == "MIN_SKIN_TEMPERATURE" ->
+            Field("skin_temperature_min_source", "Récupération", "Température cutanée minimale · source", setOf("degC"), allowNegative = true)
+        type == "SkinTemperatureType" && name == "MAX_SKIN_TEMPERATURE" ->
+            Field("skin_temperature_max_source", "Récupération", "Température cutanée maximale · source", setOf("degC"), allowNegative = true)
         type in setOf("BodyCompositionType", "WeightRecord") && name in setOf("WEIGHT", "weight") ->
             Field("weight", "Corps", "Poids", setOf("kg"))
         type in setOf("BodyCompositionType", "BodyFatRecord") && name in setOf("BODY_FAT", "percentage") ->
@@ -74,23 +84,39 @@ object HealthDashboard {
         // An invalid compact projection must not be mistaken for a measured zero.
         if (record.navigationIssue != null || !HealthTimeAudit.inspect(record.raw).coherent) return emptyList()
         val raw = record.raw
-        return raw.fields.mapNotNull { (name, encoded) ->
+        val supplied = raw.fields.mapNotNull { (name, encoded) ->
             val field = field(raw.key.type, name) ?: return@mapNotNull null
             val quantity = encoded as? JsonObject ?: return@mapNotNull null
             val path = "fields.$name"
             val evidence = TrustedHealthDisplay.quantity(raw, path, quantity) ?: return@mapNotNull null
             val value = evidence.normalizedValue ?: return@mapNotNull null
             val unit = evidence.normalizedUnit ?: return@mapNotNull null
-            if (!evidence.interpreted || unit !in field.units || value.signum() < 0) return@mapNotNull null
-            val point = EpisodeMetricPoint(record.revision, raw.key, path, field.metric, Instant.parse(raw.time.start),
+            if (!evidence.interpreted || unit !in field.units || value.signum() < 0 && !field.allowNegative ||
+                field.maximum?.let { value > it } == true) return@mapNotNull null
+            val correctionMetric = when (field.metric) {
+                "oxygen" -> "spo2"; "temperature" -> "body_temperature"; "respiration" -> "respiratory_rate"
+                else -> field.metric
+            }
+            val point = EpisodeMetricPoint(record.revision, raw.key, path, correctionMetric, Instant.parse(raw.time.start),
                 Instant.parse(raw.time.end ?: raw.time.start), evidence)
             if (corrections.markPoints(HealthEpisodes.stableId(raw.key), listOf(point)).single().excludedByUser) return@mapNotNull null
             HealthDashboardValue(field.metric, field.family, field.label, value, unit,
                 Instant.parse(raw.time.start), record.revision,
-                listOfNotNull(raw.provenance.application ?: raw.key.provider, raw.provenance.model).joinToString(" · "), path,
+                HealthMetricExplorer.sourceLabel(raw), path,
                 JsonArray(listOf(raw.key.provider, raw.provenance.application, raw.provenance.deviceId,
                     raw.provenance.manufacturer, raw.provenance.model).map { it?.let(::JsonPrimitive) ?: JsonNull }).toString())
         }
+        // Health Connect sends the declared session interval, not necessarily time asleep.
+        // This separate calculated dimension includes awakenings and never fills sleep_duration.
+        val window = if (raw.key.type == "SleepSessionRecord" && raw.time.end != null) {
+            val duration = Duration.between(Instant.parse(raw.time.start), Instant.parse(raw.time.end))
+            if (duration.isZero || duration.isNegative) null else HealthDashboardValue(
+                "sleep_window", "Sommeil", "Fenêtre de sommeil · calcul",
+                BigDecimal.valueOf(duration.seconds).add(BigDecimal.valueOf(duration.nano.toLong(), 9)),
+                "s", Instant.parse(raw.time.start), record.revision, HealthMetricExplorer.sourceLabel(raw),
+                "time.interval", HealthMetricExplorer.sourceKey(raw))
+        } else null
+        return supplied + listOfNotNull(window)
     }
 
     /** Values are grouped by source and unit before comparison; no cross-provider average. */

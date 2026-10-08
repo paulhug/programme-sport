@@ -1,9 +1,11 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -20,28 +22,43 @@ import com.programmesport.*
  */
 private val features = AppDestinations.all
 
+/** Presentation groups only. Destination IDs and search terms remain canonical. */
+private fun featureGroup(id: String): String = when (id) {
+    "training", "coach", "programs", "goal-projects", "running-program", "roadmap", "builder", "equipment", "exercises", "tests" -> "S’entraîner"
+    "health", "body", "sync" -> "Santé et corps"
+    "routes", "progress" -> "Explorer et progresser"
+    else -> "Personnel et Assistant"
+}
+
 @Composable
 fun FeatureTile(title: String, detail: String, modifier: Modifier = Modifier, action: () -> Unit) {
-    OutlinedCard(onClick = action, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Surface(onClick = action, modifier = modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
 fun QuickAccess(select: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Accès rapides", style = MaterialTheme.typography.titleMedium)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SectionHeader("Accès rapides")
         AppDestinations.quickAccess.chunked(2).forEach { pair ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 pair.forEach { f ->
-                    OutlinedCard(onClick={select(f.id)}, modifier=Modifier.weight(1f).heightIn(min=56.dp).testTag("shortcut-${f.id}")) {
-                        Text(f.title, Modifier.padding(12.dp), style=MaterialTheme.typography.titleSmall, color=MaterialTheme.colorScheme.primary)
+                    val icon = when (featureGroup(f.id)) {
+                        "S’entraîner" -> SportIcons.Programs
+                        "Santé et corps" -> SportIcons.Body
+                        else -> SportIcons.Routes
                     }
+                    TrainingDestination(f.title, f.description, icon, Modifier.weight(1f).testTag("shortcut-${f.id}")) { select(f.id) }
                 }
-                if(pair.size==1) Spacer(Modifier.weight(1f))
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
@@ -50,14 +67,31 @@ fun QuickAccess(select: (String) -> Unit) {
 @Composable
 fun FeatureFinder(dismiss: () -> Unit, select: (String) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("") }
+    val groups = features.groupBy { featureGroup(it.id) }
     FormDialog("Trouver une fonction", dismiss) {
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("Toutes les fonctions")
+            Text("Où voulez-vous aller ?", style = MaterialTheme.typography.headlineMedium)
+            Text("Entraînement, santé, parcours et outils personnels : retrouvez chaque univers depuis un seul endroit.")
+        }
         Field("Que cherchez-vous ?", query, { query = it }, "Ex. : poids, Cooper, corps, sauvegarde")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (listOf("") + groups.keys).forEach { group ->
+                FilterChip(category == group, { category = group }, label = { Text(group.ifBlank { "Tout" }) })
+            }
+        }
         val text = searchText(query)
-        // Le texte comparé vient d'AppDestinations, mots-clés compris : « réglages » ou
-        // « effacer » doivent trouver les Paramètres, pas seulement le mot exact.
-        val matches = features.filter { searchText(AppDestinations.haystack(it)).contains(text) }
-        if (matches.isEmpty()) Empty("Aucun accès correspondant. Essayez course, corps, poids ou sauvegarde.")
-        matches.forEach { f -> FeatureTile(f.title, f.description) { select(f.id) } }
+        val matches = features.filter {
+            (category.isBlank() || featureGroup(it.id) == category) && searchText(AppDestinations.haystack(it)).contains(text)
+        }
+        Text("${matches.size} fonctions", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (matches.isEmpty())
+            EmptyState(SportIcons.Search, "Aucun accès correspondant", "Essayez course, corps, poids ou sauvegarde, ou élargissez les catégories.", "Réinitialiser la recherche", { query = ""; category = "" })
+        matches.groupBy { featureGroup(it.id) }.forEach { (group, destinations) ->
+            SectionHeader(group)
+            destinations.forEach { f -> FeatureTile(f.title, f.description, Modifier.testTag("feature-${f.id}")) { select(f.id) } }
+        }
     }
 }
 
@@ -67,14 +101,20 @@ fun BodyOverview(state: Snapshot, dismiss: () -> Unit, signal: (BodyLocation.Spo
     var side by rememberSaveable { mutableStateOf("") }
     var view by rememberSaveable { mutableStateOf<String?>(null) }
     FormDialog("Carte corporelle", dismiss) {
-        Empty("Sélectionnez une zone pour consulter vos signalements. Cette carte ne mesure pas la fatigue musculaire.")
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("Carte corporelle")
+            Text("Localiser. Comprendre. Suivre.", style = MaterialTheme.typography.headlineMedium)
+            Text("${state.pain.size} signalements enregistrés", style = MaterialTheme.typography.titleMedium)
+            Text("Sélectionnez une zone pour consulter vos signalements. Cette carte ne mesure pas la fatigue musculaire.",
+                style = MaterialTheme.typography.bodySmall)
+        }
         BodyMap(zone, side, view, formFields = false) { zone = it.zone; side = it.side; view = it.view }
         WideButton(if (zone.isBlank()) "Signaler une douleur" else "Signaler sur cette zone") {
             signal(view?.let { v -> BodyLocation.spots(v).find { it.zone == zone && it.side == side } })
         }
         val pains = state.pain.filter { zone.isBlank() || it.zone == zone && (it.side == side || it.side == "bilateral") }
         Text(if (zone.isBlank()) "Vos signalements" else "Signalements de cette zone", style = MaterialTheme.typography.titleMedium)
-        if (pains.isEmpty()) Empty("Aucun signalement enregistré. Cela ne constitue pas une évaluation de votre état physique.")
+        if (pains.isEmpty()) EmptyState(SportIcons.Body, "Aucun signalement dans cette zone", "Les signalements décrivent ce que vous avez déclaré. Leur absence ne constitue pas une évaluation de votre état physique.")
         pains.sortedByDescending { it.at }.forEach { pain ->
             FeatureTile(BodyLocation.label(pain), "${pain.intensity?.let { "$it/10" } ?: "Intensité inconnue"} · ${if (pain.status == "resolved") "résolue" else "à suivre"} · ${date(pain.at)}") { edit(pain) }
         }

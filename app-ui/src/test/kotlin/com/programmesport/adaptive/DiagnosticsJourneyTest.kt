@@ -64,6 +64,9 @@ class DiagnosticsJourneyTest {
             val before = runBlocking { model.repo.backup().entries }
             openSurface("profile")
             compose.onNodeWithText("Informations de diagnostic").performScrollTo().performClick()
+            compose.onAllNodesWithText("Analyse impossible à terminer :",substring=true).assertCountEquals(0)
+            compose.waitUntil(15000) {compose.onAllNodesWithTag("diagnostics-expand").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("diagnostics-expand").performScrollTo().performClick()
             compose.waitUntil(15000) {
                 compose.onAllNodesWithTag("diagnostics-report").fetchSemanticsNodes().isNotEmpty()
             }

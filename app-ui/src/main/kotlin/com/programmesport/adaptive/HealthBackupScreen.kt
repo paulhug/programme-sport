@@ -1,7 +1,9 @@
 package com.programmesport.adaptive
 
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.programmesport.healtharchive.*
 import kotlinx.coroutines.*
@@ -21,9 +23,15 @@ import kotlinx.coroutines.*
     }
     Page("Sauvegarde des données santé","Retrouver ses sources et décisions sur un autre appareil") {
         Secondary("Retour",back)
-        Text("Le journal sportif et les sources santé utilisent deux sauvegardes complémentaires. Conservez les deux fichiers avant de changer de téléphone.")
-        issue?.let { Text(it);TextButton(onClick={attempt++}) { Text("Réessayer l’ouverture locale") } }
-        if(data==null && issue==null)LinearProgressIndicator()
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("CHANGER D’APPAREIL, GARDER SON HISTOIRE")
+            Text("Vos sources et vos décisions", style = MaterialTheme.typography.headlineSmall)
+            Text("Créez un fichier chiffré, puis vérifiez ses ajouts avant de restaurer. La restauration conserve les données déjà présentes.")
+        }
+        SectionHeader("Deux sauvegardes complémentaires")
+        Text("Le journal sportif conserve vos séances, programmes et objectifs. La sauvegarde santé conserve vos sources et vos corrections. Conservez les deux fichiers avant de changer de téléphone.")
+        issue?.let { HealthSourceState("L’archive ne peut pas être ouverte", it, failure=true, retry={attempt++}) }
+        if(data==null && issue==null)LinearProgressIndicator(Modifier.fillMaxWidth())
         data?.let { HealthBackupPanel(it) }
     }
 }

@@ -2,7 +2,13 @@
 
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,7 +23,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -54,24 +63,37 @@ fun AssistantScreen(
     state: Snapshot,
     dismiss: () -> Unit,
     initialPrompt: String = "",
+    initialContext:AssistantContextSelection?=null,
+    contextRequestId:Long=0,
     navigate: (AssistantNavigation) -> Unit = {},
 ) {
-    // Une conversation n'est pas, par elle-même, un écran de dossier santé. Les écrans
-    // Samsung/Health Connect gardent FLAG_SECURE ; le fil Assistant reste capturable pour
-    // pouvoir partager un échange ou un défaut sans exposer automatiquement l'archive brute.
+    // Ordinary conversations remain shareable. A deliberately attached metric or a health
+    // question acquires the same window privacy owner as the source detail, including retries.
     val scope = rememberCoroutineScope()
     val runtime = vm.localAssistant
     val settings = state.settings
     val conversation by vm.assistantConversation.collectAsState()
-    var history by remember { mutableStateOf<List<AssistantTurn>>(emptyList()) }
-    var historyOffset by remember(conversation) { mutableIntStateOf(0) }
+    var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
+    val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
+    val resumeViewport = remember(conversation) {
+        AssistantViewportPolicy.restore(savedViewport, System.currentTimeMillis())
+    }
+    var loadedCount by rememberSaveable(conversation) { mutableIntStateOf(maxOf(20, resumeViewport?.loadedCount ?: 20)) }
+    var visibleTurns by remember(conversation) { mutableStateOf<Set<String>?>(null) }
     var moreOlderAvailable by remember(conversation) { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
     val turnsVersion by vm.assistantTurns.collectAsState()
-    LaunchedEffect(conversation, historyOffset, reload, turnsVersion) {
-        val page = vm.repo.conversation(conversation, 20, historyOffset)
-        history = if (historyOffset == 0) page else page + history
-        moreOlderAvailable = page.size >= 20
+    LaunchedEffect(conversation, loadedCount, reload, turnsVersion) {
+        val rows = ArrayList<AssistantTurn>()
+        var offset = 0
+        while (offset < loadedCount) {
+            val count = minOf(100, loadedCount - offset)
+            val page = vm.repo.conversation(conversation, count, offset)
+            rows.addAll(0, page); offset += page.size
+            if (page.size < count) break
+        }
+        history = rows
+        moreOlderAvailable = rows.size >= loadedCount
     }
 
     // L'état du modèle est une donnée vivante : une installation qui se termine pendant qu'on
@@ -84,13 +106,37 @@ fun AssistantScreen(
     var text by rememberSaveable { mutableStateOf(initialPrompt) }
     var contextJson by rememberSaveable(conversation) { mutableStateOf<String?>(null) }
     val selectedContext=remember(contextJson) { contextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) } }
+    var handledContextRequest by rememberSaveable { mutableLongStateOf(Long.MIN_VALUE) }
+    LaunchedEffect(contextRequestId,initialContext) {
+        if(initialContext!=null && handledContextRequest!=contextRequestId) {
+            contextJson=Codec.json.encodeToString(initialContext)
+            handledContextRequest=contextRequestId
+            text=initialPrompt
+        }
+    }
     var choosingContext by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialPrompt) { if (initialPrompt.isNotBlank() && text.isBlank()) text = initialPrompt }
     // Le tour en cours appartient au modèle de vue : il survit à la sortie de l'écran.
     val pendingUserText by vm.assistantPending.collectAsState()
+    val pendingContext by vm.assistantPendingContext.collectAsState()
     val streamed by vm.assistantStreamed.collectAsState()
     val failedText by vm.assistantFailed.collectAsState()
+    val failedContext by vm.assistantFailedContext.collectAsState()
     val generating = pendingUserText != null
+    var privateMessageSent by rememberSaveable(conversation) { mutableStateOf(false) }
+    fun privateQuestion(question: String) = AssistantPrivacyPolicy.privateQuestion(question)
+    LaunchedEffect(generating, history) { if (!generating && history.isNotEmpty()) privateMessageSent = false }
+    val privateContent = selectedContext?.kind == "health_metric" ||
+        initialContext?.kind == "health_metric" && handledContextRequest != contextRequestId ||
+        privateMessageSent || AssistantPrivacyPolicy.visibleHealth(history, visibleTurns) ||
+        text.takeIf { it.isNotBlank() }?.let(::privateQuestion) == true ||
+        failedContext?.kind == "health_metric" || failedText?.let(::privateQuestion) == true ||
+        pendingContext?.kind == "health_metric" || pendingUserText?.let(::privateQuestion) == true
+    val window=LocalContext.current.healthActivity()?.window
+    DisposableEffect(window,privateContent) {
+        val release=if(privateContent)HealthWindowPrivacy.acquire(window) else ({})
+        onDispose { release() }
+    }
 
     var showConversations by rememberSaveable { mutableStateOf(false) }
     var showAlerts by rememberSaveable { mutableStateOf(false) }
@@ -98,6 +144,12 @@ fun AssistantScreen(
     var diagnosticTurn by remember { mutableStateOf<AssistantTurn?>(null) }
     var review by remember { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
     var completing by remember { mutableStateOf<Activity?>(null) }
+    val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn)
+    DisposableEffect(window, privateDialog) {
+        val release = if (privateDialog) HealthWindowPrivacy.acquire(window) else ({})
+        onDispose { release() }
+    }
+
 
     fun applyRuntimeSettings() {
         // Lus à chaque tour (voir AppModel.sendToAssistant) et à chaque préparation : changer
@@ -137,7 +189,7 @@ fun AssistantScreen(
 
     fun send(prompt: String) {
         if (prompt.isBlank() || generating) return
-        historyOffset = 0
+        if(selectedContext?.kind=="health_metric" || privateQuestion(prompt))privateMessageSent=true
         vm.sendToAssistant(prompt, state, conversation, selectedContext)
         contextJson=null
     }
@@ -167,7 +219,7 @@ fun AssistantScreen(
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
         state.activities.count { it.state == ActivityState.PLANNED }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AssistantTopBar(
             subtitle = assistantStatus(vm, settings, installed, generating),
             dismiss = dismiss,
@@ -180,7 +232,7 @@ fun AssistantScreen(
             onOpenAlerts = { showAlerts = true },
         )
         if (!usable) LocalModelBanner(vm, settings) { navigate(AssistantNavigation("assistant-settings")) }
-        ChatThread(
+        key(conversation) { ChatThread(
             history = history,
             pendingUserText = pendingUserText,
             generating = generating,
@@ -188,19 +240,26 @@ fun AssistantScreen(
             failedText = failedText,
             moreOlderAvailable = moreOlderAvailable,
             diagnostics = settings.developerDiagnosticsEnabled,
-            onLoadOlder = { historyOffset += 20 },
-            onRetry = { failedText?.let { vm.sendToAssistant(it,state,conversation,vm.assistantFailedContext.value) } },
+            onLoadOlder = { loadedCount += 20 },
+            onRetry = { failedText?.let {
+                if(failedContext?.kind=="health_metric" || privateQuestion(it))privateMessageSent=true
+                vm.sendToAssistant(it,state,conversation,failedContext)
+            } },
             onAction = ::perform,
             onWhy = { whyTurn = it },
             onDiagnostic = { diagnosticTurn = it },
             onSuggestion = { send(it) },
             modifier = Modifier.weight(1f),
-        )
+            resumeViewport = resumeViewport,
+            resumeAfterLongAbsence = savedViewport != null && resumeViewport == null,
+            onViewport = { vm.assistantViewports.save(conversation, it) },
+            onVisibleTurns = { visibleTurns = it },
+        ) }
         Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
             TextButton({choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
             selectedContext?.let { selection->
                 val label=AssistantSelectedContext.resolve(selection,assistantWorld(state,vm.pack,System.currentTimeMillis())).label
-                Text(label,Modifier.weight(1f),style=MaterialTheme.typography.labelMedium,maxLines=2)
+                Text(label,Modifier.weight(1f).testTag("assistant-selected-context"),style=MaterialTheme.typography.labelMedium,maxLines=2)
                 TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
             }
         }
@@ -334,14 +393,14 @@ private fun LocalModelBanner(vm: AppModel, settings: Settings, onConfigure: () -
  * demander une explication ou ce que l'Assistant voit dans ses données, sans rien créer.
  */
 private val SUGGESTIONS = listOf(
-    "Qu'est-ce que tu me conseilles aujourd'hui ?",
+    "Explique-moi un sujet simplement.",
+    "Aide-moi à réfléchir à une idée.",
     "Qu'est-ce que tu vois dans mes données ?",
     "Comment améliorer ma foulée ?",
-    "Adapte ma séance.",
 )
 
 @Composable
-private fun ChatThread(
+internal fun ChatThread(
     history: List<AssistantTurn>,
     pendingUserText: String?,
     generating: Boolean,
@@ -356,20 +415,37 @@ private fun ChatThread(
     onDiagnostic: (AssistantTurn) -> Unit,
     onSuggestion: (String) -> Unit,
     modifier: Modifier = Modifier,
+    resumeViewport: AssistantViewport? = null,
+    now: () -> Long = System::currentTimeMillis,
+    resumeAfterLongAbsence: Boolean = false,
+    onViewport: (AssistantViewport) -> Unit = {},
+    onVisibleTurns: (Set<String>) -> Unit = {},
 ) {
     if (history.isEmpty() && !generating && pendingUserText == null && failedText == null) {
         Column(
-            modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
         ) {
-            Text("Comment puis-je t'aider ?", style = MaterialTheme.typography.titleMedium)
-            Text(
-                "Pose une question, demande une explication, décris une séance, une douleur ou un objectif. Tout reste sur ce téléphone.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SUGGESTIONS.forEach { s -> SuggestionChip(onClick = { onSuggestion(s) }, label = { Text(s) }) }
+            SignatureSurface(SignatureTone.AURORA) {
+                Icon(SportIcons.Assistant, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+                Text("Comment puis-je t’aider ?", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
+                Text("Une question, une idée, une explication. On peut aussi explorer tes séances et tes repères quand c’est utile.",
+                    style = MaterialTheme.typography.bodyLarge)
+                Text("Conversation sur ce téléphone · aucune modification sans confirmation", style = MaterialTheme.typography.bodySmall)
+            }
+            Text("POUR COMMENCER", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SUGGESTIONS.forEach { suggestion ->
+                    Card(onClick = { onSuggestion(suggestion) }, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                        Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(suggestion, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                            Text("↗", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
             }
         }
         return
@@ -377,25 +453,89 @@ private fun ChatThread(
     val listState = rememberLazyListState()
     val trailing = (if (pendingUserText != null) 1 else 0) + (if (generating) 1 else 0) + (if (failedText != null) 1 else 0)
     val total = history.size + trailing + (if (moreOlderAvailable) 1 else 0)
-    var stickToBottom by remember { mutableStateOf(true) }
+    var followLatest by rememberSaveable { mutableStateOf(resumeViewport?.atBottom != false) }
+    var positionInitialized by rememberSaveable { mutableStateOf(false) }
+    val dragged by listState.interactionSource.collectIsDraggedAsState()
+    val currentDragged by rememberUpdatedState(dragged)
+    val currentTotal by rememberUpdatedState(total)
+    val currentHistory by rememberUpdatedState(history)
+    val saveViewport by rememberUpdatedState(onViewport)
+    val reportVisible by rememberUpdatedState(onVisibleTurns)
+    val clock by rememberUpdatedState(now)
+    val scope = rememberCoroutineScope()
+    val owner = LocalLifecycleOwner.current
+    fun checkpoint() {
+        val first = listState.layoutInfo.visibleItemsInfo.firstOrNull { item -> currentHistory.any { it.id == item.key } } ?: return
+        val offset = if (first.index == listState.firstVisibleItemIndex) listState.firstVisibleItemScrollOffset else 0
+        saveViewport(AssistantViewport(first.key as String,
+            offset, currentHistory.size, !listState.canScrollForward,
+            clock()))
+    }
+    suspend fun latest() {
+        if (currentTotal == 0) return
+        listState.scrollToItem(currentTotal - 1)
+        withFrameNanos { }
+        // A drag beginning while layout settles cancels the follow-up adjustment.
+        if (currentDragged || !followLatest) return
+        val info = listState.layoutInfo
+        val last = info.visibleItemsInfo.lastOrNull() ?: return
+        val overflow = last.offset.toLong() + last.size - info.viewportEndOffset
+        if (overflow > 0) listState.scrollBy(overflow.coerceAtMost(Int.MAX_VALUE.toLong()).toFloat())
+    }
+    LaunchedEffect(Unit) {
+        // LazyListState already restores its own position across SavedState recreation.
+        if (positionInitialized) {
+            if (resumeAfterLongAbsence) { followLatest = true; latest() }
+            return@LaunchedEffect
+        }
+        val marker = resumeViewport?.takeIf(AssistantViewportPolicy::valid)
+        val at = marker?.anchor?.let { id -> history.indexOfFirst { it.id == id }.takeIf { it >= 0 } }
+        if (at != null) {
+            val index = at + if (moreOlderAvailable) 1 else 0
+            listState.scrollToItem(index)
+            withFrameNanos { }
+            // Offsets refer to one item, never an arbitrary distance through the transcript.
+            val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == marker.anchor }
+            listState.scrollToItem(index, marker.offset.coerceAtMost((item?.size ?: 1).coerceAtLeast(1) - 1))
+        } else { followLatest = true; latest() }
+        positionInitialized = true
+    }
+    DisposableEffect(owner) {
+        var pausedAt: Long? = null
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> { checkpoint(); pausedAt = clock() }
+                Lifecycle.Event.ON_RESUME -> if (pausedAt?.let { clock() >= it && clock() - it > AssistantViewportPolicy.DEFAULT_RESUME_WINDOW_MS } == true) {
+                    followLatest = true; scope.launch { latest() }
+                }
+                else -> Unit
+            }
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { checkpoint(); owner.lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(listState) {
-        snapshotFlow { listState.layoutInfo }.collect { info ->
-            val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-            stickToBottom = info.totalItemsCount == 0 || last >= info.totalItemsCount - 2
+        var userScroll = false; var lastCheckpoint = 0L
+        snapshotFlow { Triple(listState.layoutInfo, listState.isScrollInProgress, currentDragged) }.collect { (info, scrolling, dragging) ->
+            if (dragging) { followLatest = false; userScroll = true }
+            if (userScroll && !scrolling && !dragging) { followLatest = !listState.canScrollForward; userScroll = false }
+            if (info.visibleItemsInfo.isNotEmpty()) {
+                reportVisible(info.visibleItemsInfo.mapNotNull { it.key as? String }.toSet())
+                val at = clock()
+                if (positionInitialized && !scrolling && at - lastCheckpoint >= 1000) { checkpoint(); lastCheckpoint = at }
+            }
         }
     }
-    // Le dernier message reste visible : à chaque message, à chaque fragment diffusé, et quand le
-    // clavier s'ouvre — sans reprendre la main à qui remonte volontairement dans l'historique.
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
     LaunchedEffect(total, streamed.length / 40, imeBottom) {
-        if (stickToBottom && total > 0) listState.scrollToItem(total - 1, Int.MAX_VALUE / 2)
+        if (positionInitialized && followLatest && !dragged && !listState.isScrollInProgress) latest()
     }
     val lastId = history.lastOrNull()?.id
     LazyColumn(
         modifier.fillMaxWidth().testTag("assistant-thread"),
         state = listState,
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         if (moreOlderAvailable) item(key = "load-older") {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -403,8 +543,13 @@ private fun ChatThread(
             }
         }
         items(history, key = { it.id }) { turn ->
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
+            val rowWindow = LocalContext.current.healthActivity()?.window
+            DisposableEffect(rowWindow, turn.id, turn) {
+                val release = if (AssistantPrivacyPolicy.privateTurn(turn)) HealthWindowPrivacy.acquire(rowWindow) else ({})
+                onDispose { release() }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";"health_metric"->"Santé";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
                 if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)
@@ -420,17 +565,17 @@ private fun ChatThread(
     }
 }
 
-private val BubbleMax = 320.dp
+private val BubbleMax = 560.dp
 
 @Composable
 private fun UserBubble(text: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Surface(
-            color = MaterialTheme.colorScheme.primary,
-            shape = RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            shape = RoundedCornerShape(24.dp, 24.dp, 8.dp, 24.dp),
             modifier = Modifier.widthIn(max = BubbleMax),
         ) {
-            Text(text, Modifier.padding(horizontal = 14.dp, vertical = 9.dp), color = MaterialTheme.colorScheme.onPrimary,
+            Text(text, Modifier.padding(horizontal = 18.dp, vertical = 14.dp), color = MaterialTheme.colorScheme.onSecondaryContainer,
                 style = MaterialTheme.typography.bodyLarge)
         }
     }
@@ -445,17 +590,22 @@ private fun AssistantBubble(
 ) {
     val clipboard = LocalClipboardManager.current
     val context = androidx.compose.ui.platform.LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    val hapticsEnabled = LocalSportHaptics.current
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
         Box {
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                shape = RoundedCornerShape(18.dp, 18.dp, 18.dp, 4.dp),
+                color = MaterialTheme.colorScheme.background,
+                shape = RoundedCornerShape(24.dp),
                 modifier = Modifier.widthIn(max = BubbleMax)
-                    .combinedClickable(onClick = {}, onLongClick = { menu = true })
+                    .combinedClickable(onClick = { menu = true }, onClickLabel = "Options de la réponse", onLongClick = {
+                        if (hapticsEnabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        menu = true
+                    })
                     .testTag("assistant-reply"),
             ) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.padding(horizontal = 4.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(turn.answer, style = MaterialTheme.typography.bodyLarge)
                     if(turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it })TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
                     if (turn.confirmed) Text(turn.receipt.ifBlank { "✓ Enregistré" }, style = MaterialTheme.typography.labelSmall,
@@ -536,11 +686,11 @@ private fun ErrorBubble(onRetry: () -> Unit) {
  */
 @Composable
 private fun Composer(text: String, onTextChange: (String) -> Unit, generating: Boolean, onSend: () -> Unit, onStop: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+    Surface(color = MaterialTheme.colorScheme.background) {
         Row(
             Modifier.fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -548,13 +698,15 @@ private fun Composer(text: String, onTextChange: (String) -> Unit, generating: B
                 value = text,
                 onValueChange = onTextChange,
                 modifier = Modifier.weight(1f).testTag("assistant-input"),
-                placeholder = { Text("Message") },
-                shape = RoundedCornerShape(24.dp),
+                placeholder = { Text("Poser une question…") },
+                shape = RoundedCornerShape(28.dp),
                 minLines = 1,
                 maxLines = 5,
             )
             if (generating) FilledIconButton(onClick = onStop, modifier = Modifier.testTag("assistant-stop")) { Text("■") }
-            else FilledIconButton(onClick = onSend, enabled = text.isNotBlank(), modifier = Modifier.testTag("assistant-send")) { Text("➤") }
+            else FilledIconButton(onClick = onSend, enabled = text.isNotBlank(), modifier = Modifier.size(52.dp).testTag("assistant-send")) {
+                Icon(SportIcons.Resume, contentDescription = "Envoyer le message")
+            }
         }
     }
 }

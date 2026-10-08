@@ -1,5 +1,222 @@
 # Changements
 
+## 8 octobre 2026 — APK Run57 récupéré et octets vérifiés, recette Galaxy ouverte
+
+Reprise depuis le HEAD distant **`b33b9101cad20cc7fcf9215ad07aa4488eff4c30`**.
+Le diff avec **`a5616c75f26888676e8d61477f66e70edfdee46c`** ne contient que neuf documents :
+aucun produit, test ni workflow modifié. **Run57 / 37698230808** reste le seul gate de cette
+candidate **0.46.0 / code 56** ; aucun rebuild, dispatch, secret, tag ou Release supplémentaire.
+
+**Blocage de transfert levé.** Le téléchargement HTTP direct reproduit le 403/1010 ; la copie
+prise en charge de la référence de fichier du connecteur récupère le ZIP existant. Aucune
+action manuelle de téléchargement n’est désormais nécessaire.
+ZIP : **59 202 881 octets**, SHA-256
+`2273e81a0227ac556dd6076c8c6e91384b45e6f08c80c387eb3a3c7b6bc7630d`, identique au digest GitHub ;
+intégrité CRC vérifiée. APK **Programme-Sport-0.46.0-Samsung-recette.apk** :
+**147 350 361 octets**, SHA-256
+`5aa83527739ca293364ec15001ef7e9162edb806f9a61e27849489fad9de0fc3`, identique au runner.
+
+Vérifications locales des octets reçus : identité du manifeste compilé Preview / 0.46.0 / 56 ;
+signature v3 RSA/SHA-256 et empreinte du certificat historique ; digest de contenu signé
+recalculé sur 143 blocs ; corruption volontaire d’un octet refusée ; **68 définitions DEX**
+requises Samsung/V2 et bibliothèque ELF MapLibre arm64 présentes. Le contrôle cryptographique
+est étroit et spécifique à cet APK, pas un remplacement général d’apksigner. Les **23 audits
+Android complets** restent la preuve CI sur ces mêmes octets ; ils ne sont pas présentés comme
+réexécutés ici, où aapt2/apksigner sont absents.
+Rapport JUnit téléchargé : **2 015 réussis**, zéro échec/erreur/ignoré
+(93 domaine, 959 moteur, 3 contenu, 118 connecteurs, 30 données locales, 812 UI).
+Preuve durable : **docs/evidence/v2/run57-local-delivery.json**.
+
+Claude reste **`ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`**, vérifié et ses trois rapports
+d’intégration relus en lecture seule. Aucun nouveau checkpoint, aucun merge ni écriture sur
+sa branche. Les choix sélectifs de la revue sont conservés pour cette recette. Le renderer
+géométrique actuel reste une couche intermédiaire, **pas la cible anatomique/exercices 2027** :
+tout nouveau chantier Claude doit être comparé sur qualité, pédagogie, coût et intégration.
+
+**Point de reprise :** remettre cet APK exact et l’installer en mise à jour sans effacer les
+données ; exécuter **docs/RECETTE-V2-GALAXY.md**. Recette physique, GPU, IPC Samsung/HC, archive
+privée, process death/Keystore et praticabilité du terrain restent **non vérifiés**. Préserver
+les non-régressions 0.43 / Run50 / Run51. Avant une future candidate modifiée, relire les trois
+rapports Claude et intégrer au cas par cas ; nouveau gate uniquement après un vrai lot produit.
+Garmin propriétaire/SDK/travail spécifique n’est pas prioritaire ; export/handoff génériques utiles.
+
+## 7 octobre 2026 — Run57 vert, APK signé ; transfert local bloqué
+
+[Run57 / 37698230808](https://github.com/paulhug/programme-sport/actions/runs/37698230808)
+est **vert**, terminé à **23:21:14 UTC**, sur le SHA exact
+**`a5616c75f26888676e8d61477f66e70edfdee46c`**, `publish_release=false`.
+**2 015 tests réussis**, zéro échec/erreur/ignoré selon le rapport JUnit des six modules ;
+lint/assemblage, identité, certificat Preview historique, contenu Samsung/V2/MapLibre arm64
+et **23 contrôles de sécurité** réussis. Nettoyage clé/SDK et verdict d’artefact atteignable verts.
+SDK officiel vérifié à 22:46:09 UTC ; pointeur neutralisé dès constat de cette étape verte.
+Aucune Release ni tag créé. Les références Work et Claude sont restées inchangées pendant le run.
+
+L’unique APK consolidé est **Programme-Sport-0.46.0-Samsung-recette.apk**, code **56**.
+SHA-256 APK rapporté par le runner :
+`5aa83527739ca293364ec15001ef7e9162edb806f9a61e27849489fad9de0fc3`.
+Artefact privé **11518090890**, `programme-sport-samsung-recette`, ZIP **59 202 881 octets**,
+SHA-256 `2273e81a0227ac556dd6076c8c6e91384b45e6f08c80c387eb3a3c7b6bc7630d`,
+expiration annoncée **10 octobre 2026 à 23:21 UTC**. Preuve : `docs/evidence/v2/run57-ci.json`.
+
+**Seul blocage restant : transfert du ZIP vers l’environnement de travail.** Le connecteur
+renvoie bien sa référence de fichier, mais son URL de transfert répond 403 (`error code: 1010`).
+Le téléchargement navigateur et son API documentée expirent ; les actions navigateur suivantes
+sont refusées par la politique de sécurité d’URL. Aucun APK n’a été obtenu localement ni joint.
+Les contrôles du runner sont acquis ; ne pas prétendre avoir revérifié les octets téléchargés.
+
+**Action manuelle exacte :** ouvrir Run57 → Artifacts → `programme-sport-samsung-recette`,
+télécharger le ZIP et le joindre à la conversation. Reprendre ensuite la comparaison des deux
+empreintes, la vérification locale de signature/contenu et la remise du fichier. **Ne relancer
+aucun workflow, ne réapprovisionner aucun secret, ne refaire ni Outdoor ni ses tests ciblés.**
+La recette physique Galaxy complète reste ouverte. Les critiques Run50/51 restent obligatoires.
+
+La revue Claude couvre `ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`, relu/vérifié en lecture seule,
+et les décisions sélectives documentées dans `docs/REVUE-INTEGRATION-CLAUDE-V2.md`.
+Ce checkpoint documentaire ne change aucun produit, test ni workflow du SHA construit.
+
+## 7 octobre 2026 — Run56 collecté, dixième checkpoint de non-régression
+
+Le checkpoint produit **`122a2bfd42eaad238c255e48a952f0afb24a0919`** est sauvegardé.
+[Run56 / 37694206212](https://github.com/paulhug/programme-sport/actions/runs/37694206212),
+terminé à **22:29 UTC**, échoue dans le gate : **804/805 tests UI réussis**, cinq autres
+modules sans échec rapporté. Unique panne : `EncryptedBackupIntegrationTest` cherche
+« Ouvrir la gestion des données » avant de trouver la destination. Assemblage, signature et
+upload non exécutés ; aucun artefact. Le second échec est le verdict final d’absence d’APK.
+Annotations, journal, source, nettoyage et quotas vérifiés : [run56-ci.json](docs/evidence/v2/run56-ci.json).
+SDK officiel vérifié, pointeur neutralisé immédiatement, clé/SDK éphémères effacés.
+
+La même panne est **reproduite sur les API 34 et 36** avec les vraies lectures Room retenues :
+le helper revient avec `journalLoaded=false`, alors que la barre reste cliquable. Quatre cas
+Paramètres/Synchronisation rouges avant correction, sans modifier le produit. Le helper partagé
+attend désormais le sous-titre propre à la destination, avec le budget commun existant de
+15 secondes et un diagnostic sémantique. Aucune assertion de sécurité ni geste n’est retiré.
+**38/38 cas groupés réussissent** : démarrage lent, sauvegarde chiffrée/CSV, gestion des données,
+réglages historiques, états de synchronisation et navigation Samsung. Preuves `checkpoint-10-startup-*`.
+
+La revue Claude est actualisée en lecture seule jusqu’à **`ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`**,
+rapports phase 1, phase 2 et alignement compris. Les arbitrages produit restent inchangés.
+Le manque de couverture « pause → quitter → recréer → revenir → reprendre » relevé par la
+matrice Run50 est comblé par un parcours réel supplémentaire. **3/3 cas réussis (API 34/35/36)**, identité et résultats enregistrés inchangés ; preuve `checkpoint-10-pause-recreation.json`.
+Cette recréation d’activité n’est ni un arrêt matériel du processus ni une recette Galaxy.
+
+**Suite :** checkpoint de tests/preuves (produit identique à `122a2bf`), puis une seule nouvelle
+CI complète sur son SHA exact, branche figée, `publish_release=false`, cycle SDK temporaire
+inchangé. Candidate **0.46.0 / code 56**. Ne pas relancer de gate local équivalent, ne pas
+refaire Outdoor, ne pas livrer l’APK de base Run55 à la place de la candidate consolidée.
+
+## 7 octobre 2026 — Run55 vert, consolidation CP9 avant recette finale
+
+[Run55 / 37689655076](https://github.com/paulhug/programme-sport/actions/runs/37689655076)
+a terminé avec succès à **22:01 UTC**, sur le SHA exact
+`347fe2cf1407f4879d05d7ddf954473282d6c9a8`, `publish_release=false` :
+**2 003 tests réussis**, lint/assemblage signé, identité/contenu et artefact privé vérifiés.
+Le SDK officiel a été vérifié à 21:28:42 UTC puis son pointeur neutralisé immédiatement.
+L’APK 0.46.0 / 56 existe désormais ; il reste une preuve de la base et **n’est pas livré
+comme micro-bêta**. Preuve : [run55-ci.json](docs/evidence/v2/run55-ci.json).
+
+Le présent checkpoint consolide la course Santé reproduite localement, la synchronisation
+du test matériel, les options Assistant au toucher, la réduction des animations et l’export
+GPX décimal/XML. La [revue Claude](docs/REVUE-INTEGRATION-CLAUDE-V2.md) compare contrats,
+performances, tests, risques et recouvrements jusqu’au HEAD Claude `26c24e3` en lecture seule.
+Seuls son contrôle qualité ciblé et ses constats utiles d’export sont repris ; Outdoor live
+reste inchangé. Validation locale groupée : 28 Kotlin, 156 Python et 28 contrôle V2 réussis ;
+lint zéro erreur/fatal, 32 avertissements déjà présents dans le lot local précédent.
+
+**Suite immédiate :** pousser ce checkpoint, vérifier le nouveau HEAD puis lancer une seule
+CI complète sur ce SHA exact, branche figée, avec le même cycle SDK temporaire et
+`publish_release=false`. Vérifier et remettre uniquement cet APK consolidé après succès.
+La recette physique Galaxy reste intégralement ouverte ; les exigences Run50/51 sont conservées.
+
+## V2 — candidate 0.46.0 / 56, synchronisation des parcours après le second gate
+
+- Second gate local complet sur `347fe2cf` : 2 003 cas, 802 UI, deux échecs (matériel API 34 et
+  graphique Santé après choix Heure), zéro erreur/ignoré ; test de zoom corrigé vert.
+- Test matériel synchronisé sur la proposition Coach réellement rendue avant le scroll et
+  clic ; diagnostics prouvent un déplacement de rangée. Budget, gestes et charges conservés.
+- Défaut Santé reproduit par SQLite contrôlé : clic Heure avant métadonnées gardait minuit.
+  Alignement différé sur l’observation, annulé par choix ultérieur de fenêtre/période/navigation.
+  Trois régressions contrôlées ajoutées ; originales et assertions existantes conservées.
+- Validation groupée après intégration sélective : **28/28 tests Kotlin** (9 moteur, 19 UI), zéro échec/erreur/ignoré ; **156 tests Python** et **28 tests du contrôle V2**, zéro ignoré. Lint Preview : zéro erreur/fatal, **32 avertissements**, mêmes catégories et comptes que le lot local précédent. Preuve : `docs/evidence/v2/checkpoint-9-grouped-integration.json`.
+- Résultats rouges et reproduction conservés. Prochain gate complet requis sur nouveau SHA ;
+  Run55 a été dispatché une fois sur le HEAD initial avec SDK vérifié puis pointeur neutralisé ;
+  aucun changement de certificat ni APK intermédiaire livré.
+
+## V2 — candidate 0.46.0 / 56, correction du test de gestes après le gate Outdoor
+
+- Septième checkpoint Outdoor poussé sur `3d66b681f01cb44d570c127db0481a0135fc1479`.
+- Gate local complet et propre : 2 003 cas, 802 UI, un échec de parsing du nouveau libellé GPS
+  dans `MapGestureTest` ; cinq autres modules verts, zéro erreur/ignoré. Preuve conservée.
+- Lecteur de zoom adapté au séparateur, statut GPS inactif explicitement vérifié. Gestes,
+  seuils et assertions de sélection du départ conservés ; aucun code produit modifié.
+- Validation ciblée : **1/1 cas**, zéro échec/erreur/ignoré, sur le test corrigé ; preuve `docs/evidence/v2/checkpoint-8-gesture.json`. Cette réexécution ne remplace pas le prochain gate complet.
+- Nouveau SHA requis pour le prochain gate complet et la CI. Aucun dispatch, APK V2,
+  changement de pointeur SDK ou de clé à ce stade.
+
+## V2 — candidate 0.46.0 / 56, localisation Outdoor opt-in
+
+- Septième checkpoint basé sur le sixième sauvegardé `98cb4fed` : Ma position et suivi du
+  parcours, permissions Android précise/approximative uniquement après activation, arrêt
+  hors Outdoor actif ; aucune permission BACKGROUND/WIFI ni service de localisation.
+- Point et précision MapLibre locaux, caméra libre/suivi, recentrage haptique ; progression
+  et prochaine étape sur les tracés réels lorsqu’elles sont fiables, profil conservé synchronisé.
+  Couches, POI, offline, Boucle/A→B/Trek et export GPX prévu préservés.
+- Accord distinct pour les fonds autour du live, protection conservée après arrêt et
+  confirmation d’ouverture IGN ; aucune trace GPS ou transmission automatique.
+- **100/100 tests ciblés** (moteur 22, UI 78), dont 86 nouveaux, 156 Python et 12 contrôles
+  statiques verts ; lint Preview zéro erreur/fatal, 29 avertissements. XML Preview packagé :
+  47 permissions attendues, dont FINE/COARSE ; **aucune preuve d’APK signé** à ce stade.
+  Preuves : `docs/evidence/v2/checkpoint-7-tests.json` et `checkpoint-7-manifest.json`.
+- Navigateur rétabli ; prochain gate propre/CI sur le nouveau HEAD exact après push.
+  Aucun nouveau dispatch, changement de pointeur/clé, APK, micro-bêta ou essai Galaxy annoncé.
+
+## V2 — candidate 0.46.0 / 56, incident Run53 et correction ciblée
+
+- Première CI V2 sur `4fb67ff` terminée en échec : 737/738 UI réussis, timeout du parcours
+  matériel/calibration API 34 ; cinq autres modules réussis. Aucun APK ni artefact produit.
+- Test matériel synchronisé sur fermeture réelle du formulaire et du message de sauvegarde,
+  sans augmenter le budget du clic ni retirer les assertions de charges ; diagnostic ciblé ajouté.
+- Pose haute de traction ajustée au dessin anatomique, variantes chinup/neutral/chest_bar
+  relues en rendu natif synthétique ; chest_bar corrigé, tête entière et barre au sternum supérieur.
+- Validation finale ciblée : **5/5 cas distincts** (anatomie 2 + matériel 3), zéro échec/erreur/
+  ignoré ; lint Preview zéro erreur, 29 avertissements ; 12 contrôles statiques verts.
+  Les anciens lots restent historiques, sans additionner leurs passages.
+- SDK officiel vérifié puis pointeur neutralisé, clé/SDK éphémères nettoyés. Prochaine CI
+  sur le nouveau checkpoint ; aucune signature, livraison ou recette Galaxy V2 revendiquée.
+  Preuves : `docs/evidence/v2/run53-first-ci.json` et `checkpoint-6-tests.json`.
+- Lancement du prochain gate empêché par l'indisponibilité du runtime navigateur ; connecteur
+  GitHub limité à lecture/push pour ce parcours. Aucune nouvelle autorisation n'est requise.
+
+## V2 — candidate 0.46.0 / 56, validation locale consolidée avant CI
+
+- Refonte globale raccordée : cinq univers, drill-downs Santé et séries longues, couverture
+  Samsung par canal/producteur, MapLibre protégé, atlas/aperçus originaux, programmes,
+  progression, contexte Assistant choisi, paramètres et formulaires.
+- Moyennes calculées lisibles à deux décimales avec indication d'approximation et détail du
+  calcul ; observations originales, extrema, dates et unités conservent leur précision.
+- Premier gate local complet : 1916 tests, dont 737 UI, **neuf échecs UI conservés dans le
+  rapport initial**. Corrections groupées puis sept classes réexécutées : 35/35 ; un cas ajouté.
+  Consolidation : **1917 cas distincts verts, dont 738 UI**, zéro erreur/ignoré. Ce n'est pas
+  une seconde exécution intégrale verte ; lint Preview initial et après corrections : zéro erreur, 29 avertissements.
+- Candidate prête au checkpoint puis à l'unique CI complète/signée ; **aucun APK V2 livré**,
+  aucune signature ou recette Galaxy V2 revendiquée. Sources et preuves exactes dans HANDOFF,
+  `docs/evidence/v2/local-final.json` et `docs/RECETTE-V2-GALAXY.md`.
+
+## V2 radicale — cycle en cours, checkpoints de développement
+
+- Nouveau langage visuel expressif/calme dans les cinq espaces et leurs parcours secondaires.
+- Santé : métriques inspectables, sources et fenêtres explicites, couverture temporelle Samsung
+  vérifiable, données absentes distinctes de zéro et diagnostics au second niveau.
+- Outdoor : intégration MapLibre Native protégée, caméra, profil, POI, couches et segments réels.
+- Atlas anatomique et médias d'exercices originaux, programmes, historique, Assistant et réglages
+  reconstruits autour des données et actions canoniques.
+- Historique des premiers checkpoints : compilation et lots locaux ciblés sur 0.45.0 / 55,
+  sans nouvel APK, tag ou recette Galaxy. L'état courant de la candidate figure en tête de HANDOFF.
+- Troisième checkpoint : séries longues Santé, énergie/température Samsung, fenêtre sommeil HC,
+  couverture par producteurs, contexte Assistant typé et consentement vivant, capacités et
+  adaptations de séance. Migration de cache SQLCipher additive ; archives conservées.
+  UI locale 102/126 à ce troisième checkpoint, suivie des corrections et gates documentés ;
+  aucune bêta intermédiaire.
+
 ## Run52 — 0.45.0 / 55, refonte livrée pour recette complète
 
 - Cinq espaces permanents : Aujourd’hui, Entraînement, Assistant, Santé, Progrès. Accueil compact

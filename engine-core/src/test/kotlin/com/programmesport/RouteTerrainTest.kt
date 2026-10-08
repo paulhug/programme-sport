@@ -25,4 +25,23 @@ class RouteTerrainTest {
         assertEquals(1,result.pairs);assertEquals(10.0,result.uphillPercent!!,.01);assertNull(result.downhillPercent)
         assertEquals(0,RouteProfile.slopes(listOf(a,a.copy(elevation=1100.0))).pairs)
     }
+    @Test fun missingIgnAttributesKeepLengthWithoutShiftingFollowingTerrain() {
+        val raw=javaClass.getResourceAsStream("/ign-public-loop.json")!!.bufferedReader().readText()
+        val obj=Codec.json.parseToJsonElement(raw).jsonObject
+        var ordinal=0
+        val modified=JsonObject(obj+ ("portions" to JsonArray(obj["portions"]!!.jsonArray.map { portion ->
+            val p=portion.jsonObject
+            JsonObject(p+ ("steps" to JsonArray(p["steps"]!!.jsonArray.map { step ->
+                if(ordinal++==1)JsonObject(step.jsonObject-"attributes") else step
+            })))
+        })))
+        val request=RouteRequest(GeoPoint(48.8674,2.3637),distanceM=2500.0,paceSecondsPerKm=360)
+        val original=RouteMath.parseRoute(raw,request,1000)
+        val changed=RouteMath.parseRoute(modified.toString(),request,1000)
+        assertEquals(original.points,changed.points)
+        assertEquals(original.terrain.sumOf { it.distanceM },changed.terrain.sumOf { it.distanceM },.001)
+        assertEquals("Nature non renseignée",changed.terrain[1].nature);assertNull(changed.terrain[1].access)
+        assertEquals(original.terrain.drop(2),changed.terrain.drop(2))
+    }
+
 }

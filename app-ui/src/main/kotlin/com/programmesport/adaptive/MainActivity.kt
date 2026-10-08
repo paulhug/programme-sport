@@ -38,6 +38,7 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 
 val sports =
     linkedMapOf(
@@ -140,7 +141,7 @@ class MainActivity : ComponentActivity() {
             // application looked like a default Android application whatever colours it wore.
             // That is why three recettes in a row asked for a redesign and got adjustments.
             MaterialTheme(colorScheme = colors, typography = SportTypography, shapes = SportShapes) {
-                CompositionLocalProvider(LocalAppLock provides lockControls) {
+                CompositionLocalProvider(LocalAppLock provides lockControls, LocalSportHaptics provides state.settings.haptics) {
                     // A reset/restore invalidates all old forms; a simple app lock preserves them.
                     key(dataEpoch) {
                         val contentHolder = rememberSaveableStateHolder()
@@ -226,7 +227,7 @@ fun Panel(
  */
 @Composable
 fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
-    val motion=android.animation.ValueAnimator.areAnimatorsEnabled()
+    val motion=rememberSportMotion()
     val opacity=remember(title) { androidx.compose.animation.core.Animatable(if(motion)0f else 1f) }
     LaunchedEffect(title,motion) { if(motion)opacity.animateTo(1f,androidx.compose.animation.core.tween(240)) else opacity.snapTo(1f) }
     Column(
@@ -235,7 +236,7 @@ fun Page(title: String, subtitle: String? = null, scrollState: ScrollState = rem
             .padding(horizontal = Spacing.pageMargin, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.pageGap),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
+        if (title.isNotBlank()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
             Text(
                 title,
                 modifier = Modifier.semantics { heading() },
@@ -332,6 +333,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var goalProgramsOpen by rememberSaveable { mutableStateOf(false) }
     var assistantProgramId by rememberSaveable { mutableStateOf<String?>(null) }
     var assistantInitialPrompt by rememberSaveable { mutableStateOf("") }
+    var assistantInitialContextJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantContextRequestId by rememberSaveable { mutableLongStateOf(0L) }
     var assistantOpen by rememberSaveable { mutableStateOf(false) }
     var syncHubOpen by rememberSaveable { mutableStateOf(false) }
     var syncPage by rememberSaveable { mutableStateOf<SyncPage?>(null) }
@@ -341,7 +344,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var assistantSettingsOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { coachOpen = false; coachRoadmapId = null }
     BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false }
-    BackHandler(enabled = assistantOpen && detailId == null) { assistantOpen = false; assistantInitialPrompt = "" }
+    BackHandler(enabled = assistantOpen && detailId == null) {
+        assistantOpen = false; assistantInitialPrompt = ""; assistantInitialContextJson = null
+    }
     BackHandler(enabled = syncHubOpen && syncPage == null && detailId == null) { syncHubOpen = false }
     BackHandler(enabled = syncPage != null) { syncPage = null }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
@@ -349,10 +354,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
+    var healthMetricKey by rememberSaveable { mutableStateOf<String?>(null) }
     // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
     val goToTab: (Int) -> Unit = { target ->
+        healthMetricKey = null
         if (target == 3 && tab != 3) {
             routeOriginTab = tab.takeIf { it != 3 } ?: 0
             if (routePlanJson != null) vm.routeController.invalidate()
@@ -375,6 +382,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         if (target == 2) librarySection = "exercises"
     }
     val selectFeature: (String) -> Unit = { feature ->
+        healthMetricKey = null
         modal = null
         chosenPlanJson = null
         detailId = null
@@ -425,7 +433,18 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     }
     val openAssistantWithPrompt: (String) -> Unit = { prompt ->
         assistantInitialPrompt = prompt
+        assistantInitialContextJson = null
         selectFeature("assistant")
+    }
+    val openAssistantWithContext: (String, AssistantContextSelection?) -> Unit = { prompt, selection ->
+        assistantInitialPrompt = prompt
+        assistantInitialContextJson = selection?.let { Codec.json.encodeToString(it) }
+        assistantContextRequestId++
+        selectFeature("assistant")
+    }
+    val openHealthMetric: (String) -> Unit = { key ->
+        selectFeature("health")
+        healthMetricKey = key
     }
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
@@ -496,22 +515,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     Triple(6, "Santé", SportIcons.Body),
                     Triple(1, "Progrès", SportIcons.Progress),
                 )
-            val columns=if(androidx.compose.ui.platform.LocalDensity.current.fontScale>1.15f)3 else 5
-            Column(Modifier.testTag("primary-navigation")) {
-                destinations.chunked(columns).forEach { group -> NavigationBar {
-                    group.forEach { (destination,label,icon) ->
-                    NavigationBarItem(
-                        selected = primary == destination,
-                        onClick = { goToTab(destination) },
-                        icon = { Icon(icon, null, Modifier.size(23.dp)) },
-                        label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
-                        modifier = Modifier.testTag("nav-" + when(destination) {
-                            0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; else -> "progress"
-                        }),
-                    )
-                    }
-                } }
-            }
+            SignatureNavigation(destinations, primary, goToTab)
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
@@ -563,7 +567,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 }
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
-                    AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""}, assistantInitialPrompt) { destination ->
+                    AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null}, assistantInitialPrompt,
+                        initialContext = assistantInitialContextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) },
+                        contextRequestId = assistantContextRequestId) { destination ->
                         when(destination.kind) {
                             "program" -> if(state.goalPrograms.any { it.id==destination.id }) {
                                 selectFeature("goal-projects");assistantProgramId=destination.id
@@ -739,6 +745,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     { programsOpen = true },
                                     selectFeature,
                                     openAssistantWithPrompt,
+                                    openHealthMetric,
                                 )
                         1 ->
                             if (history)
@@ -776,13 +783,15 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                         modal = "observation"
                                     },
                                     { vm.deleteObservation(it) },
+                                    openHealth = { selectFeature("health") },
                                 )
                         5 -> TrainingHomeScreen(vm, state, showPlan, selectFeature,
                             { history = true; tab = 1 }, { modal = "activity" }, { modal = "calibration" })
                         6 -> HealthHomeScreen(
                             sources = { selectFeature("sync") },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
-                            assistant = openAssistantWithPrompt,
+                            assistant = openAssistantWithContext,
+                            initialMetricKey = healthMetricKey,
                         )
                         2 ->
                             LibraryScreen(
@@ -977,6 +986,7 @@ fun Today(
     programs: () -> Unit = {},
     navigate: (String) -> Unit = {},
     openAssistantPrompt: (String) -> Unit = {},
+    openHealthMetric: (String) -> Unit = { navigate("health") },
 ) {
     val scope = rememberCoroutineScope()
     var declined by rememberSaveable { mutableStateOf(false) }
@@ -995,13 +1005,8 @@ fun Today(
     }
     val rec=calculation.value?.first
     val trajectory=calculation.value?.second
-    Page(
-        "Aujourd’hui",
-        LocalDate.now()
-            .format(DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH))
-            .replaceFirstChar { it.uppercase() },
-    ) {
-        if ("week" in state.settings.homeSections) ActivityWeekSummary(state.activities) { navigate("progress") }
+    Page("") {
+        TodaySignature(state, rec?.message, navigate, openHealthMetric)
         // The session of the day is the reason this screen exists, so it is what the eye lands
         // on: its name at headline weight, its duration as a figure, and the rest demoted. The
         // engine's own message and the reasons behind the choice are still here — folded, not
@@ -1010,7 +1015,7 @@ fun Today(
         // Cycle 0.38 : c'est LE panneau surélevé de cet écran. Depuis que `Panel` est plat par
         // défaut, une surface est redevenue une promesse — « ceci mérite son propre plan » — et
         // la séance du jour est la seule chose de l'écran d'accueil qui la mérite.
-        Panel(elevated = true) {
+        SignatureSurface(SignatureTone.WARM) {
             val session = trajectory?.sessions?.firstOrNull()
             if (session == null) {
                 Text(
@@ -1026,13 +1031,13 @@ fun Today(
                 ) { navigate("tests") }
             } else {
                 val p = session.plan
-                Overline("Séance du jour")
-                Text(p.name, style = MaterialTheme.typography.headlineSmall)
+                Overline("Prochaine séance")
+                Text(p.name, style = MaterialTheme.typography.displaySmall)
                 Row(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Metric("${session.estimatedMinutes}", "min")
+                    Metric(HumanDuration.minutes(session.estimatedMinutes.toLong()), "durée")
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
                         IntensityBadge(session.intensity)
                         Text(
@@ -1081,6 +1086,7 @@ fun Today(
                 declined = !declined
             }
         }
+        if ("week" in state.settings.homeSections) ActivityWeekSummary(state.activities) { navigate("progress") }
         TodayContext(state, navigate, openAssistantPrompt)
         HomePersonalization(vm, state)
     }
@@ -1098,13 +1104,22 @@ fun PlanDialog(
     error: String? = null,
 ) {
     FormDialog(plan.name, onDismiss) {
+        SignatureSurface(SignatureTone.WARM) {
+            Overline(if (plan.calibration) "Prise de repères" else "Votre parcours de séance")
+            Metric(plan.steps.size.toString(), "étapes")
+            Text(plan.steps.map { blockLabel(it.block) }.distinct().joinToString(" · "),
+                style = MaterialTheme.typography.bodyMedium)
+        }
         Empty(
             if (plan.calibration)
                 "Prise de repères sous-maximale. Les quantités sont des cibles ajustables, pas une mesure de votre capacité."
             else "Les cibles sont distinctes du réalisé. Arrêtez ou adaptez si nécessaire."
         )
-        plan.steps.forEach { s ->
-            Panel("${blockLabel(s.block)} · ${pack.exercises.first{it.id==s.exercise}.fr}") {
+        plan.steps.forEachIndexed { index, s ->
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
+              Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Overline("${index + 1} · ${blockLabel(s.block)}")
+                Text(pack.exercises.first{it.id==s.exercise}.fr, style = MaterialTheme.typography.titleLarge)
                 ExerciseDetailsTag { exercise(pack.exercises.first { it.id == s.exercise }) }
                 Text(s.label())
                 s.adjustment?.let { change ->
@@ -1117,6 +1132,7 @@ fun PlanDialog(
                 }
                 Text(s.instruction)
                 Empty(s.purpose)
+              }
             }
         }
         if (plan.sport == "run") Secondary("Préparer le parcours de cette course", route)
@@ -1163,12 +1179,17 @@ fun LiveScreen(
     }
     val current = s.plan.steps.find { it.id == s.current }
     val e = vm.pack.exercises.find { it.id == current?.exercise }
-    Page("Séance en cours", s.plan.name) {
+    Page("") {
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Séance en cours", style = SportType.overline)
+            Text(s.plan.name, style = MaterialTheme.typography.displaySmall)
+            if (s.plan.steps.isNotEmpty()) LinearProgressIndicator(progress = { s.done.size.toFloat()/s.plan.steps.size },
+                modifier = Modifier.fillMaxWidth())
+            Text("${s.actual.size} séries ou étapes enregistrées · ${s.done.size}/${s.plan.steps.size} exercices terminés",
+                style = MaterialTheme.typography.bodyMedium)
+        }
         if (s.plan.sport == "run") Secondary("Voir ou préparer le parcours", routes)
         Panel {
-            Text(
-                "${s.actual.size} séries ou étapes enregistrées · ${s.done.size}/${s.plan.steps.size} exercices terminés"
-            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton({ full = !full }, Modifier.weight(1f)) {
                     Text(if (full) "Revenir au guidage" else "Toute la séance")
@@ -1176,11 +1197,6 @@ fun LiveScreen(
                 OutlinedButton(pain, Modifier.weight(1f)) { Text("Douleur") }
             }
         }
-        Secondary("Adapter la séance") { editor = true }
-        SessionContextControls(vm,s,busy)
-        if (LiveSessionEditing.canUndo(s))
-            Secondary("Annuler la dernière adaptation") { vm.undoLiveEdit(s) }
-        SessionCorrections(vm, s)
         if (full)
             s.plan.steps.forEach { step ->
                 Panel(vm.pack.exercises.first { it.id == step.exercise }.fr) {
@@ -1203,10 +1219,10 @@ fun LiveScreen(
                 }
             }
         else {
-            Panel(
-                if (current != null) blockLabel(current.block) else "Fin des étapes disponibles"
-            ) {
+            SignatureSurface(SignatureTone.CALM) {
+                Overline(if (current != null) blockLabel(current.block) else "Fin des étapes disponibles")
                 if (current != null && e != null) {
+                    ExerciseSketchPreview(e.id, Modifier.fillMaxWidth().height(160.dp))
                     ExerciseHeading(e.fr) { exercise(e) }
                     Text(current.label())
                     Text(current.instruction)
@@ -1327,6 +1343,12 @@ fun LiveScreen(
                     }
                 }
         }
+        SectionHeader("Adapter et contrôler")
+        Secondary("Adapter la séance") { editor = true }
+        SessionContextControls(vm,s,busy)
+        if (LiveSessionEditing.canUndo(s))
+            Secondary("Annuler la dernière adaptation") { vm.undoLiveEdit(s) }
+        SessionCorrections(vm, s)
         if (s.stage != Stage.PAUSED) Secondary("Mettre en pause") { vm.action(ActionKind.PAUSE) }
         Secondary("Terminer ou arrêter ici") { finish = true }
     }

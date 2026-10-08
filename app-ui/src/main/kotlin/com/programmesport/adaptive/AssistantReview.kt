@@ -1,21 +1,17 @@
 package com.programmesport.adaptive
 
-// Revue des propositions d'écriture de l'Assistant et lecture de la mémoire : déplacées hors
-// du fil au cycle 0.42, inchangées. La revue s'ouvre désormais depuis la carte « Enregistrer ».
+// Revue explicite des propositions et mémoire paginée : la V2 expose les faits avant
+// confirmation, sans modifier les intentions ni leur provenance.
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
-import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 
 @Composable
 internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,dismiss:()->Unit,confirm:(AssistantProposal)->Unit) {
@@ -26,6 +22,11 @@ internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,d
             proposal.issues.forEach { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Secondary("Reformuler") { dismiss() }
             return@FormDialog
+        }
+        SignatureSurface(SignatureTone.WARM, Modifier.testTag("assistant-review-summary-v2")) {
+            Overline("Avant d’enregistrer")
+            Text("${reviewed.intents.size} proposition${if(reviewed.intents.size>1) "s" else ""} à relire", style=MaterialTheme.typography.headlineSmall)
+            Text("Vérifiez les faits ci-dessous. Seule votre confirmation permettra leur enregistrement.", style=MaterialTheme.typography.bodyMedium)
         }
         reviewed.intents.forEachIndexed {index,intent ->
             // Compact, field-by-field rendering of what was actually extracted, so the review
@@ -40,10 +41,10 @@ internal fun AssistantReviewDialog(proposal:AssistantProposal,goals:List<Goal>,d
                 if(intent.redFlag) Empty("Interrompez l’effort et demandez une évaluation médicale. En urgence en France : 15 ou 112.")
             }
         }
-        Empty("La provenance restera « déclaré via assistant ». Vous pourrez corriger ces données depuis leurs écrans habituels.")
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(dismiss,Modifier.weight(1f)) {Text("Modifier")}
-            ExplainedAction("Tout enregistrer", proposal.issues, Modifier.weight(1f)) { confirm(reviewed) }
+        Panel("Vous gardez la main") {
+            Empty("La provenance restera « déclaré via assistant ». Vous pourrez corriger ces données depuis leurs écrans habituels.")
+            ExplainedAction("Tout enregistrer", proposal.issues, Modifier.fillMaxWidth()) { confirm(reviewed) }
+            OutlinedButton(dismiss,Modifier.fillMaxWidth()) {Text("Modifier")}
         }
     }
 }
@@ -74,6 +75,7 @@ private fun ExtractedFacts(intent: AssistantIntent, goals: List<Goal>) {
         is AssistantIntent.CompletedActivity -> listOf(
             "Type" to "Séance réalisée",
             "Sport" to assistantSportLabel(intent.sport),
+            "Quand" to assistantCompletedDate(intent),
             "Distance" to (intent.distanceM?.let { "${number(it / 1000)} km" } ?: "non précisée"),
             "RPE" to (intent.rpe?.let { number(it) } ?: "non précisé"),
         )
@@ -89,14 +91,25 @@ private fun ExtractedFacts(intent: AssistantIntent, goals: List<Goal>) {
         )
         else -> listOf("Proposition" to intentLabel(intent, goals))
     }
-    Panel {
-        rows.forEach { (label, value) ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+    Surface(shape=RoundedCornerShape(24.dp), color=MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            rows.forEachIndexed { index, (label, value) ->
+                Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(value, style = if(index==0) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+                }
             }
         }
     }
+}
+
+/** A source date without a known hour must not acquire a displayed midnight. */
+private fun assistantCompletedDate(intent:AssistantIntent.CompletedActivity):String {
+    val at=intent.at ?: return "maintenant"
+    return if(intent.dateOnly) java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault())
+        .format(java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy",java.util.Locale.FRENCH)) + " · heure inconnue"
+    else date(at)
 }
 
 private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(intent) {
@@ -115,7 +128,7 @@ private fun intentLabel(intent:AssistantIntent,goals:List<Goal>):String=when(int
     is AssistantIntent.Measurement -> "${intent.metric} : ${number(intent.value)} ${intent.unit} · ${intent.at?.let(::date) ?: "maintenant"}"
     is AssistantIntent.PainReport -> "Douleur déclarée : ${intent.zone} ${intent.side} · ${intent.intensity?.let {"$it/10"} ?: "intensité inconnue"} · ${intent.at?.let(::date) ?: "maintenant"} · sans diagnostic"
     is AssistantIntent.PlannedActivity -> "${assistantSportLabel(intent.sport)} prévue${intent.at?.let {" · ${date(it)}"} ?: ""}${if(intent.light) " · légère" else ""}"
-    is AssistantIntent.CompletedActivity -> "${assistantSportLabel(intent.sport)} réalisée · ${intent.at?.let(::date) ?: "maintenant"}${if(intent.dateOnly) " · heure inconnue" else ""}${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: " · distance inconnue"}${intent.rpe?.let {" · RPE ${number(it)}"} ?: " · RPE inconnu"}"
+    is AssistantIntent.CompletedActivity -> "${assistantSportLabel(intent.sport)} réalisée · ${assistantCompletedDate(intent)}${intent.distanceM?.let {" · ${number(it/1000)} km"} ?: " · distance inconnue"}${intent.rpe?.let {" · RPE ${number(it)}"} ?: " · RPE inconnu"}"
     is AssistantIntent.FreeGoal -> "Nouvel objectif libre : ${intent.name}${intent.target?.let { " · ${number(it)} ${intent.unit}" } ?: " · sans cible chiffrée"}"
     is AssistantIntent.RunningGoal -> "Objectif de course : ${number(intent.request.distanceM / 1000)} km" +
         (intent.request.targetSeconds?.let { " en ${RunningGoals.durationLabel(it)} · allure ${RunningGoals.paceLabel(intent.request.secondsPerKm!!)}" }
@@ -173,18 +186,27 @@ internal fun AssistantMemoryPanel(repo:Repository,query:MemoryQuery) {
         finally {loading=false}
     }
     Panel("Mémoire retrouvée") {
-        Empty(query.text.ifBlank {"Tous les faits correspondant aux filtres"})
-        query.distanceM?.let {Empty("Distance recherchée : environ ${number(it/1000)} km (±5 %).")}
-        if(query.from > -62135596800000L) Empty("Depuis le ${date(query.from)}")
-        if(query.until < 253402300799999L) Empty("Jusqu’au ${date(query.until)}")
+        SignatureSurface(SignatureTone.CALM) {
+            Icon(SportIcons.Search, null, Modifier.size(24.dp), MaterialTheme.colorScheme.primary)
+            Text(query.text.ifBlank {"Tous les faits correspondant aux filtres"}, style=MaterialTheme.typography.titleLarge)
+            query.distanceM?.let {Empty("Distance recherchée : environ ${number(it/1000)} km (±5 %).")}
+            if(query.from > -62135596800000L) Empty("Depuis le ${date(query.from)}")
+            if(query.until < 253402300799999L) Empty("Jusqu’au ${date(query.until)}")
+            Text("Page ${offset/20+1} · journal local", style=MaterialTheme.typography.labelMedium)
+        }
         when {
-            loading -> Empty("Lecture du journal local…")
+            loading -> {LinearProgressIndicator(Modifier.fillMaxWidth());Empty("Lecture du journal local…")}
             failed -> {Empty("Lecture indisponible ; aucune donnée modifiée.");Secondary("Réessayer la recherche") {retry++}}
             else -> {
                 if(entries.isEmpty()) Empty("Aucun fait correspondant sur cette page.")
                 entries.take(20).forEach {entry ->
-                    Text(memoryLabel(entry),style=MaterialTheme.typography.bodyMedium)
-                    Empty("${date(entry.at)} · source : journal local · référence ${entry.entity.take(12)}")
+                    Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                            Text(memoryLabel(entry),style=MaterialTheme.typography.bodyLarge)
+                            Text(date(entry.at),style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary)
+                            Empty("Source : journal local · référence ${entry.entity.take(12)}")
+                        }
+                    }
                 }
                 if(offset>0) Secondary("Faits plus récents") {offset=(offset-20).coerceAtLeast(0)}
                 if(entries.size>20) Secondary("Faits plus anciens") {offset+=20}
@@ -207,4 +229,3 @@ internal fun AssistantMemoryPanel(repo:Repository,query:MemoryQuery) {
 internal fun humanBytes(bytes: Long): String =
     if (bytes >= 1024L * 1024 * 1024) "${number(bytes / (1024.0 * 1024.0 * 1024.0))} Go"
     else "${number(bytes / (1024.0 * 1024.0))} Mo"
-

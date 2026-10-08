@@ -95,16 +95,18 @@ class PerformanceReviewJourneyTest {
                             review,
                             PerformanceMetric.REPS,
                             ExerciseLoad(load, false),
+                            activities,
+                            ContentPack.load(),
                         )
                     }
                 }
             }
         }
-        compose.onNodeWithTag("reference-latest").assertTextContains("20 rép.", substring = true)
+        compose.onNodeWithTag("reference-latest", useUnmergedTree = true).assertTextContains("20 rép.", substring = true)
         compose
-            .onNodeWithTag("reference-historical")
+            .onNodeWithTag("reference-historical", useUnmergedTree = true)
             .assertTextContains("30 rép.", substring = true)
-        compose.onNodeWithTag("reference-recent").assertTextContains("20 rép.", substring = true)
+        compose.onNodeWithTag("reference-recent", useUnmergedTree = true).assertTextContains("20 rép.", substring = true)
         capture("49-reperes-dates")
         compose
             .onNodeWithTag("reference-comparable")
@@ -115,6 +117,22 @@ class PerformanceReviewJourneyTest {
             .onNodeWithText("Capacité maximale actuelle : non établie par ces seules données.")
             .performScrollTo()
             .assertIsDisplayed()
+        // A historical record opens the source session, not the latest session or an estimate.
+        compose.onNodeWithTag("record-reference-historical").performScrollTo().performClick()
+        compose.onNodeWithTag("activity-record-details").assertExists()
+        compose.onNodeWithTag("activity-record-set-a0-1").performScrollTo()
+            .assert(hasAnyDescendant(hasText("15 rép.")))
+        compose.onNodeWithTag("activity-record-set-a0-2").performScrollTo()
+            .assert(hasAnyDescendant(hasText("15 rép.")))
+        compose.onNodeWithTag("activity-record-fact-0").performScrollTo()
+            .assert(hasAnyDescendant(hasText("Non renseignée")))
+        compose.onNodeWithText("test").performScrollTo().assertExists()
+        compose.onNodeWithText("Référence locale : a0").assertDoesNotExist()
+        compose.onNodeWithTag("activity-record-diagnostic").performScrollTo().performClick()
+        compose.onNodeWithText("Référence locale : a0").performScrollTo().assertExists()
+        compose.onNodeWithText("Fermer").performClick()
+        compose.onNodeWithTag("reference-comparable").performScrollTo()
+            .assertTextEquals("Médiane : 18 rép.")
     }
 
     @Test

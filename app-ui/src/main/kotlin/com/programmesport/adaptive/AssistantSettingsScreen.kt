@@ -52,34 +52,59 @@ internal fun AssistantSettingsScreen(
     }
     val activeBackend by runtime.activeBackend.collectAsState()
     val backendNote by runtime.backendNote.collectAsState()
+    val selectedModel by runtime.selected.collectAsState()
 
     Page(
         "Assistant / IA",
-        "Le modèle local converse ; le moteur de l'application calcule. Rien ne quitte ce téléphone.",
+        "Votre conversation, sur votre téléphone.",
     ) {
         Secondary("Retour", back)
 
-        Panel("IA locale") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        SignatureSurface(SignatureTone.AURORA, Modifier.testTag("assistant-settings-summary-v2")) {
+            Icon(SportIcons.Assistant, null, Modifier.size(32.dp), MaterialTheme.colorScheme.primary)
+            Text(
+                when {
+                    !settings.localAssistantEnabled -> "Le moteur seul"
+                    importing -> "Installation en cours"
+                    installed -> "Prêt à converser"
+                    stage == "downloading" || stage == "verifying" || stage == "resolving" -> "Le modèle se prépare"
+                    else -> "Le modèle reste à installer"
+                },
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(
+                if (installed) selectedModel.title else "Un modèle local permet de discuter, expliquer et comparer. Le moteur garde les calculs exacts.",
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text("Lecture et analyse libres · toute écriture reste à confirmer", style = MaterialTheme.typography.labelLarge)
+        }
+
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Conversation et accès", style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("IA locale", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (settings.localAssistantEnabled) "Le modèle local répond dans l'Assistant"
+                        else "Désactivée · l'Assistant répond avec le moteur seul",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
                 Switch(
                     checked = settings.localAssistantEnabled,
                     onCheckedChange = { checked -> update { copy(localAssistantEnabled = checked) } },
                     modifier = Modifier.testTag("assistant-settings-local-ai"),
                 )
-                Text(
-                    if (settings.localAssistantEnabled) "Le modèle local répond dans l'Assistant"
-                    else "Désactivée · l'Assistant répond avec le moteur seul",
-                    Modifier.padding(start = 12.dp),
-                )
             }
             Empty("Désactivée, l'Assistant calcule toujours juste, mais ne converse plus.")
-        }
-
-        Panel("Données santé locales") {
-            Row(verticalAlignment=Alignment.CenterVertically) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Row(verticalAlignment=Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text("Données santé locales", style=MaterialTheme.typography.titleMedium)
+                    Text("Répondre à mes questions avec les archives santé", style=MaterialTheme.typography.bodyMedium)
+                }
                 Switch(settings.assistantHealthAccess,{ checked->update { copy(assistantHealthAccess=checked) } },
                     modifier=Modifier.testTag("assistant-settings-health-access"))
-                Text("Répondre à mes questions avec les archives santé",Modifier.padding(start=12.dp))
             }
             Empty("Uniquement à votre demande : période et familles utiles, calculées sur ce téléphone. Le modèle reçoit un résumé et ses références, jamais la base brute, les coordonnées GPS ou les commentaires source. Aucun envoi distant.")
         }
@@ -90,7 +115,11 @@ internal fun AssistantSettingsScreen(
             onImportRequest = { importModel.launch(arrayOf("application/octet-stream", "*/*")) },
         )
 
-        Panel("Processeur") {
+        Panel("Performance sur cet appareil") {
+            Text("Ajuster la fluidité", style=MaterialTheme.typography.headlineSmall)
+            Text("Le choix automatique garde un repli CPU si le GPU ne répond pas correctement. Ces réglages ne changent pas vos données.", style=MaterialTheme.typography.bodyMedium, color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Panel("Processeur", elevated=true) {
             Choose(
                 "Processeur du modèle",
                 settings.assistantBackend,
@@ -113,7 +142,7 @@ internal fun AssistantSettingsScreen(
             }
         }
 
-        Panel("Mémoire") {
+        Panel("Mémoire", elevated=true) {
             Choose(
                 "Profil mémoire du modèle",
                 settings.inferenceBudgetId,
@@ -122,7 +151,7 @@ internal fun AssistantSettingsScreen(
             Empty(InferenceBudgets.byId(settings.inferenceBudgetId).description)
         }
 
-        CloudBudgetPanel()
+        CloudBudgetPanel(settings.developerDiagnosticsEnabled)
 
         if (settings.developerDiagnosticsEnabled) Panel("Diagnostics bêta") {
             Empty("Le test brut exécute le modèle seul, hors du pipeline de l'Assistant.")
@@ -158,7 +187,23 @@ fun ModelManagerCard(
         // Le choix d'abord : c'est la décision de produit du cycle 0.39. E4B n'est plus « le »
         // modèle. Ce que la 0.39 oubliait, et que ce cycle ajoute : dire lequel est SUR
         // L'APPAREIL. Un sélecteur muet là-dessus transforme un choix en repli silencieux.
-        Overline("Modèle utilisé")
+        SignatureSurface(SignatureTone.CALM, Modifier.testTag("model-selected-summary-v2")) {
+            Overline("Modèle utilisé")
+            Text(model.title, style=MaterialTheme.typography.headlineSmall)
+            Text(model.rationale, style=MaterialTheme.typography.bodyMedium)
+            Text(
+                when {
+                    pendingDigest != null -> "Vérification personnelle attendue"
+                    installed -> "Installé sur ce téléphone"
+                    busy -> "Installation en cours"
+                    downloaded > 0 -> "Téléchargement à reprendre"
+                    else -> "Installation nécessaire"
+                },
+                style=MaterialTheme.typography.labelLarge,
+                color=MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text("Choisir un modèle", style=MaterialTheme.typography.titleMedium)
         com.programmesport.LocalModels.all.forEach { candidate ->
             val current = candidate.id == model.id
             // `candidate.id` fait partie des clés : un `remember` dans une boucle est
@@ -184,11 +229,9 @@ fun ModelManagerCard(
                 if (candidate.approximateBytes > 0) append(" · ${humanBytes(candidate.approximateBytes)}")
                 append(" · ${candidate.trust.label}")
             }
-            ListRow(
-                if (current) "●" else if (here) "·" else "",
-                candidate.title,
-                detail,
-                icon = SportIcons.Assistant,
+            Surface(
+                shape=RoundedCornerShape(22.dp),
+                color=if(current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                 onClick = {
                     if (candidate.installable && !current) {
                         runtime.select(candidate)
@@ -205,24 +248,33 @@ fun ModelManagerCard(
                         vm.message.value = candidate.blocker
                     }
                 },
-            )
+                modifier=Modifier.fillMaxWidth(),
+            ) {
+                Row(Modifier.padding(16.dp), horizontalArrangement=Arrangement.spacedBy(12.dp), verticalAlignment=Alignment.CenterVertically) {
+                    Icon(SportIcons.Assistant, null, Modifier.size(24.dp), MaterialTheme.colorScheme.primary)
+                    Column(Modifier.weight(1f), verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        Text(candidate.title, style=MaterialTheme.typography.titleMedium)
+                        Text(detail, style=MaterialTheme.typography.bodySmall)
+                        if(current) Text("Sélectionné", style=MaterialTheme.typography.labelMedium, color=MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
             if (candidate.blocker.isNotBlank() && candidate.id == model.id) Empty(candidate.blocker)
         }
         GroupDivider()
 
-        Overline(model.title)
-        Empty(model.rationale)
+        Overline("Installation et confiance")
 
         installError?.let { failure ->
             // Ce bloc est la réponse à dix bêtas de « Modèle non installé » sans suite. Il dit
             // ce qui a échoué, et il ne remplace pas le bouton : reprendre reste possible.
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Text(
                     failure,
-                    modifier = Modifier.padding(10.dp).testTag("model-install-error"),
+                    modifier = Modifier.padding(16.dp).testTag("model-install-error"),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
@@ -262,12 +314,8 @@ fun ModelManagerCard(
             }
 
             installed -> {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Column {
                         Text(
                             "${model.title} installé",
                             style = MaterialTheme.typography.titleMedium,
@@ -281,7 +329,7 @@ fun ModelManagerCard(
                         )
                     }
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
@@ -306,7 +354,7 @@ fun ModelManagerCard(
                 val percent = if (requiredSpace > 0)
                     ((downloaded * 100) / requiredSpace).toInt().coerceIn(0, 100) else 0
 
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Text(
                         if (model.trust == com.programmesport.ModelTrust.PINNED)
                             "Stockage requis : ${humanBytes(requiredSpace)}"
@@ -322,13 +370,13 @@ fun ModelManagerCard(
 
                 if (!hasEnoughSpace) {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.errorContainer
                     ) {
                         Text(
                             "Espace insuffisant pour installer le modèle. Libérez au moins " +
                                 "${humanBytes((requiredSpace - availableSpace).coerceAtLeast(0L) + 300L * 1024 * 1024)}.",
-                            modifier = Modifier.padding(8.dp),
+                            modifier = Modifier.padding(16.dp),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer
                         )
@@ -424,7 +472,7 @@ fun ModelManagerCard(
 
 
 @Composable
-private fun CloudBudgetPanel() {
+private fun CloudBudgetPanel(showDiagnostics: Boolean) {
     Panel("Relais Cloud IA") {
         Row(
             Modifier.fillMaxWidth(),
@@ -444,7 +492,7 @@ private fun CloudBudgetPanel() {
                 )
             }
             Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Text(
@@ -459,20 +507,10 @@ private fun CloudBudgetPanel() {
             "Vos messages, votre journal et vos mesures ne quittent jamais ce téléphone. " +
                 "La synchronisation santé n'active jamais de relais distant."
         )
-        GroupDivider()
-        Overline("Ce qui est prêt")
-        Empty(
-            "Le portail d'autorisations, le registre de dépense chiffré, la réservation des " +
-                "coûts et le consentement explicite pour les données de santé sont écrits et " +
-                "testés. Ils attendent un transport, pas l'inverse."
-        )
-        Overline("Ce qui manque")
-        Empty(
-            "Un fournisseur, un point de terminaison autorisé et des identifiants — trois " +
-                "choses que seule une décision de votre part peut apporter. Aucun réglage de " +
-                "cet écran ne peut les remplacer : c'est pourquoi le plafond de dépense n'y " +
-                "est plus réglable tant qu'aucune dépense n'est possible."
-        )
+        if (showDiagnostics) {
+            GroupDivider()
+            Overline("État technique du relais")
+            Empty("Le portail d'autorisations, le registre de dépense chiffré et le consentement sont préparés et testés. Aucun fournisseur, transport ou identifiant distant n'est configuré : aucune dépense cloud ne peut être activée ici.")
+        }
     }
 }
-

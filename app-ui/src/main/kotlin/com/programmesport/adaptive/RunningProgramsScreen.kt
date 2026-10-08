@@ -1,6 +1,12 @@
 package com.programmesport.adaptive
 
 import androidx.compose.material3.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.programmesport.*
@@ -19,7 +25,7 @@ fun RunningProgramsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, goals
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val report = remember(state.entries, selected, tick/60000) { RunningPrograms.build(vm.pack,state.input(vm.pack),state.tests,tick,selected) }
     LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); tick=System.currentTimeMillis() } }
-    Page("Programme de course adaptatif","Des prochaines séances optionnelles, recalculées depuis vos faits") {
+    Page("Programme de course adaptatif", "Votre course, étape par étape. Sans dette de séance.") {
         Secondary("Retour",back)
         if(candidates.isEmpty()) {
             Empty("Aucun objectif de course actif ou en entretien.")
@@ -33,11 +39,16 @@ fun RunningProgramsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, goals
             report.reference?.let { Empty("Référence spécifique : ${report.protocol?.name} · ${date(it.at)}. Les allures rapides viennent de ce résultat, jamais de la cible future.") }
             report.blockers.forEach { Empty(it) }
             if(report.plans.isEmpty() && report.blockers.isEmpty()) Empty("Aucune séance compatible avec les informations actuelles.")
-            report.plans.forEach { plan ->
-                Panel(plan.name) {
-                    plan.reasons.forEach { Text("• $it") }
-                    val main=plan.steps.filter { it.block in setOf(Block.MAIN,Block.CORE,Block.MOBILITY) }
-                    Text(main.joinToString(" · ") { step -> "${vm.pack.exercises.first { it.id==step.exercise }.fr} ${step.sets}×" + (step.seconds?.let { "${it}s" } ?: step.reps?.let { "$it reps" } ?: step.distanceM?.let { "${number(it)}m" } ?: "") })
+            report.plans.forEachIndexed { index, plan ->
+                SignatureSurface(if (index == 0) SignatureTone.WARM else SignatureTone.CALM) {
+                    Overline(if (index == 0) "PROCHAINE OPTION" else "OPTION ${index + 1}")
+                    Text(plan.name, style = if (index == 0) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold)
+                    val main = plan.steps.filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
+                    main.forEach { step ->
+                        Text("${vm.pack.exercises.first { it.id == step.exercise }.fr} · ${step.label()}", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    plan.reasons.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                     WideButton("Voir et adapter cette séance") { preview(plan) }
                 }
             }

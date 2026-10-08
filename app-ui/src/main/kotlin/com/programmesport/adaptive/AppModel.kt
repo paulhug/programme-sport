@@ -113,6 +113,7 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
+    internal val assistantViewports = AssistantViewportStore(app.applicationContext)
     internal val localAssistant = LocalAssistantRuntime(app)
 
     init {
@@ -145,6 +146,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * rien. Ici le tour va jusqu'au bout, s'enregistre, et l'écran rouvert le retrouve.
      */
     internal val assistantPending = MutableStateFlow<String?>(null)
+    internal val assistantPendingContext = MutableStateFlow<AssistantContextSelection?>(null)
     internal val assistantStreamed = MutableStateFlow("")
     internal val assistantFailed = MutableStateFlow<String?>(null)
     internal val assistantFailedContext = MutableStateFlow<AssistantContextSelection?>(null)
@@ -158,6 +160,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantFailed.value = null
         assistantFailedContext.value = null
         assistantStreamed.value = ""
+        assistantPendingContext.value = selectedContext
         assistantPending.value = prompt
         assistantJob = viewModelScope.launch {
             try {
@@ -165,7 +168,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 localAssistant.backendPreference = state.settings.assistantBackend
                 val before = repo.conversation(conversation, 2)
                 val installed = localAssistant.installed()
-                val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation, health=AssistantHealthArchive.forApplication(getApplication()),selectedContext=selectedContext) { chunk ->
+                val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation,
+                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext) { chunk ->
                     assistantStreamed.update { it + chunk }
                 }
                 result.plan.accepted?.let { accepted ->
@@ -179,6 +183,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 assistantFailedContext.value = selectedContext
             } finally {
                 assistantPending.value = null
+                assistantPendingContext.value = null
                 assistantStreamed.value = ""
                 assistantTurns.update { it + 1 }
             }
@@ -258,7 +263,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         done()
     }
 
-    fun saveGoalProgram(program: GoalProgram, goals: List<Goal>, expectedGoals: Map<String, Goal?>? = null, done: () -> Unit = {}) = run {
+    fun saveGoalProgram(program: GoalProgram, goals: List<Goal>, expectedGoals: Map<String, Goal?>? = null,
+        onError: ((String) -> Unit)? = null, done: () -> Unit = {}) = run(onError) {
         repo.saveGoalProgram(program, goals, expectedGoals)
         message.value = "Programme d’objectifs enregistré"
         done()

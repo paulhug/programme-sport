@@ -27,6 +27,14 @@ class UiJourneyTest {
     /** Use the real Run52 hubs and feature search; retain the historical business assertions. */
     private fun openSurface(id: String) { compose.openProductDestination(id) }
 
+    private fun openSessionPreview() {
+        compose.onNodeWithText("Voir la séance complète")
+            .performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+        compose.waitUntil(10000) {
+            compose.onAllNodesWithText("Commencer cette séance").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private fun ready() {
         // Reset the actual screen model: Robolectric may retain an AndroidViewModel factory
         // whose Application differs from ApplicationProvider's next test instance.
@@ -67,7 +75,9 @@ class UiJourneyTest {
         compose.onNodeWithText("Voir la séance complète").assertExists()
         screenshot("01-aujourdhui")
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
-        compose.onNodeWithText("Ce qui évolue, à partir de votre réalisé").assertExists()
+        compose.onNodeWithText("Lire le chemin parcouru. Choisir la suite.").assertExists()
+        compose.onNodeWithText("Votre histoire commence ici.").assertExists()
+        compose.onNodeWithText("min renseignées").assertDoesNotExist()
         screenshot("02-progression")
         openSurface("profile")
         compose.onNodeWithText("Votre profil").assertExists()
@@ -102,7 +112,7 @@ class UiJourneyTest {
         val values = compose.onNodeWithText("Masses disponibles par main, séparées par ;")
         values.assertTextContains("10 ; 12,5 ; 15")
         values.performTextReplacement("10 ; 12,5 ; 15 ; 17,5")
-        compose.onNodeWithText("Enregistrer").performScrollTo().performClick()
+        compose.onNodeWithText("Enregistrer").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Enregistrer").fetchSemanticsNodes().isEmpty()
         }
@@ -123,7 +133,7 @@ class UiJourneyTest {
     @Test
     fun fullSessionPreviewThenStartShowsAnExplicitActualForm() {
         ready()
-        compose.onNodeWithText("Voir la séance complète").performClick()
+        openSessionPreview()
         compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
         try {
             compose.waitUntil(10000) {
@@ -157,7 +167,7 @@ class UiJourneyTest {
     @Test
     fun exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt() {
         ready()
-        compose.onNodeWithText("Voir la séance complète").performClick()
+        openSessionPreview()
         compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
@@ -197,7 +207,7 @@ class UiJourneyTest {
     @Test
     fun exerciseDetailsReturnToThePreviewAndTheExerciseNameIsNotALink() {
         ready()
-        compose.onNodeWithText("Voir la séance complète").performClick()
+        openSessionPreview()
         compose.onAllNodesWithText("Voir l’exercice en détail")[1].performScrollTo().performClick()
         compose.onNodeWithText("← Retour à l’aperçu").assertExists()
         compose.onNodeWithText("Mobilité de cheville").assertExists()
@@ -248,7 +258,7 @@ class UiJourneyTest {
     @Test
     fun accidentalValidationCanBeUndoneFromTheLiveSession() {
         ready()
-        compose.onNodeWithText("Voir la séance complète").performClick()
+        openSessionPreview()
         compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
@@ -284,7 +294,7 @@ class UiJourneyTest {
     fun editingAValidatedSeriesKeepsTheSessionPositionAndTimers() {
         ready()
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
-        compose.onNodeWithText("Voir la séance complète").performClick()
+        openSessionPreview()
         compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
@@ -524,7 +534,7 @@ class UiJourneyTest {
             .performScrollTo()
             .performTextInput("6,25")
         compose.onNodeWithText("6 min 15 s pour parcourir 1 km").assertExists()
-        compose.onNodeWithText("Enregistrer").performScrollTo().performClick()
+        compose.onNodeWithText("Enregistrer").assertIsDisplayed().performClick()
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Préférences").fetchSemanticsNodes().isEmpty() &&

@@ -1,0 +1,7 @@
+{
+  "scope": "checkpoint-9-staged-delta",
+  "baseCommit": "347fe2cf1407f4879d05d7ddf954473282d6c9a8",
+  "files": 29,
+  "findings": [],
+  "fullIndexKnownFinding": "docs/design-v2/samsung-health-reference-originals.zip: unreadable-archive (preexisting; scanner unchanged)"
+}

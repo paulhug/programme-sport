@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -66,6 +68,16 @@ fun SyncHubScreen(
 ) {
     val scope = rememberCoroutineScope()
     var isSyncing by remember { mutableStateOf(false) }
+    var coverage by rememberSaveable { mutableStateOf(false) }
+    var diagnostics by rememberSaveable { mutableStateOf(false) }
+    if (coverage) {
+        HealthDataCoverageScreen(
+            dismiss = { coverage = false },
+            archive = onOpenHealthArchive ?: onOpenHealthConnect,
+            sources = { coverage = false; diagnostics = true },
+        )
+        return
+    }
     // Recalculé à chaque nouvelle version du journal : consigner un compte rendu remplace
     // l'entrée de même identifiant, donc le NOMBRE d'entrées, lui, ne bouge pas.
     val now = remember(state, isSyncing) { System.currentTimeMillis() }
@@ -78,12 +90,29 @@ fun SyncHubScreen(
     val healthRun = SyncRuns.latest(state.syncRuns, "health_connect")
 
     Page(
-        title = "Centre de synchronisation",
-        subtitle = "Vos sources locales, ce qu'elles ont apporté et quand.",
+        title = "Données et sources",
+        subtitle = "Votre historique, relié à ses origines.",
     ) {
         Secondary("Retour", dismiss)
+        onOpenSamsungHealth?.let { WideButton("Samsung Health direct", onClick = it) }
+        onOpenHealthArchive?.let { WideButton("Health Connect · archive multi-sources", onClick = it) }
+        HealthDataCoverageEntry({ coverage = true })
+        SignatureSurface(SignatureTone.CALM) {
+            Overline("VOTRE JOURNAL SPORTIF")
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Metric("${state.activities.size}", label = "Activités")
+                Metric("${state.observations.size}", label = "Relevés")
+                Metric("${state.tests.size}", label = "Tests")
+            }
+            Text("Le journal sportif et l’archive Santé se complètent. Le calendrier montre séparément les enregistrements reçus par chaque canal.", style = MaterialTheme.typography.bodyMedium)
+        }
+        SectionHeader("Faire entrer votre historique")
+        ListRow("", "Importer une activité", "Un fichier TCX de votre montre ou de Strava", icon = SportIcons.Archive, onClick = onOpenFileImport)
+        ListRow("", "Importer une trace GPX", "Un parcours à explorer avec Outdoor", icon = SportIcons.Routes, onClick = onOpenRoutes)
+        TextButton(onClick = { diagnostics = !diagnostics }) { Text(if (diagnostics) "Masquer les outils de sources" else "Sources et diagnostic") }
+        if (diagnostics) {
         if(onOpenSamsungHealth!=null || onOpenHealthArchive!=null)
-            HealthArchiveOverview(onOpenSamsungHealth,onOpenHealthArchive)
+            HealthArchiveOverview(null,null)
 
         Panel(elevated = true) {
             Overline("Health Connect · ancien import simplifié vers le journal")
@@ -198,6 +227,7 @@ fun SyncHubScreen(
                 Overline("Écartées par décision")
                 ConnectorRegistry.retired().forEach { ConnectorLine(it, usable = false) }
             }
+        }
         }
     }
 }

@@ -46,6 +46,9 @@ class SamsungDiagnosticJourneyTest {
         val run=runBlocking { val i=SamsungDataImport(db.data,t);i.collect(i.begin(EpisodeFixtures.choice().copy(families=listOf("RECORD:EXERCISE"))).id) }
         assertTrue(run.partial);assertEquals(0,run.pages)
         open();waitFor("Import Samsung partiel")
+        compose.onNodeWithText("Période : 1 octobre 2026",substring=true).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("SAMSUNG_REQUEST_ERROR",substring=true).assertCountEquals(0)
+        compose.onNodeWithTag("health-pending-diagnostic").performScrollTo().performClick()
         compose.onNodeWithText("0 enregistrements · 0 pages conservées").performScrollTo().assertIsDisplayed()
         capture("360x640-first-page-count")
         compose.onNodeWithText("SAMSUNG_REQUEST_ERROR · SDK_INVALID_INPUT · code SDK 1001").performScrollTo().assertIsDisplayed()

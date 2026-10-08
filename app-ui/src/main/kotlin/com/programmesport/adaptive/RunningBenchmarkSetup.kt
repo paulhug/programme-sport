@@ -1,11 +1,13 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.programmesport.*
 
 @Composable
@@ -52,8 +54,12 @@ fun RunningBenchmarkSetup(
                 decimal(elevation),
             )
         else null
-    Panel("Préparation de course") {
-        Text(protocol.warmup)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SignatureSurface(SignatureTone.CALM) {
+            Text("Préparation de course", style = MaterialTheme.typography.headlineSmall)
+            Text(protocol.warmup)
+        }
+        Text("01 · Retrouver le parcours", style = MaterialTheme.typography.titleMedium)
         reference?.let {
             Empty(
                 "Allure proposée d’après la course du ${date(it.at)} : ${com.programmesport.pace(it.pace)}. Repère de départ, sans extrapolation d’un maximum ; vous pouvez ralentir de 1 min/km au maximum."
@@ -90,6 +96,7 @@ fun RunningBenchmarkSetup(
             label = { Text("Parcours plat vérifié") },
             modifier = Modifier.testTag("benchmark-flat"),
         )
+        Text("02 · Préparer l’effort", style = MaterialTheme.typography.titleMedium)
         PaceField("Allure repère de départ · min/km", target, { target = it })
         Field("Météo · facultative", weather, { weather = it })
         Field(
@@ -107,8 +114,17 @@ fun RunningBenchmarkSetup(
                 else
                     "Allure de départ : ${com.programmesport.pace(c.targetPace)} à ${com.programmesport.pace(c.targetPace+20)}"
             )
-            BenchmarkPlanning.warmup(protocol, 1, c).forEach { s -> Text(benchmarkWarmupLabel(s)) }
+            SignatureSurface(SignatureTone.AURORA) {
+                Text("Échauffement prévu", style = MaterialTheme.typography.titleMedium)
+                BenchmarkPlanning.warmup(protocol, 1, c).forEachIndexed { i, s ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("${i + 1}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                        Text(benchmarkWarmupLabel(s), Modifier.weight(1f))
+                    }
+                }
+            }
         }
+        Text("03 · Confirmer le départ", style = MaterialTheme.typography.titleMedium)
         FilterChip(
             ready,
             { ready = !ready },

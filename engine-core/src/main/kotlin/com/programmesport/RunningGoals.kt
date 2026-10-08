@@ -32,17 +32,7 @@ object RunningGoals {
     /** "1 h 45 min" / "48 min 30 s". */
     fun durationLabel(totalSeconds: Double): String {
         require(totalSeconds.isFinite() && totalSeconds > 0)
-        val total = Math.round(totalSeconds).toInt()
-        val hours = total / 3600
-        val minutes = (total % 3600) / 60
-        val seconds = total % 60
-        return when {
-            hours > 0 && minutes > 0 -> "$hours h $minutes min"
-            hours > 0 -> "$hours h"
-            minutes > 0 && seconds > 0 -> "$minutes min $seconds s"
-            minutes > 0 -> "$minutes min"
-            else -> "$seconds s"
-        }
+        return HumanDuration.seconds(totalSeconds)
     }
 
     /** The catalogue protocol for this exact distance, or a custom one. Single place where a

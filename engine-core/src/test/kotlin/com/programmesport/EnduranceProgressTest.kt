@@ -198,4 +198,89 @@ class EnduranceProgressTest {
         assertNull(EnduranceProgress.build(listOf(activity("zero", 1, duration = 0)), "run", now).latest!!.paceSecondsPerKm)
         assertNull(EnduranceProgress.build(emptyList(), "run", now).latest)
     }
+
+    @Test
+    fun latestCanonicalConflictRemainsLatestAndCannotBorrowAnOlderTrendOrVolume() {
+        val at = now - day
+        fun raw(id: String, distance: Double) = RawActivityObservation(id,
+            activity("raw-$id", 1, distanceM = distance).copy(
+                sources = listOf(Source(Origin.IMPORTED, "Montre $id", "same-record", at))),
+            receivedAt = now)
+        val canonical = ActivityFusion.reconcile(listOf(raw("one", 5000.0), raw("two", 5800.0))).canonical.single()
+        val before = canonical.copy()
+        val review = EnduranceProgress.build(listOf(activity("a", 6), activity("b", 4),
+            activity("c", 2), canonical), "run", now)
+
+        assertEquals(ReviewState.TO_REVIEW, canonical.reviewState)
+        assertEquals(canonical.id, review.latest!!.activity)
+        assertTrue(review.latest!!.reviewRequired)
+        assertNull(review.latest!!.distanceM)
+        assertNull(review.latest!!.durationSeconds)
+        assertNull(review.latest!!.paceSecondsPerKm)
+        assertNull(review.latest!!.rpe)
+        assertNull(review.fastestHistorical)
+        assertNull(review.fastestRecent)
+        assertNull(review.comparable)
+        assertEquals(15000.0, review.rows.mapNotNull { it.distanceM }.sum(), 0.0)
+        assertEquals(4500L, review.rows.mapNotNull { it.durationSeconds }.sum())
+        assertNotEquals(canonical.id, review.longest!!.activity)
+        assertEquals(before, canonical)
+        assertEquals(setOf("one", "two"), canonical.rawObservationIds)
+        assertEquals(listOf(5000.0, 5800.0), canonical.conflicts["distanceM"])
+    }
+
+    @Test
+    fun unresolvedOlderActivityCannotWinARecordOrEnterARecentComparison() {
+        val unresolved = activity("unresolved", 5, distanceM = 50000.0, duration = 1)
+            .copy(reviewState = ReviewState.TO_REVIEW, conflicts = mapOf("distanceM" to listOf(5000.0, 50000.0)))
+        val review = EnduranceProgress.build(listOf(activity("a", 6), unresolved,
+            activity("b", 4), activity("c", 2)), "run", now)
+
+        assertEquals(listOf("a", "b", "c"), review.comparable!!.points.map { it.activity })
+        assertNotEquals(unresolved.id, review.fastestHistorical!!.activity)
+        assertNotEquals(unresolved.id, review.fastestRecent!!.activity)
+        assertNotEquals(unresolved.id, review.longest!!.activity)
+        assertEquals(15000.0, review.rows.mapNotNull { it.distanceM }.sum(), 0.0)
+        assertEquals(4, review.rows.size)
+        assertTrue(review.rows.single { it.activity == unresolved.id }.reviewRequired)
+    }
+
+    @Test
+    fun bothReviewMarkerAndUnresolvedConflictEvidenceBlockAnEnduranceBenchmark() {
+        val reviewOnly = activity("review-only", 2, "ruck", carriedKg = 20.0)
+            .copy(reviewState = ReviewState.TO_REVIEW)
+        val conflictOnly = activity("conflict-only", 1, "ruck", carriedKg = 20.0)
+            .copy(conflicts = mapOf("duration" to listOf(1500.0, 1900.0)))
+        val review = EnduranceProgress.build(listOf(reviewOnly, conflictOnly), "ruck", now)
+
+        assertTrue(review.rows.all { it.reviewRequired })
+        assertTrue(review.rows.all { it.distanceM == null && it.durationSeconds == null &&
+            it.paceSecondsPerKm == null && it.carriedKg == null && it.rpe == null })
+        assertNull(review.longest)
+        assertNull(review.fastestHistorical)
+        assertNull(review.comparable)
+        assertEquals(20.0, conflictOnly.carriedKg!!, 0.0)
+    }
+
+    @Test
+    fun explicitCanonicalArbitrationRestoresBenchmarksWithoutChangingOriginalEvidence() {
+        val at = now - day
+        fun raw(id: String, duration: Long) = RawActivityObservation(id,
+            activity("raw-$id", 1, duration = duration).copy(
+                sources = listOf(Source(Origin.IMPORTED, id, "same-record", at))), receivedAt = now)
+        val canonical = ActivityFusion.reconcile(listOf(raw("one", 1500), raw("two", 1900))).canonical.single()
+        val before = canonical.copy()
+        val resolved = ActivityFusion.resolveConflict(canonical, "duration", 1900.0, now)
+        val review = EnduranceProgress.build(listOf(resolved), "run", now)
+
+        assertFalse(review.latest!!.reviewRequired)
+        assertEquals(1900L, review.latest!!.durationSeconds)
+        assertEquals(380.0, review.latest!!.paceSecondsPerKm!!, 0.0)
+        assertEquals(resolved.id, review.longest!!.activity)
+        assertEquals(resolved.id, review.fastestHistorical!!.activity)
+        assertEquals(Origin.MANUAL, resolved.fieldSources.getValue("duration").origin)
+        assertEquals(canonical.rawObservationIds, resolved.rawObservationIds)
+        assertEquals(before, canonical)
+        assertEquals(listOf(1500.0, 1900.0), canonical.conflicts["duration"])
+    }
 }

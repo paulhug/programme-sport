@@ -1,0 +1,15 @@
+{
+  "baseCommit": "3d66b681f01cb44d570c127db0481a0135fc1479",
+  "sourceDirty": true,
+  "scope": "One targeted JVM/Robolectric MapGestureTest regression; no complete passed gate, CI, APK or Galaxy claim",
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "timestamp": "2026-10-07T20:57:55.374Z",
+  "suite": "com.programmesport.adaptive.MapGestureTest",
+  "sourceSha256": {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapGestureTest.kt": "9fc2baa565814aabb99904dd7d091998d52a8cd811b7506b742d41277bd88c69"
+  },
+  "xmlSha256": "c460bbe271f495e02e96f2d77b589fd1438f206fc06b913be915b76faa895116"
+}

@@ -33,11 +33,13 @@ class MapGestureTest {
             }
         }
         val map = compose.onNodeWithTag("map-gestures")
-        fun zoom() =
-            map.fetchSemanticsNode()
+        fun zoom(): Double {
+            val description = map.fetchSemanticsNode()
                 .config[SemanticsProperties.StateDescription]
-                .removePrefix("Zoom ")
-                .toDouble()
+            assertTrue("Map semantics must describe the zoom: $description", description.startsWith("Zoom "))
+            assertEquals("Localisation inactive", description.substringAfter(" · "))
+            return description.substringBefore(" · ").removePrefix("Zoom ").toDouble()
+        }
         val initial = zoom()
         map.performTouchInput {
             val c = Offset(width * .43f, height * .46f)

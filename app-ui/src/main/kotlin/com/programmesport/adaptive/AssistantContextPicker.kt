@@ -1,49 +1,99 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 import java.time.*
+import java.time.format.DateTimeFormatter
 
 @Composable internal fun AssistantContextPicker(state:Snapshot,dismiss:()->Unit,select:(AssistantContextSelection)->Unit) {
     var kind by rememberSaveable { mutableStateOf("goal") }
     var query by rememberSaveable { mutableStateOf("") }
     var count by rememberSaveable { mutableIntStateOf(20) }
     var period by rememberSaveable { mutableStateOf(ProductPeriod.WEEK) }
+    val haptic=LocalHapticFeedback.current
+    val haptics=LocalSportHaptics.current
+    fun choose(selection:AssistantContextSelection) {
+        if(haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        select(selection)
+    }
     FormDialog("Choisir un contexte",dismiss) {
-        Text("Facultatif. L’Assistant utilisera cet élément pour votre prochain message.",style=MaterialTheme.typography.bodySmall)
-        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        SignatureSurface(SignatureTone.CALM, Modifier.testTag("assistant-context-summary-v2")) {
+            Icon(SportIcons.Assistant, null, Modifier.size(28.dp), MaterialTheme.colorScheme.primary)
+            Text("Votre question, votre contexte",style=MaterialTheme.typography.headlineSmall)
+            Text("Facultatif. L’Assistant utilisera cet élément pour votre prochain message.",style=MaterialTheme.typography.bodyMedium)
+            Text("Ce choix vaut pour un seul message.",style=MaterialTheme.typography.labelLarge)
+        }
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             listOf("goal" to "Objectif","activity" to "Activité","period" to "Période").forEach { (id,label)->
-                FilterChip(kind==id,{kind=id;query="";count=20},label={Text(label)})
+                FilterChip(kind==id,{
+                    if(kind!=id && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    kind=id;query="";count=20
+                },label={Text(label)})
             }
         }
         if(kind!="period") Field("Rechercher dans mon journal",query,{query=it.take(120);count=20})
         if(kind=="goal") {
-            val goals=state.goals.filter { searchText(it.name).contains(searchText(query)) }
-            if(goals.isEmpty())Empty("Aucun objectif correspondant.")
+            val goals=remember(state.goals,query) {state.goals.filter {searchText(it.name).contains(searchText(query))}}
+            Text("${goals.size} objectif${if(goals.size>1) "s" else ""} disponible${if(goals.size>1) "s" else ""}",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(goals.isEmpty())EmptyState(SportIcons.Goals,"Aucun objectif correspondant.","Essayez un autre mot ou choisissez une activité ou une période.")
             goals.take(count).forEach { goal->
-                ListRow("",goal.name,if(Coach.active(goal))"Objectif actif" else "Objectif archivé") { select(AssistantContextSelection("goal",goal.id)) }
+                AssistantContextItem(goal.name,if(Coach.active(goal))"Objectif actif" else "Objectif archivé",SportIcons.Goals) {
+                    choose(AssistantContextSelection("goal",goal.id))
+                }
             }
-            if(goals.size>count)TextButton({count+=20}) { Text("Afficher les suivants") }
+            if(goals.size>count)TextButton({count+=20}) {Text("Afficher les suivants")}
         } else if(kind=="activity") {
-            val activities=state.activities.filter { searchText("${sports[it.sport] ?: it.sport} ${date(it.at)} ${it.notes}").contains(searchText(query)) }.sortedByDescending { it.at }
-            if(activities.isEmpty())Empty("Aucune activité correspondante.")
-            activities.take(count).forEach { activity->
-                ListRow("",sports[activity.sport] ?: activity.sport,date(activity.at)) { select(AssistantContextSelection("activity",activity.id)) }
+            val activities=remember(state.activities,query) {
+                state.activities.filter {searchText("${sports[it.sport] ?: it.sport} ${date(it.at)} ${it.notes}").contains(searchText(query))}.sortedByDescending {it.at}
             }
-            if(activities.size>count)TextButton({count+=20}) { Text("Afficher les suivantes") }
+            Text("${activities.size} élément${if(activities.size>1) "s" else ""} du journal",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            if(activities.isEmpty())EmptyState(SportIcons.Today,"Aucune activité correspondante.","Recherchez un sport ou une date, ou choisissez une période.")
+            activities.take(count).forEach { activity->
+                AssistantContextItem(sports[activity.sport] ?: activity.sport,date(activity.at),SportIcons.Today) {
+                    choose(AssistantContextSelection("activity",activity.id))
+                }
+            }
+            if(activities.size>count)TextButton({count+=20}) {Text("Afficher les suivantes")}
         } else {
-            ProductPeriods(period) { period=it }
+            ProductPeriods(period) {period=it}
             val zone=ZoneId.systemDefault();val today=LocalDate.now(zone)
-            val first=state.activities.minOfOrNull { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
+            val first=state.activities.minOfOrNull {Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate()}
             val start=period.start(today,first)
-            Text("Journal sportif · $start → $today")
-            Button({select(AssistantContextSelection("period",from=start.atStartOfDay(zone).toInstant().toEpochMilli(),until=today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()-1))},Modifier.testTag("assistant-attach-period")) { Text("Joindre cette période") }
+            val from=start.atStartOfDay(zone).toInstant().toEpochMilli()
+            val until=today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()-1
+            val elements=state.activities.count {it.at in from..until}
+            val format=DateTimeFormatter.ofPattern("dd/MM/yyyy")
+            SignatureSurface(SignatureTone.AURORA) {
+                Overline("Journal sportif")
+                Text("${start.format(format)} → ${today.format(format)}",style=MaterialTheme.typography.titleLarge)
+                Text("$elements élément${if(elements>1) "s" else ""} du journal dans cette période",style=MaterialTheme.typography.bodyMedium)
+                Text("Les références sont relues depuis le journal au moment de votre message.",style=MaterialTheme.typography.bodySmall)
+                Button({choose(AssistantContextSelection("period",from=from,until=until))},Modifier.fillMaxWidth().testTag("assistant-attach-period")) {Text("Joindre cette période")}
+            }
+        }
+    }
+}
+
+@Composable private fun AssistantContextItem(title:String,detail:String,icon:ImageVector,select:()->Unit) {
+    Surface(onClick=select,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(Modifier.padding(18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+            Icon(icon,null,Modifier.size(24.dp),MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                Text(title,style=MaterialTheme.typography.titleMedium)
+                Text(detail,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Joindre au prochain message",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }

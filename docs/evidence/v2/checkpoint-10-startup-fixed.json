@@ -1,0 +1,70 @@
+{
+  "sourceBase": "122a2bfd42eaad238c255e48a952f0afb24a0919",
+  "scope": "Grouped startup navigation, encrypted backup, data management, historical settings and source navigation; real Room with synthetic fixtures, no Outdoor replay",
+  "totals": {
+    "tests": 38,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.DataManagementJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T22:37:43.219Z",
+      "xmlSha256": "91ba05ea9f27cdc5ed0836fe4e5c37d1769721cb299b4d4b53ac861dc88851c2"
+    },
+    {
+      "suite": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T22:37:48.935Z",
+      "xmlSha256": "70e998cc17f15402f9d50f3675257940f2adb811aca3489407fe90404144ee1c"
+    },
+    {
+      "suite": "com.programmesport.adaptive.RecetteGalaxyRegressionTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T22:37:56.790Z",
+      "xmlSha256": "fb97dc9cf469b46ee920a2e9e04fda7fe7e806a734910bc79fbf6b08e82f7b98"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SamsungNavigationJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T22:38:07.651Z",
+      "xmlSha256": "8ab17c43479f5bb9d25310abf08057b8cd2ad22f5f838aa09f094633b65323f6"
+    },
+    {
+      "suite": "com.programmesport.adaptive.StartupNavigationJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T22:37:22.458Z",
+      "xmlSha256": "9c2661c9e5a104b248d36841f8ec2d64f7e797fea00d5938c35959fcc56e5e33"
+    },
+    {
+      "suite": "com.programmesport.adaptive.SyncCrashRegressionTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T22:38:23.659Z",
+      "xmlSha256": "7077006002b3f1502304eaec324c32c24dd933bef3e717903b5ef48af8e6bd6e"
+    }
+  ],
+  "sourceSha256": {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ProductNavigation.kt": "8abbe3d130fdb1cc3abcef1a7ec1e992087248731e7d03839b3c051acd0ff129",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/StartupNavigationJourneyTest.kt": "e3ff6e79d3019b195d02228894cafcb07692bba5271c46a97747c15811235784"
+  }
+}

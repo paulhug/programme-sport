@@ -1,0 +1,61 @@
+Claude 98708d2606afeece9120f73c315be4712c729eab; geometry only; labels/Compose/Galaxy NOT measured.
+bench/LIGHT/0.0: 293 ops, cached geometry replay 43.0513918 ms
+bench/LIGHT/0.5: 293 ops, cached geometry replay 15.3611354 ms
+bench/LIGHT/1.0: 293 ops, cached geometry replay 13.3025192 ms
+bench/DARK/0.0: 293 ops, cached geometry replay 12.923529 ms
+bench/DARK/0.5: 293 ops, cached geometry replay 11.327335 ms
+bench/DARK/1.0: 293 ops, cached geometry replay 12.8261736 ms
+pullup/LIGHT/0.0: 273 ops, cached geometry replay 5.8739524 ms
+pullup/LIGHT/0.5: 273 ops, cached geometry replay 6.0309594 ms
+pullup/LIGHT/1.0: 273 ops, cached geometry replay 6.1721908 ms
+pullup/DARK/0.0: 273 ops, cached geometry replay 5.8566874 ms
+pullup/DARK/0.5: 273 ops, cached geometry replay 6.6247032 ms
+pullup/DARK/1.0: 273 ops, cached geometry replay 5.3701948 ms
+back_squat/LIGHT/0.0: 280 ops, cached geometry replay 8.7533918 ms
+back_squat/LIGHT/0.5: 280 ops, cached geometry replay 7.3142212 ms
+back_squat/LIGHT/1.0: 280 ops, cached geometry replay 6.0693222 ms
+back_squat/DARK/0.0: 280 ops, cached geometry replay 8.163018 ms
+back_squat/DARK/0.5: 280 ops, cached geometry replay 7.0025676 ms
+back_squat/DARK/1.0: 280 ops, cached geometry replay 6.2027376 ms
+pushup/LIGHT/0.0: 268 ops, cached geometry replay 10.9745874 ms
+pushup/LIGHT/0.5: 268 ops, cached geometry replay 9.6896424 ms
+pushup/LIGHT/1.0: 268 ops, cached geometry replay 8.9788156 ms
+pushup/DARK/0.0: 268 ops, cached geometry replay 11.6759958 ms
+pushup/DARK/0.5: 268 ops, cached geometry replay 10.2850226 ms
+pushup/DARK/1.0: 268 ops, cached geometry replay 9.204329 ms
+deadlift/LIGHT/0.0: 279 ops, cached geometry replay 8.5170442 ms
+deadlift/LIGHT/0.5: 279 ops, cached geometry replay 8.2540156 ms
+deadlift/LIGHT/1.0: 279 ops, cached geometry replay 7.2085578 ms
+deadlift/DARK/0.0: 279 ops, cached geometry replay 8.825314 ms
+deadlift/DARK/0.5: 279 ops, cached geometry replay 7.0605678 ms
+deadlift/DARK/1.0: 279 ops, cached geometry replay 7.4572974 ms
+bench-guide/LIGHT/setup=false: 316 ops, cached geometry replay 11.4804432 ms
+bench-guide/LIGHT/setup=true: 336 ops, cached geometry replay 12.1314284 ms
+bench-guide/DARK/setup=false: 316 ops, cached geometry replay 14.6809578 ms
+bench-guide/DARK/setup=true: 336 ops, cached geometry replay 13.1338684 ms
+bench: Role PRIMARY changes painted geometry: true.
+bench: stopped 316 ops; playing 164 ops (ghost/detail differences).
+pullup-guide/LIGHT/setup=false: 292 ops, cached geometry replay 6.5444788 ms
+pullup-guide/LIGHT/setup=true: 297 ops, cached geometry replay 6.1931056 ms
+pullup-guide/DARK/setup=false: 292 ops, cached geometry replay 5.5988676 ms
+pullup-guide/DARK/setup=true: 297 ops, cached geometry replay 6.0394624 ms
+pullup: Role PRIMARY changes painted geometry: true.
+pullup: stopped 292 ops; playing 140 ops (ghost/detail differences).
+back_squat-guide/LIGHT/setup=false: 301 ops, cached geometry replay 7.3844736 ms
+back_squat-guide/LIGHT/setup=true: 296 ops, cached geometry replay 6.6393968 ms
+back_squat-guide/DARK/setup=false: 301 ops, cached geometry replay 6.9965272 ms
+back_squat-guide/DARK/setup=true: 296 ops, cached geometry replay 8.8387208 ms
+back_squat: Role PRIMARY changes painted geometry: true.
+back_squat: stopped 301 ops; playing 149 ops (ghost/detail differences).
+pushup-guide/LIGHT/setup=false: 288 ops, cached geometry replay 10.1975002 ms
+pushup-guide/LIGHT/setup=true: 293 ops, cached geometry replay 10.4045748 ms
+pushup-guide/DARK/setup=false: 288 ops, cached geometry replay 11.5526362 ms
+pushup-guide/DARK/setup=true: 293 ops, cached geometry replay 11.7126176 ms
+pushup: Role PRIMARY changes painted geometry: true.
+pushup: stopped 288 ops; playing 136 ops (ghost/detail differences).
+deadlift-guide/LIGHT/setup=false: 402 ops, cached geometry replay 12.2477452 ms
+deadlift-guide/LIGHT/setup=true: 417 ops, cached geometry replay 9.601922 ms
+deadlift-guide/DARK/setup=false: 402 ops, cached geometry replay 9.6808378 ms
+deadlift-guide/DARK/setup=true: 417 ops, cached geometry replay 10.4030334 ms
+deadlift: Role PRIMARY changes painted geometry: true.
+deadlift: stopped 402 ops; playing 161 ops (ghost/detail differences).

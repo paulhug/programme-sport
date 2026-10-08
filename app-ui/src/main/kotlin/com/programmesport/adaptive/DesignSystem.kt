@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -66,8 +67,8 @@ object Spacing {
     /** The grid everything else is a multiple of. */
     val unit = 4.dp
 
-    val panelCorner = 18.dp
-    val panelPadding = 16.dp
+    val panelCorner = 26.dp
+    val panelPadding = 20.dp
     val panelGap = 12.dp
     /**
      * Entre deux groupes d'une page.
@@ -77,7 +78,7 @@ object Spacing {
      * points suffisaient à séparer deux cartes ; ils ne suffisent pas à séparer deux blocs de
      * texte posés sur le même fond.
      */
-    val pageGap = 28.dp
+    val pageGap = 24.dp
     val pageMargin = 16.dp
 
     /** Between a section heading and its content: tighter than between sections. */
@@ -153,8 +154,8 @@ val SportShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp),
 )
 
 // ---------------------------------------------------------------------------------------------
@@ -190,7 +191,7 @@ fun Metric(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
         label?.let { Overline(it) }
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.unit)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.unit), verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
             Text(
                 value,
                 style = SportType.metric,
@@ -201,7 +202,7 @@ fun Metric(
                     it,
                     style = SportType.metricUnit,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 5.dp),
+                    modifier = Modifier.align(Alignment.Bottom).padding(bottom = 5.dp),
                 )
             }
         }
@@ -222,7 +223,7 @@ fun SectionHeader(title: String, trailing: (@Composable () -> Unit)? = null) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         trailing?.invoke()
     }
 }
@@ -259,8 +260,8 @@ fun ListRow(
             // (SportIcons explique pourquoi les glyphes s'en vont).
             if (icon != null) Icon(icon, null, Modifier.size(22.dp), MaterialTheme.colorScheme.primary)
             else Text(glyph, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-            Column(Modifier.widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(Modifier.weight(1f).widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 subtitle?.let {
                     Text(
                         it,
@@ -271,6 +272,7 @@ fun ListRow(
                     )
                 }
             }
+            Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

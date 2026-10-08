@@ -1,0 +1,124 @@
+{
+  "baseCommit": "347fe2cf1407f4879d05d7ddf954473282d6c9a8",
+  "sourceDirty": true,
+  "scope": "Grouped targeted Kotlin tests with official Samsung SDK; no Outdoor suite replay. Strict dependencies, offline cached toolchain, lintPreview. This is not the full CI gate or a Galaxy validation.",
+  "totals": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "suite": "com.programmesport.GpxExportTest",
+      "module": "engine-core",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T21:41:15.282Z",
+      "xmlSha256": "fa8effff560b10949e5ce0d747a577e427f6fcaf5e5af297ed526268434983ce"
+    },
+    {
+      "suite": "com.programmesport.GpxImportTest",
+      "module": "engine-core",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T21:41:15.491Z",
+      "xmlSha256": "5decbb7014848efe9a009c7b3e971fb009256ad541b950b5e513df386b763ab1"
+    },
+    {
+      "suite": "com.programmesport.adaptive.EquipmentRangeJourneyTest",
+      "module": "app-ui",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T21:42:33.957Z",
+      "xmlSha256": "4d66f1680571081a5ab3b37c3cd9bcd332c919ae174caf90fcebbaf8ad0b1fea"
+    },
+    {
+      "suite": "com.programmesport.adaptive.HealthMetricV2JourneyTest",
+      "module": "app-ui",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T21:43:09.035Z",
+      "xmlSha256": "714c1b91931e6c81e51b09bd794c0206f06c7999128b3bd393707cf754c18f30"
+    },
+    {
+      "suite": "com.programmesport.adaptive.Run52ProductShellTest",
+      "module": "app-ui",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T21:43:22.167Z",
+      "xmlSha256": "d9ffce20ef8d364ea2a1892e5885493e17da581ec1403af195e776c18d3a0466"
+    },
+    {
+      "suite": "com.programmesport.adaptive.V2InteractionsTest",
+      "module": "app-ui",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-07T21:43:33.475Z",
+      "xmlSha256": "637b6bb768c7d0d7f4d103c112f7b893526a128694a770fffdd3755ff4beca0e"
+    }
+  ],
+  "lintPreview": {
+    "Fatal": 0,
+    "Error": 0,
+    "Warning": 32,
+    "Information": 0
+  },
+  "pythonTooling": {
+    "tests": 156,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "qualityControlTests": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "historicalCommits": [
+      "b771707",
+      "b8f60a3",
+      "eb058ea",
+      "98cb4fe"
+    ]
+  },
+  "qualityStrict": {
+    "errors": 0,
+    "warnings": 0,
+    "uiFiles": 80
+  },
+  "sourceSha256": {
+    ".github/workflows/build-preview.yml": "04336c01d394f5ae1e45ed4899d7b2d585f6cd628be9e03200d713d582894d30",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AdaptiveRoadmapScreen.kt": "f74e0d677a197511d9d66dd20827a53dbf1f81dee45237f414d2f6a5f47e271d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "4ad58e115d90ff6ff886d47460a110e8f38895e154aa7931841c1225df9d20b5",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt": "69db80bd55ff434745ef385d33def4e76012115661ad18b58c85b3a726d70ad7",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHomeScreen.kt": "25ac7d95e17a01a5df89d254247ef07ed63ce6556f9d43d8348e37bc6efbfe71",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt": "3c83747ceacecf5add174af9383cc31a6875f748c211fabac0edd01f765ab9a9",
+    "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthMetricV2JourneyTest.kt": "6b8559a43090c23f4d5e72e04b1370e71883a9396552589e5e97fdda818c270f",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentRangeJourneyTest.kt": "5c511247103871dd929271106be38a21c7d55113244b7993132b010cac78f090",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt": "8c68b28e02b345736575715bb4b10e1fde9bc226a7e3fbde4a12c067d6e19652",
+    "engine-core/src/main/kotlin/com/programmesport/RouteMath.kt": "6f3f5e28cf505c1ca341cb4519e67470249734a53c9c2699dd017268b8c20b85",
+    "engine-core/src/test/kotlin/com/programmesport/GpxExportTest.kt": "d1d16b77a41737cf8c2d812a4fae201dad024f5ccf44532f452a9aeacded33b6",
+    "tools/v2/quality/gate.py": "f853a4bdc9efb6510d891136281dc9f15c24c6aa67848da16cdf5def818bea6e",
+    "tools/v2/quality/test_gate.py": "37bb67e213b1d4a0d4efd8407425cf4e3d4175867c5d24410f96eb2fc86ac448",
+    "tools/v2/quality/registry.json": "5a31188ef4c4aedc175cf9f1c39f3d56f374264c3d01b5d28c9e86a341ba6c0d"
+  },
+  "lintXmlSha256": "9cd846c3900a3c1a98d96b2f8d4200963a52d1ce9a7101caf7cae6ffdbf4970f",
+  "gradleLogSha256": "fb4a4866ff53484d81f78a5ac881451165b38040b40136b02f8be4a6d7537326",
+  "screenshotsInspected": [
+    "run52-training-dark-360-SYNTHETIC.png",
+    "run52-training-large-text-360-SYNTHETIC.png"
+  ]
+}

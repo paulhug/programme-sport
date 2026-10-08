@@ -39,21 +39,25 @@ class HealthProductJourneyTest {
         val run=EpisodeFixtures.put(data,sleeps+ bike);data.confirm(run.id,true)
         var sources=false
         try {
-            compose.setContent { MaterialTheme(colorScheme=sportColors(false),typography=SportTypography,shapes=SportShapes) { HealthHomeScreen({sources=true},{},{},data) } }
+            compose.setContent { MaterialTheme(colorScheme=sportColors(false),typography=SportTypography,shapes=SportShapes) { HealthHomeScreen({sources=true},{},{ _, _ -> },data) } }
             compose.waitUntil(20000) { compose.onAllNodesWithText("Durée de sommeil fournie").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("period-QUARTER").performScrollTo().performClick()
             compose.waitUntil(20000) { compose.onAllNodesWithText("3 observations",substring=true).fetchSemanticsNodes().isNotEmpty() }
             capture("health-overview")
             compose.onNodeWithText("Durée de sommeil fournie").performScrollTo().performClick()
             compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("6 h 30 min").assertExists()
+            // Latest source duration and the observed minimum genuinely share the same value.
+            compose.onAllNodesWithText("6 h 30 min").assertCountEquals(2)
+            compose.onNodeWithText("Minimum observé").assertExists()
             compose.onNodeWithTag("health-metric-chart").performScrollTo().performTouchInput { click(center) }
             compose.onNodeWithText("Source du point inspecté").performScrollTo().assertExists()
             capture("sleep-detail")
             compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
             compose.onNodeWithTag("health-global-search").performScrollTo().performTextReplacement("vélo mars 2024")
-            compose.awaitOrDump("vélo de mars 2024 retrouvé",20000) { compose.onAllNodesWithText("12 mars 2024",substring=true).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("12 mars 2024",substring=true).assertExists()
+            val activityDate=hasText("12 mars 2024",substring=true) and hasAnyAncestor(hasClickAction())
+            compose.awaitOrDump("vélo de mars 2024 retrouvé",20000) { compose.onAllNodes(activityDate,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNode(activityDate,useUnmergedTree=true).assertExists()
+            compose.onNode(hasText("Vélo") and hasText("12 mars 2024",substring=true) and hasClickAction()).assertExists()
             compose.onAllNodesWithText("Durée de sommeil fournie").assertCountEquals(0)
             capture("global-history-search")
             compose.onNodeWithText("Sources et imports").performScrollTo().performClick();assertTrue(sources)

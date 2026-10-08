@@ -15,6 +15,24 @@ import org.robolectric.annotation.Config
 @Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 class AssistantReviewJourneyTest {
     @get:Rule val compose=createComposeRule()
+
+    @Test fun dateOnlyActivityKeepsItsUnknownHourAndFactsUntilConfirmation() {
+        val sourceDate=java.time.LocalDate.of(2026,10,7)
+            .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val proposed=AssistantIntent.CompletedActivity("run",null,null,at=sourceDate,dateOnly=true)
+        val proposal=AssistantProposal("J’ai couru le 7 octobre",listOf(proposed),emptyList())
+        var confirmed:AssistantProposal?=null
+        compose.setContent {MaterialTheme {AssistantReviewDialog(proposal,emptyList(),{}) {confirmed=it}}}
+        compose.onNodeWithText("7 oct. 2026 · heure inconnue").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("00:00",substring=true).assertCountEquals(0)
+        compose.onNodeWithText("non précisée").assertExists()
+        compose.onNodeWithText("non précisé").assertExists()
+        assertNull(confirmed)
+        compose.onNodeWithText("Tout enregistrer").performScrollTo()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick) {it()}
+        compose.runOnIdle {assertEquals(proposed,confirmed!!.intents.single())}
+    }
+
     @Test fun unknownIntensityAndIndependentAlertAreVisibleBeforeConfirmation() {
         val proposal=AssistantProposal("Douleur genou",listOf(AssistantIntent.PainReport("genou","droite",null)),emptyList())
         var confirmed:AssistantProposal?=null

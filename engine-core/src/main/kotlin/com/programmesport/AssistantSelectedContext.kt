@@ -8,6 +8,13 @@ object AssistantSelectedContext {
     fun resolve(selection:AssistantContextSelection, world:AssistantWorld):Evidence {
         fun date(at:Long)=Instant.ofEpochMilli(at).atZone(world.zone).toLocalDate().toString()
         return when(selection.kind) {
+            "health_metric" -> {
+                val metric=selection.healthMetric!!
+                Evidence("${metric.label} · ${date(metric.from)} → ${date(metric.until-1)}",listOf(
+                    "Contexte explicitement choisi : ${metric.label}, ${metric.sourceLabel}, unité ${metric.unit}.",
+                    "Fenêtre source choisie : ${Instant.ofEpochMilli(metric.from)} → ${Instant.ofEpochMilli(metric.until)} (borne de fin exclue).",
+                    "Les mesures sont relues au moment du message selon l’autorisation d’accès aux archives."),emptyList())
+            }
             "goal" -> {
                 val goal=world.goals.firstOrNull { it.id==selection.id }
                 if(goal==null) Evidence("Objectif indisponible",listOf("L’objectif choisi ne figure plus dans le journal courant."),emptyList())
@@ -46,6 +53,6 @@ object AssistantSelectedContext {
         if(selection==null)return plan
         val evidence=resolve(selection,world)
         return plan.copy(facts=evidence.facts+plan.facts,actions=(evidence.actions+plan.actions).distinct(),
-            fallback=if(plan.topic in setOf(AssistantTopic.OTHER,AssistantTopic.SMALL_TALK,AssistantTopic.HISTORY,AssistantTopic.ANALYSIS)) evidence.facts.joinToString("\n") else plan.fallback)
+            fallback=if(selection.kind!="health_metric" && plan.topic in setOf(AssistantTopic.OTHER,AssistantTopic.SMALL_TALK,AssistantTopic.HISTORY,AssistantTopic.ANALYSIS)) evidence.facts.joinToString("\n") else plan.fallback)
     }
 }
