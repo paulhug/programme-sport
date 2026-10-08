@@ -1,6 +1,6 @@
 def snapshotPath=System.getProperty('claudeSnapshot')
 if(!snapshotPath) throw new GradleException('Provide -DclaudeSnapshot=/absolute/immutable/snapshot')
-def manifestFile=new File(startParameter.currentDir,'tools/platform-2027/claude-a635-manifest.json')
+def manifestFile=new File(System.getProperty('claudeManifest',new File(startParameter.currentDir,'tools/platform-2027/claude-a635-manifest.json').path))
 def manifest=new groovy.json.JsonSlurper().parse(manifestFile)
 if(System.getProperty('claudeProbeSha')!=manifest.commit)
     throw new GradleException('claudeProbeSha must match the checked snapshot manifest')
@@ -16,7 +16,9 @@ manifest.files.each { entry ->
     if(digest.digest().encodeHex().toString()!=entry.gitBlob)
         throw new GradleException('Snapshot blob differs from reviewed Claude commit: '+entry.path)
 }
-def names=['anatomy-v2','exercise-visual-2027','map-v2','navigation-v2','route-safety-v2']
+def knownNames=['anatomy-v2','exercise-visual-2027','map-v2','navigation-v2','route-safety-v2']
+def names=System.getProperty('claudeModules',knownNames.join(',')).split(',').toList()
+if(!names || names.any { !knownNames.contains(it) }) throw new GradleException('Unknown Claude probe module')
 settingsEvaluated { settings ->
     names.each { name -> settings.include(':'+name);settings.project(':'+name).projectDir=new File(snapshotPath,name) }
 }
@@ -26,7 +28,7 @@ gradle.beforeProject { project ->
         if(names.contains(project.name)) workingDir new File(snapshotPath)
     }
     // a635 Guide tests require base-fr.json through AnatomyV2.default. Missing upstream test runtime dependency.
-    if(project.name=='exercise-visual-2027') project.afterEvaluate { project.dependencies.add('testRuntimeOnly',project.project(':content')) }
+    if(project.name=='exercise-visual-2027' && manifest.commit.startsWith('a635464')) project.afterEvaluate { project.dependencies.add('testRuntimeOnly',project.project(':content')) }
     if(project.name=='app-ui') project.afterEvaluate {
         project.android.sourceSets.getByName('test').kotlin.srcDir(new File(project.rootDir,'tools/platform-2027/claude-android-probe'))
         names.each { project.dependencies.add('testImplementation',project.project(':'+it)) }

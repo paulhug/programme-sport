@@ -48,3 +48,21 @@ Le cache validé de `RouteService` réutilise les tronçons dont les extrémité
 [Matrice FLAG_SECURE](../PLATFORM-PRIVACY-2027.md) : conserver les propriétaires imbriqués, verrou indépendant, acquisition avant affichage d’une ligne sensible. Un filtre visuel n’est pas une suppression de données ; une conversation générale ne donne pas accès au modèle à toute la base. Classification libre = heuristique, contexte `health_metric` = connu.
 
 Modules Claude compilés/testés dans un snapshot identifié, pas dans le produit. Adaptateur de dessin natif d’essai dans `tools/platform-2027`, aucune nouvelle dépendance de production. Chargement d’atlas hors fil principal, chemins/brushes compilés une fois, labels/TalkBack à raccorder séparément, même information sans mouvement/haptique. Valider coordonnées/facteurs/deltas finis à la frontière Android ; ne pas changer le moteur créatif de Claude pendant son interruption. Catalogue général et tempo prescrit restent propriétaires de leurs faits : aucun guide générique ne réécrit une prescription numérique.
+
+## Durcissement lot 2 (base Work fa68e0a)
+
+Aucune API de faits Santé/étapes/MapLibre ni sérialisation de transcript changée. Les marqueurs
+Assistant mal formés, de mauvais type SharedPreferences, à timestamp négatif ou ancre historique
+invalide sont ignorés. Un offset positif arbitraire ne peut plus franchir plusieurs messages :
+le seek est borné à l’item mesuré. SavedState garde la lecture volontaire ; une longue fermeture
+reste prioritaire même si la navigation a conservé l’état. La rotation/recréation se vérifie
+séparément de la mort réelle du processus. Aucun message/contexte ajouté aux préférences.
+
+Le profil Outdoor arbitre désormais l’axe horizontal, comme les séries Santé/Progrès. Les retours
+programmatiques vers recherche/carte restent des actions explicites. Aucun facteur de vitesse
+ou fling Android modifié. [Audit global](../PLATFORM-2027-SCROLL-AUDIT.md).
+
+La fixture mixte vérifie 179 records / 37 020 points fins, corrections conservées après révision
+de série, deux DST et imports tardifs. Les lecteurs optimisés de fa68e0a restent identiques.
+Un index `heads(revision)` est **uniquement expérimental dans la base synthétique du test** ;
+pas de migration/schema de production sur ces mesures. [Résultats et limites](../PLATFORM-2027-LOT2-VALIDATION.md).

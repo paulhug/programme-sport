@@ -98,3 +98,11 @@ HANDOFF/WORK-PLATFORM/contrats/revue sans parcourir l'historique archivé. Work 
 raccords de ses nouveaux checkpoints, puis intégrer sélectivement un ensemble créatif réellement
 consolidé. Un gate final sur SHA exact et une APK unique de recette seulement à ce stade. Pas de
 rebuild Run57 parce qu'un chat reprend, pas de micro-bêta de ce checkpoint.
+
+## Suite bornée, checkpoint lot 2
+
+Le lot 1 ci-dessus est acquis dans `fa68e0aa4b5b1c56f1c691d25f273cd54c754921`.
+L’[audit global du scroll](PLATFORM-2027-SCROLL-AUDIT.md) et les
+[contre-épreuves/mesures du lot 2](PLATFORM-2027-LOT2-VALIDATION.md) prolongent ces acquis.
+Leurs décomptes ne s’additionnent pas aux 206 tests précédents : des scénarios communs sont
+réexécutés, les nouvelles preuves sont distinguées. Toujours aucune CI complète/APK/recette Galaxy.

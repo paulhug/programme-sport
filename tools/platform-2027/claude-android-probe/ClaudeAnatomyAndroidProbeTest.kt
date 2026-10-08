@@ -96,12 +96,9 @@ class ClaudeAnatomyAndroidProbeTest {
         }
         for(motion in ExerciseMotions.ALL) for(theme in AnatomyTheme.entries) for(at in listOf(0f,.5f,1f))
             replay(visual.render(motion,theme,VisualOptions(focusPhase=at,ghostPhases=emptyList())),"${motion.exerciseId}/$theme/$at")
-        val guide=requireNotNull(Guides.of("bench"))
-        val explorer=ExerciseExplorer(guide,requireNotNull(ExerciseMotions.of("bench")),anatomy.taxonomy,anatomy.exercises)
-        for(theme in AnatomyTheme.entries) for(setup in listOf(false,true)) {
-            val state=explorer.reduce(ExplorerState(),ExplorerEvent.ShowSetup(setup)).first
-            replay(explorer.scene(state,theme).scene,"bench-guide/$theme/setup=$setup")
-        }
+        val supported=ExerciseMotions.ALL.mapNotNull { motion -> Guides.of(motion.exerciseId)?.let { motion to it } }
+        val updated=System.getProperty("claudeProbeSha")=="98708d2606afeece9120f73c315be4712c729eab"
+        if(updated)assertEquals(5,supported.size)
         // VectorPath itself has identity equality: compare commands and paint values instead.
         fun signature(ops:List<DrawOp>):List<Any> = ops.map { op -> when(op) {
             is DrawOp.FillPath -> listOf("fill",op.path.commands,op.fill,op.alpha,op.clip?.commands)
@@ -109,12 +106,23 @@ class ClaudeAnatomyAndroidProbeTest {
             is DrawOp.Glow -> listOf("glow",op.path.commands,op.color,op.radius,op.alpha)
             is DrawOp.GroundShadow -> listOf("shadow",op.cx,op.cy,op.rx,op.ry,op.color,op.alpha)
         } }
-        val state=ExplorerState()
-        val filtered=explorer.reduce(state,ExplorerEvent.ToggleRole(MuscleRole.PRIMARY)).first
-        val changesPaint=signature(explorer.scene(state).scene.ops)!=signature(explorer.scene(filtered).scene.ops)
-        output.appendText("Role PRIMARY changes painted geometry: $changesPaint (hit-test filtering exists separately).\n")
-        val reduced=explorer.reduce(state,ExplorerEvent.ReducedMotion(true)).first
-        assertFalse(explorer.reduce(reduced,ExplorerEvent.Play).first.playing)
+        for((motion,guide) in supported) {
+            val explorer=ExerciseExplorer(guide,motion,anatomy.taxonomy,anatomy.exercises)
+            for(theme in AnatomyTheme.entries) for(setup in listOf(false,true)) {
+                val state=explorer.reduce(ExplorerState(),ExplorerEvent.ShowSetup(setup)).first
+                replay(explorer.scene(state,theme).scene,"${motion.exerciseId}-guide/$theme/setup=$setup")
+            }
+            val state=ExplorerState()
+            val filtered=explorer.reduce(state,ExplorerEvent.ToggleRole(MuscleRole.PRIMARY)).first
+            val changesPaint=signature(explorer.scene(state).scene.ops)!=signature(explorer.scene(filtered).scene.ops)
+            output.appendText("${motion.exerciseId}: Role PRIMARY changes painted geometry: $changesPaint.\n")
+            if(updated)assertTrue(changesPaint)
+            val playing=explorer.reduce(state,ExplorerEvent.Play).first
+            output.appendText("${motion.exerciseId}: stopped ${explorer.scene(state).scene.ops.size} ops; playing ${explorer.scene(playing).scene.ops.size} ops (ghost/detail differences).\n")
+            val reduced=explorer.reduce(state,ExplorerEvent.ReducedMotion(true)).first
+            assertFalse(explorer.reduce(reduced,ExplorerEvent.Play).first.playing)
+        }
+
     }
 
 }

@@ -1,6 +1,9 @@
 package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.foundation.rememberScrollState
+import org.junit.Assert.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -35,5 +38,18 @@ class RouteProfileInspectionTest {
         listOf("Trace enregistrée / GPX", "Fond cartographique", "Position GPS et guidage", "Calcul ou recalcul", "Altitude :").forEach {
             compose.onNodeWithText(it,substring=true).performScrollTo().assertIsDisplayed()
         }
+    }
+    @Test fun verticalDragOnElevationLeavesSelectionAloneAndScrollsOnlyByTheFingerDistance() {
+        lateinit var scroll:androidx.compose.foundation.ScrollState
+        var inspections=0
+        val points=listOf(GeoPoint(46.0,2.0,100.0),GeoPoint(46.001,2.0,125.5),GeoPoint(46.002,2.0,110.0))
+        compose.setContent { MaterialTheme { scroll=rememberScrollState();Page("SYNTHETIC",scrollState=scroll) {
+            ElevationChart(points,onPoint={inspections++});repeat(60) { Text("Ligne synthétique $it") }
+        } } }
+        val chart=compose.onNodeWithTag("route-elevation-inspect")
+        chart.performTouchInput { down(center);moveBy(Offset(0f,-60f),delayMillis=100);advanceEventTime(300);up() }
+        compose.runOnIdle { assertEquals(0,inspections);assertTrue(scroll.value in 1..80) }
+        chart.performTouchInput { swipeLeft(durationMillis=800) }
+        compose.runOnIdle { assertTrue(inspections>0) }
     }
 }

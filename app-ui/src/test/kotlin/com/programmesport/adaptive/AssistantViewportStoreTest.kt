@@ -37,4 +37,18 @@ class AssistantViewportStoreTest {
         repeat(40) { store.save("thread-$it",AssistantViewport("turn-$it",0,20,true,it.toLong())) }
         assertEquals(32,prefs.all.size);assertNull(store.load("thread-0"));assertNotNull(store.load("thread-39"))
     }
+    @Test fun corruptJsonWrongPreferenceTypeAndInvalidNestedMetadataAreIgnored() {
+        val context=ApplicationProvider.getApplicationContext<android.content.Context>()
+        val prefs=context.getSharedPreferences("assistant-viewport",0);prefs.edit().clear().commit()
+        val store=AssistantViewportStore(context)
+        store.save("corrupt",AssistantViewport("old",0,20,false,1000))
+        val key=prefs.all.keys.single()
+        for (value in listOf("{broken", """{"anchor":"old","offset":-1,"loadedCount":20,"atBottom":false,"lastSeen":1}""",
+            """{"anchor":"old","offset":0,"loadedCount":20,"atBottom":false,"lastSeen":1,"historical":{"anchor":"","offset":0,"loadedCount":20}}""")) {
+            prefs.edit().putString(key,value).commit();assertNull(store.load("corrupt"))
+        }
+        prefs.edit().putInt(key,7).commit();assertNull(store.load("corrupt"))
+        repeat(40) { store.save("new-$it",AssistantViewport("turn-$it",0,20,true,1000L+it)) }
+        assertEquals(32,prefs.all.size)
+    }
 }

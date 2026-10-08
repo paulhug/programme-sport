@@ -31,3 +31,18 @@ Le titre d’un écran ou la seule présence d’un ancien tour chargé ne justi
 ## Preuves et suite
 
 Tests locaux : ledger verrou/nesting/release, ligne Santé avant affichage et maintien d’un second propriétaire, classification générale/personnelle/visibilité, intégration Security existante. Les contrôles Android sont exécutés sous Robolectric. **Non prouvés** : capture réelle Samsung, vignette Recents, simultanéité de transitions/IME/dialogue GPU, restauration OEM après kill. Maintenir P46-07 ouvert jusqu’à ces constats sur une candidate consolidée.
+
+## Contre-épreuves du lot 2
+
+`PrivacySurfaceLifecycleTest` compose les vraies surfaces Santé et Assistant : entrée/sortie,
+contexte typé, retrait, SavedState, troisième propriétaire et verrou global. Un propriétaire
+retiré deux fois ne libère ni le contexte d’un autre ni le verrou. La conversation générale
+redevient capturable après le dernier propriétaire, selon cette politique.
+
+`AssistantActivityRecreationTest` recrée réellement une Activity **sous Robolectric** :
+protection des lignes personnelles réacquise sur la nouvelle Window, ancienne fenêtre libérée,
+verrou nouveau conservé après disparition des lignes. Ceci ne teste ni capture Samsung ni
+Recents ni vraie mort de processus. Les préférences contiennent des métadonnées d’ancrage,
+pas les questions/réponses synthétiques. Le chemin de production du transcript reste le
+journal Room via `EncryptedDatabase.factory` SQLCipher ; le banc Room de test est distinct.
+Aucune clé/politique de stockage privée changée. [Preuves lot 2](PLATFORM-2027-LOT2-VALIDATION.md).

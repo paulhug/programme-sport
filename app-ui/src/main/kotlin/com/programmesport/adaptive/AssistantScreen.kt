@@ -74,10 +74,11 @@ fun AssistantScreen(
     val settings = state.settings
     val conversation by vm.assistantConversation.collectAsState()
     var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
+    val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
     val resumeViewport = remember(conversation) {
-        AssistantViewportPolicy.restore(vm.assistantViewports.load(conversation), System.currentTimeMillis())
+        AssistantViewportPolicy.restore(savedViewport, System.currentTimeMillis())
     }
-    var loadedCount by remember(conversation) { mutableIntStateOf(maxOf(20, resumeViewport?.loadedCount ?: 20)) }
+    var loadedCount by rememberSaveable(conversation) { mutableIntStateOf(maxOf(20, resumeViewport?.loadedCount ?: 20)) }
     var visibleTurns by remember(conversation) { mutableStateOf<Set<String>?>(null) }
     var moreOlderAvailable by remember(conversation) { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
@@ -250,6 +251,7 @@ fun AssistantScreen(
             onSuggestion = { send(it) },
             modifier = Modifier.weight(1f),
             resumeViewport = resumeViewport,
+            resumeAfterLongAbsence = savedViewport != null && resumeViewport == null,
             onViewport = { vm.assistantViewports.save(conversation, it) },
             onVisibleTurns = { visibleTurns = it },
         ) }
@@ -414,6 +416,8 @@ internal fun ChatThread(
     onSuggestion: (String) -> Unit,
     modifier: Modifier = Modifier,
     resumeViewport: AssistantViewport? = null,
+    now: () -> Long = System::currentTimeMillis,
+    resumeAfterLongAbsence: Boolean = false,
     onViewport: (AssistantViewport) -> Unit = {},
     onVisibleTurns: (Set<String>) -> Unit = {},
 ) {
@@ -449,41 +453,59 @@ internal fun ChatThread(
     val listState = rememberLazyListState()
     val trailing = (if (pendingUserText != null) 1 else 0) + (if (generating) 1 else 0) + (if (failedText != null) 1 else 0)
     val total = history.size + trailing + (if (moreOlderAvailable) 1 else 0)
-    var followLatest by remember { mutableStateOf(resumeViewport?.atBottom != false) }
+    var followLatest by rememberSaveable { mutableStateOf(resumeViewport?.atBottom != false) }
+    var positionInitialized by rememberSaveable { mutableStateOf(false) }
     val dragged by listState.interactionSource.collectIsDraggedAsState()
     val currentDragged by rememberUpdatedState(dragged)
     val currentTotal by rememberUpdatedState(total)
     val currentHistory by rememberUpdatedState(history)
     val saveViewport by rememberUpdatedState(onViewport)
     val reportVisible by rememberUpdatedState(onVisibleTurns)
+    val clock by rememberUpdatedState(now)
     val scope = rememberCoroutineScope()
     val owner = LocalLifecycleOwner.current
     fun checkpoint() {
-        val first = listState.layoutInfo.visibleItemsInfo.firstOrNull() ?: return
-        saveViewport(AssistantViewport((first.key as? String)?.takeIf { id -> currentHistory.any { it.id == id } },
-            listState.firstVisibleItemScrollOffset, currentHistory.size, !listState.canScrollForward,
-            System.currentTimeMillis()))
+        val first = listState.layoutInfo.visibleItemsInfo.firstOrNull { item -> currentHistory.any { it.id == item.key } } ?: return
+        val offset = if (first.index == listState.firstVisibleItemIndex) listState.firstVisibleItemScrollOffset else 0
+        saveViewport(AssistantViewport(first.key as String,
+            offset, currentHistory.size, !listState.canScrollForward,
+            clock()))
     }
     suspend fun latest() {
         if (currentTotal == 0) return
         listState.scrollToItem(currentTotal - 1)
         withFrameNanos { }
+        // A drag beginning while layout settles cancels the follow-up adjustment.
+        if (currentDragged || !followLatest) return
         val info = listState.layoutInfo
         val last = info.visibleItemsInfo.lastOrNull() ?: return
         val overflow = last.offset.toLong() + last.size - info.viewportEndOffset
         if (overflow > 0) listState.scrollBy(overflow.coerceAtMost(Int.MAX_VALUE.toLong()).toFloat())
     }
     LaunchedEffect(Unit) {
-        val at = resumeViewport?.anchor?.let { id -> history.indexOfFirst { it.id == id }.takeIf { it >= 0 } }
-        if (at != null) listState.scrollToItem(at + if (moreOlderAvailable) 1 else 0, resumeViewport.offset)
-        else { followLatest = true; latest() }
+        // LazyListState already restores its own position across SavedState recreation.
+        if (positionInitialized) {
+            if (resumeAfterLongAbsence) { followLatest = true; latest() }
+            return@LaunchedEffect
+        }
+        val marker = resumeViewport?.takeIf(AssistantViewportPolicy::valid)
+        val at = marker?.anchor?.let { id -> history.indexOfFirst { it.id == id }.takeIf { it >= 0 } }
+        if (at != null) {
+            val index = at + if (moreOlderAvailable) 1 else 0
+            listState.scrollToItem(index)
+            withFrameNanos { }
+            // Offsets refer to one item, never an arbitrary distance through the transcript.
+            val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == marker.anchor }
+            listState.scrollToItem(index, marker.offset.coerceAtMost((item?.size ?: 1).coerceAtLeast(1) - 1))
+        } else { followLatest = true; latest() }
+        positionInitialized = true
     }
     DisposableEffect(owner) {
         var pausedAt: Long? = null
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_PAUSE -> { checkpoint(); pausedAt = System.currentTimeMillis() }
-                Lifecycle.Event.ON_RESUME -> if (pausedAt?.let { System.currentTimeMillis() - it > AssistantViewportPolicy.DEFAULT_RESUME_WINDOW_MS } == true) {
+                Lifecycle.Event.ON_PAUSE -> { checkpoint(); pausedAt = clock() }
+                Lifecycle.Event.ON_RESUME -> if (pausedAt?.let { clock() >= it && clock() - it > AssistantViewportPolicy.DEFAULT_RESUME_WINDOW_MS } == true) {
                     followLatest = true; scope.launch { latest() }
                 }
                 else -> Unit
@@ -499,14 +521,14 @@ internal fun ChatThread(
             if (userScroll && !scrolling && !dragging) { followLatest = !listState.canScrollForward; userScroll = false }
             if (info.visibleItemsInfo.isNotEmpty()) {
                 reportVisible(info.visibleItemsInfo.mapNotNull { it.key as? String }.toSet())
-                val now = System.currentTimeMillis()
-                if (!scrolling && now - lastCheckpoint >= 1000) { checkpoint(); lastCheckpoint = now }
+                val at = clock()
+                if (positionInitialized && !scrolling && at - lastCheckpoint >= 1000) { checkpoint(); lastCheckpoint = at }
             }
         }
     }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
     LaunchedEffect(total, streamed.length / 40, imeBottom) {
-        if (followLatest && !dragged && !listState.isScrollInProgress) latest()
+        if (positionInitialized && followLatest && !dragged && !listState.isScrollInProgress) latest()
     }
     val lastId = history.lastOrNull()?.id
     LazyColumn(

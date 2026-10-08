@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.testTag
@@ -918,7 +918,7 @@ internal fun ElevationChart(points: List<GeoPoint>,selectedPoint: GeoPoint? = nu
             val target=(at.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f)*total
             select(profile.indices.minBy { abs(profile[it].first-target) })
         } }
-        .pointerInput(profile) { detectDragGestures {change,_->change.consume();val target=(change.position.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f)*total;select(profile.indices.minBy {abs(profile[it].first-target)})} }
+        .pointerInput(profile) { detectHorizontalDragGestures {change,_->change.consume();val target=(change.position.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f)*total;select(profile.indices.minBy {abs(profile[it].first-target)})} }
         .semantics { contentDescription="Profil altimétrique estimé, ${profile.size} points ; détails accessibles par les boutons précédent et suivant." }) {
         fun at(i:Int)=Offset((profile[i].first/total*size.width).toFloat(),
             (size.height-8-(profile[i].second.elevation!!-low)/range*(size.height-16)).toFloat())

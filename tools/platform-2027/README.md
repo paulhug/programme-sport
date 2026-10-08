@@ -87,3 +87,54 @@ Lors d'un transfert par objets GitHub, les commits locaux originaux restent sur 
 À toute reprise : vérifier Work/Claude et le lot local, relire les nouveaux rapports/code/previews,
 puis adapter le banc et les raccords. L'intégration produit sélective et le gate final attendent
 un ensemble Experience réellement consolidé ; Run57 reste la dernière APK de recette.
+
+## Lot n°2 depuis fa68e0a : sélection bornée
+
+```sh
+./gradlew --dependency-verification=strict --offline :engine-core:test \
+  --tests '*AssistantViewportPolicyTest' --tests '*AssistantPrivacyPolicyTest' --tests '*RouteWaypointEditsTest'
+./gradlew --dependency-verification=strict --offline :connectors:testDebugUnitTest --tests '*RouteOrderedServiceTest'
+./gradlew --dependency-verification=strict --offline :app-ui:testDebugUnitTest \
+  --tests '*AssistantLifecyclePlatformTest' --tests '*AssistantActivityRecreationTest' \
+  --tests '*AssistantThreadPlatformTest' --tests '*AssistantViewportStoreTest' \
+  --tests '*AssistantContextV2JourneyTest' --tests '*HealthWindowPrivacy*Test' \
+  --tests '*PrivacySurfaceLifecycleTest' --tests '*AppLockJourneyTest' \
+  --tests '*RouteItineraryJourneyTest' --tests '*RouteProfileInspectionTest' \
+  --tests '*NativeMapGestureHostTest' --tests '*HealthMixedArchiveStressTest'
+```
+
+Exécuter les builds **séquentiellement** dans ce runtime : un lancement concurrent a rencontré
+le verrou du cache journal Gradle. Les sorties du nouveau stress sont dans
+`app-ui/build/reports/platform-2027-lot2/health-mixed-stress.json`, copie dans
+`docs/evidence/platform-2027-lot2/`. Fixture déterministe synthétique, schema/lecteur réels,
+préparation froide et lectures chaudes séparées, trois échantillons de tableau par lecteur,
+agrégation fine unique. Les allocations JVM approximatives incluent le banc ; pas une mesure
+heap Android. Index heads_revision expérimenté **uniquement** dans cette base de test,
+aucune migration production. SQLCipher Android JNI non exécutable proprement ici, pas de temps déduit.
+
+ActivityScenario.recreate + ressources paysage = rotation/recréation **simulées Robolectric** ;
+StateRestorationTester = restauration Compose ; aucune vraie mort de processus ni Galaxy.
+Les XML choisis sont dédupliqués par suite : le rapport du stress/rotation final remplace
+les précédents, jamais additionné. Les preuves du lot 1/Claude ne sont pas recomptées comme
+nouvelles. [Rapport et limites lot 2](../../docs/PLATFORM-2027-LOT2-VALIDATION.md).
+
+## Nouveau checkpoint Claude observé pendant le lot 2
+
+`98708d2606afeece9120f73c315be4712c729eab` : snapshot exact hors produit, manifeste 89 blobs
+`claude-98708d2-manifest.json`. Compiler/tester seulement Exercise et sa dépendance Anatomy :
+
+```sh
+./gradlew --dependency-verification=strict --offline \
+  -I tools/platform-2027/claude-probe.init.gradle \
+  -DclaudeSnapshot=/absolute/path/to/claude-98708d2 \
+  -DclaudeProbeSha=98708d2606afeece9120f73c315be4712c729eab \
+  -DclaudeManifest=tools/platform-2027/claude-98708d2-manifest.json \
+  -DclaudeModules=anatomy-v2,exercise-visual-2027 :exercise-visual-2027:test
+```
+
+Puis avec les mêmes options, tâche `:app-ui:testDebugUnitTest`, filtres
+`--tests '*ClaudeAnatomyAndroidProbeTest.exerciseAndGuideResourcesReplayOnAndroidAndRolePaintGapIsMeasured'`
+et `--tests '*ClaudeExplorerAndroidBoundaryTest'`. Les 24 tests du module et les 2 probes sont
+séparés. Aucune injection de catalogue pour 987 : corrigée upstream. Replay des cinq guides,
+PRIMARY réellement peint et mouvement réduit vérifiés ; labels/TalkBack/Compose/Galaxy toujours
+hors preuve. Le manifeste a635 et son adaptation restent pour reproduire le premier lot.

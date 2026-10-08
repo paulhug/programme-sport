@@ -1,6 +1,6 @@
 # Work — plateforme 2027, reprise en cinq minutes
 
-Mandat du 8 octobre 2026. [HANDOFF](../HANDOFF.md) donne l’état, [BOUNDARIES](BOUNDARIES-2027.md) les protections, [contrats Android/données](contracts/WORK-PLATFORM-2027.md) les raccords et [preuves](PLATFORM-2027-VALIDATION.md) leurs limites. Il s’agit du lot plateforme commencé après `9f168bc`, pas d’un second chantier Experience.
+Mandat du 8 octobre 2026. [HANDOFF](../HANDOFF.md) donne l’état, [BOUNDARIES](BOUNDARIES-2027.md) les protections, [contrats Android/données](contracts/WORK-PLATFORM-2027.md) les raccords et [preuves](PLATFORM-2027-VALIDATION.md) leurs limites. Le lot 1 commencé après `9f168bc` est acquis dans `fa68e0a`. Le lot 2 part de ce checkpoint : durcissement et preuves ciblés, sans chantier Experience.
 
 ## Responsabilités
 

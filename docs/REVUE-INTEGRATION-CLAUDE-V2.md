@@ -1,6 +1,6 @@
 # Revue active Work ↔ Claude — 8 octobre 2026
 
-Base Work distante `9f168bcb922e4715cd2f2f42681fbbedbbdd9ba5` ; lot Android local conservé/restauré puis validé séparément, décrit dans [WORK-PLATFORM-2027](WORK-PLATFORM-2027.md). Claude distant revérifié : **`a6354641e9225fc9033b9c8be5e9d216709b539c`**, branche `claude/v2-specialized-systems`, lecture seule. Son cycle Experience reste incomplet. Aucune écriture sur sa branche, aucun module créatif ajouté au graphe produit Work.
+Base lot 1 `9f168bc`, checkpoint acquis `fa68e0a` ; lot 2 de durcissement relu/testé. [WORK-PLATFORM-2027](WORK-PLATFORM-2027.md). Claude distant revérifié : **`98708d2606afeece9120f73c315be4712c729eab`**, branche `claude/v2-specialized-systems`, lecture seule. Son cycle Experience reste incomplet. Aucune écriture sur sa branche, aucun module créatif ajouté au graphe produit Work.
 
 Rapports obligatoires [phase 1](https://github.com/paulhug/programme-sport/blob/a6354641e9225fc9033b9c8be5e9d216709b539c/docs/contracts/INTEGRATION-REPORT.md), [phase 2](https://github.com/paulhug/programme-sport/blob/a6354641e9225fc9033b9c8be5e9d216709b539c/docs/contracts/INTEGRATION-REPORT-PHASE2.md), [alignement](https://github.com/paulhug/programme-sport/blob/a6354641e9225fc9033b9c8be5e9d216709b539c/docs/contracts/CLAUDE-WORK-ALIGNMENT.md), plus [phase 3](https://github.com/paulhug/programme-sport/blob/a6354641e9225fc9033b9c8be5e9d216709b539c/docs/contracts/INTEGRATION-REPORT-PHASE3.md) et contrats Anatomy/Exercise Visuals lus. Rapports anciens et contrat Exercise restent partiellement datés (7 tests, absence de guide) : le **code a635** et ses tests décrivent le nouvel explorateur. Les 122 tests déclarés par Claude couvrent un autre ensemble de modules ; ne pas les confondre avec le banc Work.
 
@@ -34,3 +34,31 @@ Rapports obligatoires [phase 1](https://github.com/paulhug/programme-sport/blob/
 [Validation Work](PLATFORM-2027-VALIDATION.md) et [banc reproductible](../tools/platform-2027/README.md) distinguent compilation/JVM/Android Robolectric/CI/Galaxy. Snapshot a635 : 85 blobs code/config/ressources vérifiés, cinq modules inclus uniquement par init de test, ressource `base-fr.json` fournie explicitement au runtime de test. Replay Android de gradients/clips/tirets/glows/ombres ; texte/labels/TalkBack et coût Compose complet ne sont pas évalués par un replay géométrique.
 
 Avant une future candidate consolidée : fetch réel, lire tous nouveaux commits et trois rapports obligatoires, requalifier ces écarts, compiler/tester les raccords, puis seulement checkpoint produit + gate final sur SHA exact. Si Claude reste interrompu, Work continue plateforme/performance/sécurité, sans figer son architecture. À son retour : lire HEAD Work + HANDOFF + contrats + cette revue en quelques minutes.
+
+## Compatibilité après lot Work n°2 (base fa68e0a)
+
+Claude au début : **a6354641e9225fc9033b9c8be5e9d216709b539c**. Pendant le lot, un nouveau commit apparaît :
+**98708d2606afeece9120f73c315be4712c729eab** (parent a635464), relu avant checkpoint. 36 fichiers :
+guide/rig/explorateur/frise/build/tests/previews/prototype ; aucun chantier Android Work concurrent.
+Contrat [Exercise à ce SHA](https://github.com/paulhug/programme-sport/blob/98708d2606afeece9120f73c315be4712c729eab/docs/contracts/EXERCISE-VISUALS-2027.md)
+et nouveau registre d’alignement lus. Phase 3 reste un rapport daté : le contrat/code 987 est la
+référence actuelle. Claude a lui-même lu fa68e0a et repris les primitives plateforme sans les refaire.
+
+| Frontière / écart | Observation actuelle et preuve |
+| --- | --- |
+| Guides / ressources | 5 guides complets, contre bench seul à a635 ; 34 sujets, erreurs et contrôles de rig. 24 tests Exercise réels contre domain-model/content Work, ressources à la demande ; pas 201 guides ni relecture professionnelle |
+| Catalogue de test | `testImplementation(:content)` désormais déclaré upstream. Injection runtime retirée pour ce snapshot, conservée uniquement pour le banc historique a635 |
+| PRIMARY peint | `GuideView.roles` → `VisualOptions.roles` ; replay Android compare commandes/peintures réelles pour les cinq guides, écart a635 fermé sur ce SHA |
+| Événements finis | `ExplorerEvent.isFinite` protège aussi le reducer upstream ; frontière native Work conservée, compilation/test ciblé ; pas réécriture du moteur créatif |
+| Lecture / mouvement réduit | Scène en lecture légère, scène arrêtée détaillée ; Play refusé en mouvement réduit pour les cinq guides. Différence d’opérations mesure aussi les fantômes : pas un benchmark isolé du modelé |
+| Tempo / durées | Prescription reste autorité Work ; `RepTimeline.withPrescription` existe. Les tenues visuelles peuvent avoir un minimum 0,3 s, donc la frise ne doit pas devenir l’horloge/dose de séance. Conseil éditorial Claude sur « 1 h 50 » reçu, `HumanDuration` non refait dans ce lot |
+| Today / Anatomy / motion / citations | Aucun chantier concurrent ni API produit modifiée ; sources des autres modules inchangées, leurs preuves lot 1 restent identifiées a635 |
+| Navigation / map / sécurité route | APIs/IDs inchangés ; événement tardif testé après modification de même ID, aucune vieille géométrie appliquée |
+| Santé / Assistant / confidentialité | Valeurs/unités/source/révisions inchangées, fixture mixte exacte ; marqueurs/recréation durcis ; adaptations Compose internes compatibles |
+| Intégration Android finale | Snapshot 89 blobs du tree `447143cea74a30fd3a0985347a91340e54fc29cf` vérifiés, Exercise + dépendance Anatomy uniquement ; module non embarqué. Canvas géométrique, pas texte/TalkBack/Compose complet/Galaxy |
+
+Les constats anciens « 1 guide », dépendance absente et PRIMARY non peint restent datés a635
+ci-dessus ; ils sont **superseded à 98708d2**. 24 cas module + 2 probes ciblés nouveaux, pas les
+105 cas des cinq modules relancés. [Preuves lot 2](PLATFORM-2027-LOT2-VALIDATION.md).
+Aucune fusion Experience inachevée ni nouveau gate/APK. Prochain gros point après une avancée
+substantielle supplémentaire ; vérifier ses contrats à nouveau avant de coder.

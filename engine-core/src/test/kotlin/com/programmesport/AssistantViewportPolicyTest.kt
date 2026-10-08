@@ -15,4 +15,9 @@ class AssistantViewportPolicyTest {
         assertNull(AssistantViewportPolicy.restore(saved.copy(offset=-1),2000))
         assertNull(AssistantViewportPolicy.restore(saved.copy(loadedCount=2001),2000))
     }
+    @Test fun corruptNestedAnchorAndTimestampCannotWrapTheResumeWindow() {
+        assertNull(AssistantViewportPolicy.restore(saved.copy(lastSeen=Long.MIN_VALUE),2000))
+        assertNull(AssistantViewportPolicy.restore(saved.copy(historical=AssistantHistoryAnchor("",0,20)),2000))
+        assertNull(AssistantViewportPolicy.restore(saved.copy(historical=AssistantHistoryAnchor("old",-2,20)),2000))
+    }
 }

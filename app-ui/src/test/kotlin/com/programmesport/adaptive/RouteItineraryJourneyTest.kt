@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import androidx.compose.material3.*
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.test.core.app.ApplicationProvider
@@ -44,9 +46,16 @@ class RouteItineraryJourneyTest {
                 compose.onNodeWithText("$name — Ceillac, France").performScrollTo().performClick()
             }
             add("Lac Sainte-Anne",first=true);add("Lac Miroir")
+            fun ids()=compose.onAllNodes(SemanticsMatcher("waypoint IDs") {
+                it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("waypoint-")==true
+            }).fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }.toSet()
+            val originalIds=ids();assertEquals(2,originalIds.size)
             compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
             compose.onNodeWithContentDescription("Modifier l’étape 1").performScrollTo().performClick()
+            restore.emulateSavedInstanceStateRestore()
+            compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).assertTextContains("Lac Sainte-Anne",substring=true)
             compose.onNodeWithText("Revenir au point de départ").performScrollTo().performClick()
+            assertEquals(originalIds,ids())
             compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
             compose.onNodeWithContentDescription("Modifier l’étape 1").performScrollTo().performClick()
             compose.onNode(hasSetTextAction() and hasText("Commune, lac, sommet, refuge ou adresse")).performScrollTo().performTextReplacement("Lac Miroir")
@@ -54,12 +63,19 @@ class RouteItineraryJourneyTest {
             compose.onNodeWithText("Lac Miroir — Ceillac, France").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
             restore.emulateSavedInstanceStateRestore()
+            assertEquals(originalIds,ids())
             compose.onNodeWithTag("route-undo-waypoints").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
             compose.onNodeWithContentDescription("Monter l’étape 2").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
             restore.emulateSavedInstanceStateRestore()
             compose.onNodeWithText("1. Lac Miroir — Ceillac, France").performScrollTo().assertIsDisplayed()
+            assertEquals(originalIds,ids())
+            compose.onNodeWithContentDescription("Supprimer l’étape 1").performScrollTo().performClick()
+            assertEquals(1,ids().size)
+            restore.emulateSavedInstanceStateRestore()
+            compose.onNodeWithTag("route-undo-waypoints").performScrollTo().performClick()
+            assertEquals(originalIds,ids())
             compose.onNodeWithContentDescription("Supprimer l’étape 1").performScrollTo().performClick()
             compose.onNodeWithTag("route-shape-ORDERED").performScrollTo().performClick()
             compose.onNodeWithText("1. Lac Sainte-Anne — Ceillac, France").performScrollTo().assertIsDisplayed()
