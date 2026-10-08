@@ -1,0 +1,101 @@
+package com.programmesport.visual.explorer
+
+import com.programmesport.visual.guide.Breathing
+import com.programmesport.visual.guide.ExerciseGuide2027
+import com.programmesport.visual.guide.GuidePhase
+import com.programmesport.visual.guide.Stage
+
+/**
+ * Une répétition dans le temps : les étapes du guide (descente, contact, poussée, verrouillage…),
+ * leurs durées tirées du tempo du guide, la phase du rig à chaque instant et la respiration. Sert
+ * l'animation continue, le curseur de phase (scrub) et la frise de tempo.
+ *
+ * Les durées sont des **repères d'apprentissage** ; un tempo prescrit par la séance les remplace
+ * ([withPrescription]). L'installation et la fin de série restent des étapes fixes, hors boucle.
+ */
+class RepTimeline private constructor(val segments: List<Segment>) {
+    /** Étape de la boucle : `from` → `to` en phase du rig, sur `seconds`. Une étape tenue a from == to. */
+    data class Segment(val phase: GuidePhase, val startS: Float, val seconds: Float, val from: Float, val to: Float, val breathing: Breathing?) {
+        val endS get() = startS + seconds
+        val moving get() = from != to
+    }
+
+    data class Sample(val segment: Segment, val index: Int, val rigPhase: Float, val progress: Float)
+
+    val durationS: Float = segments.last().endS
+
+    /** Échantillon à l'instant `s` (en secondes, bouclé sur la durée d'une répétition). */
+    fun at(s: Float): Sample {
+        val t = ((s % durationS) + durationS) % durationS
+        val i = segments.indexOfLast { it.startS <= t }.coerceAtLeast(0)
+        val seg = segments[i]
+        val u = ((t - seg.startS) / seg.seconds).coerceIn(0f, 1f)
+        // Descente régulière (le tempo est une vitesse constante), poussée qui démarre fort puis freine.
+        val eased = when (seg.phase.stage) {
+            Stage.ECCENTRIC -> u
+            Stage.CONCENTRIC -> 1f - (1f - u) * (1f - u)
+            else -> u
+        }
+        return Sample(seg, i, seg.from + (seg.to - seg.from) * eased, u)
+    }
+
+    /** Fraction 0–1 de la boucle (curseur) → secondes. */
+    fun seconds(fraction: Float) = (fraction.coerceIn(0f, 1f) * durationS).coerceAtMost(durationS - 1e-3f)
+
+    /** Début de chaque étape, en fraction de la boucle (repères du curseur, aimantation). */
+    val ticks: List<Float> get() = segments.map { it.startS / durationS }
+
+    /** Remplace les durées par un tempo prescrit (excentrique, pause basse, concentrique, pause haute), en secondes. */
+    fun withPrescription(eccentricS: Float, bottomS: Float, concentricS: Float?, topS: Float): RepTimeline {
+        var start = 0f
+        return RepTimeline(segments.map { seg ->
+            val s = when (seg.phase.stage) {
+                Stage.ECCENTRIC -> eccentricS
+                Stage.BOTTOM -> bottomS.coerceAtLeast(MIN_HOLD)
+                Stage.CONCENTRIC -> concentricS ?: EXPLOSIVE_S
+                Stage.LOCKOUT, Stage.TOP_PAUSE, Stage.START -> topS.coerceAtLeast(MIN_HOLD)
+                else -> seg.seconds
+            }
+            seg.copy(startS = start, seconds = s).also { start += s }
+        })
+    }
+
+    companion object {
+        /** Une tenue trop brève ne se verrait pas : 0,3 s minimum à l'écran. */
+        const val MIN_HOLD = 0.3f
+        /** « Aussi vite que possible avec contrôle » : ≈ 1 s pour l'œil. */
+        const val EXPLOSIVE_S = 1f
+
+        private val LOOP = setOf(Stage.START, Stage.ECCENTRIC, Stage.BOTTOM, Stage.CONCENTRIC, Stage.LOCKOUT, Stage.TOP_PAUSE)
+
+        private fun mid(r: List<Float>?, default: Float) = r?.let { (it.first() + it.last()) / 2 } ?: default
+
+        fun of(guide: ExerciseGuide2027): RepTimeline {
+            val candidates = guide.phases.filter { it.stage in LOOP && it.rigAt != null && it.rigAt >= 0f }
+            // Le départ se confond avec le verrouillage quand ils montrent la même posture : une seule tenue.
+            val loop = candidates.filterNot { p -> p.stage == Stage.START && candidates.any { it !== p && it.stage in setOf(Stage.LOCKOUT, Stage.TOP_PAUSE, Stage.BOTTOM) && it.rigAt == p.rigAt } }
+            require(loop.any { it.stage == Stage.ECCENTRIC } && loop.any { it.stage == Stage.CONCENTRIC }) { "${guide.exerciseId} : descente et montée requises" }
+            // Une étape en mouvement va de la phase tenue précédente à la suivante (boucle fermée).
+            fun held(i: Int, step: Int): Float {
+                var j = i
+                repeat(loop.size) {
+                    j = (j + step + loop.size) % loop.size
+                    if (loop[j].stage !in setOf(Stage.ECCENTRIC, Stage.CONCENTRIC)) return loop[j].rigAt!!
+                }
+                return loop[i].rigAt!!
+            }
+            var start = 0f
+            val segs = loop.mapIndexed { i, p ->
+                val (from, to) = if (p.stage in setOf(Stage.ECCENTRIC, Stage.CONCENTRIC)) held(i, -1) to held(i, 1) else p.rigAt!! to p.rigAt
+                val s = when (p.stage) {
+                    Stage.ECCENTRIC -> mid(guide.tempo.eccentricS, 2.5f)
+                    Stage.BOTTOM -> mid(guide.tempo.bottomPauseS, 0.5f).coerceAtLeast(MIN_HOLD)
+                    Stage.CONCENTRIC -> EXPLOSIVE_S
+                    else -> mid(guide.tempo.topPauseS, 1f).coerceAtLeast(MIN_HOLD)
+                }
+                Segment(p, start, s, from, to, p.breathing).also { start += s }
+            }
+            return RepTimeline(segs)
+        }
+    }
+}

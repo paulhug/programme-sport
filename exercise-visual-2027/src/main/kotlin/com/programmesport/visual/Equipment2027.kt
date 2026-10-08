@@ -97,6 +97,45 @@ object Equipment2027 {
         ops += DrawOp.FillPath(Smooth.circle(center + Vec(-3f, -3f), 3f), Fill.Solid(c.chrome.first), 0.8f * alpha)
     }
 
+    /** Longueur des bras de sécurité, depuis le montant vers les pieds (≈ 63 cm). */
+    const val SAFETY_LENGTH = 330f
+
+    private fun rect(x0: Float, y0: Float, x1: Float, y1: Float) =
+        Smooth.polygon(listOf(Vec(x0, y0), Vec(x1, y0), Vec(x1, y1), Vec(x0, y1)))
+
+    /** Crochet en J : support sous la barre, ouvert vers le haut, bec côté pieds. */
+    private fun hook(uprightX: Float, bar: Vec) = Smooth.polygon(listOf(
+        Vec(uprightX, bar.y + BAR_R - 2f), Vec(bar.x + 16f, bar.y + BAR_R - 2f), Vec(bar.x + 16f, bar.y - 6f), Vec(bar.x + 23f, bar.y - 6f),
+        Vec(bar.x + 23f, bar.y + BAR_R + 8f), Vec(uprightX, bar.y + BAR_R + 8f),
+    ))
+
+    /**
+     * Rack de développé couché, côté lointain (derrière le personnage) : montant, crochet en J et bras
+     * de sécurité. Le montant tient la barre à l'aplomb des yeux ; la sécurité court le long du banc.
+     */
+    fun benchRackBack(floorY: Float, uprightX: Float, bar: Vec, safetyY: Float, c: Colors, ops: MutableList<DrawOp>) {
+        val far = Vec(7f, -5f)
+        val top = bar.y - 70f
+        ops += DrawOp.FillPath(Smooth.roundRect(Vec(uprightX, floorY - 6f), 120f, 12f, 4f), Fill.Solid(c.frame), 0.9f)
+        ops += DrawOp.FillPath(rect(uprightX - 10f + far.x, top + far.y, uprightX + 10f + far.x, floorY - 8f), Fill.Solid(c.frame), 0.75f)
+        ops += DrawOp.FillPath(hook(uprightX + far.x, bar + far), Fill.Solid(c.ink), 0.6f)
+        ops += DrawOp.FillPath(rect(uprightX + far.x, safetyY + far.y, uprightX + SAFETY_LENGTH + far.x, safetyY + 14f + far.y), Fill.Solid(c.frame), 0.75f)
+    }
+
+    /** Rack, côté proche : devant le personnage, en transparence (le corps reste lisible dessous). */
+    fun benchRackFront(floorY: Float, uprightX: Float, bar: Vec, safetyY: Float, c: Colors, ops: MutableList<DrawOp>) {
+        val top = bar.y - 70f
+        val post = rect(uprightX - 10f, top, uprightX + 10f, floorY - 8f)
+        ops += DrawOp.FillPath(post, Fill.Solid(c.frame), 0.16f)
+        ops += DrawOp.StrokePath(post, c.frame, 1.4f, 0.6f)
+        val h = hook(uprightX, bar)
+        ops += DrawOp.FillPath(h, Fill.Solid(c.ink), 0.35f)
+        ops += DrawOp.StrokePath(h, c.ink, 1.2f, 0.7f)
+        val arm = rect(uprightX, safetyY, uprightX + SAFETY_LENGTH, safetyY + 14f)
+        ops += DrawOp.FillPath(arm, Fill.Solid(c.frame), 0.12f)
+        ops += DrawOp.StrokePath(arm, c.frame, 1.2f, 0.55f)
+    }
+
     fun floor(y: Float, x0: Float, x1: Float, c: Colors, ops: MutableList<DrawOp>) {
         ops += DrawOp.FillPath(Smooth.polygon(listOf(Vec(x0, y), Vec(x1, y), Vec(x1, y + 3f), Vec(x0, y + 3f))),
             Fill.Linear(x0, 0f, x1, 0f, listOf(0f to c.floor, 0.5f to c.floor, 1f to c.floor), listOf(0f, 0.9f, 0f)))

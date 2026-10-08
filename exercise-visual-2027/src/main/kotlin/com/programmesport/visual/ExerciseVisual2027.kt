@@ -23,7 +23,11 @@ data class SceneLabel(
     val at: Point, val text: String, val emphasis: Boolean = false, val anchorEnd: Boolean = false, val centered: Boolean = false,
     /** Libellé secondaire qui peut glisser verticalement pour ne pas en chevaucher un autre. */
     val movable: Boolean = false,
+    val style: LabelStyle = LabelStyle.NORMAL,
 )
+
+/** NORMAL : texte de la planche ; BADGE : numéro blanc dans une pastille ; FAULT / OK : posture fautive / juste. */
+enum class LabelStyle { NORMAL, BADGE, FAULT, OK }
 
 data class ExerciseScene(
     val exerciseId: String,
@@ -37,17 +41,23 @@ data class ExerciseScene(
     val contentDescriptionFr: String,
     /** Toujours vrai : illustration synthétique non relue (règle H). */
     val synthetic: Boolean = true,
+    /** Zones de toucher des muscles visibles de profil (posture pleine), dans l'ordre de dessin : la dernière qui contient le point gagne. */
+    val muscleTouch: List<Pair<String, List<Point>>> = emptyList(),
 )
 
 /** Ce que montre une illustration. Tout est désactivable (vignette, réduction des animations, préférence). */
 data class VisualOptions(
     val focusPhase: Float = 1f,
+    /** Posture d'installation (barre dans les crochets) au lieu de la phase. */
+    val setup: Boolean = false,
     val ghostPhases: List<Float> = listOf(0f),
     val trajectory: Boolean = true,
     val amplitude: Boolean = true,
     val joints: Boolean = true,
     val muscles: Boolean = true,
     val fibers: Boolean = true,
+    /** Modelé fin (contours intérieurs découpés) : coupé dans le rendu léger. */
+    val innerEdges: Boolean = true,
 )
 
 class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anatomy: ExerciseAnatomyCatalog) {
@@ -71,7 +81,7 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
         val resolved = if (options.muscles) painter.resolve(raw) else emptyMap()
         val ops = mutableListOf<DrawOp>()
         val labels = mutableListOf<SceneLabel>()
-        val focus = motion.pose(options.focusPhase)
+        val focus = (if (options.setup) motion.setupPose() else null) ?: motion.pose(options.focusPhase)
         // Diptyque (traction) : seulement pour l'image « départ + fin », pas pour une étape ni une animation.
         val split = motion.sideBySideDx?.takeIf { 0f in options.ghostPhases && options.focusPhase == 1f }
         val vb = viewBox(motion, split)
@@ -91,7 +101,7 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
             val part = mutableListOf<DrawOp>()
             motion.setting(colors, part)
             motion.equipmentBehind(start, colors, 1f, part)
-            painter.paint(start, resolved.mapValues { (_, e) -> e.copy(intensity = e.intensity * 0.55f) }, FigureStyle(fibers = options.fibers), part) {
+            painter.paint(start, resolved.mapValues { (_, e) -> e.copy(intensity = e.intensity * 0.55f) }, FigureStyle(fibers = options.fibers, innerEdges = options.innerEdges), part) {
                 motion.equipmentFront(start, colors, 1f, part)
             }
             motion.equipmentTop(start, colors, 1f, part)
@@ -112,11 +122,13 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
         if (options.trajectory && split == null) trajectory(motion, palette, ops, labels)
 
         motion.equipmentBehind(focus, colors, 1f, ops)
+        painter.touchBands.clear()
         // Le disque proche passe devant le corps mais derrière le bras proche (lisibilité de la prise).
-        painter.paint(focus, resolved, FigureStyle(fibers = options.fibers, muscleOverlay = true), ops) {
+        painter.paint(focus, resolved, FigureStyle(fibers = options.fibers, muscleOverlay = true, innerEdges = options.innerEdges), ops) {
             motion.equipmentFront(focus, colors, 1f, ops)
         }
         motion.equipmentTop(focus, colors, 1f, ops)
+        motion.settingTop(colors, ops)
 
         if (options.amplitude) amplitude(motion, focus, k, palette, ops, labels)
         if (options.joints) joints(motion, focus, palette, ops)
@@ -132,7 +144,8 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
             legend.joinToString(" ") { (r, n) -> "${r.labelFr} : ${n.joinToString(", ")}." } +
             (if (notVisible.isNotEmpty()) " Non visibles sous cet angle : ${notVisible.joinToString(", ")}." else "") +
             " Étapes — $phasesFr. Illustration synthétique, non relue par un professionnel."
-        return ExerciseScene(motion.exerciseId, vb, palette.background, ops, separate(labels, k), legend.map { it.first to it.second }, notVisible, description)
+        return ExerciseScene(motion.exerciseId, vb, palette.background, ops, separate(labels, k), legend.map { it.first to it.second }, notVisible, description,
+            muscleTouch = painter.touchBands.map { (id, pts) -> id to pts.map { it.toPoint() } })
     }
 
     /** Images d'animation : phases échantillonnées et adoucies, aller-retour. Réduction des animations → [render] seul. */
@@ -323,6 +336,30 @@ private fun VectorPath.shifted(d: Vec) = VectorPath.of(commands.map {
         PathCommand.Close -> PathCommand.Close
     }
 })
+
+/** Mise à l'échelle puis translation (gros plan du personnage dans une vignette) : épaisseurs et dégradés suivent. */
+fun DrawOp.mapped(k: Float, d: Vec): DrawOp {
+    fun pt(x: Float, y: Float) = Vec(x * k + d.x, y * k + d.y)
+    fun path(v: VectorPath) = VectorPath.of(v.commands.map {
+        when (it) {
+            is PathCommand.MoveTo -> pt(it.x, it.y).let { p -> PathCommand.MoveTo(p.x, p.y) }
+            is PathCommand.LineTo -> pt(it.x, it.y).let { p -> PathCommand.LineTo(p.x, p.y) }
+            is PathCommand.CubicTo -> { val a = pt(it.x1, it.y1); val b = pt(it.x2, it.y2); val c = pt(it.x, it.y); PathCommand.CubicTo(a.x, a.y, b.x, b.y, c.x, c.y) }
+            PathCommand.Close -> PathCommand.Close
+        }
+    })
+    fun fill(f: Fill): Fill = when (f) {
+        is Fill.Solid -> f
+        is Fill.Radial -> pt(f.cx, f.cy).let { f.copy(cx = it.x, cy = it.y, radius = f.radius * k) }
+        is Fill.Linear -> { val a = pt(f.x0, f.y0); val b = pt(f.x1, f.y1); f.copy(x0 = a.x, y0 = a.y, x1 = b.x, y1 = b.y) }
+    }
+    return when (this) {
+        is DrawOp.FillPath -> copy(path = path(path), fill = fill(fill), clip = clip?.let { path(it) })
+        is DrawOp.StrokePath -> copy(path = path(path), width = width * k, clip = clip?.let { path(it) }, dash = dash?.map { it * k })
+        is DrawOp.Glow -> copy(path = path(path), radius = radius * k)
+        is DrawOp.GroundShadow -> pt(cx, cy).let { copy(cx = it.x, cy = it.y, rx = rx * k, ry = ry * k) }
+    }
+}
 
 /** Échelle du personnage : 940 unités pour 1,80 m. */
 const val UNIT_MM = 1800f / 940f

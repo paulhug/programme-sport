@@ -1,6 +1,8 @@
 package com.programmesport.visual
 
 import com.programmesport.anatomy.DrawOp
+import com.programmesport.visual.guide.Anchor
+import com.programmesport.visual.guide.FaultKind
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.sqrt
@@ -48,6 +50,27 @@ interface ExerciseMotion {
     val levelGuide: Pair<Float, String>? get() = null
     /** Décor fixe (sol, banc, barre fixe), dessiné une fois. */
     fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {}
+    /** Décor fixe placé devant le personnage (montant et sécurité proches, en transparence). */
+    fun settingTop(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {}
+
+    /** Posture d'installation, quand elle diffère du départ (barre encore dans les crochets). */
+    fun setupPose(): Pose? = null
+    /** Barre (ou point suivi) à l'installation. */
+    fun setupTracked(): Vec? = null
+
+    /**
+     * Repères propres au mouvement (barre, point de contact, crochets, sécurités, banc) ; null pour
+     * laisser le rig placer les repères du corps. `at` = phase, ou [com.programmesport.visual.guide.GuideRig.SETUP].
+     */
+    fun landmark(anchor: Anchor, pose: Pose, at: Float): Vec? = when (anchor) {
+        Anchor.BAR -> if (at < 0f) setupTracked() else tracked(pose)
+        else -> null
+    }
+
+    /** Posture fautive dessinable de profil, à comparer à la posture juste de même phase. */
+    fun faultPose(kind: FaultKind, phase: Float): Pose? = null
+    /** Point suivi de la posture fautive (la barre ne suit pas toujours le même chemin). */
+    fun faultTracked(kind: FaultKind, phase: Float): Vec? = faultPose(kind, phase)?.let { tracked(it) }
 }
 
 data class Phase(val at: Float, val labelFr: String, val cueFr: String)
@@ -107,32 +130,103 @@ object BenchPress : ExerciseMotion {
     private val benchTop = 930f - Equipment2027.BENCH_TOP
     private val hip = Vec(640f, benchTop - 64f)
     private val trunk = PI.toFloat()
+    private val shoulder = Vec(hip.x - Bones.SHOULDER.y, hip.y - Bones.SHOULDER.x)
     override val phases = listOf(
         Phase(0f, "Départ", "Bras tendus, barre au-dessus des épaules, omoplates serrées."),
-        Phase(0.5f, "Descente", "La barre descend vers le bas des pectoraux, coudes à environ 45° du tronc."),
+        Phase(0.5f, "Descente", "La barre descend vers le bas des pectoraux, coudes à 45–70° du tronc."),
         Phase(1f, "Contact", "Barre au contact du bas des pectoraux, avant-bras verticaux, puis poussée."),
     )
 
-    private fun bar(p: Float): Vec {
-        val s = Vec(hip.x - Bones.SHOULDER.y, hip.y - Bones.SHOULDER.x)
-        val top = Vec(s.x + 8f, s.y - (Bones.UPPER_ARM + Bones.FOREARM) + 10f - 18f)
-        // Bas : barre au contact du bas des pectoraux (projection), avant-bras vertical.
-        val bottom = Vec(s.x + 62f, hip.y - 64f)
-        return Vec(lerp(top.x, bottom.x, Math.pow(p.toDouble(), 1.6).toFloat()), lerp(top.y, bottom.y, ease(p)))
+    private val top = Vec(shoulder.x + 8f, shoulder.y - (Bones.UPPER_ARM + Bones.FOREARM) + 10f - 18f)
+    /** Bas : barre au contact du bas des pectoraux (projection), avant-bras vertical. */
+    private val bottom = Vec(shoulder.x + 62f, hip.y - 64f)
+
+    private fun bar(p: Float, bottomAt: Vec = bottom): Vec =
+        Vec(lerp(top.x, bottomAt.x, Math.pow(p.toDouble(), 1.6).toFloat()), lerp(top.y, bottomAt.y, ease(p)))
+
+    /**
+     * Pieds à plat sous les genoux (ni loin devant, ni sous le banc) : la cheville est placée pour que
+     * le milieu du pied tombe à l'aplomb du genou, à 1 unité près.
+     */
+    private val ankle: Vec = run {
+        val y = 930f - Bones.ANKLE_HEIGHT
+        (700..940).map { x -> Vec(x.toFloat(), y) }.minBy { a ->
+            val p = solve(0f, a)
+            kotlin.math.abs((a.x + 34f) - p.knee(Near.NEAR).x + 6f)
+        }
     }
 
-    override fun pose(phase: Float): Pose = solvePose(
-        hip = hip, trunk = trunk, neck = PI.toFloat() + deg(4f), head = PI.toFloat() + deg(2f),
-        ankle = Vec(905f, 930f - Bones.ANKLE_HEIGHT), footAngle = 0f, knee = { -it.y },
-        wrist = bar(phase) + Vec(0f, 18f), handAngle = null, elbow = { it.y },
-        armScale = lerp(1f, 0.62f, ease(phase)),
+    private fun solve(p: Float, ankleAt: Vec, hipAt: Vec = hip, trunkAt: Float = trunk, neck: Float = PI.toFloat() + deg(4f), head: Float = PI.toFloat() + deg(2f),
+                      barAt: Vec = bar(p), footAngle: Float = 0f): Pose = solvePose(
+        hip = hipAt, trunk = trunkAt, neck = neck, head = head,
+        ankle = ankleAt, footAngle = footAngle, knee = { -it.y },
+        wrist = barAt + Vec(0f, 18f), handAngle = null, elbow = { it.y },
+        armScale = lerp(1f, 0.62f, ease(p)),
     )
+
+    override fun pose(phase: Float): Pose = solve(phase, ankle)
+
+    // Installation : barre dans les crochets, à l'aplomb des yeux, bras presque tendus vers l'arrière.
+    private val eyesX: Float = run {
+        val p = pose(0f)
+        val up = Vec.dir(p.head); val front = up.rot(deg(90f) * p.facing)
+        (p.headPivot + front * 44f + up * 50f).x
+    }
+    private val hookBar: Vec = run {
+        val reach = (Bones.UPPER_ARM + Bones.FOREARM) * 0.97f
+        val dx = shoulder.x - eyesX
+        Vec(eyesX, shoulder.y - kotlin.math.sqrt(reach * reach - dx * dx) - 18f)
+    }
+    private val uprightX = eyesX - 34f
+    /** Haut des sécurités : un peu sous la barre au contact (barre au contact ≈ poitrine cambrée). */
+    private val safetyY = bottom.y + 22f
+
+    override fun setupPose(): Pose = solvePose(
+        hip = hip, trunk = trunk, neck = PI.toFloat() + deg(4f), head = PI.toFloat() + deg(2f),
+        ankle = ankle, footAngle = 0f, knee = { -it.y },
+        wrist = hookBar + Vec(0f, 18f), handAngle = null, elbow = { it.y },
+    )
+    override fun setupTracked() = hookBar
+
+    override fun landmark(anchor: Anchor, pose: Pose, at: Float): Vec? = when (anchor) {
+        Anchor.BAR -> if (at < 0f) hookBar else tracked(pose)
+        // Contact au bas des pectoraux : sous la barre, à la surface de la poitrine.
+        Anchor.CHEST_CONTACT -> Vec(bottom.x, bottom.y + Equipment2027.BAR_R + 2f)
+        Anchor.SAFETY -> Vec(uprightX + 150f, safetyY)
+        Anchor.HOOKS -> Vec(hookBar.x, hookBar.y + Equipment2027.BAR_R)
+        Anchor.BENCH -> Vec(hip.x - 120f, benchTop)
+        else -> null
+    }
+
+    override fun faultPose(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        // Bassin décollé : épaules au banc, hanches 8 cm plus haut, tronc incliné.
+        FaultKind.HIPS_OFF_BENCH -> {
+            val t = PI.toFloat() - deg(9f)
+            solve(phase, ankle, hipAt = hipForShoulder(shoulder, t), trunkAt = t)
+        }
+        FaultKind.HEAD_LIFTED -> solve(phase, ankle, neck = PI.toFloat() + deg(38f), head = PI.toFloat() + deg(52f))
+        // Barre vers le cou (au-dessus des clavicules) ou vers le ventre.
+        FaultKind.BAR_TOO_HIGH -> solve(phase, ankle, barAt = bar(phase, Vec(shoulder.x + 6f, bottom.y - 6f)))
+        FaultKind.BAR_TOO_LOW -> solve(phase, ankle, barAt = bar(phase, Vec(shoulder.x + 132f, bottom.y + 8f)))
+        // Talons décollés : le pied pivote sur les orteils.
+        FaultKind.FEET_UNSTABLE -> {
+            // Angle positif = pointe plus basse que la cheville (flexion plantaire) : le talon monte.
+            val a = deg(32f)
+            val toe = ankle + Vec(100f, Bones.ANKLE_HEIGHT - 6f)
+            val lifted = toe - (Vec(100f, Bones.ANKLE_HEIGHT - 6f).rot(a))
+            solve(phase, lifted, footAngle = a)
+        }
+        else -> null
+    }
+    override fun faultTracked(kind: FaultKind, phase: Float) = faultPose(kind, phase)?.let { tracked(it) }
 
     override fun tracked(pose: Pose) = pose.wrist(Near.NEAR) - Vec(0f, 18f)
     override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
-        Equipment2027.floor(930f, 60f, 960f, c, ops)
-        Equipment2027.bench(930f, 250f, 760f, c, ops)
+        Equipment2027.floor(930f, 60f, 1000f, c, ops)
+        Equipment2027.benchRackBack(930f, uprightX, hookBar, safetyY, c, ops)
+        Equipment2027.bench(930f, 150f, 770f, c, ops)
     }
+    override fun settingTop(c: Equipment2027.Colors, ops: MutableList<DrawOp>) = Equipment2027.benchRackFront(930f, uprightX, hookBar, safetyY, c, ops)
     override fun equipmentBehind(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) = Equipment2027.barbellFar(tracked(pose), c, alpha, ops)
     override fun equipmentFront(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) = Equipment2027.barbellNear(tracked(pose), c, alpha, ops)
 }

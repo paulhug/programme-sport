@@ -11,11 +11,20 @@ import com.programmesport.anatomy.Tone
 import com.programmesport.anatomy.VectorPath
 import kotlin.math.max
 
+/** Parties du personnage, pour ne dessiner que ce qui change (posture fautive). */
+enum class BodyPart { TRUNK, HEAD, NEAR_ARM, FAR_ARM, NEAR_LEG, FAR_LEG }
+
 /** Rôle visuel d'un muscle dans l'illustration (rôle + intensité 0–1). */
 data class MuscleEmphasis(val role: HighlightRole, val intensity: Float)
 
 /** Comment dessiner une posture : pleine (phase mise en avant) ou fantôme (phase de départ, intermédiaire). */
-data class FigureStyle(val alpha: Float = 1f, val ghost: Boolean = false, val fibers: Boolean = true, val muscleOverlay: Boolean = true)
+data class FigureStyle(
+    val alpha: Float = 1f, val ghost: Boolean = false, val fibers: Boolean = true, val muscleOverlay: Boolean = true,
+    /** Teinte d'une posture à comparer (faute en rouge) : volumes teintés, contour net de cette couleur. */
+    val tint: Argb? = null,
+    /** Contours intérieurs découpés (modelé fin) ; coupés pour un rendu léger (prototype, vignette, appareil modeste). */
+    val innerEdges: Boolean = true,
+)
 
 /**
  * Dessine le personnage de profil en opérations neutres (mêmes types que l'atlas 2027, donc même
@@ -23,6 +32,12 @@ data class FigureStyle(val alpha: Float = 1f, val ghost: Boolean = false, val fi
  * proche, bras proche ; les membres lointains sont assombris (lumière et profondeur).
  */
 class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: AnatomyPalette2027) {
+
+    /**
+     * Bandes musculaires du membre proche et du tronc effectivement peintes (posture pleine) : zones de
+     * toucher d'un muscle sur la vue de profil. Remplies par [paint], dans l'ordre de dessin.
+     */
+    val touchBands = mutableListOf<Pair<String, List<Vec>>>()
 
     /** Structures réellement dessinées de profil (pour la légende « non visible de profil »). */
     val drawn: Set<String> = (ProfileBody.TORSO_BANDS + ProfileBody.THIGH_BANDS + ProfileBody.SHANK_BANDS + ProfileBody.UPPER_ARM_BANDS +
@@ -44,18 +59,13 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
     }
 
     /** `beforeNearArm` : appelé juste avant le bras proche (disque de barre proche, par exemple). */
-    fun paint(pose: Pose, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, ops: MutableList<DrawOp>, beforeNearArm: () -> Unit = {}) {
+    fun paint(pose: Pose, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, ops: MutableList<DrawOp>,
+              parts: Set<BodyPart> = BodyPart.entries.toSet(), beforeNearArm: () -> Unit = {}) {
         val f = pose.facing
         fun limb(origin: Vec, angle: Float, len: Float, profile: RadiusProfile, bands: List<Band>, far: Boolean) =
             segment(SegmentFrame(origin, angle, len, profile, f), bands, emphasis, style, far, ops)
 
-        fun arm(s: Near) {
-            val far = s == Near.FAR
-            limb(pose.shoulder, pose.upperArm.getValue(s), pose.upperArmLength(s), ProfileBody.UPPER_ARM, ProfileBody.UPPER_ARM_BANDS, far)
-            // Main sous l'avant-bras : le bout arrondi du radius couvre sa base (pas de « manchette »).
-            hand(pose, s, style, far, ops)
-            segment(SegmentFrame(pose.elbow(s), pose.forearm.getValue(s), Bones.FOREARM, ProfileBody.FOREARM, f), ProfileBody.FOREARM_BANDS, emphasis, style, far, ops, open = 0.02f..1.02f)
-        }
+        fun arm(s: Near) = arm(pose, s, emphasis, style, ops)
 
         fun leg(s: Near) {
             val far = s == Near.FAR
@@ -67,19 +77,34 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
             malleolus(shank, style, far, ops)
         }
 
-        arm(Near.FAR)
-        leg(Near.FAR)
-        segment(SegmentFrame(pose.hip, pose.trunk, Bones.TRUNK, ProfileBody.TORSO, -f), ProfileBody.TORSO_BANDS, emphasis, style, false, ops)
-        segment(SegmentFrame(pose.neckBase, pose.neck, Bones.NECK, ProfileBody.NECK, -f), ProfileBody.NECK_BANDS, emphasis, style, false, ops)
-        head(pose, style, ops)
-        leg(Near.NEAR)
+        if (BodyPart.FAR_ARM in parts) arm(Near.FAR)
+        if (BodyPart.FAR_LEG in parts) leg(Near.FAR)
+        if (BodyPart.TRUNK in parts) segment(SegmentFrame(pose.hip, pose.trunk, Bones.TRUNK, ProfileBody.TORSO, -f), ProfileBody.TORSO_BANDS, emphasis, style, false, ops)
+        if (BodyPart.HEAD in parts) {
+            segment(SegmentFrame(pose.neckBase, pose.neck, Bones.NECK, ProfileBody.NECK, -f), ProfileBody.NECK_BANDS, emphasis, style, false, ops)
+            head(pose, style, ops)
+        }
+        if (BodyPart.NEAR_LEG in parts) leg(Near.NEAR)
         beforeNearArm()
-        arm(Near.NEAR)
+        if (BodyPart.NEAR_ARM in parts) arm(Near.NEAR)
     }
+
+    private fun arm(pose: Pose, s: Near, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, ops: MutableList<DrawOp>) {
+        val far = s == Near.FAR
+        val f = pose.facing
+        segment(SegmentFrame(pose.shoulder, pose.upperArm.getValue(s), pose.upperArmLength(s), ProfileBody.UPPER_ARM, f), ProfileBody.UPPER_ARM_BANDS, emphasis, style, far, ops)
+        // Main sous l'avant-bras : le bout arrondi du radius couvre sa base (pas de « manchette »).
+        hand(pose, s, style, far, ops)
+        segment(SegmentFrame(pose.elbow(s), pose.forearm.getValue(s), Bones.FOREARM, ProfileBody.FOREARM, f), ProfileBody.FOREARM_BANDS, emphasis, style, far, ops, open = 0.02f..1.02f)
+    }
+
+    /** Bras proche seul (gros plan de la prise, du poignet) : rien du tronc ne passe derrière. */
+    fun paintNearArm(pose: Pose, style: FigureStyle, ops: MutableList<DrawOp>, emphasis: Map<String, MuscleEmphasis> = emptyMap()) = arm(pose, Near.NEAR, emphasis, style, ops)
 
     private fun tone(base: Tone, far: Boolean, style: FigureStyle): Tone {
         var t = base
         if (far) t = t.mix(Tone(palette.deep, palette.deep, palette.deep), 0.28f)
+        style.tint?.let { t = t.mix(Tone(it, it, it), 0.45f) }
         return t
     }
 
@@ -107,11 +132,13 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
         // Sous-couche : volume neutre du segment, puis contour fin (silhouette lisible sur tout fond).
         ops += DrawOp.FillPath(outline, cylinder(frame, tone(palette.muscle, far, style).mix(Tone(palette.deep, palette.deep, palette.deep), 0.12f)), style.alpha)
         if (!style.muscleOverlay) {
-            ops += DrawOp.StrokePath(contour, palette.edge, 1.1f, 0.5f * style.alpha)
+            ops += DrawOp.StrokePath(contour, edge(style), if (style.tint != null) 1.6f else 1.1f, contourAlpha(style, 0.5f))
             return
         }
         bands.forEach { band ->
-            val path = Smooth.closed(frame.band(band))
+            val bandPts = frame.band(band)
+            val path = Smooth.closed(bandPts)
+            if (!style.ghost && !far && style.tint == null) touchBands += band.structure to bandPts
             val e = emphasis[band.structure]
             val neutral = when {
                 band.tendon -> palette.tendon
@@ -123,7 +150,7 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
                 ops += DrawOp.Glow(path, palette.roles.getValue(e.role).base, 6f, 0.4f * e.intensity * style.alpha)
             }
             ops += DrawOp.FillPath(path, cylinder(frame, t), style.alpha)
-            if (!style.ghost) {
+            if (!style.ghost && style.innerEdges) {
                 ops += DrawOp.StrokePath(path, palette.edge, 2.2f, 0.7f * palette.edgeAlpha * style.alpha * (if (band.tendon) 0.4f else 1f), clip = path)
                 ops += DrawOp.StrokePath(path, palette.deep, 0.6f, 0.55f * style.alpha)
             }
@@ -134,14 +161,14 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
                 }
             }
         }
-        ops += DrawOp.StrokePath(contour, palette.edge, 1.0f, 0.55f * style.alpha)
+        ops += DrawOp.StrokePath(contour, edge(style), if (style.tint != null) 1.6f else 1.0f, contourAlpha(style, 0.55f))
     }
 
     private fun skin(path: VectorPath, far: Boolean, style: FigureStyle, ops: MutableList<DrawOp>, details: List<List<Vec>> = emptyList()) {
         ops += DrawOp.FillPath(path, radial(path, tone(palette.skin, far, style)), style.alpha)
-        if (!style.ghost) ops += DrawOp.StrokePath(path, palette.edge, 2.4f, palette.edgeAlpha * 0.8f * style.alpha, clip = path)
+        if (!style.ghost && style.innerEdges) ops += DrawOp.StrokePath(path, palette.edge, 2.4f, palette.edgeAlpha * 0.8f * style.alpha, clip = path)
         if (!style.ghost && details.isNotEmpty()) Smooth.lines(details)?.let { ops += DrawOp.StrokePath(it, palette.edge, 0.8f, 0.42f * style.alpha, clip = path) }
-        ops += DrawOp.StrokePath(path, palette.edge, 1.0f, 0.55f * style.alpha)
+        ops += DrawOp.StrokePath(path, edge(style), if (style.tint != null) 1.6f else 1.0f, contourAlpha(style, 0.55f))
     }
 
     private fun head(pose: Pose, style: FigureStyle, ops: MutableList<DrawOp>) {
@@ -180,6 +207,9 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
         val at = pose.wrist(s)
         skin(Smooth.closed(ProfileBody.map(shape, at, axis, down)), far, style, ops, details.map { ProfileBody.map(it, at, axis, down) })
     }
+
+    private fun edge(style: FigureStyle) = style.tint ?: palette.edge
+    private fun contourAlpha(style: FigureStyle, base: Float) = if (style.tint != null) 0.9f else base * style.alpha
 
     private fun radial(path: VectorPath, t: Tone): Fill.Radial {
         val b = path.bounds
