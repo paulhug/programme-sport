@@ -15,6 +15,7 @@ import com.programmesport.anatomy.MuscleRole
 import com.programmesport.visual.ExerciseMotions
 import com.programmesport.visual.LabelStyle
 import com.programmesport.visual.SceneLabel
+import com.programmesport.visual.guide.Breathing
 import java.io.File
 import java.util.Locale
 
@@ -94,13 +95,17 @@ object GuideSheets {
         // Deux héros : installation (barre dans les crochets) et exécution (contact, départ en transparence).
         val groups = gv.groups(g)
         var listBottom = 0
-        listOf(GuidePart.SETUP to GuideView(at = GuideRig.SETUP, part = GuidePart.SETUP, ghostStart = false, trajectory = false),
-            GuidePart.EXECUTION to GuideView(at = 1f, part = GuidePart.EXECUTION)).forEachIndexed { i, (part, view) ->
+        val setupAt = if (g.setupRigAt < 0f && motion.setupPose() == null) 0f else g.setupRigAt
+        val showcase = g.phases.firstOrNull { it.rigAt == g.showcaseRigAt && it.stage != Stage.SETUP }
+        listOf(GuidePart.SETUP to GuideView(at = setupAt, part = GuidePart.SETUP, ghostStart = false, trajectory = false),
+            GuidePart.EXECUTION to GuideView(at = g.showcaseRigAt, part = GuidePart.EXECUTION, ghostStart = motion.sideBySideDx == null)).forEachIndexed { i, (part, view) ->
             val x = 24 + i * 784
-            val hero = gv.render(g, motion, theme, if (part == GuidePart.SETUP && motion.setupPose() == null) view.copy(at = 0f) else view)
+            val hero = gv.render(g, motion, theme, view)
             sb.append("""<rect x="$x" y="120" width="772" height="1010" rx="28" fill="${t.card}"/>""")
             text(sb, x + 24, 158, part.labelFr, 20f, 700, t.ink)
-            text(sb, x + 748, 158, if (part == GuidePart.SETUP) "barre dans les crochets" else "bas du mouvement · départ en transparence", 12.5f, 500, t.sub, "end")
+            val sub = if (part == GuidePart.SETUP) (if (setupAt < 0f) "barre dans les crochets" else "posture de départ")
+                else "${showcase?.labelFr ?: "Fin"}${if (view.ghostStart && g.showcaseRigAt >= 0.5f) " · autre extrémité en transparence" else ""}"
+            text(sb, x + 748, 158, sub, 12.5f, 500, t.sub, "end")
             val k = hero.scene.viewBox.width / 1000f
             sb.append(scene(hero.scene.ops, hero.scene.viewBox, labels(hero.scene.labels, t, k), x + 10, 170, 752, 564, "h$i", hero.scene.contentDescriptionFr))
             var y = 768
@@ -139,19 +144,18 @@ object GuideSheets {
         sb.append("""<rect x="24" y="$y" width="1552" height="150" rx="22" fill="${t.card}"/>""")
         text(sb, 44, y + 34, "Une répétition", 18f, 700, t.ink)
         text(sb, 200, y + 34, g.tempo.noteFr, 13f, 400, t.sub)
-        val ecc = g.tempo.eccentricS?.let { "${fmt(it.first())} à ${fmt(it.last())} s" } ?: "contrôlée"
-        val pause = g.tempo.bottomPauseS?.let { "${fmt(it.first())} à ${fmt(it.last())} s" } ?: "—"
-        val top = g.tempo.topPauseS?.let { "${fmt(it.first())} à ${fmt(it.last())} s" } ?: "—"
-        val segs = listOf(Triple("Descente", ecc, 5f), Triple("Contact", pause, 1.6f), Triple("Poussée", "≈ 1 s · rapide, contrôlée", 2.6f), Triple("Bras tendus", top, 2.2f))
-        val total = segs.sumOf { it.third.toDouble() }.toFloat()
+        val tl = com.programmesport.visual.explorer.RepTimeline.of(g)
+        val total = tl.durationS
         var sx = 44f
-        val breath = listOf(t.teal to "Air gardé, ventre gainé", t.teal to "Air gardé", t.violet to "Souffler après le point dur", t.amber to "Reprendre de l'air")
-        segs.forEachIndexed { i, (name, dur, w) ->
-            val ww = 1510f * w / total - 6f
-            sb.append("""<rect x="${n(sx)}" y="${y + 52}" width="${n(ww)}" height="38" rx="10" fill="${listOf(t.violet, t.ink, t.red, t.teal)[i]}" fill-opacity="${if (i == 1) 0.14 else 0.16}"/>""")
-            text(sb, (sx + 12).toInt(), y + 76, "$name · $dur", 13.5f, 700, t.ink)
-            sb.append("""<rect x="${n(sx)}" y="${y + 100}" width="${n(ww)}" height="6" rx="3" fill="${breath[i].first}" fill-opacity="0.7"/>""")
-            text(sb, (sx + 4).toInt(), y + 128, breath[i].second, 12.5f, 500, t.sub)
+        tl.segments.forEachIndexed { i, seg ->
+            val ww = 1510f * seg.seconds / total - 6f
+            val color = when (seg.phase.stage) { Stage.ECCENTRIC -> t.violet; Stage.CONCENTRIC -> t.red; else -> t.ink }
+            sb.append("""<rect x="${n(sx)}" y="${y + 52}" width="${n(ww)}" height="38" rx="10" fill="$color" fill-opacity="${if (seg.moving) 0.16 else 0.1}"/>""")
+            val label = "${seg.phase.labelFr} · ${seg.phase.durationHintFr ?: (fmt(seg.seconds) + " s")}"
+            text(sb, (sx + 12).toInt(), y + 76, if (label.length * 7.6f > ww - 14) seg.phase.labelFr else label, 13.5f, 700, t.ink)
+            val bc = when (seg.breathing) { Breathing.EXHALE -> t.violet; Breathing.INHALE -> t.amber; else -> t.teal }
+            sb.append("""<rect x="${n(sx)}" y="${y + 100}" width="${n(ww)}" height="6" rx="3" fill="$bc" fill-opacity="0.7"/>""")
+            text(sb, (sx + 4).toInt(), y + 128, seg.breathing?.labelFr ?: "", 12.5f, 500, t.sub)
             sx += ww + 6f
         }
 

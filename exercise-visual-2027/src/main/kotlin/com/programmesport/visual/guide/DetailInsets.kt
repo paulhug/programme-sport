@@ -48,14 +48,20 @@ object DetailInsets {
             InsetKind.BENCH_GRIP_WIDTH -> benchGrip(d, correct)
             InsetKind.BENCH_SCAPULAE -> benchScapulae(d, correct)
             InsetKind.BENCH_SAFETIES -> benchSafeties(d, correct)
-            else -> error("Vignette non dessinée : $kind")
+            InsetKind.DEADLIFT_STANCE -> deadliftStance(d, correct)
+            InsetKind.DEADLIFT_BAR_OVER_FOOT -> deadliftBarOverFoot(d, correct)
+            InsetKind.PULLUP_GRIP -> pullupGrip(d, correct)
+            InsetKind.PULLUP_SCAPULAE -> pullupScapulae(d, correct)
+            InsetKind.PUSHUP_HANDS -> pushupHands(d, correct)
+            InsetKind.SQUAT_STANCE -> squatStance(d, correct)
+            InsetKind.SQUAT_KNEES -> squatKnees(d, correct)
         }
         d.badge(correct)
         return InsetPanel(kind, correct, caption, BOX, d.ops, d.labels, "${kind.titleFr} — ${if (correct) "juste" else "faute"} : $description")
     }
 
     /** Vignettes dessinées (les autres restent du texte : jamais une vignette vide). */
-    val DRAWN = setOf(InsetKind.BENCH_WRIST, InsetKind.BENCH_ELBOWS_TOP, InsetKind.BENCH_GRIP_WIDTH, InsetKind.BENCH_SCAPULAE, InsetKind.BENCH_SAFETIES)
+    val DRAWN: Set<InsetKind> = InsetKind.entries.toSet()
 
     // ── Développé couché ─────────────────────────────────────────────────────────────────────────
 
@@ -180,6 +186,147 @@ object DetailInsets {
         }
         return if (ok) "Sécurités bien réglées" to "les bras de sécurité sont un ou deux crans sous la poitrine cambrée ; une répétition complète passe."
         else "Sécurités trop basses" to "les bras de sécurité sont sous le banc : en cas d'échec, la barre reste sur la poitrine."
+    }
+
+    // ── Soulevé de terre ─────────────────────────────────────────────────────────────────────────
+
+    /** De face, au départ : pieds largeur de hanches, mains juste à l'extérieur des jambes ; ou prise trop large. */
+    private fun deadliftStance(d: Draw, ok: Boolean): Pair<String, String> {
+        val floor = 196f
+        d.floorLine(floor)
+        listOf(-1f, 1f).forEach { s -> d.footFront(Vec(150f + s * 34f, floor), s) }
+        listOf(-1f, 1f).forEach { s -> d.capsule(Vec(150f + s * 30f, 100f), Vec(150f + s * 33f, floor - 12f), 15f, 9f, d.p.muscle) }
+        val hands = if (ok) listOf(103f, 197f) else listOf(48f, 252f)
+        val barY = 150f
+        d.barFront(barY)
+        hands.forEach { x -> d.capsule(Vec(if (x < 150f) 112f else 188f, 60f), Vec(x, barY - 6f), 11f, 8f, d.p.muscle); d.fist(Vec(x, barY)) }
+        if (ok) {
+            d.axis(Vec(116f, 70f), Vec(116f, floor)); d.axis(Vec(184f, 70f), Vec(184f, floor))
+            d.text(Point(150f, 36f), "mains juste à l'extérieur des jambes", false, centered = true)
+            return "Pieds largeur de hanches, prise étroite" to "de face : pieds à la largeur des hanches, mains juste à l'extérieur des tibias, bras verticaux."
+        }
+        d.text(Point(150f, 36f), "prise large : trajet plus long", false, LabelStyle.FAULT, centered = true)
+        return "Prise trop large" to "les mains sont loin des jambes : bras en V, trajet plus long, épaules tirées."
+    }
+
+    /** De dessus : barre au-dessus du milieu du pied, ou au-dessus des orteils. */
+    private fun deadliftBarOverFoot(d: Draw, ok: Boolean): Pair<String, String> {
+        listOf(-1f, 1f).forEach { s -> d.footTop(Vec(150f + s * 46f, 120f), s, 0f) }
+        val y = if (ok) 120f else 66f
+        d.barTop(y)
+        d.dim(Vec(262f, 120f), Vec(262f, y), if (ok) d.teal else FAULT, if (ok) "milieu du pied" else "≈ 10 cm devant")
+        if (ok) {
+            d.text(Point(20f, 208f), "la barre coupe le pied en deux", false)
+            return "Barre au-dessus du milieu du pied" to "vue de dessus, la barre passe au niveau des lacets, au milieu de la longueur du pied."
+        }
+        d.text(Point(20f, 208f), "elle tirera le corps vers l'avant", false, LabelStyle.FAULT)
+        return "Barre trop loin" to "la barre est au-dessus des orteils : en décollant, elle part vers l'avant et charge le dos."
+    }
+
+    // ── Traction ─────────────────────────────────────────────────────────────────────────────────
+
+    /** De face, en haut : avant-bras verticaux sous la barre ; ou prise très large (avant-bras en V). */
+    private fun pullupGrip(d: Draw, ok: Boolean): Pair<String, String> {
+        val barY = 46f
+        d.barTop(barY)
+        val chest = Vec(150f, 140f)
+        d.chestUpright(chest)
+        val elbows = listOf(Vec(78f, 128f), Vec(222f, 128f))
+        val hands = if (ok) listOf(Vec(80f, barY + 4f), Vec(220f, barY + 4f)) else listOf(Vec(22f, barY + 4f), Vec(278f, barY + 4f))
+        listOf(Vec(108f, 100f), Vec(192f, 100f)).zip(elbows).forEach { (sh, e) -> d.capsule(sh, e, 14f, 11f, d.p.muscle) }
+        elbows.zip(hands).forEach { (e, h) ->
+            if (ok) d.axis(Vec(e.x, e.y + 14f), Vec(e.x, h.y - 6f))
+            d.capsule(e, h, 11f, 8f, d.p.muscle); d.fist(h)
+        }
+        if (ok) {
+            d.text(Point(150f, 212f), "un peu plus large que les épaules", false, centered = true)
+            return "Prise un peu plus large que les épaules" to "de face, en haut : avant-bras verticaux sous la barre, menton au-dessus."
+        }
+        d.angle(elbows[1], 40f, 180f, 145f, 1f, FAULT)
+        d.text(Point(150f, 212f), "très large : amplitude réduite", false, LabelStyle.FAULT, centered = true)
+        return "Prise trop large" to "les mains sont très au-delà des coudes : avant-bras en V, épaules forcées, amplitude raccourcie."
+    }
+
+    /** De dos, en suspension : épaules engagées (abaissées), ou suspension passive (épaules aux oreilles). */
+    private fun pullupScapulae(d: Draw, ok: Boolean): Pair<String, String> {
+        d.barTop(26f)
+        val shrug = if (ok) 0f else -22f
+        d.backTop(Vec(150f, 140f), shrug)
+        listOf(-1f, 1f).forEach { s ->
+            d.capsule(Vec(150f + s * 70f, 92f + shrug), Vec(150f + s * 84f, 30f), 13f, 10f, d.p.muscle)
+            d.fist(Vec(150f + s * 84f, 26f))
+            d.scapula(Vec(150f + s * (if (ok) 44f else 58f), 132f + (if (ok) 8f else -12f)), s)
+        }
+        if (ok) {
+            d.arrow(Vec(104f, 104f), Vec(104f, 128f), d.teal); d.arrow(Vec(196f, 104f), Vec(196f, 128f), d.teal)
+            d.text(Point(150f, 212f), "épaules tirées vers le bas", false, centered = true)
+            return "Épaules engagées" to "en suspension, les épaules descendent loin des oreilles avant que les coudes plient."
+        }
+        d.text(Point(150f, 212f), "épaules collées aux oreilles", false, LabelStyle.FAULT, centered = true)
+        return "Suspension passive" to "les épaules remontent aux oreilles : l'articulation pend sur ses structures passives."
+    }
+
+    // ── Pompe ────────────────────────────────────────────────────────────────────────────────────
+
+    /** De dessus : mains un peu plus larges que les épaules, coudes à ≈ 45° ; ou coudes en T. */
+    private fun pushupHands(d: Draw, ok: Boolean): Pair<String, String> {
+        val a = deg(if (ok) 45f else 88f)
+        d.torsoTop(Vec(150f, 132f))
+        val shoulders = listOf(Vec(98f, 92f), Vec(202f, 92f))
+        if (ok) shoulders.forEachIndexed { i, s -> d.sector(s, 56f, 35f, 55f, if (i == 0) -1f else 1f, d.p.roles.getValue(HighlightRole.JOINT).light, 0.45f) }
+        shoulders.forEachIndexed { i, s ->
+            val side = if (i == 0) -1f else 1f
+            val e = s + Vec(side * sin(a), cos(a)) * 62f
+            d.capsule(s, e, 13f, 10f, d.p.muscle)
+            val hand = Vec(s.x + side * 18f, s.y + 26f)
+            d.capsule(e, hand, 10f, 8f, d.p.muscle)
+            d.palm(hand)
+        }
+        d.angle(shoulders[1], 34f, 0f, if (ok) 45f else 88f, 1f, if (ok) d.teal else FAULT)
+        d.text(Point(shoulders[1].x + 30f, shoulders[1].y + 56f), if (ok) "≈ 45°" else "90°", true, if (ok) LabelStyle.OK else LabelStyle.FAULT)
+        return if (ok) "Coudes à ≈ 45°" to "vus de dessus, mains sous le haut de la poitrine, coudes en diagonale vers l'arrière."
+        else "Coudes en T" to "vus de dessus, les coudes partent à 90° du buste : l'épaule travaille en position exposée."
+    }
+
+    // ── Squat ────────────────────────────────────────────────────────────────────────────────────
+
+    /** De dessus : pieds largeur d'épaules, pointes ouvertes de 15 à 30° ; ou pieds serrés et parallèles. */
+    private fun squatStance(d: Draw, ok: Boolean): Pair<String, String> {
+        val spread = if (ok) 62f else 30f
+        val turn = if (ok) 22f else 0f
+        listOf(-1f, 1f).forEach { s -> d.footTop(Vec(150f + s * spread, 124f), s, turn) }
+        d.ops += com.programmesport.anatomy.DrawOp.StrokePath(VectorPath.of(listOf(PathCommand.MoveTo(150f - 70f, 60f), PathCommand.LineTo(150f + 70f, 60f))), d.p.edge, 1.2f, 0.5f, dash = listOf(4f, 4f))
+        d.text(Point(150f, 50f), "largeur d'épaules", false, centered = true)
+        if (ok) {
+            d.angle(Vec(150f + spread, 150f), 46f, 180f, 180f - turn, 1f, d.teal)
+            d.text(Point(20f, 208f), "pointes ouvertes de 15 à 30°", false)
+            return "Pieds largeur d'épaules, pointes ouvertes" to "vus de dessus, pieds à la largeur des épaules, pointes tournées vers l'extérieur de 15 à 30°."
+        }
+        d.text(Point(20f, 208f), "pieds serrés et parallèles", false, LabelStyle.FAULT)
+        return "Pieds serrés" to "pieds joints et parallèles : les hanches n'ont pas la place de descendre, le dos compense."
+    }
+
+    /** De face, en remontée : genoux dans l'axe des pieds ; ou genoux qui rentrent. */
+    private fun squatKnees(d: Draw, ok: Boolean): Pair<String, String> {
+        val floor = 200f
+        d.floorLine(floor)
+        listOf(-1f, 1f).forEach { s ->
+            val foot = Vec(150f + s * 64f, floor)
+            d.footFront(foot, s)
+            val knee = if (ok) Vec(150f + s * 76f, 120f) else Vec(150f + s * 30f, 124f)
+            val hip = Vec(150f + s * 40f, 74f)
+            d.capsule(hip, knee, 20f, 14f, d.p.muscle)
+            d.capsule(knee, foot - Vec(0f, 10f), 14f, 9f, d.p.muscle)
+            if (ok) d.axis(Vec(foot.x + s * 4f, floor), Vec(foot.x + s * 16f, 80f))
+        }
+        d.pelvisFront(Vec(150f, 70f))
+        if (ok) {
+            d.text(Point(150f, 30f), "genoux au-dessus des pieds", false, centered = true)
+            return "Genoux dans l'axe des pieds" to "de face, chaque genou suit la direction de la pointe de son pied."
+        }
+        d.arrow(Vec(204f, 118f), Vec(186f, 122f), FAULT); d.arrow(Vec(96f, 118f), Vec(114f, 122f), FAULT)
+        d.text(Point(150f, 30f), "les genoux rentrent vers l'intérieur", false, LabelStyle.FAULT, centered = true)
+        return "Genoux qui rentrent" to "en remontant, les genoux se rapprochent : le genou travaille en torsion."
     }
 
     val FAULT: Argb = GuideVisual2027.FAULT_RED
@@ -309,6 +456,36 @@ object DetailInsets {
             fillEdge(Smooth.closed(listOf(Vec(-110f, 22f), Vec(-110f, -8f), Vec(-60f, -24f), Vec(-10f, -36f), Vec(30f, -34f), Vec(80f, -18f), Vec(110f, -6f), Vec(110f, 22f)).map { c0 + it }),
                 shade(p.muscle, c0 + Vec(0f, -36f), c0 + Vec(0f, 22f)))
         }
+
+        fun floorLine(y: Float) {
+            ops += DrawOp.FillPath(Smooth.roundRect(Vec(150f, y + 3f), 290f, 4f, 2f), Fill.Solid(c.floor))
+        }
+
+        /** Pied vu de face (cheville, cou-de-pied, orteils), gros orteil côté axe. */
+        fun footFront(at: Vec, side: Float) {
+            val pts = listOf(Vec(-10f, -26f), Vec(10f, -26f), Vec(14f, -8f), Vec(20f, -2f), Vec(18f, 0f), Vec(-18f, 0f), Vec(-20f, -2f), Vec(-14f, -8f)).map { Vec(it.x * side, it.y) + at }
+            fillEdge(Smooth.closed(pts), shade(p.skin, at + Vec(0f, -26f), at))
+        }
+
+        /** Pied vu de dessus, orteils vers le haut de la vignette ; `turn` ouvre la pointe vers l'extérieur. */
+        fun footTop(at: Vec, side: Float, turn: Float) {
+            val a = deg(turn * side)
+            val pts = listOf(Vec(0f, -58f), Vec(12f, -54f), Vec(18f, -36f), Vec(16f, 10f), Vec(12f, 40f), Vec(0f, 48f), Vec(-12f, 40f), Vec(-14f, 10f), Vec(-16f, -36f), Vec(-10f, -54f))
+                .map { Vec(it.x * side, it.y).rot(a) + at }
+            fillEdge(Smooth.closed(pts), shade(p.skin, at + Vec(-18f, 0f), at + Vec(18f, 0f)))
+            ops += DrawOp.StrokePath(VectorPath.of(listOf(Vec(-14f, 0f), Vec(14f, 0f)).map { Vec(it.x * side, it.y).rot(a) + at }.let { listOf(PathCommand.MoveTo(it[0].x, it[0].y), PathCommand.LineTo(it[1].x, it[1].y)) }), p.edge, 1f, 0.5f, dash = listOf(3f, 3f))
+        }
+
+        fun palm(c0: Vec) = fillEdge(Smooth.roundRect(c0, 18f, 24f, 8f), shade(p.skin, c0 + Vec(-9f, -12f), c0 + Vec(9f, 12f)))
+
+        /** Haut du corps vu de face, vertical (traction). */
+        fun chestUpright(c0: Vec) {
+            fillEdge(Smooth.circle(c0 + Vec(0f, -66f), 20f), shade(p.skin, c0 + Vec(-18f, -84f), c0 + Vec(18f, -48f)))
+            fillEdge(Smooth.closed(listOf(Vec(-48f, -40f), Vec(48f, -40f), Vec(44f, 10f), Vec(34f, 70f), Vec(-34f, 70f), Vec(-44f, 10f)).map { c0 + it }),
+                shade(p.muscle, c0 + Vec(-48f, 0f), c0 + Vec(48f, 0f)))
+        }
+
+        fun pelvisFront(c0: Vec) = fillEdge(Smooth.roundRect(c0, 96f, 34f, 14f), shade(p.muscle, c0 + Vec(0f, -17f), c0 + Vec(0f, 17f)))
 
         fun safetyArm(y: Float) {
             val r = Smooth.roundRect(Vec(150f, y + 6f), 280f, 12f, 3f)

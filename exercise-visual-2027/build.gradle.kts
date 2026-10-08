@@ -3,5 +3,7 @@ plugins { kotlin("jvm"); kotlin("plugin.serialization") }
 kotlin { jvmToolchain(17) }
 dependencies {
     api(project(":anatomy-v2")); api(project(":domain-model"))
+    // Les tests lisent le catalogue réel (`/base-fr.json`) : dépendance déclarée, comme dans le banc local.
+    testImplementation(project(":content"))
     testImplementation("junit:junit:4.13.2")
 }

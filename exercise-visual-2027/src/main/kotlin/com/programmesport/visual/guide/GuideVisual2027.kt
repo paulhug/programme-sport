@@ -36,6 +36,8 @@ data class GuideView(
     val markers: Boolean = true,
     val alignment: Boolean = true,
     val muscles: Boolean = true,
+    /** Rôles musculaires colorés et touchables (filtre principal / secondaire / stabilisateur). */
+    val roles: Set<com.programmesport.anatomy.MuscleRole> = com.programmesport.anatomy.MuscleRole.entries.toSet(),
     /** Articulations dessinées et touchables (jamais une zone de toucher invisible). */
     val joints: Boolean = false,
     val trajectory: Boolean = true,
@@ -108,7 +110,7 @@ class GuideVisual2027(private val taxonomy: AnatomyTaxonomy, anatomy: ExerciseAn
             focusPhase = view.at.coerceIn(0f, 1f), setup = setup,
             ghostPhases = if (view.ghostStart && !setup && view.at >= 0.5f && motion.sideBySideDx == null) listOf(0f) else emptyList(),
             trajectory = view.trajectory && !setup && view.at >= 0.5f, amplitude = false, joints = view.joints, muscles = view.muscles,
-            fibers = view.detail, innerEdges = view.detail,
+            fibers = view.detail, innerEdges = view.detail, roles = view.roles,
         ))
         val palette = AnatomyPalette2027.of(theme)
         val ops = base.ops.toMutableList()
@@ -234,7 +236,8 @@ class GuideVisual2027(private val taxonomy: AnatomyTaxonomy, anatomy: ExerciseAn
     private fun alignment(guide: ExerciseGuide2027, motion: ExerciseMotion, at: Float, palette: AnatomyPalette2027, k: Float, ops: MutableList<DrawOp>, labels: MutableList<SceneLabel>) {
         val color = palette.roles.getValue(HighlightRole.JOINT).base
         val dash = listOf(6f * k, 5f * k)
-        (guide.setup + guide.cues).mapNotNull { it.check }.filter { abs(it.at - at) < 0.06f }.forEach { c ->
+        (guide.setup + guide.cues).filter { it.check != null && abs(it.check.at - at) < 0.06f }.forEach { cue ->
+            val c = cue.check!!
             val a = GuideRig.anchor(motion, c.a, c.at) ?: return@forEach
             val b = c.b?.let { GuideRig.anchor(motion, it, c.at) } ?: return@forEach
             val m = GuideRig.measure(motion, c) ?: return@forEach
@@ -246,7 +249,7 @@ class GuideVisual2027(private val taxonomy: AnatomyTaxonomy, anatomy: ExerciseAn
                 CheckKind.SEGMENT_FROM_VERTICAL -> {
                     val top = minOf(a.y, b.y) - 46f; val bottom = maxOf(a.y, b.y) + 18f
                     stroke(line(Vec(a.x, bottom), Vec(a.x, top)))
-                    labels += SceneLabel(Point(a.x + 10f * k, bottom + 2f), "verticale ≈ ${m.value.roundToInt()}°", movable = true)
+                    labels += SceneLabel(Point(a.x + 10f * k, bottom + 2f), "≈ ${m.value.roundToInt()}° de la verticale", movable = true)
                 }
                 CheckKind.HORIZONTAL_OFFSET -> {
                     // Aplomb : verticale depuis le repère de référence jusqu'au repère mesuré.
@@ -255,7 +258,7 @@ class GuideVisual2027(private val taxonomy: AnatomyTaxonomy, anatomy: ExerciseAn
                 }
                 CheckKind.HEIGHT_ABOVE -> {
                     stroke(line(Vec(b.x - 70f, b.y), Vec(b.x + 70f, b.y)))
-                    labels += SceneLabel(Point(b.x + 78f, b.y + 5f * k), "≈ ${(m.value / 10f).roundToInt()} cm sous la barre", movable = true)
+                    labels += SceneLabel(Point(b.x + 78f, b.y + 5f * k), "${cue.shortFr} · ≈ ${(m.value / 10f).roundToInt()} cm", movable = true)
                 }
                 CheckKind.COLLINEAR -> {
                     val cc = c.c?.let { GuideRig.anchor(motion, it, c.at) } ?: return@forEach

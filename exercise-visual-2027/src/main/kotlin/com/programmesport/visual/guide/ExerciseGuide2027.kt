@@ -48,6 +48,14 @@ data class ExerciseGuide2027(
     val notApplicable: Map<GuideTopic, String> = emptyMap(),
 ) {
     fun cue(id: String): Cue? = (setup + cues).firstOrNull { it.id == id }
+
+    /** Phase du rig de la vue « Installation » : celle de l'étape d'installation, sinon du départ, sinon 0. */
+    val setupRigAt: Float get() = phases.firstOrNull { it.stage == Stage.SETUP }?.rigAt
+        ?: phases.firstOrNull { it.stage == Stage.START }?.rigAt ?: 0f
+
+    /** Phase la plus exigeante montrée par défaut en exécution : le bas du mouvement, ou le départ au sol. */
+    val showcaseRigAt: Float get() = phases.firstOrNull { it.stage == Stage.BOTTOM }?.rigAt
+        ?: phases.firstOrNull { it.stage == Stage.TOP_PAUSE }?.rigAt ?: phases.firstOrNull { it.stage == Stage.START }?.rigAt ?: 1f
     fun error(id: String): CommonError? = errors.firstOrNull { it.id == id }
 
     /** Toutes les consignes (installation puis exécution) qui parlent d'un repère. */
@@ -131,6 +139,7 @@ enum class Anchor(val labelFr: String) {
     CHEST("poitrine"), CHEST_CONTACT("point de contact"), LOWER_BACK("bas du dos"), ABDOMEN("ventre"), PELVIS("bassin"),
     GLUTES("fessiers"), KNEE("genou"), SHIN("tibia"), ANKLE("cheville"), FOOT("milieu du pied"), HEEL("talon"), TOES("orteils"),
     ELBOW("coude"), FOREARM("avant-bras"), WRIST("poignet"), HAND("main"), BAR("barre"), HOOKS("crochets"), SAFETY("sécurités"), BENCH("banc"),
+    FLOOR("sol"),
 }
 
 /** Consigne : courte (superposée au visuel), détaillée (fiche), et pourquoi (ce qu'elle protège ou permet). */
@@ -173,7 +182,7 @@ data class GuidePhase(
     val id: String,
     val stage: Stage,
     /** Phase du rig à montrer (0..1), ou null pour une étape sans posture propre (installation). */
-    val rigAt: Float?,
+    val rigAt: Float? = null,
     val labelFr: String,
     val cueFr: String,
     val breathing: Breathing? = null,
@@ -231,7 +240,7 @@ enum class FaultKind {
     ROUNDED_BACK, HIPS_SHOOT_UP, BAR_AWAY_FROM_LEGS, LOCKOUT_HYPEREXTENSION,
     KIPPING, HALF_REP_PULL, HEAD_FORWARD_CHIN,
     SAGGING_HIPS, PIKED_HIPS, HEAD_DROPPED,
-    HEELS_UP, KNEES_FORWARD_SHIFT, TORSO_COLLAPSE,
+    HEELS_UP, TORSO_COLLAPSE,
 }
 
 /** Vignettes de détail : ce que la vue de profil ne peut pas montrer (vue de dessus, de face, de dos, gros plan). */

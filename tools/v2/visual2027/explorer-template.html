@@ -101,6 +101,7 @@ footer { color: var(--muted); font-size: 12.5px; }
 
 <div class="app" id="app">
   <div class="left">
+    <nav class="controls" id="picker" aria-label="Exercice"></nav>
     <header>
       <h1 id="name">Développé couché</h1>
       <p id="summary"></p>
@@ -147,15 +148,16 @@ footer { color: var(--muted); font-size: 12.5px; }
 (async () => {
   const $ = id => document.getElementById(id);
   // Un fichier de données par thème, publié à côté de la page ; seul celui affiché est chargé.
+  const INDEX = /*INDEX*/[];
   const files = {};
-  const load = t => files[t] || (files[t] = fetch(`explorer-${t}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }));
+  const load = (id, t) => files[id + t] || (files[id + t] = fetch(`explorer-${id}-${t}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const darkQ = matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && darkQ.matches);
   const S = { t: 0, playing: false, setup: false, cues: true, sel: null, err: null, zoom: 1, cx: 0, cy: 0, last: 0, dark: isDark() };
   $('base').innerHTML = '<p class="hint" style="padding:20px">Chargement de la figure…</p>';
-  let D;
-  try { D = (await load(S.dark ? 'dark' : 'light'))[0]; }
+  let D, EX = INDEX[0].id;
+  try { D = await load(EX, S.dark ? 'dark' : 'light'); }
   catch (e) { $('base').innerHTML = '<p class="hint" style="padding:20px">Les images de l\'exercice n\'ont pas pu être chargées (' + e.message + '). Rechargez la page.</p>'; return; }
   const vb0 = () => D.viewBox.split(' ').map(Number);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -187,7 +189,7 @@ footer { color: var(--muted); font-size: 12.5px; }
       shown = key;
     }
     $('overlay').hidden = !S.cues || S.playing;
-    $('mode').textContent = err ? (err.fault ? 'Faute en rouge : ' + err.title : err.title) : S.setup ? 'Installation · barre dans les crochets' : 'Exécution';
+    $('mode').textContent = err ? (err.fault ? 'Faute en rouge : ' + err.title : err.title) : S.setup ? D.setupLabel : 'Exécution';
     $('mode').classList.toggle('fault-mode', !!err);
     setViewBox();
   }
@@ -196,7 +198,7 @@ footer { color: var(--muted); font-size: 12.5px; }
     document.querySelectorAll('.seg').forEach((el, j) => el.classList.toggle('on', j === i && !S.setup));
     $('cursor').style.left = (S.t / D.duration * 100) + '%';
     $('scrub').value = Math.round(S.t / D.duration * 1000);
-    if (S.setup) { $('stepName').textContent = 'Installation'; $('stepMeta').textContent = ''; $('stepCue').textContent = 'Réglez le matériel et placez-vous avant de décrocher la barre.'; return; }
+    if (S.setup) { $('stepName').textContent = 'Installation'; $('stepMeta').textContent = ''; $('stepCue').textContent = D.setupCue; return; }
     $('stepName').textContent = s.label;
     $('stepMeta').textContent = [s.breathing, s.hint || (s.seconds.toFixed(1).replace('.', ',') + ' s')].filter(Boolean).join(' · ');
     $('stepCue').textContent = s.cue;
@@ -342,15 +344,31 @@ footer { color: var(--muted); font-size: 12.5px; }
   async function retheme() {
     const d = isDark(); if (d === S.dark) return;
     S.dark = d;
-    try { D = (await load(d ? 'dark' : 'light'))[0]; } catch (e) { return; }
+    try { D = await load(EX, d ? 'dark' : 'light'); } catch (e) { return; }
     shown = null; staticSections(); render();
   }
   darkQ.addEventListener('change', retheme);
   new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   reduce.addEventListener('change', () => { if (reduce.matches) S.playing = false; syncPlay(); render(); });
 
-  // Point de départ lisible : bas du mouvement, repères affichés.
-  S.t = D.segments.find(s => s.stage === 'BOTTOM')?.start + 0.1 || 0;
+  // Point de départ lisible : la phase la plus exigeante (bas du mouvement, ou départ au sol), repères affichés.
+  function startPoint() {
+    const s = D.segments.find(s => s.stage === 'BOTTOM') || D.segments.find(s => s.stage === 'TOP_PAUSE') || D.segments.find(s => s.stage === 'START') || D.segments[0];
+    S.t = s.start + Math.min(0.1, s.seconds / 2);
+  }
+  function drawPicker() {
+    $('picker').innerHTML = INDEX.map(x => `<button class="chip" data-ex="${x.id}" aria-pressed="${x.id === EX}">${esc(x.name.replace(/ à la barre| au sol| pronation/, ''))}</button>`).join('');
+    $('picker').querySelectorAll('button').forEach(b => b.onclick = async () => {
+      if (b.dataset.ex === EX) return;
+      EX = b.dataset.ex; drawPicker();
+      $('base').innerHTML = '<p class="hint" style="padding:20px">Chargement de la figure…</p>'; $('overlay').innerHTML = ''; shown = null;
+      try { D = await load(EX, S.dark ? 'dark' : 'light'); } catch (e) { $('base').innerHTML = '<p class="hint" style="padding:20px">Images non chargées (' + e.message + ').</p>'; return; }
+      Object.assign(S, { playing: false, setup: false, sel: null, err: null, zoom: 1, cx: 0, cy: 0 });
+      startPoint(); syncPlay(); setView(false, true); staticSections();
+      card('À toucher', 'Touchez une pastille ou un muscle', ''); render();
+    });
+  }
+  startPoint(); drawPicker();
   staticSections(); syncPlay(); render();
 })();
 </script>

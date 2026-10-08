@@ -102,6 +102,32 @@ class ExerciseExplorerTest {
     }
 
     @Test
+    fun theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable() {
+        val all = explorer.scene(ExplorerState(t = 2.6f)).scene.ops
+        val noPrimary = explorer.scene(ExplorerState(t = 2.6f, roles = MuscleRole.entries.toSet() - MuscleRole.PRIMARY)).scene.ops
+        assertTrue("le filtre retire les couleurs des muscles principaux", all != noPrimary)
+        assertTrue("moins de halos colorés sans les principaux", noPrimary.count { it is com.programmesport.anatomy.DrawOp.Glow } < all.count { it is com.programmesport.anatomy.DrawOp.Glow })
+    }
+
+    @Test
+    fun corruptNativeEventsAreIgnored() {
+        val s0 = ExplorerState(t = 1f, zoom = 2f)
+        listOf(ExplorerEvent.Pinch(Float.NaN, Point(0f, 0f)), ExplorerEvent.Pinch(0f, Point(0f, 0f)), ExplorerEvent.Tap(Point(Float.POSITIVE_INFINITY, 0f)),
+            ExplorerEvent.Pan(Float.NaN, 0f), ExplorerEvent.Scrub(Float.NaN), ExplorerEvent.Tick(-1f)).forEach { e ->
+            val (s1, fx) = explorer.reduce(s0, e)
+            assertEquals(s0, s1); assertTrue(fx.isEmpty())
+        }
+    }
+
+    @Test
+    fun playbackUsesTheLightRenderingAndAPausedFrameTheFullOne() {
+        val playing = explorer.scene(ExplorerState(t = 1f, playing = true)).scene.ops.size
+        val paused = explorer.scene(ExplorerState(t = 1f, playing = false, layers = Layer.DEFAULT - Layer.CUES - Layer.ALIGNMENT - Layer.GHOST - Layer.TRAJECTORY)).scene.ops.size
+        println("opérations par image : lecture $playing, arrêt $paused")
+        assertTrue(playing < paused * 0.8f)
+    }
+
+    @Test
     fun selectingAnErrorShowsItsFaultAtTheRightStep() {
         val (s, _) = run(ExplorerState(), ExplorerEvent.SelectError("err-hips"))
         assertEquals(Stage.CONCENTRIC, explorer.timeline.at(s.t).segment.phase.stage)

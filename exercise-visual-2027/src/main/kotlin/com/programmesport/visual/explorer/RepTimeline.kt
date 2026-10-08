@@ -15,7 +15,7 @@ import com.programmesport.visual.guide.Stage
  */
 class RepTimeline private constructor(val segments: List<Segment>) {
     /** Étape de la boucle : `from` → `to` en phase du rig, sur `seconds`. Une étape tenue a from == to. */
-    data class Segment(val phase: GuidePhase, val startS: Float, val seconds: Float, val from: Float, val to: Float, val breathing: Breathing?) {
+    data class Segment(val phase: GuidePhase, val startS: Float, val seconds: Float, val from: Float, val to: Float, val breathing: Breathing?, val bottom: Boolean = false) {
         val endS get() = startS + seconds
         val moving get() = from != to
     }
@@ -39,6 +39,13 @@ class RepTimeline private constructor(val segments: List<Segment>) {
         return Sample(seg, i, seg.from + (seg.to - seg.from) * eased, u)
     }
 
+    /**
+     * Instant où montrer ce qui arrive à ces étapes (une erreur, par exemple) : aux 6/10 d'une étape en
+     * mouvement, au milieu d'une tenue ; null si aucune étape de la boucle ne correspond.
+     */
+    fun momentOf(stages: Collection<Stage>): Float? = segments.firstOrNull { it.phase.stage in stages || Stage.ALL in stages }
+        ?.let { if (it.moving) it.startS + it.seconds * 0.6f else it.startS + it.seconds / 2 }
+
     /** Fraction 0–1 de la boucle (curseur) → secondes. */
     fun seconds(fraction: Float) = (fraction.coerceIn(0f, 1f) * durationS).coerceAtMost(durationS - 1e-3f)
 
@@ -49,12 +56,11 @@ class RepTimeline private constructor(val segments: List<Segment>) {
     fun withPrescription(eccentricS: Float, bottomS: Float, concentricS: Float?, topS: Float): RepTimeline {
         var start = 0f
         return RepTimeline(segments.map { seg ->
-            val s = when (seg.phase.stage) {
-                Stage.ECCENTRIC -> eccentricS
-                Stage.BOTTOM -> bottomS.coerceAtLeast(MIN_HOLD)
-                Stage.CONCENTRIC -> concentricS ?: EXPLOSIVE_S
-                Stage.LOCKOUT, Stage.TOP_PAUSE, Stage.START -> topS.coerceAtLeast(MIN_HOLD)
-                else -> seg.seconds
+            val s = when {
+                seg.phase.stage == Stage.ECCENTRIC -> eccentricS
+                seg.phase.stage == Stage.CONCENTRIC -> concentricS ?: EXPLOSIVE_S
+                seg.bottom -> bottomS.coerceAtLeast(MIN_HOLD)
+                else -> topS.coerceAtLeast(MIN_HOLD)
             }
             seg.copy(startS = start, seconds = s).also { start += s }
         })
@@ -84,16 +90,27 @@ class RepTimeline private constructor(val segments: List<Segment>) {
                 }
                 return loop[i].rigAt!!
             }
+            // Une tenue qui suit la descente est la pause « basse » (contact, sol, bras tendus sous la
+            // barre fixe) ; celle qui suit la montée, la pause « haute ».
+            fun afterEccentric(i: Int): Boolean {
+                var j = i
+                repeat(loop.size) {
+                    j = (j - 1 + loop.size) % loop.size
+                    if (loop[j].stage == Stage.ECCENTRIC) return true
+                    if (loop[j].stage == Stage.CONCENTRIC) return false
+                }
+                return false
+            }
             var start = 0f
             val segs = loop.mapIndexed { i, p ->
                 val (from, to) = if (p.stage in setOf(Stage.ECCENTRIC, Stage.CONCENTRIC)) held(i, -1) to held(i, 1) else p.rigAt!! to p.rigAt
-                val s = when (p.stage) {
-                    Stage.ECCENTRIC -> mid(guide.tempo.eccentricS, 2.5f)
-                    Stage.BOTTOM -> mid(guide.tempo.bottomPauseS, 0.5f).coerceAtLeast(MIN_HOLD)
-                    Stage.CONCENTRIC -> EXPLOSIVE_S
+                val s = when {
+                    p.stage == Stage.ECCENTRIC -> mid(guide.tempo.eccentricS, 2.5f)
+                    p.stage == Stage.CONCENTRIC -> EXPLOSIVE_S
+                    afterEccentric(i) -> mid(guide.tempo.bottomPauseS, 0.5f).coerceAtLeast(MIN_HOLD)
                     else -> mid(guide.tempo.topPauseS, 1f).coerceAtLeast(MIN_HOLD)
                 }
-                Segment(p, start, s, from, to, p.breathing).also { start += s }
+                Segment(p, start, s, from, to, p.breathing, bottom = afterEccentric(i)).also { start += s }
             }
             return RepTimeline(segs)
         }

@@ -58,6 +58,8 @@ data class VisualOptions(
     val fibers: Boolean = true,
     /** Modelé fin (contours intérieurs découpés) : coupé dans le rendu léger. */
     val innerEdges: Boolean = true,
+    /** Rôles colorés (filtre principal / secondaire / stabilisateur) ; les autres muscles restent neutres. */
+    val roles: Set<MuscleRole> = MuscleRole.entries.toSet(),
 )
 
 class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anatomy: ExerciseAnatomyCatalog) {
@@ -78,7 +80,8 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
         val colors = Equipment2027.colors(theme)
         val painter = FigurePainter(taxonomy, palette)
         val raw = emphasis(motion.exerciseId)
-        val resolved = if (options.muscles) painter.resolve(raw) else emptyMap()
+        val shownRoles = options.roles.map { roleOf(it) }.toSet()
+        val resolved = if (options.muscles) painter.resolve(raw.filterValues { it.role in shownRoles }) else emptyMap()
         val ops = mutableListOf<DrawOp>()
         val labels = mutableListOf<SceneLabel>()
         val focus = (if (options.setup) motion.setupPose() else null) ?: motion.pose(options.focusPhase)

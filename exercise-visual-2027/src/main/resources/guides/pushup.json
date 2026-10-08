@@ -1,0 +1,262 @@
+{
+  "schema": 1,
+  "exerciseId": "pushup",
+  "nameFr": "Pompes au sol",
+  "summaryFr": "Pousser le sol en gardant le corps en planche : pectoraux, triceps, avant des épaules, et le ventre qui tient la ligne. Pas de charge à régler : la ligne du corps et l'amplitude font toute la qualité de la répétition.",
+  "levelFr": "Débutant à intermédiaire : adaptable du mur au sol",
+  "equipmentFr": ["Sol stable, tapis facultatif", "Mur ou banc stable pour les versions plus simples"],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-hands", "topic": "HANDS", "stages": ["SETUP"], "anchor": "HAND", "inset": "PUSHUP_HANDS",
+      "shortFr": "Mains sous le haut de la poitrine",
+      "detailFr": "Mains à plat, un peu plus larges que les épaules, doigts écartés pointés vers l'avant. Bras tendus, elles sont sous le haut de la poitrine, légèrement en arrière des épaules.",
+      "whyFr": "C'est la position où les avant-bras seront presque verticaux en bas.",
+      "check": { "kind": "HORIZONTAL_OFFSET", "at": 0.0, "a": "SHOULDER", "b": "WRIST", "min": 20, "max": 130 }
+    },
+    {
+      "id": "setup-grip", "topic": "GRIP", "stages": ["SETUP", "ALL"], "anchor": "HAND",
+      "shortFr": "Appui sur toute la main",
+      "detailFr": "Poussez le sol avec toute la paume et la base des doigts, comme si vous vouliez agripper le sol.",
+      "whyFr": "La pression se répartit au lieu de tout charger sur le talon de la main."
+    },
+    {
+      "id": "setup-wrists", "topic": "WRISTS", "stages": ["SETUP", "ALL"], "anchor": "WRIST",
+      "shortFr": "Poignets sans douleur",
+      "detailFr": "Les poignets travaillent pliés vers l'arrière. S'ils protestent, utilisez des poignées ou appuyez-vous sur les poings, bien alignés avec l'avant-bras.",
+      "whyFr": "Une douleur de poignet répétée finit par imposer l'arrêt de l'exercice."
+    },
+    {
+      "id": "setup-feet", "topic": "FEET", "stages": ["SETUP"], "anchor": "TOES",
+      "shortFr": "Sur la pointe des pieds",
+      "detailFr": "Appui sur la pointe des pieds, talons au-dessus des orteils ; pieds joints, ou écartés de la largeur des hanches pour plus de stabilité.",
+      "whyFr": "Des pieds plus écartés rendent l'équilibre plus facile sans changer le travail."
+    },
+    {
+      "id": "setup-body", "topic": "PLACEMENT", "stages": ["SETUP", "ALL"], "anchor": "PELVIS",
+      "shortFr": "Corps en planche, talons à la tête",
+      "detailFr": "Talons, bassin, épaules et tête forment une ligne droite, comme une planche.",
+      "whyFr": "La pompe fait travailler le tronc autant que les bras : la ligne est l'exercice.",
+      "check": { "kind": "COLLINEAR", "at": 0.0, "a": "SHOULDER", "b": "PELVIS", "c": "ANKLE", "min": 0, "max": 25 }
+    },
+    {
+      "id": "setup-brace", "topic": "BRACING", "stages": ["SETUP", "ALL"], "anchor": "ABDOMEN",
+      "shortFr": "Ventre et fessiers serrés",
+      "detailFr": "Serrez modérément le ventre et les fessiers : ni le bassin ne tombe, ni il ne monte.",
+      "whyFr": "C'est le gainage qui tient la ligne quand les bras fatiguent."
+    },
+    {
+      "id": "setup-pelvis", "topic": "PELVIS", "stages": ["ALL"], "anchor": "GLUTES",
+      "shortFr": "Bassin dans l'axe",
+      "detailFr": "Ni creusé (ventre qui tombe), ni en pointe (fesses en l'air).",
+      "whyFr": "Un bassin qui bouge déplace le travail vers le bas du dos ou raccourcit la répétition."
+    },
+    {
+      "id": "setup-scap", "topic": "SCAPULAE", "stages": ["ALL"], "anchor": "SCAPULA",
+      "shortFr": "Omoplates libres",
+      "detailFr": "Contrairement au développé couché, les omoplates bougent : elles se rapprochent en descendant et s'écartent en poussant jusqu'en haut.",
+      "whyFr": "C'est un atout de la pompe : l'épaule travaille librement, dentelé antérieur compris."
+    },
+    {
+      "id": "setup-gaze", "topic": "GAZE", "stages": ["ALL"], "anchor": "EYES",
+      "shortFr": "Regard au sol, devant les mains",
+      "detailFr": "Regardez le sol juste devant les mains : la tête reste dans l'axe du corps.",
+      "whyFr": "Une tête qui tombe ou se relève casse la ligne et tend la nuque."
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-elbows", "topic": "ELBOWS", "stages": ["ECCENTRIC", "BOTTOM"], "anchor": "ELBOW", "inset": "PUSHUP_HANDS",
+      "shortFr": "Coudes à environ 45°",
+      "detailFr": "Les coudes partent vers l'arrière en diagonale, à environ 45° du buste vus de dessus : ni collés, ni écartés en T.",
+      "whyFr": "À 90°, l'épaule travaille dans sa position la plus exposée."
+    },
+    {
+      "id": "cue-forearms", "topic": "SHOULDERS", "stages": ["BOTTOM"], "anchor": "FOREARM",
+      "shortFr": "Coudes au-dessus des poignets, ou un peu derrière",
+      "detailFr": "En bas, le coude reste au-dessus du poignet ou un peu en arrière, côté pieds ; les épaules ne passent pas loin devant les mains et restent loin des oreilles.",
+      "whyFr": "Une épaule qui avance loin au-delà des mains se retrouve en porte-à-faux.",
+      "check": { "kind": "SEGMENT_FROM_VERTICAL", "at": 1.0, "a": "ELBOW", "b": "WRIST", "min": 0, "max": 30 }
+    },
+    {
+      "id": "cue-path", "topic": "TRAJECTORY", "stages": ["ECCENTRIC", "CONCENTRIC"], "anchor": "SHOULDER",
+      "shortFr": "Le corps descend d'un bloc",
+      "detailFr": "Épaules, bassin et genoux descendent et remontent ensemble ; la poitrine descend entre les mains.",
+      "whyFr": "Si le bassin suit avec retard, c'est le dos qui travaille.",
+      "check": { "kind": "COLLINEAR", "at": 1.0, "a": "SHOULDER", "b": "PELVIS", "c": "ANKLE", "min": 0, "max": 25 }
+    },
+    {
+      "id": "cue-depth", "topic": "AMPLITUDE", "stages": ["BOTTOM"], "anchor": "CHEST",
+      "shortFr": "Poitrine à un poing du sol",
+      "detailFr": "Descendez jusqu'à ce que la poitrine soit à quelques centimètres du sol, sans s'y poser ; la même profondeur à chaque répétition.",
+      "whyFr": "Une amplitude constante rend les séances comparables.",
+      "check": { "kind": "HEIGHT_ABOVE", "at": 1.0, "a": "CHEST", "b": "FLOOR", "min": 20, "max": 160 }
+    },
+    {
+      "id": "cue-back", "topic": "BACK", "stages": ["ALL"], "anchor": "LOWER_BACK",
+      "shortFr": "Bas du dos neutre",
+      "detailFr": "Le bas du dos garde sa courbure naturelle ; il ne se creuse pas quand les bras fatiguent.",
+      "whyFr": "Un dos qui se creuse signale que le gainage lâche."
+    },
+    {
+      "id": "cue-down", "topic": "ECCENTRIC", "stages": ["ECCENTRIC"], "anchor": "CHEST",
+      "shortFr": "Descendre en 2 s",
+      "detailFr": "Laissez descendre le corps sous contrôle, sans vous laisser tomber.",
+      "whyFr": "Une descente contrôlée garde la ligne et prépare la poussée."
+    },
+    {
+      "id": "cue-push", "topic": "CONCENTRIC", "stages": ["CONCENTRIC"], "anchor": "HAND",
+      "shortFr": "Repousser le sol",
+      "detailFr": "Poussez le sol loin de vous jusqu'aux bras tendus, en écartant légèrement les omoplates en haut.",
+      "whyFr": "Finir en poussant le sol fait travailler le dentelé et stabilise l'épaule."
+    },
+    {
+      "id": "cue-top", "topic": "LOCKOUT", "stages": ["LOCKOUT"], "anchor": "ELBOW",
+      "shortFr": "Bras tendus, sans bloquer brutalement",
+      "detailFr": "En haut, les bras sont tendus sans claquer les coudes ; la ligne du corps ne change pas.",
+      "whyFr": "Un verrouillage brutal charge le coude sans rien ajouter."
+    },
+    {
+      "id": "cue-pause", "topic": "PAUSE", "stages": ["BOTTOM"], "anchor": "CHEST",
+      "shortFr": "Pause en bas, en option",
+      "detailFr": "Une seconde à un poing du sol, gainage tenu, rend la répétition plus difficile sans changer de variante.",
+      "whyFr": "La pause supprime le rebond et vérifie la ligne du corps."
+    },
+    {
+      "id": "cue-breath", "topic": "BREATHING", "stages": ["ALL"], "anchor": "ABDOMEN",
+      "shortFr": "Inspirer en bas, souffler en poussant",
+      "detailFr": "Inspirez en descendant, soufflez en remontant ; ventre gainé, sans bloquer longtemps.",
+      "whyFr": "Respirer à chaque répétition retarde la fatigue."
+    }
+  ],
+  "phases": [
+    { "id": "ph-setup", "stage": "SETUP", "labelFr": "Installation", "cueFr": "Mains, pieds, puis corps en planche avant la première répétition." },
+    { "id": "ph-top", "stage": "START", "rigAt": 0.0, "labelFr": "Planche", "cueFr": "Bras tendus, corps en ligne, ventre et fessiers serrés.", "breathing": "FREE" },
+    { "id": "ph-down", "stage": "ECCENTRIC", "rigAt": 0.5, "labelFr": "Descente", "cueFr": "Coudes à 45°, le corps descend d'un bloc. Inspirer.", "breathing": "INHALE", "durationHintFr": "≈ 2 s" },
+    { "id": "ph-bottom", "stage": "BOTTOM", "rigAt": 1.0, "labelFr": "Bas", "cueFr": "Poitrine à un poing du sol, ligne tenue.", "breathing": "HOLD", "durationHintFr": "0 à 1 s" },
+    { "id": "ph-up", "stage": "CONCENTRIC", "rigAt": 0.5, "labelFr": "Poussée", "cueFr": "Repousser le sol d'un bloc. Souffler.", "breathing": "EXHALE", "durationHintFr": "≈ 1 s" },
+    { "id": "ph-lock", "stage": "LOCKOUT", "rigAt": 0.0, "labelFr": "Bras tendus", "cueFr": "En haut, omoplates écartées, prêt pour la suivante.", "breathing": "FREE", "durationHintFr": "0 à 1 s" },
+    { "id": "ph-end", "stage": "RACK", "labelFr": "Fin de série", "cueFr": "Genoux au sol, puis se relever." }
+  ],
+  "tempo": {
+    "eccentricS": [2.0, 2.0],
+    "bottomPauseS": [0.0, 1.0],
+    "concentricFr": "Franche, d'un bloc",
+    "topPauseS": [0.0, 1.0],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-sag", "titleFr": "Bassin qui s'affaisse", "region": "PELVIS", "stages": ["ECCENTRIC", "BOTTOM", "CONCENTRIC"], "severity": "REDUCE_LOAD", "fault": "SAGGING_HIPS",
+      "seeFr": "Le ventre descend vers le sol avant la poitrine ; le bas du dos se creuse.",
+      "riskFr": "Le bas du dos encaisse ; le gainage, qui fait partie de l'exercice, ne travaille plus.",
+      "fixFr": "Serrer ventre et fessiers ; si la ligne ne tient pas, passer aux pompes inclinées ou sur les genoux."
+    },
+    {
+      "id": "err-pike", "titleFr": "Fesses en l'air", "region": "GLUTES", "stages": ["ALL"], "severity": "CORRECT", "fault": "PIKED_HIPS",
+      "seeFr": "Le bassin est plus haut que la ligne épaules–talons ; le corps forme un V renversé.",
+      "riskFr": "La répétition raccourcit et la charge sur les bras diminue.",
+      "fixFr": "Descendre le bassin dans la ligne, ventre serré."
+    },
+    {
+      "id": "err-head", "titleFr": "Tête qui tombe", "region": "HEAD", "stages": ["ECCENTRIC", "BOTTOM"], "severity": "CORRECT", "fault": "HEAD_DROPPED",
+      "seeFr": "Le menton ou le front descend vers le sol avant la poitrine.",
+      "riskFr": "La nuque se plie et l'amplitude paraît plus grande qu'elle n'est.",
+      "fixFr": "Regard au sol juste devant les mains, tête dans l'axe."
+    },
+    {
+      "id": "err-elbows", "titleFr": "Coudes en T", "region": "ELBOW", "stages": ["ECCENTRIC", "BOTTOM"], "severity": "CORRECT", "inset": "PUSHUP_HANDS",
+      "seeFr": "Vus de dessus, les coudes partent à 90° du buste.",
+      "riskFr": "L'épaule travaille dans sa position la plus exposée.",
+      "fixFr": "Ramener les coudes vers l'arrière, à environ 45°."
+    },
+    {
+      "id": "err-half", "titleFr": "Amplitude partielle", "region": "CHEST", "stages": ["BOTTOM"], "severity": "CORRECT",
+      "seeFr": "On ne descend que de quelques centimètres, ou l'amplitude diminue au fil de la série.",
+      "riskFr": "Des répétitions qui ne comptent pas vraiment.",
+      "fixFr": "Viser un poing entre la poitrine et le sol ; passer à une version plus simple pour garder l'amplitude."
+    },
+    {
+      "id": "err-hands", "titleFr": "Mains trop en avant", "region": "HAND", "stages": ["SETUP"], "severity": "CORRECT",
+      "seeFr": "Les mains sont devant la tête plutôt que sous la poitrine.",
+      "riskFr": "Les épaules travaillent en porte-à-faux, les coudes s'écartent.",
+      "fixFr": "Replacer les mains sous le haut de la poitrine."
+    },
+    {
+      "id": "err-wrist", "titleFr": "Poignets qui forcent", "region": "WRIST", "stages": ["ALL"], "severity": "REDUCE_LOAD",
+      "seeFr": "Douleur ou gêne dans le poignet en appui.",
+      "riskFr": "Irritation qui empêche de continuer l'exercice.",
+      "fixFr": "Poignées ou appui sur les poings ; version inclinée pour réduire la charge."
+    },
+    {
+      "id": "err-fatigue", "titleFr": "Fin de série qui se défait", "region": "PELVIS", "stages": ["CONCENTRIC"], "severity": "STOP",
+      "seeFr": "La ligne casse, le bassin remonte après les épaules, l'amplitude fond.",
+      "riskFr": "Les répétitions suivantes renforcent la mauvaise forme.",
+      "fixFr": "Arrêter la série ; la terminer en version inclinée si la séance le prévoit."
+    },
+    {
+      "id": "err-pain", "titleFr": "Douleur vive", "region": "SHOULDER", "stages": ["ALL"], "severity": "STOP",
+      "seeFr": "Douleur nette dans l'épaule, le coude ou le poignet.",
+      "riskFr": "Signal possible de blessure ; continuer peut l'aggraver.",
+      "fixFr": "Arrêter la série. Consulter si la douleur persiste."
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Pectoraux, surtout en bas du mouvement.",
+      "Triceps en fin de poussée.",
+      "Ventre et fessiers qui tiennent la ligne du corps.",
+      "Avant des épaules, sans douleur."
+    ],
+    "mustNotHurtFr": [
+      "L'épaule.",
+      "Le poignet.",
+      "Le coude.",
+      "Le bas du dos : c'est le signe que le bassin s'affaisse."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:pectoralis_major_sternal": "Moteur principal : pousse le sol, surtout dans la moitié basse.",
+    "muscle:pectoralis_major_clavicular": "Partie haute du pectoral : aide à pousser.",
+    "muscle:triceps_brachii": "Tend les coudes en fin de poussée.",
+    "muscle:deltoid_anterior": "Avant de l'épaule : avance le bras avec le pectoral.",
+    "muscle:serratus_anterior": "Écarte et plaque les omoplates en fin de poussée.",
+    "muscle:rectus_abdominis": "Empêche le ventre de tomber.",
+    "muscle:transversus_abdominis": "Gainage profond du tronc.",
+    "muscle:external_oblique": "Gainage des flancs : le bassin ne tourne pas.",
+    "muscle:gluteus_maximus": "Tient le bassin dans la ligne."
+  },
+  "joints": [
+    { "code": "shoulder", "labelFr": "Épaule", "attentionFr": "Coudes à 45°, épaules loin des oreilles, pas de douleur en bas.", "anchor": "SHOULDER" },
+    { "code": "scapulothoracic", "labelFr": "Omoplates", "attentionFr": "Libres : elles se rapprochent en bas et s'écartent en haut.", "anchor": "SCAPULA" },
+    { "code": "elbow", "labelFr": "Coude", "attentionFr": "Sous ou derrière le poignet en bas ; pas de verrouillage brutal.", "anchor": "ELBOW" },
+    { "code": "wrist", "labelFr": "Poignet", "attentionFr": "Plié vers l'arrière sous charge : poignées ou poings si douleur.", "anchor": "WRIST" }
+  ],
+  "safety": {
+    "setupFr": [
+      "Sol non glissant ; tapis pour les genoux en version sur les genoux.",
+      "Support stable et calé contre un mur pour les versions inclinées."
+    ],
+    "aloneFr": [
+      "Peu de risque d'accident ; le risque est l'usure : douleur d'épaule ou de poignet qui revient.",
+      "Gardez la même ligne de corps jusqu'à la dernière répétition comptée."
+    ],
+    "failureFr": [
+      "Si vous ne pouvez plus remonter : posez la poitrine au sol, puis les genoux, et relevez-vous.",
+      "Une répétition finie en « vague », bassin d'abord, ne compte pas."
+    ]
+  },
+  "variants": [
+    { "kind": "EASIER", "nameFr": "Pompes au mur", "whyFr": "Le plus simple : apprendre la ligne et l'angle des coudes.", "catalogId": "wall_pushup" },
+    { "kind": "EASIER", "nameFr": "Pompes inclinées sur banc", "whyFr": "Mains en hauteur : moins de poids à pousser.", "catalogId": "incline_pushup" },
+    { "kind": "EASIER", "nameFr": "Pompes sur les genoux", "whyFr": "Ligne genoux–tête, même geste avec moins de charge.", "catalogId": "knee_pushup" },
+    { "kind": "MACHINE", "nameFr": "Développé à la machine", "whyFr": "Charge réglable, trajectoire guidée.", "catalogId": "chest_press" },
+    { "kind": "DUMBBELLS", "nameFr": "Développé avec haltères au sol", "whyFr": "Même famille de mouvement, charge ajustable.", "catalogId": "floor_press" },
+    { "kind": "BAND", "nameFr": "Pompes avec élastique dans le dos", "whyFr": "La résistance augmente vers le haut. Hors catalogue de l'application.", "catalogId": null },
+    { "kind": "ALTERNATIVE", "nameFr": "Pompes mains rapprochées", "whyFr": "Mains proches : davantage de triceps.", "catalogId": "diamond_pushup" },
+    { "kind": "HARDER", "nameFr": "Pompes aux anneaux", "whyFr": "Appuis instables : plus de stabilisation de l'épaule.", "catalogId": "ring_pushup" }
+  ]
+}

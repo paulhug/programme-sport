@@ -86,6 +86,20 @@ sealed interface ExplorerEvent {
     data class ReducedMotion(val on: Boolean) : ExplorerEvent
 }
 
+private fun Point.finite() = x.isFinite() && y.isFinite()
+
+/** Validité géométrique d'un événement (reprend la frontière native proposée par Work, `fa68e0a`). */
+fun ExplorerEvent.isFinite(): Boolean = when (this) {
+    is ExplorerEvent.Tick -> dtS.isFinite() && dtS >= 0f
+    is ExplorerEvent.ScrubStart -> fraction.isFinite()
+    is ExplorerEvent.Scrub -> fraction.isFinite()
+    is ExplorerEvent.Tap -> at.finite()
+    is ExplorerEvent.DoubleTap -> at.finite()
+    is ExplorerEvent.Pinch -> factor.isFinite() && factor > 0f && focus.finite()
+    is ExplorerEvent.Pan -> dx.isFinite() && dy.isFinite()
+    else -> true
+}
+
 /** Fiche affichée pour une sélection : titre, rôle, lignes de consigne, erreurs liées. */
 data class InfoCard(val titleFr: String, val subtitleFr: String?, val lines: List<Pair<String, String>>, val errors: List<CommonError>, val severity: Severity? = null)
 
@@ -109,6 +123,8 @@ class ExerciseExplorer(
     private val visual = GuideVisual2027(taxonomy, anatomy)
 
     fun reduce(state: ExplorerState, event: ExplorerEvent): Pair<ExplorerState, List<ExplorerEffect>> {
+        // Un événement natif corrompu (NaN, infini, facteur nul) est ignoré avant d'atteindre la géométrie.
+        if (!event.isFinite()) return state to emptyList()
         val fx = mutableListOf<ExplorerEffect>()
         val next = when (event) {
             ExplorerEvent.Play -> if (state.reducedMotion) {
@@ -174,9 +190,8 @@ class ExerciseExplorer(
                 fx += ExplorerEffect.Haptic(HapticKind.SELECTION)
                 e?.let { fx += ExplorerEffect.Announce("Erreur : ${it.titleFr}. ${it.fixFr}") }
                 // Une erreur visible de profil se montre à l'étape où elle survient.
-                val seg = e?.let { err -> timeline.segments.firstOrNull { it.phase.stage in err.stages } }
                 state.copy(selection = e?.let { Selection.Error(it.id) }, playing = false, setup = false,
-                    t = seg?.let { if (it.moving) it.startS + it.seconds * 0.6f else it.startS + it.seconds / 2 } ?: state.t)
+                    t = e?.let { timeline.momentOf(it.stages) } ?: state.t)
             }
             ExplorerEvent.ClearSelection -> state.copy(selection = null)
             is ExplorerEvent.ReducedMotion -> state.copy(reducedMotion = event.on, playing = state.playing && !event.on)
@@ -198,6 +213,10 @@ class ExerciseExplorer(
             alignment = Layer.ALIGNMENT in state.layers,
             muscles = Layer.MUSCLES in state.layers,
             joints = Layer.JOINTS in state.layers,
+            roles = state.roles,
+            // Pendant la lecture, rendu léger (sans fibres ni contours découpés) : mêmes formes et couleurs,
+            // ≈ deux fois moins d'opérations par image ; l'image arrêtée retrouve tout le modelé.
+            detail = !state.playing,
             trajectory = Layer.TRAJECTORY in state.layers,
             fault = fault, selected = selected, part = state.part,
         ))

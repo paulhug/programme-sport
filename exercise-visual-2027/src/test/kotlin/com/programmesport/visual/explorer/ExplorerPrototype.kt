@@ -95,7 +95,7 @@ object ExplorerPrototype {
         val execView = { at: Float -> GuideView(at = at, part = GuidePart.EXECUTION, ghostStart = false, trajectory = false, detail = false) }
         val setupView = GuideView(at = if (motion.setupPose() != null) GuideRig.SETUP else 0f, part = GuidePart.SETUP, ghostStart = false, trajectory = false, detail = false)
         val faultErrors = g.errors.filter { it.fault != null }
-        val faultAt = { e: com.programmesport.visual.guide.CommonError -> tl.segments.firstOrNull { it.phase.stage in e.stages }?.let { if (it.moving) tl.at(it.startS + it.seconds * 0.6f).rigPhase else it.from } ?: 1f }
+        val faultAt = { e: com.programmesport.visual.guide.CommonError -> tl.momentOf(e.stages)?.let { tl.at(it).rigPhase } ?: 1f }
         // Un cadre commun à toutes les images : rien ne saute pendant la lecture ni au changement de vue.
         val boxes = times.map { gv.render(g, motion, theme, execView(tl.at(it).rigPhase)).scene.viewBox } +
             gv.render(g, motion, theme, setupView).scene.viewBox
@@ -105,6 +105,8 @@ object ExplorerPrototype {
         return buildJsonObject {
             put("id", g.exerciseId); put("name", g.nameFr); put("summary", g.summaryFr); put("level", g.levelFr)
             put("provenance", g.provenance.noteFr)
+            put("setupCue", g.phases.firstOrNull { it.stage == com.programmesport.visual.guide.Stage.SETUP }?.cueFr ?: "")
+            put("setupLabel", if (g.setupRigAt < 0f && motion.setupPose() != null) "Installation · barre dans les crochets" else "Installation · posture de départ")
             put("viewBox", "${n(vb.left)} ${n(vb.top)} ${n(vb.width)} ${n(vb.height)}")
             put("duration", tl.durationS)
             put("segments", buildJsonArray {
@@ -171,13 +173,15 @@ object ExplorerPrototype {
         val template = File(args.getOrElse(1) { "tools/v2/visual2027/explorer-template.html" }).readText()
         val t0 = System.nanoTime()
         out.parentFile?.mkdirs()
-        // Un fichier par thème, chargé à la demande : la page n'attend que celui qu'elle affiche.
-        val sizes = AnatomyTheme.entries.map { theme ->
-            val f = File(out.parentFile, "explorer-${theme.name.lowercase()}.json")
-            f.writeText(JsonArray(Guides.ALL.map { data(it, theme) }).toString())
-            "${f.name} ${f.length() / 1024} Ko"
-        }
-        out.writeText(template)
+        // Un fichier par exercice et par thème, chargé à la demande : la page n'attend que ce qu'elle montre.
+        var bytes = 0L
+        Guides.ALL.forEach { g -> AnatomyTheme.entries.forEach { theme ->
+            val f = File(out.parentFile, "explorer-${g.exerciseId}-${theme.name.lowercase()}.json")
+            f.writeText(data(g, theme).toString()); bytes += f.length()
+        } }
+        val index = JsonArray(Guides.ALL.map { g -> buildJsonObject { put("id", g.exerciseId); put("name", g.nameFr) } }).toString()
+        out.writeText(template.replace("/*INDEX*/[]", index))
+        val sizes = listOf("${Guides.ALL.size * 2} fichiers de données, ${bytes / 1024} Ko au total")
         println("prototype : ${Guides.ALL.size} exercice(s), page ${out.length() / 1024} Ko, ${sizes.joinToString(", ")}, ${(System.nanoTime() - t0) / 1_000_000} ms → $out")
     }
 }

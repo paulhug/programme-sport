@@ -68,8 +68,11 @@ class ExerciseGuideTest {
     @Test
     fun everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose() = Guides.ALL.forEach { g ->
         val motion = requireNotNull(ExerciseMotions.of(g.exerciseId))
-        g.errors.mapNotNull { it.fault }.forEach { f ->
-            val phase = 0.6f
+        val tl = com.programmesport.visual.explorer.RepTimeline.of(g)
+        g.errors.filter { it.fault != null }.forEach { e ->
+            val f = e.fault!!
+            // À l'étape où l'erreur survient (comme l'explorateur la montre).
+            val phase = tl.at(requireNotNull(tl.momentOf(e.stages)) { "${e.id} : étape absente de la boucle" }).rigPhase
             val wrong = assertNotNull("${g.exerciseId} : faute $f non dessinable", motion.faultPose(f, phase)).let { motion.faultPose(f, phase)!! }
             val right = motion.pose(phase)
             val moved = listOf(wrong.hip - right.hip, wrong.headPivot - right.headPivot, wrong.wrist(com.programmesport.visual.Near.NEAR) - right.wrist(com.programmesport.visual.Near.NEAR),
