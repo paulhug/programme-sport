@@ -113,6 +113,7 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
+    internal val assistantViewports = AssistantViewportStore(app.applicationContext)
     internal val localAssistant = LocalAssistantRuntime(app)
 
     init {

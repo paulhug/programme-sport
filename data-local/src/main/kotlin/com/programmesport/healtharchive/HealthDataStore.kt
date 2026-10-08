@@ -10,6 +10,7 @@ import kotlinx.serialization.json.*
 /** SQLCipher in production. Each transaction commits the raw chunks AND its exact resume cursor.
  * Pending reads are never returned by current(). All source revisions remain auditable. */
 class HealthDataStore(private val db: SupportSQLiteDatabase) {
+    private var dashboardPrepared = false
     companion object {
         private val gate = Any()
         private val json = Json { encodeDefaults = true }
@@ -92,8 +93,10 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         db.execSQL("INSERT OR REPLACE INTO coverage_producers VALUES(?,?,?,?)", arrayOf<Any?>(revision,
             if(oversized)null else application,COVERAGE_PRODUCER_RULE,if(oversized)"COVERAGE_APPLICATION_LIMIT" else null))
     }
-    private fun enqueueBrowse(runId:String) {
-        if(hasBrowseIndex)db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r JOIN pages p ON p.id=r.pageId LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE p.runId=? AND b.pageId IS NULL AND r.type IN ('ExerciseType','ExerciseSessionRecord','SleepType','SleepSessionRecord','DistanceRecord','ActiveCaloriesBurnedRecord','RestingHeartRateRecord')",arrayOf<Any?>(runId))
+    private fun enqueueBrowse(runId: String) {
+        val types = HealthBrowseProjection.summaryTypes
+        if (hasBrowseIndex) db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r JOIN pages p ON p.id=r.pageId LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE p.runId=? AND (b.rule IS NULL OR b.rule<>?) AND r.type IN (${types.joinToString(",") { "?" }})",
+            (listOf<Any?>(runId, HealthBrowseProjection.VERSION) + types).toTypedArray())
     }
     private fun key(k: RecordKey) = json.encodeToString(RecordKey.serializer(), k)
     private fun runText(r: HealthImportRun) = json.encodeToString(HealthImportRun.serializer(), r)
@@ -498,10 +501,36 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     /** Queue only derived pages requiring the current summary rule. Raw bytes are untouched.
      * Called on opening/reloading the dashboard, outside composition and off the main thread. */
-    fun prepareDashboardIndex() = tx {
-        val types=HealthBrowseProjection.summaryTypes
-        db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE (b.rule IS NULL OR b.rule<>?) AND r.type IN (${types.joinToString(",") { "?" }})",
-            (listOf<Any?>(HealthBrowseProjection.VERSION)+types).toTypedArray())
+    fun prepareDashboardIndex() = synchronized(gate) {
+        if (!dashboardPrepared) {
+            tx {
+                val types = HealthBrowseProjection.summaryTypes
+                db.execSQL("INSERT OR IGNORE INTO browse_pending SELECT DISTINCT r.pageId FROM revisions r LEFT JOIN browse_pages b ON b.pageId=r.pageId WHERE (b.rule IS NULL OR b.rule<>?) AND r.type IN (${types.joinToString(",") { "?" }})",
+                    (listOf<Any?>(HealthBrowseProjection.VERSION) + types).toTypedArray())
+            }
+            dashboardPrepared = true
+        }
+    }
+    /** Conservative occupied source dates, not receipt/import dates. Null requires exhaustive fallback. */
+    fun observationDays(from: Instant, until: Instant, zone: java.time.ZoneId,
+        types: Set<String> = HealthBrowseProjection.dashboardTypes): List<java.time.LocalDate>? = synchronized(gate) {
+        require(from < until && types.isNotEmpty() && types.all { it.length in 1..100 })
+        if (java.time.Duration.between(from, until) > java.time.Duration.ofDays(36601)) return@synchronized null
+        val days = sortedSetOf<java.time.LocalDate>()
+        val args = listOf<Any?>(until.epochSecond + 1, from.epochSecond) + types
+        var count = 0; var expansions = 0
+        sql("SELECT DISTINCT r.startSecond,r.endSecond FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) LIMIT 100001", *args.toTypedArray()).use { c ->
+            while (c.moveToNext()) {
+                if (++count > 100000) return@synchronized null
+                var day = maxOf(from, Instant.ofEpochSecond(c.getLong(0))).atZone(zone).toLocalDate()
+                val last = minOf(until.minusNanos(1), Instant.ofEpochSecond(c.getLong(1)).plusSeconds(1)).atZone(zone).toLocalDate()
+                while (day <= last) {
+                    if (++expansions > 200000) return@synchronized null
+                    days.add(day); day = day.plusDays(1)
+                }
+            }
+        }
+        days.toList()
     }
     /** Range of actual source measurement dates. Import and modification timestamps are excluded. */
     fun bounds():Pair<Instant,Instant>? = synchronized(gate) {

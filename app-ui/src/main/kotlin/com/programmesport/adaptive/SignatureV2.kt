@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import com.programmesport.HumanDuration
+
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
@@ -83,7 +85,7 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
                 boundsTransform = { _, _ -> if (motion) spring(dampingRatio = .88f, stiffness = 200f) else snap() },
             ), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    minutes?.let { Metric(it.toString(), "min", modifier = Modifier.weight(1f)) }
+                    minutes?.let { Metric(HumanDuration.minutes(it), "durée", modifier = Modifier.weight(1f)) }
                     Metric(activeDays.toString(), "jours actifs", modifier = Modifier.weight(1f))
                 }
                 if (detail) ProductActivityRing(activeDays, 7)

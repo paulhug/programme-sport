@@ -1,0 +1,265 @@
+{
+  "workBase": "9f168bcb922e4715cd2f2f42681fbbedbbdd9ba5",
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt",
+      "gitBlob": "91f5da4d51dd8c7746bb20498316f3a9ae35062b",
+      "sha256": "95f97a7a96fc562c30e7adf0bcdcfc89501fe4b70c32a058950d13dfdde2f623"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AdaptiveRoadmapScreen.kt",
+      "gitBlob": "0e6af15cc3f850d03346ecf8f764f3c57a76e295",
+      "sha256": "eecc21a0f91adbad1120f71f68b2fe23762c7d807a79d2360b584236b5b5fcce"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+      "gitBlob": "1996dc1266da787b59fee86d5c61d1ff4a3a98c8",
+      "sha256": "5dd7c001766ca0353e541ab52b5160f9af8f3b06bb879c9a2b2197b49b124287"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "gitBlob": "c9321b2a2b024e4f5b33a1976b94f7ff69cd2b90",
+      "sha256": "32daae82bb99ff96c29fe497102dab7a0453f840862d14626ef596b9d539d877"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantViewportStore.kt",
+      "gitBlob": "16a62a1f46c4b9c46b737c11d8d731c3c1a62c1c",
+      "sha256": "b14fcb1352239b060aa2e208c336e8f66dbb96a88959d78e07a20fb680d6bea1"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt",
+      "gitBlob": "360eafa2dbbf31253eb8c3a0b7be24b57ae9fe25",
+      "sha256": "22d7ee21d6e2c89e981e8da5d3a1343849b5059c6f5b362d834f8be0f8e42320"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt",
+      "gitBlob": "1a167dd3338ed5dd3f62e3553cc15a3f90a93d2a",
+      "sha256": "d0276a7b54b154c6e818ee3689110c92350b85cd1bde459a244482478750c956"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/EnduranceProgressScreen.kt",
+      "gitBlob": "5d63d068784ad904bc90dcbaad66717929ad11eb",
+      "sha256": "63f55f1dfa343c205b9ed1284a070fd5ce5b3800673b97ac539ec56f493dfd99"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectScreen.kt",
+      "gitBlob": "2301157cfdb575a9a25699e5a060a191d462e052",
+      "sha256": "f4babbcc8558c3b515815506e9004a34c57bb878b4aa6420fb6a60afa615239d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt",
+      "gitBlob": "a0b8b720d9d493d45e4ccaf8ae18b9599cbfd612",
+      "sha256": "f12f7e1cc56ac1a7510318f22d11da709464d8c7ef46796d6b7921d27abb861c"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHomeScreen.kt",
+      "gitBlob": "5bf8b939542caa4f890fbfd085ac126c4d7ca4f1",
+      "sha256": "583852e7db13a5f4a929d8bab37f7548714f44fab9c8a1efd330b0702c093983"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt",
+      "gitBlob": "4df95bd75c94956b63ae28c211117cb22d243e26",
+      "sha256": "084119a68d578c0dcbaa790551d233d336dc74d7754452fd45f6325a60949d5a"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "gitBlob": "812583ec70da8e1e373c496f7991846a881ce1ec",
+      "sha256": "f515c3537c0306f12f440a18943b199401ea57ef1e49851a6638e1f7e5e3574f"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "gitBlob": "ddba5179e80e78f228f4fc0c679e9498d9bba2ab",
+      "sha256": "e77e152fdba6c5861dc5a5d776708997c22db3a3e82a151aef1703c0c0b7978c"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapGestureHost.kt",
+      "gitBlob": "c3555e3217c52e588181776698a4976af54c9fdb",
+      "sha256": "333ac4843c252d142369318fb4f62927d032c2011747c2bfb59c42b6cb7de0d3"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt",
+      "gitBlob": "3a443e7b37484f09bd78b5cf78bc691dfaea4b9e",
+      "sha256": "467d10da4c431c2eb3cd8b7eceaecf77477a1afe86ff817071557bdea4f311c9"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt",
+      "gitBlob": "2cb45a3375e6643c8b9322a6c0b44d20ff0b0b8f",
+      "sha256": "81d068a7ce7446bacb578cbe986d1baf29c7a9b1738b6a430123ffe5047db39f"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProgressHomeScreen.kt",
+      "gitBlob": "fb6df02953bed041ee26d2da1c0338b6c34280b0",
+      "sha256": "d6b4a81191a5c806790a9f02fa6e254f5bde9f9bd613c37c8c9de1e69b3b4c60"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+      "gitBlob": "5caadcaae2f947adf80a2d0f8bff5a68f9787a9c",
+      "sha256": "532aa645cfa8eb4abb90803235eb9fc94eb28e307d141511dbe28c999aa33b3d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RouteWaypointsEditor.kt",
+      "gitBlob": "6ef50b67ca9058313582f274e957ef4b23a88b48",
+      "sha256": "31beaee18ef21aa904b0cb65384e04e9720fa9c0243e1b328f38bf9fea808327"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+      "gitBlob": "bcf565f9a76c7ad9f64cc116ccd78212d93ecdbc",
+      "sha256": "de3ded58355eb10516a27d35fbad91e65a519fb4b2ae9104b7878fbf03007174"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SignatureV2.kt",
+      "gitBlob": "d57aeac41079d698a24332493bd1bfcf6f1d3f09",
+      "sha256": "d166b33265a98d164d4b10eb66a7ffb26df67562681cd4ce21f3e93369bf8a55"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantThreadPlatformTest.kt",
+      "gitBlob": "1aa352d5f35582b5d648ebd0c882ffedb5a0de97",
+      "sha256": "fd07eff321e7b3d4727b3844cb3a53f2373cf71d1d2686642e68c4626369bd4f"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantViewportStoreTest.kt",
+      "gitBlob": "a8d321252b4955d4bfb38a417c51ec81c1f02c02",
+      "sha256": "00a5b0a7f0930ee743876610d9eb48da1857a39003a42325781d04ebcb2bc926"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/EnduranceReviewV2JourneyTest.kt",
+      "gitBlob": "68e0786a96c3a0930c21a82f8794994dd22d7919",
+      "sha256": "026267d7b38ed894491520ea4cdc77ab50d5effc33945a6477e64dee051f51a4"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthLegacyReadOracle.kt",
+      "gitBlob": "1bc1b23c0dd7d1f8dad8d82e8bd7c55d9f174aba",
+      "sha256": "46b7f008039598838796c8c8425dac7b061591481ab65f008447eb8e73dcc06a"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformPerformanceTest.kt",
+      "gitBlob": "bae973b9688b161040c9e7c5dcba30835e6462cc",
+      "sha256": "6354bef1c561bb01a603d7d752a0e2b508cfdb7c034e3194318d411ae529dba7"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthWindowPrivacyLifecycleTest.kt",
+      "gitBlob": "7cd218ed47d6132abbf3b0430fd1e1b6a8150d73",
+      "sha256": "13a92fd25ead21d4505b8f01b2ce30aec6974bc0877013ede554dd94f8e1c060"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthWindowPrivacyTest.kt",
+      "gitBlob": "2ca7652a96cd92fbc990e0c62f38656378dac7b1",
+      "sha256": "eb9b6c6db0deb07eb316f7662f0fe0f060f1636a58798a47457786442408da09"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapGestureHostTest.kt",
+      "gitBlob": "8e5823445f3a98a748aa47467b83c4834cec697e",
+      "sha256": "37f1a3454158cf984587f7bce98b23a2bbae4bf58ccc98c46fa18a5c2a65f314"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RouteItineraryJourneyTest.kt",
+      "gitBlob": "cecbd0f0c46aa89df4020ec3ef1d808ccef0ca6d",
+      "sha256": "45257bf3314a58379d0226059507737c913fa6349885a33447b0f53689a11126"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "gitBlob": "df667a33825ddab890fdfb1ab3ff08c127fbfa72",
+      "sha256": "27f457ed3ba282f59ba9139ac38441149ee079abd2035fac56af4eb3e40f044c"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/HumanDuration.kt",
+      "gitBlob": "0f49254a38a1587072fcf4b99a14290da40fad11",
+      "sha256": "94e5f387b0dc5875ad2feba4dd4514a1c67fd08d6d800061f9b0574e81bea533"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplay.kt",
+      "gitBlob": "33fe8be5d4cfcc562d37c45c8d83fcdd23325c86",
+      "sha256": "ac4b56fe7fa08ce0aab206beeb4c4672b3cb48a1843ee505d6beb34e4a944dab"
+    },
+    {
+      "path": "domain-model/src/test/kotlin/com/programmesport/HumanDurationTest.kt",
+      "gitBlob": "45facfb48a56ffbbfaf168f6bd4a98c0dcfa44cd",
+      "sha256": "2d38a0f6d170c097ec4ee3b9627d1b7415a085266b57796d58215544c9c26bb3"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantPrivacyPolicy.kt",
+      "gitBlob": "a1d457a6fa577ff30407b00bf630bf70503f506e",
+      "sha256": "55668e9c5d2aee510c35051c4093e4e88f75fca5c71166e9cfd689051c416ee6"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantViewportPolicy.kt",
+      "gitBlob": "93323664ff368f25837596987b9cdf234392b862",
+      "sha256": "b934390b582e7f5d260450db0832cc543b23f32823f56c0c81330f4a805725f4"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteMath.kt",
+      "gitBlob": "a5095d408ad38133b46f23905397073415b85b51",
+      "sha256": "ef44ae06dbfd5460bb50bcfb6282cd5678b2d0e95e5ec200c31b402d59ffd021"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteWaypointEdits.kt",
+      "gitBlob": "b847fd0ca8989c1aa6a3a521400354db2050ae7e",
+      "sha256": "554581df8168fad3aa877310564d18fb75cc752ba6d9e817f2f604456e4e5666"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RunningGoals.kt",
+      "gitBlob": "035dc626d13f7f48613d66c555bc7e2aae1b3c45",
+      "sha256": "bed59213765201b5a555ea5ee5c21d667ae21d1ec5c283bdd6267daa86d2a137"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt",
+      "gitBlob": "9f726eaaf033370544bf55adfa0a1f137d06b4f5",
+      "sha256": "7c59114f8bf83a60bf2211b786e9a501b8cbe6de7b819dea3af8005a0c72d9d1"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/AssistantPrivacyPolicyTest.kt",
+      "gitBlob": "284cf166a339da13f0d0ad6405448b9fea4cfd67",
+      "sha256": "574aab4002222e977e0b931fc8d5b20b8e4d683b95f9dfee7c3856cedc3df30a"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/AssistantViewportPolicyTest.kt",
+      "gitBlob": "465d98f922c68750899955132be8900295c90827",
+      "sha256": "b7872f517030c3064f809dd9a4c6e9a5c386f359c540e02aceba85e8ab23875e"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/RouteTerrainTest.kt",
+      "gitBlob": "66d6a682d49ab3901b44d925a73a9732f3c7aceb",
+      "sha256": "6dcdae270ad22cdc3e9bb6e4ca60e1988b84dd053755a98a1a11a5f8e883ac4e"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/RouteWaypointEditsTest.kt",
+      "gitBlob": "adfc8ddfb8dbb0a6d000e49557bdec71063a9610",
+      "sha256": "6e280aaa6ecedd9da377f1ea9058659b7204fe3e5d1c2ba764b92874e94c012c"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/TeachingTimerTest.kt",
+      "gitBlob": "13b2befa99c3c4b3dba092bc1ef9add94d6be13d",
+      "sha256": "b1e15cda875e896d7d9d1848d68e52253c98ce18b95aad00d0c56cdbea938687"
+    },
+    {
+      "path": "tools/platform-2027/README.md",
+      "gitBlob": "bf9df377ce412cc78d04eb75988c7846fd6b146c",
+      "sha256": "c06a4b67836220219ac1ec6af7cc6a5aefd6e428556f4c2e8af83cf2b457f7d1"
+    },
+    {
+      "path": "tools/platform-2027/claude-a635-manifest.json",
+      "gitBlob": "1075ec2870f12ba94f8e2d6b3196790087a1b619",
+      "sha256": "c70ef2bc532d64d1cef7f72e76a0e2cf64ae3144ace133df0b2a1d021f3f905f"
+    },
+    {
+      "path": "tools/platform-2027/claude-android-probe/ClaudeAnatomyAndroidProbeTest.kt",
+      "gitBlob": "dd3568d10ea4c6e33b15246268bff84be49eed2f",
+      "sha256": "4a19998721791c7ed2c6cad5ce9ceed752bc125123d5955f0e23f3af5b6fc27e"
+    },
+    {
+      "path": "tools/platform-2027/claude-android-probe/ClaudeExplorerAndroidBoundary.kt",
+      "gitBlob": "49c1dd8708567884537fa54264d2a40d0ef46548",
+      "sha256": "0c278752e55436a0fcd0dfd2b23b6a84c4363d48f2c3c9d6460911c964b44332"
+    },
+    {
+      "path": "tools/platform-2027/claude-android-probe/ClaudeExplorerAndroidBoundaryTest.kt",
+      "gitBlob": "c3d9bf9349b0fc8e862d817d8d8a74701091e5fd",
+      "sha256": "485b0b79747646f5cefb8b9a6fcc94a7beed69175e20dbe2dd51c005f18f629d"
+    },
+    {
+      "path": "tools/platform-2027/claude-probe.init.gradle",
+      "gitBlob": "7147a9e348b48f029a9eb7a50549eee6a9a2b54a",
+      "sha256": "a0b6b36aa4daa8cd08e158d0745b2d2b5f06d0f1c4b68d264c07baf958c6aed0"
+    }
+  ]
+}

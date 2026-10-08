@@ -131,7 +131,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                             Text("Priorité ${item.priority.label}",style=MaterialTheme.typography.titleSmall,color=Tokens.priorityColor(item.priority))
                             IntensityBadge(item.intensity)
                         }
-                        Text("${item.stability} · environ ${item.estimatedMinutes} min")
+                        Text("${item.stability} · environ ${HumanDuration.minutes(item.estimatedMinutes.toLong())}")
                         Text("Objectifs : ${item.goals.joinToString { it.name }.ifBlank { "entretien général" }}")
                         Text("Qualités : ${vm.pack.qualities.filter { it.id in item.qualities }.joinToString { it.name }}")
                         val gear=item.plan.steps.flatMap { s -> vm.pack.exercises.find { it.id==s.exercise }?.equipment.orEmpty() }.distinct()

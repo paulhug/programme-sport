@@ -10,6 +10,12 @@ Vérifier le HEAD distant, puis lire AGENTS → ce fichier → HANDOFF → DECIS
 
 Hiérarchie : instruction utilisateur récente → lois de garanties ci-présentes → frontières canoniques → doctrine Experience et direction visuelle → décisions actives → état opérationnel. Les anciennes directives, ADR, spécifications et recettes sont des sources de contrats/preuves, pas une seconde gouvernance. Une contradiction doit être explicitée et résolue avec cette hiérarchie, sans demander au propriétaire un arbitrage de layout. Une véritable décision réservée au propriétaire suit les neuf cas ci-dessous.
 
+## Répartition Experience 2027 — mandat actuel
+
+Claude porte Anatomy Visual Renderer, Exercise Visuals, pédagogie, Experience Layer/UX/motion/Today, bibliothèque éditoriale/citations, direction visuelle et architecture interactive. Work porte Android/Compose réel, Samsung/HC, sécurité, SQLCipher/stockage/migrations, MapLibre/gestes/GPS/offline, performance, tests/CI/build/APK et intégration finale. [Mandat opérationnel](docs/WORK-PLATFORM-2027.md).
+
+L'interruption temporaire de Claude n'arrête pas Work et ne lui transfère pas la création d'une UX concurrente. Raccords Android réversibles, primitives/moteurs et preuves autorisés ; compilation/test dans des snapshots séparés, sans fusion prématurée du cycle créatif. **SUPERSEDED :** tout ancien conseil « Work garde l'écran/style/texte » utilisé comme contrainte de conservation de l'Experience Layer, ou comme mandat pour créer un second univers pédagogique/éditorial. Les données, prescriptions, provenance et restrictions restent garanties.
+
 ## Mémoire et livraison — lois I à VI, X
 
 - Sauvegarder tout travail substantiel par un commit poussé sur la branche autorisée. Une session et un dossier temporaire ne sont pas une sauvegarde. Ne pas dire « fait » avant le push.

@@ -46,7 +46,7 @@ class EnduranceReviewV2JourneyTest {
         compose.onNodeWithTag("endurance-latest-review").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("endurance-comparison").performScrollTo().assertTextEquals("Comparaison indisponible")
         compose.onNodeWithTag("endurance-volume").performScrollTo()
-            .assertTextEquals("Distance connue : 15 km · durée connue : 1:15:00")
+            .assertTextEquals("Distance connue : 15 km · durée connue : 1 h 15 min")
         compose.onNodeWithTag("endurance-volume-review").performScrollTo()
             .assertTextEquals("1 activité à relire : valeurs exclues des volumes et repères.")
         compose.onNodeWithTag("endurance-activity-review-${canonical.id}").performScrollTo().assertIsDisplayed()
@@ -118,7 +118,7 @@ class EnduranceReviewV2JourneyTest {
             else ProgressHomeScreen(state, pack, {}, {}, {}, {}, {}, {})
         } } }
         compose.onNodeWithText("3 activités réalisées").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("30").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("30 min").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("1 activité sans durée renseignée.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("progress-volume-review").performScrollTo()
             .assertTextEquals("1 activité à relire · durées exclues du volume.")
@@ -136,7 +136,7 @@ class EnduranceReviewV2JourneyTest {
         compose.runOnIdle { today.value = true }
         compose.onNode(hasText("données à relire", substring = true)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("3 activités réalisées").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("30").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("30 min").performScrollTo().assertIsDisplayed()
         compose.onNode(hasText("leurs durées sont exclues du volume", substring = true)).performScrollTo()
             .assertTextContains("1 ", substring = true)
         compose.onNode(hasText("activités sans durée ; elles restent dans le journal.", substring = true)).performScrollTo()

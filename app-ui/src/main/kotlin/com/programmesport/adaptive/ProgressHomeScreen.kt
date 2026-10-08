@@ -30,7 +30,7 @@ import java.util.Locale
     val knownDurations = completed.filterNot(::activityNeedsReview).mapNotNull { it.duration }
     val missingDurations = completed.count { !activityNeedsReview(it) && it.duration == null }
     val toReview = completed.count(::activityNeedsReview)
-    val minutes = knownDurations.sum() / 60
+    val minutes = knownDurations.sumOf { it.toLong() } / 60
     val days = completed.map { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
     val run = remember(state.activities) { EnduranceProgress.build(state.activities, "run", now) }
     val strength = completed.flatMap { it.sets }.filter { it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) }
@@ -42,7 +42,7 @@ import java.util.Locale
             Text(if (completed.isEmpty()) "Votre histoire commence ici." else "${completed.size} activités réalisées",
                 style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                if (knownDurations.isNotEmpty()) Metric(minutes.toString(), "min renseignées", modifier = Modifier.weight(1f))
+                if (knownDurations.isNotEmpty()) Metric(HumanDuration.seconds(knownDurations.sumOf { it.toLong() }), "renseignées", modifier = Modifier.weight(1f))
                 Metric(days.toString(), "jours actifs", modifier = Modifier.weight(1f))
             }
             if (missingDurations > 0) Text("$missingDurations activité${if (missingDurations > 1) "s" else ""} sans durée renseignée.",

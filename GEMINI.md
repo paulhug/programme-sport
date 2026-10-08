@@ -7,3 +7,5 @@ Vérifier le HEAD distant de la branche autorisée avant modification. Lire dans
 AGENTS, CLAUDE et GEMINI pointent vers la même hiérarchie ; aucune loi dupliquée ici. L’[archive](docs/archive/pre-experience-2027/README.md) conserve les preuves/anciennes directives **SUPERSEDED**, hors chemin critique. Les anciens gels et états ne redeviennent pas normatifs parce qu’un markdown les contient.
 
 Work et Claude restent sur leurs branches respectives. Lecture sélective, aucune fusion automatique. Ce point d’entrée ne mandate aucune délégation ou travail multi-agent.
+
+Mandat plateforme actif : [WORK-PLATFORM-2027](docs/WORK-PLATFORM-2027.md), [contrats](docs/contracts/WORK-PLATFORM-2027.md), [preuves](docs/PLATFORM-2027-VALIDATION.md). Claude porte Experience/visuels/pédagogie ; Work porte Android/données/sécurité/gestes/performance/build. Vérifier les deux HEAD à chaque reprise, conserver les modifications locales et comparer les nouveaux commits avant de poursuivre. Aucune CI complète ni APK intermédiaire pour ce lot.

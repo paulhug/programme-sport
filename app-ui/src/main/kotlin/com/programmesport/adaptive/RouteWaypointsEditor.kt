@@ -38,13 +38,13 @@ internal val routeShapes=linkedMapOf(
 @Composable
 internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLabel:String,
     onShape:(String)->Unit,onStops:(List<RouteWaypoint>)->Unit,onAdd:(Int,Boolean)->Unit,
-    onReverse:(()->Unit)?=null) {
+    onReverse:(()->Unit)?=null,onEdit:((String)->Unit)?=null,onUndo:(()->Unit)?=null) {
     var advanced by remember { mutableStateOf(shape in setOf("CIRCUIT","OUT_AND_BACK")) }
     val centers=remember {mutableStateMapOf<String,Float>()}
     fun move(id:String,delta:Int) {
         val from=stops.indexOfFirst { it.id==id };if(from<0)return
         val to=(from+delta).coerceIn(0,stops.lastIndex);if(to==from)return
-        onStops(stops.toMutableList().also { it.add(to,it.removeAt(from)) })
+        onStops(RouteWaypointEdits.move(stops,id,to).after)
     }
     val feedback=LocalHapticFeedback.current
     val haptics=LocalSportHaptics.current
@@ -98,10 +98,11 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
                                 })
                             Text("${index+1}. ${stop.label}",Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
                         }
-                        Row {
+                        FlowRow {
+                            if(onEdit!=null) TextButton({onEdit(stop.id)},modifier=Modifier.semantics { contentDescription="Modifier l’étape ${index+1}" }) { Text("Modifier") }
                             TextButton({move(stop.id,-1)},enabled=index>0,modifier=Modifier.semantics { contentDescription="Monter l’étape ${index+1}" }) { Text("Monter") }
                             TextButton({move(stop.id,1)},enabled=index<stops.lastIndex,modifier=Modifier.semantics { contentDescription="Descendre l’étape ${index+1}" }) { Text("Descendre") }
-                            TextButton({onStops(stops.filterNot { it.id==stop.id })},modifier=Modifier.semantics { contentDescription="Supprimer l’étape ${index+1}" }) { Text("Retirer") }
+                            TextButton({onStops(RouteWaypointEdits.remove(stops,stop.id).after)},modifier=Modifier.semantics { contentDescription="Supprimer l’étape ${index+1}" }) { Text("Retirer") }
                         }
                         if(shape!="POINT_TO_POINT") TextButton({onAdd(index+1,false)}) { Text("Insérer après l’étape ${index+1}") }
                     }
@@ -111,6 +112,7 @@ internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLa
                 Secondary(if(stops.isEmpty()) "Ajouter l’arrivée" else "Ajouter une destination ou étape") { onAdd(stops.size,false) }
                 Secondary(if(shape=="POINT_TO_POINT") "Choisir l’arrivée sur la carte" else "Ajouter une étape sur la carte") { onAdd(stops.size,true) }
             }
+            if(onUndo!=null) TextButton(onUndo,Modifier.testTag("route-undo-waypoints")) { Text("Annuler la dernière modification") }
             if(onReverse!=null && stops.isNotEmpty()) TextButton(onReverse,Modifier.testTag("route-reverse")) { Text("Inverser départ et arrivée") }
             if(shape=="POINT_TO_POINT" && stops.size>1) Text("Plusieurs étapes sont conservées. Choisissez Trek, ou retirez les étapes intermédiaires pour A → B.")
             if(shape=="CIRCUIT")Text("Retour au départ après la dernière étape. Pour un autre retour, ajoutez ses étapes dans l’ordre voulu.")

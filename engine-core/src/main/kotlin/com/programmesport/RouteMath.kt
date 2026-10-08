@@ -198,7 +198,7 @@ object RouteMath {
         var trails = 0.0
         steps.forEach { step ->
             val v = step.jsonObject
-            val attrs = v["attributes"]?.jsonObject ?: return@forEach
+            val attrs = v["attributes"] as? JsonObject ?: JsonObject(emptyMap())
             val nature = attrs.str("nature")?.lowercase(Locale.ROOT)?.replace(' ', '_')
             val access = attrs.str("acces_pieton")?.lowercase(Locale.ROOT).orEmpty()
             require(
@@ -213,9 +213,9 @@ object RouteMath {
                 "Un tronçon est incompatible avec une sortie de course"
             }
             val d = v.num("distance") ?: 0.0
-            if (nature != null && d.isFinite() && d > 0) {
-                terrain+=RouteTerrain(nature,d,access.takeIf { it.isNotBlank() })
-                known += d
+            if (d.isFinite() && d > 0) {
+                terrain+=RouteTerrain(nature ?: "Nature non renseignée",d,access.takeIf { it.isNotBlank() })
+                if (nature != null) known += d
                 if (nature in setOf("sentier", "chemin", "route_empierree", "route_empierrée"))
                     trails += d
             }

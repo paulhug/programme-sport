@@ -60,7 +60,7 @@ internal fun capacityFacts(state: Snapshot, pack: Pack, now: Long): CapacityFact
             val activity = completed.first { it.id == row.activity }
             CapacityFact(activity.id, if (sport == "run") "Dernière course" else "Dernière marche chargée",
                 if (row.reviewRequired) "Activité à relire · valeurs non comparées" else listOfNotNull(row.distanceM?.let { "${number(it / 1000)} km" },
-                    row.durationSeconds?.let { "${number(it / 60.0)} min" },
+                    row.durationSeconds?.let { "${HumanDuration.seconds(it.toLong())}" },
                     row.paceSecondsPerKm?.let { endurancePace(it) },
                     row.carriedKg?.let { "${number(it)} kg portés" }).joinToString(" · ")
                     .ifBlank { "Distance et durée inconnues" }, row.at, source(activity), contextLabel(row.context), activity.id,
@@ -70,7 +70,7 @@ internal fun capacityFacts(state: Snapshot, pack: Pack, now: Long): CapacityFact
     val mobility = completed.filter { activity -> activity.sport == "mobility" || activity.sets.any { result ->
         result.block == Block.MOBILITY && ResultValidation.valid(result) && result.at <= now
     } }.sortedByDescending { it.at }.map { activity ->
-        CapacityFact(activity.id, "Pratique de mobilité", activity.duration?.let { "${number(it / 60.0)} min renseignées" }
+        CapacityFact(activity.id, "Pratique de mobilité", activity.duration?.let { "${HumanDuration.seconds(it.toLong())} renseignées" }
             ?: "Durée non renseignée", activity.at, source(activity), contextLabel(activity.context), activity.id,
             timeLabel = activityDateLabel(activity))
     }

@@ -1,0 +1,13 @@
+Claude a6354641e9225fc9033b9c8be5e9d216709b539c, native Android Canvas/Skia under Robolectric SDK34; not Galaxy/GPU. Atlas load: 66.532242 ms
+ANTERIOR/BODY/LIGHT: 76 ops, prepare 9.294528 ms, cached replay 12.3071872 ms
+ANTERIOR/BODY/DARK: 76 ops, prepare 2.807079 ms, cached replay 14.1468714 ms
+ANTERIOR/MUSCLES/LIGHT: 183 ops, prepare 2.093918 ms, cached replay 30.0756536 ms
+ANTERIOR/MUSCLES/DARK: 183 ops, prepare 2.167644 ms, cached replay 20.280784 ms
+ANTERIOR/JOINTS/LIGHT: 124 ops, prepare 1.596851 ms, cached replay 7.3322788 ms
+ANTERIOR/JOINTS/DARK: 124 ops, prepare 1.242567 ms, cached replay 14.9259864 ms
+POSTERIOR/BODY/LIGHT: 66 ops, prepare 1.262301 ms, cached replay 8.1068718 ms
+POSTERIOR/BODY/DARK: 66 ops, prepare 2.404591 ms, cached replay 6.2793688 ms
+POSTERIOR/MUSCLES/LIGHT: 172 ops, prepare 2.529433 ms, cached replay 26.681221 ms
+POSTERIOR/MUSCLES/DARK: 172 ops, prepare 3.3024 ms, cached replay 19.8147314 ms
+POSTERIOR/JOINTS/LIGHT: 137 ops, prepare 2.540251 ms, cached replay 12.6053836 ms
+POSTERIOR/JOINTS/DARK: 137 ops, prepare 3.417757 ms, cached replay 16.2892386 ms

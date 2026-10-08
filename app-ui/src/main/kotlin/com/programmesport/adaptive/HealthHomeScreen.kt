@@ -25,48 +25,6 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.*
 
-private data class DashboardRead(val values: List<HealthDashboardValue>, val episodes: List<HealthEpisode>, val limited: Boolean,
-    val descriptors: List<HealthMetricDescriptor> = emptyList())
-
-/** Read small scalar windows from SQLCipher; neither raw sample arrays nor years of JSON in UI memory. */
-private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, through: LocalDate, zone: ZoneId,
-    query: String = "", progress: (LocalDate) -> Unit): DashboardRead = withContext(Dispatchers.Default) {
-    if (java.time.temporal.ChronoUnit.DAYS.between(from, through) > 36_600)
-        return@withContext DashboardRead(emptyList(), emptyList(), true)
-    withContext(Dispatchers.IO) { data.prepareDashboardIndex() }
-    val values = linkedMapOf<String, HealthDashboardValue>()
-    val episodes = linkedMapOf<String, HealthEpisode>()
-    val descriptors = linkedMapOf<String, HealthMetricDescriptor>()
-    val corrections = withContext(Dispatchers.IO) { data.corrections() }
-    var day = from
-    while (day <= through) {
-        ensureActive()
-        val a = day.atStartOfDay(zone).toInstant()
-        val b = day.plusDays(1).atStartOfDay(zone).toInstant()
-        val records = withContext(Dispatchers.IO) {
-            while (data.indexBrowsePage(a, b)) { ensureActive(); yield() }
-            data.overviewRecords(a, b, types = HealthBrowseProjection.dashboardTypes)
-        }
-        // A limited period has no reassuring partial total or trend. The archive remains accessible.
-        if (records.limited) return@withContext DashboardRead(emptyList(), emptyList(), true)
-        records.records.flatMap { HealthDashboard.values(it, corrections) }.forEach { v ->
-            if (v.at >= from.atStartOfDay(zone).toInstant() && v.at < through.plusDays(1).atStartOfDay(zone).toInstant() && HealthDashboard.matches(query, "${v.label} ${v.family} ${v.source}", v.at, zone)) values[v.id] = v
-        }
-        records.records.flatMap(HealthMetricExplorer::descriptors).filter {
-            HealthDashboard.matches(query, "${it.label} ${it.family} ${it.source}", it.at, zone)
-        }.forEach { descriptor ->
-            val old = descriptors[descriptor.key]
-            if (old == null || descriptor.at > old.at) descriptors[descriptor.key] = descriptor
-        }
-        HealthEpisodes.build(records.records.filter { it.raw.key.type in HealthBrowseProjection.eventTypes }, zone = zone, corrections = corrections)
-            .filter { it.kind != HealthEpisodeKind.UNASSIGNED && HealthDashboard.matches(query, it.title + " " + it.seeds.joinToString { seed -> "${seed.raw.provenance.application} ${seed.raw.provenance.model}" }, it.start, zone) }.forEach { episodes[it.id] = it }
-        if (values.size > 20_000 || episodes.size > 10_000 || descriptors.size > 2000) return@withContext DashboardRead(emptyList(), emptyList(), true)
-        withContext(Dispatchers.Main) { progress(day) }
-        day = day.plusDays(1)
-    }
-    DashboardRead(values.values.toList(), episodes.values.sortedByDescending { it.start }, false, descriptors.values.toList())
-}
-
 @Composable internal fun HealthHomeScreen(sources: () -> Unit, archive: () -> Unit, assistant: (String, com.programmesport.AssistantContextSelection?) -> Unit,
     dataOverride: HealthDataStore? = null, initialMetricKey: String? = null) {
     val context = LocalContext.current
@@ -141,7 +99,16 @@ private suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throug
     val through = if (searchingHistory) minOf(bounds?.second ?: LocalDate.parse(end),Instant.ofEpochMilli(searchDates.until).atZone(zone).toLocalDate()) else LocalDate.parse(end)
     val range = period.range(through, zone, bounds?.first, hourOffset, hourMinutes)
     val from = if (searchingHistory) maxOf(bounds?.first ?: range.from.atZone(zone).toLocalDate(),Instant.ofEpochMilli(searchDates.from).atZone(zone).toLocalDate()) else range.from.atZone(zone).toLocalDate()
-    LaunchedEffect(data, from, through, retry, overviewQuery) {
+    val resolvedFineDetail = remember(selected, selectedMetadata, period) {
+        selected != null && selectedMetadata?.let { encoded -> runCatching {
+            val row = Json.parseToJsonElement(encoded).jsonObject
+            fun text(name: String) = row[name]!!.jsonPrimitive.content
+            "${text("metric")}|${text("unit")}|${text("sourceKey")}" == selected &&
+                (period in setOf(HealthMetricPeriod.HOUR, HealthMetricPeriod.DAY) || row["fine"]?.jsonPrimitive?.booleanOrNull == true)
+        }.getOrDefault(false) } == true
+    }
+    LaunchedEffect(data, from, through, retry, overviewQuery, resolvedFineDetail) {
+        if (resolvedFineDetail) return@LaunchedEffect
         val d = data ?: return@LaunchedEffect
         result = null; error = false; loadedThrough = null
         try { result = readDashboard(d, maxOf(from, bounds?.first ?: from), through, zone, overviewQuery) { loadedThrough = it } }

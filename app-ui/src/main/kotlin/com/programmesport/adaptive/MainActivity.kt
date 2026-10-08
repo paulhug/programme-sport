@@ -1037,7 +1037,7 @@ fun Today(
                     verticalAlignment = Alignment.Bottom,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Metric("${session.estimatedMinutes}", "min")
+                    Metric(HumanDuration.minutes(session.estimatedMinutes.toLong()), "durée")
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
                         IntensityBadge(session.intensity)
                         Text(

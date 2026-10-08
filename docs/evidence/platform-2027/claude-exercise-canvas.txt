@@ -1,0 +1,36 @@
+Claude a6354641e9225fc9033b9c8be5e9d216709b539c; geometry only; labels/Compose/Galaxy NOT measured.
+bench/LIGHT/0.0: 293 ops, cached geometry replay 13.2495754 ms
+bench/LIGHT/0.5: 293 ops, cached geometry replay 11.644963 ms
+bench/LIGHT/1.0: 293 ops, cached geometry replay 12.00704 ms
+bench/DARK/0.0: 293 ops, cached geometry replay 13.8258352 ms
+bench/DARK/0.5: 293 ops, cached geometry replay 11.5351664 ms
+bench/DARK/1.0: 293 ops, cached geometry replay 10.003608 ms
+pullup/LIGHT/0.0: 273 ops, cached geometry replay 5.6120554 ms
+pullup/LIGHT/0.5: 273 ops, cached geometry replay 6.0791526 ms
+pullup/LIGHT/1.0: 273 ops, cached geometry replay 7.453233 ms
+pullup/DARK/0.0: 273 ops, cached geometry replay 5.433069 ms
+pullup/DARK/0.5: 273 ops, cached geometry replay 6.0653594 ms
+pullup/DARK/1.0: 273 ops, cached geometry replay 5.5633904 ms
+back_squat/LIGHT/0.0: 280 ops, cached geometry replay 6.5668178 ms
+back_squat/LIGHT/0.5: 280 ops, cached geometry replay 7.6752814 ms
+back_squat/LIGHT/1.0: 280 ops, cached geometry replay 7.604237 ms
+back_squat/DARK/0.0: 280 ops, cached geometry replay 7.7547462 ms
+back_squat/DARK/0.5: 280 ops, cached geometry replay 7.1460088 ms
+back_squat/DARK/1.0: 280 ops, cached geometry replay 7.6942384 ms
+pushup/LIGHT/0.0: 268 ops, cached geometry replay 9.6882622 ms
+pushup/LIGHT/0.5: 268 ops, cached geometry replay 9.6902848 ms
+pushup/LIGHT/1.0: 268 ops, cached geometry replay 11.4990882 ms
+pushup/DARK/0.0: 268 ops, cached geometry replay 9.6455846 ms
+pushup/DARK/0.5: 268 ops, cached geometry replay 9.7671892 ms
+pushup/DARK/1.0: 268 ops, cached geometry replay 9.3413524 ms
+deadlift/LIGHT/0.0: 279 ops, cached geometry replay 7.5150002 ms
+deadlift/LIGHT/0.5: 279 ops, cached geometry replay 9.9442606 ms
+deadlift/LIGHT/1.0: 279 ops, cached geometry replay 7.4346834 ms
+deadlift/DARK/0.0: 279 ops, cached geometry replay 6.9716606 ms
+deadlift/DARK/0.5: 279 ops, cached geometry replay 9.0320446 ms
+deadlift/DARK/1.0: 279 ops, cached geometry replay 6.6083282 ms
+bench-guide/LIGHT/setup=false: 316 ops, cached geometry replay 12.4903936 ms
+bench-guide/LIGHT/setup=true: 336 ops, cached geometry replay 11.230744 ms
+bench-guide/DARK/setup=false: 316 ops, cached geometry replay 10.785432 ms
+bench-guide/DARK/setup=true: 336 ops, cached geometry replay 10.719689 ms
+Role PRIMARY changes painted geometry: false (hit-test filtering exists separately).

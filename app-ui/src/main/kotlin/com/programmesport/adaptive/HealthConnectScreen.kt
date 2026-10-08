@@ -695,7 +695,7 @@ fun HealthConnectContent(
 private fun healthSummary(kind: String, payload: String): String =
     if (kind == "activity") {
         val a = Codec.json.decodeFromString<Activity>(payload)
-        "${sports[a.sport] ?: "Autre activité"} · ${a.duration?.let { number(it / 60.0) } ?: "?"} min"
+        "${sports[a.sport] ?: "Autre activité"} · ${a.duration?.let { HumanDuration.seconds(it) } ?: "Durée inconnue"}"
     } else {
         val o = Codec.json.decodeFromString<Observation>(payload)
         "${metrics[o.metric]?.first ?: o.metric} : ${number(o.value)} ${o.unit}"

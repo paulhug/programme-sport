@@ -1,0 +1,399 @@
+{
+  "date": "2026-10-08",
+  "workBase": "9f168bcb922e4715cd2f2f42681fbbedbbdd9ba5",
+  "recoveredLocalCommit": "df69263c88da7827e9ef1ef8543fd9320b741f46",
+  "claudeSnapshot": "a6354641e9225fc9033b9c8be5e9d216709b539c",
+  "scope": "Selected unique suites, combining retained XML and latest executions. Not a full product gate, not Galaxy, not Samsung IPC.",
+  "totals": {
+    "claude": {
+      "tests": 105,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "work": {
+      "tests": 98,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "claude-android-probe": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "suites": [
+    {
+      "kind": "claude",
+      "module": "anatomy-v2",
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:47:12.384Z"
+    },
+    {
+      "kind": "claude",
+      "module": "anatomy-v2",
+      "suite": "com.programmesport.anatomy.AnatomyGeometryTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:47:14.398Z"
+    },
+    {
+      "kind": "claude",
+      "module": "anatomy-v2",
+      "suite": "com.programmesport.anatomy.AnatomySelectionAndBridgeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:47:14.419Z"
+    },
+    {
+      "kind": "claude",
+      "module": "anatomy-v2",
+      "suite": "com.programmesport.anatomy.AnatomyTaxonomyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:47:14.774Z"
+    },
+    {
+      "kind": "claude",
+      "module": "anatomy-v2",
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:47:14.799Z"
+    },
+    {
+      "kind": "claude",
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:47:15.880Z"
+    },
+    {
+      "kind": "claude",
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:47:17.322Z"
+    },
+    {
+      "kind": "claude",
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:47:17.424Z"
+    },
+    {
+      "kind": "claude",
+      "module": "map-v2",
+      "suite": "com.programmesport.map.MapEngineTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:15.195Z"
+    },
+    {
+      "kind": "claude",
+      "module": "map-v2",
+      "suite": "com.programmesport.map.RouteIndexRobustnessTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:16.246Z"
+    },
+    {
+      "kind": "claude",
+      "module": "navigation-v2",
+      "suite": "com.programmesport.navigation.NavigationEngineTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:16.895Z"
+    },
+    {
+      "kind": "claude",
+      "module": "route-safety-v2",
+      "suite": "com.programmesport.safety.SegmentConfidenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:30.436Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AppLockJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:02:48.887Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:03:47.349Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantViewportStoreTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:03:49.585Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ClaudeAnatomyAndroidProbeTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:50:40.502Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ClaudeExplorerAndroidBoundaryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:50:52.099Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.EnduranceReviewV2JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:03:50.191Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPlatformPerformanceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:03:54.643Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthWindowPrivacyLifecycleTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:04:05.109Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:04:07.684Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapGestureTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:04:07.836Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:04:15.074Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:04:16.483Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RouteWaypointsDragTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:04:30.828Z"
+    },
+    {
+      "kind": "work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T19:04:31.272Z"
+    },
+    {
+      "kind": "work",
+      "module": "connectors",
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:32:36.371Z"
+    },
+    {
+      "kind": "work",
+      "module": "data-local",
+      "suite": "com.programmesport.healtharchive.EncryptedArchiveTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:32:40.354Z"
+    },
+    {
+      "kind": "work",
+      "module": "data-local",
+      "suite": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:32:41.130Z"
+    },
+    {
+      "kind": "work",
+      "module": "domain-model",
+      "suite": "com.programmesport.HumanDurationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:30:13.101Z"
+    },
+    {
+      "kind": "work",
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantPrivacyPolicyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:30:27.242Z"
+    },
+    {
+      "kind": "work",
+      "module": "engine-core",
+      "suite": "com.programmesport.AssistantViewportPolicyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:48.338Z"
+    },
+    {
+      "kind": "work",
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteItineraryTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:48.760Z"
+    },
+    {
+      "kind": "work",
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteMathTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:48.988Z"
+    },
+    {
+      "kind": "work",
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteTerrainTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:49.180Z"
+    },
+    {
+      "kind": "work",
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteWaypointEditsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:48:49.252Z"
+    },
+    {
+      "kind": "work",
+      "module": "engine-core",
+      "suite": "com.programmesport.TeachingTimerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-08T18:30:27.764Z"
+    }
+  ]
+}

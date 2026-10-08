@@ -103,7 +103,7 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
                         }
                     }
                     HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
-                    Text("${raw.activity.distanceM?.let {number(it/1000)+" km"} ?: "Distance inconnue"} · ${raw.activity.duration?.let {number(it/60.0)+" min"} ?: "Durée inconnue"}",style=MaterialTheme.typography.bodyLarge)
+                    Text("${raw.activity.distanceM?.let {number(it/1000)+" km"} ?: "Distance inconnue"} · ${raw.activity.duration?.let {HumanDuration.seconds(it.toLong())} ?: "Durée inconnue"}",style=MaterialTheme.typography.bodyLarge)
                     Empty("Source : fichier TCX · UTC · effort non déduit")
                     Text("Date affichée dans le fuseau du téléphone. Lecture : ${date(raw.receivedAt)}",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
                 }

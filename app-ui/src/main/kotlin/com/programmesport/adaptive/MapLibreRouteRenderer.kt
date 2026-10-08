@@ -157,10 +157,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val gesture = rememberUpdatedState(onUserGesture)
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    val gestureHost = remember(context) { NativeMapGestureHost(context) }
     val view = remember(context) {
         MapView(context, MapLibreMapOptions()
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
-            .compassEnabled(false).rotateGesturesEnabled(false).tiltGesturesEnabled(false)
+            .compassEnabled(false).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(false).tiltGesturesEnabled(false)
             .setPrefetchesTiles(false).setPrefetchZoomDelta(0).actionJournalEnabled(false)).apply {
             onCreate(Bundle())
             getMapAsync { ready ->
@@ -184,6 +185,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     }
                 }
                 ready.addOnMapClickListener { at ->
+                    if (!gestureHost.tapAllowed) return@addOnMapClickListener true
                     val point = GeoPoint(at.latitude, at.longitude)
                     val action = pick.value
                     if (action != null) action(point) else inspect.value(point)
@@ -277,7 +279,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             style.getSourceAs<GeoJsonSource>("live-accuracy")?.setGeoJson(mapLocationAccuracyJson(liveFix))
         }
     }
-    AndroidView(factory = { view }, modifier = modifier.testTag("map-gestures").semantics {
+    AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = modifier.testTag("map-gestures").semantics {
         contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés."
         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
             if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"

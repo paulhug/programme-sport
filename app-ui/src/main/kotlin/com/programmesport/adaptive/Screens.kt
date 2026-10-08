@@ -177,7 +177,7 @@ fun HistoryScreen(
                         style = MaterialTheme.typography.labelLarge)
                     Text(
                         listOfNotNull(
-                                a.duration?.let { "${number(it/60.0)} min" },
+                                a.duration?.let { "${HumanDuration.seconds(it.toLong())}" },
                                 a.distanceM?.let { "${number(it/1000)} km" },
                                 a.rpe?.let { "RPE ${number(it)}" },
                             )

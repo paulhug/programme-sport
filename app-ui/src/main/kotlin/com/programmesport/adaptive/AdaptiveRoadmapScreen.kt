@@ -108,7 +108,7 @@ fun AdaptiveRoadmapScreen(
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(session.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
-                                Text("${session.estimatedMinutes} min", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+                                Text("${HumanDuration.minutes(session.estimatedMinutes.toLong())}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
                             }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(session.sport.capitalizeFirst(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)

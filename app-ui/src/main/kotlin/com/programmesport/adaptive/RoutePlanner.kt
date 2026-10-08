@@ -108,6 +108,9 @@ internal fun RoutePlannerScreen(
     var stopsJson by rememberSaveable { mutableStateOf("[]") }
     val stops=remember(stopsJson) { Codec.json.decodeFromString<List<RouteWaypoint>>(stopsJson) }
     var searchingStop by rememberSaveable { mutableStateOf<Int?>(null) }
+    var editingStopId by rememberSaveable { mutableStateOf<String?>(null) }
+    var undoStopsJson by rememberSaveable { mutableStateOf<String?>(null) }
+    var originWaypointId by rememberSaveable { mutableStateOf(java.util.UUID.randomUUID().toString()) }
     var suggestions by rememberSaveable { mutableStateOf(false) }
     var searchAround by rememberSaveable { mutableStateOf(true) }
     var pickOnMap by rememberSaveable { mutableStateOf(false) }
@@ -154,22 +157,26 @@ internal fun RoutePlannerScreen(
         controller.invalidate()
         localError = null
     }
-    fun choose(point: GeoPoint, label: String) {
+    fun commitStops(change: RouteWaypointChange) {
+        if (change.before == change.after) return
+        stopsJson = Codec.json.encodeToString(change.after)
+        undoStopsJson = Codec.json.encodeToString(change)
+        searchingStop = null; editingStopId = null
         invalidate()
-        if(searchingStop!=null) {
-            val stop=RouteWaypoint(java.util.UUID.randomUUID().toString(),label.take(240),point)
-            stopsJson=Codec.json.encodeToString(stops.toMutableList().also { it.add(searchingStop!!.coerceIn(0,it.size),stop) })
-            searchingStop=null;query=""
+    }
+    fun choose(point: GeoPoint, label: String) {
+        if (searchingStop != null) {
+            val change = editingStopId?.let { RouteWaypointEdits.replace(stops, it, label.take(240), point) }
+                ?: RouteWaypointEdits.insert(stops, searchingStop!!.coerceIn(0, stops.size),
+                    RouteWaypoint(java.util.UUID.randomUUID().toString(), label.take(240), point))
+            commitStops(change); query = ""
         } else if (searchingVenue) {
-            venueLat = point.lat.toString()
-            venueLon = point.lon.toString()
-            venueLabel = label
-            searchingVenue = false
-            query = ""
+            invalidate()
+            venueLat = point.lat.toString(); venueLon = point.lon.toString(); venueLabel = label
+            searchingVenue = false; query = ""
         } else {
-            lat = point.lat.toString()
-            lon = point.lon.toString()
-            startLabel = label
+            invalidate()
+            lat = point.lat.toString(); lon = point.lon.toString(); startLabel = label
         }
         pickOnMap = false
     }
@@ -205,17 +212,27 @@ internal fun RoutePlannerScreen(
                 Text(state.selected?.let { "${number(it.distanceM/1000)} km · ${travelModes.getValue(it.travel.name)}" } ?: "Une boucle près de vous, une traversée ou un trek par étapes.",style=MaterialTheme.typography.bodyLarge)
             }
             if(!special) RouteWaypointsEditor(shape,stops,startLabel,
-                onShape={shape=it;searchingStop=null;invalidate()},
-                onStops={stopsJson=Codec.json.encodeToString(it);invalidate()},
+                onShape={shape=it;searchingStop=null;editingStopId=null;invalidate()},
+                onStops={commitStops(RouteWaypointEdits.change(stops,it))},
                 onAdd={index,map->
-                    searchingStop=index;searchingVenue=false;query="";pickOnMap=map
+                    searchingStop=index;editingStopId=null;searchingVenue=false;query="";pickOnMap=map
                     if(map)online=true
-                    invalidate();uiScope.launch { pageScroll.animateScrollTo(0) }
+                    uiScope.launch { pageScroll.animateScrollTo(0) }
+                },onEdit={id ->
+                    val at=stops.indexOfFirst { it.id==id }
+                    if(at>=0) { editingStopId=id;searchingStop=at;searchingVenue=false;query=stops[at].label;pickOnMap=false
+                        uiScope.launch { pageScroll.animateScrollTo(0) } }
+                },onUndo=if(undoStopsJson==null)null else {
+                    { val restored=runCatching { Codec.json.decodeFromString<RouteWaypointChange>(undoStopsJson!!).undo(stops) }
+                        undoStopsJson=null
+                        restored.fold(onSuccess={ stopsJson=Codec.json.encodeToString(it)
+                            searchingStop=null;editingStopId=null;pickOnMap=false;invalidate() },
+                            onFailure={ vm.message.value="Cette annulation n’est plus disponible ; les étapes sont conservées." }) }
                 },onReverse=if(origin==null || stops.isEmpty())null else {
                     {
                         val last=stops.last()
-                        val reversed=stops.dropLast(1).reversed()+RouteWaypoint(java.util.UUID.randomUUID().toString(),startLabel.ifBlank { "Départ initial" },origin)
-                        lat=last.point.lat.toString();lon=last.point.lon.toString();startLabel=last.label
+                        val reversed=stops.dropLast(1).reversed()+RouteWaypoint(originWaypointId,startLabel.ifBlank { "Départ initial" },origin)
+                        lat=last.point.lat.toString();lon=last.point.lon.toString();startLabel=last.label;originWaypointId=last.id;undoStopsJson=null;editingStopId=null
                         stopsJson=Codec.json.encodeToString(reversed);searchingStop=null;invalidate()
                     }
                 })
@@ -227,10 +244,10 @@ internal fun RoutePlannerScreen(
                     else startLabel
                 )
                 if (searchingVenue || searchingStop!=null) Secondary("Revenir au point de départ") {
-                    searchingStop=null
+                    searchingStop=null;editingStopId=null;pickOnMap=false
                     searchingVenue = false
                     query = ""
-                    invalidate()
+                    controller.cancel()
                 }
                 Field(
                     if (searchingVenue) "Nom du terrain et commune" else "Commune, lac, sommet, refuge ou adresse",
@@ -793,6 +810,7 @@ internal fun RoutePlannerScreen(
                                 lon = route.origin.lon.toString()
                                 shape=route.shape.name
                                 stopsJson=Codec.json.encodeToString(route.waypoints)
+                                undoStopsJson=null;editingStopId=null
                                 searchingStop=null
                                 mode = route.mode.name
                                 travel = route.travel.name

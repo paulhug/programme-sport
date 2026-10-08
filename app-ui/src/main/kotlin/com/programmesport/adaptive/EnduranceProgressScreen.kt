@@ -143,7 +143,7 @@ fun EnduranceProgressScreen(state: Snapshot, history: () -> Unit) {
             Text("${rows.size} activité${if (rows.size > 1) "s" else ""}")
             val distances = rows.mapNotNull { it.distanceM }
             val durations = rows.mapNotNull { it.durationSeconds }
-            Text("Distance connue : ${if (distances.isEmpty()) "inconnue" else "${number(distances.sum() / 1_000)} km"} · durée connue : ${if (durations.isEmpty()) "inconnue" else enduranceDuration(durations.sum())}", Modifier.testTag("endurance-volume"))
+            Text("Distance connue : ${if (distances.isEmpty()) "inconnue" else "${number(distances.sum() / 1_000)} km"} · durée connue : ${if (durations.isEmpty()) "inconnue" else enduranceDuration(durations.sumOf { it.toLong() })}", Modifier.testTag("endurance-volume"))
             val toReview = rows.count { it.reviewRequired }
             if (toReview > 0) Text("$toReview activité${if (toReview > 1) "s" else ""} à relire : valeurs exclues des volumes et repères.",
                 Modifier.testTag("endurance-volume-review"), color = MaterialTheme.colorScheme.tertiary)
@@ -196,10 +196,4 @@ private fun enduranceSummary(point: EndurancePoint, sport: String): String =
 internal fun endurancePace(seconds: Double?): String =
     seconds?.takeIf { it.isFinite() && it > 0 }?.roundToInt()?.let(::pace) ?: "inconnue"
 
-private fun enduranceDuration(seconds: Long): String {
-    val hours = seconds / 3_600
-    val minutes = seconds % 3_600 / 60
-    val remaining = seconds % 60
-    return if (hours > 0) String.format(Locale.ROOT, "%d:%02d:%02d", hours, minutes, remaining)
-    else String.format(Locale.ROOT, "%d:%02d", minutes, remaining)
-}
+internal fun enduranceDuration(seconds: Long): String = HumanDuration.seconds(seconds)

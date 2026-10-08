@@ -43,7 +43,7 @@ import kotlinx.serialization.encodeToString
             val uncertain = records.count(::activityNeedsReview)
             ProductChartPoint(day.toString(), day.format(DateTimeFormatter.ofPattern("EEE d", Locale.FRENCH)),
                 durations.takeIf { it.isNotEmpty() }?.sum()?.div(60.0),
-                (if (durations.isEmpty()) "Aucune durée vérifiable renseignée" else "${number(durations.sum() / 60.0)} min · ${records.size} activités") +
+                (if (durations.isEmpty()) "Aucune durée vérifiable renseignée" else "${HumanDuration.seconds(durations.sumOf { it.toLong() })} · ${records.size} activités") +
                     if (uncertain > 0) " · $uncertain à relire, exclues du volume" else "")
         }
         if(expanded && week.isNotEmpty()) {
@@ -63,7 +63,7 @@ import kotlinx.serialization.encodeToString
     if ("recent" in state.settings.homeSections && latest != null) {
         SectionHeader("Dernière activité")
         val duration = if (activityNeedsReview(latest)) "données à relire" else
-            latest.duration?.let { "${it / 60} min" } ?: "durée non renseignée"
+            latest.duration?.let { "${HumanDuration.seconds(it.toLong())}" } ?: "durée non renseignée"
         ListRow("", sports[latest.sport] ?: latest.sport, "${activityDateLabel(latest)} · $duration",
             icon = SportIcons.Progress) { navigate("progress") }
     }
@@ -139,7 +139,7 @@ import kotlinx.serialization.encodeToString
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(session.plan.name, style = MaterialTheme.typography.titleMedium)
-                                Text("${session.estimatedMinutes} min · ${session.intensity}", style = MaterialTheme.typography.bodySmall,
+                                Text("${HumanDuration.minutes(session.estimatedMinutes.toLong())} · ${session.intensity}", style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text("→", style = MaterialTheme.typography.titleLarge)

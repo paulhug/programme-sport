@@ -107,7 +107,7 @@ internal fun activityNeedsReview(activity: Activity) =
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(sports[activity.sport] ?: activity.sport, style = MaterialTheme.typography.titleLarge)
                     Text(activityDateLabel(activity), Modifier.testTag("calendar-activity-time-${activity.id}"), style = MaterialTheme.typography.bodySmall)
-                    Text(listOfNotNull(activity.duration?.let { "${number(it / 60.0)} min" }, activity.distanceM?.let { "${number(it / 1000)} km" },
+                    Text(listOfNotNull(activity.duration?.let { "${HumanDuration.seconds(it.toLong())}" }, activity.distanceM?.let { "${number(it / 1000)} km" },
                         activity.rpe?.let { "RPE ${number(it)}" }).joinToString(" · ").ifBlank { "Durée, distance et RPE non renseignés" })
                     Text(contextLabel(activity.context), style = MaterialTheme.typography.labelLarge)
                     activity.notes?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
@@ -144,7 +144,7 @@ internal fun activityNeedsReview(activity: Activity) =
                     Text("${number(count * 100.0 / activities.size)} % des activités enregistrées", style = MaterialTheme.typography.bodyMedium)
                     Text(if (durations.isEmpty()) {
                         if (toReview > 0) "Volume indisponible · durées à relire" else "Durée non renseignée"
-                    } else "${number(durations.sum() / 60.0)} min renseignées", style = MaterialTheme.typography.bodyMedium)
+                    } else "${HumanDuration.seconds(durations.sumOf { it.toLong() })} renseignées", style = MaterialTheme.typography.bodyMedium)
                     if (missingDurations > 0) Text("$missingDurations activité${if (missingDurations > 1) "s" else ""} sans durée", style = MaterialTheme.typography.bodySmall)
                     if (toReview > 0) Text("$toReview activité${if (toReview > 1) "s" else ""} à relire · durées exclues du volume",
                         Modifier.testTag("sport-distribution-review-$sport"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
@@ -170,7 +170,7 @@ internal fun activityNeedsReview(activity: Activity) =
             Text("${contextLabel(activity.context)} · ${activity.zone}", style=MaterialTheme.typography.bodyMedium)
         }
         val facts = listOf(
-            "Durée" to (activity.duration?.let { "${number(it/60.0)} min · $it secondes" } ?: "Non renseignée"),
+            "Durée" to (activity.duration?.let { "${HumanDuration.seconds(it.toLong())} · $it secondes" } ?: "Non renseignée"),
             "Distance" to (activity.distanceM?.let { "${number(it/1000)} km · ${number(it)} m" } ?: "Non renseignée"),
             "Effort déclaré" to (activity.rpe?.let { "RPE ${number(it)} / 10" } ?: "Non renseigné"),
             "Charge portée" to (activity.carriedKg?.let { "${number(it)} kg" } ?: "Non renseignée"),
