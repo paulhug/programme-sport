@@ -1,13 +1,15 @@
 # Rapport d'intégration — phase 3 (Claude, `claude/v2-specialized-systems`)
 
-> 8 octobre 2026. Dernier HEAD Work observé : **`8fd0a2d`** (« docs(v2): verify existing Run57 APK
-> and preserve selective 2027 roadmap »), précédé de `b33b910`, `a5616c7`, `122a2bf`. Aucune écriture
+> 8 octobre 2026. Dernier HEAD Work observé : **`9f168bc`** (« docs(2027): separate guarantees from
+> disposable experience and archive project memory », documentaire), précédé de `8fd0a2d`, `b33b910`,
+> `a5616c7`, `122a2bf`. Aucune écriture
 > sur la branche Work, aucune fusion, aucun APK, aucune Release, aucune micro-bêta.
 > Mesures : **JVM de développement** et positions simulées ou données publiques archivées — rien
 > n'est une mesure Galaxy (loi IV).
 
 Phase 3 en quatre commits : `fa69a1a` (alignement et réponse à la revue Work), `1db63ef` (atlas
-anatomique 2027), `5efd50f` (visuels d'exercice 2027), `1368068` (confiance par segment).
+anatomique 2027), `5efd50f` (visuels d'exercice 2027), `1368068` (confiance par segment) ; puis
+`493b16a` (traction en diptyque, mains et pieds construits au profil et dans l'atlas).
 
 ## 1. Nouveaux livrables
 
@@ -39,15 +41,15 @@ Chromium local : `tools/v2/visual2027/render_previews.sh`.
 
 | Module | Tests | Nouveaux en phase 3 |
 | --- | --- | --- |
-| `:anatomy-v2` | 36 | 8 (`AnatomyAtlas2027Test`) |
-| `:exercise-visual-2027` | 6 | 6 |
+| `:anatomy-v2` | 37 | 9 (`AnatomyAtlas2027Test`) |
+| `:exercise-visual-2027` | 7 | 7 |
 | `:route-safety-v2` | 8 | 8 (dont 5 sur réponses publiques réelles) |
 | `:map-v2` | 15 | 4 (`RouteIndexRobustnessTest`) |
 | `:navigation-v2` | 24 | 1 (règles de Work) |
 | `:route-export-v2`, `:exercise-media-v2`, `:media-factory-v2` | 12, 10, 9 | test GPX réécrit (juge l'ancien et le nouvel export de Work) |
-| **Total local** | **120** | **27** |
+| **Total local** | **122** | **29** |
 
-Laboratoire contre Work `8fd0a2d` (`tools/v2/compat/run_compat.sh`, lecture seule) : **120/120**
+Laboratoire contre Work `9f168bc` (`tools/v2/compat/run_compat.sh`, lecture seule) : **122/122**
 (§5) ; il ignorait jusqu'ici un module dont le nom ne finit pas par `-v2` : corrigé.
 
 ## 4. Performances (JVM de développement)
@@ -62,13 +64,17 @@ Laboratoire contre Work `8fd0a2d` (`tools/v2/compat/run_compat.sh`, lecture seul
 
 ## 5. Dernier HEAD Work observé et compatibilité
 
-`8fd0a2d` (documentaire au-dessus du produit Run57 `a5616c7` : 2 015 tests verts, APK 0.46.0 / 56
-vérifié). Work écrit : « garder Work pour cette candidate n'en fait pas une cible visuelle définitive…
-une meilleure couche Claude doit être reprise ou combinée lorsqu'un gain réel est démontré ».
+`9f168bc`, documentaire comme `8fd0a2d` au-dessus du produit Run57 `a5616c7` (2 015 tests verts, APK
+0.46.0 / 56 vérifié) : nouvelles doctrines `BOUNDARIES-2027`, `EXPERIENCE-2027`, `VISUAL-DIRECTION-2027`
+(l'expérience actuelle est réécrivable ; figures géométriques non cibles ; « comparer atlas/rig Claude
+phase 3… remplacer ce qui est meilleur » ; phases honnêtes, image fixe en mouvement réduit, zoom
+contrôlé du corps). Les travaux de ce rapport y sont conformes. À `8fd0a2d`, Work écrivait déjà :
+« garder Work pour cette candidate n'en fait pas une cible visuelle définitive… une meilleure couche
+Claude doit être reprise ou combinée lorsqu'un gain réel est démontré ».
 
 | Vérification (lecture seule) | Résultat |
 | --- | --- |
-| Modules V2 (8, dont les 2 nouveaux) recompilés et testés contre `domain-model`/`content`/`engine-core` de Work | **120/120** |
+| Modules V2 (8, dont les 2 nouveaux) recompilés et testés contre `domain-model`/`content`/`engine-core` de Work (`9f168bc`) | **122/122** |
 | Adaptateurs `OutdoorLocationFix`/`OutdoorRouteProgress` | **compilent** contre les vrais types |
 | Fusion à blanc | **aucun conflit** |
 | Contrôle qualité (version de Work) | **0 erreur, 0 avertissement** |

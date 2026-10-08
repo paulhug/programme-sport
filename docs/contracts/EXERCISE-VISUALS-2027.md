@@ -2,9 +2,9 @@
 
 > Branche `claude/v2-specialized-systems`, nouveau module pur Kotlin `:exercise-visual-2027`
 > (paquet `com.programmesport.visual`), dépend de `:anatomy-v2` (taxonomie, rôles des muscles par
-> exercice, opérations de dessin et palettes de l'atlas 2027). HEAD Work observé : `8fd0a2d`.
+> exercice, opérations de dessin et palettes de l'atlas 2027). HEAD Work observé : `9f168bc`.
 >
-> Niveaux (loi IV) : codé, compilé, **testé localement** (6 tests). Références produites pour
+> Niveaux (loi IV) : codé, compilé, **testé localement** (7 tests). Références produites pour
 > **développé couché, traction, squat arrière, pompe, soulevé de terre** (+ carte du corps face/dos,
 > ANATOMY-VISUAL-2027). **Illustrations synthétiques, non relues** par un professionnel ; rien n'est
 > mesuré sur Galaxy.
@@ -58,7 +58,7 @@ muscles, fibres — tout est désactivable (vignette).
 | Planche complète (héros + 3 étapes + SVG) | 170–450 ms (dominée par l'écriture SVG des aperçus) |
 | Assets embarqués | **aucun** : postures, corps et matériel sont calculés |
 
-## 4. Tests (`ExerciseVisualsTest`, 6)
+## 4. Tests (`ExerciseVisualsTest`, 7)
 
 Longueurs d'os invariantes à chaque phase (seul le bras peut être **raccourci** par la perspective,
 entre 0,5 et 1, jamais allongé) ; contraintes tenues à chaque instant (pieds, mains, barre verticale
@@ -66,7 +66,9 @@ au-dessus du milieu du pied, rien sous le sol, disques au sol au départ du soul
 plausibles (genou 45–80° en bas de squat avec pli de hanche au niveau du genou, hanche 35–85° au
 départ du soulevé avec hanches au-dessus des genoux, corps gainé à < 3 unités de la ligne à la pompe) ;
 légende fidèle au catalogue et muscles non visibles nommés ; course en cm pour les articulations hors
-plan ; options, animation, déterminisme et SVG autonome.
+plan ; options, animation, déterminisme et SVG autonome ; traction en diptyque (barres, têtes et pieds
+des deux postures dans le cadre, aucun fantôme superposé, étapes sans diptyque) et, pour les cinq
+exercices, aucun libellé secondaire qui en chevauche un autre.
 
 ## 5. Ce que ce n'est pas — limites
 

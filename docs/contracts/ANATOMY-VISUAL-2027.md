@@ -4,9 +4,9 @@
 > sites `BodySite`, sélection, ponts, mappings exercice → muscles) est **conservé tel quel** ; ce
 > contrat ajoute une couche de **rendu** : `AnatomyAtlas2027` + `AnatomyRenderer2027` +
 > `AnatomySvg2027` (module `:anatomy-v2`), géométrie `atlas-2027.json` produite par
-> `tools/v2/anatomy/atlas2027*.py`. HEAD Work observé : `8fd0a2d`.
+> `tools/v2/anatomy/atlas2027*.py` et `extremities2027.py`. HEAD Work observé : `9f168bc`.
 >
-> Niveaux (loi IV) : codé, compilé, **testé localement** (8 tests dédiés, 36 dans le module),
+> Niveaux (loi IV) : codé, compilé, **testé localement** (9 tests dédiés, 37 dans le module),
 > aperçus rendus par le moteur Kotlin lui-même. **Rien n'est mesuré sur Galaxy**, aucune relecture
 > par un professionnel de l'anatomie : c'est une illustration originale soignée, pas un atlas médical.
 
@@ -109,13 +109,15 @@ un jour sous licence compatible (décision du propriétaire).
 À mesurer sur Galaxy : temps de dessin Compose des 191 opérations (chemins à dégradé), coût des halos
 (`BlurMaskFilter`/`RenderEffect`), mémoire. Repli prévu : `AnatomyDetail.LIGHT` et halos désactivables.
 
-## 7. Tests (`AnatomyAtlas2027Test`, 8)
+## 7. Tests (`AnatomyAtlas2027Test`, 9)
 
 141 structures représentables ; sites de figure-v2 conservés ; vues et profondeur respectées ;
 silhouette pavée à ≥ 98,5 % (échantillonnage tous les 3 points) et cœur de chaque muscle retrouvé au
 toucher ; formes paires reflétées au dixième près ; **canon de 8 têtes**, carrure 22–28 % de la taille,
 côté de la personne correct par vue ; modes, thèmes, rôles, légende, tirets des profonds, détail LIGHT ;
-SVG autonome ; structures profondes jamais touchées.
+SVG autonome ; structures profondes jamais touchées ; **doigts séparés** dans les deux vues (une
+horizontale à hauteur des dernières phalanges traverse au moins trois doigts — l'ancienne main en
+moufle n'en donnait que deux) et détails dessinés (plis, ongles, séparations).
 
 ## 8. Limites connues (honnêtes)
 
