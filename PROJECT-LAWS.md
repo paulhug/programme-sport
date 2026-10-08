@@ -171,13 +171,21 @@ provenance ou de protection des données.
 
 # LOI VIII — GITHUB ACTIONS EST UNE RESSOURCE LIMITÉE
 
-Le projet est sur **GitHub Free**. Il a déjà épuisé, dans un même mois, l'intégralité des
+Le projet a déjà épuisé, dans un même mois sur GitHub Free, l'intégralité des
 **2 000 minutes** d'Actions **et** l'intégralité du quota de stockage d'artefacts. Les
 conséquences ont été concrètes : des runs rouges sans rapport avec le code, une bêta
 inlivrable, et des journées perdues en diagnostic.
 
 **La qualité des tests ne doit pas diminuer. Ce sont les exécutions redondantes qui doivent
 disparaître.**
+
+**Directive actualisée le 8 octobre 2026.** La marge GitHub est désormais plus large.
+Ne pas bloquer un contrôle réellement utile uniquement pour économiser quelques minutes.
+Actions apporte une preuve qui ne peut raisonnablement être obtenue localement ; sa valeur,
+pas une économie systématique, justifie le lancement. Les règles de rationalité ci-dessous
+restent applicables : suites locales/ciblées, checkpoints substantiels, pas de gate redondant,
+pas de workflow « juste pour voir », rétention courte et un gate final par vraie candidate modifiée.
+Un nouveau chat ou un HEAD purement documentaire ne justifie jamais de reconstruire un APK vert.
 
 ## La stratégie obligatoire
 

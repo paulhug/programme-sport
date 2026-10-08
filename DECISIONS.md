@@ -1,5 +1,23 @@
 # Décisions de référence
 
+## 8 octobre 2026 — livrer les octets Run57 existants, renderer 2027 encore évolutif
+
+Le transfert est résolu par la copie prise en charge de la référence du connecteur ; ZIP/APK,
+signature v3, certificat, identité et contenu sont contrôlés localement. Le SHA produit reste
+`a5616c75` ; aucun nouveau gate n’est justifié par cette preuve documentaire.
+`docs/evidence/v2/run57-local-delivery.json` distingue les contrôles locaux des 23 audits CI.
+
+La relecture Claude sur `ef70fb3` ne trouve aucun nouveau checkpoint. Garder Work pour cette
+candidate n’en fait pas une cible visuelle définitive : moteur/taxonomie et renderer sont
+évalués séparément. La cible reste 2008 → 2027 ; une meilleure couche Claude doit être reprise
+ou combinée lorsqu’un gain réel est démontré, sans inertie ni fusion automatique.
+Garmin spécifique/propriétaire n’est plus une priorité ; les frontières d’export/handoff restent génériques.
+
+La marge Actions est désormais plus large selon la directive utilisateur du 8 octobre :
+aucun contrôle utile ne doit être bloqué pour quelques minutes. Conserver tests locaux/ciblés,
+checkpoints substantiels et gate final unique par vraie candidate modifiée ; pas de répétition
+d’un gate déjà vert, de workflow exploratoire ni d’artefacts intermédiaires inutiles.
+
 ## 7 octobre 2026 — conserver le binaire Run57, ne pas reconstruire pour un transfert
 
 Run57 est vert sur `a5616c75`, avec 2 015 tests, signature Preview et 23 audits APK réussis.

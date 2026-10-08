@@ -1,5 +1,45 @@
 # Changements
 
+## 8 octobre 2026 — APK Run57 récupéré et octets vérifiés, recette Galaxy ouverte
+
+Reprise depuis le HEAD distant **`b33b9101cad20cc7fcf9215ad07aa4488eff4c30`**.
+Le diff avec **`a5616c75f26888676e8d61477f66e70edfdee46c`** ne contient que neuf documents :
+aucun produit, test ni workflow modifié. **Run57 / 37698230808** reste le seul gate de cette
+candidate **0.46.0 / code 56** ; aucun rebuild, dispatch, secret, tag ou Release supplémentaire.
+
+**Blocage de transfert levé.** Le téléchargement HTTP direct reproduit le 403/1010 ; la copie
+prise en charge de la référence de fichier du connecteur récupère le ZIP existant. Aucune
+action manuelle de téléchargement n’est désormais nécessaire.
+ZIP : **59 202 881 octets**, SHA-256
+`2273e81a0227ac556dd6076c8c6e91384b45e6f08c80c387eb3a3c7b6bc7630d`, identique au digest GitHub ;
+intégrité CRC vérifiée. APK **Programme-Sport-0.46.0-Samsung-recette.apk** :
+**147 350 361 octets**, SHA-256
+`5aa83527739ca293364ec15001ef7e9162edb806f9a61e27849489fad9de0fc3`, identique au runner.
+
+Vérifications locales des octets reçus : identité du manifeste compilé Preview / 0.46.0 / 56 ;
+signature v3 RSA/SHA-256 et empreinte du certificat historique ; digest de contenu signé
+recalculé sur 143 blocs ; corruption volontaire d’un octet refusée ; **68 définitions DEX**
+requises Samsung/V2 et bibliothèque ELF MapLibre arm64 présentes. Le contrôle cryptographique
+est étroit et spécifique à cet APK, pas un remplacement général d’apksigner. Les **23 audits
+Android complets** restent la preuve CI sur ces mêmes octets ; ils ne sont pas présentés comme
+réexécutés ici, où aapt2/apksigner sont absents.
+Rapport JUnit téléchargé : **2 015 réussis**, zéro échec/erreur/ignoré
+(93 domaine, 959 moteur, 3 contenu, 118 connecteurs, 30 données locales, 812 UI).
+Preuve durable : **docs/evidence/v2/run57-local-delivery.json**.
+
+Claude reste **`ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`**, vérifié et ses trois rapports
+d’intégration relus en lecture seule. Aucun nouveau checkpoint, aucun merge ni écriture sur
+sa branche. Les choix sélectifs de la revue sont conservés pour cette recette. Le renderer
+géométrique actuel reste une couche intermédiaire, **pas la cible anatomique/exercices 2027** :
+tout nouveau chantier Claude doit être comparé sur qualité, pédagogie, coût et intégration.
+
+**Point de reprise :** remettre cet APK exact et l’installer en mise à jour sans effacer les
+données ; exécuter **docs/RECETTE-V2-GALAXY.md**. Recette physique, GPU, IPC Samsung/HC, archive
+privée, process death/Keystore et praticabilité du terrain restent **non vérifiés**. Préserver
+les non-régressions 0.43 / Run50 / Run51. Avant une future candidate modifiée, relire les trois
+rapports Claude et intégrer au cas par cas ; nouveau gate uniquement après un vrai lot produit.
+Garmin propriétaire/SDK/travail spécifique n’est pas prioritaire ; export/handoff génériques utiles.
+
 ## 7 octobre 2026 — Run57 vert, APK signé ; transfert local bloqué
 
 [Run57 / 37698230808](https://github.com/paulhug/programme-sport/actions/runs/37698230808)

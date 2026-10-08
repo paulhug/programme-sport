@@ -8,8 +8,10 @@ et ses preuves doivent être renseignées dans HANDOFF après le gate complet, a
 Candidate **0.46.0 / code 56**, construite et contrôlée par **Run57 / 37698230808** sur
 `a5616c75f26888676e8d61477f66e70edfdee46c` : **2 015 tests réussis**, APK signé avec le
 certificat Preview historique, 23 audits de sécurité et contenu V2 vérifiés en CI.
-L’artefact privé est disponible sur le run. Son transfert local est bloqué ; le ZIP doit être
-joint pour la dernière vérification des octets et la remise. Aucun essai physique n’est acquis.
+L’artefact privé existant a été récupéré le 8 octobre ; ZIP/APK, signature v3, certificat,
+identité du manifeste compilé et contenu Samsung/V2/MapLibre arm64 vérifiés localement.
+L’APK exact est prêt à la remise, sans nouveau build. Aucun essai physique n’est acquis.
+Preuve : [run57-local-delivery.json](evidence/v2/run57-local-delivery.json).
 Identité, empreintes et action de reprise : [GATE-V2-RUN53](GATE-V2-RUN53.md).
 
 ## Préparer la recette

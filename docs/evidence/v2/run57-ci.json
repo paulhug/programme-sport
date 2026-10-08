@@ -17,7 +17,7 @@
     "errors": 0,
     "skipped": 0,
     "evidence": "CI health_gate_report.py accepted all six modules; synthetic JVM/Robolectric, not physical Galaxy",
-    "perModuleEvidence": "test-summary.json within the artifact; not yet downloaded locally"
+    "perModuleEvidence": "Downloaded test-summary.json; six-module totals in run57-local-delivery.json"
   },
   "sdk": {
     "verifiedAt": "2026-10-07T22:46:09.334Z",
@@ -37,7 +37,7 @@
     "samsungSdkActualClasses": true,
     "v2ActualClasses": true,
     "maplibreArm64Packaging": true,
-    "localDownloadedBytesVerified": false,
+    "localDownloadedBytesVerified": true,
     "physicalGalaxyVerified": false
   },
   "artifact": {
@@ -191,11 +191,13 @@
     "unchangedSinceReview": true
   },
   "delivery": {
-    "status": "blocked_local_transfer",
+    "status": "ready_for_galaxy_recipe",
     "connector": "artifact ZIP reference returned; execution environment HTTP 403, body error code 1010",
     "browser": "download event timeout, documented downloadMedia timeout; subsequent browser actions refused by URL security policy",
-    "localFileAvailable": false,
-    "manualAction": "Download programme-sport-samsung-recette ZIP from Run57 Artifacts and attach it to the conversation; then verify ZIP/APK digests, certificate and content locally. Do not rerun CI or re-provision SDK."
+    "localFileAvailable": true,
+    "manualAction": null,
+    "previousStatus": "blocked_local_transfer",
+    "resolution": "2026-10-08: supported host materialization of connector file reference; ZIP/APK hashes, compiled identity, v3 cryptographic cross-check and actual class/ELF packaging verified; see run57-local-delivery.json"
   },
   "releasePublished": false
 }

@@ -1,8 +1,10 @@
 # Outdoor V2 — Ma position et progression locale
 
-**État actualisé au 7 octobre, Run57 :** le gate complet de `a5616c75` est vert (2 015 tests),
+**État actualisé au 8 octobre, Run57 :** le gate complet de `a5616c75` est vert (2 015 tests),
 le SDK réel, les classes V2 et MapLibre arm64 sont présents dans l’APK signé et contrôlé en CI.
-Le transfert local de cet artefact reste bloqué ; la recette Galaxy reste à exécuter.
+L’artefact existant est récupéré et ses octets, identité, signature et contenu sont vérifiés
+localement ; la recette Galaxy reste à exécuter. Preuve :
+[run57-local-delivery.json](evidence/v2/run57-local-delivery.json).
 Voir [GATE-V2-RUN53](GATE-V2-RUN53.md). Le bilan CP7 ci-dessous est historique ; Outdoor
 et ses tests ciblés n’ont pas été recommencés pendant cette reprise.
 

@@ -1,5 +1,21 @@
 # Revue d’intégration V2 — Work / Claude
 
+## Reprise du 8 octobre 2026
+
+Work vérifié sur `b33b910`, descendant exclusivement documentaire du produit Run57 `a5616c75`.
+Claude revérifié en lecture seule sur **`ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`** :
+`INTEGRATION-REPORT.md`, `INTEGRATION-REPORT-PHASE2.md` et `CLAUDE-WORK-ALIGNMENT.md` relus.
+Aucun nouveau checkpoint ni nouvelle différence à intégrer. Le transfert de Run57 est désormais
+résolu et les octets vérifiés ; preuve : [run57-local-delivery.json](evidence/v2/run57-local-delivery.json).
+
+**Portée des décisions A/B/H :** le renderer Work est conservé pour la recette de cet APK.
+Il n’est pas déclaré cible premium définitive. Moteur anatomique, taxonomie, sélection/persistance,
+renderer, postures et matériel se comparent séparément. Le nouveau chantier visuel anatomique
+2027 et sécurité/praticabilité Outdoor sera arbitré à chaque checkpoint Claude réel :
+garder, prendre ou combiner selon le gain objectif. Les risques de l’index/navigation identifiés
+dans la revue restent des faits à traiter, pas une raison de rejeter par principe un travail futur.
+Aucune intégration propriétaire Garmin prioritaire ; export/handoff génériques conservés.
+
 **Validation consolidée :** Run57 est vert sur Work `a5616c75` (2 015 tests, APK signé
 et audité). Avant la remise, les deux HEAD ont été revérifiés à 23:19 UTC : Work inchangé,
 Claude toujours `ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17`. Les deux rapports lus sur ce
