@@ -119,7 +119,7 @@ def build_view(segments, details, screen_left_side):
 
     half = _box(-1000, -1000, CX, 2000)
     for order, seg in enumerate(segments):
-        outline = shape(seg["outline"])
+        outline = seg["geom"] if "geom" in seg else shape(seg["outline"])
         if not seg.get("full"):
             # Moitié gauche stricte : le lissage ne doit pas déborder sur l'autre côté avant le reflet.
             outline = outline.intersection(half)

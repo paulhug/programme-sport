@@ -87,6 +87,16 @@ object Equipment2027 {
         ops += DrawOp.StrokePath(Smooth.circle(center, 10f), c.chrome.third, 1.2f, 0.9f)
     }
 
+    /**
+     * Bout de la barre fixe, devant la main proche : la barre dépasse la prise vers l'œil. Le poing,
+     * plus large que la section, se lit autour (doigts et pouce refermés sur la barre).
+     */
+    fun pullUpBarEnd(center: Vec, c: Colors, alpha: Float, ops: MutableList<DrawOp>) {
+        ops += DrawOp.FillPath(Smooth.circle(center, 10f), radial(center, 10f, c.chrome), alpha)
+        ops += DrawOp.StrokePath(Smooth.circle(center, 10f), c.chrome.third, 1.2f, 0.9f * alpha)
+        ops += DrawOp.FillPath(Smooth.circle(center + Vec(-3f, -3f), 3f), Fill.Solid(c.chrome.first), 0.8f * alpha)
+    }
+
     fun floor(y: Float, x0: Float, x1: Float, c: Colors, ops: MutableList<DrawOp>) {
         ops += DrawOp.FillPath(Smooth.polygon(listOf(Vec(x0, y), Vec(x1, y), Vec(x1, y + 3f), Vec(x0, y + 3f))),
             Fill.Linear(x0, 0f, x1, 0f, listOf(0f to c.floor, 0.5f to c.floor, 1f to c.floor), listOf(0f, 0.9f, 0f)))

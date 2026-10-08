@@ -29,7 +29,8 @@ de la phase 2 conservées sans changement ; partage et export standard suffisant
 | Carte musculaire face/dos + développé couché et traction (clair / sombre) | [clair](previews/anatomy-2027-light.png), [sombre](previews/anatomy-2027-dark.png) |
 | Modes Corps (douleur genou + vaste latéral choisi) / Muscles / Articulations | [clair](previews/anatomy-2027-modes-light.png), [sombre](previews/anatomy-2027-modes-dark.png) |
 | Planches d'exercice (5) | [clair](previews/exercise-2027-sheets-light.png), [sombre](previews/exercise-2027-sheets-dark.png) |
-| Planche détaillée | [squat arrière, sombre](previews/exercise-2027-squat-dark.png), [développé couché, clair](previews/exercise-2027-bench-light.png) |
+| Planche détaillée | [squat arrière, sombre](previews/exercise-2027-squat-dark.png), [développé couché, clair](previews/exercise-2027-bench-light.png), [traction en diptyque, clair](previews/exercise-2027-pullup-light.png) |
+| Mains et pieds de l'atlas, agrandis × 4 (paume, dos de la main, pieds de face, talons) | [clair](previews/anatomy-2027-extremities-light.png) |
 
 Toutes produites par les moteurs Kotlin eux-mêmes (ce que Compose dessinerait), rendues par le
 Chromium local : `tools/v2/visual2027/render_previews.sh`.
@@ -53,8 +54,8 @@ Laboratoire contre Work `8fd0a2d` (`tools/v2/compat/run_compat.sh`, lecture seul
 
 | Mesure | Valeur |
 | --- | --- |
-| Atlas : chargement / scène à chaud / toucher | 78 ms (à froid) / **0,21 ms** (212 opérations) / **4,1 µs** |
-| Atlas : taille | 362 Ko de JSON, 110 Ko compressés ; aucun pixel |
+| Atlas : chargement / scène à chaud / toucher | 64–107 ms (à froid) / **0,22–0,30 ms** (191 opérations) / **4,1–6,2 µs** |
+| Atlas : taille | 358 Ko de JSON, 109 Ko compressés ; aucun pixel |
 | Visuel d'exercice : image d'animation | **0,6–1,1 ms**, ≈ 250 opérations ; aucun asset embarqué |
 | Confiance par segment | 110–840 ms pour 52–215 km, lecture JSON comprise (hors fil principal, une fois par itinéraire) |
 | Navigation (adaptateur, règles Work) | 42 µs par position contre 4,4 ms pour `OutdoorProgress` |
@@ -100,9 +101,10 @@ une meilleure couche Claude doit être reprise ou combinée lorsqu'un gain réel
 
 ## 8. Risques
 
-- Illustrations **non relues** par un professionnel (anatomie, technique) ; mains/pieds simplifiés ;
-  tête volontairement sans visage ; une seule morphologie ; la traction est la planche la plus faible.
-- Coût Compose réel inconnu : 212 chemins à dégradé + halos flous par vue ; repli `AnatomyDetail.LIGHT`.
+- Illustrations **non relues** par un professionnel (anatomie, technique) ; mains et pieds construits
+  mais non articulés (une seule pose) ; tête volontairement sans visage ; une seule morphologie ;
+  traction en diptyque, figure longue avec marges latérales dans le cadre 4:3.
+- Coût Compose réel inconnu : 191 opérations à dégradé + halos flous par vue ; repli `AnatomyDetail.LIGHT`.
 - Palette claire beige : question de goût du design system (palette remplaçable).
 - Sécurité : seuils choisis, pas mesurés ; relief issu de modèles numériques ; OSM inégal ; beaucoup de
   « données insuffisantes » sur les sentiers IGN (honnête, mais peut décevoir) ; le stockage des

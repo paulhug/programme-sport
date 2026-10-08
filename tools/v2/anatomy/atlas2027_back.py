@@ -4,9 +4,11 @@ Mêmes contours de membres que la face (la silhouette ne change pas en se retour
 fesses, arrière des cuisses et mollets ont leurs propres contours. Mêmes règles de partition.
 Création originale, aucun asset tiers.
 """
-from atlas2027_front import FRONT_SEGMENTS, REST
+from atlas2027_front import FRONT_SEGMENTS, HAND, REST
+from extremities2027 import foot_back_details, foot_back_geom, hand_details
 
-_F = {s["name"]: s["outline"] for s in FRONT_SEGMENTS}
+_F = {s["name"]: s.get("outline") for s in FRONT_SEGMENTS}
+FOOT_BACK = foot_back_geom()
 
 BACK_SEGMENTS = [
     dict(name="head", mid=True, full=True, outline=_F["head"],
@@ -73,6 +75,8 @@ BACK_SEGMENTS = [
               ("ruled", [(120, 262), (130, 268)], [(112, 340), (120, 344)], 6, 0), {}),
          ]),
 
+    dict(name="hand", geom=HAND, zones=[("region:hand", 0, "skin", REST, None, {})]),
+
     dict(name="forearm", outline=_F["forearm"],
          zones=[
              ("region:elbow_back", 4, "zone", [(84, 378), (122, 378), (122, 398), (84, 398)], None, {"overlay": True}),
@@ -82,7 +86,6 @@ BACK_SEGMENTS = [
               ("ruled", [(80, 386), (96, 380), (118, 386)], [(80, 488), (90, 490), (100, 488)], 9, 0), {}),
          ]),
 
-    dict(name="hand", outline=_F["hand"], zones=[("region:hand", 0, "skin", REST, None, {})]),
 
     dict(name="thigh", outline=[
         (128, 480), (122, 500), (119, 520), (116, 546), (115, 572), (115, 598), (117, 624), (121, 650), (127, 674),
@@ -120,9 +123,15 @@ BACK_SEGMENTS = [
              ("ruled", [(198, 474), (199, 510), (196, 548)], [(128, 500), (132, 532), (152, 560)], 14, 4), {}),
         ]),
 
+    dict(name="foot", geom=FOOT_BACK,
+        zones=[
+            ("region:ankle", 4, "zone", [(140, 896), (190, 896), (190, 924), (140, 924)], None, {"overlay": True}),
+            ("region:heel", 0, "skin", REST, None, {}),
+        ]),
+
     dict(name="lower_leg", outline=[
-        (142, 728), (136, 746), (132, 768), (131, 792), (133, 818), (138, 844), (144, 868), (149, 888), (153, 906),
-        (157, 914), (176, 914), (179, 902), (180, 886), (183, 868), (188, 846), (194, 822), (198, 798), (198, 772),
+        (142, 728), (136, 746), (132, 768), (131, 792), (133, 818), (138, 844), (144, 868), (149, 888), (153, 904),
+        (158, 912), (166, 915.5), (174, 912.5), (178.5, 903), (180, 886), (183, 868), (188, 846), (194, 822), (198, 798), (198, 772),
         (195, 752), (188, 734), (172, 740), (150, 740)],
         zones=[
             ("tissue:achilles_tendon", 3, "tendon", [(163, 860), (171, 860), (172, 884), (173, 912), (162, 912), (163, 884)],
@@ -142,21 +151,13 @@ BACK_SEGMENTS = [
              ("ruled", [(134, 760), (138, 760)], [(150, 900), (154, 900)], 3, 0), {}),
         ]),
 
-    dict(name="foot", outline=[
-        (156, 902), (176, 902), (180, 914), (183, 928), (184, 942), (182, 956), (176, 966), (166, 970), (156, 966),
-        (150, 956), (148, 942), (150, 928), (153, 914)],
-        zones=[
-            ("region:ankle", 4, "zone", [(140, 896), (190, 896), (190, 924), (140, 924)], None, {"overlay": True}),
-            ("region:heel", 0, "skin", REST, None, {}),
-        ]),
 ]
 
 BACK_DETAILS = [
     [(200, 200), (200, 260), (200, 330), (200, 384)],
     [(200, 500), (200, 530), (199, 556)],
     [(176, 236), (166, 230), (150, 220), (136, 210)],
-    [(83, 577), (83, 560)], [(92, 582), (92, 562)], [(98, 576), (98, 560)],
-]
+]  + hand_details(HAND, palm_side=False) + foot_back_details()
 
 
 BACK_JOINTS = [

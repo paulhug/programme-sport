@@ -5,6 +5,7 @@ import com.programmesport.anatomy.AnatomyV2
 import com.programmesport.anatomy.DrawOp
 import com.programmesport.anatomy.HighlightRole
 import com.programmesport.anatomy.MuscleRole
+import com.programmesport.anatomy.Point
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -111,6 +112,42 @@ class ExerciseVisualsTest {
             val label = visual.render(m, AnatomyTheme.LIGHT).labels.first { it.emphasis }.text
             val cm = label.filter { it.isDigit() }.toInt()
             assertTrue("${m.exerciseId} : $label", cm in 20..70)
+        }
+    }
+
+    @Test
+    fun verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps() {
+        val hero = visual.render(PullUp, AnatomyTheme.LIGHT)
+        val dx = PullUp.sideBySideDx!!
+        val vb = hero.viewBox
+        // Les deux barres, les deux têtes et les deux paires de pieds sont dans le cadre (rien de coupé).
+        listOf(0f to dx, 1f to 0f).forEach { (ph, shift) ->
+            val p = PullUp.pose(ph)
+            val pts = listOf(p.wrist(Near.NEAR) - Vec(0f, 30f), p.headPivot + Vec.dir(p.head) * 108f) +
+                Near.entries.map { p.ankle(it) + Vec.dir(p.foot.getValue(it)) * 110f }
+            pts.forEach { q -> assertTrue("phase $ph : $q hors du cadre $vb", vb.contains(Point(q.x + shift, q.y))) }
+        }
+        // Départ montré plein à côté, jamais en fantôme superposé à la fin.
+        assertTrue(hero.ops.none { it is DrawOp.FillPath && abs(it.alpha - 0.34f) < 1e-3f })
+        assertTrue(hero.labels.any { it.text == "Suspension" && it.centered } && hero.labels.any { it.text == "Menton au-dessus" && it.centered })
+        // Étapes : une seule barre, cadre commun aux phases, pas de diptyque.
+        visual.steps(PullUp, AnatomyTheme.LIGHT).forEach { (_, s) -> assertTrue(s.viewBox.width < vb.width) }
+        // Aucun libellé secondaire ne chevauche un autre libellé (boîtes estimées comme à l'écran).
+        ExerciseMotions.ALL.forEach { m ->
+            val scene = visual.render(m, AnatomyTheme.LIGHT)
+            val k = scene.viewBox.width / 1000f
+            fun box(l: SceneLabel): FloatArray {
+                val size = (if (l.emphasis) 22f else 14f) * k
+                val w = l.text.length * size * 0.55f
+                val x0 = when { l.anchorEnd -> l.at.x - w; l.centered -> l.at.x - w / 2; else -> l.at.x }
+                return floatArrayOf(x0, l.at.y - size, x0 + w, l.at.y + size * 0.3f)
+            }
+            scene.labels.filter { it.movable }.forEach { a ->
+                scene.labels.filter { it !== a }.forEach { b ->
+                    val p = box(a); val q = box(b)
+                    assertFalse("${m.exerciseId} : « ${a.text} » sur « ${b.text} »", p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3])
+                }
+            }
         }
     }
 

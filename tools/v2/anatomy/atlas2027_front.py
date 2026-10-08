@@ -11,7 +11,13 @@ voisins partagent donc exactement la même frontière, et aucun trou n'apparaît
 Création originale, tracée d'après les proportions et l'anatomie de surface, aucun asset tiers.
 """
 
+from extremities2027 import foot_front_details, foot_front_geom, hand_details, hand_geom
+
 REST = "rest"
+# Mains et pieds : volumes construits (extremities2027.py), dessinés SOUS l'avant-bras et la jambe,
+# dont le bout arrondi couvre leur raccord (pli du poignet, de la cheville) sans « manchette ».
+HAND = hand_geom()
+FOOT_FRONT = foot_front_geom()
 
 # (structure, couche, nature, zone | REST, fibres, options) — natures : skin, muscle, tendon, bone.
 FRONT_SEGMENTS = [
@@ -97,9 +103,11 @@ FRONT_SEGMENTS = [
              ("ruled", [(129, 266), (126, 284)], [(120, 376), (116, 370)], 4, 0), {}),
         ]),
 
+    dict(name="hand", geom=HAND, zones=[("region:hand", 0, "skin", REST, None, {})]),
+
     dict(name="forearm", outline=[
         (82, 380), (96, 378), (112, 379), (123, 384), (126, 398), (124, 416), (119, 436), (113, 456), (107, 474),
-        (103, 490), (101, 502), (76, 502), (73, 488), (71, 470), (70, 450), (71, 430), (73, 412), (76, 396)],
+        (103, 490), (101.5, 499), (99.5, 504), (95, 507), (88.5, 508.5), (82, 507), (77.5, 504), (75.5, 499), (73, 488), (71, 470), (70, 450), (71, 430), (73, 412), (76, 396)],
         zones=[
             ("decor:lateral_epicondyle", 3, "bone", [(78, 382), (84, 379), (87, 386), (81, 391)], None, {"overlay": True}),
             ("decor:medial_epicondyle", 3, "bone", [(119, 380), (125, 382), (125, 391), (119, 392)], None, {"overlay": True}),
@@ -110,13 +118,6 @@ FRONT_SEGMENTS = [
             ("muscle:forearm_flexors", 1, "muscle", REST,
              ("ruled", [(92, 384), (106, 381), (120, 386)], [(85, 488), (92, 489), (100, 488)], 8, 0), {}),
         ]),
-
-    dict(name="hand", outline=[
-        (76, 500), (71, 508), (66, 516), (61, 526), (57, 537), (56, 547), (58, 553), (62, 553), (66, 547), (70, 538),
-        (73, 531), (74, 541), (73, 552), (73, 563), (74, 574), (76, 583), (79, 587), (82, 585), (83, 577), (84, 586),
-        (86, 592), (89, 594), (92, 591), (92, 582), (93, 588), (96, 589), (98, 585), (98, 576), (100, 579), (102, 578),
-        (104, 572), (104, 562), (106, 548), (106, 530), (104, 514), (101, 500)],
-        zones=[("region:hand", 0, "skin", REST, None, {})]),
 
     dict(name="thigh", outline=[
         (147, 456), (136, 464), (128, 476), (123, 492), (120, 512), (117, 536), (115, 562), (115, 590), (117, 618),
@@ -154,9 +155,15 @@ FRONT_SEGMENTS = [
                                              (121, 576), (123, 552)], None, {"overlay": True}),
         ]),
 
+    dict(name="foot", geom=FOOT_FRONT,
+        zones=[
+            ("region:ankle", 4, "zone", [(140, 898), (190, 898), (190, 924), (140, 924)], None, {"overlay": True}),
+            ("region:foot", 0, "skin", REST, None, {}),
+        ]),
+
     dict(name="lower_leg", outline=[
-        (142, 728), (136, 746), (132, 766), (131, 790), (133, 816), (138, 842), (144, 866), (149, 888), (153, 906),
-        (157, 914), (176, 914), (179, 902), (180, 886), (183, 868), (188, 846), (194, 822), (198, 798), (198, 774),
+        (142, 728), (136, 746), (132, 766), (131, 790), (133, 816), (138, 842), (144, 866), (149, 888), (153, 904),
+        (158, 912), (166, 915.5), (174, 912.5), (178.5, 903), (180, 886), (183, 868), (188, 846), (194, 822), (198, 798), (198, 774),
         (195, 754), (188, 734), (172, 738), (152, 738)],
         zones=[
             ("tissue:patellar_tendon", 3, "tendon", [(159, 726), (169, 726), (168, 754), (161, 754)], None, {}),
@@ -177,24 +184,13 @@ FRONT_SEGMENTS = [
              ("ruled", [(137, 750), (144, 748)], [(150, 900), (155, 902)], 4, 0), {}),
         ]),
 
-    dict(name="foot", outline=[
-        (156, 904), (176, 904), (180, 914), (183, 926), (187, 938), (190, 949), (191, 959), (189, 967), (184, 972),
-        (178, 975), (172, 973), (169, 975), (165, 974), (161, 975), (157, 973), (154, 972), (150, 970), (147, 966),
-        (145, 960), (145, 950), (147, 938), (150, 926), (153, 914)],
-        zones=[
-            ("region:ankle", 4, "zone", [(140, 898), (190, 898), (190, 924), (140, 924)], None, {"overlay": True}),
-            ("region:foot", 0, "skin", REST, None, {}),
-        ]),
 ]
 
 # Détails dessinés (non sélectionnables) : séparations des doigts, nombril, ligne de la mâchoire, orteils.
 FRONT_DETAILS = [
-    [(83, 577), (83, 560)], [(92, 582), (92, 562)], [(98, 576), (98, 560)],
     [(176, 122), (188, 137), (200, 141)],
     [(196, 404), (200, 409), (204, 404)],
-    [(156, 964), (157, 971)], [(160, 965), (161, 973)], [(165, 965), (165, 973)], [(171, 964), (171, 972)],
-    [(176, 912), (179, 920)], [(156, 914), (153, 920)],
-]
+] + hand_details(HAND, palm_side=True) + foot_front_details()
 
 
 # Centres articulaires (moitié gauche de l'écran ; médians sur l'axe) : (structure, x, y, rx, ry).

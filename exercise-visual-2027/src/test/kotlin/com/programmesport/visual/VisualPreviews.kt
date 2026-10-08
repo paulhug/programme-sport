@@ -22,9 +22,11 @@ object VisualPreviews {
         val ink = if (theme == AnatomyTheme.LIGHT) "#2A221D" else "#E8ECF2"
         val sub = if (theme == AnatomyTheme.LIGHT) "#6B5E55" else "#9AA3B5"
         val k = scene.viewBox.width / 1000f
+        // Liseré couleur de carte : le texte reste lisible quand il passe sur le corps ou le matériel.
+        val halo = if (theme == AnatomyTheme.LIGHT) "#FBF9F6" else "#141922"
         return scene.labels.joinToString("") { l ->
             val size = (if (l.emphasis) 22f else 14f) * k
-            """<text x="${n(l.at.x)}" y="${n(l.at.y)}" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="${n(size)}" font-weight="${if (l.emphasis) 700 else 500}" fill="${if (l.emphasis) ink else sub}"${if (l.anchorEnd) " text-anchor=\"end\"" else ""}>${AnatomySvg2027.escape(l.text)}</text>"""
+            """<text x="${n(l.at.x)}" y="${n(l.at.y)}" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="${n(size)}" font-weight="${if (l.emphasis) 700 else 500}" fill="${if (l.emphasis) ink else sub}" stroke="$halo" stroke-width="${n(3.2f * k)}" stroke-linejoin="round" paint-order="stroke"${if (l.anchorEnd) " text-anchor=\"end\"" else if (l.centered) " text-anchor=\"middle\"" else ""}>${AnatomySvg2027.escape(l.text)}</text>"""
         }
     }
 
@@ -65,8 +67,14 @@ object VisualPreviews {
             val c = pal.roles.getValue(role).base.hex
             sb.append("""<circle cx="968" cy="${ly - 5}" r="8" fill="$c"/>""")
             sb.append("""<text x="986" y="$ly" $font font-size="16" font-weight="700" fill="$ink">${role.labelFr}</text>""")
-            sb.append("""<text x="986" y="${ly + 22}" $font font-size="15" font-weight="400" fill="$sub">${AnatomySvg2027.escape(names.joinToString(" · "))}</text>""")
-            ly += 58
+            // Retour à la ligne entre deux noms (≈ 66 caractères par ligne dans la colonne).
+            val lines = names.fold(mutableListOf<String>()) { acc, name ->
+                if (acc.isEmpty() || acc.last().length + name.length + 3 > 66) acc += name else acc[acc.lastIndex] = acc.last() + " · " + name; acc
+            }
+            lines.forEachIndexed { i, line ->
+                sb.append("""<text x="986" y="${ly + 22 + i * 19}" $font font-size="15" font-weight="400" fill="$sub">${AnatomySvg2027.escape(line)}</text>""")
+            }
+            ly += 58 + (lines.size - 1) * 19
         }
         if (hero.notVisibleFr.isNotEmpty()) {
             sb.append("""<text x="968" y="${ly + 4}" $font font-size="13" font-weight="400" fill="$sub">Profonds ou non visibles de profil (montrés sur la carte) : ${AnatomySvg2027.escape(hero.notVisibleFr.joinToString(", "))}</text>""")
@@ -90,9 +98,10 @@ object VisualPreviews {
         val ink = if (theme == AnatomyTheme.LIGHT) "#2A221D" else "#E8ECF2"
         val sub = if (theme == AnatomyTheme.LIGHT) "#6B5E55" else "#9AA3B5"
         val k = vb.width / 1000f
+        val halo = scene.background.hex
         val extra = scene.labels.joinToString("") { l ->
             val size = (if (l.emphasis) 20f else 13f) * k
-            """<text x="${n(l.at.x)}" y="${n(l.at.y)}" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="${n(size)}" font-weight="${if (l.emphasis) 700 else 500}" fill="${if (l.emphasis) ink else sub}"${if (l.anchorEnd) " text-anchor=\"end\"" else ""}>${AnatomySvg2027.escape(l.text)}</text>"""
+            """<text x="${n(l.at.x)}" y="${n(l.at.y)}" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="${n(size)}" font-weight="${if (l.emphasis) 700 else 500}" fill="${if (l.emphasis) ink else sub}" stroke="$halo" stroke-width="${n(3.2f * k)}" stroke-linejoin="round" paint-order="stroke"${if (l.anchorEnd) " text-anchor=\"end\"" else if (l.centered) " text-anchor=\"middle\"" else ""}>${AnatomySvg2027.escape(l.text)}</text>"""
         }
         return AnatomySvg2027.ops(listOf(scene.ops), listOf(0f to 0f), vb, scene.background, widthPx, (widthPx * vb.height / vb.width).toInt(), title, extra)
     }

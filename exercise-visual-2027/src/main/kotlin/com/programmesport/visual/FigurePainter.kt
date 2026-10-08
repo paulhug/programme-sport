@@ -52,15 +52,19 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
         fun arm(s: Near) {
             val far = s == Near.FAR
             limb(pose.shoulder, pose.upperArm.getValue(s), pose.upperArmLength(s), ProfileBody.UPPER_ARM, ProfileBody.UPPER_ARM_BANDS, far)
-            limb(pose.elbow(s), pose.forearm.getValue(s), Bones.FOREARM, ProfileBody.FOREARM, ProfileBody.FOREARM_BANDS, far)
+            // Main sous l'avant-bras : le bout arrondi du radius couvre sa base (pas de « manchette »).
             hand(pose, s, style, far, ops)
+            segment(SegmentFrame(pose.elbow(s), pose.forearm.getValue(s), Bones.FOREARM, ProfileBody.FOREARM, f), ProfileBody.FOREARM_BANDS, emphasis, style, far, ops, open = 0.02f..1.02f)
         }
 
         fun leg(s: Near) {
             val far = s == Near.FAR
-            limb(pose.hip, pose.thigh.getValue(s), Bones.THIGH, ProfileBody.THIGH, ProfileBody.THIGH_BANDS, far)
-            limb(pose.knee(s), pose.shank.getValue(s), Bones.SHANK, ProfileBody.SHANK, ProfileBody.SHANK_BANDS, far)
+            segment(SegmentFrame(pose.hip, pose.thigh.getValue(s), Bones.THIGH, ProfileBody.THIGH, f), ProfileBody.THIGH_BANDS, emphasis, style, far, ops, open = -0.08f..1.1f)
+            // Pied sous la jambe (même raison), puis la malléole externe par-dessus.
             foot(pose, s, style, far, ops)
+            val shank = SegmentFrame(pose.knee(s), pose.shank.getValue(s), Bones.SHANK, ProfileBody.SHANK, f)
+            segment(shank, ProfileBody.SHANK_BANDS, emphasis, style, far, ops, open = 0.02f..1.03f)
+            malleolus(shank, style, far, ops)
         }
 
         arm(Near.FAR)
@@ -92,12 +96,18 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
         return Fill.Linear(lit.x, lit.y, dark.x, dark.y, listOf(0f to t.light, 0.42f to t.base, 1f to t.shadow), listOf(1f, 1f, 1f))
     }
 
-    private fun segment(frame: SegmentFrame, bands: List<Band>, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>) {
+    /**
+     * `open` : les bouts du segment recouvrent une articulation (genou, coude) ou une extrémité (pied,
+     * main) ; seuls les bords latéraux sont tracés entre ces `t`, et les bouts se fondent dans ce
+     * qu'ils recouvrent au lieu d'y dessiner un rebord (« genouillère », « manchette »).
+     */
+    private fun segment(frame: SegmentFrame, bands: List<Band>, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>, open: ClosedFloatingPointRange<Float>? = null) {
         val outline = Smooth.closed(frame.outline())
+        val contour = open?.let { Smooth.lines(frame.sides(it.start, it.endInclusive)) } ?: outline
         // Sous-couche : volume neutre du segment, puis contour fin (silhouette lisible sur tout fond).
         ops += DrawOp.FillPath(outline, cylinder(frame, tone(palette.muscle, far, style).mix(Tone(palette.deep, palette.deep, palette.deep), 0.12f)), style.alpha)
         if (!style.muscleOverlay) {
-            ops += DrawOp.StrokePath(outline, palette.edge, 1.1f, 0.5f * style.alpha)
+            ops += DrawOp.StrokePath(contour, palette.edge, 1.1f, 0.5f * style.alpha)
             return
         }
         bands.forEach { band ->
@@ -124,12 +134,13 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
                 }
             }
         }
-        ops += DrawOp.StrokePath(outline, palette.edge, 1.0f, 0.55f * style.alpha)
+        ops += DrawOp.StrokePath(contour, palette.edge, 1.0f, 0.55f * style.alpha)
     }
 
-    private fun skin(path: VectorPath, far: Boolean, style: FigureStyle, ops: MutableList<DrawOp>) {
+    private fun skin(path: VectorPath, far: Boolean, style: FigureStyle, ops: MutableList<DrawOp>, details: List<List<Vec>> = emptyList()) {
         ops += DrawOp.FillPath(path, radial(path, tone(palette.skin, far, style)), style.alpha)
         if (!style.ghost) ops += DrawOp.StrokePath(path, palette.edge, 2.4f, palette.edgeAlpha * 0.8f * style.alpha, clip = path)
+        if (!style.ghost && details.isNotEmpty()) Smooth.lines(details)?.let { ops += DrawOp.StrokePath(it, palette.edge, 0.8f, 0.42f * style.alpha, clip = path) }
         ops += DrawOp.StrokePath(path, palette.edge, 1.0f, 0.55f * style.alpha)
     }
 
@@ -145,14 +156,29 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
     private fun foot(pose: Pose, s: Near, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>) {
         val axis = Vec.dir(pose.foot.getValue(s))
         val down = axis.rot(deg(90f) * pose.facing)
-        skin(Smooth.closed(ProfileBody.map(if (pose.tucked) ProfileBody.FOOT_TUCKED else ProfileBody.FOOT, pose.ankle(s), axis, down)), far, style, ops)
+        val (shape, details) = if (pose.tucked) ProfileBody.FOOT_TUCKED to ProfileBody.FOOT_TUCKED_DETAILS else ProfileBody.FOOT to ProfileBody.FOOT_DETAILS
+        val at = pose.ankle(s)
+        skin(Smooth.closed(ProfileBody.map(shape, at, axis, down)), far, style, ops, details.map { ProfileBody.map(it, at, axis, down) })
+    }
+
+    private fun malleolus(frame: SegmentFrame, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>) {
+        if (style.ghost) return
+        val (t, u, r) = ProfileBody.MALLEOLUS
+        val c = frame.at(t, u)
+        val along = (frame.at(t + 0.1f, u) - c).let { it * (1f / it.length) }
+        val across = along.rot(deg(90f))
+        val pts = (0..16).map { i -> val a = (2 * Math.PI * i / 16).toFloat(); c + across * (kotlin.math.cos(a) * r.x) + along * (kotlin.math.sin(a) * r.y) }
+        // Relief doux : reflet sur le dessus, ombre portée sous la saillie (pas de contour fermé).
+        ops += DrawOp.FillPath(Smooth.closed(pts), Fill.Solid(tone(palette.skin, far, style).light), 0.4f * style.alpha)
+        Smooth.lines(listOf(pts.subList(1, 8)))?.let { ops += DrawOp.StrokePath(it, palette.edge, 1f, 0.3f * style.alpha) }
     }
 
     private fun hand(pose: Pose, s: Near, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>) {
         val axis = Vec.dir(pose.hand.getValue(s))
         val down = axis.rot(deg(90f) * pose.facing)
-        val shape = if (pose.grip == Pose.Grip.FIST) ProfileBody.FIST else ProfileBody.FLAT
-        skin(Smooth.closed(ProfileBody.map(shape, pose.wrist(s), axis, down)), far, style, ops)
+        val (shape, details) = if (pose.grip == Pose.Grip.FIST) ProfileBody.FIST to ProfileBody.FIST_DETAILS else ProfileBody.FLAT to ProfileBody.FLAT_DETAILS
+        val at = pose.wrist(s)
+        skin(Smooth.closed(ProfileBody.map(shape, at, axis, down)), far, style, ops, details.map { ProfileBody.map(it, at, axis, down) })
     }
 
     private fun radial(path: VectorPath, t: Tone): Fill.Radial {

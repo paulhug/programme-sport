@@ -16,6 +16,9 @@ for t in light dark; do
   r "$TMP/atlas/body-$t.svg" 820 1000; r "$TMP/atlas/exercise-$t.svg" 820 1000; r "$TMP/atlas/modes-$t.svg" 1240 1000
   for e in bench pullup back_squat pushup deadlift; do r "$TMP/visual/$e-sheet-$t.svg" 1600 1090; done
 done
+# Mains et pieds de l'atlas, agrandis ×4 (face : paume, orteils ; dos : dos de la main, talon).
+sed 's/width="820" height="1000"/width="3280" height="4000"/' "$TMP/atlas/body-light.svg" > "$TMP/atlas/body-light-x4.svg"
+r "$TMP/atlas/body-light-x4.svg" 3280 4000
 python3 -I - "$TMP" "$OUT" <<'PY'
 import sys
 from PIL import Image
@@ -32,5 +35,15 @@ for t in ("light", "dark"):
     save(g, f"exercise-2027-sheets-{t}.png")
 save(Image.open(f"{tmp}/visual/back_squat-sheet-dark.png"), "exercise-2027-squat-dark.png")
 save(Image.open(f"{tmp}/visual/bench-sheet-light.png"), "exercise-2027-bench-light.png")
+save(Image.open(f"{tmp}/visual/pullup-sheet-light.png"), "exercise-2027-pullup-light.png")
+big = Image.open(f"{tmp}/atlas/body-light-x4.png")
+crops = [(40, 480, 130, 610), (460, 480, 550, 610), (130, 880, 270, 990), (550, 870, 690, 990)]
+tiles = [big.crop(tuple(v * 4 for v in c)) for c in crops]
+tiles = [t.resize((int(t.width * 420 / t.height), 420), Image.LANCZOS) for t in tiles]
+strip = Image.new("RGB", (sum(t.width for t in tiles) + 30 * (len(tiles) - 1), 420), (244, 241, 237))
+x = 0
+for t in tiles:
+    strip.paste(t, (x, 0)); x += t.width + 30
+save(strip, "anatomy-2027-extremities-light.png")
 PY
 ls -la "$OUT" | grep 2027

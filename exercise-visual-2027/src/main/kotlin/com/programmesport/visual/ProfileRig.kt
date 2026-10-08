@@ -186,6 +186,12 @@ class SegmentFrame(val origin: Vec, val angle: Float, val length: Float, val pro
         return ts.map { at(it, 1f) } + ts.reversed().map { at(it, -1f) }
     }
 
+    /** Bords avant et arrière entre `from` et `to` (bouts non tracés). */
+    fun sides(from: Float, to: Float, steps: Int = 18): List<List<Vec>> {
+        val ts = (0..steps).map { from + (to - from) * it / steps }
+        return listOf(ts.map { at(it, 1f) }, ts.map { at(it, -1f) })
+    }
+
     /** Bande musculaire entre deux bords u(t) ; sert au contour et aux fibres. */
     fun band(band: Band, steps: Int = 10): List<Vec> {
         val ts = (0..steps).map { band.t0 + (band.t1 - band.t0) * it / steps }

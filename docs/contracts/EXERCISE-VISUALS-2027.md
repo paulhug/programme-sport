@@ -20,7 +20,9 @@
 | Personnage proportionné | rig de profil à **longueurs d'os canoniques** (cuisse 236, jambe 184, bras 175, avant-bras 125, tronc 286 unités ; 940 = 1,80 m) ; profils de rayons anatomiques (thorax ≈ 25 cm de profondeur, taille ≈ 19, fessiers ≈ 21, cuisse ≈ 16, mollet ≈ 11) |
 | Posture crédible | chaque image est **résolue par cinématique inverse** sous contraintes réelles : pieds fixes au sol, mains sur la barre, barre au-dessus du milieu du pied (squat, soulevé), corps gainé en ligne (pompe), genou en avant, coude du bon côté |
 | Matériel correct | à l'échelle : disque olympique 45 cm (le disque touche le sol au départ du soulevé), banc 43 cm, barre fixe 32 mm, tapis ; disque proche **en transparence** (de profil il cacherait le haut du corps) et dessiné derrière le bras proche pour lire la prise |
-| Phases | phase finale pleine + départ en transparence ; bande de 3 étapes avec consigne (départ, intermédiaire, fin) |
+| Phases | phase finale pleine + départ en transparence ; bande de 3 étapes avec consigne (départ, intermédiaire, fin). Mouvement **vertical** (traction) : superposés, départ et fin s'empileraient au même endroit (« quatre jambes ») ; ils sont donc montrés **côte à côte** (diptyque), pleins, chacun avec sa barre, sous un repère commun « hauteur de la barre » : tête loin dessous au départ, menton au-dessus à la fin |
+| Mains et pieds | poing refermé **autour** de la barre (le bout de la barre, plus près de l'œil, passe devant les doigts), main à plat (pompe) ; pied à talon, cou-de-pied, coussinet et orteils, malléole externe ; main et pied dessinés **sous** l'avant-bras et la jambe, dont le bout arrondi couvre le raccord (pas de « manchette » au poignet ni à la cheville, pas de « genouillère » : genou, hanche et coude ont aussi des bouts arrondis sans contour) |
+| Textes | à l'échelle du cadre (interlignes compris) ; un libellé secondaire (trajectoire, repère) glisse verticalement s'il en chevauche un autre ; liseré couleur de fond sous le texte dans les aperçus |
 | Trajectoire | point suivi (barre, haut du sternum, épaule) échantillonné sur 17 phases, tracé tireté avec flèche et point de départ |
 | Amplitude | **angle articulaire** quand le mouvement est dans le plan de profil (genou au squat, hanche au soulevé) ; **course en cm** quand l'articulation sort du plan (coude écarté au développé couché, à la traction, à la pompe) — un angle projeté sous-estimerait la flexion réelle, il n'est donc pas affiché |
 | Articulations importantes | anneaux aux articulations que le catalogue anatomique déclare mobilisées |
@@ -71,8 +73,10 @@ plan ; options, animation, déterminisme et SVG autonome.
 - **Pas une validation pédagogique** : amplitudes, angles de tronc et trajectoires sont des choix
   documentés (squat barre haute, soulevé conventionnel, développé couché prise moyenne), à faire relire.
 - Profil seulement pour l'action ; pas de vue de face animée (écartement des pieds, valgus non montrés).
-- Un seul gabarit ; mains en poing ou à plat, pieds sans orteils articulés ; tête sans visage.
-- La traction est la planche la plus faible (figure longue et fine dans un cadre 4:3).
+- Un seul gabarit ; mains en poing ou à plat (doigts suggérés par des plis, pas articulés un à un) ;
+  orteils dessinés mais non articulés ; tête sans visage.
+- Traction : la figure reste longue et fine ; dans un cadre 4:3 le diptyque laisse des marges
+  latérales (le cadrage n'est jamais coupé : barre et pieds toujours visibles).
 - 5 exercices de référence, pas les 201 du catalogue : la suite naturelle est de **convertir les
   postures des croquis de Work en angles** puis de les rendre avec ce rig à longueurs fixes, ce qui
   supprimerait par construction les 21 séquences « à reprendre » mesurées en phase 2 (défauts de

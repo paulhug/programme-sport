@@ -36,6 +36,16 @@ interface ExerciseMotion {
     /** Matériel derrière le personnage, puis devant le tronc mais derrière le bras proche. */
     fun equipmentBehind(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) {}
     fun equipmentFront(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) {}
+    /** Matériel devant tout le personnage (bout de la barre fixe, plus près de l'œil que la main proche). */
+    fun equipmentTop(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) {}
+    /**
+     * Mouvement surtout vertical (traction) : superposés, départ et fin s'empileraient au même endroit
+     * et se liraient comme quatre jambes. Décalage horizontal où dessiner alors le départ, plein et avec
+     * son propre décor (diptyque) ; null = départ superposé en transparence.
+     */
+    val sideBySideDx: Float? get() = null
+    /** Repère horizontal commun aux deux images du diptyque (hauteur de la barre), et son nom. */
+    val levelGuide: Pair<Float, String>? get() = null
     /** Décor fixe (sol, banc, barre fixe), dessiné une fois. */
     fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {}
 }
@@ -136,6 +146,8 @@ object PullUp : ExerciseMotion {
     override val trackedFr = "haut du sternum"
     override val floorY: Float? = null
     private val bar = Vec(520f, 118f)
+    override val sideBySideDx = -470f
+    override val levelGuide = bar.y to "hauteur de la barre"
     override val phases = listOf(
         Phase(0f, "Suspension", "Bras tendus, épaules engagées, gainage."),
         Phase(0.5f, "Tirage", "Coudes tirés vers les hanches, poitrine vers la barre."),
@@ -147,12 +159,13 @@ object PullUp : ExerciseMotion {
         val trunk = deg(lerp(-90f, -100f, p))
         val shoulder = lerp(Vec(bar.x - 10f, bar.y + 18f + Bones.UPPER_ARM + Bones.FOREARM - 10f), Vec(bar.x - 40f, bar.y + 88f), p)
         val hip = hipForShoulder(shoulder, trunk)
-        // Jambes tendues, légèrement devant (gainage creux), pointes de pied tendues.
+        // Jambes tendues, légèrement devant (gainage creux), chevilles en extension modérée (pied
+        // relâché, ≈ 30° d'extension) : une pointe tendue à fond se lirait comme une palme.
         val knee = hip + Vec.dir(deg(lerp(96f, 100f, p))) * Bones.THIGH
         val ankle = knee + Vec.dir(deg(lerp(97f, 102f, p))) * Bones.SHANK
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + deg(lerp(0f, -6f, p)), head = trunk + deg(lerp(2f, -12f, p)),
-            ankle = ankle, footAngle = deg(lerp(72f, 76f, p)), knee = { it.x },
+            ankle = ankle, footAngle = deg(lerp(36f, 40f, p)), knee = { it.x },
             wrist = bar + Vec(0f, 18f), handAngle = deg(-90f), elbow = { it.x },
             farOffset = Vec(9f, -5f), armScale = lerp(1f, 0.6f, p),
         )
@@ -160,6 +173,7 @@ object PullUp : ExerciseMotion {
 
     override fun tracked(pose: Pose) = pose.trunkPoint(com.programmesport.anatomy.Point(44f, 272f))
     override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) = Equipment2027.pullUpBar(bar, c, ops)
+    override fun equipmentTop(pose: Pose, c: Equipment2027.Colors, alpha: Float, ops: MutableList<DrawOp>) = Equipment2027.pullUpBarEnd(bar, c, alpha, ops)
 }
 
 object BackSquat : ExerciseMotion {

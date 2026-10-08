@@ -204,7 +204,9 @@ class AnatomyRenderer2027(
             val c = s.box.center
             ops += DrawOp.FillPath(circle(c.x, c.y, minOf(2.2f, minOf(s.box.width, s.box.height) / 4)), Fill.Solid(if (paint != null) tone.shadow else p.edge), 0.9f)
         }
-        av.details.forEach { ops += DrawOp.StrokePath(it, p.edge, 0.8f, 0.45f) }
+        // Détails (plis, séparations des doigts et des orteils, ongles) : un seul tracé ; absents des
+        // vignettes, où ils seraient illisibles.
+        if (full && av.details.isNotEmpty()) ops += DrawOp.StrokePath(VectorPath.of(av.details.flatMap { it.commands }), p.edge, 0.8f, 0.45f)
         if (full) {
             ops += DrawOp.FillPath(
                 av.silhouette,

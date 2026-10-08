@@ -43,7 +43,15 @@ un jour sous licence compatible (décision du propriétaire).
 
 ## 3. Chaîne
 
-1. `tools/v2/anatomy/atlas2027.py` (+ `_front.py`, `_back.py`, `geom2027.py`) : création originale.
+1. `tools/v2/anatomy/atlas2027.py` (+ `_front.py`, `_back.py`, `geom2027.py`, `extremities2027.py`) : création originale.
+   Mains et pieds sont **construits par volumes** (`extremities2027.py`) : paume, éminences thénar et
+   hypothénar, quatre doigts effilés légèrement écartés, pouce en trois segments ; pied de face avec
+   cou-de-pied, avant-pied et cinq orteils (gros orteil vers l'axe du corps) ; de dos, tendon
+   d'Achille, talon et avant-pied qui déborde du talon. Une fermeture morphologique fond les volumes :
+   les doigts se séparent vers les pointes et se rejoignent à la commissure. Plis de la paume et des
+   doigts (face), tendons extenseurs, jointures et ongles (dos), séparations et ongles des orteils,
+   malléoles (l'externe plus basse) en détails non sélectionnables. Mains et pieds sont dessinés sous
+   l'avant-bras et la jambe, dont le bord inférieur arrondi forme le pli du poignet et de la cheville.
    Segments (tête, oreilles, tronc, cou, bras, avant-bras, main, cuisse, jambe, pied ; fessiers au dos),
    zones par priorité, moitié gauche découpée à l'axe puis reflétée, latéralité de la personne (face :
    sa droite à gauche de l'écran ; dos : sa gauche), structures profondes, centres articulaires.
@@ -92,13 +100,13 @@ un jour sous licence compatible (décision du propriétaire).
 
 | Mesure | Valeur |
 | --- | --- |
-| `atlas-2027.json` | 362 Ko, 110 Ko compressés (zip de l'APK) ; face 116 formes, dos 115 |
+| `atlas-2027.json` | 358 Ko, 109 Ko compressés (zip de l'APK) ; face 118 formes, dos 115 |
 | Chargement (lecture + analyse des chemins) | 78 ms à froid |
-| Construction d'une scène (face, développé couché, 4 rôles) | 212 opérations ; 47 ms au premier appel, **0,21 ms** à chaud |
+| Construction d'une scène (face, développé couché, 4 rôles) | 191 opérations (les détails — plis, ongles, séparations — forment **un seul** tracé, absent des vignettes `LIGHT`) ; 41–47 ms au premier appel, **0,22–0,30 ms** à chaud |
 | Toucher (`AnatomyHitTester`, tolérance 8) | **4,1 µs** |
 | SVG d'une vue | < 600 Ko (test) |
 
-À mesurer sur Galaxy : temps de dessin Compose des 212 chemins à dégradé, coût des halos
+À mesurer sur Galaxy : temps de dessin Compose des 191 opérations (chemins à dégradé), coût des halos
 (`BlurMaskFilter`/`RenderEffect`), mémoire. Repli prévu : `AnatomyDetail.LIGHT` et halos désactivables.
 
 ## 7. Tests (`AnatomyAtlas2027Test`, 8)
@@ -111,7 +119,8 @@ SVG autonome ; structures profondes jamais touchées.
 
 ## 8. Limites connues (honnêtes)
 
-- Mains et pieds simplifiés (doigts suggérés, pas articulés) ; tête volontairement **sans visage**
+- Mains et pieds construits (doigts et orteils séparés, pouce, talon, malléoles) mais **non
+  articulés** : une seule pose, la position anatomique ; tête volontairement **sans visage**
   identifiable (choix de neutralité), ce qui reste stylisé.
 - Une seule morphologie (adulte athlétique, canon de 8 têtes) ; pas de variante de morphologie ni de sexe.
 - Pas de vue de profil pour la carte (les exercices en ont une) ; face et dos seulement.

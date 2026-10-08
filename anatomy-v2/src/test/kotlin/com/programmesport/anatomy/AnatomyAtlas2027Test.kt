@@ -155,6 +155,25 @@ class AnatomyAtlas2027Test {
     }
 
     @Test
+    fun handsShowSeparateFingersInBothViews() {
+        BodyView.entries.forEach { view ->
+            val silhouette = atlas[view].silhouette
+            // À hauteur des dernières phalanges, une horizontale traverse au moins trois doigts séparés par le fond
+            // (une moufle n'en traverserait qu'un). Main à gauche de l'écran, puis son reflet.
+            listOf(40f to 112f, 288f to 360f).forEach { (x0, x1) ->
+                var runs = 0; var inside = false; var x = x0
+                while (x < x1) {
+                    val c = silhouette.contains(Point(x, 588f))
+                    if (c && !inside) runs++
+                    inside = c; x += 0.25f
+                }
+                assertTrue("$view : $runs doigt(s) distinct(s) entre $x0 et $x1", runs >= 3)
+            }
+            assertTrue("$view : plis, ongles et séparations dessinés", atlas[view].details.size >= 30)
+        }
+    }
+
+    @Test
     fun deepStructuresNeverCatchATouch() {
         BodyView.entries.forEach { view ->
             val hit = AnatomyHitTester(anatomy.taxonomy, atlas.hitGeometry(AnatomyLayerMode.MUSCLES)[view])
