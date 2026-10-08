@@ -42,7 +42,7 @@ class UiJourneyTest {
         kotlinx.coroutines.runBlocking { model.repo.reset() }
         try {
             compose.waitUntil(15000) {
-                compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty() &&
+                compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded &&
                     model.state.value.entries.isEmpty() &&
                     compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()

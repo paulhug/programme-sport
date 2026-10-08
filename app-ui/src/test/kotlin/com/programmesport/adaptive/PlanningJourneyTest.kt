@@ -28,7 +28,7 @@ class PlanningJourneyTest {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         runBlocking { model.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty()
+            compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }
         val load = Load(LoadKind.BAR_TOTAL, 60.0, "bar20", 20.0)
         val work =
@@ -234,7 +234,7 @@ class PlanningJourneyTest {
             model.start(preview, onError = { error = it })
         }
         compose.waitUntil(10000) {
-            compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes()
+            compose.todaySurfaceNodes().fetchSemanticsNodes()
             !model.busy.value
         }
         compose.waitForIdle()

@@ -1,0 +1,174 @@
+{
+  "claudeOverlay": {
+    "scope": "Targeted real Compose/Activity regression journeys against four exact Claude Today sources in external overlay; not the full Claude branch/suite",
+    "workBase": "fb03495434c157d0f56c2571478774af042c65dc",
+    "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+    "sourceVerification": "147 snapshot blobs verified by init script; every non-Claude overlay Kotlin source byte-identical to current Work main",
+    "sdk": [
+      34,
+      35,
+      36
+    ],
+    "tests": 9,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "com.programmesport.adaptive.NavigationRoutesTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timestamp": "2026-10-08T22:09:42.282Z",
+        "timeSeconds": 12.686,
+        "cases": [
+          "the bottom bar opens Today",
+          "the sync hub actually opens the file import"
+        ]
+      },
+      {
+        "name": "com.programmesport.adaptive.UiJourneyTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timestamp": "2026-10-08T22:10:30.430Z",
+        "timeSeconds": 14.377,
+        "cases": [
+          "assistantConversationDoesNotBlockScreenshots[34]",
+          "assistantConversationDoesNotBlockScreenshots[35]",
+          "assistantConversationDoesNotBlockScreenshots"
+        ]
+      },
+      {
+        "name": "com.programmesport.adaptive.AppLockJourneyTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timestamp": "2026-10-08T22:09:55.048Z",
+        "timeSeconds": 20.955,
+        "cases": [
+          "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[34]",
+          "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[35]",
+          "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft"
+        ]
+      },
+      {
+        "name": "com.programmesport.adaptive.PlanningJourneyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timestamp": "2026-10-08T22:10:18.397Z",
+        "timeSeconds": 11.875,
+        "cases": [
+          "committedInventoryChangeIsCheckedBeforeTheUiReceivesIt"
+        ]
+      }
+    ],
+    "finalNavigationRecheck": {
+      "purpose": "Strengthened return from Training to Today after last test change; replaces prior result for this case, not an extra unique case",
+      "sdk": 36,
+      "suite": {
+        "name": "com.programmesport.adaptive.NavigationRoutesTest",
+        "tests": "1",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-10-08T22:20:10.462Z",
+        "hostname": "b0cb252555a1",
+        "time": "13.423"
+      },
+      "case": "the bottom bar opens Today",
+      "sourceSHA256": "4a9ddb64a2884f1a6836e8c69d312a425a39a72acd0c9c5ff324bbfd34d67787"
+    },
+    "distinctCases": 9,
+    "executionsIncludingRecheck": 10
+  },
+  "workCurrent": {
+    "scope": "Same targeted journeys on current Work main, without Claude modules or overlay",
+    "workBase": "fb03495434c157d0f56c2571478774af042c65dc",
+    "sdk": [
+      34,
+      35,
+      36
+    ],
+    "tests": 9,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "com.programmesport.adaptive.NavigationRoutesTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timestamp": "2026-10-08T22:14:32.307Z",
+        "timeSeconds": 14.911,
+        "cases": [
+          "the bottom bar opens Today",
+          "the sync hub actually opens the file import"
+        ]
+      },
+      {
+        "name": "com.programmesport.adaptive.UiJourneyTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timestamp": "2026-10-08T22:14:58.989Z",
+        "timeSeconds": 14.221,
+        "cases": [
+          "assistantConversationDoesNotBlockScreenshots[34]",
+          "assistantConversationDoesNotBlockScreenshots[35]",
+          "assistantConversationDoesNotBlockScreenshots"
+        ]
+      },
+      {
+        "name": "com.programmesport.adaptive.AppLockJourneyTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timestamp": "2026-10-08T22:14:01.176Z",
+        "timeSeconds": 29.645,
+        "cases": [
+          "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[34]",
+          "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[35]",
+          "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft"
+        ]
+      },
+      {
+        "name": "com.programmesport.adaptive.PlanningJourneyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "timestamp": "2026-10-08T22:14:48.218Z",
+        "timeSeconds": 10.644,
+        "cases": [
+          "committedInventoryChangeIsCheckedBeforeTheUiReceivesIt"
+        ]
+      }
+    ],
+    "finalNavigationRecheck": {
+      "purpose": "Strengthened return from Training to Today after last test change; replaces prior result for this case, not an extra unique case",
+      "sdk": 36,
+      "suite": {
+        "name": "com.programmesport.adaptive.NavigationRoutesTest",
+        "tests": "1",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-10-08T22:17:03.352Z",
+        "hostname": "b0cb252555a1",
+        "time": "11.75"
+      },
+      "case": "the bottom bar opens Today",
+      "sourceSHA256": "4a9ddb64a2884f1a6836e8c69d312a425a39a72acd0c9c5ff324bbfd34d67787"
+    },
+    "distinctCases": 9,
+    "executionsIncludingRecheck": 10
+  }
+}

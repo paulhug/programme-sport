@@ -58,7 +58,7 @@ class DiagnosticsJourneyTest {
                 )
             }
             compose.waitUntil(15000) {
-                compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty() &&
+                compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded
             }
             val before = runBlocking { model.repo.backup().entries }

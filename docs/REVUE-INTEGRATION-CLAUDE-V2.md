@@ -108,3 +108,23 @@ FLAG_SECURE appelle les propriétaires Work existants ; cette compilation ne cer
 captures/haptique/gestes/lifecycle de la nouvelle UI. `NativeDrawOps` n'a pas de garde explicite
 pour dimensions/bounds non finis : à préparer à la vraie frontière d'intégration. La preuve
 des événements explorateur finis acquise reste distincte du replay de scènes atlas finies.
+
+## Lot court pendant la pause Claude — base Work fb034954
+
+Claude observé **125f1e0c970a0e7105e26ba723cdece47fa11ed1**, inchangé depuis le lot 3.
+[Workflow 37846584822](https://github.com/paulhug/programme-sport/actions/runs/37846584822)
+terminé **failure** : 73/619 exécutions app échouent sur les attentes de l'ancien titre Today
+dans neuf suites ; l'audit historique échoue séparément sur le ZIP de références illisible.
+Compilation passée, verdict final assemblage/Lint non atteint. Aucune relance du workflow.
+
+Work prépare un helper de test commun pour l'ancien écran et le tag existant `today-2027`,
+en gardant les assertions métier et l'absence de Today après navigation. Reproduction locale
+de l'échec initial, puis neuf cas ciblés verts sur overlay exact ; pas de suite entière déclarée verte.
+Ces changements de tests sont disponibles pour le prochain raccord Claude, sans écrire sur sa
+branche et sans intégrer ses quatre sources Today au produit Work.
+
+Le [rapport court](PLATFORM-2027-CLAUDE-PAUSE.md) précise les frontières encore bloquées :
+store Editorial concret/synchrone, sélection transactionnelle, migration de l'intérim si utilisé,
+SavedState clé jour/exercice/guide/tempo, pause/horloge lifecycle, effets opt-in, actions Canvas
+accessibles, labels et validation des dimensions/offsets natifs. Aucune API produit, création
+UX, corpus, visuel ou pédagogie modifié ; preuves d'échelle/budget du lot 3 conservées.

@@ -4,6 +4,13 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import com.programmesport.AppDestinations
 
+/** Identify the actual Today surface across the Work/Claude integration boundary.
+ * Callers still check repository readiness and their business assertions separately.
+ * The legacy heading is absent from Today 2027; the toolbar alone cannot identify a page.
+ */
+internal fun ComposeTestRule.todaySurfaceNodes() =
+    onAllNodes(hasTestTag("today-2027") or hasText("VOS 7 DERNIERS JOURS"))
+
 /** Real Run52 gestures shared by the regression journeys; no direct state navigation. */
 internal fun ComposeTestRule.openProductDestination(id:String) {
     when(id) {

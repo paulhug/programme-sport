@@ -25,4 +25,10 @@ Claude `125f1e0c970a0e7105e26ba723cdece47fa11ed1` : cinq exercices et cinq guide
 
 ## Résolu ou historique
 
+Workflow Claude `37846584822`, SHA `125f1e0`, terminé rouge : 73 attentes initiales de tests
+cherchent l'ancien titre Today, plus audit historique bloqué sur le ZIP de références illisible.
+Helper de compatibilité préparé et neuf cas ciblés verts contre Today exact, sans fusion ;
+suite complète, verdict final Lint/assemblage toujours non établis. Aucun contournement d'audit.
+[Diagnostic et frontières](docs/PLATFORM-2027-CLAUDE-PAUSE.md).
+
 **SUPERSEDED** comme blocages actuels : transfert APK Run57, licence SDK déjà autorisée, ancien quota Free, incidents Run53/55/56 corrigés pour Run57. Les preuves restent dans [l’archive intégrale](docs/archive/pre-experience-2027/KNOWN_ISSUES.md) et `docs/evidence/`. Le checkpoint plateforme contient des correctifs et tests applicatifs locaux ciblés, [avec leurs limites](docs/PLATFORM-2027-VALIDATION.md) ; il ne ferme aucun défaut physique P46. Aucune nouvelle APK ni gate CI, aucune modification de version/signature.

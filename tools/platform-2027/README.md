@@ -1,5 +1,28 @@
 # Banc plateforme Work 2027
 
+## Diagnostic pendant la pause Claude
+
+Le [workflow Claude 37846584822](https://github.com/paulhug/programme-sport/actions/runs/37846584822)
+est rouge sur `125f1e0` : attentes initiales Today périmées et ZIP historique illisible.
+[Rapport court et limites](../../docs/PLATFORM-2027-CLAUDE-PAUSE.md).
+Ne pas le relancer pour obtenir ses logs ; attendre sa fin puis lire le job `113548865487`.
+
+Pour la preuve après correction, reprendre les options de snapshot/overlay **125f1e0**
+documentées plus bas, tâche `:app-ui:testDebugUnitTest`, uniquement ces filtres :
+
+```sh
+--tests '*NavigationRoutesTest.the bottom bar opens Today' \
+--tests '*NavigationRoutesTest.the sync hub actually opens the file import' \
+--tests '*UiJourneyTest.assistantConversationDoesNotBlockScreenshots*' \
+--tests '*AppLockJourneyTest.BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft*' \
+--tests '*PlanningJourneyTest.committedInventoryChangeIsCheckedBeforeTheUiReceivesIt'
+```
+
+Puis, séparément sans options Claude/overlay, vérifier la même sélection sur Work.
+Les XML précédents persistent parfois : ne collecter que les suites/méthodes de la sélection
+dont le timestamp appartient au lancement courant. Pas de gate complet, de bench
+Editorial/Santé supplémentaire ni d'APK ; cette sélection ne certifie pas Lint.
+
 Ce banc prolonge le lot Android après `9f168bc`. Il ne construit aucune APK et ne modifie ni
 version, signature, graphe de production ni branche Claude. [Mandat](../../docs/WORK-PLATFORM-2027.md),
 [contrats](../../docs/contracts/WORK-PLATFORM-2027.md), [preuve](../../docs/PLATFORM-2027-VALIDATION.md).

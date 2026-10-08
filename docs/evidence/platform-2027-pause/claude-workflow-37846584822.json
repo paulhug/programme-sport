@@ -1,0 +1,103 @@
+{
+  "scope": "Observed final GitHub Actions verdict, not a rerun or Android device proof",
+  "workBase": "fb03495434c157d0f56c2571478774af042c65dc",
+  "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "run": {
+    "id": 37846584822,
+    "attempt": 1,
+    "job": 113548865487,
+    "status": "completed",
+    "conclusion": "failure",
+    "started": "2026-10-08T21:24:46Z",
+    "updated": "2026-10-08T22:01:27Z",
+    "url": "https://github.com/paulhug/programme-sport/actions/runs/37846584822",
+    "artifactId": 11581563403
+  },
+  "tests": {
+    "completed": 619,
+    "failed": 73,
+    "notFailed": 546,
+    "skipped": "not established from the console summary",
+    "allFailedCases": "ComposeTimeoutException",
+    "groups": [
+      {
+        "suite": "AppLockJourneyTest",
+        "count": 3,
+        "firstTestSite": "at com.programmesport.adaptive.AppLockJourneyTest.BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft(AppLockJourneyTest.kt:42)"
+      },
+      {
+        "suite": "BenchmarkJourneyTest",
+        "count": 4,
+        "firstTestSite": "at com.programmesport.adaptive.BenchmarkJourneyTest.model(BenchmarkJourneyTest.kt:29)"
+      },
+      {
+        "suite": "CalibrationJourneyTest",
+        "count": 3,
+        "firstTestSite": "at com.programmesport.adaptive.CalibrationJourneyTest.model(CalibrationJourneyTest.kt:28)"
+      },
+      {
+        "suite": "DiagnosticsJourneyTest",
+        "count": 3,
+        "firstTestSite": "at com.programmesport.adaptive.DiagnosticsJourneyTest.reportIsOpenedFromProfileCopiedOnlyByChoiceAndNeverIncludesTheJournal(DiagnosticsJourneyTest.kt:60)"
+      },
+      {
+        "suite": "ExtendedRunningJourneyTest",
+        "count": 6,
+        "firstTestSite": "at com.programmesport.adaptive.ExtendedRunningJourneyTest.waitFor(ExtendedRunningJourneyTest.kt:38)"
+      },
+      {
+        "suite": "NavigationRoutesTest",
+        "count": 1,
+        "firstTestSite": "at com.programmesport.adaptive.NavigationRoutesTest.awaitText(NavigationRoutesTest.kt:53)"
+      },
+      {
+        "suite": "PlanningJourneyTest",
+        "count": 4,
+        "firstTestSite": "at com.programmesport.adaptive.PlanningJourneyTest.seed(PlanningJourneyTest.kt:30)"
+      },
+      {
+        "suite": "RunningBenchmarkJourneyTest",
+        "count": 4,
+        "firstTestSite": "at com.programmesport.adaptive.RunningBenchmarkJourneyTest.waitFor(RunningBenchmarkJourneyTest.kt:49)"
+      },
+      {
+        "suite": "UiJourneyTest",
+        "count": 45,
+        "firstTestSite": "at com.programmesport.adaptive.UiJourneyTest.ready(UiJourneyTest.kt:51)"
+      }
+    ],
+    "diagnosis": "All failed sites wait for old Today copy VOS 7 DERNIERS JOURS. New Today renders tag today-2027; core assertions were not reached in these 73 cases."
+  },
+  "audit": {
+    "scope": "reachable-history",
+    "pairs": 4544,
+    "findings": [
+      {
+        "path": "docs/design-v2/samsung-health-reference-originals.zip",
+        "rule": "unreadable-archive"
+      }
+    ],
+    "earlierChecks": "12 source/config checks report OK",
+    "laterChecks": "Tooling unit tests/advisories skipped after repository audit exit 1",
+    "localInspection": {
+      "gitBlob": "2e9bd540312c2b9fcf2af884f186275debcec298",
+      "zipHeader": true,
+      "directoryFailureType": "BadZipFile",
+      "directoryFailure": "File is not a zip file",
+      "mutation": false
+    }
+  },
+  "notEstablished": [
+    "Full Claude UI suite after readiness fix",
+    "Final app lint verdict",
+    "Final assembleDebug verdict",
+    "Real process death",
+    "Galaxy/ART/GPU behaviour"
+  ],
+  "finalAlignment": {
+    "observedAtUTC": "2026-10-08T22:21:19Z",
+    "workRemoteParent": "fb03495434c157d0f56c2571478774af042c65dc",
+    "claudeRemote": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+    "newClaudeCommitsSinceLastAlignment": 0
+  }
+}

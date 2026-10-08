@@ -62,8 +62,15 @@ class NavigationRoutesTest {
 
     @Test fun `the bottom bar opens Today`() {
         ready()
+        compose.onNodeWithTag("nav-training").performClick()
+        compose.awaitOrDump("Entraînement affiché avant le retour Aujourd’hui") {
+            compose.onAllNodesWithTag("training-next-session").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.todaySurfaceNodes().assertCountEquals(0)
         compose.onNodeWithTag("nav-today").performClick()
-        awaitText("VOS 7 DERNIERS JOURS")
+        compose.awaitOrDump("la surface Aujourd’hui affichée") {
+            compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     @Test fun `the bottom bar opens the goals trajectory`() {
@@ -190,14 +197,14 @@ class NavigationRoutesTest {
             awaitText("Autoriser cette famille")
             compose.onNodeWithText("Lire une page").performScrollTo().assertIsEnabled()
         } else awaitText("Cette version ne contient pas le SDK Samsung.")
-        compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
+        compose.todaySurfaceNodes().assertCountEquals(0)
     }
 
     @Test fun `the sync hub actually opens the file import`() {
         openSyncHub()
         compose.onNodeWithText("Importer une activité").performScrollTo().performClick()
         awaitText("Fichiers TCX, dont les exports Strava")
-        compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
+        compose.todaySurfaceNodes().assertCountEquals(0)
     }
 
     /**

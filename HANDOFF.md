@@ -1,24 +1,34 @@
 La 0.46 est un socle fonctionnel validé, pas la cible UX. L’Experience Layer actuelle est réécrivable.
 
-## HEAD et lot terminé
+## HEAD et lot court terminé
 
 Work `chatgpt/samsung-health-android-043` : HEAD = commit contenant cette passation ; vérifier
-local/distant. Base **2a8ad9ff830b7c14f4a543f04182897f2d95e2f2**, lots 1/2 conservés.
-Lot plateforme n°3 : [preuves](docs/PLATFORM-2027-LOT3-VALIDATION.md),
-[contrat Editorial](docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md),
-[matrice reprise/backup](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md).
-Historique/favoris/sélection engagée dans le journal existant, format 1, sans migration ;
-adapter Claude uniquement de test, aucun rendu branché. Synthétique OWN 10k/25k : parsing
-111/169 ms, premier index 655/1 043 ms ; à 25k heap JVM approx. 91 Mo, recherche chaude
-1,3…41,9 ms selon requête. Hors main obligatoire ; préfixes limités à 64 tokens à discuter.
-19 cas Work + 28 cas Editorial/Experience upstream + 5 probes Claude verts, 4 cas planner Python.
-Cold repository/backup/SavedState/Activity Robolectric ≠ vraie mort de processus/Galaxy.
-Streaming non engagé et brouillon sans Bundle peuvent disparaître ; aucune donnée Santé
-en preferences. 134 scènes natives Android mesurées, pas de certification GPU/60 fps.
-**Pas de CI complète, APK, micro-bêta ou refonte créative. Lot arrêté après checkpoint.**
-Le [lot 2](docs/PLATFORM-2027-LOT2-VALIDATION.md) et l'[audit scroll](docs/PLATFORM-2027-SCROLL-AUDIT.md)
-restent acquis ; benchmark Santé 179 / 37 020 (921,5→158,6 ms) non relancé. Coûts restants :
-redécodage fin de pages/heads ; aucun index expérimental ajouté au produit.
+local/distant. Base **fb03495434c157d0f56c2571478774af042c65dc**, lots 1/2/3 conservés.
+[Lot pendant la pause Claude](docs/PLATFORM-2027-CLAUDE-PAUSE.md) : diagnostic du workflow,
+compatibilité des attentes de tests Today, preuves ciblées et contrats Android encore requis.
+Seuls les tests/documents changent ; aucune source produit Claude fusionnée, API produit ou UX refaite.
+
+Claude observé début/mi-lot/avant checkpoint : **125f1e0c970a0e7105e26ba723cdece47fa11ed1**, inchangé depuis lot 3.
+[Workflow 37846584822](https://github.com/paulhug/programme-sport/actions/runs/37846584822),
+tentative 1, terminé **failure** : 73/619 exécutions app attendent l'ancien titre Today dans
+neuf suites. Compilation passée ; verdict final assemblage/Lint non atteint. Audit `--history`
+rouge séparément sur le ZIP de références illisible déjà connu ; tests d'outillage suivants non exécutés.
+Un échec initial reproduit localement ; helper commun ancien Today/tag `today-2027`, assertions
+métier et absence de Today après navigation conservées. Neuf cas ciblés verts sur overlay exact
+et neuf sur Work actuel, API34/35/36 ; retour depuis Entraînement recontrôlé séparément,
+sans double-compte. [Preuves](docs/PLATFORM-2027-CLAUDE-PAUSE.md).
+Aucune relance du workflow, CI complète supplémentaire, APK, Release ou candidate. Lot arrêté après checkpoint.
+
+[Lot 3](docs/PLATFORM-2027-LOT3-VALIDATION.md), [Editorial durable](docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md),
+[matrice reprise/backup](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md) conservés : journal
+historique/favoris/sélection, format 1 sans nouveau schéma ; round-trips/backup chiffré, adapter
+Claude de test hors main. Synthétique OWN 10k/25k : index froid 655/1 043 ms, chaud 1,3…41,9 ms,
+heap JVM approx. 91 Mo à 25k ; expansion de préfixe limitée à 64 tokens. 134 scènes natives
+Android mesurées, aucune preuve GPU/60 fps. Benchmarks non relancés.
+[Lot 2](docs/PLATFORM-2027-LOT2-VALIDATION.md), [scroll](docs/PLATFORM-2027-SCROLL-AUDIT.md) acquis :
+Santé 179 records / 37 020 points, 921,5→158,6 ms synthétiques ; coûts restants redécodage fin/heads,
+aucun index expérimental ajouté au produit. Recréation/SavedState/repository reopen Robolectric
+≠ vraie mort du processus/Galaxy/SQLCipher natif.
 
 ## Dernière APK réelle
 
@@ -41,21 +51,18 @@ Claude ajouté au graphe produit. Recréation/rotation Robolectric ≠ mort de p
 
 ## Claude et prochaine convergence
 
-Début/mi-lot : **be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39** ; dernier HEAD :
-**125f1e0c970a0e7105e26ba723cdece47fa11ed1**.
-Depuis 98708d2 : Editorial `3e4d3e3`, puis fusion Work 2a8 dans Claude ; pas 17 nouveaux chantiers.
-Snapshot final 147 blobs vérifiés dont 21 contrats ; les 89 anciens blobs des cinq modules inchangés.
-Editorial compile/teste séparément ; Anatomy/Exercise ont une nouvelle preuve de budget, pas
-de modification créative. [Matrice](docs/REVUE-INTEGRATION-CLAUDE-V2.md),
-[banc rapide](tools/platform-2027/README.md) et manifeste 125f1e0 pour prochaine comparaison.
-Nouveau Today : 14 tests purs et compilation Compose sur overlay Work verts, aucune fusion.
-Intérim Editorial SharedPreferences à migrer si utilisé ; typer le store par interface et
-sortir favorites/QuoteSheet des appels main avant raccord à Room. NativeDrawOps testé séparément,
-garde dimensions/bounds non finis encore à prévoir lors du vrai branchement.
-Avant branchement : sélection engagée retournée par adapter, références corpus absentes,
-synchrone EditorialStore hors main et stabilité d'IDs à convenir avec Claude. Aucune fusion Experience.
-Cycle Experience inachevé. Attendre une nouvelle avancée substantielle, puis fetch Work/Claude,
-conserver les modifications locales, lire tous nouveaux contrats/commits et tester uniquement
-les frontières pertinentes avant intégration sélective. Gate final/APK unique seulement pour
-une vraie candidate consolidée. Transport Git natif sans authentification : transfert par
-objets GitHub autorisé, sans force-push, commits originaux conservés sur refs recovery.
+Dernier HEAD observé **125f1e0c970a0e7105e26ba723cdece47fa11ed1**, inchangé depuis lot 3.
+147 blobs vérifiés, sept modules connus, quatre sources Today exactes en overlay externe.
+[Matrice](docs/REVUE-INTEGRATION-CLAUDE-V2.md), [banc rapide](tools/platform-2027/README.md).
+Today compile contre Work ; cette preuve ne vaut ni merge, ni suite UI complète verte.
+Avant raccord Editorial : interface à la place du store concret, lectures/favoris/QuoteSheet hors
+main, sélection engagée retournée, référence corpus absente explicite ; si intérim preferences
+utilisé, validation/commit/vérification avant suppression, jamais perte silencieuse.
+Avant explorateur Compose : SavedState versionné, clé exercice/guide/tempo, reprise pausée,
+sélection valide, pause lifecycle et horloge sans rattrapage background ; effets opt-in sans replay.
+Actions sémantiques des frises/labels, reduced motion système, bounds/dimensions/offsets natifs
+finis et mapping inverse des gestes restent à éprouver au vrai raccord. Aucune décision UX Claude.
+Cycle Experience encore incomplet. Prochaine convergence : fetch, refs réelles Work/Claude,
+workspace conservé, nouveaux commits/contrats puis tests des seules frontières touchées.
+Pas de fusion automatique. Gate final/APK unique seulement pour une vraie candidate consolidée.
+Transport Git natif sans auth : objets GitHub autorisés, sans force-push, commits originaux sur refs recovery.
