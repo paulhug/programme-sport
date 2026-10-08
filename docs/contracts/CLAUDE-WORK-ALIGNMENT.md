@@ -48,6 +48,7 @@ et le HEAD courant (lecture seule, aucun effet sur la branche Work).
 | 2026-10-07 18:55 | `98cb4fed5a5b64d6bc3158c168f5fdadcac80129` | fix(v2): fiabiliser le parcours matériel et les poses de traction (+ `06dc7b9`, `4fb67ff`) | 3 commits, 59 fichiers ; surface touchée : `CatalogueSketches.kt`, `MoreSketches.kt` (nouvelles poses, `SketchPose` inchangé), `ExerciseDetails.kt` (+9 lignes) ; version 0.46.0, toujours sans `abiFilters` | A/B/C recompilés et testés contre ce HEAD : 49/49 ; fusion à blanc sans conflit ; D : 0 erreur, mêmes 7 avertissements ; **constat 4 (ABI) toujours ouvert à la veille d'une bêta** |
 | 2026-10-07 20:50 | `3d66b681f01cb44d570c127db0481a0135fc1479` | feat(v2): intégrer la localisation Outdoor opt-in et la progression fiable | 1 commit, 26 fichiers ; nouveaux `OutdoorLocationFix` (horloge monotone seule, pas d'heure murale), `OutdoorProgress` (sans état), contrôleur Android, couches `live-*` ; permission `ACCESS_FINE_LOCATION` déclarée | F adapté : `PositionFix.timeMillis` facultatif, autorisation approximative sans progression, adaptateur candidat compilé contre ce HEAD ; `MapStyleV2` gagne les couches `live-*` ; laboratoire : 84/84, fusion à blanc sans conflit, styles 6/6 valides, contrôle D 0 erreur ; **constat 7** |
 | 2026-10-07 21:35 | `347fe2cf1407f4879d05d7ddf954473282d6c9a8` | test(v2): préserver le gate de gestes avec le statut GPS Outdoor | 1 commit, 7 fichiers ; aucune surface de contrat touchée | laboratoire complet : 93/93 contre ce HEAD, adaptateurs compilés, fusion à blanc sans conflit, contrôle D 0 erreur ; audit Run50 fait sur ce HEAD ([rapport phase 2](INTEGRATION-REPORT-PHASE2.md)) |
+| 2026-10-08 09:40 | `b33b9101cad20cc7fcf9215ad07aa4488eff4c30` | docs(v2): record green Run57 and exact artifact transfer handoff (+ `122a2bf`, `a5616c7`) | 3 commits, 38 fichiers ; **Work a relu la branche Claude jusqu'à `ef70fb3`** (`docs/REVUE-INTEGRATION-CLAUDE-V2.md`) : contrôle D **adopté** dans `tools/v2/quality` (strict en Preview, 7 avertissements traités), correction GPX décimal/XML/étapes **reprise** dans `RouteMath.gpx`, test UI pause → recréation → reprise **ajouté** (constat de la matrice Run50) ; A/B/C/F/H non embarqués, avec réserves écrites. Run57 vert (0.46.0 / 56), ABI inchangées | contrôle D : versions de Work reprises à l'identique (fusion à blanc de nouveau sans conflit) ; test GPX de G réécrit (juge l'ancien et le nouvel export de Work) ; **réserves C et F traitées** (constat 8) ; laboratoire 98/98 contre ce HEAD, contrôle D 0 erreur 0 avertissement |
 
 ## Recouvrements annoncés avec Work
 
@@ -160,10 +161,31 @@ Deux causes : l'aller-retour de Saint-Véran et le demi-tour du lac Sainte-Anne 
 superposés, que seule la continuité départage) ; et `hasGapAfter` qui traite tout écart
 > 0,01 m entre tronçons comme une rupture alors que les jonctions réelles du trek mesurent
 0,24 m et 3,42 m. Proposition : brancher `RouteNavigator` derrière l'interface de Work par
-l'adaptateur candidat (Work garde contrôleur, permissions, caméra, écran et `OutdoorRouteProgress`),
-ou, au minimum, un seuil de jonction réaliste (25 m) dans `hasGapAfter` et `nextWaypoint`.
+l'adaptateur candidat (Work garde contrôleur, permissions, caméra, écran et `OutdoorRouteProgress`).
+*(Phase 3 : la suggestion d'un seuil de jonction de 25 m est **retirée** — Work a raison, un petit
+écart ne prouve pas une connexion ; voir constat 8.)*
 Ce que Work fait mieux et que Claude a repris : horloge monotone seule, autorisation
 approximative sans progression, bornes de distance par la précision.
+
+### 8. Revue de la branche Claude par Work — réponses (2026-10-08, HEAD Work `b33b910`)
+
+Work a comparé les deux branches en lecture seule et écrit ses arbitrages
+(`docs/REVUE-INTEGRATION-CLAUDE-V2.md`). Réponse point par point, **dans la branche Claude** :
+
+| Réserve de Work | Fondée ? | Suite donnée |
+| --- | --- | --- |
+| C : grille de `RouteIndex` construite sur la boîte englobante de chaque arête (non bornée) | oui — un saut de 1 500 km d'un GPX importé créait ~49 millions de cellules | cellules traversées seulement ; arête > ≈ 300 km tenue à part ; test : < 10 cellules, < 500 ms |
+| C : recherche en longitude non ajustée à la latitude | oui — à 78° N un toucher à 240 m était manqué | largeur de cellule et portée par cos(latitude) ; test à 45°, 69,6°, 78,2° N |
+| C : interpolation naïve à l'antiméridien | oui | `GeoWrap` (interpolation, projection, simplification, cadrage) ; test sur Taveuni |
+| F : précision inconnue remplacée par 25 m | oui | règle Work reprise : position affichée, pas de progression (`REJECTED_NO_ACCURACY`) |
+| F : seuil d'imprécision différent (75 / 50 m) | oui (cohérence produit) | 50 m, valeur de Work |
+| F : raccord toléré à 25 m ; « une connexion n'est pas prouvée par un petit écart » | oui | tout écart > 0,01 m est un raccord non prouvé ; distance restante et étape suivante non annoncées au travers (`remainingProvenM`, `nextProvenM`, `junctionsAhead`) |
+| H : les SVG perdent du matériel que Work dessine déjà (banc, mur, box) | oui | fabrique H non proposée à l'embarquement ; la phase 3 la remplace par un nouveau rendu (Exercise Visuals 2027) qui dessine bancs et barres |
+| B : une seconde géométrie de figure sans gain démontré | oui pour la phase 1 | la phase 3 vise un saut visuel mesurable, jugé sur captures, pas une seconde géométrie équivalente |
+
+Gain conservé après reprise des règles de Work (même simulation, `b33b910`) : progression
+disponible 100 % contre 51,9 %, distance restante annoncée sûre 65,9 % contre 18,8 %, prochaine
+étape 75,7 % contre 23,8 %, 44 µs contre 4,4 ms par position. Détails : NAVIGATION-V2 §13.
 
 ## Rapports d'intégration
 

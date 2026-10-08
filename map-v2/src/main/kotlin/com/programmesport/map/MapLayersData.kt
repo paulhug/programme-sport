@@ -19,7 +19,8 @@ object RenderSimplifier {
         val lat0 = points.sumOf { it.lat } / points.size
         val kx = cos(lat0 * PI / 180) * RouteIndex.EARTH_M * PI / 180
         val ky = RouteIndex.EARTH_M * PI / 180
-        val xs = DoubleArray(points.size) { points[it].lon * kx }
+        val lons = GeoWrap.unwrapped(points) // continu à travers l'antiméridien
+        val xs = DoubleArray(points.size) { lons[it] * kx }
         val ys = DoubleArray(points.size) { points[it].lat * ky }
         val mark = BooleanArray(points.size)
         mark[0] = true; mark[points.lastIndex] = true

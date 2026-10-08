@@ -121,6 +121,7 @@ douze couches.
 | 2026-10-07 | `b771707` | contrat initial |
 | 2026-10-07 | `b8f60a3` | Work a intégré MapLibre Native (`MapLibreRouteRenderer`) : pas d'adaptateur Android concurrent ; `:map-v2` fournit la logique pure et un style compatible avec ses identifiants ; ajout de `locateAll` (passages répétés) |
 | 2026-10-07 | `eb058ea` | manifeste : permissions de localisation et Wi-Fi retirées, Vulkan facultatif (conditions 1–2 de l'évaluation) ; `MapLibreRouteRenderer.kt`, `NativeMap.kt`, `Routes.kt`, `RouteMath.kt` inchangés ; module recompilé et testé contre ce HEAD : vert |
+| 2026-10-08 | `b33b910` | **réponse à la revue Work** (`docs/REVUE-INTEGRATION-CLAUDE-V2.md`) : grille de `RouteIndex` **bornée** (cellules traversées par l'arête, et non plus sa boîte englobante ; arête > 2 048 cellules ≈ 300 km tenue à part et vérifiée à chaque recherche), largeur des cellules et portée de recherche **corrigées par cos(latitude)**, **antiméridien** traité dans l'interpolation, la projection, la simplification de rendu et le cadrage (`GeoWrap`). 4 tests ajoutés (`RouteIndexRobustnessTest`) : saut de 1 500 km indexé en < 10 cellules, toucher à 240 m retrouvé à 45°, 69,6° et 78,2° N sans faux positif à 270 m, tracé de Taveuni (Fidji) traversant 180° : 4,3 km et non 38 000, cadrage zoom > 10. Mêmes octets qu'avant hors antiméridien (aller-retour exact conservé) |
 
 ## 14. Ce qui est livré (révision 1)
 

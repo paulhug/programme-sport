@@ -44,11 +44,17 @@ sealed interface CameraCommand {
 object CameraPlanner {
     private const val MAX_LAT = 85.05112878
 
+    /**
+     * Boîte du tracé. Les longitudes sont déroulées dans l'ordre du tracé ([GeoWrap.unwrapped]) : un
+     * parcours qui traverse l'antiméridien donne une boîte continue dont `east` peut dépasser 180
+     * (ou `west` passer sous -180), et [fit] ramène le centre dans [-180 ; 180[.
+     */
     fun bounds(points: Iterable<GeoPoint>): MapBounds? {
+        val list = points.toList()
+        if (list.isEmpty()) return null
+        val lons = GeoWrap.unwrapped(list)
         var w = Double.MAX_VALUE; var s = Double.MAX_VALUE; var e = -Double.MAX_VALUE; var n = -Double.MAX_VALUE
-        var any = false
-        points.forEach { p -> any = true; w = min(w, p.lon); e = max(e, p.lon); s = min(s, p.lat); n = max(n, p.lat) }
-        if (!any) return null
+        list.forEachIndexed { i, p -> w = min(w, lons[i]); e = max(e, lons[i]); s = min(s, p.lat); n = max(n, p.lat) }
         // Un point seul ou un trait vertical : on évite une boîte de largeur nulle.
         val pad = 1e-4
         return MapBounds(w - if (e - w < pad) pad else 0.0, s - if (n - s < pad) pad else 0.0, e + if (e - w < pad) pad else 0.0, n + if (n - s < pad) pad else 0.0)
@@ -66,7 +72,7 @@ object CameraPlanner {
         val scale = tileSize * Math.pow(2.0, zoom)
         val cx = (x0 + x1) / 2 + ((insets.right - insets.left) / 2.0 / viewport.density) / scale
         val cy = (y0 + y1) / 2 + ((insets.bottom - insets.top) / 2.0 / viewport.density) / scale
-        return CameraState(GeoPoint(latOf(cy), lonOf(cx)), zoom)
+        return CameraState(GeoPoint(latOf(cy), GeoWrap.normalizeLon(lonOf(cx))), zoom)
     }
 
     fun mercX(lon: Double) = (lon + 180.0) / 360.0

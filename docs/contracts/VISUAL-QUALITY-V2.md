@@ -1,5 +1,12 @@
 # Contrat VISUAL-QUALITY-V2 — garde-fous contre les vestiges V1 (chantier D)
 
+> **Phase 3 (2026-10-08) : adopté par Work.** Work a repris `tools/v2/quality/` dans `122a2bf`
+> (sans fusion de branche), traité les 7 avertissements et l'exécute en mode strict dans
+> `build-preview.yml` ; à `b33b910` : 0 erreur, 0 avertissement. **Work en est désormais
+> propriétaire** : la branche Claude reprend ses versions exactes de `README.md`, `gate.py` et
+> `registry.json` (plus aucun conflit à la fusion à blanc) et ne modifie plus ces fichiers ;
+> une évolution passe par une proposition à Work. Le reste de ce contrat décrit l'état d'origine.
+
 > Branche `claude/v2-specialized-systems`. HEAD Work observé : `98cb4fe`
 > (`chatgpt/samsung-health-android-043`, 2026-10-07 20:52 +0200) ; calibration faite à `b771707`
 > et `b8f60a3`, vérifiée à `eb058ea`. Outil : `tools/v2/quality/`.

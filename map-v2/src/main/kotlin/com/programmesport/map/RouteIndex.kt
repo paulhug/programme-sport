@@ -5,6 +5,7 @@ import com.programmesport.RunningRoute
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.asin
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.pow
@@ -17,6 +18,15 @@ import kotlin.math.sqrt
  * Il travaille sur la géométrie RÉELLE, tronçon par tronçon (`RunningRoute.segments`), sans jamais
  * relier deux tronçons ni interpoler une altitude d'un tronçon à l'autre (règle de `Routes.kt`).
  * Distances : la même formule de haversine que `RouteMath.distance` (vérifié par test).
+ *
+ * Grille de recherche (révisée après la revue Work du 7 octobre 2026) :
+ * - **bornée** : chaque arête n'occupe que les cellules qu'elle traverse (pas sa boîte englobante) ;
+ *   une arête de plus de [MAX_EDGE_CELLS] cellules (≈ 300 km, saut d'un GPX importé) n'entre pas
+ *   dans la grille mais dans une courte liste parcourue à chaque recherche ;
+ * - **corrigée en latitude** : la largeur des cellules en longitude suit cos(latitude) du tracé, et
+ *   la portée d'une recherche suit cos(latitude) du point cherché ;
+ * - **antiméridien** : interpolation, projection et cellules utilisent l'écart de longitude le plus
+ *   court ([GeoWrap]) ; un tracé qui traverse 180° n'est ni coupé ni « fait le tour du monde ».
  */
 class RouteIndex(val route: RunningRoute) {
     data class Leg(val index: Int, val points: List<GeoPoint>, val cumulative: DoubleArray, val startM: Double) {
@@ -30,7 +40,11 @@ class RouteIndex(val route: RunningRoute) {
     val legs: List<Leg>
     val lengthM: Double
     private val grid = HashMap<Long, MutableList<Pair<Int, Int>>>()
-    private val cellDeg: Double
+    /** Arêtes trop longues pour la grille, vérifiées à chaque recherche (vide sur un tracé ordinaire). */
+    private val longEdges = mutableListOf<Pair<Int, Int>>()
+    private val cellLatDeg = CELL_M / M_PER_DEG
+    private val cellLonDeg: Double
+    private val columns: Long
 
     init {
         val segments = route.segments.ifEmpty { listOf(route.points) }
@@ -41,17 +55,35 @@ class RouteIndex(val route: RunningRoute) {
             Leg(i, pts, cum, offset).also { offset += it.lengthM }
         }
         lengthM = offset
-        // Grille d'environ 150 m pour retrouver les segments proches d'un toucher sans tout parcourir.
-        cellDeg = 150.0 / 111_320.0
+        // Cellules d'environ 150 m de côté à la latitude médiane du tracé (bornée près des pôles).
+        val lats = legs.flatMap { leg -> leg.points.map { it.lat } }.sorted()
+        val refLat = if (lats.isEmpty()) 0.0 else lats[lats.size / 2]
+        cellLonDeg = (cellLatDeg / cos(Math.toRadians(refLat.coerceIn(-MAX_REF_LAT, MAX_REF_LAT)))).coerceAtMost(360.0)
+        columns = ceil(360.0 / cellLonDeg).toLong()
         legs.forEach { leg ->
             for (k in 0 until leg.points.size - 1) {
                 val a = leg.points[k]; val b = leg.points[k + 1]
-                val x0 = floor(minOf(a.lon, b.lon) / cellDeg).toLong(); val x1 = floor(maxOf(a.lon, b.lon) / cellDeg).toLong()
-                val y0 = floor(minOf(a.lat, b.lat) / cellDeg).toLong(); val y1 = floor(maxOf(a.lat, b.lat) / cellDeg).toLong()
-                for (x in x0..x1) for (y in y0..y1) grid.getOrPut(key(x, y)) { mutableListOf() } += leg.index to k
+                val dLon = GeoWrap.deltaLon(a.lon, b.lon); val dLat = b.lat - a.lat
+                val steps = ceil(maxOf(kotlin.math.abs(dLon) / cellLonDeg, kotlin.math.abs(dLat) / cellLatDeg) * 2).toLong()
+                if (steps > 2 * MAX_EDGE_CELLS) { longEdges += leg.index to k; continue }
+                // Cellules traversées, échantillonnées tous les demi-côtés ; la marge d'une cellule de la
+                // recherche couvre les coins effleurés entre deux échantillons.
+                var last = Long.MIN_VALUE
+                for (i in 0..steps) {
+                    val f = if (steps == 0L) 0.0 else i.toDouble() / steps
+                    val c = cell(a.lon + dLon * f, a.lat + dLat * f)
+                    if (c == last) continue
+                    last = c
+                    val list = grid.getOrPut(c) { mutableListOf() }
+                    if (list.lastOrNull() != (leg.index to k)) list += leg.index to k
+                }
             }
         }
     }
+
+    /** Nombre de cellules occupées (borné par la longueur du tracé, pas par sa surface) — pour les tests. */
+    internal val gridCells: Int get() = grid.size
+    internal val gridLongEdges: Int get() = longEdges.size
 
     /** Profil → carte : le point à une distance donnée depuis le départ (interpolé DANS un tronçon). */
     fun pointAt(distanceM: Double): RoutePosition? {
@@ -63,7 +95,7 @@ class RouteIndex(val route: RunningRoute) {
         val a = leg.points[k - 1]; val b = leg.points[k]
         val span = leg.cumulative[k] - leg.cumulative[k - 1]
         val f = if (span <= 0) 0.0 else (local - leg.cumulative[k - 1]) / span
-        return RoutePosition(leg.index, distanceM, GeoPoint(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f), 0.0)
+        return RoutePosition(leg.index, distanceM, GeoWrap.interpolate(a, b, f), 0.0)
     }
 
     /**
@@ -99,22 +131,26 @@ class RouteIndex(val route: RunningRoute) {
     fun candidates(at: GeoPoint, toleranceM: Double): List<RoutePosition> = hits(at, toleranceM).sortedBy { it.distanceM }
 
     private fun hits(at: GeoPoint, toleranceM: Double): List<RoutePosition> {
-        val cx = floor(at.lon / cellDeg).toLong(); val cy = floor(at.lat / cellDeg).toLong()
-        val reach = (toleranceM / 150.0).toLong() + 1
+        val cx = column(at.lon); val cy = floor(at.lat / cellLatDeg).toLong()
+        val reachY = ceil(toleranceM / CELL_M).toLong() + 1
+        // La largeur réelle d'une cellule rétrécit avec cos(latitude) du point cherché.
+        val cellWidthM = cellLonDeg * M_PER_DEG * cos(Math.toRadians(at.lat.coerceIn(-89.9, 89.9)))
+        val reachX = minOf(ceil(toleranceM / cellWidthM).toLong() + 1, columns / 2)
         val hits = mutableListOf<RoutePosition>()
         val seen = HashSet<Pair<Int, Int>>()
-        for (x in cx - reach..cx + reach) for (y in cy - reach..cy + reach) {
-            grid[key(x, y)]?.forEach { seg ->
-                if (!seen.add(seg)) return@forEach
-                val leg = legs[seg.first]; val k = seg.second
-                val (f, offset) = project(at, leg.points[k], leg.points[k + 1])
-                if (offset <= toleranceM) {
-                    val a = leg.points[k]; val b = leg.points[k + 1]
-                    val along = leg.cumulative[k] + (leg.cumulative[k + 1] - leg.cumulative[k]) * f
-                    hits += RoutePosition(leg.index, leg.startM + along, GeoPoint(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f), offset)
-                }
+        fun test(seg: Pair<Int, Int>) {
+            if (!seen.add(seg)) return
+            val leg = legs[seg.first]; val k = seg.second
+            val (f, offset) = project(at, leg.points[k], leg.points[k + 1])
+            if (offset <= toleranceM) {
+                val along = leg.cumulative[k] + (leg.cumulative[k + 1] - leg.cumulative[k]) * f
+                hits += RoutePosition(leg.index, leg.startM + along, GeoWrap.interpolate(leg.points[k], leg.points[k + 1], f), offset)
             }
         }
+        for (dx in -reachX..reachX) for (y in cy - reachY..cy + reachY) {
+            grid[key(Math.floorMod(cx + dx, columns), y)]?.forEach(::test)
+        }
+        longEdges.forEach(::test)
         return hits
     }
 
@@ -139,9 +175,8 @@ class RouteIndex(val route: RunningRoute) {
             for (k in 0 until leg.points.size - 1) {
                 val (f, offset) = project(at, leg.points[k], leg.points[k + 1])
                 if (best == null || offset < best!!.offsetM) {
-                    val a = leg.points[k]; val b = leg.points[k + 1]
                     val along = leg.cumulative[k] + (leg.cumulative[k + 1] - leg.cumulative[k]) * f
-                    best = RoutePosition(leg.index, leg.startM + along, GeoPoint(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f), offset)
+                    best = RoutePosition(leg.index, leg.startM + along, GeoWrap.interpolate(leg.points[k], leg.points[k + 1], f), offset)
                 }
             }
         }
@@ -152,13 +187,15 @@ class RouteIndex(val route: RunningRoute) {
     fun legAt(distanceM: Double): Leg? = legs.firstOrNull { distanceM <= it.endM + 1e-9 } ?: legs.lastOrNull()
 
     private fun key(x: Long, y: Long) = (x shl 32) xor (y and 0xffffffffL)
+    private fun column(lon: Double) = Math.floorMod(floor((GeoWrap.normalizeLon(lon) + 180.0) / cellLonDeg).toLong(), columns)
+    private fun cell(lon: Double, lat: Double) = key(column(lon), floor(lat / cellLatDeg).toLong())
 
     /** Projection locale équirectangulaire (précise à mieux que 0,1 % sur quelques centaines de mètres). */
     private fun project(p: GeoPoint, a: GeoPoint, b: GeoPoint): Pair<Double, Double> {
         val k = cos(p.lat * PI / 180) * EARTH_M * PI / 180
         val m = EARTH_M * PI / 180
-        val ax = (a.lon - p.lon) * k; val ay = (a.lat - p.lat) * m
-        val bx = (b.lon - p.lon) * k; val by = (b.lat - p.lat) * m
+        val ax = GeoWrap.deltaLon(p.lon, a.lon) * k; val ay = (a.lat - p.lat) * m
+        val bx = GeoWrap.deltaLon(p.lon, b.lon) * k; val by = (b.lat - p.lat) * m
         val dx = bx - ax; val dy = by - ay
         val len2 = dx * dx + dy * dy
         val t = if (len2 == 0.0) 0.0 else (-(ax * dx + ay * dy) / len2).coerceIn(0.0, 1.0)
@@ -169,6 +206,11 @@ class RouteIndex(val route: RunningRoute) {
     companion object {
         /** Rayon terrestre de `RouteMath.EARTH_M`. */
         const val EARTH_M = 6371008.8
+        private const val M_PER_DEG = EARTH_M * PI / 180
+        private const val CELL_M = 150.0
+        /** Au-delà, une arête (≈ 300 km) est vérifiée directement au lieu de remplir la grille. */
+        const val MAX_EDGE_CELLS = 2048L
+        private const val MAX_REF_LAT = 80.0
 
         fun haversine(a: GeoPoint, b: GeoPoint): Double {
             val dLat = Math.toRadians(b.lat - a.lat)

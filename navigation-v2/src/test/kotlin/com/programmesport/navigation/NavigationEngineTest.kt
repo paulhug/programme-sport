@@ -261,6 +261,34 @@ class NavigationEngineTest {
     }
 
     @Test
+    fun workRulesAfterReviewNoAccuracyAndUnprovenJunctions() {
+        // Revue Work du 7 octobre 2026 : précision absente → pas de progression ; 50 m → rejet ;
+        // un écart de 0,24 m entre tronçons n'est pas une connexion prouvée.
+        val nav = RouteNavigator(route, index = index)
+        val start = index.pointAt(500.0)!!.point
+        val blind = nav.update(PositionFix(start, 0, null, monotonicNanos = 0))
+        assertEquals(FixOutcome.REJECTED_NO_ACCURACY, blind.lastOutcome)
+        assertEquals(TrackStatus.WAITING, blind.status)
+        assertNotNull("distance au tracé toujours affichée", blind.distanceToRouteM)
+        assertEquals(FixOutcome.REJECTED_IMPRECISE, nav.update(PositionFix(start, 1_000, 60.0, monotonicNanos = 1_000_000_000)).lastOutcome)
+        val ok = nav.update(PositionFix(start, 2_000, 8.0, monotonicNanos = 2_000_000_000))
+        assertEquals(TrackStatus.ON_ROUTE, ok.status)
+        // Les quatre raccords réels du trek : 0,24 m, 3,42 m, puis deux exacts.
+        assertEquals(listOf(0, 1), ok.junctionsAhead.map { it.fromLeg })
+        assertNull("distance restante non prouvée avant le dernier raccord", ok.remainingProvenM)
+        assertEquals(index.lengthM - ok.progressM, ok.remainingM, 1e-6)
+        // Au-delà des raccords non prouvés, la distance restante redevient sûre.
+        val late = RouteNavigator(route, index = index)
+        val onLeg3 = index.pointAt(index.legs[2].startM + 2_000)!!.point
+        val s = late.update(PositionFix(onLeg3, 0, 6.0, monotonicNanos = 0))
+        assertTrue(s.junctionsAhead.isEmpty())
+        assertEquals(s.remainingM, s.remainingProvenM!!, 1e-9)
+        // Rejeu d'une trace ancienne sans précision : explicite seulement.
+        val replay = RouteNavigator(route, config = NavigationConfig(unknownAccuracyM = 25.0), index = index)
+        assertEquals(FixOutcome.USED, replay.update(PositionFix(start, 0, null, monotonicNanos = 0)).lastOutcome)
+    }
+
+    @Test
     fun unconnectedLegsStayUnconnected() {
         val a = (0..20).map { GeoPoint(45.0 + it * 0.0005, 6.0) }
         val b = (0..20).map { GeoPoint(45.0 + 20 * 0.0005, 6.0 + 0.0065 + it * 0.0005) } // ~510 m à l'est de la fin de a

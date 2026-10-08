@@ -6,7 +6,10 @@
 > (`OutdoorProgress`). Le moteur a été **adapté à ce type** ; l'adaptateur candidat est compilé
 > contre ce HEAD par `tools/v2/compat/run_compat.sh` (§13).
 >
-> Niveaux (loi IV) : codé, compilé, **testé localement** (23 tests, simulations sur le trek public
+> Révision phase 3 (HEAD Work `b33b910`) : règles de Work reprises pour la précision absente (pas
+> de progression), le seuil d'imprécision (50 m) et les raccords (> 0,01 m = non prouvé) ; §13.
+>
+> Niveaux (loi IV) : codé, compilé, **testé localement** (24 tests, simulations sur le trek public
 > réel). Positions **simulées** uniquement : aucune sortie terrain, aucun Galaxy.
 
 ## 1. Rôle et frontières
@@ -24,7 +27,7 @@ n'écrit **aucun journal** (vérifié par test sur ses sources).
 | `monotonicNanos?` | horloge monotone (`Location.elapsedRealtimeNanos`) | **référence** (seule horloge de `OutdoorLocationFix`) ; l'heure murale peut reculer |
 | `timeMillis?` | instant UTC **de la mesure**, si connu | jamais l'instant de réception (règle Run50 n° 2) ; jamais inventé ni réécrit ; au moins une des deux horloges est exigée |
 | `approximate` | autorisation Android approximative | distance au tracé seulement, **jamais de progression** (même règle que Work) |
-| `accuracyM?` | rayon à 68 % | `null` = inconnue → 25 m supposés, jamais « parfaite » |
+| `accuracyM?` | rayon à 68 % | `null` = inconnue → **position affichée, progression inchangée** (`REJECTED_NO_ACCURACY`, règle Work reprise en phase 3) ; `unknownAccuracyM` explicite seulement pour rejouer une trace ancienne |
 | `speedMps?`, `bearingDeg?` | facultatifs | la vitesse sert à prévoir la position attendue |
 | `source` | `DEVICE` / `REPLAY` / `SIMULATED` | une position simulée n'est jamais présentée comme vécue |
 
@@ -52,14 +55,16 @@ Work garde `OutdoorLocationController`, les permissions, la caméra, l'écran et
 | --- | --- |
 | `status` | `WAITING`, `ON_ROUTE` (≤ 20 m + précision, plafonnée à +30), `DRIFTING` (écart modéré, ≤ 50 m + précision), `OFF_ROUTE` (au-delà, **2 positions consécutives**), `REACQUIRING` (sur une autre partie de l'itinéraire, confirmation en cours) |
 | `reason` | nombres exacts et phrase : « Hors tracé : à 92 m du tracé, au-delà de 56 m (précision ±6 m). » |
-| `signal` | `GOOD`, `IMPRECISE` (> 75 m : position non utilisée), `STALE` (> 15 s), `LOST` (> 60 s), via `tick()` |
-| `lastOutcome` | `USED`, `APPROXIMATE_ONLY`, `REJECTED_IMPRECISE`, `REJECTED_INVALID`, `REJECTED_OUT_OF_ORDER`, `REJECTED_CLOCK_MISMATCH`, `DUPLICATE` : rien n'est jeté en silence |
+| `signal` | `GOOD`, `IMPRECISE` (> 50 m, seuil de Work, ou précision absente : position non utilisée), `STALE` (> 15 s), `LOST` (> 60 s), via `tick()` |
+| `lastOutcome` | `USED`, `APPROXIMATE_ONLY`, `REJECTED_IMPRECISE`, `REJECTED_NO_ACCURACY`, `REJECTED_INVALID`, `REJECTED_OUT_OF_ORDER`, `REJECTED_CLOCK_MISMATCH`, `DUPLICATE` : rien n'est jeté en silence |
 | `match` | projection retenue (tronçon, distance, point, écart) ; `null` hors tracé |
-| `progressM`, `remainingM`, `fraction` | le long de l'itinéraire ; **n'avance pas hors tracé** |
+| `progressM`, `remainingM`, `fraction` | le long de l'itinéraire ; **n'avance pas hors tracé** ; `remainingM` = tracé **dessiné** restant |
+| `remainingProvenM`, `nextProvenM` | distance restante / jusqu'à l'étape suivante **annoncée comme sûre** : `null` dès qu'un raccord non prouvé la traverse (règle Work) |
+| `junctionsAhead` | tous les raccords non prouvés (écart > `junctionToleranceM` = 0,01 m) entre la position et l'arrivée |
 | `travelledM` | distance vécue : avancée le long du tracé, plus le trajet hors tracé ; le bruit à l'arrêt ne compte pas ; un saut (raccourci) n'est pas compté |
 | `distanceToRouteM` | écart au tracé |
 | `next` | prochaine étape **non atteinte et non sautée**, et distance restante le long du parcours |
-| `legGap` | fin de tronçon non relié au suivant (écart > 25 m), annoncée à 300 m |
+| `legGap` | prochain raccord non prouvé (écart > 0,01 m), annoncé à 300 m de la fin du tronçon |
 | `rejoin` | direction et distance **à vol d'oiseau** vers le tracé, devant de préférence ; `isPath = false` : aucun chemin inventé |
 | `events` | `WaypointReached`, `LeftRoute`, `BackOnRoute`, `Relocated`, `Finished`, `SignalLost`, `SignalBack` (une annonce, pas un état : pour TalkBack) |
 
@@ -110,7 +115,7 @@ sur l'itinéraire alors qu'elle n'y est pas serait faux), 0 ms en mouvement réd
 Les pires erreurs du profil médiocre sont dans les lacets serrés, où deux branches voisines
 sont à moins de 50 m : avec un GPS à ±20 m, l'ambiguïté est réelle.
 
-## 8. Tests (23)
+## 8. Tests (24)
 
 Parcours complet sans saut de passage (étapes 0–4 dans l'ordre, une seule arrivée) ; section
 commune de l'aller-retour de Saint-Véran (10,4 km) et demi-tour du lac Sainte-Anne ; GPS médiocre
@@ -121,7 +126,9 @@ imprécises et aberration isolée ; pause de 10 min ; positions invalides, en re
 horloge monotone contre saut de l'heure ; départ à un lieu traversé deux fois ; départ loin du
 tracé ; positions de Work sans heure murale ; autorisation approximative sans progression ; étapes ordonnées et étape lointaine non placée ; tronçons non reliés ; aller-retour sur la
 même trace ; caméra libre puis recentrage ; guidage géométrique ; confidentialité (aucune
-coordonnée dans les textes, aucune horloge ni réseau dans les sources).
+coordonnée dans les textes, aucune horloge ni réseau dans les sources) ; règles de Work après sa
+revue (précision absente, 60 m rejetés, raccords réels de 0,24 et 3,42 m non prouvés, distance
+sûre au-delà du dernier raccord, rejeu explicite).
 
 ## 9. Hors ligne, confidentialité, persistance
 
@@ -152,7 +159,7 @@ Construction : index du trek en ≈ 1,4 ms. Aucune coroutine, aucun état global
 - Le retour sur le parcours est une direction, pas un itinéraire : calculer un chemin de retour
   exigerait un routage (IGN), donc une décision et une requête réseau, hors de ce moteur.
 
-## 13. Comparaison avec `OutdoorProgress` de Work (`3d66b68`)
+## 13. Comparaison avec `OutdoorProgress` de Work (`3d66b68`, remesurée à `b33b910`)
 
 Mêmes positions simulées du trek public, moteurs réels des deux côtés
 (`tools/v2/compat/bench/OutdoorProgressComparison.kt`) :
@@ -165,11 +172,29 @@ Mêmes positions simulées du trek public, moteurs réels des deux côtés
 | prochaine étape connue (±8 m) | 23,8 % | 100 % |
 | coût par position (JVM de développement) | 3,8 ms | 37 µs |
 
-Lecture : Work ne se trompe pas, il se tait — honnête, mais muet sur l'aller-retour de
+**Phase 3 — révision après la revue Work** (`docs/REVUE-INTEGRATION-CLAUDE-V2.md`, 7 octobre) :
+Work a refusé de remplacer son calcul pendant sa consolidation, pour trois raisons fondées :
+précision inconnue remplacée par 25 m, seuil d'imprécision différent (75 contre 50 m), raccords
+tolérés à 25 m alors qu'« une connexion n'est pas prouvée par un petit écart ». Les trois
+règles de Work sont **reprises telles quelles** (défauts de `NavigationConfig`) ; la continuité,
+qui fait la différence, est conservée. Remesuré contre `b33b910`, au travers de l'adaptateur :
+
+| GPS ±8 m (±20 m) | Work | Claude, règles Work |
+| --- | --- | --- |
+| progression disponible | 51,9 % (46,1 %) | 100 % (100 %) |
+| distance restante annoncée sûre | 18,8 % (17,1 %) | 65,9 % (65,9 %) |
+| prochaine étape annoncée | 23,8 % (20,7 %) | 75,7 % (75,6 %) |
+| coût par position | 4,4 ms | 44 µs |
+
+Les 34 % restants sont exactement la portion du trek avant le raccord de 3,42 m (fin du
+tronçon 2) : rien n'est annoncé au travers, comme chez Work. Si la personne qui possède le produit
+décide un jour qu'un écart de quelques mètres entre deux tronçons du même calculateur est une
+connexion, c'est un réglage (`junctionToleranceM`), pas un changement de moteur.
+
+Lecture d'origine (phase 2) : Work ne se trompe pas, il se tait — honnête, mais muet sur l'aller-retour de
 Saint-Véran, le demi-tour de Sainte-Anne et, à cause d'un seuil de jonction de 0,01 m (jonctions
 réelles : 0,24 m et 3,42 m), sur la distance restante de presque tout le trek. Ce que Work fait
 mieux et qui a été repris ici : horloge monotone seule, autorisation approximative sans
-progression, bornes de distance par la précision. Ce que Work garde : projection sphérique
-(antiméridien), qui pourrait remplacer la projection locale de `RouteIndex` si un itinéraire
-traversait ±180°.
+progression, bornes de distance par la précision. L'antiméridien est désormais traité dans
+`RouteIndex` (phase 3, voir MAP-V2 §13).
 

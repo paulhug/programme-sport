@@ -33,7 +33,7 @@ fun NavigationState.toOutdoorRouteProgress(route: RunningRoute, accuracyM: Doubl
         status == TrackStatus.WAITING -> OutdoorProgressReason.NO_FIX
         signal == SignalState.STALE || signal == SignalState.LOST -> OutdoorProgressReason.STALE
         lastOutcome == FixOutcome.APPROXIMATE_ONLY -> OutdoorProgressReason.APPROXIMATE
-        lastOutcome == FixOutcome.REJECTED_IMPRECISE -> OutdoorProgressReason.LOW_ACCURACY
+        lastOutcome == FixOutcome.REJECTED_IMPRECISE || lastOutcome == FixOutcome.REJECTED_NO_ACCURACY -> OutdoorProgressReason.LOW_ACCURACY
         status == TrackStatus.OFF_ROUTE -> OutdoorProgressReason.OFF_ROUTE
         status == TrackStatus.REACQUIRING -> OutdoorProgressReason.AMBIGUOUS
         else -> OutdoorProgressReason.RELIABLE
@@ -46,10 +46,11 @@ fun NavigationState.toOutdoorRouteProgress(route: RunningRoute, accuracyM: Doubl
         routeDistanceM = routeLengthM,
         progressM = progressM.takeIf { reliable },
         progressFraction = fraction.takeIf { reliable },
-        remainingM = remainingM.takeIf { reliable },
-        nextWaypoint = next?.let { n -> route.waypoints.getOrNull(n.placement.order) }.takeIf { reliable },
-        nextWaypointIndex = next?.placement?.order.takeIf { reliable },
-        distanceToNextWaypointM = next?.remainingM.takeIf { reliable },
+        // Invariant Work : aucune distance restante ni étape suivante à travers un raccord non prouvé.
+        remainingM = remainingProvenM.takeIf { reliable },
+        nextWaypoint = next?.let { n -> route.waypoints.getOrNull(n.placement.order) }.takeIf { reliable && nextProvenM != null },
+        nextWaypointIndex = next?.placement?.order.takeIf { reliable && nextProvenM != null },
+        distanceToNextWaypointM = nextProvenM.takeIf { reliable },
         snappedPoint = match?.point.takeIf { reliable },
         segmentIndex = match?.leg.takeIf { reliable },
         reason = reason,

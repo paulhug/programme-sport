@@ -24,7 +24,7 @@ Chaque regle a ete calibree sur du code reel de Work, pas sur des cas construits
 et un inventaire factuel (jamais bloquant) des fichiers d'interface par generation de composants.
 
 Ce n'est PAS un linter general : il ne juge ni l'esthetique ni la mise en page, et il prefere
-se taire plutot que de signaler a tort. Il n'est branche sur aucune CI ; Work decide s'il l'adopte.
+se taire plutot que de signaler a tort. Work l'execute en mode strict dans build-preview.yml.
 
 Usage :
   python3 tools/v2/quality/gate.py                      # arbre de travail

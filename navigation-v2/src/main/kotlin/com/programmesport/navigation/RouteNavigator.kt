@@ -82,6 +82,11 @@ class RouteNavigator(
             return publish(FixOutcome.APPROXIMATE_ONLY, null, nearest?.offsetM, null, null, events, fix.point)
         }
         val accuracy = fix.accuracyM ?: config.unknownAccuracyM
+        if (accuracy == null) {
+            signal = SignalState.IMPRECISE
+            val nearest = index.nearest(fix.point)
+            return publish(FixOutcome.REJECTED_NO_ACCURACY, null, nearest?.offsetM, null, null, events, fix.point)
+        }
         if (accuracy > config.rejectAccuracyM) {
             signal = SignalState.IMPRECISE
             return publish(FixOutcome.REJECTED_IMPRECISE, null, lastState.distanceToRouteM, null, null, events, fix.point)
@@ -202,7 +207,7 @@ class RouteNavigator(
         previous: Double?,
         relocated: Boolean = false,
     ): NavigationState {
-        val jitter = maxOf(10.0, fix.accuracyM ?: config.unknownAccuracyM)
+        val jitter = maxOf(10.0, fix.accuracyM ?: config.unknownAccuracyM ?: 10.0)
         val p = if (!relocated && previous != null && at.distanceM < previous && previous - at.distanceM < jitter) previous else at.distanceM
         if (previous != null && !relocated) {
             val dt = lastPace?.let { elapsedMs(it, fix) }?.let { it / 1000.0 }
@@ -217,7 +222,7 @@ class RouteNavigator(
         // Après un recalage, le trajet réel entre les deux points est inconnu : il n'est pas compté.
         val step = alongAnchor?.let { abs(p - it) }
         if (relocated || step == null) alongAnchor = p
-        else if (step > maxOf(10.0, fix.accuracyM ?: config.unknownAccuracyM)) { travelled += step; alongAnchor = p }
+        else if (step > maxOf(10.0, fix.accuracyM ?: config.unknownAccuracyM ?: 10.0)) { travelled += step; alongAnchor = p }
         anchor = fix.point
         progress = p
         val wasOff = status == TrackStatus.OFF_ROUTE
@@ -241,7 +246,7 @@ class RouteNavigator(
         reason: (Double?) -> StatusReason,
         events: MutableList<NavigationEvent>,
     ): NavigationState {
-        travel(fix.point, fix.accuracyM ?: config.unknownAccuracyM)
+        travel(fix.point, fix.accuracyM ?: config.unknownAccuracyM ?: 10.0)
         val rejoin = rejoinFrom(fix.point, candidates)
         val offset = rejoin?.straightLineM
         offCount++
@@ -298,24 +303,21 @@ class RouteNavigator(
         val leg = match?.leg ?: progress?.let { index.legAt(it)?.index }
         val next = waypoints.firstOrNull { w -> w.distanceM != null && w.order !in reached && w.order !in skipped }
             ?.let { NextWaypoint(it, (it.distanceM!! - p).coerceAtLeast(0.0)) }
-        val gap = leg?.takeIf { it < legGaps.size && legGaps[it] > GAP_THRESHOLD_M }?.let {
-            val remainingInLeg = index.legs[it].endM - p
-            if (remainingInLeg <= GAP_NOTICE_M) LegGap(it, it + 1, legGaps[it], remainingInLeg.coerceAtLeast(0.0)) else null
-        }
+        val ahead = if (leg == null) emptyList() else (leg until legGaps.size).filter { legGaps[it] > config.junctionToleranceM }
+            .map { LegGap(it, it + 1, legGaps[it], (index.legs[it].endM - p).coerceAtLeast(0.0)) }
+        val gap = ahead.firstOrNull()?.takeIf { it.fromLeg == leg && it.remainingInLegM <= GAP_NOTICE_M }
         val fix = lastSeen
         return NavigationState(
             status = status, signal = signal, lastOutcome = outcome, match = match,
             lastFixPoint = lastPoint, lastFixTimeMillis = fix?.timeMillis,
             accuracyM = fix?.accuracyM, progressM = p, routeLengthM = index.lengthM, travelledM = travelled,
             distanceToRouteM = offset, reason = reason ?: StatusReason(offset, config.onRouteM, config.offRouteM, fix?.accuracyM),
-            next = next, legIndex = leg, legGap = gap, rejoin = rejoin, events = events, finished = finished,
+            next = next, legIndex = leg, legGap = gap, junctionsAhead = ahead, rejoin = rejoin, events = events, finished = finished,
         )
     }
 
     companion object {
-        /** Deux tronçons plus éloignés que cela ne sont pas considérés comme reliés. */
-        const val GAP_THRESHOLD_M = 25.0
-        /** Le saut de tronçon est annoncé à partir de cette distance restante dans le tronçon. */
+        /** Le raccord non prouvé est annoncé à partir de cette distance restante dans le tronçon. */
         const val GAP_NOTICE_M = 300.0
 
         /** Écart de temps entre deux mesures : horloge monotone si les deux l'ont, sinon heure de mesure ; `null` si aucune commune. */

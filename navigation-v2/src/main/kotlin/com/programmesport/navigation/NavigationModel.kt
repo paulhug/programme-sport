@@ -49,10 +49,23 @@ data class NavigationConfig(
     /** Au-delà : hors tracé (après [offRouteConfirmFixes] positions consécutives). Entre les deux : écart modéré. */
     val offRouteM: Double = 50.0,
     val accuracyCreditM: Double = 30.0,
-    /** Une position moins précise que cela n'est pas utilisée pour suivre (signalée, pas jetée en silence). */
-    val rejectAccuracyM: Double = 75.0,
-    /** Précision supposée quand l'appareil n'en donne pas. */
-    val unknownAccuracyM: Double = 25.0,
+    /**
+     * Une position moins précise que cela n'est pas utilisée pour suivre (signalée, pas jetée en
+     * silence). 50 m : `OutdoorProgress.MAX_PROGRESS_ACCURACY_M` de Work, repris après sa revue.
+     */
+    val rejectAccuracyM: Double = 50.0,
+    /**
+     * Précision supposée quand l'appareil n'en donne pas. `null` (défaut, règle de Work) : une
+     * position sans précision annoncée est affichée mais ne fait pas avancer la progression.
+     * Une valeur explicite ne sert qu'aux rejeux de traces anciennes sans précision.
+     */
+    val unknownAccuracyM: Double? = null,
+    /**
+     * Deux tronçons dont les extrémités sont plus éloignées que cela ne sont pas réputés reliés :
+     * la distance restante qui traverse ce raccord n'est plus annoncée comme sûre (règle Work,
+     * 0,01 m). « Une connexion n'est pas prouvée par un petit écart. »
+     */
+    val junctionToleranceM: Double = 0.01,
     val offRouteConfirmFixes: Int = 2,
     /** Positions concordantes exigées avant de « sauter » ailleurs sur l'itinéraire (raccourci, reprise lointaine). */
     val relocateConfirmFixes: Int = 3,
@@ -72,7 +85,8 @@ data class NavigationConfig(
     val longGapMs: Long = 600_000,
 ) {
     init {
-        require(onRouteM > 0 && offRouteM > onRouteM && rejectAccuracyM > 0 && maxSpeedMps > 0)
+        require(onRouteM > 0 && offRouteM > onRouteM && rejectAccuracyM > 0 && maxSpeedMps > 0 && junctionToleranceM >= 0)
+        require(unknownAccuracyM == null || unknownAccuracyM > 0)
         require(offRouteConfirmFixes >= 1 && relocateConfirmFixes >= 1 && staleAfterMs < lostAfterMs)
     }
 
@@ -103,6 +117,8 @@ enum class SignalState { NONE, GOOD, IMPRECISE, STALE, LOST }
 /** Ce que le moteur a fait de la dernière position reçue. */
 enum class FixOutcome {
     USED, REJECTED_IMPRECISE,
+    /** L'appareil n'annonce aucune précision : position affichée, progression inchangée (règle Work). */
+    REJECTED_NO_ACCURACY,
     /** Autorisation approximative : position et distance au tracé affichables, progression non calculée. */
     APPROXIMATE_ONLY,
     REJECTED_INVALID, REJECTED_OUT_OF_ORDER, DUPLICATE,
@@ -147,7 +163,11 @@ data class RejoinHint(val target: RouteIndex.RoutePosition, val straightLineM: D
     val isPath: Boolean get() = false
 }
 
-/** Fin de tronçon : le suivant ne commence pas là où celui-ci finit. Rien n'est tracé entre les deux. */
+/**
+ * Raccord non prouvé : le tronçon suivant ne commence pas exactement là où celui-ci finit (écart
+ * au-delà de `junctionToleranceM`). Rien n'est tracé entre les deux, et aucun petit écart n'est
+ * présenté comme une connexion.
+ */
 data class LegGap(val fromLeg: Int, val toLeg: Int, val gapM: Double, val remainingInLegM: Double)
 
 /** Événements ponctuels, pour l'écran et l'accessibilité (une annonce, pas un état). */
@@ -185,12 +205,20 @@ data class NavigationState(
     val reason: StatusReason,
     val next: NextWaypoint?,
     val legIndex: Int?,
+    /** Prochain raccord non prouvé, annoncé à l'approche de la fin du tronçon. */
     val legGap: LegGap?,
+    /** Raccords non prouvés entre la position et l'arrivée (vide : le reste du tracé est continu). */
+    val junctionsAhead: List<LegGap>,
     val rejoin: RejoinHint?,
     val events: List<NavigationEvent>,
     val finished: Boolean,
 ) {
+    /** Longueur du tracé DESSINÉ restant, raccords non prouvés non comptés (l'écran doit le dire). */
     val remainingM: Double get() = (routeLengthM - progressM).coerceAtLeast(0.0)
+    /** Distance restante annoncée comme sûre : seulement si aucun raccord non prouvé ne reste (règle Work). */
+    val remainingProvenM: Double? get() = remainingM.takeIf { junctionsAhead.isEmpty() }
+    /** Distance à la prochaine étape annoncée comme sûre : seulement sans raccord non prouvé avant elle. */
+    val nextProvenM: Double? get() = next?.let { n -> n.remainingM.takeIf { junctionsAhead.none { j -> j.remainingInLegM < n.remainingM } } }
     val fraction: Double get() = if (routeLengthM <= 0) 0.0 else (progressM / routeLengthM).coerceIn(0.0, 1.0)
 
     override fun toString() =

@@ -101,10 +101,12 @@ class RouteExportTest {
         val route = RunningRoute("g", "Méridien", pts[0], pts, 300.0, null, null, mode = RunMode.EASY, computedAt = 0, closed = false, imported = true)
         val text = gpx(route).text
         assertTrue(text, """lon="0.0005"""" in text && """lon="-0.0009"""" in text && """lon="0"""" in text)
-        // Constat pour Work : RouteMath.gpx écrit Double.toString, donc « 5.0E-4 », que xsd:decimal refuse.
+        // Constat transmis à Work : avant 122a2bf, RouteMath.gpx écrivait Double.toString (« 5.0E-4 »),
+        // que xsd:decimal refuse. Work a repris la correction ; le validateur juge les deux versions.
         val work = RouteMath.gpx(route)
-        assertTrue(work, "E-4" in work)
-        assertTrue(GpxValidator.validate(work).any { "n'est pas un xsd:decimal" in it })
+        val workIssues = GpxValidator.validate(work)
+        if ("E-4" in work) assertTrue(workIssues.any { "n'est pas un xsd:decimal" in it })
+        else assertEquals(work, emptyList<String>(), workIssues)
     }
 
     @Test
