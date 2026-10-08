@@ -56,6 +56,7 @@ route-export-v2|domain-model map-v2|domain-model engine-core map-v2 route-export
 media-factory-v2|domain-model anatomy-v2 exercise-media-v2|domain-model content anatomy-v2 exercise-media-v2 media-factory-v2
 exercise-visual-2027|domain-model anatomy-v2|domain-model content anatomy-v2 exercise-visual-2027
 route-safety-v2|domain-model map-v2|domain-model engine-core map-v2 route-safety-v2
+editorial-2027||editorial-2027
 "
 cp_of() { local c="$1"; shift; for d in "$@"; do c="$c$OUT/$d:"; done; echo "$c"; }
 v2_names() { echo "$V2_MODULES" | grep -v '^$' | cut -d'|' -f1; }
