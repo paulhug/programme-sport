@@ -128,3 +128,20 @@ store Editorial concret/synchrone, sélection transactionnelle, migration de l'i
 SavedState clé jour/exercice/guide/tempo, pause/horloge lifecycle, effets opt-in, actions Canvas
 accessibles, labels et validation des dimensions/offsets natifs. Aucune API produit, création
 UX, corpus, visuel ou pédagogie modifié ; preuves d'échelle/budget du lot 3 conservées.
+
+## Relais explicites Work — base 1e10499
+
+Claude reste à **125f1e0c970a0e7105e26ba723cdece47fa11ed1** lors de l'alignement de ce lot.
+21 contrats/rapports recherchés ; [inventaire et cutover](PLATFORM-2027-CLAUDE-RELAYS.md).
+La compilation Today exacte et le diagnostic du workflow précédent restent acquis.
+
+| Frontière | Raccord préparé et preuve locale | Limite conservée |
+| --- | --- | --- |
+| Editorial → journal | API suspend indépendante, snapshot immutable pour Claude ; sélection engagée retournée exactement, références absentes explicites ; migration transactionnelle stricte, export/restore/effacement réels | Stopper le writer provisoire au cutover. Conflit/corruption : garder source, résoudre explicitement. Aucun écran éditorial concurrent. |
+| Today Android | Patch isolé sur ses composants : SavedState jour/page/plan, frises accessibles, grands textes, reprise d'Ensuite après recalcul, motion/annonces/haptique limitées au lifecycle | Tests composants/pager et SavedState Robolectric, pas Activity Today complète ou Galaxy. Aucune permission/lecture Santé ajoutée. |
+| Explorer / Anatomy Android | Clé exercice/guide/timeline, pause à restauration, frame clock sans background, effets Android live, vrai Canvas Compose, inverse hit-test, guide/état producteur vérifiés, gardes Path/Paint/labels/zones | Host final/typographie des labels et graphe produit à consolider avec Claude ; TalkBack/gestes/GPU/kill physique restent Galaxy. |
+| Compatibilité | Profil `claude-relays-*` distingue patch plateforme et sources exactes ; vérifie blobs, Work copié, bindings ; aucun module Claude au graphe produit | Patch lié au seul SHA 125f1e0, à revoir après delta pertinent ; cycle Experience non fusionné. |
+
+Preuves ciblées `tools/platform-2027/evidence/relays-*.json`. Aucun nouveau gate, workflow,
+APK, corpus, renderer créatif ou changement de prescription. Les coûts JVM/Canvas du lot 3
+ne sont pas requalifiés en performances Galaxy.

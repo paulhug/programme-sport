@@ -101,3 +101,13 @@ import explicitement ; le downgrade n'est pas garanti.
 sans export chiffré utilisateur ne récupère pas ces données ; une clé Android Keystore ne se
 reconstitue pas depuis une copie de fichier. Ne pas promettre une restauration automatique.
 Voir [matrice](../PLATFORM-2027-PERSISTENCE-MATRIX.md) et [preuves du lot](../PLATFORM-2027-LOT3-VALIDATION.md).
+
+## Raccord préparé après 1e10499
+
+[Relais et cutover](../PLATFORM-2027-CLAUDE-RELAYS.md) : `EditorialPersonalStore` suspend,
+`JournalEditorialPersonalStore` hors main, snapshot de lecture pour l'interface Claude,
+sélection retournant le gagnant engagé, références historique/favori absentes explicites.
+Migration des deux listes intérimaires validée en une transaction, conflits/tombstones refusés,
+source nettoyée seulement après commit ; nouvel essai après interruption idempotent.
+Export/restore/effacement app raccordés sans changement de schéma ou de corpus.
+Bindings aux types Claude dans le profil isolé `claude-relays-*`, pas dans le graphe produit.

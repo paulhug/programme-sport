@@ -256,3 +256,34 @@ dans NativeDrawOps actuellement ; les événements explorateur finis sont une au
 
 Le store concret intérimaire et ses appels main ne sont pas remplacés par notre adapter dans
 ce compile-probe. [Raccords encore requis](../../docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md).
+
+### Relais plateforme préparés, base Work 1e10499
+
+Profil distinct de la preuve exacte précédente : bindings Android + patch plateforme relu sur
+Today/NativeDrawOps, **sans merge**. [Inventaire/cutover/limites](../../docs/PLATFORM-2027-CLAUDE-RELAYS.md).
+Préparer un répertoire neuf ; le vérificateur refuse un autre SHA, un patch hors des deux fichiers,
+un binding modifié, une copie Work périmée ou du Kotlin supplémentaire.
+
+```sh
+python tools/platform-2027/claude_relays_overlay.py \
+  --snapshot /absolute/path/to/claude-125f1e0 \
+  --manifest tools/platform-2027/claude-125f1e0-manifest.json \
+  --output /external/new-relays-main
+./gradlew --dependency-verification=strict --offline \
+  -I tools/platform-2027/claude-probe.init.gradle \
+  -I tools/platform-2027/claude-relays-overlay.init.gradle \
+  -DclaudeSnapshot=/absolute/path/to/claude-125f1e0 \
+  -DclaudeManifest=/absolute/path/to/Work/tools/platform-2027/claude-125f1e0-manifest.json \
+  -DclaudeProbeSha=125f1e0c970a0e7105e26ba723cdece47fa11ed1 \
+  -DclaudeModules=anatomy-v2,exercise-visual-2027,editorial-2027,experience-2027 \
+  -DclaudeAndroidOverlay=/external/new-relays-main \
+  :app-ui:testDebugUnitTest --tests '*ClaudeEditorialRelayTest' \
+  --tests '*ClaudeExplorerRelayTest' --tests '*ClaudeTodayRelayTest'
+./gradlew --dependency-verification=strict --offline :app-ui:testDebugUnitTest \
+  --tests '*EditorialInterimMigrationTest' --tests '*AndroidSceneViewportTest' \
+  --tests '*EditorialPersistenceTest' --tests '*EditorialExportRelayTest'
+```
+
+Le planner `claude_compat.py` reste le point d'entrée au prochain HEAD : lire les seuls deltas,
+ne pas réappliquer un patch 125f1e0 sur un SHA nouveau sans revue. Ce profil valide la préparation,
+pas l'embarquement au produit, une suite UI complète ou une mort réelle de processus.

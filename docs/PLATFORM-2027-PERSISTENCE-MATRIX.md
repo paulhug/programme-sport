@@ -32,3 +32,13 @@ Restent sur Galaxy : kill/relaunch avec ou sans Bundle, arrêt pendant flush/str
 reprise après longue absence, comportement du Keystore/SQLCipher, backup explicite en stockage
 réel et interaction native/GPU. Aucune sensation, confidentialité physique ou tolérance à une
 coupure d'alimentation n'est déduite d'un test JVM.
+
+## Raccord intérim → durable, base Work 1e10499
+
+[Relais préparés](PLATFORM-2027-CLAUDE-RELAYS.md) : import des deux listes Editorial vers le
+journal en une transaction validée, source retirée après commit seulement. Interruption entre
+commit/nettoyage et writer ancien intercalé sont simulés localement ; conflits/tombstones/
+versions inconnues/corruption ne font perdre ni source ni journal. AppModel exporte après migration,
+restore explicite ne réimporte pas une copie stale ; effacement Editorial/global nettoie l'intérim.
+Auto Backup Android reste désactivé. SavedState Today/Explorer contient des IDs/positions et un
+format/version/clé, jamais le corpus ou un payload Santé ; état UI temporaire hors PSBACKUP.

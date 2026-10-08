@@ -915,6 +915,35 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** All-or-nothing interim migration. Conflicts and tombstones require explicit resolution;
+     * they must never silently replace a displayed reference, discard provenance, or resurrect an erasure. */
+    suspend fun importEditorialInterim(state: EditorialUserState) = mutex.withLock {
+        require(state.history.all(EditorialUserData::valid) && state.favorites.all(EditorialUserData::valid))
+        val shown = state.history.distinct()
+        val favorites = state.favorites.distinct()
+        require(shown.map { it.key }.distinct().size == shown.size) { "EDITORIAL_INTERIM_DUPLICATE_SELECTION" }
+        require(favorites.map { it.entryId }.distinct().size == favorites.size) { "EDITORIAL_INTERIM_DUPLICATE_FAVORITE" }
+        db.withTransaction {
+            val newShown = shown.filter { item ->
+                val old = dao.head("editorial_shown:${item.key}") ?: return@filter true
+                check(!old.deleted && Codec.json.decodeFromString<EditorialShown>(old.payload) == item) { "EDITORIAL_INTERIM_SELECTION_CONFLICT" }
+                false
+            }
+            val newFavorites = favorites.filter { item ->
+                val old = dao.head("editorial_favorite:${item.entryId}") ?: return@filter true
+                check(!old.deleted && Codec.json.decodeFromString<EditorialFavorite>(old.payload) == item) { "EDITORIAL_INTERIM_FAVORITE_CONFLICT" }
+                false
+            }
+            newShown.forEach { item ->
+                val at = java.time.LocalDate.parse(item.day).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+                append("editorial_shown", item.key, Codec.json.encodeToString(item), at)
+            }
+            newFavorites.forEach { item ->
+                append("editorial_favorite", item.entryId, Codec.json.encodeToString(item), EditorialUserData.instant(item.addedAt).toEpochMilli())
+            }
+        }
+    }
+
     suspend fun editorialHistory(limit: Int = 100, offset: Int = 0): List<EditorialShown> {
         require(limit in 1..500 && offset >= 0)
         return dao.memoryPage(listOf("editorial_shown"), -62135596800000L, 253402300799999L, limit, offset, null)
