@@ -1,46 +1,9 @@
-# GEMINI.md — point d'entrée pour Gemini / Gemini Code Assist
+# Point d’entrée — agents Programme Sport
 
-> Ce fichier **n'est pas** la référence du projet. Il ne contient aucune règle propre.
-> La référence unique est **[`PROJECT-LAWS.md`](PROJECT-LAWS.md)**.
+Vérifier le HEAD distant de la branche autorisée avant modification. Lire dans l’ordre [PROJECT-LAWS](PROJECT-LAWS.md) → [HANDOFF](HANDOFF.md) → [DECISIONS](DECISIONS.md) → [KNOWN_ISSUES](KNOWN_ISSUES.md), puis l’aperçu de [BOUNDARIES-2027](docs/BOUNDARIES-2027.md). Pour concevoir : [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). Vérifier le code réel du lot.
 
-## Avant toute action
+**Données/garanties et capacités sont sacrées ; Experience Layer, écrans, layouts, composants, flows, navigation et tests de présentation sont réécrivables.** L’agent arbitre dans l’autonomie des lois ; aucun choix esthétique écran par écran à renvoyer au propriétaire.
 
-1. **Lire intégralement [`PROJECT-LAWS.md`](PROJECT-LAWS.md)** — lois permanentes du projet.
-2. **Lire [`HANDOFF.md`](HANDOFF.md)** — état réel et point de reprise du cycle en cours.
-3. **Lire [`DECISIONS.md`](DECISIONS.md)** — ce qui a déjà été tranché, et pourquoi.
-4. **Lire [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)** — défauts et blocages connus, à ne pas rediagnostiquer.
-5. **Vérifier GitHub et le code réel avant de modifier** — l'état décrit dans un document peut
-   avoir été dépassé par un commit, un run ou une action de l'utilisateur. Ce qui est dans le
-   dépôt et dans les runs GitHub Actions prime sur ce qu'un document affirme.
+AGENTS, CLAUDE et GEMINI pointent vers la même hiérarchie ; aucune loi dupliquée ici. L’[archive](docs/archive/pre-experience-2027/README.md) conserve les preuves/anciennes directives **SUPERSEDED**, hors chemin critique. Les anciens gels et états ne redeviennent pas normatifs parce qu’un markdown les contient.
 
-Aucune modification — code, documentation, workflow, configuration — avant ces cinq étapes.
-
-## Pourquoi ce fichier ne recopie pas les lois
-
-Plusieurs agents travaillent sur ce projet (Claude, ChatGPT/Codex, Gemini) et d'autres suivront.
-Si chaque fichier d'entrée portait sa propre copie des règles, les copies divergeraient et
-chaque agent appliquerait une version différente du projet. `PROJECT-LAWS.md` est donc la
-**seule source canonique**. Ce fichier-ci ne sert qu'à y conduire.
-
-Une règle permanente nouvelle **va dans `PROJECT-LAWS.md`**, jamais ici.
-
-## Où trouver quoi
-
-| Besoin | Fichier |
-| --- | --- |
-| Lois du projet | `PROJECT-LAWS.md` |
-| État du cycle, point de reprise | `HANDOFF.md` |
-| Décisions arbitrées | `DECISIONS.md` |
-| Défauts connus | `KNOWN_ISSUES.md` |
-| Historique des versions | `CHANGELOG.md` |
-| Recette physique sur Galaxy | `docs/RECETTE-MEGA-BETA.md` |
-| Modèles locaux : candidats, mesures, blocages | `docs/MODELES-LOCAUX.md` |
-| Architecture et modules | `docs/ARCHITECTURE.md` |
-| Banc de compilation local (sans Android) | `tools/local-jvm-harness/README.md` |
-| Vérifications statiques | `tools/check_*.py` |
-| Chaînes CI | `.github/workflows/` |
-
-## Reprise en une phrase
-
-> « Reprends Programme Sport depuis GitHub. Lis d'abord PROJECT-LAWS.md puis HANDOFF.md et
-> continue depuis le point de reprise. »
+Work et Claude restent sur leurs branches respectives. Lecture sélective, aucune fusion automatique. Ce point d’entrée ne mandate aucune délégation ou travail multi-agent.

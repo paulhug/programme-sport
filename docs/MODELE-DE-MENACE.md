@@ -1,3 +1,11 @@
+> **Audit de gouvernance — 8 octobre 2026.** Ce modèle reste utile pour menaces/garanties ; ses constats sont datés, pas un audit permanent du HEAD futur. Les [lois](../PROJECT-LAWS.md) et [BOUNDARIES-2027](BOUNDARIES-2027.md) gouvernent les extensions.
+>
+> **SUPERSEDED comme obligations générales :** « chaque valeur importée exige une validation individuelle » (lot/auto-sync consentis autorisés), aucune évolution des outils/ports/types autorisée, `FLAG_SECURE` sur toute UI/conversation par principe. Les capacités réseau/SQL/écriture arbitraires du modèle restent interdites ; des actions typées passent par validation/confirmation canonique. Confidentialité du verrou et surfaces sensibles à conserver, portée/transitions à auditer (P46-07) ; aucun changement de flag codé ici.
+>
+> Localisation actuelle : opt-in/foreground, caméra GPS privée et pas de trace live persistée ; avant élargissement, revue de menace et consentement distinct. Les anciennes affirmations sur classes/écrans/providers précis ne figent pas l’Experience Layer.
+>
+> [Copie intégrale avant ce préambule](archive/pre-experience-2027/docs/MODELE-DE-MENACE.md). Le corps ci-dessous est la revue historique dans ses dates, pas une preuve nouvelle Galaxy/CI.
+
 # Modèle de menace — Programme Sport
 
 > Exigé par la loi XI, conséquence 12 : **une revue du modèle de menace précède tout

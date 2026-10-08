@@ -1,63 +1,9 @@
-# Références visuelles — Programme Sport V2
+# Inspirations Figma / Samsung — mémoire de référence
 
-Ce dossier rend la direction V2 indépendante de Figma, de son quota MCP et d'un navigateur externe.
+**SUPERSEDED : captures normatives pour l’UI, la composition ou le renderer.** La direction active est [VISUAL-DIRECTION-2027](../VISUAL-DIRECTION-2027.md), avec [EXPERIENCE-2027](../EXPERIENCE-2027.md) et [BOUNDARIES-2027](../BOUNDARIES-2027.md). Les références sont des inspirations sans plafond ; les maquettes statiques sont des frames d’une interface vivante.
 
-**État documentaire contrôlé le 7 octobre 2026 :** les quatre blobs binaires du HEAD initial
-`b771707` sont tronqués, y compris le ZIP. Leurs empreintes concordent avec le distant ; ils
-ne constituent donc pas des copies complètes exploitables. La refonte utilise les captures
-visibles jointes à la conversation. Voir la preuve et la limite dans
-[KNOWN_ISSUES](../../KNOWN_ISSUES.md). Ne pas prétendre avoir décodé ces fichiers entièrement.
+Intentions transmises : lumière/matière/profondeur, objets actifs, synthèse expressive et détail précis ; profondeur Samsung, données/source/historique retrouvables, identités par univers et finition continue. Réinterpréter selon la tâche, gestes et états réels. Aucune obligation gradient/pastel/layout/carte. Aucun besoin d’accès Figma pour agir.
 
-## Règle de lecture
+Les binaires historiques du dossier ont été constatés tronqués/corrompus avant ce lot, y compris l’archive. Les chemins joints à cette reprise ne sont pas présents dans le runtime ; aucune inspection nouvelle ni remplacement fabriqué. Les médias restent conservés comme sources historiques, pas preuves d’une direction intégralement décodée. [Ancien catalogue des références et constat](../archive/pre-experience-2027/docs/design-v2/README.md).
 
-### Programme Sport / direction issue de l'exploration Figma
-Ces images sont **normatives pour l'identité esthétique Programme Sport** :
-- niveau Ultra / flagship 2027 ;
-- rupture structurelle ;
-- profondeur, lumière, pastel, gradients ;
-- objets de données vivants ;
-- synthèses expressives ;
-- détails analytiques plus calmes ;
-- continuité de finition.
-
-Elles définissent un langage et non un template à copier pixel par pixel. Les petits défauts de
-maquette visibles ne sont pas des exigences produit.
-
-Fichiers :
-- `programme-sport-signature-today.jpeg`
-- `programme-sport-signature-sleep.jpeg`
-
-### Samsung Health
-Samsung Health est une référence **fonctionnelle ET esthétique** :
-- profondeur du drill-down ;
-- hiérarchie des métriques ;
-- périodes et historiques ;
-- sous-scores, facteurs et baselines ;
-- graphes et données liées ;
-- élégance ;
-- continuité graphique entre accueil, résumé, détail et sous-détail.
-
-Programme Sport garde son identité propre, mais doit viser au minimum ce niveau de cohérence et
-de finition.
-
-Fichiers :
-- `samsung-health-reference-contact-sheet.jpg` — aperçu immédiat des 10 références ;
-- `samsung-health-reference-originals.zip` — les 10 captures originales en pleine définition.
-
-Contenu de l'archive :
-1. indice de forme physique détaillé ;
-2. dashboard vitaux / stress / SpO2 / indice de forme ;
-3. fréquence cardiaque détaillée ;
-4. accueil composition corporelle / cardio / hydratation ;
-5. phases de sommeil ;
-6. données nocturnes : température cutanée / FC / fréquence respiratoire ;
-7. score de sommeil et facteurs ;
-8. accueil énergie / activité / sommeil ;
-9. composition corporelle détaillée ;
-10. score d'énergie et facteurs.
-
-## Source normative
-
-La directive complète est **[../REFONTE-RADICALE-V2.md](../REFONTE-RADICALE-V2.md)**.
-
-Un futur agent n'a **pas besoin d'un accès live à Figma** pour reprendre la refonte.
+L’audit documentaire n’utilise pas des services externes pour contourner ce manque et ne bloque pas la conception : les intentions sont désormais décrites durablement, avec tap/swipe/pinch/drag/scroll/expansion/transition/haptique/actif/réduction des animations.
