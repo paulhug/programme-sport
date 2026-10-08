@@ -45,8 +45,10 @@ class Run52ProductShellTest {
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.activities.size==8 && vm.state.value.settings.theme=="dark" }
         capture("today-dark-360")
-        compose.onNodeWithTag("today-week-expand").performScrollTo().performClick()
-        compose.onNodeWithTag("week-activity-chart").performScrollTo().assertExists()
+        // Aujourd'hui 2027 : le rythme des 14 jours remplace l'ancienne semaine dépliable ; un
+        // toucher sur un jour en donne le détail exact (activités, durées vérifiées).
+        compose.onNodeWithTag("today-rhythm").performScrollTo().performTouchInput { click(center) }
+        compose.onNodeWithTag("today-rhythm-detail").assertExists()
         capture("week-dark-360")
         compose.openProductDestination("training")
         compose.onNodeWithTag("training-why").performScrollTo().performClick()

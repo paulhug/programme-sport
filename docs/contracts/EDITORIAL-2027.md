@@ -183,11 +183,11 @@ sur Galaxy par Work** : chargement du corpus embarqué et construction de l'inde
 
 | Sujet | Côté Claude (fait) | Côté Work (à faire) |
 | --- | --- | --- |
-| Persistance | interface `EditorialStore` (`history`, `record`, `favorites`, `setFavorite`) ; seuls des identifiants et des dates sont stockés | implémentation dans le journal chiffré (SQLCipher) : `editorial_shown(entry_id, day, slot, iso_week, program_id)` **unique (day, slot)**, `editorial_favorite(entry_id, added_at)` ; migration ; inclusion dans la sauvegarde |
+| Persistance | interface `EditorialStore` (`history`, `record`, `favorites`, `setFavorite`) ; seuls des identifiants et des dates sont stockés ; sur la branche Claude, `EditorialPreferencesStore` (SharedPreferences) sert d'intérim pour l'écran Aujourd'hui 2027 | implémentation dans le journal chiffré (SQLCipher) : `editorial_shown(entry_id, day, slot, iso_week, program_id)` **unique (day, slot)**, `editorial_favorite(entry_id, added_at)` ; migration ; inclusion dans la sauvegarde |
 | Chargement | `EditorialCorpus.default` paresseux | appel hors fil principal au démarrage de l'écran Aujourd'hui |
 | Préférences | `DayContext(effort, programId, allowCrude)` | réglage « langage cru » (par défaut : oui, filtrable) ; effort du jour tiré du programme si connu |
 | Partage | `QuoteSheet.shareText` | intent de partage Android, copie presse-papiers |
-| Écrans | — | phrase du jour et titre de semaine dans Aujourd'hui ; fiche au toucher ; étoile au toucher long ou dans la fiche ; écrans Historique et Favoris avec recherche (voir le parcours Aujourd'hui 2027) |
+| Écrans | Aujourd'hui 2027 : épigraphe, titre de semaine, fiche, favori au toucher long ([TODAY-2027](TODAY-2027.md)) | phrase du jour et titre de semaine dans Aujourd'hui ; fiche au toucher ; étoile au toucher long ou dans la fiche ; écrans Historique et Favoris avec recherche (voir le parcours Aujourd'hui 2027) |
 
 Le module ne lit ni n'envoie aucune donnée personnelle ; il n'a pas de dépendance réseau.
 
