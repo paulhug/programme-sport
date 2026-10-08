@@ -66,3 +66,17 @@ La fixture mixte vérifie 179 records / 37 020 points fins, corrections conserv�
 de série, deux DST et imports tardifs. Les lecteurs optimisés de fa68e0a restent identiques.
 Un index `heads(revision)` est **uniquement expérimental dans la base synthétique du test** ;
 pas de migration/schema de production sur ces mesures. [Résultats et limites](../PLATFORM-2027-LOT2-VALIDATION.md).
+
+## Persistance et frontière Editorial — lot 3 (base Work 2a8ad9f)
+
+[Contrat Editorial](WORK-EDITORIAL-PERSISTENCE-2027.md) : métadonnées utilisateur séparées
+du corpus, deux kinds versionnés dans le journal existant, aucune table/migration SQLCipher.
+Première sélection engagée conservée, favoris/historique durables, export/effacement intégrés.
+Adapter Claude de test seulement ; aucune UI, citation, sélection ou ressource créative reprise.
+Son API synchrone exige un worker et un raccord au résultat réellement engagé ; corpus absent
+reste une référence conservée, jamais un effacement implicite. [Matrice backup/reprise](../PLATFORM-2027-PERSISTENCE-MATRIX.md).
+
+Les chunks Assistant non engagés et brouillons Outdoor sans Bundle ne sont pas promis durables.
+Cold repository et Activity Robolectric ne constituent pas un vrai kill Android. Les budgets
+10k/25k Editorial et 134 scènes Android CPU/Skia sont descriptifs, pas des promesses Galaxy.
+[Preuves](../PLATFORM-2027-LOT3-VALIDATION.md), dernier Claude exact 125f1e0, Experience inachevée.

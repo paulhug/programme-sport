@@ -16,9 +16,11 @@ manifest.files.each { entry ->
     if(digest.digest().encodeHex().toString()!=entry.gitBlob)
         throw new GradleException('Snapshot blob differs from reviewed Claude commit: '+entry.path)
 }
-def knownNames=['anatomy-v2','exercise-visual-2027','map-v2','navigation-v2','route-safety-v2']
-def names=System.getProperty('claudeModules',knownNames.join(',')).split(',').toList()
+def knownNames=['anatomy-v2','exercise-visual-2027','map-v2','navigation-v2','route-safety-v2','editorial-2027','experience-2027']
+def presentNames=knownNames.findAll { name -> manifest.files.any { it.path.startsWith(name+'/') } }
+def names=System.getProperty('claudeModules',presentNames.join(',')).split(',').toList()
 if(!names || names.any { !knownNames.contains(it) }) throw new GradleException('Unknown Claude probe module')
+if(names.any { !presentNames.contains(it) }) throw new GradleException('Claude module absent from reviewed snapshot')
 settingsEvaluated { settings ->
     names.each { name -> settings.include(':'+name);settings.project(':'+name).projectDir=new File(snapshotPath,name) }
 }
@@ -30,7 +32,13 @@ gradle.beforeProject { project ->
     // a635 Guide tests require base-fr.json through AnatomyV2.default. Missing upstream test runtime dependency.
     if(project.name=='exercise-visual-2027' && manifest.commit.startsWith('a635464')) project.afterEvaluate { project.dependencies.add('testRuntimeOnly',project.project(':content')) }
     if(project.name=='app-ui') project.afterEvaluate {
-        project.android.sourceSets.getByName('test').kotlin.srcDir(new File(project.rootDir,'tools/platform-2027/claude-android-probe'))
+        // Keep unrelated probe sources out of compilation when only Editorial changed.
+        if(names.contains('anatomy-v2') && names.contains('exercise-visual-2027'))
+            project.android.sourceSets.getByName('test').kotlin.srcDir(new File(project.rootDir,'tools/platform-2027/claude-android-probe'))
+        if(names.contains('editorial-2027'))
+            project.android.sourceSets.getByName('test').kotlin.srcDir(new File(project.rootDir,'tools/platform-2027/claude-editorial-probe'))
+        if(names.contains('experience-2027') && System.getProperty('claudeAndroidOverlay'))
+            project.android.sourceSets.getByName('test').kotlin.srcDir(new File(project.rootDir,'tools/platform-2027/claude-today-probe'))
         names.each { project.dependencies.add('testImplementation',project.project(':'+it)) }
     }
 }

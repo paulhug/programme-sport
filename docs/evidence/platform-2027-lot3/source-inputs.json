@@ -1,0 +1,147 @@
+{
+  "baseWork": "2a8ad9ff830b7c14f4a543f04182897f2d95e2f2",
+  "claudeMeasured": "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+  "claudeFinal": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "files": [
+    {
+      "path": "app-ui/src/main/AndroidManifest.xml",
+      "gitBlob": "40df169deadf0cbb4350d84afe9a519f27edb603",
+      "sha256": "076b7bd64d216d962c7435aefe919d495dac07e9eca7f0a32d99ef552d51d8ef"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "gitBlob": "250e951152a4e7ab09779fb3bfccfdf0b74948ac",
+      "sha256": "267a625c58731191e3c41649fdc5d401cc4fb6aeb8c78fbfe4b898dee0e6a8b6"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantViewportStore.kt",
+      "gitBlob": "6ed7c7128f0d8191a346bcc07990641d0dc1487d",
+      "sha256": "6c74f940f21520c13fbc9cc2b5f0670647123553783240ac1f82688bdf2a7775"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+      "gitBlob": "767fc3fdc7c99d30fe5bd1d2e2dc5131df75df23",
+      "sha256": "e8bfcd7854bab269c93333b35b6634c5de4fc2078fb5b4c709f5853eb96b9e4e"
+    },
+    {
+      "path": "app-ui/src/main/res/xml/data_extraction_rules.xml",
+      "gitBlob": "2d8e344787a2310860bf0edd09f35a9766f9a243",
+      "sha256": "df5732b2efedb3e6cb182fc87720b908635df9a74f4c89b1b409579bec9eae98"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ColdRepositoryRecoveryTest.kt",
+      "gitBlob": "63983831167ccf35bc565f423c4f4a8f0be96b97",
+      "sha256": "be70b2044807357aac1ebe480228994a23341895d7c1209e2c7f79e1b6333584"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialPersistenceTest.kt",
+      "gitBlob": "0e001705f66f0b8267086bd68708756db687ec21",
+      "sha256": "ddd2cd33fd6a6021a4dc297b3ac99779a4d83c65e8f2101c956193a7881e6add"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPortableRoundTripTest.kt",
+      "gitBlob": "99fde89f00b50b1dad94a9ef6523fa37f7650440",
+      "sha256": "3110cc4ab1787950744d88b516783ade01032bf353ca7eda072a70b845d6764c"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "gitBlob": "c0dad4ae9eed12a6b7c81deadee22a1ebf8d1882",
+      "sha256": "7b4ccd9a45605281a370f6dd0e57b9e785ac8cfdd8067bcfce3737ba4a284556"
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/EditorialUserData.kt",
+      "gitBlob": "e47ab4ffeeb2d49a1d0426f4a7158f2c717c54fa",
+      "sha256": "a21458b9e81ea144ec8924ec1462bffb48f950fffcfee0e052bad88d53979b82"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/DataInventory.kt",
+      "gitBlob": "cfad9cdabc472c436cac3a085dd9e9524142e6fe",
+      "sha256": "999c1228601d5a08a730d5f3349368a15545d050e8a84ac5d285d5c6fe8269a0"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
+      "gitBlob": "22f1d09442fa66045b66b1d93172129c2cf4952c",
+      "sha256": "bf7b568f864ac69c275046ab3dbc63169487aedf1acfe754a9b7a305d595db88"
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/RouteWaypointEdits.kt",
+      "gitBlob": "b847fd0ca8989c1aa6a3a521400354db2050ae7e",
+      "sha256": "554581df8168fad3aa877310564d18fb75cc752ba6d9e817f2f604456e4e5666"
+    },
+    {
+      "path": "engine-core/src/test/kotlin/com/programmesport/EditorialUserDataTest.kt",
+      "gitBlob": "cc6454348e17dfed7411e872ca4e69af22b0e413",
+      "sha256": "8ae0e24e7c28fdd56d4a4fd38abf76932ccea8149e5da140f972b3a0d6fc6d8c"
+    },
+    {
+      "path": "tools/platform-2027/claude-125f1e0-manifest.json",
+      "gitBlob": "3c9d8b2839d5f52eb058fffe6430405882f76690",
+      "sha256": "0f04b469f4068e177e3573ad0844ff6c4ae44b77d0183f9c5d0ac7aa5d515dd4"
+    },
+    {
+      "path": "tools/platform-2027/claude-android-probe/ClaudeAnatomyAndroidProbeTest.kt",
+      "gitBlob": "9fe423bbc9df1f8eb6764abac64538ea71754bd1",
+      "sha256": "b01d058439699bbead8f5012efa4f3bb8a4a97ea17b3b9a2fde459249903af85"
+    },
+    {
+      "path": "tools/platform-2027/claude-android-probe/ClaudeRendererBudgetTest.kt",
+      "gitBlob": "62f81017456371bf4060a7bef535c1cc14444aba",
+      "sha256": "6ae296a940dd02b8c85343cd9babdd9b53fcf613b0c1bde117a321616e27700b"
+    },
+    {
+      "path": "tools/platform-2027/claude-android-probe/NativeClaudeCanvas.kt",
+      "gitBlob": "896b9fd1c0ada4d9d9c61390f40b4ac2c440ac0a",
+      "sha256": "b0c1ed3e1c4b44f2bd5c1cdc5548f8991a5fcdc067f14ff3aab871604418d2d1"
+    },
+    {
+      "path": "tools/platform-2027/claude-be496c8-manifest.json",
+      "gitBlob": "34f5d4ae0d49c1af5d4e1f1215dbf65f863cd407",
+      "sha256": "b82913240706dbf17dc35fa1306b20825ed1da0e4eff2a8981d0b5186111de2c"
+    },
+    {
+      "path": "tools/platform-2027/claude-compose-overlay.init.gradle",
+      "gitBlob": "1deb97d391ef152ef7475d4f1a36f25ec0a2c899",
+      "sha256": "c8753b54414709783c0f2f602c4035ec4a5037233ff6111ea59bf7a63a090472"
+    },
+    {
+      "path": "tools/platform-2027/claude-editorial-probe/ClaudeEditorialPersistenceProbeTest.kt",
+      "gitBlob": "86dcf197b6d6605aa873ac2de887c8189468ee60",
+      "sha256": "3fcf54104d336c48f7e8924cdb4c2880af129d1df6bbfb04f7363989f3959d84"
+    },
+    {
+      "path": "tools/platform-2027/claude-editorial-probe/ClaudeEditorialScaleTest.kt",
+      "gitBlob": "56e73b958fc331b8636483a0d14cb91d64ee2094",
+      "sha256": "550a0d50571d59569fbb806ed9e268f8fbdf515ffdc4b1f293e1f98671c39409"
+    },
+    {
+      "path": "tools/platform-2027/claude-editorial-probe/JournalEditorialAdapter.kt",
+      "gitBlob": "893656e407b899f250f5c933529d58623d764bcf",
+      "sha256": "ee41b4c4f766abafd604c372a349bbaea0ee2f9f9da6d6c27846fe20e2192742"
+    },
+    {
+      "path": "tools/platform-2027/claude-probe.init.gradle",
+      "gitBlob": "b996b9a10b04a03ed20d489b50aa96f588517955",
+      "sha256": "b203701e7027fc88aaaeef29157f20ea479f3930c52cb34d545cdf29a604b303"
+    },
+    {
+      "path": "tools/platform-2027/claude-today-probe/ClaudeTodayAndroidBoundaryProbeTest.kt",
+      "gitBlob": "8dbe9b15ae6dc3bdac664f868aa495907c72e0d2",
+      "sha256": "75286fae6f9ff977af1d33bedc63055c2ff226a3f85b052d24c262d29bcca73e"
+    },
+    {
+      "path": "tools/platform-2027/claude_android_overlay.py",
+      "gitBlob": "26f4ce4cca44aab506ea035f9786f2631cb9d5e1",
+      "sha256": "accb1d3574a0dc51c04ddbefb537d6abe04bb2b48aa8336d0d032586177ec035"
+    },
+    {
+      "path": "tools/platform-2027/claude_compat.py",
+      "gitBlob": "6ff553039ccb7864b2087e01e50ec345f20dc779",
+      "sha256": "5a50ac9270666050ebf4c8b31f6db168b77b5840cec6e45d11bfc62d692b2e8b"
+    },
+    {
+      "path": "tools/platform-2027/test_claude_compat.py",
+      "gitBlob": "dee11fb5b02a649029f9a711452028fb286f9112",
+      "sha256": "63dd1b5e71c9ed2dc4549afdc73f96d4574094df53cd96e78b63d7d4283e1405"
+    }
+  ]
+}

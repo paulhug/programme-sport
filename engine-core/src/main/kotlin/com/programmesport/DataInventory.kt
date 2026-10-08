@@ -71,6 +71,11 @@ object DataInventory {
             "Vos itinéraires enregistrés et votre matériel déclaré, avec leurs charges.",
             setOf("route", "equipment"),
         ),
+        Category(
+            "editorial", "Historique et favoris éditoriaux",
+            "Les phrases déjà affichées et vos favoris. Le corpus éditorial embarqué est conservé.",
+            setOf("editorial_shown", "editorial_favorite"),
+        ),
     )
 
     /** Réglages, préférences et états d'intégration : jamais effacés par catégorie. */

@@ -1,0 +1,259 @@
+{
+    "claude": "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+    "proof": "Robolectric SDK34/JVM, synthetic OWN fixture, NOT ART/Galaxy",
+    "memoryLimit": "JVM allocation deltas and post-GC heap approximation; not native/Android peak",
+    "sizes": [
+        {
+            "entries": 10000,
+            "jsonlBytes": 4419699,
+            "parseAndByIdMs": 111.430671,
+            "parseAllocatedBytes": 56710536,
+            "warmIdLookupMs": 0.007646,
+            "firstIndexedSearchMs": 655.136525,
+            "indexAllocatedBytes": 207705016,
+            "retainedHeapDeltaApproxBytes": 36282896,
+            "dailySelectionMs": 55.022729,
+            "prefixReturnedDistinctTokens": 64,
+            "warmQueries": {
+                "voyageunique9999": {
+                    "ms": [
+                        2.426965,
+                        4.269166,
+                        2.41591,
+                        5.037518,
+                        3.731595
+                    ],
+                    "allocatedBytes": [
+                        826240,
+                        826240,
+                        826240,
+                        826240,
+                        826240
+                    ]
+                },
+                "archive": {
+                    "ms": [
+                        9.461171,
+                        11.007197,
+                        9.199117,
+                        10.544,
+                        6.745511
+                    ],
+                    "allocatedBytes": [
+                        3408472,
+                        3408472,
+                        3408472,
+                        3408472,
+                        3408472
+                    ]
+                },
+                "auteur:exemple récit": {
+                    "ms": [
+                        11.640377,
+                        7.471351,
+                        8.849831,
+                        10.271157,
+                        7.766631
+                    ],
+                    "allocatedBytes": [
+                        3492712,
+                        3492712,
+                        3492712,
+                        3492712,
+                        3492872
+                    ]
+                },
+                "\"l’étoile\"": {
+                    "ms": [
+                        5.18903,
+                        5.898633,
+                        4.139715,
+                        3.952632,
+                        4.769037
+                    ],
+                    "allocatedBytes": [
+                        820472,
+                        820472,
+                        820472,
+                        820472,
+                        820472
+                    ]
+                },
+                "tag:éclat cat:cinema": {
+                    "ms": [
+                        6.067272,
+                        9.427337,
+                        13.77267,
+                        5.715915,
+                        4.317007
+                    ],
+                    "allocatedBytes": [
+                        1317672,
+                        1317672,
+                        1317672,
+                        1317672,
+                        1317672
+                    ]
+                },
+                "langue:en memory": {
+                    "ms": [
+                        4.732993,
+                        19.146453,
+                        7.539285,
+                        3.475882,
+                        3.548545
+                    ],
+                    "allocatedBytes": [
+                        2045432,
+                        2045432,
+                        2045432,
+                        2045432,
+                        2045432
+                    ]
+                },
+                "東京": {
+                    "ms": [
+                        2.386617,
+                        2.242295,
+                        2.353407,
+                        2.355458,
+                        2.309156
+                    ],
+                    "allocatedBytes": [
+                        826176,
+                        826176,
+                        826176,
+                        826176,
+                        826176
+                    ]
+                }
+            }
+        },
+        {
+            "entries": 25000,
+            "jsonlBytes": 11190871,
+            "parseAndByIdMs": 169.37366,
+            "parseAllocatedBytes": 138436248,
+            "warmIdLookupMs": 0.012512,
+            "firstIndexedSearchMs": 1043.077669,
+            "indexAllocatedBytes": 510204184,
+            "retainedHeapDeltaApproxBytes": 91329128,
+            "dailySelectionMs": 56.242619,
+            "prefixReturnedDistinctTokens": 64,
+            "warmQueries": {
+                "voyageunique9999": {
+                    "ms": [
+                        7.277651,
+                        7.672512,
+                        7.58706,
+                        7.55861,
+                        7.401274
+                    ],
+                    "allocatedBytes": [
+                        1938424,
+                        1938424,
+                        1938424,
+                        1938424,
+                        1938424
+                    ]
+                },
+                "archive": {
+                    "ms": [
+                        40.25243,
+                        40.524103,
+                        47.845579,
+                        39.896473,
+                        37.304353
+                    ],
+                    "allocatedBytes": [
+                        8757976,
+                        8757976,
+                        8757976,
+                        8757976,
+                        8757976
+                    ]
+                },
+                "auteur:exemple récit": {
+                    "ms": [
+                        45.780568,
+                        39.990792,
+                        41.355231,
+                        41.942211,
+                        42.798097
+                    ],
+                    "allocatedBytes": [
+                        8162352,
+                        8162352,
+                        8162352,
+                        8162352,
+                        8162352
+                    ]
+                },
+                "\"l’étoile\"": {
+                    "ms": [
+                        3.163177,
+                        1.748583,
+                        1.085885,
+                        1.93457,
+                        1.363414
+                    ],
+                    "allocatedBytes": [
+                        1161840,
+                        1161840,
+                        1161840,
+                        1161840,
+                        1161840
+                    ]
+                },
+                "tag:éclat cat:cinema": {
+                    "ms": [
+                        12.987261,
+                        11.28984,
+                        7.526072,
+                        6.874048,
+                        8.864764
+                    ],
+                    "allocatedBytes": [
+                        2440280,
+                        2440280,
+                        2440280,
+                        2440280,
+                        2440280
+                    ]
+                },
+                "langue:en memory": {
+                    "ms": [
+                        14.356753,
+                        10.468643,
+                        8.593972,
+                        8.156159,
+                        6.218759
+                    ],
+                    "allocatedBytes": [
+                        4410408,
+                        4410408,
+                        4410408,
+                        4410408,
+                        4410408
+                    ]
+                },
+                "東京": {
+                    "ms": [
+                        1.646185,
+                        1.327344,
+                        0.76357,
+                        1.600647,
+                        0.902631
+                    ],
+                    "allocatedBytes": [
+                        1938360,
+                        1938360,
+                        1938360,
+                        1938360,
+                        1938360
+                    ]
+                }
+            }
+        }
+    ]
+}

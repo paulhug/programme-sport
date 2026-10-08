@@ -3,15 +3,22 @@ La 0.46 est un socle fonctionnel validé, pas la cible UX. L’Experience Layer 
 ## HEAD et lot terminé
 
 Work `chatgpt/samsung-health-android-043` : HEAD = commit contenant cette passation ; vérifier
-local/distant. Base **fa68e0aa4b5b1c56f1c691d25f273cd54c754921**, lot 1 conservé.
-Lot plateforme n°2 : [preuves](docs/PLATFORM-2027-LOT2-VALIDATION.md),
-[audit scroll global](docs/PLATFORM-2027-SCROLL-AUDIT.md). Offset/recréation/longue réouverture
-Assistant durcis ; profil Outdoor laisse passer les drags verticaux. Étapes/IDs/undo périmé,
-géométrie tardive et propriétaires de confidentialité contre-testés. Santé : fixture mixte
-179 records / 37 020 points, corrections après révisions, DST, sources/dates exactes.
-Framework SQLite synthétique : médiane tableau 921,5 → 158,6 ms ; pas une mesure SQLCipher/Galaxy.
-Coûts restants : redécodage fin de pages, parcours heads ; index expérimental uniquement en test.
-43 cas locaux ciblés. **Pas de CI complète, APK, micro-bêta ou refonte créative. Lot arrêté.**
+local/distant. Base **2a8ad9ff830b7c14f4a543f04182897f2d95e2f2**, lots 1/2 conservés.
+Lot plateforme n°3 : [preuves](docs/PLATFORM-2027-LOT3-VALIDATION.md),
+[contrat Editorial](docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md),
+[matrice reprise/backup](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md).
+Historique/favoris/sélection engagée dans le journal existant, format 1, sans migration ;
+adapter Claude uniquement de test, aucun rendu branché. Synthétique OWN 10k/25k : parsing
+111/169 ms, premier index 655/1 043 ms ; à 25k heap JVM approx. 91 Mo, recherche chaude
+1,3…41,9 ms selon requête. Hors main obligatoire ; préfixes limités à 64 tokens à discuter.
+19 cas Work + 28 cas Editorial/Experience upstream + 5 probes Claude verts, 4 cas planner Python.
+Cold repository/backup/SavedState/Activity Robolectric ≠ vraie mort de processus/Galaxy.
+Streaming non engagé et brouillon sans Bundle peuvent disparaître ; aucune donnée Santé
+en preferences. 134 scènes natives Android mesurées, pas de certification GPU/60 fps.
+**Pas de CI complète, APK, micro-bêta ou refonte créative. Lot arrêté après checkpoint.**
+Le [lot 2](docs/PLATFORM-2027-LOT2-VALIDATION.md) et l'[audit scroll](docs/PLATFORM-2027-SCROLL-AUDIT.md)
+restent acquis ; benchmark Santé 179 / 37 020 (921,5→158,6 ms) non relancé. Coûts restants :
+redécodage fin de pages/heads ; aucun index expérimental ajouté au produit.
 
 ## Dernière APK réelle
 
@@ -23,7 +30,8 @@ SHA-256 `5aa83527739ca293364ec15001ef7e9162edb806f9a61e27849489fad9de0fc3`,
 
 ## Invariants et frontière
 
-Données/signature/SQLCipher/migrations/restauration inchangés ; provenance, précision,
+Données existantes/signature/SQLCipher/migrations/restauration inchangés ; deux kinds Editorial
+personnels ajoutés, export et effacement intégrés ; provenance, précision,
 source ≠ import, absence ≠ zéro, consentement, aucune géométrie fictive.
 [Lois](PROJECT-LAWS.md), [BOUNDARIES](docs/BOUNDARIES-2027.md),
 [contrats](docs/contracts/WORK-PLATFORM-2027.md), [confidentialité](docs/PLATFORM-PRIVACY-2027.md).
@@ -33,11 +41,19 @@ Claude ajouté au graphe produit. Recréation/rotation Robolectric ≠ mort de p
 
 ## Claude et prochaine convergence
 
-Début : **a6354641e9225fc9033b9c8be5e9d216709b539c** ; avancée pendant le lot, dernier HEAD observé :
-**98708d2606afeece9120f73c315be4712c729eab**. Nouveau contrat/cinq guides lus ; snapshot 89 blobs,
-24 tests Exercise contre Work + 2 probes Android ciblés ; PRIMARY peint/dépendance catalogue
-corrigés upstream, ressources/reduced motion compatibles. [Matrice](docs/REVUE-INTEGRATION-CLAUDE-V2.md).
-Les quatre modules inchangés gardent leurs preuves lot 1 ; aucune fusion Experience.
+Début/mi-lot : **be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39** ; dernier HEAD :
+**125f1e0c970a0e7105e26ba723cdece47fa11ed1**.
+Depuis 98708d2 : Editorial `3e4d3e3`, puis fusion Work 2a8 dans Claude ; pas 17 nouveaux chantiers.
+Snapshot final 147 blobs vérifiés dont 21 contrats ; les 89 anciens blobs des cinq modules inchangés.
+Editorial compile/teste séparément ; Anatomy/Exercise ont une nouvelle preuve de budget, pas
+de modification créative. [Matrice](docs/REVUE-INTEGRATION-CLAUDE-V2.md),
+[banc rapide](tools/platform-2027/README.md) et manifeste 125f1e0 pour prochaine comparaison.
+Nouveau Today : 14 tests purs et compilation Compose sur overlay Work verts, aucune fusion.
+Intérim Editorial SharedPreferences à migrer si utilisé ; typer le store par interface et
+sortir favorites/QuoteSheet des appels main avant raccord à Room. NativeDrawOps testé séparément,
+garde dimensions/bounds non finis encore à prévoir lors du vrai branchement.
+Avant branchement : sélection engagée retournée par adapter, références corpus absentes,
+synchrone EditorialStore hors main et stabilité d'IDs à convenir avec Claude. Aucune fusion Experience.
 Cycle Experience inachevé. Attendre une nouvelle avancée substantielle, puis fetch Work/Claude,
 conserver les modifications locales, lire tous nouveaux contrats/commits et tester uniquement
 les frontières pertinentes avant intégration sélective. Gate final/APK unique seulement pour

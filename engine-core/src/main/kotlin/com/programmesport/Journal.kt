@@ -13,6 +13,8 @@ object Journal {
             "goal_program",
             "assistant_turn",
             "conversation_meta",
+            "editorial_shown",
+            "editorial_favorite",
             "pain",
             "equipment",
             "settings",
@@ -69,6 +71,16 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "editorial_shown" -> {
+                            val shown = Codec.json.decodeFromString<EditorialShown>(e.payload)
+                            require(EditorialUserData.valid(shown) && e.entity == shown.key && e.at ==
+                                java.time.LocalDate.parse(shown.day).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli())
+                        }
+                        "editorial_favorite" -> {
+                            val favorite = Codec.json.decodeFromString<EditorialFavorite>(e.payload)
+                            require(EditorialUserData.valid(favorite) && e.entity == favorite.entryId &&
+                                e.at == EditorialUserData.instant(favorite.addedAt).toEpochMilli())
+                        }
                         "assistant_turn" -> {
                             val t = Codec.json.decodeFromString<AssistantTurn>(e.payload)
                             require(t.id == e.entity && t.conversation.isNotBlank() && t.userText.length in 1..4000 &&

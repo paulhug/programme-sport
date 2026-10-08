@@ -1,6 +1,6 @@
 # Revue active Work ↔ Claude — 8 octobre 2026
 
-Base lot 1 `9f168bc`, checkpoint acquis `fa68e0a` ; lot 2 de durcissement relu/testé. [WORK-PLATFORM-2027](WORK-PLATFORM-2027.md). Claude distant revérifié : **`98708d2606afeece9120f73c315be4712c729eab`**, branche `claude/v2-specialized-systems`, lecture seule. Son cycle Experience reste incomplet. Aucune écriture sur sa branche, aucun module créatif ajouté au graphe produit Work.
+Base lot 1 `9f168bc`, checkpoints acquis `fa68e0a` / `2a8ad9f` ; lots 2/3 de durcissement relus/testés. [WORK-PLATFORM-2027](WORK-PLATFORM-2027.md). Claude distant revérifié : **`125f1e0c970a0e7105e26ba723cdece47fa11ed1`**, branche `claude/v2-specialized-systems`, lecture seule. Son cycle Experience reste incomplet. Aucune écriture sur sa branche, aucun module créatif ajouté au graphe produit Work.
 
 Rapports obligatoires [phase 1](https://github.com/paulhug/programme-sport/blob/a6354641e9225fc9033b9c8be5e9d216709b539c/docs/contracts/INTEGRATION-REPORT.md), [phase 2](https://github.com/paulhug/programme-sport/blob/a6354641e9225fc9033b9c8be5e9d216709b539c/docs/contracts/INTEGRATION-REPORT-PHASE2.md), [alignement](https://github.com/paulhug/programme-sport/blob/a6354641e9225fc9033b9c8be5e9d216709b539c/docs/contracts/CLAUDE-WORK-ALIGNMENT.md), plus [phase 3](https://github.com/paulhug/programme-sport/blob/a6354641e9225fc9033b9c8be5e9d216709b539c/docs/contracts/INTEGRATION-REPORT-PHASE3.md) et contrats Anatomy/Exercise Visuals lus. Rapports anciens et contrat Exercise restent partiellement datés (7 tests, absence de guide) : le **code a635** et ses tests décrivent le nouvel explorateur. Les 122 tests déclarés par Claude couvrent un autre ensemble de modules ; ne pas les confondre avec le banc Work.
 
@@ -62,3 +62,49 @@ ci-dessus ; ils sont **superseded à 98708d2**. 24 cas module + 2 probes ciblés
 105 cas des cinq modules relancés. [Preuves lot 2](PLATFORM-2027-LOT2-VALIDATION.md).
 Aucune fusion Experience inachevée ni nouveau gate/APK. Prochain gros point après une avancée
 substantielle supplémentaire ; vérifier ses contrats à nouveau avant de coder.
+
+## Compatibilité après lot Work n°3 (base 2a8ad9f)
+
+Claude observé début/mi-lot **be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39** ; avancée Today avant clôture ci-dessous.
+Nouveaux first-parent depuis 987 : `3e4d3e3` (Editorial modèle/corpus/recherche/sélection,
+563 entrées, 14 tests) et `be496c8` (fusion Work 2a8 dans Claude). Le compare inclut aussi
+15 commits Work déjà acquis ; ils ne déclenchent aucun chantier redondant.
+Contrat [Editorial exact](https://github.com/paulhug/programme-sport/blob/be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39/docs/contracts/EDITORIAL-2027.md)
+et registre d'alignement lus. 89 blobs des cinq modules précédents inchangés ; snapshot
+130 blobs, dont 21 Editorial et 20 contrats textuels. Aucune fusion Experience.
+
+| Frontière | Preuve actuelle / raccord encore requis |
+| --- | --- |
+| Editorial compilation | Module séparé contre Work : 14 cas upstream verts ; deux probes Android (échelle et adapter) verts. Corpus réel ni modifié ni copié dans Work |
+| Editorial 10k/25k | Fixture OWN ; valeurs et recherche normalisée vérifiées. Index froid ~655/1 043 ms, chaud ~1,3…41,9 ms ; allocations significatives à 25k. Worker/cache nécessaires, pas une preuve ART/Galaxy |
+| Recherche par préfixe | Expansion limitée à 64 tokens, rappel potentiellement incomplet à grande échelle. Contrat produit à discuter avec Claude, aucune réécriture parallèle |
+| Historique / favoris | Deux kinds journal format 1, transaction/idempotence/pages/export chiffré ; aucun nouveau schéma. Prototype `EditorialStore` synchrone hors main, non branché au produit |
+| Sélection / corpus absent | `record(): Unit` ne retourne pas le gagnant transactionnel : adapter refuse un conflit. Référence absente conservée, mais `mapNotNull` Claude la cache ; futur raccord explicite requis |
+| Anatomy / Exercise | Sources identiques à 987, 134 scènes budget natif CPU/Skia, couches/thèmes/phases/zoom/reduced/NaN ; allocations génération ~0,9 Mo exercice/guide. Labels/TalkBack/GPU/frames non prouvés |
+| Map / navigation / praticabilité | Sources/API identiques : preuves précédentes gardées, pas de tests module inchangé relancés pour le chat. Contrôleur froid sans géométrie et SavedState Outdoor contre-testés |
+| Android reprise / backups | Base fichier reopen, restauration chiffrée, migration 17→18 ciblée, Activity Robolectric ; backup système désactivé, vraie mort de processus reste Galaxy |
+| Prochain alignement | Planner local sept modules + sources Today + contrats, SHA/tree/blobs vérifiés, tâches/filters ciblés. Autres nouveaux modules Experience nécessitent toujours lecture des commits |
+
+[Résultats et limites lot 3](PLATFORM-2027-LOT3-VALIDATION.md),
+[contrat](contracts/WORK-EDITORIAL-PERSISTENCE-2027.md), [banc](../tools/platform-2027/README.md).
+Anciens constats datés ci-dessus gardés pour provenance ; le présent tableau est la frontière
+actuelle. Lot arrêté après un checkpoint ; prochaine intégration selon convergence Claude.
+
+### Nouveau Today observé avant clôture
+
+Dernier HEAD **125f1e0c970a0e7105e26ba723cdece47fa11ed1**, parent be496c8 : Today vivant,
+module pur Experience et pont natif. Contrat TODAY et deltas Editorial/alignement lus.
+14 cas Experience verts. Main Work + quatre sources Today exactes en overlay externe :
+compilation Compose verte sans patch Claude ; ni fusion ni suite UI complète. Snapshot final
+147 blobs, tree `c336a1c1b22dab73e27d284220ada3d027a42fa8`. Code des six modules antérieurs
+inchangé ; stress Editorial et budget 134 scènes gardent leur provenance be496c8.
+
+L'intérim SharedPreferences est reconnu comme tel par Claude. Le futur raccord doit typer le
+store par interface et déplacer les lectures/favoris/QuoteSheet hors main ; notre adapter
+synchrone ne se substitue pas directement au store concret Today. Migration des preferences
+si utilisées : validation, conflit explicite, commit puis vérification, aucune suppression
+silencieuse. [Contrat Work](contracts/WORK-EDITORIAL-PERSISTENCE-2027.md).
+FLAG_SECURE appelle les propriétaires Work existants ; cette compilation ne certifie pas
+captures/haptique/gestes/lifecycle de la nouvelle UI. `NativeDrawOps` n'a pas de garde explicite
+pour dimensions/bounds non finis : à préparer à la vraie frontière d'intégration. La preuve
+des événements explorateur finis acquise reste distincte du replay de scènes atlas finies.

@@ -1,0 +1,256 @@
+{
+  "scope": "Exact selected suites; no stale reports, full gate, device or OS process-death claim",
+  "totals": {
+    "Work": 19,
+    "Claude upstream": 14,
+    "Claude boundary": 5,
+    "Claude Experience upstream": 14
+  },
+  "pythonPlannerCases": 4,
+  "suites": [
+    {
+      "group": "Work",
+      "module": "engine-core",
+      "suite": "com.programmesport.EditorialUserDataTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "10784fef596fa652917d35b5e6a4c31e593232581f1618d019797c29020a98bd",
+      "cases": [
+        "isoWeekKeysAndSourceDatesHaveOneStableMeaning",
+        "backupValidationRejectsFutureOrMismatchedMetadataBeforeRestoring"
+      ]
+    },
+    {
+      "group": "Work",
+      "module": "engine-core",
+      "suite": "com.programmesport.DataInventoryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "656e184a39ca25acac1286c2710a7e7cd633fa058c426a899f4ac4830417d242",
+      "cases": [
+        "counts ignore tombstoned entries",
+        "every kind the application writes belongs to a category or is preserved",
+        "no category claims the settings, which a selective erase must never touch",
+        "every category says what is lost and what is kept",
+        "no kind belongs to two categories",
+        "an unknown kind is reported rather than silently ignored"
+      ]
+    },
+    {
+      "group": "Work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "a683ba60c7d21a7aad69b28bf168a41afc0d7628fa7007007df6ac9c8c194a3f",
+      "cases": [
+        "concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData",
+        "historyBeyondOnePageIsCompleteAndSortedWithoutLoadingIntoTheDashboard",
+        "firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories"
+      ]
+    },
+    {
+      "group": "Work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ColdRepositoryRecoveryTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "b9d169524636763b6423ce596e8f6866ba7d71c88e40465fba86d2167cfb84f9",
+      "cases": [
+        "confirmedOutdoorWaypointsSurviveColdReopenAndTemporaryUndoCannotAuthorizeOldGeometry",
+        "assistantRecoversCommittedHistoryAndViewportButNeverPromotesAnUncommittedStream",
+        "voluntaryStreamingStopCommitsItsActualResultAndRebuildsTheRuntimeFromThatResult"
+      ]
+    },
+    {
+      "group": "Work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthPortableRoundTripTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "3c704735ec644c8ace51baff5601e0d9b1a6c801cfdeb7da0728ccd11d76fc88",
+      "cases": [
+        "encryptedPortableArchiveRetainsRawSourcesAndCorrectionsWithoutDuplicateRestore"
+      ]
+    },
+    {
+      "group": "Work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.UpgradeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "1c1e5dc4c274d350ea9d3b512e98cff94b12888d4c684be42f1c4c39e2549e9b",
+      "cases": [
+        "versionSeventeenKeepsConversationAndBuildsPortableMetadata"
+      ]
+    },
+    {
+      "group": "Work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantActivityRecreationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "109d50cedd95b5721433383a25ed7a759b2284e3a0ed25321ef72dbb0b818c15",
+      "cases": [
+        "activityRecreationAndThreadReopenRestoreReadingWithoutTranscriptInPreferences",
+        "activityRecreationReacquiresPrivateRowsAndOldWindowDisposalCannotClearTheNewLock"
+      ]
+    },
+    {
+      "group": "Work",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RouteItineraryJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "23dbab074cddd4b8fa55b9aa8a9e6fc82391316be436b6e9cf5d9b2f3f8c27c6",
+      "cases": [
+        "ceillacStopsReorderSurviveRestoreAndCanBecomeOneWayDestination"
+      ]
+    },
+    {
+      "group": "Claude boundary",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ClaudeEditorialPersistenceProbeTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "a4a894a24faaad68173f92504a75cfd668e303b1afd1471194154427a3c61ae7",
+      "cases": [
+        "selectorsAndFavoritesRoundTripWithTheIndependentWorkJournalAdapter"
+      ]
+    },
+    {
+      "group": "Claude boundary",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ClaudeRendererBudgetTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "a77af26e56b272fc1a9f63a5b61c31e83c5da29df92d440e79d43872d10da365",
+      "cases": [
+        "measureNativeReplayCompilationSceneAllocationAndCreativeStateVariants"
+      ]
+    },
+    {
+      "group": "Claude upstream",
+      "module": "editorial-2027",
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "836de6f06a3f876b3a71510c46bd31150717010b0fa975895893c765f38d1619",
+      "cases": [
+        "historyAndFavoritesAreSearchableAndSortable",
+        "quoteSheetCarriesEverythingAndShareKeepsAttribution",
+        "scalesToTenThousandEntries",
+        "aYearOfDailyPicksStaysVariedWithoutVisibleRepetition",
+        "smallOrFilteredCorpusRelaxesRulesInsteadOfFailing",
+        "weekTitleHoldsAllWeekAndNeverRepeatsInAYear",
+        "dailyPickIsStableWithinADayAndRecordedOnce",
+        "corpusIsCleanAndCoversEveryCategory",
+        "attributionsReadNaturally",
+        "crudeEntriesCanBeExcluded",
+        "inventedTextIsNeverPresentedAsAQuote",
+        "validationCatchesProvenanceMistakes",
+        "contextNudgesButNeverGoverns",
+        "searchFindsByTextPeopleWorksAndFilters"
+      ]
+    },
+    {
+      "group": "Claude boundary",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ClaudeExplorerAndroidBoundaryTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "dc2356df6a153b55882875685a7b5787c557f0a419a88426a40811e3246470d5",
+      "cases": [
+        "nativeBoundaryRejectsNonFiniteGeometryWithoutChangingValidCreativeEvents"
+      ]
+    },
+    {
+      "group": "Claude boundary",
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ClaudeEditorialScaleTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xmlSha256": "24b6a2cad8231340953f7e6fbce0432634ecd52f08bad43a0c12fa30f5d9855e",
+      "cases": [
+        "syntheticTenAndTwentyFiveThousandRetainSearchFactsAndMeasureColdWarmCosts"
+      ]
+    },
+    {
+      "group": "Claude Experience upstream",
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayInteractionTest",
+      "tests": 6,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "xmlSha256": "058b6941df9c3ee1955dc501605a49d170616f09eae7363a9f763f0dfe952baf",
+      "cases": [
+        "heroOpensTheSessionAndLongPressOffersEveryQuickAction",
+        "reducedMotionShowsTheFinalStateImmediately",
+        "theEpigraphFollowsTheDayItWasShownOn",
+        "scrubbingTicksOnlyWhenTheItemUnderTheFingerChanges",
+        "signalsAndContextNavigate",
+        "swipingBetweenDaysSettlesWithOneHapticAndAnnouncesTheDay"
+      ]
+    },
+    {
+      "group": "Claude Experience upstream",
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.today.TodayComposerTest",
+      "tests": 8,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "xmlSha256": "00144e85ac304762c07731416ccbc8c2dacc51a50f2c25774220be53288ff1c5",
+      "cases": [
+        "sessionHeroShowsStructureFromThePrescriptionNotInventedTimes",
+        "everyHeroStateIsTruthful",
+        "muscleFocusComesFromTheAnatomyCatalogWeightedBySets",
+        "headerAndEpigraphCarryDateWeekAndFullAttribution",
+        "pagesTraversePastDaysTodayAndUndatedNextSessions",
+        "rhythmCountsOnlyVerifiedDurationsAndNeverTurnsUnknownIntoZero",
+        "signalsKeepInstantSourceAndAskForASecureWindow",
+        "contextAndQuickActionsKeepEveryCapabilityOfTheOldScreen"
+      ]
+    },
+    {
+      "group": "Claude boundary",
+      "module": "app-ui (isolated Today overlay)",
+      "suite": "com.programmesport.adaptive.ClaudeTodayAndroidBoundaryProbeTest",
+      "tests": 1,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "xmlSha256": "90350cab69ceb70242e42272250891815f14a7428d7d4b2be391f3d94537a7f5",
+      "cases": [
+        "newNativeDrawOpsReplaysFrontAndBackOnBothThemesWithoutRebuildingPathsPerDraw"
+      ]
+    }
+  ]
+}
