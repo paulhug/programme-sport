@@ -1,5 +1,7 @@
 # Rapport d'intégration — phase 2 des chantiers Claude (F, G, H, I)
 
+> **Suite : [rapport de la phase 3](INTEGRATION-REPORT-PHASE3.md)** (8 octobre, HEAD Work `8fd0a2d`). Les décisions « seuil de jonction 25 m » et « ABI » de ce rapport sont closes : Work a raison sur les raccords (règle reprise), et garde 4 ABI pour sa candidate.
+
 > Branche `claude/v2-specialized-systems`, jamais fusionnée, rien poussé ailleurs. **Dernier HEAD
 > Work observé : `347fe2c`** (`chatgpt/samsung-health-android-043`, 2026-10-07 22:59 +0200,
 > candidate 0.46.0 / 56). La phase 1 (A–E) reste décrite dans [INTEGRATION-REPORT.md](INTEGRATION-REPORT.md).

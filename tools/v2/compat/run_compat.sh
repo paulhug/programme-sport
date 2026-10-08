@@ -24,7 +24,7 @@ mkdir -p "$BASE"
 mkdir -p "$TREE/tools/v2" "$TREE/tools/local-jvm-harness"
 echo "== Work $SHORT ($(git -C "$SRC" log -1 --format=%ci "$SHA")) =="
 git -C "$SRC" archive "$SHA" domain-model content engine-core connectors/src/test/resources | tar -x -C "$TREE"
-for m in $(grep -E '^[a-z0-9-]+-v2\|' "$SRC/tools/v2/harness.sh" | cut -d'|' -f1); do
+for m in $(grep -E '^[a-z0-9-]+-(v2|2027)\|' "$SRC/tools/v2/harness.sh" | cut -d'|' -f1); do
   [ -d "$SRC/$m" ] || continue
   mkdir -p "$TREE/$m" && (cd "$SRC/$m" && tar --exclude=build -cf - .) | tar -x -C "$TREE/$m"
 done
@@ -39,7 +39,7 @@ L="$SRC/tools/local-jvm-harness/libs"
 DEPS=$(ls $L/kotlin-stdlib-*.jar $L/kotlinx-serialization-json-jvm-*.jar $L/kotlinx-serialization-core-jvm-*.jar $L/annotations-*.jar | tr '\n' ':')
 COMPILER="$L/kotlin-compiler-embeddable-2.4.20.jar:$L/kotlin-stdlib-2.4.20.jar:$L/kotlin-script-runtime-2.4.20.jar:$L/kotlin-reflect-2.4.20.jar:$L/annotations-26.0.2.jar:$L/kotlinx-coroutines-core-jvm-1.10.2.jar"
 CP="$DEPS$OUT/domain-model:$OUT/content:$OUT/engine-core"
-for m in $(grep -E '^[a-z0-9-]+-v2\|' "$SRC/tools/v2/harness.sh" | cut -d'|' -f1); do CP="$CP:$OUT/$m:$OUT/$m-test:$TREE/$m/src/main/resources"; done
+for m in $(grep -E '^[a-z0-9-]+-(v2|2027)\|' "$SRC/tools/v2/harness.sh" | cut -d'|' -f1); do CP="$CP:$OUT/$m:$OUT/$m-test:$TREE/$m/src/main/resources"; done
 rm -rf "$BASE/adapters"
 java -Xmx2g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -no-stdlib -jvm-target 17 -nowarn \
   -cp "$CP" -d "$BASE/adapters" "$H/adapters" "$H/bench" > "$BASE/adapters.log" 2>&1 || true
