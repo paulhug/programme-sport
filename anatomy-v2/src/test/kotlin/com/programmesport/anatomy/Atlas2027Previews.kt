@@ -55,6 +55,16 @@ object Atlas2027Previews {
         }
         val renderMs = (System.nanoTime() - t1) / 1e6 / renders
         val ops = r.render(BodyView.ANTERIOR, AnatomyLayerMode.MUSCLES, AnatomyTheme.DARK, bench).ops.size
-        println("atlas ${atlas.version} : chargement %.0f ms, rendu %.1f ms/scène, %d opérations (face, développé couché)".format(loadMs, renderMs, ops))
+        repeat(30) { r.render(BodyView.ANTERIOR, AnatomyLayerMode.MUSCLES, AnatomyTheme.DARK, bench) }
+        val t2 = System.nanoTime()
+        repeat(100) { r.render(BodyView.ANTERIOR, AnatomyLayerMode.MUSCLES, AnatomyTheme.DARK, bench) }
+        val warm = (System.nanoTime() - t2) / 1e6 / 100
+        val hit = atlas.hitGeometry(AnatomyLayerMode.MUSCLES)
+        val tester = AnatomyHitTester(anatomy.taxonomy, hit[BodyView.ANTERIOR])
+        repeat(2000) { tester.hit(150f + it % 100, 300f + it % 400, Granularity.STRUCTURE, 8f) }
+        val t3 = System.nanoTime()
+        repeat(10_000) { tester.hit(150f + it % 100, 300f + it % 400, Granularity.STRUCTURE, 8f) }
+        val hitUs = (System.nanoTime() - t3) / 1e3 / 10_000
+        println("atlas ${atlas.version} : chargement %.0f ms (à froid), rendu %.1f ms/scène à froid, %.2f ms à chaud, toucher %.1f µs, %d opérations (face, développé couché)".format(loadMs, renderMs, warm, hitUs, ops))
     }
 }

@@ -13,33 +13,44 @@ object AnatomySvg2027 {
     /** Plusieurs scènes côte à côte (planches de comparaison) ; positions en unités de l'atlas. */
     fun group(scenes: List<AnatomyScene>, offsets: List<Pair<Float, Float>>, widthPx: Int, heightPx: Int, title: String, withBackground: Boolean = true): String {
         require(scenes.size == offsets.size && scenes.isNotEmpty())
+        val vbW = offsets.maxOf { it.first } + scenes.first().viewBox.width
+        val vbH = offsets.maxOf { it.second } + scenes.first().viewBox.height
+        return ops(scenes.map { it.ops }, offsets, Bounds(0f, 0f, vbW, vbH), if (withBackground) scenes.first().background else null, widthPx, heightPx, title)
+    }
+
+    /**
+     * Écriture générique de listes d'opérations (atlas, visuels d'exercice). `extra` : éléments SVG
+     * ajoutés tels quels au-dessus (légendes des aperçus), déjà échappés par l'appelant.
+     */
+    fun ops(
+        layers: List<List<DrawOp>>, offsets: List<Pair<Float, Float>>, viewBox: Bounds, background: Argb?,
+        widthPx: Int, heightPx: Int, title: String, extra: String = "", idPrefix: String = "",
+    ): String {
         val defs = StringBuilder()
         val body = StringBuilder()
         var n = 0
-        val vbW = offsets.maxOf { it.first } + scenes.first().viewBox.width
-        val vbH = offsets.maxOf { it.second } + scenes.first().viewBox.height
-        if (withBackground) body.append("""<rect x="-2000" y="-2000" width="6000" height="6000" fill="${scenes.first().background.hex}"/>""")
-        scenes.zip(offsets).forEach { (scene, off) ->
+        if (background != null) body.append("""<rect x="${f(viewBox.left - 2000)}" y="${f(viewBox.top - 2000)}" width="${f(viewBox.width + 4000)}" height="${f(viewBox.height + 4000)}" fill="${background.hex}"/>""")
+        layers.zip(offsets).forEach { (layer, off) ->
             body.append("""<g transform="translate(${f(off.first)} ${f(off.second)})">""")
-            scene.ops.forEach { op ->
+            layer.forEach { op ->
                 n++
                 when (op) {
                     is DrawOp.GroundShadow -> {
-                        defs.append("""<filter id="b$n" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>""")
-                        body.append("""<ellipse cx="${f(op.cx)}" cy="${f(op.cy)}" rx="${f(op.rx)}" ry="${f(op.ry)}" fill="${op.color.hex}" opacity="${f(op.alpha)}" filter="url(#b$n)"/>""")
+                        defs.append("""<filter id="${idPrefix}b$n" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>""")
+                        body.append("""<ellipse cx="${f(op.cx)}" cy="${f(op.cy)}" rx="${f(op.rx)}" ry="${f(op.ry)}" fill="${op.color.hex}" opacity="${f(op.alpha)}" filter="url(#${idPrefix}b$n)"/>""")
                     }
                     is DrawOp.Glow -> {
-                        defs.append("""<filter id="b$n" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${f(op.radius / 2)}"/></filter>""")
-                        body.append("""<path d="${AnatomySvg.pathData(op.path)}" fill="${op.color.hex}" opacity="${f(op.alpha)}" filter="url(#b$n)"/>""")
+                        defs.append("""<filter id="${idPrefix}b$n" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${f(op.radius / 2)}"/></filter>""")
+                        body.append("""<path d="${AnatomySvg.pathData(op.path)}" fill="${op.color.hex}" opacity="${f(op.alpha)}" filter="url(#${idPrefix}b$n)"/>""")
                     }
                     is DrawOp.FillPath -> {
-                        val fill = paint(op.fill, "g$n", defs)
-                        val clip = op.clip?.let { c -> defs.append("""<clipPath id="c$n"><path d="${AnatomySvg.pathData(c)}"/></clipPath>"""); """ clip-path="url(#c$n)"""" } ?: ""
+                        val fill = paint(op.fill, "${idPrefix}g$n", defs)
+                        val clip = op.clip?.let { c -> defs.append("""<clipPath id="${idPrefix}c$n"><path d="${AnatomySvg.pathData(c)}"/></clipPath>"""); """ clip-path="url(#${idPrefix}c$n)"""" } ?: ""
                         val a = if (op.alpha < 1f) """ opacity="${f(op.alpha)}"""" else ""
                         body.append("""<path d="${AnatomySvg.pathData(op.path)}" fill="$fill"$a$clip/>""")
                     }
                     is DrawOp.StrokePath -> {
-                        val clip = op.clip?.let { c -> defs.append("""<clipPath id="c$n"><path d="${AnatomySvg.pathData(c)}"/></clipPath>"""); """ clip-path="url(#c$n)"""" } ?: ""
+                        val clip = op.clip?.let { c -> defs.append("""<clipPath id="${idPrefix}c$n"><path d="${AnatomySvg.pathData(c)}"/></clipPath>"""); """ clip-path="url(#${idPrefix}c$n)"""" } ?: ""
                         val dash = op.dash?.let { """ stroke-dasharray="${it.joinToString(" ") { v -> f(v) }}"""" } ?: ""
                         body.append("""<path d="${AnatomySvg.pathData(op.path)}" fill="none" stroke="${op.color.hex}" stroke-opacity="${f(op.alpha)}" stroke-width="${f(op.width)}" stroke-linecap="round" stroke-linejoin="round"$dash$clip/>""")
                     }
@@ -47,9 +58,11 @@ object AnatomySvg2027 {
             }
             body.append("</g>")
         }
-        val esc = title.replace("&", "&amp;").replace("<", "&lt;").replace("\"", "&quot;")
-        return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(vbW)} ${f(vbH)}" width="$widthPx" height="$heightPx" role="img" aria-label="$esc"><title>$esc</title><defs>$defs</defs>$body</svg>"""
+        val esc = escape(title)
+        return """<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(viewBox.left)} ${f(viewBox.top)} ${f(viewBox.width)} ${f(viewBox.height)}" width="$widthPx" height="$heightPx" role="img" aria-label="$esc"><title>$esc</title><defs>$defs</defs>$body$extra</svg>"""
     }
+
+    fun escape(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
     private fun paint(fill: Fill, id: String, defs: StringBuilder): String = when (fill) {
         is Fill.Solid -> fill.color.hex
