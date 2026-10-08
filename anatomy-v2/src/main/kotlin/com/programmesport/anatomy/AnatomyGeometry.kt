@@ -222,7 +222,9 @@ internal class SvgPathParser(private val d: String) {
         skip()
         val start = i
         if (i < d.length && (d[i] == '-' || d[i] == '+')) i++
-        while (i < d.length && (d[i].isDigit() || d[i] == '.')) i++
+        // Grammaire SVG : un nombre n'a qu'un point décimal ; « .3.2 » se lit 0.3 puis 0.2.
+        var dot = false
+        while (i < d.length && (d[i].isDigit() || (d[i] == '.' && !dot))) { if (d[i] == '.') dot = true; i++ }
         if (i < d.length && (d[i] == 'e' || d[i] == 'E')) {
             i++
             if (i < d.length && (d[i] == '-' || d[i] == '+')) i++
