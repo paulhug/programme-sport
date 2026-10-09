@@ -228,6 +228,7 @@ object HealthAxes {
     private val DAY_YEAR = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
     private val INSTANT = DateTimeFormatter.ofPattern("d MMM yyyy 'à' HH:mm", Locale.FRENCH)
     private val HOUR = DateTimeFormatter.ofPattern("HH 'h'", Locale.FRENCH)
+    private val MINUTE = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
     private val WEEKDAY = DateTimeFormatter.ofPattern("EEE d", Locale.FRENCH)
     private val MONTH = DateTimeFormatter.ofPattern("MMM", Locale.FRENCH)
     private val YEAR = DateTimeFormatter.ofPattern("yyyy", Locale.FRENCH)
@@ -266,9 +267,12 @@ object HealthAxes {
         val start = window.from.atZone(zone)
         val (first, step, fmt) = when {
             hours <= 26 -> {
+                // Une séance de 40 min ou un zoom de 15 min ont leurs repères : le pas suit la fenêtre.
+                val minutes = when { hours <= .5 -> 5L; hours <= 1.5 -> 15L; hours <= 3 -> 30L; hours <= 7 -> 60L; hours <= 14 -> 180L; else -> 360L }
                 val hour = start.truncatedTo(java.time.temporal.ChronoUnit.HOURS)
-                val sixth = hour.withHour(hour.hour - hour.hour % 6).let { if (it.toInstant() < window.from) it.plusHours(6) else it }
-                Triple(sixth, { z: java.time.ZonedDateTime -> z.plusHours(6) }, HOUR)
+                val aligned = if (minutes >= 60) hour.withHour(hour.hour - hour.hour % (minutes / 60).toInt()) else hour
+                val first = generateSequence(aligned) { it.plusMinutes(minutes) }.first { !it.toInstant().isBefore(window.from) }
+                Triple(first, { z: java.time.ZonedDateTime -> z.plusMinutes(minutes) }, if (minutes < 60) MINUTE else HOUR)
             }
             hours <= 24 * 8 -> Triple(start.toLocalDate().plusDays(1).atStartOfDay(zone), { z: java.time.ZonedDateTime -> z.plusDays(1) }, WEEKDAY)
             hours <= 24 * 62 -> Triple(start.toLocalDate().plusDays(((8 - start.dayOfWeek.value) % 7).toLong()).atStartOfDay(zone), { z: java.time.ZonedDateTime -> z.plusWeeks(1) }, DAY)

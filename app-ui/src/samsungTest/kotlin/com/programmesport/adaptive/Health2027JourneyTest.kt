@@ -13,6 +13,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.healtharchive.*
 import java.time.*
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Rule
@@ -27,7 +29,8 @@ import org.robolectric.annotation.GraphicsMode
  * Ils reprennent les garanties des anciens parcours de l'écran Santé (C02, I02, I03 de
  * BOUNDARIES-2027) : point exact et sa source, extrêmes réels, absence jamais convertie en zéro,
  * métrique rouverte depuis Aujourd'hui, recherche dans tout l'historique, jours calculés qui
- * s'ouvrent sur leurs mesures originales, nuits sans durée inventée. Les mises en page de l'ancien
+ * s'ouvrent sur leurs mesures originales, nuits sans durée inventée ; s'y ajoutent la nuit par nuit
+ * (une nuit non reçue n'est pas une nuit sans sommeil) et la page d'une séance. Les mises en page de l'ancien
  * écran (étiquettes, périodes horaires, ordre des panneaux) ne sont pas reprises.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -269,6 +272,11 @@ class Health2027JourneyTest {
             waitTag("health-search-episode", "le vélo de mars 2024 est retrouvé")
             compose.onNode(hasTestTag("health-search-episode") and hasText("Vélo", substring = true)).assertExists()
             compose.onAllNodesWithText("12 mars 2024", substring = true, useUnmergedTree = true).assertCountEquals(1)
+            tap("health-search-episode")
+            waitTag("health-session-title", "le vélo retrouvé s'ouvre sur sa page de séance")
+            compose.onNodeWithTag("health-session-title").assertTextContains("Vélo", substring = true)
+            tap("health-back")
+            waitTag("health-search-episode", "le retour rend la recherche telle qu'elle était")
             compose.onNodeWithText("Effacer").performClick()
             waitText("Sources et imports", "l'accueil revient quand la recherche est effacée")
             compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
@@ -338,6 +346,64 @@ class Health2027JourneyTest {
             compose.awaitOrDump("une mesure exacte est annoncée sans geste", 20_000) {
                 compose.onAllNodes(hasTestTag("health-readout") and hasText("bpm", substring = true)).fetchSemanticsNodes().isNotEmpty()
             }
+        } finally { database.helper.close() }
+    }
+
+    /** Couchers à 23:00 il y a un et trois jours : réveils aujourd'hui et avant-hier ; la nuit d'entre les deux n'a pas été transmise. */
+    @Test fun nightsFollowEachOtherByWakeDayAndAMissingNightIsNotANightWithoutSleep() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val nights = listOf(1L, 3L).mapIndexed { index, offset ->
+            val from = today.minusDays(offset).atTime(23, 0).atZone(zone).toInstant()
+            EpisodeFixtures.record(30 + index, "SleepSessionRecord", buildJsonObject {
+                putJsonArray("stages") { add(buildJsonObject {
+                    put("startTime", from.toString()); put("endTime", from.plusSeconds(3600).toString()); put("stage", 4)
+                }) }
+            }).let { it.copy(key = it.key.copy(provider = "health_connect"),
+                time = MeasureTime(from.toString(), from.plusSeconds(8 * 3600L).toString())) }
+        }
+        data.confirm(EpisodeFixtures.put(data, nights).id, true)
+        fun wake(daysAgo: Long) = "Réveil le ${DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH).format(today.minusDays(daysAgo))}"
+        try {
+            show(data)
+            waitTag("health-family-SLEEP"); tap("health-family-SLEEP")
+            compose.awaitOrDump("les deux nuits de la semaine sont listées", 20_000) {
+                compose.onAllNodesWithTag("health-night-row").fetchSemanticsNodes().size == 2
+            }
+            compose.onAllNodesWithTag("health-night-row")[0].performScrollTo().performClick()
+            waitTag("health-night-title"); waitText(wake(0))
+            compose.onNodeWithTag("health-next").assertIsNotEnabled()
+            tap("health-previous")
+            waitText("Aucune nuit reçue", "une nuit non transmise est dite non reçue, jamais courte")
+            waitText(wake(1))
+            compose.onNodeWithTag("health-night-title").assertDoesNotExist()
+            tap("health-previous")
+            waitTag("health-night-title", "la nuit d'avant-hier s'ouvre"); waitText(wake(2))
+            tap("health-previous")
+            waitText(wake(3))
+            compose.onNodeWithTag("health-previous").assertIsNotEnabled()
+            tap("health-back")
+            waitTag("health-family-title", "nuit par nuit remplace la page : le retour ramène au sommeil")
+        } finally { database.helper.close() }
+    }
+
+    @Test fun aSessionOpensOnItsOwnPageWithTheHeartMeasuredDuringIt() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val from = today.atTime(10, 0).atZone(zone).toInstant()
+        val bike = EpisodeFixtures.record(101, "ExerciseType", buildJsonObject { put("EXERCISE_TYPE", "BIKING") })
+            .copy(time = MeasureTime(from.toString(), from.plusSeconds(3600).toString()))
+        data.confirm(EpisodeFixtures.put(data, listOf(bike, heart(102, today, 96, 128, 141))).id, true)
+        try {
+            show(data)
+            waitTag("health-family-ACTIVITY"); tap("health-family-ACTIVITY")
+            waitTag("health-session", "la séance du jour est listée"); tap("health-session")
+            waitTag("health-session-title")
+            compose.onNodeWithTag("health-session-title").assertTextContains("Vélo", substring = true)
+            waitText("Cœur pendant la séance")
+            waitText("3 mesures", "les mesures cardiaques reçues pendant la séance, ni plus ni moins")
+            waitText("aucune zone ni effort n'en est déduit")
+            compose.onNodeWithTag("health-session-episode").performScrollTo().assertIsDisplayed()
+            tap("health-back")
+            waitTag("health-family-title")
         } finally { database.helper.close() }
     }
 }

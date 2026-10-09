@@ -71,6 +71,7 @@ fun main(args: Array<String>) {
         onNodeWithTag("health-back").performClick(); settle("health-home-headline")
         onNodeWithTag("health-global-search").performTextInput("course")
         mainClock.advanceTimeBy(500); until { onAllNodesWithTag("health-search-episode").fetchSemanticsNodes().isNotEmpty() }; shot("10-search")
+        onAllNodesWithTag("health-search-episode")[0].performClick(); settle("health-session-title"); shot("11-session")
         // La minuterie d'une minute de l'écran garderait la scène de test vivante : fin explicite du banc.
         kotlin.system.exitProcess(0)
     }

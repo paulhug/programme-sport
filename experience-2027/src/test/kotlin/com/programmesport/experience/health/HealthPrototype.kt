@@ -137,7 +137,7 @@ private object Json {
 private fun composeGallery(dir: File): String {
     val names = mapOf("01-home" to "Accueil", "02-sleep" to "Sommeil", "03-night" to "Une nuit", "04-cardio" to "Cardio",
         "05-metric-resting" to "FC au repos · mois", "06-metric-year" to "FC au repos · année", "07-heart-day" to "Journée cardiaque",
-        "08-heart-zoom" to "Une heure, mesure par mesure", "09-activity" to "Activité", "10-search" to "Recherche « course »")
+        "08-heart-zoom" to "Une heure, mesure par mesure", "09-activity" to "Activité", "10-search" to "Recherche « course »", "11-session" to "Une séance ouverte")
     val files = dir.listFiles { f -> f.name.endsWith(".png") }.orEmpty().sortedBy { it.name }
     if (files.isEmpty()) return ""
     val figures = files.joinToString("") { f ->

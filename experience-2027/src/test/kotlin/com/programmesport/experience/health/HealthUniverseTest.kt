@@ -168,6 +168,19 @@ class HealthUniverseTest {
         assertTrue(scene.xTicks.isNotEmpty())
     }
 
+    @Test fun shortWindowsAreGraduatedAtTheScaleOfTheirMinutes() {
+        val at = today.atTime(7, 3).atZone(zone).toInstant()
+        fun labels(minutes: Long) = HealthAxes.timeTicks(TimeWindow(at, at.plusSeconds(minutes * 60)), zone).map { it.labelFr }
+        assertEquals(listOf("07:05", "07:10", "07:15"), labels(15))
+        assertEquals(listOf("07:15", "07:30"), labels(40))
+        assertEquals(listOf("08 h", "09 h", "10 h", "11 h", "12 h", "13 h"), labels(6 * 60))
+        assertEquals(listOf("09 h", "12 h", "15 h"), labels(8 * 60))
+        // Une journée garde ses repères de six heures, toujours dans la fenêtre.
+        val day = TimeWindow(today.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant())
+        assertEquals(listOf("00 h", "06 h", "12 h", "18 h"), HealthAxes.timeTicks(day, zone).map { it.labelFr })
+        assertTrue(HealthAxes.timeTicks(day, zone).all { it.position in 0f..1f })
+    }
+
     @Test fun aHugeHistoryNeverDrawsMoreThanTheBudgetAndKeepsExtremes() {
         val start = today.minusDays(365).atStartOfDay(zone).toInstant()
         val r = kotlin.random.Random(1)
@@ -205,6 +218,10 @@ class HealthUniverseTest {
         assertEquals(listOf(HealthNav.Place.Home, night), HealthNav.decode(HealthNav.encode(listOf(HealthNav.Place.Home, night))))
         assertEquals(listOf(HealthNav.Place.Home), HealthNav.decode("N|n1"))
         assertEquals(listOf(HealthNav.Place.Home), HealthNav.decode("N|2026-10-09|"))
+        val session = HealthNav.Place.Session("run|7", today)
+        val anyNight = HealthNav.Place.Night(HealthNav.ANY_NIGHT, today.minusDays(1))
+        assertEquals(listOf(HealthNav.Place.Home, session, anyNight), HealthNav.decode(HealthNav.encode(listOf(HealthNav.Place.Home, session, anyNight))))
+        assertEquals(listOf(HealthNav.Place.Home), HealthNav.decode("A|pas-une-date|x"))
     }
 
     @Test fun navigationDepthStaysBounded() {

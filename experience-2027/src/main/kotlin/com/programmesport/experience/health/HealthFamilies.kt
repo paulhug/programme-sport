@@ -213,13 +213,19 @@ object HealthNav {
         data object Home : Place
         data class Family(val family: HealthFamily, val period: HealthPeriod = HealthPeriod.MONTH, val through: LocalDate? = null) : Place
         data class Metric(val key: SeriesKey, val period: HealthPeriod, val through: LocalDate?, val inspectedId: String? = null) : Place
-        /** Une nuit, datée par son réveil : la page la relit seule (deux jours), même après une reprise. */
+        /**
+         * Une nuit, datée par son réveil : la page la relit seule (deux jours), même après une reprise.
+         * `id` = [ANY_NIGHT] : « la nuit terminée ce jour-là », pour passer d'une nuit à l'autre.
+         */
         data class Night(val id: String, val wakeDay: LocalDate) : Place
+        /** Une séance, datée par son début : la page la relit seule (une journée). */
+        data class Session(val id: String, val day: LocalDate) : Place
         data class Source(val revision: String) : Place
     }
 
     /** Profondeur bornée : l'état sauvegardé reste petit (identités et dates, jamais de valeurs de santé). */
     const val MAX_DEPTH = 24
+    const val ANY_NIGHT = "*"
 
     fun open(stack: List<Place>, place: Place): List<Place> = when {
         stack.lastOrNull() == place -> stack
@@ -236,6 +242,7 @@ object HealthNav {
             is Place.Family -> "F|${p.family.name}|${p.period.name}|${p.through ?: ""}"
             is Place.Metric -> "M|${p.period.name}|${p.through ?: ""}|${p.inspectedId ?: ""}|${p.key.metric}|${p.key.unit}|${p.key.sourceKey}"
             is Place.Night -> "N|${p.wakeDay}|${p.id}"
+            is Place.Session -> "A|${p.day}|${p.id}"
             is Place.Source -> "S|${p.revision}"
         }
     }
@@ -252,6 +259,7 @@ object HealthNav {
                     "M" -> Place.Metric(SeriesKey(f[4], f[5], f.drop(6).joinToString("|")), HealthPeriod.valueOf(f[1]),
                         f[2].takeIf { it.isNotEmpty() }?.let(LocalDate::parse), f[3].takeIf { it.isNotEmpty() })
                     "N" -> Place.Night(f.drop(2).joinToString("|").also { require(it.isNotEmpty()) }, LocalDate.parse(f[1]))
+                    "A" -> Place.Session(f.drop(2).joinToString("|").also { require(it.isNotEmpty()) }, LocalDate.parse(f[1]))
                     "S" -> Place.Source(f.drop(1).joinToString("|"))
                     else -> null
                 }

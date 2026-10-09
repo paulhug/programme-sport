@@ -102,9 +102,14 @@ Santé (accueil vivant) ──────────────────�
 │ Ce qui manque (familles silencieuses depuis N jours, lecture partielle/erreur)
 │ Familles · Toutes mes données · Sources et couverture
 ├─ Sommeil : nuits (balayage), hypnogramme reçu, durée fournie vs fenêtre, régularité, tendance
+│  └─ Nuit : nuit par nuit (‹ › datés par le réveil ; nuit non reçue ≠ nuit sans sommeil ; rien
+│            avant l'archive), phases lues à l'ouverture, cœur pendant la nuit, sources
 ├─ Cardio : FC au repos (journalier + plage habituelle), FC d'une journée (courbe + répartition
 │           des observations), SpO₂, tension (paires sys/dia), VFC
 ├─ Activité : pas par jour (jours absents, jour en cours partiel), séances dédoublonnées, énergie
+│  └─ Séance : durée (intervalle source ≠ durée déclarée), distance, allure (calcul), énergie
+│              déclarée, sources rapprochées ou non, cœur pendant la séance (aucune zone ni effort
+│              déduits), sources et corrections → enregistrement original
 ├─ Corps : poids et composition, unités séparées
 ├─ Récupération / Nutrition : si présentes
 └─ Métrique (universelle) : période ‹ › et échelle (jour, semaine, mois, 3 mois, année, tout),
@@ -151,6 +156,9 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 - **Pile de lieux** `HealthNav` dans `rememberSaveable` : identifiants de métrique (métrique, unité,
   clé de source), dates, identifiant de point ou de nuit — **jamais une valeur de santé** ; profondeur
   bornée à 24 ; ligne illisible → accueil. État de défilement par lieu (`SaveableStateHolder`).
+  Nuit par nuit et séance : la nuit voisine **remplace** la page (`swap`), le retour ramène donc
+  au sommeil, pas à travers chaque nuit parcourue ; une séance s'ouvre depuis la famille, l'accueil,
+  la recherche ou le contexte d'une journée cardiaque.
 - **Lectures** mises en cache pendant la visite (8 lieux + 64 nuits), effacées après une correction
   ou un retour dans l'app après plus de 2 minutes ; scènes calculées hors fil principal.
 - **Ouverture depuis Aujourd'hui** : `initialMetricKey` + `metricRequest` numéroté — la même métrique
@@ -175,6 +183,8 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 | Plusieurs années / tout l'historique | agrégats année/tout ; jours avant l'archive ≠ absences (moteur `daysBeforeTheArchiveBeginsAreNotAbsences`) ; parcours `allHistoryHasNeitherPreviousWindowNorComparison` |
 | Changement d'heure | moteur `daylightSavingDaysKeepTheirOwnValues` (25 octobre 2026) |
 | Plusieurs sources | sections séparées ; nuit/séance de deux sources non rapprochées comptée une fois (moteur) |
+| Nuit non reçue entre deux nuits | « Aucune nuit reçue … rien n'a été transmis », jamais une nuit courte ; ‹ bloqué au début de l'archive (parcours `nightsFollowEachOtherByWakeDayAndAMissingNightIsNotANightWithoutSleep`) |
+| Fenêtre très courte (séance, zoom 15 min) | repères en minutes (moteur `shortWindowsAreGraduatedAtTheScaleOfTheirMinutes`) ; cœur d'une séance sans zone ni effort (parcours `aSessionOpensOnItsOwnPageWithTheHeartMeasuredDuringIt`) |
 | Corrigé (exclu) | lecteurs de Work (`detailReaderNeverConverts…`, `excludedOriginalAliases…`) ; épisodes corrigés via le navigateur d'épisode |
 | Révisé, source retirée | révision portée par chaque valeur ; une nuit disparue (corrigée, rapprochée, retirée) → « Nuit introuvable », originaux dans Toutes mes données |
 | Période partielle | journée en cours, lecture limitée (moteur) |
@@ -184,8 +194,8 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 
 ## 9. Preuves de ce lot
 
-- Moteur : **61 tests** JUnit verts (`ONLY=experience-2027 tools/v2/harness.sh test`).
-- Écran : **12 parcours** `Health2027JourneyTest` verts sur Compose desktop avec les vrais lecteurs de
+- Moteur : **62 tests** JUnit verts (`ONLY=experience-2027 tools/v2/harness.sh test`).
+- Écran : **14 parcours** `Health2027JourneyTest` verts sur Compose desktop avec les vrais lecteurs de
   Work (`tools/v2/compose-check/compose-check.sh journeys`) ; types de toutes les sources Santé vérifiés
   (`… types`) ; captures clair/sombre (`… render`). **Pas** une compilation Android ni Robolectric.
 - Contrôles du dépôt : `check_compose_imports`, `check_sealed_when`, `check_duplicate_types`,

@@ -47,6 +47,10 @@ data class SessionView(
     val mergedFr: String?,
     val conflictsFr: String?,
     val evidenceRevision: String?,
+    /** Jour de début (fuseau de l'utilisateur) et intervalle source : de quoi rouvrir la séance seule. */
+    val day: LocalDate,
+    val start: Instant,
+    val end: Instant,
 )
 
 data class WeekSlot(val weekFr: String, val monday: LocalDate, val sessions: Int, val seconds: Long, val x0: Float, val x1: Float, val y: Float)
@@ -122,6 +126,6 @@ class ActivityComposer(private val zone: ZoneId) {
                 listOfNotNull(merged, also).joinToString(" ").ifEmpty { null }
             },
             e.conflictsFr.takeIf { it.isNotEmpty() }?.let { "Sources en désaccord sur : ${it.joinToString(", ")} (alternatives conservées)." },
-            e.evidenceRevision)
+            e.evidenceRevision, e.start.atZone(zone).toLocalDate(), e.start, e.end)
     }
 }
