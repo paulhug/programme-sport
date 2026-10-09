@@ -70,11 +70,15 @@ archive réelle, P46-01 (pincement carte), P46-02 (sensibilité du défilement),
   limitées aux cinq guides complets. Aucune nouvelle illustration
   vérifiée (rig) depuis les cinq guides complets : les extensions neutres décrites par Work
   (ancrages de matériel, timeline de tenue/portage) sont à concevoir avant.
-- **Outdoor** : la page reste un long formulaire autour de la carte ; ce lot a refait l'objet
-  « parcours » mais pas la page « sortie » plein écran ni l'édition des étapes (P46-03).
+- **Outdoor** : la page de préparation reste un long formulaire autour de la carte. La page « sortie »
+  est conçue et prouvée au banc mais **pas montée** (CW-OUTDOOR-003 : la carte native change de mise
+  en page, cela relève de la plateforme). L'édition des étapes (P46-03) n'a pas été refaite au standard
+  2027 ; sa validation physique reste ouverte.
 - **Éditorial** : 664 entrées ; l'objectif de 10 000+ suppose surtout des citations sourcées
   (vérification de source, extraits courts) — non faites de mémoire ici, par refus de toute
-  attribution incertaine présentée comme sûre. Les ajouts de ce lot sont des textes originaux.
+  attribution incertaine présentée comme sûre. La vérification sur texte (Wikisource) est refusée
+  par la politique réseau de l'environnement Claude ; l'ouvrir est une décision du propriétaire. Les
+  ajouts de ce lot sont des textes originaux.
 - **Assistant** : la moitié modèle de P46-05 n'est pas mesurée ; la consigne a été raccourcie pour
   tenir le budget de 2 000 caractères, ce qui peut changer d'autres comportements — à observer au
   banc réel de Work.
