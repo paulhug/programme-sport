@@ -11,8 +11,8 @@
 | Niveau | Contenu | Aujourd'hui |
 | --- | --- | ---: |
 | **Guide complet 2027** | consignes ancrées sur une posture dessinée et contrôlée, explorateur interactif, tempo prescrit suivi | 5 |
-| **Fiche essentielle 2027** | but, installation, geste, repères, respiration, rythme par défaut, erreurs **et** corrections, où ça travaille, quand s'arrêter, plus facile / plus difficile | 85 |
-| **Fiche du catalogue** | technique du catalogue, présentée dans le même ordre ; aucune correction inventée | 111 |
+| **Fiche essentielle 2027** | but, installation, geste, repères, respiration, rythme par défaut, erreurs **et** corrections, où ça travaille, quand s'arrêter, plus facile / plus difficile | 110 |
+| **Fiche du catalogue** | technique du catalogue, présentée dans le même ordre ; aucune correction inventée | 86 |
 
 Toute fiche dit son niveau en tête et sa provenance en pied. La dose (séries, répétitions,
 charges, allures, repos) est toujours celle de la séance : une fiche n'en contient aucune
@@ -84,7 +84,11 @@ développés inclinés et militaire, landmine, tirages (inversé, T-bar, poulie 
 neutre, isolations d'épaule et de bras, portage valise, traîneau poussé et tiré, rotation à la poulie.
 Lot 3 (20, fait) : exercices chargés et complexes de la même strate, mouvements de base d'abord
 (tirages, développés, fentes, squats aux haltères et vers un banc, soulevé roumain à la barre,
-portage, épaulés aux haltères). Lot 5 par `next()` : mouvements olympiques à la barre et aux haltères,
-arrachés, jetés, kettlebell balistique, relevé turc — tous « à apprendre accompagné ». Guides complets illustrés : les extensions neutres décrites par Work
+portage, épaulés aux haltères). Lot 5 (25, fait) : mouvements olympiques à la barre et aux haltères (épaulés, arrachés, jetés,
+chute d'arraché, squat barre au-dessus de la tête), kettlebell balistique, relevé turc, lancers de
+ballon, burpee à la barre — tous « à apprendre accompagné » sauf les deux lancers simples ; chaque
+fiche à la barre dit d'apprendre à lâcher la barre en sécurité avant d'en avoir besoin. Suite par
+`next()` : isolations et machines restantes, gymnastique (dont les gestes à balancement), poids du
+corps, gainage, cardio, mobilité — jusqu'à couvrir tout le catalogue. Guides complets illustrés : les extensions neutres décrites par Work
 (ancrages de matériel, timeline de tenue/course/portage) sont à concevoir avant tout nouveau rig ;
 `RepTimeline.of` ne doit pas inventer de phase pour une tenue ou un portage.

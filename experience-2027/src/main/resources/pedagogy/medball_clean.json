@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "medball_clean",
+ "purposeFr": "Apprendre la logique de l’épaulé avec un ballon lesté : extension rapide, passage dessous, réception en squat.",
+ "setup": [
+  "Ballon lesté au sol entre les pieds, pieds un peu plus larges que les hanches.",
+  "Pliez hanches et genoux pour poser les mains de chaque côté du ballon, dos stable."
+ ],
+ "execution": [
+  "Redressez vivement jambes et hanches pour donner de la hauteur au ballon, bras tendus.",
+  "Passez dessous en tournant les mains pour le recevoir devant la poitrine, en squat.",
+  "Relevez-vous, ballon contre la poitrine.",
+  "Reposez le ballon au sol en pliant hanches et genoux."
+ ],
+ "breathingFr": "Soufflez à l’extension, inspirez en reposant le ballon.",
+ "keyPoints": [
+  "Le ballon reste près du corps.",
+  "La réception se fait coudes sous le ballon, talons au sol.",
+  "Le dos garde sa forme naturelle au sol comme à la réception."
+ ],
+ "errors": [
+  {
+   "errorFr": "Soulever le ballon avec les bras.",
+   "fixFr": "Laissez les jambes et les hanches donner l’élan ; les mains guident."
+  },
+  {
+   "errorFr": "Arrondir le dos pour attraper le ballon au sol.",
+   "fixFr": "Pliez davantage les genoux, poitrine haute."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes et des hanches, puis un squat complet ballon contre la poitrine.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos, aux genoux ou aux poignets, ou si la réception devient imprécise.",
+ "easierFr": "Décomposez sous encadrement : extension seule, puis réception en squat.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "overhead_lunge",
+ "purposeFr": "Renforcer les jambes et la stabilité de l’épaule en fente, un haltère tenu bras tendu au-dessus de la tête.",
+ "setup": [
+  "Dégagez le trajet et choisissez un haltère léger.",
+  "Debout, pieds écartés comme le bassin ; montez l’haltère bras tendu au-dessus de l’épaule."
+ ],
+ "execution": [
+  "Reculez un pied et descendez le genou arrière vers le sol, buste droit, bras tendu.",
+  "Poussez dans le pied avant pour remonter, sans bondir depuis la jambe arrière.",
+  "Revenez pieds alignés, puis répétez ; faites l’autre côté en changeant de main."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en remontant ; gardez le tronc gainé.",
+ "tempoFr": "Descente en deux secondes, remontée régulière.",
+ "keyPoints": [
+  "Le bras reste tendu, haltère au-dessus de l’épaule.",
+  "Le genou avant suit la direction du pied.",
+  "Les pieds gardent leur écartement, comme sur deux rails."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le bras partir vers l’avant ou plier le coude.",
+   "fixFr": "Allégez ; regardez devant vous et poussez l’haltère vers le plafond."
+  },
+  {
+   "errorFr": "Pencher le buste.",
+   "fixFr": "Grandissez-vous, côtes basses ; raccourcissez le pas si besoin."
+  },
+  {
+   "errorFr": "Placer les pieds sur une même ligne.",
+   "fixFr": "Gardez l’écart de largeur de bassin entre les pieds."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers ; l’épaule et le tronc travaillent à rester stables.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule ou au genou, ou si l’haltère n’est plus stable ; ramenez-le d’abord à l’épaule.",
+ "easierFr": "Faites la fente statique sans charge, avec un support.",
+ "harderFr": "Ralentissez la descente avec le même haltère.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "power_clean",
+ "purposeFr": "Amener une barre du sol aux épaules en un seul geste rapide, porté par l’extension des jambes et des hanches.",
+ "setup": [
+  "Barre au sol au-dessus du milieu des pieds, pieds écartés comme les hanches.",
+  "Mains juste à l’extérieur des jambes, bras tendus, dos stable, épaules au-dessus ou un peu devant la barre.",
+  "Disques adaptés et zone dégagée : apprenez avec l’encadrant à lâcher la barre en sécurité avant d’en avoir besoin."
+ ],
+ "execution": [
+  "Poussez le sol pour décoller la barre, en gardant le même angle de dos jusqu’aux genoux.",
+  "Au-dessus des genoux, étendez vivement hanches, genoux et chevilles, barre près du corps.",
+  "Tirez-vous sous la barre et passez vite les coudes devant pour la recevoir sur l’avant des épaules, genoux fléchis.",
+  "Redressez-vous, puis ramenez la barre aux cuisses et au sol sous contrôle."
+ ],
+ "breathingFr": "Inspirez et gainez avant de décoller la barre ; soufflez une fois la barre reçue et stable.",
+ "keyPoints": [
+  "La barre reste près des jambes de bout en bout.",
+  "Les bras restent tendus jusqu’à l’extension des hanches.",
+  "À la réception, coudes devant et talons au sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer avec les bras dès le départ.",
+   "fixFr": "Gardez les bras tendus comme des cordes ; les jambes et les hanches accélèrent la barre."
+  },
+  {
+   "errorFr": "Laisser la barre s’éloigner du corps en arc.",
+   "fixFr": "Gardez-la au contact des cuisses ; allégez jusqu’à retrouver cette trajectoire."
+  },
+  {
+   "errorFr": "Recevoir coudes bas, barre retenue par les mains.",
+   "fixFr": "Passez les coudes devant plus tôt et laissez la barre se poser sur les épaules."
+  }
+ ],
+ "feelFr": "Un effort bref et puissant des jambes et des hanches ; le haut du dos et les épaules reçoivent la barre.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets, aux épaules ou dans le dos, ou dès que la vitesse ou la trajectoire se dégradent.",
+ "easierFr": "Partez de la suspension, ou décomposez avec un bâton ou une barre très légère sous encadrement.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

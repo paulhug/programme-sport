@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "thruster",
+ "purposeFr": "Enchaîner un squat avant et une poussée au-dessus de la tête en un seul mouvement continu.",
+ "setup": [
+  "Maîtrisez d’abord le squat avant et le développé militaire séparément.",
+  "Barre sur l’avant des épaules, décrochée d’un rack, coudes devant, pieds stables."
+ ],
+ "execution": [
+  "Descendez en squat avant, coudes hauts.",
+  "Remontez en poussant dans tout le pied.",
+  "Prolongez l’extension des jambes par la poussée des bras, sans nouvelle flexion des genoux.",
+  "Ramenez la barre sur les épaules en amortissant, puis enchaînez ou reposez-la au rack."
+ ],
+ "breathingFr": "Inspirez en haut avant de descendre, soufflez pendant la poussée des bras.",
+ "keyPoints": [
+  "Les coudes restent hauts dans le squat.",
+  "La poussée des bras commence quand les jambes finissent de s’étendre.",
+  "En haut, la barre est au-dessus du milieu des pieds."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pousser avec les bras avant la fin de la remontée.",
+   "fixFr": "Laissez les jambes lancer la barre, puis poussez."
+  },
+  {
+   "errorFr": "Laisser les coudes tomber en bas du squat.",
+   "fixFr": "Pensez « coudes hauts » ; réduisez la profondeur ou la charge."
+  },
+  {
+   "errorFr": "Se cambrer en haut.",
+   "fixFr": "Gainez fessiers et ventre, tête passée sous la barre."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses, les fessiers et les épaules ; le souffle s’accélère vite.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux poignets, aux genoux ou dans le dos, ou dès que la barre n’est plus contrôlée.",
+ "easierFr": "Séparez le squat avant et le développé, avec une barre très légère sous encadrement.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

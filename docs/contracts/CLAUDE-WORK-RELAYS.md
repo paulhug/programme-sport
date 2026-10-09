@@ -355,7 +355,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 - **001** : compiler `ExerciseSheet2027.kt` et `ExerciseDetailScreen` (corps remplacé par la scène
   `ExerciseSheets`) ; vérifier que `experience-2027/src/main/resources/pedagogy/` (index + un JSON par
-  fiche, 85 au lot 4) est embarqué ; champ optionnel `coached` (schéma 1 inchangé, défaut `false`) et
+  fiche, 110 au lot 5) est embarqué ; champ optionnel `coached` (schéma 1 inchangé, défaut `false`) et
   encadré `exercise-sheet-coached` ; rejouer `ExerciseExplorer2027Test` et `ExerciseSheet2027JourneyTest` sous Robolectric ;
   régénérer l'inventaire Pédagogie (niveau « fiche essentielle »).
 - **002** : `TempoInput` / éditeur de séance acceptent `3111`, `3-1-1-1`, `3 / 1 / 1` et `3 / 1 / 1 / 1`
@@ -377,6 +377,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | Pédagogie lot 5 | `0292901` | 25 fiches olympiques et balistiques (110), « à apprendre accompagné ». |
 | 2026-10-09 | Pédagogie lot 4 | `0292901` | 30 fiches essentielles (85) ; « à apprendre accompagné » dit en tête de fiche ; CW-PEDAGOGY-001 précisé (champ `coached`). |
 | 2026-10-09 | passe transversale | `0292901` | Pédagogie lot 3 (55 fiches), éditorial +101 originaux, rapport final [EXPERIENCE-2027-FINAL-REPORT](EXPERIENCE-2027-FINAL-REPORT.md). |
 | 2026-10-09 | checkpoint Outdoor | `0292901` | Kit Outdoor arbitré (C01/C02/C03) ; CW-OUTDOOR-001/002 ouverts. |

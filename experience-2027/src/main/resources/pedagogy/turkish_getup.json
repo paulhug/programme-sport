@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "exerciseId": "turkish_getup",
+ "purposeFr": "Se relever du sol puis y revenir, étape par étape, une charge tenue bras tendu, pour la stabilité de l’épaule et du tronc.",
+ "setup": [
+  "Apprenez d’abord chaque étape sans charge, puis avec un objet léger.",
+  "Allongé sur le dos, haltère léger tenu bras tendu au-dessus de l’épaule ; genou du même côté fléchi, pied au sol.",
+  "L’autre bras et l’autre jambe au sol, écartés en diagonale."
+ ],
+ "execution": [
+  "Regard sur la charge, passez sur le coude libre, puis sur la main.",
+  "Soulevez le bassin et glissez la jambe allongée sous vous pour poser le genou.",
+  "Redressez le buste en demi-fente, puis levez-vous.",
+  "Inversez toutes les étapes pour revenir au sol, lentement."
+ ],
+ "breathingFr": "Respirez calmement à chaque étape ; soufflez pendant les passages qui demandent un effort.",
+ "tempoFr": "Lent et décomposé : marquez un temps à chaque étape.",
+ "keyPoints": [
+  "Le bras qui tient la charge reste vertical, coude verrouillé.",
+  "Le regard suit la charge tant que vous êtes au sol.",
+  "Chaque étape est stable avant la suivante."
+ ],
+ "errors": [
+  {
+   "errorFr": "Enchaîner les étapes trop vite.",
+   "fixFr": "Marquez un temps à chaque position ; revenez sans charge si une étape est floue."
+  },
+  {
+   "errorFr": "Laisser le bras chargé s’incliner.",
+   "fixFr": "Gardez le poignet au-dessus de l’épaule ; allégez."
+  },
+  {
+   "errorFr": "Poser le genou loin de la main d’appui.",
+   "fixFr": "Glissez la jambe sous le corps, genou en ligne avec la main au sol."
+  }
+ ],
+ "feelFr": "Un travail de l’épaule qui tient la charge, du tronc et des hanches ; un effort de coordination plus que de force.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule ou si le bras chargé vacille ; travaillez sans charge tant que chaque étape n’est pas stable.",
+ "easierFr": "Décomposez sans charge, avec une amplitude réduite et l’aide d’un encadrant.",
+ "harderFr": "Allongez les temps d’arrêt avec la même charge.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

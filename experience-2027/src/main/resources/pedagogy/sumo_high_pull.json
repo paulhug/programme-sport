@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "sumo_high_pull",
+ "purposeFr": "Développer la puissance des hanches en soulevant une barre pieds écartés puis en la tirant vers le haut de la poitrine.",
+ "setup": [
+  "Pieds écartés, pointes ouvertes, barre au sol, mains rapprochées entre les jambes.",
+  "Dos stable, bras tendus, genoux dans l’axe des pieds."
+ ],
+ "execution": [
+  "Poussez le sol pour soulever la barre, bras tendus.",
+  "Étendez vivement les hanches, puis tirez avec les bras, coudes vers le haut et l’extérieur.",
+  "Arrêtez la montée avant toute gêne d’épaule, au plus haut sous le menton.",
+  "Redescendez la barre aux cuisses, puis au sol sous contrôle."
+ ],
+ "breathingFr": "Inspirez et gainez avant de soulever, soufflez au moment du tirage.",
+ "keyPoints": [
+  "Les jambes et les hanches lancent la barre avant les bras.",
+  "Les coudes restent plus hauts que les mains.",
+  "La barre reste près du corps."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer avec les bras dès le départ.",
+   "fixFr": "Gardez les bras tendus jusqu’à l’extension des hanches."
+  },
+  {
+   "errorFr": "Monter la barre au-delà du confortable pour l’épaule.",
+   "fixFr": "Arrêtez plus bas ; la hauteur n’est pas le but."
+  },
+  {
+   "errorFr": "Laisser la barre retomber au sol.",
+   "fixFr": "Redescendez-la aux cuisses avant de la reposer."
+  }
+ ],
+ "feelFr": "Un effort bref des hanches et des jambes, puis du haut du dos et des épaules.",
+ "stopFr": "Arrêtez en cas de pincement ou de douleur à l’épaule, ou en cas de douleur dans le bas du dos.",
+ "easierFr": "Décomposez avec un bâton ou une barre très légère sous encadrement.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

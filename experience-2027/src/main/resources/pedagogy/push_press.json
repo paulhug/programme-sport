@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "push_press",
+ "purposeFr": "Pousser une barre au-dessus de la tête en s’aidant d’une impulsion des jambes.",
+ "setup": [
+  "Décrochez la barre d’un rack réglé à hauteur de poitrine.",
+  "Barre posée sur l’avant des épaules, avant-bras sous la barre, pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Fléchissez brièvement les genoux, buste vertical.",
+  "Étendez vivement les jambes pour lancer la barre.",
+  "Terminez en poussant les bras ; recevez la barre bras tendus, jambes tendues, tête passée sous la barre.",
+  "Redescendez la barre sur les épaules en amortissant avec les jambes."
+ ],
+ "breathingFr": "Inspirez et gainez avant la flexion ; soufflez une fois les bras tendus.",
+ "keyPoints": [
+  "La flexion est courte et verticale : le buste ne penche pas.",
+  "Les talons restent au sol pendant la flexion.",
+  "Les jambes sont tendues à la fin de la poussée des bras."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pencher le buste en avant pendant la flexion.",
+   "fixFr": "Fléchissez les genoux en gardant le buste droit, poids sur tout le pied."
+  },
+  {
+   "errorFr": "Descendre trop bas avant l’impulsion.",
+   "fixFr": "Une courte flexion suffit ; elle repart aussitôt."
+  },
+  {
+   "errorFr": "Se cambrer en finissant.",
+   "fixFr": "Serrez fessiers et ventre ; allégez si le dos se creuse."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes, puis des épaules et de l’arrière des bras ; le tronc reste solide.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule, ou si la barre redescend sans contrôle sur les épaules.",
+ "easierFr": "Revenez au développé militaire léger, ou décomposez avec un bâton sous encadrement.",
+ "harderFr": "Marquez un arrêt bras tendus en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

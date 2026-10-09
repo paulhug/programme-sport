@@ -13,7 +13,7 @@
 | `44e205c` | Pédagogie : méthode à trois niveaux, fiche d'exercice unifiée, 35 puis **55 fiches essentielles**, tempo arbitré | [PEDAGOGY-2027](PEDAGOGY-2027.md) |
 | `063766d` | Outdoor : parcours comme objet, profil-instrument partagé avec la carte, kit arbitré | [OUTDOOR-2027](OUTDOOR-2027.md) |
 | `8ebb3cd` | Pédagogie lot 3, éditorial +101 textes originaux, passe transversale, ce rapport | — |
-| (suite) | Pédagogie lot 4 : **85 fiches essentielles**, « à apprendre accompagné » en tête de fiche | [PEDAGOGY-2027](PEDAGOGY-2027.md) |
+| (suite) | Pédagogie lots 4 et 5 : **110 fiches essentielles**, « à apprendre accompagné » en tête de fiche | [PEDAGOGY-2027](PEDAGOGY-2027.md) |
 
 Déjà convergés par Work (borne `15d9cd4`) : Santé, Aujourd'hui, Éditorial, Explorateur,
 Entraînement, Programmes, Progrès, Assistant — voir `docs/EXPERIENCE-CONVERGENCE-2027-2.md` (Work).
@@ -21,7 +21,7 @@ Entraînement, Programmes, Progrès, Assistant — voir `docs/EXPERIENCE-CONVERG
 ## 2. Ce que Work doit faire à la prochaine convergence (ordre conseillé)
 
 1. **CW-PEDAGOGY-001 (P2)** — compiler `ExerciseSheet2027.kt` et le corps d'`ExerciseDetailScreen` ;
-   vérifier l'embarquement de `experience-2027/src/main/resources/pedagogy/` (index + 85 JSON, champ
+   vérifier l'embarquement de `experience-2027/src/main/resources/pedagogy/` (index + 110 JSON, champ
    optionnel `coached`) ;
    rejouer `ExerciseExplorer2027Test`, `ExerciseSheet2027JourneyTest`.
 2. **CW-OUTDOOR-001 (P2)** — compiler `OutdoorRoute2027.kt` et le raccord de `RoutePlannerScreen` ;
@@ -49,7 +49,7 @@ archive réelle, P46-01 (pincement carte), P46-02 (sensibilité du défilement),
 - **WC-SEC-O2** : un ancien export restauré peut réintroduire un fil purgé « sans trace » —
   « purge sans trace » et « aucune résurrection après restauration » se contredisent ; aucune
   rétention n'a été inventée par Claude ni Work.
-- **Relecture professionnelle** des guides et fiches (5 complets, 85 essentiels) : facultative,
+- **Relecture professionnelle** des guides et fiches (5 complets, 110 essentiels) : facultative,
   aujourd'hui dite absente sur chaque fiche.
 
 ## 5. Autocritique
@@ -60,8 +60,8 @@ archive réelle, P46-01 (pincement carte), P46-02 (sensibilité du défilement),
   passée une fois (`7c7a11f`), corrigée et désormais détectée pour les hôtes miroirs.
 - **Banc desktop** : l'injection de toucher dans une colonne défilée s'y décale ; les preuves de
   toucher/glisser sont donc faites sur le composant seul, et doivent être rejouées sous Robolectric.
-- **Pédagogie** : 90 exercices sur 201 au-dessus du niveau catalogue ; les mouvements olympiques
-  attendent leur lot (tous « à apprendre accompagné », déjà dit en tête de leur fiche du catalogue). Aucune nouvelle illustration
+- **Pédagogie** : 115 exercices sur 201 au-dessus du niveau catalogue ; restent les isolations,
+  machines, gymnastique, poids du corps, cardio et mobilité. Aucune nouvelle illustration
   vérifiée (rig) depuis les cinq guides complets : les extensions neutres décrites par Work
   (ancrages de matériel, timeline de tenue/portage) sont à concevoir avant.
 - **Outdoor** : la page reste un long formulaire autour de la carte ; ce lot a refait l'objet

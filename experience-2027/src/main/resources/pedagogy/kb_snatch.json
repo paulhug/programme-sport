@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "kb_snatch",
+ "purposeFr": "Amener une kettlebell d’un bras, d’entre les jambes jusqu’au-dessus de la tête, en un geste continu et sans choc.",
+ "setup": [
+  "Maîtrisez d’abord le balancement d’un bras et l’épaulé à la kettlebell.",
+  "Kettlebell légère, zone dégagée devant, derrière et au-dessus de vous."
+ ],
+ "execution": [
+  "Basculez la kettlebell entre les jambes, puis étendez vivement les hanches.",
+  "Gardez-la près du corps et laissez la main passer autour de la poignée.",
+  "Terminez bras tendu au-dessus de l’épaule, kettlebell posée contre l’avant-bras.",
+  "Redescendez-la près du corps, par la même trajectoire, jusqu’entre les jambes."
+ ],
+ "breathingFr": "Soufflez à la poussée des hanches, inspirez en haut ou pendant la descente.",
+ "keyPoints": [
+  "La kettlebell reste près du corps à la montée et à la descente.",
+  "Le bras se verrouille en haut sans que le dos se creuse.",
+  "La kettlebell arrive en haut sans à-coup."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser la kettlebell basculer et frapper l’avant-bras.",
+   "fixFr": "Faites tourner la main autour de la poignée plus tôt, prise un peu desserrée."
+  },
+  {
+   "errorFr": "Laisser tomber la kettlebell depuis le haut.",
+   "fixFr": "Guidez la descente près du corps, en reculant les hanches au dernier moment."
+  }
+ ],
+ "feelFr": "Un travail rapide des fessiers et de l’arrière des cuisses ; l’épaule et le tronc stabilisent en haut.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule, au poignet ou dans le dos, ou si la prise faiblit ; reposez la kettlebell avant de la lâcher.",
+ "easierFr": "Travaillez séparément l’épaulé léger et le maintien au-dessus de la tête.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}
