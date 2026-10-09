@@ -221,11 +221,20 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 
 ## 11. Ce que Work doit valider (Android réel, Galaxy)
 
-- Compiler `:app-ui` (BOM 2026.09) ; exécuter `Health2027JourneyTest`, `PrivacySurfaceLifecycleTest`,
+- Compiler `:app-ui` (BOM 2026.09) ; exécuter `Health2027JourneyTest` (15 parcours, dont nuit par
+  nuit, page de séance, nuit choisie dans les durées), `PrivacySurfaceLifecycleTest`,
   `AssistantContextRestoreTest`, les tests restants de `HealthMetricV2JourneyTest` et
   `HealthMetricAggregationJourneyTest` ; `HealthProductJourneyTest` est remplacé.
+- Intégration : `MainActivity` porte côté Claude `healthMetricRequest` (onglet Santé, `SportApp`) ;
+  les hunks Work `ed3ecde` (imports, `onCreate`, `LiveScreen`) sont disjoints — à confirmer à la fusion.
 - Galaxy : FLAG_SECURE sur tous les lieux Santé (Recents, capture) ; TalkBack sur les graphes
-  (actions, lecture exacte) ; grand texte ; mouvement réduit ; thème sombre.
+  (actions « mesure / jour / nuit précédente ou suivante », lecture exacte annoncée) ; grand texte ;
+  mouvement réduit (aucun glissement entre lieux) ; thème sombre.
+- Gestes sur téléphone : un graphe se glisse horizontalement **dans** une page qui défile
+  verticalement — vérifier qu'un défilement vertical commencé sur un graphe défile la page, et qu'un
+  toucher sur « Durées » ou « Régularité » choisit une nuit sans ouvrir la ligne de nuit voisine.
+  Le banc desktop ne le prouve qu'avec l'horloge automatique des parcours (le rendu à horloge
+  manuelle passe par l'action d'accessibilité).
 - Performances réelles (SQLCipher, archive de plusieurs années) : ouverture de l'accueil (35 jours),
   famille 3 mois (≈ 182 jours lus), mois de FC fine en agrégats, lecture des phases d'une nuit,
   mémoire du cache de visite. Les 761–925 ms du test « 150 000 mesures » sont une JVM de
