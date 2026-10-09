@@ -1,0 +1,34 @@
+package com.programmesport.adaptive
+
+import androidx.lifecycle.Lifecycle
+
+/** Native lifecycle calls only. No camera, route or product interaction policy. */
+internal class NativeMapLifecycle {
+    private data class Calls(val start:()->Unit,val resume:()->Unit,val pause:()->Unit,val stop:()->Unit,val destroy:()->Unit,val memory:()->Unit)
+    private var calls:Calls?=null
+    private var started=false
+    private var resumed=false
+    var alive=true;private set
+    fun bind(start:()->Unit,resume:()->Unit,pause:()->Unit,stop:()->Unit,destroy:()->Unit,memory:()->Unit) {
+        check(alive && calls==null);calls=Calls(start,resume,pause,stop,destroy,memory)
+    }
+    private fun pause() {if(resumed) {calls!!.pause();resumed=false}}
+    private fun stop() {pause();if(started){calls!!.stop();started=false}}
+    fun event(event:Lifecycle.Event) {
+        if(!alive)return
+        when(event) {
+            Lifecycle.Event.ON_START->if(!started){calls!!.start();started=true}
+            Lifecycle.Event.ON_RESUME->if(!resumed){calls!!.resume();resumed=true}
+            Lifecycle.Event.ON_PAUSE->pause()
+            Lifecycle.Event.ON_STOP->stop()
+            Lifecycle.Event.ON_DESTROY->destroy()
+            else->Unit
+        }
+    }
+    fun lowMemory() {if(alive)calls?.memory?.invoke()}
+    fun destroy() {
+        if(!alive)return
+        stop();alive=false
+        try {calls?.destroy?.invoke()} finally {calls=null}
+    }
+}

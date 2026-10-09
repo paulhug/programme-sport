@@ -1,0 +1,294 @@
+{
+  "workBase": "7c90ff3e15325485e60062190c5f2f9ce7b5d2cd",
+  "runtime": "Gradle9.6.0, compile JDK17/test JDK21, SDK37.0/buildtools36.0.0, Robolectric SDK34/36 as annotated; strict verification + original locks",
+  "selection": {
+    "groups": [
+      "health",
+      "reopen",
+      "map",
+      "privacy"
+    ],
+    "measurementOptIn": true,
+    "argv": [
+      "./gradlew",
+      "--no-daemon",
+      "--dependency-verification=strict",
+      ":app-ui:testDebugUnitTest",
+      "--tests",
+      "*HealthFineSessionPerformanceTest.twoPageLimit*",
+      "--tests",
+      "*HealthFineSessionPerformanceTest.sessionCannotLeak*",
+      "--tests",
+      "*HealthPlatformPerformanceTest.importsAndRevisionsAfterWarmPreparationRemainVisible",
+      "--tests",
+      "*HealthPlatformPerformanceTest.occupiedSourceIntervalsCoverDstWithoutInventedReceiptDays",
+      "--tests",
+      "*HealthPlatformPerformanceTest.sparseFineAggregatesKeepOriginalPrecisionSourcesAndCorrections",
+      "--tests",
+      "*HealthPlatformPerformanceTest.denseSeriesNeverCountsItsScalarSummaryAsAnOriginalPoint",
+      "--tests",
+      "*PlatformDurableRecoveryTest",
+      "--tests",
+      "*HealthPortableRecoveryTest",
+      "--tests",
+      "*ColdRepositoryRecoveryTest",
+      "--tests",
+      "*MapNativeLifetimeTest",
+      "--tests",
+      "*MapLibreTransportTest",
+      "--tests",
+      "*NativeMapGestureHostTest",
+      "--tests",
+      "*PrivacyOwnerRecoveryTest",
+      "--tests",
+      "*HealthFineSessionPerformanceTest.repeatedFineWindowsKeepExactRecordsAndReducePageReadsWithoutAnIndexMigration"
+    ],
+    "executesAnything": false,
+    "scope": "Work only; real Android compile + selected Robolectric tests; no Claude overlays, full gate, CI or APK",
+    "limits": "Framework SQLite/Java AEAD and simulated lifecycle; not SQLCipher JNI, OS process death or Galaxy GPU"
+  },
+  "executions": 27,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "class": "com.programmesport.adaptive.ColdRepositoryRecoveryTest",
+      "executions": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:07.353Z",
+      "xmlSha256": "22314eba917ccf8c2f429b4ae6bf215257c15a78edab9a4485dbe293be4d702e",
+      "methods": [
+        {
+          "name": "confirmedOutdoorWaypointsSurviveColdReopenAndTemporaryUndoCannotAuthorizeOldGeometry",
+          "seconds": 5.449
+        },
+        {
+          "name": "assistantRecoversCommittedHistoryAndViewportButNeverPromotesAnUncommittedStream",
+          "seconds": 0.398
+        },
+        {
+          "name": "voluntaryStreamingStopCommitsItsActualResultAndRebuildsTheRuntimeFromThatResult",
+          "seconds": 0.123
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+      "executions": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:15.119Z",
+      "xmlSha256": "4b3d3784ae66988856ea8e9458ea5bf2b737d6c1b72e14417c4e856b42eeb581",
+      "methods": [
+        {
+          "name": "repeatedFineWindowsKeepExactRecordsAndReducePageReadsWithoutAnIndexMigration",
+          "seconds": 9.633
+        },
+        {
+          "name": "twoPageLimitEvictsOldestAndChangedManifestCannotUseCachedContent",
+          "seconds": 0.077
+        },
+        {
+          "name": "sessionCannotLeakAcrossStoresRevisionsClearOrClose",
+          "seconds": 0.049
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthPlatformPerformanceTest",
+      "executions": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:25.657Z",
+      "xmlSha256": "a661aca8429f0b757642274f8a6c55c525c93ba8a7ad9d6f1b48324957af95fe",
+      "methods": [
+        {
+          "name": "importsAndRevisionsAfterWarmPreparationRemainVisible",
+          "seconds": 0.102
+        },
+        {
+          "name": "sparseFineAggregatesKeepOriginalPrecisionSourcesAndCorrections",
+          "seconds": 0.049
+        },
+        {
+          "name": "occupiedSourceIntervalsCoverDstWithoutInventedReceiptDays",
+          "seconds": 0.037
+        },
+        {
+          "name": "denseSeriesNeverCountsItsScalarSummaryAsAnOriginalPoint",
+          "seconds": 0.38
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "executions": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:26.238Z",
+      "xmlSha256": "a3dd39be640111a3e3fd7775b3571f669ac5b307e05d3a244e67d4d99f77fe9a",
+      "methods": [
+        {
+          "name": "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+          "seconds": 5.226
+        },
+        {
+          "name": "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen",
+          "seconds": 9.729
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.MapLibreTransportTest",
+      "executions": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:41.404Z",
+      "xmlSha256": "747be37e643dc1e0e31287172ac5f14739c6cbccc0566aa0502f32bbc0ee6b62",
+      "methods": [
+        {
+          "name": "consentDoesNotAllowARemoteStyleOrAnotherHost",
+          "seconds": 0.037
+        },
+        {
+          "name": "missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls",
+          "seconds": 0.004
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.MapNativeLifetimeTest",
+      "executions": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:41.449Z",
+      "xmlSha256": "16fef86f586c949a0f2bf932771937faa9208f33e8e922c776263efc7b7d30f0",
+      "methods": [
+        {
+          "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls[34]",
+          "seconds": 0.042
+        },
+        {
+          "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation[34]",
+          "seconds": 0.046
+        },
+        {
+          "name": "currentLifecycleReplaysOnceAndReplacedOwnerCannotResumeDestroyedNativeCalls",
+          "seconds": 0.04
+        },
+        {
+          "name": "cancelledOldRequestCannotHideItsReplacementFromConsentRevocation",
+          "seconds": 0.068
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.NativeMapGestureHostTest",
+      "executions": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:41.676Z",
+      "xmlSha256": "39d2870b6db6daaf89af34692cd32addabb5b7558fa09e5ff715f8c79b36f6d0",
+      "methods": [
+        {
+          "name": "nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap",
+          "seconds": 2.03
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.PlatformDurableRecoveryTest",
+      "executions": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:44.930Z",
+      "xmlSha256": "c26e0e3838686d424246fa09f938c1c396ff0ff31a298553dc923908fff026b1",
+      "methods": [
+        {
+          "name": "cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen[34]",
+          "seconds": 5.248
+        },
+        {
+          "name": "committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache[34]",
+          "seconds": 0.101
+        },
+        {
+          "name": "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen[34]",
+          "seconds": 1.796
+        },
+        {
+          "name": "cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen",
+          "seconds": 4.489
+        },
+        {
+          "name": "committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache",
+          "seconds": 0.09
+        },
+        {
+          "name": "encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen",
+          "seconds": 1.645
+        }
+      ]
+    },
+    {
+      "class": "com.programmesport.adaptive.PrivacyOwnerRecoveryTest",
+      "executions": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-09T00:55:59.266Z",
+      "xmlSha256": "93a0e7f33a651de6a2045b2596b473e9416d68666516c1d182ce3d1055137761",
+      "methods": [
+        {
+          "name": "threeOwnersGlobalLockAndOldWindowReleaseRemainIndependent[34]",
+          "seconds": 1.116
+        },
+        {
+          "name": "threeOwnersGlobalLockAndOldWindowReleaseRemainIndependent",
+          "seconds": 0.813
+        }
+      ]
+    }
+  ],
+  "inputsSha256": {
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt": "92ced0fbefb777948a2c1a79138979926bf782b472a54fc85d29d30a913e343a",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthFineReadSession.kt": "5a5c60d5c64b642f2b8488e7a0a3c125b136fb38e30de28d621da39303a94c08",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt": "7350af8b20cc29bf4ec4934957259e66be2b26addeb6d7e52ee77871079bc500",
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "2abce9a08d516835b6d3a4c4f9debacdef832899bc85deedc0d41ada62a385cb",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt": "c7596539b5c5d68ca480b8a95c93f12fd01ff9e6c9c3bc157be327294ae6ab1b",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt": "046ab435fcc8265ca8d7954755ff01a6a3e3d1fdbfd8c0cc1971c4bfcacba009",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMapLifecycle.kt": "81a4d78903acba9f6b07087e934aa01bcbc95439f6970806641c728bf69c718a",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthWindowPrivacy.kt": "7ed57adef2e446bd7d93052d39f939ebcd6d598b6e77894b4e46b93753cb1620",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantViewportStore.kt": "6c74f940f21520c13fbc9cc2b5f0670647123553783240ac1f82688bdf2a7775",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ColdRepositoryRecoveryTest.kt": "be70b2044807357aac1ebe480228994a23341895d7c1209e2c7f79e1b6333584",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthFineSessionPerformanceTest.kt": "e827469b6afcf6a3475570224135bb94e37399f1514caa5fb9575156e3b7aa14",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformPerformanceTest.kt": "6354bef1c561bb01a603d7d752a0e2b508cfdb7c034e3194318d411ae529dba7",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPortableRecoveryTest.kt": "6a1c4f5299bca024744a908ed21dc27773fbb88d000654eb2238e5d9f82b3df0",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapLibreTransportTest.kt": "63781e5bce88c40d3e00334d43074c26263867504f7f763744adac81056face5",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/MapNativeLifetimeTest.kt": "d7d8e9ca1d0ebecec7ca814ad3c5c0d40b55c0bde261e65a91d0469c50fbc3ea",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeMapGestureHostTest.kt": "37f1a3454158cf984587f7bce98b23a2bbae4bf58ccc98c46fa18a5c2a65f314",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PlatformDurableRecoveryTest.kt": "da1127c580a2ca675469e2c88ddfdebfa99471ecc050ea433839914863f85aa1",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PrivacyOwnerRecoveryTest.kt": "d18705046741ac2e530f4cbc89b9d3b4872756684c96e5a06795af77d0b26aaf",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthMixedArchiveFixture.kt": "2b1db7463c4757a62516708b6dbf4b245b742b384d75fe6f3b2817beded1c2d9",
+    "tools/platform-2027/work_probe_plan.py": "4ec7b09811ff8d8b733da03c11634356a82e27655c00dc0995a64a3f31d6e85d"
+  },
+  "gradleLogSha256": "c80b3f15af1c6b3d2f7f4795b40cbdd4e07979951b24e866d36c4e3c7a87f824",
+  "build": "BUILD SUCCESSFUL in 3m 11s; 71 tasks, 9 executed; no APK/full gate/workflow",
+  "notProven": [
+    "SQLCipher Android JNI/Keystore/file encryption",
+    "OS process kill / power loss / apply flush",
+    "physical FLAG_SECURE/TalkBack/Galaxy",
+    "MapLibre MapView JNI/GPU, physical memory or frames"
+  ],
+  "priorBenchmarksRerun": false
+}

@@ -166,3 +166,14 @@ Snapshot Claude exact `125f1e0c970a0e7105e26ba723cdece47fa11ed1`, 147 blobs ;
 
 Le diagnostic 37846584822, la compilation Today exacte et les stress Editorial/Santé précédents
 ne sont pas rejoués. Aucun gate/CI, APK, Release, corpus ou visuel nouveau.
+
+## Lot Work autonome depuis 7c90 — Claude e867ff2 observé avant publication
+
+Claude initial125f1e0, puis **e867ff28b1cb0e542cc848509cf9465ed451b741** : merges5b998bc/9349ca1
+et features01cea7b/e867ff2 lus ; quatre commits Work déjà acquis dans le compare ne sont pas refaits.
+[Compatibilité/statuts reçus](PLATFORM-2027-AUTONOMOUS.md#avancée-claude-à-la-dernière-vérification) :
+Editorial/binding/Saver/worker adoptés, Today/runtime adaptés, host/bridge/policy/viewport candidats
+rejetés ou superseded. Aucun changement aux cinq sources Santé/MapLibre modifiées dans ce lot.
+Aucune fusion Experience dans Work. Nouveaux relais Assistant reçus, nouveaux Compose Claude
+à compiler/tester sur snapshot exact dans le prochain lot de frontière ; les 27 exécutions Work
+ne certifient pas ce nouveau HEAD. Mesures et preuves antérieures restent datées de leur snapshot.

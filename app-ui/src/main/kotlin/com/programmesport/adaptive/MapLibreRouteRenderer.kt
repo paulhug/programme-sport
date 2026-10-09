@@ -55,6 +55,7 @@ internal object GuardedMapResources {
     private val requests=ConcurrentHashMap.newKeySet<GuardedTileRequest>()
     fun register(request:GuardedTileRequest) {requests.add(request)}
     fun unregister(request:GuardedTileRequest) {requests.remove(request)}
+    internal val activeRequests get()=requests.size
     fun setOnline(enabled:Boolean) {online.set(enabled);if(!enabled)requests.toList().forEach {it.cancelRequest()} }
     private var installed = false
     @Synchronized fun initialize(context: Context): Boolean {
@@ -76,7 +77,7 @@ internal object GuardedMapResources {
     }
 }
 
-internal class GuardedTileRequest : HttpRequest {
+internal class GuardedTileRequest(private val load: suspend (String)->ByteArray? = {MapTileHttp().bytes(it)}) : HttpRequest {
     private val gate = Any()
     private var job: Job? = null
     override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
@@ -90,7 +91,7 @@ internal class GuardedTileRequest : HttpRequest {
                         throw IllegalStateException("Fond distant désactivé")
                     // Reject style/fonts/sprites, redirects and unapproved hosts before I/O.
                     require(nativeTileRequestAllowed(resourceUrl)) { "Ressource cartographique non autorisée" }
-                    val bytes = requireNotNull(MapTileHttp().bytes(resourceUrl))
+                    val bytes = requireNotNull(load(resourceUrl))
                     require(SafeTileImages.decode(bytes) != null) { "Tuile illisible" }
                     currentCoroutineContext().ensureActive()
                     synchronized(gate) {
@@ -104,7 +105,13 @@ internal class GuardedTileRequest : HttpRequest {
                     synchronized(gate) {
                         if (isActive) responder.handleFailure(1, "Fond cartographique indisponible")
                     }
-                } finally { GuardedMapResources.unregister(this@GuardedTileRequest) }
+                } finally {
+                    val completed=currentCoroutineContext()[Job]
+                    synchronized(gate) {
+                        // An old cancelled coroutine must not unregister its replacement.
+                        if(job===completed) {job=null;GuardedMapResources.unregister(this@GuardedTileRequest)}
+                    }
+                }
             }
         }
     }
@@ -155,26 +162,31 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val viewport = rememberUpdatedState(onViewport)
     val isLocal = rememberUpdatedState(local)
     val gesture = rememberUpdatedState(onUserGesture)
-    var map by remember { mutableStateOf<MapLibreMap?>(null) }
-    var loaded by remember { mutableStateOf(false) }
-    val gestureHost = remember(context) { NativeMapGestureHost(context) }
-    val view = remember(context) {
+    val lifetime=remember(context,owner) {NativeMapLifecycle()}
+    var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
+    var loaded by remember(lifetime) { mutableStateOf(false) }
+    val gestureHost = remember(context,owner) { NativeMapGestureHost(context) }
+    val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
             .compassEnabled(false).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(false).tiltGesturesEnabled(false)
             .setPrefetchesTiles(false).setPrefetchZoomDelta(0).actionJournalEnabled(false)).apply {
             onCreate(Bundle())
+            lifetime.bind(::onStart,::onResume,::onPause,::onStop,::onDestroy,::onLowMemory)
             getMapAsync { ready ->
+                if(!lifetime.alive)return@getMapAsync
                 map = ready
                 ready.setMinZoomPreference(3.0)
                 ready.setMaxZoomPreference(18.0)
                 ready.setPrefetchesTiles(false)
                 ready.setPrefetchZoomDelta(0)
                 ready.addOnCameraMoveStartedListener { reason ->
+                    if(!lifetime.alive)return@addOnCameraMoveStartedListener
                     if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
                         gesture.value()
                 }
                 ready.addOnCameraIdleListener {
+                    if(!lifetime.alive)return@addOnCameraIdleListener
                     val at = ready.cameraPosition
                     at.target?.let { camera.value(GeoPoint(it.latitude, it.longitude), at.zoom) }
                     if (isLocal.value) {
@@ -185,6 +197,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     }
                 }
                 ready.addOnMapClickListener { at ->
+                    if(!lifetime.alive)return@addOnMapClickListener true
                     if (!gestureHost.tapAllowed) return@addOnMapClickListener true
                     val point = GeoPoint(at.latitude, at.longitude)
                     val action = pick.value
@@ -199,26 +212,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         map?.uiSettings?.setAllVelocityAnimationsEnabled(motion)
     }
     DisposableEffect(view, owner) {
-        var started=false
-        var resumed=false
-        var destroyed=false
-        fun pause() {if(resumed){view.onPause();resumed=false}}
-        fun stop() {pause();if(started){view.onStop();started=false}}
-        fun destroy() {stop();if(!destroyed){view.onDestroy();destroyed=true}}
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> if(!started && !destroyed){view.onStart();started=true}
-                Lifecycle.Event.ON_RESUME -> if(!resumed && !destroyed){view.onResume();resumed=true}
-                Lifecycle.Event.ON_PAUSE -> pause()
-                Lifecycle.Event.ON_STOP -> stop()
-                Lifecycle.Event.ON_DESTROY -> destroy()
-                else -> Unit
-            }
-        }
+        val observer = LifecycleEventObserver { _, event -> lifetime.event(event) }
         val memory=object:ComponentCallbacks2 {
             override fun onConfigurationChanged(configuration:Configuration) = Unit
-            override fun onLowMemory() {if(!destroyed)view.onLowMemory()}
-            override fun onTrimMemory(level:Int) {if(level>=ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && !destroyed)view.onLowMemory()}
+            override fun onLowMemory() {lifetime.lowMemory()}
+            override fun onTrimMemory(level:Int) {if(level>=ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)lifetime.lowMemory()}
         }
         context.applicationContext.registerComponentCallbacks(memory)
         // LifecycleRegistry replays the current lifecycle to a newly added observer.
@@ -227,7 +225,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             GuardedMapResources.setOnline(false)
             owner.lifecycle.removeObserver(observer)
             context.applicationContext.unregisterComponentCallbacks(memory)
-            destroy()
+            lifetime.destroy()
         }
     }
     val styleJson = remember(layers, route, alternatives, showAll, origin, venue, local, offlineManifest) {
@@ -241,6 +239,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         GuardedMapResources.failures.value=0
         loaded = false
         map?.setStyle(Style.Builder().fromJson(styleJson)) { style ->
+            if(!lifetime.alive)return@setStyle
             mapLabels(route,emptyList()).forEachIndexed {index,label->
                 style.addImage("local-label-$index",localLabelBitmap(label.second,density))
             }
@@ -279,11 +278,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             style.getSourceAs<GeoJsonSource>("live-accuracy")?.setGeoJson(mapLocationAccuracyJson(liveFix))
         }
     }
-    AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = modifier.testTag("map-gestures").semantics {
+    key(lifetime) {AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = modifier.testTag("map-gestures").semantics {
         contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés."
         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
             if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
-    })
+    })}
 }
 
 private fun mapLabels(route:RunningRoute?,features:List<OfflineMapFeature>):List<Pair<GeoPoint,String>> {

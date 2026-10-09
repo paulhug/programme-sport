@@ -1,5 +1,21 @@
 # Banc plateforme Work 2027
 
+## Lot autonome pendant l’activité Claude
+
+Sélection Work uniquement, sans overlay ni gate. Depuis un environnement Android/JDK configuré :
+
+```sh
+python tools/platform-2027/work_probe_plan.py health reopen map privacy
+python tools/platform-2027/work_probe_plan.py health --measure-health --json
+```
+
+Le planner **imprime** argv/commande ; il ne lance rien. Choisir les groupes concernés et copier
+la commande pour Gradle. La mesure des pages fines/heads est sur demande explicite ; jamais le
+benchmark lot2/ancien tableau de bord ni les probes Claude. Sérialiser les builds. Le lancement
+preuve de ce lot utilise les quatre groupes avec `--measure-health`, 27 exécutions SDK34/36.
+[Résultats et limites](../../docs/PLATFORM-2027-AUTONOMOUS.md), petites preuves sous `evidence/autonomous-*`.
+Références temporaires XML/rapports du lancement courant seulement ; pas d’addition des runs.
+
 ## Diagnostic pendant la pause Claude
 
 Le [workflow Claude 37846584822](https://github.com/paulhug/programme-sport/actions/runs/37846584822)

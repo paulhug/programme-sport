@@ -1,5 +1,10 @@
 # Host Android Explorer / Anatomy — proposition Work
 
+**Arbitrage reçu à Claude e867ff2 : hôte REJETÉ / SUPERSEDED comme écran.** Saver/worker adoptés,
+runtime adapté, bridge accessible/selection policy/viewport remplacés par ses propres primitives.
+[Suivi Work](../PLATFORM-2027-AUTONOMOUS.md#avancée-claude-à-la-dernière-vérification).
+Ce contrat conserve la préparation historique ; aucune intégration du candidat ne doit être imposée.
+
 **PRÉPARATION PLATEFORME — NON NORMATIVE.** Base Work `57467b9`, contrat/sources Claude exacts
 `125f1e0c970a0e7105e26ba723cdece47fa11ed1`. Aucun arbitrage d’adoption par Claude.
 
