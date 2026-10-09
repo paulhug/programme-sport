@@ -198,11 +198,20 @@ class ExerciseExplorer(
     /** Phase du rig affichée (ou installation). */
     fun rigPhase(state: ExplorerState): Float = if (state.setup) com.programmesport.visual.guide.GuideRig.SETUP else timeline.at(state.t).rigPhase
 
-    /** Scène à dessiner pour l'état : couches, pastilles, posture fautive de l'erreur choisie. */
+    /**
+     * Scène à dessiner pour l'état : couches, pastilles, posture fautive de l'erreur choisie. Ses
+     * zones de toucher ne portent que des cibles sélectionnables dans cet état (un muscle d'un rôle
+     * filtré n'est ni peint ni touchable) : le toucher, `SelectTarget` et `accessibleTargets` disent
+     * la même chose que l'image.
+     */
     fun scene(state: ExplorerState, theme: AnatomyTheme = AnatomyTheme.LIGHT): GuideScene {
         val fault: FaultKind? = (state.selection as? Selection.Error)?.let { guide.error(it.id)?.fault }
         val selected = (state.selection as? Selection.Marker)?.anchor
-        return visual.render(guide, motion, theme, GuideView(
+        return render(state, theme, fault, selected).let { s -> s.copy(touch = s.touch.filter { available(state, it.target) }) }
+    }
+
+    private fun render(state: ExplorerState, theme: AnatomyTheme, fault: FaultKind?, selected: Anchor?): GuideScene =
+        visual.render(guide, motion, theme, GuideView(
             at = rigPhase(state),
             ghostStart = Layer.GHOST in state.layers && !state.playing,
             markers = Layer.CUES in state.layers,
@@ -216,7 +225,6 @@ class ExerciseExplorer(
             trajectory = Layer.TRAJECTORY in state.layers,
             fault = fault, selected = selected, part = state.part,
         ))
-    }
 
     private fun select(state: ExplorerState, target: TouchTarget?, fx: MutableList<ExplorerEffect>): ExplorerState {
         val sel = when (target) {

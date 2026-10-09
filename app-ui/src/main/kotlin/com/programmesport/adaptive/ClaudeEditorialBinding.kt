@@ -1,3 +1,5 @@
+// ADOPTÉ PAR CLAUDE (2026-10-09) : préparation Work `57467b9`, relue et intégrée au produit.
+
 package com.programmesport.adaptive
 
 import com.programmesport.*

@@ -190,6 +190,16 @@ ouvre désormais l'explorateur ; les autres exercices gardent leur planche de po
   retours que `Tap`, sans reconstruire la scène au fil principal). Deux doigts : zoom et
   déplacement ; un doigt ne déplace que l'image zoomée, sinon la fiche défile ; double toucher :
   vue entière.
+- **Carte de toucher honnête** : `scene(state).touch` ne contient que les cibles sélectionnables
+  dans cet état (couche visible, rôle non filtré, pastille avec consignes) — constat de Work
+  (`7c90ff3`) corrigé à la source ; le toucher, `SelectTarget` et `accessibleTargets` disent la
+  même chose que l'image.
+- **Recréation** (préparation Work adoptée) : `Saver.restore` ne calcule aucune scène ; la
+  sélection restaurée est vérifiée hors fil principal contre la scène exacte et retirée sans
+  annonce si elle n'est plus visible.
+- **Légende des pastilles** : « 1 · Barre », « 2 · Pieds »… sous la figure, mêmes cibles qu'au
+  doigt, lisibles en grands caractères et au lecteur d'écran (les libellés dessinés suivent
+  l'échelle de la figure, pas la taille de police du système).
 - **Équivalents visibles** : étape précédente / suivante, lire / pause (désactivé en mouvement
   réduit, avec la raison), frise touchable et glissable, couches, rôles musculaires, installation,
   liste des erreurs (posture fautive à la sélection), fiche de sélection. TalkBack : description

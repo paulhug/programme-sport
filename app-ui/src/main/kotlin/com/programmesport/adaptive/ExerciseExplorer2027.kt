@@ -60,6 +60,7 @@ import com.programmesport.visual.guide.CommonError
 import com.programmesport.visual.guide.ExerciseGuide2027
 import com.programmesport.visual.guide.GuideVisual2027
 import com.programmesport.visual.guide.Guides
+import com.programmesport.visual.guide.TouchTarget
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -83,7 +84,10 @@ internal object ExplorerGuides {
     fun has(exerciseId: String) = exerciseId in Guides.IDS && ExerciseMotions.of(exerciseId) != null
 }
 
-private class ExplorerKit(val explorer: ExerciseExplorer, val taxonomy: AnatomyTaxonomy, val frame: Bounds)
+/** Préparé hors fil principal : explorateur, cadre stable, codec d'état sauvegardé (empreinte du guide). */
+private class ExplorerKit(val explorer: ExerciseExplorer, val taxonomy: AnatomyTaxonomy, val frame: Bounds) {
+    val codec = ClaudeExplorerSavedState(explorer, taxonomy, frame)
+}
 
 /** Image prête : opérations compilées, libellés en pinceaux natifs, zones de toucher de cet état exact. */
 private class ExplorerFrame(val prepared: ClaudePreparedGuide, val labels: NativeLabels)
@@ -97,7 +101,7 @@ internal fun ExerciseExplorer2027(exerciseId: String, fallback: @Composable () -
             try {
                 val a = AnatomyV2.default
                 val explorer = ExerciseExplorer(requireNotNull(Guides.of(exerciseId)), requireNotNull(ExerciseMotions.of(exerciseId)), a.taxonomy, a.exercises)
-                Result.success(ExplorerKit(explorer, a.taxonomy, explorer.prepareFrame()))
+                Result.success(ExplorerKit(explorer, a.taxonomy, explorer.prepareFrame()).also { it.codec.key })
             } catch (c: CancellationException) { throw c } catch (e: Exception) { Result.failure(e) }
         }
     }
@@ -112,7 +116,7 @@ internal fun ExerciseExplorer2027(exerciseId: String, fallback: @Composable () -
 @Composable
 private fun ExplorerHost(kit: ExplorerKit) {
     val ex = kit.explorer
-    val runtime = rememberClaudeExplorerRuntime(ex, kit.taxonomy)
+    val runtime = rememberClaudeExplorerRuntime(ex, kit.taxonomy, preparedCodec = kit.codec)
     val state = runtime.state.value
     val dark = MaterialTheme.colorScheme.background.luminance() < .2f
     val theme = if (dark) AnatomyTheme.DARK else AnatomyTheme.LIGHT
@@ -120,9 +124,12 @@ private fun ExplorerHost(kit: ExplorerKit) {
     var failed by remember(ex, theme) { mutableStateOf(false) }
     LaunchedEffect(ex, theme) {
         // Conflation, pas annulation : pendant la lecture, l'image suit au rythme où elle se prépare.
-        snapshotFlow { runtime.state.value.content() }.distinctUntilChanged().conflate().collect { s ->
+        snapshotFlow { runtime.state.value.content() }.distinctUntilChanged().conflate().collect {
             try {
-                val prepared = prepareClaudeGuide(ex, s, theme)
+                // Après recréation : la sélection restaurée est vérifiée contre la scène exacte, hors fil
+                // principal, et retirée sans annonce si elle n'est plus visible (jamais de scène dans Saver.restore).
+                if (runtime.restorePending) runtime.acceptRestore(prepareClaudeGuide(ex, runtime.state.value, theme, kit.frame, validateRestoredSelection = true))
+                val prepared = prepareClaudeGuide(ex, runtime.state.value.content(), theme)
                 frame.value = ExplorerFrame(prepared, withContext(Dispatchers.Default) { NativeLabels.compile(prepared.scene.scene.labels, kit.frame, dark) })
             } catch (c: CancellationException) { throw c } catch (e: Exception) { failed = true }
         }
@@ -230,6 +237,16 @@ private fun ExplorerHost(kit: ExplorerKit) {
         }
         Text("Touchez une pastille, une articulation ou un muscle ; pincez pour zoomer, touchez deux fois pour revenir.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Légende des pastilles : mêmes cibles qu'au doigt, lisible en grands caractères et au lecteur d'écran.
+        frame.value?.prepared?.scene?.markers?.takeIf { it.isNotEmpty() }?.let { markers ->
+            FlowRow(Modifier.testTag("exercise-explorer-markers"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                markers.sortedBy { it.number }.forEach { m ->
+                    val target = TouchTarget.Marker(m.anchor)
+                    FilterChip((state.selection as? Selection.Marker)?.anchor == m.anchor, { dispatch(ExplorerEvent.SelectTarget(target)) },
+                        label = { Text("${m.number} · ${m.titleFr}") })
+                }
+            }
+        }
 
         AnimatedVisibility(state.selection != null) {
             state.selection?.let { selection -> SelectionCard(ex.info(selection), selection, { dispatch(ExplorerEvent.SelectError(it)) }) { dispatch(ExplorerEvent.ClearSelection) } }

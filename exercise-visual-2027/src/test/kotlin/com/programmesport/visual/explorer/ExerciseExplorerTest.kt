@@ -117,6 +117,9 @@ class ExerciseExplorerTest {
             .first { (it.target as? TouchTarget.Muscle)?.structure?.contains("triceps") == true }.target
         assertTrue(explorer.reduce(primary.copy(roles = MuscleRole.entries.toSet()), ExplorerEvent.SelectTarget(triceps)).first.selection is Selection.Muscle)
         assertNull(explorer.reduce(primary, ExplorerEvent.SelectTarget(triceps)).first.selection)
+        // Un muscle filtré n'est ni peint ni dans la carte de toucher : l'image et le toucher disent la même chose.
+        assertTrue(explorer.scene(primary).touch.none { it.target == triceps })
+        assertTrue(explorer.accessibleTargets(explorer.scene(primary)).none { it.first == triceps })
         assertNull(explorer.reduce(s0, ExplorerEvent.SelectTarget(TouchTarget.Joint("inconnue"))).first.selection)
         // null efface, avec annonce.
         val selected = explorer.reduce(s0, ExplorerEvent.SelectTarget(targets.first().first)).first
