@@ -29,11 +29,8 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -47,17 +44,19 @@ import com.programmesport.experience.health.*
  * mesures par actions. La couleur n'est jamais seule : forme, contour et hachures disent l'état.
  */
 internal object HealthHues {
+    /** Teinte de famille (clair, sombre) ; « Autres mesures » prend la couleur neutre du thème. */
+    private val HUES = mapOf(
+        HealthFamily.SLEEP to (Color(0xFF5558C4) to Color(0xFFA2A5F6)),
+        HealthFamily.CARDIO to (Color(0xFFB8436A) to Color(0xFFEE7C9F)),
+        HealthFamily.ACTIVITY to (Color(0xFF3B7F55) to Color(0xFF74C28F)),
+        HealthFamily.BODY to (Color(0xFF2A7480) to Color(0xFF63C4CF)),
+        HealthFamily.RECOVERY to (Color(0xFF9A6A12) to Color(0xFFE3B45C)),
+        HealthFamily.NUTRITION to (Color(0xFF6F6430) to Color(0xFFC9BB7C)),
+    )
+
     @Composable fun of(family: HealthFamily): Color {
         val dark = MaterialTheme.colorScheme.background.luminance() < .2f
-        return when (family) {
-            HealthFamily.SLEEP -> if (dark) Color(0xFFA2A5F6) else Color(0xFF5558C4)
-            HealthFamily.CARDIO -> if (dark) Color(0xFFEE7C9F) else Color(0xFFB8436A)
-            HealthFamily.ACTIVITY -> if (dark) Color(0xFF74C28F) else Color(0xFF3B7F55)
-            HealthFamily.BODY -> if (dark) Color(0xFF63C4CF) else Color(0xFF2A7480)
-            HealthFamily.RECOVERY -> if (dark) Color(0xFFE3B45C) else Color(0xFF9A6A12)
-            HealthFamily.NUTRITION -> if (dark) Color(0xFFC9BB7C) else Color(0xFF6F6430)
-            HealthFamily.OTHER -> MaterialTheme.colorScheme.onSurfaceVariant
-        }
+        return HUES[family]?.let { if (dark) it.second else it.first } ?: MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     @Composable fun stage(stage: String): Color {

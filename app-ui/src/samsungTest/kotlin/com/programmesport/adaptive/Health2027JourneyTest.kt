@@ -1,0 +1,343 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.programmesport.healtharchive.*
+import java.time.*
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Parcours de l'univers Santé 2027 sur une vraie archive (SQLite de test, données SYNTHÉTIQUES).
+ * Ils reprennent les garanties des anciens parcours de l'écran Santé (C02, I02, I03 de
+ * BOUNDARIES-2027) : point exact et sa source, extrêmes réels, absence jamais convertie en zéro,
+ * métrique rouverte depuis Aujourd'hui, recherche dans tout l'historique, jours calculés qui
+ * s'ouvrent sur leurs mesures originales, nuits sans durée inventée. Les mises en page de l'ancien
+ * écran (étiquettes, périodes horaires, ordre des panneaux) ne sont pas reprises.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class Health2027JourneyTest {
+    @get:Rule val compose = createComposeRule()
+    private val zone = ZoneId.systemDefault()
+    private val today = LocalDate.now(zone)
+    private fun q(n: Number, unit: String) = buildJsonObject { put("value", n); put("unit", unit) }
+
+    /** Fréquence cardiaque fine : une mesure par minute à partir de 10:12:34. */
+    private fun heart(id: Int, day: LocalDate, vararg bpm: Int): RawHealthRecord {
+        val from = day.atTime(10, 0).atZone(zone).toInstant()
+        return EpisodeFixtures.record(id, "HeartRateRecord", buildJsonObject {
+            putJsonArray("samples") { bpm.forEachIndexed { i, v -> add(buildJsonObject {
+                put("time", from.plusSeconds(12 * 60 + 34 + i * 60L).toString()); put("beatsPerMinute", q(v, "bpm"))
+            }) } }
+        }).copy(time = MeasureTime(from.toString(), from.plusSeconds(1800).toString()))
+    }
+
+    /** Les données sont « vues » à 12:00 du jour courant : les mesures de 10:12 sont passées, quelle que soit l'heure du test. */
+    private val noon: () -> Instant = { today.atTime(12, 0).atZone(zone).toInstant() }
+
+    private fun show(data: HealthDataStore, sources: () -> Unit = {}) = compose.setContent {
+        MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+            Health2027(sources, {}, { _, _ -> }, data, clock = noon)
+        }
+    }
+    private fun waitTag(tag: String, what: String = tag) =
+        compose.awaitOrDump(what, 20_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitText(text: String, what: String = text) =
+        compose.awaitOrDump(what, 20_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun tap(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
+    private fun readout() = compose.onNodeWithTag("health-readout")
+
+    @Test fun fineHeartRateOpensItsDayAndEachRealExtremeLeadsToItsOriginalRecord() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val raw = heart(99, today, 62, 84, 70)
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        try {
+            show(data)
+            waitTag("health-home-fine-heart", "la fréquence cardiaque fine est proposée depuis l'accueil")
+            tap("health-home-fine-heart")
+            waitTag("health-metric-chart", "la journée de mesures exactes est tracée")
+            waitText("3 mesures")
+            compose.onNodeWithTag("health-period-DAY").assertIsSelected()
+            tap("health-find-min")
+            readout().assertTextContains("62 bpm", substring = true).assertTextContains("10:12", substring = true)
+            tap("health-find-max")
+            readout().assertTextContains("84 bpm", substring = true).assertTextContains("10:13", substring = true)
+            tap("health-point-evidence")
+            // L'enregistrement original s'ouvre ; rien n'a été réécrit.
+            compose.awaitOrDump("la preuve s'ouvre", 20_000) { compose.onAllNodesWithText("Fermer").fetchSemanticsNodes().isNotEmpty() }
+            assertEquals(raw, data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single().raw)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun aDayWithoutMeasuresSaysSoAndNeverDrawsAZero() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        // L'archive commence trois jours plus tôt : la veille appartient à l'histoire, sans aucune mesure.
+        data.confirm(EpisodeFixtures.put(data, listOf(heart(98, today.minusDays(3), 70), heart(99, today, 62, 84, 70))).id, true)
+        try {
+            show(data)
+            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            waitTag("health-metric-chart")
+            tap("health-previous")
+            waitText("Aucune mesure ici", "la veille, sans mesure, le dit")
+            compose.onNodeWithTag("health-metric-chart").assertDoesNotExist()
+            compose.onAllNodesWithText("0 bpm", substring = true).assertCountEquals(0)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun nothingBeforeTheArchiveBeginsCanBeBrowsedAsIfItWereAbsent() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
+        try {
+            show(data)
+            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            waitTag("health-metric-chart")
+            compose.awaitOrDump("les bornes de l'archive sont connues", 20_000) {
+                runCatching { compose.onNodeWithTag("health-previous").assertIsNotEnabled() }.isSuccess
+            }
+        } finally { database.helper.close() }
+    }
+
+    @Test fun aMetricOpenedFromTodayReopensOnEachRequestButNotOnRecreation() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val raw = heart(99, today, 62, 84, 70)
+        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
+        val original = data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single()
+        val metric = HealthMetricExplorer.value(HealthEpisodes.points(original).first(), raw)!!
+        val key = "${metric.metric}|${metric.unit}|${metric.sourceKey}"
+        try {
+            compose.setContent {
+                var health by remember { mutableStateOf(false) }
+                var request by remember { mutableLongStateOf(0L) }
+                var incoming by remember { mutableStateOf<String?>(null) }
+                val state = rememberSaveableStateHolder()
+                MaterialTheme {
+                    Column {
+                        Button({ health = false }, Modifier.testTag("fixture-today")) { Text("Aujourd’hui") }
+                        Button({ incoming = key; request++; health = true }, Modifier.testTag("fixture-signal")) { Text("Signal cardio") }
+                        Button({ health = true }, Modifier.testTag("fixture-tab")) { Text("Onglet Santé") }
+                        if (health) state.SaveableStateProvider("health-tab") { Health2027({}, {}, { _, _ -> }, data, incoming, request, clock = noon) }
+                    }
+                }
+            }
+            compose.onNodeWithTag("fixture-signal").performClick()
+            waitTag("health-metric-title", "le signal ouvre sa métrique")
+            tap("health-back")
+            waitTag("health-home-headline", "retour à l'accueil Santé")
+            compose.onNodeWithTag("fixture-today").performClick()
+            compose.onNodeWithTag("fixture-signal").performClick()
+            waitTag("health-metric-title", "le même signal, demandé à nouveau, rouvre la métrique")
+            tap("health-back")
+            waitTag("health-home-headline")
+            // Une recréation sans nouvelle demande ne rouvre rien : la navigation appartient à la personne.
+            compose.onNodeWithTag("fixture-today").performClick()
+            compose.onNodeWithTag("fixture-tab").performClick()
+            waitTag("health-home-headline", "l'onglet revient sur l'accueil")
+            compose.waitForIdle()
+            compose.onNodeWithTag("health-metric-title").assertDoesNotExist()
+        } finally { database.helper.close() }
+    }
+
+    @Test fun searchFindsAnOldFineMetricAcrossTheWholeHistoryAndKeepsTheQuery() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val oldDay = today.minusYears(2)
+        val old = heart(99, oldDay, 62, 84, 70)
+        val recent = EpisodeFixtures.record(100, "WeightRecord", buildJsonObject { put("weight", q(81, "kg")) })
+            .copy(time = MeasureTime(today.atTime(8, 0).atZone(zone).toInstant().toString()))
+        data.confirm(EpisodeFixtures.put(data, listOf(old, recent)).id, true)
+        try {
+            show(data)
+            waitTag("health-home-headline")
+            compose.onNodeWithTag("health-global-search").performTextReplacement("fréquence cardiaque")
+            waitTag("health-search-fine", "la mesure fine d'il y a deux ans est retrouvée")
+            compose.onAllNodesWithTag("health-search-fine")[0].performScrollTo().performClick()
+            waitTag("health-metric-chart")
+            waitText("3 mesures")
+            tap("health-find-min")
+            readout().assertTextContains("62 bpm", substring = true).assertTextContains("${oldDay.year}", substring = true)
+            tap("health-back")
+            waitTag("health-global-search")
+            compose.onNodeWithTag("health-global-search").assertTextContains("fréquence cardiaque")
+            assertEquals(old, data.current(Instant.parse(old.time.start), Instant.parse(old.time.end!!)).records.single().raw)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun allHistoryHasNeitherPreviousWindowNorComparison() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        data.confirm(EpisodeFixtures.put(data, listOf(heart(98, today.minusDays(40), 70, 72), heart(99, today, 62, 84, 70))).id, true)
+        try {
+            show(data)
+            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            waitTag("health-metric-chart")
+            tap("health-period-ALL")
+            waitTag("health-metric-chart", "toute l'histoire est calculée jour par jour")
+            compose.onNodeWithTag("health-period-ALL").assertIsSelected()
+            compose.onNodeWithTag("health-previous").assertDoesNotExist()
+            compose.onNodeWithTag("health-next").assertDoesNotExist()
+            compose.onAllNodesWithText("Par rapport à la période précédente").assertCountEquals(0)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun aMonthOfCalculatedDaysOpensTheOriginalMeasuresOfADay() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val first = today.minusDays(2)
+        val originals = listOf(heart(5, first, 80, 120), heart(6, today, 60))
+        data.confirm(EpisodeFixtures.put(data, originals).id, true)
+        try {
+            show(data)
+            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            waitTag("health-metric-chart")
+            tap("health-period-MONTH")
+            waitText("moyenne des mesures du jour · calcul", "un mois de mesures fines devient des jours calculés, dits comme tels")
+            tap("health-find-max")
+            readout().assertTextContains("100 bpm", substring = true).assertTextContains("2 mesures reçues", substring = true)
+            tap("health-open-day")
+            waitTag("health-metric-chart")
+            compose.onNodeWithTag("health-period-DAY").assertIsSelected()
+            waitText("2 mesures", "le jour s'ouvre sur ses deux mesures originales")
+            tap("health-find-max")
+            readout().assertTextContains("120 bpm", substring = true)
+            assertEquals(originals.toSet(), data.current(first.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()).records.map { it.raw }.toSet())
+        } finally { database.helper.close() }
+    }
+
+    @Test fun healthConnectSleepWindowsSpanThreeMonthsWithoutInventingASleepDuration() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val originals = listOf(1L, 40L).mapIndexed { index, offset ->
+            val from = today.minusDays(offset).atTime(23, 0).atZone(zone).toInstant()
+            EpisodeFixtures.record(20 + index, "SleepSessionRecord", buildJsonObject {
+                putJsonArray("stages") { add(buildJsonObject {
+                    put("startTime", from.toString()); put("endTime", from.plusSeconds(3600).toString()); put("stage", 4)
+                }) }
+            }).let { it.copy(key = it.key.copy(provider = "health_connect"),
+                time = MeasureTime(from.toString(), from.plusSeconds((if (index == 0) 8 else 7) * 3600L).toString())) }
+        }
+        data.confirm(EpisodeFixtures.put(data, originals).id, true)
+        try {
+            show(data)
+            waitTag("health-family-SLEEP"); tap("health-family-SLEEP")
+            waitTag("health-family-title")
+            tap("health-period-QUARTER")
+            compose.awaitOrDump("les deux nuits de trois mois sont listées", 20_000) {
+                compose.onAllNodesWithTag("health-night-row").fetchSemanticsNodes().size == 2
+            }
+            waitText("fenêtre seulement")
+            compose.onAllNodesWithText("fournies", substring = true).assertCountEquals(0)
+            assertEquals(originals.toSet(), data.current(today.minusDays(50).atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()).records.map { it.raw }.toSet())
+        } finally { database.helper.close() }
+    }
+
+    @Test fun providedSleepDurationsAndAMarch2024BikeRideAreFoundWithTheirSourceDates() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val sleeps = listOf(1L, 31L, 65L).mapIndexed { i, offset ->
+            val at = today.minusDays(offset).atStartOfDay(zone).toInstant()
+            EpisodeFixtures.record(i, "SleepType", buildJsonObject { put("DURATION", q(390 + i * 30, "min")) })
+                .copy(time = MeasureTime(at.toString(), at.plusSeconds(28800).toString()))
+        }
+        val bike = EpisodeFixtures.record(100, "ExerciseType", buildJsonObject { put("EXERCISE_TYPE", "BIKING") })
+            .copy(time = MeasureTime("2024-03-12T10:00:00Z", "2024-03-12T11:00:00Z"))
+        data.confirm(EpisodeFixtures.put(data, sleeps + bike).id, true)
+        var sources = false
+        try {
+            show(data) { sources = true }
+            waitTag("health-family-SLEEP"); tap("health-family-SLEEP")
+            waitTag("health-family-title")
+            tap("health-period-QUARTER")
+            compose.awaitOrDump("trois nuits fournies sur trois mois", 20_000) {
+                compose.onAllNodesWithTag("health-night-row").fetchSemanticsNodes().size == 3
+            }
+            waitText("6 h 30 min", "la durée fournie par la source est montrée telle quelle")
+            tap("health-back")
+            waitTag("health-global-search")
+            compose.onNodeWithTag("health-global-search").performTextReplacement("vélo mars 2024")
+            waitTag("health-search-episode", "le vélo de mars 2024 est retrouvé")
+            compose.onNode(hasTestTag("health-search-episode") and hasText("Vélo", substring = true)).assertExists()
+            compose.onAllNodesWithText("12 mars 2024", substring = true, useUnmergedTree = true).assertCountEquals(1)
+            compose.onNodeWithText("Effacer").performClick()
+            waitText("Sources et imports", "l'accueil revient quand la recherche est effacée")
+            compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
+            assertTrue(sources)
+            assertEquals(bike, data.current(Instant.parse("2024-03-01T00:00:00Z"), Instant.parse("2024-04-01T00:00:00Z")).records.single().raw)
+        } finally { database.helper.close() }
+    }
+
+    @Test fun samsungScoresAndSuppliedSkinExtremaStayOpenableAsReceived() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val from = today.atTime(10, 0).atZone(zone).toInstant()
+        val energy = EpisodeFixtures.record(7, "EnergyScoreType", buildJsonObject { put("ENERGY_SCORE", q(82, "score Samsung 0..100")) })
+            .copy(time = MeasureTime(from.toString()))
+        val skin = EpisodeFixtures.record(8, "SkinTemperatureType", buildJsonObject {
+            put("SKIN_TEMPERATURE", q(34.2, "degC")); put("MIN_SKIN_TEMPERATURE", q(33.8, "degC")); put("MAX_SKIN_TEMPERATURE", q(34.6, "degC"))
+            putJsonArray("SERIES_DATA") { add(buildJsonObject { put("time", from.plusSeconds(600).toString()); put("skinTemperature", q(34.4, "degC")) }) }
+        }).copy(time = MeasureTime(from.toString(), from.plusSeconds(1800).toString()))
+        data.confirm(EpisodeFixtures.put(data, listOf(energy, skin)).id, true)
+        try {
+            show(data)
+            waitTag("health-family-RECOVERY"); tap("health-family-RECOVERY")
+            waitTag("health-section-energy_score", "le score Samsung a sa propre section")
+            waitTag("health-section-skin_temperature_min_source", "le minimum fourni par la source reste une valeur source")
+            waitText("33,8")
+            compose.onNode(hasAnyAncestor(hasTestTag("health-section-energy_score")) and hasClickAction() and hasText("Détail", substring = true))
+                .performScrollTo().performClick()
+            waitTag("health-metric-chart")
+            tap("health-find-max")
+            readout().assertTextContains("82", substring = true)
+            tap("health-back")
+            waitTag("health-fine-skin_temperature", "la série reçue de température cutanée s'ouvre par journée")
+            tap("health-fine-skin_temperature")
+            waitTag("health-metric-chart")
+            tap("health-find-max")
+            readout().assertTextContains("34,4", substring = true)
+            assertEquals(setOf(energy, skin), data.current(from, from.plusSeconds(1800)).records.map { it.raw }.toSet())
+        } finally { database.helper.close() }
+    }
+
+    @Test fun aPinnedMetricStaysOnTheHomeAcrossReopening() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
+        try {
+            show(data)
+            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            waitTag("health-metric-chart")
+            tap("health-pin")
+            waitText("Épinglée à l'accueil Santé")
+            tap("health-back")
+            waitTag("health-pinned", "la métrique épinglée apparaît sur l'accueil")
+            assertNotNull(data.setting("dashboard_favorites"))
+            assertTrue(data.setting("dashboard_favorites")!!.contains("heart_rate"))
+        } finally { database.helper.close() }
+    }
+
+    @Test fun theChartCanBeExploredWithoutTouchThroughAccessibilityActions() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        data.confirm(EpisodeFixtures.put(data, listOf(heart(99, today, 62, 84, 70))).id, true)
+        try {
+            show(data)
+            waitTag("health-home-fine-heart"); tap("health-home-fine-heart")
+            waitTag("health-metric-chart")
+            val chart = compose.onNodeWithTag("health-metric-chart")
+            chart.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+            val next = chart.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == "Mesure suivante" }
+            compose.runOnIdle { next.action() }
+            compose.awaitOrDump("une mesure exacte est annoncée sans geste", 20_000) {
+                compose.onAllNodes(hasTestTag("health-readout") and hasText("bpm", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            }
+        } finally { database.helper.close() }
+    }
+}

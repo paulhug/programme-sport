@@ -80,64 +80,6 @@ class HealthMetricAggregationJourneyTest {
             assertEquals(raw, data.current(from, from.plusSeconds(9000)).records.single().raw)
         } finally { database.helper.close() }
     }
-    @Test fun calendarMonthShowsCalculatedDaysAndOpensAnOriginalDay() {
-        val database = SyntheticHealthDatabase(); val data = database.data
-        val today = LocalDate.now(zone); val first = today.minusDays(2)
-        val originals = listOf(record(5, first, 80, 120), record(6, today, 60))
-        data.confirm(EpisodeFixtures.put(data, originals).id, true)
-        try {
-            compose.setContent { MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
-                HealthHomeScreen({}, {}, { _, _ -> }, data)
-            } }
-            compose.waitUntil(20000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Fréquence cardiaque").performScrollTo().performClick()
-            compose.onNodeWithTag("period-MONTH").performScrollTo().performClick()
-            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-daily-chart").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("3 mesures · 2 jours représentés").assertExists()
-            compose.onNode(hasText("≈ 86,67") and hasAnyAncestor(hasTestTag("health-metric-aggregate-summary"))).assertExists()
-            compose.onNodeWithText("120").assertExists()
-            compose.onNodeWithTag("health-metric-aggregate-summary").performScrollTo()
-            capture("heart-rate-month-summary")
-            compose.onNodeWithTag("health-metric-daily-chart").performScrollTo()
-            capture("heart-rate-month-observed-days")
-            compose.onNodeWithTag("health-metric-daily-chart").performTouchInput { click(Offset(9f, center.y)) }
-            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("period-DAY").assertIsSelected()
-            compose.onNodeWithText("2 observations", substring = true).assertExists()
-            assertEquals(originals.toSet(), data.current(first.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()).records.map { it.raw }.toSet())
-        } finally { database.helper.close() }
-    }
-    @Test fun suppliedSamsungEnergyAndSkinExtremaRemainDrillableWithAReceivedSkinSeries() {
-        val database = SyntheticHealthDatabase(); val data = database.data
-        val from = LocalDate.now(zone).atTime(10, 0).atZone(zone).toInstant()
-        val energy = EpisodeFixtures.record(7, "EnergyScoreType", buildJsonObject { put("ENERGY_SCORE", q(82, "score Samsung 0..100")) }).copy(time = MeasureTime(from.toString()))
-        val skin = EpisodeFixtures.record(8, "SkinTemperatureType", buildJsonObject {
-            put("SKIN_TEMPERATURE", q(34.2, "degC")); put("MIN_SKIN_TEMPERATURE", q(33.8, "degC")); put("MAX_SKIN_TEMPERATURE", q(34.6, "degC"))
-            putJsonArray("SERIES_DATA") { add(buildJsonObject {
-                put("time", from.plusSeconds(600).toString()); put("skinTemperature", q(34.4, "degC"))
-            }) }
-        }).copy(time = MeasureTime(from.toString(), from.plusSeconds(1800).toString()))
-        data.confirm(EpisodeFixtures.put(data, listOf(energy, skin)).id, true)
-        try {
-            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, { _, _ -> }, data) } }
-            compose.waitUntil(20000) { compose.onAllNodesWithText("Score d’énergie Samsung").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Score d’énergie Samsung").performScrollTo().performClick()
-            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Source de la dernière observation").performScrollTo().assertExists()
-            compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
-            compose.onNodeWithText("Température cutanée minimale · source").performScrollTo().performClick()
-            compose.onNodeWithText("Retour à Santé").performScrollTo()
-            compose.onNodeWithTag("period-DAY").performScrollTo().performClick()
-            compose.onNodeWithTag("period-DAY").assertIsSelected()
-            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
-            assertTrue(compose.onAllNodesWithText("33,8").fetchSemanticsNodes().isNotEmpty())
-            compose.onNodeWithText("Retour à Santé").performScrollTo().performClick()
-            compose.onNodeWithText("Température cutanée").performScrollTo().performClick()
-            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
-            assertTrue(compose.onAllNodesWithText("34,4").fetchSemanticsNodes().isNotEmpty())
-            assertEquals(setOf(energy, skin), data.current(from, from.plusSeconds(1800)).records.map { it.raw }.toSet())
-        } finally { database.helper.close() }
-    }
     @Test fun unknownSkinSeriesUnitDoesNotBecomeZeroOrOverrideItsDeclaredSourceHeader() = runBlocking {
         val database = SyntheticHealthDatabase(); val data = database.data
         val from = LocalDate.now(zone).atTime(10, 0).atZone(zone).toInstant()
@@ -152,61 +94,6 @@ class HealthMetricAggregationJourneyTest {
             val supplied = readHealthMetricWindow(data, range, zone, includeSourceSummaries = true).values.single()
             assertEquals(BigDecimal("34.2"), supplied.value); assertEquals("fields.SKIN_TEMPERATURE", supplied.path)
             assertTrue(HealthMetricExplorer.catalog(raw).isEmpty())
-        } finally { database.helper.close() }
-    }
-
-    @Test fun healthConnectSleepWindowsHaveThreeMonthHistoryWithoutInventingActualSleepDuration() {
-        val database = SyntheticHealthDatabase(); val data = database.data
-        val today = LocalDate.now(zone)
-        val originals = listOf(1L, 40L).mapIndexed { index, offset ->
-            val from = today.minusDays(offset).atTime(23, 0).atZone(zone).toInstant()
-            EpisodeFixtures.record(20 + index, "SleepSessionRecord", buildJsonObject {
-                putJsonArray("stages") { add(buildJsonObject {
-                    put("startTime", from.toString()); put("endTime", from.plusSeconds(3600).toString()); put("stage", 4)
-                }) }
-            }).let { it.copy(key = it.key.copy(provider = "health_connect"),
-                time = MeasureTime(from.toString(), from.plusSeconds((if (index == 0) 8 else 7) * 3600L).toString())) }
-        }
-        data.confirm(EpisodeFixtures.put(data, originals).id, true)
-        try {
-            compose.setContent { MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
-                HealthHomeScreen({}, {}, { _, _ -> }, data)
-            } }
-            compose.waitUntil(20000) { compose.onAllNodesWithText("Fenêtre de sommeil · calcul").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Fenêtre de sommeil · calcul").performScrollTo().performClick()
-            compose.onNodeWithTag("period-QUARTER").performScrollTo().performClick()
-            compose.waitUntil(20000) { compose.onAllNodesWithText("2 observations", substring = true).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Les réveils sont inclus", substring = true).assertExists()
-            compose.onNodeWithText("Durée de sommeil fournie").assertDoesNotExist()
-            compose.onNodeWithTag("health-metric-chart").performScrollTo()
-            capture("sleep-health-connect-window")
-            assertEquals(originals.toSet(), data.current(today.minusDays(50).atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()).records.map { it.raw }.toSet())
-        } finally { database.helper.close() }
-    }
-
-    @Test fun openingAnAggregateExtremeIncludesThePointAfterAFifteenMinutePreference() {
-        val database = SyntheticHealthDatabase(); val data = database.data
-        val day = LocalDate.now(zone)
-        val raw = record(30, day, 80, 120, secondsOffset = 1200)
-        data.confirm(EpisodeFixtures.put(data, listOf(raw)).id, true)
-        try {
-            compose.setContent { MaterialTheme { HealthHomeScreen({}, {}, { _, _ -> }, data) } }
-            compose.waitUntil(20000) { compose.onAllNodesWithText("Fréquence cardiaque").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Fréquence cardiaque").performScrollTo().performClick()
-            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-chart").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Retour à Santé").performScrollTo()
-            compose.onNodeWithText("15 min").performScrollTo().performClick()
-            compose.onNodeWithText("15 min").assertIsSelected()
-            compose.onNodeWithText("Retour à Santé").performScrollTo()
-            compose.onNodeWithTag("period-MONTH").performScrollTo().performClick()
-            compose.onNodeWithTag("period-MONTH").assertIsSelected()
-            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-metric-daily-chart").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("Maximum observé").performScrollTo().performClick()
-            compose.waitUntil(20000) { compose.onAllNodesWithTag("health-point-evidence").fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("period-HOUR").assertIsSelected()
-            compose.onNodeWithText("1 h").assertIsSelected()
-            compose.onNodeWithTag("health-metric-chart-inspected").assertTextContains("120 bpm", substring = true)
-            assertEquals(raw, data.current(Instant.parse(raw.time.start), Instant.parse(raw.time.end!!)).records.single().raw)
         } finally { database.helper.close() }
     }
 

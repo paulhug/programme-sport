@@ -25,6 +25,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.repeatOnLifecycle
 import com.programmesport.AssistantContextSelection
 import com.programmesport.AssistantHealthMetricContext
 import com.programmesport.ScreenFailures
@@ -53,9 +57,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.*
 
 /**
  * Santé 2027 — l'univers complet. L'écran ne calcule aucune règle : il lit les données par les
@@ -98,13 +100,16 @@ internal fun Health2027(
     var refresh by rememberSaveable { mutableIntStateOf(0) }
     var notice by remember { mutableStateOf<String?>(null) }
 
-    // L'horloge avance à la minute : « il y a 5 min » et la journée en cours restent vrais, sans animation permanente.
+    // L'horloge avance à la minute, seulement au premier plan : « il y a 5 min » et la journée en cours restent vrais,
+    // sans animation permanente ni réveil en arrière-plan.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     var minute by remember { mutableLongStateOf(clock().epochSecond / 60) }
-    LaunchedEffect(Unit) { while (true) { delay(60_000); minute = clock().epochSecond / 60 } }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { minute = clock().epochSecond / 60; delay(60_000) } }
+    }
     val now = remember(minute, refresh) { clock().atZone(zone) }
 
     // Retour dans l'app après une absence : une source a pu importer entre-temps ; on relit, sans rien garder de périmé.
-    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         var pausedAt = 0L
         val observer = LifecycleEventObserver { _, event ->
@@ -126,7 +131,7 @@ internal fun Health2027(
             openFailed = false
             // Une préférence illisible est abandonnée, jamais une cause de plantage.
             favorites = withContext(Dispatchers.IO) { d.setting(SANTE_FAVORITES) }?.let { text ->
-                runCatching { Json.decodeFromString(ListSerializer(String.serializer()), text) }.getOrNull()
+                runCatching { (Json.parseToJsonElement(text) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } }.getOrNull()
             }.orEmpty().filter { HealthReading2027.parseKey(it) != null }.distinct().take(SANTE_MAX_PINNED)
             bounds = withContext(Dispatchers.IO) { d.bounds() }?.let { it.first.atZone(zone).toLocalDate() to it.second.atZone(zone).toLocalDate() }
             boundsKnown = true
@@ -179,7 +184,7 @@ internal fun Health2027(
         val next = if (id in favorites) favorites - id else (listOf(id) + favorites).take(SANTE_MAX_PINNED)
         scope.launch {
             try {
-                withContext(Dispatchers.IO) { d.setting(SANTE_FAVORITES, Json.encodeToString(ListSerializer(String.serializer()), next)) }
+                withContext(Dispatchers.IO) { d.setting(SANTE_FAVORITES, JsonArray(next.map(::JsonPrimitive)).toString()) }
                 favorites = next
                 notice = if (id in next) "Épinglée à l'accueil Santé." else "Retirée de l'accueil Santé."
             } catch (c: CancellationException) { throw c }
@@ -319,25 +324,25 @@ private class SanteHomeRead(val universe: HealthUniverseRead, val statusFr: Stri
     override fun toString() = "SanteHomeRead(REDACTED)"
 }
 
-private sealed interface Loaded<out T> {
-    data class Loading(val progressFr: String?) : Loaded<Nothing>
-    class Ready<T>(val value: T) : Loaded<T> { override fun toString() = "Ready(REDACTED)" }
-    data object Limited : Loaded<Nothing>
-    data object Failed : Loaded<Nothing>
+private sealed interface SanteLoad<out T> {
+    data class Pending(val progressFr: String?) : SanteLoad<Nothing>
+    class Done<T>(val value: T) : SanteLoad<T> { override fun toString() = "Done(REDACTED)" }
+    data object TooDense : SanteLoad<Nothing>
+    data object Unavailable : SanteLoad<Nothing>
 }
 
 /** Une lecture Work identifiée par sa clé ; `null` = trop dense (refusée en bloc, jamais partielle). */
 @Composable
 private fun <T : Any> rememberSanteRead(reads: SanteReads, key: String, episodes: (T) -> List<HealthEpisode> = { emptyList() },
-                                        read: suspend (progress: (String) -> Unit) -> T?): Loaded<T> {
-    var state by remember(key) { mutableStateOf<Loaded<T>>(reads.get<T>(key)?.let { Loaded.Ready(it) } ?: Loaded.Loading(null)) }
+                                        read: suspend (progress: (String) -> Unit) -> T?): SanteLoad<T> {
+    var state by remember(key) { mutableStateOf<SanteLoad<T>>(reads.get<T>(key)?.let { SanteLoad.Done(it) } ?: SanteLoad.Pending(null)) }
     LaunchedEffect(key) {
-        if (state is Loaded.Ready) return@LaunchedEffect
+        if (state is SanteLoad.Done) return@LaunchedEffect
         try {
-            val value = read { state = Loaded.Loading(it) }
-            state = if (value == null) Loaded.Limited else { reads.put(key, value, episodes(value)); Loaded.Ready(value) }
+            val value = read { state = SanteLoad.Pending(it) }
+            state = if (value == null) SanteLoad.TooDense else { reads.put(key, value, episodes(value)); SanteLoad.Done(value) }
         } catch (c: CancellationException) { throw c }
-        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; state = if (healthViewLimit(t)) Loaded.Limited else Loaded.Failed }
+        catch (t: Throwable) { if (ScreenFailures.fatal(t)) throw t; state = if (healthViewLimit(t)) SanteLoad.TooDense else SanteLoad.Unavailable }
     }
     return state
 }
@@ -395,14 +400,16 @@ private fun santeSplit(valueFr: String): Pair<String, String?> {
     return if (tail.isNotEmpty() && tail.none(Char::isDigit) && head.none(Char::isLetter)) head to tail else valueFr to null
 }
 
+/** Un seul texte (lu d'un trait par TalkBack) : le nombre en grand, l'unité et la légende sur la même ligne de base. */
 @Composable
 private fun SanteBigValue(valueFr: String, captionFr: String?, modifier: Modifier = Modifier) {
     val (number, unit) = santeSplit(valueFr)
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(number, Modifier.alignByBaseline(), style = santeNumber())
-        val tail = listOfNotNull(unit, captionFr).joinToString(" ")
-        if (tail.isNotEmpty()) Text(tail, Modifier.alignByBaseline(), style = MaterialTheme.typography.bodyLarge, color = santeMuted())
-    }
+    val big = santeNumber(); val small = MaterialTheme.typography.bodyLarge; val muted = santeMuted()
+    val tail = listOfNotNull(unit, captionFr).joinToString(" ")
+    Text(buildAnnotatedString {
+        withStyle(SpanStyle(fontSize = big.fontSize, fontWeight = big.fontWeight, letterSpacing = big.letterSpacing)) { append(number) }
+        if (tail.isNotEmpty()) withStyle(SpanStyle(fontSize = small.fontSize, fontWeight = FontWeight.Normal, color = muted)) { append(" $tail") }
+    }, modifier, style = big)
 }
 
 @Composable
@@ -509,7 +516,7 @@ private fun SanteHome(env: SanteEnv) {
         val detailed = group.takeIf { it.isNotEmpty() }?.let { g -> santeSoftly { HealthReading2027.withPhases(env.data, g, env.zone) } }.orEmpty().associateBy { it.id }
         SanteHomeRead(universe.copy(nights = universe.nights.map { detailed[it.id] ?: it }), santeSoftly { HealthReading2027.readStatus(env.data) })
     }
-    val ready = (state as? Loaded.Ready)?.value
+    val ready = (state as? SanteLoad.Done)?.value
     val scene = rememberSanteScene(ready?.let { key }, env.now) {
         val r = ready!!
         HealthHomeComposer(env.zone).compose(HealthHomeInputs(env.now, from, r.universe.values, r.universe.nights, r.universe.activities,
@@ -537,9 +544,9 @@ private fun SanteHome(env: SanteEnv) {
             return@Page
         }
         when (state) {
-            is Loaded.Loading -> SanteLoading(state.progressFr ?: "Lecture de vos dernières semaines…")
-            Loaded.Failed, Loaded.Limited -> SanteFailure(env)
-            is Loaded.Ready -> when {
+            is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de vos dernières semaines…")
+            SanteLoad.Unavailable, SanteLoad.TooDense -> SanteFailure(env)
+            is SanteLoad.Done -> when {
                 scene == null -> SanteLoading("Mise en forme…")
                 s == null -> SanteFailure(env)
                 else -> SanteHomeContent(env, s, state.value)
@@ -717,17 +724,17 @@ private fun SanteLinesObject(env: SanteEnv, o: HomeObject.Lines) {
 @Composable
 private fun SanteSearch(env: SanteEnv, query: String) {
     val key = "search|$query|${env.bounds}|${env.refresh}"
-    val state: Loaded<DashboardRead> = if (!env.boundsKnown) Loaded.Loading("Ouverture de votre historique…")
+    val state: SanteLoad<DashboardRead> = if (!env.boundsKnown) SanteLoad.Pending("Ouverture de votre historique…")
     else rememberSanteRead(env.reads, key, { it.episodes }) {
         HealthReading2027.search(env.data, query, env.bounds, env.zone).takeUnless { it.limited }
     }
     var shown by rememberSaveable(query) { mutableIntStateOf(20) }
     when (state) {
-        is Loaded.Loading -> SanteLoading("Recherche dans tout votre historique…")
-        Loaded.Limited -> EmptyState(SportIcons.Search, "Recherche trop large",
+        is SanteLoad.Pending -> SanteLoading("Recherche dans tout votre historique…")
+        SanteLoad.TooDense -> EmptyState(SportIcons.Search, "Recherche trop large",
             "Trop de mesures correspondent pour une réponse complète ; aucun résultat partiel n'est montré. Précisez une date : « vélo mars 2024 », « poids 2025 ».")
-        Loaded.Failed -> SanteFailure(env)
-        is Loaded.Ready -> {
+        SanteLoad.Unavailable -> SanteFailure(env)
+        is SanteLoad.Done -> {
             val r = state.value
             val series = remember(r) { r.values.groupBy(SeriesKey::of).entries.sortedByDescending { e -> e.value.maxOf { it.at } } }
             val fine = remember(r) { r.descriptors.filter { it.fine }.filter { d -> series.none { it.key == SeriesKey(d.metric, d.unit, d.sourceKey) } } }
@@ -783,7 +790,7 @@ private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
     val state = rememberSanteRead<HealthUniverseRead>(env.reads, readKey, { it.episodes }) { progress ->
         HealthReading2027.universe(env.data, readFrom, through, env.zone) { progress("Lecture · ${SANTE_SHORT.format(it)}") }.takeUnless { it.limited }
     }
-    val ready = (state as? Loaded.Ready)?.value
+    val ready = (state as? SanteLoad.Done)?.value
     val scene = rememberSanteScene(ready?.let { "$readKey|${place.family}|$period" }, env.now) {
         val r = ready!!
         FamilyComposer(env.zone).compose(place.family, r.values, from, through, env.now.toInstant(), r.nights, r.activities, r.fine, previous = r.values)
@@ -800,14 +807,14 @@ private fun SanteFamily(env: SanteEnv, place: HealthNav.Place.Family) {
             { env.swap(place.copy(period = period, through = period.move(through, -1))) },
             { env.swap(place.copy(period = period, through = period.move(through, 1).takeIf { it < env.today })) })
         when (state) {
-            is Loaded.Loading -> SanteLoading(state.progressFr ?: "Lecture de la période…")
-            Loaded.Limited -> EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse sûre",
+            is SanteLoad.Pending -> SanteLoading(state.progressFr ?: "Lecture de la période…")
+            SanteLoad.TooDense -> EmptyState(SportIcons.Archive, "Période trop dense pour une synthèse sûre",
                 "Aucune synthèse partielle n'est affichée. Choisissez une semaine, ou ouvrez une mesure : ses longues périodes sont calculées jour par jour.",
                 if (period != HealthPeriod.WEEK) "Voir une semaine" else "Toutes mes données") {
                 if (period != HealthPeriod.WEEK) env.swap(place.copy(period = HealthPeriod.WEEK)) else env.archive()
             }
-            Loaded.Failed -> SanteFailure(env)
-            is Loaded.Ready -> {
+            SanteLoad.Unavailable -> SanteFailure(env)
+            is SanteLoad.Done -> {
                 val s = scene?.getOrNull()
                 when {
                     scene == null -> SanteLoading("Mise en forme…")
@@ -972,7 +979,7 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
     val first = env.bounds?.first
     val fine = spec.nature == MetricNature.SAMPLES || key in env.reads.fineKeys()
     val readKey = "metric|${HealthReading2027.keyText(key)}|$period|$through|${if (period == HealthPeriod.ALL) first else ""}|${env.refresh}"
-    val state: Loaded<HealthReading2027.MetricRead> = if (period == HealthPeriod.ALL && !env.boundsKnown) Loaded.Loading("Recherche du début de votre historique…")
+    val state: SanteLoad<HealthReading2027.MetricRead> = if (period == HealthPeriod.ALL && !env.boundsKnown) SanteLoad.Pending("Recherche du début de votre historique…")
     else rememberSanteRead(env.reads, readKey, { (it as? HealthReading2027.MetricRead.Values)?.episodes.orEmpty() }) {
         var read = HealthReading2027.metric(env.data, key, fine, period, through, first, env.zone)
         // Une mesure fine inconnue de cette visite (reprise, recherche) : les jours sont relus par agrégats plutôt qu'affichés vides.
@@ -993,14 +1000,14 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
         val a = Instant.ofEpochSecond(zoomStart.coerceIn(dayStart.epochSecond, dayEnd.epochSecond - 60))
         TimeWindow(a, minOf(a.plusSeconds(zoomLength * 60L), dayEnd))
     } else null
-    val dayLimited = period == HealthPeriod.DAY && state is Loaded.Limited
+    val dayLimited = period == HealthPeriod.DAY && state is SanteLoad.TooDense
     val sliceKey = if (dayLimited && sliceWindow != null) "slice|${HealthReading2027.keyText(key)}|${sliceWindow.from}|${sliceWindow.until}|${env.refresh}" else null
     val slice = if (sliceKey != null && sliceWindow != null) rememberSanteRead<HealthReading2027.MetricRead>(env.reads, sliceKey) {
         HealthReading2027.slice(env.data, sliceWindow.from, sliceWindow.until, fine, env.zone).takeUnless { it is HealthReading2027.MetricRead.Limited }
     } else null
 
-    val ready = (state as? Loaded.Ready)?.value
-    val sliceReady = (slice as? Loaded.Ready)?.value
+    val ready = (state as? SanteLoad.Done)?.value
+    val sliceReady = (slice as? SanteLoad.Done)?.value
     val identity = when {
         ready != null -> "$readKey|${sliceWindow?.from}|${sliceWindow?.until}"
         sliceReady != null -> "$sliceKey"
@@ -1015,7 +1022,7 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
         val detail = when (val r = ready ?: sliceReady!!) {
             is HealthReading2027.MetricRead.Values -> composer.compose(key, period, through, now, r.values, r.previous, firstDay = first)
             is HealthReading2027.MetricRead.Aggregates -> composer.compose(key, period, through, now, emptyList(), aggregates = r.days, aggregatesLimited = r.limited, firstDay = first)
-            HealthReading2027.MetricRead.Limited -> error("HEALTH_VIEW_LIMIT")
+            is HealthReading2027.MetricRead.Limited -> error("HEALTH_VIEW_LIMIT")
         }
         // Le contexte et la répartition décrivent une journée entière : jamais calculés sur une tranche.
         val heart = if (ready != null && period == HealthPeriod.DAY && key.metric == "heart_rate" && values.isNotEmpty())
@@ -1070,12 +1077,12 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
         when {
             dayLimited && sliceWindow == null -> EmptyState(SportIcons.Progress, "Journée trop dense pour une lecture entière",
                 "Rien de partiel n'est affiché. Lisez-la par tranche de 6 h, 1 h ou 15 min : chaque mesure reste exacte.")
-            dayLimited && slice is Loaded.Loading -> SanteLoading("Lecture des mesures exactes de cette tranche…")
-            dayLimited && slice is Loaded.Limited -> EmptyState(SportIcons.Progress, "Tranche encore trop dense", "Choisissez 15 min ; vos mesures restent intactes.")
-            dayLimited && slice is Loaded.Failed -> SanteFailure(env)
-            !dayLimited && state is Loaded.Loading -> SanteLoading(state.progressFr ?: if (fine && period != HealthPeriod.DAY) "Calcul local des jours observés…" else "Lecture des mesures…")
-            !dayLimited && state is Loaded.Failed -> SanteFailure(env)
-            !dayLimited && state is Loaded.Limited -> EmptyState(SportIcons.Progress, "Fenêtre trop dense pour une vue sûre",
+            dayLimited && slice is SanteLoad.Pending -> SanteLoading("Lecture des mesures exactes de cette tranche…")
+            dayLimited && slice is SanteLoad.TooDense -> EmptyState(SportIcons.Progress, "Tranche encore trop dense", "Choisissez 15 min ; vos mesures restent intactes.")
+            dayLimited && slice is SanteLoad.Unavailable -> SanteFailure(env)
+            !dayLimited && state is SanteLoad.Pending -> SanteLoading(state.progressFr ?: if (fine && period != HealthPeriod.DAY) "Calcul local des jours observés…" else "Lecture des mesures…")
+            !dayLimited && state is SanteLoad.Unavailable -> SanteFailure(env)
+            !dayLimited && state is SanteLoad.TooDense -> EmptyState(SportIcons.Progress, "Fenêtre trop dense pour une vue sûre",
                 "Rien de partiel n'est affiché. Choisissez une période plus courte ; vos mesures restent intactes.", "Voir un jour") {
                 env.swap(place.copy(period = HealthPeriod.DAY, inspectedId = null))
             }
@@ -1112,7 +1119,7 @@ private fun SanteMetricContent(env: SanteEnv, place: HealthNav.Place.Metric, v: 
     days?.let { d -> HealthDaysChart(d, hue, santeTokenDay(selected), { select(santeDayToken(it.day)) }, height = 180.dp, tag = "health-metric-chart") }
 
     // Lecture exacte de la sélection : valeur, instant, source, et le chemin vers l'enregistrement original.
-    Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("health-readout"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("health-readout"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val obs = if (points != null) santeFind(v, selected) else null
         val slot = days?.slots?.firstOrNull { it is DaySlot.Present && it.day == santeTokenDay(selected) } as? DaySlot.Present
         when {
@@ -1220,7 +1227,7 @@ private fun SanteMetricContent(env: SanteEnv, place: HealthNav.Place.Metric, v: 
 private fun santeNightWithPhases(env: SanteEnv, group: List<SleepNightInput>): NightView? {
     val key = "phases|${group.joinToString(",") { it.id }}|${env.refresh}"
     val state = rememberSanteRead<List<SleepNightInput>>(env.reads, key) { HealthReading2027.withPhases(env.data, group, env.zone) }
-    val ready = (state as? Loaded.Ready)?.value
+    val ready = (state as? SanteLoad.Done)?.value
     return rememberSanteScene(ready?.let { key }, null) {
         val wake = ready!!.maxOf { it.end }.atZone(env.zone).toLocalDate()
         SleepComposer(env.zone).compose(ready, wake.minusDays(1), wake, env.now.toInstant()).nights.firstOrNull()
@@ -1239,7 +1246,7 @@ private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
         val detailed = group.takeIf { it.isNotEmpty() }?.let { g -> santeSoftly { HealthReading2027.withPhases(env.data, g, env.zone) } }.orEmpty().associateBy { it.id }
         u.copy(nights = u.nights.map { detailed[it.id] ?: it })
     }
-    val ready = (state as? Loaded.Ready)?.value
+    val ready = (state as? SanteLoad.Done)?.value
     val scene = rememberSanteScene(ready?.let { "$readKey|${place.id}" }, env.now) {
         SleepComposer(env.zone).compose(ready!!.nights, place.wakeDay.minusDays(1), place.wakeDay, env.now.toInstant(), place.id)
     }
@@ -1252,8 +1259,8 @@ private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
         SanteTop(env)
         SanteOverline("Nuit", hue)
         when {
-            state is Loaded.Loading -> SanteLoading("Lecture de la nuit…")
-            state is Loaded.Failed || state is Loaded.Limited -> SanteFailure(env)
+            state is SanteLoad.Pending -> SanteLoading("Lecture de la nuit…")
+            state is SanteLoad.Unavailable || state is SanteLoad.TooDense -> SanteFailure(env)
             scene == null -> SanteLoading("Mise en forme…")
             night == null -> EmptyState(SportIcons.Body, "Nuit introuvable",
                 "Elle n'apparaît plus dans les données lues : elle a pu être corrigée, rapprochée d'une autre ou retirée. Les originaux restent dans Toutes mes données.",
@@ -1307,16 +1314,16 @@ private fun SanteNight(env: SanteEnv, place: HealthNav.Place.Night) {
 private fun SanteNightHeart(env: SanteEnv, place: HealthNav.Place.Night, input: SleepNightInput, key: SeriesKey) {
     val readKey = "nightheart|${place.id}|${env.refresh}"
     val state = rememberSanteRead<HealthMetricRead>(env.reads, readKey) { HealthReading2027.episodeHeart(env.data, input.start, input.end, env.zone) }
-    val ready = (state as? Loaded.Ready)?.value
+    val ready = (state as? SanteLoad.Done)?.value
     val scene = rememberSanteScene(ready?.let { readKey }, env.now) {
         SeriesComposer(env.zone).compose(key, ready!!.values, TimeWindow(input.start, input.end), env.now.toInstant(), titleFr = "Fréquence cardiaque pendant la nuit")
     }?.getOrNull()
     var selected by rememberSaveable(place.id) { mutableStateOf<String?>(null) }
     SanteSectionTitle("Cœur pendant la nuit")
     when {
-        state is Loaded.Loading -> SanteLoading("Lecture des mesures de la nuit…")
-        state is Loaded.Limited -> SanteNote("Mesures trop denses pour une lecture entière : ouvrez la fréquence cardiaque par tranche.")
-        state is Loaded.Failed -> SanteNote("Mesures cardiaques de la nuit indisponibles ; rien n'a été modifié.")
+        state is SanteLoad.Pending -> SanteLoading("Lecture des mesures de la nuit…")
+        state is SanteLoad.TooDense -> SanteNote("Mesures trop denses pour une lecture entière : ouvrez la fréquence cardiaque par tranche.")
+        state is SanteLoad.Unavailable -> SanteNote("Mesures cardiaques de la nuit indisponibles ; rien n'a été modifié.")
         scene == null -> Unit
         scene.points.isEmpty() -> SanteNote(scene.emptyFr ?: "Aucune fréquence cardiaque reçue pendant cette nuit.")
         else -> {

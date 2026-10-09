@@ -143,8 +143,9 @@ class SeriesComposer(private val zone: ZoneId, private val budget: Int = 240) {
             if (threshold != null) {
                 val leadFrom = maxOf(window.from, historyStart ?: window.from).coerceAtMost(all.first().at)
                 val lead = Duration.between(leadFrom, all.first().at).toMillis()
+                val short = Duration.between(window.from, window.until) <= Duration.ofHours(25)
                 if (lead > threshold) add(0, SeriesGap(window.fraction(leadFrom), points.first().x, leadFrom, all.first().at, false,
-                    "Aucune mesure avant le ${HealthAxes.day(all.first().at, zone)}"))
+                    if (short) "Aucune mesure avant ${HealthAxes.time(all.first().at, zone)}" else "Aucune mesure avant le ${HealthAxes.day(all.first().at, zone)}"))
                 val end = minOf(now, window.until)
                 val trail = Duration.between(all.last().at, end).toMillis()
                 if (trail > threshold) add(SeriesGap(points.last().x, window.fraction(end), all.last().at, end, true,
@@ -232,6 +233,7 @@ object HealthAxes {
     private val YEAR = DateTimeFormatter.ofPattern("yyyy", Locale.FRENCH)
 
     fun day(at: Instant, zone: ZoneId): String = DAY_YEAR.format(at.atZone(zone))
+    fun time(at: Instant, zone: ZoneId): String = String.format(Locale.FRENCH, "%02d:%02d", at.atZone(zone).hour, at.atZone(zone).minute)
     fun shortDay(at: Instant, zone: ZoneId): String = DAY.format(at.atZone(zone))
     fun instant(at: Instant, zone: ZoneId): String = INSTANT.format(at.atZone(zone))
 
