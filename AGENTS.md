@@ -11,3 +11,5 @@ Work et Claude restent sur leurs branches respectives. Lecture sélective, aucun
 Mandat plateforme actif : [WORK-PLATFORM-2027](docs/WORK-PLATFORM-2027.md), [contrats](docs/contracts/WORK-PLATFORM-2027.md), [preuves](docs/PLATFORM-2027-VALIDATION.md). Claude porte Experience/visuels/pédagogie ; Work porte Android/données/sécurité/gestes/performance/build. Vérifier les deux HEAD à chaque reprise, conserver les modifications locales et comparer les nouveaux commits avant de poursuivre. Aucune CI complète ni APK intermédiaire pour ce lot.
 
 Préparations Work destinées à Claude : candidates non normatives jusqu’à adoption explicite. Appliquer la règle canonique de PROJECT-LAWS et les statuts HANDOFF ; aucune hypothèse ouverte figée ni coût investi invoqué pour imposer une intégration.
+
+Relais Claude ↔ Work : registre canonique [CLAUDE-WORK-RELAYS](docs/contracts/CLAUDE-WORK-RELAYS.md). Au début de chaque lot **et** avant son checkpoint final, chaque agent vérifie le HEAD réel de l’autre branche et les relais nouveaux qui le concernent ; un relais est une demande de capacité, de mesure ou de validation, jamais une décision produit.
