@@ -40,6 +40,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.repeatOnLifecycle
 import com.programmesport.AssistantContextSelection
 import com.programmesport.AssistantHealthMetricContext
+import com.programmesport.HumanDuration
 import com.programmesport.ScreenFailures
 import com.programmesport.experience.health.*
 import com.programmesport.healtharchive.HealthDataFiles
@@ -782,7 +783,10 @@ private fun SanteSearch(env: SanteEnv, query: String) {
             if (r.episodes.isNotEmpty()) SanteSectionTitle("Nuits et activités · ${r.episodes.size}")
             Column(Modifier.fillMaxWidth()) { r.episodes.take(shown).forEach { e ->
                 val wake = e.end.atZone(env.zone).toLocalDate()
-                SanteRow(e.title, "${DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm", Locale.FRENCH).format(e.start.atZone(env.zone))} · ${e.seeds.size} enregistrement${if (e.seeds.size > 1) "s" else ""}",
+                // Durée de l'intervalle reçu ; pour une nuit, c'est la fenêtre coucher → réveil, pas une durée de sommeil.
+                val span = HumanDuration.seconds(java.time.Duration.between(e.start, e.end).seconds.coerceAtLeast(0))
+                    .let { if (e.kind == HealthEpisodeKind.SLEEP) "fenêtre $it" else it }
+                SanteRow(e.title, "${DateTimeFormatter.ofPattern("EEE d MMM yyyy · HH:mm", Locale.FRENCH).format(e.start.atZone(env.zone))} · $span · ${e.seeds.size} enregistrement${if (e.seeds.size > 1) "s" else ""}",
                     null, "health-search-episode", "Ouvrir") {
                     if (e.kind == HealthEpisodeKind.SLEEP) env.go(HealthNav.Place.Night(e.id, wake))
                     else env.go(HealthNav.Place.Session(e.id, e.start.atZone(env.zone).toLocalDate()))

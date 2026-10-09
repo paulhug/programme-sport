@@ -271,6 +271,7 @@ class Health2027JourneyTest {
             compose.onNodeWithTag("health-global-search").performTextReplacement("vélo mars 2024")
             waitTag("health-search-episode", "le vélo de mars 2024 est retrouvé")
             compose.onNode(hasTestTag("health-search-episode") and hasText("Vélo", substring = true)).assertExists()
+            compose.onNode(hasTestTag("health-search-episode") and hasText("· 1 h ·", substring = true)).assertExists()
             compose.onAllNodesWithText("12 mars 2024", substring = true, useUnmergedTree = true).assertCountEquals(1)
             tap("health-search-episode")
             waitTag("health-session-title", "le vélo retrouvé s'ouvre sur sa page de séance")
