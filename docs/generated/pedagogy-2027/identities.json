@@ -1,0 +1,4201 @@
+{
+  "ambiguous": [
+    {
+      "classification": "AMBIGU — CLAUDE À ARBITRER",
+      "exercise_ids": [
+        "battle_rope",
+        "burpee",
+        "burpee_step",
+        "deadlift",
+        "goblet_squat",
+        "kb_swing",
+        "reverse_lunge",
+        "rower",
+        "shoulder_tap",
+        "sled_pull",
+        "sled_push",
+        "step_up",
+        "suitcase",
+        "wall_ball"
+      ],
+      "normalized_label": "crossfit",
+      "reason": "A declared label resolves to several canonical IDs; no merge proposed"
+    },
+    {
+      "classification": "AMBIGU — CLAUDE À ARBITRER",
+      "exercise_ids": [
+        "battle_rope",
+        "burpee",
+        "burpee_step",
+        "deadlift",
+        "goblet_squat",
+        "kb_swing",
+        "reverse_lunge",
+        "rower",
+        "shoulder_tap",
+        "sled_pull",
+        "sled_push",
+        "step_up",
+        "suitcase",
+        "wall_ball"
+      ],
+      "normalized_label": "crosstraining",
+      "reason": "A declared label resolves to several canonical IDs; no merge proposed"
+    }
+  ],
+  "certain": [
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Marche facile",
+        "Easy walk"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/walk",
+      "exercise_id": "walk",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Course facile",
+        "Easy run"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/run",
+      "exercise_id": "run",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes au mur",
+        "Wall push-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/wall_pushup",
+      "exercise_id": "wall_pushup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes au sol",
+        "Push-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/pushup",
+      "exercise_id": "pushup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat au poids du corps",
+        "Bodyweight squat",
+        "air squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/squat",
+      "exercise_id": "squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pont fessier",
+        "Glute bridge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bridge",
+      "exercise_id": "bridge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Insecte mort alterné",
+        "Dead bug"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/dead_bug",
+      "exercise_id": "dead_bug",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Gainage latéral",
+        "Side plank"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/side_plank",
+      "exercise_id": "side_plank",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Mobilité de cheville",
+        "Ankle rocks"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/ankle",
+      "exercise_id": "ankle",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Rotations de hanche assises",
+        "Seated hip rotations"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hip90",
+      "exercise_id": "hip90",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Rotation thoracique couchée",
+        "Open book"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/thoracic",
+      "exercise_id": "thoracic",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Glissement des bras au mur",
+        "Wall slide"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/wall_slide",
+      "exercise_id": "wall_slide",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Étirement doux des fléchisseurs de hanche",
+        "Half-kneeling hip stretch"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hip_stretch",
+      "exercise_id": "hip_stretch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Respiration calme",
+        "Relaxed breathing"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/breathing",
+      "exercise_id": "breathing",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tractions pronation",
+        "Pull-up",
+        "strict pull-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/pullup",
+      "exercise_id": "pullup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Traction scapulaire",
+        "Scapular pull-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/scap_pull",
+      "exercise_id": "scap_pull",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé couché à la barre",
+        "Barbell bench press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bench",
+      "exercise_id": "bench",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage horizontal à la poulie",
+        "Seated cable row"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/low_row",
+      "exercise_id": "low_row",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Marche du fermier",
+        "Farmer carry"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/farmer",
+      "exercise_id": "farmer",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Élévation du mollet",
+        "Calf raise"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/calf",
+      "exercise_id": "calf",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Poussée antirotation",
+        "Pallof press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/pallof",
+      "exercise_id": "pallof",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes inclinées sur banc",
+        "Incline push-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/incline_pushup",
+      "exercise_id": "incline_pushup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes sur les genoux",
+        "Knee push-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/knee_pushup",
+      "exercise_id": "knee_pushup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes scapulaires",
+        "Scapular push-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/scap_pushup",
+      "exercise_id": "scap_pushup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Assis-debout sur banc",
+        "Sit to stand"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/sit_stand",
+      "exercise_id": "sit_stand",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Fente arrière",
+        "Reverse lunge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/reverse_lunge",
+      "exercise_id": "reverse_lunge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Fente statique",
+        "Split squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/split_squat",
+      "exercise_id": "split_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Fente latérale",
+        "Lateral lunge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/lateral_lunge",
+      "exercise_id": "lateral_lunge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Montée sur marche basse",
+        "Low step-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/step_up",
+      "exercise_id": "step_up",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Charnière de hanche sans charge",
+        "Hip hinge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hip_hinge",
+      "exercise_id": "hip_hinge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension bras-jambe à quatre pattes",
+        "Bird dog"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bird_dog",
+      "exercise_id": "bird_dog",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Gainage sur avant-bras",
+        "Forearm plank"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/front_plank",
+      "exercise_id": "front_plank",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Touches d’épaules en appui",
+        "Shoulder tap"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/shoulder_tap",
+      "exercise_id": "shoulder_tap",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Gainage creux groupé",
+        "Tuck hollow hold"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hollow_tuck",
+      "exercise_id": "hollow_tuck",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pont fessier sur une jambe",
+        "Single-leg glute bridge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/single_bridge",
+      "exercise_id": "single_bridge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Mobilité douce du dos à quatre pattes",
+        "Cat cow"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/cat_cow",
+      "exercise_id": "cat_cow",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Préparation des poignets en appui",
+        "Wrist rocks"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/wrist_rocks",
+      "exercise_id": "wrist_rocks",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Balancements de jambe contrôlés",
+        "Leg swing"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/leg_swing",
+      "exercise_id": "leg_swing",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Cercles d’épaules et de bras",
+        "Arm circles"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/arm_circle",
+      "exercise_id": "arm_circle",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Marche avec montée de genou",
+        "High-knee march"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/knee_march",
+      "exercise_id": "knee_march",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Élévations des mollets sur deux pieds",
+        "Double-leg calf raise"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/double_calf",
+      "exercise_id": "double_calf",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Squat gobelet",
+        "Goblet squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/goblet_squat",
+      "exercise_id": "goblet_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Soulevé de terre roumain avec haltères",
+        "Dumbbell Romanian deadlift",
+        "RDL haltères"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_rdl",
+      "exercise_id": "db_rdl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Soulevé de terre à la barre",
+        "Barbell deadlift"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/deadlift",
+      "exercise_id": "deadlift",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé couché avec haltères",
+        "Dumbbell bench press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_bench",
+      "exercise_id": "db_bench",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage d’un haltère avec appui",
+        "Supported one-arm dumbbell row"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_row",
+      "exercise_id": "db_row",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage vertical devant la poitrine",
+        "Lat pulldown"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/lat_pulldown",
+      "exercise_id": "lat_pulldown",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Presse à cuisses",
+        "Leg press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/leg_press",
+      "exercise_id": "leg_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Flexion des jambes assise",
+        "Seated leg curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/leg_curl",
+      "exercise_id": "leg_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension des jambes assise",
+        "Leg extension"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/leg_extension",
+      "exercise_id": "leg_extension",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé à la machine",
+        "Chest press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/chest_press",
+      "exercise_id": "chest_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé épaules avec haltères",
+        "Dumbbell shoulder press",
+        "shoulder press haltères"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_press",
+      "exercise_id": "db_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Élévations latérales avec haltères",
+        "Dumbbell lateral raise"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/lateral_raise",
+      "exercise_id": "lateral_raise",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Flexion des coudes avec haltères",
+        "Dumbbell biceps curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/biceps_curl",
+      "exercise_id": "biceps_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension des triceps à la poulie",
+        "Cable triceps pushdown"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/triceps_pushdown",
+      "exercise_id": "triceps_pushdown",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage à la corde vers le visage",
+        "Cable face pull"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/face_pull",
+      "exercise_id": "face_pull",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Vélo stationnaire facile",
+        "Easy stationary bike"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bike_easy",
+      "exercise_id": "bike_easy",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Rameur ergomètre",
+        "Rowing ergometer"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/rower",
+      "exercise_id": "rower",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Burpee marché sans saut ni pompe",
+        "Step-back burpee"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/burpee_step",
+      "exercise_id": "burpee_step",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Burpee avec passage au sol et saut",
+        "Burpee"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/burpee",
+      "exercise_id": "burpee",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Balancement de kettlebell à hauteur de poitrine",
+        "Russian kettlebell swing"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/kb_swing",
+      "exercise_id": "kb_swing",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Marche valise à une main",
+        "Suitcase carry"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/suitcase",
+      "exercise_id": "suitcase",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Squat et lancer de ballon au mur",
+        "Wall ball shot"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/wall_ball",
+      "exercise_id": "wall_ball",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Poussée de traîneau",
+        "Sled push"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/sled_push",
+      "exercise_id": "sled_push",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Tirage de traîneau à la corde",
+        "Rope sled pull"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/sled_pull",
+      "exercise_id": "sled_pull",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [
+        "crosstraining",
+        "crossfit"
+      ],
+      "declared_labels": [
+        "Vagues alternées aux cordes",
+        "Alternating battle rope waves"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/battle_rope",
+      "exercise_id": "battle_rope",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat arrière à la barre",
+        "Back squat",
+        "BS"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/back_squat",
+      "exercise_id": "back_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat avant à la barre",
+        "Front squat",
+        "FS"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/front_squat",
+      "exercise_id": "front_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat barre au-dessus de la tête",
+        "Overhead squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/overhead_squat",
+      "exercise_id": "overhead_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat avant avec deux haltères",
+        "Dumbbell front squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_front_squat",
+      "exercise_id": "db_front_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat sumo avec kettlebell",
+        "Sumo goblet squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/sumo_squat",
+      "exercise_id": "sumo_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat Zercher depuis le rack",
+        "Zercher squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/zercher_squat",
+      "exercise_id": "zercher_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat à la barre vers un banc",
+        "Box squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/box_squat",
+      "exercise_id": "box_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Soulevé de terre roumain à la barre",
+        "Barbell Romanian deadlift",
+        "RDL barre"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bar_rdl",
+      "exercise_id": "bar_rdl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Soulevé de terre sumo",
+        "Sumo deadlift"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/sumo_deadlift",
+      "exercise_id": "sumo_deadlift",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Soulevé de terre avec trap bar",
+        "Trap-bar deadlift"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/trap_deadlift",
+      "exercise_id": "trap_deadlift",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Soulevé de terre avec kettlebell",
+        "Kettlebell deadlift"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/kb_deadlift",
+      "exercise_id": "kb_deadlift",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Soulevé de terre roumain sur une jambe",
+        "Single-leg Romanian deadlift"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/single_rdl",
+      "exercise_id": "single_rdl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Inclinaison du buste barre sur le dos",
+        "Good morning"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/good_morning",
+      "exercise_id": "good_morning",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Fentes marchées",
+        "Walking lunge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/walking_lunge",
+      "exercise_id": "walking_lunge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Fentes arrière avec haltères",
+        "Dumbbell reverse lunge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_lunge",
+      "exercise_id": "db_lunge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Fentes en position front rack",
+        "Barbell front-rack lunge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/front_rack_lunge",
+      "exercise_id": "front_rack_lunge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Fentes haltère au-dessus de la tête",
+        "Dumbbell overhead lunge"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/overhead_lunge",
+      "exercise_id": "overhead_lunge",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Fente bulgare avec haltères",
+        "Bulgarian split squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bulgarian_split",
+      "exercise_id": "bulgarian_split",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Montée sur box avec haltères",
+        "Dumbbell box step-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_step_up",
+      "exercise_id": "db_step_up",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat cosaque",
+        "Cossack squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/cossack",
+      "exercise_id": "cossack",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat sur une jambe",
+        "Pistol squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/pistol",
+      "exercise_id": "pistol",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension de hanche sur banc à la barre",
+        "Barbell hip thrust"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hip_thrust",
+      "exercise_id": "hip_thrust",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé incliné avec haltères",
+        "Incline dumbbell press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/incline_db_bench",
+      "exercise_id": "incline_db_bench",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé incliné à la barre",
+        "Incline barbell press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/incline_bar_bench",
+      "exercise_id": "incline_bar_bench",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé couché prise rapprochée",
+        "Close-grip bench press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/close_bench",
+      "exercise_id": "close_bench",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé avec haltères au sol",
+        "Dumbbell floor press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/floor_press",
+      "exercise_id": "floor_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Écartés avec haltères au banc",
+        "Dumbbell fly"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_fly",
+      "exercise_id": "db_fly",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pull-over avec haltère",
+        "Dumbbell pullover"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/pullover",
+      "exercise_id": "pullover",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé militaire à la barre",
+        "Strict shoulder press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/strict_press",
+      "exercise_id": "strict_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé Arnold assis",
+        "Arnold press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/arnold_press",
+      "exercise_id": "arnold_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé à la landmine à un bras",
+        "Single-arm landmine press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/landmine_press",
+      "exercise_id": "landmine_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Élévations frontales avec haltères",
+        "Dumbbell front raise"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/front_raise",
+      "exercise_id": "front_raise",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Oiseau buste incliné avec haltères",
+        "Bent-over reverse fly"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/reverse_fly",
+      "exercise_id": "reverse_fly",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage barre buste incliné",
+        "Bent-over barbell row"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bar_row",
+      "exercise_id": "bar_row",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage haltères poitrine sur banc",
+        "Chest-supported dumbbell row"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/chest_row",
+      "exercise_id": "chest_row",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage à la T-bar",
+        "T-bar row"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/tbar_row",
+      "exercise_id": "tbar_row",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Haussement d’épaules avec haltères",
+        "Dumbbell shrug"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/shrug",
+      "exercise_id": "shrug",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tractions supination",
+        "Chin-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/chinup",
+      "exercise_id": "chinup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tractions prise neutre",
+        "Neutral-grip pull-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/neutral_pullup",
+      "exercise_id": "neutral_pullup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage inversé sous barre",
+        "Inverted row"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/inverted_row",
+      "exercise_id": "inverted_row",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage aux anneaux",
+        "Ring row"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/ring_row",
+      "exercise_id": "ring_row",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes aux anneaux",
+        "Ring push-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/ring_pushup",
+      "exercise_id": "ring_pushup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Dips aux barres parallèles",
+        "Parallel-bar dip"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/dips",
+      "exercise_id": "dips",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Dips aux anneaux",
+        "Ring dip"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/ring_dip",
+      "exercise_id": "ring_dip",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes en V",
+        "Pike push-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/pike_pushup",
+      "exercise_id": "pike_pushup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes prise rapprochée",
+        "Close-grip push-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/diamond_pushup",
+      "exercise_id": "diamond_pushup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat à la machine hack",
+        "Hack squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hack_squat",
+      "exercise_id": "hack_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat guidé à la Smith machine",
+        "Smith-machine squat"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/smith_squat",
+      "exercise_id": "smith_squat",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Flexion des jambes allongée",
+        "Lying leg curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/lying_leg_curl",
+      "exercise_id": "lying_leg_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Mollets assis à la machine",
+        "Seated calf raise"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/calf_seated",
+      "exercise_id": "calf_seated",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Abduction de hanche à la machine",
+        "Hip abduction machine"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hip_abduction",
+      "exercise_id": "hip_abduction",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Adduction de hanche à la machine",
+        "Hip adduction machine"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hip_adduction",
+      "exercise_id": "hip_adduction",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Écartés à la machine",
+        "Pec deck"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/pec_deck",
+      "exercise_id": "pec_deck",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Oiseau à la machine",
+        "Reverse pec deck"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/reverse_pec_deck",
+      "exercise_id": "reverse_pec_deck",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé épaules à la machine",
+        "Machine shoulder press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/shoulder_machine",
+      "exercise_id": "shoulder_machine",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Écartés debout à la poulie",
+        "Standing cable fly"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/cable_fly",
+      "exercise_id": "cable_fly",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tirage bras allongés à la poulie",
+        "Straight-arm pulldown"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/straight_pulldown",
+      "exercise_id": "straight_pulldown",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Élévation latérale à la poulie",
+        "Cable lateral raise"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/cable_lateral",
+      "exercise_id": "cable_lateral",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension de hanche à la poulie",
+        "Cable glute kickback"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/cable_kickback",
+      "exercise_id": "cable_kickback",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Enroulement du buste à la poulie",
+        "Kneeling cable crunch"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/cable_crunch",
+      "exercise_id": "cable_crunch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Rotation diagonale à la poulie",
+        "Cable woodchop"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/woodchop",
+      "exercise_id": "woodchop",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Curl marteau",
+        "Hammer curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hammer_curl",
+      "exercise_id": "hammer_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Curl biceps à la barre",
+        "Barbell curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bar_curl",
+      "exercise_id": "bar_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Curl à la barre EZ",
+        "EZ-bar curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/ez_curl",
+      "exercise_id": "ez_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Curl au pupitre",
+        "Preacher curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/preacher_curl",
+      "exercise_id": "preacher_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Curl incliné avec haltères",
+        "Incline dumbbell curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/incline_curl",
+      "exercise_id": "incline_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Curl prise pronation",
+        "Reverse curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/reverse_curl",
+      "exercise_id": "reverse_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Curl biceps à la poulie",
+        "Cable biceps curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/cable_curl",
+      "exercise_id": "cable_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension triceps au-dessus de la tête",
+        "Overhead dumbbell triceps extension"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/overhead_triceps",
+      "exercise_id": "overhead_triceps",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension triceps allongée",
+        "Lying EZ-bar triceps extension"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/skullcrusher",
+      "exercise_id": "skullcrusher",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension triceps buste incliné",
+        "Dumbbell triceps kickback"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/triceps_kickback",
+      "exercise_id": "triceps_kickback",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Flexion du poignet avec haltère",
+        "Wrist curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/wrist_curl",
+      "exercise_id": "wrist_curl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension du poignet avec haltère",
+        "Reverse wrist curl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/wrist_extension",
+      "exercise_id": "wrist_extension",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé avec impulsion des jambes",
+        "Push press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/push_press",
+      "exercise_id": "push_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Jeté en puissance",
+        "Push jerk"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/push_jerk",
+      "exercise_id": "push_jerk",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Jeté en fente",
+        "Split jerk"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/split_jerk",
+      "exercise_id": "split_jerk",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Épaulé en puissance depuis le sol",
+        "Power clean",
+        "PC"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/power_clean",
+      "exercise_id": "power_clean",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Épaulé en puissance depuis la suspension",
+        "Hang power clean"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hang_power_clean",
+      "exercise_id": "hang_power_clean",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Épaulé en flexion",
+        "Squat clean"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/squat_clean",
+      "exercise_id": "squat_clean",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Épaulé-jeté",
+        "Clean and jerk"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/clean_jerk",
+      "exercise_id": "clean_jerk",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Arraché en puissance",
+        "Power snatch",
+        "PS"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/power_snatch",
+      "exercise_id": "power_snatch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Arraché en puissance depuis la suspension",
+        "Hang power snatch"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hang_snatch",
+      "exercise_id": "hang_snatch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Arraché en flexion",
+        "Squat snatch"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/squat_snatch",
+      "exercise_id": "squat_snatch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Chute d’arraché",
+        "Snatch balance"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/snatch_balance",
+      "exercise_id": "snatch_balance",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Soulevé sumo et tirage haut",
+        "Sumo deadlift high pull"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/sumo_high_pull",
+      "exercise_id": "sumo_high_pull",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Épaulé de médecine-ball",
+        "Medicine-ball clean"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/medball_clean",
+      "exercise_id": "medball_clean",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Épaulé avec deux haltères",
+        "Dumbbell power clean"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_clean",
+      "exercise_id": "db_clean",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Arraché à un haltère",
+        "Dumbbell power snatch"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_snatch",
+      "exercise_id": "db_snatch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Squat avant et développé enchaînés",
+        "Barbell thruster"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/thruster",
+      "exercise_id": "thruster",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Thruster avec deux haltères",
+        "Dumbbell thruster"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_thruster",
+      "exercise_id": "db_thruster",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Maintien en cuillère jambes allongées",
+        "Hollow-body hold"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hollow_hold",
+      "exercise_id": "hollow_hold",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Maintien dorsal en arc",
+        "Arch hold"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/arch_hold",
+      "exercise_id": "arch_hold",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Balancement en cuillère",
+        "Hollow rock"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hollow_rock",
+      "exercise_id": "hollow_rock",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Redressement du buste au sol",
+        "Sit-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/situp",
+      "exercise_id": "situp",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Petit enroulement abdominal",
+        "Crunch"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/crunch",
+      "exercise_id": "crunch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Enroulement du bassin au sol",
+        "Reverse crunch"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/reverse_crunch",
+      "exercise_id": "reverse_crunch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Fermeture en V",
+        "V-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/vup",
+      "exercise_id": "vup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Relevé de genoux suspendu",
+        "Hanging knee raise"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hanging_knee",
+      "exercise_id": "hanging_knee",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Genoux aux coudes stricts",
+        "Strict knees-to-elbows"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/knees_elbows",
+      "exercise_id": "knees_elbows",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pieds à la barre stricts",
+        "Strict toes-to-bar",
+        "TTB",
+        "T2B"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/toes_bar",
+      "exercise_id": "toes_bar",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Balancement gymnique à la barre",
+        "Beat swing"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/kip_swing",
+      "exercise_id": "kip_swing",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tractions avec balancement gymnique",
+        "Kipping pull-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/kipping_pullup",
+      "exercise_id": "kipping_pullup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tractions poitrine à la barre strictes",
+        "Strict chest-to-bar",
+        "C2B",
+        "CTB"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/chest_bar",
+      "exercise_id": "chest_bar",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Muscle-up strict à la barre",
+        "Strict bar muscle-up",
+        "BMU"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bar_muscleup",
+      "exercise_id": "bar_muscleup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Muscle-up strict aux anneaux",
+        "Strict ring muscle-up",
+        "RMU"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/ring_muscleup",
+      "exercise_id": "ring_muscleup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Équerre sur parallettes",
+        "L-sit"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/l_sit",
+      "exercise_id": "l_sit",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Équilibre sur les mains face au mur",
+        "Chest-to-wall handstand"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/handstand",
+      "exercise_id": "handstand",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pompes en équilibre au mur strictes",
+        "Strict wall handstand push-up",
+        "HSPU"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/hspu",
+      "exercise_id": "hspu",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Marche au mur sur les mains",
+        "Wall walk"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/wall_walk",
+      "exercise_id": "wall_walk",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Montée de corde avec verrouillage des pieds",
+        "Rope climb with foot lock"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/rope_climb",
+      "exercise_id": "rope_climb",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Montées de genoux en planche",
+        "Mountain climber"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/mountain_climber",
+      "exercise_id": "mountain_climber",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Marche de l’ours",
+        "Bear crawl"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/bear_crawl",
+      "exercise_id": "bear_crawl",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Saut sur box",
+        "Box jump"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/box_jump",
+      "exercise_id": "box_jump",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Saut en longueur sans élan",
+        "Standing broad jump"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/broad_jump",
+      "exercise_id": "broad_jump",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Corde à sauter, un tour",
+        "Single-under",
+        "SU"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/single_under",
+      "exercise_id": "single_under",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Corde à sauter, double tour",
+        "Double-under",
+        "DU"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/double_under",
+      "exercise_id": "double_under",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Balancement de kettlebell au-dessus de la tête",
+        "American kettlebell swing"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/kb_american",
+      "exercise_id": "kb_american",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Épaulé avec kettlebell à un bras",
+        "Kettlebell clean"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/kb_clean",
+      "exercise_id": "kb_clean",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Arraché de kettlebell à un bras",
+        "Kettlebell snatch"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/kb_snatch",
+      "exercise_id": "kb_snatch",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Lancer de ballon au sol",
+        "Slam ball"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/slam_ball",
+      "exercise_id": "slam_ball",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Ergomètre de ski",
+        "SkiErg"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/skierg",
+      "exercise_id": "skierg",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Vélo à air avec bras mobiles",
+        "Air bike"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/airbike",
+      "exercise_id": "airbike",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Relevé turc avec haltère",
+        "Dumbbell Turkish get-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/turkish_getup",
+      "exercise_id": "turkish_getup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Épaulé haltères depuis la suspension",
+        "Dumbbell hang power clean"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_hang_clean",
+      "exercise_id": "db_hang_clean",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Développé haltères avec impulsion",
+        "Dumbbell push press"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_push_press",
+      "exercise_id": "db_push_press",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Jeté en puissance avec haltères",
+        "Dumbbell push jerk"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/db_push_jerk",
+      "exercise_id": "db_push_jerk",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Redressement du buste sur GHD",
+        "GHD sit-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/ghd_situp",
+      "exercise_id": "ghd_situp",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension de hanche sur GHD",
+        "GHD hip extension"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/ghd_hip_extension",
+      "exercise_id": "ghd_hip_extension",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Extension de hanche sur banc à 45°",
+        "45-degree hip extension"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/back_extension",
+      "exercise_id": "back_extension",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Tractions en cycle butterfly",
+        "Butterfly pull-up"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/butterfly_pullup",
+      "exercise_id": "butterfly_pullup",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Pieds à la barre avec balancement",
+        "Kipping toes-to-bar"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/kipping_toes_bar",
+      "exercise_id": "kipping_toes_bar",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Burpee et franchissement de box",
+        "Burpee box jump-over"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/burpee_box",
+      "exercise_id": "burpee_box",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Burpee face à la barre et saut",
+        "Bar-facing burpee"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/burpee_bar",
+      "exercise_id": "burpee_bar",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Marche sur les mains",
+        "Handstand walk"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/handstand_walk",
+      "exercise_id": "handstand_walk",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    },
+    {
+      "classification": "ALIAS CERTAIN",
+      "declared_ambiguous_labels": [],
+      "declared_labels": [
+        "Suspension à la barre",
+        "Dead hang",
+        "dead hang",
+        "suspension",
+        "préhension"
+      ],
+      "evidence": "content/src/main/resources/base-fr.json#/exercises/dead_hang",
+      "exercise_id": "dead_hang",
+      "scope": "Explicit names/aliases resolving to this single canonical ID"
+    }
+  ],
+  "distinct": [
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [],
+          "exercise_id": "calf",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "calf_machine"
+          ],
+          "exercise_id": "calf_seated",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "double_calf",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "CALF_RAISE"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "farmer",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "sled"
+          ],
+          "exercise_id": "sled_push",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db"
+          ],
+          "exercise_id": "suitcase",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        }
+      ],
+      "pattern": "CARRY"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "dual_cable"
+          ],
+          "exercise_id": "cable_fly",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells",
+            "bench"
+          ],
+          "exercise_id": "db_fly",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pecdeck_machine"
+          ],
+          "exercise_id": "pec_deck",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "CHEST_ISOLATION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [],
+          "exercise_id": "dead_bug",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "front_plank",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "hollow_hold",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "hollow_rock",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "hollow_tuck",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "mountain_climber",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        }
+      ],
+      "pattern": "CORE_ANTI_EXTENSION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [],
+          "exercise_id": "bird_dog",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "cable"
+          ],
+          "exercise_id": "pallof",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "shoulder_tap",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        }
+      ],
+      "pattern": "CORE_ANTI_ROTATION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "cable"
+          ],
+          "exercise_id": "cable_crunch",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "crunch",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "ghd"
+          ],
+          "exercise_id": "ghd_situp",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "hanging_knee",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "knees_elbows",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "parallettes"
+          ],
+          "exercise_id": "l_sit",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "reverse_crunch",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "situp",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "toes_bar",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "vup",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "CORE_FLEXION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "airbike"
+          ],
+          "exercise_id": "airbike",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bike"
+          ],
+          "exercise_id": "bike_easy",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "rower"
+          ],
+          "exercise_id": "rower",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "skierg"
+          ],
+          "exercise_id": "skierg",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        }
+      ],
+      "pattern": "CYCLICAL_CARDIO"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "single_db"
+          ],
+          "exercise_id": "overhead_triceps",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "ez",
+            "bench"
+          ],
+          "exercise_id": "skullcrusher",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db",
+            "bench"
+          ],
+          "exercise_id": "triceps_kickback",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "cable"
+          ],
+          "exercise_id": "triceps_pushdown",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "ELBOW_EXTENSION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "bar_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "biceps_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "cable"
+          ],
+          "exercise_id": "cable_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "ez"
+          ],
+          "exercise_id": "ez_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "hammer_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells",
+            "bench"
+          ],
+          "exercise_id": "incline_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db",
+            "preacher"
+          ],
+          "exercise_id": "preacher_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "ez"
+          ],
+          "exercise_id": "reverse_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "ELBOW_FLEXION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "battle_rope"
+          ],
+          "exercise_id": "battle_rope",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "bear_crawl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "burpee",
+          "impact": true,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "burpee_bar",
+          "impact": true,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "box"
+          ],
+          "exercise_id": "burpee_box",
+          "impact": true,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "burpee_step",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_thruster",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "thruster",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db"
+          ],
+          "exercise_id": "turkish_getup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": true
+        }
+      ],
+      "pattern": "FULL_BODY"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "dead_hang",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db",
+            "bench"
+          ],
+          "exercise_id": "wrist_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "single_db",
+            "bench"
+          ],
+          "exercise_id": "wrist_extension",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        }
+      ],
+      "pattern": "GRIP"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "bar_muscleup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "butterfly_pullup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "wall"
+          ],
+          "exercise_id": "handstand",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "handstand_walk",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "kip_swing",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "kipping_pullup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "kipping_toes_bar",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "rings"
+          ],
+          "exercise_id": "ring_muscleup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "wall"
+          ],
+          "exercise_id": "wall_walk",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        }
+      ],
+      "pattern": "GYMNASTICS"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "bar_rdl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_rdl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "deadlift",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20",
+            "rack"
+          ],
+          "exercise_id": "good_morning",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "hip_hinge",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "kettlebell"
+          ],
+          "exercise_id": "kb_american",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "kettlebell"
+          ],
+          "exercise_id": "kb_deadlift",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "kettlebell"
+          ],
+          "exercise_id": "kb_swing",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db"
+          ],
+          "exercise_id": "single_rdl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "sumo_deadlift",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "trapbar"
+          ],
+          "exercise_id": "trap_deadlift",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "HINGE"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "roman_chair"
+          ],
+          "exercise_id": "back_extension",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "bridge",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "cable",
+            "ankle_strap"
+          ],
+          "exercise_id": "cable_kickback",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "ghd"
+          ],
+          "exercise_id": "ghd_hip_extension",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20",
+            "bench"
+          ],
+          "exercise_id": "hip_thrust",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "single_bridge",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        }
+      ],
+      "pattern": "HIP_EXTENSION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "bar_row",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells",
+            "bench"
+          ],
+          "exercise_id": "chest_row",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db",
+            "bench"
+          ],
+          "exercise_id": "db_row",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "cable"
+          ],
+          "exercise_id": "face_pull",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "rack"
+          ],
+          "exercise_id": "inverted_row",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "cable"
+          ],
+          "exercise_id": "low_row",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "rings"
+          ],
+          "exercise_id": "ring_row",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "sled",
+            "rope"
+          ],
+          "exercise_id": "sled_pull",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "landmine"
+          ],
+          "exercise_id": "tbar_row",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "HORIZONTAL_PULL"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "bar20",
+            "bench"
+          ],
+          "exercise_id": "bench",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "chest_press_machine"
+          ],
+          "exercise_id": "chest_press",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20",
+            "bench"
+          ],
+          "exercise_id": "close_bench",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells",
+            "bench"
+          ],
+          "exercise_id": "db_bench",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "diamond_pushup",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "floor_press",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20",
+            "bench",
+            "rack"
+          ],
+          "exercise_id": "incline_bar_bench",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells",
+            "bench"
+          ],
+          "exercise_id": "incline_db_bench",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bench"
+          ],
+          "exercise_id": "incline_pushup",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "knee_pushup",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "pushup",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "rings"
+          ],
+          "exercise_id": "ring_pushup",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "scap_pushup",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "wall_pushup",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "HORIZONTAL_PUSH"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "box"
+          ],
+          "exercise_id": "box_jump",
+          "impact": true,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "broad_jump",
+          "impact": true,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "jump_rope"
+          ],
+          "exercise_id": "double_under",
+          "impact": true,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "jump_rope"
+          ],
+          "exercise_id": "single_under",
+          "impact": true,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "JUMP"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "leg_curl_machine"
+          ],
+          "exercise_id": "leg_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "lying_curl_machine"
+          ],
+          "exercise_id": "lying_leg_curl",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "KNEE_FLEXION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [],
+          "exercise_id": "knee_march",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "run",
+          "impact": true,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "walk",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "LOCOMOTION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "dumbbells",
+            "bench"
+          ],
+          "exercise_id": "bulgarian_split",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "cossack",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_lunge",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "front_rack_lunge",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "lateral_lunge",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "single_db"
+          ],
+          "exercise_id": "overhead_lunge",
+          "impact": false,
+          "overhead": true,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "reverse_lunge",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "split_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "walking_lunge",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        }
+      ],
+      "pattern": "LUNGE"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [],
+          "exercise_id": "ankle",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "arm_circle",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "cat_cow",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "hip90",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "hip_stretch",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "leg_swing",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "thoracic",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "wall_slide",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "wrist_rocks",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "MOBILITY"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "clean_jerk",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_clean",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_hang_clean",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_push_jerk",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db"
+          ],
+          "exercise_id": "db_snatch",
+          "impact": false,
+          "overhead": true,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "hang_power_clean",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "hang_snatch",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "kettlebell"
+          ],
+          "exercise_id": "kb_clean",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "kettlebell"
+          ],
+          "exercise_id": "kb_snatch",
+          "impact": false,
+          "overhead": true,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "wallball"
+          ],
+          "exercise_id": "medball_clean",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "power_clean",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "power_snatch",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "push_jerk",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20",
+            "rack"
+          ],
+          "exercise_id": "snatch_balance",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "split_jerk",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "squat_clean",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "squat_snatch",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "sumo_high_pull",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "OLYMPIC_LIFT"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "cable"
+          ],
+          "exercise_id": "cable_lateral",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "front_raise",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "lateral_raise",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "reverse_fly",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pecdeck_machine"
+          ],
+          "exercise_id": "reverse_pec_deck",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "shrug",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "SHOULDER_ISOLATION"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "bar20",
+            "rack"
+          ],
+          "exercise_id": "back_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20",
+            "rack",
+            "bench"
+          ],
+          "exercise_id": "box_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_front_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20",
+            "rack"
+          ],
+          "exercise_id": "front_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "kettlebell"
+          ],
+          "exercise_id": "goblet_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "hack_machine"
+          ],
+          "exercise_id": "hack_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "leg_press_machine"
+          ],
+          "exercise_id": "leg_press",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "overhead_squat",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "pistol",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "bench"
+          ],
+          "exercise_id": "sit_stand",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "smith"
+          ],
+          "exercise_id": "smith_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "kettlebell"
+          ],
+          "exercise_id": "sumo_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20",
+            "rack"
+          ],
+          "exercise_id": "zercher_squat",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        }
+      ],
+      "pattern": "SQUAT"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "dumbbells",
+            "box"
+          ],
+          "exercise_id": "db_step_up",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [
+            "box"
+          ],
+          "exercise_id": "step_up",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        }
+      ],
+      "pattern": "STEP_UP"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "slam_ball"
+          ],
+          "exercise_id": "slam_ball",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "wallball"
+          ],
+          "exercise_id": "wall_ball",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        }
+      ],
+      "pattern": "THROW"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "chest_bar",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "chinup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "lat_machine"
+          ],
+          "exercise_id": "lat_pulldown",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "neutral_bar"
+          ],
+          "exercise_id": "neutral_pullup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "single_db",
+            "bench"
+          ],
+          "exercise_id": "pullover",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "pullup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "climb_rope"
+          ],
+          "exercise_id": "rope_climb",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "pullbar"
+          ],
+          "exercise_id": "scap_pull",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "cable"
+          ],
+          "exercise_id": "straight_pulldown",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        }
+      ],
+      "pattern": "VERTICAL_PULL"
+    },
+    {
+      "classification": "EXERCICES DISTINCTS",
+      "evidence": "Different canonical records and explicit equipment/laterality/impact/overhead fields; a shared pattern is not an alias",
+      "exercises": [
+        {
+          "equipment_ids": [
+            "dumbbells",
+            "bench"
+          ],
+          "exercise_id": "arnold_press",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_press",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dumbbells"
+          ],
+          "exercise_id": "db_push_press",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "dipbars"
+          ],
+          "exercise_id": "dips",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "wall"
+          ],
+          "exercise_id": "hspu",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "landmine"
+          ],
+          "exercise_id": "landmine_press",
+          "impact": false,
+          "overhead": false,
+          "unilateral": true
+        },
+        {
+          "equipment_ids": [],
+          "exercise_id": "pike_pushup",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "push_press",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "rings"
+          ],
+          "exercise_id": "ring_dip",
+          "impact": false,
+          "overhead": false,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "shoulder_machine"
+          ],
+          "exercise_id": "shoulder_machine",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        },
+        {
+          "equipment_ids": [
+            "bar20"
+          ],
+          "exercise_id": "strict_press",
+          "impact": false,
+          "overhead": true,
+          "unilateral": false
+        }
+      ],
+      "pattern": "VERTICAL_PUSH"
+    }
+  ]
+}

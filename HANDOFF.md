@@ -1,4 +1,37 @@
-## Checkpoint Work — convergence Experience 2027 n°2 — 9 octobre 2026
+## Checkpoint Work — préparation Pédagogie / Exercices 2027 — 9 octobre 2026
+
+**PRÉPARATION WORK — NON NORMATIVE.** Branche exclusive
+`chatgpt/samsung-health-android-043`, base locale/distante
+**3da0a370b9718f38797786c1dc7182946e5110de**, workspace initial propre ; HEAD = commit contenant
+cette passation. Claude **15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db** vérifié à la reprise et avant
+publication, inchangé : aucun nouveau commit/P1 ni début Pédagogie. Registre canonique relu,
+inchangé ; les garanties P1 de la convergence précédente restent acquises, SEC-O2 reste
+**DÉCISION PROPRIÉTAIRE**. Aucune convergence Experience recommencée.
+
+Commencer par le [paquet court de reprise](docs/PEDAGOGY-2027-WORK-PREPARATION.md) et son
+[résumé généré](docs/generated/pedagogy-2027/SUMMARY.md). Inventaire régénérable : **201 exercices,
+46 matériels**, six modèles/48 étapes, 14 tests guidés ; 17 IDs dans les modèles fixes et 38 dans
+modèles/sorties moteur de fixtures/tests. Anatomie et dessins historiques Android : 201 ; guides
+et motions 2027 : cinq ; assets du manifeste : zéro. Priorités factuelles **11 P1 / 27 P2 / 17 P3 /
+146 P4**, dont neuf P1 sans guide. Aucun usage privé/actif inventé, aucun score pédagogique.
+
+`tools/pedagogy/build_pedagogy_inventory.py` exécute les vrais moteurs JVM, exporte graphe,
+couverture, matériel, identités, sélecteurs et empreintes ; les requêtes de reprise sont dans son
+[README](tools/pedagogy/README.md). Le test Android exporte le vrai registre, avec empreintes de
+source. Validateurs de cohérence et compatibilité des cinq guides, sans nombre imposé d'étapes,
+vues ou caractères. **67 tests JVM Gradle, 1 Android Robolectric et 36 Python verts ; deux
+régénérations complètes identiques.** Résultats dans les [preuves ciblées](docs/evidence/pedagogy-2027-work-preparation/local-tests.json).
+Aucun code produit, guide, mapping, prescription, renderer ou version modifié.
+
+À arbitrer par Claude : **WC-PEDAGOGY-C01** alias partagés/identité hors catalogue,
+**WC-PEDAGOGY-C02** lecteurs de tempo et contexte `Step`, **WC-PEDAGOGY-C03** export des 71 écarts
+anatomie/zones déjà connus (aucune restriction réécrite). Réglages machine, ancrages, timelines
+course/carry/tenue et vues restent ouverts ; aucune primitive spéculative ajoutée. Les fréquences
+dynamiques sont bornées aux fixtures, l'historique complet reste non validé. Aucun APK, Release,
+gate ou CI complète ; aucun nouveau média ni pédagogie écrit. Lot arrêté au checkpoint publié
+et propre ; reprendre seulement après lecture des deux refs et nouveaux relais.
+
+## Checkpoint précédent — convergence Experience 2027 n°2 — 9 octobre 2026 (historique)
 
 Branche exclusive `chatgpt/samsung-health-android-043`, HEAD = commit contenant cette passation ;
 base Work locale/distante **c5759b1f16f71864b5dd09ed32b6db8c64621e5f**, workspace initial propre.
