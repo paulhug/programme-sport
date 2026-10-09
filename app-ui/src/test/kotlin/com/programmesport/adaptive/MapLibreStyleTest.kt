@@ -14,6 +14,23 @@ class MapLibreStyleTest {
     private val route=RunningRoute("SYNTHETIC-separated","SYNTHETIC",a,listOf(a,b,c,d),2800.0,null,null,
         mode=RunMode.TRAIL,computedAt=1,closed=false,segments=listOf(listOf(a,b),listOf(c,d)))
 
+    @Test fun denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets() {
+        val points=List(20_000) { i->GeoPoint(44.6+i*.0000002,6.7) }
+        val long=route.copy(points=points,segments=points.chunked(10_000),
+            waypoints=List(16) { i->RouteWaypoint("SYNTHETIC-$i","SYNTHETIC step",points[i*1000]) })
+        val features=List(2500) { i->OfflineMapFeature("SYNTHETIC-$i",OfflineMapLayer.SUMMIT_POI,"Point",
+            listOf(listOf(a)),OfflineMapGeometry.bounds(listOf(a)),name="SYNTHETIC POI $i") }
+        val started=System.nanoTime()
+        val style=routeMapStyle(emptyList(),long,emptyList(),a,null,features,MapBounds(6.6,44.5,7.0,44.9),true)
+        val source=Codec.json.parseToJsonElement(style).jsonObject.getValue("sources").jsonObject
+        val lines=source.getValue("route").jsonObject.getValue("data").jsonObject.getValue("features").jsonArray
+        assertEquals(2,lines.size)
+        assertEquals(20_000,lines.sumOf { it.jsonObject.getValue("geometry").jsonObject.getValue("coordinates").jsonArray.size })
+        val labels=source.getValue("labels").jsonObject.getValue("data").jsonObject.getValue("features").jsonArray
+        assertEquals(32,labels.size);assertFalse(style.contains("https://"));assertFalse(style.contains("\"glyphs\""))
+        println("OUTDOOR_CASE style-json points=20000 poi=2500 labels=${labels.size} bytes=${style.toByteArray().size} elapsed_ms=${(System.nanoTime()-started)/1_000_000.0}")
+    }
+
     @Test fun disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson() {
         val raw=Codec.json.parseToJsonElement(mapRouteJson(listOf(route))).jsonObject
         val features=raw.getValue("features").jsonArray

@@ -52,6 +52,7 @@ class OfflineMapStoreTest {
         assertTrue(file.exists())
     }
     @Test fun denseViewportIsExplicitAndZoomedWindowRemainsNavigable()=withStore { _,store,_ ->
+        val started=System.nanoTime()
         val points=(0..80000).map { i->GeoPoint(a.lat+(b.lat-a.lat)*i/80000,a.lon+(b.lon-a.lon)*i/80000) }
         // Several bounded pages, matching the real storage path rather than one unbounded blob.
         val pages=points.chunked(20000).filter { it.size>1 }.mapIndexed { i,p->
@@ -63,11 +64,62 @@ class OfflineMapStoreTest {
         assertTrue(store.viewport(m,m.bounds).limited)
         val narrow=MapBounds(a.lon+(b.lon-a.lon)*.49,a.lat-.0001,a.lon+(b.lon-a.lon)*.51,a.lat+.0001)
         val view=store.viewport(m,narrow);assertFalse(view.limited);assertTrue(view.features.isNotEmpty())
+        println("OUTDOOR_CASE offline-dense points=80000 bytes=${m.storedBytes} pages=${pages.size} elapsed_ms=${(System.nanoTime()-started)/1_000_000.0}")
     }
     @Test fun pageNamesCannotEscapeAndDeleteRemovesOnlyRequestedPackage()=withStore { root,store,_ ->
         val m=manifest(store.writePage(route.id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature()))));store.publish(m)
         try { store.publish(m.copy(pages=listOf(m.pages.single().copy(name="../outside"))));fail("Traversal") } catch(_:IllegalArgumentException){}
         store.delete(route.id);assertNull(store.manifest(route.id));assertEquals(0,root.walkTopDown().count { it.isFile })
+    }
+    @Test fun overflowingLayerCountsCannotReplaceTheCommittedPackage()=withStore { _,store,reopen ->
+        val old=manifest(store.writePage(route.id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature()))))
+        store.publish(old)
+        val invalid=old.copy(layerCounts=OfflineMapLayer.entries.associateWith { Int.MAX_VALUE })
+        assertThrows(IllegalArgumentException::class.java) { store.publish(invalid) }
+        assertEquals(old,reopen().manifest(route.id))
+        assertEquals("SYNTHETIC-road",reopen().viewport(old,old.bounds).features.single().id)
+    }
+    @Test fun unsupportedSchemaAndOversizedIndividualCountLeaveOtherZonesReadable()=withStore { _,store,reopen ->
+        val old=manifest(store.writePage(route.id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature()))))
+        store.publish(old)
+        assertThrows(IllegalArgumentException::class.java) { store.publish(old.copy(schema=2)) }
+        val counts=old.layerCounts.toMutableMap().apply { this[OfflineMapLayer.ROADS]=OfflineMapLimits.MAX_FEATURES+1 }
+        assertThrows(IllegalArgumentException::class.java) { store.publish(old.copy(layerCounts=counts)) }
+        assertEquals(listOf(route.id),reopen().summaries().map { it.routeId })
+    }
+    @Test fun fullLogicalStorageBudgetRejectsReplacementWithoutLosingTheCommittedPages()=withStore { root,store,reopen ->
+        val old=manifest(store.writePage(route.id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature()))));store.publish(old)
+        // Sparse synthetic reservation exercises the product budget, not an OS ENOSPC proof.
+        val reservation=File(root.listFiles()!!.single(),"pending-SYNTHETIC-budget.tmp")
+        java.io.RandomAccessFile(reservation,"rw").use { it.setLength(OfflineMapLimits.TOTAL_BYTES) }
+        assertThrows(IllegalArgumentException::class.java) { store.writePage(route.id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature()))) }
+        assertEquals(old,reopen().manifest(route.id));assertTrue(reopen().viewport(old,old.bounds).features.isNotEmpty())
+        reservation.delete();store.discardUncommitted(route.id)
+    }
+    @Test fun twentyZonesStayIndependentAndDeletionFreesAPlaceForAnotherZone()=withStore { _,store,reopen ->
+        fun put(id:String) {
+            val ref=store.writePage(id,OfflineMapLayer.ROADS,OfflineMapPage(listOf(feature())))
+            store.publish(manifest(ref).copy(route=route.copy(id=id)))
+        }
+        repeat(20) { put("SYNTHETIC-zone-$it") }
+        assertThrows(IllegalArgumentException::class.java) { put("SYNTHETIC-zone-20") }
+        assertEquals(20,reopen().summaries().size)
+        store.delete("SYNTHETIC-zone-0");put("SYNTHETIC-zone-20")
+        assertNull(reopen().manifest("SYNTHETIC-zone-0"));assertNotNull(reopen().manifest("SYNTHETIC-zone-20"))
+        assertNotNull(reopen().manifest("SYNTHETIC-zone-19"))
+    }
+    @Test fun thousandsOfPoiKeepTheViewportBoundExplicitInsteadOfAllocatingAnUnboundedList()=withStore { _,store,_ ->
+        val started=System.nanoTime()
+        val features=List(3000) { i->OfflineMapFeature("SYNTHETIC-poi-$i",OfflineMapLayer.HYDRO_POI,"Point",listOf(listOf(a)),
+            OfflineMapGeometry.bounds(listOf(a)),name="SYNTHETIC-$i") }
+        val refs=features.chunked(100).map { store.writePage(route.id,OfflineMapLayer.HYDRO_POI,OfflineMapPage(it)) }
+        val m=manifest(refs.first()).copy(pages=refs,storedBytes=refs.sumOf { it.bytes.toLong() },
+            layerCounts=OfflineMapLayer.entries.associateWith { if(it==OfflineMapLayer.HYDRO_POI)3000 else 0 })
+        store.publish(m)
+        val view=store.viewport(m,m.bounds)
+        assertTrue(view.limited);assertEquals(OfflineMapLimits.VIEW_FEATURES,view.features.size)
+        assertEquals(3000,m.layerCounts[OfflineMapLayer.HYDRO_POI])
+        println("OUTDOOR_CASE offline-poi input=3000 displayed=${view.features.size} bytes=${m.storedBytes} elapsed_ms=${(System.nanoTime()-started)/1_000_000.0}")
     }
     @Test fun packageRootSymlinkCannotReadOrDeleteAnOutsideFolder() {
         val dir=Files.createTempDirectory("SYNTHETIC-map-links").toFile()

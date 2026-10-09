@@ -35,12 +35,20 @@ internal val routeShapes=linkedMapOf(
     "OUT_AND_BACK" to "Aller-retour sur le même chemin",
 )
 
+/** Layout positions belong only to the current editor, including after repeated removals. */
+@Composable
+internal fun rememberWaypointCenters(stops:List<RouteWaypoint>):MutableMap<String,Float> {
+    val centers=remember {mutableStateMapOf<String,Float>()}
+    SideEffect { centers.keys.retainAll(stops.map { it.id }.toSet()) }
+    return centers
+}
+
 @Composable
 internal fun RouteWaypointsEditor(shape:String,stops:List<RouteWaypoint>,startLabel:String,
     onShape:(String)->Unit,onStops:(List<RouteWaypoint>)->Unit,onAdd:(Int,Boolean)->Unit,
     onReverse:(()->Unit)?=null,onEdit:((String)->Unit)?=null,onUndo:(()->Unit)?=null) {
     var advanced by remember { mutableStateOf(shape in setOf("CIRCUIT","OUT_AND_BACK")) }
-    val centers=remember {mutableStateMapOf<String,Float>()}
+    val centers=rememberWaypointCenters(stops)
     fun move(id:String,delta:Int) {
         val from=stops.indexOfFirst { it.id==id };if(from<0)return
         val to=(from+delta).coerceIn(0,stops.lastIndex);if(to==from)return

@@ -77,7 +77,9 @@ class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
     private fun validate(m:OfflineMapManifest) {
         require(m.schema==1 && RouteMath.valid(m.route) && m.bounds==OfflineMapGeometry.area(m.route,m.marginM))
         require(m.pages.size in 1..OfflineMapLimits.MAX_PAGES && m.pages.map { it.name }.distinct().size==m.pages.size)
-        require(m.layerCounts.keys==OfflineMapLayer.entries.toSet() && m.layerCounts.values.all { it>=0 } && m.layerCounts.values.sum()<=OfflineMapLimits.MAX_FEATURES)
+        require(m.layerCounts.keys==OfflineMapLayer.entries.toSet() &&
+            m.layerCounts.values.all { it in 0..OfflineMapLimits.MAX_FEATURES } &&
+            m.layerCounts.values.sumOf { it.toLong() }<=OfflineMapLimits.MAX_FEATURES)
         require(m.storedBytes==m.pages.sumOf { it.bytes.toLong() } && m.storedBytes<=OfflineMapLimits.PACKAGE_BYTES)
         m.pages.forEach { p->
             require(p.name.matches(Regex("[a-f0-9]{32}\\.omap")) && p.sha256.matches(Regex("[a-f0-9]{64}")) && p.bounds.valid() && p.features in 1..100 && p.bytes in 28..OfflineMapLimits.PAGE_BYTES+28)

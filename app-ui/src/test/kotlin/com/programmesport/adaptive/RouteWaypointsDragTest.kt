@@ -15,6 +15,16 @@ import org.robolectric.annotation.Config
 @Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 class RouteWaypointsDragTest {
     @get:Rule val compose=createComposeRule()
+    @Test fun repeatedEditingDoesNotRetainPositionsOfThousandsOfRemovedIds() {
+        fun rows(round:Int)=List(16) { RouteWaypoint("SYNTHETIC-$round-$it","SYNTHETIC",GeoPoint(44.61,6.81)) }
+        var stops by mutableStateOf(rows(0))
+        lateinit var centers:MutableMap<String,Float>
+        compose.setContent { centers=rememberWaypointCenters(stops) }
+        repeat(128) { round->
+            compose.runOnIdle { stops.forEachIndexed { i,stop->centers[stop.id]=i.toFloat() };stops=rows(round+1) }
+            compose.runOnIdle { assertTrue(centers.keys.all { id->stops.any { it.id==id } });assertTrue(centers.size<=16) }
+        }
+    }
     @Test fun longPressReordersUnequalHeightRowsUsingTheirActualPositions() {
         var stops by mutableStateOf(listOf(RouteWaypoint("a","Lac Sainte-Anne — Ceillac, Hautes-Alpes, France · point obligatoire",GeoPoint(44.61,6.81)),
             RouteWaypoint("b","Lac Miroir",GeoPoint(44.63,6.79))))

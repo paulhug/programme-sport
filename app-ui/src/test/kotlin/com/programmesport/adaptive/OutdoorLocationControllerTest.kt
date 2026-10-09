@@ -80,6 +80,23 @@ class OutdoorLocationControllerTest {
         assertTrue(shadowOf(context).getReceiversForIntent(Intent(LocationManager.PROVIDERS_CHANGED_ACTION)).isEmpty())
     }
 
+    @Test fun aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession() {
+        grantPrecise();active()
+        val oldListener=gpsListener()
+        oldListener.onLocationChanged(location());idle()
+        assertNotNull(controller.state.value.fix)
+        controller.close()
+        controller=OutdoorLocationController(context) { now }
+        controller.setSession(enabled=false,foreground=true)
+        oldListener.onLocationChanged(location());idle()
+        assertStopped();assertEquals(OutdoorLocationStatus.INACTIVE,controller.state.value.status)
+        active()
+        oldListener.onLocationChanged(location());idle()
+        assertNull(controller.state.value.fix);assertEquals(OutdoorLocationStatus.WAITING,controller.state.value.status)
+        providers.simulateLocation(LocationManager.GPS_PROVIDER,location(latitude=44.67));idle()
+        assertEquals(44.67,controller.state.value.fix!!.point.lat,0.0)
+    }
+
     @Test fun activationWithoutPermissionIsDeniedAndDoesNotReadProviders() {
         active()
         assertEquals(OutdoorLocationStatus.DENIED, controller.state.value.status)

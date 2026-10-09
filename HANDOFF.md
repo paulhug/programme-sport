@@ -1,4 +1,41 @@
-## Checkpoint Work — préparation Pédagogie / Exercices 2027 — 9 octobre 2026
+## Checkpoint Work — préparation Outdoor 2027 — 9 octobre 2026
+
+**PRÉPARATION WORK — NON NORMATIVE.** Branche exclusive
+`chatgpt/samsung-health-android-043`, base Work locale/distante
+**f5895b8871542efe9799cbd219dc1dc111f41098**, workspace initial propre ; HEAD = commit
+contenant cette passation. Claude **15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db** observé à la reprise
+et avant publication, inchangé : aucun commit/P1 nouveau ni début Outdoor. Registre relu,
+non modifié. Experience n°1/n°2 et kit Pédagogie acquis ; SEC-O2 **DÉCISION PROPRIÉTAIRE**.
+
+Commencer par le [paquet Outdoor court](docs/OUTDOOR-2027-WORK-PREPARATION.md), le
+[résumé généré](docs/generated/outdoor-2027/SUMMARY.md) et les
+[outils/requêtes](tools/outdoor/README.md). **32 capacités, 167 fichiers empreintés**, graphe
+d'intégration réel, sources/API/SavedState, contrats/preuves/maturités, offline/GPS/routes/
+gestes/profil/terrain/navigation/safety/export et [sources/licences](docs/OUTDOOR-2027-WORK-SOURCES.md).
+Inventaire déterministe ; source/raccord changé déqualifie la revue et preuve courantes,
+sans transformer une interface, un test JVM ou un enfant Android factice en preuve native.
+
+Deux corrections : manifest offline refuse counts invalides/overflow avant publication en
+gardant l'ancien paquet (rouge avant/vert après) ; cache de positions d'étapes borné aux IDs
+courants après éditions répétées. **194 tests Gradle ciblés / 23 suites + 12 Python verts**,
+vrai `:app-ui` compilé avec AAR Samsung officiel ; [méthodes, mesures, empreintes et coordination](docs/evidence/outdoor-2027-work-preparation/local-tests.json).
+Cas 20k points/16 étapes, profil/GPX denses, offline 80k points/5,38 Mo, 3k POI/viewport borné,
+JSON et 100 attach/detach simulés. Aucun nouveau design, seuil physique, UI concurrente ou
+schéma spéculatif. GPS/consentement live restent éphémères et privés ; aucun réseau implicite.
+
+**CANDIDATS — NON INTÉGRÉS** : map-v2/navigation-v2/route-safety-v2/route-export-v2 restent
+hors dependency/import app-ui ; suivi actuel = OutdoorProgress. Relais **WC-OUTDOOR-C01**
+adoption libre ; **C02** stockage chiffré de signalements si besoin ; **C03** cardinalité des
+alternatives, JSON sur Main/nesting et budget SDK natif. Reprise durable de transfert offline,
+collecte durable de feedback et catalogue public absents/incomplets, sans promesse inventée.
+
+**À VALIDER GALAXY** : P46-01/02/03 restent ouverts, MapLibre JNI/Vulkan/GPU, gestes/inertie,
+GPS/OEM/batterie, Keystore/ENOSPC/fsync/crash, mortalité OS, lisibilité/TalkBack/pouce. Temps
+CPU locaux ne prouvent pas fluidité native ; ancien Run50/GL-JS ne devient pas preuve actuelle.
+Dernière APK/version Run57 0.46.0/56 inchangée. Aucun APK, Release, gate, CI complète ni
+changement de backup. Lot arrêté après checkpoint poussé et workspace propre.
+
+## Checkpoint précédent — préparation Pédagogie / Exercices 2027 — 9 octobre 2026 (historique)
 
 **PRÉPARATION WORK — NON NORMATIVE.** Branche exclusive
 `chatgpt/samsung-health-android-043`, base locale/distante
