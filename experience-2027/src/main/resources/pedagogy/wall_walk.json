@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "wall_walk",
+ "purposeFr": "Monter progressivement en équilibre face au mur en marchant avec les mains et les pieds.",
+ "setup": [
+  "Départ en planche, pieds près d’un mur dégagé.",
+  "Sol non glissant et sortie préparée."
+ ],
+ "execution": [
+  "Montez les pieds au mur tout en rapprochant les mains par petits pas.",
+  "Arrêtez à une hauteur où bassin et épaules restent contrôlés.",
+  "Revenez en sens inverse jusqu’au sol, sans lâcher les appuis."
+ ],
+ "breathingFr": "Respirez à chaque pas ; ne bloquez pas l’air.",
+ "keyPoints": [
+  "Les bras restent tendus à chaque pas.",
+  "Le ventre reste gainé : le dos ne se creuse pas.",
+  "La descente est aussi contrôlée que la montée."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se précipiter vers le mur.",
+   "fixFr": "Avancez par petits pas des mains, un à la fois."
+  },
+  {
+   "errorFr": "Se laisser tomber en redescendant.",
+   "fixFr": "Redescendez pas à pas jusqu’à la planche."
+  }
+ ],
+ "feelFr": "Un travail dans les épaules, les bras et le tronc.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets ou aux épaules, ou de vertige.",
+ "easierFr": "Faites une montée partielle au mur.",
+ "harderFr": "Montez un peu plus près du mur avec le même contrôle.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

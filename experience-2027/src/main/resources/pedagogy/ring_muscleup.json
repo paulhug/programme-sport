@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "exerciseId": "ring_muscleup",
+ "purposeFr": "Passer d’une suspension sous les anneaux à un appui bras tendus au-dessus, sans élan.",
+ "setup": [
+  "Vérifiez les anneaux, leurs sangles et leur ancrage.",
+  "Maîtrisez d’abord la prise fausse, les tractions basses aux anneaux et les dips aux anneaux.",
+  "Anneaux réglés pour que les pieds ne touchent pas le sol, anneaux proches du buste."
+ ],
+ "execution": [
+  "Tirez les anneaux vers le bas de la poitrine, prise fausse conservée.",
+  "Passez les épaules au-dessus des mains, anneaux près des côtes.",
+  "Finissez par un dip contrôlé jusqu’à l’appui bras tendus.",
+  "Redescendez en inversant le geste lentement."
+ ],
+ "breathingFr": "Soufflez à la transition et à la poussée ; reprenez votre souffle en appui.",
+ "keyPoints": [
+  "Les anneaux restent près du corps.",
+  "La prise fausse tient pendant toute la transition.",
+  "L’appui final est stable, anneaux immobiles."
+ ],
+ "errors": [
+  {
+   "errorFr": "Perdre la prise fausse pendant la traction.",
+   "fixFr": "Travaillez la suspension en prise fausse jusqu’à la tenir sans effort."
+  },
+  {
+   "errorFr": "Laisser les anneaux s’écarter en appui.",
+   "fixFr": "Serrez les anneaux contre les flancs ; travaillez l’appui seul."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, la poitrine, les épaules, les bras et les poignets.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux coudes ou aux poignets, ou dès que les anneaux ne sont plus contrôlés.",
+ "easierFr": "Faites la transition sur anneaux bas avec les pieds au sol.",
+ "harderFr": "Marquez un arrêt en appui avant de redescendre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

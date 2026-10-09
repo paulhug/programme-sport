@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "reverse_pec_deck",
+ "purposeFr": "Renforcer l’arrière des épaules et le haut du dos en écartant les bras, face à la machine.",
+ "setup": [
+  "Asseyez-vous face au dossier d’une machine qui le permet, poitrine en appui.",
+  "Poignées devant vous à hauteur d’épaules, bras presque tendus."
+ ],
+ "execution": [
+  "Écartez les bras vers l’arrière sans décoller la poitrine.",
+  "Marquez un bref arrêt, omoplates légèrement rapprochées.",
+  "Revenez lentement."
+ ],
+ "breathingFr": "Soufflez en écartant, inspirez en revenant.",
+ "tempoFr": "Ouverture en une seconde, retour en deux à trois secondes.",
+ "keyPoints": [
+  "La poitrine reste contre le dossier.",
+  "Les épaules ne montent pas vers les oreilles.",
+  "La flexion des coudes ne change pas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Décoller la poitrine pour tirer.",
+   "fixFr": "Allégez et restez en appui."
+  },
+  {
+   "errorFr": "Hausser les épaules.",
+   "fixFr": "Pensez à écarter les mains loin de vous, épaules basses."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des épaules et entre les omoplates.",
+ "stopFr": "Arrêtez en cas de douleur articulaire ou si le réglage ne convient pas ; faites-le vérifier par le personnel.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Marquez un arrêt plus long bras ouverts.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

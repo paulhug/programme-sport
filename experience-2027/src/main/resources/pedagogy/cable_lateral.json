@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "cable_lateral",
+ "purposeFr": "Renforcer le côté de l’épaule en levant le bras sur le côté, contre la poulie.",
+ "setup": [
+  "Poulie basse du côté opposé au bras qui travaille, charge légère.",
+  "Poignée devant la cuisse, épaule détendue, pieds stables."
+ ],
+ "execution": [
+  "Levez le bras sur le côté, coude légèrement fléchi, jusqu’à votre amplitude maîtrisée.",
+  "Marquez un bref arrêt.",
+  "Redescendez lentement, puis changez de côté."
+ ],
+ "breathingFr": "Soufflez en levant le bras, inspirez en le redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "L’épaule ne monte pas vers l’oreille.",
+  "Le buste ne penche pas.",
+  "Le coude mène le mouvement."
+ ],
+ "errors": [
+  {
+   "errorFr": "Hausser l’épaule pour monter plus haut.",
+   "fixFr": "Arrêtez plus bas ; épaule basse."
+  },
+  {
+   "errorFr": "Pencher le buste pour aider.",
+   "fixFr": "Allégez et restez droit."
+  }
+ ],
+ "feelFr": "Un travail sur le côté de l’épaule.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule.",
+ "easierFr": "Réduisez la charge et l’amplitude.",
+ "harderFr": "Marquez un arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

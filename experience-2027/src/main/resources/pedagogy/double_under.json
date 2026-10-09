@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "double_under",
+ "purposeFr": "Faire passer la corde deux fois sous les pieds pendant un même saut.",
+ "setup": [
+  "Maîtrisez d’abord le saut simple, régulier.",
+  "Corde adaptée, espace dégagé."
+ ],
+ "execution": [
+  "Faites un saut un peu plus haut, corps allongé.",
+  "Accélérez les poignets pour passer la corde deux fois.",
+  "Réceptionnez-vous souplement, sans ramener les genoux vers la poitrine."
+ ],
+ "breathingFr": "Respirez entre les sauts ; ne bloquez pas l’air.",
+ "keyPoints": [
+  "Le corps reste allongé pendant le saut.",
+  "La vitesse vient des poignets.",
+  "La réception reste souple."
+ ],
+ "errors": [
+  {
+   "errorFr": "Replier les genoux vers la poitrine.",
+   "fixFr": "Gardez les jambes presque tendues ; sautez un peu plus haut."
+  },
+  {
+   "errorFr": "Lancer les bras en grands cercles.",
+   "fixFr": "Coudes près du buste, poignets rapides."
+  }
+ ],
+ "feelFr": "Un effort intense dans les mollets ; le souffle s’accélère vite.",
+ "stopFr": "Arrêtez en cas de douleur aux mollets, aux tibias ou au tendon d’Achille, ou si la corde fouette les jambes à répétition.",
+ "easierFr": "Alternez plusieurs sauts simples avec une tentative de double.",
+ "harderFr": "Enchaînez les doubles avec la même réception souple.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

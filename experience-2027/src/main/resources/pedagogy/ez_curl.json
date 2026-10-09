@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "ez_curl",
+ "purposeFr": "Renforcer l’avant des bras avec une barre coudée qui ménage les poignets.",
+ "setup": [
+  "Debout, barre EZ devant les cuisses.",
+  "Choisissez les angles de prise qui gardent les poignets confortables."
+ ],
+ "execution": [
+  "Fléchissez les coudes près du buste pour monter la barre.",
+  "Marquez un bref arrêt en haut.",
+  "Redescendez sans élan jusqu’aux bras presque tendus."
+ ],
+ "breathingFr": "Soufflez en montant la barre, inspirez en la redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le buste reste immobile.",
+  "Les coudes restent près des flancs.",
+  "Les poignets restent confortables à chaque répétition."
+ ],
+ "errors": [
+  {
+   "errorFr": "Balancer le buste pour monter la charge.",
+   "fixFr": "Allégez, serrez fessiers et ventre ; seuls les avant-bras bougent."
+  },
+  {
+   "errorFr": "Avancer les coudes en montant.",
+   "fixFr": "Gardez les coudes près des flancs, immobiles."
+  }
+ ],
+ "feelFr": "Un travail à l’avant des bras et dans les avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets ou aux coudes.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Ralentissez encore la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

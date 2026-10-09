@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "butterfly_pullup",
+ "purposeFr": "Enchaîner des tractions dans un cycle continu, jambes et hanches accompagnant la montée.",
+ "setup": [
+  "Maîtrisez d’abord les tractions strictes et les tractions avec balancement.",
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut.",
+  "Apprenez ce cycle accompagné, avec un espace libre autour de vous."
+ ],
+ "execution": [
+  "Lancez un cycle contrôlé où jambes et hanches accompagnent la montée vers la barre.",
+  "Passez le menton au niveau de la barre, puis redescendez dans un arc continu.",
+  "Enchaînez seulement tant que l’épaule reste contrôlée ; freinez le cycle avant de lâcher."
+ ],
+ "breathingFr": "Respirez au rythme du cycle ; soufflez à chaque montée.",
+ "keyPoints": [
+  "Le cycle reste rond et régulier.",
+  "Les épaules restent actives en bas de chaque arc.",
+  "Vous savez freiner le cycle à tout moment."
+ ],
+ "errors": [
+  {
+   "errorFr": "Apprendre le cycle fatigué.",
+   "fixFr": "Travaillez-le en début de séance, en petites séquences."
+  },
+  {
+   "errorFr": "Lâcher la barre en plein cycle.",
+   "fixFr": "Freinez d’abord jusqu’à la suspension immobile."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, les épaules, les bras et le ventre.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux coudes ou aux mains, ou dès que le balancement n’est plus contrôlé ; freinez avant de lâcher.",
+ "easierFr": "Décomposez avec l’aide d’un encadrant, amplitude réduite.",
+ "harderFr": "Gardez le même contrôle sur des séquences plus longues.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

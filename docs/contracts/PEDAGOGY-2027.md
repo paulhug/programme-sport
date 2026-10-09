@@ -11,8 +11,8 @@
 | Niveau | Contenu | Aujourd'hui |
 | --- | --- | ---: |
 | **Guide complet 2027** | consignes ancrées sur une posture dessinée et contrôlée, explorateur interactif, tempo prescrit suivi | 5 |
-| **Fiche essentielle 2027** | but, installation, geste, repères, respiration, rythme par défaut, erreurs **et** corrections, où ça travaille, quand s'arrêter, plus facile / plus difficile | 110 |
-| **Fiche du catalogue** | technique du catalogue, présentée dans le même ordre ; aucune correction inventée | 86 |
+| **Fiche essentielle 2027** | but, installation, geste, repères, respiration, rythme par défaut, erreurs **et** corrections, où ça travaille, quand s'arrêter, plus facile / plus difficile | 154 |
+| **Fiche du catalogue** | technique du catalogue, présentée dans le même ordre ; aucune correction inventée | 42 |
 
 Toute fiche dit son niveau en tête et sa provenance en pied. La dose (séries, répétitions,
 charges, allures, repos) est toujours celle de la séance : une fiche n'en contient aucune
@@ -87,8 +87,10 @@ Lot 3 (20, fait) : exercices chargés et complexes de la même strate, mouvement
 portage, épaulés aux haltères). Lot 5 (25, fait) : mouvements olympiques à la barre et aux haltères (épaulés, arrachés, jetés,
 chute d'arraché, squat barre au-dessus de la tête), kettlebell balistique, relevé turc, lancers de
 ballon, burpee à la barre — tous « à apprendre accompagné » sauf les deux lancers simples ; chaque
-fiche à la barre dit d'apprendre à lâcher la barre en sécurité avant d'en avoir besoin. Suite par
-`next()` : isolations et machines restantes, gymnastique (dont les gestes à balancement), poids du
-corps, gainage, cardio, mobilité — jusqu'à couvrir tout le catalogue. Guides complets illustrés : les extensions neutres décrites par Work
+fiche à la barre dit d'apprendre à lâcher la barre en sécurité avant d'en avoir besoin. Lot 6 (20, fait) :
+isolations des bras et des poignets, poulies et machines restantes. Lot 7 (24, fait) : gymnastique
+(tractions, muscle-ups, gestes à balancement, équilibres, corde), sauts, corde à sauter, ergomètre de
+ski — les gestes à balancement disent de freiner avant de lâcher. Suite par `next()` : poids du corps,
+gainage, cardio, mobilité — jusqu'à couvrir tout le catalogue. Guides complets illustrés : les extensions neutres décrites par Work
 (ancrages de matériel, timeline de tenue/course/portage) sont à concevoir avant tout nouveau rig ;
 `RepTimeline.of` ne doit pas inventer de phase pour une tenue ou un portage.

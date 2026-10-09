@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "pike_pushup",
+ "purposeFr": "Renforcer les épaules et l’arrière des bras en poussant le corps, hanches hautes, en forme de V.",
+ "setup": [
+  "Mains au sol écartées comme les épaules, hanches levées, corps en V.",
+  "Tête entre les bras, genoux souples."
+ ],
+ "execution": [
+  "Fléchissez les coudes pour approcher le sommet de la tête du sol, devant les mains.",
+  "Repoussez jusqu’aux bras tendus.",
+  "Gardez les hanches hautes du début à la fin."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en repoussant.",
+ "tempoFr": "Descente en deux secondes, poussée régulière.",
+ "keyPoints": [
+  "La tête descend devant les mains, formant un triangle.",
+  "Les coudes restent orientés vers l’arrière, pas sur les côtés.",
+  "Les hanches ne s’affaissent pas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Écarter les coudes sur les côtés.",
+   "fixFr": "Rentrez-les légèrement vers l’arrière."
+  },
+  {
+   "errorFr": "Laisser tomber les hanches.",
+   "fixFr": "Rapprochez les pieds des mains pour garder le V."
+  }
+ ],
+ "feelFr": "Un travail dans les épaules et à l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules ou aux poignets, ou de gêne dans la nuque.",
+ "easierFr": "Réduisez l’amplitude, ou faites-le mains sur un support plus haut.",
+ "harderFr": "Posez les pieds sur un support bas et stable.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

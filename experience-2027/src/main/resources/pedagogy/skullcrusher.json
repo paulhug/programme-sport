@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "skullcrusher",
+ "purposeFr": "Renforcer l’arrière des bras en pliant puis en tendant les coudes, allongé sur un banc.",
+ "setup": [
+  "Allongez-vous sur un banc stable, pieds au sol.",
+  "Barre EZ légère tenue au-dessus des épaules, bras tendus, prise stable."
+ ],
+ "execution": [
+  "Pliez les coudes pour descendre la barre vers le front, avec contrôle.",
+  "Arrêtez quelques centimètres avant le front.",
+  "Tendez les coudes pour remonter, sans laisser la barre tomber."
+ ],
+ "breathingFr": "Inspirez en descendant la barre, soufflez en la remontant.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Les coudes pointent vers le plafond et restent écartés comme les épaules.",
+  "Seuls les avant-bras bougent.",
+  "La barre reste fermement tenue."
+ ],
+ "errors": [
+  {
+   "errorFr": "Écarter les coudes vers l’extérieur.",
+   "fixFr": "Allégez et gardez les coudes alignés avec les épaules."
+  },
+  {
+   "errorFr": "Descendre vite vers le visage.",
+   "fixFr": "Ralentissez la descente ; demandez une aide pour placer la barre au départ."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur aux coudes ou si la prise devient incertaine ; reposez la barre sur la poitrine puis au sol.",
+ "easierFr": "Réduisez la charge ou passez aux extensions à la poulie.",
+ "harderFr": "Ralentissez la descente avec la même barre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

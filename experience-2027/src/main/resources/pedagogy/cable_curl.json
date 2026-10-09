@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "cable_curl",
+ "purposeFr": "Renforcer l’avant des bras en pliant les coudes contre la résistance continue d’une poulie basse.",
+ "setup": [
+  "Face à la poulie basse, poignée tenue paumes vers le haut.",
+  "Pieds stables, un pas en arrière, bras tendus le long du corps."
+ ],
+ "execution": [
+  "Fléchissez les coudes près du buste pour monter la poignée.",
+  "Marquez un bref arrêt en haut.",
+  "Redescendez en retenant la pile, sans la laisser claquer."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le buste reste immobile.",
+  "Les coudes restent près des flancs.",
+  "La pile ne se repose pas entre deux répétitions."
+ ],
+ "errors": [
+  {
+   "errorFr": "Balancer le buste pour monter la charge.",
+   "fixFr": "Allégez, serrez fessiers et ventre ; seuls les avant-bras bougent."
+  },
+  {
+   "errorFr": "Laisser la pile tirer les bras d’un coup.",
+   "fixFr": "Retenez la descente jusqu’aux bras presque tendus."
+  }
+ ],
+ "feelFr": "Un travail à l’avant des bras, tout au long du mouvement.",
+ "stopFr": "Arrêtez en cas de douleur articulaire ou si le réglage ne convient pas ; faites-le vérifier par le personnel.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Marquez un arrêt en haut, coudes immobiles.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

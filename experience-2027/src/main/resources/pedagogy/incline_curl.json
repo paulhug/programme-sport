@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "incline_curl",
+ "purposeFr": "Renforcer l’avant des bras dans une position allongée, bras en arrière du buste.",
+ "setup": [
+  "Asseyez-vous sur un banc incliné, dos et épaules contre le dossier.",
+  "Bras pendants le long du corps, un haltère léger dans chaque main, paumes vers l’avant."
+ ],
+ "execution": [
+  "Fléchissez les coudes sans avancer les bras.",
+  "Montez jusqu’à ce que les avant-bras approchent de la verticale.",
+  "Revenez lentement jusqu’aux bras presque tendus."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une seconde, descente lente en trois secondes.",
+ "keyPoints": [
+  "Les épaules restent contre le dossier.",
+  "Les coudes restent sous les épaules.",
+  "La descente est aussi contrôlée que la montée."
+ ],
+ "errors": [
+  {
+   "errorFr": "Décoller les épaules du dossier pour monter.",
+   "fixFr": "Allégez ; les épaules restent posées."
+  },
+  {
+   "errorFr": "Laisser les haltères tomber en bas.",
+   "fixFr": "Freinez la descente jusqu’au bras presque tendu."
+  }
+ ],
+ "feelFr": "Un travail à l’avant des bras, avec un étirement en bas.",
+ "stopFr": "Arrêtez en cas de douleur à l’avant de l’épaule ou au coude.",
+ "easierFr": "Réduisez l’inclinaison du dossier ou la charge.",
+ "harderFr": "Marquez un arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}
