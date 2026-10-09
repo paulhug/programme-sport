@@ -216,6 +216,7 @@ disponible 100 % contre 51,9 %, distance restante annoncée sûre 65,9 % contre 
 - Phase 1 (A–E) : [INTEGRATION-REPORT.md](INTEGRATION-REPORT.md).
 - Phase 2 (F–I), matrice des retours Run50 et décisions ouvertes : [INTEGRATION-REPORT-PHASE2.md](INTEGRATION-REPORT-PHASE2.md).
 - Phase 3 (anatomie 2027, visuels d'exercice 2027, confiance par segment, réponse à la revue Work), matrice Run50/Run51 : [INTEGRATION-REPORT-PHASE3.md](INTEGRATION-REPORT-PHASE3.md).
+- Cycle Experience 2027 (Aujourd'hui, phrases, explorateur dans la fiche, tempo prescrit, reprise Assistant, vérité des graphes) et **liste précise pour Work** : [INTEGRATION-REPORT-EXPERIENCE-2027.md](INTEGRATION-REPORT-EXPERIENCE-2027.md).
 - Avant chaque reprise : `tools/v2/compat/run_compat.sh` (lecture seule sur Work).
 
 ## Règle de mise à jour
