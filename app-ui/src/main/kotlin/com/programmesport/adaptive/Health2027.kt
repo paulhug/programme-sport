@@ -3,6 +3,8 @@
 package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -201,14 +203,26 @@ internal fun Health2027(
         episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
         assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null })
 
-    Box(Modifier.fillMaxSize().testTag("health-2027")) {
-        holder.SaveableStateProvider(santePageKey(index, place)) {
-            when (place) {
+    // Le mouvement dit la profondeur : un lieu plus précis entre par la droite, le retour par la gauche.
+    // Une autre période ou la nuit voisine garde la même page (même clé) : rien ne glisse. Mouvement réduit : rien.
+    val motion = rememberForegroundMotion()
+    AnimatedContent(index to place, Modifier.fillMaxSize().testTag("health-2027"), label = "health-place",
+        contentKey = { (i, p) -> santePageKey(i, p) },
+        transitionSpec = {
+            if (!motion) EnterTransition.None togetherWith ExitTransition.None
+            else {
+                val deeper = if (targetState.first >= initialState.first) 1 else -1
+                (slideInHorizontally(tween(240)) { deeper * it / 10 } + fadeIn(tween(200))) togetherWith
+                    (slideOutHorizontally(tween(200)) { -deeper * it / 10 } + fadeOut(tween(140)))
+            }
+        }) { (i, p) ->
+        holder.SaveableStateProvider(santePageKey(i, p)) {
+            when (p) {
                 HealthNav.Place.Home -> SanteHome(env)
-                is HealthNav.Place.Family -> SanteFamily(env, place)
-                is HealthNav.Place.Metric -> SanteMetric(env, place)
-                is HealthNav.Place.Night -> SanteNight(env, place)
-                is HealthNav.Place.Session -> SanteSession(env, place)
+                is HealthNav.Place.Family -> SanteFamily(env, p)
+                is HealthNav.Place.Metric -> SanteMetric(env, p)
+                is HealthNav.Place.Night -> SanteNight(env, p)
+                is HealthNav.Place.Session -> SanteSession(env, p)
                 is HealthNav.Place.Source -> Unit
             }
         }

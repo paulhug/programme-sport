@@ -167,8 +167,9 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 - **FLAG_SECURE** acquis pendant toute la présence de l'univers (`HealthWindowPrivacy`).
 - **Accessibilité** : chaque graphe a une description et des actions « mesure précédente / suivante »
   (« jour … ») ; la lecture exacte est un seul nœud annoncé (`liveRegion`) ; valeurs en un seul texte ;
-  cibles ≥ 48 dp via les composants Material ; mouvement : révélation unique des graphes, état final
-  immédiat en mouvement réduit ; aucune information seulement animée.
+  cibles ≥ 48 dp via les composants Material ; mouvement : révélation unique des graphes et glissement
+  directionnel entre lieux (plus précis → par la droite, retour → par la gauche ; une autre période ou la
+  nuit voisine ne glisse pas), état final immédiat en mouvement réduit ; aucune information seulement animée.
 - **Capacités conservées** de l'ancien écran (supprimé) : recherche globale, épingles
   `dashboard_favorites`, fenêtres fines, agrégats, preuve de chaque point, épisodes et corrections
   (`HealthEpisodeBrowser`), enregistrement original (`SamsungRecordDetail`), couverture, archive,
