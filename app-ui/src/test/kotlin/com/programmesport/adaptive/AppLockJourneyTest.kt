@@ -52,13 +52,16 @@ class AppLockJourneyTest {
                     done = plan.steps.filter { it.block == Block.WARMUP }.map { it.id }.toSet(),
                 )
         runBlocking { vm.repo.start(session, Decision("d", session.started, plan.id, emptyList())) }
+        // Entraînement 2027 : la série se règle par − / + ; le brouillon non validé doit survivre au verrou.
+        fun reps() = compose.onNodeWithTag("training-reps-value", useUnmergedTree = true).fetchSemanticsNode().config[
+            androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithText("Répétitions effectuées").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("training-reps-value", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
-        compose
-            .onNodeWithText("Répétitions effectuées")
-            .performScrollTo()
-            .performTextReplacement("7")
+        val target = reps().toInt()
+        compose.onNodeWithTag("training-reps-plus").performScrollTo().performClick()
+        val draft = reps()
+        assertEquals((target + 1).toString(), draft)
         val controller = ViewModelProvider(compose.activity)[AppLockModel::class.java].controller
         compose.runOnIdle { controller.success(controller.begin(LockAction.ENABLE)!!) }
         compose.waitForIdle()
@@ -68,9 +71,12 @@ class AppLockJourneyTest {
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.onNodeWithText("Programme Sport verrouillé").assertExists()
-        compose.onNodeWithText("Répétitions effectuées").assertDoesNotExist()
+        compose.onAllNodesWithTag("training-reps-value", useUnmergedTree = true).assertCountEquals(0)
         compose.runOnIdle { controller.success(controller.begin(LockAction.UNLOCK)!!) }
-        compose.onNodeWithText("Répétitions effectuées").performScrollTo().assertTextContains("7")
+        compose.waitUntil(15000) {
+            compose.onAllNodesWithTag("training-reps-value", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(draft, reps())
         assertEquals(session, runBlocking { Snapshot(vm.repo.current(), true).live })
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText("Programme Sport verrouillé").assertExists()

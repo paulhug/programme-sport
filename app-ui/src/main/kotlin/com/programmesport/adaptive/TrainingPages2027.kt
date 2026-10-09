@@ -85,7 +85,7 @@ internal fun TrainingPreview2027(
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("plan-start-error")) }
                 if (scene.run && route != null) OutlinedButton(route, Modifier.fillMaxWidth()) { Text("Préparer le parcours") }
                 Button(onStart, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-start")) {
-                    Text("Commencer la séance")
+                    Text("Commencer cette séance")
                 }
             }
         }

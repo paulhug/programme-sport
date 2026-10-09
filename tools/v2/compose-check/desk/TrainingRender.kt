@@ -79,6 +79,7 @@ fun main(args: Array<String>) {
     val dark = args.getOrNull(1) == "dark"
     val store = DemoStore()
     var preview by mutableStateOf(true)
+    var home by mutableStateOf(false)
     val zone = ZoneId.of("Europe/Paris")
     runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
         mainClock.autoAdvance = false
@@ -98,6 +99,13 @@ fun main(args: Array<String>) {
                     Surface {
                         val s = store.session
                         when {
+                            home -> TrainingHome2027(TrainingHome.scene(TrainingHomeInputs(
+                                com.programmesport.experience.today.Trajectory.Ready(listOf(
+                                    com.programmesport.experience.today.PlannedSession(plan, 46, "Modérée", "principale", listOf("Force du haut du corps")),
+                                    com.programmesport.experience.today.PlannedSession(plan.copy(id = "demo-legs", name = "Jambes et gainage"), 40, "Modérée", "principale", emptyList()),
+                                    com.programmesport.experience.today.PlannedSession(plan.copy(id = "demo-mobility", name = "Mobilité"), 25, "Légère", "entretien", emptyList()))),
+                                null, listOf(store.session), exercises, java.time.Instant.ofEpochMilli(store.wall), zone)),
+                                {}, {}, {}, {}, {}, {}, {}, {})
                             preview -> TrainingPreview2027(PlanPreviews.of(plan, exercises), false, null, { preview = false }, {}, {})
                             s.finished == null -> TrainingLive2027(LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(store.wall, store.mono, "1"))),
                                 store.timers, false, store::send, {}, TrainingTools(adapt = {}, interruption = {}, pain = {},
@@ -132,5 +140,6 @@ fun main(args: Array<String>) {
         scrollClick("training-finish"); shot("t09-finish-confirm")
         click("training-finish-confirm")
         frames(10); shot("t10-recap")
+        home = true; frames(10); shot("t11-home")
     }
 }

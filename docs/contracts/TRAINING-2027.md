@@ -29,6 +29,12 @@ un objet qu'on voit en entier et qu'on manipule :
 - **Séance prévue** en page entière : frise des blocs à l'échelle de leur durée estimée (dite
   « estimation »), chaque étape avec sa prescription complète, les manques signalés avant le
   démarrage, « Pourquoi cette séance ? », puis « Commencer la séance ».
+- **Accueil Entraînement** : semaine (« 2 séances guidées cette semaine »), séance en cours à
+  reprendre (moment, séries faites), prochaine séance entière (durée, intensité, objectifs servis,
+  frise des blocs, manques de prescription, « Pourquoi »), la suite **indicative** (« ce n'est pas
+  un calendrier » : aucune séance en retard ni à rattraper), dernières séances ouvertes sur leur
+  bilan, puis tout l'univers (programmes, Outdoor, bibliothèque, composer, course adaptative,
+  objectifs, tests, repères, activité libre, historique, matériel, douleurs).
 - **Bilan** juste après la fin, et depuis l'historique pour une séance guidée : prévu et réalisé
   côte à côte par étape, écarts à la cible en clair (« −2 rép. · −2,5 kg par rapport à la
   cible »), séries corrigeables, changements en séance, corrections, interruptions, chronologie,
@@ -86,6 +92,9 @@ un objet qu'on voit en entier et qu'on manipule :
 | Aperçu avant démarrage, erreur de démarrage | `PlanDialog` | page `TrainingPreview2027` (même `vm.start`, même erreur) |
 | Historique d'une séance guidée | fiche d'activité | bilan prévu/réalisé + lien vers la fiche d'activité |
 
+Accueil : `TrainingHomeScreen` (ancien) remplacé par `TrainingHomeHost` sur l'onglet Entraînement ;
+mêmes destinations, mêmes libellés de navigation (`ProductNavigation` des tests de Work les utilise).
+
 `LiveScreen` et `PlanDialog` restent définis dans `MainActivity.kt` (la version Work de
 `LiveScreen` porte le raccord runtime) mais ne sont plus affichés ; leur suppression appartient à
 la convergence.
@@ -100,6 +109,7 @@ la convergence.
 | `TrainingReport.kt` | `TrainingReports.of` → bilan prévu/réalisé, écarts, volume, changements, corrections, chronologie ; `DurationView` |
 | `TrainingCues.kt` | politique des signaux (relais CW-TRAINING-003) |
 | `PlanPreview.kt` | `PlanPreviews.of(plan)` → séance prévue par blocs |
+| `TrainingHome.kt` | `TrainingHome.scene(TrainingHomeInputs)` → accueil (séance en cours, prochaine, suite, dernières, semaine) |
 
 `experience-2027` dépend désormais d'`engine-core` (pur) pour interroger le réducteur.
 
@@ -119,7 +129,7 @@ la convergence.
 
 ## 6. Preuves de ce lot (2026-10-09)
 
-- Moteur : 8 tests (`TrainingEngineTest`, vrai réducteur) dans les 72 du module.
+- Moteur : 9 tests (`TrainingEngineTest`, vrai réducteur) dans les 73 du module.
 - Parcours : 6 (`Training2027JourneyTest`, réducteur réel en mémoire, données de
   démonstration) — série réglée et validée telle qu'affichée, repos qui n'avance pas et
   annulation, matériel occupé puis reprise depuis le rail, pause, arrêt anticipé avec bilan et
@@ -140,13 +150,23 @@ la convergence.
 - **CW-TRAINING-003** : appliquer `TrainingCues` dans l'adaptateur de `SessionCue` (vibration selon
   le réglage, annonce polie, aucun rejeu ; aucun son).
 - **CW-TRAINING-004** (validation) : compiler `:app-ui` ; exécuter `Training2027JourneyTest` sous
-  Robolectric ; sur Galaxy : portée du pouce, TalkBack sur les réglages et l'anneau, vibrations,
+  Robolectric, ainsi que les **tests de présentation de Work réécrits par Claude** pour le nouvel
+  écran (mêmes capacités prouvées, plus de champ libre) : `UiJourneyTest`
+  (`fullSessionPreviewThenStartShowsExactlyWhatWillBeRecorded`,
+  `exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt`, `accidentalValidationCanBeUndoneFromTheLiveSession`,
+  `editingAValidatedSeriesKeepsTheSessionPositionAndTimers`), `AppLockJourneyTest`,
+  `LiveEditJourneyTest.reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft` ; et les tests
+  qui démarrent une séance par ses libellés, gardés compatibles (« Commencer cette séance »,
+  « Séance en cours », « Mettre en pause », « Reprendre », `plan-start-error`,
+  `training-next-session`, `training-why`) : `CalibrationJourneyTest`, `PlanningJourneyTest`,
+  `CoachJourneyTest`, `RunningProgramsJourneyTest`, `EquipmentRangeJourneyTest`,
+  `NavigationRoutesTest`, `Run52ProductShellTest`, `LiveEditJourneyTest`. Ces réécritures n'ont
+  pas pu être exécutées hors Robolectric ; sur Galaxy : portée du pouce, TalkBack sur les réglages et l'anneau, vibrations,
   rotation pendant le réglage d'une série (le réglage survit), retour depuis la notification sur
   la bonne étape, police 200 %.
 
 ## 8. Suite de ce chapitre
 
-Accueil Entraînement 2027 (prochaine séance, séance en cours, trajectoire, dernières séances),
-refonte de l'adaptation en direct (remplacer depuis le détail d'étape, ajouter, retirer,
+Refonte de l'adaptation en direct (remplacer depuis le détail d'étape, ajouter, retirer,
 réordonner par glisser avec alternative accessible, revue avant engagement), puis chapitre
 Programmes / objectifs / tests.

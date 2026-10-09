@@ -247,4 +247,36 @@ class TrainingEngineTest {
         assertNull(draft.build("x", 0))
         assertNotNull(draft.withLoad(50.0).build("x", 0))
     }
+
+    @Test fun theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone() {
+        val now = java.time.Instant.ofEpochMilli(TrainingDemo.START).plusSeconds(3600)
+        fun planned(p: com.programmesport.Plan, minutes: Int) = com.programmesport.experience.today.PlannedSession(p, minutes, "Modérée", "principale", listOf("Force"))
+        val computing = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Computing, null, emptyList(), exercises, now, zone))
+        assertTrue(computing.hero is TrainingHero.Computing)
+        assertEquals("Aucune séance guidée cette semaine", computing.weekFr)
+        // Une séance en cours se reprend depuis l'accueil.
+        val live = Driver(upper)
+        live.validate(); live.act(ActionKind.READY); live.validate()
+        // Deux séances déjà faites : hier (terminée) et aujourd'hui (arrêtée).
+        val yesterday = Driver(run).also { d -> d.session = d.session.copy(id = "y", started = TrainingDemo.START - 86_400_000L) }
+        repeat(3) { yesterday.validate(); if (it < 2) yesterday.act(ActionKind.READY) }
+        yesterday.act(ActionKind.FINISH)
+        val today = Driver(upper).also { d -> d.session = d.session.copy(id = "t") }
+        today.validate(); today.act(ActionKind.ABORT)
+        val scene = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(listOf(planned(upper, 45), planned(run, 32))),
+            live.session, listOf(yesterday.session, today.session, live.session), exercises, now, zone))
+        assertEquals("Séries 2/14", scene.live?.progressFr)
+        assertEquals("en repos", scene.live?.momentFr)
+        val next = scene.hero as TrainingHero.Next
+        assertEquals("≈ 45 min · modérée · 7 étapes · 14 séries", next.metaFr)
+        assertEquals("Sert : Force", next.goalsFr)
+        assertEquals(listOf(TrajectoryItem(2, "demo-run", "Course facile (démonstration)", "≈ 32 min · modérée")), scene.trajectory)
+        assertEquals(listOf("Aujourd'hui", "Hier"), scene.recent.map { it.dayFr })
+        assertEquals(listOf("Arrêtée", "Terminée"), scene.recent.map { it.outcomeFr })
+        assertEquals("3 séries sur 3", scene.recent[1].setsFr)
+        assertEquals("2 séances guidées cette semaine", scene.weekFr)
+        // Sans séance proposable : on dit quoi faire, jamais une séance « en retard ».
+        val empty = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(emptyList()), null, emptyList(), exercises, now, zone))
+        assertEquals("Choisir mes objectifs", (empty.hero as TrainingHero.Empty).actionFr)
+    }
 }

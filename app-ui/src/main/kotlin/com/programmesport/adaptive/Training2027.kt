@@ -159,7 +159,7 @@ internal fun TrainingLive2027(
                         when (f) {
                             is Focus.Work -> WorkFocus(f, draft ?: f.draft, { draft = it }, scene, timers, busy, send, openExercise, inventory, now)
                             is Focus.Rest -> RestFocus(f, scene, timers, busy, send, openExercise, now)
-                            is Focus.Transition -> TransitionFocus(f, openExercise)
+                            is Focus.Transition -> TransitionFocus(f, scene, busy, send, openExercise)
                             is Focus.Paused -> PausedFocus(f, elapsedFr)
                             is Focus.AllDone -> AllDoneFocus(f, scene, busy, send)
                             is Focus.Closed -> Text(if (f.complete) "Séance terminée." else "Séance arrêtée : seul le réalisé est compté.",
@@ -205,6 +205,7 @@ private fun draftSaver(seed: SetDraft?) = listSaver<MutableState<SetDraft?>, Any
 private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, send: (TrainingCommand) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = Spacing.pageMargin, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
+            Text("Séance en cours", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Text(scene.titleFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
             Text(listOfNotNull(scene.progress.shortFr, elapsedFr).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
@@ -213,7 +214,7 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
                     .testTag("training-progress"))
         }
         if (scene.actions.pause) TextButton({ send(TrainingCommand.Act(ActionKind.PAUSE)) }, enabled = !busy,
-            modifier = Modifier.testTag("training-pause")) { Text("Pause") }
+            modifier = Modifier.testTag("training-pause")) { Text("Mettre en pause") }
     }
     ProgressLine(scene)
 }
@@ -601,14 +602,20 @@ private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy
         }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("training-rest-state"))
         if (scene.actions.extend) OutlinedButton({ send(TrainingCommand.Act(ActionKind.EXTEND)) }, enabled = !busy,
             modifier = Modifier.testTag("training-extend")) { Text("+30 s") }
-        scene.lastSet?.let { last ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(last.textFr, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                TextButton({ send(TrainingCommand.Act(ActionKind.UNDO_LAST)) }, enabled = !busy,
-                    modifier = Modifier.testTag("training-undo-last")) { Text("Annuler") }
-            }
-        }
+        LastSetRow(scene, busy, send)
         f.next?.let { NextCard(it, openExercise) }
+    }
+}
+
+/** La dernière série enregistrée, annulable tant que le réducteur l'accepte (repos ou transition). */
+@Composable
+private fun LastSetRow(scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit) {
+    scene.lastSet?.let { last ->
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(last.textFr, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            TextButton({ send(TrainingCommand.Act(ActionKind.UNDO_LAST)) }, enabled = !busy,
+                modifier = Modifier.testTag("training-undo-last")) { Text("Annuler") }
+        }
     }
 }
 
@@ -628,10 +635,11 @@ private fun NextCard(next: NextUp, openExercise: (String) -> Unit) {
 }
 
 @Composable
-private fun TransitionFocus(f: Focus.Transition, openExercise: (String) -> Unit) {
+private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().testTag("training-transition"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Overline("Transition")
         Text("Installez-vous. Rien n'est validé tant que vous ne le dites pas.", style = MaterialTheme.typography.bodyLarge)
+        LastSetRow(scene, busy, send)
         f.next?.let { next ->
             NextCard(next, openExercise)
             if (next.step.instructionFr.isNotBlank()) Instruction(next.step.instructionFr)
@@ -642,9 +650,8 @@ private fun TransitionFocus(f: Focus.Transition, openExercise: (String) -> Unit)
 @Composable
 private fun PausedFocus(f: Focus.Paused, elapsedFr: String?) {
     Column(Modifier.fillMaxWidth().testTag("training-paused"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Overline("En pause")
-        Text("Séance en pause ${f.wasFr}", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        Text("Les minuteurs sont arrêtés. Vos séries sont enregistrées.", style = MaterialTheme.typography.bodyMedium,
+        Text("Séance en pause", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        Text("Pause ${f.wasFr}. Les minuteurs sont arrêtés ; vos séries sont enregistrées.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -755,7 +762,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                     }
                 }
                 is Focus.Paused -> if (scene.actions.resume) Button({ send(TrainingCommand.Act(ActionKind.RESUME)) }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-resume")) { Text("Reprendre la séance") }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-resume")) { Text("Reprendre") }
                 is Focus.AllDone -> Button({ setConfirm(true) }, enabled = !busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-all-done-finish")) {
                     Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter et enregistrer")

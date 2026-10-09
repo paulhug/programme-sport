@@ -164,7 +164,11 @@ class LiveEditJourneyTest {
     @Test
     fun reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft() {
         val (vm, original) = seed()
-        field("Répétitions effectuées", "123")
+        // Entraînement 2027 : brouillon de série réglé par − / + (plus de champ libre) ; il doit survivre à l'adaptation abandonnée.
+        fun reps() = compose.onNodeWithTag("training-reps-value", useUnmergedTree = true).fetchSemanticsNode().config[
+            androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+        repeat(2) { compose.onNodeWithTag("training-reps-plus").performScrollTo().performClick() }
+        val draft = reps()
         click("Adapter la séance")
         choose("Modification", "Changer l’ordre")
         val first = original.current!!
@@ -173,7 +177,7 @@ class LiveEditJourneyTest {
         compose.onNodeWithText("Abandonner l’adaptation ?").assertExists()
         assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
         compose.onNodeWithText("Abandonner").performClick()
-        compose.onNodeWithText("123").performScrollTo().assertExists()
+        assertEquals(draft, reps())
         assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
         click("Adapter la séance")
         choose("Modification", "Changer l’ordre")

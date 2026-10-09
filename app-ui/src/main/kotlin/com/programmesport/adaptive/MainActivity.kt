@@ -800,8 +800,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     { vm.deleteObservation(it) },
                                     openHealth = { selectFeature("health") },
                                 )
-                        5 -> TrainingHomeScreen(vm, state, showPlan, selectFeature,
-                            { history = true; tab = 1 }, { modal = "activity" }, { modal = "calibration" })
+                        // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
+                        5 -> TrainingHomeHost(vm, state, showPlan, selectFeature,
+                            history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
+                            resumeLive = { tab = 0 }, openRecap = { trainingRecapId = it })
                         6 -> Health2027(
                             sources = { selectFeature("sync") },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },

@@ -220,7 +220,8 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
 - **Date / HEAD** : 2026-10-09 · Claude (checkpoint Entraînement) · Work `ed3ecde`.
 - **Besoin** : compiler `:app-ui` avec `Training2027.kt`, `TrainingPages2027.kt`,
   `Training2027Host.kt` et les points d'entrée de `SportApp` ; exécuter `Training2027JourneyTest`
-  (6) sous Robolectric. Galaxy : portée du pouce, TalkBack (réglages − / +, anneau, rail),
+  (6) sous Robolectric, et les tests de présentation de Work réécrits pour le nouvel écran
+  (liste exacte : [TRAINING-2027 §7](TRAINING-2027.md)), qui n'ont pas pu être exécutés hors Robolectric. Galaxy : portée du pouce, TalkBack (réglages − / +, anneau, rail),
   vibrations, rotation pendant le réglage d'une série, police 200 %, thème sombre.
 - **Ne pas figer** : textes, mise en page, ordre des outils.
 - **Décidé par Claude** : le contenu de la politique. **Libre pour Work** : l'API Android

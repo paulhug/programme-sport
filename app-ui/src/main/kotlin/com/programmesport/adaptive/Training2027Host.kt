@@ -152,3 +152,42 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
         }
     }
 }
+
+/**
+ * Accueil Entraînement 2027 branché sur la trajectoire du coach (même calcul que l'ancien
+ * accueil et qu'Aujourd'hui, une fois par minute au plus) et sur les séances du journal.
+ */
+@Composable
+internal fun TrainingHomeHost(
+    vm: AppModel,
+    state: Snapshot,
+    preview: (Plan) -> Unit,
+    navigate: (String) -> Unit,
+    history: () -> Unit,
+    activity: () -> Unit,
+    calibration: () -> Unit,
+    resumeLive: () -> Unit,
+    openRecap: (String) -> Unit,
+) {
+    var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); tick = System.currentTimeMillis() } }
+    val calculation = computed(state.entries, tick / 60_000) { Coach.build(vm.pack, state.input(vm.pack), state.tests, tick, false) }
+    val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
+    val zone = remember { ZoneId.systemDefault() }
+    val sessions = calculation.value?.sessions.orEmpty()
+    val trajectory = when {
+        calculation.error != null -> com.programmesport.experience.today.Trajectory.Failed(calculation.error!!)
+        calculation.value == null -> com.programmesport.experience.today.Trajectory.Computing
+        else -> com.programmesport.experience.today.Trajectory.Ready(sessions.map {
+            com.programmesport.experience.today.PlannedSession(it.plan, it.estimatedMinutes, it.intensity,
+                it.priority.label.lowercase(java.util.Locale.FRENCH), it.goals.map { g -> g.name })
+        })
+    }
+    val scene = remember(trajectory, state.live, state.sessions, tick / 60_000) {
+        TrainingHome.scene(TrainingHomeInputs(trajectory, state.live, state.sessions, exercises, java.time.Instant.ofEpochMilli(tick), zone))
+    }
+    TrainingHome2027(scene, resumeLive,
+        preview = { id -> sessions.firstOrNull { it.plan.id == id }?.plan?.let(preview) },
+        openRecap = openRecap, history = history, navigate = navigate, activity = activity, calibration = calibration,
+        retry = { tick = System.currentTimeMillis() + 60_000 })
+}
