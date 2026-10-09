@@ -1,0 +1,8 @@
+{
+  "scope": "index",
+  "complete": true,
+  "path_blob_pairs": 1856,
+  "findings": [],
+  "historical_exceptions": [],
+  "evidence_note": "Staged checkpoint scan before adding this evidence file itself; all other changed sources, tools and reports included. No historical waiver in index mode."
+}

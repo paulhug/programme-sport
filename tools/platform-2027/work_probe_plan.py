@@ -18,6 +18,7 @@ GROUPS = {
     ],
     "map": ["*MapNativeLifetimeTest", "*MapLibreTransportTest", "*NativeMapGestureHostTest"],
     "privacy": ["*PrivacyOwnerRecoveryTest"],
+    "security": ["*RepositoryRestoreSafetyTest", "*EditorialPersistenceTest", "*EncryptedBackupIntegrationTest", "*AppLockControllerTest", "*PrivacyOwnerRecoveryTest"],
 }
 
 

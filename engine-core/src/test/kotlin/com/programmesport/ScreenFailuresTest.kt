@@ -47,6 +47,16 @@ class ScreenFailuresTest {
         assertTrue(ScreenFailures.trace(error).contains("causée par SecurityException"))
     }
 
+    @Test fun `developer trace never copies private exception payloads or causes`() {
+        val privatePayload = "SYNTHETIC santé 78,4 kg GPS 48.86,2.35 /private/person/example"
+        val error = IllegalStateException(privatePayload, SecurityException(privatePayload))
+        val trace = ScreenFailures.trace(error)
+        assertFalse(trace.contains(privatePayload))
+        assertFalse(trace.contains("78,4"))
+        assertTrue(trace.contains("IllegalStateException"))
+        assertTrue(trace.contains("SecurityException"))
+    }
+
     private fun deep(depth: Int): Nothing =
         if (depth > 20) error("assez profond") else deep(depth + 1)
 }

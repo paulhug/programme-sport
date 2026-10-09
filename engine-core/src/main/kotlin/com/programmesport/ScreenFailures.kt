@@ -49,11 +49,12 @@ object ScreenFailures {
         (error::class.simpleName ?: "erreur inconnue").take(60)
 
     /**
-     * Trace bornée pour le mode développeur : type, message tronqué, et les premières trames
+     * Trace bornée pour le mode développeur : type et les premières trames
      * du projet. Les trames des bibliothèques n'apprennent rien et noient les autres.
      */
     fun trace(error: Throwable): String {
-        val head = label(error) + (error.message?.take(200)?.let { " : $it" } ?: "")
+        // Messages can contain source values, private paths, prompts or network credentials.
+        val head = label(error)
         val frames = error.stackTrace
             .filter { it.className.startsWith("com.programmesport") }
             .take(MAX_TRACE_FRAMES)

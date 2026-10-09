@@ -16,7 +16,7 @@ object InputLimits {
         val buffer = ByteArray(8192)
         while (true) {
             checkActive()
-            val n = stream.read(buffer, 0, minOf(buffer.size, maximum - out.size() + 1))
+            val n = stream.read(buffer, 0, minOf(buffer.size.toLong(), maximum.toLong() - out.size() + 1).toInt())
             if (n < 0) break
             require(n > 0) { "Lecture du fichier interrompue" }
             require(out.size() <= maximum - n) { "Contenu trop volumineux" }

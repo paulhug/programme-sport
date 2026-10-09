@@ -1,0 +1,12 @@
+{
+  "scope": "reachable-history",
+  "complete": false,
+  "path_blob_pairs": 1842,
+  "findings": [
+    {
+      "path": "<repository>",
+      "rule": "history-incomplete"
+    }
+  ],
+  "historical_exceptions": []
+}

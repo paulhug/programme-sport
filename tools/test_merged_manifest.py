@@ -1,0 +1,98 @@
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+from audit_apk_security import manifest_checks
+from audit_merged_manifest import ANDROID as A, audit, tree
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class MergedManifestPolicyTest(unittest.TestCase):
+    def setUp(self):
+        # Public source + explicit synthetic dependency merge. Real merged output is
+        # measured separately; the test never labels this fixture a compiled APK.
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.manifest = self.root / 'AndroidManifest.xml'
+        self.xml = self.root / 'xml'
+        self.xml.mkdir()
+        for filename in ['network_security_config.xml', 'data_extraction_rules.xml']:
+            (self.xml / filename).write_bytes((ROOT / 'app-ui/src/main/res/xml' / filename).read_bytes())
+        self.node = ET.parse(ROOT / 'app-ui/src/main/AndroidManifest.xml').getroot()
+        package = 'com.programmesport.adaptive.preview'
+        self.node.set('package', package)
+        for child in list(self.node):
+            if child.get('{http://schemas.android.com/tools}node') == 'remove':
+                self.node.remove(child)
+        ET.SubElement(self.node, 'uses-sdk', {A+'minSdkVersion': '34', A+'targetSdkVersion': '37'})
+        own = package + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+        for permission in ['android.permission.ACCESS_NETWORK_STATE', 'android.permission.WAKE_LOCK', 'android.permission.RECEIVE_BOOT_COMPLETED', own]:
+            ET.SubElement(self.node, 'uses-permission', {A+'name': permission})
+        ET.SubElement(self.node, 'permission', {A+'name': own, A+'protectionLevel': 'signature'})
+        app = self.node.find('application')
+        for child in list(app):
+            if child.get('{http://schemas.android.com/tools}node') == 'remove':
+                app.remove(child)
+        for child in app:
+            for attr in ['name', 'targetActivity']:
+                value = child.get(A+attr)
+                if value and value.startswith('.'):
+                    child.set(A+attr, 'com.programmesport.adaptive' + value)
+        components = [
+            ('receiver', 'androidx.profileinstaller.ProfileInstallReceiver', True, 'android.permission.DUMP'),
+            ('service', 'androidx.work.impl.background.systemjob.SystemJobService', True, 'android.permission.BIND_JOB_SERVICE'),
+            ('receiver', 'androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver', False, None),
+            ('receiver', 'androidx.work.impl.background.systemalarm.RescheduleReceiver', False, None),
+        ]
+        for kind, name, exported, permission in components:
+            attrs = {A+'name': name, A+'exported': str(exported).lower(), A+'directBootAware': 'false'}
+            if permission:
+                attrs[A+'permission'] = permission
+            ET.SubElement(app, kind, attrs)
+
+    def check(self):
+        ET.ElementTree(self.node).write(self.manifest, encoding='utf-8')
+        return audit(self.manifest, self.xml)
+
+    def test_shared_apk_policy_accepts_reviewed_synthetic_merge(self):
+        self.assertTrue(self.check()['passed'])
+        self.assertTrue(all(c['passed'] for c in manifest_checks(tree(self.node))))
+
+    def test_unexpected_transitive_permission_and_export_fail(self):
+        original = copy.deepcopy(self.node)
+        ET.SubElement(self.node, 'uses-permission', {A+'name': 'android.permission.ACCESS_BACKGROUND_LOCATION'})
+        self.assertFalse(self.check()['passed'])
+        self.node = original
+        ET.SubElement(self.node.find('application'), 'provider', {A+'name': 'synthetic.Provider', A+'exported': 'true'})
+        self.assertFalse(self.check()['passed'])
+        self.node.find('application')[-1].attrib.pop(A+'exported')
+        self.assertFalse(self.check()['passed'])
+
+    def test_backup_cleartext_and_deep_link_are_not_silently_accepted(self):
+        app = self.node.find('application')
+        for name in ['allowBackup', 'usesCleartextTraffic', 'fullBackupContent']:
+            with self.subTest(name=name):
+                app.set(A+name, 'true')
+                self.assertFalse(self.check()['passed'])
+                app.set(A+name, 'false')
+        intent = ET.SubElement(app.find('activity'), 'intent-filter')
+        ET.SubElement(intent, 'data', {A+'scheme': 'file'})
+        self.assertFalse(self.check()['passed'])
+
+    def test_user_ca_and_device_transfer_include_fail(self):
+        p = self.xml / 'network_security_config.xml'
+        original = p.read_text()
+        p.write_text(original.replace('src="system"', 'src="user"'))
+        self.assertFalse(self.check()['passed'])
+        p.write_text(original)
+        p = self.xml / 'data_extraction_rules.xml'
+        p.write_text(p.read_text().replace('</device-transfer>', '<include domain="database" path="."/></device-transfer>'))
+        self.assertFalse(self.check()['passed'])
+
+
+if __name__ == '__main__':
+    unittest.main()

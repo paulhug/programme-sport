@@ -11,7 +11,9 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import struct
 import zipfile
+import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = {
@@ -21,8 +23,19 @@ RULES = {
     'credential-url': rb'https?://[^\s/:"<>]+:[^\s/@"<>]+@',
 }
 
+# Historical loss of source evidence, not permission to commit another corrupt archive.
+# Only the unreadable-container finding can be waived. Raw credential rules still run.
+HISTORICAL_TRUNCATED_ZIP = (
+    'docs/design-v2/samsung-health-reference-originals.zip',
+    '2e9bd540312c2b9fcf2af884f186275debcec298',
+    '1d7f9a940a1b1ad23cb3bad937e55d92dd88b022d33a90b515d0401df1bb87d0',
+)
+ARCHIVE_BYTES = 100_000_000
+ARCHIVE_ENTRIES = 10_000
+ZIP_SUFFIXES = {'.zip', '.docx', '.xlsx', '.pptx', '.jar', '.aar'}
+
 def git(*args, cwd=ROOT):
-    return subprocess.check_output(['git', *args], cwd=cwd)
+    return subprocess.check_output(['git', *args], cwd=cwd, stderr=subprocess.PIPE)
 
 def private_path(name):
     p = PurePosixPath(name)
@@ -33,28 +46,61 @@ def private_path(name):
             or any(x in {'private', 'secrets', '.gradle', '.kotlin', 'build'} for x in p.parts)
             or name.startswith('docs/handoff-support/'))
 
-def scan_content(data, label, allow, depth=0):
+def scan_content(data, label, allow, depth=0, budget=None):
+    budget = {'bytes': ARCHIVE_BYTES, 'entries': ARCHIVE_ENTRIES} if budget is None else budget
     findings = []
     for rule, expression in RULES.items():
         for match in re.finditer(expression, data):
             key = (label, rule, hashlib.sha256(match.group()).hexdigest())
             if key not in allow:
                 findings.append({'path': label, 'rule': rule})
-    if data.startswith(b'PK\x03\x04'):
+    if (data.startswith((b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08', b'PK\x01\x02')) or
+            PurePosixPath(label).suffix.lower() in ZIP_SUFFIXES or zipfile.is_zipfile(io.BytesIO(data))):
         if depth >= 3:
             return findings + [{'path': label, 'rule': 'archive-depth'}]
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
-                if sum(x.file_size for x in archive.infolist()) > 100_000_000:
+                entries = archive.infolist()
+                # The repository does not contain self-extracting, multi-disk or ZIP64
+                # containers. Unsupported/ambiguous layouts fail rather than hide data.
+                end = data.rfind(b'PK\x05\x06', max(0, len(data) - 65557))
+                if end < 0 or len(data) - end < 22:
+                    raise zipfile.BadZipFile()
+                _, disk, central_disk, count_disk, count, central_bytes, central_offset, comment = struct.unpack_from('<4s4H2IH', data, end)
+                if (disk or central_disk or count_disk != count or count != len(entries) or
+                        end + 22 + comment != len(data) or central_offset != archive.start_dir or
+                        central_offset + central_bytes != end or
+                        (entries and (not data.startswith(b'PK\x03\x04') or min(x.header_offset for x in entries) != 0)) or
+                        (not entries and central_offset != 0)):
+                    findings.append({'path': label, 'rule': 'archive-layout'})
+                if sum(x.file_size for x in entries) > budget['bytes']:
                     return findings + [{'path': label, 'rule': 'archive-too-large'}]
-                for entry in archive.infolist():
+                if len(entries) > budget['entries']:
+                    return findings + [{'path': label, 'rule': 'archive-too-many-entries'}]
+                budget['entries'] -= len(entries)
+                seen = set()
+                for entry in entries:
+                    parts = PurePosixPath(entry.filename.replace('\\', '/'))
+                    if (parts.is_absolute() or '..' in parts.parts or '\\' in entry.filename or
+                            entry.filename != entry.orig_filename or any(ord(c) < 32 for c in entry.filename) or
+                            re.match(r'^[A-Za-z]:', entry.filename) or
+                            (entry.external_attr >> 16) & 0o170000 == 0o120000):
+                        findings.append({'path': label, 'rule': 'unsafe-archive-path'})
+                    if entry.filename in seen:
+                        findings.append({'path': label, 'rule': 'duplicate-archive-entry'})
+                    seen.add(entry.filename)
                     if entry.is_dir():
                         continue
                     child = label + '::' + entry.filename
                     if private_path(entry.filename):
                         findings.append({'path': child, 'rule': 'private-path'})
-                    findings += scan_content(archive.read(entry), child, allow, depth + 1)
-        except (zipfile.BadZipFile, RuntimeError):
+                    with archive.open(entry) as source:
+                        payload = source.read(min(entry.file_size, budget['bytes']) + 1)
+                    if len(payload) != entry.file_size or len(payload) > budget['bytes']:
+                        return findings + [{'path': child, 'rule': 'archive-too-large'}]
+                    budget['bytes'] -= len(payload)
+                    findings += scan_content(payload, child, allow, depth + 1, budget)
+        except (zipfile.BadZipFile, RuntimeError, EOFError, OSError, NotImplementedError, UnicodeError, struct.error, zlib.error):
             findings.append({'path': label, 'rule': 'unreadable-archive'})
     return findings
 
@@ -82,14 +128,42 @@ def inventory(history=False, cwd=ROOT):
 
 def audit(history=False, cwd=ROOT, allow=None):
     allow = allowed_fixtures() if allow is None else allow
-    entries = inventory(history, cwd)
+    complete = True
     findings = []
+    try:
+        entries = inventory(history, cwd)
+        if history and git('rev-parse', '--is-shallow-repository', cwd=cwd).strip() == b'true':
+            complete = False
+            findings.append({'path': '<repository>', 'rule': 'history-incomplete'})
+    except (subprocess.CalledProcessError, ValueError):
+        complete = False
+        findings.append({'path': '<repository>', 'rule': 'history-incomplete' if history else 'index-incomplete'})
+        entries = inventory(False, cwd)  # Still scan present data, never claim historical success.
+    # Even --history must fail if the exact exceptional blob is still at HEAD or in the index.
+    current = inventory(False, cwd)
+    current |= {(name.decode(), meta.split()[2].decode()) for record in
+                git('ls-tree', '-r', '-z', 'HEAD', cwd=cwd).split(b'\0') if record
+                for meta, name in [record.split(b'\t', 1)]}
+    exceptions = []
     for name, sha in sorted(entries):
         if private_path(name):
             findings.append({'path': name, 'rule': 'private-path'})
-        findings += scan_content(git('cat-file', 'blob', sha, cwd=cwd), name, allow)
+        try:
+            data = git('cat-file', 'blob', sha, cwd=cwd)
+        except subprocess.CalledProcessError:
+            complete = False
+            findings.append({'path': name, 'rule': 'blob-unavailable'})
+            continue
+        scanned = scan_content(data, name, allow)
+        if (history and (name, sha) not in current and
+                (name, sha, hashlib.sha256(data).hexdigest()) == HISTORICAL_TRUNCATED_ZIP):
+            scanned = [f for f in scanned if f != {'path': name, 'rule': 'unreadable-archive'}]
+            exceptions.append({'path': name, 'blob': sha, 'rule': 'unreadable-archive',
+                               'limit': 'Truncated historical source; raw bytes scanned, full member inventory unavailable.'})
+        findings += scanned
     return {'scope': 'reachable-history' if history else 'index',
-            'path_blob_pairs': len(entries), 'findings': findings}
+            'complete': complete, 'path_blob_pairs': len(entries), 'findings': findings,
+            'historical_exceptions': exceptions}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

@@ -59,9 +59,10 @@ class EditorialPersistenceTest {
             assertEquals(expected,repo.editorialState());assertEquals(backup.entries,repo.backup().entries)
             assertTrue(repo.editorialHistory().any {it.entryId==first.entryId})
             assertFalse(repo.editorialFavorites().any {it.entryId=="synthetic-removed"})
-            // Old exports remain accepted. Explicit full-journal restore replaces its snapshot.
+            // An older replacement cannot drop the local deletion receipt or resurrect a removed favorite.
             assertTrue(Journal.validate(legacy.entries).isEmpty())
-            repo.restore(legacy);assertTrue(repo.editorialHistory().isEmpty());assertEquals(legacy.entries,repo.backup().entries)
+            assertThrows(IllegalArgumentException::class.java) {runBlocking {repo.restore(legacy)}}
+            assertEquals(expected,repo.editorialState());assertEquals(backup.entries,repo.backup().entries)
             repo.restore(portable);assertEquals(expected,repo.editorialState())
         } finally {db.close();context.deleteDatabase(name)}
     }

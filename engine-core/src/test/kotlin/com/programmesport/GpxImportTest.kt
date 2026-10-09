@@ -18,6 +18,21 @@ class GpxImportTest {
         assertThrows(IllegalArgumentException::class.java) { parse(body) }
     }
 
+    @Test fun longNamesFailExplicitlyInsteadOfBecomingATruncatedSuccessfulImport() {
+        for (length in listOf(161, 2049, 3000)) {
+            rejected("<trk><name>${"é".repeat(length)}</name><trkseg>$a$b</trkseg></trk>")
+        }
+        val name = "L’été à l’écluse · " + "é".repeat(130)
+        assertEquals(name, parse("<trk><name>$name</name><trkseg>$a$b</trkseg></trk>").single().name)
+    }
+
+    @Test fun truncatedElevationMustNotTurnInvalidSourceIntoAValidScalar() {
+        val invalid = "30" + " ".repeat(2046) + "NOT_A_NUMBER"
+        rejected("<trk><trkseg><trkpt lat=\"48.86\" lon=\"2.35\"><ele>$invalid</ele></trkpt>$b</trkseg></trk>")
+        // Large extensions are not interpreted as scalar facts.
+        assertEquals(2, parse("<trk><extensions>${"x".repeat(3000)}</extensions><trkseg>$a$b</trkseg></trk>").single().points.size)
+    }
+
     @Test
     fun openTrackIsNotArtificiallyClosedAndTimesAreNotAnActivity() {
         val r = parse("<trk><name>Parc &amp; canal</name><trkseg>$a$b</trkseg></trk>").single()

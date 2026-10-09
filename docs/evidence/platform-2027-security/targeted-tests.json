@@ -1,0 +1,141 @@
+{
+  "checked_at": "2026-10-09T01:54:25.834641+00:00",
+  "scope": "Selected tests on Work base 5f28 plus this checkpoint; no Claude overlay, full CI, APK, Release, Galaxy, OS kill or native SQLCipher/Keystore execution.",
+  "build_result": "BUILD SUCCESSFUL in 5m 11s; strict dependency verification; fresh task-owned Gradle and project caches, incremental compilation and build cache disabled.",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:50:55.761Z",
+      "result_sha256": "535c273d733d434960baae9492f0dd2a7695e065167ad160e55a59792ccdc979"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:49:49.937Z",
+      "result_sha256": "962297c7bb9175e99aca47be9d0f24b4941e61cc6b7d4c9b1e636c1733ed13ed"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:50:04.172Z",
+      "result_sha256": "bed487e606505de10e10627d11dcae6176ea044dca8aac0747675faf61fce7ab"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.PrivacyOwnerRecoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:50:44.573Z",
+      "result_sha256": "45c7371c372e4e328e10a9f1e29776457a9195654db709982fa95add2b2e094a"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AppLockControllerTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:49:49.752Z",
+      "result_sha256": "ec86bc211e63380beb1e75d4d0cd9c708c1bb9b93b268a4cdcdd43d31ed1366d"
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.NetworkSecurityTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:48:34.040Z",
+      "result_sha256": "4c5f9e35c7fbf34a625bd7b90cf5e3b3af065d3754ad363b82e64dc2e66c5e71"
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.HealthAutoReaderTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:48:33.748Z",
+      "result_sha256": "a23567457580fb85fced0e43fd05324c9585795c24fae738c4165bee511efef8"
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.TcxActivityImportTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:48:34.170Z",
+      "result_sha256": "b752185d0f82394129f6b5ffd92709fccc4cbda105333f7c031078aa4d38b11d"
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.EncryptedBackupTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:48:13.918Z",
+      "result_sha256": "ec37c4261a623ae53c39e2cebdebf5b1f008e6b36463b93f1c315e4504fa9415"
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.PortableHealthBackupTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "timestamp": "2026-10-09T01:48:17.302Z",
+      "result_sha256": "39af021aa787410ec549c2cdac8c7d0539d47506b2e2317c32b8aeb4178c4576"
+    }
+  ],
+  "final_gradle_selected_executions": 53,
+  "earlier_engine_selected_executions": 24,
+  "total_selected_kotlin_executions": 77,
+  "python_tools": [
+    {
+      "suite": "test_check_repository",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "test_security_gates",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "test_merged_manifest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "merged_manifest_checks": 21,
+  "source_sha256": {
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "e1d969ef4b7f5edc1cb2dd1129f881abf6fd06760a36b81cf4196c93ad4b8b02",
+    "engine-core/src/main/kotlin/com/programmesport/GpxImport.kt": "2484e3a13197e7395578631b93c7e5379f2263fe254698f1585c069a678605b7",
+    "engine-core/src/main/kotlin/com/programmesport/InputLimits.kt": "e66c15d227cfb9e7b7acecb3b1e083b1834a7d7987af8fd3680df292fe6b3666",
+    "engine-core/src/main/kotlin/com/programmesport/ScreenFailures.kt": "21aa8c02b45b8bd011def5bec8a64a5bd694ff891b23ae13054d6f9c0536082f",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RepositoryRestoreSafetyTest.kt": "4b56e37b732ef0a1bae8f2a605d52c4fc9af08e7f3fdc2a5f0dda23789bebbe4",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/EditorialPersistenceTest.kt": "7871b28356120905a144df93084c3c334252e74142c760fd6360d8579ec9e627",
+    "tools/check_repository.py": "908e635a2a5696ac47f211f815f95c682676b0d70bc80e27cd08ff6fd9095ab9",
+    "tools/audit_apk_security.py": "ee76121ba7f8b389ccb12e82fb42330be344e3688e70c66701afce2b466b778c",
+    "tools/audit_merged_manifest.py": "6f9422734823390c0214fd898751ec7ea6c5cb0edaf220db7227a14a966abf71",
+    "tools/test_check_repository.py": "e0e4b0d709f2c53282c0d4710484da64cd3b8b18ddac1b107bdd7c6938a672af",
+    "tools/test_merged_manifest.py": "50a6a52ae7874a3e0fd0d073fb752d7bfba93f3f217203e355c6dc65c97c8923"
+  },
+  "limitations": [
+    "Robolectric API 34/36 repository tests use file-backed Framework SQLite, not SQLCipher JNI.",
+    "Repository reopen is not OS process death, Keystore invalidation or power loss.",
+    "Window flag/lock tests do not prove Galaxy screenshots/Recents/OEM behaviour.",
+    "The earlier erasure counterexample used the previous compiled implementation; the final build freshly generated the new erasure DAO and all selected tests passed.",
+    "Complete reachable-history gate remains incomplete because ancient local Git objects are missing."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "scope": "selected JVM engine tests; current source, no Android/Galaxy proof",
+  "suites": [
+    {
+      "suite": "com.programmesport.InputSecurityTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.programmesport.GpxImportTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.programmesport.ScreenFailuresTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0
+    }
+  ]
+}

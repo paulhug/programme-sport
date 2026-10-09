@@ -91,6 +91,9 @@ object GpxImport {
                 }
 
                 override fun characters(ch: CharArray, start: Int, length: Int) {
+                    if (path.joinToString("/") in setOf("gpx/trk/name", "gpx/rte/name", "gpx/trk/trkseg/trkpt/ele", "gpx/rte/rtept/ele")) {
+                        require(text.length.toLong() + length <= 2048) { "Champ GPX trop long" }
+                    }
                     if (text.length < 2048)
                         text.append(ch, start, minOf(length, 2048 - text.length))
                 }
@@ -98,7 +101,9 @@ object GpxImport {
                 override fun endElement(uri: String, localName: String, qName: String) {
                     when (path.joinToString("/")) {
                         "gpx/trk/name",
-                        "gpx/rte/name" -> name = text.toString().trim().take(160)
+                        "gpx/rte/name" -> name = text.toString().trim().also {
+                            require(it.length <= 160) { "Nom GPX trop long : maximum 160 caractères" }
+                        }
                         "gpx/trk/trkseg/trkpt/ele",
                         "gpx/rte/rtept/ele" -> {
                             point =

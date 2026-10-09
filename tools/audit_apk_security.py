@@ -77,12 +77,11 @@ def xml_tree(aapt, apk, filename):
     return roots[0]
 
 
-def audit(apk, aapt):
+def manifest_checks(manifest):
     checks = []
     def check(name, passed, observed):
         checks.append({'check': name, 'passed': bool(passed), 'observed': observed})
 
-    manifest = xml_tree(aapt, apk, 'AndroidManifest.xml')
     sdk = next(n for n in manifest['children'] if n['tag'] == 'uses-sdk')['attrs']
     def sdk_number(value):
         return int(value, 16 if value.startswith('0x') else 10)
@@ -150,6 +149,15 @@ def audit(apk, aapt):
     check('privacy_only_via_protected_alias', len(privacy) == 1 and privacy[0].get('exported') == 'false' and len(alias) == 1 and alias[0].get('targetActivity') == privacy[0].get('name'), {'target': privacy, 'alias': alias})
     intents = [child['attrs'] for node in components for f in node['children'] if f['tag'] == 'intent-filter' for child in f['children'] if child['tag'] == 'data']
     check('no_deep_link_or_file_intent_entry', not intents, intents)
+    return checks
+
+
+def audit(apk, aapt):
+    manifest = xml_tree(aapt, apk, 'AndroidManifest.xml')
+    checks = manifest_checks(manifest)
+    def check(name, passed, observed):
+        checks.append({'check': name, 'passed': bool(passed), 'observed': observed})
+    attrs = next(n for n in manifest['children'] if n['tag'] == 'application')['attrs']
     resources = subprocess.check_output([str(aapt), 'dump', 'resources', str(apk)], text=True)
     xml_resources, current = {}, None
     for line in resources.splitlines():

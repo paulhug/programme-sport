@@ -132,6 +132,10 @@ interface EventDao {
     @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND m.conversation=:conversation ORDER BY j.at DESC,j.id LIMIT :limit OFFSET :offset")
     suspend fun conversationPage(conversation: String, limit: Int, offset: Int): List<EventRow>
 
+    // Include superseded/deleted heads: erasure must remove every stored version.
+    @Query("SELECT DISTINCT j.entity FROM journal j JOIN journal_metadata m ON m.event=j.id WHERE j.kind='assistant_turn' AND m.conversation=:conversation ORDER BY j.entity LIMIT :limit")
+    suspend fun conversationErasurePage(conversation: String, limit: Int): List<String>
+
     @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id JOIN journal_metadata m ON m.event=j.id WHERE j.deleted=0 AND j.kind='assistant_turn' AND m.conversation=:conversation")
     suspend fun conversationTurnCount(conversation: String): Int
 
@@ -866,7 +870,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     /**
      * Supprime RÉELLEMENT une conversation : chaque version de chaque tour, sa tête, ses
-     * métadonnées et l'index plein texte, puis le titre du fil. Bornée à 2 000 tours.
+     * métadonnées et l'index plein texte, puis le titre du fil. Pages de 100 identités
+     * dans une seule transaction ; aucune limite silencieuse sur le total.
      *
      * Jusqu'à la 0.42, la suppression posait une tombe dans le journal en ajout seul : le fil
      * disparaissait de l'écran, mais le texte des messages — douleurs, ressentis, santé — restait
@@ -875,25 +880,20 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
      * d'en garder une trace. Les séances importées, elles, gardent leur tombe (voir
      * `docs/MODELE-DE-MENACE.md`) : c'est elle qui empêche une réimportation.
      */
-    suspend fun deleteConversation(conversation: String) {
+    suspend fun deleteConversation(conversation: String) = mutex.withLock {
         require(conversation.length in 1..200)
-        var deletedCount = 0
-        while (deletedCount < 2000) {
-            val page = conversation(conversation, 100, 0)
-            if (page.isEmpty()) break
-            purge("assistant_turn", page.map { it.id })
-            deletedCount += page.size
-        }
-        purge("conversation_meta", listOf(conversation))
-    }
-
-    private suspend fun purge(kind: String, entities: List<String>) = mutex.withLock {
         db.withTransaction {
-            entities.forEach { entity ->
+            suspend fun purge(kind: String, entity: String) {
                 dao.purgeMetadata(kind, entity)
                 dao.purgeHead("$kind:$entity")
                 dao.purgeEvents(kind, entity)
             }
+            while (true) {
+                val page = dao.conversationErasurePage(conversation, 100)
+                if (page.isEmpty()) break
+                page.forEach { purge("assistant_turn", it) }
+            }
+            purge("conversation_meta", conversation)
         }
     }
 
@@ -1499,6 +1499,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
         }
         db.withTransaction {
+            // A replacement snapshot cannot silently resurrect a locally deleted entity or
+            // reinterpret an immutable event ID. Reject the whole restore before any writes.
+            val incomingById = ordered.associateBy { it.id }
+            val incomingHeads = ordered.groupBy { it.kind to it.entity }.mapValues { it.value.last() }
+            dao.all().forEach { local ->
+                incomingById[local.id]?.let { require(it == local.entry()) { "RESTORE_EVENT_ID_CONFLICT" } }
+            }
+            dao.currentIncludingDeleted().filter { it.deleted }.forEach { local ->
+                val incoming = incomingHeads[local.kind to local.entity]
+                require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
+                require(incomingById[local.id] == local.entry()) { "RESTORE_DELETION_HISTORY_REQUIRED" }
+            }
             dao.clearMetadata()
             dao.clearHeads()
             dao.clearEvents()

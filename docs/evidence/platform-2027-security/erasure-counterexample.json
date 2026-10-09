@@ -1,0 +1,16 @@
+{
+  "scope": "first targeted repository run used already compiled deletion implementation",
+  "tests": "8",
+  "failures": "2",
+  "counterexample": [
+    {
+      "test": "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions[34]",
+      "failure": "java.lang.AssertionError: expected:<[activity]> but was:<[assistant_turn, assistant_turn, assistant_turn, assistant_turn, activity]>"
+    },
+    {
+      "test": "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions",
+      "failure": "java.lang.AssertionError: expected:<[activity]> but was:<[assistant_turn, assistant_turn, assistant_turn, assistant_turn, activity]>"
+    }
+  ],
+  "limit": "Synthetic Framework SQLite and repository reopen; not OS process death or SQLCipher."
+}

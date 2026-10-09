@@ -10,6 +10,11 @@ import org.junit.Test
 class InputSecurityTest {
     private val deep = "[".repeat(2000) + "0" + "]".repeat(2000)
 
+    @Test fun largestReadBoundDoesNotOverflowBeforeReadingOneByte() {
+        assertArrayEquals(byteArrayOf(7), InputLimits.read(ByteArrayInputStream(byteArrayOf(7)), Int.MAX_VALUE))
+        assertTrue(InputLimits.read(ByteArrayInputStream(byteArrayOf()), Int.MAX_VALUE).isEmpty())
+    }
+
     @Test
     fun deeplyNestedUnusedNetworkFieldsCannotExhaustTheParserStack() {
         val body = "{\"features\":[],\"extra\":$deep}"
