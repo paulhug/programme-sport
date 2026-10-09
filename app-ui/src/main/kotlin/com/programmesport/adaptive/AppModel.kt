@@ -12,6 +12,9 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.withLock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
@@ -136,8 +139,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal fun openAssistantConversation(id:String) {
         require(id.length in 1..200)
         conversationPreferences.edit().putString("current",id).apply()
+        if (assistantConversation.value != id) assistantDraft = ""
         assistantConversation.value=id
     }
+    /**
+     * Le brouillon de l'Assistant (politique Claude SEC-O1, `AssistantDraftPolicy`) : tenu ici, il survit
+     * à la rotation et à la sortie de l'écran sans jamais entrer dans l'état sauvegardé (Bundle) ; effacé
+     * à l'envoi, au changement de fil et à l'effacement de son fil. État Compose : saisie synchrone.
+     */
+    internal var assistantDraft by androidx.compose.runtime.mutableStateOf("")
     /**
      * Le tour de l'Assistant en cours, tenu par le modèle de vue et non par l'écran.
      *
@@ -154,6 +164,42 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** L'action qu'un « oui » vient d'accepter, et le tour qui la portait : l'écran l'exécute. */
     internal val assistantAccepted = MutableStateFlow<Pair<AssistantAction, AssistantTurn>?>(null)
     private var assistantJob: Job? = null
+    /**
+     * Frontière annulation/écriture (relais Work C04, contrat ASSISTANT-2027) : l'écriture d'un tour et
+     * l'effacement de fils passent par le même verrou ; un tour dont le fil a été effacé pendant la
+     * réponse n'est jamais écrit. Aucune trace des fils effacés n'est retenue au-delà des tours en vol.
+     */
+    private val assistantGate = com.programmesport.experience.assistant.AssistantCommitGate()
+    private val assistantWrites = kotlinx.coroutines.sync.Mutex()
+
+    /**
+     * Efface des fils de l'Assistant ([conversation] `null` = tous) : arrête d'abord un tour en vol qui les
+     * concerne, puis efface sous le verrou d'écriture des tours. Le brouillon du fil effacé part avec lui.
+     */
+    internal suspend fun eraseAssistant(conversation: String?, erase: suspend () -> Unit) {
+        if (assistantGate.concerns(conversation)) {
+            localAssistant.stop()
+            assistantJob?.cancel()
+            assistantPending.value = null
+            assistantPendingContext.value = null
+            assistantStreamed.value = ""
+        }
+        assistantWrites.withLock {
+            if (conversation == null) assistantGate.eraseAll() else assistantGate.erase(conversation)
+            erase()
+        }
+        if (conversation == null || conversation == assistantConversation.value) {
+            assistantDraft = ""
+            assistantFailed.value = null
+            assistantFailedContext.value = null
+            assistantTurns.update { it + 1 }
+        }
+        if (conversation == null) {
+            // Le modèle oublie aussi ce qu'il tenait des fils effacés.
+            localAssistant.forget()
+            newAssistantConversation()
+        }
+    }
 
     internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null) {
         if (prompt.isBlank() || assistantPending.value != null) return
@@ -162,6 +208,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantStreamed.value = ""
         assistantPendingContext.value = selectedContext
         assistantPending.value = prompt
+        val ticket = assistantGate.open(conversation)
         assistantJob = viewModelScope.launch {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
@@ -169,10 +216,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val before = repo.conversation(conversation, 2)
                 val installed = localAssistant.installed()
                 val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation,
-                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext) { chunk ->
+                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext,
+                    commit = { write -> assistantWrites.withLock { assistantGate.allows(ticket).also { if (it) write() } } }) { chunk ->
                     assistantStreamed.update { it + chunk }
                 }
-                result.plan.accepted?.let { accepted ->
+                if (!result.discarded) result.plan.accepted?.let { accepted ->
                     val owner = before.lastOrNull { accepted in it.actions } ?: before.lastOrNull()
                     if (owner != null) assistantAccepted.value = accepted to owner
                 }
@@ -182,6 +230,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 assistantFailed.value = prompt
                 assistantFailedContext.value = selectedContext
             } finally {
+                assistantGate.close(ticket)
                 assistantPending.value = null
                 assistantPendingContext.value = null
                 assistantStreamed.value = ""
@@ -339,7 +388,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun deleteCategory(categoryId: String) = run {
         if (categoryId == "editorial") EditorialInterimMigration.eraseSource(getApplication<Application>())
-        val erased = repo.deleteCategory(categoryId)
+        var erased = 0
+        // Les conversations : sous la frontière C04, pour qu'une réponse en vol ne recrée aucun fil.
+        if (categoryId == "conversations") eraseAssistant(null) { erased = repo.deleteCategory(categoryId) }
+        else erased = repo.deleteCategory(categoryId)
         dataEpoch.value++
         message.value = "$erased entrée(s) effacée(s) sur cet appareil"
     }
@@ -1149,7 +1201,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pendingRouteExport = null
         healthAuto.disable()
         routeController.invalidate()
-        repo.reset()
+        eraseAssistant(null) { repo.reset() }
         prepared.value = null
         health.discardPreview()
         closeShuttleAudio()

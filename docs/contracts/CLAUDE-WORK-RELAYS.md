@@ -87,7 +87,10 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-EDITORIAL-001 | Mesures Galaxy de la bibliothèque de phrases | C → W | P3 | non | À FAIRE PAR WORK |
 | CW-ASSISTANT-001 | Note de contexte temporel jointe au modèle à la reprise | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-ASSISTANT-002 | Reprise ON_RESUME alignée sur la règle de journée | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-ASSISTANT-003 | P46-05 mesuré sur le modèle réel | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-003 | P46-05 mesuré sur le modèle réel (consigne généraliste du 2026-10-09) | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-004 | Stockage chiffré optionnel du brouillon (survie à la mort du processus) | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-005 | Compiler et vérifier Assistant 2027 (Robolectric, Galaxy presse-papiers) | C → W | P1 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-006 | « Données santé locales » désactivé ⇒ aucune valeur santé dans la préface du modèle | C → W | P1 | non | À FAIRE PAR WORK |
 | CW-TRAINING-001 | Runtime de séance active : adopté, signaux adaptés | W → C | — | — | ADOPTÉ PAR CLAUDE (signaux : ADAPTÉ) |
 | CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | À FAIRE PAR WORK (politique livrée : `TrainingCues`) |
@@ -95,10 +98,10 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | À FAIRE PAR WORK |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
-| WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
-| WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ pour Santé ; Assistant au chapitre Assistant |
-| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | À FAIRE PAR CLAUDE + frontière Work |
-| WC-SEC-O1 | Brouillon Assistant en Bundle | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
+| WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
+| WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ (Santé ; Assistant : aucun texte tapé dans le Bundle) |
+| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | LIVRÉ PAR CLAUDE (frontière définie et raccordée) — à confirmer par Work |
+| WC-SEC-O1 | Brouillon Assistant en Bundle | W → C | P2 | — | ARBITRÉ ET LIVRÉ PAR CLAUDE (politique `AssistantDraftPolicy`) |
 | WC-SEC-O2 | Restauration d'un ancien export après purge sans trace | W → C | P1 | — | DÉCISION PROPRIÉTAIRE |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
@@ -185,7 +188,33 @@ Détail : [ASSISTANT-RESUME-2027 § Suite](ASSISTANT-RESUME-2027.md).
   l'aligner sur la règle de journée.
 - **003** : mesurer P46-05 (questions ordinaires non ramenées au sport) avec le modèle réel.
 - Le point « Revenir à ma lecture » (entrée de défilement dans le fil) **n'est plus demandé à
-  Work** : il sera traité par Claude dans la reconstruction de l'écran Assistant 2027.
+  Work** : livré par Claude le 2026-10-09 (`ChatThread(returnToReading)`, ASSISTANT-2027 §6).
+- **003** porte désormais sur la consigne généraliste ([ASSISTANT-2027 §1](ASSISTANT-2027.md)) :
+  questions ordinaires, reprise d'un sujet non sportif, contexte volontaire ; la moitié
+  déterministe est prouvée côté Claude, la moitié modèle reste à mesurer.
+
+### CW-ASSISTANT-004 à 006 — Assistant 2027
+
+- **Date / HEAD** : 2026-10-09 · Claude (checkpoint Assistant) · Work `c504c87`.
+- **004 (optionnel)** : si la plateforme veut que le brouillon survive à la mort du processus, un
+  stockage **chiffré** (jamais le Bundle ni une préférence en clair), effacé selon
+  `AssistantDraftPolicy`. Sans lui, la perte du brouillon à la mort du processus est acceptée.
+- **005** : compiler `AppModel.kt` (`assistantDraft`, `eraseAssistant`, ticket/verrou d'écriture),
+  `AssistantSession.kt` (`commit`, `AssistantReply.discarded`), `AssistantScreen.kt`,
+  `AssistantContextPicker.kt`, `SensitiveClipboard.kt` ; rejouer les tests Robolectric Assistant
+  (`AssistantLifecyclePlatformTest`, `AssistantThreadPlatformTest`, `AssistantContextV2JourneyTest`,
+  `PrivacySurfaceLifecycleTest`, `RecetteGalaxyRegressionTest`, `Run52ProductShellTest`,
+  `ColdRepositoryRecoveryTest`, `AssistantSessionTest`) ; ajouter un test « réponse en vol puis
+  suppression du fil / de la catégorie / réinitialisation ⇒ aucun tour écrit ». Galaxy : aperçu
+  du presse-papiers masqué après « Copier ».
+- **006** : sémantique décidée par Claude — « Données santé locales » désactivé ⇒ aucune valeur de
+  santé n'atteint le modèle : la préface (`AssistantConversationPrompt.preface` →
+  `AthleteContext`, tranches « Récupération disponible » et mesures de santé de « Dernières
+  mesures ») et les notes d'un tour excluent alors sommeil, FC au repos, VFC, pas et toute mesure
+  importée d'une source Santé. Le test `le profil envoye au modele est lisible` vaut pour l'accès
+  activé ; ajouter son pendant désactivé. **Libre pour Work** : où filtrer, comment reconnaître une
+  source Santé.
+- **Contrat** : [ASSISTANT-2027](ASSISTANT-2027.md).
 - **Ne pas figer** : aucun seuil de reprise, aucun texte, aucune politique de rétention.
 
 ### CW-TRAINING-002 — Fusion du runtime de séance dans la branche Claude
@@ -285,16 +314,17 @@ Lu : contrat `docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md` et rapport `docs/AC
 | ID | Source Work | Demande | Suite |
 | --- | --- | --- | --- |
 | WC-ASSISTANT-C01 | `add13ef` / `45d73aa` | contexte Assistant restauré sans frontière d'erreur | **FERMÉ** : `decodeAssistantContext` + test (`dc17e3e`) |
-| WC-ASSISTANT-C02 | idem | texte copié depuis le fil sans marqueur sensible (`ClipDescription.EXTRA_IS_SENSITIVE`) | chapitre Assistant 2027 |
-| WC-ASSISTANT-C03 | idem | taille et confidentialité du SavedState | **FERMÉ pour Santé** (identités et dates seulement, pile ≤ 24) ; Assistant au chapitre Assistant |
-| WC-ASSISTANT-C04 | idem | une réponse qui arrive après la purge du fil ne doit pas le recréer | chapitre Assistant ; frontière annulation/commit à confirmer avec Work |
-| WC-SEC-O1 | `docs/SECURITY-2027-AUDIT.md` | brouillon et contexte Assistant `rememberSaveable` dans un Bundle | chapitre Assistant ; politique à arbitrer sans imposer de mécanisme |
+| WC-ASSISTANT-C02 | idem | texte copié depuis le fil sans marqueur sensible (`ClipDescription.EXTRA_IS_SENSITIVE`) | **LIVRÉ** : `SensitiveClipboard` pour réponse et diagnostic ; diagnostic non sélectionnable ([ASSISTANT-2027 §5](ASSISTANT-2027.md)) |
+| WC-ASSISTANT-C03 | idem | taille et confidentialité du SavedState | **FERMÉ** : Santé (identités et dates seulement, pile ≤ 24) ; Assistant (aucun texte tapé dans le Bundle, §4) |
+| WC-ASSISTANT-C04 | idem | une réponse qui arrive après la purge du fil ne doit pas le recréer | **LIVRÉ** : ticket à l'envoi, écriture et effacement sous un même verrou, trois chemins d'effacement raccordés ([ASSISTANT-2027 §3](ASSISTANT-2027.md)) ; à confirmer par Work (CW-ASSISTANT-005) |
+| WC-SEC-O1 | `docs/SECURITY-2027-AUDIT.md` | brouillon et contexte Assistant `rememberSaveable` dans un Bundle | **ARBITRÉ** : brouillon et recherches hors Bundle (modèle de vue), contexte joint conservé (références) ; stockage chiffré optionnel CW-ASSISTANT-004 ([ASSISTANT-2027 §4](ASSISTANT-2027.md)) |
 | WC-SEC-O2 | idem | un ancien export restauré peut réintroduire un fil purgé sans trace | **DÉCISION PROPRIÉTAIRE** : « purge sans trace » et « aucune résurrection après restauration » se contredisent ; aucune rétention inventée par Claude ni Work |
 
 ## 6. Historique du registre
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | checkpoint Assistant | `c504c87` | C02, C03, C04, SEC-O1 traités côté Claude ; CW-ASSISTANT-004/005/006 ouverts ; SEC-O2 reste au propriétaire. |
 | 2026-10-09 | checkpoint Progrès | `c504c87` | CW-PROGRESS-001 ouvert ; HEAD Work inchangé depuis l'arbitrage Santé. |
 | 2026-10-09 | `4e6dfe9` | `c504c87` | Primitives Santé de Work arbitrées : 001–004 adoptées, 005 adaptée, 006 fermée ; intégration à la fusion. |
 | 2026-10-09 | checkpoint Entraînement | `ed3ecde` | CW-TRAINING-002 précisé (point d'entrée `send`), CW-TRAINING-003 livré (`TrainingCues`), CW-TRAINING-004 ouvert. |

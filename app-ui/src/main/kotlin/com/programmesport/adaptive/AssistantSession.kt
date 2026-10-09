@@ -12,7 +12,9 @@ import kotlinx.serialization.encodeToString
  * Un tour de l'Assistant tel que l'écran le reçoit : le tour enregistré (réponse, faits du moteur,
  * cartes, diagnostic), et le plan du moteur qui l'a produit.
  */
-internal data class AssistantReply(val turn: AssistantTurn, val plan: AssistantTurnPlan, val stopped: Boolean = false) {
+internal data class AssistantReply(val turn: AssistantTurn, val plan: AssistantTurnPlan, val stopped: Boolean = false,
+    /** Fil effacé pendant la réponse (C04) : le tour n'a pas été écrit et ne doit rien déclencher. */
+    val discarded: Boolean = false) {
     val proposal: AssistantProposal get() = plan.proposal
 }
 
@@ -69,6 +71,8 @@ internal suspend fun interpretAssistant(
     conversation: String,
     health:AssistantHealthPort?=null,
     selectedContext:AssistantContextSelection?=null,
+    /** Écrit le tour si son fil existe encore (frontière C04 tenue par l'appelant) ; rend `false` s'il est refusé. */
+    commit: suspend (write: suspend () -> Unit) -> Boolean = { write -> write(); true },
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
@@ -120,8 +124,8 @@ internal suspend fun interpretAssistant(
         recalibration = outcome.plan.recalibration,
         selectedContext = selectedContext,
     )
-    withContext(NonCancellable) { repo.put("assistant_turn", turn.id, Codec.json.encodeToString(turn), now) }
-    return AssistantReply(turn, outcome.plan, outcome.stopped)
+    val written = withContext(NonCancellable) { commit { repo.put("assistant_turn", turn.id, Codec.json.encodeToString(turn), now) } }
+    return AssistantReply(turn, outcome.plan, outcome.stopped, discarded = !written)
 }
 
 /**

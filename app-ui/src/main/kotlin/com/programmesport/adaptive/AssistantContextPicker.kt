@@ -18,7 +18,8 @@ import java.time.format.DateTimeFormatter
 
 @Composable internal fun AssistantContextPicker(state:Snapshot,dismiss:()->Unit,select:(AssistantContextSelection)->Unit) {
     var kind by rememberSaveable { mutableStateOf("goal") }
-    var query by rememberSaveable { mutableStateOf("") }
+    // Texte tapé dans l'Assistant : jamais dans l'état sauvegardé (AssistantDraftPolicy).
+    var query by remember { mutableStateOf("") }
     var count by rememberSaveable { mutableIntStateOf(20) }
     var period by rememberSaveable { mutableStateOf(ProductPeriod.WEEK) }
     val haptic=LocalHapticFeedback.current
