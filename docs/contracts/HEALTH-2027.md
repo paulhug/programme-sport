@@ -239,3 +239,12 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
   famille 3 mois (≈ 182 jours lus), mois de FC fine en agrégats, lecture des phases d'une nuit,
   mémoire du cache de visite. Les 761–925 ms du test « 150 000 mesures » sont une JVM de
   développement, **pas** une mesure Galaxy.
+
+## 12. Clôture du chapitre (2026-10-09, HEAD Work `ed3ecde`)
+
+Relu avant de quitter Santé : 64 tests moteur et 15 parcours desktop verts au HEAD `4bafe76` ;
+textes affichés relus (aucune phrase ne qualifie une mesure de bonne, mauvaise, normale ou à
+risque ; « exact » ne désigne que la valeur reçue). Les besoins §10 sont les relais
+`CW-HEALTH-001` à `006`, la validation §11 est `CW-HEALTH-007` dans le
+[registre des relais](CLAUDE-WORK-RELAYS.md) ; aucun n'est bloquant pour l'Experience. Santé n'est
+rouverte que pour un défaut réel, une primitive Work nouvelle ou un gain démontré.
