@@ -1,0 +1,94 @@
+{
+  "observed_at": "2026-10-09",
+  "work_base": "45d73aa3b199a8c20694b370d5b98b96ab6d1f6a",
+  "action_references": 23,
+  "actions": [
+    {
+      "action": "actions/checkout",
+      "requested_tag": "v4",
+      "commit_sha": "11d5960a326750d5838078e36cf38b85af677262",
+      "human_version": "v4",
+      "repository": "https://github.com/actions/checkout",
+      "manifest_blob": "24e73e5a12126edc2adb9e5cd1bf245ce85bde56",
+      "runtime": "node20",
+      "commit_date": "2026-07-16T19:43:47Z",
+      "upstream_commit_signature": true,
+      "manifest_url": "https://github.com/actions/checkout/blob/11d5960a326750d5838078e36cf38b85af677262/action.yml"
+    },
+    {
+      "action": "actions/setup-java",
+      "requested_tag": "v4",
+      "commit_sha": "cf277c60eb25467037889841efdb72551f06f6c3",
+      "human_version": "v4",
+      "repository": "https://github.com/actions/setup-java",
+      "manifest_blob": "1d72ba088efaf1889aa8f508725f43524fd8ffca",
+      "runtime": "node20",
+      "commit_date": "2026-08-04T15:48:38Z",
+      "upstream_commit_signature": true,
+      "manifest_url": "https://github.com/actions/setup-java/blob/cf277c60eb25467037889841efdb72551f06f6c3/action.yml"
+    },
+    {
+      "action": "actions/setup-python",
+      "requested_tag": "v5",
+      "commit_sha": "a26af69be951a213d495a4c3e4e4022e16d87065",
+      "human_version": "v5",
+      "repository": "https://github.com/actions/setup-python",
+      "manifest_blob": "efa8de904209196588db1453bdb44079b3c393d7",
+      "runtime": "node20",
+      "commit_date": "2025-04-24T02:42:27Z",
+      "upstream_commit_signature": true,
+      "manifest_url": "https://github.com/actions/setup-python/blob/a26af69be951a213d495a4c3e4e4022e16d87065/action.yml"
+    },
+    {
+      "action": "actions/upload-artifact",
+      "requested_tag": "v4",
+      "commit_sha": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "human_version": "v4",
+      "repository": "https://github.com/actions/upload-artifact",
+      "manifest_blob": "2a0ecf19e8d0087dd2e5d1785dcf764811e79fae",
+      "runtime": "node20",
+      "commit_date": "2025-03-19T17:34:59Z",
+      "upstream_commit_signature": true,
+      "manifest_url": "https://github.com/actions/upload-artifact/blob/ea165f8d65b6e75b540449e92b4886f43607fa02/action.yml"
+    },
+    {
+      "action": "gradle/actions/setup-gradle",
+      "requested_tag": "v4",
+      "commit_sha": "ed408507eac070d1f99cc633dbcf757c94c7933a",
+      "human_version": "v4.4.3",
+      "repository": "https://github.com/gradle/actions",
+      "manifest_blob": "23f7ef72d21bbf4d397cf2c14a895471b5b7bacc",
+      "runtime": "node20",
+      "commit_date": "2025-09-09T07:00:16Z",
+      "upstream_commit_signature": true,
+      "manifest_url": "https://github.com/gradle/actions/blob/ed408507eac070d1f99cc633dbcf757c94c7933a/setup-gradle/action.yml"
+    }
+  ],
+  "gradle_annotated_tags": [
+    {
+      "sha": "0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d",
+      "verified": true
+    },
+    {
+      "sha": "48b5f213c81028ace310571dc5ec0fbbca0b2947",
+      "verified": true
+    }
+  ],
+  "claude": {
+    "initial": "0ee598d734f13f5f437d3172a50b12bbe3929b23",
+    "last": "37c7f39a266e30c6c6ccbf32d889bdbe1a5a0cce",
+    "changed_paths": [
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantContextRestoreTest.kt",
+      "docs/contracts/CLAUDE-WORK-ALIGNMENT.md",
+      "docs/contracts/HEALTH-2027.md",
+      "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthPrototype.kt",
+      "tools/v2/health2027/build_health.sh",
+      "tools/v2/health2027/health-template.html"
+    ],
+    "source_read": false,
+    "compiled": false,
+    "integrated": false
+  }
+}

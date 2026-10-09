@@ -35,7 +35,33 @@ ARCHIVE_ENTRIES = 10_000
 ZIP_SUFFIXES = {'.zip', '.docx', '.xlsx', '.pptx', '.jar', '.aar'}
 
 def git(*args, cwd=ROOT):
-    return subprocess.check_output(['git', *args], cwd=cwd, stderr=subprocess.PIPE)
+    return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=cwd, stderr=subprocess.PIPE)
+
+def require_complete_history(cwd):
+    """Reject local mechanisms which can conceal ancestry or lazily fetch blobs."""
+    if git('rev-parse', '--is-shallow-repository', cwd=cwd).strip() != b'false':
+        raise ValueError('Shallow history')
+    if git('for-each-ref', '--format=%(refname)', 'refs/replace/', cwd=cwd).strip():
+        raise ValueError('Replacement history')
+    grafts = Path(git('rev-parse', '--git-path', 'info/grafts', cwd=cwd).decode().strip())
+    if not grafts.is_absolute():
+        grafts = Path(cwd) / grafts
+    if grafts.exists() and grafts.read_bytes().strip():
+        raise ValueError('Grafted history')
+    try:
+        partial = git('config', '--get-regexp',
+                      r'^(extensions\.partialclone|remote\..*\.(promisor|partialclonefilter))$', cwd=cwd)
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 1:
+            raise
+        partial = b''
+    for line in partial.decode().splitlines():
+        key, _, value = line.partition(' ')
+        if not (key.lower().endswith('.promisor') and value.lower() in {'false', 'no', 'off', '0'}):
+            raise ValueError('Partial clone')
+    # Check every reachable object, including tags pointing directly to trees/blobs.
+    # Never use --missing=allow-any or --exclude-promisor-objects here.
+    git('rev-list', '--objects', '--all', '--no-object-names', '--missing=error', cwd=cwd)
 
 def scan_truncated_member(data, label, allow):
     """Scan the surviving prefix of the pinned JPEG; missing bytes remain unauditable.
@@ -129,9 +155,10 @@ def inventory(history=False, cwd=ROOT):
     if not history:
         records = git('ls-files', '--stage', '-z', cwd=cwd).split(b'\0')
         return {(r.split(b'\t', 1)[1].decode(), r.split()[1].decode()) for r in records if r}
+    require_complete_history(cwd)
     result = set()
-    for commit in git('rev-list', '--all', cwd=cwd).decode().splitlines():
-        for record in git('ls-tree', '-r', '-z', commit, cwd=cwd).split(b'\0'):
+    def add_tree(tree):
+        for record in git('ls-tree', '-r', '-z', tree, cwd=cwd).split(b'\0'):
             if not record:
                 continue
             meta, name = record.split(b'\t', 1)
@@ -139,6 +166,19 @@ def inventory(history=False, cwd=ROOT):
             if kind != b'blob':
                 raise ValueError('Submodules require a separate audit')
             result.add((name.decode(), sha.decode()))
+    for commit in git('rev-list', '--all', cwd=cwd).decode().splitlines():
+        add_tree(commit)
+    # rev-list without --objects omits non-commit tags. Do not silently lose them.
+    for line in git('for-each-ref', '--format=%(refname) %(objectname)', cwd=cwd).decode().splitlines():
+        name, sha = line.split(' ', 1)
+        peeled = git('rev-parse', sha + '^{}', cwd=cwd).decode().strip()
+        kind = git('cat-file', '-t', peeled, cwd=cwd).strip()
+        if kind == b'blob':
+            result.add((name, peeled))  # Ref label cannot match the historical ZIP path.
+        elif kind == b'tree':
+            add_tree(peeled)
+        elif kind != b'commit':
+            raise ValueError('Unsupported reachable ref')
     return result
 
 def audit(history=False, cwd=ROOT, allow=None):

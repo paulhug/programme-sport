@@ -63,3 +63,14 @@ supplémentaires étaient des fixtures synthétiques : FAUX POSITIF, exceptions 
 - **Historique ZIP** : blob/path/SHA-256 exacts documentés, copie au HEAD retirée et exception
   strictement historique éprouvée. Historique local incomplet (`8fd0a2d…` manquant) : audit complet
   encore bloquant ; futur gate sur checkout complet obligatoire. Aucun historique réécrit.
+
+## CI / supply-chain Work — 9 octobre 2026
+
+[Checkpoint détaillé](docs/CI-SUPPLY-CHAIN-2027.md). Point « tags Actions mutables » ci-dessus
+**SUPERSEDED / CORRIGÉ** : 23 références pinnées sur cinq commits officiels. Injection shell
+source_ref et six voies de faux historique complet reproduites/corrigées ; deux futurs gates
+complets avant Gradle/secrets et provenance d’artefact durcie. 83 tests locaux ciblés verts.
+Aucun gate/CI/APK, aucune sécurité physique validée. **Full-history distant réel encore à prouver** :
+checkout local sélectif incomplet ; prochaine CI doit inspecter toutes les refs/blobs récupérés.
+Bancs llama.cpp/PyPI/JAR et images/JDK/SDK variables restent des risques/observations explicites,
+hors chaîne APK signée ; migrations de major non imposées. Aucune surface Claude modifiée.

@@ -1,50 +1,45 @@
-La 0.46 est un socle fonctionnel validé, pas la cible UX. L’Experience Layer actuelle est réécrivable.
+## Checkpoint Work — CI / supply-chain / gate — 9 octobre 2026
 
-## Checkpoint sécurité Work — 9 octobre 2026
+Branche `chatgpt/samsung-health-android-043`, HEAD = commit contenant cette passation ;
+base **45d73aa3b199a8c20694b370d5b98b96ab6d1f6a**. Fetch/clone natifs tentés,
+auth Git indisponible ; refs et snapshot Work exact vérifiés via GitHub. Aucun travail local
+antérieur présent dans ce dossier. Aucun nouveau commit Claude intégré, compilé ou modifié.
+Claude initial **0ee598d734f13f5f437d3172a50b12bbe3929b23** ; dernier observé
+**37c7f39a266e30c6c6ccbf32d889bdbe1a5a0cce** : trois commits/huit chemins contrôlés
+par leurs noms seulement, aucun chevauchement. Experience reste à Claude.
 
-Branche `chatgpt/samsung-health-android-043`, HEAD = commit contenant cette passation ; base
-**5f28f6147c252c70b83f1590d43b7a414c443200** ; Work avancé à **add13efe2dbf56e85888f0a04885f4ba272ef10f**,
-checkpoint distant préservé et ajouts réconciliés avant publication. Fetch natif tenté en premier, auth Git absente ;
-refs distantes vérifiées par connexion GitHub. Travail local conservé, checkout isolé.
-Claude initial **dfbf732f46cc0d98ab3ec1f0466a871e281a6df8** ; dernier observé
-**214c0764a801448f0ff9f68f300e4d9b4c8f8517** (nouveaux chemins Santé Experience).
-Chemins récents contrôlés : aucun chevauchement du code corrigé. **Aucun nouveau commit Claude
-intégré, compilé ou modifié**, aucune surface Experience touchée. Rapport unique :
-[SECURITY-2027-AUDIT](docs/SECURITY-2027-AUDIT.md), preuves dans `tools/platform-2027/evidence/security-*.json`.
+[Rapport du lot](docs/CI-SUPPLY-CHAIN-2027.md), [preuves ciblées](docs/evidence/ci-supply-chain-2027/local-tests.json).
+Douze workflows audités ; 23 références de cinq familles d’actions épinglées aux commits
+observés dans leurs dépôts officiels. Droits minimaux conservés : neuf contents:read,
+trois contents:write nécessaires aux anciens writers. Aucune voie PR/fork ajoutée.
+Injection source_ref démontrée avec une branche valide et corrigée par env cité.
+Six contre-tests historiques rouges sur 45d73aa : replace/grafts, partial clone,
+tags blob/arbre et ZIP sous tag désormais bloqués/inspectés. ZIP exact/path/blob/SHA-256,
+historique uniquement, scan brut + préfixe JPEG et quinze tests existants inchangés.
 
-Work : restauration journal refuse atomiquement collision d’ID immuable et résurrection d’une
-entité tombstonée ; purge de fil sans limite de 2 000 tours, versions/métadonnées/FTS comprises ;
-TCX protège chemins/namespaces, timestamps et unicité de métrique par étape, refuse un
-libellé trop long ; GPX refuse un nom trop long au lieu de le tronquer ;
-lecture bornée sans overflow. Format, schéma, brut/provenance/corrections et clés inchangés.
-Diagnostics sans message arbitraire et checks manifest add13 conservés.
-Manifeste fusionné preview sans SDK Samsung : 47 permissions ; capture/verrou, backup désactivé,
-TLS, enveloppes de clés, transactions et limites d’import relus. Runtime OSV : 143 coordonnées,
-aucun avis connu à la date de preuve ; build/Lint résolu strictement : 134 coordonnées OSV,
-aucun avis connu ; 100 AAR/JAR runtime cachés conformes aux checksums. Actions par labels
-mutables et absence du SDK Samsung restent des limites explicites.
+Les deux futurs gates checkout toutes les branches/tags sans filtre, vérifient les objets Git
+et scannent --history **avant Gradle** ; signé avant SDK/clé. Wrapper Gradle 9.6.0/checksum
+existant, caches des gates désactivés, verification stricte. Source signée immuable,
+absence d’outputs périmés, APK unique, champs statiques BuildConfig source/run/version,
+provenance/hashs/run/tentative exigés ; rétention courte et publication sans annulation active.
+**83 tests locaux ciblés verts**, 12 YAML/32 scripts shell vérifiés ; sept contre-épreuves
+échouent sur la base. Tables DEX synthétiques/ZIP mocké et validateurs de transport mockés
+≠ preuve de vraie APK. Lecture DEX réelle et chaîne build/sign/upload à confirmer au prochain gate.
 
-ZIP historique : introduction `b771707…`, blob **2e9bd540312c2b9fcf2af884f186275debcec298**,
-chemin exact `docs/design-v2/samsung-health-reference-originals.zip`. Copie tronquée retirée du
-HEAD ; exception **historique seulement**, liée au chemin/blob/SHA-256, jamais au HEAD/index,
-et ne retirant que le défaut de conteneur. Scan secrets brut et préfixe JPEG conservés.
-Contre-tests exact/hash différent/autre archive/HEAD/ZIP valide verts. **Scan historique intégral
-local NON VALIDÉ** : parent `8fd0a2d…` absent du checkout restauré ; résultat incomplet bloquant.
-Le futur gate exige un checkout complet, sans réécriture d’historique ni allègement du scan.
+**Full-history réel NON VALIDÉ** : snapshot local sélectif, parent add13efe non restauré ;
+complete=false, 1 history-incomplete + 1 819 blob-unavailable sur l’index de base.
+L’ancien manque 8fd0a2d n’est pas résolu par ce résultat. Aucun faux vert ; prochaine CI
+consolidée doit produire checkout.json et repository-history.json complet sans constat.
+Aucune CI lancée, APK, Release, version ou clé changée. Audit sécurité précédent acquis :
+[SECURITY-2027-AUDIT](docs/SECURITY-2027-AUDIT.md) ; données/stockage/parsers inchangés.
 
-Douze contre-épreuves applicatives échouent sur le code antérieur. **122 exécutions Android/JVM + 34 tests Python verts**, preuves dans
-`security-tests.json`, compilation réelle Work et vérification Gradle stricte ; aucun gate/CI/APK.
-Framework SQLite, Java AEAD et réouverture locale **≠ SQLCipher JNI, Keystore matériel, mort OS,
-power-loss ou Galaxy**. Capture/récents/biométrie, caches/logs natifs, GPS/OEM, WAL et migration
-chiffrée sur appareil restent ouverts. Aucun P46 fermé. SDK Samsung propriétaire absent localement.
-
-À Claude, non normatif : confidentialité du brouillon Assistant `rememberSaveable` (SEC-O1,
-preuve Work base, pas fuite hors sandbox établie). Arbitrage de propriété ouvert (SEC-O2) :
-purge de fil/reset **sans trace** + restore complet confirmé de remplacement peuvent réintroduire
-un ancien export ; ne pas inventer de rétention de données/IDs effacés. SEC-01 protège les
-entités tombstonées seulement. Aucun mécanisme Experience ni prochaine décision Claude figés.
-Antécédents plateforme : [rapport](docs/PLATFORM-2027-AUTONOMOUS.md),
-[persistance](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md), [défauts physiques](KNOWN_ISSUES.md).
+Risques ouverts : banc llama.cpp non immuable/non vérifié par checksum obligatoire ;
+PyPI/transitives/JAR de banc hors verrouillage complet ; images runners/JDK/SDK par patch
+variables ; Node20/setup-java v4 déprécié. Observations, pas compromission prouvée ;
+aucune campagne de mises à jour. Manifeste de provenance ≠ attestation SLSA signée.
+Aucune validation Galaxy/SQLCipher/Keystore natif supplémentaire, aucun P46 fermé.
+SEC-O1 Assistant/Bundle et SEC-O2 purge/reset/restore restent ouverts dans le rapport précédent.
+Aucun nouveau problème Experience ni solution normative transmis à Claude.
 
 ## Règle canonique permanente
 

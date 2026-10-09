@@ -32,13 +32,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.inputs.source_ref || github.sha }}
           fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
       - name: Identifier les sources réellement testées
+        env:
+          SOURCE_REF: ${{ github.event.inputs.source_ref || github.sha }}
         run: |
+          set -euo pipefail
           mkdir -p build/reports/validation
           git rev-parse HEAD > build/reports/validation/source-sha.txt
           git diff --exit-code
@@ -52,24 +56,30 @@ jobs:
             echo ""
             echo "| | |"
             echo "|---|---|"
-            echo "| Référence demandée | \`${{ github.event.inputs.source_ref || github.sha }}\` |"
+            echo "| Référence demandée | \`$SOURCE_REF\` |"
             echo "| Commit obtenu | \`$(git rev-parse HEAD)\` |"
             echo "| Sujet | $(git log -1 --pretty=%s) |"
             echo "| Version du module app-ui | $version / code $code |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/setup-java@v4
+      - name: Vérifier tout l’historique avant compilation
+        run: |
+          set -euo pipefail
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --output build/reports/validation/checkout.json
+          python3 tools/check_repository.py --history --output build/reports/validation/repository-history.json
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
-          gradle-version: '9.6.0'
+          # Gradle 9.6.0 and distribution SHA-256 come from the checked wrapper.
+          cache-disabled: true
       - name: Tests, assemblage et Lint
         run: |
           mkdir -p build/reports/validation
           set -o pipefail
-          gradle \
+          ./gradlew \
             :content:test \
             :engine-core:test \
             :connectors:test \
@@ -95,7 +105,6 @@ jobs:
           python3 tools/check_journal_kinds.py
           python3 tools/check_cloud_activation.py
           python3 tools/check_field_keyboards.py
-          python3 tools/check_repository.py --history
           python3 -m unittest discover -s tools -p 'test_*.py'
           python3 tools/audit_dependencies.py --output build/reports/dependency-advisories
           python3 tools/audit_dependencies.py --tooling-inventory build/reports/tooling-coordinates.tsv --output build/reports/tooling-advisories
@@ -141,7 +150,7 @@ jobs:
       # L'etape reste visible et reste rouge dans le detail du run : ce qui change est qu'elle
       # ne decide plus du resultat. La retention est ramenee a quatorze jours, parce que ce
       # sont ces 1138 fichiers de rapports par run qui remplissent le quota.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         id: evidence
         if: always()
         continue-on-error: true
@@ -150,6 +159,8 @@ jobs:
           name: validation-evidence
           path: |
             build/reports/validation/source-sha.txt
+            build/reports/validation/checkout.json
+            build/reports/validation/repository-history.json
             data-local/schemas/**/*.json
             app-ui/build/reports/tests/**
             app-ui/build/reports/lint-results-*
@@ -171,8 +182,10 @@ jobs:
       - name: Les preuves ont-elles été jointes ?
         if: always()
         shell: bash
+        env:
+          EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
         run: |
-          if [ '${{ steps.evidence.outcome }}' = 'success' ]; then
+          if [ "$EVIDENCE_OUTCOME" = 'success' ]; then
             echo 'Preuves de validation jointes au run.'
           else
             echo '::warning::Preuves NON jointes (televersement refuse, quota de stockage des'\
