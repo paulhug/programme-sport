@@ -81,6 +81,8 @@ fun main(args: Array<String>) {
     var preview by mutableStateOf(true)
     var home by mutableStateOf(false)
     var programs by mutableStateOf(false)
+    var progress by mutableStateOf(false)
+    var progressOpen by mutableStateOf<String?>(null)
     val zone = ZoneId.of("Europe/Paris")
     runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
         mainClock.autoAdvance = false
@@ -100,6 +102,13 @@ fun main(args: Array<String>) {
                     Surface {
                         val s = store.session
                         when {
+                            progress -> {
+                                val input = demoProgress(store.wall, zone)
+                                val key = progressOpen
+                                if (key == null) Progress2027(com.programmesport.experience.progress.ProgressUniverse.home(input), {}, { progressOpen = it }, {}, {}, {}, {})
+                                else ProgressDetail2027(if (key == "run") com.programmesport.experience.progress.ProgressUniverse.runDetail(input)
+                                    else com.programmesport.experience.progress.ProgressUniverse.exerciseDetail(input, key.removePrefix("exercise:"))) { progressOpen = null }
+                            }
                             programs -> Programs2027(demoPrograms(store.wall, zone), {}, { _, _ -> }, {}, {}, {})
                             home -> TrainingHome2027(TrainingHome.scene(TrainingHomeInputs(
                                 com.programmesport.experience.today.Trajectory.Ready(listOf(
@@ -144,6 +153,9 @@ fun main(args: Array<String>) {
         frames(10); shot("t10-recap")
         home = true; frames(10); shot("t11-home")
         programs = true; frames(10); shot("t12-programs")
+        progress = true; frames(10); shot("t13-progress")
+        click("progress-line-run"); frames(10); shot("t14-progress-run")
+        click("progress-detail-back"); scrollClick("progress-line-exercise:bench"); frames(10); shot("t15-progress-exercise")
     }
 }
 
@@ -168,4 +180,25 @@ private fun demoPrograms(now: Long, zone: ZoneId): com.programmesport.experience
     return com.programmesport.experience.programs.ProgramsHub.scene(com.programmesport.experience.programs.ProgramsInputs(
         listOf(five, pull), emptyList(), protocols, listOf(TestResult("t", "leger_20m", 54.0, now - 10 * day, true, true)),
         analyses = mapOf("g5" to analysis), now = java.time.Instant.ofEpochMilli(now), zone = zone))
+}
+
+/** DÉMONSTRATION : courses et séances synthétiques (aucune donnée personnelle). */
+private fun demoProgress(now: Long, zone: ZoneId): com.programmesport.experience.progress.ProgressInputs {
+    val day = 86_400_000L
+    val src = listOf(Source(Origin.MANUAL, "Démonstration", at = now))
+    fun run(id: String, daysAgo: Int, km: Double, seconds: Long, context: String = "normal") =
+        Activity(id, "run", now - daysAgo * day - 7 * 3_600_000L, "Europe/Paris", duration = seconds, distanceM = km * 1000, sources = src, context = context)
+    fun bench(id: String, daysAgo: Int, reps: List<Int>, kg: Double, context: String = "normal"): Activity {
+        val at = now - daysAgo * day - 5 * 3_600_000L
+        return Activity(id, "strength", at, "Europe/Paris", duration = 2700, sources = src,
+            sets = reps.mapIndexed { i, r -> SetResult("$id-$i", "m1", "bench", Block.MAIN, i + 1, at + i, Load(LoadKind.BAR_TOTAL, kg, "bar20", 20.0), reps = r, techniqueOk = true, context = context) })
+    }
+    val activities = listOf(
+        run("r1", 150, 5.0, 1790), run("r2", 140, 5.0, 1760), run("r3", 60, 5.0, 1700), run("r4", 46, 10.0, 3480),
+        run("r5", 32, 5.0, 1655), run("r6", 18, 5.0, 1640, "light"), run("r7", 9, 5.0, 1610), run("r8", 2, 5.0, 1585),
+        bench("b1", 70, listOf(6, 6, 5), 60.0), bench("b2", 49, listOf(7, 6, 6), 60.0), bench("b3", 35, listOf(8, 7, 7), 60.0),
+        bench("b4", 21, listOf(8, 8, 7), 60.0, "light"), bench("b5", 7, listOf(9, 8, 8), 60.0), bench("b6", 1, listOf(10, 9, 8), 60.0),
+    )
+    return com.programmesport.experience.progress.ProgressInputs(activities, emptyList(), emptyList(), emptyList(), emptyMap(), exercises,
+        com.programmesport.experience.progress.ProgressPeriod.MONTHS3, java.time.Instant.ofEpochMilli(now), zone)
 }

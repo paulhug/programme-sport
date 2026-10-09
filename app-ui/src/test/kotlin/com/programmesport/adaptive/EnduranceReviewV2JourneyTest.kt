@@ -69,7 +69,7 @@ class EnduranceReviewV2JourneyTest {
         compose.setContent {
             MaterialTheme { Surface {
                 when (screen.value) {
-                    "progress" -> ProgressHomeScreen(state, pack, {}, {}, {}, {}, {}, {})
+                    "progress" -> Progress2027Host(pack, state, {}, {}, {}, {})
                     "endurance" -> EnduranceProgressScreen(state, {})
                     "calendar" -> Page("Calendrier") {
                         ProductActivityCalendar(state.activities, LocalDate.parse("2026-10-07"), LocalDate.parse("2026-10-07"))
@@ -78,6 +78,8 @@ class EnduranceReviewV2JourneyTest {
                 }
             } }
         }
+        // Progrès 2027 calcule son accueil hors du fil principal : on attend la ligne de course.
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("progress-latest-activity-time", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("progress-latest-activity-time", useUnmergedTree = true).performScrollTo()
             .assertTextEquals("7 oct. 2026 · heure inconnue")
         compose.runOnIdle { screen.value = "endurance" }
@@ -115,8 +117,9 @@ class EnduranceReviewV2JourneyTest {
                 ActivityWeekSummary(state.activities) {}
             }
             else if (distribution.value) Page("Répartition") { ProductSportDistribution(distributionActivities.value) }
-            else ProgressHomeScreen(state, pack, {}, {}, {}, {}, {}, {})
+            else Progress2027Host(pack, state, {}, {}, {}, {})
         } } }
+        compose.waitUntil(15000) { compose.onAllNodesWithText("3 activités réalisées").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("3 activités réalisées").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("30 min").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("1 activité sans durée renseignée.").performScrollTo().assertIsDisplayed()

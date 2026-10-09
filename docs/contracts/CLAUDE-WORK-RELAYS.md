@@ -93,6 +93,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | À FAIRE PAR WORK (politique livrée : `TrainingCues`) |
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | À FAIRE PAR WORK |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
 | WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ pour Santé ; Assistant au chapitre Assistant |
@@ -215,6 +216,8 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   Android consomme `SessionCue` selon cette politique (quel `ActionKind` vibre, sonne, s'annonce ;
   respect du réglage haptique, du mouvement réduit et de TalkBack ; aucun rejeu après reprise).
 - **Décidé par Work et adopté** : signal volatil, `claim` unique, aucune file rejouée.
+- **Décidé par Claude** : le contenu de la politique. **Libre pour Work** : l'API Android
+  (vibrator, audio focus, canal de notification).
 
 ### CW-TRAINING-004 — Validation de la séance vivante
 
@@ -233,8 +236,25 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   (balise `program-<id>` conservée). Mesurer sur Galaxy le calcul des analyses et feuilles de route
   à l'ouverture (fait hors fil principal, une fois par changement du journal).
 - **Contrat** : [PROGRAMS-2027](PROGRAMS-2027.md).
-- **Décidé par Claude** : le contenu de la politique. **Libre pour Work** : l'API Android
-  (vibrator, audio focus, canal de notification).
+
+### CW-PROGRESS-001 — Progrès 2027
+
+- **Date / HEAD** : 2026-10-09 · Claude (checkpoint Progrès) · Work `c504c87`.
+- **Besoin** : compiler `Progress2027.kt`, `Progress2027Host` (dans `Programs2027Host.kt`) et la
+  branche « summary » d'`ExerciseProgressScreen.kt` (`ProgressRhythm`) ; exécuter sous Robolectric
+  `Progress2027JourneyTest` (5, déjà verts sur le banc desktop) et les tests de Work réécrits ou
+  dépendants : `EnduranceReviewV2JourneyTest` (réécrit sur `Progress2027Host`), puis tous ceux qui
+  touchent l'accueil Progrès par ses balises conservées (`endurance-progress`, `exercise-progress`,
+  `capacities-progress`, `quality-progress`, `progress-history`, `progress-consistency`,
+  `progress-volume-review`, `progress-latest-activity-time`). Mesurer sur Galaxy l'ouverture de
+  Progrès avec un long journal (accueil et détails calculés hors fil principal).
+- **Contrôle d'intégrité mis à jour, pas désactivé** : `tools/check_samsung_recipe_apk.py` exige
+  désormais `Progress2027Kt` à la place de `ProgressHomeScreenKt` (fichier supprimé, remplacé).
+- **Supprimés** : `ProgressHomeScreen.kt`, `ProgramsHubScreen.kt`, `TrainingHomeScreen` (dans
+  `ProductHomeScreens.kt`). `docs/PLATFORM-2027-SCROLL-AUDIT.md` (Work) nomme encore
+  `ProgressHomeScreen` : la ligne Progrès vise désormais `Progress2027`/`ProgressDetail2027`
+  (glisser horizontal sur le graphe-instrument, défilement vertical par `Page`).
+- **Contrat** : [PROGRESS-2027](PROGRESS-2027.md).
 
 ## 4. Arbitrages des préparations Work
 
@@ -269,6 +289,7 @@ Lu : contrat `docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md` et rapport `docs/AC
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | checkpoint Progrès | `c504c87` | CW-PROGRESS-001 ouvert ; HEAD Work inchangé depuis l'arbitrage Santé. |
 | 2026-10-09 | `4e6dfe9` | `c504c87` | Primitives Santé de Work arbitrées : 001–004 adoptées, 005 adaptée, 006 fermée ; intégration à la fusion. |
 | 2026-10-09 | checkpoint Entraînement | `ed3ecde` | CW-TRAINING-002 précisé (point d'entrée `send`), CW-TRAINING-003 livré (`TrainingCues`), CW-TRAINING-004 ouvert. |
 | 2026-10-09 | `de08f3d` | `ed3ecde` | Ouverture : relais consolidés depuis HEALTH-2027, INTEGRATION-REPORT-EXPERIENCE-2027, ASSISTANT-RESUME-2027, journal d'alignement et audit sécurité Work ; arbitrage du runtime de séance. |

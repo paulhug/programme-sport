@@ -59,3 +59,62 @@ internal fun ProgramsHost(
         else ExerciseGoalForm(null, vm.pack, state.equipment, { aiming = null }, save)
     }
 }
+
+/**
+ * Raccord de Progrès 2027 : analyses d'objectif hors du fil principal, lignes et détails calculés
+ * depuis le journal, sections d'analyse existantes conservées (corps, capacités, qualités, exercice,
+ * endurance, objectifs et mesures) et rythme des jours (calendrier existant).
+ */
+@Composable
+internal fun Progress2027Host(
+    pack: Pack,
+    state: Snapshot,
+    history: () -> Unit,
+    section: (String) -> Unit,
+    newGoal: () -> Unit,
+    tests: () -> Unit,
+    rhythm: @Composable (com.programmesport.experience.progress.ProgressPeriod) -> Unit = {},
+) {
+    var period by rememberSaveable { mutableStateOf(com.programmesport.experience.progress.ProgressPeriod.MONTHS3) }
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    androidx.activity.compose.BackHandler(open != null) { open = null }
+    // Entrées, accueil et détail : tous calculés hors du fil principal (journal et tests peuvent être longs).
+    val calculation = computed(state.entries, period) {
+        val input = state.input(pack)
+        val now = System.currentTimeMillis()
+        val analyses = state.goals.filter(Coach::active).mapNotNull { g ->
+            GoalProgress.series(pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
+        }.toMap()
+        val inputs = com.programmesport.experience.progress.ProgressInputs(state.activities, state.tests, pack.tests, state.goals.filter(Coach::active),
+            analyses, pack.exercises.associateBy { it.id }, period, Instant.ofEpochMilli(now), ZoneId.systemDefault())
+        inputs to com.programmesport.experience.progress.ProgressUniverse.home(inputs)
+    }
+    val ready = calculation.value
+    if (ready == null) {
+        Page("Progrès", "Lire le chemin parcouru. Choisir la suite.") {
+            if (calculation.error != null) Text(calculation.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+        return
+    }
+    val (input, scene) = ready
+    val key = open
+    if (key != null) {
+        val detail = computed(state.entries, period, key) {
+            when {
+                key == "run" -> com.programmesport.experience.progress.ProgressUniverse.runDetail(input)
+                key.startsWith("exercise:") -> com.programmesport.experience.progress.ProgressUniverse.exerciseDetail(input, key.removePrefix("exercise:"))
+                key.startsWith("test:") -> com.programmesport.experience.progress.ProgressUniverse.testDetail(input, key.removePrefix("test:"))
+                else -> com.programmesport.experience.progress.ProgressUniverse.goalDetail(input, key.removePrefix("goal:"))
+            }
+        }
+        val value = detail.value
+        if (value != null) { ProgressDetail2027(value) { open = null }; return }
+        if (detail.error == null) {
+            Page("") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+            return
+        }
+        // Ligne disparue (donnée corrigée ou supprimée entre-temps) : retour à l'accueil, sans écriture pendant la composition.
+        LaunchedEffect(key) { open = null }
+    }
+    Progress2027(scene, { period = it }, { open = it }, history, section, newGoal, tests) { rhythm(period) }
+}

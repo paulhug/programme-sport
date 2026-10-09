@@ -2,7 +2,7 @@
 
 > Contrat Experience (Claude). Moteur : `experience-2027/…/experience/programs/ProgramsHub.kt`.
 > Écran : `app-ui/…/Programs2027.kt` ; raccord : `Programs2027Host.kt`. Remplace l'ancien
-> carrefour `ProgramsHubScreen` (même gestionnaire de navigation dans `SportApp`).
+> carrefour `ProgramsHubScreen` (supprimé ; même gestionnaire de navigation dans `SportApp`).
 
 ## 1. Ce que voit la personne
 
@@ -41,6 +41,9 @@ familles) ; balises conservées : `program-adaptive`, `program-builder`, `progra
 
 ## 4. Suite
 
-Page d'objectif 2027 (historique des mesures, jalons, séances prévues/réalisées, modifier,
-mettre en pause, reprendre, archiver, supprimer selon les règles), lien direct « Passer le test »
-vers le protocole choisi, objectif d'exercice pré-rempli depuis le catalogue.
+- **Fait (Progrès 2027)** : chaque objectif actif a sa ligne et sa page de faits dans Progrès
+  (mesures datées, graphe-instrument avec cible, explication de l'analyse) ; chaque test a la sienne
+  (Luc Léger en palier et navette). Voir [PROGRESS-2027](PROGRESS-2027.md).
+- **Reste** : actions de cycle de vie depuis la page d'objectif (modifier, pause, reprise, archive —
+  elles existent aujourd'hui dans la feuille de route), lien direct « Passer le test » vers le
+  protocole choisi, objectif d'exercice pré-rempli depuis le catalogue.
