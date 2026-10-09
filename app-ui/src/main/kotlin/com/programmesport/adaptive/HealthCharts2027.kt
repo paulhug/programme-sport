@@ -223,10 +223,11 @@ internal fun HealthDaysChart(scene: DailyScene, color: Color, selectedDay: java.
                 is DaySlot.Present -> {
                     val selected = s.day == selectedDay
                     if (scene.bars) {
-                        val top = Y(s.y); val full = top + h - top; val hh = (full * shown).coerceAtLeast(1.5f)
-                        if (s.partial) drawRoundRect(color, Offset(cx - bw / 2, top + h - hh), Size(bw, hh), CornerRadius(3f), style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))))
-                        else drawRoundRect(color, Offset(cx - bw / 2, top + h - hh), Size(bw, hh), CornerRadius(3f))
-                        if (selected) drawRoundRect(ink, Offset(cx - bw / 2 - 2, top - 2), Size(bw + 4, full + 2), CornerRadius(4f), style = Stroke(1.5.dp.toPx()))
+                        // La barre part de la ligne du zéro (bas du tracé) et monte jusqu'à sa valeur.
+                        val barTop = Y(s.y); val base = top + h; val full = base - barTop; val hh = (full * shown).coerceAtLeast(1.5f)
+                        if (s.partial) drawRoundRect(color, Offset(cx - bw / 2, base - hh), Size(bw, hh), CornerRadius(3f), style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))))
+                        else drawRoundRect(color, Offset(cx - bw / 2, base - hh), Size(bw, hh), CornerRadius(3f))
+                        if (selected) drawRoundRect(ink, Offset(cx - bw / 2 - 2, barTop - 2), Size(bw + 4, full + 2), CornerRadius(4f), style = Stroke(1.5.dp.toPx()))
                     } else {
                         val c = Offset(cx, Y(s.y))
                         if (selected) drawCircle(color.copy(alpha = .18f), 10.dp.toPx(), c)

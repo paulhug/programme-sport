@@ -122,11 +122,15 @@ object HealthCatalog {
      */
     fun format(value: BigDecimal, unit: String, spec: MetricSpec, calculated: Boolean = false): String {
         if (unit == "s") return HumanDuration.seconds(value, HumanDuration.Precision.GENERAL, Locale.FRANCE)
-        val allowed = spec.decimals + if (calculated) 1 else 0
+        // Un calcul gagne une décimale seulement quand elle dit quelque chose (« 55,3 bpm », pas « 9720,8 pas »).
+        val allowed = spec.decimals + if (calculated && value.abs() < BigDecimal(1000)) 1 else 0
         val scale = if (calculated) allowed else minOf(allowed, value.stripTrailingZeros().scale().coerceAtLeast(0))
-        val text = value.setScale(scale, RoundingMode.HALF_UP).let { if (calculated) it.stripTrailingZeros() else it }.toPlainString()
-            .let { if (it.contains('.') || it.length <= 4 || it.startsWith("-")) it else grouped(it) }
-            .replace('.', ',')
+        val plain = value.setScale(scale, RoundingMode.HALF_UP).let { if (calculated) it.stripTrailingZeros() else it }.toPlainString()
+        val sign = if (plain.startsWith("-")) "-" else ""
+        val integer = plain.removePrefix("-").substringBefore('.')
+        val fraction = plain.substringAfter('.', "").let { if (it.isEmpty()) "" else ",$it" }
+        // Milliers groupés à partir de cinq chiffres (usage typographique français), avec ou sans décimales.
+        val text = sign + (if (integer.length <= 4) integer else grouped(integer)) + fraction
         return listOfNotNull(text, unitFr(unit)).joinToString(" ")
     }
 

@@ -168,6 +168,20 @@ class HealthUniverseTest {
         assertTrue(scene.xTicks.isNotEmpty())
     }
 
+    @Test fun numbersReadTheSameWayWhateverTheirSizeOrOrigin() {
+        val nb = "\u202F"
+        fun f(v: String, metric: String, unit: String, calculated: Boolean = false) = HealthCatalog.format(BigDecimal(v), unit, HealthCatalog.spec(metric), calculated)
+        // Un quartile de pas n'a pas de décimale ; une moyenne de fréquence cardiaque en garde une.
+        assertEquals("9721 pas", f("9720.8", "steps", "count", calculated = true))
+        assertEquals("10${nb}176 pas", f("10176.3", "steps", "count", calculated = true))
+        assertEquals("55,3 bpm", f("55.33", "heart_rate", "bpm", calculated = true))
+        // Mesure : ses décimales à elle, jamais inventées ; milliers groupés même avec une décimale.
+        assertEquals("74,3 kg", f("74.3", "weight", "kg"))
+        assertEquals("72 kg", f("72", "weight", "kg"))
+        assertEquals("12${nb}345,6 kg", f("12345.6", "weight", "kg"))
+        assertEquals("-12${nb}345 pas", f("-12345", "steps", "count"))
+    }
+
     @Test fun shortWindowsAreGraduatedAtTheScaleOfTheirMinutes() {
         val at = today.atTime(7, 3).atZone(zone).toInstant()
         fun labels(minutes: Long) = HealthAxes.timeTicks(TimeWindow(at, at.plusSeconds(minutes * 60)), zone).map { it.labelFr }
