@@ -33,7 +33,7 @@ sealed interface FamilySection {
         override val titleFr = "Nuits"; override val key: SeriesKey? = null
     }
     data class Pressure(val scene: PressureScene) : FamilySection {
-        override val titleFr = "Tension"; override val key: SeriesKey? get() = scene.pairs.firstOrNull()?.let { null }
+        override val titleFr = "Tension"; override val key: SeriesKey? = null
     }
     data class Sessions(val scene: ActivityScene) : FamilySection {
         override val titleFr = "Séances"; override val key: SeriesKey? = null
@@ -154,16 +154,17 @@ class MetricDetailComposer(private val zone: ZoneId) {
         val from = period.from(through, firstDay)
         val window = TimeWindow(from.atStartOfDay(zone).toInstant(), through.plusDays(1).atStartOfDay(zone).toInstant())
         val today = now.atZone(zone).toLocalDate()
+        val historyStart = firstDay?.atStartOfDay(zone)?.toInstant()
         val chart: MetricChart = when {
             // Mesures ponctuelles sur longue période : les vraies observations portées par les agrégats (plus basse, plus haute, dernière du jour).
             aggregates != null && spec.nature in setOf(MetricNature.SPOT, MetricNature.SOURCE_SCORE) -> MetricChart.Points(SeriesComposer(zone).compose(key,
-                aggregates.flatMap { listOf(it.minimum, it.maximum, it.latest) }.distinctBy { it.id }, window, now))
-            aggregates != null -> MetricChart.Days(DailyComposer(zone).fromAggregates(key, aggregates, from, through, now, aggregatesLimited))
+                aggregates.flatMap { listOf(it.minimum, it.maximum, it.latest) }.distinctBy { it.id }, window, now, historyStart = historyStart))
+            aggregates != null -> MetricChart.Days(DailyComposer(zone).fromAggregates(key, aggregates, from, through, now, aggregatesLimited, historyStart = firstDay))
             spec.nature == MetricNature.INTERVAL_QUANTITY && period != HealthPeriod.DAY ->
-                MetricChart.Days(DailyComposer(zone).fromValues(key, values, from, through, now, previous))
+                MetricChart.Days(DailyComposer(zone).fromValues(key, values, from, through, now, previous, historyStart = firstDay))
             spec.nature == MetricNature.DAILY_VALUE && (period.days ?: 999) >= 30 ->
-                MetricChart.Days(DailyComposer(zone).fromValues(key, values, from, through, now, previous))
-            else -> MetricChart.Points(SeriesComposer(zone).compose(key, values, window, now, previous))
+                MetricChart.Days(DailyComposer(zone).fromValues(key, values, from, through, now, previous, historyStart = firstDay))
+            else -> MetricChart.Points(SeriesComposer(zone).compose(key, values, window, now, previous, historyStart = historyStart))
         }
         val current = values.filter { SeriesKey.of(it) == key && window.contains(it.at) }.distinctBy { it.id }
         val before = previous.filter { SeriesKey.of(it) == key && window.previous().contains(it.at) }.distinctBy { it.id }
@@ -212,11 +213,19 @@ object HealthNav {
         data object Home : Place
         data class Family(val family: HealthFamily, val period: HealthPeriod = HealthPeriod.MONTH, val through: LocalDate? = null) : Place
         data class Metric(val key: SeriesKey, val period: HealthPeriod, val through: LocalDate?, val inspectedId: String? = null) : Place
-        data class Night(val id: String) : Place
+        /** Une nuit, datée par son réveil : la page la relit seule (deux jours), même après une reprise. */
+        data class Night(val id: String, val wakeDay: LocalDate) : Place
         data class Source(val revision: String) : Place
     }
 
-    fun open(stack: List<Place>, place: Place): List<Place> = if (stack.lastOrNull() == place) stack else stack + place
+    /** Profondeur bornée : l'état sauvegardé reste petit (identités et dates, jamais de valeurs de santé). */
+    const val MAX_DEPTH = 24
+
+    fun open(stack: List<Place>, place: Place): List<Place> = when {
+        stack.lastOrNull() == place -> stack
+        stack.size >= MAX_DEPTH -> listOf(Place.Home) + stack.drop(stack.size - MAX_DEPTH + 2) + place
+        else -> stack + place
+    }
     fun back(stack: List<Place>): List<Place> = if (stack.size <= 1) listOf(Place.Home) else stack.dropLast(1)
     /** Remplace le lieu courant (changement de période, de point inspecté) sans empiler. */
     fun replace(stack: List<Place>, place: Place): List<Place> = if (stack.isEmpty()) listOf(place) else stack.dropLast(1) + place
@@ -226,7 +235,7 @@ object HealthNav {
             Place.Home -> "H"
             is Place.Family -> "F|${p.family.name}|${p.period.name}|${p.through ?: ""}"
             is Place.Metric -> "M|${p.period.name}|${p.through ?: ""}|${p.inspectedId ?: ""}|${p.key.metric}|${p.key.unit}|${p.key.sourceKey}"
-            is Place.Night -> "N|${p.id}"
+            is Place.Night -> "N|${p.wakeDay}|${p.id}"
             is Place.Source -> "S|${p.revision}"
         }
     }
@@ -242,12 +251,13 @@ object HealthNav {
                     "F" -> Place.Family(HealthFamily.valueOf(f[1]), HealthPeriod.valueOf(f[2]), f[3].takeIf { it.isNotEmpty() }?.let(LocalDate::parse))
                     "M" -> Place.Metric(SeriesKey(f[4], f[5], f.drop(6).joinToString("|")), HealthPeriod.valueOf(f[1]),
                         f[2].takeIf { it.isNotEmpty() }?.let(LocalDate::parse), f[3].takeIf { it.isNotEmpty() })
-                    "N" -> Place.Night(f.drop(1).joinToString("|"))
+                    "N" -> Place.Night(f.drop(2).joinToString("|").also { require(it.isNotEmpty()) }, LocalDate.parse(f[1]))
                     "S" -> Place.Source(f.drop(1).joinToString("|"))
                     else -> null
                 }
             }.getOrNull() ?: return listOf(Place.Home)
         }
-        return if (out.firstOrNull() == Place.Home) out else listOf(Place.Home) + out
+        val rooted = if (out.firstOrNull() == Place.Home) out else listOf(Place.Home) + out
+        return if (rooted.size > MAX_DEPTH) listOf(Place.Home) else rooted
     }
 }

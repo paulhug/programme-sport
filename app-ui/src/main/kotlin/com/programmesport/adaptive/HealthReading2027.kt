@@ -40,24 +40,93 @@ internal object HealthReading2027 {
         val read = readDashboard(data, from, through, zone, progress = progress)
         if (read.limited) return HealthUniverseRead(from, through, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), true)
         return withContext(Dispatchers.Default) {
-            val sleepValues = read.values.filter { it.metric == "sleep_duration" || it.metric == "sleep_score" }.groupBy { it.revision }
-            val nights = read.episodes.filter { it.kind == HealthEpisodeKind.SLEEP }.map { night(it, sleepValues) }
-            val activities = read.episodes.filter { it.kind != HealthEpisodeKind.SLEEP && it.kind != HealthEpisodeKind.UNASSIGNED }.map(::activity)
             val fine = read.descriptors.filter { it.fine }.map { FineMetricInput(SeriesKey(it.metric, it.unit, it.sourceKey), it.label, it.family, it.source, it.at) }
-            HealthUniverseRead(from, through, read.values, read.episodes, nights, activities, fine, false)
+            HealthUniverseRead(from, through, read.values, read.episodes, nights(read.episodes, read.values), activities(read.episodes), fine, false)
         }
     }
 
-    private fun night(e: HealthEpisode, sleepValues: Map<String, List<HealthDashboardValue>>): SleepNightInput {
+    /**
+     * Épisodes de sommeil → nuits du moteur (durée et score fournis rattachés par révision source).
+     * `detailed` : les épisodes viennent d'une lecture détaillée (phases présentes si reçues). Sinon ils
+     * viennent de la projection compacte de Work, qui ne transporte pas les phases : elles restent « à lire ».
+     */
+    fun nights(episodes: List<HealthEpisode>, values: List<HealthDashboardValue>, detailed: Boolean = false): List<SleepNightInput> {
+        val sleepValues = values.filter { it.metric == "sleep_duration" || it.metric == "sleep_score" }.groupBy { it.revision }
+        return episodes.filter { it.kind == HealthEpisodeKind.SLEEP }.map { night(it, sleepValues, detailed) }
+    }
+
+    /**
+     * Les phases d'une nuit : une lecture détaillée bornée à la nuit et aux seuls types sommeil (jamais les
+     * échantillons cardiaques de la nuit), reconstruite par les règles d'épisodes de Work.
+     */
+    suspend fun withPhases(data: HealthDataStore, night: SleepNightInput, zone: ZoneId): SleepNightInput =
+        withPhases(data, listOf(night), zone).single()
+
+    /**
+     * Les phases d'un groupe de nuits qui se recouvrent (une nuit vue par plusieurs sources) : une seule
+     * lecture de la fenêtre commune, puis chaque observation reçoit ses propres phases, jamais celles d'une autre.
+     */
+    suspend fun withPhases(data: HealthDataStore, nights: List<SleepNightInput>, zone: ZoneId): List<SleepNightInput> = withContext(Dispatchers.Default) {
+        if (nights.all { it.phasesKnown }) return@withContext nights
+        val from = nights.minOf { it.start }; val until = nights.maxOf { it.end }
+        val window = withContext(Dispatchers.IO) { data.current(from, until, types = SLEEP_TYPES, detailWindow = true) }
+        check(!window.limited) { "HEALTH_VIEW_LIMIT" }
+        val corrections = withContext(Dispatchers.IO) { data.corrections() }
+        val links = withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) }
+        val rebuilt = HealthEpisodes.build(window.records, links, zone, corrections).filter { it.kind == HealthEpisodeKind.SLEEP }
+        nights.map { night ->
+            if (night.phasesKnown) return@map night
+            // Son propre épisode d'abord ; sinon celui qui partage ses enregistrements sources.
+            val episode = rebuilt.firstOrNull { it.id == night.id }
+                ?: rebuilt.firstOrNull { e -> night.evidenceRevision != null && night.evidenceRevision in e.sourceRevisions }
+                ?: return@map night.copy(phasesKnown = true)
+            night.copy(overview = runCatching { HealthEpisodes.sleep(episode) }.getOrNull(), phasesKnown = true)
+        }
+    }
+
+    private val SLEEP_TYPES = setOf("SleepType", "SleepSessionRecord")
+
+    fun activities(episodes: List<HealthEpisode>): List<ActivityEventInput> =
+        episodes.filter { it.kind != HealthEpisodeKind.SLEEP && it.kind != HealthEpisodeKind.UNASSIGNED }.map(::activity)
+
+    /** Une nuit seule : les deux jours qui l'encadrent (réveil et veille), lus comme l'accueil. */
+    suspend fun night(data: HealthDataStore, wakeDay: LocalDate, zone: ZoneId): HealthUniverseRead =
+        universe(data, wakeDay.minusDays(1), wakeDay, zone)
+
+    /** Fenêtre fine (≤ 25 h) d'une nuit ou d'une séance, pour la fréquence cardiaque pendant l'épisode. */
+    suspend fun episodeHeart(data: HealthDataStore, from: Instant, until: Instant, zone: ZoneId): HealthMetricRead? {
+        if (!from.isBefore(until) || java.time.Duration.between(from, until) > java.time.Duration.ofHours(25)) return null
+        return try { readHealthMetricWindow(data, HealthMetricRange(from, until), zone, includeEpisodes = false) }
+        catch (c: CancellationException) { throw c }
+        catch (t: Throwable) { if (healthViewLimit(t)) null else throw t }
+    }
+
+    /**
+     * Recherche dans l'historique : la phrase peut porter une date (« vélo mars 2024 ») ; sans date,
+     * tout l'historique connu est parcouru. Une lecture trop large est refusée en bloc (jamais de
+     * résultats partiels présentés comme complets).
+     */
+    suspend fun search(data: HealthDataStore, query: String, bounds: Pair<LocalDate, LocalDate>?, zone: ZoneId): DashboardRead {
+        val dates = com.programmesport.MemoryQuery.fromNaturalText(query.take(200), zone)
+        val last = bounds?.second ?: LocalDate.now(zone)
+        val first = bounds?.first ?: last.minusDays(364)
+        val from = maxOf(first, Instant.ofEpochMilli(dates.from.coerceAtLeast(-30_000_000_000_000L)).atZone(zone).toLocalDate())
+        val through = minOf(last, Instant.ofEpochMilli(dates.until.coerceAtMost(30_000_000_000_000L)).atZone(zone).toLocalDate())
+        if (from > through) return DashboardRead(emptyList(), emptyList(), false)
+        return readDashboard(data, from, through, zone, query.take(200))
+    }
+
+    private fun night(e: HealthEpisode, sleepValues: Map<String, List<HealthDashboardValue>>, detailed: Boolean): SleepNightInput {
         val own = e.sourceRevisions.flatMap { sleepValues[it].orEmpty() }
-        val overview = runCatching { HealthEpisodes.sleep(e) }.getOrNull()
+        val overview = if (detailed) runCatching { HealthEpisodes.sleep(e) }.getOrNull() else null
         return SleepNightInput(e.id, e.start, e.end, overview,
             providedSeconds = own.firstOrNull { it.metric == "sleep_duration" && it.unit == "s" }?.value,
             providedSourceFr = own.firstOrNull { it.metric == "sleep_duration" }?.source,
             scoreSamsung = own.firstOrNull { it.metric == "sleep_score" }?.value,
             sourcesFr = e.seeds.map { HealthMetricExplorer.sourceLabel(it.raw) }.distinct(),
             observations = e.seeds.map { it.raw.key }.distinct().size,
-            evidenceRevision = e.sourceRevisions.firstOrNull())
+            evidenceRevision = e.sourceRevisions.firstOrNull(),
+            phasesKnown = detailed)
     }
 
     private fun activity(e: HealthEpisode): ActivityEventInput {
@@ -95,8 +164,13 @@ internal object HealthReading2027 {
 
     /** Ce qu'une vue métrique doit lire, selon la nature et la période (jamais des années de mesures fines en mémoire). */
     sealed interface MetricRead {
-        data class Values(val values: List<HealthDashboardValue>, val previous: List<HealthDashboardValue>) : MetricRead
-        data class Aggregates(val days: List<HealthMetricDayAggregate>, val limited: Boolean) : MetricRead
+        data class Values(val values: List<HealthDashboardValue>, val previous: List<HealthDashboardValue>,
+                          val episodes: List<HealthEpisode> = emptyList()) : MetricRead {
+            override fun toString() = "MetricRead.Values(REDACTED)"
+        }
+        data class Aggregates(val days: List<HealthMetricDayAggregate>, val limited: Boolean) : MetricRead {
+            override fun toString() = "MetricRead.Aggregates(REDACTED)"
+        }
         data object Limited : MetricRead
     }
 
@@ -108,7 +182,7 @@ internal object HealthReading2027 {
             when {
                 period == HealthPeriod.DAY -> {
                     val read = readHealthMetricWindow(data, range, zone, includeSourceSummaries = !fine)
-                    if (read.limited) MetricRead.Limited else MetricRead.Values(read.values, emptyList())
+                    if (read.limited) MetricRead.Limited else MetricRead.Values(read.values, emptyList(), read.episodes)
                 }
                 fine || period in setOf(HealthPeriod.YEAR, HealthPeriod.ALL) -> {
                     val agg = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone)
@@ -124,6 +198,16 @@ internal object HealthReading2027 {
         } catch (c: CancellationException) { throw c }
         catch (t: Throwable) { if (healthViewLimit(t)) MetricRead.Limited else throw t }
     }
+
+    /**
+     * Une tranche d'une journée (15 min à 6 h) quand la journée entière dépasse les bornes de lecture :
+     * l'ancienne vue horaire, gardée comme capacité, jamais un aperçu partiel de la journée.
+     */
+    suspend fun slice(data: HealthDataStore, from: Instant, until: Instant, fine: Boolean, zone: ZoneId): MetricRead = try {
+        val read = readHealthMetricWindow(data, HealthMetricRange(from, until), zone, includeSourceSummaries = !fine)
+        if (read.limited) MetricRead.Limited else MetricRead.Values(read.values, emptyList(), read.episodes)
+    } catch (c: CancellationException) { throw c }
+    catch (t: Throwable) { if (healthViewLimit(t)) MetricRead.Limited else throw t }
 
     /** Une journée de fréquence cardiaque fine (≤ 25 h), avec ses épisodes. */
     suspend fun heartDay(data: HealthDataStore, day: LocalDate, zone: ZoneId): HealthMetricRead =

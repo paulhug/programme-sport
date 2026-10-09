@@ -44,6 +44,9 @@ sealed interface DaySlot {
 
     /** Jour pas encore arrivé dans la fenêtre : ni donnée ni absence. */
     data class Future(override val day: LocalDate, override val x0: Float, override val x1: Float) : DaySlot
+
+    /** Jour antérieur à tout enregistrement de l'archive : rien n'a jamais été reçu, ce n'est pas une absence. */
+    data class BeforeHistory(override val day: LocalDate, override val x0: Float, override val x1: Float) : DaySlot
 }
 
 data class DailyStats(val daysWithValue: Int, val daysAbsent: Int, val mean: BigDecimal, val meanFr: String,
@@ -78,7 +81,7 @@ class DailyComposer(private val zone: ZoneId) {
     private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
 
     fun fromValues(key: SeriesKey, values: List<HealthDashboardValue>, from: LocalDate, through: LocalDate, now: Instant,
-                   previous: List<HealthDashboardValue> = emptyList(), titleFr: String? = null): DailyScene {
+                   previous: List<HealthDashboardValue> = emptyList(), titleFr: String? = null, historyStart: LocalDate? = null): DailyScene {
         val own = values.filter { SeriesKey.of(it) == key }.distinctBy { it.id }
         val first = own.firstOrNull()
         val spec = HealthCatalog.spec(key.metric, first?.family, first?.label)
@@ -89,12 +92,13 @@ class DailyComposer(private val zone: ZoneId) {
             else DayFigure(sorted.last().value, if (sorted.size == 1) DayValueKind.OBSERVED else DayValueKind.LATEST_OF_DAY, sorted.size.toLong(), sorted.last())
         }
         val prior = dayFigures(previous.filter { SeriesKey.of(it) == key && it.at.atZone(zone).toLocalDate() < from }.distinctBy { it.id }, spec)
-        return build(key, spec, titleFr ?: spec.shortFr, first?.source ?: "Source inconnue", first?.unit ?: key.unit, from, through, now, days, prior, limited = false)
+        return build(key, spec, titleFr ?: spec.shortFr, first?.source ?: "Source inconnue", first?.unit ?: key.unit, from, through, now, days, prior, limited = false, historyStart)
     }
 
     /** Agrégats journaliers de Work (flux sur les mesures fines) : moyenne ou somme, toujours un calcul. */
     fun fromAggregates(key: SeriesKey, aggregates: List<HealthMetricDayAggregate>, from: LocalDate, through: LocalDate, now: Instant,
-                       limited: Boolean = false, previous: List<HealthMetricDayAggregate> = emptyList(), titleFr: String? = null): DailyScene {
+                       limited: Boolean = false, previous: List<HealthMetricDayAggregate> = emptyList(), titleFr: String? = null,
+                       historyStart: LocalDate? = null): DailyScene {
         val first = aggregates.firstOrNull()?.latest
         val spec = HealthCatalog.spec(key.metric, first?.family, first?.label)
         // Un jour d'une seule mesure n'est pas un calcul : c'est cette mesure.
@@ -105,7 +109,7 @@ class DailyComposer(private val zone: ZoneId) {
         }
         val days = aggregates.filter { it.day in from..through }.associate { it.day to figure(it) }
         val prior = previous.filter { it.day < from }.sortedBy { it.day }.map { figure(it).value }
-        return build(key, spec, titleFr ?: spec.shortFr, first?.source ?: "Source inconnue", first?.unit ?: key.unit, from, through, now, days, prior, limited)
+        return build(key, spec, titleFr ?: spec.shortFr, first?.source ?: "Source inconnue", first?.unit ?: key.unit, from, through, now, days, prior, limited, historyStart)
     }
 
     private data class DayFigure(val value: BigDecimal, val kind: DayValueKind, val count: Long, val evidence: HealthDashboardValue)
@@ -116,7 +120,7 @@ class DailyComposer(private val zone: ZoneId) {
         }
 
     private fun build(key: SeriesKey, spec: MetricSpec, title: String, source: String, unit: String, from: LocalDate, through: LocalDate,
-                      now: Instant, days: Map<LocalDate, DayFigure>, prior: List<BigDecimal>, limited: Boolean): DailyScene {
+                      now: Instant, days: Map<LocalDate, DayFigure>, prior: List<BigDecimal>, limited: Boolean, historyStart: LocalDate?): DailyScene {
         require(!through.isBefore(from)) { "HEALTH_DAYS_EMPTY" }
         val today = now.atZone(zone).toLocalDate()
         val total = ChronoUnit.DAYS.between(from, through).toInt() + 1
@@ -138,6 +142,7 @@ class DailyComposer(private val zone: ZoneId) {
                 f != null -> DaySlot.Present(day, x0, x1, DAY.format(day), f.value, HealthCatalog.format(f.value, unit, spec, calculated = f.kind != DayValueKind.OBSERVED && f.kind != DayValueKind.LATEST_OF_DAY),
                     f.kind, f.count, partial = (spec.summable && day == today) || limited, y = y(f.value), evidenceId = f.evidence.id, evidenceRevision = f.evidence.revision)
                 day > today -> DaySlot.Future(day, x0, x1)
+                historyStart != null && day < historyStart -> DaySlot.BeforeHistory(day, x0, x1)
                 else -> DaySlot.Absent(day, x0, x1, DAY.format(day))
             }
         }
@@ -162,7 +167,7 @@ class DailyComposer(private val zone: ZoneId) {
             spec.summable -> "Chaque barre : ${DayValueKind.SUM_OF_INTERVALS.captionFr}. Un jour vide n'a rien reçu ; ce n'est pas zéro."
             calculated -> "Chaque point : ${DayValueKind.MEAN_OF_DAY.captionFr}."
             else -> "Chaque point : la dernière mesure reçue ce jour-là."
-        }
+        } + (historyStart?.takeIf { it > from }?.let { " Avant le ${DAY.format(it)}, l'archive ne contient rien : ce n'est pas une absence." } ?: "")
         val absent = slots.count { it is DaySlot.Absent }
         val description = buildString {
             append("$title, $source, du ${DAY.format(from)} au ${DAY.format(through)} : ")

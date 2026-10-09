@@ -156,7 +156,9 @@ class HealthHomeComposer(private val zone: ZoneId) {
         val stepDays = steps?.let { daily.fromValues(it, values, maxOf(input.from, today.minusDays(13)), today, now.toInstant(), previous = values) }
         val todaySlot = stepDays?.slots?.lastOrNull() as? DaySlot.Present
         val monday = today.with(java.time.DayOfWeek.MONDAY)
-        val weekSessions = input.activities.count { it.start.atZone(zone).toLocalDate() >= monday }
+        // Comptes de séances par le moteur d'activité : une séance vue par deux sources non rapprochées compte une fois.
+        val weekSessions = ActivityComposer(zone).compose(input.activities, maxOf(monday, input.from), today).sessions.size
+        val todaySessions = ActivityComposer(zone).compose(input.activities, today, today).sessions.size
         if (steps != null || activity.sessions.isNotEmpty()) {
             objects += HomeObject.Movement(line("steps"), todaySlot, stepDays, activity.sessions.firstOrNull(), weekSessions, listOfNotNull(
                 todaySlot?.let { "${it.valueFr} reçus aujourd'hui (journée en cours, somme des intervalles)." },
@@ -206,7 +208,9 @@ class HealthHomeComposer(private val zone: ZoneId) {
                 (if (input.activities.isNotEmpty()) listOf(HealthFamily.ACTIVITY) else emptyList()) +
                 input.fineMetrics.map { HealthCatalog.spec(it.key.metric, it.familyName).family }).toSet()
             HealthFamily.entries.filter { it in present }.forEach { f ->
-                val count = values.count { HealthCatalog.spec(it.metric, it.family, it.label).family == f }
+                // Les durées et fenêtres de nuit sont déjà comptées comme nuits : jamais deux fois.
+                val count = values.count { HealthCatalog.spec(it.metric, it.family, it.label).family == f &&
+                    !(input.nights.isNotEmpty() && it.metric in setOf("sleep_window", "sleep_duration")) }
                 val nights = if (f == HealthFamily.SLEEP) sleep.nights.size else 0
                 val sessions = if (f == HealthFamily.ACTIVITY) activity.sessions.size else 0
                 add(FamilyEntry(f, listOfNotNull(
@@ -225,7 +229,7 @@ class HealthHomeComposer(private val zone: ZoneId) {
                 objects.filterIsInstance<HomeObject.Night>().firstOrNull()?.let { n -> n.night.providedFr?.let { "$it de sommeil fournies" } ?: "une nuit reçue" },
                 resting?.takeIf { it.whenFr.startsWith("aujourd") || it.whenFr.startsWith("il y a") }?.let { "FC au repos ${it.valueFr}" },
                 todaySlot?.let { "${it.valueFr} reçus" },
-                input.activities.count { it.start.atZone(zone).toLocalDate() == today }.takeIf { it > 0 }?.let { if (it == 1) "une activité" else "$it activités" },
+                todaySessions.takeIf { it > 0 }?.let { if (it == 1) "une activité" else "$it activités" },
             ).ifEmpty { listOf("rien de nouveau reçu pour l'instant") }.joinToString(", ") + "."
         }
         val description = buildString {

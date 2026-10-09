@@ -100,6 +100,8 @@ class SeriesComposer(private val zone: ZoneId, private val budget: Int = 240) {
         now: Instant,
         previous: List<HealthDashboardValue> = emptyList(),
         titleFr: String? = null,
+        /** Premier instant de l'archive : avant lui, rien n'a jamais été reçu (ni lacune ni absence). */
+        historyStart: Instant? = null,
     ): SeriesScene {
         val all = values.asSequence().filter { SeriesKey.of(it) == key && window.contains(it.at) }
             .distinctBy { it.id }.sortedWith(compareBy<HealthDashboardValue> { it.at }.thenBy { it.id }).toList()
@@ -139,8 +141,9 @@ class SeriesComposer(private val zone: ZoneId, private val budget: Int = 240) {
                 add(SeriesGap(points[g.afterIndex].x, points[g.afterIndex + 1].x, Instant.ofEpochMilli(g.fromMillis), Instant.ofEpochMilli(g.untilMillis), false, g.labelFr))
             }
             if (threshold != null) {
-                val lead = Duration.between(window.from, all.first().at).toMillis()
-                if (lead > threshold) add(0, SeriesGap(0f, points.first().x, window.from, all.first().at, false,
+                val leadFrom = maxOf(window.from, historyStart ?: window.from).coerceAtMost(all.first().at)
+                val lead = Duration.between(leadFrom, all.first().at).toMillis()
+                if (lead > threshold) add(0, SeriesGap(window.fraction(leadFrom), points.first().x, leadFrom, all.first().at, false,
                     "Aucune mesure avant le ${HealthAxes.day(all.first().at, zone)}"))
                 val end = minOf(now, window.until)
                 val trail = Duration.between(all.last().at, end).toMillis()
@@ -242,7 +245,8 @@ object HealthAxes {
         val high = kotlin.math.ceil(hi / step) * step
         val ticks = generateSequence(low) { it + step }.takeWhile { it <= high + step * 1e-6 }.map { v ->
             AxisTick((1.0 - (v - low) / (high - low)).toFloat(),
-                HealthCatalog.format(BigDecimal(v).setScale(6, RoundingMode.HALF_UP), unit, spec).let { if (unit == "s") it else it.substringBefore(" ") })
+                if (unit == "s" && kotlin.math.abs(v) < 1e-9) "0 h"
+                else HealthCatalog.format(BigDecimal(v).setScale(6, RoundingMode.HALF_UP), unit, spec).let { if (unit == "s") it else it.substringBefore(" ") })
         }.toList()
         return ValueAxis(BigDecimal(low), BigDecimal(high), ticks)
     }

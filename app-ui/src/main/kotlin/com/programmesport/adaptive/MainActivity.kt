@@ -355,6 +355,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
     var healthMetricKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var healthMetricRequest by rememberSaveable { mutableLongStateOf(0L) }
     // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
@@ -445,6 +446,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     val openHealthMetric: (String) -> Unit = { key ->
         selectFeature("health")
         healthMetricKey = key
+        healthMetricRequest++
     }
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
@@ -789,11 +791,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 )
                         5 -> TrainingHomeScreen(vm, state, showPlan, selectFeature,
                             { history = true; tab = 1 }, { modal = "activity" }, { modal = "calibration" })
-                        6 -> HealthHomeScreen(
+                        6 -> Health2027(
                             sources = { selectFeature("sync") },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
                             assistant = openAssistantWithContext,
                             initialMetricKey = healthMetricKey,
+                            metricRequest = healthMetricRequest,
                         )
                         2 ->
                             LibraryScreen(

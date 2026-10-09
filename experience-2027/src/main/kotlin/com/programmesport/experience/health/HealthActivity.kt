@@ -58,9 +58,18 @@ class ActivityComposer(private val zone: ZoneId) {
     private val WEEK = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
 
     fun compose(events: List<ActivityEventInput>, from: LocalDate, through: LocalDate): ActivityScene {
-        val own = events.filter { it.end > it.start }.distinctBy { it.id }
+        val candidates = events.filter { it.end > it.start }.distinctBy { it.id }
             .filter { it.start.atZone(zone).toLocalDate() in from..through }.sortedByDescending { it.start }
-        val sessions = own.map(::session)
+        // Une même séance reçue de plusieurs sources que Work n'a pas rapprochées : une seule séance, jamais deux.
+        val groups = ArrayList<MutableList<ActivityEventInput>>()
+        candidates.forEach { e -> groups.firstOrNull { g -> g.any { overlapShare(it, e) >= .5 } }?.add(e) ?: groups.add(mutableListOf(e)) }
+        val chosen = groups.map { g ->
+            val main = g.maxWith(compareBy<ActivityEventInput> { it.distanceMeters != null }.thenBy { it.declaredSeconds != null }
+                .thenBy { it.observations }.thenBy { it.id })
+            main to g.filter { it !== main }
+        }
+        val own = chosen.map { it.first }
+        val sessions = chosen.map { (main, others) -> session(main, others) }
         val firstMonday = from.with(java.time.DayOfWeek.MONDAY)
         val weeksCount = (java.time.temporal.ChronoUnit.WEEKS.between(firstMonday, through.with(java.time.DayOfWeek.MONDAY)) + 1).toInt()
         val byWeek = own.groupBy { it.start.atZone(zone).toLocalDate().with(java.time.DayOfWeek.MONDAY) }
@@ -84,7 +93,13 @@ class ActivityComposer(private val zone: ZoneId) {
 
     private fun seconds(e: ActivityEventInput): Long = e.declaredSeconds?.toLong() ?: Duration.between(e.start, e.end).seconds
 
-    private fun session(e: ActivityEventInput): SessionView {
+    private fun overlapShare(a: ActivityEventInput, b: ActivityEventInput): Double {
+        val overlap = Duration.between(maxOf(a.start, b.start), minOf(a.end, b.end)).toMillis()
+        val shorter = minOf(Duration.between(a.start, a.end).toMillis(), Duration.between(b.start, b.end).toMillis())
+        return if (overlap <= 0 || shorter <= 0) 0.0 else overlap.toDouble() / shorter
+    }
+
+    private fun session(e: ActivityEventInput, others: List<ActivityEventInput> = emptyList()): SessionView {
         val secs = seconds(e)
         val pace = e.distanceMeters?.takeIf { it.signum() > 0 && secs > 0 }?.let { m ->
             val perKm = BigDecimal(secs).divide(m.divide(BigDecimal(1000)), 0, RoundingMode.HALF_UP).toLong()
@@ -99,6 +114,12 @@ class ActivityComposer(private val zone: ZoneId) {
                 e.personal -> "Rapprochement confirmé par vous : ${e.observations} observations, une seule séance."
                 e.observations > 1 -> "Vue par ${e.observations} sources, comptée une fois."
                 else -> null
+            }.let { merged ->
+                val also = others.takeIf { it.isNotEmpty() }?.let { list ->
+                    "Aussi reçue de " + list.joinToString(" ; ") { o -> "${o.sourcesFr.distinct().joinToString(" · ").ifEmpty { "une autre source" }} (${o.titleFr})" } +
+                        " : très probablement la même séance, non rapprochée par Work. Comptée une seule fois."
+                }
+                listOfNotNull(merged, also).joinToString(" ").ifEmpty { null }
             },
             e.conflictsFr.takeIf { it.isNotEmpty() }?.let { "Sources en désaccord sur : ${it.joinToString(", ")} (alternatives conservées)." },
             e.evidenceRevision)

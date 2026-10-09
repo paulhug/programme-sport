@@ -31,6 +31,11 @@ data class SleepNightInput(
     val observations: Int = 1,
     /** Enregistrement à ouvrir pour la preuve. */
     val evidenceRevision: String? = null,
+    /**
+     * Les phases ont-elles été lues ? Les vues de synthèse de Work ne transportent pas les phases
+     * (projection compacte) : tant qu'elles ne sont pas lues, rien ne dit qu'elles manquent.
+     */
+    val phasesKnown: Boolean = true,
 )
 
 data class SleepLane(val stage: String, val labelFr: String)
@@ -56,7 +61,15 @@ data class NightView(
     val warnings: List<String>,
     val sourcesFr: String,
     val mergedFr: String?,
+    /**
+     * La même nuit reçue d'autres sources sans rapprochement par Work (intervalles qui se recouvrent
+     * majoritairement) : dite ici, comptée une seule fois, jamais additionnée.
+     */
+    val alsoFr: String?,
+    val alsoIds: List<String>,
     val hasPhases: Boolean,
+    /** Phases non encore lues (synthèse) : ni dessinées ni déclarées absentes. */
+    val phasesPending: Boolean,
     val partialPhases: Boolean,
     val evidenceRevision: String?,
     val descriptionFr: String,
@@ -93,13 +106,22 @@ class SleepComposer(private val zone: ZoneId) {
     private val SHORT_MONTH = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRENCH)
 
     fun compose(nights: List<SleepNightInput>, from: LocalDate, through: LocalDate, now: Instant, selectedId: String? = null, limited: Boolean = false): SleepScene {
-        val sorted = nights.filter { it.end > it.start }.distinctBy { it.id }
+        val candidates = nights.filter { it.end > it.start }.distinctBy { it.id }
             .filter { wake(it) in from..through }.sortedByDescending { it.end }
-        val views = sorted.map(::night)
+        // Une même nuit vue par plusieurs sources que Work n'a pas rapprochées : un seul emplacement, jamais deux nuits.
+        val groups = ArrayList<MutableList<SleepNightInput>>()
+        candidates.forEach { n -> groups.firstOrNull { g -> g.any { overlapShare(it, n) >= .5 } }?.add(n) ?: groups.add(mutableListOf(n)) }
+        val chosen = groups.map { g ->
+            val main = g.firstOrNull { it.id == selectedId } ?: g.maxWith(compareBy<SleepNightInput> { it.phasesKnown && it.overview?.phases?.isNotEmpty() == true }
+                .thenBy { it.providedSeconds != null }.thenBy { Duration.between(it.start, it.end) }.thenBy { it.id })
+            main to g.filter { it !== main }
+        }
+        val sorted = chosen.map { it.first }
+        val views = chosen.map { (main, others) -> night(main, others) }
         val selected = views.indexOfFirst { it.id == selectedId }.takeIf { it >= 0 } ?: 0
         val limits = buildList {
             add("La durée fournie est celle de la source ; la fenêtre coucher → réveil inclut les réveils. Ce ne sont pas les mêmes grandeurs.")
-            if (views.any { !it.hasPhases }) add("Certaines nuits n'ont pas de phases reçues : aucune phase n'est dessinée à leur place.")
+            if (views.any { !it.hasPhases && !it.phasesPending }) add("Certaines nuits n'ont pas de phases reçues : aucune phase n'est dessinée à leur place.")
             if (limited) add("Lecture limitée : des nuits peuvent manquer dans cette période.")
         }
         if (views.isEmpty()) return SleepScene(emptyList(), 0, null, null,
@@ -117,12 +139,18 @@ class SleepComposer(private val zone: ZoneId) {
 
     private fun wake(n: SleepNightInput): LocalDate = n.end.atZone(zone).toLocalDate()
 
-    private fun night(n: SleepNightInput): NightView {
+    private fun overlapShare(a: SleepNightInput, b: SleepNightInput): Double {
+        val overlap = Duration.between(maxOf(a.start, b.start), minOf(a.end, b.end)).toMillis()
+        val shorter = minOf(Duration.between(a.start, a.end).toMillis(), Duration.between(b.start, b.end).toMillis())
+        return if (overlap <= 0 || shorter <= 0) 0.0 else overlap.toDouble() / shorter
+    }
+
+    private fun night(n: SleepNightInput, others: List<SleepNightInput> = emptyList()): NightView {
         val s = n.start.atZone(zone); val e = n.end.atZone(zone)
         val title = if (s.toLocalDate() == e.toLocalDate()) "Sommeil du ${SHORT_MONTH.format(e)}"
             else "Nuit du ${SHORT.format(s)} au ${SHORT_MONTH.format(e)}"
         val window = BigDecimal(Duration.between(n.start, n.end).seconds)
-        val o = n.overview
+        val o = n.overview?.takeIf { n.phasesKnown }
         val phases = o?.phases.orEmpty().filter { it.end > it.start && it.start >= n.start && it.end <= n.end }
         val present = phases.map { it.stage }.distinct()
         val lanes = (ORDER.filter { it in present } + present.filterNot { it in ORDER }.sorted()).map { SleepLane(it, stageFr(it)) }
@@ -142,7 +170,7 @@ class SleepComposer(private val zone: ZoneId) {
         val description = buildString {
             append("$title : fenêtre ${TIME.format(s)} → ${TIME.format(e)}, ${HumanDuration.seconds(window)}")
             provided?.let { append(" ; durée fournie $it") }
-            if (bands.isEmpty()) append(" ; aucune phase reçue") else append(" ; ${bands.size} phases reçues")
+            if (!n.phasesKnown) append(" ; phases lues à l'ouverture de la nuit") else if (bands.isEmpty()) append(" ; aucune phase reçue") else append(" ; ${bands.size} phases reçues")
             if (partial) append(", chronologie partielle")
             o?.awakenings?.let { append(" ; $it réveil${if (it > 1) "s" else ""}") }
             append(".")
@@ -153,7 +181,15 @@ class SleepComposer(private val zone: ZoneId) {
             totals, lanes, bands, ticks, n.scoreSamsung?.let { "Score de sommeil Samsung : ${it.stripTrailingZeros().toPlainString()} (calculé par Samsung)" },
             o?.warnings.orEmpty(), n.sourcesFr.distinct().joinToString(" · ").ifEmpty { "Source non précisée" },
             if (n.observations > 1) "Vue par ${n.observations} sources, comptée comme une seule nuit." else null,
-            bands.isNotEmpty(), partial, n.evidenceRevision, description)
+            others.takeIf { it.isNotEmpty() }?.let { list ->
+                "Aussi reçue de " + list.joinToString(" ; ") { o ->
+                    o.sourcesFr.distinct().joinToString(" · ").ifEmpty { "une autre source" } +
+                        " (${TIME.format(o.start.atZone(zone))} → ${TIME.format(o.end.atZone(zone))}" +
+                        (o.providedSeconds?.let { ", durée fournie ${HumanDuration.seconds(it)}" } ?: "") + ")"
+                } + " : très probablement la même nuit, non rapprochée par Work. Comptée une seule fois."
+            },
+            others.map { it.id },
+            bands.isNotEmpty(), !n.phasesKnown, partial, n.evidenceRevision, description)
     }
 
     private fun hourTicks(start: Instant, end: Instant): List<AxisTick> {

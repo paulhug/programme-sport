@@ -46,6 +46,75 @@ class HealthUniverseTest {
         assertNotNull(empty.emptyFr); assertTrue(empty.sections.isEmpty())
     }
 
+    @Test fun unreadPhasesAreNeitherDrawnNorDeclaredMissing() {
+        // Les synthèses de Work (projection compacte) ne transportent pas les phases : tant qu'elles ne sont pas lues, aucune absence n'est affirmée.
+        val nights = HealthDemo.nights(10).map { it.copy(phasesKnown = false) }
+        val scene = SleepComposer(zone).compose(nights, today.minusDays(9), today, now.toInstant())
+        assertTrue(scene.nights.all { it.phasesPending && !it.hasPhases && it.bands.isEmpty() })
+        assertTrue(scene.nights.none { it.descriptionFr.contains("aucune phase reçue") })
+        assertTrue(scene.limitsFr.none { it.contains("pas de phases reçues") })
+        assertTrue(scene.nights.first().descriptionFr.contains("phases lues à l'ouverture"))
+        // Une fois lues, les mêmes nuits disent exactement ce qui a été reçu.
+        val read = SleepComposer(zone).compose(HealthDemo.nights(10), today.minusDays(9), today, now.toInstant())
+        assertTrue(read.nights.none { it.phasesPending })
+        assertTrue(read.nights.any { it.hasPhases })
+    }
+
+    @Test fun aNightReceivedFromTwoUnmergedSourcesCountsOnce() {
+        // Work n'a pas rapproché ces deux épisodes (identité ambiguë) : l'écran ne doit ni les additionner ni les compter deux fois.
+        val base = HealthDemo.nights(8)
+        val n = base.first { it.overview != null }
+        val twin = SleepNightInput("twin", n.start.plusSeconds(120), n.end.minusSeconds(60), null, providedSeconds = BigDecimal(23_000),
+            sourcesFr = listOf(HealthDemo.PHONE_FR))
+        val scene = SleepComposer(zone).compose(base + twin, today.minusDays(7), today, now.toInstant())
+        val single = SleepComposer(zone).compose(base, today.minusDays(7), today, now.toInstant())
+        assertEquals(single.nights.size, scene.nights.size)
+        val view = scene.nights.first { it.id == n.id }
+        assertTrue(view.alsoFr!!.contains("non rapprochée par Work"))
+        assertTrue(view.alsoFr!!.contains("durée fournie 6 h 23 min"))
+        assertEquals(listOf("twin"), view.alsoIds)
+        assertEquals(single.trend!!.slots.count { it.nightId != null }, scene.trend!!.slots.count { it.nightId != null })
+        // Ouverte par son propre identifiant (recherche), l'autre observation reste consultable telle quelle.
+        val opened = SleepComposer(zone).compose(base + twin, today.minusDays(7), today, now.toInstant(), selectedId = "twin")
+        assertTrue(opened.nights.any { it.id == "twin" && n.id in it.alsoIds })
+    }
+
+    @Test fun aSessionReceivedFromTwoUnmergedSourcesCountsOnce() {
+        val run = HealthDemo.activities().first()
+        val twin = run.copy(id = "twin-run", start = run.start.plusSeconds(30), end = run.end.plusSeconds(20), distanceMeters = null,
+            sourcesFr = listOf("Autre montre (DÉMO)"), observations = 1)
+        val day = run.start.atZone(zone).toLocalDate()
+        val scene = ActivityComposer(zone).compose(listOf(run, twin), day, day)
+        assertEquals(1, scene.sessions.size)
+        assertEquals(run.id, scene.sessions.single().id)
+        assertTrue(scene.sessions.single().mergedFr!!.contains("non rapprochée par Work"))
+        assertEquals(1, scene.weeks.sumOf { it.sessions })
+    }
+
+    @Test fun daysBeforeTheArchiveBeginsAreNotAbsences() {
+        val key = SeriesKey("resting_heart_rate", "bpm", WATCH)
+        val values = HealthDemo.resting()
+        // L'archive commence avec la première mesure reçue.
+        val start = values.minOf { it.at.atZone(zone).toLocalDate() }
+        val year = detail.compose(key, HealthPeriod.YEAR, today, now.toInstant(), values, previous = values, firstDay = start)
+        val days = (year.chart as MetricChart.Days).scene
+        assertTrue(days.slots.filter { it.day < start }.all { it is DaySlot.BeforeHistory })
+        assertTrue(days.slots.none { it is DaySlot.Absent && it.day < start })
+        assertTrue(days.slots.count { it is DaySlot.BeforeHistory } > 200)
+        assertEquals(days.slots.count { it is DaySlot.Absent }, days.stats!!.daysAbsent)
+        assertTrue(days.captionFr.contains("l'archive ne contient rien"))
+        val points = SeriesComposer(zone).compose(key, values.filter { it.at.atZone(zone).toLocalDate() >= today.minusDays(3) },
+            TimeWindow(today.minusDays(29).atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()), now.toInstant(),
+            historyStart = today.minusDays(3).atStartOfDay(zone).toInstant())
+        assertTrue(points.gaps.none { it.labelFr.startsWith("Aucune mesure avant") })
+    }
+
+    @Test fun durationAxesStartAtZeroHours() {
+        val trend = SleepComposer(zone).compose(HealthDemo.nights(20), today.minusDays(13), today, now.toInstant()).trend!!
+        assertTrue(trend.yTicks.any { it.labelFr == "0 h" })
+        assertTrue(trend.yTicks.none { it.labelFr == "0 s" })
+    }
+
     @Test fun metricDetailChoosesPointsOrDaysByNatureAndComparesHonestly() {
         val values = HealthDemo.resting()
         val key = SeriesKey("resting_heart_rate", "bpm", WATCH)
@@ -132,7 +201,20 @@ class HealthUniverseTest {
         assertEquals(listOf(HealthNav.Place.Home), HealthNav.back(HealthNav.back(stack)))
         assertEquals(listOf(HealthNav.Place.Home), HealthNav.decode("F|NOPE|WEEK|"))
         assertEquals(listOf(HealthNav.Place.Home), HealthNav.decode(null))
-        assertEquals(listOf(HealthNav.Place.Home, HealthNav.Place.Night("n1")), HealthNav.decode("N|n1"))
+        val night = HealthNav.Place.Night("ep|1", today)
+        assertEquals(listOf(HealthNav.Place.Home, night), HealthNav.decode(HealthNav.encode(listOf(HealthNav.Place.Home, night))))
+        assertEquals(listOf(HealthNav.Place.Home), HealthNav.decode("N|n1"))
+        assertEquals(listOf(HealthNav.Place.Home), HealthNav.decode("N|2026-10-09|"))
+    }
+
+    @Test fun navigationDepthStaysBounded() {
+        var stack = listOf<HealthNav.Place>(HealthNav.Place.Home)
+        repeat(100) { stack = HealthNav.open(stack, HealthNav.Place.Source("rev$it")) }
+        assertTrue(stack.size <= HealthNav.MAX_DEPTH)
+        assertEquals(HealthNav.Place.Home, stack.first())
+        assertEquals(HealthNav.Place.Source("rev99"), stack.last())
+        assertEquals(HealthNav.Place.Source("rev98"), HealthNav.back(stack).last())
+        assertEquals(listOf(HealthNav.Place.Home), HealthNav.decode((1..30).joinToString("\n") { "S|r$it" }))
     }
 
     @Test fun periodsMoveByTheirOwnLength() {
