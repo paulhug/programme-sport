@@ -210,5 +210,12 @@ ouvre désormais l'explorateur ; les autres exercices gardent leur planche de po
 
 Reste ouvert (Work) : compilation et suite Robolectric au checkpoint, mesure Galaxy de la
 préparation d'image pendant la lecture et de la validation de sélection restaurée (sur worker ;
-`Saver.restore` ne calcule plus aucune scène), TalkBack physique. Tempo prescrit en séance : `withPrescription` à brancher quand la fiche
-est ouverte depuis une séance en cours (la fiche ne connaît pas encore la prescription).
+`Saver.restore` ne calcule plus aucune scène), TalkBack physique.
+
+**Tempo prescrit (2026-10-09).** Fiche ouverte depuis la séance en cours : l'explorateur suit le
+tempo de l'étape (`RepTimeline.parseTempo`, notation « retour contrôlé / pause / effort [/ pause] »,
+`X` = effort rapide maîtrisé) et le dit (« Tempo de votre séance : 3 / 1 / 2… elle ne compte pas vos
+répétitions ») ; notation illisible → repères du guide, jamais de valeur devinée. L'empreinte de
+l'état sauvegardé change avec la frise. Depuis l'éditeur d'adaptation, la fiche garde les repères
+du guide (la dose y est en cours de modification).
+

@@ -66,7 +66,32 @@ class RepTimeline private constructor(val segments: List<Segment>) {
         })
     }
 
+    /** Même boucle au tempo prescrit par la séance. */
+    fun withPrescription(tempo: Tempo): RepTimeline = withPrescription(tempo.eccentricS, tempo.bottomS, tempo.concentricS, tempo.topS)
+
+    /**
+     * Tempo prescrit, notation de séance « retour contrôlé / pause après ce retour / effort
+     * [/ pause après l'effort] » en secondes (SUGGESTIONS-0.15.0) ; effort `X` = rapide et maîtrisé
+     * ([concentricS] null). Le retour contrôlé n'est pas toujours une descente (tirages).
+     */
+    data class Tempo(val eccentricS: Float, val bottomS: Float, val concentricS: Float?, val topS: Float, val textFr: String)
+
     companion object {
+        /**
+         * Lit la notation de séance ; null si elle n'est pas lisible sans deviner (champ manquant,
+         * négatif, non fini, au-delà de 20 s, `X` ailleurs qu'à l'effort). Jamais de valeur inventée.
+         */
+        fun parseTempo(text: String?): Tempo? {
+            val fields = text?.split('/')?.map { it.trim() } ?: return null
+            if (fields.size !in 3..4) return null
+            fun seconds(field: String): Float? = field.replace(',', '.').toFloatOrNull()?.takeIf { it.isFinite() && it in 0f..20f }
+            val eccentric = seconds(fields[0])?.takeIf { it > 0f } ?: return null
+            val bottom = seconds(fields[1]) ?: return null
+            val concentric = if (fields[2].equals("X", ignoreCase = true)) null else (seconds(fields[2])?.takeIf { it > 0f } ?: return null)
+            val top = if (fields.size == 4) (seconds(fields[3]) ?: return null) else 0f
+            return Tempo(eccentric, bottom, concentric, top, fields.joinToString(" / "))
+        }
+
         /** Une tenue trop brève ne se verrait pas : 0,3 s minimum à l'écran. */
         const val MIN_HOLD = 0.3f
         /** « Aussi vite que possible avec contrôle » : ≈ 1 s pour l'œil. */

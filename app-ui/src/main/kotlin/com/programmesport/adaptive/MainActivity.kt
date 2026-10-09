@@ -554,7 +554,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 else if (originTab == 0) "Retour à Aujourd’hui"
                                 else if (originTab == 1) "Retour aux progrès"
                                 else "Retour aux exercices",
-                                returnFromDetail,
+                                // Depuis la séance en cours : l'explorateur suit le tempo prescrit de cet exercice.
+                                tempo = state.live?.takeIf { originTab == 0 && chosenPlan == null }?.plan?.steps?.firstOrNull { it.exercise == exercise.id }?.tempo,
+                                onBack = returnFromDetail,
                             )
                         }
                     }

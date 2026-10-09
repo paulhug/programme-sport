@@ -81,7 +81,7 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
 }
 
 @Composable
-fun ExerciseDetailScreen(e: Exercise, returnLabel: String, onBack: () -> Unit) {
+fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null, onBack: () -> Unit) {
     val uri = LocalUriHandler.current
     Column(Modifier.fillMaxSize()) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
@@ -99,7 +99,7 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, onBack: () -> Unit) {
                 }
             }
             // Exercices guidés 2027 : explorateur interactif ; les autres gardent leur planche de poses.
-            if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
+            if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id, tempo) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
             else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
             ExerciseVocabulary(e)
             SignatureSurface(SignatureTone.CALM) {

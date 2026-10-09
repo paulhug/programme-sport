@@ -25,8 +25,8 @@ class ExerciseExplorer2027Test {
     @get:Rule val compose = createComposeRule()
     private val pack = ContentPack.load()
 
-    private fun open(id: String) = compose.setContent {
-        MaterialTheme { Surface { ExerciseDetailScreen(pack.exercises.first { it.id == id }, "Retour") {} } }
+    private fun open(id: String, tempo: String? = null) = compose.setContent {
+        MaterialTheme { Surface { ExerciseDetailScreen(pack.exercises.first { it.id == id }, "Retour", tempo) {} } }
     }
 
     private fun awaitExplorer() = compose.waitUntil(15_000) {
@@ -62,6 +62,13 @@ class ExerciseExplorer2027Test {
         compose.waitForIdle()
         val t = timeline.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo].current
         assertTrue("le toucher place la répétition aux trois quarts", t > 0f)
+    }
+
+    @Test
+    fun fromALiveSessionTheExplorerFollowsThePrescribedTempo() {
+        open("bench", "3 / 1 / 2")
+        awaitExplorer()
+        compose.onNodeWithTag("exercise-explorer-tempo").performScrollTo().assertTextContains("Tempo de votre séance : 3 / 1 / 2", substring = true)
     }
 
     @Test

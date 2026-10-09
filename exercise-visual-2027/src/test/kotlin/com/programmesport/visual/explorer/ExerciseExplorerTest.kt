@@ -38,6 +38,21 @@ class ExerciseExplorerTest {
     }
 
     @Test
+    fun theSessionTempoNotationIsReadWithoutGuessing() {
+        val t = RepTimeline.parseTempo("3 / 1 / 2")!!
+        assertEquals(3f, t.eccentricS); assertEquals(1f, t.bottomS); assertEquals(2f, t.concentricS); assertEquals(0f, t.topS)
+        val x = RepTimeline.parseTempo("2,5/0/x/1")!!
+        assertNull(x.concentricS); assertEquals(2.5f, x.eccentricS); assertEquals(1f, x.topS); assertEquals("2,5 / 0 / x / 1", x.textFr)
+        listOf(null, "", "2 / 1", "X / 1 / 2", "2 / -1 / 2", "2 / 1 / 2 / 1 / 1", "2 / NaN / 2", "40 / 1 / 2", "0 / 1 / 2", "2 / X / 2").forEach {
+            assertNull("illisible : $it", RepTimeline.parseTempo(it))
+        }
+        // La frise suit la prescription ; la clé d'état sauvegardé change avec elle (autre timeline).
+        val tl = explorer.timeline.withPrescription(t)
+        assertEquals(3f, tl.segments.first { it.phase.stage == Stage.ECCENTRIC }.seconds, 1e-3f)
+        assertEquals(2f, tl.segments.first { it.phase.stage == Stage.CONCENTRIC }.seconds, 1e-3f)
+    }
+
+    @Test
     fun reducedMotionRefusesAutoplayButKeepsScrubAndSteps() {
         val (s, fx) = run(ExplorerState(reducedMotion = true), ExplorerEvent.Play, ExplorerEvent.Tick(0.5f))
         assertFalse(s.playing); assertEquals(0f, s.t)

@@ -55,6 +55,7 @@ import com.programmesport.visual.explorer.ExplorerEvent
 import com.programmesport.visual.explorer.ExplorerState
 import com.programmesport.visual.explorer.InfoCard
 import com.programmesport.visual.explorer.Layer
+import com.programmesport.visual.explorer.RepTimeline
 import com.programmesport.visual.explorer.Selection
 import com.programmesport.visual.guide.CommonError
 import com.programmesport.visual.guide.ExerciseGuide2027
@@ -85,7 +86,7 @@ internal object ExplorerGuides {
 }
 
 /** Préparé hors fil principal : explorateur, cadre stable, codec d'état sauvegardé (empreinte du guide). */
-private class ExplorerKit(val explorer: ExerciseExplorer, val taxonomy: AnatomyTaxonomy, val frame: Bounds) {
+private class ExplorerKit(val explorer: ExerciseExplorer, val taxonomy: AnatomyTaxonomy, val frame: Bounds, val tempo: RepTimeline.Tempo?) {
     val codec = ClaudeExplorerSavedState(explorer, taxonomy, frame)
 }
 
@@ -95,13 +96,17 @@ private class ExplorerFrame(val prepared: ClaudePreparedGuide, val labels: Nativ
 private fun ExplorerState.content() = copy(zoom = 1f, panX = 0f, panY = 0f, scrubbing = false)
 
 @Composable
-internal fun ExerciseExplorer2027(exerciseId: String, fallback: @Composable () -> Unit) {
-    val loaded by produceState<Result<ExplorerKit>?>(null, exerciseId) {
+internal fun ExerciseExplorer2027(exerciseId: String, tempo: String? = null, fallback: @Composable () -> Unit) {
+    val loaded by produceState<Result<ExplorerKit>?>(null, exerciseId, tempo) {
         value = withContext(Dispatchers.Default) {
             try {
                 val a = AnatomyV2.default
-                val explorer = ExerciseExplorer(requireNotNull(Guides.of(exerciseId)), requireNotNull(ExerciseMotions.of(exerciseId)), a.taxonomy, a.exercises)
-                Result.success(ExplorerKit(explorer, a.taxonomy, explorer.prepareFrame()).also { it.codec.key })
+                val guide = requireNotNull(Guides.of(exerciseId))
+                // Tempo prescrit par la séance (s'il est lisible sans deviner) ; sinon les repères du guide.
+                val prescribed = RepTimeline.parseTempo(tempo)
+                val explorer = ExerciseExplorer(guide, requireNotNull(ExerciseMotions.of(exerciseId)), a.taxonomy, a.exercises,
+                    prescribed?.let { RepTimeline.of(guide).withPrescription(it) })
+                Result.success(ExplorerKit(explorer, a.taxonomy, explorer.prepareFrame(), prescribed).also { it.codec.key })
             } catch (c: CancellationException) { throw c } catch (e: Exception) { Result.failure(e) }
         }
     }
@@ -212,7 +217,7 @@ private fun ExplorerHost(kit: ExplorerKit) {
             Text(if (state.setup) guide.phases.firstOrNull { it.stage == com.programmesport.visual.guide.Stage.SETUP }?.cueFr.orEmpty() else sample.segment.phase.cueFr,
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        RepStrip(ex, state, ::dispatch)
+        RepStrip(ex, state, kit.tempo, ::dispatch)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton({ dispatch(ExplorerEvent.PreviousStep) }, Modifier.heightIn(min = 48.dp).testTag("exercise-explorer-previous")) { Text("‹ Étape") }
             FilledTonalButton({ dispatch(if (state.playing) ExplorerEvent.Pause else ExplorerEvent.Play) }, Modifier.weight(1f).heightIn(min = 48.dp).testTag("exercise-explorer-play"),
@@ -258,7 +263,7 @@ private fun ExplorerHost(kit: ExplorerKit) {
 
 /** Frise d'une répétition : étapes en mouvement et tenues, à l'échelle du tempo du guide ; toucher ou glisser pour s'y placer. */
 @Composable
-private fun RepStrip(ex: ExerciseExplorer, state: ExplorerState, dispatch: (ExplorerEvent) -> Unit) {
+private fun RepStrip(ex: ExerciseExplorer, state: ExplorerState, tempo: RepTimeline.Tempo?, dispatch: (ExplorerEvent) -> Unit) {
     val tl = ex.timeline
     val moving = MaterialTheme.colorScheme.primary
     val hold = MaterialTheme.colorScheme.tertiary
@@ -291,7 +296,8 @@ private fun RepStrip(ex: ExerciseExplorer, state: ExplorerState, dispatch: (Expl
         }
         Text(tl.segments.joinToString("  ·  ") { "${it.phase.labelFr} ${seconds(it.seconds)}" },
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(ex.guide.tempo.noteFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tempo?.let { "Tempo de votre séance : ${it.textFr} (retour contrôlé / pause / effort, en secondes). La frise montre ce rythme ; elle ne compte pas vos répétitions." }
+            ?: ex.guide.tempo.noteFr, Modifier.testTag("exercise-explorer-tempo"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
