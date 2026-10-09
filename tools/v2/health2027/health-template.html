@@ -104,6 +104,15 @@ button { font: inherit; color: inherit }
 @keyframes grow { from { transform: scaleY(0) } to { transform: none } }
 .draw { animation: draw 700ms ease-out both }
 @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+
+/* Galerie : captures du vrai code Compose (banc desktop), une bande défilante de largeur téléphone. */
+.gallery { max-width: 980px; margin: 28px auto 0; display: grid; gap: 10px; }
+.gallery h2 { font-family: 'Newsreader', Georgia, serif; font-weight: 600; font-size: 1.5rem; margin: 0; text-wrap: balance; }
+.gallery p { margin: 0; color: var(--muted); max-width: 65ch; }
+.strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; }
+.strip figure { margin: 0; flex: 0 0 min(300px, 78vw); scroll-snap-align: start; display: grid; gap: 6px; }
+.strip img { width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+.strip figcaption { font: 500 .8rem 'IBM Plex Mono', ui-monospace, monospace; color: var(--muted); }
 </style>
 
 <div class="rig">
@@ -124,6 +133,7 @@ button { font: inherit; color: inherit }
     <p>Touchez un objet pour ouvrir son univers, une série pour son détail ; glissez sur un graphe ou utilisez les flèches du clavier pour parcourir les vraies mesures.</p>
   </section>
   <main class="phone" id="phone"><div class="screen" id="screen"></div></main>
+  <!--COMPOSE-->
 </div>
 <div id="live" class="sr" aria-live="polite"></div>
 
@@ -289,7 +299,7 @@ function objectView(o, i) {
     return `<button class="object fam-sleep field" data-fam="SLEEP" aria-label="${esc(o.descriptionFr)}"><div class="head"><span class="name">${esc(o.whenFr)}</span><span class="when">${esc(n.windowFr)}</span></div>
       <div class="big">${esc(n.providedFr || n.windowDurationFr)}<small>${n.providedFr ? 'fournies' : 'fenêtre'}</small></div>
       ${n.hasPhases ? hypnoSvg(n, { mini: true }) : `<p class="caption">Aucune phase reçue pour cette nuit.</p>`}
-      <p class="caption">${esc(n.titleFr)} · ${esc(n.sourcesFr)}${n.mergedFr ? ' · ' + esc(n.mergedFr) : ''}</p></button>`;
+      <p class="caption">${esc(n.titleFr)} · ${esc(n.sourcesFr)}${n.mergedFr ? ' · ' + esc(n.mergedFr) : ''}</p>${n.alsoFr ? `<p class="caption">${esc(n.alsoFr)}</p>` : ''}</button>`;
   }
   if (t === 'Heart') {
     const r = o.resting;
@@ -345,6 +355,7 @@ function sleepBlock(sc) {
     ${n.awakeningsFr ? `<p class="caption">${esc(n.awakeningsFr)}.</p>` : ''}
     ${n.scoreFr ? `<p class="caption">${esc(n.scoreFr)}</p>` : ''}
     ${n.mergedFr ? `<p class="caption">${esc(n.mergedFr)}</p>` : ''}
+    ${n.alsoFr ? `<p class="caption">${esc(n.alsoFr)}</p>` : ''}
     <button class="link" data-proof="${esc(n.evidenceRevision || '')}">Ouvrir l'enregistrement source</button></div></section>`;
   if (sc.trend) s += `<section class="object fam-sleep" style="cursor:default"><div class="head"><span class="name">Durée par nuit</span></div>${trendSvg(sc.trend)}<p class="caption">${esc(sc.trend.captionFr)}</p>${sc.trend.unusual ? `<div class="note"><i></i><span>${esc(sc.trend.unusual.textFr)}</span></div>` : ''}</section>`;
   if (sc.regularity) s += `<section class="object fam-sleep" style="cursor:default"><div class="head"><span class="name">Régularité</span><span class="when">${sc.regularity.nights} nuits</span></div>${regularitySvg(sc.regularity)}${[sc.regularity.bedSpreadFr, sc.regularity.wakeSpreadFr].filter(Boolean).map(t => `<p class="caption">${esc(t)}</p>`).join('')}</section>`;

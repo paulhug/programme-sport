@@ -25,7 +25,11 @@ fun main(args: Array<String>) {
             HealthDemo.nights().filter { it.end.atZone(zone).toLocalDate() < today.minusDays(3) }, emptyList(), readStatus = "Lecture partielle"),
         "sources" to HealthDataset("Deux sources pour une métrique", HealthDemo.steps() + HealthDemo.steps(20).map {
             it.copy(sourceKey = HealthDemo.WATCH, source = HealthDemo.WATCH_FR, revision = it.revision + "-w", value = it.value.multiply(BigDecimal("0.92")).setScale(0, java.math.RoundingMode.HALF_UP))
-        }.filterIndexed { i, _ -> i % 2 == 0 } + HealthDemo.resting(), HealthDemo.nights(20), HealthDemo.activities()),
+        }.filterIndexed { i, _ -> i % 2 == 0 } + HealthDemo.resting(), HealthDemo.nights(20) + HealthDemo.nights(20).first().let { n ->
+            // La même nuit reçue d'une seconde source que Work n'a pas rapprochée : comptée une fois, l'autre source dite.
+            SleepNightInput("demo-night-0-phone", n.start.plusSeconds(180), n.end.minusSeconds(120), null, providedSeconds = BigDecimal(24_960),
+                sourcesFr = listOf(HealthDemo.PHONE_FR), evidenceRevision = "demo-sleep-0-phone")
+        }, HealthDemo.activities()),
         "une-mesure" to HealthDataset("Une seule mesure", listOf(HealthDemo.weight().first()), emptyList(), emptyList()),
         "vide" to HealthDataset("Aucune donnée", emptyList(), emptyList(), emptyList()),
         "dense" to HealthDataset("Période trop dense", HealthDemo.everything(), HealthDemo.nights(), HealthDemo.activities(), limited = true),
@@ -36,7 +40,7 @@ fun main(args: Array<String>) {
         sb.append(Json.str(id)).append(':').append(d.render())
     }
     sb.append('}')
-    val html = template.replace("/*DATA*/{}", sb.toString())
+    val html = template.replace("/*DATA*/{}", sb.toString()).replace("<!--COMPOSE-->", args.getOrNull(2)?.let { composeGallery(File(it)) } ?: "")
     File(out, "health-2027.html").writeText(html)
     println("health-2027.html : ${html.length / 1024} Ko, ${datasets.size} jeux de démonstration")
 }
@@ -123,4 +127,42 @@ private object Json {
             "{\"type\":${str(v.javaClass.simpleName)}" + (if (body.isEmpty()) "" else ",$body") + "}"
         }
     }
+}
+
+
+/**
+ * Galerie facultative : les captures du vrai code Compose produites par `tools/v2/compose-check render`
+ * (archive SYNTHÉTIQUE), recadrées sur leur contenu et réduites en JPEG pour rester légères.
+ */
+private fun composeGallery(dir: File): String {
+    val names = mapOf("01-home" to "Accueil", "02-sleep" to "Sommeil", "03-night" to "Une nuit", "04-cardio" to "Cardio",
+        "05-metric-resting" to "FC au repos · mois", "06-metric-year" to "FC au repos · année", "07-heart-day" to "Journée cardiaque",
+        "08-heart-zoom" to "Une heure, mesure par mesure", "09-activity" to "Activité", "10-search" to "Recherche « course »")
+    val files = dir.listFiles { f -> f.name.endsWith(".png") }.orEmpty().sortedBy { it.name }
+    if (files.isEmpty()) return ""
+    val figures = files.joinToString("") { f ->
+        val src = javax.imageio.ImageIO.read(f)
+        val bg = src.getRGB(src.width - 2, src.height - 2)
+        var last = src.height - 1
+        while (last > 0 && (0 until src.width step 10).all { x -> src.getRGB(x, last) == bg }) last -= 4
+        val h = minOf(src.height, last + 40)
+        val w = 430; val sh = (h * w.toDouble() / src.width).toInt()
+        val out = java.awt.image.BufferedImage(w, sh, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        out.createGraphics().apply {
+            setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            drawImage(src.getSubimage(0, 0, src.width, h), 0, 0, w, sh, null); dispose()
+        }
+        val bytes = java.io.ByteArrayOutputStream()
+        val writer = javax.imageio.ImageIO.getImageWritersByFormatName("jpg").next()
+        writer.output = javax.imageio.ImageIO.createImageOutputStream(bytes)
+        writer.write(null, javax.imageio.IIOImage(out, null, null), writer.defaultWriteParam.apply {
+            compressionMode = javax.imageio.ImageWriteParam.MODE_EXPLICIT; compressionQuality = .82f })
+        writer.dispose()
+        val key = f.nameWithoutExtension.removePrefix("dark-")
+        val label = (names[key] ?: key) + if (f.name.startsWith("dark-")) " · sombre" else ""
+        "<figure><img loading=\"lazy\" alt=\"Écran Compose : $label\" src=\"data:image/jpeg;base64,${java.util.Base64.getEncoder().encodeToString(bytes.toByteArray())}\"><figcaption>$label</figcaption></figure>"
+    }
+    return "<section class=\"gallery\" aria-label=\"Écrans Compose réels\"><h2>Les vrais écrans Compose</h2>" +
+        "<p>Rendus par le banc desktop (Compose 1.5.12, Skia) à partir du code de l'application et des lecteurs de Work, sur une archive SYNTHÉTIQUE. Ce ne sont pas des captures de téléphone.</p>" +
+        "<div class=\"strip\">$figures</div></section>"
 }
