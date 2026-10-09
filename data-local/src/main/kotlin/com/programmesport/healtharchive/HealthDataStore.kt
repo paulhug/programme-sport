@@ -11,6 +11,7 @@ import kotlinx.serialization.json.*
  * Pending reads are never returned by current(). All source revisions remain auditable. */
 class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private var dashboardPrepared = false
+    private var windowIndexPrepared = false
     private val fineSessions=java.util.WeakHashMap<HealthFineReadSession,Unit>()
     companion object {
         private val gate = Any()
@@ -102,6 +103,15 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private fun key(k: RecordKey) = json.encodeToString(RecordKey.serializer(), k)
     private fun runText(r: HealthImportRun) = json.encodeToString(HealthImportRun.serializer(), r)
     private fun sql(s: String, vararg args: Any?) = db.query(SimpleSQLiteQuery(s,args))
+    /** Reconstructible physical index, no logical schema/version or source change. Recent
+     * windows must not walk every older start time. First creation is atomic and runs at
+     * the existing IO boundary; failure propagates and leaves preparation retryable. */
+    private fun prepareWindowIndex() {
+        if (!windowIndexPrepared) {
+            db.execSQL("CREATE INDEX IF NOT EXISTS revisions_type_end_time ON revisions(type,endSecond,startSecond)")
+            windowIndexPrepared = true
+        }
+    }
     private fun save(r: HealthImportRun) { val encoded=runText(r);check(encoded.toByteArray().size<=1_500_000) { "HEALTH_IMPORT_TASK_LIMIT" };db.execSQL("INSERT OR REPLACE INTO imports(id,payload,status) VALUES(?,?,?)", arrayOf<Any?>(r.id,encoded,r.status.name)) }
     private fun <T> tx(commit: Boolean = true, block: () -> T): T = synchronized(gate) {
         db.beginTransaction()
@@ -333,11 +343,23 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                 result[it.revision]=VersionedHealthRecord(it.revision,view)
             }
         }
-        return ids.mapNotNull { result[it] }
+        return withRevisionInfo(ids.mapNotNull { result[it] })
+    }
+    /** One indexed metadata query per bounded batch; no history payload/page decoding. */
+    private fun revisionEvidence(alias:String) = "(SELECT CASE WHEN SUM(decision='NEWER')>=2 THEN 1 WHEN COUNT(*)>100 THEN NULL ELSE 0 END FROM (SELECT decision FROM revisions WHERE recordKey=$alias.recordKey LIMIT 101))"
+    private fun withRevisionInfo(records:List<VersionedHealthRecord>):List<VersionedHealthRecord> {
+        val metadata=mutableMapOf<String,HealthRevisionInfo>()
+        records.map { it.revision }.distinct().chunked(400).forEach { ids ->
+            sql("SELECT r.id,h.revision,h.deleted,${revisionEvidence("r")} FROM revisions r LEFT JOIN heads h ON h.recordKey=r.recordKey WHERE r.id IN (${ids.joinToString(",") { "?" }})",*ids.toTypedArray()).use { c ->
+                while(c.moveToNext())metadata[c.getString(0)]=HealthRevisionInfo(
+                    !c.isNull(1) && c.getInt(2)==0 && c.getString(1)==c.getString(0), if(c.isNull(3))null else c.getInt(3)!=0)
+            }
+        }
+        return records.map { it.copy(revisionInfo=metadata[it.revision]) }
     }
     fun source(revision: String): VersionedHealthRecord? = synchronized(gate) {
         sql("SELECT pageId,item FROM revisions WHERE id=?",revision).use { c ->
-            if(!c.moveToFirst()) null else VersionedHealthRecord(revision,page(c.getString(0)).upserts[c.getInt(1)])
+            if(!c.moveToFirst()) null else withRevisionInfo(listOf(VersionedHealthRecord(revision,page(c.getString(0)).upserts[c.getInt(1)]))).single()
         }
     }
     fun historyRevisions(k:RecordKey):List<String> = synchronized(gate) {
@@ -490,6 +512,23 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         true
     }
     /** Bounded index projection; raw page bytes are never read by a warm overview. */
+    /** Window receipt for multi-batch facts. Detect import/correction/restore/delete mid-read.
+     * Bounded current IDs and accepted-version bits only, never all years/raw source payloads. */
+    fun projectionStamp(from:Instant,until:Instant,types:Set<String>,limit:Int=20_000):String?=synchronized(gate) {
+        require(from<until && types.isNotEmpty() && types.size<=80 && limit in 1..20_000)
+        prepareWindowIndex()
+        val digest=java.security.MessageDigest.getInstance("SHA-256")
+        var count=0
+        val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.toList()+(limit+1)
+        sql("SELECT r.id,${revisionEvidence("r")} FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) ORDER BY r.id LIMIT ?",*args.toTypedArray()).use { c ->
+            while(c.moveToNext()) {
+                if(++count>limit)return@synchronized null
+                digest.update(c.getString(0).toByteArray());digest.update(0.toByte());digest.update(if(c.isNull(1))2.toByte() else c.getInt(1).toByte())
+            }
+        }
+        digest.update((setting("personal_corrections") ?: "[]").toByteArray())
+        digest.digest().joinToString("") { "%02x".format(it) }
+    }
     fun overviewRecords(from:Instant,until:Instant,limit:Int=2000,types:Set<String>?=HealthBrowseProjection.overviewTypes):HealthRecordWindow = synchronized(gate) {
         require(from<until && limit in 1..2000)
         require(types==null || types.isNotEmpty() && types.all { it in HealthBrowseProjection.summaryTypes })
@@ -507,11 +546,12 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
                     if(a<until && (if(a==b)a>=from else b>from))add(VersionedHealthRecord(c.getString(0),raw,navigationSummary=true,navigationIssue=if(c.isNull(2))null else c.getString(2)))
                 }
             } }
-        HealthRecordWindow(records,limited)
+        HealthRecordWindow(withRevisionInfo(records),limited)
     }
     /** Queue only derived pages requiring the current summary rule. Raw bytes are untouched.
      * Called on opening/reloading the dashboard, outside composition and off the main thread. */
     fun prepareDashboardIndex() = synchronized(gate) {
+        prepareWindowIndex()
         if (!dashboardPrepared) {
             tx {
                 val types = HealthBrowseProjection.summaryTypes

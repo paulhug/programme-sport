@@ -1,0 +1,194 @@
+{
+  "scope": "health-data-platform-relay-production-code; no new Claude code compiled/integrated; no APK/release/version/signature/full CI",
+  "recorded_utc": "2026-10-09T11:19:36.756174+00:00",
+  "work_base": "ed3ecdec4d9e77320ad8e9c3366c69cfc052f62b",
+  "claude_initial": "8d7bdb32ee3f60441d346e858ab05e5294340935",
+  "claude_final": "4bafe769123ff559da0c8ff6a0045ab0b7f9d77d",
+  "claude_filename_comparison": {
+    "commits": 6,
+    "files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "GEMINI.md",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthCharts2027.kt",
+      "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt",
+      "docs/contracts/CLAUDE-WORK-ALIGNMENT.md",
+      "docs/contracts/CLAUDE-WORK-RELAYS.md",
+      "docs/contracts/HEALTH-2027.md",
+      "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSleep.kt",
+      "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt",
+      "tools/v2/compose-check/desk/Render.kt"
+    ],
+    "data_primitive_overlap": false,
+    "implementation_read_or_integrated": false
+  },
+  "claude_contracts_read_at_final": {
+    "docs/contracts/HEALTH-2027.md": "42e76ee9d6345885d1c4bd5cf9d15e27eb2a274d",
+    "docs/contracts/CLAUDE-WORK-RELAYS.md": "654099b913eea0d4d82a3c2406400e760c1a082d",
+    "docs/contracts/CLAUDE-WORK-ALIGNMENT.md": "d3d8849a57d51849a0f63b163cc822c4153e4d9d"
+  },
+  "handoff_status": "CW-HEALTH-001..006 LIVRE PAR WORK - A ARBITRER; not adopted; latest-specific table/index unnecessary for measured window; physical end-time range index justified by query plans",
+  "pure_jvm": {
+    "jdk": 17,
+    "tests": 78,
+    "failures": 0,
+    "suites": [
+      {
+        "path": "engine-core/src/test/kotlin/com/programmesport/HealthPlatformFactsTest.kt",
+        "tests": 26,
+        "source_sha256": "e28e5ffda0235b79bd09eea9b20b3d2247dab5ce6a33ec3a3d69329739643dc3"
+      },
+      {
+        "path": "engine-core/src/test/kotlin/com/programmesport/HealthDashboardTest.kt",
+        "tests": 13,
+        "source_sha256": "28e7f2495693776907f7016afa2f25a4def443296cc2c5cab12f37bfde6eaa91"
+      },
+      {
+        "path": "engine-core/src/test/kotlin/com/programmesport/HealthMetricExplorerTest.kt",
+        "tests": 9,
+        "source_sha256": "d45ce07fc7ed3ee36a852a6276d1cb68bab2476a5ddfd84834cbf62afd2a5730"
+      },
+      {
+        "path": "domain-model/src/test/kotlin/com/programmesport/healtharchive/EventIdentityTest.kt",
+        "tests": 15,
+        "source_sha256": "d4332164446343ebf5b51f19eabf7218d6985a0ffc46786dc35c60eb57ac76e5"
+      },
+      {
+        "path": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthEpisodesTest.kt",
+        "tests": 15,
+        "source_sha256": "5c58d22fdd652ac6c4ef46fa54206b0482d956640383a0eb978e32b4806e6863"
+      }
+    ],
+    "junit_output": "JUnit version 4.13.2\n..............................................................................\nTime: 2.09\n\nOK (78 tests)\n\n",
+    "junit_output_sha256": "074b8fd8a485f74103faa99d912ef2394332d55bbbdbfd8e6def765b3c8bc935",
+    "build_log_sha256": "cf5e43386c60a823470b7ad2750613b83ad0002760a98dc6bcca40e1f6b8ab34"
+  },
+  "android_jvm": {
+    "gradle": "9.6.0 existing wrapper checksum/verification/locks unchanged",
+    "runtime_jdk": 21,
+    "toolchain_bytecode": 17,
+    "compile_sdk": 37,
+    "robolectric_sdks": [
+      34
+    ],
+    "sqlite_mode": "native framework SQLite through SupportSQLiteDatabase, not SQLCipher JNI",
+    "tests": 18,
+    "failures": 0,
+    "suites": [
+      {
+        "name": "com.programmesport.adaptive.HealthPlatformReadCostTest",
+        "timestamp": "2026-10-09T11:13:02.552Z",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 19.47,
+        "cases": [
+          "compactSleepRemovesPerNightRawDecodeAndPreservesExactStageFacts",
+          "latestFromExistingIndexedRecentWindowNeedsNoNewDurableIndex"
+        ],
+        "xml_sha256": "3abb250976c1b1488d1804491b07ad5ba5c988b3328d0e9c3051eb5d390a8107"
+      },
+      {
+        "name": "com.programmesport.adaptive.HealthPlatformStoreTest",
+        "timestamp": "2026-10-09T11:13:22.048Z",
+        "tests": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 7.363,
+        "cases": [
+          "corruptedCompactFactsRemainInvalidInsteadOfAbsent",
+          "revisionMarkerIsIndexedAndSeparatesCurrentHistoricalLateAndRepeatedImports",
+          "importOrCorrectionDuringMultiDayReadDiscardsTheEntireFactsResult",
+          "clearAndSourceDeletionRemoveCurrentFactsWithoutResurrection",
+          "portableRestoreRetainsRevisionFactsAndExclusionsAndDoesNotDoubleCount",
+          "cancelledReaderDoesNotReturnPartialFactsOrWriteSourceState",
+          "incompleteWindowDoesNotReturnZeroExclusionsOrAQuantityTotal",
+          "excessiveConflictedRevisionHistoryHasBoundedUnknownEvidence",
+          "midnightAndDstWindowsStayWholeWithoutProration",
+          "bulkRecordLimitFallsBackToDaysWithoutDroppingValidDenseArchive",
+          "conflictedAndSourceChangedOnlyVersionsDoNotInventAnAcceptedProviderRevision",
+          "dashboardFactsDetectOverlapAndKeepExistingSourceValues",
+          "boundedFineExclusionCountsTrackRevisionAndRestoreWithoutCorrectionPayload",
+          "oldCompactSleepIsRebuiltOnceAndWarmReadUsesNoRawChunks",
+          "derivedRangeIndexIsAdditiveRetryableAndReconstructibleWithoutSourceChanges",
+          "factsOutsideTheReadWindowAreUnreadAndMidReadCancellationReturnsNothing"
+        ],
+        "xml_sha256": "ef1913c2b919420833d5e404e46e98589726f6ad8100f5d19bab7433e0c43fe4"
+      }
+    ],
+    "build_log_sha256": "973291bdc2eb0fb83cf4e6218f1733e292bfa6c41e18690fd4c82c89884dccd6",
+    "selective_work_snapshot": true,
+    "external_init_script_sha256": "3339d8884ad226156d751ba6ff07ecbd5fb28dcb2b6f0d8452eb3262004ac9ab",
+    "init_effects": [
+      "test source dirs point to exact copies of the three committed local test files",
+      "unitTests.includeAndroidResources=false",
+      "Robolectric repository/proxy/CA for environment access; no change to repo build config"
+    ],
+    "full_checkout_target": ":app-ui:testDebugUnitTest --tests *HealthPlatform*Test",
+    "tested_comparator_sha256": "071466fa92f4698ea5aa445e5eaa3a227eab14965f0d41795a8e2c81329ccaba",
+    "post_test_formatting": "Removed one extra final blank line from the test-only comparator; no code change, no tests rerun."
+  },
+  "total_executions": 96,
+  "new_test_methods": 44,
+  "existing_counterchecks": 52,
+  "measurement_method": [
+    "three interleaved warm reads; median of three timings, not timing assertions",
+    "five-year indexed synthetic archive: sparse, dense, eight producers, five revisions",
+    "old reader body from ed3ecde, same enriched store for exact current projection comparison",
+    "SQL range query and EXPLAIN before/after additive derived end-time index; preparation allocation pages measured separately",
+    "seven actual synthetic imported nights, 14000 phases: raw detail decode vs compact window",
+    "counts, metadata, exact stage coverage/totals, query plans and raw reads asserted; no private records used"
+  ],
+  "measurements": [
+    "HEALTH_SLEEP_COST nights=7 phases=14000 before_median_ms=434.700428 after_median_ms=22.241331 before_raw_reads=7 after_raw_reads=0 raw_bytes=1122814 compact_bytes=4256",
+    "HEALTH_RANGE_INDEX profile=sparse before_plan=SEARCH TABLE revisions AS r USING INDEX revisions_type_time (type=? AND startSecond<?);SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?) after_plan=SEARCH TABLE revisions AS r USING INDEX revisions_type_end_time (type=? AND endSecond>?);SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?) before_median_ms=0.542419 after_median_ms=0.420854 cold_prepare_ms=0.665899 allocated_pages=1",
+    "HEALTH_READ_COST profile=sparse historical_revision_rows=61 recent_values=1 before_median_read_ms=7.670208 after_median_read_ms=8.050243 before_queries=5 latest_projection_ms=0.028553 queries=9 raw_reads=0 revision_queries=3",
+    "HEALTH_RANGE_INDEX profile=dense before_plan=SEARCH TABLE revisions AS r USING INDEX revisions_type_time (type=? AND startSecond<?);SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?) after_plan=SEARCH TABLE revisions AS r USING INDEX revisions_type_end_time (type=? AND endSecond>?);SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?) before_median_ms=8.896095 after_median_ms=2.478189 cold_prepare_ms=60.018253 allocated_pages=328",
+    "HEALTH_READ_COST profile=dense historical_revision_rows=43800 recent_values=840 before_median_read_ms=244.434844 after_median_read_ms=90.539851 before_queries=107 latest_projection_ms=0.91489 queries=11 raw_reads=0 revision_queries=5",
+    "HEALTH_RANGE_INDEX profile=many_sources before_plan=SEARCH TABLE revisions AS r USING INDEX revisions_type_time (type=? AND startSecond<?);SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?) after_plan=SEARCH TABLE revisions AS r USING INDEX revisions_type_end_time (type=? AND endSecond>?);SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?) before_median_ms=2.334197 after_median_ms=0.352734 cold_prepare_ms=35.431355 allocated_pages=109",
+    "HEALTH_READ_COST profile=many_sources historical_revision_rows=14600 recent_values=280 before_median_read_ms=119.371988 after_median_read_ms=31.842677 before_queries=107 latest_projection_ms=0.397068 queries=9 raw_reads=0 revision_queries=3",
+    "HEALTH_RANGE_INDEX profile=revisions before_plan=SEARCH TABLE revisions AS r USING INDEX revisions_type_time (type=? AND startSecond<?);SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?) after_plan=SEARCH TABLE revisions AS r USING INDEX revisions_type_end_time (type=? AND endSecond>?);SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?) before_median_ms=6.44609 after_median_ms=1.124431 cold_prepare_ms=86.263776 allocated_pages=550",
+    "HEALTH_READ_COST profile=revisions historical_revision_rows=73000 recent_values=280 before_median_read_ms=314.310934 after_median_read_ms=34.924405 before_queries=107 latest_projection_ms=0.154101 queries=9 raw_reads=0 revision_queries=3"
+  ],
+  "decisions": {
+    "latest_table_or_index": "not necessary for last values INSIDE measured recent window; no global latest claim",
+    "daily_materialized_table": "not necessary; bounded bulk reads plus existing daily fallback",
+    "interval_scope": "received intervals only; source/import exhaustiveness not inferred",
+    "revision_evidence": "at most 101 decisions/key and batches <=400; inconclusive excess history gives providerRevised=null",
+    "sleep_timeline": "not compressed; detailed phases stay in authority, derived totals/status only",
+    "schema_version": 4,
+    "new_tables": 0,
+    "physical_index": "revisions_type_end_time(type,endSecond,startSecond); atomic IF NOT EXISTS; failure propagated and retryable, rebuild tested"
+  },
+  "limits": [
+    "Robolectric and native framework SQLite are not Galaxy/ART/SQLCipher/Keystore/process death OS proof",
+    "warm indexed metadata fixture is not a full private archive import benchmark",
+    "first range-index build scans metadata once; cold queue preparation included in cold timing; no bounded cold-index claim",
+    "sleep projection backfill is page-transactional and restricted to requested decode window; cancellation between pages",
+    "latest outside loaded window unknown; totals do not attest source completeness",
+    "full Git history gate still not validated by this lot; historical exact ZIP exception unchanged",
+    "CW-GEN-001/002 and CW-HEALTH-007 pending; no new Claude compilation/merge or physical UI proof",
+    "P46-08 and native encrypted storage/performance proofs remain open"
+  ],
+  "source_sha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt": "ee1c8c8ccc2bce4cac30684e2057cf511098f104a96c95768f9c2e9c4ffaa77a",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt": "b472d79e55e81d758a7ea4785626d9192e8a6438d97db297e4ded65f5724d190",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt": "8cb11daf04353d844a98da09435c384166640cdd5f7d50369aaf2939228f33a2",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt": "9326414546d7e1adeb375a3d3944a882ee0782a0a12498534256c89497a041c5",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthCorrections.kt": "c39c0a8745cea6c3387f310c89a1745a6996cf3cb00dd7a85104803d65bcd83a",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthDashboard.kt": "b038bb6bfd88c82375540cf6ce3f6d9722b7c42cf3807e9b3a5c5e161d38851b",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEpisodes.kt": "d89c5fee08c5f3607579ecac20cc15c06806f568957027a10deebc4c3f615210",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthImportModel.kt": "c7cbd2bdd5ab42c8d7a312d248143f11356933559274545efb5b7f774645817b",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricExplorer.kt": "416c0aa565912022a8a758491973d970a1c9fa03d4ea265a12a40882b786ee6d",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDashboardBeforeRelay.kt": "62d5a791690e4f07c71c6c06a7abf9291743351396e4644deb576f944ea7db8c",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformReadCostTest.kt": "90612cba815637c7e00725c5e7a0f473cbbf15e2d5a56e4fe9e12e45afd237f0",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformStoreTest.kt": "e7a38692ab8ad11f2774a2f6373609aa98b7c1d0b0f110b464f249e9cdcd6c52",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt": "f2a38997569ba223e6669385085e7775baaacfa273267279c67cfe9fac34c5c4",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthPlatformFacts.kt": "bc2782c85b284856ee468041ab225fa9cf75c88667b16ff4fcfbdffde235a715",
+    "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt": "0dfe7509c99c8a77bd779dc5f29455b3abd19e14e1281bcc878e425ccd828b10",
+    "engine-core/src/test/kotlin/com/programmesport/HealthPlatformFactsTest.kt": "e28e5ffda0235b79bd09eea9b20b3d2247dab5ce6a33ec3a3d69329739643dc3"
+  }
+}

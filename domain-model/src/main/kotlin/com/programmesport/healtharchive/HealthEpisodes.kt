@@ -31,6 +31,7 @@ data class HealthEpisode(val id: String, val kind: HealthEpisodeKind, val title:
     val corrections: List<HealthCorrection> = emptyList(),
     val personalActivity:HealthEpisodeKind? = null,val activityCorrectionConflict:Boolean=false) {
     val sourceTimeIssues get() = seeds.flatMap { HealthTimeAudit.inspect(it.raw).issues }.toSet()
+    val identityReference get() = HealthEpisodeIdentity.of(this)
     override fun toString() = "HealthEpisode(REDACTED)"
 }
 data class EpisodeMetricSeries(val metric: String, val unit: String, val source: String,

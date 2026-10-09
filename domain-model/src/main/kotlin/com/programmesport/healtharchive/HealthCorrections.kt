@@ -76,16 +76,33 @@ class HealthCorrections(val history: List<HealthCorrection> = emptyList()) {
     private val metrics=mutableMapOf<Pair<String,String>,HealthCorrection>()
     private val activities=mutableMapOf<String,HealthCorrection>()
     private val points=mutableMapOf<String,MutableMap<String,HealthCorrection>>()
+    private val restoredPoints=mutableSetOf<Pair<String,String>>()
     init { history.forEach { c->when(c.kind) {
         HealthCorrectionKind.SAME_EVENT,HealthCorrectionKind.DISTINCT_EVENTS,HealthCorrectionKind.AUTOMATIC_IDENTITY->identities[c.anchors.toSet()]=c
         HealthCorrectionKind.METRIC_SOURCE,HealthCorrectionKind.AUTOMATIC_METRIC->c.anchors.forEach { metrics[it to c.metric!!]=c }
         HealthCorrectionKind.ACTIVITY_TYPE,HealthCorrectionKind.AUTOMATIC_ACTIVITY->c.anchors.forEach { activities[it]=c }
-        HealthCorrectionKind.EXCLUDE_POINT,HealthCorrectionKind.RESTORE_POINT->points.getOrPut(c.anchors.single()) { mutableMapOf() }[c.point!!]=c
+        HealthCorrectionKind.EXCLUDE_POINT,HealthCorrectionKind.RESTORE_POINT->{
+            val source=c.anchors.single();val point=c.point!!;val choices=points.getOrPut(source) { mutableMapOf() }
+            if(c.kind==HealthCorrectionKind.EXCLUDE_POINT)restoredPoints.remove(source to point)
+            else if(choices[point]?.kind==HealthCorrectionKind.EXCLUDE_POINT)restoredPoints.add(source to point)
+            choices[point]=c
+        }
     } } }
     fun activities(anchors:Set<String>)=anchors.mapNotNull { activities[it] }.filter { it.kind==HealthCorrectionKind.ACTIVITY_TYPE }.mapNotNull { it.activity }.distinct()
     fun markPoints(source:String,values:List<EpisodeMetricPoint>):List<EpisodeMetricPoint> {
         val choices=points[source] ?: return values
         return values.map { p->p.copy(excludedByUser=choices[HealthCorrection.pointId(p,source)]?.kind==HealthCorrectionKind.EXCLUDE_POINT) }
+    }
+    fun pointDecision(p:EpisodeMetricPoint,anchor:String?=null):HealthPointDecision {
+        if(points.isEmpty())return HealthPointDecision.INCLUDED
+        val source=anchor ?: HealthEpisodes.stableId(p.key)
+        if(points[source]==null)return HealthPointDecision.INCLUDED
+        val point=HealthCorrection.pointId(p,source)
+        return when {
+            points[source]?.get(point)?.kind==HealthCorrectionKind.EXCLUDE_POINT->HealthPointDecision.EXCLUDED
+            source to point in restoredPoints->HealthPointDecision.RESTORED
+            else->HealthPointDecision.INCLUDED
+        }
     }
     fun identity(a: String,b: String)=identities[setOf(a,b)]?.takeUnless { it.kind==HealthCorrectionKind.AUTOMATIC_IDENTITY }
     fun metric(anchors: Set<String>,metric: String)=anchors.mapNotNull { metrics[it to metric] }

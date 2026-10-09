@@ -6,7 +6,7 @@ import kotlinx.coroutines.*
 import kotlinx.serialization.json.JsonArray
 
 internal data class HealthMetricRead(val values: List<HealthDashboardValue>, val episodes: List<HealthEpisode>,
-    val limited: Boolean) {
+    val limited: Boolean, val exclusions: HealthExclusionCounts = HealthExclusionCounts(emptyList(),false)) {
     override fun toString() = "HealthMetricRead(REDACTED)"
 }
 
@@ -16,6 +16,8 @@ internal suspend fun readHealthMetricWindow(data: HealthDataStore, range: Health
     includeSourceSummaries: Boolean = false, correctionsOverride: HealthCorrections? = null,
     includeEpisodes: Boolean = true, fineReadSession: HealthFineReadSession? = null): HealthMetricRead = withContext(Dispatchers.Default) {
     require(Duration.between(range.from, range.until) <= Duration.ofHours(25))
+    val receipt=withContext(Dispatchers.IO) {data.projectionStamp(range.from,range.until,types,2000)}
+        ?: return@withContext HealthMetricRead(emptyList(),emptyList(),true)
     val window = withContext(Dispatchers.IO) {
         data.current(range.from, range.until, limit = 2000,
             types = types, detailWindow = true,fineReadSession=fineReadSession)
@@ -34,11 +36,12 @@ internal suspend fun readHealthMetricWindow(data: HealthDataStore, range: Health
             (record.raw.fields[field] as? JsonArray)?.isNotEmpty() == true
         }
         val scalarOnly = setOf("skin_temperature_min_source", "skin_temperature_max_source")
-        HealthDashboard.values(record, corrections).filter {
+        HealthDashboard.values(record, corrections, includeExcluded=true).filter {
             range.contains(it.at) && (!hasSeries || includeSourceSummaries || it.metric in scalarOnly)
         }.forEach { values[it.id] = it }
         val points = corrections.markPoints(HealthEpisodes.stableId(record.raw.key), HealthEpisodes.points(record))
-        points.asSequence().filter { range.contains(it.start) }.mapNotNull { HealthMetricExplorer.value(it, record.raw) }
+        points.asSequence().filter { range.contains(it.start) }.mapNotNull { HealthMetricExplorer.value(it, record.raw,
+            record.revisionInfo,corrections.pointDecision(it),includeExcluded=true) }
             .forEach { values[it.id] = it }
         if (values.size > 20_000) return@withContext HealthMetricRead(emptyList(), emptyList(), true)
     }
@@ -46,8 +49,18 @@ internal suspend fun readHealthMetricWindow(data: HealthDataStore, range: Health
         val links = withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) }
         HealthEpisodes.build(window.records, links, zone, corrections).filter { it.kind != HealthEpisodeKind.UNASSIGNED }
     } else emptyList()
-    HealthMetricRead(values.values.toList(), episodes, false)
+    val observations=values.values.toList()
+    ensureActive()
+    if(receipt!=withContext(Dispatchers.IO) {data.projectionStamp(range.from,range.until,types,2000)})
+        return@withContext HealthMetricRead(emptyList(),emptyList(),true)
+    HealthMetricRead(observations.filter { it.personalDecision!=HealthPointDecision.EXCLUDED }, episodes, false,
+        HealthExclusionCounts.from(observations,true))
 }
+
+/** Bounded observation counts without exposing correction history or contents. */
+internal suspend fun readHealthExclusions(data:HealthDataStore,range:HealthMetricRange,zone:ZoneId,
+    types:Set<String> = HealthBrowseProjection.dashboardTypes):HealthExclusionCounts =
+    readHealthMetricWindow(data,range,zone,types,includeEpisodes=false).exclusions
 
 internal data class HealthMetricAggregationRead(val days: List<HealthMetricDayAggregate>, val limited: Boolean) {
     override fun toString() = "HealthMetricAggregationRead(REDACTED)"

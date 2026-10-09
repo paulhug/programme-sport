@@ -1,0 +1,307 @@
+package com.programmesport.adaptive
+
+import android.app.Application
+import android.database.Cursor
+import androidx.sqlite.db.*
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.test.core.app.ApplicationProvider
+import com.programmesport.healtharchive.*
+import java.io.*
+import java.time.*
+import java.util.UUID
+import kotlinx.coroutines.*
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.SQLiteMode
+
+internal class HealthFactDatabase : AutoCloseable {
+    val helper=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration.builder(ApplicationProvider.getApplicationContext())
+        .name("SYNTHETIC-health-facts-${UUID.randomUUID()}.db").callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
+            override fun onConfigure(db:SupportSQLiteDatabase)=HealthDataStore.configureDatabase(db)
+            override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)
+            override fun onUpgrade(db:SupportSQLiteDatabase,old:Int,next:Int)=HealthDataStore.upgradeSchema(db,old,next)
+        }).build())
+    var queries=0;var rawReads=0;var revisionReads=0
+    val db=object:SupportSQLiteDatabase by helper.writableDatabase {
+        override fun query(query:SupportSQLiteQuery):Cursor {
+            queries++
+            if("FROM chunks" in query.sql)rawReads++
+            if("SUM(decision='NEWER')" in query.sql)revisionReads++
+            return helper.writableDatabase.query(query)
+        }
+    }
+    val data=HealthDataStore(db)
+    fun reset() {queries=0;rawReads=0;revisionReads=0}
+    override fun close() {helper.close()}
+}
+internal object HealthFactFixture {
+    val t=Instant.parse("2026-10-09T00:00:00Z")
+    fun record(id:String="a",a:Instant=t,b:Instant?=t.plusSeconds(3600),v:Int=10,version:Int=1,
+        type:String="StepsRecord",producer:String="SYNTHETIC.app",fields:JsonObject?=null)=RawHealthRecord(
+        RecordKey("health_connect",type,id),MeasureTime(a.toString(),b?.toString()),
+        Provenance(producer,clientRecordId="SYNTHETIC-$id",clientRecordVersion=version.toLong(),modifiedAt=t.plusSeconds(version.toLong()).toString(),sdkVersion="SYNTHETIC"),
+        t.plusSeconds(100000).toString(),fields ?: buildJsonObject {put(if(type=="WeightRecord")"weight" else "count",buildJsonObject {put("value",v);put("unit",if(type=="WeightRecord")"kg" else "count")})})
+    fun put(data:HealthDataStore,records:List<RawHealthRecord>) {
+        val spec=buildJsonObject {put("legacyArchive","SYNTHETIC")}
+        val run=data.begin(spec,listOf(HealthImportTask("facts",spec)))
+        var cursor=ArchiveCursor("facts",run.id,null)
+        val pages=records.chunked(250)
+        pages.forEachIndexed {n,page ->
+            val end=n==pages.lastIndex
+            val next=cursor.copy(page=cursor.page+1,token=if(end)null else "page-$n",complete=end)
+            data.append(run.id,"facts",ArchiveBatch(cursor,next,page,requestContext=spec));cursor=next
+        }
+        data.confirm(run.id,true)
+    }
+    fun summaries(data:HealthDataStore,from:Instant=t,until:Instant=t.plusSeconds(86400)):HealthRecordWindow {
+        data.prepareDashboardIndex()
+        var pages=0
+        while(data.indexBrowsePage(from,until))check(++pages<=1000)
+        return data.overviewRecords(from,until,types=HealthBrowseProjection.dashboardTypes)
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],manifest=Config.NONE,application=Application::class)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+class HealthPlatformStoreTest {
+    private val t=HealthFactFixture.t
+    @Test fun derivedRangeIndexIsAdditiveRetryableAndReconstructibleWithoutSourceChanges() {
+        HealthFactDatabase().use {d ->
+            val raw=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(raw))
+            val current=d.data.current(t,t.plusSeconds(86400)).records.single()
+            fun indexed()=d.db.query("SELECT 1 FROM sqlite_master WHERE type='index' AND name='revisions_type_end_time'").use {it.moveToFirst()}
+            assertFalse(indexed())
+            var reject=true
+            val failing=object:SupportSQLiteDatabase by d.db {
+                override fun execSQL(sql:String) {
+                    if(reject && "CREATE INDEX IF NOT EXISTS revisions_type_end_time" in sql)throw IllegalStateException("SYNTHETIC_INDEX_FAILURE")
+                    d.db.execSQL(sql)
+                }
+            }
+            val retryable=HealthDataStore(failing)
+            try {retryable.prepareDashboardIndex();fail("failure must propagate")} catch(e:IllegalStateException) {assertEquals("SYNTHETIC_INDEX_FAILURE",e.message)}
+            assertFalse(indexed());reject=false;retryable.prepareDashboardIndex();assertTrue(indexed())
+            assertEquals(4,d.db.version);assertEquals(current,d.data.source(current.revision))
+            d.db.execSQL("DROP INDEX revisions_type_end_time")
+            HealthDataStore(d.db).prepareDashboardIndex();assertTrue(indexed())
+            assertEquals(current,d.data.source(current.revision))
+        }
+    }
+    @Test fun revisionMarkerIsIndexedAndSeparatesCurrentHistoricalLateAndRepeatedImports() {
+        HealthFactDatabase().use { d ->
+            val a=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(a))
+            val first=HealthFactFixture.summaries(d.data).records.single()
+            assertEquals(HealthRevisionInfo(true,false),first.revisionInfo)
+            HealthFactFixture.put(d.data,listOf(a.copy(importedAt=t.plusSeconds(999999).toString())))
+            assertEquals(HealthRevisionInfo(true,false),HealthFactFixture.summaries(d.data).records.single().revisionInfo)
+            val newer=HealthFactFixture.record(v=20,version=2);HealthFactFixture.put(d.data,listOf(newer))
+            d.reset();val current=HealthFactFixture.summaries(d.data).records.single()
+            assertEquals(HealthRevisionInfo(true,true),current.revisionInfo)
+            assertEquals(HealthRevisionInfo(false,true),d.data.source(first.revision)!!.revisionInfo)
+            assertEquals(2,d.revisionReads); // overview batch + explicitly requested old source
+            assertEquals(current.revisionInfo,HealthDashboard.values(current).single().revisionInfo)
+            HealthFactFixture.put(d.data,listOf(a))
+            assertEquals(current.revision,HealthFactFixture.summaries(d.data).records.single().revision)
+        }
+    }
+    @Test fun conflictedAndSourceChangedOnlyVersionsDoNotInventAnAcceptedProviderRevision() {
+        HealthFactDatabase().use {d ->
+            val a=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(a))
+            val conflict=a.copy(fields=buildJsonObject {put("count",buildJsonObject {put("value",999);put("unit","count")})})
+            HealthFactFixture.put(d.data,listOf(conflict))
+            assertEquals(false,HealthFactFixture.summaries(d.data).records.single().revisionInfo!!.providerRevised)
+            HealthFactFixture.put(d.data,listOf(a.copy(sourceChangedAt=t.plusSeconds(100).toString())))
+            assertEquals(false,HealthFactFixture.summaries(d.data).records.single().revisionInfo!!.providerRevised)
+            val correction=HealthCorrection.exclude(HealthEpisodes.points(d.data.current(t,t.plusSeconds(86400)).records.single()).single())
+            d.data.correct(correction)
+            assertEquals(false,HealthFactFixture.summaries(d.data).records.single().revisionInfo!!.providerRevised)
+        }
+    }
+    @Test fun dashboardFactsDetectOverlapAndKeepExistingSourceValues()=runBlocking {
+        HealthFactDatabase().use {d ->
+            HealthFactFixture.put(d.data,listOf(HealthFactFixture.record("a"),HealthFactFixture.record("b",a=t.plusSeconds(1800),b=t.plusSeconds(5400)),
+                HealthFactFixture.record("other",producer="SYNTHETIC.other")))
+            val read=readDashboard(d.data,LocalDate.of(2026,10,9),LocalDate.of(2026,10,9),ZoneId.of("UTC"))
+            assertFalse(read.limited);assertEquals(3,read.values.size)
+            val totals=read.quantityDay(LocalDate.of(2026,10,9),ZoneId.of("UTC")).totals
+            assertEquals(2,totals.size);assertEquals(1,totals.count {it.verifiedTotal==null})
+            assertEquals(1,totals.count {it.verifiedTotal!=null})
+        }
+    }
+    @Test fun midnightAndDstWindowsStayWholeWithoutProration()=runBlocking {
+        HealthFactDatabase().use {d ->
+            val zone=ZoneId.of("Europe/Paris");val day=LocalDate.of(2026,10,25)
+            val start=day.atStartOfDay(zone).toInstant();val end=day.plusDays(1).atStartOfDay(zone).toInstant()
+            HealthFactFixture.put(d.data,listOf(HealthFactFixture.record(a=start.minusSeconds(3600),b=end)))
+            val read=readDashboard(d.data,day,day,zone)
+            assertTrue(read.values.isEmpty()) // original start-date projection preserved
+            val fact=read.quantityDay(day,zone).totals.single()
+            assertTrue(HealthQuantityIssue.CROSSES_WINDOW in fact.issues);assertNull(fact.verifiedTotal)
+            assertEquals(25L,Duration.between(fact.from,fact.until).toHours())
+        }
+    }
+    @Test fun boundedFineExclusionCountsTrackRevisionAndRestoreWithoutCorrectionPayload()=runBlocking {
+        HealthFactDatabase().use {d ->
+            val raw=HealthFactFixture.record(type="HeartRateRecord",fields=buildJsonObject {putJsonArray("samples") {
+                for(i in 0..2)add(buildJsonObject {put("time",t.plusSeconds(i.toLong()).toString());put("beatsPerMinute",buildJsonObject {put("value",70+i);put("unit","bpm")})})
+            }})
+            HealthFactFixture.put(d.data,listOf(raw));val original=d.data.current(t,t.plusSeconds(3600)).records.single()
+            val point=HealthEpisodes.points(original).first();d.data.correct(HealthCorrection.exclude(point))
+            val range=HealthMetricRange(t,t.plusSeconds(3600));val zone=ZoneId.of("UTC")
+            val read=readHealthMetricWindow(d.data,range,zone,includeEpisodes=false)
+            assertEquals(2,read.values.size);assertEquals(1,read.exclusions.excluded)
+            HealthFactFixture.put(d.data,listOf(raw.copy(provenance=raw.provenance.copy(clientRecordVersion=2,modifiedAt=t.plusSeconds(2).toString()))))
+            assertEquals(1,readHealthExclusions(d.data,range,zone).excluded)
+            d.data.correct(HealthCorrection.exclude(point,true))
+            assertEquals(0,readHealthExclusions(d.data,range,zone).excluded)
+            assertEquals(1,readHealthExclusions(d.data,range,zone).restored)
+            assertTrue(readHealthMetricWindow(d.data,range,zone,includeEpisodes=false).values.all {it.revisionInfo!!.providerRevised==true})
+        }
+    }
+    @Test fun incompleteWindowDoesNotReturnZeroExclusionsOrAQuantityTotal()=runBlocking {
+        HealthFactDatabase().use {d ->
+            HealthFactFixture.put(d.data,(0..2000).map {HealthFactFixture.record("$it",a=t.plusSeconds(it.toLong()),b=t.plusSeconds(it+1L))})
+            val read=readDashboard(d.data,LocalDate.of(2026,10,9),LocalDate.of(2026,10,9),ZoneId.of("UTC"))
+            assertTrue(read.limited);assertTrue(read.values.isEmpty());assertNull(read.exclusions.excluded)
+            assertFalse(read.quantityDay(LocalDate.of(2026,10,9),ZoneId.of("UTC")).complete)
+        }
+    }
+    @Test fun oldCompactSleepIsRebuiltOnceAndWarmReadUsesNoRawChunks()=runBlocking {
+        HealthFactDatabase().use {d ->
+            val raw=HealthFactFixture.record(type="SleepSessionRecord",fields=buildJsonObject {putJsonArray("stages") {
+                repeat(3600) {i ->add(buildJsonObject {put("stage",4);put("startTime",t.plusSeconds(i.toLong()).toString());put("endTime",t.plusSeconds(i+1L).toString())})}
+            }})
+            HealthFactFixture.put(d.data,listOf(raw));HealthFactFixture.summaries(d.data)
+            d.db.execSQL("UPDATE browse_pages SET rule='health-browse-6'")
+            d.db.execSQL("DELETE FROM browse_pending")
+            val reopened=HealthDataStore(d.db);d.reset()
+            val day=LocalDate.of(2026,10,9);val read=readDashboard(reopened,day,day,ZoneId.of("UTC"))
+            assertEquals(1,d.rawReads);assertEquals(3600,read.sleepSummaries.single().facts.phaseCount)
+            assertEquals("3600.000000000",read.sleepSummaries.single().facts.coveredSeconds)
+            d.reset();val warm=readDashboard(reopened,day,day,ZoneId.of("UTC"))
+            assertEquals(0,d.rawReads);assertEquals(read.sleepSummaries,warm.sleepSummaries)
+            val payload=d.data.overviewRecords(t,t.plusSeconds(86400),types=setOf("SleepSessionRecord")).records.single().raw
+            assertFalse("stages" in payload.fields);assertTrue(Json.encodeToString(RawHealthRecord.serializer(),payload).length<2000)
+            assertEquals(raw,d.data.source(warm.episodes.single().sourceRevisions.single())!!.raw)
+        }
+    }
+    @Test fun corruptedCompactFactsRemainInvalidInsteadOfAbsent() {
+        HealthFactDatabase().use {d ->
+            val raw=HealthFactFixture.record(type="SleepSessionRecord",fields=buildJsonObject {putJsonArray("stages") {}})
+            HealthFactFixture.put(d.data,listOf(raw));val r=HealthFactFixture.summaries(d.data).records.single()
+            val corrupt=r.raw.copy(fields=buildJsonObject {put(HealthSleepSummaries.FIELD,buildJsonObject {put("state","PRESENT");put("phaseCount",1);put("coveredSeconds","999999");put("windowSeconds","3600")})})
+            d.db.execSQL("UPDATE browse_records SET payload=? WHERE revision=?",arrayOf(Json.encodeToString(RawHealthRecord.serializer(),corrupt),r.revision))
+            assertEquals(SleepPhaseReadState.INVALID,HealthSleepSummaries.source(HealthFactFixture.summaries(d.data).records.single()).state)
+        }
+    }
+    @Test fun portableRestoreRetainsRevisionFactsAndExclusionsAndDoesNotDoubleCount()=runBlocking {
+        HealthFactDatabase().use {source ->HealthFactDatabase().use {target ->
+            val a=HealthFactFixture.record();HealthFactFixture.put(source.data,listOf(a))
+            val p=HealthEpisodes.points(source.data.current(t,t.plusSeconds(3600)).records.single()).single()
+            source.data.correct(HealthCorrection.exclude(p))
+            HealthFactFixture.put(source.data,listOf(a.copy(provenance=a.provenance.copy(clientRecordVersion=2,modifiedAt=t.plusSeconds(2).toString()))))
+            val output=ByteArrayOutputStream();val pass="SYNTHETIC only".toCharArray()
+            val spool=File(ApplicationProvider.getApplicationContext<android.content.Context>().noBackupFilesDir,"SYNTHETIC-${UUID.randomUUID()}.parts")
+            try {
+                HealthPortableStore.export(source.data,output,spool,pass)
+                HealthPortableStore.restore(target.data,ByteArrayInputStream(output.toByteArray()),pass,false)
+                assertTrue(target.data.current(t,t.plusSeconds(3600)).records.isEmpty())
+                repeat(2) {HealthPortableStore.restore(target.data,ByteArrayInputStream(output.toByteArray()),pass,true)}
+                val current=HealthFactFixture.summaries(target.data).records.single()
+                assertEquals(HealthRevisionInfo(true,true),current.revisionInfo)
+                val counts=readHealthExclusions(target.data,HealthMetricRange(t,t.plusSeconds(3600)),ZoneId.of("UTC"))
+                assertEquals(1,counts.excluded);assertEquals(1,target.data.corrections().history.size)
+                assertEquals(2,target.data.historyRevisions(a.key).size)
+            } finally {pass.fill('\u0000');spool.delete()}
+        }}
+    }
+    @Test fun clearAndSourceDeletionRemoveCurrentFactsWithoutResurrection()=runBlocking {
+        HealthFactDatabase().use {d ->
+            val a=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(a))
+            val p=HealthEpisodes.points(d.data.current(t,t.plusSeconds(3600)).records.single()).single();d.data.correct(HealthCorrection.exclude(p))
+            val spec=buildJsonObject {put("legacyArchive","SYNTHETIC deletion")};val run=d.data.begin(spec,listOf(HealthImportTask("delete",spec)))
+            val cursor=ArchiveCursor("delete",run.id,null)
+            d.data.append(run.id,"delete",ArchiveBatch(cursor,cursor.copy(page=1,complete=true),emptyList(),listOf(RawDeletion(a.key,t.plusSeconds(100).toString(),t.plusSeconds(100).toString())),ImportMode.ORDERED_CHANGES,requestContext=spec))
+            d.data.confirm(run.id,true)
+            assertTrue(HealthFactFixture.summaries(d.data).records.isEmpty())
+            HealthFactFixture.put(d.data,listOf(a));assertTrue(HealthFactFixture.summaries(d.data).records.isEmpty())
+            assertEquals(0,readHealthExclusions(d.data,HealthMetricRange(t,t.plusSeconds(3600)),ZoneId.of("UTC")).excluded)
+            d.data.clear(true)
+            assertTrue(d.data.historyRevisions(a.key).isEmpty());assertTrue(d.data.corrections().history.isEmpty())
+            assertTrue(HealthFactFixture.summaries(d.data).records.isEmpty())
+        }
+    }
+    @Test fun cancelledReaderDoesNotReturnPartialFactsOrWriteSourceState()=runBlocking {
+        HealthFactDatabase().use {d ->
+            HealthFactFixture.put(d.data,listOf(HealthFactFixture.record()))
+            val before=d.data.historyRevisions(HealthFactFixture.record().key)
+            val result=async(start=CoroutineStart.LAZY) {readDashboard(d.data,LocalDate.of(2026,10,1),LocalDate.of(2026,10,9),ZoneId.of("UTC"))}
+            result.cancel()
+            try {result.await();fail("cancelled result")} catch(_:CancellationException) {}
+            assertEquals(before,d.data.historyRevisions(HealthFactFixture.record().key))
+        }
+    }
+    @Test fun importOrCorrectionDuringMultiDayReadDiscardsTheEntireFactsResult()=runBlocking {
+        for(correction in listOf(false,true))HealthFactDatabase().use {d ->
+            val a=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(a))
+            val old=d.data.current(t,t.plusSeconds(3600)).records.single()
+            var changed=false
+            val day=LocalDate.of(2026,10,9)
+            val read=readDashboard(d.data,day.minusDays(1),day,ZoneId.of("UTC")) {
+                if(!changed) {
+                    changed=true
+                    if(correction)d.data.correct(HealthCorrection.exclude(HealthEpisodes.points(old).single()))
+                    else HealthFactFixture.put(d.data,listOf(HealthFactFixture.record(v=20,version=2)))
+                }
+            }
+            assertTrue(changed);assertTrue(read.limited);assertTrue(read.values.isEmpty());assertNull(read.exclusions.excluded)
+            assertFalse(read.quantityDay(day,ZoneId.of("UTC")).complete)
+        }
+    }
+    @Test fun factsOutsideTheReadWindowAreUnreadAndMidReadCancellationReturnsNothing()=runBlocking {
+        HealthFactDatabase().use {d ->
+            HealthFactFixture.put(d.data,listOf(HealthFactFixture.record()))
+            val day=LocalDate.of(2026,10,9)
+            val read=readDashboard(d.data,day,day,ZoneId.of("UTC"))
+            assertFalse(read.quantityDay(day.minusDays(1),ZoneId.of("UTC")).complete)
+            var delivered=false;var progressed=false
+            val job=launch {
+                readDashboard(d.data,day,day,ZoneId.of("UTC")) {progressed=true;cancel("SYNTHETIC mid-read")}
+                delivered=true
+            }
+            job.join();assertTrue(progressed);assertFalse(delivered)
+            assertEquals(1,d.data.historyRevisions(HealthFactFixture.record().key).size)
+        }
+    }
+    @Test fun excessiveConflictedRevisionHistoryHasBoundedUnknownEvidence() {
+        HealthFactDatabase().use {d ->
+            val raw=HealthFactFixture.record();HealthFactFixture.put(d.data,listOf(raw))
+            val current=HealthFactFixture.summaries(d.data).records.single()
+            val key=Json.encodeToString(RecordKey.serializer(),raw.key)
+            repeat(150) {n ->d.db.execSQL("INSERT INTO revisions VALUES(?,?,?,?,?,?,?,?)",
+                arrayOf<Any?>("SYNTHETIC-conflict-$n",key,"SYNTHETIC-index-only",0,t.epochSecond,t.plusSeconds(3600).epochSecond,"CONFLICT",raw.key.type))}
+            d.reset();val info=HealthFactFixture.summaries(d.data).records.single().revisionInfo!!
+            assertTrue(info.current);assertNull(info.providerRevised);assertEquals(1,d.revisionReads);assertEquals(0,d.rawReads)
+            assertEquals(current.revision,HealthFactFixture.summaries(d.data).records.single().revision)
+        }
+    }
+    @Test fun bulkRecordLimitFallsBackToDaysWithoutDroppingValidDenseArchive()=runBlocking {
+        HealthFactDatabase().use {d ->
+            val raws=(0..1).flatMap {day ->(0 until 1050).map {n ->
+                val at=t.plusSeconds(day*86400L+n)
+                HealthFactFixture.record("SYNTHETIC-$day-$n",a=at,b=at.plusSeconds(1))
+            }}
+            HealthFactFixture.put(d.data,raws)
+            val day=LocalDate.of(2026,10,9);val read=readDashboard(d.data,day,day.plusDays(1),ZoneId.of("UTC"))
+            val old=readDashboardBeforeRelay(d.data,day,day.plusDays(1),ZoneId.of("UTC"))
+            assertFalse(read.limited);assertEquals(2100,read.values.size);assertEquals(old.values,read.values)
+            val total=read.quantityDay(day,ZoneId.of("UTC")).totals.single()
+            assertNotNull(total.verifiedTotal);assertFalse(total.receivedIntervalsCoverWindow)
+        }
+    }
+}

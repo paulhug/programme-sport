@@ -9,7 +9,9 @@ import kotlinx.serialization.json.*
 /** A scalar observation is never a total across competing sources or a diagnostic score. */
 data class HealthDashboardValue(val metric: String, val family: String, val label: String,
     val value: BigDecimal, val unit: String, val at: Instant, val revision: String,
-    val source: String, val path: String, val sourceKey: String) {
+    val source: String, val path: String, val sourceKey: String,
+    val recordKey: RecordKey? = null, val until: Instant? = null, val revisionInfo: HealthRevisionInfo? = null,
+    val personalDecision: HealthPointDecision = HealthPointDecision.INCLUDED, val observationKey: String? = null) {
     val id get() = "$revision:$path"
     override fun toString() = "HealthDashboardValue(REDACTED)"
 }
@@ -80,10 +82,12 @@ object HealthDashboard {
         else -> null
     }
 
-    fun values(record: VersionedHealthRecord, corrections: HealthCorrections = HealthCorrections()): List<HealthDashboardValue> {
+    fun values(record: VersionedHealthRecord, corrections: HealthCorrections = HealthCorrections(),
+        includeExcluded: Boolean = false): List<HealthDashboardValue> {
         // An invalid compact projection must not be mistaken for a measured zero.
         if (record.navigationIssue != null || !HealthTimeAudit.inspect(record.raw).coherent) return emptyList()
         val raw = record.raw
+        val anchor=if(corrections.history.isEmpty())null else HealthEpisodes.stableId(raw.key)
         val supplied = raw.fields.mapNotNull { (name, encoded) ->
             val field = field(raw.key.type, name) ?: return@mapNotNull null
             val quantity = encoded as? JsonObject ?: return@mapNotNull null
@@ -99,12 +103,15 @@ object HealthDashboard {
             }
             val point = EpisodeMetricPoint(record.revision, raw.key, path, correctionMetric, Instant.parse(raw.time.start),
                 Instant.parse(raw.time.end ?: raw.time.start), evidence)
-            if (corrections.markPoints(HealthEpisodes.stableId(raw.key), listOf(point)).single().excludedByUser) return@mapNotNull null
+            val decision = corrections.pointDecision(point,anchor)
+            if (!includeExcluded && decision == HealthPointDecision.EXCLUDED) return@mapNotNull null
             HealthDashboardValue(field.metric, field.family, field.label, value, unit,
-                Instant.parse(raw.time.start), record.revision,
+                point.start, record.revision,
                 HealthMetricExplorer.sourceLabel(raw), path,
                 JsonArray(listOf(raw.key.provider, raw.provenance.application, raw.provenance.deviceId,
-                    raw.provenance.manufacturer, raw.provenance.model).map { it?.let(::JsonPrimitive) ?: JsonNull }).toString())
+                    raw.provenance.manufacturer, raw.provenance.model).map { it?.let(::JsonPrimitive) ?: JsonNull }).toString(),
+                raw.key, point.end, record.revisionInfo, decision,
+                if(decision==HealthPointDecision.INCLUDED)null else HealthCorrection.pointId(point,anchor ?: HealthEpisodes.stableId(raw.key)))
         }
         // Health Connect sends the declared session interval, not necessarily time asleep.
         // This separate calculated dimension includes awakenings and never fills sleep_duration.
@@ -114,7 +121,7 @@ object HealthDashboard {
                 "sleep_window", "Sommeil", "Fenêtre de sommeil · calcul",
                 BigDecimal.valueOf(duration.seconds).add(BigDecimal.valueOf(duration.nano.toLong(), 9)),
                 "s", Instant.parse(raw.time.start), record.revision, HealthMetricExplorer.sourceLabel(raw),
-                "time.interval", HealthMetricExplorer.sourceKey(raw))
+                "time.interval", HealthMetricExplorer.sourceKey(raw), raw.key, Instant.parse(raw.time.end), record.revisionInfo)
         } else null
         return supplied + listOfNotNull(window)
     }
