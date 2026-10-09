@@ -209,6 +209,6 @@ ouvre désormais l'explorateur ; les autres exercices gardent leur planche de po
 - La frise est un **tempo de démonstration** : jamais l'horloge ni la dose de la séance.
 
 Reste ouvert (Work) : compilation et suite Robolectric au checkpoint, mesure Galaxy de la
-préparation d'image pendant la lecture et de la restauration (`Saver.restore` reconstruit une
-scène), TalkBack physique. Tempo prescrit en séance : `withPrescription` à brancher quand la fiche
+préparation d'image pendant la lecture et de la validation de sélection restaurée (sur worker ;
+`Saver.restore` ne calcule plus aucune scène), TalkBack physique. Tempo prescrit en séance : `withPrescription` à brancher quand la fiche
 est ouverte depuis une séance en cours (la fiche ne connaît pas encore la prescription).
