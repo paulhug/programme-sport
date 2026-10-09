@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "battle_rope",
+ "purposeFr": "Développer l’endurance des bras et du tronc en créant des vagues avec des cordes lestées.",
+ "setup": [
+  "Vérifiez l’ancrage des cordes et dégagez l’espace.",
+  "Pieds stables, genoux souples, buste légèrement incliné."
+ ],
+ "execution": [
+  "Saisissez une extrémité par main, sans enrouler les cordes autour des poignets.",
+  "Levez et baissez les bras en alternance pour créer des vagues régulières.",
+  "Réduisez progressivement l’amplitude avant de poser les cordes."
+ ],
+ "breathingFr": "Respirez au rythme des vagues ; ne bloquez pas l’air.",
+ "keyPoints": [
+  "Les vagues restent régulières jusqu’à l’ancrage.",
+  "Le dos garde sa forme.",
+  "Les genoux restent souples."
+ ],
+ "errors": [
+  {
+   "errorFr": "Enrouler la corde autour du poignet.",
+   "fixFr": "Tenez-la simplement main fermée."
+  },
+  {
+   "errorFr": "Se redresser et cambrer en fatiguant.",
+   "fixFr": "Gardez le buste incliné et réduisez l’amplitude."
+  }
+ ],
+ "feelFr": "Un effort intense des épaules, des bras et du tronc ; le souffle monte vite.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules ou dans le dos.",
+ "easierFr": "Faites de petites vagues, sur une durée courte.",
+ "harderFr": "Gardez des vagues régulières plus longtemps.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

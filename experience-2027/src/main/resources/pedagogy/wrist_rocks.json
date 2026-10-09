@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "wrist_rocks",
+ "purposeFr": "Préparer les poignets à l’appui sur les mains.",
+ "setup": [
+  "À quatre pattes, mains à plat, doigts écartés vers l’avant.",
+  "Une partie du poids reste sur les genoux."
+ ],
+ "execution": [
+  "Avancez doucement les épaules au-dessus des mains, dans une amplitude confortable.",
+  "Reculez pour diminuer l’appui.",
+  "Répétez, puis essayez doigts tournés vers les genoux si c’est confortable."
+ ],
+ "breathingFr": "Respirez calmement.",
+ "tempoFr": "Lent et régulier.",
+ "keyPoints": [
+  "L’appui reste confortable.",
+  "Les mains restent à plat, doigts écartés.",
+  "Le poids reste en partie sur les genoux."
+ ],
+ "errors": [
+  {
+   "errorFr": "Mettre tout le poids sur les mains d’un coup.",
+   "fixFr": "Gardez une partie du poids sur les genoux."
+  },
+  {
+   "errorFr": "Décoller la paume.",
+   "fixFr": "Avancez moins loin."
+  }
+ ],
+ "feelFr": "Une tension douce à l’avant des poignets et des avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur aiguë ou de fourmillements dans les mains.",
+ "easierFr": "Faites le mouvement mains au mur.",
+ "harderFr": "Avancez un peu plus les épaules, toujours sans douleur.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

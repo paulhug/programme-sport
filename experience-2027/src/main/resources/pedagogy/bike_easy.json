@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "bike_easy",
+ "purposeFr": "Construire l’endurance ou récupérer en pédalant facilement sur un vélo stationnaire.",
+ "setup": [
+  "Réglez la selle : genou légèrement fléchi quand la pédale est en bas.",
+  "Mains sur le guidon sans y appuyer tout le poids."
+ ],
+ "execution": [
+  "Pédalez avec une résistance qui permet une rotation fluide.",
+  "Gardez l’effort demandé par la séance.",
+  "Ralentissez progressivement avant de descendre."
+ ],
+ "breathingFr": "Respirez librement ; à allure facile, vous pouvez parler.",
+ "keyPoints": [
+  "Le bassin reste stable sur la selle.",
+  "Le genou ne se tend pas complètement en bas.",
+  "La rotation reste fluide."
+ ],
+ "errors": [
+  {
+   "errorFr": "Selle trop basse.",
+   "fixFr": "Montez-la jusqu’au genou légèrement fléchi en bas."
+  },
+  {
+   "errorFr": "Résistance trop forte pour une séance facile.",
+   "fixFr": "Allégez jusqu’à pouvoir parler."
+  }
+ ],
+ "feelFr": "Un effort régulier dans les cuisses ; le souffle s’accélère un peu.",
+ "stopFr": "Arrêtez en cas de douleur au genou, de vertige ou d’essoufflement inhabituel.",
+ "easierFr": "Réduisez la résistance et la durée.",
+ "harderFr": "Allongez la durée à la même aisance.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

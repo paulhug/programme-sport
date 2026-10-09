@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "ring_row",
+ "purposeFr": "Renforcer le dos en tirant le corps vers des anneaux, pieds au sol.",
+ "setup": [
+  "Vérifiez les anneaux et leurs sangles.",
+  "Pieds au sol, corps incliné d’un bloc, bras tendus."
+ ],
+ "execution": [
+  "Tirez les anneaux vers les côtes en ramenant les coudes en arrière.",
+  "Rapprochez les omoplates en haut.",
+  "Revenez lentement sans laisser tomber le bassin."
+ ],
+ "breathingFr": "Soufflez en tirant, inspirez en revenant.",
+ "tempoFr": "Tirage en une seconde, retour en deux à trois secondes.",
+ "keyPoints": [
+  "Le corps reste droit comme une planche.",
+  "Les anneaux restent près du corps.",
+  "Les épaules restent loin des oreilles."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser les hanches tomber.",
+   "fixFr": "Serrez fessiers et ventre ; redressez le corps si besoin."
+  },
+  {
+   "errorFr": "Laisser les anneaux s’écarter.",
+   "fixFr": "Gardez les coudes près des flancs."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, entre les omoplates et dans les bras.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule ou au coude, ou si les anneaux deviennent instables.",
+ "easierFr": "Redressez le corps pour alléger.",
+ "harderFr": "Inclinez davantage le corps.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

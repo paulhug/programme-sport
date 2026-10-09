@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "bear_crawl",
+ "purposeFr": "Renforcer le tronc et les épaules en avançant à quatre pattes, genoux décollés.",
+ "setup": [
+  "À quatre pattes, mains sous les épaules, genoux sous les hanches.",
+  "Soulevez les genoux de quelques centimètres ; trajet dégagé."
+ ],
+ "execution": [
+  "Avancez une main avec le pied opposé, par un petit pas.",
+  "Alternez l’autre diagonale sans laisser les hanches se balancer.",
+  "Arrêtez, puis reposez les genoux doucement."
+ ],
+ "breathingFr": "Respirez régulièrement, sans bloquer l’air.",
+ "keyPoints": [
+  "Les genoux restent proches du sol.",
+  "Le dos reste plat.",
+  "Les pas restent petits."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lever les hanches haut.",
+   "fixFr": "Gardez le dos parallèle au sol."
+  },
+  {
+   "errorFr": "Faire de grands pas.",
+   "fixFr": "Raccourcissez les pas pour garder le bassin stable."
+  }
+ ],
+ "feelFr": "Un travail dans le ventre, les épaules et les cuisses.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets, aux épaules ou dans le dos.",
+ "easierFr": "Tenez seulement la position à quatre pattes, genoux décollés.",
+ "harderFr": "Allongez le trajet.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -11,8 +11,8 @@
 | Niveau | Contenu | Aujourd'hui |
 | --- | --- | ---: |
 | **Guide complet 2027** | consignes ancrées sur une posture dessinée et contrôlée, explorateur interactif, tempo prescrit suivi | 5 |
-| **Fiche essentielle 2027** | but, installation, geste, repères, respiration, rythme par défaut, erreurs **et** corrections, où ça travaille, quand s'arrêter, plus facile / plus difficile | 154 |
-| **Fiche du catalogue** | technique du catalogue, présentée dans le même ordre ; aucune correction inventée | 42 |
+| **Fiche essentielle 2027** | but, installation, geste, repères, respiration, rythme par défaut, erreurs **et** corrections, où ça travaille, quand s'arrêter, plus facile / plus difficile | 196 |
+| **Fiche du catalogue** | technique du catalogue, présentée dans le même ordre ; aucune correction inventée | 0 |
 
 Toute fiche dit son niveau en tête et sa provenance en pied. La dose (séries, répétitions,
 charges, allures, repos) est toujours celle de la séance : une fiche n'en contient aucune
@@ -90,7 +90,13 @@ ballon, burpee à la barre — tous « à apprendre accompagné » sauf les deux
 fiche à la barre dit d'apprendre à lâcher la barre en sécurité avant d'en avoir besoin. Lot 6 (20, fait) :
 isolations des bras et des poignets, poulies et machines restantes. Lot 7 (24, fait) : gymnastique
 (tractions, muscle-ups, gestes à balancement, équilibres, corde), sauts, corde à sauter, ergomètre de
-ski — les gestes à balancement disent de freiner avant de lâcher. Suite par `next()` : poids du corps,
-gainage, cardio, mobilité — jusqu'à couvrir tout le catalogue. Guides complets illustrés : les extensions neutres décrites par Work
+ski — les gestes à balancement disent de freiner avant de lâcher. Lot 8 (42, fait) : poids du corps,
+anneaux, gainage, bancs à lombaires, cardio et mobilité. **Tout le catalogue (201 exercices) a
+désormais au moins une fiche essentielle** ; le niveau « fiche du catalogue » reste le plancher d'un
+exercice ajouté plus tard, et `next()` dira lequel rédiger. La couverture ne recule pas (test).
+
+Suite : relecture professionnelle (décision du propriétaire) ; nouveaux guides complets illustrés,
+dans l'ordre de la méthode, une fois conçues les extensions neutres décrites par Work (ancrages de
+matériel, timeline de tenue/course/portage). Guides complets illustrés : les extensions neutres décrites par Work
 (ancrages de matériel, timeline de tenue/course/portage) sont à concevoir avant tout nouveau rig ;
 `RepTimeline.of` ne doit pas inventer de phase pour une tenue ou un portage.

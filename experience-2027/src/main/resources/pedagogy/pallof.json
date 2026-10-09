@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "pallof",
+ "purposeFr": "Renforcer le tronc en résistant à la traction latérale d’une poulie, sans tourner.",
+ "setup": [
+  "Debout de côté à une poulie réglée à hauteur de poitrine.",
+  "Poignée tenue à deux mains contre le sternum, pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Poussez les mains devant vous sans laisser le buste ni le bassin tourner vers la poulie.",
+  "Tenez un instant bras tendus.",
+  "Ramenez les mains à la poitrine avec contrôle ; changez de côté."
+ ],
+ "breathingFr": "Respirez calmement pendant le maintien ; soufflez en poussant.",
+ "tempoFr": "Poussée en une seconde, arrêt bref, retour en deux secondes.",
+ "keyPoints": [
+  "Le buste reste face à l’avant.",
+  "Les hanches ne bougent pas.",
+  "Les épaules restent basses."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tourner vers la poulie.",
+   "fixFr": "Allégez et éloignez-vous moins de la poulie."
+  },
+  {
+   "errorFr": "Bloquer la respiration.",
+   "fixFr": "Respirez court pendant le maintien."
+  }
+ ],
+ "feelFr": "Un travail sur les côtés du tronc et dans le ventre.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Allongez le maintien bras tendus.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

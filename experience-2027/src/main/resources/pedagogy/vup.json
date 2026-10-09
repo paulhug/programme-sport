@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "vup",
+ "purposeFr": "Renforcer tout le ventre en fermant le corps en V, buste et jambes ensemble.",
+ "setup": [
+  "Maîtrisez d’abord la position creuse.",
+  "Sur le dos, bras derrière la tête, jambes allongées."
+ ],
+ "execution": [
+  "Relevez ensemble le buste et les jambes, avec contrôle.",
+  "Approchez les mains des pieds, sans arracher la nuque.",
+  "Redescendez lentement jusqu’à votre amplitude stable."
+ ],
+ "breathingFr": "Soufflez en fermant, inspirez en redescendant.",
+ "tempoFr": "Fermeture en une seconde, descente lente en deux à trois secondes.",
+ "keyPoints": [
+  "Buste et jambes montent ensemble.",
+  "La descente est contrôlée.",
+  "Le bas du dos ne claque pas au sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer les bras pour monter.",
+   "fixFr": "Ralentissez ; montez seulement là où vous contrôlez."
+  },
+  {
+   "errorFr": "Retomber d’un coup.",
+   "fixFr": "Freinez la descente jusqu’au sol."
+  }
+ ],
+ "feelFr": "Un travail intense dans tout le ventre et à l’avant des hanches.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou à la nuque.",
+ "easierFr": "Faites la fermeture groupée, genoux fléchis.",
+ "harderFr": "Marquez un arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

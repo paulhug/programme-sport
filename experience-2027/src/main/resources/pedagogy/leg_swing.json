@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "leg_swing",
+ "purposeFr": "Préparer les hanches au mouvement par des balancements de jambe contrôlés.",
+ "setup": [
+  "Debout de côté à un appui fixe, une main dessus.",
+  "Bassin stable, jambe d’appui légèrement fléchie."
+ ],
+ "execution": [
+  "Laissez la jambe libre avancer doucement.",
+  "Ramenez-la sous vous puis légèrement derrière, sans cambrer.",
+  "Gardez une oscillation régulière, puis changez de côté."
+ ],
+ "breathingFr": "Respirez librement.",
+ "tempoFr": "Régulier, l’amplitude grandit peu à peu.",
+ "keyPoints": [
+  "Le bassin reste stable.",
+  "Le dos ne se creuse pas quand la jambe passe derrière.",
+  "L’amplitude grandit sans forcer."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer la jambe très haut d’emblée.",
+   "fixFr": "Commencez petit et laissez l’amplitude venir."
+  },
+  {
+   "errorFr": "Creuser le bas du dos.",
+   "fixFr": "Soufflez et rapprochez légèrement les côtes du bassin ; réduisez l’amplitude."
+  }
+ ],
+ "feelFr": "Une chaleur et une liberté dans la hanche.",
+ "stopFr": "Arrêtez en cas de douleur à la hanche ou à l’aine.",
+ "easierFr": "Touchez le sol entre chaque petit déplacement.",
+ "harderFr": "Ajoutez des balancements de côté, devant vous.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

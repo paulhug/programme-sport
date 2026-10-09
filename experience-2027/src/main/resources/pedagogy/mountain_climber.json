@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "mountain_climber",
+ "purposeFr": "Renforcer le tronc et monter le souffle en ramenant les genoux en planche.",
+ "setup": [
+  "En planche sur les mains, épaules au-dessus des poignets.",
+  "Corps aligné, pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Ramenez un genou vers l’avant sans laisser le bassin tourner.",
+  "Reposez le pied puis changez de côté.",
+  "Gardez un rythme qui préserve l’alignement du tronc."
+ ],
+ "breathingFr": "Respirez régulièrement, sans bloquer l’air.",
+ "keyPoints": [
+  "Le bassin reste à hauteur des épaules.",
+  "Les épaules restent au-dessus des mains.",
+  "Le rythme ne casse pas l’alignement."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lever les fesses.",
+   "fixFr": "Gardez le corps aligné ; ralentissez."
+  },
+  {
+   "errorFr": "Balancer le bassin.",
+   "fixFr": "Ramenez le genou plus droit, sous la poitrine."
+  }
+ ],
+ "feelFr": "Un travail dans le ventre, les épaules et les hanches ; le souffle s’accélère.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets ou dans le dos, ou d’essoufflement inhabituel.",
+ "easierFr": "Mains sur un banc, alternance lente.",
+ "harderFr": "Accélérez en gardant l’alignement.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

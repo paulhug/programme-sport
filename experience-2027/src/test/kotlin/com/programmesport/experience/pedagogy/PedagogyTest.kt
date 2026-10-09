@@ -61,9 +61,12 @@ class PedagogyTest {
         // Ordre de la méthode : un exercice prescrit passe avant un exercice complexe et chargé non prescrit.
         val firstUnprescribed = coverage.entries.indexOfFirst { !it.prescribed }
         assertTrue(coverage.entries.take(firstUnprescribed).all { it.prescribed })
+        // Le prochain lot (vide tant que tout le catalogue est couvert) suit l'ordre de la méthode.
         val next = coverage.next(10)
         assertTrue(next.all { it.tier == PedagogyTier.CATALOGUE })
-        assertTrue("le prochain lot commence par du complexe ou du chargé : ${next.map { it.exercise.id }}", next.first().complex || next.first().loaded)
+        assertEquals(next.sortedByDescending { it.priority }.map { it.exercise.id }, next.map { it.exercise.id })
+        // Couverture atteinte au lot 8 : chaque exercice du catalogue a au moins une fiche essentielle ; elle ne recule pas.
+        assertTrue("fiches essentielles : ${EssentialGuides.IDS.size}", EssentialGuides.IDS.size >= 196)
         assertTrue(coverage.summaryFr.startsWith("5 guides complets · ${EssentialGuides.IDS.size} fiches essentielles"))
     }
 

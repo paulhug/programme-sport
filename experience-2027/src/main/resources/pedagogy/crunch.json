@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "crunch",
+ "purposeFr": "Renforcer le ventre par un petit enroulement du haut du buste.",
+ "setup": [
+  "Allongé, genoux fléchis, pieds au sol.",
+  "Mains légères devant la poitrine."
+ ],
+ "execution": [
+  "Soufflez pour rapprocher doucement les côtes du bassin.",
+  "Décollez seulement le haut des épaules, sans rentrer fortement le menton.",
+  "Reposez lentement en inspirant."
+ ],
+ "breathingFr": "Soufflez en enroulant, inspirez en reposant.",
+ "tempoFr": "Enroulement en une seconde, retour en deux secondes.",
+ "keyPoints": [
+  "Seul le haut des épaules se décolle.",
+  "La nuque reste détendue.",
+  "Le bas du dos reste posé."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer sur la nuque avec les mains.",
+   "fixFr": "Gardez les mains sur la poitrine."
+  },
+  {
+   "errorFr": "Monter trop haut avec élan.",
+   "fixFr": "Un petit enroulement suffit."
+  }
+ ],
+ "feelFr": "Un travail sur l’avant du ventre.",
+ "stopFr": "Arrêtez en cas de douleur à la nuque ou dans le dos.",
+ "easierFr": "Réduisez encore l’amplitude.",
+ "harderFr": "Marquez un arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

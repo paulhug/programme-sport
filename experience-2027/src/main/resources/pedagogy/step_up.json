@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "step_up",
+ "purposeFr": "Renforcer une jambe à la fois en montant sur une marche basse.",
+ "setup": [
+  "Choisissez une marche basse, stable et antidérapante.",
+  "Posez tout un pied dessus, l’autre au sol."
+ ],
+ "execution": [
+  "Transférez le poids sur le pied posé et poussez pour monter.",
+  "Amenez l’autre pied sur la marche sans bondir depuis le sol.",
+  "Redescendez doucement avec la jambe libre ; répétez sur la même jambe porteuse."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée régulière, descente lente en deux secondes.",
+ "keyPoints": [
+  "Le pied posé reste entier sur la marche.",
+  "Le genou porteur suit la direction du pied.",
+  "La jambe au sol n’aide pas à monter."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pousser avec la jambe restée au sol.",
+   "fixFr": "Levez les orteils de ce pied : seule la jambe sur la marche travaille."
+  },
+  {
+   "errorFr": "Laisser le genou avant rentrer vers l’intérieur.",
+   "fixFr": "Gardez le genou au-dessus du deuxième ou du troisième orteil ; réduisez la profondeur."
+  }
+ ],
+ "feelFr": "Un travail dans la cuisse et le fessier de la jambe porteuse.",
+ "stopFr": "Arrêtez en cas de douleur au genou ou si la marche bouge.",
+ "easierFr": "Utilisez une marche plus basse, avec une rampe.",
+ "harderFr": "Tenez un haltère dans chaque main.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

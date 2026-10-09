@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "ghd_situp",
+ "purposeFr": "Renforcer le ventre et l’avant des hanches en se redressant sur un banc GHD, à partir d’une petite amplitude.",
+ "setup": [
+  "Réglez le banc accompagné : pieds verrouillés, bassin placé pour le geste.",
+  "Débutez par une petite amplitude."
+ ],
+ "execution": [
+  "Abaissez le buste en arrière sans relâcher le contrôle du tronc.",
+  "Revenez vers la position assise par l’action coordonnée des hanches et des jambes.",
+  "Arrêtez avant que la technique ne se dégrade."
+ ],
+ "breathingFr": "Soufflez en remontant, inspirez en descendant.",
+ "keyPoints": [
+  "L’amplitude augmente seulement peu à peu, d’une séance à l’autre.",
+  "Le tronc reste gainé à la descente.",
+  "La remontée est coordonnée, sans à-coup."
+ ],
+ "errors": [
+  {
+   "errorFr": "Commencer avec une grande amplitude.",
+   "fixFr": "Descendez peu au début ; ce geste sollicite fortement le ventre et les hanches."
+  },
+  {
+   "errorFr": "Se laisser tomber en arrière.",
+   "fixFr": "Freinez la descente, ventre gainé."
+  }
+ ],
+ "feelFr": "Un travail intense dans le ventre et à l’avant des hanches.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou si les courbatures sont inhabituelles ; un volume nouveau s’introduit peu à peu.",
+ "easierFr": "Décomposez sans charge, amplitude réduite, accompagné.",
+ "harderFr": "Augmentez l’amplitude peu à peu, avec le même contrôle.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

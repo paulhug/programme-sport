@@ -355,7 +355,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 - **001** : compiler `ExerciseSheet2027.kt` et `ExerciseDetailScreen` (corps remplacé par la scène
   `ExerciseSheets`) ; vérifier que `experience-2027/src/main/resources/pedagogy/` (index + un JSON par
-  fiche, 154 au lot 7) est embarqué ; champ optionnel `coached` (schéma 1 inchangé, défaut `false`) et
+  fiche, 196 au lot 8 — tout le catalogue) est embarqué ; champ optionnel `coached` (schéma 1 inchangé, défaut `false`) et
   encadré `exercise-sheet-coached` ; rejouer `ExerciseExplorer2027Test` et `ExerciseSheet2027JourneyTest` sous Robolectric ;
   régénérer l'inventaire Pédagogie (niveau « fiche essentielle »).
 - **002** : `TempoInput` / éditeur de séance acceptent `3111`, `3-1-1-1`, `3 / 1 / 1` et `3 / 1 / 1 / 1`
@@ -377,6 +377,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | Pédagogie lot 8 | `0292901` | 42 fiches (196) : tout le catalogue a une fiche essentielle ou un guide complet. |
 | 2026-10-09 | Pédagogie lots 6–7 | `0292901` | 44 fiches (154) : isolations, machines, gymnastique, sauts, corde, ergomètre. |
 | 2026-10-09 | Pédagogie lot 5 | `0292901` | 25 fiches olympiques et balistiques (110), « à apprendre accompagné ». |
 | 2026-10-09 | Pédagogie lot 4 | `0292901` | 30 fiches essentielles (85) ; « à apprendre accompagné » dit en tête de fiche ; CW-PEDAGOGY-001 précisé (champ `coached`). |

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "cable_kickback",
+ "purposeFr": "Renforcer le fessier d’un côté en reculant la jambe contre la poulie.",
+ "setup": [
+  "Sangle à la cheville, face à la poulie basse.",
+  "Mains sur un support stable, buste légèrement incliné, charge légère."
+ ],
+ "execution": [
+  "Reculez la jambe depuis la hanche, sans cambrer.",
+  "Marquez un bref arrêt.",
+  "Ramenez la jambe sous vous lentement ; changez de côté."
+ ],
+ "breathingFr": "Soufflez en reculant la jambe, inspirez en la ramenant.",
+ "tempoFr": "Extension en une seconde, retour en deux secondes.",
+ "keyPoints": [
+  "Le bas du dos ne se creuse pas.",
+  "Le bassin reste face à la poulie.",
+  "Le genou garde la même flexion."
+ ],
+ "errors": [
+  {
+   "errorFr": "Creuser le bas du dos.",
+   "fixFr": "Soufflez et rapprochez légèrement les côtes du bassin ; réduisez l’amplitude."
+  },
+  {
+   "errorFr": "Tourner le bassin pour aller plus loin.",
+   "fixFr": "Arrêtez plus tôt, hanches face à la poulie."
+  }
+ ],
+ "feelFr": "Un travail dans le fessier de la jambe qui recule.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou à la hanche.",
+ "easierFr": "Réduisez la charge et faites vérifier le réglage par le personnel.",
+ "harderFr": "Marquez un arrêt plus long jambe en arrière.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "knee_march",
+ "purposeFr": "Échauffer le corps et élever doucement le souffle en marchant sur place, genoux montés.",
+ "setup": [
+  "Debout, un appui à portée si besoin.",
+  "Regard devant, épaules relâchées."
+ ],
+ "execution": [
+  "Montez un genou à une hauteur facile, sans vous pencher en arrière.",
+  "Reposez le pied sous le bassin, puis montez l’autre genou.",
+  "Alternez à une cadence régulière, sans saut."
+ ],
+ "breathingFr": "Respirez librement ; vous pouvez parler.",
+ "keyPoints": [
+  "Le buste reste droit.",
+  "Les pieds se reposent doucement.",
+  "La cadence reste régulière."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se pencher en arrière pour monter le genou.",
+   "fixFr": "Montez moins haut, buste droit."
+  },
+  {
+   "errorFr": "Taper les pieds au sol.",
+   "fixFr": "Reposez-les en douceur."
+  }
+ ],
+ "feelFr": "Une chaleur légère dans les jambes et les hanches.",
+ "stopFr": "Arrêtez en cas de douleur à la hanche ou au genou, ou de vertige.",
+ "easierFr": "Levez moins haut et gardez une main en appui.",
+ "harderFr": "Accélérez la cadence, toujours sans saut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}
