@@ -80,6 +80,7 @@ fun main(args: Array<String>) {
     val store = DemoStore()
     var preview by mutableStateOf(true)
     var home by mutableStateOf(false)
+    var programs by mutableStateOf(false)
     val zone = ZoneId.of("Europe/Paris")
     runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
         mainClock.autoAdvance = false
@@ -99,6 +100,7 @@ fun main(args: Array<String>) {
                     Surface {
                         val s = store.session
                         when {
+                            programs -> Programs2027(demoPrograms(store.wall, zone), {}, { _, _ -> }, {}, {}, {})
                             home -> TrainingHome2027(TrainingHome.scene(TrainingHomeInputs(
                                 com.programmesport.experience.today.Trajectory.Ready(listOf(
                                     com.programmesport.experience.today.PlannedSession(plan, 46, "Modérée", "principale", listOf("Force du haut du corps")),
@@ -141,5 +143,29 @@ fun main(args: Array<String>) {
         click("training-finish-confirm")
         frames(10); shot("t10-recap")
         home = true; frames(10); shot("t11-home")
+        programs = true; frames(10); shot("t12-programs")
     }
+}
+
+/** DÉMONSTRATION : protocoles et objectifs synthétiques (le catalogue réel n'est pas sur le classpath du banc). */
+private fun demoPrograms(now: Long, zone: ZoneId): com.programmesport.experience.programs.ProgramsScene {
+    fun run(id: String, name: String, mode: BenchmarkMode, km: Double? = null, cap: Int? = null, metric: String, unit: String) =
+        TestProtocol(id, name, metric, unit, "", "", guided = BenchmarkProtocol("run", mode, capSeconds = cap, minimumDays = 42, windowDays = 70, family = "run", conditionsHint = "", distanceM = km?.let { it * 1000 }))
+    val protocols = listOf(
+        run("leger_20m", "Luc Léger · navettes de 20 m", BenchmarkMode.SHUTTLE, metric = "leger_20m_shuttles", unit = "navettes"),
+        run("cooper_720", "Cooper · 12 minutes", BenchmarkMode.RUN_DISTANCE, cap = 720, metric = "cooper_distance_m", unit = "mètres"),
+        run("run_5k", "Course · 5 km", BenchmarkMode.RUN_TIME, 5.0, metric = "run_5k_seconds", unit = "secondes"),
+        run("run_10k", "Course · 10 km", BenchmarkMode.RUN_TIME, 10.0, metric = "run_10k_seconds", unit = "secondes"),
+        run("run_21k", "Course · 21 km", BenchmarkMode.RUN_TIME, 21.0, metric = "run_21k_seconds", unit = "secondes"),
+        run("run_42k", "Course · 42 km", BenchmarkMode.RUN_TIME, 42.0, metric = "run_42k_seconds", unit = "secondes"),
+        TestProtocol("pullup_max", "Tractions strictes MAX", "pullup_max", "répétitions", "", "", guided = BenchmarkProtocol("pullup", BenchmarkMode.MAX_REPS, minimumDays = 21, windowDays = 35, family = "pull", conditionsHint = "")),
+        TestProtocol("hang_max", "Suspension · préhension", "hang_max", "secondes", "", "", guided = BenchmarkProtocol("dead_hang", BenchmarkMode.HOLD, minimumDays = 21, windowDays = 35, family = "pull", conditionsHint = "")),
+    )
+    val day = 86_400_000L
+    val five = Goal("g5", "Course · 5 km en 25 min", "run", "run_5k_seconds", 1500.0, "s", 1.0, now + 42 * day, GoalStatus.ACTIVE, 0, 0)
+    val pull = Goal("gp", "12 tractions strictes", "pull", "pullup_max", 12.0, "répétitions", 1.0, null, GoalStatus.ACTIVE, 0, 0)
+    val analysis = GoalAnalysis(five, emptyList(), Point(now - 60 * day, 1680.0), Point(now - 3 * day, 1590.0), null, null, null, null, "", "", null, "", "")
+    return com.programmesport.experience.programs.ProgramsHub.scene(com.programmesport.experience.programs.ProgramsInputs(
+        listOf(five, pull), emptyList(), protocols, listOf(TestResult("t", "leger_20m", 54.0, now - 10 * day, true, true)),
+        analyses = mapOf("g5" to analysis), now = java.time.Instant.ofEpochMilli(now), zone = zone))
 }

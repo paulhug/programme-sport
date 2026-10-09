@@ -18,7 +18,7 @@ MODULES="$O/domain-model:$O/engine-core:$O/anatomy-v2:$O/editorial-2027:$O/exper
 PLUGIN=$LIBS/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar
 SANTE="$A/DesignSystem.kt $A/SportIcons.kt $A/HealthDashboardReading.kt $A/HealthMetricReading.kt $A/HealthReading2027.kt $A/HealthCharts2027.kt $A/Health2027.kt $A/HealthMetricViews.kt"
 # Entraînement 2027 : écrans de présentation pure (l'hôte branché sur AppModel n'est pas compilé ici).
-TRAINING="$A/Training2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt"
+TRAINING="$A/Training2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt"
 OPTS="-no-stdlib -jvm-target 17 -module-name app-ui -opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
 cp_of() { ls $LIBS/$1/*.jar | grep -v "kotlinx-coroutines-core\|annotations-23" | tr '\n' ':'; }
 kc() { java -Xmx3g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin=$PLUGIN -Xplugin=$L/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar "$@" > $OUT/.compose-check.log 2>&1 || true
@@ -45,7 +45,7 @@ case "$1" in
   types-host)
     # L'hôte branché sur AppModel (Training2027Host.kt), contre des signatures minimales d'app-ui (hoststubs).
     need; rm -rf $OUT/compose-types-host
-    kc $OPTS -cp "$DEPS$(cp_of typecheck)$MODULES" -d $OUT/compose-types-host $H/stubs $H/hoststubs $A/SportColors.kt $SANTE $TRAINING $A/Training2027Host.kt
+    kc $OPTS -cp "$DEPS$(cp_of typecheck)$MODULES" -d $OUT/compose-types-host $H/stubs $H/hoststubs $A/SportColors.kt $SANTE $TRAINING $A/Training2027Host.kt $A/Programs2027Host.kt
     echo "TYPES HÔTE OK (Compose desktop 1.7.3, signatures d'AppModel simulées ; pas une compilation Android)" ;;
   render|journeys)
     need; colors15; rm -rf $OUT/compose-desktop

@@ -682,7 +682,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 }
             } else if (programsHubOpen) {
                 screenStates.SaveableStateProvider("programs-hub") {
-                    ProgramsHubScreen(state, { programsHubOpen = false }) { entry ->
+                    // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
+                    ProgramsHost(vm, state, { programsHubOpen = false },
+                        openTests = { programsHubOpen = false; testsOpen = true },
+                        createGoal = { programsHubOpen = false; selectFeature("coach") }) { entry ->
                         programsHubOpen = false
                         when (entry.destination) {
                             // A plan d'objectif opens on its own roadmap rather than on the

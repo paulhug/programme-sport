@@ -92,6 +92,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | À FAIRE PAR WORK (politique livrée : `TrainingCues`) |
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | À FAIRE PAR WORK |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
 | WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ pour Santé ; Assistant au chapitre Assistant |
@@ -224,6 +225,14 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   (liste exacte : [TRAINING-2027 §7](TRAINING-2027.md)), qui n'ont pas pu être exécutés hors Robolectric. Galaxy : portée du pouce, TalkBack (réglages − / +, anneau, rail),
   vibrations, rotation pendant le réglage d'une série, police 200 %, thème sombre.
 - **Ne pas figer** : textes, mise en page, ordre des outils.
+
+### CW-PROGRAMS-001 — Programmes 2027
+
+- **Besoin** : compiler `Programs2027.kt`, `Programs2027Host.kt` et le point d'entrée de `SportApp` ;
+  exécuter `RecetteGalaxyRegressionTest` (assertion réécrite) et `AssistantSavedObjectsJourneyTest`
+  (balise `program-<id>` conservée). Mesurer sur Galaxy le calcul des analyses et feuilles de route
+  à l'ouverture (fait hors fil principal, une fois par changement du journal).
+- **Contrat** : [PROGRAMS-2027](PROGRAMS-2027.md).
 - **Décidé par Claude** : le contenu de la politique. **Libre pour Work** : l'API Android
   (vibrator, audio focus, canal de notification).
 
