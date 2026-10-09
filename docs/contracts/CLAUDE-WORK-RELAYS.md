@@ -74,12 +74,12 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | --- | --- | --- | --- | --- | --- |
 | CW-GEN-001 | Compiler `:app-ui` au HEAD Claude, tests Compose ciblés | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-GEN-002 | Convergence sélective de la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-HEALTH-001 | Résumé compact des phases de sommeil par nuit | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-HEALTH-002 | Total journalier vérifié contre le recouvrement d'intervalles | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-HEALTH-003 | Compte des mesures exclues par l'utilisateur, par fenêtre | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-HEALTH-004 | Marqueur « valeur révisée » | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-HEALTH-005 | Identité des épisodes (candidats non rapprochés) | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-HEALTH-006 | Index « dernière valeur par série » / résumé journalier | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-HEALTH-001 | Résumé compact des phases de sommeil par nuit | C → W | P3 | non | ADOPTÉ PAR CLAUDE (`c504c87`, code à la fusion) |
+| CW-HEALTH-002 | Total journalier vérifié contre le recouvrement d'intervalles | C → W | P2 | non | ADOPTÉ PAR CLAUDE (`c504c87`, code à la fusion) |
+| CW-HEALTH-003 | Compte des mesures exclues par l'utilisateur, par fenêtre | C → W | P3 | non | ADOPTÉ PAR CLAUDE (`c504c87`, code à la fusion) |
+| CW-HEALTH-004 | Marqueur « valeur révisée » | C → W | P3 | non | ADOPTÉ PAR CLAUDE (`c504c87`, code à la fusion) |
+| CW-HEALTH-005 | Identité des épisodes (candidats non rapprochés) | C → W | P2 | non | ADAPTÉ PAR CLAUDE (`c504c87`, remplace l'heuristique Experience) |
+| CW-HEALTH-006 | Index « dernière valeur par série » / résumé journalier | C → W | P2 | non | FERMÉ (besoin couvert par la lecture groupée, `c504c87`) |
 | CW-HEALTH-007 | Validation Android/Galaxy de l'univers Santé | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-TODAY-001 | Mesures Galaxy et TalkBack d'Aujourd'hui | C → W | P3 | non | À FAIRE PAR WORK |
 | CW-EXERCISE-001 | Batterie typographique de l'explorateur sur l'hôte Claude | C → W | P3 | non | À FAIRE PAR WORK |
@@ -142,6 +142,24 @@ fonctionne aujourd'hui avec les lecteurs existants et dit honnêtement ce qu'il 
 | CW-HEALTH-004 | marqueur « valeur révisée » sur `HealthDashboardValue` | grammaire « révisé » dans l'écran | représentation de la révision |
 | CW-HEALTH-005 | candidats d'identité d'épisode non rapprochés | l'écran rapproche à ≥ 50 % de recouvrement et le dit | règle de rapprochement ; Claude s'aligne si `identityCandidates` suffit |
 | CW-HEALTH-006 | dernière valeur par série / résumé journalier indexé | l'accueil relit 35 jours à l'ouverture | index, migration, invalidation |
+
+### Arbitrage des primitives Santé livrées par Work (`c504c87`, 2026-10-09)
+
+Lu : contrat `docs/contracts/HEALTH-PLATFORM-FACTS-2027.md` et rapport
+`docs/HEALTH-PLATFORM-FACTS-2027.md` (branche Work), diff de `HealthDashboardReading.kt` : la
+signature de `readDashboard` est inchangée, les nouveaux champs ont des valeurs par défaut — les
+écrans Santé 2027 compilent sans modification. **Intégration de code à la prochaine fusion** : la
+fusion de Work dans la branche Claude a été refusée par l'environnement Claude ; aucune adaptation
+écrite contre des types absents de la branche.
+
+| ID | Primitive | Arbitrage | Usage Experience prévu |
+| --- | --- | --- | --- |
+| 001 | `DashboardRead.sleepSummaries`, `HealthSleepSummaries.episode` | **ADOPTÉ** | durées et régularité des nuits sans lecture détaillée ; l'hypnogramme d'une nuit reste lu en détail. La chronologie compressée n'est plus demandée. |
+| 002 | `HealthIntervalTotals`, `DashboardRead.quantityDay` (`verifiedTotal`, `complete`, issues) | **ADOPTÉ** | total du jour affiché seulement s'il est vérifié ; sinon « intervalles reçus qui se recouvrent : total non vérifié » + somme reçue dite comme telle ; jour hors fenêtre lue = pas de total. |
+| 003 | `HealthExclusionCounts`, `readHealthExclusions` | **ADOPTÉ** | « n mesures exclues par vous » sur la métrique et le jour ; comptage inconnu → aucune phrase (jamais zéro) ; portée en-têtes / mesures fines dite. |
+| 004 | `HealthRevisionInfo` | **ADOPTÉ** | « révisé par la source » à l'inspection d'une valeur ; `null` → rien (jamais « non révisé »). |
+| 005 | `HealthEpisode.identityReference` (`EventIdentityKind`) | **ADAPTÉ** | l'heuristique Experience « ≥ 50 % de recouvrement » est retirée au profit des statuts du moteur (confirmé, forte concordance, probable non rapproché, ambigu, distinct), dits en langage produit ; une candidate n'est jamais comptée comme fusion. |
+| 006 | lecture groupée + index physique de fin d'intervalle | **FERMÉ** | aucun index « latest » nécessaire ; gain automatique à la fusion (P46-08 reste à mesurer sur Galaxy). |
 
 ### CW-HEALTH-007 — Validation Android/Galaxy de Santé
 
@@ -241,5 +259,6 @@ Lu : contrat `docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md` et rapport `docs/AC
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | `4e6dfe9` | `c504c87` | Primitives Santé de Work arbitrées : 001–004 adoptées, 005 adaptée, 006 fermée ; intégration à la fusion. |
 | 2026-10-09 | checkpoint Entraînement | `ed3ecde` | CW-TRAINING-002 précisé (point d'entrée `send`), CW-TRAINING-003 livré (`TrainingCues`), CW-TRAINING-004 ouvert. |
 | 2026-10-09 | `de08f3d` | `ed3ecde` | Ouverture : relais consolidés depuis HEALTH-2027, INTEGRATION-REPORT-EXPERIENCE-2027, ASSISTANT-RESUME-2027, journal d'alignement et audit sécurité Work ; arbitrage du runtime de séance. |

@@ -206,6 +206,10 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 
 ## 10. Besoins plateforme (contrat de besoin pour Work, non implémenté côté Claude)
 
+> **2026-10-09 — réponse Work `c504c87`** : les six besoins ci-dessous ont reçu une primitive
+> candidate ; arbitrage et usage prévu dans [CLAUDE-WORK-RELAYS](CLAUDE-WORK-RELAYS.md)
+> (001–004 adoptés, 005 adapté, 006 fermé). Branchement dans les écrans à la prochaine fusion.
+
 1. **Phases dans les synthèses** — aujourd'hui une lecture détaillée par nuit affichée (≤ 7 à la fois).
    Utile : un résumé compact par nuit (totaux par stade + chronologie compressée) dans la projection.
 2. **Quantités par intervalle** — le total d'un jour additionne les intervalles reçus ; Work est le seul
