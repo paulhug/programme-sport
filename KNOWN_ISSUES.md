@@ -40,3 +40,26 @@ suite complète, verdict final Lint/assemblage toujours non établis. Aucun cont
 [Diagnostic et frontières](docs/PLATFORM-2027-CLAUDE-PAUSE.md).
 
 **SUPERSEDED** comme blocages actuels : transfert APK Run57, licence SDK déjà autorisée, ancien quota Free, incidents Run53/55/56 corrigés pour Run57. Les preuves restent dans [l’archive intégrale](docs/archive/pre-experience-2027/KNOWN_ISSUES.md) et `docs/evidence/`. Le checkpoint plateforme contient des correctifs et tests applicatifs locaux ciblés, [avec leurs limites](docs/PLATFORM-2027-VALIDATION.md) ; il ne ferme aucun défaut physique P46. Aucune nouvelle APK ni gate CI, aucune modification de version/signature.
+
+
+## Audit sécurité Work — 9 octobre 2026
+
+[Rapport classé et preuves](docs/SECURITY-2027-AUDIT.md). Corrections limitées aux fondations :
+collisions d’ID immuable/restauration d’entités tombstonées, purge de plus de 2 000 tours et
+versions/FTS, injection TCX par extensions/doublons de métriques, troncatures de noms TCX/GPX, overflow de lecture et scan ZIP.
+Les nouvelles contre-épreuves échouent sur le code Work antérieur. Les deux credential-literal
+supplémentaires étaient des fixtures synthétiques : FAUX POSITIF, exceptions exactes relues.
+
+- **OBSERVATION — À CLAUDE, SEC-O1** : brouillon Assistant rememberSaveable dans un Bundle ;
+  garantie de confidentialité à arbitrer, pas fuite hors sandbox établie. Code Experience inchangé.
+- **HAUTE — propriété/arbitrage ouverts, SEC-O2** : restauration complète confirmée peut
+  réintroduire un fil purgé sans trace ou un reset depuis un ancien export. Clarifier les garanties
+  contradictoires avant de concevoir une rétention ; aucun produit/architecture imposés.
+- **OBSERVATION — À VALIDER GALAXY / SQLCIPHER/KEYSTORE NATIF** : captures/verrou, véritable
+  mort OS, logs/caches/JNI/GPU, consentement OEM, WAL, migration, clés et effacement physique.
+  Réouverture Framework SQLite locale ne ferme aucune de ces validations ni aucun P46.
+- **FAIBLE — OBSERVATION supply-chain** : tags Actions mutables. Graphes runtime et build/Lint
+  interrogés via OSV ; hashes runtime disponibles vérifiés, pas tous les binaires/SDK Samsung.
+- **Historique ZIP** : blob/path/SHA-256 exacts documentés, copie au HEAD retirée et exception
+  strictement historique éprouvée. Historique local incomplet (`8fd0a2d…` manquant) : audit complet
+  encore bloquant ; futur gate sur checkout complet obligatoire. Aucun historique réécrit.

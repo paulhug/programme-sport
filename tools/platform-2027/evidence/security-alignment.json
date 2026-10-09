@@ -1,0 +1,17 @@
+{
+  "initial_work": "5f28f6147c252c70b83f1590d43b7a414c443200",
+  "preserved_work_parent": "add13efe2dbf56e85888f0a04885f4ba272ef10f",
+  "initial_claude": "dfbf732f46cc0d98ab3ec1f0466a871e281a6df8",
+  "last_claude": "214c0764a801448f0ff9f68f300e4d9b4c8f8517",
+  "claude_delta": "2 commits, 19 paths; Health Experience and prototype tools; filenames only for final conflict check",
+  "modified_kotlin": [
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/RestoreSafetyAuditTest.kt",
+    "connectors/src/main/kotlin/com/programmesport/TcxActivityImport.kt",
+    "connectors/src/test/kotlin/com/programmesport/TcxActivityImportTest.kt",
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt"
+  ],
+  "overlap_with_new_claude": [],
+  "new_claude_integrated_or_compiled": false,
+  "local_preservation": "Original workspace untouched; isolated draft preserved in audit8ab7-preserved before reconciling the verified newer Work checkpoint",
+  "limits": "No complete historical scan, APK, release, version/signature change, native SQLCipher/Keystore or Galaxy validation"
+}

@@ -160,6 +160,18 @@ class RepositorySafetyTest(unittest.TestCase):
             self.assertFalse(audit(cwd=root, allow=set())['findings'])
             self.assertTrue(audit(history=True, cwd=root, allow=set())['findings'])
 
+    def test_nested_archive_uses_one_cumulative_expansion_budget(self):
+        inner = io.BytesIO()
+        with ZipFile(inner, 'w') as archive:
+            archive.writestr('payload.txt', b'x' * 200)
+        outer = io.BytesIO()
+        with ZipFile(outer, 'w') as archive:
+            archive.writestr('inner.zip', inner.getvalue())
+        result = scan_content(outer.getvalue(), 'outer.zip', set(), budget={
+            'bytes': len(inner.getvalue()) + 199, 'entries': 100})
+        self.assertTrue(any(f['rule'] == 'archive-too-large' for f in result))
+        result = scan_content(inner.getvalue(), 'inner.zip', set(), budget={'bytes': 1000, 'entries': 0})
+        self.assertTrue(any(f['rule'] == 'archive-too-many-entries' for f in result))
 
 if __name__ == '__main__':
     unittest.main()

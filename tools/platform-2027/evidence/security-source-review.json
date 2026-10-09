@@ -1,0 +1,31 @@
+{
+  "work_base": "5f28f6147c252c70b83f1590d43b7a414c443200",
+  "source_blobs": {
+    "app-ui/src/main/AndroidManifest.xml": "40df169deadf0cbb4350d84afe9a519f27edb603",
+    "app-ui/build.gradle.kts": "5976922e1d54a7fb7e05f65966d8c4ac3114255f",
+    "data-local/src/main/kotlin/com/programmesport/EncryptedDatabase.kt": "0a1dc0e95ebc51cafa86c6b1b031048fbf38c34d",
+    "data-local/src/main/kotlin/com/programmesport/DatabaseKeyStore.kt": "fa1c6967e5daf627cdee725717c4dc88c7638e6e",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthWindowPrivacy.kt": "a0e4fefb743f6a71c1d704cf1e65c8383edb141f",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppLock.kt": "279b6132fcb132a763673cb45ca03dc28edd066b",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "250e951152a4e7ab09779fb3bfccfdf0b74948ac",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceProcessForensics.kt": "790dda35897196dfb38ae5ecd11703162b1c68df",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/EditorialInterimMigration.kt": "e3039b163807c0dbe3a2d8d6ce207520d634a5e7",
+    "connectors/src/main/kotlin/com/programmesport/MapNetworkPolicy.kt": "4569b797aa45fb90733c0e6dabd8818d7ed54066",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt": "82bbece5e78c4e37cfb3ed505d2883ceadc7fb64",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt": "90489b7b93af2ba876f0b34cd984460b63d070dd"
+  },
+  "scope": "Initial Work source review plus full preservation/reconciliation of add13 platform security checkpoint; no new Claude source compiled",
+  "git_history_local": "missing parent 8fd0a2d8917cb37748faee36876e7b2930fd52b4; full history proof fails closed",
+  "zip": {
+    "path": "docs/design-v2/samsung-health-reference-originals.zip",
+    "introduced": "b77170725bca1198281431e742ede1fe4397c86a",
+    "blob": "2e9bd540312c2b9fcf2af884f186275debcec298",
+    "sha256": "1d7f9a940a1b1ad23cb3bad937e55d92dd88b022d33a90b515d0401df1bb87d0",
+    "bytes": 7506,
+    "versions_on_Work": 1,
+    "jpeg_expected_compressed": 96406,
+    "jpeg_available_compressed": 7318,
+    "jpeg_prefix_decoded": 7693
+  },
+  "reconciled_work_parent": "add13efe2dbf56e85888f0a04885f4ba272ef10f"
+}

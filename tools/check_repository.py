@@ -37,6 +37,21 @@ ZIP_SUFFIXES = {'.zip', '.docx', '.xlsx', '.pptx', '.jar', '.aar'}
 def git(*args, cwd=ROOT):
     return subprocess.check_output(['git', *args], cwd=cwd, stderr=subprocess.PIPE)
 
+def scan_truncated_member(data, label, allow):
+    """Scan the surviving prefix of the pinned JPEG; missing bytes remain unauditable.
+
+    Used only after both Git blob and content SHA-256 match. Never a generic ZIP repair.
+    """
+    start = 78
+    header = struct.unpack_from('<4s5H3I2H', data, start)
+    name_len, extra_len = header[-2:]
+    member = data[start + 30:start + 30 + name_len].decode('utf-8')
+    compressed = data[start + 30 + name_len + extra_len:]
+    prefix = zlib.decompressobj(-15).decompress(compressed, ARCHIVE_BYTES + 1)
+    if len(prefix) > ARCHIVE_BYTES:
+        return [{'path': label, 'rule': 'archive-too-large'}]
+    return scan_content(prefix, label + '::' + member, allow)
+
 def private_path(name):
     p = PurePosixPath(name)
     return (p.name in {'local.properties', 'signing.properties', 'keystore.properties', 'google-services.json'}
@@ -158,8 +173,9 @@ def audit(history=False, cwd=ROOT, allow=None):
         if (history and (name, sha) not in current and
                 (name, sha, hashlib.sha256(data).hexdigest()) == HISTORICAL_TRUNCATED_ZIP):
             scanned = [f for f in scanned if f != {'path': name, 'rule': 'unreadable-archive'}]
+            scanned += scan_truncated_member(data, name, allow)
             exceptions.append({'path': name, 'blob': sha, 'rule': 'unreadable-archive',
-                               'limit': 'Truncated historical source; raw bytes scanned, full member inventory unavailable.'})
+                               'limit': 'Raw bytes and surviving JPEG prefix scanned; missing member bytes remain unauditable.'})
         findings += scanned
     return {'scope': 'reachable-history' if history else 'index',
             'complete': complete, 'path_blob_pairs': len(entries), 'findings': findings,

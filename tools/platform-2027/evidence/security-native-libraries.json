@@ -1,0 +1,30 @@
+[
+  {
+    "coordinate": "org.maplibre.gl:android-sdk:13.6.1",
+    "aar_sha256": "3863ef506991b590270e1418129a44b98d73da31251c011dc440ea6121fb01aa",
+    "libraries": [
+      "jni/arm64-v8a/libmaplibre.so",
+      "jni/armeabi-v7a/libmaplibre.so",
+      "jni/x86/libmaplibre.so",
+      "jni/x86_64/libmaplibre.so"
+    ]
+  },
+  {
+    "coordinate": "net.zetetic:sqlcipher-android:4.19.0",
+    "aar_sha256": "3f2aeebb584157baf145805dd8e2118a093632fbfa3dcb72a39e43a2c56b41fe",
+    "libraries": [
+      "jni/arm64-v8a/libsqlcipher.so",
+      "jni/armeabi-v7a/libsqlcipher.so",
+      "jni/x86/libsqlcipher.so",
+      "jni/x86_64/libsqlcipher.so"
+    ]
+  },
+  {
+    "coordinate": "com.google.ai.edge.litertlm:litertlm-android:0.16.0",
+    "aar_sha256": "420e3dbef46f93d182529438aa2f0091654a5b124a547966d2ef4b0045330d89",
+    "libraries": [
+      "jni/arm64-v8a/liblitertlm_jni.so",
+      "jni/x86_64/liblitertlm_jni.so"
+    ]
+  }
+]

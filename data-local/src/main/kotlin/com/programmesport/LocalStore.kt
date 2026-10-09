@@ -200,6 +200,11 @@ interface EventDao {
 
     @Query("SELECT * FROM journal WHERE id=:id") suspend fun byId(id: String): EventRow?
 
+    @Query("SELECT * FROM journal WHERE id IN (:ids)") suspend fun byIds(ids: List<String>): List<EventRow>
+
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=1")
+    suspend fun deletedHeads(): List<EventRow>
+
     @Query("SELECT * FROM journal WHERE dedupe=:key LIMIT 1")
     suspend fun bySource(key: String): EventRow?
 
@@ -1503,10 +1508,12 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             // reinterpret an immutable event ID. Reject the whole restore before any writes.
             val incomingById = ordered.associateBy { it.id }
             val incomingHeads = ordered.groupBy { it.kind to it.entity }.mapValues { it.value.last() }
-            dao.all().forEach { local ->
-                incomingById[local.id]?.let { require(it == local.entry()) { "RESTORE_EVENT_ID_CONFLICT" } }
+            ordered.chunked(500).forEach { part ->
+                dao.byIds(part.map { it.id }).forEach { local ->
+                    require(incomingById[local.id] == local.entry()) { "RESTORE_EVENT_ID_CONFLICT" }
+                }
             }
-            dao.currentIncludingDeleted().filter { it.deleted }.forEach { local ->
+            dao.deletedHeads().forEach { local ->
                 val incoming = incomingHeads[local.kind to local.entity]
                 require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
                 require(incomingById[local.id] == local.entry()) { "RESTORE_DELETION_HISTORY_REQUIRED" }
