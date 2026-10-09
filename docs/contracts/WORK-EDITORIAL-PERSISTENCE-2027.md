@@ -111,3 +111,7 @@ Migration des deux listes intérimaires validée en une transaction, conflits/to
 source nettoyée seulement après commit ; nouvel essai après interruption idempotent.
 Export/restore/effacement app raccordés sans changement de schéma ou de corpus.
 Bindings aux types Claude dans le profil isolé `claude-relays-*`, pas dans le graphe produit.
+
+## Statut canonique des préparations — 9 octobre 2026
+
+**PRÉPARATION PLATEFORME — NON NORMATIVE** : store concret, API et bindings sont disponibles, jamais imposés à Claude. Garanties de conservation/chiffrement/consentement restent normatives ; architecture et adoption produit demeurent ouvertes. Les tests verts ne valent aucune adoption ; aucun coût déjà engagé ne peut justifier une intégration.

@@ -1,0 +1,14 @@
+{
+  "workBranch": "chatgpt/samsung-health-android-043",
+  "workBeforeCheckpoint": "57467b9d0e0eca24cfe8b3ad6108391bfe796133",
+  "claudeBranch": "claude/v2-specialized-systems",
+  "claudeStart": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "claudeMid": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "claudeBeforeCheckpoint": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "newClaudeCommits": 0,
+  "observedUtc": "2026-10-09T00:33:27.246Z",
+  "initialWorkspace": "Original checkout absent; recovered preserved bundle/payloads, five checkpoint trees verified; clean before host edits; no surviving local traces overwritten",
+  "transport": "First fetch attempt could not start: missing checkout. Native git fetch attempted after recovery, exit128 missing GitHub authentication. Actual refs/objects through authorized GitHub connector; non-force expected-SHA checkpoint.",
+  "snapshotBlobsVerified": 147,
+  "scope": "Only Work checkpoint; no Claude branch write, Experience merge, workflow rerun/CI dispatch, APK, Release or creative changes."
+}

@@ -1,0 +1,1 @@
+{"claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1", "patchSha256": "4b569fbc1f067876697ea48c38d2a73fa84124d55221db5a9b0913b78acf0241", "scope": "Reviewed platform patch and bindings; NOT exact unmodified Claude sources or product integration", "checked": true, "overlay": "/workspace/scratch/dcaa4c783ab9/claude-host-main-v7"}

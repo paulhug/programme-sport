@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+// PRÉPARATION PLATEFORME — NON NORMATIVE. Claude may adopt, adapt or reject this candidate.
+
 import androidx.compose.runtime.saveable.Saver
 import com.programmesport.Codec
 import com.programmesport.experience.today.*

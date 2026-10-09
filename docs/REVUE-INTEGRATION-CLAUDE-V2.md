@@ -145,3 +145,24 @@ La compilation Today exacte et le diagnostic du workflow précédent restent acq
 Preuves ciblées `tools/platform-2027/evidence/relays-*.json`. Aucun nouveau gate, workflow,
 APK, corpus, renderer créatif ou changement de prescription. Les coûts JVM/Canvas du lot 3
 ne sont pas requalifiés en performances Galaxy.
+
+## Host Android candidat — base Work 57467b9
+
+**Toute préparation Work destinée à Claude est candidate et non normative jusqu’à adoption explicite
+par Claude. Claude peut l’utiliser, la modifier ou la rejeter sans considération du coût déjà engagé.**
+Cette règle requalifie aussi les préparations Editorial/Today/renderer ci-dessus ; les preuves
+historiques n’imposent ni leur architecture ni leur adoption.
+
+Snapshot Claude exact `125f1e0c970a0e7105e26ba723cdece47fa11ed1`, 147 blobs ;
+[inventaire/statuts/preuves du lot](PLATFORM-2027-EXPLORER-HOST.md),
+[interfaces et graphe candidat](contracts/WORK-EXPLORER-HOST-CANDIDATE-2027.md).
+
+| Frontière | Capacité candidate | Décision ou preuve restante |
+| --- | --- | --- |
+| Explorer / Anatomy → Android | Assets et scènes worker, publication main, Canvas DrawOps réel, labels intégraux/repli, transform commun, zones exactes, scroll parent à zoom ×1 | VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE ; aucun ancien écran remplacé, aucun module intégré au produit |
+| SavedState / lifecycle | Decode sans génération de scène, clé exercice/guide/timeline, visibilité restore sur worker, pause et première frame nulle, effets live seulement | Processus OS/ART/Galaxy non testés ; protocole et mesures locales distincts |
+| Accessibilité / typographie | Phases, scrub, rôles/couches/zoom/pan en actions ; traversal et labels ×1/1,5/2, deux largeurs/deux thèmes | SelectTarget : CANDIDAT — NON INTÉGRÉ, reducer intact ; TalkBack parlé et décision de présentation à Claude |
+| Graphe / contrats | Loader sans donnée démo, slots/styles/modifiers neutres ; collisions ExerciseDetails/BodyMap documentées | PRÉPARATION PLATEFORME — NON NORMATIVE ; adoption/navigation/UX/architecture ouvertes |
+
+Le diagnostic 37846584822, la compilation Today exacte et les stress Editorial/Santé précédents
+ne sont pas rejoués. Aucun gate/CI, APK, Release, corpus ou visuel nouveau.

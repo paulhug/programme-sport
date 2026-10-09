@@ -1,0 +1,1890 @@
+{
+    "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+    "baselineWork": "57467b9d0e0eca24cfe8b3ad6108391bfe796133",
+    "runtime": "Robolectric SDK36 native Skia, JDK21; main-looper restore, worker scene/validation",
+    "coldDefinition": "First decode for a fresh codec/explorer after common resource and host metadata preparation; NOT fresh JVM, process death, ART or Galaxy",
+    "warmSamples": 9,
+    "limits": "Descriptive samples, not a device latency target. JVM allocation is thread-local approximate. Worker wall time includes coroutine dispatch and Android Path/Paint compile; bytes on calling thread exclude worker allocations.",
+    "rows": [
+        {
+            "exercise": "bench",
+            "scene": "no-layers",
+            "timelinePosition": "early",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 12.64181,
+                "jvmThreadAllocatedBytesApprox": 2178072
+            },
+            "newFirstDecode": {
+                "ms": 0.488243,
+                "jvmThreadAllocatedBytesApprox": 3472
+            },
+            "oldWarm": [
+                {
+                    "ms": 6.963925,
+                    "jvmThreadAllocatedBytesApprox": 1997088
+                },
+                {
+                    "ms": 4.800763,
+                    "jvmThreadAllocatedBytesApprox": 1997216
+                },
+                {
+                    "ms": 8.397771,
+                    "jvmThreadAllocatedBytesApprox": 1997088
+                },
+                {
+                    "ms": 6.768634,
+                    "jvmThreadAllocatedBytesApprox": 1997424
+                },
+                {
+                    "ms": 6.876139,
+                    "jvmThreadAllocatedBytesApprox": 1997088
+                },
+                {
+                    "ms": 4.172293,
+                    "jvmThreadAllocatedBytesApprox": 1997088
+                },
+                {
+                    "ms": 4.28787,
+                    "jvmThreadAllocatedBytesApprox": 1997088
+                },
+                {
+                    "ms": 17.338433,
+                    "jvmThreadAllocatedBytesApprox": 1990056
+                },
+                {
+                    "ms": 7.098509,
+                    "jvmThreadAllocatedBytesApprox": 1986744
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.136451,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.115988,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.115021,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.099266,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.12003,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.090989,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.099442,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.137582,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.12033,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 81.211599,
+                "jvmThreadAllocatedBytesApprox": 158040
+            }
+        },
+        {
+            "exercise": "bench",
+            "scene": "simple-layers",
+            "timelinePosition": "early",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 7.286059,
+                "jvmThreadAllocatedBytesApprox": 1877632
+            },
+            "newFirstDecode": {
+                "ms": 0.195009,
+                "jvmThreadAllocatedBytesApprox": 3616
+            },
+            "oldWarm": [
+                {
+                    "ms": 5.49316,
+                    "jvmThreadAllocatedBytesApprox": 1875816
+                },
+                {
+                    "ms": 5.436073,
+                    "jvmThreadAllocatedBytesApprox": 1875696
+                },
+                {
+                    "ms": 5.833006,
+                    "jvmThreadAllocatedBytesApprox": 1875696
+                },
+                {
+                    "ms": 9.820327,
+                    "jvmThreadAllocatedBytesApprox": 1874744
+                },
+                {
+                    "ms": 7.284097,
+                    "jvmThreadAllocatedBytesApprox": 1843216
+                },
+                {
+                    "ms": 5.232926,
+                    "jvmThreadAllocatedBytesApprox": 1844888
+                },
+                {
+                    "ms": 8.673052,
+                    "jvmThreadAllocatedBytesApprox": 1843216
+                },
+                {
+                    "ms": 5.98053,
+                    "jvmThreadAllocatedBytesApprox": 1843216
+                },
+                {
+                    "ms": 5.948379,
+                    "jvmThreadAllocatedBytesApprox": 1843328
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.152347,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.142781,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.13755,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.163374,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.129959,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.168297,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.138848,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.129783,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 4.263199,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 39.863624,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "bench",
+            "scene": "no-layers",
+            "timelinePosition": "late",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 15.834139,
+                "jvmThreadAllocatedBytesApprox": 1832288
+            },
+            "newFirstDecode": {
+                "ms": 1.86813,
+                "jvmThreadAllocatedBytesApprox": 3472
+            },
+            "oldWarm": [
+                {
+                    "ms": 20.099288,
+                    "jvmThreadAllocatedBytesApprox": 1832288
+                },
+                {
+                    "ms": 10.126276,
+                    "jvmThreadAllocatedBytesApprox": 1805576
+                },
+                {
+                    "ms": 12.77984,
+                    "jvmThreadAllocatedBytesApprox": 1805408
+                },
+                {
+                    "ms": 14.521159,
+                    "jvmThreadAllocatedBytesApprox": 1805408
+                },
+                {
+                    "ms": 10.800369,
+                    "jvmThreadAllocatedBytesApprox": 1805496
+                },
+                {
+                    "ms": 28.564491,
+                    "jvmThreadAllocatedBytesApprox": 1805016
+                },
+                {
+                    "ms": 4.035944,
+                    "jvmThreadAllocatedBytesApprox": 1782080
+                },
+                {
+                    "ms": 3.528143,
+                    "jvmThreadAllocatedBytesApprox": 1782080
+                },
+                {
+                    "ms": 2.537727,
+                    "jvmThreadAllocatedBytesApprox": 1782080
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 3.785458,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.095693,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.086986,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.080503,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.102058,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 1.463199,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.11659,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.110685,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.146224,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 22.47526,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "bench",
+            "scene": "detailed-layers",
+            "timelinePosition": "late",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 3.181302,
+                "jvmThreadAllocatedBytesApprox": 1914072
+            },
+            "newFirstDecode": {
+                "ms": 0.091327,
+                "jvmThreadAllocatedBytesApprox": 4184
+            },
+            "oldWarm": [
+                {
+                    "ms": 3.40986,
+                    "jvmThreadAllocatedBytesApprox": 1914072
+                },
+                {
+                    "ms": 12.214002,
+                    "jvmThreadAllocatedBytesApprox": 1914072
+                },
+                {
+                    "ms": 5.899454,
+                    "jvmThreadAllocatedBytesApprox": 1914072
+                },
+                {
+                    "ms": 4.666151,
+                    "jvmThreadAllocatedBytesApprox": 1912072
+                },
+                {
+                    "ms": 7.774371,
+                    "jvmThreadAllocatedBytesApprox": 1912072
+                },
+                {
+                    "ms": 4.748247,
+                    "jvmThreadAllocatedBytesApprox": 1912152
+                },
+                {
+                    "ms": 4.025237,
+                    "jvmThreadAllocatedBytesApprox": 1912072
+                },
+                {
+                    "ms": 3.649925,
+                    "jvmThreadAllocatedBytesApprox": 1912072
+                },
+                {
+                    "ms": 3.995364,
+                    "jvmThreadAllocatedBytesApprox": 1912072
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.114107,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.940294,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.107244,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.106831,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.104426,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.101835,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.154733,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.106436,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.102421,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 29.526097,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "deadlift",
+            "scene": "no-layers",
+            "timelinePosition": "early",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 3.517968,
+                "jvmThreadAllocatedBytesApprox": 1737712
+            },
+            "newFirstDecode": {
+                "ms": 0.164007,
+                "jvmThreadAllocatedBytesApprox": 3488
+            },
+            "oldWarm": [
+                {
+                    "ms": 3.385443,
+                    "jvmThreadAllocatedBytesApprox": 1737712
+                },
+                {
+                    "ms": 3.319072,
+                    "jvmThreadAllocatedBytesApprox": 1737712
+                },
+                {
+                    "ms": 3.527435,
+                    "jvmThreadAllocatedBytesApprox": 1737712
+                },
+                {
+                    "ms": 2.999513,
+                    "jvmThreadAllocatedBytesApprox": 1737712
+                },
+                {
+                    "ms": 3.913699,
+                    "jvmThreadAllocatedBytesApprox": 1732192
+                },
+                {
+                    "ms": 13.441227,
+                    "jvmThreadAllocatedBytesApprox": 1731568
+                },
+                {
+                    "ms": 3.733145,
+                    "jvmThreadAllocatedBytesApprox": 1731568
+                },
+                {
+                    "ms": 3.099286,
+                    "jvmThreadAllocatedBytesApprox": 1731568
+                },
+                {
+                    "ms": 3.441129,
+                    "jvmThreadAllocatedBytesApprox": 1731352
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.10468,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.113374,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.215876,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.099863,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.108053,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.325399,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.098494,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.096085,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.097335,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 16.961033,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "deadlift",
+            "scene": "simple-layers",
+            "timelinePosition": "early",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 7.025524,
+                "jvmThreadAllocatedBytesApprox": 1708752
+            },
+            "newFirstDecode": {
+                "ms": 0.286482,
+                "jvmThreadAllocatedBytesApprox": 3632
+            },
+            "oldWarm": [
+                {
+                    "ms": 5.264735,
+                    "jvmThreadAllocatedBytesApprox": 1702928
+                },
+                {
+                    "ms": 3.076074,
+                    "jvmThreadAllocatedBytesApprox": 1702704
+                },
+                {
+                    "ms": 2.870607,
+                    "jvmThreadAllocatedBytesApprox": 1702704
+                },
+                {
+                    "ms": 2.70801,
+                    "jvmThreadAllocatedBytesApprox": 1702704
+                },
+                {
+                    "ms": 2.75084,
+                    "jvmThreadAllocatedBytesApprox": 1702704
+                },
+                {
+                    "ms": 2.784879,
+                    "jvmThreadAllocatedBytesApprox": 1702704
+                },
+                {
+                    "ms": 4.193335,
+                    "jvmThreadAllocatedBytesApprox": 1702776
+                },
+                {
+                    "ms": 3.124239,
+                    "jvmThreadAllocatedBytesApprox": 1702704
+                },
+                {
+                    "ms": 3.678288,
+                    "jvmThreadAllocatedBytesApprox": 1702704
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.106757,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.101113,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.227192,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.238973,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.184874,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.129033,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.12284,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.090014,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.638242,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 13.225463,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "deadlift",
+            "scene": "no-layers",
+            "timelinePosition": "late",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 2.015875,
+                "jvmThreadAllocatedBytesApprox": 1699888
+            },
+            "newFirstDecode": {
+                "ms": 0.075702,
+                "jvmThreadAllocatedBytesApprox": 3488
+            },
+            "oldWarm": [
+                {
+                    "ms": 2.249055,
+                    "jvmThreadAllocatedBytesApprox": 1699888
+                },
+                {
+                    "ms": 2.416944,
+                    "jvmThreadAllocatedBytesApprox": 1699888
+                },
+                {
+                    "ms": 2.316282,
+                    "jvmThreadAllocatedBytesApprox": 1699888
+                },
+                {
+                    "ms": 1.6788,
+                    "jvmThreadAllocatedBytesApprox": 1699888
+                },
+                {
+                    "ms": 1.918392,
+                    "jvmThreadAllocatedBytesApprox": 1699888
+                },
+                {
+                    "ms": 2.132902,
+                    "jvmThreadAllocatedBytesApprox": 1699888
+                },
+                {
+                    "ms": 2.451323,
+                    "jvmThreadAllocatedBytesApprox": 1699888
+                },
+                {
+                    "ms": 1.913169,
+                    "jvmThreadAllocatedBytesApprox": 1699888
+                },
+                {
+                    "ms": 1.919447,
+                    "jvmThreadAllocatedBytesApprox": 1691536
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.079426,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.125893,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.077857,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.074702,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.068437,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.06879,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.073319,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.094835,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.154496,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 18.477418,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "deadlift",
+            "scene": "detailed-layers",
+            "timelinePosition": "late",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 3.157104,
+                "jvmThreadAllocatedBytesApprox": 1810600
+            },
+            "newFirstDecode": {
+                "ms": 0.08075,
+                "jvmThreadAllocatedBytesApprox": 4200
+            },
+            "oldWarm": [
+                {
+                    "ms": 1.888244,
+                    "jvmThreadAllocatedBytesApprox": 1766616
+                },
+                {
+                    "ms": 1.691209,
+                    "jvmThreadAllocatedBytesApprox": 1766616
+                },
+                {
+                    "ms": 1.727337,
+                    "jvmThreadAllocatedBytesApprox": 1766616
+                },
+                {
+                    "ms": 1.976652,
+                    "jvmThreadAllocatedBytesApprox": 1766616
+                },
+                {
+                    "ms": 1.723033,
+                    "jvmThreadAllocatedBytesApprox": 1766616
+                },
+                {
+                    "ms": 1.70822,
+                    "jvmThreadAllocatedBytesApprox": 1766616
+                },
+                {
+                    "ms": 1.730923,
+                    "jvmThreadAllocatedBytesApprox": 1766616
+                },
+                {
+                    "ms": 1.719839,
+                    "jvmThreadAllocatedBytesApprox": 1766616
+                },
+                {
+                    "ms": 2.413804,
+                    "jvmThreadAllocatedBytesApprox": 1766960
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.072907,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.161295,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.072713,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.068663,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.07117,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.063836,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.064493,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.063249,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.067222,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 12.068324,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "pullup",
+            "scene": "no-layers",
+            "timelinePosition": "early",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 2.096833,
+                "jvmThreadAllocatedBytesApprox": 1678184
+            },
+            "newFirstDecode": {
+                "ms": 0.069052,
+                "jvmThreadAllocatedBytesApprox": 3480
+            },
+            "oldWarm": [
+                {
+                    "ms": 1.86331,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                },
+                {
+                    "ms": 1.908867,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                },
+                {
+                    "ms": 1.775113,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                },
+                {
+                    "ms": 1.809105,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                },
+                {
+                    "ms": 1.743669,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                },
+                {
+                    "ms": 1.478613,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                },
+                {
+                    "ms": 1.488969,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                },
+                {
+                    "ms": 1.512558,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                },
+                {
+                    "ms": 1.370409,
+                    "jvmThreadAllocatedBytesApprox": 1678184
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.064965,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.067936,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.066578,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.065509,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.088584,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.058335,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.070582,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.097259,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.05938,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 10.809351,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "pullup",
+            "scene": "simple-layers",
+            "timelinePosition": "early",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 1.802161,
+                "jvmThreadAllocatedBytesApprox": 1680520
+            },
+            "newFirstDecode": {
+                "ms": 0.069508,
+                "jvmThreadAllocatedBytesApprox": 3624
+            },
+            "oldWarm": [
+                {
+                    "ms": 1.450198,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                },
+                {
+                    "ms": 15.127995,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                },
+                {
+                    "ms": 5.221014,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                },
+                {
+                    "ms": 8.777673,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                },
+                {
+                    "ms": 7.69066,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                },
+                {
+                    "ms": 11.408206,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                },
+                {
+                    "ms": 3.817411,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                },
+                {
+                    "ms": 8.583602,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                },
+                {
+                    "ms": 19.087449,
+                    "jvmThreadAllocatedBytesApprox": 1680520
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.147428,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                },
+                {
+                    "ms": 0.088248,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                },
+                {
+                    "ms": 0.074494,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                },
+                {
+                    "ms": 0.078568,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                },
+                {
+                    "ms": 0.093035,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                },
+                {
+                    "ms": 0.080559,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                },
+                {
+                    "ms": 0.081799,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                },
+                {
+                    "ms": 0.090198,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                },
+                {
+                    "ms": 0.100059,
+                    "jvmThreadAllocatedBytesApprox": 3624
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 20.680525,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "pullup",
+            "scene": "no-layers",
+            "timelinePosition": "late",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 6.437801,
+                "jvmThreadAllocatedBytesApprox": 1678184
+            },
+            "newFirstDecode": {
+                "ms": 0.095711,
+                "jvmThreadAllocatedBytesApprox": 3480
+            },
+            "oldWarm": [
+                {
+                    "ms": 9.678759,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                },
+                {
+                    "ms": 7.816008,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                },
+                {
+                    "ms": 12.088493,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                },
+                {
+                    "ms": 6.653572,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                },
+                {
+                    "ms": 7.117568,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                },
+                {
+                    "ms": 8.785673,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                },
+                {
+                    "ms": 5.956008,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                },
+                {
+                    "ms": 4.556778,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                },
+                {
+                    "ms": 5.464371,
+                    "jvmThreadAllocatedBytesApprox": 1673864
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.677115,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.078179,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.076928,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.130214,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.091759,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.092162,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.098418,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.072568,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                },
+                {
+                    "ms": 0.072951,
+                    "jvmThreadAllocatedBytesApprox": 3480
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 33.389689,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "pullup",
+            "scene": "detailed-layers",
+            "timelinePosition": "late",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 10.127294,
+                "jvmThreadAllocatedBytesApprox": 1780912
+            },
+            "newFirstDecode": {
+                "ms": 0.282226,
+                "jvmThreadAllocatedBytesApprox": 4192
+            },
+            "oldWarm": [
+                {
+                    "ms": 10.221013,
+                    "jvmThreadAllocatedBytesApprox": 1780912
+                },
+                {
+                    "ms": 9.922206,
+                    "jvmThreadAllocatedBytesApprox": 1743280
+                },
+                {
+                    "ms": 5.612192,
+                    "jvmThreadAllocatedBytesApprox": 1743280
+                },
+                {
+                    "ms": 3.967862,
+                    "jvmThreadAllocatedBytesApprox": 1743280
+                },
+                {
+                    "ms": 7.673137,
+                    "jvmThreadAllocatedBytesApprox": 1743280
+                },
+                {
+                    "ms": 3.888424,
+                    "jvmThreadAllocatedBytesApprox": 1743280
+                },
+                {
+                    "ms": 10.17486,
+                    "jvmThreadAllocatedBytesApprox": 1743280
+                },
+                {
+                    "ms": 10.501662,
+                    "jvmThreadAllocatedBytesApprox": 1743280
+                },
+                {
+                    "ms": 13.670432,
+                    "jvmThreadAllocatedBytesApprox": 1743280
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.10596,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                },
+                {
+                    "ms": 0.07533,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                },
+                {
+                    "ms": 0.059975,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                },
+                {
+                    "ms": 0.072592,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                },
+                {
+                    "ms": 0.059929,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                },
+                {
+                    "ms": 0.056488,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                },
+                {
+                    "ms": 0.070844,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                },
+                {
+                    "ms": 0.069188,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                },
+                {
+                    "ms": 0.074567,
+                    "jvmThreadAllocatedBytesApprox": 4192
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 23.277778,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "pushup",
+            "scene": "no-layers",
+            "timelinePosition": "early",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 2.197553,
+                "jvmThreadAllocatedBytesApprox": 1615104
+            },
+            "newFirstDecode": {
+                "ms": 0.058983,
+                "jvmThreadAllocatedBytesApprox": 3472
+            },
+            "oldWarm": [
+                {
+                    "ms": 3.958123,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 8.90704,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 6.142922,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 6.738255,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 7.848157,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 8.339555,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 11.521608,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 8.346882,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 1.723638,
+                    "jvmThreadAllocatedBytesApprox": 1617952
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.07171,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.078115,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.071385,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.056548,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.071489,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.073186,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.082303,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.483208,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.049623,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 8.858247,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "pushup",
+            "scene": "simple-layers",
+            "timelinePosition": "early",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 1.52952,
+                "jvmThreadAllocatedBytesApprox": 1618568
+            },
+            "newFirstDecode": {
+                "ms": 0.052042,
+                "jvmThreadAllocatedBytesApprox": 3616
+            },
+            "oldWarm": [
+                {
+                    "ms": 1.225111,
+                    "jvmThreadAllocatedBytesApprox": 1618568
+                },
+                {
+                    "ms": 1.707443,
+                    "jvmThreadAllocatedBytesApprox": 1618664
+                },
+                {
+                    "ms": 1.283364,
+                    "jvmThreadAllocatedBytesApprox": 1618568
+                },
+                {
+                    "ms": 1.303873,
+                    "jvmThreadAllocatedBytesApprox": 1618568
+                },
+                {
+                    "ms": 1.533658,
+                    "jvmThreadAllocatedBytesApprox": 1618568
+                },
+                {
+                    "ms": 2.040084,
+                    "jvmThreadAllocatedBytesApprox": 1618568
+                },
+                {
+                    "ms": 1.407139,
+                    "jvmThreadAllocatedBytesApprox": 1618568
+                },
+                {
+                    "ms": 1.140087,
+                    "jvmThreadAllocatedBytesApprox": 1618568
+                },
+                {
+                    "ms": 1.282149,
+                    "jvmThreadAllocatedBytesApprox": 1618568
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.045205,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.049831,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.045448,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.046018,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.052288,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.050407,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.04805,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.043377,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                },
+                {
+                    "ms": 0.043943,
+                    "jvmThreadAllocatedBytesApprox": 3616
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 8.079998,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "pushup",
+            "scene": "no-layers",
+            "timelinePosition": "late",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 1.398381,
+                "jvmThreadAllocatedBytesApprox": 1615104
+            },
+            "newFirstDecode": {
+                "ms": 0.049503,
+                "jvmThreadAllocatedBytesApprox": 3472
+            },
+            "oldWarm": [
+                {
+                    "ms": 2.373473,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 1.511921,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 1.515475,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 1.200786,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 1.140419,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 1.268757,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 1.442129,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                },
+                {
+                    "ms": 1.320646,
+                    "jvmThreadAllocatedBytesApprox": 1615200
+                },
+                {
+                    "ms": 1.209751,
+                    "jvmThreadAllocatedBytesApprox": 1615104
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.050563,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.047233,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.051717,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.042295,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.041094,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.080709,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.044385,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.092416,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                },
+                {
+                    "ms": 0.039729,
+                    "jvmThreadAllocatedBytesApprox": 3472
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 22.012651,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "pushup",
+            "scene": "detailed-layers",
+            "timelinePosition": "late",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 3.991234,
+                "jvmThreadAllocatedBytesApprox": 1714760
+            },
+            "newFirstDecode": {
+                "ms": 0.093053,
+                "jvmThreadAllocatedBytesApprox": 4184
+            },
+            "oldWarm": [
+                {
+                    "ms": 3.396888,
+                    "jvmThreadAllocatedBytesApprox": 1714760
+                },
+                {
+                    "ms": 2.876099,
+                    "jvmThreadAllocatedBytesApprox": 1714760
+                },
+                {
+                    "ms": 5.006258,
+                    "jvmThreadAllocatedBytesApprox": 1714760
+                },
+                {
+                    "ms": 3.123544,
+                    "jvmThreadAllocatedBytesApprox": 1711688
+                },
+                {
+                    "ms": 5.519116,
+                    "jvmThreadAllocatedBytesApprox": 1704008
+                },
+                {
+                    "ms": 3.685211,
+                    "jvmThreadAllocatedBytesApprox": 1704008
+                },
+                {
+                    "ms": 2.849875,
+                    "jvmThreadAllocatedBytesApprox": 1704008
+                },
+                {
+                    "ms": 3.441821,
+                    "jvmThreadAllocatedBytesApprox": 1704008
+                },
+                {
+                    "ms": 3.413633,
+                    "jvmThreadAllocatedBytesApprox": 1704008
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.071346,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.069899,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.072402,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.073786,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.070912,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.0685,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.099139,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.19534,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                },
+                {
+                    "ms": 0.064133,
+                    "jvmThreadAllocatedBytesApprox": 4184
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 8.266566,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "back_squat",
+            "scene": "no-layers",
+            "timelinePosition": "early",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 10.787473,
+                "jvmThreadAllocatedBytesApprox": 1650512
+            },
+            "newFirstDecode": {
+                "ms": 0.190932,
+                "jvmThreadAllocatedBytesApprox": 3488
+            },
+            "oldWarm": [
+                {
+                    "ms": 2.374225,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 2.698656,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 2.258978,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 2.906707,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 3.150446,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 2.46333,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 2.575591,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 2.654818,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 2.570071,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.060319,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.059967,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.11299,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.168602,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.059837,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.057812,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.059059,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.062637,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.096471,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 8.697754,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "back_squat",
+            "scene": "simple-layers",
+            "timelinePosition": "early",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 1.583122,
+                "jvmThreadAllocatedBytesApprox": 1653120
+            },
+            "newFirstDecode": {
+                "ms": 0.048607,
+                "jvmThreadAllocatedBytesApprox": 3632
+            },
+            "oldWarm": [
+                {
+                    "ms": 1.27087,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                },
+                {
+                    "ms": 1.626081,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                },
+                {
+                    "ms": 1.476544,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                },
+                {
+                    "ms": 1.48139,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                },
+                {
+                    "ms": 1.881236,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                },
+                {
+                    "ms": 1.933603,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                },
+                {
+                    "ms": 1.339063,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                },
+                {
+                    "ms": 1.554128,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                },
+                {
+                    "ms": 1.203547,
+                    "jvmThreadAllocatedBytesApprox": 1653120
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.038916,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.04353,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.04429,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.044329,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.050699,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.046422,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.043897,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.071583,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                },
+                {
+                    "ms": 0.03649,
+                    "jvmThreadAllocatedBytesApprox": 3632
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 6.733558,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "back_squat",
+            "scene": "no-layers",
+            "timelinePosition": "late",
+            "selection": "no-longer-visible",
+            "oldFirstDecode": {
+                "ms": 1.669074,
+                "jvmThreadAllocatedBytesApprox": 1650512
+            },
+            "newFirstDecode": {
+                "ms": 0.045701,
+                "jvmThreadAllocatedBytesApprox": 3488
+            },
+            "oldWarm": [
+                {
+                    "ms": 1.363293,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 1.715362,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 1.394052,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 1.292858,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 1.179285,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 1.116147,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 1.349738,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 1.144421,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                },
+                {
+                    "ms": 1.107786,
+                    "jvmThreadAllocatedBytesApprox": 1650512
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.04403,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.044305,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.042261,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.041334,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.082723,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.032545,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.035512,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.042551,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                },
+                {
+                    "ms": 0.030752,
+                    "jvmThreadAllocatedBytesApprox": 3488
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 8.084639,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        },
+        {
+            "exercise": "back_squat",
+            "scene": "detailed-layers",
+            "timelinePosition": "late",
+            "selection": "visible",
+            "oldFirstDecode": {
+                "ms": 2.044805,
+                "jvmThreadAllocatedBytesApprox": 1769472
+            },
+            "newFirstDecode": {
+                "ms": 0.061275,
+                "jvmThreadAllocatedBytesApprox": 4200
+            },
+            "oldWarm": [
+                {
+                    "ms": 2.055803,
+                    "jvmThreadAllocatedBytesApprox": 1769472
+                },
+                {
+                    "ms": 2.034021,
+                    "jvmThreadAllocatedBytesApprox": 1769472
+                },
+                {
+                    "ms": 2.599139,
+                    "jvmThreadAllocatedBytesApprox": 1769472
+                },
+                {
+                    "ms": 1.561404,
+                    "jvmThreadAllocatedBytesApprox": 1769256
+                },
+                {
+                    "ms": 1.983382,
+                    "jvmThreadAllocatedBytesApprox": 1766160
+                },
+                {
+                    "ms": 1.289784,
+                    "jvmThreadAllocatedBytesApprox": 1766160
+                },
+                {
+                    "ms": 1.844236,
+                    "jvmThreadAllocatedBytesApprox": 1766160
+                },
+                {
+                    "ms": 1.49712,
+                    "jvmThreadAllocatedBytesApprox": 1766160
+                },
+                {
+                    "ms": 1.80582,
+                    "jvmThreadAllocatedBytesApprox": 1766296
+                }
+            ],
+            "newWarm": [
+                {
+                    "ms": 0.120756,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.043804,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.059569,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.045269,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.03317,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.029807,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.034229,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.034883,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                },
+                {
+                    "ms": 0.034948,
+                    "jvmThreadAllocatedBytesApprox": 4200
+                }
+            ],
+            "workerPrepareRoundTripIncludingDispatchAndNativeCompile": {
+                "ms": 8.634811,
+                "jvmThreadAllocatedBytesApprox": 1840
+            }
+        }
+    ]
+}

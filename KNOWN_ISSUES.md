@@ -25,6 +25,14 @@ Claude `125f1e0c970a0e7105e26ba723cdece47fa11ed1` : cinq exercices et cinq guide
 
 ## Résolu ou historique
 
+Lot host candidat, base Work `57467b9`, Claude `125f1e0` : scène/validation hors main,
+Canvas Compose réel, labels complets/repli, gestes/sémantique et SavedState/lifecycle localement
+éprouvés ; [mesures et limites](docs/PLATFORM-2027-EXPLORER-HOST.md). Le coût Saver.restore est
+isolé du round-trip worker. Cette preuve réduit les inconnues Compose du paragraphe précédent,
+sans fermeture d’un P46 ni verdict TalkBack parlé/GPU/Galaxy/mort OS de processus.
+Host VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE ; SelectTarget reste candidat,
+aucune adoption ou intégration forcée par les tests verts ou le coût investi.
+
 Workflow Claude `37846584822`, SHA `125f1e0`, terminé rouge : 73 attentes initiales de tests
 cherchent l'ancien titre Today, plus audit historique bloqué sur le ZIP de références illisible.
 Helper de compatibilité préparé et neuf cas ciblés verts contre Today exact, sans fusion ;

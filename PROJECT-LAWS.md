@@ -16,6 +16,8 @@ Claude porte Anatomy Visual Renderer, Exercise Visuals, pédagogie, Experience L
 
 L'interruption temporaire de Claude n'arrête pas Work et ne lui transfère pas la création d'une UX concurrente. Raccords Android réversibles, primitives/moteurs et preuves autorisés ; compilation/test dans des snapshots séparés, sans fusion prématurée du cycle créatif. **SUPERSEDED :** tout ancien conseil « Work garde l'écran/style/texte » utilisé comme contrainte de conservation de l'Experience Layer, ou comme mandat pour créer un second univers pédagogique/éditorial. Les données, prescriptions, provenance et restrictions restent garanties.
 
+**Toute préparation Work destinée à Claude est candidate et non normative jusqu’à adoption explicite par Claude. Claude peut l’utiliser, la modifier ou la rejeter sans considération du coût déjà engagé.** Privilégier primitives/interfaces/adaptateurs paramétrables lorsque le contrat est encore ouvert ; une hypothèse ne devient pas une contrainte technique de fait. Tests verts, performances et finition ne valent ni adoption ni obligation d’intégration. Le coût déjà investi est interdit comme argument. Documenter le statut : CANDIDAT — NON INTÉGRÉ ; PRÉPARATION PLATEFORME — NON NORMATIVE ; VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE ; ADOPTÉ PAR CLAUDE ; ADAPTÉ PAR CLAUDE ; REJETÉ / SUPERSEDED. Seul un arbitrage explicite Claude permet les deux statuts d’adoption.
+
 ## Mémoire et livraison — lois I à VI, X
 
 - Sauvegarder tout travail substantiel par un commit poussé sur la branche autorisée. Une session et un dossier temporaire ne sont pas une sauvegarde. Ne pas dire « fait » avant le push.
