@@ -901,16 +901,22 @@ private fun SanteDaysSection(env: SanteEnv, section: FamilySection.Days, hue: Co
 @Composable
 private fun SanteSleepSection(env: SanteEnv, s: SleepScene, inputs: List<SleepNightInput>) {
     var shown by rememberSaveable { mutableIntStateOf(7) }
+    // Une nuit choisie dans un graphe l'est dans les deux (même réveil) ; sauvegardée comme une date, jamais une valeur.
+    var pickedText by rememberSaveable { mutableStateOf<String?>(null) }
+    val picked = pickedText?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     s.trend?.let { t ->
         SanteSectionTitle("Durées")
-        HealthNightTrendChart(t)
+        HealthNightTrendChart(t, picked, { pickedText = it.wakeDay.toString() })
+        t.slots.firstOrNull { it.wakeDay == picked }?.let { slot -> SanteNightReadout(env, slot.readoutFr, slot.nightId, slot.wakeDay, "health-sleep-trend-readout") }
+            ?: SanteNote("Touchez ou glissez sur une nuit pour lire ses durées exactes.")
         SanteNote(t.captionFr)
         t.unusual?.let { Text("◇ ${it.textFr}", style = MaterialTheme.typography.bodyMedium) }
     }
     s.regularity?.let { r ->
         SanteSectionTitle("Régularité")
         SanteNote("Coucher et réveil reçus, nuit par nuit, de 18 h à 14 h.")
-        HealthRegularityChart(r)
+        HealthRegularityChart(r, picked, { pickedText = it.wakeDay.toString() })
+        r.slots.firstOrNull { it.wakeDay == picked }?.let { slot -> SanteNightReadout(env, slot.readoutFr, slot.nightId, slot.wakeDay, "health-sleep-regularity-readout") }
         r.bedSpreadFr?.let { SanteNote(it) }
         r.wakeSpreadFr?.let { SanteNote(it) }
     }
@@ -954,6 +960,16 @@ private fun SantePressureSection(env: SanteEnv, p: PressureScene) {
         } }
     }
     if (p.unpaired.isNotEmpty()) SanteNote("${p.unpaired.size} valeur${if (p.unpaired.size > 1) "s" else ""} sans sa paire dans le même enregistrement : jamais appariée${if (p.unpaired.size > 1) "s" else ""} par proximité.")
+}
+
+/** Lecture exacte d'une nuit choisie dans un graphe, annoncée ; la nuit reçue s'ouvre en un geste. */
+@Composable
+private fun SanteNightReadout(env: SanteEnv, textFr: String, nightId: String?, wakeDay: LocalDate, tag: String) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag(tag),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(textFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        nightId?.let { id -> TextButton({ env.go(HealthNav.Place.Night(id, wakeDay)) }) { Text("Ouvrir") } }
+    }
 }
 
 @Composable

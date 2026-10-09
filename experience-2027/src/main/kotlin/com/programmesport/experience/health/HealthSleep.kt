@@ -76,12 +76,14 @@ data class NightView(
 )
 
 /** Une nuit sur l'axe 18 h → 14 h : coucher et réveil reçus, sans phase inventée. */
-data class RegularitySlot(val wakeDay: LocalDate, val bedX: Float?, val wakeX: Float?, val bedFr: String?, val wakeFr: String?, val nightId: String?)
+/** [readoutFr] : la lecture exacte de l'emplacement, nuit reçue ou non (« aucune nuit reçue » n'est pas une nuit courte). */
+data class RegularitySlot(val wakeDay: LocalDate, val bedX: Float?, val wakeX: Float?, val bedFr: String?, val wakeFr: String?, val nightId: String?,
+    val readoutFr: String = "")
 
 data class Regularity(val slots: List<RegularitySlot>, val ticks: List<AxisTick>, val bedSpreadFr: String?, val wakeSpreadFr: String?, val nights: Int)
 
 data class NightTrendSlot(val wakeDay: LocalDate, val x0: Float, val x1: Float, val providedSeconds: BigDecimal?, val windowSeconds: BigDecimal?,
-    val providedY: Float?, val windowY: Float?, val nightId: String?)
+    val providedY: Float?, val windowY: Float?, val nightId: String?, val readoutFr: String = "")
 
 data class NightTrend(val slots: List<NightTrendSlot>, val yTicks: List<AxisTick>, val captionFr: String, val unusual: Unusual.Statement?)
 
@@ -138,6 +140,7 @@ class SleepComposer(private val zone: ZoneId) {
     }
 
     private fun wake(n: SleepNightInput): LocalDate = n.end.atZone(zone).toLocalDate()
+    private fun wakeFr(day: LocalDate) = "Réveil le ${SHORT_MONTH.format(day)}"
 
     private fun overlapShare(a: SleepNightInput, b: SleepNightInput): Double {
         val overlap = Duration.between(maxOf(a.start, b.start), minOf(a.end, b.end)).toMillis()
@@ -147,8 +150,12 @@ class SleepComposer(private val zone: ZoneId) {
 
     private fun night(n: SleepNightInput, others: List<SleepNightInput> = emptyList()): NightView {
         val s = n.start.atZone(zone); val e = n.end.atZone(zone)
-        val title = if (s.toLocalDate() == e.toLocalDate()) "Sommeil du ${SHORT_MONTH.format(e)}"
-            else "Nuit du ${SHORT.format(s)} au ${SHORT_MONTH.format(e)}"
+        // Un coucher après minuit reste la nuit de la veille au réveil ; « Sommeil du … » est réservé au sommeil de jour.
+        val title = when {
+            s.toLocalDate() != e.toLocalDate() -> "Nuit du ${SHORT.format(s)} au ${SHORT_MONTH.format(e)}"
+            s.hour < 6 -> "Nuit du ${SHORT.format(e.minusDays(1))} au ${SHORT_MONTH.format(e)}"
+            else -> "Sommeil du ${SHORT_MONTH.format(e)}"
+        }
         val window = BigDecimal(Duration.between(n.start, n.end).seconds)
         val o = n.overview?.takeIf { n.phasesKnown }
         val phases = o?.phases.orEmpty().filter { it.end > it.start && it.start >= n.start && it.end <= n.end }
@@ -219,9 +226,12 @@ class SleepComposer(private val zone: ZoneId) {
         val slots = generateSequence(first) { it.plusDays(1) }.takeWhile { it <= last }.map { day ->
             // Plusieurs épisodes le même jour (sieste) : la nuit retenue est la plus longue, les autres restent dans la liste des nuits.
             val night = byWake[day]?.maxByOrNull { Duration.between(it.start, it.end) }
-            if (night == null) RegularitySlot(day, null, null, null, null, null)
-            else RegularitySlot(day, minutes(night.start, day)?.div(span), minutes(night.end, day)?.div(span),
-                TIME.format(night.start.atZone(zone)), TIME.format(night.end.atZone(zone)), night.id)
+            if (night == null) RegularitySlot(day, null, null, null, null, null, "${wakeFr(day)} : aucune nuit reçue.")
+            else {
+                val bed = TIME.format(night.start.atZone(zone)); val up = TIME.format(night.end.atZone(zone))
+                RegularitySlot(day, minutes(night.start, day)?.div(span), minutes(night.end, day)?.div(span), bed, up, night.id,
+                    "${wakeFr(day)} · coucher $bed · réveil $up")
+            }
         }.toList()
         val ticks = listOf(18, 21, 0, 3, 6, 9, 12).map { h ->
             val m = ((h - 18 + 24) % 24) * 60f
@@ -247,7 +257,13 @@ class SleepComposer(private val zone: ZoneId) {
         val slots = (0 until days).map { i ->
             val day = from.plusDays(i.toLong()); val n = byWake[day]
             val window = n?.let { BigDecimal(Duration.between(it.start, it.end).seconds) }
-            NightTrendSlot(day, i.toFloat() / days, (i + 1f) / days, n?.providedSeconds, window, n?.providedSeconds?.let(::y), window?.let(::y), n?.id)
+            val readout = if (n == null) "${wakeFr(day)} : aucune nuit reçue." else buildString {
+                append(wakeFr(day))
+                n.providedSeconds?.let { append(" · ${HumanDuration.seconds(it)} fournies${n.providedSourceFr?.let { s -> " par $s" } ?: ""}") }
+                append(" · fenêtre ${TIME.format(n.start.atZone(zone))} → ${TIME.format(n.end.atZone(zone))} (${HumanDuration.seconds(window!!)})")
+                if (n.providedSeconds == null) append(" · aucune durée fournie")
+            }
+            NightTrendSlot(day, i.toFloat() / days, (i + 1f) / days, n?.providedSeconds, window, n?.providedSeconds?.let(::y), window?.let(::y), n?.id, readout)
         }
         val provided = slots.mapNotNull { s -> s.providedSeconds?.let { s.wakeDay to it } }
         val unusual = provided.lastOrNull()?.let { (day, v) -> Unusual.of(v, provided.filter { it.first < day }.map { it.second }, spec, "nuits") }

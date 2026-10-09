@@ -109,6 +109,27 @@ class HealthUniverseTest {
         assertTrue(points.gaps.none { it.labelFr.startsWith("Aucune mesure avant") })
     }
 
+    @Test fun eachNightOfTheSleepChartsReadsExactlyAndANightAfterMidnightKeepsItsEve() {
+        fun at(day: LocalDate, h: Int, m: Int) = day.atTime(h, m).atZone(zone).toInstant()
+        val y = today.minusDays(1)
+        val eve = SleepNightInput("eve", at(y.minusDays(1), 23, 30), at(y, 7, 0), null, providedSeconds = BigDecimal(25_200), providedSourceFr = "Montre (DÉMO)")
+        val late = SleepNightInput("late", at(today, 0, 20), at(today, 7, 10), null)
+        val nap = SleepNightInput("nap", at(today, 14, 0), at(today, 14, 40), null)
+        val scene = SleepComposer(zone).compose(listOf(eve, late, nap), today.minusDays(2), today, now.toInstant())
+        val trend = scene.trend!!.slots.associateBy { it.wakeDay }
+        assertTrue(trend.getValue(today.minusDays(2)).readoutFr.endsWith("aucune nuit reçue."))
+        assertTrue(trend.getValue(y).readoutFr.contains("7 h fournies par Montre (DÉMO)"))
+        assertTrue(trend.getValue(y).readoutFr.contains("fenêtre 23:30 → 07:00 (7 h 30 min)"))
+        assertTrue(trend.getValue(today).readoutFr.contains("aucune durée fournie"))
+        val regularity = scene.regularity!!.slots.associateBy { it.wakeDay }
+        assertTrue(regularity.getValue(today).readoutFr.endsWith("coucher 00:20 · réveil 07:10"))
+        assertTrue(regularity.getValue(today.minusDays(2)).readoutFr.endsWith("aucune nuit reçue."))
+        // Coucher après minuit : toujours la nuit de la veille au réveil ; le sommeil de jour garde son nom.
+        val short = java.time.format.DateTimeFormatter.ofPattern("EEE d", java.util.Locale.FRENCH)
+        assertTrue(scene.nights.first { it.id == "late" }.titleFr.startsWith("Nuit du ${short.format(y)} au "))
+        assertTrue(scene.nights.first { it.id == "nap" }.titleFr.startsWith("Sommeil du "))
+    }
+
     @Test fun durationAxesStartAtZeroHours() {
         val trend = SleepComposer(zone).compose(HealthDemo.nights(20), today.minusDays(13), today, now.toInstant()).trend!!
         assertTrue(trend.yTicks.any { it.labelFr == "0 h" })

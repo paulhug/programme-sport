@@ -269,36 +269,86 @@ internal fun HealthHypnogram(night: NightView, mini: Boolean, modifier: Modifier
     }
 }
 
+/** Repères de jours sous un graphe nuit par nuit : le jour du mois du réveil, un sur n. */
+private fun nightDayLabels(days: List<java.time.LocalDate>): Map<Int, String> {
+    val every = maxOf(1, (days.size + 6) / 7)
+    return days.mapIndexedNotNull { i, d -> if (i % every == 0 || i == days.lastIndex) i to "%02d".format(d.dayOfMonth) else null }.toMap()
+}
+
+/**
+ * Coucher et réveil reçus, nuit par nuit. Toucher ou glisser choisit une nuit (lecture exacte sous le
+ * graphe) ; les actions d'accessibilité passent d'une nuit reçue à l'autre.
+ */
 @Composable
-internal fun HealthRegularityChart(r: Regularity, modifier: Modifier = Modifier) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant
+internal fun HealthRegularityChart(r: Regularity, selected: java.time.LocalDate?, onSelect: (RegularitySlot) -> Unit, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant; val ink = MaterialTheme.colorScheme.onSurface
     val color = HealthHues.of(HealthFamily.SLEEP); val measurer = rememberTextMeasurer()
+    val haptic = LocalHapticFeedback.current; val haptics = LocalSportHaptics.current
     val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    val labels = remember(r) { nightDayLabels(r.slots.map { it.wakeDay }) }
+    val received = remember(r) { r.slots.filter { it.nightId != null } }
+    val current by rememberUpdatedState(selected)
+    fun pick(x: Float, left: Float, width: Float) {
+        val n = r.slots.size.coerceAtLeast(1)
+        val s = r.slots.getOrNull((((x - left) / (width - left)) * n).toInt().coerceIn(0, n - 1)) ?: return
+        if (s.wakeDay != current) { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onSelect(s) }
+    }
+    fun step(d: Int) { val i = received.indexOfFirst { it.wakeDay == current }; received.getOrNull(if (i < 0) received.lastIndex else (i + d).coerceIn(0, received.lastIndex))?.let(onSelect) }
+    val leftDp = 34.dp
     Canvas(modifier.fillMaxWidth().height(180.dp).testTag("health-sleep-regularity")
-        .semantics { contentDescription = "Régularité : coucher et réveil de ${r.nights} nuits reçues. " + listOfNotNull(r.bedSpreadFr, r.wakeSpreadFr).joinToString(" ") }) {
-        val left = 34.dp.toPx(); val top = 6f; val h = size.height - 20.dp.toPx(); val w = size.width - left; val n = r.slots.size.coerceAtLeast(1)
+        .semantics {
+            contentDescription = "Régularité : coucher et réveil de ${r.nights} nuits reçues. " + listOfNotNull(r.bedSpreadFr, r.wakeSpreadFr).joinToString(" ")
+            customActions = listOf(CustomAccessibilityAction("Nuit précédente") { step(-1); true }, CustomAccessibilityAction("Nuit suivante") { step(1); true })
+        }
+        .pointerInput(r) { detectTapGestures { pick(it.x, leftDp.toPx(), size.width.toFloat()) } }
+        .pointerInput(r) { detectHorizontalDragGestures(onDragStart = { pick(it.x, leftDp.toPx(), size.width.toFloat()) }) { c, _ -> c.consume(); pick(c.position.x, leftDp.toPx(), size.width.toFloat()) } }) {
+        val left = leftDp.toPx(); val top = 6f; val h = size.height - 20.dp.toPx(); val w = size.width - left; val n = r.slots.size.coerceAtLeast(1)
         r.ticks.forEach { t -> drawLine(grid, Offset(left, top + t.position * h), Offset(size.width, top + t.position * h), 1f); val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset(left - 4.dp.toPx() - m.size.width, top + t.position * h - m.size.height / 2)) }
         r.slots.forEachIndexed { i, s ->
             val cx = left + (i + .5f) / n * w
-            if (s.bedX != null && s.wakeX != null) drawLine(color, Offset(cx, top + s.bedX!! * h), Offset(cx, top + s.wakeX!! * h), (w / n * .55f).coerceAtLeast(2f), StrokeCap.Round)
+            labels[i]?.let { text -> val m = measurer.measure(text, label); drawText(m, topLeft = Offset((cx - m.size.width / 2).coerceIn(0f, size.width - m.size.width), size.height - m.size.height)) }
+            if (s.wakeDay == selected) drawRect(ink.copy(alpha = .08f), Offset(left + i.toFloat() / n * w, top), Size(w / n, h))
+            if (s.bedX != null && s.wakeX != null) drawLine(if (s.wakeDay == selected) ink else color, Offset(cx, top + s.bedX!! * h), Offset(cx, top + s.wakeX!! * h), (w / n * .55f).coerceAtLeast(2f), StrokeCap.Round)
             else if (s.nightId == null) drawCircle(grid, 2f, Offset(cx, top + h - 3f))
         }
     }
 }
 
+/**
+ * Durées nuit par nuit : barre = durée fournie par la source, trait = fenêtre coucher → réveil. Même
+ * manipulation que la régularité ; un jour sans nuit reçue est hachuré, jamais une barre nulle.
+ */
 @Composable
-internal fun HealthNightTrendChart(t: NightTrend, modifier: Modifier = Modifier) {
+internal fun HealthNightTrendChart(t: NightTrend, selected: java.time.LocalDate?, onSelect: (NightTrendSlot) -> Unit, modifier: Modifier = Modifier) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant; val ink = MaterialTheme.colorScheme.onSurface
     val color = HealthHues.of(HealthFamily.SLEEP); val measurer = rememberTextMeasurer()
+    val haptic = LocalHapticFeedback.current; val haptics = LocalSportHaptics.current
     val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
     val shown = reveal(t.slots.firstOrNull()?.wakeDay)
+    val labels = remember(t) { nightDayLabels(t.slots.map { it.wakeDay }) }
+    val received = remember(t) { t.slots.filter { it.nightId != null } }
+    val current by rememberUpdatedState(selected)
     val px = chartPx(); val left = axisLeft(t.yTicks, label, measurer, px); val right = px.right; val top = px.top; val bottom = px.bottom
-    Canvas(modifier.fillMaxWidth().height(140.dp).testTag("health-sleep-trend").semantics { contentDescription = t.captionFr + (t.unusual?.let { " " + it.textFr } ?: "") }) {
+    fun pick(x: Float, width: Float) {
+        val f = ((x - left) / (width - left - right)).coerceIn(0f, 1f)
+        val s = t.slots.minByOrNull { kotlin.math.abs((it.x0 + it.x1) / 2 - f) } ?: return
+        if (s.wakeDay != current) { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onSelect(s) }
+    }
+    fun step(d: Int) { val i = received.indexOfFirst { it.wakeDay == current }; received.getOrNull(if (i < 0) received.lastIndex else (i + d).coerceIn(0, received.lastIndex))?.let(onSelect) }
+    Canvas(modifier.fillMaxWidth().height(150.dp).testTag("health-sleep-trend")
+        .semantics {
+            contentDescription = t.captionFr + (t.unusual?.let { " " + it.textFr } ?: "")
+            customActions = listOf(CustomAccessibilityAction("Nuit précédente") { step(-1); true }, CustomAccessibilityAction("Nuit suivante") { step(1); true })
+        }
+        .pointerInput(t) { detectTapGestures { pick(it.x, size.width.toFloat()) } }
+        .pointerInput(t) { detectHorizontalDragGestures(onDragStart = { pick(it.x, size.width.toFloat()) }) { c, _ -> c.consume(); pick(c.position.x, size.width.toFloat()) } }) {
         val w = size.width - left - right; val h = size.height - top - bottom
         t.yTicks.forEach { k -> drawLine(grid, Offset(left, top + k.position * h), Offset(size.width - right, top + k.position * h), 1f); val m = measurer.measure(k.labelFr, label); drawText(m, topLeft = Offset(left - 4.dp.toPx() - m.size.width, top + k.position * h - m.size.height / 2)) }
-        t.slots.forEach { s ->
+        t.slots.forEachIndexed { i, s ->
             val x0 = left + s.x0 * w; val x1 = left + s.x1 * w; val cx = (x0 + x1) / 2; val bw = ((x1 - x0) * .6f).coerceAtLeast(1.5f)
-            if (s.nightId == null) { hatch(x0, x1, top, top + h, grid); return@forEach }
+            labels[i]?.let { text -> val m = measurer.measure(text, label); drawText(m, topLeft = Offset((cx - m.size.width / 2).coerceIn(0f, size.width - m.size.width), size.height - m.size.height)) }
+            if (s.wakeDay == selected) drawRect(ink.copy(alpha = .08f), Offset(x0, top), Size(x1 - x0, h))
+            if (s.nightId == null) { hatch(x0, x1, top, top + h, grid); return@forEachIndexed }
             s.providedY?.let { y -> val hh = (top + h - (top + y * h)) * shown; drawRoundRect(color.copy(alpha = .85f), Offset(cx - bw / 2, top + h - hh), Size(bw, hh), CornerRadius(3f)) }
             s.windowY?.let { y -> drawLine(ink, Offset(cx - bw / 2 - 1, top + y * h), Offset(cx + bw / 2 + 1, top + y * h), 1.4.dp.toPx()) }
         }

@@ -54,7 +54,13 @@ fun main(args: Array<String>) {
             }
         }
         settle("health-home-headline"); shot("01-home")
-        onNodeWithTag("health-family-SLEEP").performClick(); settle("health-family-title"); shot("02-sleep")
+        onNodeWithTag("health-family-SLEEP").performClick(); settle("health-family-title")
+        // Choix d'une nuit par l'action d'accessibilité : le toucher injecté par ce banc (densité 2) ne vise pas les bornes du nœud.
+        repeat(3) {
+            val action = onNodeWithTag("health-sleep-trend").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first { it.label == "Nuit précédente" }
+            runOnIdle { action.action() }; frames(4)
+        }
+        frames(10); shot("02-sleep")
         onAllNodesWithTag("health-night-row")[0].performClick(); settle("health-night-title"); shot("03-night")
         onNodeWithTag("health-back").performClick(); settle("health-family-title")
         onNodeWithTag("health-back").performClick(); settle("health-home-headline")

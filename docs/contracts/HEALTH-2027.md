@@ -166,7 +166,7 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 - **Minuterie** d'une minute seulement au premier plan (`repeatOnLifecycle(RESUMED)`).
 - **FLAG_SECURE** acquis pendant toute la présence de l'univers (`HealthWindowPrivacy`).
 - **Accessibilité** : chaque graphe a une description et des actions « mesure précédente / suivante »
-  (« jour … ») ; la lecture exacte est un seul nœud annoncé (`liveRegion`) ; valeurs en un seul texte ;
+  (« jour … », « nuit … » pour les durées et la régularité du sommeil, qui partagent la nuit choisie) ; la lecture exacte est un seul nœud annoncé (`liveRegion`) ; valeurs en un seul texte ;
   cibles ≥ 48 dp via les composants Material ; mouvement : révélation unique des graphes et glissement
   directionnel entre lieux (plus précis → par la droite, retour → par la gauche ; une autre période ou la
   nuit voisine ne glisse pas), état final immédiat en mouvement réduit ; aucune information seulement animée.
@@ -185,6 +185,7 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 | Changement d'heure | moteur `daylightSavingDaysKeepTheirOwnValues` (25 octobre 2026) |
 | Plusieurs sources | sections séparées ; nuit/séance de deux sources non rapprochées comptée une fois (moteur) |
 | Nuit non reçue entre deux nuits | « Aucune nuit reçue … rien n'a été transmis », jamais une nuit courte ; ‹ bloqué au début de l'archive (parcours `nightsFollowEachOtherByWakeDayAndAMissingNightIsNotANightWithoutSleep`) |
+| Nuit choisie dans un graphe de sommeil | lecture exacte (durée fournie et sa source, fenêtre, ou « aucune nuit reçue ») puis « Ouvrir » (moteur `eachNightOfTheSleepChartsReadsExactlyAndANightAfterMidnightKeepsItsEve`, parcours `aNightChosenOnTheDurationsChartReadsExactlyAndOpens`) |
 | Fenêtre très courte (séance, zoom 15 min) | repères en minutes (moteur `shortWindowsAreGraduatedAtTheScaleOfTheirMinutes`) ; cœur d'une séance sans zone ni effort (parcours `aSessionOpensOnItsOwnPageWithTheHeartMeasuredDuringIt`) |
 | Corrigé (exclu) | lecteurs de Work (`detailReaderNeverConverts…`, `excludedOriginalAliases…`) ; épisodes corrigés via le navigateur d'épisode |
 | Révisé, source retirée | révision portée par chaque valeur ; une nuit disparue (corrigée, rapprochée, retirée) → « Nuit introuvable », originaux dans Toutes mes données |
@@ -195,8 +196,8 @@ Uniquement les lectures existantes de Work ; aucune requête de stockage nouvell
 
 ## 9. Preuves de ce lot
 
-- Moteur : **62 tests** JUnit verts (`ONLY=experience-2027 tools/v2/harness.sh test`).
-- Écran : **14 parcours** `Health2027JourneyTest` verts sur Compose desktop avec les vrais lecteurs de
+- Moteur : **64 tests** JUnit verts (`ONLY=experience-2027 tools/v2/harness.sh test`).
+- Écran : **15 parcours** `Health2027JourneyTest` verts sur Compose desktop avec les vrais lecteurs de
   Work (`tools/v2/compose-check/compose-check.sh journeys`) ; types de toutes les sources Santé vérifiés
   (`… types`) ; captures clair/sombre (`… render`). **Pas** une compilation Android ni Robolectric.
 - Contrôles du dépôt : `check_compose_imports`, `check_sealed_when`, `check_duplicate_types`,

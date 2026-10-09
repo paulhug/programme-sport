@@ -406,4 +406,27 @@ class Health2027JourneyTest {
             waitTag("health-family-title")
         } finally { database.helper.close() }
     }
+
+    @Test fun aNightChosenOnTheDurationsChartReadsExactlyAndOpens() {
+        val database = SyntheticHealthDatabase(); val data = database.data
+        val from = today.minusDays(1).atTime(23, 0).atZone(zone).toInstant()
+        val night = EpisodeFixtures.record(40, "SleepSessionRecord", buildJsonObject { putJsonArray("stages") {} })
+            .let { it.copy(key = it.key.copy(provider = "health_connect"), time = MeasureTime(from.toString(), from.plusSeconds(8 * 3600L).toString())) }
+        data.confirm(EpisodeFixtures.put(data, listOf(night)).id, true)
+        try {
+            show(data)
+            waitTag("health-family-SLEEP"); tap("health-family-SLEEP")
+            waitTag("health-sleep-trend")
+            val chart = compose.onNodeWithTag("health-sleep-trend").performScrollTo()
+            val previous = chart.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == "Nuit précédente" }
+            compose.runOnIdle { previous.action() }
+            waitTag("health-sleep-trend-readout", "la nuit choisie sans geste est lue")
+            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("fenêtre 23:00 → 07:00 (8 h)", substring = true)
+            compose.onNodeWithTag("health-sleep-trend-readout").assertTextContains("aucune durée fournie", substring = true)
+            waitTag("health-sleep-regularity-readout", "la même nuit est choisie dans la régularité")
+            compose.onNodeWithTag("health-sleep-regularity-readout").assertTextContains("coucher 23:00 · réveil 07:00", substring = true)
+            compose.onNode(hasAnyAncestor(hasTestTag("health-sleep-trend-readout")) and hasText("Ouvrir")).performScrollTo().performClick()
+            waitTag("health-night-title", "la nuit lue s'ouvre")
+        } finally { database.helper.close() }
+    }
 }
