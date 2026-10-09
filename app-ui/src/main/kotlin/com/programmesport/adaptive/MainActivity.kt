@@ -29,6 +29,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.programmesport.*
 import java.time.*
@@ -70,6 +73,12 @@ fun parseDate(s: String) =
 fun decimal(s: String) = s.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
 
 class MainActivity : ComponentActivity() {
+    private var sessionNotificationPermissionAsked = false
+    private val sessionNotificationPermission = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        (application as SportApplication).activeSession.runtime.diagnostics.count(
+            if (granted) "notifications_allowed" else "notifications_denied")
+    }
     private val appLock: AppLockModel by viewModels()
     private val authenticator by lazy { SystemAppAuthentication(this, appLock.controller) }
 
@@ -104,6 +113,15 @@ class MainActivity : ComponentActivity() {
             val vm: AppModel = viewModel()
             val dataEpoch by vm.dataEpoch.collectAsState()
             val state by vm.state.collectAsStateWithLifecycle()
+            LaunchedEffect(state.live?.id) {
+                state.live?.let { session ->
+                    (application as SportApplication).activeSession.startFromVisibleUi(session.id)
+                    if (!sessionNotificationPermissionAsked && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        sessionNotificationPermissionAsked = true
+                        sessionNotificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }
             val theme = state.settings.theme
             val dark = theme == "dark" || (theme == "system" && isSystemInDarkTheme())
             val colors = sportColors(dark)
@@ -1165,16 +1183,26 @@ fun LiveScreen(
     routes: () -> Unit,
     pain: () -> Unit,
 ) {
+    val runtime = vm.activeSession.runtime
+    val owner = remember(s.id) { runtime.attach() }
+    DisposableEffect(owner) { onDispose { runtime.detach(owner) } }
+    fun sessionAction(kind: ActionKind, result: SetResult? = null, target: String? = null) {
+        vm.action(kind, result, target, owner = owner)
+    }
     var editor by rememberSaveable { mutableStateOf(false) }
     var full by rememberSaveable { mutableStateOf(false) }
     var finish by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var mono by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(s.id) {
-        while (true) {
-            delay(500)
-            now = System.currentTimeMillis()
-            mono = SystemClock.elapsedRealtime()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(s.id, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val clock = runtime.clock.now()
+                now = clock.wall
+                mono = clock.mono
+                delay(1000) // Visible presentation only; no business transition or background tick.
+            }
         }
     }
     val current = s.plan.steps.find { it.id == s.current }
@@ -1230,15 +1258,16 @@ fun LiveScreen(
                 when (s.stage) {
                     Stage.REST -> {
                         val r =
-                            s.timer?.let { SessionReducer.remaining(it, now, mono, vm.boot()) } ?: 0
-                        CountdownDisplay("Repos", r, s.timer?.seconds ?: 0)
+                            s.timer?.let { SessionTime.remaining(it, BenchmarkClock(now, mono, vm.boot())).seconds }
+                        if (r != null) CountdownDisplay("Repos", r, s.timer?.seconds ?: 0)
+                        else Text("Temps inconnu · origine de l’horloge modifiée")
                         Empty(
                             if (r == 0)
                                 "Repos prévu terminé. Passez à la suite quand vous êtes prêt."
                             else "Vous pouvez prolonger ou reprendre quand vous êtes prêt."
                         )
-                        WideButton("Je suis prêt", !busy) { vm.action(ActionKind.READY) }
-                        Secondary("Ajouter 30 secondes") { vm.action(ActionKind.EXTEND) }
+                        WideButton("Je suis prêt", !busy) { sessionAction(ActionKind.READY) }
+                        Secondary("Ajouter 30 secondes") { sessionAction(ActionKind.EXTEND) }
                     }
                     Stage.TRANSITION -> {
                         Empty(
@@ -1248,11 +1277,11 @@ fun LiveScreen(
                             current != null ||
                                 s.plan.steps.any { it.id !in s.done + s.pending + s.skipped }
                         )
-                            WideButton("Prêt pour l’étape", !busy) { vm.action(ActionKind.READY) }
+                            WideButton("Prêt pour l’étape", !busy) { sessionAction(ActionKind.READY) }
                     }
                     Stage.PAUSED -> {
                         Text("Séance en pause", style = MaterialTheme.typography.titleLarge)
-                        WideButton("Reprendre", !busy) { vm.action(ActionKind.RESUME) }
+                        WideButton("Reprendre", !busy) { sessionAction(ActionKind.RESUME) }
                     }
                     Stage.WARMUP,
                     Stage.WORK,
@@ -1269,27 +1298,27 @@ fun LiveScreen(
                                 current.seconds?.let { target ->
                                     val remaining =
                                         s.workTimer?.let {
-                                            SessionReducer.remaining(it, now, mono, vm.boot())
-                                        } ?: target
-                                    CountdownDisplay(
+                                            SessionTime.remaining(it, BenchmarkClock(now, mono, vm.boot())).seconds
+                                        } ?: if (s.workTimer == null) target else null
+                                    if (remaining != null) CountdownDisplay(
                                         if (current.perSide) "Durée · un côté"
                                         else "Durée de l’exercice",
                                         remaining,
                                         s.workTimer?.seconds ?: target,
-                                    )
+                                    ) else Text("Temps inconnu · réinitialisation explicite nécessaire")
                                     if (s.workTimer == null || s.workTimer?.frozen != null)
                                         Secondary(
                                             if (s.workTimer == null) "Démarrer le minuteur"
                                             else "Reprendre le minuteur"
                                         ) {
-                                            vm.action(ActionKind.START_TIMER)
+                                            sessionAction(ActionKind.START_TIMER)
                                         }
-                                    else if (remaining > 0)
+                                    else if (remaining != null && remaining > 0)
                                         Secondary("Suspendre le minuteur") {
-                                            vm.action(ActionKind.PAUSE_TIMER)
+                                            sessionAction(ActionKind.PAUSE_TIMER)
                                         }
                                     if (s.workTimer != null)
-                                        TextButton({ vm.action(ActionKind.RESET_TIMER) }) {
+                                        TextButton({ sessionAction(ActionKind.RESET_TIMER) }) {
                                             Text("Remettre le minuteur au départ")
                                         }
                                     Empty(
@@ -1303,7 +1332,7 @@ fun LiveScreen(
                                     s.actual.count { it.step == current.id } + 1,
                                     busy,
                                 ) { r ->
-                                    vm.action(ActionKind.VALIDATE, r)
+                                    sessionAction(ActionKind.VALIDATE, r)
                                 }
                             }
                     else -> Unit
@@ -1312,16 +1341,16 @@ fun LiveScreen(
             if (current != null && current.id !in s.done && s.stage != Stage.PAUSED)
                 Panel {
                     Secondary("Matériel occupé · remettre à plus tard") {
-                        vm.action(ActionKind.OCCUPIED)
+                        sessionAction(ActionKind.OCCUPIED)
                     }
-                    Secondary("Ne pas effectuer cette étape") { vm.action(ActionKind.SKIP) }
+                    Secondary("Ne pas effectuer cette étape") { sessionAction(ActionKind.SKIP) }
                 }
             if (s.pending.isNotEmpty())
                 Panel("À reprendre") {
                     s.pending.forEach { id ->
                         val step = s.plan.steps.first { it.id == id }
                         Secondary(vm.pack.exercises.first { it.id == step.exercise }.fr) {
-                            vm.action(ActionKind.RETURN, target = id)
+                            sessionAction(ActionKind.RETURN, target = id)
                         }
                     }
                 }
@@ -1349,7 +1378,7 @@ fun LiveScreen(
         if (LiveSessionEditing.canUndo(s))
             Secondary("Annuler la dernière adaptation") { vm.undoLiveEdit(s) }
         SessionCorrections(vm, s)
-        if (s.stage != Stage.PAUSED) Secondary("Mettre en pause") { vm.action(ActionKind.PAUSE) }
+        if (s.stage != Stage.PAUSED) Secondary("Mettre en pause") { sessionAction(ActionKind.PAUSE) }
         Secondary("Terminer ou arrêter ici") { finish = true }
     }
     if (editor) LiveSessionEditor(vm, s) { editor = false }
@@ -1360,7 +1389,7 @@ fun LiveScreen(
             "Enregistrer et terminer",
             { finish = false },
         ) {
-            vm.action(if (s.done.size == s.plan.steps.size) ActionKind.FINISH else ActionKind.ABORT)
+            sessionAction(if (s.done.size == s.plan.steps.size) ActionKind.FINISH else ActionKind.ABORT)
             finish = false
         }
 }

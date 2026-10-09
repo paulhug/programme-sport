@@ -1,45 +1,54 @@
-## Checkpoint Work — CI / supply-chain / gate — 9 octobre 2026
+## Checkpoint Work — runtime Android de séance active — 9 octobre 2026
 
 Branche `chatgpt/samsung-health-android-043`, HEAD = commit contenant cette passation ;
-base **45d73aa3b199a8c20694b370d5b98b96ab6d1f6a**. Fetch/clone natifs tentés,
-auth Git indisponible ; refs et snapshot Work exact vérifiés via GitHub. Aucun travail local
-antérieur présent dans ce dossier. Aucun nouveau commit Claude intégré, compilé ou modifié.
-Claude initial **0ee598d734f13f5f437d3172a50b12bbe3929b23** ; dernier observé
-**37c7f39a266e30c6c6ccbf32d889bdbe1a5a0cce** : trois commits/huit chemins contrôlés
-par leurs noms seulement, aucun chevauchement. Experience reste à Claude.
+base **1947eac57ea3696c3811ba6d10c796fdc262690d**. Fetch natif tenté en premier,
+auth Git indisponible ; refs/sources Work exactes récupérées via GitHub, aucun travail
+local antérieur écrasé. Aucun nouveau commit Claude intégré, compilé ou modifié.
+Claude initial **988cbdc95942db39157caa4a130b3810e56b6fee** ; dernier observé
+**8d7bdb32ee3f60441d346e858ab05e5294340935** : trois commits/six chemins Santé et
+banc de démonstration, noms seulement, aucun runtime/service/horloge commun.
 
-[Rapport du lot](docs/CI-SUPPLY-CHAIN-2027.md), [preuves ciblées](docs/evidence/ci-supply-chain-2027/local-tests.json).
-Douze workflows audités ; 23 références de cinq familles d’actions épinglées aux commits
-observés dans leurs dépôts officiels. Droits minimaux conservés : neuf contents:read,
-trois contents:write nécessaires aux anciens writers. Aucune voie PR/fork ajoutée.
-Injection source_ref démontrée avec une branche valide et corrigée par env cité.
-Six contre-tests historiques rouges sur 45d73aa : replace/grafts, partial clone,
-tags blob/arbre et ZIP sous tag désormais bloqués/inspectés. ZIP exact/path/blob/SHA-256,
-historique uniquement, scan brut + préfixe JPEG et quinze tests existants inchangés.
+[Capacité et preuves](docs/ACTIVE-SESSION-RUNTIME-2027.md),
+[contrat candidat court](docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md),
+[tests locaux](docs/evidence/active-session-runtime-2027/local-tests.json).
+**VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE** : raccord réel à la séance Work,
+aucune nouvelle UX ni décision Experience. Claude peut adopter, adapter ou rejeter librement.
 
-Les deux futurs gates checkout toutes les branches/tags sans filtre, vérifient les objets Git
-et scannent --history **avant Gradle** ; signé avant SDK/clé. Wrapper Gradle 9.6.0/checksum
-existant, caches des gates désactivés, verification stricte. Source signée immuable,
-absence d’outputs périmés, APK unique, champs statiques BuildConfig source/run/version,
-provenance/hashs/run/tentative exigés ; rétention courte et publication sans annulation active.
-**83 tests locaux ciblés verts**, 12 YAML/32 scripts shell vérifiés ; sept contre-épreuves
-échouent sur la base. Tables DEX synthétiques/ZIP mocké et validateurs de transport mockés
-≠ preuve de vraie APK. Lecture DEX réelle et chaîne build/sign/upload à confirmer au prochain gate.
+Runtime Application UI-agnostique : attach/detach, restauration, commandes et cues volatils.
+Un seul journal/writer/reducer ; révision dérivée des Action.id, contrôlée dans transaction
+Room avec restrictions actuelles. Rejeu/état demandé/périmé/clos explicites. Double tap,
+écran + notification, deux runtime/repository et fin concurrente ne dupliquent pas le réalisé.
+Édition live/undo délégués au contrat existant ; données confirmées et corrections conservées.
+Commandes acceptées indépendantes de l’annulation Activity ; anciens owners/callbacks refusés.
 
-**Full-history réel NON VALIDÉ** : snapshot local sélectif, parent add13efe non restauré ;
-complete=false, 1 history-incomplete + 1 819 blob-unavailable sur l’index de base.
-L’ancien manque 8fd0a2d n’est pas résolu par ce résultat. Aucun faux vert ; prochaine CI
-consolidée doit produire checkout.json et repository-history.json complet sans constat.
-Aucune CI lancée, APK, Release, version ou clé changée. Audit sécurité précédent acquis :
-[SECURITY-2027-AUDIT](docs/SECURITY-2027-AUDIT.md) ; données/stockage/parsers inchangés.
+Temps monotone elapsedRealtime : total et stages persistés dans le snapshot JSON existant,
+fractions conservées, aucune seconde civile substituée. Reboot/origine inconnue/régression
+explicitent l’incertitude ; jamais de série validée à zéro. Fin immédiate : ms exactes
+conservées, durée Activity absente si aucune seconde entière positive. Aucun nouveau store.
+Service explicite privé specialUse pour minuteur/commandes, sans capteur/GPS, NOT_STICKY.
+Notification privée/publique générique, ouvrir/pause/reprendre, PendingIntent immuables
+par révision. Pause : notification ordinaire et arrêt service ; fin/abandon : retrait.
+Pas de wake lock ni polling background ; au plus une échéance d’affichage opportuniste.
 
-Risques ouverts : banc llama.cpp non immuable/non vérifié par checksum obligatoire ;
-PyPI/transitives/JAR de banc hors verrouillage complet ; images runners/JDK/SDK par patch
-variables ; Node20/setup-java v4 déprécié. Observations, pas compromission prouvée ;
-aucune campagne de mises à jour. Manifeste de provenance ≠ attestation SLSA signée.
-Aucune validation Galaxy/SQLCipher/Keystore natif supplémentaire, aucun P46 fermé.
-SEC-O1 Assistant/Bundle et SEC-O2 purge/reset/restore restent ouverts dans le rapport précédent.
-Aucun nouveau problème Experience ni solution normative transmis à Claude.
+**108 exécutions ciblées vertes** : 38 métier, 64 Room/Robolectric API 34/36, six contrôles
+négatifs manifeste ; compilation Android ciblée, 24 checks du vrai manifeste preview fusionné.
+Gate étendu strictement aux trois permissions et à ce seul service/type/justification.
+Mesure simulée cinq minutes : 1 000 projections, zéro écriture/tick/réécriture notification,
+un observer et une échéance au plus ; heap approximatif delta 0, aucune preuve batterie.
+Diagnostic local existant : compteurs/categories uniquement, pas de données personnelles.
+
+**À prouver Galaxy** : écran verrouillé/éteint, Doze, Task Manager, révocation notification,
+retours icône/notification, vraie mort OS/reboot et arrêts service. **À prouver SQLCipher/
+Keystore natif** : clé indisponible, fermeture/reopen JNI et reprise réelle. SQLite JVM
+réouvert et nouveaux objets ne sont pas une preuve de mort OS ; aucun P46 fermé.
+Type specialUse techniquement déclaré ; approbation de distribution Play non prouvée.
+Aucun APK, Release, changement version/signature ou CI complète. Aucun audit ancien repris.
+
+[Lot CI précédent](docs/CI-SUPPLY-CHAIN-2027.md) et [sécurité](docs/SECURITY-2027-AUDIT.md)
+conservés : **full-history Git réel toujours NON VALIDÉ**, prochaine CI complète seule peut
+produire la preuve sur tous les objets. Exception ZIP exacte/historique/scan brut inchangée.
+Risques précédents de bancs non verrouillés et SEC-O1/O2 restent ouverts ; aucune nouvelle
+validation supply-chain, Galaxy ou native revendiquée.
 
 ## Règle canonique permanente
 

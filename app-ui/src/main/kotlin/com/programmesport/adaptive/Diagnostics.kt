@@ -108,6 +108,10 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
             "Strava" to "Non configuré — aucun OAuth simulé",
             "Pack de contenu actif" to (pack?.let {"${it.id} ${it.version} · empreinte ${if(it.valid) "valide" else "invalide"}"} ?: unknown),
             "Pack distant" to "Non configuré — repli sur le pack local vérifié",
+            "Runtime séance (local)" to (context.applicationContext as? SportApplication)?.activeSession?.runtime?.let { runtime ->
+                (runtime.diagnostics.snapshot() + runtime.resourceCounts().mapValues { it.value.toString() }).toSortedMap()
+                    .entries.joinToString(" ; ") { "${it.key}=${it.value}" }
+            }.orEmpty(),
         )
     )
 }

@@ -41,7 +41,7 @@ class TeachingTimerTest {
         assertEquals("1 min 30 s", SessionReducer.minutesLabel(90))
         assertEquals("4 min", SessionReducer.minutesLabel(240))
         val timer = Timer(0, 0, "old", 240)
-        assertEquals(0, SessionReducer.remaining(timer, 4000000000000, 0, "new"))
+        assertNull(SessionTime.remaining(timer, BenchmarkClock(4000000000000, 0, "new")).seconds)
     }
 
     @Test

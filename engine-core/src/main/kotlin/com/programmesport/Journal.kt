@@ -175,6 +175,7 @@ object Journal {
                         }
                         "session" -> {
                             val s = Codec.json.decodeFromString<Session>(e.payload)
+                            require(s.timing == null || SessionTime.valid(s.timing!!))
                             require(
                                 s.id == e.entity &&
                                     s.actual.all { ResultValidation.valid(it) } &&
@@ -219,7 +220,7 @@ object Journal {
                             )
                             require(
                                 listOfNotNull(s.timer, s.workTimer).all { t ->
-                                    t.seconds >= 0 && (t.frozen == null || t.frozen in 0..t.seconds)
+                                    SessionTime.valid(t)
                                 }
                             )
                             require(s.actual.map { it.id }.distinct().size == s.actual.size)

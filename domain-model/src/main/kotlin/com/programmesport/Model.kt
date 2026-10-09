@@ -313,6 +313,9 @@ data class Timer(
     val boot: String,
     val seconds: Int,
     val frozen: Int? = null,
+    val clockIssue: SessionClockIssue? = null,
+    val durationMillis: Long? = null,
+    val frozenMillis: Long? = null,
 )
 
 @Serializable
@@ -339,6 +342,8 @@ data class Session(
     val initialPlan: Plan? = null,
     val timelineActions: List<SessionActionStamp> = emptyList(),
     val interruptions: List<SessionInterruption> = emptyList(),
+    // Monotonic facts belong to this journal snapshot, never to an Activity or preferences.
+    val timing: SessionTiming? = null,
 )
 
 /** User actions are context evidence. A missing action is not proof of a missing effort. */

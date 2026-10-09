@@ -99,6 +99,8 @@ def manifest_checks(manifest):
     allowed_permissions = {'android.permission.INTERNET', 'android.permission.USE_BIOMETRIC', own_permission,
         'android.permission.WAKE_LOCK', 'android.permission.ACCESS_NETWORK_STATE',
         'android.permission.RECEIVE_BOOT_COMPLETED',
+        'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',
+        'android.permission.POST_NOTIFICATIONS',
         'android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND'} | {
         'android.permission.health.READ_' + name for name in [
@@ -116,7 +118,7 @@ def manifest_checks(manifest):
     check('permissions_allowlist', set(permissions) == allowed_permissions, permissions)
     check('outdoor_foreground_only_no_wifi', not set(permissions) & {
         'android.permission.ACCESS_BACKGROUND_LOCATION', 'android.permission.ACCESS_WIFI_STATE',
-        'android.permission.FOREGROUND_SERVICE_LOCATION', 'android.permission.FOREGROUND_SERVICE'}, permissions)
+        'android.permission.FOREGROUND_SERVICE_LOCATION'}, permissions)
     custom = [n['attrs'] for n in manifest['children'] if n['tag'] == 'permission']
     check('internal_receiver_signature_permission', len(custom) == 1 and custom[0].get('name') == own_permission and int(custom[0].get('protectionLevel', '0'), 16) == 2, custom)
     # API 34+ uses framework Health Connect. The legacy SDK callback is removed.
@@ -136,6 +138,19 @@ def manifest_checks(manifest):
         elif a.get('exported') != 'false':
             ambiguous.append(name)
     check('reviewed_exported_components_only', exported == expected and not ambiguous, {'exported': exported, 'implicit_export': ambiguous})
+    # This is a single reviewed timer/controller, never a blanket FGS exemption.
+    active = [n for n in components if n['attrs'].get('name') == 'com.programmesport.adaptive.ActiveSessionService']
+    check('active_session_service_private_special_use_only', len(active) == 1 and
+          active[0]['tag'] == 'service' and active[0]['attrs'].get('exported') == 'false' and
+          active[0]['attrs'].get('stopWithTask') == 'false' and
+          active[0]['attrs'].get('foregroundServiceType') in {'specialUse', '0x40000000'},
+          [n['attrs'] for n in active])
+    subtype = [p['attrs'] for n in active for p in n['children'] if p['tag'] == 'property']
+    check('active_session_special_use_explanation_exact', subtype == [{
+        'name': 'android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE',
+        'value': 'User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording.'}], subtype)
+    foreground = [n['attrs'].get('name') for n in components if n['attrs'].get('foregroundServiceType')]
+    check('no_other_foreground_service_type', foreground == ['com.programmesport.adaptive.ActiveSessionService'], foreground)
     legacy = [n['attrs'] for n in components if n['attrs'].get('name') == 'androidx.health.platform.client.impl.sdkservice.HealthDataSdkService']
     check('legacy_health_callback_absent', not legacy, legacy)
     unused_work = [n['attrs'].get('name') for n in components if n['attrs'].get('name') in {

@@ -14,8 +14,10 @@
  <!-- Mapping is optional. Unsupported hardware keeps the explicit local fallback. -->
  <uses-feature android:name="android.hardware.vulkan.version" android:required="false" tools:replace="android:required"/>
  <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND"/>
- <!-- Ordinary, short WorkManager jobs only; no foreground or exact-alarm service. -->
- <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove"/>
+ <!-- Active user-started session timer/controller. No health sensors or background GPS. -->
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+ <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
  <uses-permission android:name="android.permission.health.READ_WEIGHT"/>
  <uses-permission android:name="android.permission.health.READ_STEPS"/>
@@ -63,6 +65,9 @@
   <!-- Isolated process for the local LLM native engine: a native crash or OS low-memory
        kill here never takes down the main application process (see InferenceService). -->
   <service android:name=".InferenceService" android:process=":inference" android:exported="false"/>
+  <service android:name=".ActiveSessionService" android:exported="false" android:stopWithTask="false" android:foregroundServiceType="specialUse">
+   <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording."/>
+  </service>
   <receiver android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver" tools:node="remove"/>
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

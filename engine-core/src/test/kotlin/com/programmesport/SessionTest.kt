@@ -68,11 +68,11 @@ class SessionTest {
     }
 
     @Test
-    fun rebootUsesClampedWallFallback() {
+    fun rebootIsExplicitlyUnknownRatherThanWallClockFallback() {
         val t = Timer(100000, 10000, "a", 60)
-        assertEquals(40, SessionReducer.remaining(t, 120000, 100, "b"))
-        assertEquals(60, SessionReducer.remaining(t, 0, 100, "b"))
-        assertEquals(0, SessionReducer.remaining(t, 9999999, 100, "b"))
+        assertEquals(SessionClockIssue.ORIGIN_CHANGED,
+            SessionTime.remaining(t, BenchmarkClock(120000, 100, "b")).issue)
+        assertNull(SessionTime.remaining(t, BenchmarkClock(9999999, 100, "b")).seconds)
     }
 
     @Test

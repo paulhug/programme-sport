@@ -72,6 +72,28 @@ class MergedManifestPolicyTest(unittest.TestCase):
         self.node.find('application')[-1].attrib.pop(A+'exported')
         self.assertFalse(self.check()['passed'])
 
+    def test_active_service_type_and_subtype_cannot_be_generalized(self):
+        original = copy.deepcopy(self.node)
+        active = next(n for n in self.node.find('application') if n.get(A+'name') == 'com.programmesport.adaptive.ActiveSessionService')
+        active.set(A+'foregroundServiceType', 'health')
+        self.assertFalse(self.check()['passed'])
+        self.node = copy.deepcopy(original)
+        active = next(n for n in self.node.find('application') if n.get(A+'name') == 'com.programmesport.adaptive.ActiveSessionService')
+        active.remove(active.find('property'))
+        self.assertFalse(self.check()['passed'])
+        self.node = original
+        ET.SubElement(self.node.find('application'), 'service', {A+'name': 'synthetic.OtherTimer', A+'exported': 'false', A+'foregroundServiceType': 'specialUse'})
+        self.assertFalse(self.check()['passed'])
+
+    def test_active_service_cannot_be_exported_or_lose_required_permissions(self):
+        active = next(n for n in self.node.find('application') if n.get(A+'name') == 'com.programmesport.adaptive.ActiveSessionService')
+        active.set(A+'exported', 'true')
+        self.assertFalse(self.check()['passed'])
+        active.set(A+'exported', 'false')
+        notification = next(n for n in self.node.findall('uses-permission') if n.get(A+'name') == 'android.permission.POST_NOTIFICATIONS')
+        self.node.remove(notification)
+        self.assertFalse(self.check()['passed'])
+
     def test_backup_cleartext_and_deep_link_are_not_silently_accepted(self):
         app = self.node.find('application')
         for name in ['allowBackup', 'usesCleartextTraffic', 'fullBackupContent']:

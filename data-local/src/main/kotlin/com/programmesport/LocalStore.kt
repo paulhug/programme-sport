@@ -161,6 +161,12 @@ interface EventDao {
     )
     fun observe(): Flow<List<EventRow>>
 
+    @Query("SELECT h.event FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' ORDER BY j.entity")
+    fun observeSessionRevisions(): Flow<List<String>>
+
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='session' ORDER BY j.entity LIMIT 100 OFFSET :offset")
+    suspend fun sessionPage(offset: Int): List<EventRow>
+
     @Query(
         "SELECT j.* FROM journal j INNER JOIN heads h ON j.id=h.event WHERE j.deleted=0 ORDER BY j.at DESC, j.kind, j.entity"
     )
@@ -386,12 +392,39 @@ abstract class LocalDatabase : RoomDatabase() {
     }
 }
 
-class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) {
+class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
     private val mutex = Mutex()
     private val dao = db.events()
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
     val rawActivityCount = dao.observeRawCount()
+    override fun observeActiveSession(): Flow<Session?> = dao.observeSessionRevisions().distinctUntilChanged()
+        .map { activeSession() }.distinctUntilChanged()
+
+    suspend fun activeSession(): Session? = mutex.withLock {
+        db.withTransaction {
+            var active: Session? = null
+            var offset = 0
+            do {
+                val rows = dao.sessionPage(offset)
+                rows.forEach { row ->
+                    val session = Codec.json.decodeFromString<Session>(row.payload)
+                    if (session.finished == null) {
+                        check(active == null) { "ACTIVE_SESSION_CONFLICT" }
+                        active = session
+                    }
+                }
+                offset = Math.addExact(offset, rows.size)
+            } while (rows.size == 100)
+            active
+        }
+    }
+
+    override suspend fun commitSession(command: SessionCommand) =
+        act(command.action, command.journalRevisions, command.expectedRevision)
+
+    suspend fun commitSession(command: SessionCommand, safety: (Session, Action, List<Pain>) -> Unit) =
+        act(command.action, command.journalRevisions, command.expectedRevision, safety)
     fun routeSummaries(offset:Int,limit:Int=11):Flow<List<RouteSummary>> {
         require(offset>=0 && limit in 1..100)
         return dao.observeRouteSummaries(limit,offset)
@@ -1327,10 +1360,28 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    suspend fun act(action: Action, expectedRevisions: Set<String>? = null) = mutex.withLock {
+    suspend fun act(action: Action, expectedRevisions: Set<String>? = null, expectedSessionRevision: String? = null,
+        safety: (Session, Action, List<Pain>) -> Unit = { _, _, _ -> }): SessionCommit = mutex.withLock {
         db.withTransaction {
             val old = requireNotNull(dao.head("session:${action.session}"))
+            require(!old.deleted) { "SESSION_DELETED" }
             val session = Codec.json.decodeFromString<Session>(old.payload)
+            if (action.id in session.actions) return@withTransaction SessionCommit.REPLAY
+            if ((action.kind == ActionKind.PAUSE && session.stage == Stage.PAUSED) ||
+                (action.kind == ActionKind.RESUME && session.finished == null && session.stage != Stage.PAUSED) ||
+                (action.kind == ActionKind.FINISH && session.stage == Stage.COMPLETE) ||
+                (action.kind == ActionKind.ABORT && session.stage == Stage.ABORTED))
+                return@withTransaction SessionCommit.NO_CHANGE
+            if (action.kind == ActionKind.VALIDATE && action.result != null && session.actual.any { it == action.result })
+                return@withTransaction SessionCommit.NO_CHANGE
+            if (expectedSessionRevision != null && expectedSessionRevision != SessionRevision.of(session))
+                return@withTransaction SessionCommit.STALE
+            if (session.finished != null && action.kind !in setOf(ActionKind.RESET_STEP, ActionKind.RESET_SESSION, ActionKind.EDIT_RESULT))
+                return@withTransaction SessionCommit.CLOSED
+            val pains = if (action.kind in setOf(ActionKind.RESUME, ActionKind.READY, ActionKind.VALIDATE))
+                dao.currentKinds(listOf("pain")).map { Codec.json.decodeFromString<Pain>(it.payload) } else emptyList()
+            require(pains.none { it.status != "resolved" && it.redFlag && (it.until == null || it.until!! > action.at) })
+            safety(session, action, pains)
             if (action.id !in session.actions) {
                 if (action.kind in setOf(ActionKind.EDIT_PLAN, ActionKind.UNDO_PLAN_EDIT)) {
                     require(
@@ -1391,6 +1442,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     append("activity", next.id, "null", clock.millis(), deleted = true)
                 }
             }
+            SessionCommit.APPLIED
         }
     }
 

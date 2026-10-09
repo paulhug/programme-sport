@@ -1,0 +1,201 @@
+{
+  "scope": "targeted-active-session-runtime-production-code-tests-and-merged-manifest; no APK/sign/release/full-CI",
+  "recorded_utc": "2026-10-09T10:05:15.003050+00:00",
+  "work_base": "1947eac57ea3696c3811ba6d10c796fdc262690d",
+  "claude_initial": "988cbdc95942db39157caa4a130b3810e56b6fee",
+  "claude_final": "8d7bdb32ee3f60441d346e858ab05e5294340935",
+  "claude_filename_comparison": {
+    "commits": 3,
+    "files": [
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthCharts2027.kt",
+      "docs/contracts/HEALTH-2027.md",
+      "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthCatalog.kt",
+      "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt",
+      "tools/v2/compose-check/desk/DemoArchive.kt"
+    ],
+    "runtime_overlap": false,
+    "implementation_read_or_integrated": false
+  },
+  "android_jvm": {
+    "gradle": "9.6.0, existing wrapper checksum/verification/locks unchanged",
+    "runtime_jdk": 21,
+    "toolchain_bytecode": 17,
+    "compile_sdk": 37,
+    "robolectric_sdks": [
+      34,
+      36
+    ],
+    "tests": 64,
+    "failures": 0,
+    "suites": [
+      {
+        "name": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+        "timestamp": "2026-10-09T09:56:33.568Z",
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 2.377,
+        "cases": [
+          "pausedSessionUsesOrdinaryNotificationAndNoLiveService[34]",
+          "malformedNotificationCommandCannotCreateAnAction[34]",
+          "destroyedServiceCannotRewriteNotificationFromLateDeadline[34]",
+          "chronoIsDerivedAndDoesNotRunWhilePausedOrUnknown[34]",
+          "notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent[34]",
+          "serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker[34]",
+          "notificationHasPrivateGenericLockscreenVersionAndNoPersonalContext[34]",
+          "resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService[34]",
+          "serviceWithNoSessionStopsInsteadOfInventingOrRestarting[34]",
+          "pausedSessionUsesOrdinaryNotificationAndNoLiveService",
+          "malformedNotificationCommandCannotCreateAnAction",
+          "destroyedServiceCannotRewriteNotificationFromLateDeadline",
+          "chronoIsDerivedAndDoesNotRunWhilePausedOrUnknown",
+          "notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent",
+          "serviceRestoresSessionWithoutActivityAndHasOneDeadlineNotATicker",
+          "notificationHasPrivateGenericLockscreenVersionAndNoPersonalContext",
+          "resumeFromColdPausedNotificationWaitsForDurableSnapshotAndKeepsService",
+          "serviceWithNoSessionStopsInsteadOfInventingOrRestarting"
+        ],
+        "xml_sha256": "c5f12874a9e02ac367980979069e6d0e25a58d077087d093e08b84b32a0cfbe5"
+      },
+      {
+        "name": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+        "timestamp": "2026-10-09T09:56:00.417Z",
+        "tests": 46,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 33.14,
+        "cases": [
+          "differentTapIdsAgainstSameRevisionCannotConsumeTwoSets[34]",
+          "expiredCueCannotBeReclaimedEvenAfterBoundedBookkeepingEvictsIt[34]",
+          "fiftyReplaysThroughTwoRuntimesCreateOneResultAndOneEvent[34]",
+          "actualDatabaseReopenRestoresActionsAndDoesNotDuplicateValidation[34]",
+          "duplicateCorrectionHasOneCorrectionStampAndPreservesRawResultVersion[34]",
+          "screenAndNotificationPauseThenRepeatedResumeAreIdempotent[34]",
+          "finishAndAbortRepeatedHaveOneActivityAndNoZombieObserver[34]",
+          "legacySessionRestoresWithExplicitUnknownTotal[34]",
+          "attachDetachAndNewOwnerKeepDurableSessionAndClock[34]",
+          "ordinaryStoreFailureIsExplicitAndDoesNotExposePayload[34]",
+          "liveAddReplaceRemoveReorderAndUndoAreObservedFromSameJournal[34]",
+          "staleResumeFromAnEarlierPauseCannotResumeANewPause[34]",
+          "invalidRestoredStateAndUnknownSchemaFailClosedWithoutReset[34]",
+          "redFlagAddedBeforeCommitBlocksResumeThroughNotificationPath[34]",
+          "cancellingActivityAwaitDoesNotCancelAcceptedAtomicWrite[34]",
+          "staleFinishMustBeRecheckedAfterLastResultWrite[34]",
+          "cueIsNotReplayedAfterRuntimeRestorationAndTwoOwnersClaimOnce[34]",
+          "fiveMinuteBackgroundDoesNotGenerateTicksOrJournalWrites[34]",
+          "destroyedOwnerCannotWriteOrClaimACueForNewActivity[34]",
+          "repositoryRecreatedDuringWriteReplaysReceiptRatherThanResult[34]",
+          "pauseAndStepAtSameClockUseRevisionInsteadOfTimeHeuristic[34]",
+          "replacingCurrentDurationStepClearsOnlyItsWorkTimerAndKeepsPriorResults[34]",
+          "invalidCommandClockAndMalformedRevisionCannotWrite[34]",
+          "differentTapIdsAgainstSameRevisionCannotConsumeTwoSets",
+          "expiredCueCannotBeReclaimedEvenAfterBoundedBookkeepingEvictsIt",
+          "fiftyReplaysThroughTwoRuntimesCreateOneResultAndOneEvent",
+          "actualDatabaseReopenRestoresActionsAndDoesNotDuplicateValidation",
+          "duplicateCorrectionHasOneCorrectionStampAndPreservesRawResultVersion",
+          "screenAndNotificationPauseThenRepeatedResumeAreIdempotent",
+          "finishAndAbortRepeatedHaveOneActivityAndNoZombieObserver",
+          "legacySessionRestoresWithExplicitUnknownTotal",
+          "attachDetachAndNewOwnerKeepDurableSessionAndClock",
+          "ordinaryStoreFailureIsExplicitAndDoesNotExposePayload",
+          "liveAddReplaceRemoveReorderAndUndoAreObservedFromSameJournal",
+          "staleResumeFromAnEarlierPauseCannotResumeANewPause",
+          "invalidRestoredStateAndUnknownSchemaFailClosedWithoutReset",
+          "redFlagAddedBeforeCommitBlocksResumeThroughNotificationPath",
+          "cancellingActivityAwaitDoesNotCancelAcceptedAtomicWrite",
+          "staleFinishMustBeRecheckedAfterLastResultWrite",
+          "cueIsNotReplayedAfterRuntimeRestorationAndTwoOwnersClaimOnce",
+          "fiveMinuteBackgroundDoesNotGenerateTicksOrJournalWrites",
+          "destroyedOwnerCannotWriteOrClaimACueForNewActivity",
+          "repositoryRecreatedDuringWriteReplaysReceiptRatherThanResult",
+          "pauseAndStepAtSameClockUseRevisionInsteadOfTimeHeuristic",
+          "replacingCurrentDurationStepClearsOnlyItsWorkTimerAndKeepsPriorResults",
+          "invalidCommandClockAndMalformedRevisionCannotWrite"
+        ],
+        "xml_sha256": "aff67a2fa805e09463332f66ce81c7ffaf571a91194fafe389fa0a5e7a4ed732"
+      }
+    ],
+    "tasks": [
+      ":app-ui:testDebugUnitTest --tests *ActiveSession*Test",
+      ":app-ui:processPreviewMainManifest"
+    ],
+    "selective_checkout_adapter": "External init script selected exact two committed test files; includeAndroidResources=false; Robolectric Maven/proxy CA settings external. No repo build/dependency configuration changed."
+  },
+  "pure_jvm": {
+    "passed": true,
+    "tests": 38,
+    "classes": [
+      "com.programmesport.SessionTimeTest",
+      "com.programmesport.SessionTest",
+      "com.programmesport.TeachingTimerTest",
+      "com.programmesport.LiveSessionEditingTest"
+    ],
+    "method": "Existing tools/local-jvm-harness build; JUnitCore selected classes, Java 17"
+  },
+  "manifest": {
+    "passed": true,
+    "checks": 24,
+    "countertests": 6,
+    "countertest_command": "PYTHONPATH=tools python3 -m unittest tools/test_merged_manifest.py",
+    "merged_preview_sha256": "135b1514ec9d00f178c01ec2aaf1c9349e6b19d42f9bc573a1ddb417e4958d72"
+  },
+  "total_targeted_test_executions": 108,
+  "resources": {
+    "type": "simulated/instrumented local counters, not battery or OS wake measurements",
+    "simulated_background_ms": 300000,
+    "clock_projections": 1000,
+    "durable_tick_writes": 0,
+    "runtime_observers": 1,
+    "service_deadline_jobs_max": 1,
+    "service_notification_updates_during_simulated_background": 0,
+    "paused_service_deadline_jobs": 0,
+    "heap_delta_bytes_observed": [
+      0,
+      0
+    ],
+    "heap_limit": "approximate heap granularity; not allocation/memory leak/energy proof"
+  },
+  "actual_defects_corrected": [
+    "Lost fractional timer time at pause/resume",
+    "Reboot wall fallback and civil total could invent elapsed time",
+    "Screen-only safety checks absent from notification path",
+    "Cold paused notification could stop resumed service before Room observer receipt",
+    "Immediate/subsecond finish produced forbidden Activity duration zero; preserve exact Session ms, omit nonrepresentable Activity seconds"
+  ],
+  "proof_limits": [
+    "No emulator/KVM/device",
+    "Robolectric/SQLite re-open is not OS process death",
+    "No SQLCipher/Keystore JNI tested",
+    "No real Doze, notification permission revocation, lockscreen or energy measurement",
+    "No full CI, APK, release or version/signature change",
+    "Historical full Git scan remains unvalidated from previous checkpoint; no new claim"
+  ],
+  "source_sha256": {
+    "app-ui/src/main/AndroidManifest.xml": "4d3ed858ed1dadbf5e6f9aa424ce7b9175909eab07d90527c5607fea3d8c225e",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "23c0fddef164000907a4b33dc9187154f9b9b9b0d9fc6b8c1a177563703695ac",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Diagnostics.kt": "273b732955a1b1cfdba105beee5063df5f68e33b07ec2feebe9425cc0284c847",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt": "4f060554c8a0298afc1447b29d3e790e81db4ed7d484887812f2db5d9d657a83",
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "c2a3f1764d43e41e2b435274ad459ea23fdc003804f7887bb714beb8905e4693",
+    "domain-model/src/main/kotlin/com/programmesport/Model.kt": "4a90487122fff2ac0d449278b7d6f4bd85f1bcded15220f52d0c8cd5c9c6fa61",
+    "engine-core/src/main/kotlin/com/programmesport/Journal.kt": "d5287763e528516d11b52a66d84b2393626b571cd18324f8aca28ee92d298cbf",
+    "engine-core/src/main/kotlin/com/programmesport/LiveSessionEditing.kt": "8ef55f6656b80062dd661327c99ead06fff460abd03f3831c93f6b1bc2c2fe4d",
+    "engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt": "e0da326316d9947731b59fa3a8db511f8c45b5a0c9914f0ad97b6f1c7beb1ef5",
+    "engine-core/src/test/kotlin/com/programmesport/LiveSessionEditingTest.kt": "b99c08476c9cc0795f2d3828b95243224c1d7f2b7e4cfdd3d2800c728857c8a6",
+    "engine-core/src/test/kotlin/com/programmesport/SessionTest.kt": "df3c6df4d4b6eda6713d49af913a40908729c39b48a1f50c9f8d4f3cb063babe",
+    "engine-core/src/test/kotlin/com/programmesport/TeachingTimerTest.kt": "09831bd7aab34ba3e166461093f8b9a34a4e69cfd1ac6190b17c09ddeeeb55ff",
+    "tools/audit_apk_security.py": "2971ff8264626546034c84896f2701817809a484806304958e204b248198df08",
+    "tools/test_merged_manifest.py": "66ed881ac8df6ed6d7185b6aa1d31607d37975172d4720ab203fd2cfe11ded6f",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSessionRuntime.kt": "c073b3b4937ab5284c5cdebde18e6030cb66aa3cffd78433a651c1b4d836db39",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionAndroidTest.kt": "e88b58ca37cf336df8448d1438fb7d49cd28b398b8e240a7dcb8391a2e142b4d",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/ActiveSessionRuntimeTest.kt": "5076c5de246e6cd69242e196451dfd805f022ace1575a35b876d86dfa15b7cf8",
+    "data-local/src/main/kotlin/com/programmesport/ActiveSessionRuntime.kt": "97e5e2dda450030768a4cda89f722dc39d13350acf45461bc88379dbde4330dc",
+    "data-local/src/main/kotlin/com/programmesport/SessionCommands.kt": "64f069342406d34f3f195ff620c8efb3378888e6deb6272e746543734efa3b1c",
+    "domain-model/src/main/kotlin/com/programmesport/SessionTiming.kt": "27342f283909474402499edd1c40d1e1ecba993def64e1eecc46bcc5981b46a0",
+    "engine-core/src/main/kotlin/com/programmesport/SessionActionSafety.kt": "f0bd7b697ff462145ca25a8c457a8a2fac04616feab4bb5234577d865c3dc42a",
+    "engine-core/src/main/kotlin/com/programmesport/SessionTime.kt": "a652f551a62b98ba10a2f1b0ea8479f5227cee84f2e51b9b1404013867555ea5",
+    "engine-core/src/test/kotlin/com/programmesport/SessionTimeTest.kt": "5a3090332f36c65e74b5d25019ca48df2f15d28360e7a6b18c27adedf3542b63"
+  }
+}

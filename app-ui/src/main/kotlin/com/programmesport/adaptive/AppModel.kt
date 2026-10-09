@@ -19,6 +19,8 @@ open class SportApplication : Application() {
     protected open fun createDatabase(): LocalDatabase = LocalDatabase.open(this)
 
     val repo by lazy { Repository(createDatabase()) }
+    val activeSession by lazy { AndroidSessionRuntime(this) }
+    val sessionPack by lazy { ContentPack.load() }
     private val healthGate = kotlinx.coroutines.sync.Mutex()
 
     /**
@@ -199,8 +201,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private val assistantGateway = AssistantGateway(cloudBudget=cloudBudget)
     val routeController = RouteController(viewModelScope, app.cacheDir)
-    val pack = ContentPack.load()
+    val pack = (app as SportApplication).sessionPack
     val repo = (app as SportApplication).repo
+    val activeSession = (app as SportApplication).activeSession
+    private val sessionOwner = activeSession.runtime.attach()
     internal val offlineMaps by lazy {
         val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
         OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) })) { route->
@@ -505,6 +509,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        activeSession.runtime.detach(sessionOwner)
         cancelBackupImport()
         cancelBackupExport()
         pendingRouteExport = null
@@ -699,8 +704,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             require(approved.steps == plan.steps && approved.calibration == plan.calibration) {
                 "La prescription a changé depuis l’aperçu. Revenez aux propositions pour vérifier la nouvelle séance avant de commencer."
             }
-            val now = System.currentTimeMillis()
-            val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now)
+            val sessionClock = activeSession.runtime.clock.now()
+            val now = sessionClock.wall
+            val session = SessionReducer.start(UUID.randomUUID().toString(), approved, now, sessionClock)
             val rec =
                 Engine(pack, Clock.fixed(java.time.Instant.ofEpochMilli(now), ZoneId.of("UTC")))
                     .recommend(input)
@@ -737,6 +743,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     applied = true,
                 )
             repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+            if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
             onSaved()
         }
 
@@ -757,6 +764,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         result: SetResult? = null,
         target: String? = null,
         sessionId: String? = null,
+        owner: SessionOwner = sessionOwner,
         onSaved: () -> Unit = {},
     ) = run {
         val s =
@@ -764,44 +772,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (sessionId == null) state.value.live
                 else state.value.sessions.find { it.id == sessionId }
             )
-        val pain =
-            state.value.pain.filter {
-                it.status != "resolved" &&
-                    (it.until == null || it.until!! > System.currentTimeMillis())
-            }
-        if (kind in setOf(ActionKind.RESUME, ActionKind.READY, ActionKind.VALIDATE))
-            require(pain.none { it.redFlag }) {
-                "Effort interrompu : signal d’alerte actif. En urgence : 15 ou 112."
-            }
-        if (kind == ActionKind.VALIDATE) {
-            val step = s.plan.steps.first { it.id == s.current }
-            val e = pack.exercises.first { it.id == step.exercise }
-            require(
-                pain.none { p ->
-                    ("zone" in p.rules && BodyLocation.affects(p.zone, e.zones)) ||
-                        ("no_run" in p.rules && e.type == "run") ||
-                        ("no_impact" in p.rules && e.impact) ||
-                        ("no_heavy" in p.rules && step.hard) ||
-                        ("no_overhead" in p.rules && e.overhead)
-                }
-            ) {
-                "Restriction active : passer cette étape ou terminer la séance."
-            }
+        val command = activeSession.runtime.action(s, kind, result, target)
+        SessionActionSafety.check(s, command.action, state.value.pain, pack)
+        val outcome = activeSession.runtime.command(command, owner)
+        require(outcome in setOf(RuntimeCommandStatus.APPLIED, RuntimeCommandStatus.REPLAY, RuntimeCommandStatus.NO_CHANGE)) {
+            "La commande n’a pas été engagée ; relisez la séance conservée."
         }
-        repo.act(
-            Action(
-                UUID.randomUUID().toString(),
-                s.id,
-                kind,
-                System.currentTimeMillis(),
-                SystemClock.elapsedRealtime(),
-                boot(),
-                result,
-                target,
-            )
-        )
-        onSaved()
-        if (kind in setOf(ActionKind.FINISH, ActionKind.ABORT)) healthAuto.afterSession()
+        if (kind in setOf(ActionKind.RESUME, ActionKind.RESET_SESSION) && outcome == RuntimeCommandStatus.APPLIED)
+            activeSession.startFromVisibleUi(s.id)
+        if (activeSession.runtime.attached(owner)) onSaved()
+        if (kind in setOf(ActionKind.FINISH, ActionKind.ABORT) && outcome == RuntimeCommandStatus.APPLIED) healthAuto.afterSession()
     }
 
     fun suggestLiveEdit(
@@ -866,19 +846,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 review.edit,
                 System.currentTimeMillis(),
             )
-            repo.act(
-                Action(
-                    UUID.randomUUID().toString(),
-                    live.id,
-                    ActionKind.EDIT_PLAN,
-                    System.currentTimeMillis(),
-                    SystemClock.elapsedRealtime(),
-                    boot(),
-                    edit = review.edit,
-                ),
-                review.revisions,
-            )
-            onSaved()
+            val outcome = activeSession.runtime.command(activeSession.runtime.action(live, ActionKind.EDIT_PLAN,
+                edit = review.edit, journalRevisions = review.revisions), sessionOwner)
+            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; vérifiez l’adaptation." }
+            if (activeSession.runtime.attached(sessionOwner)) onSaved()
         }
 
     fun undoLiveEdit(session: Session, onError: (String) -> Unit = {}) =
@@ -887,26 +858,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             require(snapshot.live == session) {
                 "La séance a changé ; relisez la dernière adaptation."
             }
-            repo.act(
-                Action(
-                    UUID.randomUUID().toString(),
-                    session.id,
-                    ActionKind.UNDO_PLAN_EDIT,
-                    System.currentTimeMillis(),
-                    SystemClock.elapsedRealtime(),
-                    boot(),
-                ),
-                snapshot.entries.map { it.id }.toSet(),
-            )
+            val outcome = activeSession.runtime.command(activeSession.runtime.action(session, ActionKind.UNDO_PLAN_EDIT,
+                journalRevisions = snapshot.entries.map { it.id }.toSet()), sessionOwner)
+            require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; relisez la dernière adaptation." }
         }
 
     fun boot(): String =
-        AndroidSettings.Global.getInt(
-                getApplication<Application>().contentResolver,
-                AndroidSettings.Global.BOOT_COUNT,
-                0,
-            )
-            .toString()
+        activeSession.runtime.clock.now().boot
 
     fun prepareBackupExport(password: CharArray) {
         try {
