@@ -1,0 +1,286 @@
+package com.programmesport.experience.health
+
+import com.programmesport.experience.health.HealthDemo.PHONE
+import com.programmesport.experience.health.HealthDemo.WATCH
+import com.programmesport.experience.health.HealthDemo.now
+import com.programmesport.experience.health.HealthDemo.today
+import com.programmesport.experience.health.HealthDemo.value
+import com.programmesport.experience.health.HealthDemo.zone
+import java.math.BigDecimal
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Vérité des données et états difficiles du moteur Santé (HEALTH-2027). Données : DÉMO synthétiques. */
+class HealthEngineTest {
+    private val series = SeriesComposer(zone)
+    private val daily = DailyComposer(zone)
+    private fun window(days: Long) = TimeWindow(today.minusDays(days - 1).atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant())
+
+    // ------------------------------------------------------------------ catalogue et précision
+
+    @Test fun valuesNeverGainPrecisionTheyDoNotHave() {
+        val weight = HealthCatalog.spec("weight"); val bpm = HealthCatalog.spec("resting_heart_rate"); val steps = HealthCatalog.spec("steps")
+        assertEquals("72 kg", HealthCatalog.format(BigDecimal("72"), "kg", weight))
+        assertEquals("72,4 kg", HealthCatalog.format(BigDecimal("72.4"), "kg", weight))
+        assertEquals("72,5 kg", HealthCatalog.format(BigDecimal("72.46"), "kg", weight)) // affichage moins précis, jamais plus
+        assertEquals("54 bpm", HealthCatalog.format(BigDecimal("54"), "bpm", bpm))
+        assertEquals("12 480 pas", HealthCatalog.format(BigDecimal("12480"), "count", steps))
+        assertEquals("55,3 bpm", HealthCatalog.format(BigDecimal("55.3333"), "bpm", bpm, calculated = true)) // un calcul : une décimale de plus au plus
+        assertEquals("7 h 12 min", HealthCatalog.format(BigDecimal(7 * 3600 + 12 * 60), "s", HealthCatalog.spec("sleep_duration")))
+        // Métrique et unité inconnues : montrées telles quelles, jamais cachées ni converties.
+        val unknown = HealthCatalog.spec("glucose_x", "Nutrition", "Glucose (source)")
+        assertEquals(MetricNature.SPOT, unknown.nature); assertEquals(HealthFamily.NUTRITION, unknown.family)
+        assertEquals("5,4 mmol/L", HealthCatalog.format(BigDecimal("5.4"), "mmol/L", unknown))
+    }
+
+    // ------------------------------------------------------------------ séries
+
+    @Test fun absenceIsNeverDrawnAndEveryPlottedPointIsARealObservation() {
+        val values = HealthDemo.resting()
+        val scene = series.compose(SeriesKey("resting_heart_rate", "bpm", WATCH), values, window(30), now.toInstant())
+        val ids = values.map { it.id }.toSet()
+        assertTrue(scene.points.all { it.obs.id in ids })
+        // Le silence de 3 jours (il y a 20–22 jours) est une lacune : ligne coupée, phrase dite.
+        assertTrue(scene.gaps.any { Duration.between(it.from, it.until).toDays() >= 3 })
+        assertTrue("la ligne est coupée en segments", scene.points.map { it.segment }.distinct().size >= 2)
+        assertNotNull(scene.gapSummaryFr)
+        val s = scene.stats!!
+        assertEquals(values.filter { scene.window.contains(it.at) }.minOf { it.value }, s.min.value)
+        assertTrue(s.min.id in ids && s.max.id in ids)
+        assertTrue(scene.descriptionFr.contains("lacune"))
+    }
+
+    @Test fun aDenseSeriesKeepsTrueExtremesInEachSlice() {
+        val values = HealthDemo.heartToday()
+        val key = SeriesKey("heart_rate", "bpm", WATCH)
+        val scene = SeriesComposer(zone, budget = 40).compose(key, values, TimeWindow(today.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant()), now.toInstant())
+        assertTrue(scene.dense)
+        assertTrue(scene.envelopes.all { e -> e.low.obs.value <= e.high.obs.value })
+        // Les extrêmes de la fenêtre restent tracés, avec leur identité réelle.
+        assertTrue(scene.points.any { it.obs.value == values.maxOf { v -> v.value } })
+        assertTrue(scene.points.any { it.obs.value == values.minOf { v -> v.value } })
+        assertTrue(scene.sampledOut > 0)
+        // Montre retirée (3 h 10 → 4 h 40) : lacune, aucune plage à cheval dessus.
+        val gap = scene.gaps.single { !it.open }
+        assertTrue(scene.envelopes.none { it.x0 < gap.x0 && it.x1 > gap.x1 })
+        // Fenêtre qui déborde dans le futur : « maintenant » est marqué, l'après n'est pas une absence.
+        assertNotNull(scene.nowX)
+        assertTrue(scene.gaps.none { it.until.isAfter(now.toInstant()) })
+    }
+
+    @Test fun inspectionAlwaysLandsOnARealObservationAndStepsAreAccessible() {
+        val scene = series.compose(SeriesKey("resting_heart_rate", "bpm", WATCH), HealthDemo.resting(), window(14), now.toInstant())
+        val p = SeriesComposer.inspect(scene, 0.5f)!!
+        assertTrue(scene.points.contains(p))
+        val next = SeriesComposer.step(scene, p.obs.id, 1)!!
+        assertTrue(next.obs.at > p.obs.at)
+        assertEquals(scene.points.last(), SeriesComposer.step(scene, scene.points.last().obs.id, 1))
+        assertEquals(scene.points.last(), SeriesComposer.step(scene, null, 1))
+    }
+
+    @Test fun sourcesAreNeverMixedAndDuplicatesCountOnce() {
+        val a = value("resting_heart_rate", "Cardio", "FC repos", 55, "bpm", today.atTime(7, 0).atZone(zone).toInstant(), revision = "dup")
+        val other = value("resting_heart_rate", "Cardio", "FC repos", 80, "bpm", today.atTime(7, 1).atZone(zone).toInstant(), key = PHONE)
+        val scene = series.compose(SeriesKey("resting_heart_rate", "bpm", WATCH), listOf(a, a, other), window(2), now.toInstant())
+        assertEquals(1, scene.stats!!.count)
+        assertEquals(BigDecimal(55), scene.stats!!.max.value)
+        assertEquals("Une seule mesure dans cette période : rien à relier.", scene.emptyFr)
+    }
+
+    @Test fun emptySeriesSaysSoAndSparseSeriesInventsNoGapCadence() {
+        val key = SeriesKey("weight", "kg", HealthDemo.SCALE)
+        val empty = series.compose(key, emptyList(), window(7), now.toInstant())
+        assertTrue(empty.points.isEmpty()); assertNotNull(empty.emptyFr); assertNull(empty.stats)
+        val two = HealthDemo.weight().take(2)
+        val sparse = series.compose(key, two, window(30), now.toInstant())
+        assertEquals(2, sparse.points.size)
+        assertTrue("deux mesures ne suffisent pas à établir une cadence", sparse.gaps.isEmpty())
+    }
+
+    @Test fun usualRangeNeedsEnoughPriorObservationsAndIsPersonal() {
+        val values = HealthDemo.resting()
+        val w = window(14)
+        val scene = series.compose(SeriesKey("resting_heart_rate", "bpm", WATCH), values, w, now.toInstant(), previous = values)
+        val usual = scene.usual!!
+        assertTrue(usual.low <= usual.high && usual.basedOn >= SeriesComposer.USUAL_MIN)
+        assertTrue(usual.textFr.contains("pas une norme médicale"))
+        val fewPrior = values.filter { it.at >= w.from.minus(Duration.ofDays(5)) }
+        assertNull(series.compose(SeriesKey("resting_heart_rate", "bpm", WATCH), values, w, now.toInstant(), previous = fewPrior).usual)
+    }
+
+    // ------------------------------------------------------------------ jours
+
+    @Test fun aDayWithoutStepsIsAbsentNotZeroAndTodayIsPartial() {
+        val values = HealthDemo.steps()
+        val scene = daily.fromValues(SeriesKey("steps", "count", PHONE), values, today.minusDays(13), today, now.toInstant())
+        val absent = scene.slots.filterIsInstance<DaySlot.Absent>().map { it.day }
+        assertEquals(listOf(today.minusDays(10), today.minusDays(9)), absent)
+        val todaySlot = scene.slots.last() as DaySlot.Present
+        assertTrue(todaySlot.partial); assertEquals(DayValueKind.SUM_OF_INTERVALS, todaySlot.kind)
+        assertEquals(values.filter { it.at.atZone(zone).toLocalDate() == today }.fold(BigDecimal.ZERO) { a, v -> a + v.value }, todaySlot.value)
+        // Statistiques sur les journées complètes seulement.
+        assertEquals(scene.slots.count { it is DaySlot.Present } - 1, scene.stats!!.daysWithValue)
+        assertTrue(scene.bars); assertTrue(scene.captionFr.contains("ce n'est pas zéro"))
+    }
+
+    @Test fun futureDaysAreNeitherDataNorAbsence() {
+        val scene = daily.fromValues(SeriesKey("steps", "count", PHONE), HealthDemo.steps(), today.minusDays(3), today.plusDays(3), now.toInstant())
+        assertEquals(3, scene.slots.count { it is DaySlot.Future })
+        assertTrue(scene.slots.filterIsInstance<DaySlot.Future>().all { it.day > today })
+    }
+
+    @Test fun daylightSavingDaysKeepTheirOwnValues() {
+        // 25 octobre 2026 : passage à l'heure d'hiver à Paris (journée de 25 h).
+        val dst = LocalDate.of(2026, 10, 25)
+        val vals = (0 until 25).map { h -> value("steps", "Activité", "Pas", 100, "count", dst.atStartOfDay(zone).plusHours(h.toLong()).toInstant(), key = PHONE) } +
+            value("steps", "Activité", "Pas", 7, "count", dst.plusDays(1).atStartOfDay(zone).toInstant(), key = PHONE)
+        val scene = daily.fromValues(SeriesKey("steps", "count", PHONE), vals, dst, dst.plusDays(1), ZonedDateTime.of(2026, 11, 2, 12, 0, 0, 0, zone).toInstant())
+        assertEquals(BigDecimal(2500), (scene.slots[0] as DaySlot.Present).value)
+        assertEquals(BigDecimal(7), (scene.slots[1] as DaySlot.Present).value)
+    }
+
+    @Test fun aggregatedDaysAreCalculationsAndSayItAndALimitedReadIsPartial() {
+        val values = HealthDemo.heartToday()
+        val acc = com.programmesport.healtharchive.HealthMetricDayAccumulator(today, today.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant())
+        acc.add(values)
+        val scene = daily.fromAggregates(SeriesKey("heart_rate", "bpm", WATCH), listOfNotNull(acc.build()), today.minusDays(6), today, now.toInstant(), limited = true)
+        val slot = scene.slots.last() as DaySlot.Present
+        assertEquals(DayValueKind.MEAN_OF_DAY, slot.kind); assertTrue(slot.partial)
+        assertTrue(scene.descriptionFr.contains("Lecture limitée"))
+        assertEquals(6, scene.slots.count { it is DaySlot.Absent })
+    }
+
+    // ------------------------------------------------------------------ inhabituel
+
+    @Test fun unusualIsACountNeverADiagnosis() {
+        val spec = HealthCatalog.spec("resting_heart_rate")
+        val prior = (1..30).map { BigDecimal(50 + it % 7) }
+        val s = Unusual.of(BigDecimal(70), prior, spec)!!
+        assertEquals(1, s.direction); assertEquals(30, s.beyond)
+        assertTrue(s.textFr.startsWith("Plus haute que vos 30 mesures précédentes"))
+        assertTrue(s.textFr.contains("sans autre conclusion"))
+        assertNull("une valeur ordinaire n'est pas signalée", Unusual.of(BigDecimal(53), prior, spec))
+        assertNull("moins de dix mesures : rien à démontrer", Unusual.of(BigDecimal(90), prior.take(9), spec))
+        val partial = Unusual.of(BigDecimal(55.5), (1..20).map { BigDecimal(if (it <= 19) 50 else 60) }, spec)!!
+        assertEquals("Plus haute que 19 de vos 20 mesures précédentes. Inhabituel pour vous, sans autre conclusion.", partial.textFr)
+    }
+
+    // ------------------------------------------------------------------ sommeil
+
+    @Test fun nightsAreDatedByWakeCountedOnceAndNeverGivenInventedPhases() {
+        val nights = HealthDemo.nights()
+        val scene = SleepComposer(zone).compose(nights, today.minusDays(29), today, now.toInstant())
+        val first = scene.nights.first()
+        assertEquals(today, first.wakeDay)
+        assertTrue(first.hasPhases); assertTrue(first.bands.all { it.x0 >= 0f && it.x1 <= 1.0001f && it.x1 > it.x0 })
+        val merged = scene.nights.single { it.id == "demo-night-1" }
+        assertEquals("Vue par 2 sources, comptée comme une seule nuit.", merged.mergedFr)
+        val noPhases = scene.nights.single { it.id == "demo-night-2" }
+        assertFalse(noPhases.hasPhases); assertTrue(noPhases.bands.isEmpty()); assertTrue(noPhases.descriptionFr.contains("aucune phase reçue"))
+        // Nuits absentes : emplacements vides dans la tendance et la régularité.
+        assertNull(scene.trend!!.slots.single { it.wakeDay == today.minusDays(4) }.nightId)
+        assertNull(scene.regularity!!.slots.single { it.wakeDay == today.minusDays(4) }.bedX)
+        assertTrue(scene.limitsFr.first().contains("ne sont pas les mêmes grandeurs"))
+        assertNotNull(scene.regularity!!.bedSpreadFr)
+        // Le score Samsung est attribué, jamais réinterprété.
+        assertTrue(scene.nights.mapNotNull { it.scoreFr }.all { it.contains("calculé par Samsung") })
+    }
+
+    @Test fun noNightsIsAnHonestEmptyState() {
+        val scene = SleepComposer(zone).compose(emptyList(), today.minusDays(6), today, now.toInstant())
+        assertTrue(scene.nights.isEmpty()); assertNotNull(scene.emptyFr); assertNull(scene.trend)
+    }
+
+    // ------------------------------------------------------------------ cardio
+
+    @Test fun heartDistributionCountsMeasuresNotTimeAndPressureIsPairedStrictly() {
+        val cardio = CardioComposer(zone)
+        val day = TimeWindow(today.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant())
+        val heart = cardio.heartDay(SeriesKey("heart_rate", "bpm", WATCH), HealthDemo.heartToday(), day, now.toInstant(), HealthDemo.nights(2), HealthDemo.activities())
+        val d = heart.distribution!!
+        assertEquals(HealthDemo.heartToday().size, d.bins.sumOf { it.count })
+        assertTrue(d.captionFr.contains("Ce n'est pas un temps passé"))
+        assertTrue(heart.context.any { it.sleep } && heart.context.any { !it.sleep })
+        val bp = cardio.pressure(HealthDemo.pressure(), window(30))
+        assertEquals(3, bp.pairs.size)
+        assertEquals(1, bp.unpaired.size)
+        assertTrue(bp.pairs.all { it.systolic.revision == it.diastolic.revision && it.systolic.at == it.diastolic.at })
+    }
+
+    // ------------------------------------------------------------------ activité
+
+    @Test fun anActivitySeenTwiceCountsOnceAndEmptyWeeksCountZero() {
+        val scene = ActivityComposer(zone).compose(HealthDemo.activities(), today.minusDays(27), today)
+        assertEquals(4, scene.sessions.size)
+        assertEquals("Vue par 2 sources, comptée une fois.", scene.sessions.first().mergedFr)
+        assertTrue(scene.sessions.first().paceFr!!.endsWith("(calcul)"))
+        assertTrue(scene.sessions.single { it.id == "demo-bike" }.conflictsFr!!.contains("distance"))
+        assertTrue(scene.weeks.any { it.sessions == 0 })
+        assertEquals(4, scene.weeks.sumOf { it.sessions })
+    }
+
+    // ------------------------------------------------------------------ accueil
+
+    @Test fun homeShowsOnlyWhatExistsAndSaysChangesAndSilencesFactually() {
+        val values = HealthDemo.everything().filter { it.at.atZone(zone).toLocalDate() >= today.minusDays(34) } + HealthDemo.heartToday()
+        val scene = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), values, HealthDemo.nights(35), HealthDemo.activities()))
+        val titles = scene.objects.map { it.titleFr }
+        assertEquals(listOf("Nuit", "Cœur", "Mouvement"), titles.take(3))
+        assertTrue("Corps" in titles && "Récupération" in titles)
+        val heart = scene.objects.filterIsInstance<HomeObject.Heart>().single()
+        assertEquals("FC au repos", heart.resting!!.labelFr)
+        assertTrue(heart.others.any { it.labelFr == "Tension" && it.valueFr.contains("/") })
+        // VFC du jour très au-dessus de ses 30 précédentes : changement compté, sans cause.
+        assertTrue(scene.changes.any { it.textFr.startsWith("VFC") && it.textFr.contains("sans autre conclusion") })
+        assertTrue(scene.headlineFr.startsWith("Aujourd'hui : "))
+        assertFalse(scene.descriptionFr.contains("score de forme"))
+        assertNull(scene.emptyFr)
+        assertTrue(scene.families.any { it.family == HealthFamily.SLEEP && it.summaryFr.contains("nuits") })
+    }
+
+    @Test fun silenceIsReportedOnlyWhenItExceedsTheSeriesOwnCadence() {
+        // FC au repos quotidienne, puis plus rien depuis 6 jours.
+        val values = HealthDemo.resting(40).filter { it.at.atZone(zone).toLocalDate() < today.minusDays(5) }
+        val scene = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), values))
+        val note = scene.missing.single { it.key?.metric == "resting_heart_rate" }
+        assertTrue(note.textFr.startsWith("FC au repos : aucune mesure depuis"))
+        // Pesées toutes les ~4 jours : 3 jours sans pesée n'est pas un manque.
+        val weights = HealthDemo.weight().filter { it.at.atZone(zone).toLocalDate() <= today.minusDays(3) }
+        val calm = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), weights))
+        assertTrue(calm.missing.none { it.key?.metric == "weight" })
+    }
+
+    @Test fun emptyAndLimitedHomesAreHonest() {
+        val empty = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), emptyList()))
+        assertNotNull(empty.emptyFr); assertTrue(empty.objects.isEmpty())
+        assertTrue(empty.headlineFr.startsWith("Aucune donnée de santé reçue"))
+        val limited = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.everything(), limited = true))
+        assertTrue(limited.objects.isEmpty()); assertEquals("Lecture limitée", limited.limitedFr)
+        val read = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), HealthDemo.resting(), readStatusFr = "Lecture partielle"))
+        assertTrue(read.missing.any { it.kind == NoteKind.READ && it.textFr.contains("Lecture partielle") })
+    }
+
+    @Test fun severalSourcesForOneMetricAreCountedNeverAveraged() {
+        val watch = HealthDemo.resting(20)
+        val phone = watch.take(3).map { it.copy(sourceKey = PHONE, source = HealthDemo.PHONE_FR, revision = it.revision + "-p", value = it.value + BigDecimal(10)) }
+        val scene = HealthHomeComposer(zone).compose(HealthHomeInputs(now, today.minusDays(34), watch + phone))
+        val resting = scene.objects.filterIsInstance<HomeObject.Heart>().single().resting!!
+        assertEquals(WATCH, resting.key.sourceKey); assertEquals(1, resting.otherSources)
+        assertEquals(watch.maxBy { it.at }.value.toPlainString() + " bpm", resting.valueFr)
+    }
+
+    @Test fun relativeAgesAreHuman() {
+        val home = HealthHomeComposer(zone)
+        assertEquals("il y a 12 min", home.age(now.minusMinutes(12).toInstant(), now))
+        assertEquals("aujourd'hui à 07:12", home.age(now.withHour(7).withMinute(12).toInstant(), now))
+        assertEquals("hier à 22:40", home.age(now.minusDays(1).withHour(22).withMinute(40).toInstant(), now))
+        assertEquals("le 25 sept.", home.age(now.minusDays(14).toInstant(), now))
+    }
+}

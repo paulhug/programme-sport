@@ -28,12 +28,19 @@ object TimeGaps {
 
     /** Lacunes d'une suite d'instants (millisecondes, ordre croissant). Ordre non croissant : aucune lacune déduite. */
     fun of(times: List<Long>): List<Gap> {
-        if (times.size < 3 || times.zipWithNext().any { (a, b) -> b < a }) return emptyList()
-        val intervals = times.zipWithNext { a, b -> b - a }.filter { it > 0 }.sorted()
-        if (intervals.isEmpty()) return emptyList()
-        val median = intervals[intervals.size / 2].toDouble()
-        val threshold = maxOf(median * FACTOR, FLOOR_MS.toDouble())
+        val threshold = thresholdMillis(times) ?: return emptyList()
         return times.zipWithNext().mapIndexedNotNull { i, (a, b) -> Gap(i, a, b).takeIf { (b - a) > threshold } }
+    }
+
+    /**
+     * Seuil de lacune de la série (null si la cadence ne peut pas être établie : moins de trois
+     * observations, ordre non croissant, instants tous égaux). Sert aussi aux bords d'une fenêtre.
+     */
+    fun thresholdMillis(times: List<Long>): Double? {
+        if (times.size < 3 || times.zipWithNext().any { (a, b) -> b < a }) return null
+        val intervals = times.zipWithNext { a, b -> b - a }.filter { it > 0 }.sorted()
+        if (intervals.isEmpty()) return null
+        return maxOf(intervals[intervals.size / 2].toDouble() * FACTOR, FLOOR_MS.toDouble())
     }
 
     /**
