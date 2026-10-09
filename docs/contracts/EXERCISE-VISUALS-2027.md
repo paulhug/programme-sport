@@ -170,12 +170,35 @@ Prototype vivant (pas le produit) : `tools/v2/visual2027/build_explorer.sh` prod
 fichier de données par exercice et par thème (≈ 3,3 Mo chacun, chargés à la demande), entièrement
 issus des moteurs Kotlin.
 
-## 10. Ce que Work raccorde (proposition)
+## 10. Dans l'application (2026-10-09)
 
-Une vue « exercice » Compose qui rejoue `scene(state).scene.ops` (adaptateur Canvas déjà prototypé
-par Work dans `tools/platform-2027`), dessine les `labels` avec sa typographie (pastilles : style
-`BADGE`), traduit `ExplorerEffect.Haptic` en `HapticFeedback` (si le réglage système l'autorise) et
-`Announce` en annonces d'accessibilité, borne la lecture au cycle de vie, et charge le guide hors fil
-principal. Le **tempo prescrit** par la séance remplace celui du guide (`withPrescription`) ; aucun
-guide ne réécrit une prescription numérique. Les fiches restent qualifiées « synthèse non relue »
-tant qu'aucun professionnel ne les a relues (`provenance.kind`).
+La fiche exercice des cinq exercices guidés (`bench`, `deadlift`, `pullup`, `pushup`, `back_squat`)
+ouvre désormais l'explorateur ; les autres exercices gardent leur planche de poses
+(`ExerciseExplorer2027.kt`, test `ExerciseExplorer2027Test`). Hôte Claude sur le relais de Work :
+
+- **État, cycle de vie, retours** : `rememberClaudeExplorerRuntime` (Work) — état sauvegardé versionné
+  (clé exercice + empreinte du guide et de la frise), lecture en pause hors RESUMED, première image
+  à delta nul, vibrations selon le réglage, annonces sans rejeu à la reprise.
+- **Image** : préparée hors fil principal pour l'état « contenu » (sans zoom ni décalage), par
+  conflation (jamais d'annulation en boucle pendant la lecture) ; libellés en pinceaux natifs
+  (pastilles `BADGE` en blanc, faute en rouge, juste en vert d'eau, halo). **Cadre stable** :
+  union des images de la répétition et de l'installation, pastilles comprises
+  (`ExerciseExplorer.prepareFrame`, `viewport(state)`), rien ne saute pendant la lecture.
+- **Toucher** : zones de la scène préparée, dans l'ordre de la scène, via la même transformation
+  que le dessin (`AndroidSceneViewport`) ; une scène d'un autre état ne sert à aucun toucher ;
+  toucher pendant la lecture = pause. Sélection par `ExplorerEvent.SelectTarget` (mêmes règles et
+  retours que `Tap`, sans reconstruire la scène au fil principal). Deux doigts : zoom et
+  déplacement ; un doigt ne déplace que l'image zoomée, sinon la fiche défile ; double toucher :
+  vue entière.
+- **Équivalents visibles** : étape précédente / suivante, lire / pause (désactivé en mouvement
+  réduit, avec la raison), frise touchable et glissable, couches, rôles musculaires, installation,
+  liste des erreurs (posture fautive à la sélection), fiche de sélection. TalkBack : description
+  de l'état, actions « Voir : <cible> » (`accessibleTargets`), zoom, effacement, frise réglable.
+- **Contenu du guide** : sensations attendues et douleurs à ne pas avoir, sécurité, variantes ;
+  provenance affichée telle quelle (« synthèse … non relue par un professionnel »).
+- La frise est un **tempo de démonstration** : jamais l'horloge ni la dose de la séance.
+
+Reste ouvert (Work) : compilation et suite Robolectric au checkpoint, mesure Galaxy de la
+préparation d'image pendant la lecture et de la restauration (`Saver.restore` reconstruit une
+scène), TalkBack physique. Tempo prescrit en séance : `withPrescription` à brancher quand la fiche
+est ouverte depuis une séance en cours (la fiche ne connaît pas encore la prescription).

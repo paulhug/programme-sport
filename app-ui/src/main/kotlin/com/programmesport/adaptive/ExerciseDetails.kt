@@ -98,7 +98,9 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, onBack: () -> Unit) {
                     Text("Un côté à la fois", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
                 }
             }
-            key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
+            // Exercices guidés 2027 : explorateur interactif ; les autres gardent leur planche de poses.
+            if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
+            else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
             ExerciseVocabulary(e)
             SignatureSurface(SignatureTone.CALM) {
                 Text("01 · Préparer", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

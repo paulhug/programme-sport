@@ -91,6 +91,40 @@ class ExerciseExplorerTest {
     }
 
     @Test
+    fun explicitSelectionMatchesTouchAndRefusesHiddenTargets() {
+        // Chaque cible de la scène, sélectionnée sans coordonnées, donne la même sélection et les mêmes retours qu'au toucher.
+        val s0 = ExplorerState(t = 2.6f, layers = Layer.DEFAULT + Layer.JOINTS)
+        val scene = explorer.scene(s0)
+        val targets = explorer.accessibleTargets(scene)
+        assertTrue(targets.any { it.first is TouchTarget.Marker } && targets.any { it.first is TouchTarget.Joint } && targets.any { it.first is TouchTarget.Muscle })
+        assertEquals(targets.size, targets.map { it.first }.toSet().size)
+        var compared = 0
+        targets.forEach { (target, label) ->
+            val zone = scene.touch.first { it.target == target }
+            val (byTouch, fxTouch) = explorer.reduce(s0, ExplorerEvent.Tap(zone.center))
+            val (byAction, fxAction) = explorer.reduce(s0, ExplorerEvent.SelectTarget(target))
+            assertTrue(label.isNotBlank())
+            if (scene.touch.firstOrNull { it.contains(zone.center) }?.target == target) {
+                assertEquals(byTouch.selection, byAction.selection); assertEquals(fxTouch, fxAction); compared++
+            }
+        }
+        assertTrue("pastilles et articulations au moins", compared >= targets.count { it.first !is TouchTarget.Muscle })
+        // Couche masquée, rôle filtré, articulation inconnue : ignorés, sans retour.
+        val joint = targets.first { it.first is TouchTarget.Joint }.first
+        assertEquals(ExplorerState() to emptyList<ExplorerEffect>(), explorer.reduce(ExplorerState(), ExplorerEvent.SelectTarget(joint)))
+        val primary = ExplorerState(t = 2.6f, layers = setOf(Layer.MUSCLES), roles = MuscleRole.entries.toSet() - MuscleRole.PRIMARY)
+        val triceps = explorer.scene(primary.copy(roles = MuscleRole.entries.toSet())).touch
+            .first { (it.target as? TouchTarget.Muscle)?.structure?.contains("triceps") == true }.target
+        assertTrue(explorer.reduce(primary.copy(roles = MuscleRole.entries.toSet()), ExplorerEvent.SelectTarget(triceps)).first.selection is Selection.Muscle)
+        assertNull(explorer.reduce(primary, ExplorerEvent.SelectTarget(triceps)).first.selection)
+        assertNull(explorer.reduce(s0, ExplorerEvent.SelectTarget(TouchTarget.Joint("inconnue"))).first.selection)
+        // null efface, avec annonce.
+        val selected = explorer.reduce(s0, ExplorerEvent.SelectTarget(targets.first().first)).first
+        val (cleared, fx) = explorer.reduce(selected, ExplorerEvent.SelectTarget(null))
+        assertNull(cleared.selection); assertTrue(fx.contains(ExplorerEffect.Announce("Sélection effacée")))
+    }
+
+    @Test
     fun jointsAreTouchableOnlyWhenTheirLayerIsVisible() {
         val s0 = ExplorerState(t = 2.6f)
         assertTrue(explorer.scene(s0).touch.none { it.target is TouchTarget.Joint })
@@ -154,5 +188,34 @@ class ExerciseExplorerTest {
         val scene = explorer.scene(s)
         assertTrue(scene.markers.any { it.anchor == Anchor.EYES } && scene.markers.any { it.anchor == Anchor.SAFETY })
         assertTrue(explorer.describe(s).contains("Installation"))
+    }
+
+    @Test
+    fun viewportFollowsZoomAndPanAndStaysOnTheFigure() {
+        val base = explorer.viewport(ExplorerState())
+        val zoomed = run(ExplorerState(), ExplorerEvent.Pinch(2f, Point((base.left + base.right) / 2, (base.top + base.bottom) / 2))).first
+        val vp = explorer.viewport(zoomed)
+        assertEquals(base.width / 2, vp.width, 1e-3f)
+        assertEquals(base.height / 2, vp.height, 1e-3f)
+        val far = run(zoomed, ExplorerEvent.Pan(-1e6f, -1e6f)).first
+        val clamped = explorer.viewport(far)
+        assertTrue("le cadre zoomé reste dans la figure", clamped.left >= base.left - 1e-3f && clamped.right <= base.right + 1e-3f &&
+            clamped.top >= base.top - 1e-3f && clamped.bottom <= base.bottom + 1e-3f)
+    }
+
+    @Test
+    fun theFrameIsStableThroughTheRepAndHoldsEveryMarker() {
+        // Les cinq guides : même cadre à chaque instant, pastilles toujours dans le cadre (rien ne saute ni ne sort).
+        Guides.IDS.forEach { id ->
+            val ex = ExerciseExplorer(Guides.of(id)!!, com.programmesport.visual.ExerciseMotions.of(id)!!, a.taxonomy, a.exercises)
+            val frame = ex.prepareFrame()
+            (0..8).map { it * ex.timeline.durationS / 8.5f }.forEach { t ->
+                val vp = ex.viewport(ExplorerState(t = t))
+                listOf(frame.left to vp.left, frame.top to vp.top, frame.right to vp.right, frame.bottom to vp.bottom).forEach { (e, v) -> assertEquals(e, v, 1e-2f) }
+                ex.scene(ExplorerState(t = t)).markers.forEach { m ->
+                    assertTrue("$id : pastille ${m.number} à t=$t hors cadre", m.badge.x in frame.left..frame.right && m.badge.y in frame.top..frame.bottom)
+                }
+            }
+        }
     }
 }

@@ -231,8 +231,26 @@ class EditorialTest {
         assertEquals(listOf(shown[3].id), search.search("", EditorialSearch.Scope.favorites(store)).map { it.entry.id })
 
         val newest = EditorialHistory.items(store, corpus, EditorialHistory.Sort.NEWEST, Slot.DAILY)
-        assertEquals(shown.reversed().map { it.id }, newest.map { it.entry.id })
+        assertEquals(shown.reversed().map { it.id }, newest.map { it.entry?.id })
         assertEquals(1, EditorialHistory.items(store, corpus, slot = Slot.WEEK_TITLE).size)
+    }
+
+    @Test
+    fun retiredReferencesStayListedAsRetiredNeverReplaced() {
+        // Un identifiant disparu du corpus (mise à jour) reste dans l'historique et les favoris, marqué « retiré ».
+        val store = InMemoryEditorialStore()
+        store.record(ShownEntry("got-winter", "2027-02-01", Slot.DAILY, "2027-W05"))
+        store.record(ShownEntry("retiree-inconnue", "2027-02-02", Slot.DAILY, "2027-W05"))
+        store.setFavorite("retiree-inconnue", true, "2027-02-02")
+        store.setFavorite("got-winter", true, "2027-02-03")
+        val newest = EditorialHistory.items(store, corpus)
+        assertEquals(listOf("retiree-inconnue", "got-winter"), newest.map { it.shown.entryId })
+        assertTrue(newest[0].retired && newest[0].entry == null)
+        val byAuthor = EditorialHistory.items(store, corpus, EditorialHistory.Sort.AUTHOR)
+        assertEquals("retiree-inconnue", byAuthor.last().shown.entryId)
+        val favorites = EditorialHistory.favorites(store, corpus)
+        assertEquals(listOf("got-winter", "retiree-inconnue"), favorites.map { it.favorite.entryId })
+        assertTrue(favorites[1].retired && !favorites[0].retired)
     }
 
     @Test

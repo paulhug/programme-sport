@@ -160,8 +160,11 @@ même ton principal ni du même univers. 186 candidats : textes originaux (« Si
 - **Historique** : toute phrase affichée y entre (`show()` enregistre), favori ou non, avec jour,
   semaine ISO, emplacement (jour / semaine) et programme suivi ce jour-là.
   `EditorialHistory.items(store, corpus, sort, slot)` trie par date (récent/ancien), auteur ou
-  œuvre ; une entrée retirée du corpus disparaît de l'écran mais pas du journal.
-- **Favoris** : `setFavorite(id, on, at)` instantané et idempotent.
+  œuvre. Une entrée **retirée** du corpus par une mise à jour reste listée (`Item.entry == null`,
+  `retired`) : l'écran dit « phrase retirée de la bibliothèque », jamais une autre phrase à sa place,
+  jamais un trou silencieux ; tri par auteur/œuvre : en fin de liste.
+- **Favoris** : `setFavorite(id, on, at)` instantané et idempotent ; `EditorialHistory.favorites`
+  liste du plus récent au plus ancien, entrées retirées comprises (`FavoriteItem.retired`).
 - **Recherche** (`EditorialSearch`) : mots (ET), préfixe sur le dernier mot (pendant la frappe),
   sans accents ni casse, texte français **et** original, `"expression exacte"`, filtres
   `auteur:`, `perso:`, `oeuvre:`, `univers:`, `cat:`, `ton:`, `langue:`, `type:`, `tag:` ; portée
@@ -181,13 +184,20 @@ sur Galaxy par Work** : chargement du corpus embarqué et construction de l'inde
 
 ## 8. Raccords Work (Android natif, persistance chiffrée)
 
-| Sujet | Côté Claude (fait) | Côté Work (à faire) |
-| --- | --- | --- |
-| Persistance | interface `EditorialStore` (`history`, `record`, `favorites`, `setFavorite`) ; seuls des identifiants et des dates sont stockés ; sur la branche Claude, `EditorialPreferencesStore` (SharedPreferences) sert d'intérim pour l'écran Aujourd'hui 2027 | implémentation dans le journal chiffré (SQLCipher) : `editorial_shown(entry_id, day, slot, iso_week, program_id)` **unique (day, slot)**, `editorial_favorite(entry_id, added_at)` ; migration ; inclusion dans la sauvegarde |
-| Chargement | `EditorialCorpus.default` paresseux | appel hors fil principal au démarrage de l'écran Aujourd'hui |
-| Préférences | `DayContext(effort, programId, allowCrude)` | réglage « langage cru » (par défaut : oui, filtrable) ; effort du jour tiré du programme si connu |
-| Partage | `QuoteSheet.shareText` | intent de partage Android, copie presse-papiers |
-| Écrans | Aujourd'hui 2027 : épigraphe, titre de semaine, fiche, favori au toucher long ([TODAY-2027](TODAY-2027.md)) | phrase du jour et titre de semaine dans Aujourd'hui ; fiche au toucher ; étoile au toucher long ou dans la fiche ; écrans Historique et Favoris avec recherche (voir le parcours Aujourd'hui 2027) |
+Depuis Work `57467b9` (fusionné dans la branche Claude le 2026-10-09), la persistance est **durable** :
+kinds de journal `editorial_shown` / `editorial_favorite` (format 1, Room 18 inchangé),
+`EditorialPersonalStore` suspend, `JournalEditorialPersonalStore` hors fil principal, export,
+restauration et effacement raccordés ([WORK-EDITORIAL-PERSISTENCE-2027](WORK-EDITORIAL-PERSISTENCE-2027.md)).
+
+| Sujet | Décision Claude (2026-10-09) |
+| --- | --- |
+| Chemin produit | `ClaudeEditorialBinding.select` : les sélecteurs inchangés **choisissent** (`pick`), le journal **engage** (`commit`) et renvoie la sélection gagnante ; l'écran montre toujours la gagnante. `show()`/`record()` restent la sémantique de référence des tests et du prototype (un seul écrivain) ; l'interface `EditorialStore` n'est pas modifiée, pour ne pas casser les raccords de Work. |
+| Lecture | `ClaudeEditorialSnapshot` : instantané immuable (`history`, `favorites`) ; toute mutation passe par le binding suspend. Fiche (`QuoteSheet`) et favoris calculés hors fil principal. |
+| Stockage intérimaire | **arrêté** : `EditorialPreferencesStore` supprimé ; `EditorialInterimMigration` (Work) importe une éventuelle copie avant tout chargement. Aucun APK n'a porté l'intérim. |
+| Référence retirée | jamais substituée (Work) ; Aujourd'hui l'indique sur la page du jour concerné (« La phrase montrée ce jour-là a depuis été retirée de la bibliothèque »), sans message répété ; historique et favoris la listent comme retirée (§6). |
+| Titre de semaine | unicité par semaine ISO, date du premier affichage conservée ; pas de titres simultanés par programme. |
+| Préférences | `DayContext(effort, programId, allowCrude)` : contexte neutre pour l'instant ; réglage « langage cru » à exposer (par défaut : oui, filtrable). |
+| Partage | `QuoteSheet.shareText` ; intent de partage Android, copie presse-papiers (branchés). |
 
 Le module ne lit ni n'envoie aucune donnée personnelle ; il n'a pas de dépendance réseau.
 

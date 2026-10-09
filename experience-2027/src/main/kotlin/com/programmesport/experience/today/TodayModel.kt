@@ -61,6 +61,8 @@ data class TodayInputs(
     val weekTitle: EditorialEntry? = null,
     /** Phrases réellement montrées les jours passés (historique), pour la traversée des jours. */
     val pastPhrases: Map<LocalDate, EditorialEntry> = emptyMap(),
+    /** Jours dont la phrase montrée n'existe plus dans la bibliothèque (référence conservée, texte retiré). */
+    val retiredPhraseDays: Set<LocalDate> = emptySet(),
     val activeGoalsFr: List<String> = emptyList(),
     /** Sections choisies dans « Personnaliser Aujourd'hui » : `week`, `recent`, `trajectory`. */
     val sections: Set<String> = setOf("week", "recent", "trajectory"),
@@ -110,6 +112,8 @@ sealed interface DayPage {
         override val epigraph: Epigraph?,
         val activities: List<ActivityLine>,
         val summaryFr: String,
+        /** Une phrase a été montrée ce jour-là, mais elle a depuis été retirée de la bibliothèque. */
+        val phraseRetired: Boolean = false,
     ) : DayPage
 
     data class Today(

@@ -120,7 +120,9 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
                 acts.count { it.needsReview }.takeIf { it > 0 }?.let { "$it à relire" },
             ).joinToString(" · ")
         }
-        return DayPage.Past("day-$date", date, title, input.pastPhrases[date]?.let(::epigraph), lines(acts), summary)
+        val phrase = input.pastPhrases[date]
+        return DayPage.Past("day-$date", date, title, phrase?.let(::epigraph), lines(acts), summary,
+            phraseRetired = phrase == null && date in input.retiredPhraseDays)
     }
 
     private fun lines(acts: List<DayActivity>) = acts.map { a ->

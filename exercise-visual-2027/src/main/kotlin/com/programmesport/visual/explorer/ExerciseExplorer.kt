@@ -1,5 +1,7 @@
 package com.programmesport.visual.explorer
 
+import com.programmesport.anatomy.Bounds
+
 import com.programmesport.anatomy.AnatomyTaxonomy
 import com.programmesport.anatomy.AnatomyTheme
 import com.programmesport.anatomy.ExerciseAnatomyCatalog
@@ -82,6 +84,12 @@ sealed interface ExplorerEvent {
     data class ToggleLayer(val layer: Layer) : ExplorerEvent
     data class ToggleRole(val role: MuscleRole) : ExplorerEvent
     data class SelectError(val id: String) : ExplorerEvent
+    /**
+     * Sélection explicite d'une cible (action d'accessibilité, liste, clavier) : mêmes règles et mêmes
+     * retours que le toucher, sans coordonnées. `null` efface. Une cible absente de l'état (couche
+     * masquée, rôle filtré, pastille sans consigne) est ignorée.
+     */
+    data class SelectTarget(val target: TouchTarget?) : ExplorerEvent
     data object ClearSelection : ExplorerEvent
     data class ReducedMotion(val on: Boolean) : ExplorerEvent
 }
@@ -155,20 +163,8 @@ class ExerciseExplorer(
             }
             is ExplorerEvent.ShowSetup -> state.copy(setup = event.on && motion.setupPose() != null, playing = false,
                 part = if (event.on) GuidePart.SETUP else GuidePart.EXECUTION)
-            is ExplorerEvent.Tap -> {
-                val target = visual.hit(scene(state), event.at)
-                val sel = when (target) {
-                    is TouchTarget.Marker -> Selection.Marker(target.anchor)
-                    is TouchTarget.Joint -> Selection.Joint(target.code)
-                    is TouchTarget.Muscle -> Selection.Muscle(target.structure).takeIf { muscleVisible(state, it.structure) }
-                    null -> null
-                }
-                if (sel != state.selection) {
-                    fx += ExplorerEffect.Haptic(HapticKind.SELECTION)
-                    fx += ExplorerEffect.Announce(sel?.let { info(it).titleFr } ?: "Sélection effacée")
-                }
-                state.copy(selection = sel)
-            }
+            is ExplorerEvent.Tap -> select(state, visual.hit(scene(state), event.at), fx)
+            is ExplorerEvent.SelectTarget -> if (event.target == null || available(state, event.target)) select(state, event.target, fx) else state
             is ExplorerEvent.DoubleTap -> if (state.zoom > 1.01f) state.copy(zoom = 1f, panX = 0f, panY = 0f)
             else clampPan(state.copy(zoom = 2.5f, panX = event.at.x - center().x, panY = event.at.y - center().y))
             is ExplorerEvent.Pinch -> {
@@ -222,6 +218,40 @@ class ExerciseExplorer(
         ))
     }
 
+    private fun select(state: ExplorerState, target: TouchTarget?, fx: MutableList<ExplorerEffect>): ExplorerState {
+        val sel = when (target) {
+            is TouchTarget.Marker -> Selection.Marker(target.anchor)
+            is TouchTarget.Joint -> Selection.Joint(target.code)
+            is TouchTarget.Muscle -> Selection.Muscle(target.structure).takeIf { muscleVisible(state, it.structure) }
+            null -> null
+        }
+        if (sel != state.selection) {
+            fx += ExplorerEffect.Haptic(HapticKind.SELECTION)
+            fx += ExplorerEffect.Announce(sel?.let { info(it).titleFr } ?: "Sélection effacée")
+        }
+        return state.copy(selection = sel)
+    }
+
+    /** La cible existe-t-elle dans l'image de cet état ? Règle sans reconstruire la scène (appel possible au fil principal). */
+    private fun available(state: ExplorerState, target: TouchTarget): Boolean = when (target) {
+        is TouchTarget.Marker -> Layer.CUES in state.layers && guide.cuesAt(target.anchor).isNotEmpty()
+        is TouchTarget.Joint -> Layer.JOINTS in state.layers && guide.joints.any { it.code == target.code }
+        is TouchTarget.Muscle -> runCatching { taxonomy[StructureId(target.structure)] }.isSuccess && muscleVisible(state, target.structure)
+    }
+
+    /**
+     * Cibles sélectionnables d'une scène déjà préparée, dans l'ordre de la scène, avec leur nom lu
+     * par TalkBack : de quoi construire les actions d'accessibilité sans recalculer l'image.
+     */
+    fun accessibleTargets(scene: GuideScene): List<Pair<TouchTarget, String>> =
+        scene.touch.map { it.target }.distinct().map { t ->
+            t to info(when (t) {
+                is TouchTarget.Marker -> Selection.Marker(t.anchor)
+                is TouchTarget.Joint -> Selection.Joint(t.code)
+                is TouchTarget.Muscle -> Selection.Muscle(t.structure)
+            }).titleFr
+        }
+
     private fun muscleVisible(state: ExplorerState, structure: String): Boolean {
         if (Layer.MUSCLES !in state.layers) return false
         val role = roleOf(structure) ?: return true
@@ -270,8 +300,32 @@ class ExerciseExplorer(
         return listOfNotNull("${guide.nameFr}. $step.", state.selection?.let { info(it).titleFr + " sélectionné." }).joinToString(" ")
     }
 
-    /** Cadre de référence (zoom × 1), calculé une fois. */
-    private val frame by lazy { visual.render(guide, motion, AnatomyTheme.LIGHT, GuideView(markers = false, alignment = false, trajectory = false, ghostStart = false)).scene.viewBox }
+    /** Région de la scène visible pour l'état (zoom et décalage compris) : ce que l'écran met à l'échelle. */
+    fun viewport(state: ExplorerState): Bounds {
+        val c = center()
+        val w = frame.width / state.zoom; val h = frame.height / state.zoom
+        val cx = c.x + state.panX; val cy = c.y + state.panY
+        return Bounds(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+    }
+
+    /**
+     * Cadre de référence (zoom × 1), commun à toute la répétition et à l'installation, pastilles
+     * comprises : rien ne saute pendant la lecture ni au changement d'étape (même règle que le
+     * prototype). Calculé une fois — coûteux (une quinzaine de rendus légers) : l'interface le
+     * prépare hors fil principal ([prepareFrame]).
+     */
+    private val frame: Bounds by lazy {
+        val light = { at: Float, part: GuidePart -> GuideView(at = at, part = part, ghostStart = false, alignment = false, trajectory = false, muscles = false, detail = false) }
+        val boxes = (0 until FRAME_SAMPLES).map { visual.render(guide, motion, AnatomyTheme.LIGHT, light(this.timeline.at(it * this.timeline.durationS / FRAME_SAMPLES).rigPhase, GuidePart.EXECUTION)).scene.viewBox } +
+            listOfNotNull(motion.setupPose()?.let { visual.render(guide, motion, AnatomyTheme.LIGHT, light(com.programmesport.visual.guide.GuideRig.SETUP, GuidePart.SETUP)).scene.viewBox })
+        val first = boxes.first()
+        val l = boxes.minOf { it.left }; val t = boxes.minOf { it.top }; val r = boxes.maxOf { it.right }; val b = boxes.maxOf { it.bottom }
+        val w = r - l; val h = b - t; val ratio = first.width / first.height
+        if (w / h < ratio) { val nw = h * ratio; Bounds(l - (nw - w) / 2, t, r + (nw - w) / 2, b) } else { val nh = w / ratio; Bounds(l, t - (nh - h) / 2, r, b + (nh - h) / 2) }
+    }
+
+    /** Force le calcul du cadre (à appeler hors fil principal avant le premier geste). */
+    fun prepareFrame(): Bounds = frame
 
     private fun center(): Point = frame.let { Point((it.left + it.right) / 2, (it.top + it.bottom) / 2) }
 
@@ -285,5 +339,6 @@ class ExerciseExplorer(
     companion object {
         const val MIN_ZOOM = 1f
         const val MAX_ZOOM = 4f
+        private const val FRAME_SAMPLES = 12
     }
 }

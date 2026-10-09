@@ -152,16 +152,35 @@ data class QuoteSheet(
 object EditorialHistory {
     enum class Sort { NEWEST, OLDEST, AUTHOR, WORK }
 
-    data class Item(val shown: ShownEntry, val entry: EditorialEntry)
+    /**
+     * Une apparition de l'historique. [entry] est null quand l'identifiant n'existe plus dans le
+     * corpus (entrée retirée par une mise à jour) : l'apparition reste visible comme « retirée »,
+     * jamais remplacée par une autre phrase ni effacée de la liste.
+     */
+    data class Item(val shown: ShownEntry, val entry: EditorialEntry?) {
+        val retired: Boolean get() = entry == null
+    }
+
+    /** Un favori ; [entry] null = entrée retirée du corpus, favori conservé tel quel. */
+    data class FavoriteItem(val favorite: Favorite, val entry: EditorialEntry?) {
+        val retired: Boolean get() = entry == null
+    }
 
     fun items(store: EditorialStore, corpus: EditorialCorpus, sort: Sort = Sort.NEWEST, slot: Slot? = null): List<Item> {
-        // Une entrée retirée du corpus disparaît de l'affichage mais reste dans le journal de l'utilisateur.
-        val items = store.history().filter { slot == null || it.slot == slot }.mapNotNull { s -> corpus[s.entryId]?.let { Item(s, it) } }
+        val items = store.history().filter { slot == null || it.slot == slot }.map { s -> Item(s, corpus[s.entryId]) }
         return when (sort) {
             Sort.NEWEST -> items.sortedWith(compareByDescending<Item> { it.shown.day }.thenBy { it.shown.slot })
             Sort.OLDEST -> items.sortedWith(compareBy<Item> { it.shown.day }.thenBy { it.shown.slot })
-            Sort.AUTHOR -> items.sortedWith(compareBy<Item> { EditorialSearch.norm(it.entry.author ?: it.entry.character ?: "￿") }.thenByDescending { it.shown.day })
-            Sort.WORK -> items.sortedWith(compareBy<Item> { EditorialSearch.norm(it.entry.work?.title ?: it.entry.universe ?: "￿") }.thenByDescending { it.shown.day })
+            // Les entrées retirées n'ont ni auteur ni œuvre : elles ferment la liste, les plus récentes d'abord.
+            Sort.AUTHOR -> items.sortedWith(compareBy<Item> { it.entry?.let { e -> EditorialSearch.norm(e.author ?: e.character ?: LAST) } ?: RETIRED }.thenByDescending { it.shown.day })
+            Sort.WORK -> items.sortedWith(compareBy<Item> { it.entry?.let { e -> EditorialSearch.norm(e.work?.title ?: e.universe ?: LAST) } ?: RETIRED }.thenByDescending { it.shown.day })
         }
     }
+
+    /** Favoris, du plus récemment ajouté au plus ancien ; les entrées retirées restent listées. */
+    fun favorites(store: EditorialStore, corpus: EditorialCorpus): List<FavoriteItem> =
+        store.favorites().sortedByDescending { it.addedAt }.map { FavoriteItem(it, corpus[it.entryId]) }
+
+    private const val LAST = "\uFFFF"
+    private const val RETIRED = "\uFFFF\uFFFF"
 }

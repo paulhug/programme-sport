@@ -3,7 +3,7 @@
 > Branche `claude/v2-specialized-systems`. Logique dans le nouveau module pur Kotlin
 > `:experience-2027` (paquet `com.programmesport.experience.today`, dépend de `:domain-model`,
 > `:anatomy-v2`, `:editorial-2027`) ; écran Compose `app-ui/.../Today2027.kt` branché sur l'entrée
-> `Today(...)` existante (même signature, le shell ne change pas). HEAD Work observé : `2a8ad9f`.
+> `Today(...)` existante (même signature, le shell ne change pas). HEAD Work observé : `57467b9` (fusionné).
 >
 > Niveaux (loi IV) : logique **codée, compilée, testée localement** (14 tests) ; prototype vivant
 > produit par le vrai composeur ([artefact](https://claude.ai/artifact/Ci2ic8hC7Mkw6WsUbJmXzi),
@@ -91,12 +91,38 @@ val (ui2, effects) = TodayReducer.reduce(scene, ui, TodayEvent.LongPressHero)
 //          ToggleRest, ToggleEquipment, RetryCalculation, RetrySignals, AskAssistant
 ```
 
-## 7. Raccords Work
+## 7. Retour, recréation, cycle de vie (relais Work `57467b9` adoptés le 2026-10-09)
+
+Le patch plateforme de Work a été relu bloc par bloc et appliqué tel quel, sauf un point produit
+(référence retirée, ci-dessous). Contrat :
+
+- **État sauvegardé** (`ClaudeTodayCheckpoint`, clé `today-v1-<jour>`) : page logique (clé, pas
+  seulement l'index), fiche ouverte (identifiant), menu rapide, « Pourquoi », jour du rythme et
+  segment de structure — ce dernier seulement si le plan est le même. Aucune donnée de santé,
+  aucun texte de phrase, aucun plan dans l'état de l'Activity. Nouveau jour = page d'aujourd'hui.
+- **Restauration** : ni vibration, ni annonce, ni favori rejoués ; la page « Ensuite » absente
+  pendant un recalcul est restaurée dès qu'elle revient, sans effet de balayage.
+- **Cycle de vie** : mouvement seulement au premier plan (`rememberForegroundMotion`) ; vibrations
+  et annonces seulement en RESUMED ; une animation interrompue se termine par l'état final.
+- **Éditorial** : `TodayEditorial.load` (suspend) migre l'éventuel intérim, puis choisit et engage
+  la phrase et le titre par `ClaudeEditorialBinding` (gagnant engagé, jamais une substitution).
+  Favori : écriture suspend, l'écran se met à jour avec l'instantané relu. Fiche calculée hors fil
+  principal. Échec de chargement : message « Historique éditorial non chargé ; données conservées »,
+  la page reste utilisable sans épigraphe.
+- **Phrase retirée** (décision Claude) : pas de message à chaque ouverture ; la page du jour passé
+  dit « La phrase montrée ce jour-là a depuis été retirée de la bibliothèque » (`phraseRetired`).
+- **Accessibilité des frises** : actions TalkBack par exercice (« nom : prescription ») et par jour
+  du rythme (détail exact), qui envoient au réducteur les mêmes événements que le doigt.
+- **Dessin natif** : scène validée une fois avant compilation (`requireNativeScene`), même
+  transformation pour le dessin et le toucher (`AndroidSceneViewport`), pile du Canvas restaurée
+  même en cas d'erreur.
+
+## 8. Raccords Work
 
 | Sujet | État sur la branche Claude | À faire par Work |
 | --- | --- | --- |
-| Compilation Compose | écrit contre les API déjà utilisées par l'app (HorizontalPager excepté, stable dans le BOM 2026.09) | vérifié par `validate-cycle` au checkpoint ; corriger ici tout écart signalé |
-| Historique éditorial | `EditorialPreferencesStore` (SharedPreferences, identifiants et dates seulement) | stockage cible dans le journal chiffré + sauvegarde + compatibilité de restauration (EDITORIAL-2027 §8) |
+| Compilation Compose | écrit contre les API de l'app ; relais compilés par Work en overlay | vérifié au prochain `validate-cycle` (pas de CI complète dans ce lot) |
+| Historique éditorial | journal chiffré via `ClaudeEditorialBinding` ; intérim arrêté | rien (fait) ; mesurer `select` + `references` sur Galaxy avec un long historique |
 | Atlas sur l'appareil | `TodayAnatomy.shared` (chargement unique hors fil principal), rejeu natif `NativeDrawOps` | mesurer chargement et image sur Galaxy |
 | Effort du jour → phrase | non branché | facultatif : `DayContext(effort)` depuis la séance proposée |
-| Tests UI | balises `today-2027`, `today-hero`, `today-structure`, `today-rhythm`, `today-rhythm-detail`, `today-epigraph`, `today-quote-sheet`… ; trois tests mis à jour (ancienne semaine dépliable remplacée par le rythme) | relancer la suite Robolectric complète |
+| Tests UI | balises `today-2027`, `today-hero`, `today-structure`, `today-rhythm`, `today-rhythm-detail`, `today-epigraph`, `today-quote-sheet`… | relancer la suite Robolectric complète au checkpoint |

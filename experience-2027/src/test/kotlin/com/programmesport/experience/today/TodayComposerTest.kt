@@ -47,6 +47,18 @@ class TodayComposerTest {
     )
 
     @Test
+    fun aRetiredPhraseIsSaidNotReplaced() {
+        // La phrase d'avant-hier a été retirée de la bibliothèque : la page le dit, sans autre phrase à sa place.
+        val scene = composer.compose(input().copy(retiredPhraseDays = setOf(today.minusDays(2), today.minusDays(1))))
+        val past = scene.pages.filterIsInstance<DayPage.Past>().associateBy { it.date }
+        assertTrue(past.getValue(today.minusDays(2)).phraseRetired)
+        assertNull(past.getValue(today.minusDays(2)).epigraph)
+        // Une phrase présente l'emporte toujours sur la marque « retirée ».
+        assertFalse(past.getValue(today.minusDays(1)).phraseRetired)
+        assertNotNull(past.getValue(today.minusDays(1)).epigraph)
+    }
+
+    @Test
     fun headerAndEpigraphCarryDateWeekAndFullAttribution() {
         val scene = composer.compose(input())
         assertEquals("Jeudi 14 janvier", scene.header.dateFr)

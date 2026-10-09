@@ -51,6 +51,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -70,12 +72,9 @@ import com.programmesport.anatomy.BodyView
 import com.programmesport.anatomy.Bounds
 import com.programmesport.anatomy.ExerciseAnatomyCatalog
 import com.programmesport.anatomy.Highlight
-import com.programmesport.editorial.DailySelector
 import com.programmesport.editorial.EditorialCorpus
 import com.programmesport.editorial.EditorialEntry
 import com.programmesport.editorial.QuoteSheet
-import com.programmesport.editorial.Slot
-import com.programmesport.editorial.WeekTitleSelector
 import com.programmesport.experience.today.*
 import com.programmesport.healtharchive.HealthDataFiles
 import java.time.Clock
@@ -118,7 +117,9 @@ internal fun Today2027(
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val hapticsEnabled = LocalSportHaptics.current
-    val motion = rememberSportMotion()
+    val motion = rememberForegroundMotion()
+    val lifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
+    val foreground = lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
     val zone = remember { ZoneId.systemDefault() }
 
     var declined by rememberSaveable { mutableStateOf(false) }
@@ -135,9 +136,18 @@ internal fun Today2027(
     val today = remember(tick) { Instant.ofEpochMilli(tick).atZone(zone).toLocalDate() }
 
     // Bibliothèque éditoriale et atlas : chargés une fois, hors fil principal.
-    val editorial by produceState<TodayEditorial?>(null, today) { value = withContext(Dispatchers.IO) { TodayEditorial.load(context, today) } }
+    var editorial by remember(today) { mutableStateOf<TodayEditorial?>(null) }
+    val editorialEpoch by vm.dataEpoch.collectAsState()
+    LaunchedEffect(today, vm.repo, editorialEpoch) {
+        try {
+            // Une référence retirée du corpus reste dans l'historique : la page du jour concerné le dit, sans message répété.
+            editorial = TodayEditorial.load(context, vm.repo, today)
+        }
+        catch (c: CancellationException) { throw c }
+        catch (e: Exception) { vm.message.value = "Historique éditorial non chargé ; données conservées." }
+    }
     val anatomy by produceState<TodayAnatomy?>(null) { value = withContext(Dispatchers.Default) { runCatching { TodayAnatomy.shared }.getOrNull() } }
-    var favorites by remember(editorial) { mutableStateOf(editorial?.store?.favorites()?.map { it.entryId }?.toSet() ?: emptySet()) }
+    var favorites by remember(editorial) { mutableStateOf(editorial?.store?.favoriteIds ?: emptySet()) }
 
     var signals by remember { mutableStateOf<SignalsInput>(SignalsInput.Loading) }
     var retrySignals by remember { mutableIntStateOf(0) }
@@ -170,7 +180,7 @@ internal fun Today2027(
     val inputs = TodayInputs(
         now = Instant.ofEpochMilli(tick).atZone(zone), trajectory = trajectory, declined = declined, withoutEquipment = withoutEquipment,
         activities = activities, signals = signals, daily = editorial?.daily, weekTitle = editorial?.weekTitle,
-        pastPhrases = editorial?.past.orEmpty(), activeGoalsFr = state.goals.filter(Coach::active).map { it.name },
+        pastPhrases = editorial?.past.orEmpty(), retiredPhraseDays = editorial?.retiredDays.orEmpty(), activeGoalsFr = state.goals.filter(Coach::active).map { it.name },
         sections = state.settings.homeSections.toSet(), exerciseNames = names, pastDays = 2,
     )
     val composer = remember(anatomy) { TodayComposer(anatomy?.catalog) }
@@ -185,22 +195,32 @@ internal fun Today2027(
     }
 
     val pagerState = rememberPagerState(initialPage = scene.todayPage) { scene.pages.size }
-    var ui by remember { mutableStateOf(TodayUi.initial(scene)) }
-    var sheet by remember { mutableStateOf<EditorialEntry?>(null) }
-    var quickMenu by remember { mutableStateOf(false) }
+    val savedKey = "today-v1-$today"
+    var checkpoint by rememberSaveable(savedKey, stateSaver = ClaudeTodayCheckpoint.saver(savedKey)) {
+        mutableStateOf(ClaudeTodayCheckpoint.of(savedKey, scene, TodayUi.initial(scene)))
+    }
+    val ui = checkpoint.resolve(scene)
+    val sheet = ui.sheet?.let { editorial?.corpus?.get(it) }
+    val quickMenu = ui.quickActions
 
     @Suppress("DEPRECATION") // announceForAccessibility : annonce ponctuelle d'un changement de jour ou d'élément sous le doigt.
     fun perform(effect: TodayEffect) {
         when (effect) {
-            is TodayEffect.Haptic -> if (hapticsEnabled) haptic.performHapticFeedback(
+            is TodayEffect.Haptic -> if (foreground && hapticsEnabled) haptic.performHapticFeedback(
                 if (effect.kind == HapticKind.LONG_PRESS || effect.kind == HapticKind.CONFIRM) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
-            is TodayEffect.Announce -> view.announceForAccessibility(effect.textFr)
+            is TodayEffect.Announce -> if (foreground) view.announceForAccessibility(effect.textFr)
             is TodayEffect.OpenPlan -> sessions.firstOrNull { it.plan.id == effect.planId }?.let { preview(it.plan) }
-            is TodayEffect.OpenQuote -> sheet = editorial?.corpus?.get(effect.entryId)
+            is TodayEffect.OpenQuote -> Unit // UI checkpoint already holds the ID; no effect replay on restore
             is TodayEffect.ToggleFavorite -> editorial?.store?.let { store ->
                 val on = effect.entryId !in favorites
-                store.setFavorite(effect.entryId, on, today.toString())
-                favorites = if (on) favorites + effect.entryId else favorites - effect.entryId
+                scope.launch {
+                    try {
+                        val updated = editorial?.binding?.favorite(effect.entryId, on, today.toString()) ?: return@launch
+                        editorial = editorial?.copy(store = updated)
+                        favorites = updated.favoriteIds
+                    } catch (c: CancellationException) { throw c }
+                    catch (e: Exception) { vm.message.value = "Favori non enregistré ; réessayez." }
+                }
             }
             is TodayEffect.OpenActivity -> navigate("progress")
             is TodayEffect.OpenMetric -> openHealthMetric(effect.key)
@@ -216,17 +236,16 @@ internal fun Today2027(
     }
     fun dispatch(event: TodayEvent) {
         val (next, effects) = TodayReducer.reduce(scene, ui, event)
-        ui = next
-        if (event == TodayEvent.LongPressHero && next.quickActions) quickMenu = true
+        checkpoint = ClaudeTodayCheckpoint.of(savedKey, scene, next)
         effects.forEach(::perform)
     }
-    LaunchedEffect(pagerState.settledPage) { if (pagerState.settledPage != ui.page) dispatch(TodayEvent.SettlePage(pagerState.settledPage)) }
+    val selectPage = bindClaudeTodayPager(pagerState, scene, checkpoint, motion) { dispatch(TodayEvent.SettlePage(it)) }
 
     Page("") {
         Column(Modifier.fillMaxWidth().testTag("today-2027").semantics { contentDescription = scene.contentDescriptionFr },
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
-            DayTabs(scene.pages, pagerState.currentPage) { i -> scope.launch { if (motion) pagerState.animateScrollToPage(i) else pagerState.scrollToPage(i) } }
+            DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {
                     is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch)
@@ -243,16 +262,22 @@ internal fun Today2027(
         HomePersonalization(vm, state)
     }
 
+    // « Mes phrases » : historique, favoris, recherche ; ouvert depuis la fiche d'une phrase.
+    var libraryOpen by rememberSaveable(savedKey) { mutableStateOf(false) }
     sheet?.let { entry ->
-        QuoteSheetDialog(entry, editorial, entry.id in favorites, onFavorite = { perform(TodayEffect.ToggleFavorite(entry.id)); perform(TodayEffect.Haptic(HapticKind.CONFIRM)) }) {
-            sheet = null; dispatch(TodayEvent.DismissSheet)
+        QuoteSheetDialog(entry, editorial, entry.id in favorites, onFavorite = { perform(TodayEffect.ToggleFavorite(entry.id)); perform(TodayEffect.Haptic(HapticKind.CONFIRM)) },
+            openLibrary = { dispatch(TodayEvent.DismissSheet); libraryOpen = true }) {
+            dispatch(TodayEvent.DismissSheet)
         }
     }
-    if (quickMenu) ModalBottomSheet(onDismissRequest = { quickMenu = false; dispatch(TodayEvent.DismissQuickActions) }) {
+    if (libraryOpen) editorial?.let { e ->
+        EditorialLibraryDialog(e, favorites, toggleFavorite = { id -> perform(TodayEffect.ToggleFavorite(id)) }) { libraryOpen = false }
+    }
+    if (quickMenu) ModalBottomSheet(onDismissRequest = { dispatch(TodayEvent.DismissQuickActions) }) {
         Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Overline("Actions rapides")
             scene.actions.filter { it.id != QuickAction.Id.PERSONALIZE }.forEach { action ->
-                TextButton({ quickMenu = false; dispatch(TodayEvent.Quick(action.id)) }, Modifier.fillMaxWidth().testTag("today-quick-${action.id.name.lowercase()}")) {
+                TextButton({ dispatch(TodayEvent.Quick(action.id)) }, Modifier.fillMaxWidth().testTag("today-quick-${action.id.name.lowercase()}")) {
                     Text(action.labelFr, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
                 }
             }
@@ -262,24 +287,35 @@ internal fun Today2027(
 
 // ------------------------------------------------------------------------------- chargements
 
-/** Phrase du jour et titre de semaine, choisis et enregistrés une fois par jour (stockage intérimaire). */
-internal class TodayEditorial(
+/** Durable metadata and immutable read snapshot. Selection policy and corpus remain Claude's. */
+internal data class TodayEditorial(
     val corpus: EditorialCorpus,
-    val store: EditorialPreferencesStore,
+    val store: ClaudeEditorialSnapshot,
+    val binding: ClaudeEditorialBinding,
     val daily: EditorialEntry?,
     val weekTitle: EditorialEntry?,
     val past: Map<LocalDate, EditorialEntry>,
+    val missing: List<EditorialReference.Missing>,
 ) {
+    val retiredDays: Set<LocalDate> get() = missing.filter { it.shown.slot == EditorialSlot.DAILY }.mapTo(mutableSetOf()) { LocalDate.parse(it.shown.day) }
+
     companion object {
-        fun load(context: android.content.Context, today: LocalDate): TodayEditorial? = runCatching {
-            val corpus = EditorialCorpus.default
-            val store = EditorialPreferencesStore(context)
-            val daily = DailySelector(corpus).show(today, store)
-            val week = WeekTitleSelector(corpus).show(today, store)
-            val past = store.history().filter { it.slot == Slot.DAILY && it.day < today.toString() }
-                .mapNotNull { s -> corpus[s.entryId]?.let { LocalDate.parse(s.day) to it } }.toMap()
-            TodayEditorial(corpus, store, daily, week, past)
-        }.getOrNull()
+        suspend fun load(context: android.content.Context, repository: Repository, today: LocalDate): TodayEditorial {
+            EditorialInterimMigration.migrate(context, repository)
+            return withContext(Dispatchers.Default) {
+                val corpus = EditorialCorpus.default
+                val binding = ClaudeEditorialBinding(JournalEditorialPersonalStore(repository), corpus)
+                val daily = binding.select(today, EditorialSlot.DAILY)
+                val week = binding.select(today, EditorialSlot.WEEK_TITLE)
+                val refs = binding.references()
+                val past = refs.filterIsInstance<EditorialReference.Present>()
+                    .filter { it.shown.slot == EditorialSlot.DAILY && it.shown.day < today.toString() }
+                    .associate { LocalDate.parse(it.shown.day) to it.entry }
+                TodayEditorial(corpus, binding.snapshot(), binding,
+                    (daily as? EditorialReference.Present)?.entry, (week as? EditorialReference.Present)?.entry,
+                    past, refs.filterIsInstance<EditorialReference.Missing>())
+            }
+        }
     }
 }
 
@@ -367,7 +403,7 @@ private fun PastPageContent(page: DayPage.Past, favorites: Set<String>, dispatch
         Text(page.summaryFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         page.activities.forEach { ActivityRow(it) { dispatch(TodayEvent.OpenActivity(it.id)) } }
         page.epigraph?.let { Overline("Phrase de ce jour-là"); EpigraphView(it, it.line.entryId in favorites, dispatch) }
-            ?: Text("Aucune phrase n'a été montrée ce jour-là.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ?: Text(if (page.phraseRetired) "La phrase montrée ce jour-là a depuis été retirée de la bibliothèque." else "Aucune phrase n'a été montrée ce jour-là.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -408,10 +444,10 @@ private fun TeaserCard(teaser: SessionTeaser, open: () -> Unit) {
 
 // ------------------------------------------------------------------------------- objet principal
 
-private data class Dawn(val colors: List<Color>, val ink: Color, val muted: Color)
+internal data class Dawn(val colors: List<Color>, val ink: Color, val muted: Color)
 
 @Composable
-private fun dawn(): Dawn {
+internal fun dawn(): Dawn {
     val dark = MaterialTheme.colorScheme.background.luminance() < .2f
     return if (dark) Dawn(listOf(Color(0xFF3B2230), Color(0xFF261F47), Color(0xFF0F3539)), Color(0xFFF4EEF7), Color(0xFFC5B6C9))
     else Dawn(listOf(Color(0xFFFFD8C4), Color(0xFFE6D9FF), Color(0xFFD2EEEE)), Color(0xFF1B1622), Color(0xFF5C4F62))
@@ -507,13 +543,16 @@ private fun blockColor(block: Block, dark: Boolean): Color = when (block) {
 
 /** Structure de la séance : un segment par exercice, largeur = part des séries prescrites. Toucher ou glisser pour lire. */
 @Composable
-private fun SessionStructure(timeline: SessionTimeline, focus: Int?, d: Dawn, dispatch: (TodayEvent) -> Unit) {
+internal fun SessionStructure(timeline: SessionTimeline, focus: Int?, d: Dawn, dispatch: (TodayEvent) -> Unit) {
     val dark = MaterialTheme.colorScheme.background.luminance() < .2f
     val segments = timeline.segments
     fun at(x: Float, width: Float): Int? { val f = (x / width).coerceIn(0f, .9999f); return segments.indexOfFirst { f >= it.start && f < it.end }.takeIf { it >= 0 } }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Canvas(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(10.dp)).testTag("today-structure")
-            .semantics { contentDescription = "Structure de la séance : ${segments.size} exercices, ${timeline.totalSets} séries. Glisser pour lire chaque exercice." }
+            .semantics { contentDescription = "Structure de la séance : ${segments.size} exercices, ${timeline.totalSets} séries. Glisser pour lire chaque exercice."
+                customActions = segments.map { segment -> CustomAccessibilityAction("${segment.nameFr} : ${segment.prescriptionFr}") {
+                    dispatch(TodayEvent.ScrubSegment(segment.index)); true
+                } } }
             .pointerInput(segments) { detectTapGestures { p -> dispatch(TodayEvent.ScrubSegment(at(p.x, size.width.toFloat()))) } }
             .pointerInput(segments) {
                 detectHorizontalDragGestures(onDragStart = { p -> dispatch(TodayEvent.ScrubSegment(at(p.x, size.width.toFloat()))) },
@@ -574,7 +613,7 @@ private fun compileFocus(renderer: AnatomyRenderer2027, highlights: List<Highlig
 // ------------------------------------------------------------------------------- rythme, signaux, cap
 
 @Composable
-private fun RhythmBand(rhythm: Rhythm, focus: Int?, motion: Boolean, dispatch: (TodayEvent) -> Unit) {
+internal fun RhythmBand(rhythm: Rhythm, focus: Int?, motion: Boolean, dispatch: (TodayEvent) -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val ink = MaterialTheme.colorScheme.onSurface
     val line = MaterialTheme.colorScheme.outlineVariant
@@ -591,7 +630,12 @@ private fun RhythmBand(rhythm: Rhythm, focus: Int?, motion: Boolean, dispatch: (
         Text(rhythm.headlineFr, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
         Text(listOfNotNull(rhythm.verified7Fr?.let { "$it vérifiées sur 7 jours" }, rhythm.toReview7.takeIf { it > 0 }?.let { "$it à relire, exclues du volume" })
             .joinToString(" · ").ifEmpty { "Aucune durée vérifiée sur 7 jours" }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Canvas(Modifier.fillMaxWidth().height(110.dp).testTag("today-rhythm").semantics { contentDescription = rhythm.descriptionFr }
+        Canvas(Modifier.fillMaxWidth().height(110.dp).testTag("today-rhythm").semantics {
+                contentDescription = rhythm.descriptionFr
+                customActions = rhythm.days.mapIndexed { i, day -> CustomAccessibilityAction(day.detailFr) {
+                    dispatch(TodayEvent.ScrubRhythm(i)); true
+                } }
+            }
             .pointerInput(rhythm) { detectTapGestures { p -> dispatch(TodayEvent.ScrubRhythm((p.x / size.width * n).toInt().coerceIn(0, n - 1))) } }
             .pointerInput(rhythm) {
                 detectHorizontalDragGestures(onDragStart = { p -> dispatch(TodayEvent.ScrubRhythm((p.x / size.width * n).toInt().coerceIn(0, n - 1))) },
@@ -672,9 +716,12 @@ private fun ContextBlock(rows: List<ContextRow>, dispatch: (TodayEvent) -> Unit)
 // ------------------------------------------------------------------------------- fiche de citation
 
 @Composable
-private fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?, favorite: Boolean, onFavorite: () -> Unit, dismiss: () -> Unit) {
+internal fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?, favorite: Boolean, onFavorite: () -> Unit,
+                              openLibrary: (() -> Unit)? = null, dismiss: () -> Unit) {
     val context = LocalContext.current
-    val sheet = remember(entry, favorite) { editorial?.store?.let { QuoteSheet.of(entry, it) } }
+    val sheet by produceState<QuoteSheet?>(null, entry, favorite, editorial?.store) {
+        value = editorial?.let { it.binding.sheet(entry, it.store) }
+    }
     var copied by remember(entry) { mutableStateOf(false) }
     val day = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH)
     ModalBottomSheet(onDismissRequest = dismiss) {
@@ -705,6 +752,7 @@ private fun QuoteSheetDialog(entry: EditorialEntry, editorial: TodayEditorial?, 
                     val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, share) }
                     context.startActivity(Intent.createChooser(send, "Partager la phrase"))
                 }, label = { Text("Partager") })
+                openLibrary?.let { AssistChip(onClick = it, label = { Text("Toutes mes phrases") }, modifier = Modifier.testTag("today-quote-library")) }
             }
         }
     }

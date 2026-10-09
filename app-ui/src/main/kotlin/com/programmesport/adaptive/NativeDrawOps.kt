@@ -23,23 +23,30 @@ import com.programmesport.anatomy.VectorPath
 internal class NativeDrawOps private constructor(private val replay: List<(Canvas) -> Unit>, val viewBox: Bounds) {
 
     /** Dessine l'ensemble mis à l'échelle dans [width] × [height] (centré, proportions gardées). */
-    fun draw(canvas: Canvas, width: Float, height: Float) {
-        if (viewBox.width <= 0f || viewBox.height <= 0f) return
-        val scale = minOf(width / viewBox.width, height / viewBox.height)
-        canvas.save()
-        canvas.translate((width - viewBox.width * scale) / 2f, (height - viewBox.height * scale) / 2f)
-        canvas.scale(scale, scale)
-        canvas.translate(-viewBox.left, -viewBox.top)
-        replay.forEach { it(canvas) }
-        canvas.restore()
+    fun draw(canvas: Canvas, width: Float, height: Float, zoom: Float = 1f, panX: Float = 0f, panY: Float = 0f) {
+        val viewport = AndroidSceneViewport.create(viewBox.left, viewBox.top, viewBox.right, viewBox.bottom,
+            width, height, zoom, panX, panY) ?: return
+        draw(canvas, viewport)
+    }
+
+    /** Dessine avec une transformation donnée : celle que le toucher inverse (explorateur, cadre stable). */
+    fun draw(canvas: Canvas, viewport: AndroidSceneViewport, overlay: ((Canvas) -> Unit)? = null) {
+        val saved = canvas.save()
+        try {
+            canvas.translate(viewport.tx, viewport.ty)
+            canvas.scale(viewport.scale, viewport.scale)
+            replay.forEach { it(canvas) }
+            overlay?.invoke(canvas)
+        } finally { canvas.restoreToCount(saved) }
     }
 
     companion object {
         /** Plusieurs couches côte à côte (vue de face et de dos), décalées en unités de dessin. */
         fun compile(layers: List<List<DrawOp>>, offsets: List<Pair<Float, Float>>, viewBox: Bounds): NativeDrawOps {
+            requireNativeScene(layers, offsets, viewBox)
             val replay: List<(Canvas) -> Unit> = layers.zip(offsets).map { (ops, offset) ->
                 val compiled = ops.map(::op)
-                val layer: (Canvas) -> Unit = { c -> c.save(); c.translate(offset.first, offset.second); compiled.forEach { it(c) }; c.restore() }
+                val layer: (Canvas) -> Unit = { c -> val saved = c.save(); try { c.translate(offset.first, offset.second); compiled.forEach { it(c) } } finally { c.restoreToCount(saved) } }
                 layer
             }
             return NativeDrawOps(replay, viewBox)
