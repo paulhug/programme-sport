@@ -1,6 +1,7 @@
 # HEALTH-2027 — l'univers Santé, de la synthèse à la preuve
 
-> Branche `claude/v2-specialized-systems`, ouvert le 9 octobre 2026 (HEAD Work `5f28f61`).
+> Branche `claude/v2-specialized-systems`, ouvert le 9 octobre 2026 (HEAD Work `5f28f61`, relu
+> jusqu'à `45d73aa`). Écran : `app-ui/…/Health2027.kt` branché sur l'onglet Santé.
 > Doctrine, architecture et contrat du moteur `:experience-2027` paquet `health`. Les garanties de
 > données (archive chiffrée, révisions, corrections, couverture, lectures bornées) sont celles de
 > Work et ne changent pas ; l'expérience précédente (accueil à tuiles, listes) est jetable.
@@ -114,8 +115,106 @@ Santé (accueil vivant) ──────────────────�
 Le retour conserve le contexte (famille, période, point inspecté). L'Assistant reçoit le contexte
 explicite d'une métrique sur demande (« Comprendre avec l'Assistant »), jamais implicitement.
 
-## 5. Moteur (`com.programmesport.experience.health`)
+## 5. Moteur (`com.programmesport.experience.health`, Kotlin pur)
 
-Voir §7 (rempli au fil du chantier) : catalogue des natures de métriques, grammaire, scènes
-(accueil, série, barres journalières, sommeil, cardio, activité, corps), inspection, comparaison,
-inhabituel démontrable, états difficiles et tests.
+Aucune lecture de stockage, aucun Android : des valeurs de Work (`HealthDashboardValue`,
+`HealthMetricDayAggregate`, épisodes traduits) entrent, des **scènes** sortent (positions 0–1,
+étiquettes françaises, descriptions accessibles). Un écran ne calcule rien.
+
+| Fichier | Rôle | Règles portées |
+| --- | --- | --- |
+| `HealthCatalog` | Nature de chaque métrique (`SAMPLES`, `DAILY_VALUE`, `SPOT`, `INTERVAL_QUANTITY`, `SOURCE_SCORE`, `CALCULATED_DURATION`), famille, précision, unité française | jamais plus de décimales que la valeur ; calcul = une décimale au plus, dit comme tel ; inconnue → mesure ponctuelle, visible |
+| `SeriesComposer` (`HealthSeries`) | Série d'une source sur une fenêtre | lacunes intérieures, de tête (bornée au début de l'archive) et de queue ouverte ; tranche dense → plage min–max de **vraies** observations ; plage habituelle (IQR, ≥ 8 précédentes) ; inspection/pas à pas sur une observation réelle |
+| `DailyComposer` (`HealthDaily`) | Jours civils (fuseau, changement d'heure) | somme d'intervalles (quantité) ≠ dernière mesure ≠ moyenne d'agrégat, chaque genre nommé ; absent ≠ zéro ; jour en cours partiel (quantités seulement) ; **avant l'archive : ni absent ni hachuré** |
+| `SleepComposer` (`HealthSleep`) | Nuits datées par le réveil, hypnogramme reçu, régularité 18 h → 14 h, tendance | durée fournie ≠ fenêtre ; phases **non lues** ≠ phases **absentes** ; nuit vue par plusieurs sources que Work n'a pas rapprochées = un seul emplacement, l'autre source dite (`alsoFr`) ; score Samsung attribué à Samsung |
+| `CardioComposer` | Journée cardiaque, répartition des **mesures** (pas du temps), tension | contexte reçu (nuit, séance) en fond, jamais une cause ; systolique/diastolique appariées par enregistrement, jamais par proximité |
+| `ActivityComposer` | Séances, semaines | allure = calcul ; durée déclarée ≠ intervalle ; séance reçue de deux sources non rapprochées comptée une fois |
+| `HealthHomeComposer` | Accueil | objets seulement s'ils existent ; changements = comptages démontrables (« plus haute que 27 de vos 30 mesures précédentes ») ; silences mesurés par la cadence propre de chaque série ; aucun score global |
+| `FamilyComposer`, `MetricDetailComposer`, `HealthNav` | Univers par famille, détail universel, pile de lieux | une section par source (jamais fusionnées) ; la nature choisit le graphe ; comparaison à la période précédente sans jugement ; pile bornée (24) et sauvegardable sans valeur de santé, décodage tolérant |
+
+## 6. Lectures (`app-ui` · `HealthReading2027`)
+
+Uniquement les lectures existantes de Work ; aucune requête de stockage nouvelle.
+
+| Lieu | Lecture | Borne |
+| --- | --- | --- |
+| Accueil | `readDashboard` 35 jours + phases de la dernière nuit + `readStatus` (couverture) | refus en bloc si dense (aucune synthèse partielle) |
+| Famille | `readDashboard` période + ≥ 60 jours précédents (plage habituelle) | semaine, mois, 3 mois |
+| Métrique · jour | `readHealthMetricWindow` (≤ 25 h) ; si trop dense : **tranches** 6 h / 1 h / 15 min lues seules | jamais un aperçu partiel de la journée |
+| Métrique · semaine → 3 mois | `readDashboard` (période + précédente) ; mesures fines → agrégats | |
+| Métrique · année, tout | `readHealthMetricAggregation` (jours calculés en flux, extrêmes réels) | ≤ 3661 jours, sinon refus |
+| Nuit | `readDashboard` sur deux jours + **phases** : `data.current` limité aux types sommeil, fenêtre commune des sources de la nuit | les synthèses de Work sont compactes et **ne transportent pas les phases** |
+| Recherche | `readDashboard(query)` sur la plage datée de la phrase (« vélo mars 2024 ») ou tout l'historique | refus en bloc si trop large ; requête gardée au retour |
+
+## 7. Écran Compose (`Health2027.kt`, `HealthCharts2027.kt`)
+
+- **Pile de lieux** `HealthNav` dans `rememberSaveable` : identifiants de métrique (métrique, unité,
+  clé de source), dates, identifiant de point ou de nuit — **jamais une valeur de santé** ; profondeur
+  bornée à 24 ; ligne illisible → accueil. État de défilement par lieu (`SaveableStateHolder`).
+- **Lectures** mises en cache pendant la visite (8 lieux + 64 nuits), effacées après une correction
+  ou un retour dans l'app après plus de 2 minutes ; scènes calculées hors fil principal.
+- **Ouverture depuis Aujourd'hui** : `initialMetricKey` + `metricRequest` numéroté — la même métrique
+  rouverte à chaque demande, jamais à une simple recréation.
+- **Minuterie** d'une minute seulement au premier plan (`repeatOnLifecycle(RESUMED)`).
+- **FLAG_SECURE** acquis pendant toute la présence de l'univers (`HealthWindowPrivacy`).
+- **Accessibilité** : chaque graphe a une description et des actions « mesure précédente / suivante »
+  (« jour … ») ; la lecture exacte est un seul nœud annoncé (`liveRegion`) ; valeurs en un seul texte ;
+  cibles ≥ 48 dp via les composants Material ; mouvement : révélation unique des graphes, état final
+  immédiat en mouvement réduit ; aucune information seulement animée.
+- **Capacités conservées** de l'ancien écran (supprimé) : recherche globale, épingles
+  `dashboard_favorites`, fenêtres fines, agrégats, preuve de chaque point, épisodes et corrections
+  (`HealthEpisodeBrowser`), enregistrement original (`SamsungRecordDetail`), couverture, archive,
+  sources, « Comprendre avec l'Assistant » (contexte de métrique explicite).
+
+## 8. États difficiles → où ils sont prouvés
+
+| État | Preuve |
+| --- | --- |
+| Aucune donnée / une seule mesure / très clairsemé | moteur (`emptyAndLimitedHomesAreHonest`, `emptySeriesSaysSoAndSparseSeriesInventsNoGapCadence`) ; prototype « vide », « une seule mesure » |
+| Très dense / historique énorme | 150 000 mesures → ≤ 240 points réels (moteur `aHugeHistoryNeverDrawsMoreThanTheBudgetAndKeepsExtremes`) ; lecture trop dense → refus en bloc puis tranches (écran) |
+| Plusieurs années / tout l'historique | agrégats année/tout ; jours avant l'archive ≠ absences (moteur `daysBeforeTheArchiveBeginsAreNotAbsences`) ; parcours `allHistoryHasNeitherPreviousWindowNorComparison` |
+| Changement d'heure | moteur `daylightSavingDaysKeepTheirOwnValues` (25 octobre 2026) |
+| Plusieurs sources | sections séparées ; nuit/séance de deux sources non rapprochées comptée une fois (moteur) |
+| Corrigé (exclu) | lecteurs de Work (`detailReaderNeverConverts…`, `excludedOriginalAliases…`) ; épisodes corrigés via le navigateur d'épisode |
+| Révisé, source retirée | révision portée par chaque valeur ; une nuit disparue (corrigée, rapprochée, retirée) → « Nuit introuvable », originaux dans Toutes mes données |
+| Période partielle | journée en cours, lecture limitée (moteur) |
+| Import récent de mesures anciennes | moteur (`aLateImportOfOldMeasuresLandsOnItsMeasureDateNotOnToday`) |
+| Unité inutilisable | lecteur de Work (`unknownSkinSeriesUnit…`) : jamais un zéro |
+| Provenance absente/incomplète | moteur `missingProvenanceStaysVisibleAsSuch` (« Producteur non fourni ») |
+
+## 9. Preuves de ce lot
+
+- Moteur : **61 tests** JUnit verts (`ONLY=experience-2027 tools/v2/harness.sh test`).
+- Écran : **12 parcours** `Health2027JourneyTest` verts sur Compose desktop avec les vrais lecteurs de
+  Work (`tools/v2/compose-check/compose-check.sh journeys`) ; types de toutes les sources Santé vérifiés
+  (`… types`) ; captures clair/sombre (`… render`). **Pas** une compilation Android ni Robolectric.
+- Contrôles du dépôt : `check_compose_imports`, `check_sealed_when`, `check_duplicate_types`,
+  `check_internal_exposure`, `check_destinations`, `check_modal_routes` OK.
+- Prototype : `tools/v2/health2027/build_health.sh` (fixtures **DÉMO** uniquement).
+
+## 10. Besoins plateforme (contrat de besoin pour Work, non implémenté côté Claude)
+
+1. **Phases dans les synthèses** — aujourd'hui une lecture détaillée par nuit affichée (≤ 7 à la fois).
+   Utile : un résumé compact par nuit (totaux par stade + chronologie compressée) dans la projection.
+2. **Quantités par intervalle** — le total d'un jour additionne les intervalles reçus ; Work est le seul
+   à pouvoir vérifier le recouvrement d'intervalles d'une même source. Utile : un indicateur
+   « recouvrement possible » par jour, ou un total vérifié.
+3. **Mesures exclues** — compter, par fenêtre, les points exclus par l'utilisateur pour dire « n mesures
+   exclues par vous » sans relire les corrections dans l'écran.
+4. **Révisions** — un marqueur « valeur révisée » sur `HealthDashboardValue` pour la grammaire « révisé ».
+5. **Identité des épisodes** — l'écran compte une fois deux nuits/séances qui se recouvrent à ≥ 50 % et
+   le dit ; si `identityCandidates` exprime déjà « candidates non rapprochées », Claude préfère s'y appuyer.
+6. **Index « dernière valeur par série » / résumé journalier** — l'accueil relit 35 jours à chaque
+   ouverture de l'onglet ; un index rendrait l'accueil instantané sur de grosses archives.
+
+## 11. Ce que Work doit valider (Android réel, Galaxy)
+
+- Compiler `:app-ui` (BOM 2026.09) ; exécuter `Health2027JourneyTest`, `PrivacySurfaceLifecycleTest`,
+  `AssistantContextRestoreTest`, les tests restants de `HealthMetricV2JourneyTest` et
+  `HealthMetricAggregationJourneyTest` ; `HealthProductJourneyTest` est remplacé.
+- Galaxy : FLAG_SECURE sur tous les lieux Santé (Recents, capture) ; TalkBack sur les graphes
+  (actions, lecture exacte) ; grand texte ; mouvement réduit ; thème sombre.
+- Performances réelles (SQLCipher, archive de plusieurs années) : ouverture de l'accueil (35 jours),
+  famille 3 mois (≈ 182 jours lus), mois de FC fine en agrégats, lecture des phases d'une nuit,
+  mémoire du cache de visite. Les 761–925 ms du test « 150 000 mesures » sont une JVM de
+  développement, **pas** une mesure Galaxy.
