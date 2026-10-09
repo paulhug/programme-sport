@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "db_lunge",
+ "purposeFr": "Renforcer les jambes une à la fois en reculant un pied, haltères en mains.",
+ "setup": [
+  "Debout, un haltère de chaque côté, pieds écartés comme les hanches.",
+  "Dégagez l’espace derrière vous."
+ ],
+ "execution": [
+  "Reculez un pied et descendez, genou arrière vers le sol.",
+  "Gardez le buste droit et le poids sur le pied avant.",
+  "Poussez dans le pied avant pour revenir debout, puis alternez."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en remontant.",
+ "tempoFr": "Descente en deux secondes, remontée régulière.",
+ "keyPoints": [
+  "Le genou avant suit les orteils.",
+  "Le buste reste droit.",
+  "Les appuis gardent la largeur des hanches."
+ ],
+ "errors": [
+  {
+   "errorFr": "Poser les pieds sur une même ligne.",
+   "fixFr": "Gardez la largeur des hanches, comme sur des rails."
+  },
+  {
+   "errorFr": "Rebondir en bas.",
+   "fixFr": "Contrôlez la descente jusqu’à frôler le sol."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers.",
+ "stopFr": "Arrêtez en cas de douleur au genou ou de perte d’équilibre.",
+ "easierFr": "Faites-le sans charge, une main sur un appui.",
+ "harderFr": "Ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

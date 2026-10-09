@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "box_squat",
+ "purposeFr": "Apprendre la profondeur et le contrôle du squat à la barre en venant s’asseoir brièvement sur un banc.",
+ "setup": [
+  "Barre sur le haut du dos, sortie du rack contrôlée ; sécurités réglées.",
+  "Banc stable derrière vous, à une hauteur qui permet de garder le dos neutre."
+ ],
+ "execution": [
+  "Reculez les hanches et pliez les genoux, poids sur tout le pied.",
+  "Venez toucher le banc et marquez un bref arrêt sans vous relâcher.",
+  "Poussez le sol pour remonter, hanches et épaules ensemble."
+ ],
+ "breathingFr": "Inspirez et gainez en haut, gardez la tension jusqu’au banc, expirez en fin de remontée.",
+ "tempoFr": "Descente en deux à trois secondes, bref arrêt, remontée régulière.",
+ "keyPoints": [
+  "On touche le banc sans s’y laisser tomber.",
+  "Le dos garde sa forme sur le banc.",
+  "Les genoux suivent les orteils."
+ ],
+ "errors": [
+  {
+   "errorFr": "S’affaler sur le banc et relâcher le tronc.",
+   "fixFr": "Gardez la tension : le banc est un repère, pas un siège."
+  },
+  {
+   "errorFr": "Se balancer pour repartir.",
+   "fixFr": "Repoussez le sol sans élan du buste."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers.",
+ "stopFr": "Arrêtez en cas de douleur au dos ou au genou ; ne travaillez lourd qu’avec des sécurités.",
+ "easierFr": "Faites le squat gobelet vers un banc.",
+ "harderFr": "Abaissez progressivement le banc, tant que le dos reste neutre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

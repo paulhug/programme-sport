@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "db_press",
+ "purposeFr": "Renforcer les épaules et l’arrière des bras en poussant deux haltères au-dessus de la tête, debout.",
+ "setup": [
+  "Debout, pieds écartés comme les hanches, haltères à hauteur des épaules.",
+  "Avant-bras verticaux sous les haltères, tronc légèrement gainé."
+ ],
+ "execution": [
+  "Poussez les haltères vers le haut jusqu’aux bras presque tendus.",
+  "Gardez les côtes basses : ne creusez pas le bas du dos.",
+  "Redescendez lentement à hauteur des épaules."
+ ],
+ "breathingFr": "Inspirez avant de pousser, expirez en fin de poussée, sans bloquer longtemps.",
+ "tempoFr": "Poussée régulière, descente en deux secondes.",
+ "keyPoints": [
+  "Les avant-bras restent sous les haltères.",
+  "Le bas du dos ne se creuse pas.",
+  "La tête passe devant les bras en haut, sans avancer le menton."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se cambrer pour finir la poussée.",
+   "fixFr": "Allégez, serrez les fessiers et gardez les côtes basses."
+  },
+  {
+   "errorFr": "Écarter les coudes loin derrière.",
+   "fixFr": "Gardez les coudes légèrement en avant du corps."
+  }
+ ],
+ "feelFr": "Un travail sur le dessus et l’avant des épaules, à l’arrière des bras.",
+ "stopFr": "Arrêtez si l’épaule pince en haut ou si le bas du dos se creuse malgré une charge plus légère.",
+ "easierFr": "Faites-le assis avec dossier, ou avec des haltères plus légers.",
+ "harderFr": "Ralentissez la descente ou travaillez un bras à la fois.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "floor_press",
+ "purposeFr": "Pousser deux haltères allongé au sol : une amplitude limitée par le sol, utile pour ménager l’épaule.",
+ "setup": [
+  "Allongé au sol, genoux fléchis, pieds à plat.",
+  "Haltères au-dessus de la poitrine, poignets droits."
+ ],
+ "execution": [
+  "Descendez jusqu’au contact doux des bras avec le sol.",
+  "Marquez un bref arrêt sans relâcher.",
+  "Repoussez jusqu’aux bras presque tendus."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en poussant.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "Les bras touchent le sol doucement, sans rebond.",
+  "Les coudes restent légèrement orientés vers les hanches.",
+  "Les poignets restent droits."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser tomber les bras sur le sol.",
+   "fixFr": "Freinez jusqu’au contact."
+  },
+  {
+   "errorFr": "Rebondir sur le sol.",
+   "fixFr": "Marquez un court arrêt avant de pousser."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine et à l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule ou au poignet.",
+ "easierFr": "Allégez les haltères.",
+ "harderFr": "Allongez l’arrêt au sol, toujours sans relâcher.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

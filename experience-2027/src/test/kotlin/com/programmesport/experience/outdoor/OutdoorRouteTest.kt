@@ -69,7 +69,8 @@ class OutdoorRouteTest {
             OutdoorScenes.live(OutdoorInputs(r, tracking = true, progress = p, location = st))!!
         val ok = live(OutdoorRouteProgress(progressM = 3200.0, remainingM = 6800.0, nextWaypoint = RouteWaypoint("w", "Refuge", GeoPoint(45.0, 6.0)),
             distanceToNextWaypointM = 1200.0, reason = OutdoorProgressReason.RELIABLE))
-        assertEquals("Fait 3,2 km · reste 6,8 km", ok.textFr); assertEquals("Prochaine étape : Refuge à 1,2 km", ok.detailFr); assertTrue(ok.reliable)
+        assertEquals("Fait 3,2 km · reste 6,8 km", ok.textFr)
+        assertEquals("pas de décimale nulle", "6 km", OutdoorScenes.km(6000.0)); assertEquals("Prochaine étape : Refuge à 1,2 km", ok.detailFr); assertTrue(ok.reliable)
         val far = live(OutdoorRouteProgress(distanceToTraceM = 340.0, reason = OutdoorProgressReason.OFF_ROUTE))
         assertEquals("Hors du tracé, à environ 340 m.", far.textFr); assertEquals("Aucun recalcul automatique.", far.detailFr)
         val coarse = live(OutdoorRouteProgress(reason = OutdoorProgressReason.LOW_ACCURACY),

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "chest_row",
+ "purposeFr": "Renforcer le haut du dos sans charger le bas du dos, poitrine appuyée sur un banc incliné.",
+ "setup": [
+  "Réglez un banc incliné ; allongez-vous ventre et poitrine contre le dossier.",
+  "Pieds stables au sol, haltères sous les épaules, bras allongés."
+ ],
+ "execution": [
+  "Tirez les coudes vers l’arrière en gardant la poitrine contre le banc.",
+  "Rapprochez les omoplates en haut.",
+  "Redescendez lentement jusqu’aux bras allongés."
+ ],
+ "breathingFr": "Expirez en tirant, inspirez en redescendant.",
+ "tempoFr": "Tirage en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "La poitrine ne quitte pas le dossier.",
+  "Les épaules restent basses.",
+  "Les poignets restent droits."
+ ],
+ "errors": [
+  {
+   "errorFr": "Décoller la poitrine pour tirer plus haut.",
+   "fixFr": "Allégez et gardez le contact avec le banc."
+  },
+  {
+   "errorFr": "Hausser les épaules en fin de tirage.",
+   "fixFr": "Pensez à tirer les coudes vers les poches."
+  }
+ ],
+ "feelFr": "Un travail entre les omoplates et à l’arrière des épaules.",
+ "stopFr": "Arrêtez si le cou se crispe ou si l’épaule pince.",
+ "easierFr": "Allégez ou faites le tirage à la poulie assis.",
+ "harderFr": "Marquez une pause en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

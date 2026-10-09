@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "db_row",
+ "purposeFr": "Renforcer le dos d’un côté à la fois, le buste soutenu par un appui.",
+ "setup": [
+  "Une main et un genou (ou la main seule) sur un banc stable.",
+  "Buste incliné depuis les hanches, dos plat, haltère pendant sous l’épaule."
+ ],
+ "execution": [
+  "Tirez le coude vers la hanche pour amener l’haltère près des côtes.",
+  "Rapprochez l’omoplate de la colonne en haut.",
+  "Redescendez lentement jusqu’au bras allongé, puis changez de côté."
+ ],
+ "breathingFr": "Expirez en tirant, inspirez en redescendant.",
+ "tempoFr": "Tirage en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le buste ne tourne pas pour finir le tirage.",
+  "L’épaule reste loin de l’oreille.",
+  "Le dos reste plat."
+ ],
+ "errors": [
+  {
+   "errorFr": "Faire pivoter le buste pour monter l’haltère.",
+   "fixFr": "Allégez et gardez les épaules parallèles au sol."
+  },
+  {
+   "errorFr": "Tirer le coude vers l’épaule.",
+   "fixFr": "Dirigez le coude vers la hanche."
+  }
+ ],
+ "feelFr": "Un travail sur le côté du dos et entre les omoplates, côté qui tire.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou dans l’épaule.",
+ "easierFr": "Allégez ou réduisez l’amplitude.",
+ "harderFr": "Marquez une pause en haut, haltère près des côtes.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -84,7 +84,8 @@ data class OutdoorRouteScene(
 
 object OutdoorScenes {
     private val DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRANCE)
-    fun km(m: Double): String = if (m < 1000) "${m.roundToInt()} m" else "%.1f km".format(Locale.FRANCE, m / 1000).replace(".0 km", " km")
+    /** Distance mesurée, au dixième de kilomètre ; « 6 km » plutôt que « 6,0 km », comme ailleurs dans l'application. */
+    fun km(m: Double): String = if (m < 1000) "${m.roundToInt()} m" else "%.1f".format(Locale.FRANCE, m / 1000).removeSuffix(",0") + " km"
     private fun travelFr(t: TravelMode) = when (t) { TravelMode.RUN -> "Course"; TravelMode.WALK -> "Marche"; TravelMode.BIKE -> "Vélo" }
     private fun shapeFr(s: RouteShape, closed: Boolean) = when (s) {
         RouteShape.GENERATED_LOOP -> "Boucle proposée"
