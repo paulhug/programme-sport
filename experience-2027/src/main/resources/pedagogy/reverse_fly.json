@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "reverse_fly",
+ "purposeFr": "Renforcer l’arrière des épaules et le haut du dos en écartant les bras, buste incliné.",
+ "setup": [
+  "Debout, haltères légers en main, pliez aux hanches jusqu’à incliner le buste, dos stable.",
+  "Genoux souples, haltères sous les épaules, paumes face à face, coudes légèrement fléchis."
+ ],
+ "execution": [
+  "Écartez les bras sur les côtés jusqu’à la hauteur des épaules environ.",
+  "Marquez un bref arrêt en rapprochant légèrement les omoplates.",
+  "Redescendez lentement sous les épaules."
+ ],
+ "breathingFr": "Soufflez en écartant les bras, inspirez en les redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le buste garde la même inclinaison.",
+  "La flexion des coudes ne change pas.",
+  "La nuque prolonge le dos."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se redresser pour lever les haltères.",
+   "fixFr": "Allégez et gardez l’inclinaison du buste."
+  },
+  {
+   "errorFr": "Hausser les épaules vers les oreilles.",
+   "fixFr": "Pensez à écarter les mains loin de vous, épaules basses."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des épaules et entre les omoplates.",
+ "stopFr": "Arrêtez si le bas du dos fatigue ou en cas de douleur à l’épaule.",
+ "easierFr": "Faites-le poitrine en appui sur un banc incliné.",
+ "harderFr": "Marquez un arrêt plus long en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "sled_push",
+ "purposeFr": "Développer la force des jambes et l’endurance en poussant un traîneau sur une surface adaptée.",
+ "setup": [
+  "Vérifiez que le couloir est libre sur toute sa longueur et que la surface convient au traîneau.",
+  "Notez les disques ajoutés et la surface : à charge égale, une autre surface change l’effort.",
+  "Mains sur les montants, buste incliné, dos stable."
+ ],
+ "execution": [
+  "Poussez le sol avec des pas courts et réguliers, en appui sur l’avant du pied.",
+  "Gardez le buste incliné et le dos dans sa forme naturelle.",
+  "Arrêtez-vous en fin de couloir avant de faire demi-tour."
+ ],
+ "breathingFr": "Respirez court et régulièrement ; ne bloquez pas l’air pendant toute la poussée.",
+ "keyPoints": [
+  "Les pas sont courts et rapides.",
+  "Les hanches restent à peu près à hauteur des épaules.",
+  "Le regard porte devant le traîneau."
+ ],
+ "errors": [
+  {
+   "errorFr": "Faire de grands pas en sautillant.",
+   "fixFr": "Raccourcissez le pas et poussez le sol derrière vous."
+  },
+  {
+   "errorFr": "Arrondir le dos en poussant.",
+   "fixFr": "Retirez des disques et gardez le tronc gainé."
+  }
+ ],
+ "feelFr": "Un travail intense dans les cuisses, les fessiers et les mollets ; le souffle s’accélère vite.",
+ "stopFr": "Arrêtez en cas de douleur, de vertige ou d’essoufflement inhabituel, ou si le couloir n’est plus libre.",
+ "easierFr": "Retirez des disques et raccourcissez le trajet sur une surface adaptée.",
+ "harderFr": "Gardez la même charge et allongez peu à peu le trajet.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

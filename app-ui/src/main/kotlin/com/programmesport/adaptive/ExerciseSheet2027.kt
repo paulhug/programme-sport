@@ -25,6 +25,11 @@ internal fun ExerciseSheet2027(scene: ExerciseSheetScene) {
             Overline(scene.tierFr, Modifier.testTag("exercise-sheet-tier"))
             scene.purposeFr?.let { Text(it, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("exercise-sheet-purpose")) }
         }
+        scene.coachedFr?.let { coached ->
+            Tinted("À apprendre accompagné", "exercise-sheet-coached", MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = .55f)) {
+                Text(coached, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         Steps("01 · Préparer", "Avant de commencer", scene.setup, "exercise-sheet-setup")
         Steps("02 · Exécuter", "Le geste, pas à pas", scene.execution, "exercise-sheet-steps")
         if (scene.keyPoints.isNotEmpty()) Tinted("Mes repères", "exercise-sheet-keypoints") {

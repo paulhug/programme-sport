@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "incline_bar_bench",
+ "purposeFr": "Renforcer le haut de la poitrine, l’avant des épaules et l’arrière des bras en poussant une barre sur un banc incliné.",
+ "setup": [
+  "Inclinez le dossier modérément et réglez les sécurités juste sous la hauteur de la poitrine, ou faites-vous parer.",
+  "Allongez-vous, yeux sous la barre, pieds à plat, omoplates rapprochées et posées sur le banc.",
+  "Prenez la barre mains un peu plus larges que les épaules, poignets droits au-dessus des coudes."
+ ],
+ "execution": [
+  "Décrochez la barre bras tendus et amenez-la au-dessus du haut de la poitrine.",
+  "Descendez-la avec contrôle vers le haut de la poitrine, coudes un peu rentrés.",
+  "Touchez légèrement sans rebond, puis repoussez vers le haut.",
+  "En fin de série, ramenez la barre contre les montants et reposez-la."
+ ],
+ "breathingFr": "Inspirez en descendant la barre, soufflez en la repoussant.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "Les fesses et les omoplates restent en appui sur le banc.",
+  "Les avant-bras restent à la verticale sous la barre.",
+  "La barre suit la même trajectoire à chaque répétition."
+ ],
+ "errors": [
+  {
+   "errorFr": "Décoller les fesses pour pousser.",
+   "fixFr": "Allégez et gardez le bassin posé ; l’effort vient des bras et de la poitrine."
+  },
+  {
+   "errorFr": "Écarter les coudes à l’horizontale.",
+   "fixFr": "Rentrez légèrement les coudes vers le buste."
+  },
+  {
+   "errorFr": "Faire rebondir la barre sur la poitrine.",
+   "fixFr": "Marquez un léger contact puis poussez, sans élan."
+  }
+ ],
+ "feelFr": "Un travail dans le haut de la poitrine, l’avant des épaules et l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur à l’avant de l’épaule ou si la barre n’est plus contrôlée ; reposez-la sur les sécurités.",
+ "easierFr": "Passez au développé incliné avec haltères légers, ou réduisez l’inclinaison.",
+ "harderFr": "Marquez un arrêt barre à un doigt de la poitrine.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

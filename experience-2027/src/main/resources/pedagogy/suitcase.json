@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "suitcase",
+ "purposeFr": "Renforcer le tronc et la prise en marchant avec une charge d’un seul côté, sans pencher.",
+ "setup": [
+  "Choisissez un trajet plat et dégagé.",
+  "Soulevez l’haltère d’un côté en pliant hanches et genoux, dos stable, comme un soulevé de terre."
+ ],
+ "execution": [
+  "Debout, épaules à la même hauteur, bras tendu le long du corps.",
+  "Marchez à pas normaux en gardant le buste vertical.",
+  "Reposez l’haltère en pliant hanches et genoux, puis changez de main."
+ ],
+ "breathingFr": "Respirez court et régulièrement, sans bloquer, en gardant le ventre gainé.",
+ "keyPoints": [
+  "Le buste ne penche ni vers la charge ni à l’opposé.",
+  "L’épaule côté charge ne descend pas.",
+  "Les pas restent réguliers."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se pencher vers l’haltère.",
+   "fixFr": "Grandissez-vous et serrez le côté opposé du tronc ; allégez si besoin."
+  },
+  {
+   "errorFr": "Hausser l’épaule libre pour compenser.",
+   "fixFr": "Gardez les deux épaules basses et au même niveau."
+  }
+ ],
+ "feelFr": "Un travail sur le côté du tronc opposé à la charge, dans l’avant-bras et l’épaule qui portent.",
+ "stopFr": "Reposez l’haltère dès que la prise lâche ou que le buste penche malgré vous.",
+ "easierFr": "Réduisez la charge ou la distance.",
+ "harderFr": "Marchez plus lentement en gardant la même posture.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

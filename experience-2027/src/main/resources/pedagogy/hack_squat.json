@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "hack_squat",
+ "purposeFr": "Renforcer les cuisses en squat sur une trajectoire guidée, le dos soutenu par la machine.",
+ "setup": [
+  "Réglez les épaulières pour qu’elles reposent sur les épaules quand le dos est contre le dossier.",
+  "Placez les pieds à plat au milieu du plateau, écartés environ comme les hanches.",
+  "Repérez les sécurités et la manière de les reverrouiller avant de charger."
+ ],
+ "execution": [
+  "Poussez pour soulager la machine, puis déverrouillez les sécurités.",
+  "Fléchissez les genoux en gardant le dos et le bassin contre le dossier.",
+  "Descendez jusqu’à la profondeur où le bassin reste en appui, puis repoussez le plateau.",
+  "Reverrouillez les sécurités avant de sortir de la machine."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en poussant le plateau.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière sans verrouiller brutalement les genoux.",
+ "keyPoints": [
+  "Le bas du dos ne se décolle pas du dossier.",
+  "Les genoux suivent la direction des pieds.",
+  "Les talons restent appuyés sur le plateau."
+ ],
+ "errors": [
+  {
+   "errorFr": "Descendre si bas que le bassin s’enroule et quitte le dossier.",
+   "fixFr": "Arrêtez la descente juste avant que le bassin ne bouge."
+  },
+  {
+   "errorFr": "Verrouiller les genoux d’un coup en haut.",
+   "fixFr": "Finissez la poussée en douceur, genoux tendus sans à-coup."
+  },
+  {
+   "errorFr": "Laisser les genoux rentrer vers l’intérieur.",
+   "fixFr": "Poussez en gardant les genoux au-dessus des pieds ; allégez si besoin."
+  }
+ ],
+ "feelFr": "Un travail surtout à l’avant des cuisses et dans les fessiers.",
+ "stopFr": "Arrêtez en cas de douleur aux genoux ou dans le dos, ou si vous n’êtes pas sûr de reverrouiller les sécurités ; demandez un réglage au personnel.",
+ "easierFr": "Réduisez la charge et l’amplitude, ou passez à la presse à cuisses.",
+ "harderFr": "Marquez un arrêt en bas, sans rebond.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

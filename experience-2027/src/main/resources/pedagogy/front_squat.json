@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "front_squat",
+ "purposeFr": "Renforcer les cuisses et le tronc en gardant le buste droit, barre posée à l’avant des épaules.",
+ "setup": [
+  "Réglez le rack pour décrocher la barre à hauteur du haut de la poitrine et placez les sécurités juste sous le point le plus bas.",
+  "Posez la barre sur l’avant des épaules, près du cou ; les doigts la retiennent, les coudes pointent devant.",
+  "Décrochez, reculez de deux ou trois pas, pieds écartés environ comme les épaules."
+ ],
+ "execution": [
+  "Gainez le tronc, puis fléchissez hanches et genoux en même temps en gardant les coudes hauts.",
+  "Descendez buste droit, genoux dans l’axe des pieds, jusqu’à la profondeur que vous contrôlez.",
+  "Remontez en poussant le sol, coudes toujours hauts, jusqu’à la position debout stable.",
+  "En fin de série, avancez jusqu’au rack et reposez la barre sur ses supports."
+ ],
+ "breathingFr": "Inspirez et gainez avant de descendre, soufflez en fin de remontée ; reprenez votre souffle debout, sans prolonger l’apnée.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière et décidée.",
+ "keyPoints": [
+  "Les coudes restent hauts : la barre ne roule pas vers l’avant.",
+  "Les talons restent au sol.",
+  "Le buste reste plus droit qu’au squat arrière."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser les coudes tomber en remontant.",
+   "fixFr": "Pensez « coudes vers le haut » au moment de pousser ; allégez si la barre glisse."
+  },
+  {
+   "errorFr": "Porter la barre avec les poignets serrés.",
+   "fixFr": "Ouvrez les doigts et laissez la barre reposer sur les épaules ; quelques doigts suffisent à la retenir."
+  },
+  {
+   "errorFr": "Basculer sur les pointes de pied.",
+   "fixFr": "Répartissez le poids sur tout le pied et limitez la profondeur à ce que vous contrôlez."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses, surtout à l’avant, et dans le haut du dos qui retient la barre.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets, aux genoux ou dans le dos, ou si la barre glisse vers l’avant ; reposez-la sur les sécurités si besoin.",
+ "easierFr": "Passez au squat gobelet avec un haltère ou une kettlebell.",
+ "harderFr": "Marquez un arrêt en bas, sans relâcher le gainage.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

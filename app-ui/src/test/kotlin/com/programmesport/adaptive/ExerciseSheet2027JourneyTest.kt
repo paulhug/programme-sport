@@ -56,6 +56,16 @@ class ExerciseSheet2027JourneyTest {
         compose.onNodeWithText("Séries, répétitions, charges, allures et repos", substring = true).assertExists()
         val headings = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes().size
         assertTrue("titres de section lus comme titres : $headings", headings >= 7)
+        compose.onAllNodesWithTag("exercise-sheet-coached").assertCountEquals(0)
+    }
+
+    @Test fun aTechnicalLiftSaysToLearnItWithSomeoneFirst() {
+        val swing = guide("kb_swing")
+        val technique = catalogueTechnique.copy(progression = "Apprentissage technique accompagné avant un travail chargé ou chronométré.")
+        show(ExerciseSheets.of(exercise("kb_swing", "Balancement de kettlebell", technique), swing, hasFullGuide = false))
+        compose.onNodeWithTag("exercise-sheet-coached").assertExists()
+        compose.onNodeWithText(ExerciseSheets.COACHED_FR).assertExists()
+        compose.onNodeWithText("À apprendre accompagné").assertExists()
     }
 
     @Test fun aCatalogueSheetKeepsTheStructureWithoutInventingCorrections() {

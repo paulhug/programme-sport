@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "exerciseId": "neutral_pullup",
+ "purposeFr": "Renforcer le dos et les bras en montant le corps vers des poignées parallèles, paumes face à face.",
+ "setup": [
+  "Vérifiez que les poignées sont solides et que vous pouvez les attraper sans sauter de haut.",
+  "Saisissez-les paumes face à face, bras allongés, pieds décollés ou genoux pliés."
+ ],
+ "execution": [
+  "Abaissez légèrement les épaules, loin des oreilles, avant de tirer.",
+  "Tirez les coudes vers les côtes pour monter jusqu’à approcher le menton des poignées.",
+  "Redescendez lentement jusqu’aux bras allongés, sans relâcher d’un coup."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une à deux secondes, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le corps reste calme, sans balancier.",
+  "Les épaules restent basses tout au long du geste.",
+  "Les coudes descendent vers les côtes."
+ ],
+ "errors": [
+  {
+   "errorFr": "Prendre de l’élan avec les jambes.",
+   "fixFr": "Croisez les chevilles, gainez et partez d’un corps immobile."
+  },
+  {
+   "errorFr": "Lâcher la descente d’un coup.",
+   "fixFr": "Contrôlez la descente jusqu’en bas ; terminez la série quand elle n’est plus contrôlée."
+  },
+  {
+   "errorFr": "Tendre le menton vers les poignées.",
+   "fixFr": "Gardez la nuque alignée ; la poitrine monte vers les mains."
+  }
+ ],
+ "feelFr": "Un travail sur les côtés du dos, entre les omoplates et dans les bras.",
+ "stopFr": "Arrêtez en cas de douleur au coude ou à l’épaule, ou si les mains glissent.",
+ "easierFr": "Utilisez un élastique d’assistance solidement fixé, ou faites le tirage inversé sous barre.",
+ "harderFr": "Marquez un arrêt en haut, puis descendez plus lentement.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -39,6 +39,11 @@ data class EssentialGuide(
     val easierFr: String,
     val harderFr: String,
     val provenance: String,
+    /**
+     * Geste à apprendre accompagné (à vide ou très léger) avant toute charge ou tout chrono. Vrai
+     * au moins quand le catalogue le demande : une fiche ne retire jamais cette prudence.
+     */
+    val coached: Boolean = false,
 ) {
     companion object {
         private val json = Json { ignoreUnknownKeys = false }

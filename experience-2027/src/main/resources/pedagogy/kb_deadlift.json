@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "exerciseId": "kb_deadlift",
+ "purposeFr": "Apprendre à soulever une charge du sol en pliant aux hanches, dos stable, avec une kettlebell.",
+ "setup": [
+  "Placez la kettlebell entre les pieds, au niveau du milieu du pied.",
+  "Pieds écartés comme les hanches ou un peu plus ; pliez aux hanches et aux genoux pour saisir la poignée à deux mains."
+ ],
+ "execution": [
+  "Allongez le dos, épaules au-dessus de la poignée, bras tendus.",
+  "Poussez le sol et redressez hanches et genoux ensemble jusqu’à la position debout.",
+  "Reposez la kettlebell entre les pieds en reculant d’abord les hanches."
+ ],
+ "breathingFr": "Inspirez et gainez avant de soulever, soufflez une fois debout.",
+ "tempoFr": "Montée régulière, descente contrôlée en deux secondes.",
+ "keyPoints": [
+  "La kettlebell monte et descend à la verticale entre les pieds.",
+  "Le dos garde sa forme naturelle.",
+  "Debout, hanches et genoux sont tendus, sans se pencher en arrière."
+ ],
+ "errors": [
+  {
+   "errorFr": "Arrondir le dos pour attraper la poignée.",
+   "fixFr": "Pliez davantage les genoux et allongez le dos avant de tirer."
+  },
+  {
+   "errorFr": "Tirer avec les bras.",
+   "fixFr": "Gardez les bras tendus comme des cordes ; les jambes et les hanches soulèvent."
+  },
+  {
+   "errorFr": "Poser la kettlebell devant les pieds.",
+   "fixFr": "Reposez-la au même endroit, entre les pieds."
+  }
+ ],
+ "feelFr": "Un travail dans les fessiers, l’arrière des cuisses et les cuisses ; le dos travaille à rester stable.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou si le dos s’arrondit.",
+ "easierFr": "Surélevez la kettlebell sur un support stable pour réduire l’amplitude.",
+ "harderFr": "Marquez un arrêt sous les genoux à la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

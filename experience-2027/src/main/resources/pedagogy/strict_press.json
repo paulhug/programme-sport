@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "strict_press",
+ "purposeFr": "Renforcer les épaules, l’arrière des bras et le tronc en poussant une barre au-dessus de la tête, sans élan des jambes.",
+ "setup": [
+  "Décrochez la barre d’un rack réglé à hauteur de poitrine.",
+  "Barre posée devant les épaules, mains un peu plus larges que les épaules, avant-bras sous la barre.",
+  "Pieds écartés comme les hanches, fessiers et ventre serrés."
+ ],
+ "execution": [
+  "Reculez légèrement la tête et poussez la barre droit vers le haut.",
+  "Dès qu’elle passe le front, avancez la tête sous la barre.",
+  "Terminez bras tendus, barre au-dessus du milieu des pieds.",
+  "Redescendez la barre devant les épaules en reculant de nouveau la tête."
+ ],
+ "breathingFr": "Inspirez et gainez avant de pousser, soufflez une fois les bras tendus.",
+ "tempoFr": "Poussée régulière, descente en deux secondes.",
+ "keyPoints": [
+  "Les jambes restent tendues : pas d’impulsion.",
+  "Le bas du dos ne se creuse pas.",
+  "En haut, oreilles, épaules, hanches et chevilles sont alignées."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se pencher en arrière pour pousser.",
+   "fixFr": "Serrez fessiers et ventre ; allégez si le dos se creuse."
+  },
+  {
+   "errorFr": "Pousser la barre vers l’avant, loin du visage.",
+   "fixFr": "Montez la barre au plus près, puis passez la tête dessous."
+  },
+  {
+   "errorFr": "Fléchir les genoux pour lancer la barre.",
+   "fixFr": "Gardez les jambes tendues ; la poussée avec impulsion est un autre exercice."
+  }
+ ],
+ "feelFr": "Un travail dans les épaules, l’arrière des bras et le haut du dos ; le tronc travaille à rester droit.",
+ "stopFr": "Arrêtez en cas de douleur ou de pincement à l’épaule, ou si le dos se cambre malgré une barre plus légère.",
+ "easierFr": "Passez au développé assis avec haltères ou au développé à la landmine.",
+ "harderFr": "Marquez un arrêt barre à hauteur du front.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

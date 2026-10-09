@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "tbar_row",
+ "purposeFr": "Renforcer le dos en tirant une barre ancrée vers le ventre, buste incliné.",
+ "setup": [
+  "Vérifiez que l’extrémité de la barre est bien fixée dans l’ancrage.",
+  "Placez-vous à cheval sur la barre, poignée en place près des disques.",
+  "Pliez aux hanches pour incliner le buste, genoux souples, dos stable, bras tendus."
+ ],
+ "execution": [
+  "Tirez les coudes vers l’arrière pour amener la poignée vers le bas de la poitrine.",
+  "Rapprochez les omoplates en fin de tirage.",
+  "Redescendez lentement jusqu’aux bras tendus, sans poser les disques entre deux répétitions."
+ ],
+ "breathingFr": "Soufflez en tirant, inspirez en redescendant.",
+ "tempoFr": "Tirage en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "L’inclinaison du buste ne change pas.",
+  "Le dos garde sa forme naturelle.",
+  "Les coudes restent près du corps."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se redresser pour tirer.",
+   "fixFr": "Allégez et gardez le buste incliné."
+  },
+  {
+   "errorFr": "Arrondir le dos en bas.",
+   "fixFr": "Remontez un peu le buste et réduisez la charge."
+  }
+ ],
+ "feelFr": "Un travail entre les omoplates, sur les côtés du dos et dans les bras.",
+ "stopFr": "Arrêtez si le bas du dos fatigue avant le haut du dos ou en cas de douleur lombaire.",
+ "easierFr": "Faites le tirage d’un haltère avec appui sur un banc.",
+ "harderFr": "Marquez un arrêt poignée contre la poitrine.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

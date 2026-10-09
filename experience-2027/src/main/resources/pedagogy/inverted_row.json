@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "inverted_row",
+ "purposeFr": "Renforcer le dos et l’arrière des épaules en tirant le corps vers une barre, pieds au sol.",
+ "setup": [
+  "Verrouillez une barre dans le rack à hauteur de taille environ et vérifiez qu’elle ne peut pas sortir de ses supports.",
+  "Allongez-vous sous la barre et prenez-la mains un peu plus larges que les épaules.",
+  "Talons au sol, corps aligné des chevilles aux épaules."
+ ],
+ "execution": [
+  "Gainez et tirez la poitrine vers la barre en ramenant les coudes vers l’arrière.",
+  "Rapprochez les omoplates en haut, sans hausser les épaules.",
+  "Redescendez lentement jusqu’aux bras tendus, corps toujours aligné."
+ ],
+ "breathingFr": "Soufflez en tirant, inspirez en redescendant.",
+ "tempoFr": "Tirage en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le corps reste droit comme une planche.",
+  "La poitrine vient vers la barre, pas le menton.",
+  "Les épaules restent loin des oreilles."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser les hanches tomber.",
+   "fixFr": "Serrez les fessiers et le ventre ; pliez les genoux si besoin."
+  },
+  {
+   "errorFr": "Tendre le cou vers la barre.",
+   "fixFr": "Gardez la nuque alignée et amenez le bas de la poitrine vers la barre."
+  }
+ ],
+ "feelFr": "Un travail entre les omoplates, dans le dos et à l’arrière des épaules.",
+ "stopFr": "Arrêtez si la barre bouge, en cas de douleur à l’épaule ou au coude, ou si le corps ne reste plus aligné.",
+ "easierFr": "Montez la barre, ou pliez les genoux pieds à plat.",
+ "harderFr": "Baissez la barre, ou posez les pieds sur un support stable.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

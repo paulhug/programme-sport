@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "sumo_squat",
+ "purposeFr": "Renforcer les fessiers et les cuisses, intérieur compris, en squat pieds écartés avec une kettlebell.",
+ "setup": [
+  "Pieds plus écartés que les épaules, pointes légèrement ouvertes.",
+  "Tenez la kettlebell à deux mains devant le buste, par les côtés de la poignée."
+ ],
+ "execution": [
+  "Descendez en poussant les genoux dans la direction des pointes de pied.",
+  "Gardez le buste haut jusqu’à la profondeur que vous contrôlez.",
+  "Remontez en poussant le sol, fessiers serrés en haut."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en remontant.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Les genoux restent au-dessus des pieds.",
+  "Les talons restent au sol.",
+  "La kettlebell reste près du buste."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser les genoux rentrer.",
+   "fixFr": "Réduisez l’écart des pieds ou la profondeur, genoux vers l’extérieur."
+  },
+  {
+   "errorFr": "Pencher le buste en avant.",
+   "fixFr": "Gardez la kettlebell contre vous et la poitrine haute."
+  }
+ ],
+ "feelFr": "Un travail dans les fessiers et les cuisses, à l’intérieur en particulier.",
+ "stopFr": "Arrêtez en cas de douleur à l’aine, aux genoux ou aux hanches.",
+ "easierFr": "Faites le squat sans charge ou réduisez la profondeur.",
+ "harderFr": "Marquez un arrêt en bas, sans relâcher.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -67,6 +67,18 @@ class PedagogyTest {
         assertTrue(coverage.summaryFr.startsWith("5 guides complets · ${EssentialGuides.IDS.size} fiches essentielles"))
     }
 
+    @Test fun aSheetNeverDropsTheCatalogueCoachingCaution() {
+        val asked = pack.exercises.filter { ExerciseSheets.catalogueAsksCoaching(it) }
+        assertTrue("le catalogue demande un apprentissage accompagné pour des gestes techniques", asked.size >= 50)
+        guides.filter { ExerciseSheets.catalogueAsksCoaching(catalogue.getValue(it.exerciseId)) }.forEach {
+            assertTrue("${it.exerciseId} : la fiche garde l'apprentissage accompagné du catalogue", it.coached)
+        }
+        // Au niveau du catalogue aussi, la prudence est dite en tête de fiche, jamais seulement dans « plus difficile ».
+        asked.forEach { assertEquals(it.id, ExerciseSheets.COACHED_FR, ExerciseSheets.of(it, null, hasFullGuide = false).coachedFr) }
+        assertEquals(ExerciseSheets.COACHED_FR, ExerciseSheets.of(catalogue.getValue("kb_swing"), EssentialGuides.of("kb_swing"), false).coachedFr)
+        assertNull(ExerciseSheets.of(catalogue.getValue("walk"), EssentialGuides.of("walk"), false).coachedFr)
+    }
+
     @Test fun theSheetUsesTheBestContentAndNeverInventsACorrection() {
         val dips = catalogue.getValue("dips")
         val essential = ExerciseSheets.of(dips, EssentialGuides.of("dips"), hasFullGuide = false)

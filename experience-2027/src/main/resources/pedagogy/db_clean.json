@@ -32,5 +32,6 @@
  "stopFr": "Arrêtez si le dos s’arrondit au départ ou si les poignets font mal à la réception.",
  "easierFr": "Commencez depuis les cuisses (épaulé depuis la suspension).",
  "harderFr": "Allongez progressivement la position de départ, toujours dos stable.",
- "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
 }

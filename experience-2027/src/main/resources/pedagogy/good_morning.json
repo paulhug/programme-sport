@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "exerciseId": "good_morning",
+ "purposeFr": "Renforcer l’arrière des cuisses, les fessiers et le maintien du dos en inclinant le buste, barre légère sur le dos.",
+ "setup": [
+  "Réglez le rack à hauteur du haut de la poitrine et les sécurités sous le point le plus bas de la barre.",
+  "Posez une barre légère sur le haut du dos, mains un peu plus larges que les épaules.",
+  "Décrochez, reculez d’un pas, pieds écartés comme les hanches, genoux souples."
+ ],
+ "execution": [
+  "Gainez le tronc et gardez la barre collée au dos.",
+  "Reculez les hanches pour incliner le buste, dos dans sa forme naturelle, genoux légèrement fléchis.",
+  "Arrêtez quand les hanches ne reculent plus sans que le dos s’arrondisse.",
+  "Revenez debout en poussant les hanches vers l’avant."
+ ],
+ "breathingFr": "Inspirez et gainez avant d’incliner le buste, soufflez une fois revenu debout.",
+ "tempoFr": "Descente lente en trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Le dos garde la même forme du début à la fin.",
+  "Les genoux restent souples sans se plier davantage.",
+  "La nuque prolonge le dos, regard vers le sol devant vous."
+ ],
+ "errors": [
+  {
+   "errorFr": "Incliner le buste trop bas en arrondissant le dos.",
+   "fixFr": "Arrêtez plus haut : l’amplitude s’arrête là où le dos reste stable."
+  },
+  {
+   "errorFr": "Plier les genoux pour descendre plus loin.",
+   "fixFr": "Gardez la même légère flexion ; le mouvement vient des hanches."
+  },
+  {
+   "errorFr": "Pousser ou tirer la barre avec les bras.",
+   "fixFr": "Les mains tiennent la barre en place, sans la déplacer."
+  },
+  {
+   "errorFr": "Se cambrer en revenant debout.",
+   "fixFr": "Terminez hanches sous les épaules, fessiers serrés, sans pencher le buste en arrière."
+  }
+ ],
+ "feelFr": "Un étirement puis un travail à l’arrière des cuisses et dans les fessiers ; le dos travaille à rester stable.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou si le dos s’arrondit malgré une barre légère.",
+ "easierFr": "Faites la charnière de hanche sans charge, mains sur les hanches ou bâton le long du dos.",
+ "harderFr": "Ralentissez encore la descente plutôt que d’ajouter de la charge.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

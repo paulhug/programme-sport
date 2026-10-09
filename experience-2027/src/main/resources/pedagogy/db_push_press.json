@@ -32,5 +32,6 @@
  "stopFr": "Arrêtez si l’épaule pince ou si le bas du dos se creuse en haut.",
  "easierFr": "Faites le développé avec haltères sans impulsion.",
  "harderFr": "Marquez un arrêt stable en haut.",
- "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
 }
