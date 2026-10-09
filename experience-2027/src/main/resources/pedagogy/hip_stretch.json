@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "hip_stretch",
+ "purposeFr": "Assouplir l’avant de la hanche, souvent raide après la position assise.",
+ "setup": [
+  "Posez un genou sur un coussin et l’autre pied devant, assez loin pour être stable.",
+  "Redressez le buste."
+ ],
+ "execution": [
+  "Rentrez très légèrement le bassin, comme pour rapprocher la ceinture des côtes.",
+  "Contractez doucement la fesse du côté du genou au sol.",
+  "Avancez le bassin de quelques centimètres, tenez, puis relâchez et changez de côté."
+ ],
+ "breathingFr": "Respirez lentement ; détendez-vous un peu plus à chaque expiration.",
+ "keyPoints": [
+  "La tension se sent devant la hanche arrière, pas dans le bas du dos.",
+  "Le buste reste droit.",
+  "Le genou au sol est confortable."
+ ],
+ "errors": [
+  {
+   "errorFr": "Creuser le bas du dos pour sentir plus.",
+   "fixFr": "Rentrez le bassin et avancez moins."
+  },
+  {
+   "errorFr": "Avancer loin le bassin.",
+   "fixFr": "Quelques centimètres suffisent quand le bassin est bien placé."
+  }
+ ],
+ "feelFr": "Un étirement doux devant la hanche et en haut de la cuisse.",
+ "stopFr": "Arrêtez si le genou au sol fait mal ; passez à la variante debout avec appui.",
+ "easierFr": "Faites la variante debout, un pied sur une marche basse, main sur un appui.",
+ "harderFr": "Levez le bras du côté étiré vers le plafond, sans cambrer.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

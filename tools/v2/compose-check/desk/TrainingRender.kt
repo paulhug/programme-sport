@@ -1,6 +1,9 @@
 @file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 package demo2027
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
@@ -83,6 +86,7 @@ fun main(args: Array<String>) {
     var programs by mutableStateOf(false)
     var progress by mutableStateOf(false)
     var progressOpen by mutableStateOf<String?>(null)
+    var sheet by mutableStateOf(false)
     val zone = ZoneId.of("Europe/Paris")
     runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
         mainClock.autoAdvance = false
@@ -102,6 +106,11 @@ fun main(args: Array<String>) {
                     Surface {
                         val s = store.session
                         when {
+                            sheet -> androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 24.dp)) {
+                                val g = com.programmesport.experience.pedagogy.EssentialGuide.parse(File("experience-2027/src/main/resources/pedagogy/dead_bug.json").readText())
+                                ExerciseSheet2027(com.programmesport.experience.pedagogy.ExerciseSheets.of(exercises.getValue("bench").copy(id = "dead_bug", fr = "Insecte mort alterné"), g, false))
+                            }
                             progress -> {
                                 val input = demoProgress(store.wall, zone)
                                 val key = progressOpen
@@ -156,6 +165,8 @@ fun main(args: Array<String>) {
         progress = true; frames(10); shot("t13-progress")
         click("progress-line-run"); frames(10); shot("t14-progress-run")
         click("progress-detail-back"); scrollClick("progress-line-exercise:bench"); frames(10); shot("t15-progress-exercise")
+        sheet = true; frames(10); shot("t16-sheet")
+        onNodeWithTag("exercise-sheet-errors").performScrollTo(); frames(10); shot("t17-sheet-errors")
     }
 }
 

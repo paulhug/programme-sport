@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "wall_pushup",
+ "purposeFr": "Apprendre la poussée horizontale avec une charge légère, avant les pompes au sol.",
+ "setup": [
+  "Mains sur un mur stable, à hauteur de poitrine, un peu plus écartées que les épaules.",
+  "Reculez les pieds jusqu’à incliner le corps d’un bloc."
+ ],
+ "execution": [
+  "Pliez les coudes et approchez la poitrine du mur.",
+  "Gardez le corps aligné de la tête aux talons.",
+  "Repoussez jusqu’aux bras presque tendus."
+ ],
+ "breathingFr": "Inspirez en approchant, expirez en repoussant.",
+ "tempoFr": "Deux secondes vers le mur, une à deux secondes pour repousser.",
+ "keyPoints": [
+  "Les coudes partent en diagonale vers l’arrière.",
+  "Le bassin suit le reste du corps.",
+  "La tête n’avance pas seule."
+ ],
+ "errors": [
+  {
+   "errorFr": "Avancer le menton vers le mur.",
+   "fixFr": "Approchez la poitrine, la tête dans le prolongement du dos."
+  },
+  {
+   "errorFr": "Creuser le bas du dos.",
+   "fixFr": "Serrez légèrement fessiers et ventre."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine, l’avant des épaules et l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur au poignet ou à l’épaule.",
+ "easierFr": "Rapprochez les pieds du mur.",
+ "harderFr": "Reculez les pieds, puis passez aux pompes inclinées sur un banc stable.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

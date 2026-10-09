@@ -50,9 +50,15 @@ data class TempoSpec(val eccentricS: Int, val bottomPauseS: Int, val concentricS
     companion object {
         private val DASHED = Regex("^\\s*(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s*-\\s*(\\d{1,2}|[xX])\\s*-\\s*(\\d{1,2})\\s*$")
         private val COMPACT = Regex("^\\s*(\\d)(\\d)(\\d|[xX])(\\d)\\s*$")
+        /** Écriture des séances : « 2 / 1 / 2 » (pause en haut absente = 0) ou « 2 / 1 / 2 / 1 » (WC-PEDAGOGY-C02). */
+        private val SLASHED = Regex("^\\s*(\\d{1,2})\\s*/\\s*(\\d{1,2})\\s*/\\s*(\\d{1,2}|[xX])\\s*(?:/\\s*(\\d{1,2})\\s*)?$")
 
         fun parse(text: String?): TempoSpec? {
             if (text == null) return null
+            SLASHED.matchEntire(text)?.let { m ->
+                val (e, b, c) = m.destructured
+                return TempoSpec(e.toInt(), b.toInt(), c.toIntOrNull(), m.groupValues[4].ifEmpty { "0" }.toInt())
+            }
             val m = DASHED.matchEntire(text) ?: COMPACT.matchEntire(text) ?: return null
             val (e, b, c, t) = m.destructured
             return TempoSpec(e.toInt(), b.toInt(), c.toIntOrNull(), t.toInt())

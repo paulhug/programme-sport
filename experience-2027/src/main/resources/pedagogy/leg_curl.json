@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "leg_curl",
+ "purposeFr": "Renforcer l’arrière des cuisses en fléchissant les genoux, assis à la machine.",
+ "setup": [
+  "Alignez l’axe de la machine avec vos genoux.",
+  "Coussin bas juste au-dessus des talons, maintien des cuisses fixé."
+ ],
+ "execution": [
+  "Fléchissez les genoux pour ramener les talons sous vous.",
+  "Gardez le bassin au siège.",
+  "Revenez lentement sans laisser la pile claquer."
+ ],
+ "breathingFr": "Expirez en fléchissant, inspirez au retour.",
+ "tempoFr": "Flexion en une à deux secondes, retour en deux à trois secondes.",
+ "keyPoints": [
+  "Les cuisses restent sur le siège.",
+  "Le mouvement est fluide, sans à-coup.",
+  "L’axe de la machine reste face aux genoux."
+ ],
+ "errors": [
+  {
+   "errorFr": "Décoller le bassin pour finir le mouvement.",
+   "fixFr": "Allégez la charge."
+  },
+  {
+   "errorFr": "Laisser la charge remonter d’un coup.",
+   "fixFr": "Freinez le retour."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des cuisses.",
+ "stopFr": "Arrêtez si l’arrière du genou fait mal ou en cas de crampe.",
+ "easierFr": "Allégez la charge.",
+ "harderFr": "Ralentissez le retour.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

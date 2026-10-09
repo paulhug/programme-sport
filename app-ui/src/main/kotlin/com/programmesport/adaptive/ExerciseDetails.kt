@@ -102,46 +102,13 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
             if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id, tempo) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
             else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
             ExerciseVocabulary(e)
-            SignatureSurface(SignatureTone.CALM) {
-                Text("01 · Préparer", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("Avant de commencer", style = MaterialTheme.typography.headlineSmall)
-                Text(e.technique.setup)
+            // Pédagogie 2027 (PEDAGOGY-2027) : même fiche pour tout le catalogue, meilleur contenu disponible
+            // (fiche essentielle, sinon technique du catalogue), niveau et provenance dits.
+            val sheet = remember(e.id) {
+                com.programmesport.experience.pedagogy.ExerciseSheets.of(e,
+                    runCatching { com.programmesport.experience.pedagogy.EssentialGuides.of(e.id) }.getOrNull(), ExplorerGuides.has(e.id))
             }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("02 · Exécuter", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("Le geste, pas à pas", style = MaterialTheme.typography.headlineSmall)
-                (e.technique.steps.ifEmpty { listOf(e.technique.execution) }).forEachIndexed { i, text ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
-                            Text("${i + 1}", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), fontWeight = FontWeight.Bold)
-                        }
-                        Text(text, Modifier.weight(1f).padding(top = 4.dp))
-                    }
-                }
-            }
-            if (e.technique.checks.isNotEmpty())
-                SignatureSurface(SignatureTone.AURORA) {
-                    Text("Mes repères de posture", style = MaterialTheme.typography.titleLarge)
-                    e.technique.checks.forEach { Text("• $it") }
-                }
-            Panel("Respiration et comptage") {
-                Text(e.technique.breathing)
-                if (e.technique.counting.isNotBlank()) Text(e.technique.counting)
-                Text("Les séries, répétitions, charges, allures et repos à suivre sont ceux de votre séance.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            SignatureSurface(SignatureTone.CALM) {
-                Text("03 · Affiner", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text("Erreurs fréquentes", style = MaterialTheme.typography.titleLarge)
-                Text(e.technique.errors)
-                HorizontalDivider()
-                Text("Si le mouvement est trop difficile", style = MaterialTheme.typography.titleMedium)
-                Text(e.technique.easier)
-            }
-            Panel("Confort et progression") {
-                Text(e.technique.safety)
-                Text(e.technique.progression)
-            }
+            ExerciseSheet2027(sheet)
             if (e.technique.sources.isNotEmpty())
                 Panel("Références du geste") {
                     Text("Les illustrations et consignes de cette fiche restent disponibles hors ligne.", style = MaterialTheme.typography.bodyMedium)

@@ -88,4 +88,21 @@ class ProgressUniverseTest {
         // Une semaine sans séance dans un rythme de trois par semaine n'est pas une lacune (plancher de 14 jours).
         assertTrue(ProgressCharts.scene(pts(30, 28, 26, 24, 15, 13, 11), { "$it" }, zone)!!.gaps.isEmpty())
     }
+    @Test fun aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering() {
+        val g = com.programmesport.Goal("goal", "Tractions", null, "pullup_max", 12.0, "rép.", 1.0, null,
+            com.programmesport.GoalStatus.ACTIVE, now, now)
+        val facts = listOf(
+            com.programmesport.GoalFact(com.programmesport.Point(now - 30 * day, 5.0), "Test", "source-first"),
+            com.programmesport.GoalFact(com.programmesport.Point(now - 2 * day, 8.0), "Test", "source-latest"))
+        val review = com.programmesport.GoalProgress.analyze(TrainingDemo.pack, g,
+            com.programmesport.Input(emptyList(), listOf(g), emptyList(), emptyList(), com.programmesport.Settings()),
+            emptyList(), emptyList(), now).copy(facts = facts)
+        val detail = ProgressUniverse.goalDetail(inputs(emptyList()).copy(goals = listOf(g), analyses = mapOf(g.id to review)), g.id)
+        assertEquals("goal:1", detail.rows.first().id)
+        for (row in detail.rows) {
+            val point = detail.chart!!.points.single { it.point.id == row.id }.point
+            assertEquals(row.valueFr, point.valueFr)
+        }
+    }
+
 }

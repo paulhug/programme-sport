@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "low_row",
+ "purposeFr": "Renforcer le milieu du dos et les bras en tirant une poignée vers le ventre, assis.",
+ "setup": [
+  "Réglez la machine et choisissez la charge sur sa pile.",
+  "Asseyez-vous, pieds en appui, genoux légèrement fléchis, buste droit."
+ ],
+ "execution": [
+  "Tirez la poignée vers le bas des côtes en guidant les coudes vers l’arrière.",
+  "Rapprochez les omoplates en fin de tirage.",
+  "Laissez les bras se rallonger lentement, sans laisser la pile retomber."
+ ],
+ "breathingFr": "Expirez en tirant, inspirez en relâchant.",
+ "tempoFr": "Tirage en une à deux secondes, retour en deux à trois secondes.",
+ "keyPoints": [
+  "Le buste reste presque immobile.",
+  "Les épaules restent basses.",
+  "La pile ne claque pas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se pencher en arrière pour tirer.",
+   "fixFr": "Allégez et gardez le buste droit."
+  },
+  {
+   "errorFr": "Hausser les épaules en fin de tirage.",
+   "fixFr": "Pensez à mettre les épaules dans les poches arrière."
+  }
+ ],
+ "feelFr": "Un travail entre les omoplates et à l’arrière des épaules.",
+ "stopFr": "Arrêtez si le bas du dos travaille plus que les bras et les omoplates.",
+ "easierFr": "Allégez la charge.",
+ "harderFr": "Marquez une pause poignée contre le ventre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

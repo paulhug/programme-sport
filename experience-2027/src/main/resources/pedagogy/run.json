@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "exerciseId": "run",
+ "purposeFr": "Construire l’endurance de base à une allure facile, celle où l’on peut encore parler.",
+ "setup": [
+  "Commencez par la marche et les mouvements d’échauffement prévus par la séance.",
+  "Choisissez un parcours praticable, sans obstacle ni circulation dangereuse."
+ ],
+ "execution": [
+  "Passez de la marche à un trottinement lent.",
+  "Gardez le buste haut, les épaules et les mains détendues, les coudes souples.",
+  "Posez les pieds près du corps, sous les hanches, sans chercher à allonger la foulée devant vous.",
+  "Ralentissez à la fin et terminez en marchant."
+ ],
+ "breathingFr": "Respirez par le nez et la bouche, sans compter ; si vous ne pouvez plus parler, ralentissez.",
+ "keyPoints": [
+  "Vous pouvez dire une phrase complète sans reprendre votre souffle.",
+  "Les pas restent légers, sans claquer au sol.",
+  "En montée, l’effort reste facile : l’allure baisse, pas l’aisance."
+ ],
+ "errors": [
+  {
+   "errorFr": "Partir trop vite dès les premières minutes.",
+   "fixFr": "Commencez plus lentement que vous ne le pensez ; l’allure de la séance prime."
+  },
+  {
+   "errorFr": "Allonger le pas loin devant le corps.",
+   "fixFr": "Raccourcissez le pas et laissez la cadence augmenter un peu."
+  },
+  {
+   "errorFr": "Crisper les épaules et les poings.",
+   "fixFr": "Secouez les bras quelques secondes puis reprenez avec les mains ouvertes."
+  }
+ ],
+ "feelFr": "Un effort facile et régulier dans les jambes, une respiration plus ample mais calme.",
+ "stopFr": "Arrêtez et marchez en cas de douleur qui modifie la foulée ; une douleur dans la poitrine, un malaise ou un essoufflement inhabituel imposent l’arrêt et un avis médical.",
+ "easierFr": "Alternez course et marche, et notez ce que vous avez réellement couru.",
+ "harderFr": "Courez plus longtemps à la même allure facile avant de chercher à aller plus vite.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "hip90",
+ "purposeFr": "Explorer la rotation des hanches avec douceur, assis au sol.",
+ "setup": [
+  "Assis au sol, genoux pliés, pieds plus écartés que les hanches.",
+  "Mains au sol derrière vous en appui."
+ ],
+ "execution": [
+  "Laissez les deux genoux descendre lentement vers un côté.",
+  "Gardez les fesses en contact avec le sol autant que possible.",
+  "Remontez les genoux par le centre et basculez de l’autre côté."
+ ],
+ "breathingFr": "Respirez calmement ; expirez pendant que les genoux descendent.",
+ "tempoFr": "Lent et continu, sans à-coup.",
+ "keyPoints": [
+  "Le mouvement vient des hanches.",
+  "Aucun genou n’est tiré ou poussé.",
+  "Le trajet reste confortable."
+ ],
+ "errors": [
+  {
+   "errorFr": "Chercher à plaquer les genoux au sol.",
+   "fixFr": "Arrêtez là où le mouvement reste fluide."
+  },
+  {
+   "errorFr": "Tirer sur un genou avec la main.",
+   "fixFr": "Laissez la jambe descendre seule."
+  }
+ ],
+ "feelFr": "Une ouverture douce de la hanche et de l’aine.",
+ "stopFr": "Arrêtez si un genou ou l’aine pince plutôt que s’étirer.",
+ "easierFr": "Rapprochez les pieds et réduisez l’amplitude.",
+ "harderFr": "Redressez progressivement le buste en retirant l’appui des mains.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

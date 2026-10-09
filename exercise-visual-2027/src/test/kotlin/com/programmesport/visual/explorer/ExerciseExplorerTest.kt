@@ -43,7 +43,13 @@ class ExerciseExplorerTest {
         assertEquals(3f, t.eccentricS); assertEquals(1f, t.bottomS); assertEquals(2f, t.concentricS); assertEquals(0f, t.topS)
         val x = RepTimeline.parseTempo("2,5/0/x/1")!!
         assertNull(x.concentricS); assertEquals(2.5f, x.eccentricS); assertEquals(1f, x.topS); assertEquals("2,5 / 0 / x / 1", x.textFr)
-        listOf(null, "", "2 / 1", "X / 1 / 2", "2 / -1 / 2", "2 / 1 / 2 / 1 / 1", "2 / NaN / 2", "40 / 1 / 2", "0 / 1 / 2", "2 / X / 2").forEach {
+        // Mêmes phases, autres écritures (WC-PEDAGOGY-C02) : compacte des programmes de course, tirets des médias.
+        listOf("3111", "3-1-1-1", "3 / 1 / 1 / 1").forEach { n ->
+            val c = RepTimeline.parseTempo(n)!!
+            assertEquals(n, listOf(3f, 1f, 1f, 1f), listOf(c.eccentricS, c.bottomS, c.concentricS, c.topS))
+        }
+        assertNull(RepTimeline.parseTempo("20X1")!!.concentricS)
+        listOf(null, "", "2 / 1", "X / 1 / 2", "311", "31111", "3-1", "0111", "2 / -1 / 2", "2 / 1 / 2 / 1 / 1", "2 / NaN / 2", "40 / 1 / 2", "0 / 1 / 2", "2 / X / 2").forEach {
             assertNull("illisible : $it", RepTimeline.parseTempo(it))
         }
         // La frise suit la prescription ; la clé d'état sauvegardé change avec elle (autre timeline).

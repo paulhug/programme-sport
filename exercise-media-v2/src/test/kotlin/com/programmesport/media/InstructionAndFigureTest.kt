@@ -52,6 +52,10 @@ class InstructionAndFigureTest {
         assertTrue(sheet.tempo!!.explanationFr.startsWith("3 s de freinage (phase excentrique), 1 s de pause"))
         assertEquals(null, TempoSpec.parse("lent"))
         assertEquals("2-0-X-1", TempoSpec.parse("20X1")!!.notation)
+        // Écriture des séances, même sémantique (WC-PEDAGOGY-C02).
+        assertEquals("2-1-2-0", TempoSpec.parse("2 / 1 / 2")!!.notation)
+        assertEquals("3-1-X-1", TempoSpec.parse("3 / 1 / x / 1")!!.notation)
+        assertEquals(null, TempoSpec.parse("2 / 1"))
     }
 
     @Test

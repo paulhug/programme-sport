@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "dips",
+ "purposeFr": "Renforcer les triceps, le bas des pectoraux et les épaules en poussant sur deux barres.",
+ "setup": [
+  "Utilisez des barres parallèles stables ; montez en appui par un support.",
+  "Bras tendus, épaules basses, corps légèrement penché en avant."
+ ],
+ "execution": [
+  "Pliez les coudes vers l’arrière pour descendre lentement.",
+  "Arrêtez la descente là où l’épaule reste confortable et contrôlée.",
+  "Repoussez les barres jusqu’aux bras tendus, sans à-coup.",
+  "Quittez les barres par le support, jamais en sautant."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en poussant.",
+ "tempoFr": "Descente en deux à trois secondes, montée contrôlée.",
+ "keyPoints": [
+  "Les épaules restent loin des oreilles en bas.",
+  "Les coudes vont vers l’arrière, pas vers l’extérieur.",
+  "Le corps ne se balance pas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Descendre trop bas, l’épaule partant vers l’avant.",
+   "fixFr": "Arrêtez plus haut, là où vous gardez la poitrine ouverte."
+  },
+  {
+   "errorFr": "Donner un élan avec les jambes.",
+   "fixFr": "Croisez ou immobilisez les jambes et ralentissez."
+  }
+ ],
+ "feelFr": "Un effort à l’arrière des bras, au bas de la poitrine et à l’avant des épaules.",
+ "stopFr": "Arrêtez en cas de douleur vive à l’avant de l’épaule ou au sternum.",
+ "easierFr": "Gardez les pieds sur un support ou un banc pour alléger, ou travaillez sur un banc derrière vous.",
+ "harderFr": "Ralentissez la descente ou marquez une pause en bas contrôlée.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

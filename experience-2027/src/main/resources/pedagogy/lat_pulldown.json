@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "lat_pulldown",
+ "purposeFr": "Renforcer le dos et les bras en tirant une barre vers la poitrine, assis à la machine.",
+ "setup": [
+  "Réglez le siège et le maintien des cuisses ; choisissez la charge sur la pile de cette machine.",
+  "Saisissez la barre un peu plus large que les épaules, bras allongés."
+ ],
+ "execution": [
+  "Abaissez d’abord les épaules, puis tirez les coudes vers le bas.",
+  "Amenez la barre devant le visage vers le haut de la poitrine.",
+  "Laissez remonter lentement jusqu’aux bras allongés, sans laisser tomber la pile."
+ ],
+ "breathingFr": "Expirez en tirant, inspirez en laissant remonter.",
+ "tempoFr": "Tirage en une à deux secondes, retour en deux à trois secondes.",
+ "keyPoints": [
+  "La barre passe devant le visage, jamais derrière la nuque.",
+  "Le buste s’incline à peine.",
+  "Les épaules restent loin des oreilles."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se balancer en arrière pour tirer.",
+   "fixFr": "Allégez la charge et gardez le buste presque immobile."
+  },
+  {
+   "errorFr": "Tirer avec les mains seulement.",
+   "fixFr": "Pensez à ramener les coudes vers les poches."
+  }
+ ],
+ "feelFr": "Un travail sur les côtés du dos, entre les omoplates et dans les bras.",
+ "stopFr": "Arrêtez si l’épaule pince en haut ou si la nuque se tend.",
+ "easierFr": "Allégez la charge.",
+ "harderFr": "Ralentissez le retour ou marquez une pause barre près de la poitrine.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

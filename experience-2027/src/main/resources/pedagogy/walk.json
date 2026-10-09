@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "walk",
+ "purposeFr": "Préparer le corps à l’effort ou le ramener au calme en douceur, sans fatigue ajoutée.",
+ "setup": [
+  "Choisissez un sol plat et dégagé, avec des chaussures stables.",
+  "Tenez-vous droit sans raideur, épaules relâchées, regard vers l’avant."
+ ],
+ "execution": [
+  "Partez lentement en déroulant le pied du talon vers les orteils.",
+  "Laissez les bras se balancer naturellement, à l’opposé des jambes.",
+  "À l’échauffement, accélérez peu à peu ; au retour au calme, ralentissez peu à peu."
+ ],
+ "breathingFr": "Respirez librement ; vous devez pouvoir parler en phrases complètes.",
+ "keyPoints": [
+  "Les pas restent réguliers et silencieux.",
+  "Les épaules ne remontent pas vers les oreilles.",
+  "L’allure permet toujours de parler."
+ ],
+ "errors": [
+  {
+   "errorFr": "Faire de très grandes enjambées pour aller plus vite.",
+   "fixFr": "Gardez des pas naturels et augmentez plutôt légèrement leur fréquence."
+  },
+  {
+   "errorFr": "Regarder ses pieds en continu.",
+   "fixFr": "Portez le regard quelques mètres devant vous."
+  }
+ ],
+ "feelFr": "Une chaleur légère dans les jambes et une respiration un peu plus ample, jamais d’essoufflement.",
+ "stopFr": "Arrêtez et asseyez-vous en cas de vertige, de douleur dans la poitrine ou de douleur qui fait boiter.",
+ "easierFr": "Ralentissez ou raccourcissez le trajet.",
+ "harderFr": "Choisissez un parcours légèrement vallonné, toujours à une allure où vous pouvez parler.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

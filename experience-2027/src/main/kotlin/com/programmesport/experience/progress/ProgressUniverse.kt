@@ -292,7 +292,7 @@ object ProgressUniverse {
         }
         return ProgressDetail("goal:$goalId", g.name, a?.explanation ?: "Aucune mesure comparable pour cet objectif",
             ProgressCharts.scene(points, ::fmt, input.zone, lowerIsBetter = lower, target = g.target),
-            a?.facts.orEmpty().reversed().mapIndexed { i, f -> DetailRow("$goalId:$i", dateFr(f.point.at, input.zone), fmt(f.point.value), "${f.source} · ${f.evidence}", true) },
+            a?.facts.orEmpty().mapIndexed { i, f -> DetailRow("$goalId:$i", dateFr(f.point.at, input.zone), fmt(f.point.value), "${f.source} · ${f.evidence}", true) }.asReversed(),
             a?.dataIssues.orEmpty())
     }
 
