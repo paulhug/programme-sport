@@ -130,6 +130,15 @@ class HealthEngineTest {
         assertTrue(scene.bars); assertTrue(scene.captionFr.contains("ce n'est pas zéro"))
     }
 
+    @Test fun aDailyValueReceivedTodayIsCompleteOnlyQuantitiesArePartial() {
+        val scene = daily.fromValues(SeriesKey("resting_heart_rate", "bpm", WATCH), HealthDemo.resting(), today.minusDays(6), today, now.toInstant())
+        val todaySlot = scene.slots.last() as DaySlot.Present
+        assertFalse(todaySlot.partial); assertEquals(DayValueKind.OBSERVED, todaySlot.kind)
+        assertEquals("vendredi 9 octobre", todaySlot.dayFr)
+        // Toutes les nuits de démonstration restent de vraies nuits (moins de 12 h), même couchées après minuit.
+        assertTrue(HealthDemo.nights().all { java.time.Duration.between(it.start, it.end).toHours() in 5..11 })
+    }
+
     @Test fun futureDaysAreNeitherDataNorAbsence() {
         val scene = daily.fromValues(SeriesKey("steps", "count", PHONE), HealthDemo.steps(), today.minusDays(3), today.plusDays(3), now.toInstant())
         assertEquals(3, scene.slots.count { it is DaySlot.Future })

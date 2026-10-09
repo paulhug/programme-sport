@@ -155,6 +155,9 @@ class MetricDetailComposer(private val zone: ZoneId) {
         val window = TimeWindow(from.atStartOfDay(zone).toInstant(), through.plusDays(1).atStartOfDay(zone).toInstant())
         val today = now.atZone(zone).toLocalDate()
         val chart: MetricChart = when {
+            // Mesures ponctuelles sur longue période : les vraies observations portées par les agrégats (plus basse, plus haute, dernière du jour).
+            aggregates != null && spec.nature in setOf(MetricNature.SPOT, MetricNature.SOURCE_SCORE) -> MetricChart.Points(SeriesComposer(zone).compose(key,
+                aggregates.flatMap { listOf(it.minimum, it.maximum, it.latest) }.distinctBy { it.id }, window, now))
             aggregates != null -> MetricChart.Days(DailyComposer(zone).fromAggregates(key, aggregates, from, through, now, aggregatesLimited))
             spec.nature == MetricNature.INTERVAL_QUANTITY && period != HealthPeriod.DAY ->
                 MetricChart.Days(DailyComposer(zone).fromValues(key, values, from, through, now, previous))
@@ -178,7 +181,11 @@ class MetricDetailComposer(private val zone: ZoneId) {
         }
         val observations = when (val c = chart) {
             is MetricChart.Points -> c.scene.stats?.let { "${it.count} mesure${if (it.count > 1) "s" else ""} · ${it.daysObserved} jour${if (it.daysObserved > 1) "s" else ""} représenté${if (it.daysObserved > 1) "s" else ""}" } ?: "Aucune mesure"
-            is MetricChart.Days -> c.scene.slots.count { it is DaySlot.Present }.let { "$it jour${if (it > 1) "s" else ""} avec mesure · ${c.scene.slots.count { s -> s is DaySlot.Absent }} sans" }
+            is MetricChart.Days -> {
+                val present = c.scene.slots.count { it is DaySlot.Present }
+                val absent = c.scene.slots.count { it is DaySlot.Absent }
+                "$present jour${if (present > 1) "s" else ""} avec mesure" + if (absent > 0) " · $absent sans mesure reçue" else ""
+            }
         }
         val nature = when (spec.nature) {
             MetricNature.SAMPLES -> "Échantillons fournis par la source ; sur une longue période, chaque jour est un calcul (moyenne des mesures reçues)."

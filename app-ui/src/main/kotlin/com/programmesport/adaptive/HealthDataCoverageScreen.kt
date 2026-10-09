@@ -36,7 +36,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.*
 
-private fun coverageSourceName(source: HealthImportSource) =
+internal fun coverageSourceName(source: HealthImportSource) =
     if (source == HealthImportSource.SAMSUNG_DIRECT) "Samsung direct" else "Health Connect"
 
 internal fun coverageReadTime(value: String, zone: ZoneId): String = runCatching {

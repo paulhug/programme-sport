@@ -102,7 +102,8 @@ object HealthDemo {
         return (0 until count).mapNotNull { i ->
             val wake = today.minusDays(i.toLong())
             if (i == 4 || i == 17) return@mapNotNull null
-            val bed = wake.minusDays(1).atTime(LocalTime.of(22, 50).plusMinutes(r.nextLong(0, 95))).atZone(zone).toInstant()
+            // Coucher entre 22 h 50 et 0 h 25 : l'heure peut franchir minuit, la date suit.
+            val bed = wake.minusDays(1).atTime(22, 50).atZone(zone).plusMinutes(r.nextLong(0, 95)).toInstant()
             val end = wake.atTime(LocalTime.of(6, 40).plusMinutes(r.nextLong(0, 70))).atZone(zone).toInstant()
             val rev = "demo-sleep-$i"
             val phases = if (i == 2) emptyList() else hypnogram(bed, end, rev, r)

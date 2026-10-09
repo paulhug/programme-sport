@@ -7,6 +7,7 @@ import com.programmesport.experience.health.HealthDemo.today
 import com.programmesport.experience.health.HealthDemo.value
 import com.programmesport.experience.health.HealthDemo.zone
 import java.math.BigDecimal
+import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -63,6 +64,24 @@ class HealthUniverseTest {
         val inspected = detail.compose(key, HealthPeriod.WEEK, today, now.toInstant(), values, inspectedId = target.id).inspected!!
         assertEquals(target.revision, inspected.revision)
         assertTrue(inspected.textFr.contains(HealthDemo.WATCH_FR))
+    }
+
+    @Test fun longWindowsUseWorkAggregatesWithoutTurningSingleMeasuresIntoCalculations() {
+        val zoneDay = { d: LocalDate -> d.atStartOfDay(zone).toInstant() }
+        fun agg(values: List<com.programmesport.healtharchive.HealthDashboardValue>) = values.groupBy { it.at.atZone(zone).toLocalDate() }.map { (d, l) ->
+            com.programmesport.healtharchive.HealthMetricDayAccumulator(d, zoneDay(d), zoneDay(d.plusDays(1))).apply { add(l) }.build()!! }
+        val weights = HealthDemo.weight()
+        val key = SeriesKey("weight", "kg", HealthDemo.SCALE)
+        val year = detail.compose(key, HealthPeriod.YEAR, today, now.toInstant(), emptyList(), aggregates = agg(weights))
+        val pts = (year.chart as MetricChart.Points).scene.points
+        assertTrue("des pesées réelles, pas des moyennes", pts.all { p -> weights.any { it.id == p.obs.id } })
+        val resting = HealthDemo.resting()
+        val q = detail.compose(SeriesKey("resting_heart_rate", "bpm", WATCH), HealthPeriod.QUARTER, today, now.toInstant(), emptyList(), aggregates = agg(resting))
+        val days = (q.chart as MetricChart.Days).scene
+        assertTrue(days.slots.filterIsInstance<DaySlot.Present>().all { it.kind == DayValueKind.OBSERVED })
+        assertTrue(days.expectsDaily)
+        val heart = detail.compose(SeriesKey("heart_rate", "bpm", WATCH), HealthPeriod.WEEK, today, now.toInstant(), emptyList(), aggregates = agg(HealthDemo.heartToday()))
+        assertEquals(DayValueKind.MEAN_OF_DAY, ((heart.chart as MetricChart.Days).scene.slots.last() as DaySlot.Present).kind)
     }
 
     @Test fun aLateImportOfOldMeasuresLandsOnItsMeasureDateNotOnToday() {

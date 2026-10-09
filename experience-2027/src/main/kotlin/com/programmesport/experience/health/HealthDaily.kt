@@ -27,10 +27,11 @@ sealed interface DaySlot {
 
     data class Present(
         override val day: LocalDate, override val x0: Float, override val x1: Float,
+        val dayFr: String,
         val value: BigDecimal, val valueFr: String, val kind: DayValueKind,
         /** Nombre de mesures ou d'intervalles reçus ce jour-là. */
         val count: Long,
-        /** Jour en cours ou lecture incomplète : la valeur n'est pas celle d'une journée entière. */
+        /** Quantité du jour en cours, ou lecture incomplète : la valeur n'est pas celle d'une journée entière. */
         val partial: Boolean,
         val y: Float,
         /** Observation à ouvrir pour la preuve (dernière du jour, ou extrême pour un agrégat). */
@@ -39,7 +40,7 @@ sealed interface DaySlot {
     ) : DaySlot
 
     /** Aucune mesure reçue ce jour-là : un emplacement vide, jamais une barre à zéro. */
-    data class Absent(override val day: LocalDate, override val x0: Float, override val x1: Float) : DaySlot
+    data class Absent(override val day: LocalDate, override val x0: Float, override val x1: Float, val dayFr: String) : DaySlot
 
     /** Jour pas encore arrivé dans la fenêtre : ni donnée ni absence. */
     data class Future(override val day: LocalDate, override val x0: Float, override val x1: Float) : DaySlot
@@ -64,6 +65,8 @@ data class DailyScene(
     val unusual: Unusual.Statement?,
     val captionFr: String,
     val descriptionFr: String,
+    /** Une valeur est-elle attendue chaque jour ? Sinon (pesée, tension), un jour vide n'est pas marqué comme manque. */
+    val expectsDaily: Boolean = true,
 )
 
 /**
@@ -94,8 +97,12 @@ class DailyComposer(private val zone: ZoneId) {
                        limited: Boolean = false, previous: List<HealthMetricDayAggregate> = emptyList(), titleFr: String? = null): DailyScene {
         val first = aggregates.firstOrNull()?.latest
         val spec = HealthCatalog.spec(key.metric, first?.family, first?.label)
-        fun figure(a: HealthMetricDayAggregate) = if (spec.summable) DayFigure(a.sum, DayValueKind.SUM_OF_INTERVALS, a.count, a.latest)
-            else DayFigure(a.mean, DayValueKind.MEAN_OF_DAY, a.count, a.latest)
+        // Un jour d'une seule mesure n'est pas un calcul : c'est cette mesure.
+        fun figure(a: HealthMetricDayAggregate) = when {
+            a.count == 1L -> DayFigure(a.latest.value, DayValueKind.OBSERVED, 1, a.latest)
+            spec.summable -> DayFigure(a.sum, DayValueKind.SUM_OF_INTERVALS, a.count, a.latest)
+            else -> DayFigure(a.mean, DayValueKind.MEAN_OF_DAY, a.count, a.latest)
+        }
         val days = aggregates.filter { it.day in from..through }.associate { it.day to figure(it) }
         val prior = previous.filter { it.day < from }.sortedBy { it.day }.map { figure(it).value }
         return build(key, spec, titleFr ?: spec.shortFr, first?.source ?: "Source inconnue", first?.unit ?: key.unit, from, through, now, days, prior, limited)
@@ -127,10 +134,11 @@ class DailyComposer(private val zone: ZoneId) {
             val day = from.plusDays(i.toLong()); val x0 = i.toFloat() / total; val x1 = (i + 1f) / total
             val f = days[day]
             when {
-                f != null -> DaySlot.Present(day, x0, x1, f.value, HealthCatalog.format(f.value, unit, spec, calculated = f.kind != DayValueKind.OBSERVED && f.kind != DayValueKind.LATEST_OF_DAY),
-                    f.kind, f.count, partial = day == today || limited, y = y(f.value), evidenceId = f.evidence.id, evidenceRevision = f.evidence.revision)
+                // Seule une quantité cumulée est incomplète le jour même ; une valeur quotidienne fournie (FC au repos) est entière.
+                f != null -> DaySlot.Present(day, x0, x1, DAY.format(day), f.value, HealthCatalog.format(f.value, unit, spec, calculated = f.kind != DayValueKind.OBSERVED && f.kind != DayValueKind.LATEST_OF_DAY),
+                    f.kind, f.count, partial = (spec.summable && day == today) || limited, y = y(f.value), evidenceId = f.evidence.id, evidenceRevision = f.evidence.revision)
                 day > today -> DaySlot.Future(day, x0, x1)
-                else -> DaySlot.Absent(day, x0, x1)
+                else -> DaySlot.Absent(day, x0, x1, DAY.format(day))
             }
         }
         val presentSlots = slots.filterIsInstance<DaySlot.Present>()
@@ -166,7 +174,8 @@ class DailyComposer(private val zone: ZoneId) {
             if (limited) append(" Lecture limitée : valeurs partielles.")
             unusual?.let { append(" ${it.textFr}") }
         }
-        return DailyScene(key, spec, title, source, from, through, slots, bars, axis.ticks, stats, usual, unusual, caption, description)
+        return DailyScene(key, spec, title, source, from, through, slots, bars, axis.ticks, stats, usual, unusual, caption, description,
+            expectsDaily = spec.nature in setOf(MetricNature.DAILY_VALUE, MetricNature.INTERVAL_QUANTITY, MetricNature.SAMPLES))
     }
 }
 

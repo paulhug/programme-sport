@@ -1,0 +1,323 @@
+package com.programmesport.adaptive
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.programmesport.experience.health.*
+
+/**
+ * Graphes Santé 2027 : ils ne calculent rien, ils rejouent les scènes du moteur pur (positions,
+ * lacunes, plages, marques) avec la grammaire HEALTH-2027 §3. Le toucher et le glissé désignent
+ * toujours une observation réelle de la scène ; TalkBack lit la description et peut parcourir les
+ * mesures par actions. La couleur n'est jamais seule : forme, contour et hachures disent l'état.
+ */
+internal object HealthHues {
+    @Composable fun of(family: HealthFamily): Color {
+        val dark = MaterialTheme.colorScheme.background.luminance() < .2f
+        return when (family) {
+            HealthFamily.SLEEP -> if (dark) Color(0xFFA2A5F6) else Color(0xFF5558C4)
+            HealthFamily.CARDIO -> if (dark) Color(0xFFEE7C9F) else Color(0xFFB8436A)
+            HealthFamily.ACTIVITY -> if (dark) Color(0xFF74C28F) else Color(0xFF3B7F55)
+            HealthFamily.BODY -> if (dark) Color(0xFF63C4CF) else Color(0xFF2A7480)
+            HealthFamily.RECOVERY -> if (dark) Color(0xFFE3B45C) else Color(0xFF9A6A12)
+            HealthFamily.NUTRITION -> if (dark) Color(0xFFC9BB7C) else Color(0xFF6F6430)
+            HealthFamily.OTHER -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    }
+
+    @Composable fun stage(stage: String): Color {
+        val base = of(HealthFamily.SLEEP)
+        return when (stage) {
+            "DEEP" -> base
+            "REM", "SLEEPING" -> base.copy(alpha = .62f)
+            "LIGHT" -> base.copy(alpha = .38f)
+            "AWAKE", "OUT_OF_BED" -> base.copy(alpha = .16f)
+            else -> MaterialTheme.colorScheme.outline
+        }
+    }
+}
+
+private const val LEFT = 40f
+private const val RIGHT = 8f
+private const val TOP = 8f
+private const val BOTTOM = 22f
+
+/** Révélation à l'ouverture (une fois) ; état final immédiat en mouvement réduit ou hors premier plan. */
+@Composable private fun reveal(key: Any?): Float {
+    val motion = rememberForegroundMotion()
+    val progress = remember(key) { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(key, motion) { if (motion) progress.animateTo(1f, tween(520)) else progress.snapTo(1f) }
+    return progress.value
+}
+
+private fun DrawScope.hatch(x0: Float, x1: Float, top: Float, bottom: Float, color: Color) {
+    if (x1 - x0 < .5f) return
+    clipRect(x0, top, x1, bottom) {
+        var x = x0 - (bottom - top)
+        while (x < x1) { drawLine(color, Offset(x, bottom), Offset(x + (bottom - top), top), 1.4f); x += 6.dp.toPx() }
+    }
+}
+
+@Composable
+internal fun HealthSeriesChart(scene: SeriesScene, color: Color, selectedId: String?, onSelect: (SeriesPoint) -> Unit,
+                               modifier: Modifier = Modifier, height: Dp = 170.dp, tag: String = "health-series-chart") {
+    val ink = MaterialTheme.colorScheme.onSurface; val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    val grid = MaterialTheme.colorScheme.outlineVariant; val surface = MaterialTheme.colorScheme.surface
+    val measurer = rememberTextMeasurer()
+    val haptic = LocalHapticFeedback.current; val haptics = LocalSportHaptics.current
+    val shown = reveal(scene.key to scene.window)
+    val current by rememberUpdatedState(selectedId)
+    fun pick(x: Float, width: Float) {
+        val f = ((x - LEFT) / (width - LEFT - RIGHT)).coerceIn(0f, 1f)
+        val p = SeriesComposer.inspect(scene, f) ?: return
+        if (p.obs.id != current) { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onSelect(p) }
+    }
+    val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    Canvas(modifier.fillMaxWidth().height(height).testTag(tag)
+        .semantics {
+            contentDescription = scene.descriptionFr
+            customActions = listOf(
+                CustomAccessibilityAction("Mesure précédente") { SeriesComposer.step(scene, current, -1)?.let(onSelect); true },
+                CustomAccessibilityAction("Mesure suivante") { SeriesComposer.step(scene, current, 1)?.let(onSelect); true },
+            )
+        }
+        .pointerInput(scene) { detectTapGestures { pick(it.x, size.width.toFloat()) } }
+        .pointerInput(scene) { detectHorizontalDragGestures(onDragStart = { pick(it.x, size.width.toFloat()) }) { c, _ -> c.consume(); pick(c.position.x, size.width.toFloat()) } }) {
+        val w = size.width - LEFT - RIGHT; val h = size.height - TOP - BOTTOM
+        fun X(x: Float) = LEFT + x * w; fun Y(y: Float) = TOP + y * h
+        scene.yTicks.forEach { t ->
+            drawLine(grid, Offset(LEFT, Y(t.position)), Offset(size.width - RIGHT, Y(t.position)), 1f)
+            val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset(LEFT - 4.dp.toPx() - m.size.width, Y(t.position) - m.size.height / 2))
+        }
+        scene.xTicks.forEach { t -> val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset((X(t.position) - m.size.width / 2).coerceIn(0f, size.width - m.size.width), size.height - m.size.height)) }
+        scene.nowX?.let { nx -> drawRect(grid.copy(alpha = .35f), Offset(X(nx), TOP), Size(X(1f) - X(nx), h)); drawLine(muted, Offset(X(nx), TOP), Offset(X(nx), TOP + h), 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f))) }
+        scene.gaps.forEach { g -> hatch(X(g.x0), X(g.x1), TOP, TOP + h, grid) }
+        scene.usual?.let { u -> drawRect(color.copy(alpha = .10f), Offset(LEFT, Y(u.y0)), Size(w, (Y(u.y1) - Y(u.y0)).coerceAtLeast(1f))) }
+        clipRect(right = LEFT + w * shown) {
+            scene.envelopes.forEach { e -> drawLine(color.copy(alpha = .55f), Offset(X((e.x0 + e.x1) / 2), Y(e.high.y)), Offset(X((e.x0 + e.x1) / 2), Y(e.low.y)), 2.4.dp.toPx(), StrokeCap.Round) }
+            val pts = scene.points
+            val path = Path()
+            pts.forEachIndexed { i, p -> if (i > 0 && pts[i - 1].segment == p.segment) path.lineTo(X(p.x), Y(p.y)) else path.moveTo(X(p.x), Y(p.y)) }
+            if (pts.size > 1) drawPath(path, color.copy(alpha = if (scene.dense) .5f else 1f), style = Stroke(if (scene.dense) 1.dp.toPx() else 2.dp.toPx()))
+            pts.forEachIndexed { i, p ->
+                val isolated = (i == 0 || pts[i - 1].segment != p.segment) && (i == pts.lastIndex || pts[i + 1].segment != p.segment)
+                if (pts.size <= 40 || isolated) drawCircle(color, if (isolated) 3.4.dp.toPx() else 2.6.dp.toPx(), Offset(X(p.x), Y(p.y)))
+            }
+        }
+        scene.points.firstOrNull { it.obs.id == selectedId }?.let { p ->
+            drawLine(ink, Offset(X(p.x), TOP), Offset(X(p.x), TOP + h), 1f)
+            drawCircle(color.copy(alpha = .18f), 10.dp.toPx(), Offset(X(p.x), Y(p.y)))
+            drawCircle(surface, 6.dp.toPx(), Offset(X(p.x), Y(p.y))); drawCircle(color, 4.5.dp.toPx(), Offset(X(p.x), Y(p.y)))
+        }
+    }
+}
+
+@Composable
+internal fun HealthDaysChart(scene: DailyScene, color: Color, selectedDay: java.time.LocalDate?, onSelect: (DaySlot.Present) -> Unit,
+                             modifier: Modifier = Modifier, height: Dp = 150.dp, tag: String = "health-days-chart") {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant; val ink = MaterialTheme.colorScheme.onSurface
+    val surface = MaterialTheme.colorScheme.surface
+    val measurer = rememberTextMeasurer()
+    val haptic = LocalHapticFeedback.current; val haptics = LocalSportHaptics.current
+    val shown = reveal(scene.key to scene.from)
+    val present = remember(scene) { scene.slots.filterIsInstance<DaySlot.Present>() }
+    val current by rememberUpdatedState(selectedDay)
+    fun pick(x: Float, width: Float) {
+        val f = ((x - LEFT) / (width - LEFT - RIGHT)).coerceIn(0f, 1f)
+        val s = present.minByOrNull { kotlin.math.abs((it.x0 + it.x1) / 2 - f) } ?: return
+        if (s.day != current) { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onSelect(s) }
+    }
+    fun step(d: Int) { val i = present.indexOfFirst { it.day == current }; present.getOrNull(if (i < 0) present.lastIndex else (i + d).coerceIn(0, present.lastIndex))?.let(onSelect) }
+    val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    Canvas(modifier.fillMaxWidth().height(height).testTag(tag)
+        .semantics {
+            contentDescription = scene.descriptionFr + " " + scene.captionFr
+            customActions = listOf(CustomAccessibilityAction("Jour précédent avec mesure") { step(-1); true }, CustomAccessibilityAction("Jour suivant avec mesure") { step(1); true })
+        }
+        .pointerInput(scene) { detectTapGestures { pick(it.x, size.width.toFloat()) } }
+        .pointerInput(scene) { detectHorizontalDragGestures(onDragStart = { pick(it.x, size.width.toFloat()) }) { c, _ -> c.consume(); pick(c.position.x, size.width.toFloat()) } }) {
+        val w = size.width - LEFT - RIGHT; val h = size.height - TOP - BOTTOM
+        fun X(x: Float) = LEFT + x * w; fun Y(y: Float) = TOP + y * h
+        scene.yTicks.forEach { t ->
+            drawLine(grid, Offset(LEFT, Y(t.position)), Offset(size.width - RIGHT, Y(t.position)), 1f)
+            val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset(LEFT - 4.dp.toPx() - m.size.width, Y(t.position) - m.size.height / 2))
+        }
+        scene.usual?.let { u -> drawRect(color.copy(alpha = .10f), Offset(LEFT, Y(u.y0)), Size(w, (Y(u.y1) - Y(u.y0)).coerceAtLeast(1f))) }
+        val every = maxOf(1, (scene.slots.size + 6) / 7)
+        scene.slots.forEachIndexed { i, s ->
+            val x0 = X(s.x0); val x1 = X(s.x1); val cx = (x0 + x1) / 2; val bw = ((x1 - x0) * .68f).coerceAtLeast(1.5f)
+            if (i % every == 0 || i == scene.slots.lastIndex) { val m = measurer.measure("%02d".format(s.day.dayOfMonth), label); drawText(m, topLeft = Offset((cx - m.size.width / 2).coerceIn(0f, size.width - m.size.width), size.height - m.size.height)) }
+            when (s) {
+                is DaySlot.Absent -> if (scene.expectsDaily) hatch(x0 + .5f, x1 - .5f, TOP, TOP + h, grid)
+                is DaySlot.Future -> Unit
+                is DaySlot.Present -> {
+                    val selected = s.day == selectedDay
+                    if (scene.bars) {
+                        val top = Y(s.y); val full = TOP + h - top; val hh = (full * shown).coerceAtLeast(1.5f)
+                        if (s.partial) drawRoundRect(color, Offset(cx - bw / 2, TOP + h - hh), Size(bw, hh), CornerRadius(3f), style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))))
+                        else drawRoundRect(color, Offset(cx - bw / 2, TOP + h - hh), Size(bw, hh), CornerRadius(3f))
+                        if (selected) drawRoundRect(ink, Offset(cx - bw / 2 - 2, top - 2), Size(bw + 4, full + 2), CornerRadius(4f), style = Stroke(1.5.dp.toPx()))
+                    } else {
+                        val c = Offset(cx, Y(s.y))
+                        if (selected) drawCircle(color.copy(alpha = .18f), 10.dp.toPx(), c)
+                        if (s.partial) { drawCircle(surface, 3.6.dp.toPx(), c); drawCircle(color, 3.6.dp.toPx(), c, style = Stroke(1.6.dp.toPx())) }
+                        else drawCircle(color, (if (selected) 4.6.dp else 3.4.dp).toPx() * shown.coerceAtLeast(.2f), c)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun HealthHypnogram(night: NightView, mini: Boolean, modifier: Modifier = Modifier, onBand: (SleepStageBand) -> Unit = {}) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant
+    val measurer = rememberTextMeasurer()
+    val laneH = if (mini) 9.dp else 24.dp
+    val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    val colors = night.lanes.associate { it.stage to HealthHues.stage(it.stage) }
+    val shown = reveal(night.id)
+    Canvas(modifier.fillMaxWidth().height(laneH * night.lanes.size.coerceAtLeast(1) + if (mini) 2.dp else 22.dp).testTag(if (mini) "health-hypnogram-mini" else "health-hypnogram")
+        .semantics { contentDescription = night.descriptionFr + " " + night.stageTotalsFr.joinToString(", ") { "${it.first} ${it.second}" } }
+        .pointerInput(night) { detectTapGestures { p ->
+            val left = if (mini) 0f else 72.dp.toPx(); val f = (p.x - left) / (size.width - left)
+            val lane = (p.y / laneH.toPx()).toInt()
+            night.bands.firstOrNull { it.lane == lane && f >= it.x0 && f <= it.x1 }?.let(onBand)
+        } }) {
+        val left = if (mini) 0f else 72.dp.toPx(); val w = size.width - left; val lh = laneH.toPx()
+        if (!mini) night.lanes.forEachIndexed { i, ln ->
+            val m = measurer.measure(ln.labelFr, label); drawText(m, topLeft = Offset(0f, i * lh + (lh - m.size.height) / 2))
+            drawLine(grid, Offset(left, (i + 1) * lh), Offset(size.width, (i + 1) * lh), 1f)
+        }
+        clipRect(right = left + w * shown) {
+            night.bands.forEach { b ->
+                drawRoundRect(colors[b.stage] ?: muted, Offset(left + b.x0 * w, b.lane * lh + 2f), Size(((b.x1 - b.x0) * w).coerceAtLeast(1f), lh - 4f), CornerRadius(if (mini) 2f else 4f))
+            }
+        }
+        if (!mini) night.hourTicks.forEach { t -> val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset((left + t.position * w - m.size.width / 2).coerceIn(0f, size.width - m.size.width), size.height - m.size.height)) }
+    }
+}
+
+@Composable
+internal fun HealthRegularityChart(r: Regularity, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant
+    val color = HealthHues.of(HealthFamily.SLEEP); val measurer = rememberTextMeasurer()
+    val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    Canvas(modifier.fillMaxWidth().height(180.dp).testTag("health-sleep-regularity")
+        .semantics { contentDescription = "Régularité : coucher et réveil de ${r.nights} nuits reçues. " + listOfNotNull(r.bedSpreadFr, r.wakeSpreadFr).joinToString(" ") }) {
+        val left = 34.dp.toPx(); val top = 6f; val h = size.height - 20.dp.toPx(); val w = size.width - left; val n = r.slots.size.coerceAtLeast(1)
+        r.ticks.forEach { t -> drawLine(grid, Offset(left, top + t.position * h), Offset(size.width, top + t.position * h), 1f); val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset(left - 4.dp.toPx() - m.size.width, top + t.position * h - m.size.height / 2)) }
+        r.slots.forEachIndexed { i, s ->
+            val cx = left + (i + .5f) / n * w
+            if (s.bedX != null && s.wakeX != null) drawLine(color, Offset(cx, top + s.bedX!! * h), Offset(cx, top + s.wakeX!! * h), (w / n * .55f).coerceAtLeast(2f), StrokeCap.Round)
+            else if (s.nightId == null) drawCircle(grid, 2f, Offset(cx, top + h - 3f))
+        }
+    }
+}
+
+@Composable
+internal fun HealthNightTrendChart(t: NightTrend, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant; val ink = MaterialTheme.colorScheme.onSurface
+    val color = HealthHues.of(HealthFamily.SLEEP); val measurer = rememberTextMeasurer()
+    val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    val shown = reveal(t.slots.firstOrNull()?.wakeDay)
+    Canvas(modifier.fillMaxWidth().height(140.dp).testTag("health-sleep-trend").semantics { contentDescription = t.captionFr + (t.unusual?.let { " " + it.textFr } ?: "") }) {
+        val w = size.width - LEFT - RIGHT; val h = size.height - TOP - BOTTOM
+        t.yTicks.forEach { k -> drawLine(grid, Offset(LEFT, TOP + k.position * h), Offset(size.width - RIGHT, TOP + k.position * h), 1f); val m = measurer.measure(k.labelFr, label); drawText(m, topLeft = Offset(LEFT - 4.dp.toPx() - m.size.width, TOP + k.position * h - m.size.height / 2)) }
+        t.slots.forEach { s ->
+            val x0 = LEFT + s.x0 * w; val x1 = LEFT + s.x1 * w; val cx = (x0 + x1) / 2; val bw = ((x1 - x0) * .6f).coerceAtLeast(1.5f)
+            if (s.nightId == null) { hatch(x0, x1, TOP, TOP + h, grid); return@forEach }
+            s.providedY?.let { y -> val hh = (TOP + h - (TOP + y * h)) * shown; drawRoundRect(color.copy(alpha = .85f), Offset(cx - bw / 2, TOP + h - hh), Size(bw, hh), CornerRadius(3f)) }
+            s.windowY?.let { y -> drawLine(ink, Offset(cx - bw / 2 - 1, TOP + y * h), Offset(cx + bw / 2 + 1, TOP + y * h), 1.4.dp.toPx()) }
+        }
+    }
+}
+
+@Composable
+internal fun HealthDistributionChart(d: Distribution, color: Color, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val measurer = rememberTextMeasurer()
+    val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    val max = d.bins.maxOf { it.count }.coerceAtLeast(1)
+    val shown = reveal(d.observations)
+    Canvas(modifier.fillMaxWidth().height((d.bins.size * 18 + 4).dp).testTag("health-distribution").semantics { contentDescription = d.descriptionFr + " " + d.captionFr }) {
+        val left = 84.dp.toPx(); val w = size.width - left - 36.dp.toPx(); val row = 18.dp.toPx()
+        d.bins.forEachIndexed { i, b ->
+            val y = i * row
+            val m = measurer.measure(b.labelFr.substringBefore(" :"), label); drawText(m, topLeft = Offset(left - 6.dp.toPx() - m.size.width, y + (row - m.size.height) / 2))
+            val bw = (b.count.toFloat() / max * w * shown).let { if (b.count > 0) it.coerceAtLeast(1f) else 0f }
+            drawRoundRect(color.copy(alpha = .8f), Offset(left, y + 4f), Size(bw, row - 8f), CornerRadius(3f))
+            val c = measurer.measure("${b.count}", label); drawText(c, topLeft = Offset(left + bw + 4.dp.toPx(), y + (row - c.size.height) / 2))
+        }
+    }
+}
+
+@Composable
+internal fun HealthPressureChart(p: PressureScene, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant; val surface = MaterialTheme.colorScheme.surface
+    val color = HealthHues.of(HealthFamily.CARDIO); val measurer = rememberTextMeasurer()
+    val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    Canvas(modifier.fillMaxWidth().height(160.dp).testTag("health-pressure").semantics { contentDescription = p.descriptionFr }) {
+        val w = size.width - LEFT - RIGHT; val h = size.height - TOP - BOTTOM
+        p.yTicks.forEach { t -> drawLine(grid, Offset(LEFT, TOP + t.position * h), Offset(size.width - RIGHT, TOP + t.position * h), 1f); val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset(LEFT - 4.dp.toPx() - m.size.width, TOP + t.position * h - m.size.height / 2)) }
+        p.xTicks.forEach { t -> val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset((LEFT + t.position * w - m.size.width / 2).coerceIn(0f, size.width - m.size.width), size.height - m.size.height)) }
+        p.pairs.forEach { q ->
+            val x = LEFT + q.x * w; val ys = TOP + q.ySys * h; val yd = TOP + q.yDia * h
+            drawLine(color, Offset(x, ys), Offset(x, yd), 3.dp.toPx(), StrokeCap.Round)
+            drawCircle(color, 3.6.dp.toPx(), Offset(x, ys))
+            drawCircle(surface, 3.6.dp.toPx(), Offset(x, yd)); drawCircle(color, 3.6.dp.toPx(), Offset(x, yd), style = Stroke(2.dp.toPx()))
+        }
+    }
+}
+
+@Composable
+internal fun HealthWeeksChart(a: ActivityScene, modifier: Modifier = Modifier) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant; val grid = MaterialTheme.colorScheme.outlineVariant
+    val color = HealthHues.of(HealthFamily.ACTIVITY); val measurer = rememberTextMeasurer()
+    val label = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
+    val shown = reveal(a.weeks.firstOrNull()?.monday)
+    Canvas(modifier.fillMaxWidth().height(110.dp).testTag("health-weeks").semantics {
+        contentDescription = a.weeks.joinToString(". ") { "${it.weekFr} : ${it.sessions} séance${if (it.sessions > 1) "s" else ""}" }
+    }) {
+        val w = size.width - 8f; val h = size.height - BOTTOM - TOP
+        drawLine(grid, Offset(0f, TOP + h), Offset(size.width, TOP + h), 1f)
+        a.weeks.forEach { wk ->
+            val x0 = wk.x0 * w; val x1 = wk.x1 * w; val bw = (x1 - x0) * .6f; val cx = (x0 + x1) / 2
+            val hh = (h - wk.y * h) * shown
+            if (wk.sessions > 0) drawRoundRect(color, Offset(cx - bw / 2, TOP + h - hh), Size(bw, hh.coerceAtLeast(2f)), CornerRadius(3f))
+        }
+        a.weekTicks.forEach { t -> val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset((t.position * w - m.size.width / 2).coerceIn(0f, size.width - m.size.width), size.height - m.size.height)) }
+    }
+}
