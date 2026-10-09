@@ -1,0 +1,66 @@
+{
+  "runtime": "Gradle9.6 JDK17 compile/JDK21 tests SDK37/buildtools36 RobolectricSDK34/native Framework SQLite, withoutSamsung, strict dependency verification, offline; no SQLCipher native benchmark",
+  "runs": [
+    {
+      "name": "lot3-engine.log",
+      "status": "passed",
+      "scope": "Initial pure tests, superseded by final metadata validation",
+      "sha256": "209676ea53f282819d4bcaec12684f7d9ed0c65b266f82ee5fba63bb65bd7824"
+    },
+    {
+      "name": "lot3-android-first.log",
+      "status": "failed",
+      "scope": "Two Work probe compile errors; upstream Editorial 14 passed before app compile failure",
+      "sha256": "faa2c13e8a3d109988cc1adbdeffbacc05ea01fcbe55d59a5db71a8d48c8233b"
+    },
+    {
+      "name": "lot3-android-second.log",
+      "status": "passed",
+      "scope": "8 selected Work Android cases and 4 Claude probes; renderer/stress measured once",
+      "sha256": "3dd609c552283979383df4e4607937d6d9c158658b313d690108876d203b551e"
+    },
+    {
+      "name": "lot3-recovery-final.log",
+      "status": "passed",
+      "scope": "19 selected Work cases after final payload/source-date validation",
+      "sha256": "c984290f680f71c6a6c0f1ead4b5b10b4ca736cd764852332cbef7f75f108634"
+    },
+    {
+      "name": "lot3-init-legacy.log",
+      "status": "passed",
+      "scope": "Configuration only; a635 module defaults remain usable, no old suite rerun",
+      "sha256": "3ffe19f661fe269fb1c75ab5d7c7a42716b7dea145a729219ce44a2f19e86718"
+    },
+    {
+      "name": "lot3-editorial-isolated.log",
+      "status": "passed",
+      "scope": "Editorial-only module graph, one adapter probe; no unchanged native renderer recompile",
+      "sha256": "6f2f0001ecbbdd0845e3a4742301d06a2b84745480226a1b50284143e0e03873"
+    },
+    {
+      "name": "lot3-today-jvm.log",
+      "status": "passed",
+      "scope": "New Claude experience-2027 only: 14 pure tests, no UI or earlier module suites rerun",
+      "sha256": "f018307407c5692bfc7182d86c8d3b4ca8c006f46c75cf2803a15f156cba35fc"
+    },
+    {
+      "name": "lot3-today-compose.log",
+      "status": "passed",
+      "scope": "Work main + exact four Today inputs, compileDebugKotlin only, no APK/full Claude app build",
+      "sha256": "a1c5118169f26e5e70aab42cf22150dbf8bfd7e9513ea5d714dec5fb59cf55f8"
+    },
+    {
+      "name": "lot3-today-native.log",
+      "status": "passed",
+      "scope": "One exact new NativeDrawOps probe, finite atlas scenes and both themes, no UI suite or Galaxy",
+      "sha256": "8ef26cc1af8ccc6dd5b230939448b68a20f611777aed63f9a6e2e82e4ad5ad7c"
+    }
+  ],
+  "limits": [
+    "No APK/full gate/CI",
+    "No Galaxy",
+    "No OS process death",
+    "Uncommitted stream not durable",
+    "SavedState draft may disappear without Bundle"
+  ]
+}

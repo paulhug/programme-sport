@@ -1,0 +1,24 @@
+{
+  "scope": "Local positive control and four negative verification checks, not Android tests",
+  "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "patchSha256": "4b569fbc1f067876697ea48c38d2a73fa84124d55221db5a9b0913b78acf0241",
+  "positiveControl": true,
+  "checks": [
+    {
+      "case": "patched Claude source tamper",
+      "rejected": true
+    },
+    {
+      "case": "binding tamper",
+      "rejected": true
+    },
+    {
+      "case": "stale Work source",
+      "rejected": true
+    },
+    {
+      "case": "extra Kotlin source",
+      "rejected": true
+    }
+  ]
+}

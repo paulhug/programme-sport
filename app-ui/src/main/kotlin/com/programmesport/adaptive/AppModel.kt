@@ -338,6 +338,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      * indépendante du modèle : aucun texte reçu par l'Assistant n'atteint ce chemin.
      */
     fun deleteCategory(categoryId: String) = run {
+        if (categoryId == "editorial") EditorialInterimMigration.eraseSource(getApplication<Application>())
         val erased = repo.deleteCategory(categoryId)
         dataEpoch.value++
         message.value = "$erased entrée(s) effacée(s) sur cet appareil"
@@ -933,6 +934,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         run {
             try {
                 withContext(Dispatchers.IO) {
+                    EditorialInterimMigration.migrate(getApplication<Application>(), repo)
                     val plaintext =
                         Codec.json.encodeToString(repo.backup()).toByteArray(Charsets.UTF_8)
                     val file =
@@ -963,6 +965,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     fun exportCsv(uri: Uri) = run {
         withContext(Dispatchers.IO) {
+            EditorialInterimMigration.migrate(getApplication<Application>(), repo)
             val text = Journal.csv(repo.backup().entries)
             requireNotNull(
                     getApplication<Application>().contentResolver.openOutputStream(uri, "wt")
@@ -1125,6 +1128,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         cancelBackupExport()
         pendingRouteExport = null
         healthAuto.disable()
+        // Resolve/import interim metadata before replacing the snapshot; malformed source must survive a failed restore.
+        EditorialInterimMigration.migrate(getApplication<Application>(), repo)
         repo.restore(b)
         prepared.value = null
         health.discardPreview()
@@ -1135,6 +1140,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun reset() = run {
+        EditorialInterimMigration.eraseSource(getApplication<Application>())
         offlineMaps.stopAndJoin()
         withContext(Dispatchers.IO) { OfflineMapFiles.purge(getApplication<Application>()) }
         withContext(Dispatchers.IO) { SamsungArchiveFiles.purge(getApplication<Application>()) }

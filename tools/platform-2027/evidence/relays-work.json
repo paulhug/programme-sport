@@ -1,0 +1,35 @@
+{
+  "baseWork": "1e10499e366ca2cd1e80a44a94ac0738c5d6c368",
+  "scope": "Final Work product graph only, targeted local JUnit + Robolectric SDK34; Framework SQLite and actual AppModel encrypted export/restore/erasure, NOT killed OS process or native SQLCipher/Galaxy",
+  "tests": 11,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.AndroidSceneViewportTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.051"
+    },
+    {
+      "name": "com.programmesport.adaptive.EditorialExportRelayTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "time": "14.239"
+    },
+    {
+      "name": "com.programmesport.adaptive.EditorialInterimMigrationTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "time": "0.362"
+    },
+    {
+      "name": "com.programmesport.adaptive.EditorialPersistenceTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "time": "3.061"
+    }
+  ]
+}

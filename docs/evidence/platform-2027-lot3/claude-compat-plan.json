@@ -1,0 +1,73 @@
+{
+  "previous": "98708d2606afeece9120f73c315be4712c729eab",
+  "head": "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+  "tree": "7e894b8578e3b63ebaa8531a45253f5ce94b3360",
+  "changedCodeOrResources": [
+    "editorial-2027/build.gradle.kts",
+    "editorial-2027/gradle.lockfile",
+    "editorial-2027/src/main/kotlin/com/programmesport/editorial/EditorialCorpus.kt",
+    "editorial-2027/src/main/kotlin/com/programmesport/editorial/EditorialModel.kt",
+    "editorial-2027/src/main/kotlin/com/programmesport/editorial/EditorialSearch.kt",
+    "editorial-2027/src/main/kotlin/com/programmesport/editorial/EditorialSelector.kt",
+    "editorial-2027/src/main/resources/editorial/franchises.jsonl",
+    "editorial-2027/src/main/resources/editorial/games.jsonl",
+    "editorial-2027/src/main/resources/editorial/history.jsonl",
+    "editorial-2027/src/main/resources/editorial/humor.jsonl",
+    "editorial-2027/src/main/resources/editorial/literature.jsonl",
+    "editorial-2027/src/main/resources/editorial/music.jsonl",
+    "editorial-2027/src/main/resources/editorial/originals.jsonl",
+    "editorial-2027/src/main/resources/editorial/philosophy.jsonl",
+    "editorial-2027/src/main/resources/editorial/proverbs.jsonl",
+    "editorial-2027/src/main/resources/editorial/screen.jsonl",
+    "editorial-2027/src/main/resources/editorial/scripture.jsonl",
+    "editorial-2027/src/main/resources/editorial/shards.txt",
+    "editorial-2027/src/main/resources/editorial/sport.jsonl",
+    "editorial-2027/src/test/kotlin/com/programmesport/editorial/EditorialPreview.kt",
+    "editorial-2027/src/test/kotlin/com/programmesport/editorial/EditorialTest.kt"
+  ],
+  "contractsToRead": [],
+  "contractsNewlyObserved": [
+    "docs/contracts/ANATOMY-CATALOGUE-DISCREPANCIES.md",
+    "docs/contracts/ANATOMY-V2.md",
+    "docs/contracts/ANATOMY-VISUAL-2027.md",
+    "docs/contracts/CLAUDE-WORK-ALIGNMENT.md",
+    "docs/contracts/EDITORIAL-2027.md",
+    "docs/contracts/EXERCISE-MEDIA-V2.md",
+    "docs/contracts/EXERCISE-VISUALS-2027.md",
+    "docs/contracts/INTEGRATION-REPORT-PHASE2.md",
+    "docs/contracts/INTEGRATION-REPORT-PHASE3.md",
+    "docs/contracts/INTEGRATION-REPORT.md",
+    "docs/contracts/MAP-V2.md",
+    "docs/contracts/MAPLIBRE-EVALUATION.md",
+    "docs/contracts/MEDIA-FACTORY-V2.md",
+    "docs/contracts/NAVIGATION-V2.md",
+    "docs/contracts/ROUTE-EXPORT-V2.md",
+    "docs/contracts/ROUTE-SAFETY-V2.md",
+    "docs/contracts/VISUAL-QUALITY-V2.md",
+    "docs/contracts/WORK-PLATFORM-2027.md",
+    "docs/contracts/media-factory-report-3d66b68.md",
+    "docs/contracts/visual-quality-baseline-98cb4fe.md"
+  ],
+  "touchedModules": [
+    "editorial-2027"
+  ],
+  "compileModules": [
+    "editorial-2027"
+  ],
+  "moduleTasks": [
+    ":editorial-2027:test"
+  ],
+  "androidFilters": [
+    "*ClaudeEditorial*Test"
+  ],
+  "manualBoundaryReview": [],
+  "excluded": [
+    "full gate",
+    "CI dispatch",
+    "APK",
+    "merge",
+    "production graph"
+  ],
+  "note": "Only modules with probe coverage get automatic Android filters. Old manifests may have incomplete contract baselines.",
+  "verifiedSnapshotBlobs": 130
+}

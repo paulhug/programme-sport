@@ -13,7 +13,7 @@ Les [lois](PROJECT-LAWS.md) protègent garanties/capacités ; [BOUNDARIES-2027](
 | Assistant généraliste ; moteur exact pour les prescriptions | La conversation n’est pas un bouton de création ni un redirecteur sportif | **SUPERSEDED** : sports-first systématique, gel Assistant Run49/50, interdiction générale de raisonner |
 | Consentement d’import par lot, auto-sync explicitement bornée | Conservation sûre et pragmatique ; vision reste à valider | **SUPERSEDED** : validation manuelle record par record et ancien import limité arbitrairement à 28 jours |
 | Politique de capture proportionnée à auditer | Verrou et données réellement sensibles protégés ; parcours ordinaires praticables | **SUPERSEDED** : `FLAG_SECURE` global considéré comme invariant de toute UI |
-| Revue Claude sélective, bénéfice mesuré | HEAD `a635464` lu, snapshots compilés/testés séparément ; aucun module créatif embarqué | **SUPERSEDED** : verdict « garder Work pour Run57 » comme veto permanent contre atlas, médias, index ou navigation Claude |
+| Revue Claude sélective, bénéfice mesuré | HEAD `125f1e0` lu, snapshots compilés/testés séparément ; aucun module créatif embarqué | **SUPERSEDED** : verdict « garder Work pour Run57 » comme veto permanent contre atlas, médias, index ou navigation Claude |
 | Moteur/taxonomie et renderer évalués séparément | Le mannequin géométrique n’est pas une cible finale premium | **SUPERSEDED** : « garder l’écran Work » imposé par l’intégration ; conserver sélection/persistance ne fige pas l’écran |
 | Garmin spécifique hors priorité | Export/handoff standards utiles, aucune montre Garmin prioritaire | **SUPERSEDED** : intégration propriétaire/SDK Garmin obligatoire |
 
@@ -32,3 +32,5 @@ Le natif Kotlin/Compose reste le socle réel ; Room/SQLCipher, moteurs et contra
 | IGN conserve longueur de segments sans attributs avec nature inconnue | Praticabilité des segments suivants jamais décalée ; unknown explicite |
 | Confidentialité par propriétaires imbriqués et sensibilité visible | Verrou inchangé ; classification libre heuristique, capture Galaxy non prouvée |
 | Probe Claude hors graphe produit, ressource content de test explicite | Guide a635 manque une dépendance testRuntimeOnly upstream ; ni fusion ni nouvelle candidate |
+| Editorial utilisateur dans le journal chiffré existant, corpus séparé | Transactions/export/effacement réutilisés ; kinds versionnés, aucune nouvelle table. [Contrat](docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md) ; adapter de test non branché |
+| Reprise par données engagées, état temporaire qualifié | Favoris/historique durables ; chunks non engagés/brouillons sans Bundle non promis. [Matrice](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md) ; backup système désactivé, vraie mort de processus Galaxy ouverte |

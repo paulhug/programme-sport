@@ -120,7 +120,7 @@ data class RouteSummary(val id:String,val name:String,val distanceM:Double,val c
 
 @Dao
 interface EventDao {
-    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind NOT IN ('route','raw_activity','assistant_turn') ORDER BY j.at DESC,j.kind,j.entity")
+    @Query("SELECT j.* FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind NOT IN ('route','raw_activity','assistant_turn','editorial_shown','editorial_favorite') ORDER BY j.at DESC,j.kind,j.entity")
     fun observeDashboard(): Flow<List<EventRow>>
 
     @Query("SELECT COUNT(*) FROM journal j JOIN heads h ON h.event=j.id WHERE j.deleted=0 AND j.kind='raw_activity'")
@@ -898,6 +898,92 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
+
+    /** First committed selection wins, even across fresh Repository instances. No corpus dependency. */
+    suspend fun recordEditorialShown(shown: EditorialShown): EditorialShown = mutex.withLock {
+        require(EditorialUserData.valid(shown))
+        db.withTransaction {
+            val existing = dao.head("editorial_shown:${shown.key}")
+            if (existing != null) {
+                check(!existing.deleted) { "Cet affichage a été supprimé ; aucune recréation implicite." }
+                Codec.json.decodeFromString<EditorialShown>(existing.payload)
+            } else {
+                val at = java.time.LocalDate.parse(shown.day).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+                append("editorial_shown", shown.key, Codec.json.encodeToString(shown), at)
+                shown
+            }
+        }
+    }
+
+    /** All-or-nothing interim migration. Conflicts and tombstones require explicit resolution;
+     * they must never silently replace a displayed reference, discard provenance, or resurrect an erasure. */
+    suspend fun importEditorialInterim(state: EditorialUserState) = mutex.withLock {
+        require(state.history.all(EditorialUserData::valid) && state.favorites.all(EditorialUserData::valid))
+        val shown = state.history.distinct()
+        val favorites = state.favorites.distinct()
+        require(shown.map { it.key }.distinct().size == shown.size) { "EDITORIAL_INTERIM_DUPLICATE_SELECTION" }
+        require(favorites.map { it.entryId }.distinct().size == favorites.size) { "EDITORIAL_INTERIM_DUPLICATE_FAVORITE" }
+        db.withTransaction {
+            val newShown = shown.filter { item ->
+                val old = dao.head("editorial_shown:${item.key}") ?: return@filter true
+                check(!old.deleted && Codec.json.decodeFromString<EditorialShown>(old.payload) == item) { "EDITORIAL_INTERIM_SELECTION_CONFLICT" }
+                false
+            }
+            val newFavorites = favorites.filter { item ->
+                val old = dao.head("editorial_favorite:${item.entryId}") ?: return@filter true
+                check(!old.deleted && Codec.json.decodeFromString<EditorialFavorite>(old.payload) == item) { "EDITORIAL_INTERIM_FAVORITE_CONFLICT" }
+                false
+            }
+            newShown.forEach { item ->
+                val at = java.time.LocalDate.parse(item.day).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+                append("editorial_shown", item.key, Codec.json.encodeToString(item), at)
+            }
+            newFavorites.forEach { item ->
+                append("editorial_favorite", item.entryId, Codec.json.encodeToString(item), EditorialUserData.instant(item.addedAt).toEpochMilli())
+            }
+        }
+    }
+
+    suspend fun editorialHistory(limit: Int = 100, offset: Int = 0): List<EditorialShown> {
+        require(limit in 1..500 && offset >= 0)
+        return dao.memoryPage(listOf("editorial_shown"), -62135596800000L, 253402300799999L, limit, offset, null)
+            .map { Codec.json.decodeFromString<EditorialShown>(it.payload) }
+    }
+
+    suspend fun editorialFavorites(limit: Int = 100, offset: Int = 0): List<EditorialFavorite> {
+        require(limit in 1..500 && offset >= 0)
+        return dao.memoryPage(listOf("editorial_favorite"), -62135596800000L, 253402300799999L, limit, offset, null)
+            .map { Codec.json.decodeFromString<EditorialFavorite>(it.payload) }
+    }
+
+    /** Consistent paged snapshot for Claude's List API; no arbitrary history retention cutoff. */
+    suspend fun editorialState(): EditorialUserState = mutex.withLock {
+        db.withTransaction {
+            suspend fun rows(kind: String): List<EventRow> {
+                val result = mutableListOf<EventRow>(); var offset = 0
+                do {
+                    val page = dao.memoryPage(listOf(kind), -62135596800000L, 253402300799999L, 500, offset, null)
+                    result += page; offset += page.size
+                } while (page.size == 500)
+                return result
+            }
+            EditorialUserState(rows("editorial_shown").map { Codec.json.decodeFromString<EditorialShown>(it.payload) },
+                rows("editorial_favorite").map { Codec.json.decodeFromString<EditorialFavorite>(it.payload) })
+        }
+    }
+
+    suspend fun setEditorialFavorite(entryId: String, on: Boolean, at: String) = mutex.withLock {
+        val favorite = EditorialFavorite(entryId, at)
+        require(EditorialUserData.valid(favorite))
+        db.withTransaction {
+            val old = dao.head("editorial_favorite:$entryId")
+            if (on) {
+                if (old == null || old.deleted)
+                    append("editorial_favorite", entryId, Codec.json.encodeToString(favorite), EditorialUserData.instant(at).toEpochMilli())
+            } else if (old != null && !old.deleted)
+                append("editorial_favorite", entryId, "null", EditorialUserData.instant(at).toEpochMilli(), deleted = true)
+        }
+    }
     suspend fun healthSessionEntries(from:Long,until:Long,limit:Int=200): List<Entry> = mutex.withLock {
         require(from<until && limit in 1..500)
         // Do not depend on optional SQLite JSON1. Decode bounded batches of current session

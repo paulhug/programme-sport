@@ -21,8 +21,14 @@ Run50 a validé physiquement inspection de points et pause/reprise ; elles sont 
 
 Références Figma/Samsung dans `docs/design-v2` : corruption/troncature déjà constatée avant ce lot, pas réparée ici. Les chemins joints à la conversation sont absents du runtime ; aucune image nouvelle inspectée ou reconstituée. [Direction textuelle durable](docs/VISUAL-DIRECTION-2027.md), sans blocage Figma. Le défaut demeure une limite de preuves, pas une excuse pour figer la refonte.
 
-Claude `a6354641e9225fc9033b9c8be5e9d216709b539c` : cinq exercices 2027 et un guide bench seulement, illustrations non relues professionnellement, coût Compose/Galaxy inconnu, confiance terrain fondée sur sources inégales et seuils à calibrer, persistance des signalements non livrée. Les cinq modules ont été compilés/testés séparément contre Work ; aucun n'est intégré au produit. Le guide nécessite `testRuntimeOnly(:content)` dans le banc et son filtre PRIMARY ne change pas encore les opérations peintes. [Écarts et preuves](docs/REVUE-INTEGRATION-CLAUDE-V2.md).
+Claude `125f1e0c970a0e7105e26ba723cdece47fa11ed1` : cinq exercices et cinq guides complets depuis 98708d2, pas tout le catalogue ; illustrations non relues professionnellement. PRIMARY peint et dépendance catalogue corrigés upstream depuis 987. Budget 134 scènes Android CPU/Skia mesuré, coût Compose/GPU/Galaxy encore inconnu ; confiance terrain/signalements persistants restent à préparer. Editorial compile/teste séparément, 10k/25k synthétiques traités ; index/allocations hors main nécessaires, préfixes limités à 64 tokens. Persistance indépendante prête, adapter non branché : conflit de sélection et référence corpus absente à convenir avec Claude. Aucun module Experience intégré au produit. [Matrice actuelle](docs/REVUE-INTEGRATION-CLAUDE-V2.md), [preuves lot 3](docs/PLATFORM-2027-LOT3-VALIDATION.md).
 
 ## Résolu ou historique
+
+Workflow Claude `37846584822`, SHA `125f1e0`, terminé rouge : 73 attentes initiales de tests
+cherchent l'ancien titre Today, plus audit historique bloqué sur le ZIP de références illisible.
+Helper de compatibilité préparé et neuf cas ciblés verts contre Today exact, sans fusion ;
+suite complète, verdict final Lint/assemblage toujours non établis. Aucun contournement d'audit.
+[Diagnostic et frontières](docs/PLATFORM-2027-CLAUDE-PAUSE.md).
 
 **SUPERSEDED** comme blocages actuels : transfert APK Run57, licence SDK déjà autorisée, ancien quota Free, incidents Run53/55/56 corrigés pour Run57. Les preuves restent dans [l’archive intégrale](docs/archive/pre-experience-2027/KNOWN_ISSUES.md) et `docs/evidence/`. Le checkpoint plateforme contient des correctifs et tests applicatifs locaux ciblés, [avec leurs limites](docs/PLATFORM-2027-VALIDATION.md) ; il ne ferme aucun défaut physique P46. Aucune nouvelle APK ni gate CI, aucune modification de version/signature.

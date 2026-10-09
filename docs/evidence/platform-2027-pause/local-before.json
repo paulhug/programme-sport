@@ -1,0 +1,25 @@
+{
+  "scope": "Unmodified Work test against four exact Claude Today sources in isolated overlay; expected reproduction failure",
+  "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "graphics": "Robolectric LEGACY",
+  "sdk": [
+    36
+  ],
+  "suite": {
+    "name": "com.programmesport.adaptive.NavigationRoutesTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-10-08T22:07:30.725Z",
+    "hostname": "b0cb252555a1",
+    "time": "30.817"
+  },
+  "cases": [
+    {
+      "name": "the bottom bar opens Today",
+      "failureType": "java.lang.AssertionError",
+      "failureMessage": "java.lang.AssertionError: « VOS 7 DERNIERS JOURS » affiché : toujours faux après 20000 ms."
+    }
+  ]
+}

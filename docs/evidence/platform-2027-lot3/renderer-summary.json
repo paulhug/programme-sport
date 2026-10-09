@@ -1,0 +1,57 @@
+{
+  "claude": "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+  "runtime": "Android Canvas CPU/Skia under Robolectric SDK34/JVM; NOT ART/Galaxy GPU",
+  "limits": "Three descriptive warm samples; bitmap allocation exact, JVM deltas approximate. Native Path/Paint/shader retention, text, labels, Compose, frame pacing and process death unmeasured.",
+  "anatomyDefaultCold": {
+    "ms": 126.965671,
+    "jvmThreadAllocatedBytesApprox": 16262976
+  },
+  "anatomyDefaultWarm": {
+    "ms": 0.025273,
+    "jvmThreadAllocatedBytesApprox": 2696
+  },
+  "atlasSeparateLoadMs": 72.786629,
+  "originalRawJsonSha256": "f89763292d1c9cba8823601ab2d4bd88867b89a99afc172fc914192a236813fa",
+  "sceneCount": 134,
+  "groups": {
+    "atlas": {
+      "scenes": 24,
+      "warmReplaySceneMedianRangeMs": [
+        4.557485,
+        6.6263305,
+        31.749527
+      ],
+      "opsRange": [
+        64,
+        183
+      ],
+      "warmSceneAllocatedBytesMedianApprox": 33788.0
+    },
+    "exercise": {
+      "scenes": 60,
+      "warmReplaySceneMedianRangeMs": [
+        1.469661,
+        5.110704999999999,
+        14.941418
+      ],
+      "opsRange": [
+        116,
+        293
+      ],
+      "warmSceneAllocatedBytesMedianApprox": 911008.0
+    },
+    "guide": {
+      "scenes": 50,
+      "warmReplaySceneMedianRangeMs": [
+        1.581973,
+        9.278274499999998,
+        17.805939
+      ],
+      "opsRange": [
+        136,
+        402
+      ],
+      "warmSceneAllocatedBytesMedianApprox": 940080.0
+    }
+  }
+}

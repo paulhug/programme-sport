@@ -1,0 +1,30 @@
+{
+    "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+    "scope": "Exact NativeDrawOps, Canvas CPU/Skia Robolectric SDK34, finite generated atlas scenes, NOT full Today UI/Galaxy or a non-finite input guard test",
+    "scenes": [
+        {
+            "theme": "LIGHT",
+            "ops": 162,
+            "compileMs": 3493.63071,
+            "bitmapBytes": 630720,
+            "firstReplayMs": 31.470588,
+            "warmReplayMs": [
+                10.40988,
+                7.930504,
+                8.587756
+            ]
+        },
+        {
+            "theme": "DARK",
+            "ops": 162,
+            "compileMs": 15.251921,
+            "bitmapBytes": 630720,
+            "firstReplayMs": 8.975711,
+            "warmReplayMs": [
+                4.622844,
+                4.215072,
+                4.58174
+            ]
+        }
+    ]
+}

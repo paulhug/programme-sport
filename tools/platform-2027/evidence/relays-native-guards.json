@@ -1,0 +1,19 @@
+{
+  "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "patchSha256": "4b569fbc1f067876697ea48c38d2a73fa84124d55221db5a9b0913b78acf0241",
+  "scope": "New native input guards, not a repeated performance benchmark. Five actual guides, two themes; invalid path/paint/label/touch data. SDK34/36 Robolectric native boundary; no Galaxy/GPU claim",
+  "tests": 2,
+  "cases": [
+    "newNativeGuardsAcceptExistingGuidesAndRejectNonFinitePathPaintLabelAndTouchData[34]",
+    "newNativeGuardsAcceptExistingGuidesAndRejectNonFinitePathPaintLabelAndTouchData"
+  ],
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.ClaudeExplorerRelayTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "time": "16.831"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "workBranch": "chatgpt/samsung-health-android-043",
+  "workBeforeCheckpoint": "1e10499e366ca2cd1e80a44a94ac0738c5d6c368",
+  "claudeBranch": "claude/v2-specialized-systems",
+  "claudeStart": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "claudeMid": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "claudeBeforeCheckpoint": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "newClaudeCommits": 0,
+  "observedUtc": "2026-10-08T23:20:48.827057+00:00",
+  "initialWorkspace": "clean",
+  "transport": "git fetch first: exit128 missing native GitHub auth; authorized GitHub connector refs; expected-SHA non-force checkpoint",
+  "scope": "No workflow re-diagnosis, CI dispatch, APK, merge or creative edits"
+}

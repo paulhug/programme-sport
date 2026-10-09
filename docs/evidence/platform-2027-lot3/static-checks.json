@@ -1,0 +1,30 @@
+{
+  "checks": [
+    {
+      "tool": "check_compose_imports.py",
+      "result": "passed"
+    },
+    {
+      "tool": "check_internal_exposure.py",
+      "result": "passed"
+    },
+    {
+      "tool": "check_duplicate_types.py",
+      "result": "passed"
+    },
+    {
+      "tool": "check_journal_kinds.py",
+      "result": "passed"
+    },
+    {
+      "tool": "check_gradle_scripts.py",
+      "result": "passed"
+    },
+    {
+      "tool": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "plannerPythonCases": 4,
+  "scope": "Targeted source checks, not full gate or repository credential audit"
+}

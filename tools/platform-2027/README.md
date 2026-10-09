@@ -1,5 +1,28 @@
 # Banc plateforme Work 2027
 
+## Diagnostic pendant la pause Claude
+
+Le [workflow Claude 37846584822](https://github.com/paulhug/programme-sport/actions/runs/37846584822)
+est rouge sur `125f1e0` : attentes initiales Today périmées et ZIP historique illisible.
+[Rapport court et limites](../../docs/PLATFORM-2027-CLAUDE-PAUSE.md).
+Ne pas le relancer pour obtenir ses logs ; attendre sa fin puis lire le job `113548865487`.
+
+Pour la preuve après correction, reprendre les options de snapshot/overlay **125f1e0**
+documentées plus bas, tâche `:app-ui:testDebugUnitTest`, uniquement ces filtres :
+
+```sh
+--tests '*NavigationRoutesTest.the bottom bar opens Today' \
+--tests '*NavigationRoutesTest.the sync hub actually opens the file import' \
+--tests '*UiJourneyTest.assistantConversationDoesNotBlockScreenshots*' \
+--tests '*AppLockJourneyTest.BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft*' \
+--tests '*PlanningJourneyTest.committedInventoryChangeIsCheckedBeforeTheUiReceivesIt'
+```
+
+Puis, séparément sans options Claude/overlay, vérifier la même sélection sur Work.
+Les XML précédents persistent parfois : ne collecter que les suites/méthodes de la sélection
+dont le timestamp appartient au lancement courant. Pas de gate complet, de bench
+Editorial/Santé supplémentaire ni d'APK ; cette sélection ne certifie pas Lint.
+
 Ce banc prolonge le lot Android après `9f168bc`. Il ne construit aucune APK et ne modifie ni
 version, signature, graphe de production ni branche Claude. [Mandat](../../docs/WORK-PLATFORM-2027.md),
 [contrats](../../docs/contracts/WORK-PLATFORM-2027.md), [preuve](../../docs/PLATFORM-2027-VALIDATION.md).
@@ -138,3 +161,129 @@ et `--tests '*ClaudeExplorerAndroidBoundaryTest'`. Les 24 tests du module et les
 séparés. Aucune injection de catalogue pour 987 : corrigée upstream. Replay des cinq guides,
 PRIMARY réellement peint et mouvement réduit vérifiés ; labels/TalkBack/Compose/Galaxy toujours
 hors preuve. Le manifeste a635 et son adaptation restent pour reproduire le premier lot.
+
+## Lot n°3 : réalignement plus rapide
+
+1. `git fetch`, refs réelles Work/Claude, workspace conservé, puis lecture des nouveaux commits.
+   Si auth native absente : refs et objets Git commit/arbre récursif via GitHub autorisé. Sauver
+   les JSON **complets**, non tronqués ; `--commit-json` est le Git commit avec `tree.sha`.
+2. Comparer la dernière baseline vérifiée à un **SHA complet**, jamais à une branche mouvante :
+
+```sh
+python tools/platform-2027/claude_compat.py \
+  --previous tools/platform-2027/claude-125f1e0-manifest.json \
+  --head FULL_VERIFIED_CLAUDE_SHA \
+  --manifest-output /absolute/path/to/new-manifest.json
+```
+
+Pour la connexion GitHub, ajouter `--tree-json /path/full-tree.json --commit-json /path/git-commit.json`.
+Après lecture/download des seuls blobs exacts, ajouter `--snapshot /path/immutable-snapshot`
+pour vérifier tous les inputs. Le planner imprime tâches et contrats, **ne lance rien**.
+Sept modules connus + quatre sources Today/configs ; changement de contrat seul = lecture, pas relance automatique du code.
+Un nouveau module Experience hors liste exige la revue manuelle des commits/build/contracts.
+Les manifests anciens n'inventorient pas les contrats : « newly observed » ne veut pas dire
+que tous ces contrats ont changé. La baseline 125f1e0 comporte les 21 contrats textuels.
+
+3. Lire les contrats signalés, puis compiler/tester seulement la frontière concernée. Les
+   modules JVM se testent séparément **sans `--tests`**. Les probes Android ont leurs filtres.
+   Gradle local sérialisé, pas deux builds partageant les caches en parallèle. Aucun gate/CI/APK.
+
+Snapshot au début du lot `be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39`, 130 blobs ; sur ce delta,
+Editorial seul est nouveau. Exemple Editorial, options init identiques pour les deux commandes :
+
+```sh
+./gradlew --dependency-verification=strict --offline \
+  -I tools/platform-2027/claude-probe.init.gradle \
+  -DclaudeSnapshot=/absolute/path/to/claude-be496c8 \
+  -DclaudeProbeSha=be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39 \
+  -DclaudeManifest=tools/platform-2027/claude-be496c8-manifest.json \
+  -DclaudeModules=editorial-2027 :editorial-2027:test
+./gradlew --dependency-verification=strict --offline \
+  -I tools/platform-2027/claude-probe.init.gradle \
+  -DclaudeSnapshot=/absolute/path/to/claude-be496c8 \
+  -DclaudeProbeSha=be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39 \
+  -DclaudeManifest=tools/platform-2027/claude-be496c8-manifest.json \
+  -DclaudeModules=editorial-2027 :app-ui:testDebugUnitTest --tests '*ClaudeEditorial*Test'
+```
+
+Le mandat lot 3 approfondit aussi le budget renderer inchangé : mêmes options, modules
+`anatomy-v2,exercise-visual-2027`, tâche Android avec `--tests '*ClaudeRendererBudgetTest'`
+et `--tests '*ClaudeExplorerAndroidBoundaryTest'`. 134 scènes, CSV et mesures JVM/Canvas CPU ;
+aucune promesse GPU/frames Galaxy. Le manifeste a635 garde ses cinq modules par défaut :
+l'init déduit les modules présents du manifeste, pas d'un futur snapshot plus riche.
+
+Sélection reprise/persistance :
+
+```sh
+./gradlew --dependency-verification=strict --offline :engine-core:test \
+  --tests '*EditorialUserDataTest' --tests '*DataInventoryTest'
+./gradlew --dependency-verification=strict --offline :app-ui:testDebugUnitTest \
+  --tests '*EditorialPersistenceTest' --tests '*ColdRepositoryRecoveryTest' \
+  --tests '*HealthPortableRoundTripTest' \
+  --tests '*UpgradeTest.versionSeventeenKeepsConversationAndBuildsPortableMetadata' \
+  --tests '*AssistantActivityRecreationTest' --tests '*RouteItineraryJourneyTest'
+python tools/platform-2027/test_claude_compat.py
+```
+
+[Preuves et limites](../../docs/PLATFORM-2027-LOT3-VALIDATION.md),
+[contrat](../../docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md). Pas de fixture ajoutée au
+corpus réel. Pas de benchmark Santé du lot 2 relancé. Nouveau Repository ≠ processus Android tué.
+
+### Nouveau Today 125f1e0 : compiler sans fusionner
+
+Snapshot final `125f1e0c970a0e7105e26ba723cdece47fa11ed1`, 147 blobs vérifiés.
+Delta depuis be496 : module Experience + Today/NativeDrawOps/store provisoire, sources des
+six modules précédents inchangées. Le planner distingue compilation de dépendances et tests
+du module nouveau ; pas de relance du stress Editorial ou des 134 scènes pour ce delta.
+
+```sh
+python tools/platform-2027/claude_android_overlay.py \
+  --snapshot /absolute/path/to/claude-125f1e0 \
+  --manifest tools/platform-2027/claude-125f1e0-manifest.json \
+  --output /external/new-today-main
+```
+
+Le preparer copie main Work vers un répertoire **neuf hors checkout** et superpose quatre
+fichiers Claude vérifiés, jamais les sources originales Work. Init/SHA/manifest/snapshot du
+probe pointent alors sur 125f1e0 ; modules `anatomy-v2,editorial-2027,experience-2027`.
+Lancer `:experience-2027:test` sans filtre : 14 cas purs. Pour la frontière Android, ajouter
+`-I tools/platform-2027/claude-compose-overlay.init.gradle -DclaudeAndroidOverlay=/external/new-today-main` :
+tâche `:app-ui:compileDebugKotlin`, puis `:app-ui:testDebugUnitTest --tests '*ClaudeTodayAndroidBoundaryProbeTest'`.
+Ces commandes ne fusionnent rien et ne produisent aucune APK. Elles ne valident pas l'UI
+complète Claude. Le nouveau renderer exact reçoit une probe deux thèmes ; le budget antérieur
+garde sa provenance au SHA des mêmes modules créatifs. Pas de garde dimensions/bounds non finis
+dans NativeDrawOps actuellement ; les événements explorateur finis sont une autre frontière.
+
+Le store concret intérimaire et ses appels main ne sont pas remplacés par notre adapter dans
+ce compile-probe. [Raccords encore requis](../../docs/contracts/WORK-EDITORIAL-PERSISTENCE-2027.md).
+
+### Relais plateforme préparés, base Work 1e10499
+
+Profil distinct de la preuve exacte précédente : bindings Android + patch plateforme relu sur
+Today/NativeDrawOps, **sans merge**. [Inventaire/cutover/limites](../../docs/PLATFORM-2027-CLAUDE-RELAYS.md).
+Préparer un répertoire neuf ; le vérificateur refuse un autre SHA, un patch hors des deux fichiers,
+un binding modifié, une copie Work périmée ou du Kotlin supplémentaire.
+
+```sh
+python tools/platform-2027/claude_relays_overlay.py \
+  --snapshot /absolute/path/to/claude-125f1e0 \
+  --manifest tools/platform-2027/claude-125f1e0-manifest.json \
+  --output /external/new-relays-main
+./gradlew --dependency-verification=strict --offline \
+  -I tools/platform-2027/claude-probe.init.gradle \
+  -I tools/platform-2027/claude-relays-overlay.init.gradle \
+  -DclaudeSnapshot=/absolute/path/to/claude-125f1e0 \
+  -DclaudeManifest=/absolute/path/to/Work/tools/platform-2027/claude-125f1e0-manifest.json \
+  -DclaudeProbeSha=125f1e0c970a0e7105e26ba723cdece47fa11ed1 \
+  -DclaudeModules=anatomy-v2,exercise-visual-2027,editorial-2027,experience-2027 \
+  -DclaudeAndroidOverlay=/external/new-relays-main \
+  :app-ui:testDebugUnitTest --tests '*ClaudeEditorialRelayTest' \
+  --tests '*ClaudeExplorerRelayTest' --tests '*ClaudeTodayRelayTest'
+./gradlew --dependency-verification=strict --offline :app-ui:testDebugUnitTest \
+  --tests '*EditorialInterimMigrationTest' --tests '*AndroidSceneViewportTest' \
+  --tests '*EditorialPersistenceTest' --tests '*EditorialExportRelayTest'
+```
+
+Le planner `claude_compat.py` reste le point d'entrée au prochain HEAD : lire les seuls deltas,
+ne pas réappliquer un patch 125f1e0 sur un SHA nouveau sans revue. Ce profil valide la préparation,
+pas l'embarquement au produit, une suite UI complète ou une mort réelle de processus.

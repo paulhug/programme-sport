@@ -1,0 +1,27 @@
+// Compile reviewed Claude Today sources against Work, without changing Work's product tree.
+// Use with claude-probe.init.gradle, reviewed manifest, and the external overlay preparer.
+def overlayPath=System.getProperty('claudeAndroidOverlay')
+if(!overlayPath) throw new GradleException('Provide -DclaudeAndroidOverlay=/external/prepared/main')
+def overlay=new File(overlayPath).canonicalFile
+def root=startParameter.currentDir.canonicalFile
+if(overlay.toPath().startsWith(root.toPath())) throw new GradleException('Overlay must be outside Work')
+def manifest=new groovy.json.JsonSlurper().parse(new File(System.getProperty('claudeManifest')))
+if(System.getProperty('claudeProbeSha')!=manifest.commit) throw new GradleException('Wrong overlay SHA')
+['MainActivity.kt','Today2027.kt','NativeDrawOps.kt','EditorialPreferencesStore.kt'].each { name ->
+    def path='app-ui/src/main/kotlin/com/programmesport/adaptive/'+name
+    def expected=manifest.files.find { it.path==path }?.gitBlob
+    def file=new File(overlay,'com/programmesport/adaptive/'+name)
+    if(!expected || !file.isFile()) throw new GradleException('Missing reviewed overlay input: '+name)
+    byte[] bytes=file.bytes
+    def digest=java.security.MessageDigest.getInstance('SHA-1')
+    digest.update(('blob '+bytes.length+'\u0000').getBytes('UTF-8'));digest.update(bytes)
+    if(digest.digest().encodeHex().toString()!=expected) throw new GradleException('Overlay differs: '+name)
+}
+gradle.beforeProject { project ->
+    if(project.name=='app-ui') project.afterEvaluate {
+        def original=new File(project.projectDir,'src/main/kotlin').canonicalFile
+        def source=project.android.sourceSets.getByName('main').kotlin
+        source.setSrcDirs(source.srcDirs.collect { it.canonicalFile==original ? overlay : it })
+        project.dependencies.add('implementation',project.project(':experience-2027'))
+    }
+}

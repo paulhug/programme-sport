@@ -1,0 +1,60 @@
+{
+  "previous": "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+  "head": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "tree": "c336a1c1b22dab73e27d284220ada3d027a42fa8",
+  "changedCodeOrResources": [
+    "app-ui/build.gradle.kts",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/EditorialPreferencesStore.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeDrawOps.kt",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+    "experience-2027/build.gradle.kts",
+    "experience-2027/gradle.lockfile",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/today/SessionFocus.kt",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayComposer.kt",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayInteraction.kt",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayModel.kt",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayMotion.kt",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayComposerTest.kt",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayInteractionTest.kt",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayPrototype.kt",
+    "settings.gradle.kts"
+  ],
+  "contractsToRead": [
+    "docs/contracts/CLAUDE-WORK-ALIGNMENT.md",
+    "docs/contracts/EDITORIAL-2027.md"
+  ],
+  "contractsNewlyObserved": [
+    "docs/contracts/TODAY-2027.md"
+  ],
+  "touchedModules": [
+    "experience-2027"
+  ],
+  "compileModules": [
+    "anatomy-v2",
+    "editorial-2027",
+    "experience-2027"
+  ],
+  "dependencyCompileTasks": [
+    ":anatomy-v2:compileKotlin",
+    ":editorial-2027:compileKotlin",
+    ":experience-2027:compileKotlin"
+  ],
+  "moduleTasks": [
+    ":experience-2027:test"
+  ],
+  "androidFilters": [
+    "*ClaudeTodayAndroidBoundaryProbeTest"
+  ],
+  "manualBoundaryReview": [],
+  "androidComposeOverlayReview": true,
+  "excluded": [
+    "full gate",
+    "CI dispatch",
+    "APK",
+    "merge",
+    "production graph"
+  ],
+  "note": "Only modules with probe coverage get automatic Android filters. Old manifests may have incomplete contract baselines.",
+  "verifiedSnapshotBlobs": 147
+}

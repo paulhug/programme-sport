@@ -1,0 +1,24 @@
+// Compile the verified platform patch separately from Work product and the immutable exact-source proof.
+def root=startParameter.currentDir.canonicalFile
+def overlayPath=System.getProperty('claudeAndroidOverlay')
+if(!overlayPath) throw new GradleException('Provide a prepared external relay overlay')
+def overlay=new File(overlayPath).canonicalFile
+if(overlay.toPath().startsWith(root.toPath())) throw new GradleException('Overlay must be outside Work')
+def names=System.getProperty('claudeModules','').split(',').toList()
+if(!names.containsAll(['anatomy-v2','exercise-visual-2027','editorial-2027','experience-2027']))
+    throw new GradleException('Relay profile requires the four reviewed boundary modules')
+def process=new ProcessBuilder('python',new File(root,'tools/platform-2027/claude_relays_overlay.py').path,
+    '--snapshot',System.getProperty('claudeSnapshot'),'--manifest',System.getProperty('claudeManifest'),
+    '--output',overlay.path,'--check').redirectErrorStream(true).start()
+def result=process.inputStream.text
+if(process.waitFor()!=0) throw new GradleException('Relay overlay verification failed: '+result)
+gradle.beforeProject { project ->
+    if(project.name=='app-ui') project.afterEvaluate {
+        def original=new File(project.projectDir,'src/main/kotlin').canonicalFile
+        def source=project.android.sourceSets.getByName('main').kotlin
+        source.setSrcDirs(source.srcDirs.collect {it.canonicalFile==original ? overlay : it})
+        project.android.sourceSets.getByName('test').kotlin.srcDir(new File(root,'tools/platform-2027/claude-relays-probe'))
+        project.dependencies.add('implementation',project.project(':experience-2027'))
+        project.dependencies.add('implementation',project.project(':exercise-visual-2027'))
+    }
+}

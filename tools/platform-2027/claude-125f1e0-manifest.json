@@ -1,0 +1,594 @@
+{
+  "commit": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "tree": "c336a1c1b22dab73e27d284220ada3d027a42fa8",
+  "files": [
+    {
+      "path": "anatomy-v2/build.gradle.kts",
+      "gitBlob": "ef1e0a8644f3b2a04637bbec36174a6a637b64cd"
+    },
+    {
+      "path": "anatomy-v2/gradle.lockfile",
+      "gitBlob": "156778352c402d7e50877248a64d458ab418a42e"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyAtlas2027.kt",
+      "gitBlob": "6d62a469bbbc344483ff4df2efd5668559b4084d"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyCatalogV2.kt",
+      "gitBlob": "e00751b95b7c6701285e7a413f44627e3b9fe5ca"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyGeometry.kt",
+      "gitBlob": "3d97da23c42b9a5bdf9006de54b270bd97ed2be1"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyHighlighter.kt",
+      "gitBlob": "bbb5a6d1146cd44188fdcfa06a3d20912c473165"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyHistory.kt",
+      "gitBlob": "62fad607ea9daa20f46e3b3d883454005a886ec7"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyLexicon.kt",
+      "gitBlob": "311b5bf1a6b01efb0260d3192a1c47c4fa50dffb"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyModel.kt",
+      "gitBlob": "7ed297a517d7f338c21e0d82848455d45a33c300"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyRenderer2027.kt",
+      "gitBlob": "96772f38c2b12ef49ac110551c6a8b6e0c0da3d1"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySelection.kt",
+      "gitBlob": "4eb65a3ed4e89d1806d150c92fe7bc83f6fb47fb"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySvg.kt",
+      "gitBlob": "de8183063866a9a8276953bfdb74b8fdfd0bce17"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomySvg2027.kt",
+      "gitBlob": "501efd198488e1d1e65051eb2fd1d66325b6b849"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyTaxonomy.kt",
+      "gitBlob": "17da77376afa47b04f25abf05cbf301657e6c32c"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyV2.kt",
+      "gitBlob": "155bddf6916777f8cb69c2cc01a041e4a4c1f15f"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/CatalogueDiscrepancies.kt",
+      "gitBlob": "98bcc1cf1e5e1303a018afd7da8ef9335cf5b665"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt",
+      "gitBlob": "ec52ad90e56deb1d48458a583f249d40de111df8"
+    },
+    {
+      "path": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/LegacyBodyBridge.kt",
+      "gitBlob": "d18a21173ab4d14caf359d2938d5a8091810229c"
+    },
+    {
+      "path": "anatomy-v2/src/main/resources/anatomy/atlas-2027.json",
+      "gitBlob": "22aab774c67535a815025ca6866c68526a7b247c"
+    },
+    {
+      "path": "anatomy-v2/src/main/resources/anatomy/figure-v2.json",
+      "gitBlob": "b7ff652d592f290073682a0dfdcd5c32b4fe3141"
+    },
+    {
+      "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/AnatomyAtlas2027Test.kt",
+      "gitBlob": "10d55dc5061c4b8845066b48effd26d6a17216f8"
+    },
+    {
+      "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/AnatomyBench.kt",
+      "gitBlob": "f3e4c3ddfa6d3887a6898e5f4795a6fb2a5d2c84"
+    },
+    {
+      "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/AnatomyGeometryTest.kt",
+      "gitBlob": "b53d773ab0d52d263bf79d19f647b893a7d0885e"
+    },
+    {
+      "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/AnatomySelectionAndBridgeTest.kt",
+      "gitBlob": "ac6b3b8ee8241c96dd77608b188696c83c37a24b"
+    },
+    {
+      "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/AnatomySnapshots.kt",
+      "gitBlob": "c26ba171ec1aa9128bccf1fbebe55939e529a6f6"
+    },
+    {
+      "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/AnatomyTaxonomyTest.kt",
+      "gitBlob": "9bb889ae33d85dc8f15dcf30fe70c3994e6ddf22"
+    },
+    {
+      "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/Atlas2027Previews.kt",
+      "gitBlob": "63b0eaaf370e0590e9137ddc8be8b27baa706942"
+    },
+    {
+      "path": "anatomy-v2/src/test/kotlin/com/programmesport/anatomy/ExerciseAnatomyTest.kt",
+      "gitBlob": "f6652b61d00d4df93ff16d3baa3cea9f9d5da620"
+    },
+    {
+      "path": "anatomy-v2/src/test/resources/anatomy-ids-v2.txt",
+      "gitBlob": "677d9c6c2558184d884d03a15a38f42d66c186cf"
+    },
+    {
+      "path": "anatomy-v2/src/test/resources/catalogue-discrepancies-v2.txt",
+      "gitBlob": "c1b38ad816b2a294999bebdada3bcb4d7024a100"
+    },
+    {
+      "path": "app-ui/build.gradle.kts",
+      "gitBlob": "acd71bd5df1506741c479e052d98ebaf99bdb4c2"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/EditorialPreferencesStore.kt",
+      "gitBlob": "2bb32553efb4b28a149ca12528a5e191c82a4d31"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "gitBlob": "5884a457522621d51316fe1fa710c126796651ad"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeDrawOps.kt",
+      "gitBlob": "ebce8bcbf6432faffdaaf2bb6122a4277d189780"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "gitBlob": "7e9eaed574b75850ce89ba1dcd05919ca0f95516"
+    },
+    {
+      "path": "docs/contracts/ANATOMY-CATALOGUE-DISCREPANCIES.md",
+      "gitBlob": "27d20def79a985f8ab647cd630cce8b6bb7a3d02"
+    },
+    {
+      "path": "docs/contracts/ANATOMY-V2.md",
+      "gitBlob": "8dffa410b8cbee090c65d52fcb775b7c623b4029"
+    },
+    {
+      "path": "docs/contracts/ANATOMY-VISUAL-2027.md",
+      "gitBlob": "4821141ec19a11f0a92e2060da64862b2a795fee"
+    },
+    {
+      "path": "docs/contracts/CLAUDE-WORK-ALIGNMENT.md",
+      "gitBlob": "e22a3c64c2f87bc5813bfbbd90c9261aac728521"
+    },
+    {
+      "path": "docs/contracts/EDITORIAL-2027.md",
+      "gitBlob": "83c2a378dc35b414b6830438e3e93819f330cfa3"
+    },
+    {
+      "path": "docs/contracts/EXERCISE-MEDIA-V2.md",
+      "gitBlob": "0b68aa2e5b42474cbc1a6c511a3cd05ed807b50a"
+    },
+    {
+      "path": "docs/contracts/EXERCISE-VISUALS-2027.md",
+      "gitBlob": "cd7e87922b6f6ebc38f7d6dc735c3b868bd77ab7"
+    },
+    {
+      "path": "docs/contracts/INTEGRATION-REPORT-PHASE2.md",
+      "gitBlob": "70f18b629cea0afb204ff4a5deffb78f6fa9a809"
+    },
+    {
+      "path": "docs/contracts/INTEGRATION-REPORT-PHASE3.md",
+      "gitBlob": "81071e6e39f8aa8efba43231f7864cb33ea0af04"
+    },
+    {
+      "path": "docs/contracts/INTEGRATION-REPORT.md",
+      "gitBlob": "989cccd385418564ca71f1af4e00b74271adb700"
+    },
+    {
+      "path": "docs/contracts/MAP-V2.md",
+      "gitBlob": "6a8d52c43571058444694bca782093813c4385af"
+    },
+    {
+      "path": "docs/contracts/MAPLIBRE-EVALUATION.md",
+      "gitBlob": "192d0dc5e640579a7776ed1ca2c2ec09500e7315"
+    },
+    {
+      "path": "docs/contracts/MEDIA-FACTORY-V2.md",
+      "gitBlob": "10a818c2201d62bfcf2b6fd928e95724943fb244"
+    },
+    {
+      "path": "docs/contracts/NAVIGATION-V2.md",
+      "gitBlob": "001e3ca8bcc5bd08b7cba6f1422f4f79312872a3"
+    },
+    {
+      "path": "docs/contracts/ROUTE-EXPORT-V2.md",
+      "gitBlob": "cae6f5da5b8b62e5e115302d8f7cee02de74f383"
+    },
+    {
+      "path": "docs/contracts/ROUTE-SAFETY-V2.md",
+      "gitBlob": "11936f4e126d5984d2d40e40752bdc0ea76dcaf3"
+    },
+    {
+      "path": "docs/contracts/TODAY-2027.md",
+      "gitBlob": "da168e1d9a52e3928a2b4b06a1618c27fb067217"
+    },
+    {
+      "path": "docs/contracts/VISUAL-QUALITY-V2.md",
+      "gitBlob": "2e91ccea8f7a460b3cc79d309cd10945afebc3e5"
+    },
+    {
+      "path": "docs/contracts/WORK-PLATFORM-2027.md",
+      "gitBlob": "4ae1892a3a5eef7ff4cfafc14ac41e945a162155"
+    },
+    {
+      "path": "docs/contracts/media-factory-report-3d66b68.md",
+      "gitBlob": "07adfd9e45714a97f2eaa44c55dd7a53ffaa28bc"
+    },
+    {
+      "path": "docs/contracts/visual-quality-baseline-98cb4fe.md",
+      "gitBlob": "b36a078e9c1f4c681d78060184eb0bd0bfa1b3a4"
+    },
+    {
+      "path": "editorial-2027/build.gradle.kts",
+      "gitBlob": "bb1c7defc6e71e4f5f6301aebe3f64e041c4d0b7"
+    },
+    {
+      "path": "editorial-2027/gradle.lockfile",
+      "gitBlob": "9e5d7233693de6dce898323021e5d4b93dae73d5"
+    },
+    {
+      "path": "editorial-2027/src/main/kotlin/com/programmesport/editorial/EditorialCorpus.kt",
+      "gitBlob": "f74ebde5c7c689de83f2748de41e4f27667a61b4"
+    },
+    {
+      "path": "editorial-2027/src/main/kotlin/com/programmesport/editorial/EditorialModel.kt",
+      "gitBlob": "069e29a7b07e9412f8f13bf96c3bf3a555ec6f0d"
+    },
+    {
+      "path": "editorial-2027/src/main/kotlin/com/programmesport/editorial/EditorialSearch.kt",
+      "gitBlob": "7cf0bf1d807c66244c9f217ad9c921d812392c39"
+    },
+    {
+      "path": "editorial-2027/src/main/kotlin/com/programmesport/editorial/EditorialSelector.kt",
+      "gitBlob": "40438291087f5dbaec7e85f2324fce642c011a38"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/franchises.jsonl",
+      "gitBlob": "cbddf0d422df8b0505e4c326462f0376dcae135d"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/games.jsonl",
+      "gitBlob": "084bd42360b11b24e0e1f7c6b0a3cdda2c984360"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/history.jsonl",
+      "gitBlob": "8b3ea339cb5d5ec198c71cf2abf69adcd200c4ef"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/humor.jsonl",
+      "gitBlob": "9036490f394a907c4ceaff08841251254564fd04"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/literature.jsonl",
+      "gitBlob": "e977b88dc113b8b636bf8316f3e35a55b2b5dead"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/music.jsonl",
+      "gitBlob": "4a9cf6d087aaa93b42ccdb8a8aa0e681f935e9d8"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/originals.jsonl",
+      "gitBlob": "941c6d5e1aa19f27de7383c4bc6b3b81f4bd7dd3"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/philosophy.jsonl",
+      "gitBlob": "5c2ff446f4d069611f0b8fac5e63043ad159f90b"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/proverbs.jsonl",
+      "gitBlob": "ce87863fc4e9d743c881e3b9f3eb262b86ee3d53"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/screen.jsonl",
+      "gitBlob": "ef94fec7ae29e8755581f284f894984fb0fd1c65"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/scripture.jsonl",
+      "gitBlob": "dae7716354daccd4913c027f334af7c376a1844d"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/shards.txt",
+      "gitBlob": "3d0b67db963daad4e2a958695824c18c7c1980e6"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/sport.jsonl",
+      "gitBlob": "44d3c9ab5ae4fcb7979081fe028f0a5c1f069693"
+    },
+    {
+      "path": "editorial-2027/src/test/kotlin/com/programmesport/editorial/EditorialPreview.kt",
+      "gitBlob": "cec84cdca9f71cf47ddcedc94bfeec84150463c4"
+    },
+    {
+      "path": "editorial-2027/src/test/kotlin/com/programmesport/editorial/EditorialTest.kt",
+      "gitBlob": "14c7f2c14322dacdc635ad3e6c00f2246a78faf6"
+    },
+    {
+      "path": "exercise-visual-2027/build.gradle.kts",
+      "gitBlob": "a2f9d7a0df15ff47c8baa3b347331a04edaa337a"
+    },
+    {
+      "path": "exercise-visual-2027/gradle.lockfile",
+      "gitBlob": "2fbf992df7fbeec5b744b7a4520a47496a50f189"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/Equipment2027.kt",
+      "gitBlob": "a7c9f82d3fcbf665696afc2dd960fc871fe3f1fb"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseMotions.kt",
+      "gitBlob": "87e2cf6eaa78bdcf550061b4f5962b97a0ff0675"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseVisual2027.kt",
+      "gitBlob": "cc8bd61b0401965db899beb9c66539fb2fd47434"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigurePainter.kt",
+      "gitBlob": "6ab8e8bc1104d2f127f2dd21b20101d7f057c296"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ProfileBody.kt",
+      "gitBlob": "528f38637f7056642b676ce39b15e702fbd38240"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ProfileRig.kt",
+      "gitBlob": "72dc58e7e7b862e5e83d52ddb452776d1ff131fc"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/explorer/ExerciseExplorer.kt",
+      "gitBlob": "07e0746d226887365924a40a168348c7bff8d40c"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/explorer/RepTimeline.kt",
+      "gitBlob": "ada339cd96759b77d0daef66e7fbd8093423ccd7"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/DetailInsets.kt",
+      "gitBlob": "071ce3c05470eecd265dd3eed43f3b5767d48025"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/ExerciseGuide2027.kt",
+      "gitBlob": "dba1ec766bf2548072b99d7f6a981b1176aebc83"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/GuideRig.kt",
+      "gitBlob": "fc4d054686904295600c2709b8a5c67fee7a2cc5"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/GuideVisual2027.kt",
+      "gitBlob": "c624c4073c80461c9f7414a6c904fdef5c99709a"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/Guides.kt",
+      "gitBlob": "a4738f0703ef3dadebdbee2f8e70d18d2bc1dfbe"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/guides/back_squat.json",
+      "gitBlob": "365102fa75746f1ebe8e5cc7fd816d3f99abd51b"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/guides/bench.json",
+      "gitBlob": "8b0edd62d61ecafd7fcc7d557a41a7a6d0598813"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/guides/deadlift.json",
+      "gitBlob": "a23a66441cf8110b63ad6185791ad1ca04bdf228"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/guides/pullup.json",
+      "gitBlob": "5109ce7517f1bdd92d5f578fabf174f51bc46f8f"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/guides/pushup.json",
+      "gitBlob": "c7ac319764aafae19e22bc404c9a21fff0597fd4"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/ExerciseVisualsTest.kt",
+      "gitBlob": "e0dd3cfa06c2732522be7067ecaae0bef9e944a7"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/VisualPreviews.kt",
+      "gitBlob": "46cb48ad2e0ef946999956a86baef21d7e2e3be8"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/explorer/ExerciseExplorerTest.kt",
+      "gitBlob": "bf4d040f1cf420769d87d1f51f13ee2b027ec018"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/explorer/ExplorerPrototype.kt",
+      "gitBlob": "8034a94fbbfd6ed17211fbdd713e2da3638cbf60"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/guide/AnchorDebug.kt",
+      "gitBlob": "5c7144dc6cca8a9cd22708cebee486ecd9c145c5"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/guide/ExerciseGuideTest.kt",
+      "gitBlob": "27b8a0e1ec54ddec95085ef9dd1f09fda6d37226"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/guide/GuideSheets.kt",
+      "gitBlob": "a5b2bd09490248b27ddd09adfb79d71875457891"
+    },
+    {
+      "path": "experience-2027/build.gradle.kts",
+      "gitBlob": "f3a9ec21823681b7d72b44b0fc706430372e4d9e"
+    },
+    {
+      "path": "experience-2027/gradle.lockfile",
+      "gitBlob": "eadba0e009f50bff5a338b1952bc8043fc703da0"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/SessionFocus.kt",
+      "gitBlob": "19f89c27b836b8c5c611b03c116a65de9a6a65bf"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayComposer.kt",
+      "gitBlob": "601aad4ca90735f3664971378bb48cc80eb108ee"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayInteraction.kt",
+      "gitBlob": "99c8e4c380f6e58afff6cd92bba80e35a9d370ba"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayModel.kt",
+      "gitBlob": "117f7417f5c0d246cecd741f7defcf72c302b52d"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayMotion.kt",
+      "gitBlob": "2e4fbb47398ead09064b2876f96efef510041b7f"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayComposerTest.kt",
+      "gitBlob": "270717c3b92412a3d16110b6379951d2b0a15e98"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayInteractionTest.kt",
+      "gitBlob": "069c02ccb1ba58e562dd932d8f28d638131d3f7d"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayPrototype.kt",
+      "gitBlob": "49cf9041641d21a58181d17887e11307a4b647b3"
+    },
+    {
+      "path": "map-v2/build.gradle.kts",
+      "gitBlob": "de2bc578f1cca770c9346f079404363a73cdad40"
+    },
+    {
+      "path": "map-v2/gradle.lockfile",
+      "gitBlob": "0aa77777cf5808d3d86792ca4b68873715e5ccd0"
+    },
+    {
+      "path": "map-v2/src/main/kotlin/com/programmesport/map/GeoWrap.kt",
+      "gitBlob": "c7ad3f9e4e556dd87c07713ed055d74dc18a6caf"
+    },
+    {
+      "path": "map-v2/src/main/kotlin/com/programmesport/map/MapCamera.kt",
+      "gitBlob": "f8559d5139c197ae155d6b34e25fc5bf4a582803"
+    },
+    {
+      "path": "map-v2/src/main/kotlin/com/programmesport/map/MapLayersData.kt",
+      "gitBlob": "a4dcfc50e70712f9fb3827807d2fd0f9a8d7b4e5"
+    },
+    {
+      "path": "map-v2/src/main/kotlin/com/programmesport/map/MapStyleV2.kt",
+      "gitBlob": "2d8d5eb37d5979f766b5d5593f2c927423b53431"
+    },
+    {
+      "path": "map-v2/src/main/kotlin/com/programmesport/map/OutdoorMapEngine.kt",
+      "gitBlob": "aa3a05e40643a27d10a750604cacec7ac80023d7"
+    },
+    {
+      "path": "map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt",
+      "gitBlob": "7f9d33687b3e6bded8506f47d82ea635845452ed"
+    },
+    {
+      "path": "map-v2/src/main/kotlin/com/programmesport/map/RouteProfile.kt",
+      "gitBlob": "f7da6b8e8853d0aef118934b009cecac58fb9707"
+    },
+    {
+      "path": "map-v2/src/test/kotlin/com/programmesport/map/MapBench.kt",
+      "gitBlob": "b7f988aa7538c41269859a9ee95ad9a0b9786b48"
+    },
+    {
+      "path": "map-v2/src/test/kotlin/com/programmesport/map/MapEngineTest.kt",
+      "gitBlob": "d2b907bf7ce8ae92622f77aeb96cd6ddcdf9e73f"
+    },
+    {
+      "path": "map-v2/src/test/kotlin/com/programmesport/map/PublicTrek.kt",
+      "gitBlob": "b10dc3d5f8ebcc285769ff73b320f7e1fbe473e8"
+    },
+    {
+      "path": "map-v2/src/test/kotlin/com/programmesport/map/RouteIndexRobustnessTest.kt",
+      "gitBlob": "de7bcb1c7cc10ac8cc42cd81afaf9fd957d2d42c"
+    },
+    {
+      "path": "map-v2/src/test/kotlin/com/programmesport/map/StyleLintCli.kt",
+      "gitBlob": "990c1ca04f9de39099ff6b568ed9b3e922bd8c7d"
+    },
+    {
+      "path": "navigation-v2/build.gradle.kts",
+      "gitBlob": "5b9f27ad1ccec56fc928e56d3e3f7699dd615513"
+    },
+    {
+      "path": "navigation-v2/gradle.lockfile",
+      "gitBlob": "269845c46b765728c390277947e3d552fc9866e5"
+    },
+    {
+      "path": "navigation-v2/src/main/kotlin/com/programmesport/navigation/Guidance.kt",
+      "gitBlob": "6c2129e2b485916dabd174ee4ef885bae6affbe3"
+    },
+    {
+      "path": "navigation-v2/src/main/kotlin/com/programmesport/navigation/NavigationModel.kt",
+      "gitBlob": "9300ee0b63584453acfc304cf571066abf8159f2"
+    },
+    {
+      "path": "navigation-v2/src/main/kotlin/com/programmesport/navigation/RouteNavigator.kt",
+      "gitBlob": "79118ef98c2e91bd08d383303c4fb5f37af47b22"
+    },
+    {
+      "path": "navigation-v2/src/main/kotlin/com/programmesport/navigation/TrackSimulator.kt",
+      "gitBlob": "0914edea4f47f58cbbcc13e8f2e3eca8bcdc775b"
+    },
+    {
+      "path": "navigation-v2/src/test/kotlin/com/programmesport/navigation/NavigationBench.kt",
+      "gitBlob": "80ae7d8990cf41fc84b5bcda2748997f74c0425f"
+    },
+    {
+      "path": "navigation-v2/src/test/kotlin/com/programmesport/navigation/NavigationEngineTest.kt",
+      "gitBlob": "2747f06471f196e96d003612d371ded83e23c75a"
+    },
+    {
+      "path": "navigation-v2/src/test/kotlin/com/programmesport/navigation/PublicTrek.kt",
+      "gitBlob": "a5566f756424ef54486bed95ebd3c7149e35b0f2"
+    },
+    {
+      "path": "route-safety-v2/build.gradle.kts",
+      "gitBlob": "102972b06d8e7a00f37be260623583a2ed2e6c2a"
+    },
+    {
+      "path": "route-safety-v2/gradle.lockfile",
+      "gitBlob": "4eaf381f1e49353b93a37e1b7604f8a0f6cf7ec9"
+    },
+    {
+      "path": "route-safety-v2/src/main/kotlin/com/programmesport/safety/EvidenceSources.kt",
+      "gitBlob": "2bdfe5c24798d337c11197b940aed4ebf29a7b18"
+    },
+    {
+      "path": "route-safety-v2/src/main/kotlin/com/programmesport/safety/SafetyModel.kt",
+      "gitBlob": "0025ae1c5d0df20142f4db225bca631fc706ef50"
+    },
+    {
+      "path": "route-safety-v2/src/main/kotlin/com/programmesport/safety/SegmentConfidence.kt",
+      "gitBlob": "9b00d3f841430e4267a3b36070a5e746a68e5eb5"
+    },
+    {
+      "path": "route-safety-v2/src/main/kotlin/com/programmesport/safety/SegmentRules.kt",
+      "gitBlob": "88b7237119f186e8ed61d622ccd91b2a0641600e"
+    },
+    {
+      "path": "route-safety-v2/src/test/kotlin/com/programmesport/safety/SafetyReport.kt",
+      "gitBlob": "2a60782c531b1767a5aef1ce3fa921940a6a9b87"
+    },
+    {
+      "path": "route-safety-v2/src/test/kotlin/com/programmesport/safety/SegmentConfidenceTest.kt",
+      "gitBlob": "bb40ebe6757197e8487d080537f31cfb847056f0"
+    },
+    {
+      "path": "route-safety-v2/src/test/kotlin/com/programmesport/safety/Trek.kt",
+      "gitBlob": "c07d62466758cb7c77cf974a42f58da90806f4c3"
+    },
+    {
+      "path": "settings.gradle.kts",
+      "gitBlob": "e5a794058200054f7003a16c5e8df66177c0e73e"
+    }
+  ]
+}
