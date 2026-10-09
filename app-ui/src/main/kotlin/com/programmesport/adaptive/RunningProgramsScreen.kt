@@ -23,8 +23,16 @@ fun RunningProgramsScreen(vm: AppModel, state: Snapshot, back: () -> Unit, goals
         .sortedWith(compareByDescending<Goal>{it.priority}.thenBy{it.deadline?:Long.MAX_VALUE}.thenBy{it.id})
     var selected by rememberSaveable(candidates) { mutableStateOf(candidates.firstOrNull()?.id) }
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val report = remember(state.entries, selected, tick/60000) { RunningPrograms.build(vm.pack,state.input(vm.pack),state.tests,tick,selected) }
+    val calculation = computed(state.entries, selected, tick/60000) { RunningPrograms.build(vm.pack,state.input(vm.pack),state.tests,tick,selected) }
+    val report = calculation.value
     LaunchedEffect(Unit) { while(true) { kotlinx.coroutines.delay(60000); tick=System.currentTimeMillis() } }
+    if (report == null) {
+        Page("Programme de course adaptatif", "Votre course, étape par étape. Sans dette de séance.") {
+            Secondary("Retour", back)
+            if (calculation.error != null) Text(calculation.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+        return
+    }
     Page("Programme de course adaptatif", "Votre course, étape par étape. Sans dette de séance.") {
         Secondary("Retour",back)
         if(candidates.isEmpty()) {

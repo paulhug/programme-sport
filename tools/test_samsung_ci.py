@@ -141,6 +141,19 @@ class SamsungCiTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 apk_check.check(apk)
 
+    def test_the_superseded_progress_surface_cannot_replace_progress_2027(self):
+        current = "Lcom/programmesport/adaptive/Progress2027Kt;"
+        historical = "Lcom/programmesport/adaptive/ProgressHomeScreenKt;"
+        self.assertIn(current, apk_check.REQUIRED)
+        descriptors = sorted((apk_check.REQUIRED - {current}) | {historical})
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "SYNTHETIC.apk"
+            with zipfile.ZipFile(fixture, "w") as archive:
+                archive.writestr("classes.dex", synthetic_dex(descriptors, range(len(descriptors))))
+                archive.writestr(apk_check.MAPLIBRE_ARM64, synthetic_arm64_elf())
+            with self.assertRaisesRegex(ValueError, "Progress2027Kt"):
+                apk_check.check(fixture)
+
     def test_run52_definitions_cannot_attest_v2_even_when_v2_names_are_mentioned(self):
         descriptors = sorted(apk_check.REQUIRED)
         historical = [index for index, descriptor in enumerate(descriptors)

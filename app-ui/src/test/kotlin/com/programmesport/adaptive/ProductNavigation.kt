@@ -59,7 +59,15 @@ internal fun <T> ComposeTestRule.repositoryFixture(block: suspend () -> T): T {
     val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     try {
         scope.launch { result.complete(runCatching { block() }) }
-        awaitOrDump("Repository fixture committed", 20_000) { result.isCompleted }
+        waitUntil(20_000) {
+            // Drain Compose and Main, including fixtures created before setContent.
+            try { onAllNodes(isRoot()).fetchSemanticsNodes() }
+            catch (e: IllegalStateException) {
+                if (!e.message.orEmpty().startsWith("No compose hierarchies found")) throw e
+                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            }
+            result.isCompleted
+        }
         // Completion is already known; this await cannot block the Android looper.
         return kotlinx.coroutines.runBlocking { result.await().getOrThrow() }
     } finally { scope.cancel() }

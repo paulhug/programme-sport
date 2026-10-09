@@ -8,5 +8,12 @@ abstract class Lifecycle {
 interface LifecycleObserver
 fun interface LifecycleEventObserver : LifecycleObserver { fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) }
 interface LifecycleOwner { val lifecycle: Lifecycle }
-/** Stub : jamais au premier plan hors Android (bancs desktop), donc le bloc ne s'exécute pas. */
-suspend fun Lifecycle.repeatOnLifecycle(state: Lifecycle.State, block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) {}
+/** Cycle de vie « au premier plan » réservé aux rendus à horloge manuelle (les minuteurs d'affichage y avancent image par image). */
+abstract class BenchForegroundLifecycle : Lifecycle()
+/**
+ * Stub : jamais au premier plan hors Android (bancs desktop), donc le bloc ne s'exécute pas — sauf pour
+ * [BenchForegroundLifecycle], qu'utilisent seulement les rendus dont l'horloge avance à la main.
+ */
+suspend fun Lifecycle.repeatOnLifecycle(state: Lifecycle.State, block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) {
+    if (this is BenchForegroundLifecycle) kotlinx.coroutines.coroutineScope { block() }
+}

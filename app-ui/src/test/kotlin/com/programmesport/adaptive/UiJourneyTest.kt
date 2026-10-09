@@ -33,10 +33,25 @@ class UiJourneyTest {
         // ScrollTo on its descendant cannot move the outer vertical page; use its
         // real vertical accessibility action, without bypassing the Today entry.
         open.assertExists()
-        for (attempt in 0 until 16) {
-            if (open.isDisplayed()) break
-            compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange))
-                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, 120f) }
+        val page = compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(
+            androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange))
+        for (attempt in 0 until 24) {
+            val viewport = page.fetchSemanticsNode()
+            val target = open.fetchSemanticsNode()
+            // Use layout position and full size: clipped bounds can be Rect.Zero
+            // for a target below the viewport, which would scroll in the wrong direction.
+            val viewportTop = viewport.positionInRoot.y
+            val viewportBottom = viewportTop + viewport.size.height
+            val targetTop = target.positionInRoot.y
+            val targetBottom = targetTop + target.size.height
+            if (target.size.height > 0 && targetTop >= viewportTop && targetBottom <= viewportBottom) break
+            val delta = when {
+                targetBottom > viewportBottom -> targetBottom - viewportBottom + 24f
+                targetTop < viewportTop -> targetTop - viewportTop - 24f
+                else -> 120f
+            }
+            page.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, delta) }
+            compose.mainClock.advanceTimeBy(300)
             compose.waitForIdle()
         }
         try {
@@ -90,7 +105,9 @@ class UiJourneyTest {
         screenshot("01-aujourdhui")
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
         compose.onNodeWithText("Lire le chemin parcouru. Choisir la suite.").assertExists()
-        compose.onNodeWithText("Votre histoire commence ici.").assertExists()
+        compose.awaitOrDump("Progrès 2027 calculé depuis le journal vide") {
+            compose.onAllNodesWithText("Votre histoire commence ici.").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("min renseignées").assertDoesNotExist()
         screenshot("02-progression")
         openSurface("profile")
@@ -106,7 +123,7 @@ class UiJourneyTest {
             model.pack.equipment
                 .first { it.kind == LoadKind.PAIR }
                 .copy(confirmed = true, values = listOf(10.0, 12.5, 15.0))
-        kotlinx.coroutines.runBlocking {
+        compose.repositoryFixture {
             model.repo.put("equipment", saved.id, Codec.json.encodeToString(saved))
         }
         openSurface("profile")
@@ -144,11 +161,8 @@ class UiJourneyTest {
         )
     }
 
-    @Test
-    fun fullSessionPreviewThenStartShowsAnExplicitActualForm() {
-        ready()
-        openSessionPreview()
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+    private fun startPreviewedSession() {
+        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         try {
             compose.waitUntil(10000) {
                 compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
@@ -168,139 +182,71 @@ class UiJourneyTest {
                 e,
             )
         }
-        compose.onNodeWithText("Durée effectuée en secondes").assertExists()
+    }
+
+    /** Valeur affichée d'un réglage de la série (Entraînement 2027 : réglage − / +, pas de champ libre). */
+    private fun draftValue(tag: String) =
+        compose.onNodeWithTag("$tag-value", useUnmergedTree = true).fetchSemanticsNode().config[
+            androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+
+    // Entraînement 2027 (TRAINING-2027) : l'ancien formulaire vide est remplacé par une série
+    // préparée depuis la cible ; la garantie testée reste la même — rien n'est enregistré sans
+    // l'appui explicite, et ce qui est enregistré est exactement ce que dit le bouton.
+    @Test
+    fun fullSessionPreviewThenStartShowsExactlyWhatWillBeRecorded() {
+        ready()
+        val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
+        openSessionPreview()
+        startPreviewedSession()
+        compose.onNodeWithTag("training-set-card").assertExists()
+        val live = model.state.value.live!!
+        val step = live.plan.steps.first { it.id == live.current }
+        val target = requireNotNull(step.seconds)
+        compose.onNodeWithTag("training-validate").assertTextContains(
+            "Valider · " + HumanDuration.seconds(target.toLong(), HumanDuration.Precision.SECONDS), substring = true)
         screenshot("04-seance")
-        compose.onNodeWithText("Valider le réalisé").performScrollTo().performClick()
-        compose
-            .onNodeWithText(
-                "Vérifiez le réalisé et les valeurs facultatives. Aucun champ vide n’est remplacé par une estimation."
-            )
-            .assertExists()
+        org.junit.Assert.assertTrue(model.state.value.live!!.actual.isEmpty())
     }
 
     @Test
     fun exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt() {
         ready()
+        val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         openSessionPreview()
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText("Marche facile").assert(hasClickAction().not())
-        compose.onNodeWithTag("countdown-seconds").assertTextEquals("240 s")
-        compose.onNodeWithTag("countdown-minutes").assertTextEquals("4 min")
-        compose
-            .onNodeWithText("Durée effectuée en secondes")
-            .performScrollTo()
-            .performTextInput("123")
-        val tag = compose.onAllNodesWithText("Voir l’exercice en détail")[0]
-        tag.performScrollTo()
-        val originalPosition = tag.fetchSemanticsNode().boundsInRoot.top
-        tag.performClick()
+        startPreviewedSession()
+        val live = model.state.value.live!!
+        val target = requireNotNull(live.plan.steps.first { it.id == live.current }.seconds)
+        // Le minuteur montre la durée prévue tant qu'il n'est pas lancé ; il ne remplit rien.
+        compose.onNodeWithTag("training-work-timer-value", useUnmergedTree = true)
+            .assertTextEquals("%d:%02d".format(target / 60, target % 60))
+        compose.onNodeWithTag("training-seconds-minus").performScrollTo().performClick()
+        val adjusted = draftValue("training-seconds")
+        org.junit.Assert.assertNotEquals(HumanDuration.seconds(target.toLong(), HumanDuration.Precision.SECONDS), adjusted)
+        compose.onNodeWithTag("training-exercise").performScrollTo().performClick()
         compose.onNodeWithTag("return-from-exercise").assertExists()
         compose.onNodeWithTag("exercise-sketch").assertExists()
         screenshot("05-fiche-exercice")
         compose.onNodeWithTag("return-from-exercise").performClick()
         compose.onNodeWithText("Séance en cours").assertExists()
-        org.junit.Assert.assertEquals(
-            originalPosition,
-            compose
-                .onAllNodesWithText("Voir l’exercice en détail")[0]
-                .fetchSemanticsNode()
-                .boundsInRoot
-                .top,
-            2f,
-        )
-        compose
-            .onNodeWithText("Durée effectuée en secondes")
-            .performScrollTo()
-            .assertTextContains("123")
-        compose.onNode(hasText("0 séries ou étapes enregistrées", substring = true)).assertExists()
-    }
-
-    @Test
-    fun exerciseDetailsReturnToThePreviewAndTheExerciseNameIsNotALink() {
-        ready()
-        openSessionPreview()
-        compose.onAllNodesWithText("Voir l’exercice en détail")[1].performScrollTo().performClick()
-        compose.onNodeWithText("← Retour à l’aperçu").assertExists()
-        compose.onNodeWithText("Mobilité de cheville").assertExists()
-        compose.onNodeWithText("2 · Geste").performClick()
-        screenshot("06-cheville")
-        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
-        compose.onNodeWithText("Commencer cette séance").assertExists()
-    }
-
-    @Test
-    fun routePlannerRequiresAChosenDepartureAndKeepsTheDistanceOnReturn() {
-        ready()
-        openSurface("routes")
-        compose
-            .onNodeWithText("Choisissez votre départ ; aucune adresse n’est présumée.")
-            .assertExists()
-        compose.onNodeWithText("Distance souhaitée (km)").performScrollTo().performTextInput("15")
-        screenshot("07-preparation-course")
-        compose.onNodeWithText("Proposer des boucles").performScrollTo().performClick()
-        compose.onNodeWithText("Choisissez le départ avant le calcul").assertExists()
-        compose.onNodeWithTag("return-from-routes").performClick()
-        openSurface("routes")
-        compose.onNodeWithText("Distance souhaitée (km)").performScrollTo().assertTextContains("15")
-        compose.onNodeWithText("Afficher la carte en ligne").assertExists()
-    }
-
-    @Test
-    fun dedicatedMapTabShowsIgnLayersAndGpxWithoutOpeningASession() {
-        ready()
-        openSurface("routes")
-        compose.onNodeWithText("Carte et parcours").assertExists()
-        compose.onNodeWithText("Importer un fichier GPX").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Plan IGN").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("route-map").performScrollTo().assertIsDisplayed()
-        screenshot("09-onglet-carte")
-        compose.onNodeWithText("Courbes de niveau").performScrollTo().performClick()
-        compose.onNodeWithText("Photos IGN").performScrollTo().performClick()
-        compose.onNodeWithText("Aujourd’hui", useUnmergedTree = true).performClick()
-        // La navigation vers « Aujourd'hui » se compose sur plusieurs images : vérifier le texte
-        // dans la même image que le clic a échoué une fois au gate 152 (le nœud n'était encore
-        // présent que dans l'arbre non fusionné). On attend l'écran, puis on vérifie.
-        compose.waitUntil(15000) {
-            compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText("Voir la séance complète").assertExists()
+        org.junit.Assert.assertEquals(adjusted, draftValue("training-seconds"))
+        org.junit.Assert.assertTrue(model.state.value.live!!.actual.isEmpty())
     }
 
     @Test
     fun accidentalValidationCanBeUndoneFromTheLiveSession() {
         ready()
+        val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         openSessionPreview()
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+        startPreviewedSession()
+        compose.onNodeWithTag("training-validate").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("training-undo-last").fetchSemanticsNodes().isNotEmpty() &&
+                model.state.value.live?.actual?.size == 1
         }
-        compose
-            .onNodeWithText("Durée effectuée en secondes")
-            .performScrollTo()
-            .performTextInput("123")
-        compose.onNodeWithText("Valider le réalisé").performScrollTo().performClick()
-        compose.waitUntil(10000) {
-            compose
-                .onAllNodes(hasText("1 séries ou étapes enregistrées", substring = true))
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
-        compose.onNodeWithText("Validation par erreur ?").performScrollTo().performClick()
-        compose.onNodeWithText("Annuler la dernière validation").performScrollTo().performClick()
-        compose.onNodeWithText("Annuler cette validation").performClick()
-        compose.waitUntil(10000) {
-            compose
-                .onAllNodes(hasText("0 séries ou étapes enregistrées", substring = true))
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
-        compose
-            .onNode(hasText("0 séries ou étapes enregistrées", substring = true))
-            .performScrollTo()
-            .assertIsDisplayed()
+        compose.onNodeWithTag("training-undo-last").assertIsDisplayed().performClick()
+        compose.waitUntil(10000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); model.state.value.live?.actual?.isEmpty() == true }
+        compose.onNodeWithTag("training-progress").assertTextContains("Séries 0/", substring = true)
+        org.junit.Assert.assertEquals(ActionKind.UNDO_LAST.name, model.state.value.live!!.corrections.last().kind)
         screenshot("10-validation-annulee")
     }
 
@@ -309,51 +255,29 @@ class UiJourneyTest {
         ready()
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         openSessionPreview()
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
-        }
-        compose
-            .onNodeWithText("Durée effectuée en secondes")
-            .performScrollTo()
-            .performTextInput("123")
-        compose.onNodeWithText("Valider le réalisé").performScrollTo().performClick()
-        compose.waitUntil(10000) {
-            compose
-                .onAllNodes(hasText("1 séries ou étapes enregistrées", substring = true))
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
+        startPreviewedSession()
+        compose.onNodeWithTag("training-validate").assertIsDisplayed().performClick()
+        compose.waitUntil(10000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); model.state.value.live?.actual?.size == 1 }
         val before = model.state.value.live!!
-        compose.onNodeWithText("Validation par erreur ?").performScrollTo().performClick()
-        compose.onNodeWithText("Modifier une série enregistrée").performScrollTo().performClick()
-        compose.onNodeWithText("Modifier cette série").performScrollTo().performClick()
-        compose.onNodeWithText("Corriger la série 1").assertExists()
-        compose
-            .onNodeWithText("Durée effectuée en secondes")
-            .performScrollTo()
-            .assertTextContains("123")
-            .performTextReplacement("150")
+        val result = before.actual.single()
+        compose.onNodeWithTag("training-rail-${result.step}").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("training-live-correct-${result.id}").performScrollTo().performClick()
+        compose.onNodeWithTag("training-correct-seconds-plus").performScrollTo().performClick()
         screenshot("19-correction-serie")
-        compose.onNodeWithText("Enregistrer la correction").performScrollTo().performClick()
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Enregistrer la correction").fetchSemanticsNodes().isEmpty()
-        }
+        compose.onNodeWithTag("training-correct-save").performScrollTo().performClick()
+        val corrected = requireNotNull(result.seconds) + 5
         // Closing follows the committed transaction; Room's visible Flow can arrive later.
+        compose.waitUntil(10000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); (model.state.value.live?.actions?.size ?: 0) > before.actions.size }
         val persisted =
-            kotlinx.coroutines.runBlocking {
+            compose.repositoryFixture {
                 model.repo.current().first { it.kind == "session" && it.entity == before.id }
             }
         org.junit.Assert.assertEquals(
-            150,
+            corrected,
             Codec.json.decodeFromString<Session>(persisted.payload).actual.single().seconds,
         )
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes()
-            (model.state.value.live?.actions?.size ?: 0) > before.actions.size
-        }
         val after = model.state.value.live!!
-        org.junit.Assert.assertEquals(150, after.actual.single().seconds)
+        org.junit.Assert.assertEquals(corrected, after.actual.single().seconds)
         org.junit.Assert.assertEquals(before.actual.single().id, after.actual.single().id)
         org.junit.Assert.assertEquals(before.actual.single().at, after.actual.single().at)
         org.junit.Assert.assertNull(after.actual.single().rir)
@@ -389,7 +313,7 @@ class UiJourneyTest {
                 purpose = "Test",
             )
         val now = System.currentTimeMillis()
-        kotlinx.coroutines.runBlocking {
+        compose.repositoryFixture {
             model.repo.put("equipment", equipment.id, Codec.json.encodeToString(equipment))
             for (n in 1..3) {
                 val id = "progress-$n"
@@ -431,8 +355,9 @@ class UiJourneyTest {
                 model.repo.put("activity", id, Codec.json.encodeToString(activity))
             }
         }
-        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
-        compose.onNodeWithTag("exercise-progress").performClick()
+        compose.onNodeWithTag("nav-progress").performClick()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("exercise-progress").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("exercise-progress").performScrollTo().performClick()
         compose.waitUntil(10000) {
             compose
                 .onAllNodesWithText("Dernier réalisé · 20 rép.")

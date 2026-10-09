@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -87,7 +86,7 @@ class RunningGoalsJourneyTest {
         val edited=vm.state.value.goals.single { it.id==goal.id }
         assertEquals(goal.created,edited.created);assertEquals(GoalStatus.ACTIVE,edited.status)
         val goals=vm.state.value.goals
-        runBlocking {
+        compose.repositoryFixture {
             val backup=vm.repo.backup();vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))
         }

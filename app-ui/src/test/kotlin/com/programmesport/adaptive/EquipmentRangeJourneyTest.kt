@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -70,7 +69,7 @@ class EquipmentRangeJourneyTest {
 
     private fun click(text: String) {
         val node = compose.onNodeWithText(text)
-        if (text == "Enregistrer") node.assertIsDisplayed().performClick()
+        if (text in setOf("Enregistrer", "Commencer cette séance")) node.assertIsDisplayed().performClick()
         else if (text == "Prendre des repères sur un exercice") {
             node.performScrollTo().assertIsDisplayed().assertIsEnabled()
             calibrationDiagnostics("after-scroll-before-tap")
@@ -103,7 +102,7 @@ class EquipmentRangeJourneyTest {
             vm.pack.equipment
                 .first { it.id in exercise.equipment && it.kind == LoadKind.MACHINE }
                 .copy(confirmed = true, values = listOf(10.0, 70.0))
-        runBlocking { vm.repo.put("equipment", machine.id, Codec.json.encodeToString(machine)) }
+        compose.repositoryFixture { vm.repo.put("equipment", machine.id, Codec.json.encodeToString(machine)) }
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
             vm.state.value.equipment.any { it.id == machine.id && it.confirmed }
@@ -147,7 +146,7 @@ class EquipmentRangeJourneyTest {
         // Coach completes off the Compose dispatcher. Its rendered proposal expands the
         // content above calibration; scroll only after that real layout transition.
         compose.awaitOrDump("la proposition d’entraînement rendue avant le clic de calibration", 10000) {
-            compose.onAllNodesWithText("Voir et commencer la séance").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("training-home-next").fetchSemanticsNodes().isNotEmpty()
         }
         click("Prendre des repères sur un exercice")
         try {

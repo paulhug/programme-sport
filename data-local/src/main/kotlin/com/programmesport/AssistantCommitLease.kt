@@ -1,27 +1,31 @@
 package com.programmesport
 
 import java.util.WeakHashMap
-import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** In-flight capability only. No conversation ID, text, tombstone or durable purge trace. */
-class AssistantCommitLease internal constructor(internal val gate: AssistantCommitGate, internal val epoch: Long)
+/** A volatile send ticket. No payload or durable erasure trace. */
+class AssistantCommitLease internal constructor(
+    internal val boundary: AssistantCommitBoundary,
+    internal val ticket: com.programmesport.experience.assistant.AssistantCommitGate.Ticket,
+)
 
-internal class AssistantCommitGate {
+/** Claude's policy and Work's transactional ownership form one shared boundary per database. */
+internal class AssistantCommitBoundary {
     val mutex = Mutex()
-    val epoch = AtomicLong()
-    fun accepts(lease: AssistantCommitLease) = lease.gate === this && lease.epoch == epoch.get()
+    private val policy = com.programmesport.experience.assistant.AssistantCommitGate()
+    fun open(conversation: String) = AssistantCommitLease(this, policy.open(conversation))
+    fun accepts(lease: AssistantCommitLease) = lease.boundary === this && policy.allows(lease.ticket)
+    fun close(lease: AssistantCommitLease) { if (lease.boundary === this) policy.close(lease.ticket) }
 
-    suspend fun <T> invalidating(block: suspend () -> T): T = mutex.withLock {
+    suspend fun <T> invalidating(conversation: String? = null, block: suspend () -> T): T = mutex.withLock {
         val result = block()
-        // A failed transaction must not revoke a still-valid send.
-        epoch.incrementAndGet()
+        // A rejected transaction does not revoke still-valid sends.
+        if (conversation == null) policy.eraseAll() else policy.erase(conversation)
         result
     }
-
     companion object {
-        private val gates = WeakHashMap<LocalDatabase, AssistantCommitGate>()
-        @Synchronized fun forDatabase(db: LocalDatabase) = gates.getOrPut(db) { AssistantCommitGate() }
+        private val boundaries = WeakHashMap<LocalDatabase, AssistantCommitBoundary>()
+        @Synchronized fun forDatabase(db: LocalDatabase) = boundaries.getOrPut(db) { AssistantCommitBoundary() }
     }
 }

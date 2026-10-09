@@ -81,7 +81,7 @@ object TcxActivityImport {
                         require(at in 0..receivedAt+300000) { "Date TCX future ou invalide." }
                         val id="tcx:$digest:${output.size}"
                         val canonical=UUID.nameUUIDFromBytes(id.toByteArray()).toString()
-                        val source=Source(Origin.IMPORTED,"Fichier TCX",id,at)
+                        val source=Source(Origin.IMPORTED,"Fichier TCX",id,at,dataDomain=SourceDataDomain.USER_FILE)
                         val activity=Activity(canonical,when(sport) {"Running"->"run";"Biking"->"bike";else->"other"},at,"UTC",
                             duration=seconds.takeIf {laps>0 && durations==laps}?.roundToLong(),
                             distanceM=distance.takeIf {laps>0 && distances==laps},sources=listOf(source),

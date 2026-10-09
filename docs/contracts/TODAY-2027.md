@@ -46,7 +46,7 @@ une carte semaine dépliable, une liste de contexte. Le propriétaire a constat�
 | Dernière activité, Votre cap, Entraînement, Santé | « Cap et univers » (sections personnalisables respectées) |
 | Signaux observés + réessayer + FLAG_SECURE | « Signaux reçus » (`today-health-signals`, `today-health-signals-retry`) |
 | Comprendre ma prochaine séance, Personnaliser | conservés |
-| Séance en cours (pause/reprise) | inchangé : le shell affiche `LiveScreen` à la place d'Aujourd'hui |
+| Séance en cours (pause/reprise) | le shell affiche `TrainingLiveHost` / `TrainingLive2027` avec le runtime Work à la place d'Aujourd'hui |
 
 Données : aucune nouvelle donnée de santé lue ; les calculs (moteur, Coach, signaux) sont ceux de
 l'écran précédent. L'effort du jour n'influence pas encore la phrase (contexte neutre).

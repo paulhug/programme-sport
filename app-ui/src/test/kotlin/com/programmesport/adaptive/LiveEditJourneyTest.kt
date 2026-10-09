@@ -55,17 +55,17 @@ class LiveEditJourneyTest {
 
     private fun click(text: String) {
         val node = compose.onNodeWithText(text)
-        if (text in setOf("Vérifier l’adaptation", "Appliquer à la suite de la séance", "Revenir aux choix"))
+        if (text in setOf("Mettre en pause", "Reprendre", "Vérifier l’adaptation", "Appliquer à la suite de la séance", "Revenir aux choix"))
             node.assertIsDisplayed().assertIsEnabled().performClick()
         else node.performScrollTo().assertIsEnabled().performClick()
     }
 
     private fun field(label: String, value: String) =
-        compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
+        compose.onNode(hasText(label) and hasSetTextAction()).performScrollTo().performTextReplacement(value)
 
     private fun choose(label: String, option: String) {
         compose.onNodeWithTag("choice-$label").performScrollTo().performClick()
-        compose.onNode(hasText(option) and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasText(option) and hasClickAction() and hasAnyAncestor(isPopup())).performScrollTo().performClick()
     }
 
     @Test
@@ -164,7 +164,11 @@ class LiveEditJourneyTest {
     @Test
     fun reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft() {
         val (vm, original) = seed()
-        field("Répétitions effectuées", "123")
+        // Entraînement 2027 : brouillon de série réglé par − / + (plus de champ libre) ; il doit survivre à l'adaptation abandonnée.
+        fun reps() = compose.onNodeWithTag("training-reps-value", useUnmergedTree = true).fetchSemanticsNode().config[
+            androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
+        repeat(2) { compose.onNodeWithTag("training-reps-plus").performScrollTo().performClick() }
+        val draft = reps()
         click("Adapter la séance")
         choose("Modification", "Changer l’ordre")
         val first = original.current!!
@@ -173,7 +177,7 @@ class LiveEditJourneyTest {
         compose.onNodeWithText("Abandonner l’adaptation ?").assertExists()
         assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
         compose.onNodeWithText("Abandonner").performClick()
-        compose.onNodeWithText("123").performScrollTo().assertExists()
+        assertEquals(draft, reps())
         assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
         click("Adapter la séance")
         choose("Modification", "Changer l’ordre")
@@ -251,7 +255,7 @@ class LiveEditJourneyTest {
                     .fetchSemanticsNodes()
                     .isNotEmpty()
         }
-        compose.onNodeWithText("Répétitions").assertTextContains("6")
+        compose.onNode(hasText("Répétitions") and hasSetTextAction()).assertTextContains("6")
         compose.onNodeWithText("RIR cible · facultatif").assertTextContains("4")
         field("Répétitions", "8")
         click("Comment lire ce tempo ?")

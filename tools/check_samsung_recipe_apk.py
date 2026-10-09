@@ -48,7 +48,8 @@ REQUIRED = {
     # Run52 product implementations must be present, not only named in strings.
     "Lcom/programmesport/adaptive/ProductHomeScreensKt;",
     "Lcom/programmesport/adaptive/HealthHomeScreenKt;",
-    "Lcom/programmesport/adaptive/ProgressHomeScreenKt;",
+    # Progrès 2027 remplace ProgressHomeScreen (contrat PROGRESS-2027) : même exigence de présence réelle.
+    "Lcom/programmesport/adaptive/Progress2027Kt;",
     "Lcom/programmesport/adaptive/ProductComponentsKt;",
     "Lcom/programmesport/adaptive/ProductActivityVisualsKt;",
     "Lcom/programmesport/adaptive/AssistantContextPickerKt;",

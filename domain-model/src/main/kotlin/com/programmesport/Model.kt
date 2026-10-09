@@ -28,7 +28,12 @@ enum class Origin {
 }
 
 @Serializable
-data class Source(val origin: Origin, val name: String, val recordId: String? = null, val at: Long)
+enum class SourceDataDomain { HEALTH, USER_FILE }
+
+@Serializable
+data class Source(val origin: Origin, val name: String, val recordId: String? = null, val at: Long,
+    /** Typed provenance, never inferred from a provider display name; null for legacy payloads. */
+    val dataDomain: SourceDataDomain? = null)
 
 @Serializable
 enum class LoadKind {

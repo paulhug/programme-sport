@@ -40,8 +40,8 @@ fun ProgressScreen(
 
         holder.SaveableStateProvider(section) {
             when (section) {
-                "summary" -> ProgressHomeScreen(state, pack, history, { section = it },
-                    { requestedExercise = it; section = "exercise" }, newGoal, editGoal, tests)
+                // Progrès 2027 (PROGRESS-2027) : faits de la période, lignes comparables, détails-instruments.
+                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests) { period -> ProgressRhythm(state, period) }
                 "body" -> Page("Évolution corporelle", "Mesures observées, sources conservées") {
                     WideButton("Ajouter une mesure", onClick = measure)
                     ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
@@ -65,6 +65,33 @@ fun ProgressScreen(
             }
         }
     }
+}
+
+/** Le rythme des jours enregistrés, sans série à tenir ni séance à rattraper (repris de l'ancien accueil). */
+@Composable
+private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experience.progress.ProgressPeriod) {
+    val zone = java.time.ZoneId.systemDefault()
+    val now = System.currentTimeMillis()
+    val today = java.time.LocalDate.now(zone)
+    val all = state.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+    val first = all.minOfOrNull { java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() } ?: today
+    val start = period.days?.let { today.minusDays(it - 1) } ?: first
+    val completed = all.filter { it.at >= start.atStartOfDay(zone).toInstant().toEpochMilli() }
+    if (completed.isEmpty()) return
+    SectionHeader("Votre rythme")
+    Text("Les jours enregistrés, sans objectif de série ni séance à rattraper.", style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    ProductActivityCalendar(completed, start, today)
+    SectionHeader("Vos sports sur la période")
+    ProductSportDistribution(completed)
+    SectionHeader("Activités par semaine")
+    val byWeek = completed.groupBy { java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate().with(java.time.DayOfWeek.MONDAY) }
+    // Une semaine sans activité enregistrée compte zéro : elle reste dans le graphe et le tableau.
+    val weeks = generateSequence(byWeek.keys.min()) { it.plusWeeks(1) }.takeWhile { it <= byWeek.keys.max() }.toList()
+    ProductChart(weeks.map { week -> val count = byWeek[week].orEmpty().size
+        ProductChartPoint(week.toString(), week.format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.FRENCH)),
+            count.toDouble(), if (count == 1) "1 activité enregistrée" else "$count activités enregistrées", week.atStartOfDay(zone).toInstant().toEpochMilli()) },
+        "activités / semaine", bars = true, tag = "progress-consistency")
 }
 
 fun contextLabel(value: String) =

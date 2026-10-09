@@ -46,8 +46,9 @@ object AssistantConversationPrompt {
     fun preface(instructions: String, sources: AthleteSources, now: Long, zone: java.time.ZoneId): String {
         val profile = runCatching { AthleteContext.compose(BROAD_QUESTION, AssistantModelPrivacy.sources(sources), PROFILE_CHARACTERS, now, zone) }
             .getOrDefault("")
-        return if (profile.isBlank()) "$instructions\n\nPROFIL SPORTIF : aucune donnée enregistrée pour l'instant."
-        else "$instructions\n\n$profile"
+        val consent = if (sources.settings.assistantHealthAccess) "Données santé locales : accès activé." else "Données santé locales : accès désactivé, aucune mesure locale transmise."
+        return if (profile.isBlank()) "$instructions\n$consent\n\nPROFIL SPORTIF : aucune donnée enregistrée pour l'instant."
+        else "$instructions\n$consent\n\n$profile"
     }
 
     /** Le message d'un tour : la phrase de la personne, puis les notes du moteur s'il y en a. */

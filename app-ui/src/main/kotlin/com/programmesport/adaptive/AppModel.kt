@@ -12,6 +12,9 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.withLock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
@@ -138,8 +141,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal fun openAssistantConversation(id:String) {
         require(id.length in 1..200)
         conversationPreferences.edit().putString("current",id).apply()
+        if (assistantConversation.value != id) {
+            assistantDraft = ""
+            assistantResumeNote = null
+        }
         assistantConversation.value=id
     }
+    /**
+     * Le brouillon de l'Assistant (politique Claude SEC-O1, `AssistantDraftPolicy`) : tenu ici, il survit
+     * à la rotation et à la sortie de l'écran sans jamais entrer dans l'état sauvegardé (Bundle) ; effacé
+     * à l'envoi, au changement de fil et à l'effacement de son fil. État Compose : saisie synchrone.
+     */
+    internal var assistantDraft by androidx.compose.runtime.mutableStateOf("")
+    /** Derived temporal context, held outside Bundle until the first send after resume. */
+    internal var assistantResumeNote: String? = null
     /**
      * Le tour de l'Assistant en cours, tenu par le modèle de vue et non par l'écran.
      *
@@ -166,6 +181,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantPendingContext.value = selectedContext
         assistantPending.value = prompt
         val generation = assistantGeneration
+        val lease = repo.beginAssistantCommit(conversation)
+        val resumeNote = assistantResumeNote
+        assistantResumeNote = null
         assistantJob = viewModelScope.launch {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
@@ -174,10 +192,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 val installed = localAssistant.installed()
                 if (generation != assistantGeneration) return@launch
                 val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation,
-                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext) { chunk ->
+                    health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext, lease=lease,
+                    resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
+                        com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),
+                            java.time.ZonedDateTime.now(), viewport.atBottom, viewport.anchor != null).contextNoteFr
+                    }) { chunk ->
                     if (generation == assistantGeneration) assistantStreamed.update { it + chunk }
                 }
-                result.plan.accepted?.let { accepted ->
+                if (!result.discarded) result.plan.accepted?.let { accepted ->
                     val owner = before.lastOrNull { accepted in it.actions } ?: before.lastOrNull()
                     if (owner != null && generation == assistantGeneration) assistantAccepted.value = accepted to owner
                 }
@@ -189,6 +211,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     assistantFailedContext.value = selectedContext
                 }
             } finally {
+                repo.closeAssistantCommit(lease)
                 if (generation == assistantGeneration) {
                     assistantPending.value = null
                     assistantPendingContext.value = null
@@ -201,9 +224,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Purge commits first; then invalidate presentation callbacks and release inference resources.
      * Repository leases also reject commits from another/recreated owner using this database. */
-    internal suspend fun purgeAssistantConversation(conversation: String) {
-        repo.deleteConversation(conversation)
-        invalidateAssistantPresentation()
+    internal suspend fun purgeAssistantConversation(conversation: String) = eraseAssistant(conversation) { repo.deleteConversation(conversation) }
+
+    /** Repository transaction owns the one Experience ticket policy; no competing UI mutex/gate. */
+    internal suspend fun eraseAssistant(conversation: String?, erase: suspend () -> Unit) {
+        erase()
+        if (conversation == null || conversation == assistantConversation.value) {
+            invalidateAssistantPresentation()
+            assistantDraft = ""
+        }
+        if (conversation == null) newAssistantConversation()
     }
 
     private fun invalidateAssistantPresentation() {
@@ -261,6 +291,20 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     "Le journal ne peut pas être ouvert. Aucune donnée n’a été réinitialisée."
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Snapshot())
+
+    init {
+        // Revocation also releases the cached native conversation and any pending old generation.
+        viewModelScope.launch {
+            var previous: Boolean? = null
+            state.collect { snapshot ->
+                if (snapshot.loaded) {
+                    val allowed = snapshot.settings.assistantHealthAccess
+                    if (previous == true && !allowed) invalidateAssistantPresentation()
+                    previous = allowed
+                }
+            }
+        }
+    }
 
     fun run(onError: ((String) -> Unit)? = null, task: suspend () -> Unit) {
         if (busy.value) return
@@ -372,8 +416,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
      */
     fun deleteCategory(categoryId: String) = run {
         if (categoryId == "editorial") EditorialInterimMigration.eraseSource(getApplication<Application>())
-        val erased = repo.deleteCategory(categoryId)
-        if (categoryId == "conversations") invalidateAssistantPresentation()
+        var erased = 0
+        if (categoryId == "conversations") eraseAssistant(null) { erased = repo.deleteCategory(categoryId) }
+        else erased = repo.deleteCategory(categoryId)
         dataEpoch.value++
         message.value = "$erased entrée(s) effacée(s) sur cet appareil"
     }
@@ -803,15 +848,24 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 else state.value.sessions.find { it.id == sessionId }
             )
         val command = activeSession.runtime.action(s, kind, result, target)
+        commitSessionCommand(s, command, owner, onSaved)
+    }
+
+    /** Screen commands carry the rendered revision, so a competing notification/edit refuses stale input. */
+    internal fun sessionCommand(s: Session, command: SessionCommand, owner: SessionOwner, onSaved: () -> Unit = {}) = run {
+        commitSessionCommand(s, command, owner, onSaved)
+    }
+
+    private suspend fun commitSessionCommand(s: Session, command: SessionCommand, owner: SessionOwner, onSaved: () -> Unit) {
         SessionActionSafety.check(s, command.action, state.value.pain, pack)
         val outcome = activeSession.runtime.command(command, owner)
         require(outcome in setOf(RuntimeCommandStatus.APPLIED, RuntimeCommandStatus.REPLAY, RuntimeCommandStatus.NO_CHANGE)) {
             "La commande n’a pas été engagée ; relisez la séance conservée."
         }
-        if (kind in setOf(ActionKind.RESUME, ActionKind.RESET_SESSION) && outcome == RuntimeCommandStatus.APPLIED)
+        if (command.action.kind in setOf(ActionKind.RESUME, ActionKind.RESET_SESSION) && outcome == RuntimeCommandStatus.APPLIED)
             activeSession.startFromVisibleUi(s.id)
         if (activeSession.runtime.attached(owner)) onSaved()
-        if (kind in setOf(ActionKind.FINISH, ActionKind.ABORT) && outcome == RuntimeCommandStatus.APPLIED) healthAuto.afterSession()
+        if (command.action.kind in setOf(ActionKind.FINISH, ActionKind.ABORT) && outcome == RuntimeCommandStatus.APPLIED) healthAuto.afterSession()
     }
 
     fun suggestLiveEdit(
@@ -1138,8 +1192,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pendingRouteExport = null
         healthAuto.disable()
         routeController.invalidate()
-        repo.reset()
-        invalidateAssistantPresentation()
+        eraseAssistant(null) { repo.reset() }
         prepared.value = null
         health.discardPreview()
         closeShuttleAudio()

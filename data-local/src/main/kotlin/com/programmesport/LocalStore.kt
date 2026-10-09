@@ -394,7 +394,7 @@ abstract class LocalDatabase : RoomDatabase() {
 
 class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
     private val mutex = Mutex()
-    private val assistantCommitGate = AssistantCommitGate.forDatabase(db)
+    private val assistantCommitGate = AssistantCommitBoundary.forDatabase(db)
     private val dao = db.events()
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
@@ -922,18 +922,19 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
      */
     /** Every purge invalidates the current in-flight Assistant epoch, across Repository instances.
      * Future explicit sends acquire a fresh lease; no durable erasure metadata is introduced. */
-    suspend fun beginAssistantCommit(): AssistantCommitLease = assistantCommitGate.mutex.withLock {
-        AssistantCommitLease(assistantCommitGate, assistantCommitGate.epoch.get())
-    }
+    fun beginAssistantCommit(conversation: String): AssistantCommitLease = assistantCommitGate.open(conversation)
+    fun closeAssistantCommit(lease: AssistantCommitLease) = assistantCommitGate.close(lease)
     fun assistantCommitCurrent(lease: AssistantCommitLease) = assistantCommitGate.accepts(lease)
     suspend fun commitAssistantTurn(lease: AssistantCommitLease, turn: AssistantTurn) = mutex.withLock {
         assistantCommitGate.mutex.withLock {
             if (!assistantCommitGate.accepts(lease)) throw kotlinx.coroutines.CancellationException("ASSISTANT_COMMIT_INVALIDATED")
+            require(lease.ticket.conversation == turn.conversation) { "Assistant conversation changed" }
             db.withTransaction { append("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at) }
+            assistantCommitGate.close(lease) // One successful callback consumes this send.
         }
     }
 
-    suspend fun deleteConversation(conversation: String) = mutex.withLock { assistantCommitGate.invalidating {
+    suspend fun deleteConversation(conversation: String) = mutex.withLock { assistantCommitGate.invalidating(conversation) {
         require(conversation.length in 1..200)
         db.withTransaction {
             suspend fun purge(kind: String, entity: String) {

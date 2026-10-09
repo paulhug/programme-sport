@@ -57,9 +57,11 @@ class AssistantLifecyclePlatformTest {
         compose.runOnIdle { owner.registry.currentState=Lifecycle.State.STARTED;time+=1000;owner.registry.currentState=Lifecycle.State.RESUMED }
         compose.waitForIdle();assertEquals(before,visible);assertNotNull(saved)
         compose.runOnIdle { owner.registry.currentState=Lifecycle.State.STARTED;time+=3*86400000L;owner.registry.currentState=Lifecycle.State.RESUMED }
+        compose.waitForIdle()
         compose.onNodeWithText("Question synthétique lifecycle 39").assertIsDisplayed()
         compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("Messages plus anciens"))
         compose.onNodeWithText("Messages plus anciens").performClick()
+        compose.waitUntil(10_000) { history.size == 40 }
         compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("Question synthétique lifecycle 0"))
         compose.onNodeWithText("Question synthétique lifecycle 0").assertIsDisplayed()
     }

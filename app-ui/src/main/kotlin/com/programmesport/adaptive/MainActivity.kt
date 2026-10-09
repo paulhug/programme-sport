@@ -1,7 +1,6 @@
 package com.programmesport.adaptive
 
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -29,16 +28,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.programmesport.*
 import java.time.*
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
@@ -301,6 +296,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var modal by rememberSaveable { mutableStateOf<String?>(null) }
     var chosenPlanJson by rememberSaveable { mutableStateOf<String?>(null) }
+    // Bilan d'une séance d'Entraînement 2027 (juste après la fin, ou ouvert depuis l'historique).
+    var trainingRecapId by rememberSaveable { mutableStateOf<String?>(null) }
     val chosenPlan = chosenPlanJson?.let { Codec.json.decodeFromString<Plan>(it) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var originTab by rememberSaveable { mutableIntStateOf(0) }
@@ -343,6 +340,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var equipment by rememberJsonDraft<Equipment?>(null)
     var equipmentFromCalibration by rememberSaveable { mutableStateOf(false) }
     var testsOpen by rememberSaveable { mutableStateOf(false) }
+    var testRequest by rememberSaveable { mutableStateOf<String?>(null) }
     var programsOpen by rememberSaveable { mutableStateOf(false) }
     // Cycle 0.37: the single PROGRAMMES entry point. `programsOpen` keeps its meaning —
     // the adaptive running programme — and is now reached through the hub rather than
@@ -368,7 +366,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = syncHubOpen && syncPage == null && detailId == null) { syncHubOpen = false }
     BackHandler(enabled = syncPage != null) { syncPage = null }
     BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
-    BackHandler(enabled = programsHubOpen && detailId == null && !programsOpen) { programsHubOpen = false }
+    BackHandler(enabled = programsHubOpen && detailId == null && !programsOpen && !testsOpen && !coachOpen && !goalProgramsOpen) { programsHubOpen = false }
     BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
@@ -696,11 +694,14 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 screenStates.SaveableStateProvider("running-programs") {
                     RunningProgramsScreen(vm, state, { programsOpen = false }, { programsOpen = false; testsOpen = true }, showPlan)
                 }
-            } else if (programsHubOpen) {
+            } else if (programsHubOpen && !testsOpen) {
                 screenStates.SaveableStateProvider("programs-hub") {
-                    ProgramsHubScreen(state, { programsHubOpen = false }) { entry ->
-                        programsHubOpen = false
+                    // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
+                    ProgramsHost(vm, state, { programsHubOpen = false },
+                        openTests = { id -> testRequest = id; testsOpen = true },
+                        createGoal = { coachRoadmapId = null; coachOpen = true }) { entry ->
                         when (entry.destination) {
+                            "coach" -> { coachRoadmapId = null; coachOpen = true }
                             // A plan d'objectif opens on its own roadmap rather than on the
                             // generic one: the entry already knows which goal it stands for.
                             "roadmap" -> {
@@ -711,6 +712,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 assistantProgramId = entry.destinationId
                                 goalProgramsOpen = true
                             }
+                            "running-program" -> programsOpen = true
                             "activity" -> state.activities.firstOrNull { it.id==entry.destinationId }?.let { activity=it;modal="activity" }
                                 ?: run { vm.message.value="Cette séance n’est plus disponible." }
                             else -> selectFeature(entry.destination)
@@ -719,8 +721,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 }
             } else if (testsOpen) {
                 screenStates.SaveableStateProvider("benchmarks") {
-                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }) {
+                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }) {
                         testsOpen = false
+                        programsHubOpen = false
                         tab = 0
                     }
                 }
@@ -734,8 +737,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     pain = null
                                 }
                             else if (state.live != null)
-                                LiveScreen(
+                                // Entraînement 2027 : écran Claude et runtime Work, une seule séance autoritaire.
+                                TrainingLiveHost(
                                     vm,
+                                    state,
                                     state.live!!,
                                     busy,
                                     showExercise,
@@ -744,6 +749,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                         modal = "pain"
                                         pain = null
                                     },
+                                    finished = { trainingRecapId = it },
                                 )
                             else
                                 Today(
@@ -776,9 +782,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     state,
                                     vm,
                                     { history = false },
-                                    {
-                                        activity = it
-                                        modal = "activity"
+                                    { opened ->
+                                        // Une séance guidée s'ouvre sur son bilan prévu/réalisé ; une activité libre sur sa fiche.
+                                        if (state.sessions.any { it.id == opened.id && it.finished != null }) trainingRecapId = opened.id
+                                        else {
+                                            activity = opened
+                                            modal = "activity"
+                                        }
                                     },
                                     showPlan,
                                 )
@@ -808,8 +818,10 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     { vm.deleteObservation(it) },
                                     openHealth = { selectFeature("health") },
                                 )
-                        5 -> TrainingHomeScreen(vm, state, showPlan, selectFeature,
-                            { history = true; tab = 1 }, { modal = "activity" }, { modal = "calibration" })
+                        // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
+                        5 -> TrainingHomeHost(vm, state, showPlan, selectFeature,
+                            history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
+                            resumeLive = { tab = 0 }, openRecap = { trainingRecapId = it })
                         6 -> Health2027(
                             sources = { selectFeature("sync") },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
@@ -869,10 +881,11 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         chosenPlan?.let { p ->
             screenStates.SaveableStateProvider("preview-${p.id}") {
                 var startError by rememberSaveable { mutableStateOf<String?>(null) }
-                PlanDialog(
+                TrainingPreviewHost(
+                    vm,
                     p,
-                    vm.pack,
                     busy,
+                    error = startError,
                     onDismiss = { chosenPlanJson = null },
                     onStart = {
                         startError = null
@@ -880,6 +893,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                             chosenPlanJson = null
                             modal = null
                             programsOpen = false
+                            programsHubOpen = false
                             testsOpen = false
                             coachOpen = false
                             tab = 0
@@ -887,10 +901,15 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     },
                     exercise = showExercise,
                     route = { showRoutes(p) },
-                    error = startError,
                 )
             }
         }
+    trainingRecapId?.let { id ->
+        state.sessions.firstOrNull { it.id == id && it.finished != null }?.let { session ->
+            TrainingRecapHost(vm, state, session, busy, { trainingRecapId = null }, showExercise,
+                editActivity = state.activities.firstOrNull { it.id == id }?.let { saved -> { trainingRecapId = null; activity = saved; modal = "activity" } })
+        }
+    }
     if (backupNeedsPassword)
         BackupPasswordDialog(false, busy, vm::cancelBackupImport, vm::unlockBackup)
     when (modal) {
@@ -1018,61 +1037,6 @@ fun Today(
     Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric)
 }
 
-@Composable
-fun PlanDialog(
-    plan: Plan,
-    pack: Pack,
-    busy: Boolean,
-    onDismiss: () -> Unit,
-    onStart: () -> Unit,
-    exercise: (Exercise) -> Unit,
-    route: () -> Unit,
-    error: String? = null,
-) {
-    FormDialog(plan.name, onDismiss) {
-        SignatureSurface(SignatureTone.WARM) {
-            Overline(if (plan.calibration) "Prise de repères" else "Votre parcours de séance")
-            Metric(plan.steps.size.toString(), "étapes")
-            Text(plan.steps.map { blockLabel(it.block) }.distinct().joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium)
-        }
-        Empty(
-            if (plan.calibration)
-                "Prise de repères sous-maximale. Les quantités sont des cibles ajustables, pas une mesure de votre capacité."
-            else "Les cibles sont distinctes du réalisé. Arrêtez ou adaptez si nécessaire."
-        )
-        plan.steps.forEachIndexed { index, s ->
-            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
-              Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Overline("${index + 1} · ${blockLabel(s.block)}")
-                Text(pack.exercises.first{it.id==s.exercise}.fr, style = MaterialTheme.typography.titleLarge)
-                ExerciseDetailsTag { exercise(pack.exercises.first { it.id == s.exercise }) }
-                Text(s.label())
-                s.adjustment?.let { change ->
-                    Text("Adaptation de cette séance", fontWeight = FontWeight.SemiBold)
-                    Text(change.reason)
-                    if (change.kind == "return")
-                        Empty(
-                            "La phase suivante exige des séries complètes, une technique maîtrisée et une marge ou un effort réel renseigné. Un échauffement seul ne fait pas avancer la reprise."
-                        )
-                }
-                Text(s.instruction)
-                Empty(s.purpose)
-              }
-            }
-        }
-        if (plan.sport == "run") Secondary("Préparer le parcours de cette course", route)
-        error?.let {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.testTag("plan-start-error"),
-            )
-        }
-        WideButton("Commencer cette séance", !busy, onStart)
-    }
-}
-
 fun blockLabel(b: Block) =
     when (b) {
         Block.WARMUP -> "Échauffement"
@@ -1081,226 +1045,6 @@ fun blockLabel(b: Block) =
         Block.MOBILITY -> "Mobilité"
         Block.COOLDOWN -> "Retour au calme"
     }
-
-@Composable
-fun LiveScreen(
-    vm: AppModel,
-    s: Session,
-    busy: Boolean,
-    exercise: (Exercise) -> Unit,
-    routes: () -> Unit,
-    pain: () -> Unit,
-) {
-    val runtime = vm.activeSession.runtime
-    val owner = remember(s.id) { runtime.attach() }
-    DisposableEffect(owner) { onDispose { runtime.detach(owner) } }
-    fun sessionAction(kind: ActionKind, result: SetResult? = null, target: String? = null) {
-        vm.action(kind, result, target, owner = owner)
-    }
-    var editor by rememberSaveable { mutableStateOf(false) }
-    var full by rememberSaveable { mutableStateOf(false) }
-    var finish by remember { mutableStateOf(false) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var mono by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(s.id, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                val clock = runtime.clock.now()
-                now = clock.wall
-                mono = clock.mono
-                delay(1000) // Visible presentation only; no business transition or background tick.
-            }
-        }
-    }
-    val current = s.plan.steps.find { it.id == s.current }
-    val e = vm.pack.exercises.find { it.id == current?.exercise }
-    Page("") {
-        SignatureSurface(SignatureTone.CALM) {
-            Text("Séance en cours", style = SportType.overline)
-            Text(s.plan.name, style = MaterialTheme.typography.displaySmall)
-            if (s.plan.steps.isNotEmpty()) LinearProgressIndicator(progress = { s.done.size.toFloat()/s.plan.steps.size },
-                modifier = Modifier.fillMaxWidth())
-            Text("${s.actual.size} séries ou étapes enregistrées · ${s.done.size}/${s.plan.steps.size} exercices terminés",
-                style = MaterialTheme.typography.bodyMedium)
-        }
-        if (s.plan.sport == "run") Secondary("Voir ou préparer le parcours", routes)
-        Panel {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ full = !full }, Modifier.weight(1f)) {
-                    Text(if (full) "Revenir au guidage" else "Toute la séance")
-                }
-                OutlinedButton(pain, Modifier.weight(1f)) { Text("Douleur") }
-            }
-        }
-        if (full)
-            s.plan.steps.forEach { step ->
-                Panel(vm.pack.exercises.first { it.id == step.exercise }.fr) {
-                    Text(step.label())
-                    Text(
-                        when (step.id) {
-                            in s.done -> "Terminé"
-                            in s.retired ->
-                                "Suite remplacée ou retirée · ${s.actual.count { it.step == step.id }} résultat(s) conservé(s)"
-                            in s.skipped -> "Non effectué"
-                            in s.pending -> "À reprendre"
-                            s.current -> "En cours"
-                            else -> "À venir"
-                        }
-                    )
-                    ExerciseDetailsTag {
-                        exercise(vm.pack.exercises.first { it.id == step.exercise })
-                    }
-                    ResetStepButton(vm, s, step)
-                }
-            }
-        else {
-            SignatureSurface(SignatureTone.CALM) {
-                Overline(if (current != null) blockLabel(current.block) else "Fin des étapes disponibles")
-                if (current != null && e != null) {
-                    ExerciseSketchPreview(e.id, Modifier.fillMaxWidth().height(160.dp))
-                    ExerciseHeading(e.fr) { exercise(e) }
-                    Text(current.label())
-                    Text(current.instruction)
-                }
-                when (s.stage) {
-                    Stage.REST -> {
-                        val r =
-                            s.timer?.let { SessionTime.remaining(it, BenchmarkClock(now, mono, vm.boot())).seconds }
-                        if (r != null) CountdownDisplay("Repos", r, s.timer?.seconds ?: 0)
-                        else Text("Temps inconnu · origine de l’horloge modifiée")
-                        Empty(
-                            if (r == 0)
-                                "Repos prévu terminé. Passez à la suite quand vous êtes prêt."
-                            else "Vous pouvez prolonger ou reprendre quand vous êtes prêt."
-                        )
-                        WideButton("Je suis prêt", !busy) { sessionAction(ActionKind.READY) }
-                        Secondary("Ajouter 30 secondes") { sessionAction(ActionKind.EXTEND) }
-                    }
-                    Stage.TRANSITION -> {
-                        Empty(
-                            "Transition : installez-vous avant de reprendre. Aucune série n’est validée automatiquement."
-                        )
-                        if (
-                            current != null ||
-                                s.plan.steps.any { it.id !in s.done + s.pending + s.skipped }
-                        )
-                            WideButton("Prêt pour l’étape", !busy) { sessionAction(ActionKind.READY) }
-                    }
-                    Stage.PAUSED -> {
-                        Text("Séance en pause", style = MaterialTheme.typography.titleLarge)
-                        WideButton("Reprendre", !busy) { sessionAction(ActionKind.RESUME) }
-                    }
-                    Stage.WARMUP,
-                    Stage.WORK,
-                    Stage.COOLDOWN ->
-                        if (current != null)
-                            key(
-                                s.id,
-                                current.id,
-                                s.actual.count { it.step == current.id },
-                                s.corrections.count {
-                                    !it.kind.startsWith("EDIT_PLAN") && it.kind != "UNDO_PLAN_EDIT"
-                                },
-                            ) {
-                                current.seconds?.let { target ->
-                                    val remaining =
-                                        s.workTimer?.let {
-                                            SessionTime.remaining(it, BenchmarkClock(now, mono, vm.boot())).seconds
-                                        } ?: if (s.workTimer == null) target else null
-                                    if (remaining != null) CountdownDisplay(
-                                        if (current.perSide) "Durée · un côté"
-                                        else "Durée de l’exercice",
-                                        remaining,
-                                        s.workTimer?.seconds ?: target,
-                                    ) else Text("Temps inconnu · réinitialisation explicite nécessaire")
-                                    if (s.workTimer == null || s.workTimer?.frozen != null)
-                                        Secondary(
-                                            if (s.workTimer == null) "Démarrer le minuteur"
-                                            else "Reprendre le minuteur"
-                                        ) {
-                                            sessionAction(ActionKind.START_TIMER)
-                                        }
-                                    else if (remaining != null && remaining > 0)
-                                        Secondary("Suspendre le minuteur") {
-                                            sessionAction(ActionKind.PAUSE_TIMER)
-                                        }
-                                    if (s.workTimer != null)
-                                        TextButton({ sessionAction(ActionKind.RESET_TIMER) }) {
-                                            Text("Remettre le minuteur au départ")
-                                        }
-                                    Empty(
-                                        if (remaining == 0)
-                                            "Temps prévu écoulé. Renseignez et validez le réalisé lorsque vous avez terminé."
-                                        else "Le minuteur ne remplit ni ne valide le réalisé."
-                                    )
-                                }
-                                ActualForm(
-                                    current,
-                                    s.actual.count { it.step == current.id } + 1,
-                                    busy,
-                                ) { r ->
-                                    sessionAction(ActionKind.VALIDATE, r)
-                                }
-                            }
-                    else -> Unit
-                }
-            }
-            if (current != null && current.id !in s.done && s.stage != Stage.PAUSED)
-                Panel {
-                    Secondary("Matériel occupé · remettre à plus tard") {
-                        sessionAction(ActionKind.OCCUPIED)
-                    }
-                    Secondary("Ne pas effectuer cette étape") { sessionAction(ActionKind.SKIP) }
-                }
-            if (s.pending.isNotEmpty())
-                Panel("À reprendre") {
-                    s.pending.forEach { id ->
-                        val step = s.plan.steps.first { it.id == id }
-                        Secondary(vm.pack.exercises.first { it.id == step.exercise }.fr) {
-                            sessionAction(ActionKind.RETURN, target = id)
-                        }
-                    }
-                }
-            val upcoming =
-                s.plan.steps
-                    .filter { it.id !in s.done + s.skipped + s.pending && it.id != s.current }
-                    .take(2)
-            if (upcoming.isNotEmpty())
-                Panel("Ensuite") {
-                    upcoming.forEach { step ->
-                        Text(
-                            vm.pack.exercises.first { it.id == step.exercise }.fr,
-                            fontWeight = FontWeight.Medium,
-                        )
-                        Empty(step.label())
-                        ExerciseDetailsTag {
-                            exercise(vm.pack.exercises.first { it.id == step.exercise })
-                        }
-                    }
-                }
-        }
-        SectionHeader("Adapter et contrôler")
-        Secondary("Adapter la séance") { editor = true }
-        SessionContextControls(vm,s,busy)
-        if (LiveSessionEditing.canUndo(s))
-            Secondary("Annuler la dernière adaptation") { vm.undoLiveEdit(s) }
-        SessionCorrections(vm, s)
-        if (s.stage != Stage.PAUSED) Secondary("Mettre en pause") { sessionAction(ActionKind.PAUSE) }
-        Secondary("Terminer ou arrêter ici") { finish = true }
-    }
-    if (editor) LiveSessionEditor(vm, s) { editor = false }
-    if (finish)
-        Confirm(
-            "Terminer la séance ?",
-            "Seules les ${s.actual.size} séries ou étapes effectivement validées seront comptées. Les étapes restantes ne seront pas déclarées réalisées.",
-            "Enregistrer et terminer",
-            { finish = false },
-        ) {
-            sessionAction(if (s.done.size == s.plan.steps.size) ActionKind.FINISH else ActionKind.ABORT)
-            finish = false
-        }
-}
 
 @Composable
 fun ActualForm(

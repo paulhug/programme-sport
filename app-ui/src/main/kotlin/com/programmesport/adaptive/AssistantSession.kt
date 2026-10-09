@@ -12,17 +12,19 @@ import kotlinx.serialization.encodeToString
  * Un tour de l'Assistant tel que l'écran le reçoit : le tour enregistré (réponse, faits du moteur,
  * cartes, diagnostic), et le plan du moteur qui l'a produit.
  */
-internal data class AssistantReply(val turn: AssistantTurn, val plan: AssistantTurnPlan, val stopped: Boolean = false) {
+internal data class AssistantReply(val turn: AssistantTurn, val plan: AssistantTurnPlan, val stopped: Boolean = false,
+    /** Fil effacé pendant la réponse (C04) : le tour n'a pas été écrit et ne doit rien déclencher. */
+    val discarded: Boolean = false) {
     val proposal: AssistantProposal get() = plan.proposal
 }
 
 /** Ce que le moteur sait de la personne, construit depuis l'instantané de l'application. */
 internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId = ZoneId.systemDefault()) = AssistantWorld(
     pack = pack,
-    input = state.input(pack),
+    input = state.input(pack).copy(activities = assistantActivities(state)),
     goals = state.goals,
     programs = state.goalPrograms,
-    activities = state.activities,
+    activities = assistantActivities(state),
     observations = state.observations,
     pain = state.pain,
     tests = state.tests,
@@ -31,20 +33,29 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
     zone = zone,
 )
 
+/** Legacy voluntary file records are classified by journal transport metadata, never display names. */
+private fun assistantActivities(state: Snapshot): List<Activity> {
+    val files = state.entries.filter { it.kind == "raw_activity" && it.source == "tcx" }.map { it.entity }.toSet()
+    if (files.isEmpty()) return state.activities
+    fun typed(source: Source) = if (source.dataDomain == null && source.recordId in files)
+        source.copy(dataDomain = SourceDataDomain.USER_FILE) else source
+    return state.activities.map { it.copy(sources = it.sources.map(::typed), fieldSources = it.fieldSources.mapValues { (_, v) -> typed(v) }) }
+}
+
 /**
  * La description de la conversation que le moteur d'inférence doit tenir pour ce fil — celle que
  * l'écran fait préparer à l'ouverture, identique à celle que le tour suivant enverra.
  */
 internal suspend fun assistantConversation(repo: Repository, state: Snapshot, pack: Pack, conversation: String, now: Long): ChatConversation {
-    val world = assistantWorld(state, pack, now)
+    val world = AssistantModelPrivacy.world(assistantWorld(state, pack, now))
     val preface = AssistantConversationPrompt.preface(ContentPack.assistantChatInstructions(), world.sources, now, world.zone)
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
     return ChatConversation(
         key = AssistantConversationPrompt.key(conversation, preface),
         preface = preface,
-        replay = AssistantConversationPrompt.replay(previous),
+        replay = AssistantConversationPrompt.replay(AssistantModelPrivacy.history(previous, state.settings.assistantHealthAccess)),
         turnCount = repo.conversationTurnCount(conversation),
-        correction = AssistantConversationPrompt.correction(previous),
+        correction = AssistantConversationPrompt.correction(AssistantModelPrivacy.history(previous, state.settings.assistantHealthAccess)),
         // La même bibliothèque que le tour enverra : la conversation préparée a donc l'outil.
         library = if (!JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
     )
@@ -69,10 +80,14 @@ internal suspend fun interpretAssistant(
     conversation: String,
     health:AssistantHealthPort?=null,
     selectedContext:AssistantContextSelection?=null,
+    /** Ticket opened synchronously at Send; the repository is the sole commit/erasure boundary. */
+    lease: AssistantCommitLease? = null,
+    resumeNote: String? = null,
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
-    val commitLease = repo.beginAssistantCommit()
+    val commitLease = lease ?: repo.beginAssistantCommit(conversation)
+    try {
     val now = System.currentTimeMillis()
     val zone = ZoneId.systemDefault()
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
@@ -106,6 +121,7 @@ internal suspend fun interpretAssistant(
         turnCount = repo.conversationTurnCount(conversation),
         healthAnswer = healthAnswer,
         selectedContext = selectedContext,
+        resumeNote = resumeNote,
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) backend?.modelId.orEmpty() else "moteur"
     val turn = AssistantTurn(
@@ -120,9 +136,18 @@ internal suspend fun interpretAssistant(
         actions = outcome.plan.actions,
         recalibration = outcome.plan.recalibration,
         selectedContext = selectedContext,
+        healthContextUsed = state.settings.assistantHealthAccess && (state.observations.isNotEmpty() ||
+            assistantActivities(state).any(AssistantModelPrivacy::containsHealth) || healthAnswer != null),
     )
-    withContext(NonCancellable) { repo.commitAssistantTurn(commitLease,turn) }
-    return AssistantReply(turn, outcome.plan, outcome.stopped)
+    val written = withContext(NonCancellable) {
+        try { repo.commitAssistantTurn(commitLease, turn); true }
+        catch (c: kotlinx.coroutines.CancellationException) {
+            if (repo.assistantCommitCurrent(commitLease)) throw c
+            false
+        }
+    }
+    return AssistantReply(turn, outcome.plan, outcome.stopped, discarded = !written)
+    } finally { repo.closeAssistantCommit(commitLease) }
 }
 
 /**

@@ -3,7 +3,10 @@ package com.programmesport.adaptive
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
-import kotlinx.coroutines.runBlocking
+import androidx.sqlite.db.*
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import com.programmesport.healtharchive.HealthDataFiles
+import com.programmesport.healtharchive.HealthDataStore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -101,17 +104,29 @@ class NavigationRoutesTest {
     /** Le sous-titre, pas le titre : « Programmes » ouvre un écran du même nom, donc vérifier
      *  le titre passerait même si l'entrée n'ouvrait rien. */
     @Test fun `the product hub opens the programmes hub`() =
-        assertDestinationOpens("programs", "Votre cap, votre rythme, votre liberté.")
+        assertDestinationOpens("programs", "Ce que vous suivez, ce que vous pouvez commencer.")
 
     @Test fun `the product hub opens guided tests`() = assertDestinationOpens("tests", "Protocoles internes · repères datés, sans échéance obligatoire")
 
     @Test fun `the product hub opens routes`() = assertDestinationOpens("routes", "À ciel ouvert · préparez votre prochaine sortie")
 
     @Test fun `the product hub opens the local health destination and keeps imports in the source hub`() {
-        assertDestinationOpens("health","Les repères qui comptent pour vous")
-        compose.onAllNodesWithText("Lire toute la période").assertCountEquals(0)
-        compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
-        awaitText("Votre historique, relié à ses origines.")
+        // Native SQLCipher/Keystore remain a device check. Install only the existing
+        // private test cache with synthetic SQLite, then navigate through real SportApp.
+        val helper = FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration.builder(compose.activity)
+            .callback(object : SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
+                override fun onCreate(db: SupportSQLiteDatabase) = HealthDataStore.createSchema(db)
+                override fun onUpgrade(db: SupportSQLiteDatabase, a: Int, b: Int) = HealthDataStore.upgradeSchema(db, a, b)
+            }).build())
+        val cache = HealthDataFiles::class.java.getDeclaredField("instance").apply { isAccessible = true }
+        val previous = cache.get(HealthDataFiles)
+        try {
+            cache.set(HealthDataFiles, HealthDataStore(helper.writableDatabase))
+            assertDestinationOpens("health", "Santé montre ce que vos sources ont mesuré et transmis.")
+            compose.onAllNodesWithText("Lire toute la période").assertCountEquals(0)
+            compose.onNodeWithText("Sources et imports").performScrollTo().performClick()
+            awaitText("Votre historique, relié à ses origines.")
+        } finally { cache.set(HealthDataFiles, previous); helper.close() }
     }
 
 

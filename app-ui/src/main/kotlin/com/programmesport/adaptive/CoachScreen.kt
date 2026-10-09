@@ -67,7 +67,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     }
     val activeGoalRoadmap = state.goals.find { it.id == activeGoalRoadmapId }
     if (activeGoalRoadmap != null) {
-        val roadmap = remember(activeGoalRoadmap, state.activities, state.observations) {
+        val roadmap = computed(activeGoalRoadmap, state.entries) {
             AdaptiveRoadmapEngine.buildForGoal(
                 pack = vm.pack,
                 goal = activeGoalRoadmap,
@@ -78,11 +78,14 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                 now = System.currentTimeMillis()
             )
         }
-        BackHandler { activeGoalRoadmapId = null }
-        AdaptiveRoadmapScreen(
-            roadmap = roadmap,
-            onBack = { activeGoalRoadmapId = null }
-        )
+        val closeRoadmap = { activeGoalRoadmapId = null; if (initialRoadmapId != null) back() }
+        BackHandler(onBack = closeRoadmap)
+        val readyRoadmap = roadmap.value
+        if (readyRoadmap != null) AdaptiveRoadmapScreen(readyRoadmap, closeRoadmap)
+        else Page("Feuille de Route Adaptative") {
+            Secondary("Retour", closeRoadmap)
+            if (roadmap.error != null) Text(roadmap.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
         return
     }
     Page("Coach multisport", "Une trajectoire commune à vos objectifs, fondée sur vos données") {

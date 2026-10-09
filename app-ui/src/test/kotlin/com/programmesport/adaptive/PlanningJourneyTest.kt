@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -58,7 +57,7 @@ class PlanningJourneyTest {
                         base.steps.filter { it.block !in setOf(Block.WARMUP, Block.MAIN) },
             )
         val now = System.currentTimeMillis()
-        runBlocking {
+        compose.repositoryFixture {
             for (id in listOf("bar20", "bench")) {
                 val item =
                     model.pack.equipment
@@ -137,9 +136,9 @@ class PlanningJourneyTest {
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Suite · Force test").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("Adaptation de cette séance").performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("Adapté :", substring = true).onFirst().performScrollTo().assertIsDisplayed()
         compose
-            .onNode(hasText("60 kg au total, barre comprise → 62,5 kg", substring = true))
+            .onAllNodesWithText("62,5 kg au total, barre comprise", substring = true).onFirst()
             .performScrollTo()
             .assertIsDisplayed()
         capture("22-prochaine-charge")
@@ -148,7 +147,7 @@ class PlanningJourneyTest {
             setOf(60.0),
             model.state.value.activities.flatMap { it.sets }.map { it.load.kg }.toSet(),
         )
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }
@@ -172,7 +171,7 @@ class PlanningJourneyTest {
             .performScrollTo()
             .assertIsDisplayed()
         capture("23-reprise-progressive")
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Séance en cours").fetchSemanticsNodes().isNotEmpty()
         }
@@ -197,12 +196,12 @@ class PlanningJourneyTest {
             model.state.value.equipment
                 .first { it.id == "bar20" }
                 .copy(values = listOf(57.5, 60.0, 65.0))
-        runBlocking { model.repo.put("equipment", changed.id, Codec.json.encodeToString(changed)) }
+        compose.repositoryFixture { model.repo.put("equipment", changed.id, Codec.json.encodeToString(changed)) }
         compose.waitUntil(10000) {
             compose.onAllNodesWithText("Commencer cette séance").fetchSemanticsNodes()
             model.state.value.equipment.first { it.id == "bar20" }.values == changed.values
         }
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(10000) {
             compose.onAllNodesWithTag("plan-start-error").fetchSemanticsNodes().isNotEmpty()
         }
@@ -227,7 +226,7 @@ class PlanningJourneyTest {
         var error: String? = null
         compose.runOnIdle {
             // Commit to Room while the main thread cannot yet receive the updated UI snapshot.
-            runBlocking {
+            compose.repositoryFixture {
                 model.repo.put("equipment", changed.id, Codec.json.encodeToString(changed))
             }
             assertTrue(62.5 in model.state.value.equipment.first { it.id == "bar20" }.values)
@@ -240,7 +239,7 @@ class PlanningJourneyTest {
         compose.waitForIdle()
         assertNull("An outdated UI snapshot must never authorize a session", model.state.value.live)
         assertNotNull("The user must be told to review the prescription", error)
-        val stored = runBlocking { model.repo.backup() }
+        val stored = compose.repositoryFixture { model.repo.backup() }
         assertEquals(2, Journal.visible(stored.entries).count { it.kind == "session" })
     }
 }

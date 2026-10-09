@@ -7,7 +7,6 @@ import java.io.File
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -73,7 +72,7 @@ class GoalLifecycleJourneyTest {
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.PAUSED} }
         compose.manageGoal(vm, "Course personnelle", "goal-action-resume")
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.any{it.id==custom.id && it.status==GoalStatus.ACTIVE} }
-        runBlocking {
+        compose.repositoryFixture {
             val a=Activity("retained-run","run",System.currentTimeMillis(),"Europe/Paris",duration=1800,distanceM=4000.0,sources=emptyList())
             vm.repo.put("activity",a.id,Codec.json.encodeToString(Activity.serializer(),a))
         }
@@ -90,7 +89,7 @@ class GoalLifecycleJourneyTest {
         capture("suppression")
         compose.onNodeWithText("Supprimer définitivement").assertIsDisplayed().performClick()
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.goals.size==8 }
-        runBlocking {
+        compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))

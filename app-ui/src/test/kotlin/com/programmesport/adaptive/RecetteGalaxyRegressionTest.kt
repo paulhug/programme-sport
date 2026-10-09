@@ -199,8 +199,12 @@ class RecetteGalaxyRegressionTest {
         // déjà le titre de la ligne de la feuille « Plus », donc l'attente serait satisfaite
         // avant même d'avoir navigué.
         compose.waitUntil(15000) { compose.onAllNodesWithTag("program-adaptive").fetchSemanticsNodes().isNotEmpty() }
-        ProgramFamily.entries.forEach { family ->
-            compose.onNodeWithText(family.title).performScrollTo().assertExists()
+        // Programmes 2027 : « En cours » (plan adaptatif, plans d'objectif, programmes), « Séance libre »,
+        // et le catalogue des programmes de référence, toujours visible même sans objectif.
+        compose.onNodeWithText("En cours").performScrollTo().assertExists()
+        compose.onNodeWithText("Séance libre").performScrollTo().assertExists()
+        listOf("leger_20m", "cooper_720", "run_5k", "run_42k", "pullup_max", "hang_max").forEach { id ->
+            compose.onNodeWithTag("program-catalog-$id").performScrollTo().assertExists()
         }
         // The adaptive plan and the two free-session routes are offered whatever the state.
         compose.onNodeWithTag("program-adaptive").performScrollTo().assertExists()

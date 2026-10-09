@@ -1,4 +1,56 @@
-## Checkpoint Work — convergence Experience 2027 n°1 — 9 octobre 2026
+## Checkpoint Work — convergence Experience 2027 n°2 — 9 octobre 2026
+
+Branche exclusive `chatgpt/samsung-health-android-043`, HEAD = commit contenant cette passation ;
+base Work locale/distante **c5759b1f16f71864b5dd09ed32b6db8c64621e5f**, workspace initial propre.
+Borne Assistant Claude **15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db** : neuf descendants depuis
+`647efc5` lus, contrats et relais relus ; `28810fd` Santé déjà acquis à la première vague.
+Aucune reprise Today/Editorial/Explorer/Santé, aucun chapitre Pédagogie/Outdoor/transversal futur.
+Publication à deux parents et lease Work, sans toucher la branche Claude. Dernière observation
+Claude, inventaire des commits et résultats dans le [rapport du lot](docs/EXPERIENCE-CONVERGENCE-2027-2.md)
+et ses [preuves locales](docs/evidence/experience-convergence-2027-2/local-tests.json).
+
+Entraînement/Programmes/Progrès/Assistant 2027 sont les surfaces autoritaires. `TrainingLiveHost.send`
+utilise le vrai runtime Work, la révision rendue, owner attach/detach, `SessionTime`, safety revérifiée
+transactionnellement, service/notification privés. `TrainingCues` reste la politique : claim unique,
+pas de replay/son, haptique seulement demandée et autorisée. Aucun minuteur ne valide une série.
+Programmes consomme les vrais BenchmarkHub/ExerciseGoalForm et garde le contexte au retour ; démarrer
+ferme le parent et ouvre le live réel. Progrès utilise summary/rhythm/graphes et identités source exactes.
+Assistant généraliste, contexte explicite, reprise temporelle ON_RESUME, retour à la lecture, streaming,
+historique/objets/reçus réels. Brouillon ViewModel hors Bundle ; clipboard sensible.
+
+**P1 WC-ASSISTANT-C04 fermé localement** : une seule politique `AssistantCommitGate` Claude dans
+le domain-model, portée par une frontière partagée par base et la transaction Work. Fil/catégorie/reset,
+réponse tardive/double/retry, nouveau fil, anciennes générations, concurrence : aucun tour recréé.
+**P1 CW-ASSISTANT-006 fermé localement** : aucun contexte Santé au modèle si accès désactivé,
+y compris préface/AthleteContext/world/notes/replay/préchauffage, provenance réelle (Origin, champs,
+IDs bruts, SourceDataDomain), consentement activé testé aussi. Imports TCX volontaires préservés via
+provenance USER_FILE et transport réel ancien ; texte volontaire et historique connu non Santé gardés.
+Réponses opaques des anciens tours modèle sans provenance écartées du rejeu automatique quand accès
+refusé ; historique affiché intact, limite compatible documentée. Révocation annule/efface le cache natif.
+**SEC-O2 reste DÉCISION PROPRIÉTAIRE** : aucune trace durable de purge ni changement du backup.
+
+Compilation du vrai Samsung `:app-ui`, vérification stricte, versions/locks/API conservés. **266 exécutions Android (33 classes), 279 JVM purs, 7 imports TCX et 14 contrôles Python verts**,
+reprises dédupliquées ; preuves, scopes et limites consignés. Le contrôle exige la nouvelle surface.
+Mesures ciblées sur 1 000 activités/12 objectifs, 1 000 attach/detach et 1 000 tours Assistant ; calculs
+hors Main. Grand texte 200 %, clair/sombre, mouvement réduit, contrôles/rails/graphes accessibles relus.
+Anciens hubs supprimés, ancien live/aperçu inutilisés retirés après validation ; capacités conservées.
+Références Work courantes mises à jour, preuves historiques datées conservées.
+
+Réponses : **CW-TRAINING-002/003/004, CW-PROGRAMS-001, CW-PROGRESS-001, CW-ASSISTANT-001/002/005/006,
+WC-ASSISTANT-C02/C03/C04, WC-SEC-O1**. Le registre canonique reste tenu par Claude : réponses dans le
+rapport sans changer ses statuts. Nouveaux P2 livrés pour reprise Claude : **WC-TRAINING-C01**
+(timer inconnu), **WC-PROGRESS-C01** (ID de fait d'objectif), **WC-PROGRAMS-C01** (retour et démarrage),
+**WC-ASSISTANT-C05** (retour lecture sans recouvrir pagination, mouvement réduit).
+
+**OUVERT** : CW-ASSISTANT-003/P46-05 exige un modèle réellement exécuté, absent du banc ; le backend
+capturant ne vaut pas cette preuve. CW-ASSISTANT-004 persistance facultative du brouillon P3 non créée.
+Autres relais hors lot inchangés. **À VALIDER GALAXY** : TalkBack parlé/focus physique, vibrations/OEM,
+portée du pouce, grand texte réel, notification, mortalité du processus/performance. SQLCipher/Keystore/JNI
+natifs restent distincts des fixtures SQLite/backend. Full-history gate **NON VALIDÉ**, objets anciens
+incomplets ; exception historique exacte inchangée. Aucun APK, Release, version ou CI complète.
+Lot arrêté après checkpoint publié et workspace propre ; toute reprise relit les deux refs et nouveaux relais.
+
+## Checkpoint précédent — convergence Experience 2027 n°1 — 9 octobre 2026 (historique)
 
 Branche exclusive `chatgpt/samsung-health-android-043`, HEAD = commit contenant cette passation ;
 base locale/distante **c504c870dfb9d9569f7eb967dc42a545cd7448f6**. Workspace initial propre,

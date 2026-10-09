@@ -74,12 +74,12 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | --- | --- | --- | --- | --- | --- |
 | CW-GEN-001 | Compiler `:app-ui` au HEAD Claude, tests Compose ciblés | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-GEN-002 | Convergence sélective de la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-HEALTH-001 | Résumé compact des phases de sommeil par nuit | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-HEALTH-002 | Total journalier vérifié contre le recouvrement d'intervalles | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-HEALTH-003 | Compte des mesures exclues par l'utilisateur, par fenêtre | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-HEALTH-004 | Marqueur « valeur révisée » | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-HEALTH-005 | Identité des épisodes (candidats non rapprochés) | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-HEALTH-006 | Index « dernière valeur par série » / résumé journalier | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-HEALTH-001 | Résumé compact des phases de sommeil par nuit | C → W | P3 | non | ADOPTÉ PAR CLAUDE (`c504c87`, code à la fusion) |
+| CW-HEALTH-002 | Total journalier vérifié contre le recouvrement d'intervalles | C → W | P2 | non | ADOPTÉ PAR CLAUDE (`c504c87`, code à la fusion) |
+| CW-HEALTH-003 | Compte des mesures exclues par l'utilisateur, par fenêtre | C → W | P3 | non | ADOPTÉ PAR CLAUDE (`c504c87`, code à la fusion) |
+| CW-HEALTH-004 | Marqueur « valeur révisée » | C → W | P3 | non | ADOPTÉ PAR CLAUDE (`c504c87`, code à la fusion) |
+| CW-HEALTH-005 | Identité des épisodes (candidats non rapprochés) | C → W | P2 | non | ADAPTÉ PAR CLAUDE (`c504c87`, remplace l'heuristique Experience) |
+| CW-HEALTH-006 | Index « dernière valeur par série » / résumé journalier | C → W | P2 | non | FERMÉ (besoin couvert par la lecture groupée, `c504c87`) |
 | CW-HEALTH-007 | Validation Android/Galaxy de l'univers Santé | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-TODAY-001 | Mesures Galaxy et TalkBack d'Aujourd'hui | C → W | P3 | non | À FAIRE PAR WORK |
 | CW-EXERCISE-001 | Batterie typographique de l'explorateur sur l'hôte Claude | C → W | P3 | non | À FAIRE PAR WORK |
@@ -87,15 +87,21 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-EDITORIAL-001 | Mesures Galaxy de la bibliothèque de phrases | C → W | P3 | non | À FAIRE PAR WORK |
 | CW-ASSISTANT-001 | Note de contexte temporel jointe au modèle à la reprise | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-ASSISTANT-002 | Reprise ON_RESUME alignée sur la règle de journée | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-ASSISTANT-003 | P46-05 mesuré sur le modèle réel | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-003 | P46-05 mesuré sur le modèle réel (consigne généraliste du 2026-10-09) | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-004 | Stockage chiffré optionnel du brouillon (survie à la mort du processus) | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-005 | Compiler et vérifier Assistant 2027 (Robolectric, Galaxy presse-papiers) | C → W | P1 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-006 | « Données santé locales » désactivé ⇒ aucune valeur santé dans la préface du modèle | C → W | P1 | non | À FAIRE PAR WORK |
 | CW-TRAINING-001 | Runtime de séance active : adopté, signaux adaptés | W → C | — | — | ADOPTÉ PAR CLAUDE (signaux : ADAPTÉ) |
 | CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-TRAINING-003 | Politique de signaux de séance (son, haptique, annonce) | C → W | P2 | non | À FAIRE PAR WORK (après livraison Claude) |
+| CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | À FAIRE PAR WORK (politique livrée : `TrainingCues`) |
+| CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | À FAIRE PAR WORK |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
-| WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
-| WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ pour Santé ; Assistant au chapitre Assistant |
-| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | À FAIRE PAR CLAUDE + frontière Work |
-| WC-SEC-O1 | Brouillon Assistant en Bundle | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
+| WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
+| WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ (Santé ; Assistant : aucun texte tapé dans le Bundle) |
+| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | LIVRÉ PAR CLAUDE (frontière définie et raccordée) — à confirmer par Work |
+| WC-SEC-O1 | Brouillon Assistant en Bundle | W → C | P2 | — | ARBITRÉ ET LIVRÉ PAR CLAUDE (politique `AssistantDraftPolicy`) |
 | WC-SEC-O2 | Restauration d'un ancien export après purge sans trace | W → C | P1 | — | DÉCISION PROPRIÉTAIRE |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
@@ -142,6 +148,24 @@ fonctionne aujourd'hui avec les lecteurs existants et dit honnêtement ce qu'il 
 | CW-HEALTH-005 | candidats d'identité d'épisode non rapprochés | l'écran rapproche à ≥ 50 % de recouvrement et le dit | règle de rapprochement ; Claude s'aligne si `identityCandidates` suffit |
 | CW-HEALTH-006 | dernière valeur par série / résumé journalier indexé | l'accueil relit 35 jours à l'ouverture | index, migration, invalidation |
 
+### Arbitrage des primitives Santé livrées par Work (`c504c87`, 2026-10-09)
+
+Lu : contrat `docs/contracts/HEALTH-PLATFORM-FACTS-2027.md` et rapport
+`docs/HEALTH-PLATFORM-FACTS-2027.md` (branche Work), diff de `HealthDashboardReading.kt` : la
+signature de `readDashboard` est inchangée, les nouveaux champs ont des valeurs par défaut — les
+écrans Santé 2027 compilent sans modification. **Intégration de code à la prochaine fusion** : la
+fusion de Work dans la branche Claude a été refusée par l'environnement Claude ; aucune adaptation
+écrite contre des types absents de la branche.
+
+| ID | Primitive | Arbitrage | Usage Experience prévu |
+| --- | --- | --- | --- |
+| 001 | `DashboardRead.sleepSummaries`, `HealthSleepSummaries.episode` | **ADOPTÉ** | durées et régularité des nuits sans lecture détaillée ; l'hypnogramme d'une nuit reste lu en détail. La chronologie compressée n'est plus demandée. |
+| 002 | `HealthIntervalTotals`, `DashboardRead.quantityDay` (`verifiedTotal`, `complete`, issues) | **ADOPTÉ** | total du jour affiché seulement s'il est vérifié ; sinon « intervalles reçus qui se recouvrent : total non vérifié » + somme reçue dite comme telle ; jour hors fenêtre lue = pas de total. |
+| 003 | `HealthExclusionCounts`, `readHealthExclusions` | **ADOPTÉ** | « n mesures exclues par vous » sur la métrique et le jour ; comptage inconnu → aucune phrase (jamais zéro) ; portée en-têtes / mesures fines dite. |
+| 004 | `HealthRevisionInfo` | **ADOPTÉ** | « révisé par la source » à l'inspection d'une valeur ; `null` → rien (jamais « non révisé »). |
+| 005 | `HealthEpisode.identityReference` (`EventIdentityKind`) | **ADAPTÉ** | l'heuristique Experience « ≥ 50 % de recouvrement » est retirée au profit des statuts du moteur (confirmé, forte concordance, probable non rapproché, ambigu, distinct), dits en langage produit ; une candidate n'est jamais comptée comme fusion. |
+| 006 | lecture groupée + index physique de fin d'intervalle | **FERMÉ** | aucun index « latest » nécessaire ; gain automatique à la fusion (P46-08 reste à mesurer sur Galaxy). |
+
 ### CW-HEALTH-007 — Validation Android/Galaxy de Santé
 
 Liste complète : [HEALTH-2027 §11](HEALTH-2027.md). FLAG_SECURE sur tous les lieux, TalkBack sur
@@ -164,7 +188,33 @@ Détail : [ASSISTANT-RESUME-2027 § Suite](ASSISTANT-RESUME-2027.md).
   l'aligner sur la règle de journée.
 - **003** : mesurer P46-05 (questions ordinaires non ramenées au sport) avec le modèle réel.
 - Le point « Revenir à ma lecture » (entrée de défilement dans le fil) **n'est plus demandé à
-  Work** : il sera traité par Claude dans la reconstruction de l'écran Assistant 2027.
+  Work** : livré par Claude le 2026-10-09 (`ChatThread(returnToReading)`, ASSISTANT-2027 §6).
+- **003** porte désormais sur la consigne généraliste ([ASSISTANT-2027 §1](ASSISTANT-2027.md)) :
+  questions ordinaires, reprise d'un sujet non sportif, contexte volontaire ; la moitié
+  déterministe est prouvée côté Claude, la moitié modèle reste à mesurer.
+
+### CW-ASSISTANT-004 à 006 — Assistant 2027
+
+- **Date / HEAD** : 2026-10-09 · Claude (checkpoint Assistant) · Work `c504c87`.
+- **004 (optionnel)** : si la plateforme veut que le brouillon survive à la mort du processus, un
+  stockage **chiffré** (jamais le Bundle ni une préférence en clair), effacé selon
+  `AssistantDraftPolicy`. Sans lui, la perte du brouillon à la mort du processus est acceptée.
+- **005** : compiler `AppModel.kt` (`assistantDraft`, `eraseAssistant`, ticket/verrou d'écriture),
+  `AssistantSession.kt` (`commit`, `AssistantReply.discarded`), `AssistantScreen.kt`,
+  `AssistantContextPicker.kt`, `SensitiveClipboard.kt` ; rejouer les tests Robolectric Assistant
+  (`AssistantLifecyclePlatformTest`, `AssistantThreadPlatformTest`, `AssistantContextV2JourneyTest`,
+  `PrivacySurfaceLifecycleTest`, `RecetteGalaxyRegressionTest`, `Run52ProductShellTest`,
+  `ColdRepositoryRecoveryTest`, `AssistantSessionTest`) ; ajouter un test « réponse en vol puis
+  suppression du fil / de la catégorie / réinitialisation ⇒ aucun tour écrit ». Galaxy : aperçu
+  du presse-papiers masqué après « Copier ».
+- **006** : sémantique décidée par Claude — « Données santé locales » désactivé ⇒ aucune valeur de
+  santé n'atteint le modèle : la préface (`AssistantConversationPrompt.preface` →
+  `AthleteContext`, tranches « Récupération disponible » et mesures de santé de « Dernières
+  mesures ») et les notes d'un tour excluent alors sommeil, FC au repos, VFC, pas et toute mesure
+  importée d'une source Santé. Le test `le profil envoye au modele est lisible` vaut pour l'accès
+  activé ; ajouter son pendant désactivé. **Libre pour Work** : où filtrer, comment reconnaître une
+  source Santé.
+- **Contrat** : [ASSISTANT-2027](ASSISTANT-2027.md).
 - **Ne pas figer** : aucun seuil de reprise, aucun texte, aucune politique de rétention.
 
 ### CW-TRAINING-002 — Fusion du runtime de séance dans la branche Claude
@@ -179,14 +229,67 @@ Détail : [ASSISTANT-RESUME-2027 § Suite](ASSISTANT-RESUME-2027.md).
 - **Ne pas figer** : le raccord `LiveScreen` de Work dans `MainActivity` est un exercice de la
   capacité, pas l'écran final.
 
+### CW-TRAINING-002 — précisions (écrans livrés le 2026-10-09)
+
+Point d'entrée unique : `Training2027Host.send` (`app-ui/…/Training2027Host.kt`). À la convergence :
+`ActiveSessionRuntime.command(runtime.action(s, kind, result, target), owner)` à la place de
+`vm.action` ; `TimerReader` = `SessionTime.remaining(t, clock.now()).millis` (`null` = origine
+inconnue, l'écran l'affiche) ; bilan `DurationView.Measured(SessionTime.reading(s, …).exactMillis)`,
+`Unknown` si l'horloge est incertaine ; restrictions = `SessionActionSafety`. Aucun écran à changer.
+Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
+
 ### CW-TRAINING-003 — Politique de signaux de séance
 
-- **Besoin** : quand le contrat Experience des signaux sera livré (TRAINING-2027), l'adaptateur
+- **Livré** : `experience-2027/…/training/TrainingCues.kt` (2026-10-09).
+- **Besoin** : l'adaptateur
   Android consomme `SessionCue` selon cette politique (quel `ActionKind` vibre, sonne, s'annonce ;
   respect du réglage haptique, du mouvement réduit et de TalkBack ; aucun rejeu après reprise).
 - **Décidé par Work et adopté** : signal volatil, `claim` unique, aucune file rejouée.
 - **Décidé par Claude** : le contenu de la politique. **Libre pour Work** : l'API Android
   (vibrator, audio focus, canal de notification).
+
+### CW-TRAINING-004 — Validation de la séance vivante
+
+- **Date / HEAD** : 2026-10-09 · Claude (checkpoint Entraînement) · Work `ed3ecde`.
+- **Besoin** : compiler `:app-ui` avec `Training2027.kt`, `TrainingPages2027.kt`,
+  `Training2027Host.kt` et les points d'entrée de `SportApp` ; exécuter `Training2027JourneyTest`
+  (6) sous Robolectric, et les tests de présentation de Work réécrits pour le nouvel écran
+  (liste exacte : [TRAINING-2027 §7](TRAINING-2027.md)), qui n'ont pas pu être exécutés hors Robolectric. Galaxy : portée du pouce, TalkBack (réglages − / +, anneau, rail),
+  vibrations, rotation pendant le réglage d'une série, police 200 %, thème sombre.
+- **Ne pas figer** : textes, mise en page, ordre des outils.
+
+### CW-PROGRAMS-001 — Programmes 2027
+
+- **Besoin** : compiler `Programs2027.kt`, `Programs2027Host.kt` et le point d'entrée de `SportApp` ;
+  exécuter `RecetteGalaxyRegressionTest` (assertion réécrite) et `AssistantSavedObjectsJourneyTest`
+  (balise `program-<id>` conservée). Mesurer sur Galaxy le calcul des analyses et feuilles de route
+  à l'ouverture (fait hors fil principal, une fois par changement du journal).
+- **Erreur corrigée** : en `7c7a11f`, l'appel `ProgramsHost(…, createGoal = …) { entry -> … }` de
+  `MainActivity` ne compilait pas (lambda final attribué à `createGoal`). Corrigé en plaçant
+  `navigate` en dernier ; le banc vérifie désormais les points d'appel des hôtes recopiés de
+  `MainActivity`/`ExerciseProgressScreen` (`hoststubs/CallSites.kt`). Toujours à confirmer par la
+  compilation Android : `BenchmarkHub(request, consumed)` et la surcharge `ExerciseGoalForm(old, seed, …)`,
+  hors banc.
+- **Contrat** : [PROGRAMS-2027](PROGRAMS-2027.md).
+
+### CW-PROGRESS-001 — Progrès 2027
+
+- **Date / HEAD** : 2026-10-09 · Claude (checkpoint Progrès) · Work `c504c87`.
+- **Besoin** : compiler `Progress2027.kt`, `Progress2027Host` (dans `Programs2027Host.kt`) et la
+  branche « summary » d'`ExerciseProgressScreen.kt` (`ProgressRhythm`) ; exécuter sous Robolectric
+  `Progress2027JourneyTest` (5, déjà verts sur le banc desktop) et les tests de Work réécrits ou
+  dépendants : `EnduranceReviewV2JourneyTest` (réécrit sur `Progress2027Host`), puis tous ceux qui
+  touchent l'accueil Progrès par ses balises conservées (`endurance-progress`, `exercise-progress`,
+  `capacities-progress`, `quality-progress`, `progress-history`, `progress-consistency`,
+  `progress-volume-review`, `progress-latest-activity-time`). Mesurer sur Galaxy l'ouverture de
+  Progrès avec un long journal (accueil et détails calculés hors fil principal).
+- **Contrôle d'intégrité mis à jour, pas désactivé** : `tools/check_samsung_recipe_apk.py` exige
+  désormais `Progress2027Kt` à la place de `ProgressHomeScreenKt` (fichier supprimé, remplacé).
+- **Supprimés** : `ProgressHomeScreen.kt`, `ProgramsHubScreen.kt`, `TrainingHomeScreen` (dans
+  `ProductHomeScreens.kt`). `docs/PLATFORM-2027-SCROLL-AUDIT.md` (Work) nomme encore
+  `ProgressHomeScreen` : la ligne Progrès vise désormais `Progress2027`/`ProgressDetail2027`
+  (glisser horizontal sur le graphe-instrument, défilement vertical par `Page`).
+- **Contrat** : [PROGRESS-2027](PROGRESS-2027.md).
 
 ## 4. Arbitrages des préparations Work
 
@@ -211,14 +314,18 @@ Lu : contrat `docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md` et rapport `docs/AC
 | ID | Source Work | Demande | Suite |
 | --- | --- | --- | --- |
 | WC-ASSISTANT-C01 | `add13ef` / `45d73aa` | contexte Assistant restauré sans frontière d'erreur | **FERMÉ** : `decodeAssistantContext` + test (`dc17e3e`) |
-| WC-ASSISTANT-C02 | idem | texte copié depuis le fil sans marqueur sensible (`ClipDescription.EXTRA_IS_SENSITIVE`) | chapitre Assistant 2027 |
-| WC-ASSISTANT-C03 | idem | taille et confidentialité du SavedState | **FERMÉ pour Santé** (identités et dates seulement, pile ≤ 24) ; Assistant au chapitre Assistant |
-| WC-ASSISTANT-C04 | idem | une réponse qui arrive après la purge du fil ne doit pas le recréer | chapitre Assistant ; frontière annulation/commit à confirmer avec Work |
-| WC-SEC-O1 | `docs/SECURITY-2027-AUDIT.md` | brouillon et contexte Assistant `rememberSaveable` dans un Bundle | chapitre Assistant ; politique à arbitrer sans imposer de mécanisme |
+| WC-ASSISTANT-C02 | idem | texte copié depuis le fil sans marqueur sensible (`ClipDescription.EXTRA_IS_SENSITIVE`) | **LIVRÉ** : `SensitiveClipboard` pour réponse et diagnostic ; diagnostic non sélectionnable ([ASSISTANT-2027 §5](ASSISTANT-2027.md)) |
+| WC-ASSISTANT-C03 | idem | taille et confidentialité du SavedState | **FERMÉ** : Santé (identités et dates seulement, pile ≤ 24) ; Assistant (aucun texte tapé dans le Bundle, §4) |
+| WC-ASSISTANT-C04 | idem | une réponse qui arrive après la purge du fil ne doit pas le recréer | **LIVRÉ** : ticket à l'envoi, écriture et effacement sous un même verrou, trois chemins d'effacement raccordés ([ASSISTANT-2027 §3](ASSISTANT-2027.md)) ; à confirmer par Work (CW-ASSISTANT-005) |
+| WC-SEC-O1 | `docs/SECURITY-2027-AUDIT.md` | brouillon et contexte Assistant `rememberSaveable` dans un Bundle | **ARBITRÉ** : brouillon et recherches hors Bundle (modèle de vue), contexte joint conservé (références) ; stockage chiffré optionnel CW-ASSISTANT-004 ([ASSISTANT-2027 §4](ASSISTANT-2027.md)) |
 | WC-SEC-O2 | idem | un ancien export restauré peut réintroduire un fil purgé sans trace | **DÉCISION PROPRIÉTAIRE** : « purge sans trace » et « aucune résurrection après restauration » se contredisent ; aucune rétention inventée par Claude ni Work |
 
 ## 6. Historique du registre
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | checkpoint Assistant | `c504c87` | C02, C03, C04, SEC-O1 traités côté Claude ; CW-ASSISTANT-004/005/006 ouverts ; SEC-O2 reste au propriétaire. |
+| 2026-10-09 | checkpoint Progrès | `c504c87` | CW-PROGRESS-001 ouvert ; HEAD Work inchangé depuis l'arbitrage Santé. |
+| 2026-10-09 | `4e6dfe9` | `c504c87` | Primitives Santé de Work arbitrées : 001–004 adoptées, 005 adaptée, 006 fermée ; intégration à la fusion. |
+| 2026-10-09 | checkpoint Entraînement | `ed3ecde` | CW-TRAINING-002 précisé (point d'entrée `send`), CW-TRAINING-003 livré (`TrainingCues`), CW-TRAINING-004 ouvert. |
 | 2026-10-09 | `de08f3d` | `ed3ecde` | Ouverture : relais consolidés depuis HEALTH-2027, INTEGRATION-REPORT-EXPERIENCE-2027, ASSISTANT-RESUME-2027, journal d'alignement et audit sécurité Work ; arbitrage du runtime de séance. |

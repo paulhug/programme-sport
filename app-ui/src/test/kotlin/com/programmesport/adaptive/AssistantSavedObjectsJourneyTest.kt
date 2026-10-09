@@ -38,6 +38,9 @@ class AssistantSavedObjectsJourneyTest {
         compose.onNodeWithText("SYNTHETIC Ceillac").assertExists()
         val id=vm.state.value.goalPrograms.single().id
         compose.openProductDestination("programs")
+        compose.awaitOrDump("le programme réel dans Programmes 2027") {
+            compose.onAllNodesWithTag("program-$id").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("program-$id").performScrollTo().performClick()
         compose.onNodeWithText("Feuille de route adaptative du programme").assertExists()
         assertEquals(id,vm.state.value.goalPrograms.single().id)

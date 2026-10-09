@@ -1,4 +1,4 @@
-# Défauts et validations ouvertes — 8 octobre 2026
+# Défauts et validations ouvertes — 9 octobre 2026
 
 Source : **retour physique 0.46 fourni par le propriétaire dans la demande de réorganisation**. Ce registre ne prétend ni connaître les causes ni disposer de traces privées détaillées. Les corrections ultérieures exigent des contre-épreuves sur le chemin réel ; CI verte ≠ défaut physique réfuté.
 
@@ -21,7 +21,13 @@ Run50 a validé physiquement inspection de points et pause/reprise ; elles sont 
 
 Références Figma/Samsung dans `docs/design-v2` : corruption/troncature déjà constatée avant ce lot, pas réparée ici. Les chemins joints à la conversation sont absents du runtime ; aucune image nouvelle inspectée ou reconstituée. [Direction textuelle durable](docs/VISUAL-DIRECTION-2027.md), sans blocage Figma. Le défaut demeure une limite de preuves, pas une excuse pour figer la refonte.
 
-Claude `125f1e0c970a0e7105e26ba723cdece47fa11ed1` : cinq exercices et cinq guides complets depuis 98708d2, pas tout le catalogue ; illustrations non relues professionnellement. PRIMARY peint et dépendance catalogue corrigés upstream depuis 987. Budget 134 scènes Android CPU/Skia mesuré, coût Compose/GPU/Galaxy encore inconnu ; confiance terrain/signalements persistants restent à préparer. Editorial compile/teste séparément, 10k/25k synthétiques traités ; index/allocations hors main nécessaires, préfixes limités à 64 tokens. Persistance indépendante prête, adapter non branché : conflit de sélection et référence corpus absente à convenir avec Claude. Aucun module Experience intégré au produit. [Matrice actuelle](docs/REVUE-INTEGRATION-CLAUDE-V2.md), [preuves lot 3](docs/PLATFORM-2027-LOT3-VALIDATION.md).
+Deux vagues Work intègrent désormais Today, Editorial, Explorer/Anatomy, Santé, Entraînement,
+Programmes, Progrès et Assistant, bornées à Claude `15d9cd4`. Les anciennes surfaces remplacées
+ne sont plus des destinations courantes. [Première vague](docs/EXPERIENCE-CONVERGENCE-2027-1.md),
+[deuxième vague et relais](docs/EXPERIENCE-CONVERGENCE-2027-2.md). Cinq guides Explorer livrés,
+pas tout le catalogue ; illustrations non relues professionnellement. WC-EXERCISE-C01 (annotations
+très petites en vue entière) reste ouvert. Les mesures JVM/Skia ne ferment aucun coût GPU/Galaxy,
+aucun P46 ni la confiance terrain. Les matrices lot 3 et host candidat ci-dessous sont historiques.
 
 ## Résolu ou historique
 
@@ -50,8 +56,14 @@ versions/FTS, injection TCX par extensions/doublons de métriques, troncatures d
 Les nouvelles contre-épreuves échouent sur le code Work antérieur. Les deux credential-literal
 supplémentaires étaient des fixtures synthétiques : FAUX POSITIF, exceptions exactes relues.
 
-- **OBSERVATION — À CLAUDE, SEC-O1** : brouillon Assistant rememberSaveable dans un Bundle ;
-  garantie de confidentialité à arbitrer, pas fuite hors sandbox établie. Code Experience inchangé.
+- **RÉSOLU LOCAL — SEC-O1 / WC-ASSISTANT-C03** : politique Claude `AssistantDraftPolicy` intégrée ;
+  brouillon dans le ViewModel, jamais le Bundle, contre-test SavedState. Survie chiffrée à la mort
+  du processus optionnelle (CW-ASSISTANT-004), non construite.
+- **RÉSOLUS LOCAL — WC-ASSISTANT-C04 / CW-ASSISTANT-006** : une frontière de tickets Experience/repository
+  commune interdit la réponse tardive après purge ; consentement refusé prive préface, préchauffage,
+  notes, récupération et rejeu automatique des valeurs Santé. Texte volontaire et données hors Santé
+  conservés par provenance typée ; historique modèle ancien sans provenance traité prudemment.
+  [Contrats, contre-tests et limites](docs/EXPERIENCE-CONVERGENCE-2027-2.md).
 - **HAUTE — propriété/arbitrage ouverts, SEC-O2** : restauration complète confirmée peut
   réintroduire un fil purgé sans trace ou un reset depuis un ancien export. Clarifier les garanties
   contradictoires avant de concevoir une rétention ; aucun produit/architecture imposés.

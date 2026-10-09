@@ -1,0 +1,149 @@
+package com.programmesport.experience.training
+
+import com.programmesport.Block
+import com.programmesport.Exercise
+import com.programmesport.HumanDuration
+import com.programmesport.Load
+import com.programmesport.LoadKind
+import com.programmesport.Step
+import com.programmesport.TempoInput
+import com.programmesport.number
+import com.programmesport.pace
+
+/**
+ * Une prescription dite en entier, jamais résumée au point de perdre sa précision.
+ *
+ * Règles produit (vérifiées par les tests) : la charge d'un exercice chargé est toujours écrite en
+ * kilogrammes avec sa convention (« barre comprise », « par main »…) ; le poids du corps est écrit
+ * comme tel ; une course prescrite porte une allure numérique ; un manque est **dit** dans
+ * [issues], jamais comblé par une valeur inventée.
+ */
+data class Prescription(
+    /** « 4 séries × 8 répétitions », « 1 × 20 min », « 3 × 30 s par côté ». */
+    val doseFr: String,
+    /** Ce qu'une seule série demande : « 8 répétitions », « 30 s par côté », « 400 m ». */
+    val perSetFr: String,
+    /** « 60 kg au total, barre comprise », « Poids du corps », « 2 × 12 kg (12 kg par main) ». */
+    val loadFr: String,
+    /** « 5:30 à 5:50 /km » : chiffres, jamais « allure facile » seule. */
+    val paceFr: String?,
+    /** « 1 min 30 entre les séries » ; `null` sans repos prescrit. */
+    val restFr: String?,
+    val tempo: TempoView?,
+    /** « Garder 2 répétitions en réserve ». */
+    val rirFr: String?,
+    val issues: List<PrescriptionIssue>,
+    /** Estimation de durée de l'étape (travail + repos), pour situer la séance ; jamais un fait. */
+    val estimatedSeconds: Int,
+) {
+    /** Une ligne complète, pour TalkBack et les listes : rien de la prescription n'y manque. */
+    val lineFr: String get() = listOfNotNull(doseFr, loadFr, paceFr, tempo?.shortFr, rirFr, restFr?.let { "repos $it" })
+        .joinToString(" · ")
+}
+
+data class TempoView(val raw: String, val phases: List<TempoPhase>, val shortFr: String, val textFr: String) {
+    /** Durée d'une répétition selon le tempo, si toutes les phases sont chiffrées. */
+    val secondsPerRep: Double? get() = phases.takeIf { it.isNotEmpty() && it.all { p -> p.seconds != null } }?.sumOf { it.seconds!! }
+}
+data class TempoPhase(val labelFr: String, val seconds: Double?, val explosive: Boolean = false)
+
+enum class PrescriptionIssue(val messageFr: String) {
+    LOAD_MISSING("Charge non prescrite : elle sera choisie et notée à la série, sans valeur inventée."),
+    PACE_MISSING("Allure non prescrite : renseignez votre allure facile pour obtenir une plage chiffrée."),
+    DOSE_MISSING("Quantité non prescrite (répétitions, durée ou distance)."),
+    INSTRUCTION_MISSING("Consigne d'exécution absente : ouvrez la fiche de l'exercice."),
+}
+
+object Prescriptions {
+    private val LOADED = setOf(LoadKind.BAR_TOTAL, LoadKind.PAIR, LoadKind.OBJECT, LoadKind.MACHINE,
+        LoadKind.ADDED_UNKNOWN_TARE, LoadKind.BODYWEIGHT_PLUS)
+
+    fun of(step: Step, exercise: Exercise?): Prescription {
+        val issues = ArrayList<PrescriptionIssue>(2)
+        val side = if (step.perSide) " par côté" else ""
+        val perSet = listOfNotNull(
+            step.reps?.let { "$it répétition${if (it > 1) "s" else ""}" },
+            step.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
+            step.distanceM?.let { distanceFr(it) },
+        ).joinToString(" · ").ifEmpty { issues += PrescriptionIssue.DOSE_MISSING; "quantité non prescrite" } + side
+        val dose = if (step.sets == 1) perSet.replaceFirstChar { it.uppercase() }
+            else "${step.sets} séries × $perSet"
+        val load = loadFr(step.load)
+        if (step.load.kind in LOADED && step.load.kg == null) issues += PrescriptionIssue.LOAD_MISSING
+        val run = exercise?.type == "run"
+        val paceText = step.paceLow?.let { low ->
+            val high = step.paceHigh ?: low
+            if (high == low) paceFr(low) else "${paceFr(low).removeSuffix(" /km")} à ${paceFr(high)}"
+        }
+        if (run && paceText == null) issues += PrescriptionIssue.PACE_MISSING
+        if (step.instruction.isBlank()) issues += PrescriptionIssue.INSTRUCTION_MISSING
+        val tempo = tempo(step.tempo)
+        val rest = step.rest.takeIf { it > 0 }?.let {
+            HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SPORT_REST) + if (step.sets > 1) " entre les séries" else " après l'étape"
+        }
+        val rir = step.rir?.let { if (it == 0) "Jusqu'à ne plus pouvoir faire une répétition propre (RIR 0)"
+            else "Garder $it répétition${if (it > 1) "s" else ""} en réserve (RIR $it)" }
+        return Prescription(dose, perSet, load, paceText, rest, tempo, rir, issues, estimate(step, tempo))
+    }
+
+    fun loadFr(load: Load): String = when (load.kind) {
+        LoadKind.BODYWEIGHT -> "Poids du corps"
+        LoadKind.BAND -> "Élastique ${load.band ?: "non précisé"}"
+        LoadKind.BAR_TOTAL -> load.kg?.let { "${kg(it)} au total, barre comprise" } ?: "Charge totale à choisir, barre comprise"
+        LoadKind.PAIR -> load.kg?.let { "2 × ${kg(it)} (${kg(it)} par main)" } ?: "Deux charges à choisir"
+        LoadKind.OBJECT -> load.kg?.let { kg(it) } ?: "Charge à choisir"
+        LoadKind.MACHINE -> load.kg?.let { "${kg(it)} affichés sur la machine" } ?: "Charge de machine à choisir"
+        LoadKind.ADDED_UNKNOWN_TARE -> load.kg?.let { "${kg(it)} ajoutés (tare inconnue)" } ?: "Charge ajoutée à choisir"
+        LoadKind.BODYWEIGHT_PLUS -> load.kg?.let { "Poids du corps + ${kg(it)}" } ?: "Poids du corps + lest à choisir"
+    }
+
+    /**
+     * La charge en deux temps, pour un affichage en grand : le chiffre, puis sa convention.
+     * « 57,5 kg » + « au total, barre comprise » ; le poids du corps n'a pas de chiffre.
+     */
+    fun loadParts(load: Load): Pair<String, String?> = when (load.kind) {
+        LoadKind.BODYWEIGHT -> "Poids du corps" to null
+        LoadKind.BAND -> "Élastique" to (load.band ?: "non précisé")
+        LoadKind.BAR_TOTAL -> (load.kg?.let(::kg) ?: "À choisir") to "au total, barre comprise"
+        LoadKind.PAIR -> (load.kg?.let { "2 × ${kg(it)}" } ?: "À choisir") to load.kg?.let { "${kg(it)} par main" }
+        LoadKind.OBJECT -> (load.kg?.let(::kg) ?: "À choisir") to null
+        LoadKind.MACHINE -> (load.kg?.let(::kg) ?: "À choisir") to "affichés sur la machine"
+        LoadKind.ADDED_UNKNOWN_TARE -> (load.kg?.let(::kg) ?: "À choisir") to "ajoutés, tare inconnue"
+        LoadKind.BODYWEIGHT_PLUS -> (load.kg?.let { "+ ${kg(it)}" } ?: "À choisir") to "en plus du poids du corps"
+    }
+
+    fun kg(v: Double) = "${number(v)} kg"
+    fun paceFr(secondsPerKm: Int) = pace(secondsPerKm).replace("/km", " /km")
+    fun distanceFr(m: Double) = if (m >= 1000 && m % 100 == 0.0) "${number(m / 1000)} km" else "${number(m)} m"
+
+    /** « 3/1/X » → retour 3 s, pause 1 s, effort explosif. Convention de l'application (TempoInput). */
+    fun tempo(raw: String?): TempoView? {
+        if (raw.isNullOrBlank()) return null
+        val parts = TempoInput.parts(raw)
+        if (parts == null || !TempoInput.valid(raw)) return TempoView(raw, emptyList(), "tempo $raw", "Tempo $raw")
+        val labels = listOf("retour", "pause", "effort", "pause haute")
+        val phases = parts.mapIndexed { i, p ->
+            if (p.equals("X", true)) TempoPhase(labels[i], null, explosive = true)
+            else TempoPhase(labels[i], p.replace(',', '.').toDoubleOrNull())
+        }.filterIndexed { i, p -> i < 3 || (p.seconds ?: 0.0) > 0 }
+        val text = phases.joinToString(" · ") { p ->
+            if (p.explosive) "${p.labelFr} explosif" else "${p.labelFr} ${p.seconds?.let(::number) ?: "?"} s"
+        }
+        val short = "tempo " + parts.joinToString("-") { it.uppercase() }
+        return TempoView(raw, phases, short, "Tempo ${parts.joinToString("-") { it.uppercase() }} : $text")
+    }
+
+    private fun estimate(step: Step, tempo: TempoView?): Int {
+        val sides = if (step.perSide) 2 else 1
+        val work = when {
+            step.seconds != null -> step.seconds!!.toDouble()
+            step.distanceM != null -> step.distanceM!! / 1000.0 * (step.paceLow?.let { (it + (step.paceHigh ?: it)) / 2.0 } ?: 360.0)
+            step.reps != null -> step.reps!! * (tempo?.secondsPerRep ?: 3.5)
+            else -> 30.0
+        } * sides
+        val sets = step.sets.coerceAtLeast(1)
+        val rest = step.rest.coerceAtLeast(0) * (sets - 1)
+        val setup = if (step.block == Block.MAIN) 60 else 30
+        return (work * sets + rest + setup).toInt()
+    }
+}

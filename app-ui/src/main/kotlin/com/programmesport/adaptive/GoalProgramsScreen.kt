@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -41,7 +42,9 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
     // d'entraînement tout en existant encore.
     var managing by rememberSaveable { mutableStateOf(false) }
     if (selected != null) {
-        GoalProgramDetail(vm,state,selected,{selectedId=null}) { managing = true }
+        val closeDetail = { selectedId = null; if (initialId != null) dismiss() }
+        BackHandler(onBack = closeDetail)
+        GoalProgramDetail(vm,state,selected,closeDetail) { managing = true }
         if (managing) GoalProgramActionsSheet(vm, selected, state.goals, { managing = false }) { editing = selected }
         return
     }
@@ -95,7 +98,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
     val children=GoalPrograms.children(program,state.goals)
 
     if (showingProgramRoadmap) {
-        val roadmap = remember(program, state.goals, state.activities, state.observations) {
+        val roadmap = computed(program, state.entries) {
             AdaptiveRoadmapEngine.buildForProgram(
                 pack = vm.pack,
                 program = program,
@@ -107,16 +110,20 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
                 now = System.currentTimeMillis()
             )
         }
-        AdaptiveRoadmapScreen(
-            roadmap = roadmap,
-            onBack = { showingProgramRoadmap = false }
-        )
+        val closeRoadmap = { showingProgramRoadmap = false }
+        BackHandler(onBack = closeRoadmap)
+        val readyRoadmap = roadmap.value
+        if (readyRoadmap != null) AdaptiveRoadmapScreen(readyRoadmap, closeRoadmap)
+        else Page("Feuille de Route Adaptative") {
+            Secondary("Retour", closeRoadmap)
+            if (roadmap.error != null) Text(roadmap.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
         return
     }
 
     val activeGoalRoadmap = state.goals.find { it.id == goalRoadmapId }
     if (activeGoalRoadmap != null) {
-        val roadmap = remember(activeGoalRoadmap, state.activities, state.observations) {
+        val roadmap = computed(activeGoalRoadmap, state.entries) {
             AdaptiveRoadmapEngine.buildForGoal(
                 pack = vm.pack,
                 goal = activeGoalRoadmap,
@@ -127,10 +134,14 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
                 now = System.currentTimeMillis()
             )
         }
-        AdaptiveRoadmapScreen(
-            roadmap = roadmap,
-            onBack = { goalRoadmapId = null }
-        )
+        val closeRoadmap = { goalRoadmapId = null }
+        BackHandler(onBack = closeRoadmap)
+        val readyRoadmap = roadmap.value
+        if (readyRoadmap != null) AdaptiveRoadmapScreen(readyRoadmap, closeRoadmap)
+        else Page("Feuille de Route Adaptative") {
+            Secondary("Retour", closeRoadmap)
+            if (roadmap.error != null) Text(roadmap.error!!) else LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
         return
     }
 

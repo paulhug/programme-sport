@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -22,10 +21,12 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RunningProgramsJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
-    private fun previewStep(block: Block, exercise: String) {
-        compose.onNode(hasText(exercise) and
-            hasAnySibling(hasText(blockLabel(block), substring = true, ignoreCase = true)))
-            .performScrollTo().assertIsDisplayed()
+    private fun previewStep(vm: AppModel, plan: Plan, block: Block, exercise: String) {
+        val step = plan.steps.first { it.block == block && vm.pack.exercises.first { e -> e.id == it.exercise }.fr == exercise }
+        compose.onNodeWithText(blockLabel(block)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("training-preview-step-${step.id}").performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText(exercise) and hasAnyAncestor(hasTestTag("training-preview-step-${step.id}")))
+            .assertIsDisplayed()
     }
     private fun capture(name:String) {
         val f=File("build/screenshots/026-$name-api${android.os.Build.VERSION.SDK_INT}.png");f.parentFile!!.mkdirs()
@@ -35,7 +36,7 @@ class RunningProgramsJourneyTest {
     }
     @Test fun AdaptiveProgramIsReachableShowsCompleteOptionalSessionsAndStartsWithoutInventingAResult() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.reset()
             val now=System.currentTimeMillis()
             vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390)))
@@ -67,13 +68,14 @@ class RunningProgramsJourneyTest {
         compose.onNodeWithText("Appuis, mollets, tronc et mobilité · Course · 5 km").assertExists()
         compose.onNodeWithText("Le travail spécifique attend un résultat standardisé de cette épreuve.").assertExists()
         capture("programme")
+        val expectedPlan = RunningPrograms.build(vm.pack, vm.state.value.input(vm.pack), vm.state.value.tests, System.currentTimeMillis(), "goal-5k").plans.first()
         compose.onAllNodesWithText("Voir et adapter cette séance").onFirst().performScrollTo().performClick()
-        previewStep(Block.WARMUP, "Marche facile")
-        previewStep(Block.CORE, "Insecte mort alterné")
-        previewStep(Block.MOBILITY, "Rotations de hanche assises")
-        previewStep(Block.COOLDOWN, "Course facile")
+        previewStep(vm, expectedPlan, Block.WARMUP, "Marche facile")
+        previewStep(vm, expectedPlan, Block.CORE, "Insecte mort alterné")
+        previewStep(vm, expectedPlan, Block.MOBILITY, "Rotations de hanche assises")
+        previewStep(vm, expectedPlan, Block.COOLDOWN, "Course facile")
         capture("aperçu-endurance")
-        compose.onNodeWithText("Commencer cette séance").performScrollTo().performClick()
+        compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(15000){compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.live!=null}
         compose.onNodeWithText("Séance en cours").assertExists()
         assertTrue(vm.state.value.activities.isEmpty());assertTrue(vm.state.value.tests.isEmpty());assertEquals("custom-running-easy-goal-5k",vm.state.value.live!!.plan.id)

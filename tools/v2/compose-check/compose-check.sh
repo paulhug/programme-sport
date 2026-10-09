@@ -2,8 +2,11 @@
 # Banc Compose local de Claude, sans SDK Android ni Google Maven (bloqué ici) :
 #   fetch                  télécharge depuis Maven Central les jars Compose Multiplatform desktop (une fois)
 #   types [fichiers…]      vérifie les types des sources Compose d'app-ui (CMP 1.7.3) contre des stubs Android minimaux
+#   types-host             idem pour l'hôte Entraînement branché sur AppModel (signatures simulées dans hoststubs)
 #   render <dossier> [light|dark]   rend les vrais écrans Santé 2027 (CMP 1.5.12 + Skia) sur une archive SYNTHÉTIQUE
-#   journeys               exécute Health2027JourneyTest (samsungTest) sur Compose desktop, lecteurs réels de Work
+#                          (RENDER_MAIN=demo2027.TrainingRenderKt : séance vivante sur un plan de démonstration)
+#   journeys               exécute Health2027JourneyTest (lecteurs réels de Work) et Training2027JourneyTest (vrai réducteur)
+#                          sur Compose desktop ; JOURNEYS="<classes>" pour en choisir
 # Ce n'est PAS une compilation Android : Work reste seul juge (Gradle, Robolectric, appareil). Voir README.md.
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"; SRC="$(cd "$H/../../.." && pwd)"
@@ -14,6 +17,8 @@ DEPS=$(ls $L/kotlin-stdlib-*.jar $L/kotlinx-serialization-json-jvm-*.jar $L/kotl
 MODULES="$O/domain-model:$O/engine-core:$O/anatomy-v2:$O/editorial-2027:$O/experience-2027:$O/exercise-visual-2027"
 PLUGIN=$LIBS/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar
 SANTE="$A/DesignSystem.kt $A/SportIcons.kt $A/HealthDashboardReading.kt $A/HealthMetricReading.kt $A/HealthReading2027.kt $A/HealthCharts2027.kt $A/Health2027.kt $A/HealthMetricViews.kt"
+# Entraînement 2027 : écrans de présentation pure (l'hôte branché sur AppModel n'est pas compilé ici).
+TRAINING="$A/Training2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt $A/Progress2027.kt"
 OPTS="-no-stdlib -jvm-target 17 -module-name app-ui -opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
 cp_of() { ls $LIBS/$1/*.jar | grep -v "kotlinx-coroutines-core\|annotations-23" | tr '\n' ':'; }
 kc() { java -Xmx3g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin=$PLUGIN -Xplugin=$L/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar "$@" > $OUT/.compose-check.log 2>&1 || true
@@ -35,15 +40,23 @@ case "$1" in
     [ -s "$PLUGIN" ] || { echo "Plugin Compose non téléchargé"; exit 1; } ;;
   types)
     need; shift; rm -rf $OUT/compose-types
-    kc $OPTS -cp "$DEPS$(cp_of typecheck)$MODULES" -d $OUT/compose-types $H/stubs $A/SportColors.kt $SANTE "$@"
+    kc $OPTS -cp "$DEPS$(cp_of typecheck)$MODULES" -d $OUT/compose-types $H/stubs $A/SportColors.kt $SANTE $TRAINING "$@"
     echo "TYPES OK (Compose desktop 1.7.3 ; pas une compilation Android)" ;;
+  types-host)
+    # L'hôte branché sur AppModel (Training2027Host.kt), contre des signatures minimales d'app-ui (hoststubs).
+    need; rm -rf $OUT/compose-types-host
+    kc $OPTS -cp "$DEPS$(cp_of typecheck)$MODULES" -d $OUT/compose-types-host $H/stubs $H/hoststubs $A/SportColors.kt $SANTE $TRAINING $A/Training2027Host.kt $A/Programs2027Host.kt
+    echo "TYPES HÔTE OK (Compose desktop 1.7.3, signatures d'AppModel simulées ; pas une compilation Android)" ;;
   render|journeys)
     need; colors15; rm -rf $OUT/compose-desktop
-    EXTRA="$H/desk"; MAIN=demo2027.RenderKt
-    if [ "$1" = journeys ]; then EXTRA="$H/tstubs $SRC/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt"; MAIN="org.junit.runner.JUnitCore com.programmesport.adaptive.Health2027JourneyTest"; fi
+    EXTRA="$H/desk"; MAIN=${RENDER_MAIN:-demo2027.RenderKt}
+    if [ "$1" = journeys ]; then
+      EXTRA="$H/tstubs $SRC/app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt $SRC/app-ui/src/test/kotlin/com/programmesport/adaptive/Progress2027JourneyTest.kt"
+      MAIN="org.junit.runner.JUnitCore ${JOURNEYS:-com.programmesport.adaptive.Health2027JourneyTest com.programmesport.adaptive.Training2027JourneyTest com.programmesport.adaptive.Progress2027JourneyTest}"
+    fi
     CP="$DEPS$(cp_of desktop)$MODULES"
     kc $OPTS -nowarn -opt-in=androidx.compose.material3.ExperimentalMaterial3Api -opt-in=androidx.compose.foundation.ExperimentalFoundationApi -opt-in=androidx.compose.ui.test.ExperimentalTestApi \
-      -cp "$CP" -d $OUT/compose-desktop $H/stubs $H/stubs15 $OUT/compose-gen/SportColors.kt $SANTE $EXTRA
+      -cp "$CP" -d $OUT/compose-desktop $H/stubs $H/stubs15 $OUT/compose-gen/SportColors.kt $SANTE $TRAINING $EXTRA
     shift
     java -Djava.awt.headless=true -Duser.timezone=Europe/Paris -Duser.language=fr -Duser.country=FR -Xmx3g -cp "$OUT/compose-desktop:$CP" $MAIN "$@" 2>&1 | grep -v JAVA_TOOL ;;
   *) sed -n 2,8p "$0"; exit 1 ;;
