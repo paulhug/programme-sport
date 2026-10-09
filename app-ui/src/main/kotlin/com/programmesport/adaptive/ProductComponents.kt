@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.programmesport.number
 import java.time.LocalDate
+import com.programmesport.experience.chart.TimeGaps
 
 /** Three visual levels: one hero, summary tiles, then compact destination rows. */
 @Composable internal fun ProductHero(eyebrow: String, title: String, content: @Composable ColumnScope.() -> Unit) {
@@ -74,6 +75,10 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
     val displayed = remember(points) { com.programmesport.ChartSampling.indices(points.map { it.value }) }
     val missing = remember(points) { IntArray(points.size + 1).also { counts -> points.forEachIndexed { i, p -> counts[i + 1] = counts[i] + if (p.value?.isFinite() == true) 0 else 1 } } }
     val timeAxis = points.isNotEmpty() && points.all { it.epochMillis != null } && points.zipWithNext().all { (a, b) -> a.epochMillis!! <= b.epochMillis!! }
+    // Lacunes (EXPERIENCE-2027) : ni ligne ni aire à travers une absence de mesure ; elles sont montrées et dites.
+    val gaps = remember(points) { if (timeAxis) TimeGaps.of(points.map { it.epochMillis!! }) else emptyList() }
+    val segment = remember(points) { if (timeAxis) TimeGaps.segments(points.map { it.epochMillis!! }) else IntArray(points.size) }
+    val isolated = remember(points) { BooleanArray(points.size) { i -> segment.getOrNull(i - 1) != segment[i] && segment.getOrNull(i + 1) != segment[i] } }
     val firstTime = points.firstOrNull()?.epochMillis ?: 0L
     val lastTime = points.lastOrNull()?.epochMillis ?: 0L
     fun fraction(index: Int): Float = if (timeAxis && lastTime > firstTime) ((points[index].epochMillis!! - firstTime).toDouble() / (lastTime - firstTime)).toFloat()
@@ -103,7 +108,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
     Text(inspected?.let { "${it.label} · ${it.exact}" } ?: "Touchez un point pour sa valeur exacte · $unit",
         style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("$tag-inspected"))
     Canvas(Modifier.fillMaxWidth().height(152.dp).testTag(tag)
-        .semantics { contentDescription = "Graphique de ${actual.size} observations en $unit. Valeurs exactes dans le tableau." }
+        .semantics { contentDescription = "Graphique de ${actual.size} observations en $unit. ${TimeGaps.summaryFr(gaps)?.let { "$it " } ?: ""}Valeurs exactes dans le tableau." }
         .pointerInput(points, haptics) { detectTapGestures { at -> inspect(at.x, size.width) } }
         .pointerInput(points, haptics) {
             detectHorizontalDragGestures(onDragStart = { inspect(it.x, size.width) }) { change, _ ->
@@ -114,6 +119,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
         fun y(value: Double) = if (high == low && !bars) size.height / 2f
             else size.height - 8f - ((value - low) / spread * (size.height - 16f)).toFloat()
         repeat(3) { i -> val top = 8f + i * (size.height - 16f) / 2; drawLine(grid, Offset(0f, top), Offset(size.width, top), 1f) }
+        gaps.forEach { gap -> drawRect(grid.copy(alpha = .28f), Offset(x(gap.afterIndex), 0f), Size((x(gap.afterIndex + 1) - x(gap.afterIndex)).coerceAtLeast(1f), size.height)) }
         clipRect(right = size.width * reveal.coerceIn(0f, 1f)) {
         if (!bars) {
             var run = mutableListOf<Int>()
@@ -127,7 +133,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
                 drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = .22f), color.copy(alpha = .01f))))
             }
             displayed.forEach { i ->
-                if (points[i].value?.isFinite() != true || run.lastOrNull()?.let { missing[i + 1] != missing[it] } == true) {
+                if (points[i].value?.isFinite() != true || run.lastOrNull()?.let { missing[i + 1] != missing[it] || segment[i] != segment[it] } == true) {
                     fillRun(); run = mutableListOf()
                 }
                 if (points[i].value?.isFinite() == true) run.add(i)
@@ -144,10 +150,10 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
                 drawRect(color, Offset(at.x - width / 2, minOf(at.y, zero)), Size(width, kotlin.math.abs(zero - at.y).coerceAtLeast(2f)))
             } else {
                 val previous = displayed.getOrNull(position - 1)
-                if (previous != null && missing[i + 1] == missing[previous]) points[previous].value?.takeIf(Double::isFinite)?.let { before ->
+                if (previous != null && missing[i + 1] == missing[previous] && segment[i] == segment[previous]) points[previous].value?.takeIf(Double::isFinite)?.let { before ->
                     drawLine(color, Offset(x(previous), y(before)), at, 3.dp.toPx(), cap = StrokeCap.Round)
                 }
-                if (displayed.size <= 16 || point.id == selected) drawCircle(color, if (point.id == selected) 6.dp.toPx() else 3.dp.toPx(), at)
+                if (displayed.size <= 16 || point.id == selected || isolated[i]) drawCircle(color, if (point.id == selected) 6.dp.toPx() else 3.dp.toPx(), at)
             }
         }
         points.indexOfFirst { it.id == selected }.takeIf { it >= 0 }?.let { i ->
@@ -163,6 +169,7 @@ internal data class ProductChartPoint(val id: String, val label: String, val val
         Text(points.first().label, style = MaterialTheme.typography.labelSmall)
         Text(points.last().label, style = MaterialTheme.typography.labelSmall)
     }
+    TimeGaps.summaryFr(gaps)?.let { Text("$it La ligne s'interrompt : rien n'est tracé entre les mesures.", Modifier.testTag("$tag-gaps"), style = MaterialTheme.typography.bodySmall) }
     if (displayed.size < points.size) Text("Courbe simplifiée : extrêmes et lacunes conservés. Le tableau contient les ${points.size} observations.", style = MaterialTheme.typography.bodySmall)
     Row {
         val selectedIndex = points.indexOfFirst { it.id == selected }
