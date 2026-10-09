@@ -13,6 +13,7 @@
 | `44e205c` | Pédagogie : méthode à trois niveaux, fiche d'exercice unifiée, 35 puis **55 fiches essentielles**, tempo arbitré | [PEDAGOGY-2027](PEDAGOGY-2027.md) |
 | `063766d` | Outdoor : parcours comme objet, profil-instrument partagé avec la carte, kit arbitré | [OUTDOOR-2027](OUTDOOR-2027.md) |
 | `8ebb3cd` | Pédagogie lot 3, éditorial +101 textes originaux, passe transversale, ce rapport | — |
+| (suite) | Outdoor : page « sortie » plein écran (scène, composant, relief à venir honnête) | [OUTDOOR-2027](OUTDOOR-2027.md) §6 |
 | (suite) | Pédagogie lots 4 à 8 : **196 fiches essentielles, tout le catalogue couvert**, « à apprendre accompagné » en tête de fiche | [PEDAGOGY-2027](PEDAGOGY-2027.md) |
 
 Déjà convergés par Work (borne `15d9cd4`) : Santé, Aujourd'hui, Éditorial, Explorateur,
@@ -29,11 +30,13 @@ Entraînement, Programmes, Progrès, Assistant — voir `docs/EXPERIENCE-CONVERG
    décider du sort d'`ElevationChart` (plus utilisé par le planificateur) et de son test.
 3. **CW-PEDAGOGY-002 (P2)** — l'éditeur de séance accepte `3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`
    avec la sémantique arbitrée ; stockage inchangé.
-4. **CW-OUTDOOR-002 (P3)** — au plus 12 alternatives par jeu de paramètres, retrait dit.
-5. **CW-ASSISTANT-003 (P2)** — mesurer P46-05 avec le modèle réel sur la consigne généraliste.
-6. **CW-ASSISTANT-004 (P3, optionnel)** — stockage chiffré du brouillon.
-7. Copie Experience d'`AssistantCommitGate` : remplacée par la version domain-model de Work (adopté).
-8. Éditorial : nouveau fragment `originals-2.jsonl` (déclaré dans `shards.txt`) — aucune migration,
+4. **CW-OUTDOOR-003 (P2)** — monter la page « sortie » plein écran pendant le suivi, carte native
+   en slot sans recréer sa vue (OUTDOOR-2027 §6).
+5. **CW-OUTDOOR-002 (P3)** — au plus 12 alternatives par jeu de paramètres, retrait dit.
+6. **CW-ASSISTANT-003 (P2)** — mesurer P46-05 avec le modèle réel sur la consigne généraliste.
+7. **CW-ASSISTANT-004 (P3, optionnel)** — stockage chiffré du brouillon.
+8. Copie Experience d'`AssistantCommitGate` : remplacée par la version domain-model de Work (adopté).
+9. Éditorial : nouveau fragment `originals-2.jsonl` (déclaré dans `shards.txt`) — aucune migration,
    identifiants nouveaux uniquement.
 
 ## 3. Validations physiques Galaxy encore ouvertes (aucune simulée)
@@ -78,7 +81,7 @@ archive réelle, P46-01 (pincement carte), P46-02 (sensibilité du défilement),
 
 ## 6. Preuves de ce lot
 
-Harnais V2 complet : **252 tests** verts (dont `experience-2027` 94, `exercise-visual-2027`,
+Harnais V2 complet : **257 tests** verts (dont `experience-2027` 99, `exercise-visual-2027`,
 `exercise-media-v2` avec les nouvelles écritures de tempo, `editorial-2027` 15 avec le nouveau
-fragment). Banc Compose : types écran et hôtes, **32 parcours** (Santé, Entraînement, Progrès,
-fiche d'exercice, Outdoor). Contrôles statiques `check_compose_imports`, `check_sealed_when` verts.
+fragment). Banc Compose : types écran et hôtes, **35 parcours** (Santé, Entraînement, Progrès,
+fiche d'exercice dont « à apprendre accompagné », Outdoor dont la sortie). Contrôles statiques `check_compose_imports`, `check_sealed_when` verts.

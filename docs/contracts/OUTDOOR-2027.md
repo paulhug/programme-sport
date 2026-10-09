@@ -58,6 +58,31 @@ incertaine n'est pas affichée comme une progression. Le profil est calculé hor
 ## 5. Limites et suite
 
 P46-01 (pincement), P46-02 (sensibilité du défilement) et P46-03 (édition des étapes) restent
-**ouverts physiquement** (Galaxy) ; ce lot ne touche ni la carte native ni ses gestes. Suite :
-page « sortie » plein écran autour de la carte, édition des étapes au même standard que la séance
-vivante, confiance par segment (`route-safety-v2`) quand sa présentation sera conçue.
+**ouverts physiquement** (Galaxy) ; ce lot ne touche ni la carte native ni ses gestes. Suite : la page
+« sortie » est conçue (§6) et attend son montage (CW-OUTDOOR-003) ; édition des étapes au même standard
+que la séance vivante, confiance par segment (`route-safety-v2`) quand sa présentation sera conçue.
+
+## 6. La sortie en cours (plein écran)
+
+Pendant le suivi, l'écran devient une page « sortie » : la carte de la plateforme en haut (slot —
+instance native, gestes et caméra inchangés), puis un panneau (`OutdoorOuting2027`, scène
+`OutdoorOuting`) :
+
+- **Titre** : « Reste 5,1 km » si la position est fiable ; sinon la raison (hors du tracé à 340 m,
+  précision insuffisante, position refusée…) et son détail. Une progression « fiable » avec une
+  position refusée n'est jamais montrée.
+- **Avancement** (barre, `ProgressBarRangeInfo`), **Fait**, **Prochaine étape** et sa distance —
+  seulement si fiable.
+- **Ce qui vient** : relief du prochain kilomètre (ou « d'ici l'arrivée »), lu **sur le relief reçu** :
+  « +84 m », « au moins +40 m, relief connu sur 50 % de cette partie », « relief inconnu sur cette
+  partie du tracé » dans une lacune. Rien n'est comblé, rien n'est relié d'un tronçon à l'autre.
+- **Profil compact** avec un trait « vous » à la position sur l'axe (fraction de progression × longueur
+  du profil) — un trait, jamais une altitude déduite du GPS ; le profil reste inspectable au toucher.
+- **Ce qui change la confiance dehors** : itinéraire modifié depuis le calcul, tronçons non calculés,
+  pas de carte hors ligne (ou périmée) : « sans réseau, le fond de carte peut manquer ».
+- « Arrêter le suivi », « Voir le parcours », prudence d'accès.
+
+Montage : **CW-OUTDOOR-003** (Work) — la page n'est pas raccordée par Claude, parce qu'elle déplace
+la carte native dans une autre mise en page (cycle de vie de la vue, gestes, caméra : plateforme).
+Preuves : `OutdoorOutingTest` (4), deux parcours de banc dans `OutdoorRoute2027JourneyTest`, rendus
+clair/sombre relus (`t21-outing`).

@@ -100,6 +100,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | À FAIRE PAR WORK |
 | CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | À FAIRE PAR WORK |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
@@ -349,7 +350,13 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
   à la convergence, ou le garder s'il sert ailleurs. Galaxy : P46-01/02/03 inchangés.
 - **002** : `RouteController` garde au plus 12 alternatives par jeu de paramètres ; au-delà, retire les
   plus anciennes et l'écran le dit.
-- **Contrat** : [OUTDOOR-2027](OUTDOOR-2027.md).
+- **003** : quand `trackingRoute` est vrai dans `RoutePlannerScreen`, afficher `OutdoorOuting2027` en
+  plein écran : scène `OutdoorOuting.scene(inputs, profile)` (mêmes entrées que la scène du parcours ;
+  profil déjà calculé hors du fil principal) ; `map` = la carte native existante **sans recréer sa vue**
+  (même instance, caméra et gestes conservés) ; `onStop` arrête le suivi ; `onShowRoute` revient au
+  planificateur sans arrêter le suivi. Retour système = « Voir le parcours ». Galaxy : lisibilité en
+  plein soleil, pouce, rotation, police 200 %.
+- **Contrat** : [OUTDOOR-2027](OUTDOOR-2027.md) §6.
 
 ### CW-PEDAGOGY-001 et 002
 
@@ -377,6 +384,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | Outdoor sortie | `0292901` | Page « sortie » conçue et prouvée au banc ; CW-OUTDOOR-003 ouvert (montage, carte native en slot). |
 | 2026-10-09 | Pédagogie lot 8 | `0292901` | 42 fiches (196) : tout le catalogue a une fiche essentielle ou un guide complet. |
 | 2026-10-09 | Pédagogie lots 6–7 | `0292901` | 44 fiches (154) : isolations, machines, gymnastique, sauts, corde, ergomètre. |
 | 2026-10-09 | Pédagogie lot 5 | `0292901` | 25 fiches olympiques et balistiques (110), « à apprendre accompagné ». |

@@ -3,6 +3,9 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -11,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
@@ -20,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.programmesport.experience.outdoor.*
 import kotlin.math.roundToInt
@@ -73,7 +78,7 @@ internal fun OutdoorRoute2027(
         scene.profile?.let { p ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Profil", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-                RouteProfile2027(p, cursor, onCursor)
+                RouteProfile2027(p, cursor, onCursor = onCursor)
                 // Alternative visible au geste : passer d'un point à l'autre sans glisser.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TextButton({ OutdoorScenes.step(p, cursor, -1)?.let(onCursor) }, enabled = cursor == null || cursor != p.samples.first(),
@@ -130,9 +135,14 @@ private fun StatusRow(s: OutdoorStatus) {
     }
 }
 
-/** Profil-instrument : suites de relief jamais reliées entre elles, lacunes dites, curseur partagé avec la carte. */
+/**
+ * Profil-instrument : suites de relief jamais reliées entre elles, lacunes dites, curseur partagé avec
+ * la carte. [hereM] marque la position fiable de la personne sur l'axe — un trait, jamais une altitude
+ * déduite du GPS.
+ */
 @Composable
-internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, onCursor: (ProfileSample) -> Unit) {
+internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, hereM: Double? = null, height: Dp = 170.dp,
+    onCursor: (ProfileSample) -> Unit) {
     val line = MaterialTheme.colorScheme.primary
     val fill = MaterialTheme.colorScheme.primary.copy(alpha = .14f)
     val grid = MaterialTheme.colorScheme.outlineVariant
@@ -149,9 +159,10 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
     val drawn = remember(scene) {
         scene.runs.map { r -> r.samples.let { s -> if (s.size <= 400) s else (s.size / 400 + 1).let { k -> s.filterIndexed { i, _ -> i % k == 0 || i == s.lastIndex } } } }
     }
-    Canvas(Modifier.fillMaxWidth().height(170.dp).testTag("outdoor-profile")
+    val here = MaterialTheme.colorScheme.tertiary
+    Canvas(Modifier.fillMaxWidth().height(height).testTag("outdoor-profile")
         .semantics {
-            contentDescription = scene.descriptionFr
+            contentDescription = scene.descriptionFr + (hereM?.let { " Vous êtes à ${OutdoorScenes.km(it)} du départ." } ?: "")
             customActions = listOf(
                 CustomAccessibilityAction("Point précédent") { OutdoorScenes.step(current, selected, -1)?.let(onCursor); true },
                 CustomAccessibilityAction("Point suivant") { OutdoorScenes.step(current, selected, 1)?.let(onCursor); true },
@@ -189,9 +200,73 @@ internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, 
         val endLabel = measurer.measure(OutdoorScenes.km(scene.totalM), label)
         drawText(endLabel, topLeft = Offset(size.width - endLabel.size.width, h + 4.dp.toPx()))
         drawText(measurer.measure("0", label), topLeft = Offset(l, h + 4.dp.toPx()))
+        hereM?.let { m ->
+            drawLine(here, Offset(X(m), 0f), Offset(X(m), h), 2.5.dp.toPx())
+            val t = measurer.measure("vous", label.copy(color = here, fontWeight = FontWeight.Bold))
+            drawText(t, topLeft = Offset((X(m) + 4.dp.toPx()).coerceAtMost(size.width - t.size.width), 0f))
+        }
         cursor?.let { c ->
             drawLine(ink.copy(alpha = .55f), Offset(X(c.distanceM), 0f), Offset(X(c.distanceM), h), 1.5f)
             drawCircle(ink, 5.dp.toPx(), Offset(X(c.distanceM), Y(c.elevationM)), style = Stroke(2.dp.toPx()))
+        }
+    }
+}
+
+/**
+ * La sortie en cours, plein écran (OUTDOOR-2027 §6) : la carte de la plateforme en haut ([map], slot —
+ * son instance native, ses gestes et son suivi de caméra restent ceux de Work), puis ce qui reste, où
+ * l'on en est et ce qui vient, seulement si la position le permet ; sinon la raison, en titre.
+ */
+@Composable
+internal fun OutdoorOuting2027(
+    scene: OutingScene,
+    onStop: () -> Unit,
+    onShowRoute: () -> Unit,
+    map: @Composable (Modifier) -> Unit,
+) {
+    var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
+    Column(Modifier.fillMaxSize().testTag("outing")) {
+        Box(Modifier.weight(1f).fillMaxWidth().testTag("outing-map")) { map(Modifier.fillMaxSize()) }
+        Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Overline(scene.titleFr)
+                    Text(scene.headlineFr, style = if (scene.reliable) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("outing-headline"))
+                    scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-detail")) }
+                }
+                scene.doneFraction?.let { f ->
+                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                        .semantics { progressBarRangeInfo = ProgressBarRangeInfo(f.toFloat(), 0f..1f) }.testTag("outing-progress")) {
+                        Box(Modifier.fillMaxWidth(f.toFloat()).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+                    }
+                }
+                if (scene.metrics.isNotEmpty()) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    scene.metrics.forEach { m ->
+                        Column(Modifier.semantics(mergeDescendants = true) { }) {
+                            Text(m.labelFr, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(m.valueFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+                scene.aheadFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-ahead")) }
+                scene.profile?.let { p ->
+                    RouteProfile2027(p, cursor, hereM = scene.hereM, height = 110.dp) { cursor = it }
+                    cursor?.let { c ->
+                        val multi = p.runs.map { it.samples.first().leg }.distinct().size > 1 || p.gaps.isNotEmpty()
+                        Text(OutdoorScenes.readingFr(c, multi), style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outing-profile-reading"))
+                    }
+                }
+                scene.warnings.forEach { StatusRow(it) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text("Arrêter le suivi") }
+                    OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text("Voir le parcours") }
+                }
+                Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

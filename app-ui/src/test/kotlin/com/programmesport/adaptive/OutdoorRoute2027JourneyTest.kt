@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -97,6 +98,37 @@ class OutdoorRoute2027JourneyTest {
         assertEquals("le bord droit lit le dernier point", p.samples.last(), picked)
         compose.onNodeWithTag("outdoor-profile").performTouchInput { swipeLeft(startX = width - 2f, endX = width * .3f) }
         assertEquals("glisser vers la gauche ramène au premier tronçon", 0, picked!!.leg)
+    }
+
+    private var stops = 0
+    private fun outing(inputs: OutdoorInputs) = compose.setContent {
+        MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+            OutdoorOuting2027(OutdoorOuting.scene(inputs), onStop = { stops++ }, onShowRoute = {}) { m ->
+                androidx.compose.foundation.layout.Box(m.testTag("demo-map"))
+            }
+        }
+    }
+
+    @Test fun theOutingShowsWhatIsLeftAndWhereIAmOnlyWhenReliable() {
+        outing(OutdoorInputs(route, legs, tracking = true, location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE),
+            progress = OutdoorRouteProgress(progressM = 400.0, remainingM = 2900.0, progressFraction = 400 / 3300.0, reason = OutdoorProgressReason.RELIABLE)))
+        compose.onNodeWithTag("demo-map").assertExists()
+        compose.onNodeWithTag("outing-headline").assertTextEquals("Reste 2,9 km")
+        val range = compose.onNodeWithTag("outing-progress").fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo]
+        assertEquals(400 / 3300f, range.current, 1e-4f)
+        assertTrue(text("outing-ahead").startsWith("Prochain kilomètre"))
+        compose.onNodeWithTag("outdoor-status-offline").assertExists()
+        compose.onNodeWithTag("outing-stop").performScrollTo().performClick()
+        assertEquals(1, stops)
+    }
+
+    @Test fun anUncertainOutingSaysWhyAndShowsNoProgress() {
+        outing(OutdoorInputs(route, tracking = true, location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE),
+            progress = OutdoorRouteProgress(distanceToTraceM = 340.0, reason = OutdoorProgressReason.OFF_ROUTE)))
+        compose.onNodeWithTag("outing-headline").assertTextEquals("Hors du tracé, à environ 340 m.")
+        compose.onNodeWithTag("outing-detail").assertTextEquals("Aucun recalcul automatique.")
+        compose.onAllNodesWithTag("outing-progress").assertCountEquals(0)
+        compose.onAllNodesWithTag("outing-ahead").assertCountEquals(0)
     }
 
     @Test fun trackingGivesProgressOnlyWhenReliable() {
