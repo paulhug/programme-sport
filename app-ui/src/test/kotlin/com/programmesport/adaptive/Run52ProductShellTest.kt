@@ -23,10 +23,11 @@ import org.robolectric.annotation.*
 class Run52ProductShellTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     @org.junit.After fun restoreFontScale() { RuntimeEnvironment.setFontScale(1f) }
+    // Today now commits editorial references on opening; an empty journal is no longer a stable UI precondition.
     private fun model():AppModel {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.entries.isEmpty() }
+        compose.repositoryFixture { vm.repo.reset() }
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.activities.isEmpty() }
         return vm
     }
     private fun capture(name:String) {
@@ -45,8 +46,10 @@ class Run52ProductShellTest {
         }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.activities.size==8 && vm.state.value.settings.theme=="dark" }
         capture("today-dark-360")
-        compose.onNodeWithTag("today-week-expand").performScrollTo().performClick()
-        compose.onNodeWithTag("week-activity-chart").performScrollTo().assertExists()
+        // Aujourd'hui 2027 : le rythme des 14 jours remplace l'ancienne semaine dépliable ; un
+        // toucher sur un jour en donne le détail exact (activités, durées vérifiées).
+        compose.onNodeWithTag("today-rhythm").performScrollTo().performTouchInput { click(center) }
+        compose.onNodeWithTag("today-rhythm-detail").assertExists()
         capture("week-dark-360")
         compose.openProductDestination("training")
         compose.onNodeWithTag("training-why").performScrollTo().performClick()

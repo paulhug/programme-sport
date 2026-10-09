@@ -29,9 +29,9 @@ class LiveEditJourneyTest {
 
     private fun seed(): Pair<AppModel, Session> {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) {
-            compose.onAllNodesWithTag("today-signature-v2").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty()
         }
         val plan = vm.pack.templates.first()
         val first = plan.steps.first { it.block == Block.MAIN }

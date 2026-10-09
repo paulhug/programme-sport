@@ -72,6 +72,7 @@ internal suspend fun interpretAssistant(
     onChunk: (String) -> Unit = {},
 ): AssistantReply {
     require(text.isNotBlank() && text.length <= 4000)
+    val commitLease = repo.beginAssistantCommit()
     val now = System.currentTimeMillis()
     val zone = ZoneId.systemDefault()
     val previous = repo.conversation(conversation, PREVIOUS_TURNS)
@@ -101,7 +102,7 @@ internal suspend fun interpretAssistant(
         instructions = ContentPack.assistantChatInstructions(),
         backend = backend,
         modelEnabled = state.settings.localAssistantEnabled,
-        onChunk = onChunk,
+        onChunk = { chunk -> if (repo.assistantCommitCurrent(commitLease)) onChunk(chunk) },
         turnCount = repo.conversationTurnCount(conversation),
         healthAnswer = healthAnswer,
         selectedContext = selectedContext,
@@ -120,7 +121,7 @@ internal suspend fun interpretAssistant(
         recalibration = outcome.plan.recalibration,
         selectedContext = selectedContext,
     )
-    withContext(NonCancellable) { repo.put("assistant_turn", turn.id, Codec.json.encodeToString(turn), now) }
+    withContext(NonCancellable) { repo.commitAssistantTurn(commitLease,turn) }
     return AssistantReply(turn, outcome.plan, outcome.stopped)
 }
 

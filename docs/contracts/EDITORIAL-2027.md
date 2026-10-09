@@ -1,0 +1,229 @@
+# Contrat EDITORIAL-2027 — bibliothèque éditoriale (phrase du jour, titres de semaine)
+
+> Branche `claude/v2-specialized-systems`, nouveau module pur Kotlin `:editorial-2027` (paquet
+> `com.programmesport.editorial`), sans dépendance Android ; seule dépendance :
+> `kotlinx-serialization-json` 1.9.0 (déjà utilisée par Work). HEAD Work observé : `fa68e0a`.
+>
+> Niveaux (loi IV) : codé, compilé, **testé localement** (14 tests). Corpus initial de **563
+> entrées** relues une à une. Les attributions viennent de références connues et documentées ;
+> **aucune source primaire n'a pu être ouverte depuis cet environnement** (Wikisource et les
+> bibles en ligne sont refusés par la politique réseau). « Source précise » veut donc dire
+> « référence précise indiquée », pas « vérifiée sur l'édition imprimée » : relecture à faire,
+> voir §9. Rien n'est mesuré sur Galaxy.
+
+## 1. Ce que la bibliothèque est, et n'est pas
+
+Une phrase par jour, un titre par semaine, tirés d'un fonds **éclectique** : Bible et textes
+spirituels, stoïciens, littérature, histoire, exploration et sciences, sport et combat,
+bodybuilding, discours de motivation, cinéma, séries, animation, comics et BD, jeux vidéo,
+musique, proverbes du monde, humour, absurde, et des textes écrits par Programme Sport.
+
+Ce n'est pas une base « motivation sport » : sur un an simulé, moins de 40 % des phrases
+viennent du sport, du combat, du militaire ou des discours de motivation (test
+`aYearOfDailyPicksStaysVariedWithoutVisibleRepetition`). Une séance lourde peut tomber sur Dory,
+une récupération sur un guerrier, un mardi sur « L'hiver vient ». **La raison d'un choix n'est
+jamais affichée**, et l'API ne la renvoie pas : `pick()` rend une entrée, rien d'autre.
+
+## 2. Provenance : la seule chose qui ne doit jamais être ambiguë
+
+Chaque entrée a une **nature** (`EntryKind`) et une **fiabilité** (`Reliability`), affichées telles
+quelles dans la fiche.
+
+| Nature | Sens | Attribution affichée |
+| --- | --- | --- |
+| `REAL_QUOTE` (Citation) | propos réel d'une personne réelle | « Sénèque, Lettres à Lucilius, 1, 3 » |
+| `FICTION_QUOTE` (Réplique) | réplique prononcée dans une œuvre | « Eddard Stark — Game of Thrones (2011) » |
+| `SCRIPTURE` (Texte sacré) | verset, avec référence et traduction | « Ésaïe 6:8, trad. Louis Segond 1910 » |
+| `PROVERB` (Proverbe) | sans auteur | « Proverbe japonais » |
+| `ORIGINAL` (Phrase originale) | écrite par Programme Sport | « Programme Sport » (+ « — inspiration X » le cas échéant) |
+| `FICTIONAL_DIALOGUE` (Dialogue fictif) | inventé « à la manière de » | « Dialogue fictif — inspiration Sicario » |
+
+| Fiabilité | Sens | Effet |
+| --- | --- | --- |
+| `SOURCED` | référence précise : livre et chapitre, verset, épisode, discours daté | — |
+| `ATTRIBUTED` | attribution courante et constante, source primaire non localisée | — |
+| `UNCERTAIN` | apocryphe, déformée ou disputée | « (attribution incertaine) » ajouté **partout** où l'attribution s'affiche ; la fiche explique d'où vient le doute |
+| `ORIGINAL` | texte de Programme Sport | réservée aux textes inventés |
+
+Les apocryphes célèbres sont **gardés et signalés** plutôt que retirés : « Le succès n'est pas
+définitif… » (Churchill, jamais trouvée dans ses écrits), « Et pourtant elle tourne » (apparue en
+1757), l'annonce de Shackleton (jamais retrouvée), « Mieux vaut se taire… » (1906, Maurice
+Switzer, pas Lincoln). Une formule populaire déformée renvoie au texte réel : « Impossible n'est
+pas français » → la lettre de Napoléon à Lemarois ; « aucun plan ne survit… » → Moltke, 1871.
+
+Source primaire et réemploi sont distingués : Ésaïe 6:8 a sa fiche (texte, traduction, contexte),
+la réplique de Boyd « Bible » Swan dans *Fury* a la sienne, qui y renvoie. Même chose pour
+Tennyson dans *Skyfall*, Dylan Thomas dans *Interstellar*, Horace dans *Le Cercle des poètes
+disparus*, Plutarque dans *300*, Nietzsche chez Kanye West.
+
+### Règles vérifiées par `EditorialCorpus.validate()` (test `corpusIsCleanAndCoversEveryCategory`)
+
+- identifiant unique et stable (minuscules, chiffres, tirets) ; l'historique et les favoris s'y
+  réfèrent, il n'est **jamais réattribué** ;
+- œuvre protégée (`SHORT_EXCERPT`) : **45 mots au plus**, une réplique, jamais une scène ;
+- texte non français : original obligatoire (sauf texte inventé) et traducteur indiqué ;
+- texte inventé : fiabilité `ORIGINAL`, usage `OWN`, **ni auteur ni personnage ni œuvre réels** ;
+  un dialogue fictif **déclare son inspiration** ;
+- réplique : œuvre et personnage ; citation : auteur ; verset : référence ;
+- « source précise » sans source ni œuvre refusée ; catégorie et ton obligatoires ;
+- titre de semaine : 8 mots au plus, jamais « Rise. Grind. Conquer. Repeat. » ni ses cousins ;
+- phrase du jour : 420 caractères au plus ; une entrée sert au moins à l'un des deux usages.
+
+Le test `inventedTextIsNeverPresentedAsAQuote` vérifie en plus que **tout langage cru vient
+d'une œuvre réelle** (South Park, *La Classe américaine*, *Seul sur Mars*) : aucun texte choquant
+n'est inventé et prêté à une œuvre. Le cru est filtrable (`DayContext.allowCrude`).
+
+## 3. Format et architecture (prête pour 10 000+)
+
+- **JSONL** à clés courtes, une entrée par ligne, un fichier par grand thème
+  (`resources/editorial/<thème>.jsonl`, liste ordonnée dans `shards.txt`, lignes `//` = commentaires).
+  Un ajout, une correction ou un retrait se relit en une ligne de diff.
+- 563 entrées = 248 Ko non compressés ; 10 000 entrées ≈ 4,5 Mo (compressées dans l'APK).
+- Chargement paresseux unique (`EditorialCorpus.default`), à faire hors fil principal côté Android.
+- Recherche : index inversé construit une fois, normalisations mémorisées.
+
+| Clé | Champ | Clé | Champ |
+| --- | --- | --- | --- |
+| `id` | identifiant stable | `u` | univers (Batman, Star Wars, Bible, Stoïcisme…) |
+| `t` | texte affiché (français) | `cat` | catégories (27) |
+| `o` | texte original | `tone` | tons (14), le premier est le ton principal |
+| `l` | langue de l'original | `tag` | mots-clés libres |
+| `k` | nature | `tr` | traducteur |
+| `r` | fiabilité | `src` | référence précise |
+| `a` | auteur réel | `ctx` | contexte (résumé de scène pour une œuvre protégée) |
+| `c` | personnage | `insp` | inspiration d'un texte inventé |
+| `w` | œuvre `{title, year, medium, by}` | `use` | `SHORT_EXCERPT` / `PUBLIC_DOMAIN` / `OWN` |
+| `wk` | peut être titre de semaine | `d` | peut être phrase du jour (défaut oui) |
+| `crude` | langage cru d'origine | | |
+
+### Corpus initial
+
+| Fichier | Entrées | Titres possibles | Cru |
+| --- | ---: | ---: | ---: |
+| `scripture.jsonl` (Bible Segond 1910, Gita, Dhammapada, Tao, zen) | 25 | 0 | 0 |
+| `philosophy.jsonl` (Sénèque, Marc Aurèle, Épictète, Confucius, Nietzsche, Pascal, Camus, Watts…) | 37 | 6 | 0 |
+| `literature.jsonl` (Corneille, La Fontaine, Hugo, Kipling, Tolkien, Herbert, Hemingway…) | 23 | 6 | 0 |
+| `history.jsonl` (César, Léonidas, Sun Tzu, Napoléon, Churchill, de Gaulle, Shackleton, Feynman, Sagan…) | 46 | 8 | 0 |
+| `sport.jsonl` (Eric Thomas, Crawford, Ali, Tyson, Kobe, Jordan, Billie Jean King, Goggins, Arnold, Coleman, Hallyday au Dakar, JCVD…) | 54 | 10 | 0 |
+| `screen.jsonl` (trilogie Batman, Sicario, Fury, The Wire, Peaky Blinders, GoT, Succession, Gomorra, Mr. Robot, Bourne, Bond, Troie, OSS 117, Kaamelott, Audiard, South Park, Pixar, Ghibli, True Detective, The Bear, Top Gun, Whiplash…) | 134 | 49 | 4 |
+| `franchises.jsonl` (Marvel, WandaVision, X-Men, Invincible, Star Wars, Andor, Seigneur des anneaux, Watchmen, Astérix, Tintin…) | 39 | 15 | 0 |
+| `games.jsonl` (Fallout, Zelda, Mario, Portal, BioShock, Dark Souls, Metal Gear, Half-Life, God of War, Skyrim…) | 30 | 16 | 0 |
+| `proverbs.jsonl` (japonais, chinois, coréen, latin, grec, persan, swahili, nordique…) | 32 | 21 | 0 |
+| `humor.jsonl` (Pierre Dac, Desproges, Allais, Renard, Vialatte, Wilde, Twain, Douglas Adams, Monty Python…) | 26 | 7 | 0 |
+| `music.jsonl` (une ligne au plus : Eminem, Daft Punk, Queen, Piaf, IAM, Orelsan…) | 12 | 7 | 0 |
+| `originals.jsonl` (45 phrases, 40 titres, 20 dialogues fictifs) | 105 | 41 | 0 |
+| **Total** | **563** | **186** | **4** |
+
+Natures : 214 répliques, 186 citations, 85 textes originaux, 34 proverbes, 24 versets, 20
+dialogues fictifs. Fiabilité : 329 références précises, 105 attributions courantes, **24
+incertaines signalées**, 105 textes originaux. 20 langues d'origine (dont latin, grec ancien,
+chinois, japonais, persan, sanskrit, pali, napolitain). Toutes les catégories et tous les tons
+sont représentés (testé).
+
+Les exemples du mandat sont présents avec leur vraie nature : Ésaïe 6:8 et sa reprise dans
+*Fury*, Eric Thomas (« …until it's time to do what beasts do »), Terence Crawford, Johnny
+Hallyday au Dakar, « Winter is coming », Vision (« What is grief, if not love persevering? »),
+les deux dialogues fictifs (Sicario, thriller), Dory, et une phrase « inspiration Invincible
+(Thragg) » marquée dialogue fictif — aucune réplique de Thragg n'a été retenue faute
+d'attribution sûre. Makaveli Motivation est une **source de découverte**, jamais un auteur : les
+discours qu'on y entend sont attribués à leurs orateurs.
+
+## 4. Phrase du jour (`DailySelector`)
+
+- **Déterministe** pour un jour et un historique donnés : rouvrir l'application montre la même
+  phrase ; enregistrer deux fois le même jour ne double pas l'historique.
+- **Presque aléatoire** : tirage pondéré, graine dérivée du jour (`salt` pour varier d'un
+  appareil à l'autre si on le souhaite).
+- **Règles d'alternance** (`SelectionRules`, valeurs par défaut) : pas de répétition avant 365
+  jours ; même personne pas avant 10 jours, même œuvre pas avant 7, même univers pas avant 4 ;
+  jamais trois jours de suite du même ton principal ; au plus 3 phrases « motivation » sur 14
+  jours et 1 « militaire » sur 7. Les règles se relâchent, de la moins importante à la plus
+  importante, seulement si plus rien ne passe (petit corpus, filtres) ; corpus épuisé → la moins
+  récemment vue.
+- **Contexte léger** (`DayContext`) : une journée lourde rend un peu plus probables les tons
+  guerrier/motivant/sombre (×1,35), une récupération les tons contemplatif/mélancolique/
+  philosophique/tendre. Mesuré sur 4 × 200 jours : la part de ces tons monte, sans dépasser 75 %
+  (test `contextNudgesButNeverGoverns`).
+- Répartition sur 10 ans simulés **fidèle au corpus** (nature, ton, fiabilité à ±1 point) :
+  `tools/v2/harness.sh run com.programmesport.editorial.EditorialStats`.
+
+## 5. Titre de semaine (`WeekTitleSelector`)
+
+Stable du lundi au dimanche, jamais deux fois en 52 semaines, jamais deux semaines de suite du
+même ton principal ni du même univers. 186 candidats : textes originaux (« Silence, on pousse »,
+« Mode avion », « Semaine sans titre », « La patience des pierres »), répliques (« L'hiver vient »,
+« Pas tout à fait mon tempo »), proverbes (« Tomber sept fois, se relever huit »), citations
+(« Les conquérants de l'inutile »). Aucun lien affiché avec le programme.
+
+## 6. Historique, favoris, recherche, fiche
+
+- **Historique** : toute phrase affichée y entre (`show()` enregistre), favori ou non, avec jour,
+  semaine ISO, emplacement (jour / semaine) et programme suivi ce jour-là.
+  `EditorialHistory.items(store, corpus, sort, slot)` trie par date (récent/ancien), auteur ou
+  œuvre. Une entrée **retirée** du corpus par une mise à jour reste listée (`Item.entry == null`,
+  `retired`) : l'écran dit « phrase retirée de la bibliothèque », jamais une autre phrase à sa place,
+  jamais un trou silencieux ; tri par auteur/œuvre : en fin de liste.
+- **Favoris** : `setFavorite(id, on, at)` instantané et idempotent ; `EditorialHistory.favorites`
+  liste du plus récent au plus ancien, entrées retirées comprises (`FavoriteItem.retired`).
+- **Recherche** (`EditorialSearch`) : mots (ET), préfixe sur le dernier mot (pendant la frappe),
+  sans accents ni casse, texte français **et** original, `"expression exacte"`, filtres
+  `auteur:`, `perso:`, `oeuvre:`, `univers:`, `cat:`, `ton:`, `langue:`, `type:`, `tag:` ; portée
+  bibliothèque, historique (avec intervalle de dates) ou favoris.
+  Ex. `univers:"star wars" peur`, `type:proverbe langue:ja`, `ton:absurde`.
+- **Fiche** (`QuoteSheet`) : texte, original, traduction, auteur, personnage, œuvre et année,
+  nature, fiabilité, régime d'usage, référence, contexte, inspiration, favori, jours d'affichage.
+  **Copier/partager** donne toujours la phrase **avec** son attribution complète (et l'original),
+  jamais la phrase seule : un dialogue fictif partagé reste « Dialogue fictif — inspiration … ».
+
+## 7. Performance (JVM de développement, pas un téléphone)
+
+Corpus synthétique de 10 000 entrées : index + première requête 530 ms (une fois, hors fil
+principal), requête suivante 4,8 ms, tirage du jour 5,2 ms. La première version de la recherche
+prenait 59 ms par requête filtrée ; la normalisation mémorisée l'a divisée par 12. **À mesurer
+sur Galaxy par Work** : chargement du corpus embarqué et construction de l'index.
+
+## 8. Raccords Work (Android natif, persistance chiffrée)
+
+Depuis Work `57467b9` (fusionné dans la branche Claude le 2026-10-09), la persistance est **durable** :
+kinds de journal `editorial_shown` / `editorial_favorite` (format 1, Room 18 inchangé),
+`EditorialPersonalStore` suspend, `JournalEditorialPersonalStore` hors fil principal, export,
+restauration et effacement raccordés ([WORK-EDITORIAL-PERSISTENCE-2027](WORK-EDITORIAL-PERSISTENCE-2027.md)).
+
+| Sujet | Décision Claude (2026-10-09) |
+| --- | --- |
+| Chemin produit | `ClaudeEditorialBinding.select` : les sélecteurs inchangés **choisissent** (`pick`), le journal **engage** (`commit`) et renvoie la sélection gagnante ; l'écran montre toujours la gagnante. `show()`/`record()` restent la sémantique de référence des tests et du prototype (un seul écrivain) ; l'interface `EditorialStore` n'est pas modifiée, pour ne pas casser les raccords de Work. |
+| Lecture | `ClaudeEditorialSnapshot` : instantané immuable (`history`, `favorites`) ; toute mutation passe par le binding suspend. Fiche (`QuoteSheet`) et favoris calculés hors fil principal. |
+| Stockage intérimaire | **arrêté** : `EditorialPreferencesStore` supprimé ; `EditorialInterimMigration` (Work) importe une éventuelle copie avant tout chargement. Aucun APK n'a porté l'intérim. |
+| Référence retirée | jamais substituée (Work) ; Aujourd'hui l'indique sur la page du jour concerné (« La phrase montrée ce jour-là a depuis été retirée de la bibliothèque »), sans message répété ; historique et favoris la listent comme retirée (§6). |
+| Titre de semaine | unicité par semaine ISO, date du premier affichage conservée ; pas de titres simultanés par programme. |
+| Préférences | `DayContext(effort, programId, allowCrude)` : contexte neutre pour l'instant ; réglage « langage cru » à exposer (par défaut : oui, filtrable). |
+| Partage | `QuoteSheet.shareText` ; intent de partage Android, copie presse-papiers (branchés). |
+
+Le module ne lit ni n'envoie aucune donnée personnelle ; il n'a pas de dépendance réseau.
+
+## 9. Limites connues et suite
+
+1. **Relecture des sources primaires** : les 329 « références précises » sont à confronter à
+   l'édition indiquée (Bible Segond 1910, Lettres à Lucilius, Suétone, Plutarque, épisodes et
+   films). Priorité aux versets (texte exact de la Segond 1910) et aux répliques dont la
+   formulation varie selon les versions. Cette relecture ne peut pas se faire depuis cet
+   environnement (sites refusés) ; un humain ou un agent avec accès doit la faire, sans contourner
+   la politique réseau.
+2. **Traductions** : toutes sont de Programme Sport (pas les doublages ni les traductions
+   publiées, qui sont des œuvres à part entière), sauf la Bible (Segond 1910, domaine public).
+3. **Vers 10 000** : même format, nouveaux fichiers par thème ; chaque lot passe `validate()` et
+   le test d'un an simulé. Les règles d'alternance sont déjà dimensionnées pour un grand corpus ;
+   la recherche aussi (§7).
+4. Les répliques retenues sont celles dont l'attribution est sûre ; plusieurs univers demandés
+   (Thragg, Conquest, Dune 2021/2024) restent minces pour cette raison plutôt que d'être remplis
+   d'approximations.
+
+## 10. Fichiers
+
+- `editorial-2027/src/main/kotlin/com/programmesport/editorial/` : `EditorialModel.kt` (schéma,
+  provenance, attribution), `EditorialCorpus.kt` (chargement, validation, `EditorialStore`),
+  `EditorialSelector.kt` (phrase du jour, titre de semaine), `EditorialSearch.kt` (recherche,
+  fiche, historique).
+- `editorial-2027/src/main/resources/editorial/` : `shards.txt` et les 12 fichiers JSONL.
+- `editorial-2027/src/test/kotlin/com/programmesport/editorial/` : `EditorialTest.kt` (14 tests),
+  `EditorialPreview.kt` (aperçu de quatre semaines, statistiques sur dix ans).

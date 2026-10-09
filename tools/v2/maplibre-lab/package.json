@@ -1,0 +1,11 @@
+{
+  "name": "programme-sport-maplibre-lab",
+  "private": true,
+  "description": "Laboratoire MapLibre V2 : validation officielle des styles et rendu d'essai hors appareil (chantier C). Aucune dépendance de l'application.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@maplibre/maplibre-gl-style-spec": "26.4.4",
+    "maplibre-gl": "6.13.0"
+  }
+}

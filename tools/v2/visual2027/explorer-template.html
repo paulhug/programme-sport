@@ -1,0 +1,374 @@
+<title>Explorateur Programme Sport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Mise en page : la scène d'abord (figure manipulable), puis le curseur de la répétition, puis la fiche
+   de ce qui est touché ; sur grand écran, scène collée à gauche et fiche à droite. */
+:root {
+  --bg: #E7E3DD; --surface: #F8F6F3; --stage: #F4F1ED; --ink: #231C17; --muted: #6B5E55; --line: #DCD4CB;
+  --accent: #5B43E6; --accent-soft: #E6E1FF; --align: #15928E; --fault: #D7263D; --warn: #B8641A;
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #090B0F; --surface: #141922; --stage: #0E1116; --ink: #E8ECF2; --muted: #9AA3B5; --line: #252C38;
+  --accent: #9C8CFF; --accent-soft: #272149; --align: #2EC4C0; --fault: #FF5A6E; --warn: #F0A050; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #090B0F; --surface: #141922; --stage: #0E1116; --ink: #E8ECF2; --muted: #9AA3B5; --line: #252C38;
+  --accent: #9C8CFF; --accent-soft: #272149; --align: #2EC4C0; --fault: #FF5A6E; --warn: #F0A050; color-scheme: dark }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45; }
+.app { max-width: 1240px; margin: 0 auto; padding-inline: 16px; padding-block: 16px 40px; display: grid; gap: 14px; }
+@media (min-width: 960px) { .app { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+  .left { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); } }
+.left, .right { display: grid; gap: 14px; min-width: 0; }
+header h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 6vw, 40px); line-height: 1; margin: 0; letter-spacing: .01em; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tag { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tag.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.stage { position: relative; background: var(--stage); border-radius: 22px; overflow: hidden; touch-action: none; aspect-ratio: 4 / 3; max-width: 100%; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.stage > .layer, .stage .layer svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage .layer svg { font-family: var(--body); }
+.overlay[hidden] { display: none; }
+.stage .hud { position: absolute; inset: auto 10px 10px auto; display: flex; gap: 6px; }
+.round { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 20px/1 var(--body); display: grid; place-items: center; cursor: pointer; }
+.round:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.badge-mode { position: absolute; left: 12px; top: 10px; font: 600 12px var(--body); color: var(--muted); background: color-mix(in srgb, var(--surface) 80%, transparent); padding: 3px 9px; border-radius: 999px; }
+.fault-mode { color: var(--fault); }
+.timeline { background: var(--surface); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+.trow { display: flex; align-items: center; gap: 10px; }
+.play { width: 46px; height: 46px; flex: none; border-radius: 50%; border: none; background: var(--ink); color: var(--surface); font: 700 16px var(--body); cursor: pointer; }
+.play[disabled] { opacity: .35; cursor: not-allowed; }
+.track { position: relative; flex: 1; min-width: 0; height: 46px; }
+.segs { position: absolute; inset: 6px 0 auto; height: 22px; display: flex; gap: 3px; }
+.seg { border-radius: 6px; font: 600 11px var(--body); color: var(--ink); padding: 3px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.seg[data-stage="BOTTOM"], .seg[data-stage="LOCKOUT"], .seg[data-stage="START"] { background: color-mix(in srgb, var(--muted) 18%, transparent); }
+.seg[data-stage="CONCENTRIC"] { background: color-mix(in srgb, var(--fault) 16%, transparent); }
+.seg.on { outline: 2px solid var(--ink); }
+.breath { position: absolute; inset: 32px 0 auto; height: 5px; display: flex; gap: 3px; }
+.breath i { border-radius: 3px; background: var(--align); opacity: .7; }
+.breath i[data-b="Souffler"] { background: var(--accent); }
+.breath i[data-b="Inspirer"] { background: var(--warn); }
+.track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.cursor { position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: var(--ink); pointer-events: none; transform: translateX(-50%); }
+.now { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.now b { font-family: var(--display); font-size: 22px; letter-spacing: .01em; }
+.now .meta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.now p { margin: 0; width: 100%; color: var(--muted); }
+.steps { display: flex; gap: 8px; }
+.steps button, .chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 7px 13px; font: 600 13px var(--body); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.card { background: var(--surface); border-radius: 18px; padding: 16px; min-width: 0; }
+.card h2 { font-family: var(--display); font-weight: 700; font-size: 22px; margin: 0 0 8px; letter-spacing: .01em; }
+.card h3 { font-size: 15px; margin: 12px 0 4px; }
+.hint { color: var(--muted); margin: 0; }
+.info .kicker { font: 600 12px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.info.fault .kicker { color: var(--fault); }
+.cue { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.cue b { display: block; }
+.cue p { margin: 3px 0 0; color: var(--muted); }
+.cue .why { color: var(--ink); }
+.list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.groups li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; cursor: pointer; }
+.num { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--surface); font: 600 12px/24px var(--body); text-align: center; font-variant-numeric: tabular-nums; }
+.groups li[aria-current="true"] .num { background: var(--accent); }
+.groups small { color: var(--muted); display: block; }
+.errors { display: grid; gap: 8px; }
+.err { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 10px 12px; font: 500 14px var(--body); cursor: pointer; }
+.err[aria-pressed="true"] { border-color: var(--fault); }
+.sev { font: 600 11.5px var(--body); padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.sev.CORRECT { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.sev.REDUCE_LOAD { color: var(--accent); background: var(--accent-soft); }
+.sev.STOP { color: var(--fault); background: color-mix(in srgb, var(--fault) 14%, transparent); }
+.eye { font-size: 11.5px; color: var(--muted); }
+.insets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.inset { display: grid; gap: 6px; }
+.inset .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.inset figure { margin: 0; background: var(--stage); border-radius: 12px; overflow: hidden; }
+.inset svg { display: block; width: 100%; height: auto; aspect-ratio: 300 / 220; font-family: var(--body); }
+.inset figcaption { font: 600 12px var(--body); padding: 4px 8px 7px; }
+.inset .ok { color: var(--align); } .inset .bad { color: var(--fault); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.cols ul { margin: 0; padding-left: 18px; color: var(--muted); }
+.cols li { margin: 4px 0; }
+.vkind { font: 600 11.5px var(--body); color: var(--accent); margin-right: 6px; }
+footer { color: var(--muted); font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="app" id="app">
+  <div class="left">
+    <nav class="controls" id="picker" aria-label="Exercice"></nav>
+    <header>
+      <h1 id="name">Développé couché</h1>
+      <p id="summary"></p>
+      <div class="tags"><span class="tag warn">Synthèse non relue par un professionnel</span><span class="tag" id="level"></span></div>
+    </header>
+    <div class="stage" id="stage" aria-label="Figure de l'exercice : touchez une pastille ou un muscle, pincez pour zoomer">
+      <div class="layer" id="base"></div><div class="layer overlay" id="overlay"></div>
+      <span class="badge-mode" id="mode">Exécution</span>
+      <div class="hud"><button class="round" id="zout" aria-label="Dézoomer">−</button><button class="round" id="zin" aria-label="Zoomer">+</button></div>
+    </div>
+    <div class="timeline">
+      <div class="trow">
+        <button class="play" id="play" aria-label="Lire la répétition">▶</button>
+        <div class="track"><div class="segs" id="segs"></div><div class="breath" id="breath"></div><div class="cursor" id="cursor"></div>
+          <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position dans la répétition"></div>
+      </div>
+      <div class="now"><b id="stepName">Descente</b><span class="meta" id="stepMeta"></span><p id="stepCue"></p></div>
+      <div class="steps"><button id="prev">← Étape</button><button id="next">Étape →</button></div>
+    </div>
+    <div class="controls">
+      <button class="chip" id="vSetup" aria-pressed="false">Installation</button>
+      <button class="chip" id="vExec" aria-pressed="true">Exécution</button>
+      <button class="chip" id="lCues" aria-pressed="true">Repères</button>
+    </div>
+  </div>
+
+  <div class="right">
+    <section class="card info" id="info" aria-live="polite">
+      <div class="kicker" id="infoKicker">À toucher</div>
+      <h2 id="infoTitle">Touchez une pastille ou un muscle</h2>
+      <div id="infoBody"><p class="hint">Les pastilles numérotées portent les consignes de chaque repère ; les muscles colorés donnent leur rôle. Pincez ou utilisez + et − pour zoomer, faites glisser le curseur pour parcourir la répétition.</p></div>
+    </section>
+    <section class="card"><h2 id="groupsTitle">Repères</h2><ul class="list groups" id="groups"></ul></section>
+    <section class="card"><h2>Erreurs fréquentes</h2><p class="hint">Touchez une erreur : la posture fautive s'affiche en rouge sur la figure.</p><div class="errors" id="errors" style="margin-top:10px"></div></section>
+    <section class="card"><h2>Ce que le profil ne montre pas</h2><div class="insets" id="insets"></div></section>
+    <section class="card"><h2>Sensations</h2><div class="cols"><div><h3>Ce qui doit travailler</h3><ul id="sx"></ul></div><div><h3>Ce qui ne doit pas faire mal</h3><ul id="sn"></ul></div></div></section>
+    <section class="card"><h2>Seul à la salle</h2><div class="cols"><div><h3>Avant la série</h3><ul id="sf1"></ul></div><div><h3>Risques sans partenaire</h3><ul id="sf2"></ul></div><div><h3>Si une répétition échoue</h3><ul id="sf3"></ul></div></div></section>
+    <section class="card"><h2>Variantes</h2><ul class="list" id="variants"></ul></section>
+    <footer id="prov"></footer>
+  </div>
+</div>
+
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  // Un fichier de données par thème, publié à côté de la page ; seul celui affiché est chargé.
+  const INDEX = /*INDEX*/[];
+  const files = {};
+  const load = (id, t) => files[id + t] || (files[id + t] = fetch(`explorer-${id}-${t}.json`).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const darkQ = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && darkQ.matches);
+  const S = { t: 0, playing: false, setup: false, cues: true, sel: null, err: null, zoom: 1, cx: 0, cy: 0, last: 0, dark: isDark() };
+  $('base').innerHTML = '<p class="hint" style="padding:20px">Chargement de la figure…</p>';
+  let D, EX = INDEX[0].id;
+  try { D = await load(EX, S.dark ? 'dark' : 'light'); }
+  catch (e) { $('base').innerHTML = '<p class="hint" style="padding:20px">Les images de l\'exercice n\'ont pas pu être chargées (' + e.message + '). Rechargez la page.</p>'; return; }
+  const vb0 = () => D.viewBox.split(' ').map(Number);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const segAt = t => { let i = 0; D.segments.forEach((s, j) => { if (s.start <= t) i = j; }); return i; };
+  const frameAt = t => D.frames[Math.min(D.frames.length - 1, Math.floor(t / D.duration * D.frames.length))];
+  const current = () => S.setup ? D.setup : frameAt(S.t);
+
+  function setViewBox() {
+    const [l, t, w, h] = vb0();
+    const W = w / S.zoom, H = h / S.zoom;
+    const cx = l + w / 2 + S.cx, cy = t + h / 2 + S.cy;
+    const v = `${cx - W / 2} ${cy - H / 2} ${W} ${H}`;
+    document.querySelectorAll('#stage svg').forEach(s => s.setAttribute('viewBox', v));
+  }
+  function clampPan() {
+    const [, , w, h] = vb0();
+    const mx = w / 2 * (1 - 1 / S.zoom), my = h / 2 * (1 - 1 / S.zoom);
+    S.cx = Math.max(-mx, Math.min(mx, S.cx)); S.cy = Math.max(-my, Math.min(my, S.cy));
+  }
+  let shown = null;
+  function drawStage() {
+    const err = S.err && D.errors.find(e => e.id === S.err);
+    const f = current();
+    const key = err && err.fault ? 'err:' + err.id : (S.setup ? 'setup' : 'f' + D.frames.indexOf(f)) + (S.dark ? 'd' : 'l');
+    if (key !== shown) {
+      $('base').innerHTML = err && err.fault ? err.fault : f.base;
+      $('overlay').innerHTML = err && err.fault ? '' : f.overlay;
+      shown = key;
+    }
+    $('overlay').hidden = !S.cues || S.playing;
+    $('mode').textContent = err ? (err.fault ? 'Faute en rouge : ' + err.title : err.title) : S.setup ? D.setupLabel : 'Exécution';
+    $('mode').classList.toggle('fault-mode', !!err);
+    setViewBox();
+  }
+  function drawTimeline() {
+    const i = segAt(S.t), s = D.segments[i];
+    document.querySelectorAll('.seg').forEach((el, j) => el.classList.toggle('on', j === i && !S.setup));
+    $('cursor').style.left = (S.t / D.duration * 100) + '%';
+    $('scrub').value = Math.round(S.t / D.duration * 1000);
+    if (S.setup) { $('stepName').textContent = 'Installation'; $('stepMeta').textContent = ''; $('stepCue').textContent = D.setupCue; return; }
+    $('stepName').textContent = s.label;
+    $('stepMeta').textContent = [s.breathing, s.hint || (s.seconds.toFixed(1).replace('.', ',') + ' s')].filter(Boolean).join(' · ');
+    $('stepCue').textContent = s.cue;
+  }
+  function render() { drawStage(); drawTimeline(); drawGroups(); }
+
+  function card(kicker, title, html, fault) {
+    $('info').classList.toggle('fault', !!fault);
+    $('infoKicker').textContent = kicker; $('infoTitle').textContent = title; $('infoBody').innerHTML = html;
+  }
+  function showGroup(g) {
+    S.sel = 'g' + g.n;
+    const errs = g.errors.map(id => D.errors.find(e => e.id === id)).filter(Boolean);
+    card(`Repère ${g.n} · ${g.part === 'SETUP' ? 'installation' : 'exécution'}`, g.title,
+      g.cues.map(c => `<div class="cue"><b>${esc(c.short)}</b><p>${esc(c.detail)}</p><p class="why">Pourquoi : ${esc(c.why)}</p></div>`).join('') +
+      (errs.length ? `<h3>Erreurs liées</h3><div class="errors">${errs.map(errButton).join('')}</div>` : ''));
+    bindErrors($('infoBody')); drawGroups();
+  }
+  function showMuscle(id) {
+    let m = D.muscles[id], key = id;
+    if (!m) { for (const [k, v] of Object.entries(D.muscles)) if (v.parts.includes(id)) { m = v; key = k; break; } }
+    S.sel = 'm' + key;
+    if (!m) { card('Muscle', 'Peu sollicité ici', '<p class="hint">Ce muscle ne fait pas partie des rôles retenus pour ce mouvement.</p>'); return; }
+    card(m.role, m.name, `<p>${esc(m.text)}</p>`);
+  }
+  function errButton(e) { return `<button class="err" data-err="${e.id}" aria-pressed="${S.err === e.id}"><span>${esc(e.title)}${e.fault ? ' <span class="eye">· posture fautive</span>' : e.inset ? ' <span class="eye">· vignette</span>' : ''}</span><span class="sev ${e.severity}">${esc(e.severityFr)}</span></button>`; }
+  function showError(id) {
+    const e = D.errors.find(x => x.id === id);
+    S.err = S.err === id ? null : id; S.playing = false; syncPlay();
+    if (!S.err) { card('À toucher', 'Touchez une pastille ou un muscle', ''); render(); drawErrors(); return; }
+    const inset = e.inset && D.insets.find(i => i.kind === e.inset);
+    card('Erreur · ' + e.severityFr, e.title,
+      `<div class="cue"><b>Ce qu'on voit</b><p>${esc(e.see)}</p></div><div class="cue"><b>Pourquoi</b><p>${esc(e.risk)}</p></div><div class="cue"><b>Correction</b><p class="why">${esc(e.fix)}</p></div>` +
+      (inset ? `<div class="inset" style="margin-top:12px"><div class="pair"><figure>${inset.ok.svg}<figcaption class="ok">✓ ${esc(inset.ok.caption)}</figcaption></figure><figure>${inset.bad.svg}<figcaption class="bad">✗ ${esc(inset.bad.caption)}</figcaption></figure></div></div>` : '') +
+      `<p style="margin-top:12px"><button class="chip" id="back">Revenir au mouvement</button></p>`, true);
+    $('back').onclick = () => showError(id);
+    render(); drawErrors();
+  }
+  function bindErrors(root) { root.querySelectorAll('[data-err]').forEach(b => b.onclick = () => showError(b.dataset.err)); }
+  function drawErrors() { $('errors').innerHTML = D.errors.map(errButton).join(''); bindErrors($('errors')); }
+  function drawGroups() {
+    const part = S.setup ? 'SETUP' : 'EXECUTION';
+    $('groupsTitle').textContent = S.setup ? 'Repères de l\'installation' : 'Repères de l\'exécution';
+    const gs = D.groups.filter(g => g.part === part);
+    $('groups').innerHTML = gs.map(g => `<li data-g="${g.n}" aria-current="${S.sel === 'g' + g.n}" tabindex="0"><span class="num">${g.n}</span><span><b>${esc(g.title)}</b><small>${esc(g.cues.map(c => c.short).join(' · '))}</small></span></li>`).join('');
+    $('groups').querySelectorAll('li').forEach(li => { const g = D.groups.find(x => x.n == li.dataset.g); li.onclick = () => showGroup(g); li.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); showGroup(g); } }; });
+  }
+
+  // Toucher : pastille d'abord, puis muscle (règles de l'explorateur Kotlin).
+  function scenePoint(ev) {
+    const svg = document.querySelector('#base svg'); const p = svg.createSVGPoint();
+    p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function inside(p, pts) {
+    let c = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[i], b = pts[j];
+      if ((a[1] > p.y) !== (b[1] > p.y) && p.x < (b[0] - a[0]) * (p.y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+  function tap(ev) {
+    if (S.err) return;
+    const p = scenePoint(ev), f = current(), k = vb0()[2] / 1000;
+    if (S.cues && !S.playing) {
+      const m = f.markers.find(m => Math.hypot(m.x - p.x, m.y - p.y) < 24 * k);
+      if (m) { const g = D.groups.find(g => g.n === m.n); return showGroup(g); }
+    }
+    const mus = [...f.muscles].reverse().find(z => inside(p, z.pts.split(' ').map(s => s.split(',').map(Number))));
+    if (mus) return showMuscle(mus.id);
+    S.sel = null; card('À toucher', 'Touchez une pastille ou un muscle', '<p class="hint">Rien sous le doigt à cet endroit.</p>'); drawGroups();
+  }
+
+  // Gestes : pincer pour zoomer (le point sous les doigts reste en place), glisser pour déplacer, double toucher.
+  const ptrs = new Map(); let pinch = null, moved = false, lastTap = 0;
+  const stage = $('stage');
+  stage.addEventListener('pointerdown', ev => { stage.setPointerCapture(ev.pointerId); ptrs.set(ev.pointerId, ev); moved = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: S.zoom }; } });
+  stage.addEventListener('pointermove', ev => {
+    if (!ptrs.has(ev.pointerId)) return;
+    const prev = ptrs.get(ev.pointerId); ptrs.set(ev.pointerId, ev);
+    if (ptrs.size === 2 && pinch) {
+      const [a, b] = [...ptrs.values()];
+      zoomTo(pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d, { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 });
+      moved = true;
+    } else if (ptrs.size === 1 && S.zoom > 1) {
+      const r = stage.getBoundingClientRect(), [, , w] = vb0();
+      const dx = ev.clientX - prev.clientX, dy = ev.clientY - prev.clientY;
+      if (Math.abs(dx) + Math.abs(dy) > 1) moved = true;
+      S.cx -= dx * w / r.width / S.zoom; S.cy -= dy * w / r.width / S.zoom; clampPan(); setViewBox();
+    }
+  });
+  const up = ev => {
+    const wasTap = ptrs.size === 1 && !moved; ptrs.delete(ev.pointerId); if (ptrs.size < 2) pinch = null;
+    if (!wasTap) return;
+    const now = performance.now();
+    if (now - lastTap < 300) { zoomTo(S.zoom > 1.01 ? 1 : 2.5, ev); lastTap = 0; } else { lastTap = now; tap(ev); }
+  };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', ev => { ptrs.delete(ev.pointerId); pinch = null; });
+  function zoomTo(z, at) {
+    const nz = Math.max(1, Math.min(4, z));
+    if (at) { const p = scenePoint(at); const [l, t, w, h] = vb0(); const c = { x: l + w / 2 + S.cx, y: t + h / 2 + S.cy }; const k = nz / S.zoom; S.cx += (p.x - c.x) * (1 - 1 / k); S.cy += (p.y - c.y) * (1 - 1 / k); }
+    S.zoom = nz; if (nz === 1) { S.cx = 0; S.cy = 0; } clampPan(); setViewBox();
+  }
+  $('zin').onclick = () => zoomTo(S.zoom * 1.5); $('zout').onclick = () => zoomTo(S.zoom / 1.5);
+
+  // Lecture : au rythme du tempo du guide ; jamais en mouvement réduit (curseur et étapes restent).
+  function syncPlay() {
+    $('play').disabled = reduce.matches;
+    $('play').textContent = S.playing ? '❚❚' : '▶';
+    $('play').setAttribute('aria-label', reduce.matches ? 'Lecture désactivée (mouvement réduit)' : S.playing ? 'Mettre en pause' : 'Lire la répétition');
+  }
+  function loop(ts) {
+    if (!S.playing) return;
+    if (S.last) S.t = (S.t + (ts - S.last) / 1000) % D.duration;
+    S.last = ts; drawStage(); drawTimeline(); requestAnimationFrame(loop);
+  }
+  $('play').onclick = () => { if (reduce.matches) return; S.playing = !S.playing; S.setup = false; S.err = null; S.last = 0; syncPlay(); setView(false, true); if (S.playing) requestAnimationFrame(loop); else render(); };
+  $('scrub').addEventListener('input', () => { S.playing = false; S.err = null; S.setup = false; syncPlay(); S.t = Math.min(D.duration - 1e-3, $('scrub').value / 1000 * D.duration); setView(false, true); render(); });
+  function step(d) {
+    const n = D.segments.length; const i = (segAt(S.t) + d + n) % n; const s = D.segments[i];
+    S.playing = false; S.setup = false; S.err = null; syncPlay();
+    S.t = (s.stage === 'ECCENTRIC' || s.stage === 'CONCENTRIC') ? s.start + s.seconds - 1e-3 : s.start + s.seconds / 2; setView(false, true); render();
+  }
+  $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+  function setView(setup, quiet) {
+    S.setup = setup; $('vSetup').setAttribute('aria-pressed', setup); $('vExec').setAttribute('aria-pressed', !setup);
+    if (!quiet) { S.playing = false; S.err = null; syncPlay(); render(); }
+  }
+  $('vSetup').onclick = () => setView(true); $('vExec').onclick = () => setView(false);
+  $('lCues').onclick = () => { S.cues = !S.cues; $('lCues').setAttribute('aria-pressed', S.cues); drawStage(); };
+
+  function staticSections() {
+    $('name').textContent = D.name; $('summary').textContent = D.summary; $('level').textContent = D.level; $('prov').textContent = D.provenance;
+    $('segs').innerHTML = D.segments.map(s => `<div class="seg" data-stage="${s.stage}" style="flex:${s.seconds}">${esc(s.label)}</div>`).join('');
+    $('breath').innerHTML = D.segments.map(s => `<i data-b="${esc(s.breathing.split(',')[0])}" style="flex:${s.seconds}" title="${esc(s.breathing)}"></i>`).join('');
+    $('insets').innerHTML = D.insets.map(i => `<div class="inset"><b>${esc(i.title)}</b><div class="pair"><figure>${i.ok.svg}<figcaption class="ok">✓ ${esc(i.ok.caption)}</figcaption></figure><figure>${i.bad.svg}<figcaption class="bad">✗ ${esc(i.bad.caption)}</figcaption></figure></div></div>`).join('');
+    const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+    $('sx').innerHTML = li(D.sensations.expected); $('sn').innerHTML = li(D.sensations.mustNotHurt);
+    $('sf1').innerHTML = li(D.safety.setup); $('sf2').innerHTML = li(D.safety.alone); $('sf3').innerHTML = li(D.safety.failure);
+    $('variants').innerHTML = D.variants.map(v => `<li><span class="vkind">${esc(v.kind)}</span><b>${esc(v.name)}</b>${v.inCatalog ? '' : ' <span class="eye">(hors catalogue)</span>'}<br><span class="eye" style="font-size:13.5px">${esc(v.why)}</span></li>`).join('');
+    drawErrors();
+  }
+  async function retheme() {
+    const d = isDark(); if (d === S.dark) return;
+    S.dark = d;
+    try { D = await load(EX, d ? 'dark' : 'light'); } catch (e) { return; }
+    shown = null; staticSections(); render();
+  }
+  darkQ.addEventListener('change', retheme);
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  reduce.addEventListener('change', () => { if (reduce.matches) S.playing = false; syncPlay(); render(); });
+
+  // Point de départ lisible : la phase la plus exigeante (bas du mouvement, ou départ au sol), repères affichés.
+  function startPoint() {
+    const s = D.segments.find(s => s.stage === 'BOTTOM') || D.segments.find(s => s.stage === 'TOP_PAUSE') || D.segments.find(s => s.stage === 'START') || D.segments[0];
+    S.t = s.start + Math.min(0.1, s.seconds / 2);
+  }
+  function drawPicker() {
+    $('picker').innerHTML = INDEX.map(x => `<button class="chip" data-ex="${x.id}" aria-pressed="${x.id === EX}">${esc(x.name.replace(/ à la barre| au sol| pronation/, ''))}</button>`).join('');
+    $('picker').querySelectorAll('button').forEach(b => b.onclick = async () => {
+      if (b.dataset.ex === EX) return;
+      EX = b.dataset.ex; drawPicker();
+      $('base').innerHTML = '<p class="hint" style="padding:20px">Chargement de la figure…</p>'; $('overlay').innerHTML = ''; shown = null;
+      try { D = await load(EX, S.dark ? 'dark' : 'light'); } catch (e) { $('base').innerHTML = '<p class="hint" style="padding:20px">Images non chargées (' + e.message + ').</p>'; return; }
+      Object.assign(S, { playing: false, setup: false, sel: null, err: null, zoom: 1, cx: 0, cy: 0 });
+      startPoint(); syncPlay(); setView(false, true); staticSections();
+      card('À toucher', 'Touchez une pastille ou un muscle', ''); render();
+    });
+  }
+  startPoint(); drawPicker();
+  staticSections(); syncPlay(); render();
+})();
+</script>

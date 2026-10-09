@@ -35,6 +35,32 @@ class AssistantSessionTest {
         try { block(Repository(db)) } finally { db.close() }
     }
 
+    @Test fun disabledHealthConsentWithholdsJournalMeasurementsFromPrewarmAndActualModelTurn() = withRepo { repo ->
+        val pack = ContentPack.load()
+        val now = System.currentTimeMillis()
+        repo.put("settings", "preferences", Codec.json.encodeToString(Settings(assistantHealthAccess = false)))
+        listOf("sleep", "rhr", "hrv", "steps", "unknown_supplier_measure").forEachIndexed { i, metric ->
+            val observation = Observation("synthetic-private-$i", metric, 7.125 + i, "synthetic-unit", now - 1_000,
+                "UTC", Source(Origin.IMPORTED, "SYNTHETIC_PRIVATE_SOURCE", "synthetic-$i", now))
+            repo.put("observation", observation.id, Codec.json.encodeToString(observation))
+        }
+        val denied = Snapshot(repo.current(), true)
+        val warmed = assistantConversation(repo, denied, pack, "synthetic-thread", now)
+        assertFalse(warmed.preface.contains("synthetic-unit"))
+        assertFalse(warmed.preface.contains("SYNTHETIC_PRIVATE_SOURCE"))
+        val backend = Fake { _, _ -> ChatReply("Je peux expliquer la récupération.") }
+        interpretAssistant(repo, denied, pack, backend, "Analyse ma récupération et mon sommeil", "synthetic-thread")
+        assertFalse(backend.seenConversation!!.preface.contains("synthetic-unit"))
+        assertFalse(backend.seenMessage!!.contains("synthetic-unit"))
+        assertFalse(backend.seenMessage!!.contains("SYNTHETIC_PRIVATE_SOURCE"))
+        assertEquals(5, denied.observations.size)
+        assertEquals(5, repo.current().count { it.kind == "observation" })
+        repo.put("settings", "preferences", Codec.json.encodeToString(Settings(assistantHealthAccess = true)))
+        val allowed = assistantConversation(repo, Snapshot(repo.current(), true), pack, "synthetic-thread", now)
+        assertTrue(allowed.preface, allowed.preface.contains("synthetic-unit"))
+        assertNotEquals(warmed.key, allowed.key)
+    }
+
     @Test fun `confirmation is atomic, keeps the answer, and cannot replay the same turn`() = withRepo { repo ->
         val pack = ContentPack.load()
         val reply = interpretAssistant(repo, Snapshot(emptyList(), true), pack, null, "J’ai mal à l’épaule", "thread")

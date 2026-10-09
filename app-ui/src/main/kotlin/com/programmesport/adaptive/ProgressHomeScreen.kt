@@ -112,9 +112,12 @@ import java.util.Locale
             SectionHeader("Vos sports sur la période")
             ProductSportDistribution(completed)
             SectionHeader("Activités par semaine")
-            val buckets = completed.groupBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate().with(java.time.DayOfWeek.MONDAY) }.toSortedMap()
-            ProductChart(buckets.map { (week, records) -> ProductChartPoint(week.toString(), week.format(DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)),
-                records.size.toDouble(), "${records.size} activités enregistrées", week.atStartOfDay(zone).toInstant().toEpochMilli()) },
+            val byWeek = completed.groupBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate().with(java.time.DayOfWeek.MONDAY) }
+            // Une semaine sans activité enregistrée compte zéro : elle reste dans le graphe et le tableau.
+            val weeks = generateSequence(byWeek.keys.min()) { it.plusWeeks(1) }.takeWhile { it <= byWeek.keys.max() }.toList()
+            ProductChart(weeks.map { week -> val count = byWeek[week].orEmpty().size
+                ProductChartPoint(week.toString(), week.format(DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)),
+                count.toDouble(), if (count == 1) "1 activité enregistrée" else "$count activités enregistrées", week.atStartOfDay(zone).toInstant().toEpochMilli()) },
                 "activités / semaine", bars = true, tag = "progress-consistency")
         }
     }

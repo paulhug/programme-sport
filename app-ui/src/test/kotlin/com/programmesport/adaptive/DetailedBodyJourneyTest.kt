@@ -34,7 +34,7 @@ class DetailedBodyJourneyTest {
 
     @Test fun AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() && vm.state.value.pain.isEmpty() }
         compose.openProductDestination("body")
         try {

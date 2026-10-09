@@ -26,9 +26,9 @@ class ExtendedRunningJourneyTest {
 
     private fun vm(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         waitFor(vm) {
-            vm.state.value.entries.isEmpty() &&
+            vm.state.value.emptyExceptTodayEditorial &&
                 compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }
         return vm

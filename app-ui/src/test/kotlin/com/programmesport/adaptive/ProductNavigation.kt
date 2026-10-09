@@ -3,6 +3,8 @@ package com.programmesport.adaptive
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import com.programmesport.AppDestinations
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
 
 /** Identify the actual Today surface across the Work/Claude integration boundary.
  * Callers still check repository readiness and their business assertions separately.
@@ -42,4 +44,23 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
         }
     }
     waitForIdle()
+}
+
+/** Today commits its automatic quote references on entry. An otherwise empty fixture
+ * may contain those two metadata kinds; no other business data is permitted. */
+internal val com.programmesport.adaptive.Snapshot.emptyExceptTodayEditorial: Boolean
+    get() = entries.all { it.kind in setOf("editorial_shown", "editorial_favorite") }
+
+/** Await repository fixtures while pumping the Android looper. Blocking that looper in
+ * runBlocking can deadlock behind the runtime's startup read: its IO continuation needs
+ * Main to release the same repository mutex. This helper never changes product dispatchers. */
+internal fun <T> ComposeTestRule.repositoryFixture(block: suspend () -> T): T {
+    val result = kotlinx.coroutines.CompletableDeferred<Result<T>>()
+    val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    try {
+        scope.launch { result.complete(runCatching { block() }) }
+        awaitOrDump("Repository fixture committed", 20_000) { result.isCompleted }
+        // Completion is already known; this await cannot block the Android looper.
+        return kotlinx.coroutines.runBlocking { result.await().getOrThrow() }
+    } finally { scope.cancel() }
 }

@@ -1,4 +1,65 @@
-## Checkpoint Work — relais plateforme Santé 2027 — 9 octobre 2026
+## Checkpoint Work — convergence Experience 2027 n°1 — 9 octobre 2026
+
+Branche exclusive `chatgpt/samsung-health-android-043`, HEAD = commit contenant cette passation ;
+base locale/distante **c504c870dfb9d9569f7eb967dc42a545cd7448f6**. Workspace initial propre,
+modifications du lot conservées. Merge borné à **647efc5c07cd447f1245ad8405cfc7f8009f0c7c**,
+clôture Santé documentée après `de08f3d`/`4bafe76` ; **52 commits Claude** dans la vague.
+Comparaison des trois arbres complets, dry-merge, seul fichier réellement divergent des deux
+côtés : MainActivity. Initialisations/lock/privacy/permissions/runtime/intents Work préservés.
+Auth Git native indisponible : objets vérifiés et publication GitHub avec deux parents et lease.
+
+Today 2027, Editorial/« Mes phrases », Explorer des cinq guides/Anatomy arbitrés, Santé 2027 et
+graphes lacunes présents dans Work. Une seule surface Today/Santé/Explorer. Santé c504c87 réellement
+consommée : résumés de nuits, quantités vérifiées ou reçues non vérifiées, exclusions par fenêtre,
+révisions prouvées, identité du moteur ; anciennes heuristiques ≥50 % supprimées. CW-HEALTH-001…004
+adoptés, 005 adapté, 006 fermé sans nouvelle table. Host Explorer Work rejeté, accessibleSelect,
+ancienne selection policy/viewport superseded : aucun rétablissement.
+
+**Entraînement 2027 exclu** dès `a560f9f`, y compris écrans/tests/session/accueil nouveaux ; ancienne
+séance stable/runtime conservés. Claude initial **28810fddd13390702928973ff872389caaf3199e**,
+dernier observé **15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db**. Neuf descendants de la borne exclus :
+Training, Programmes, Progrès, nouvel Assistant. L'arbitrage documentaire Santé `28810fd` est appliqué
+sans fusion de son ascendance Training. Six commits nouveaux depuis ce premier contrôle lus ;
+aucune correction critique Today/Santé/Explorer ni arbitrage superseded de la vague ajouté.
+
+Android/Compose Samsung réel compilé, versions/locks/vérification stricte inchangés. **119 exécutions
+Android (29 classes) et 137 JVM vertes**, reprises dédupliquées. Preuves
+ciblées dans [rapport](docs/EXPERIENCE-CONVERGENCE-2027-1.md) et
+[résultats exacts](docs/evidence/experience-convergence-2027-1/local-tests.json) ; aucun ancien lot
+compté comme preuve d'intégration. Gestes Santé/Explorer/Today, retour fiche, aperçu/séance stable,
+import/recréation, Editorial historique/favoris/recherche, contexte Santé Assistant volontaire.
+Explorer SavedState restauré par empreinte stable et commandes ≥48 dp sur 60 configurations
+(5 guides, clair/sombre, font scales 1/1,5/2, 280/600 dp). Blocage de fixtures Room/Main corrigé
+dans les tests, sans changement de dispatcher ou physique produit.
+
+**P1 WC-ASSISTANT-C04** : frontière Repository partagée, capacité en mémoire invalidée après purge,
+catégorie/reset/restore réussi ; engagement/effacement atomiques, callbacks AppModel générationnés.
+Claude a maintenant une frontière Experience distincte (`15d9cd4`) : **chevauchement documenté,
+à arbitrer lors de sa convergence**, aucune seconde couche ajoutée à son nouveau chapitre ici.
+**Nouveau P1 CW-ASSISTANT-006** : préface/préchauffage et notes du tour courant privent le modèle des
+mesures du journal quand accès Santé désactivé ; observations brutes intactes, provenance non typée
+⇒ toutes les observations retenues hors contexte automatique, sans heuristique de nom fournisseur.
+Ce raccord moteur indépendant n'intègre aucun écran Assistant nouveau. Historique déjà partagé et
+texte de la personne restent des entrées distinctes : garantie globale du nouveau contrat à confirmer
+dans le lot Assistant. **CW-ASSISTANT-005 P1** (compilation/recette de ce nouveau chapitre) reste ouvert
+hors borne ; C02/SEC-O1 livrés côté Claude, non intégrés. SEC-O2 reste **DÉCISION PROPRIÉTAIRE**.
+
+CW-GEN-001/002 fermés côté preuve locale pour cette borne ; CW-HEALTH-007/TODAY-001/EXERCISE-001/002/
+EDITORIAL-001 : preuves locales fournies, parties Galaxy ouvertes. CW-ASSISTANT-001/002/003/004 et
+CW-TRAINING-002/003/004, CW-PROGRAMS-001, CW-PROGRESS-001 consignés pour leurs chapitres.
+**WC-EXERCISE-C01** : annotations natives très petites en vue entière, observation mesurée ;
+arbitrage typographique/lisibilité Claude et Galaxy ouverts, aucune taille arbitraire imposée.
+Le registre canonique reste celui de la borne, tenu par Claude ; réponses par IDs dans le rapport.
+
+**À VALIDER GALAXY / SQLCIPHER / KEYSTORE NATIF** : TalkBack parlé, gestes au doigt, labels/typo,
+captures/Recents/verrou, coût archive chiffrée et moteur réel. Robolectric/SQLite de test ≠ ces preuves.
+Full-history gate **NON VALIDÉ**, objets anciens incomplets ; exception ZIP exact blob/chemin/hash,
+historique seulement, inchangée. Aucun APK, Release, changement de version ni CI complète.
+[Contrat court](docs/contracts/EXPERIENCE-CONVERGENCE-2027-1.md) : toute préparation non adoptée reste
+candidate non normative ; aucune obligation Experience fondée sur le coût engagé. Lot arrêté après
+publication du checkpoint cohérent ; prochaine reprise : deux refs réelles et nouveaux relais.
+
+## Checkpoint précédent — relais plateforme Santé 2027 — 9 octobre 2026 (historique)
 
 Branche `chatgpt/samsung-health-android-043`, HEAD = commit contenant cette passation ;
 base **ed3ecdec4d9e77320ad8e9c3366c69cfc052f62b**. À la reprise : HEAD local et distant

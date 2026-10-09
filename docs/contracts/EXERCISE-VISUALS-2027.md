@@ -1,0 +1,220 @@
+# Contrat EXERCISE-VISUALS-2027 — illustrations d'exercice (phase 3, priorité 1)
+
+> Branche `claude/v2-specialized-systems`, nouveau module pur Kotlin `:exercise-visual-2027`
+> (paquet `com.programmesport.visual`), dépend de `:anatomy-v2` (taxonomie, rôles des muscles par
+> exercice, opérations de dessin et palettes de l'atlas 2027). HEAD Work observé : `fa68e0a`.
+>
+> Niveaux (loi IV) : codé, compilé, **testé localement** (24 tests). Références produites pour
+> **développé couché, traction, squat arrière, pompe, soulevé de terre** (+ carte du corps face/dos,
+> ANATOMY-VISUAL-2027), chacune avec un **guide pédagogique complet** et un **explorateur
+> interactif** (§7–9). **Illustrations et guides synthétiques, non relus** par un professionnel ;
+> rien n'est mesuré sur Galaxy (Work a rejoué les opérations sur Canvas Android natif sous
+> Robolectric : 6–13 ms par image avec tout le modelé).
+
+![Planche de référence : squat arrière (sombre)](previews/exercise-2027-squat-dark.png)
+![Les cinq planches (clair)](previews/exercise-2027-sheets-light.png)
+![Les cinq planches (sombre)](previews/exercise-2027-sheets-dark.png)
+
+## 1. Ce que montre une planche
+
+| Exigence | Réalisation |
+| --- | --- |
+| Personnage proportionné | rig de profil à **longueurs d'os canoniques** (cuisse 236, jambe 184, bras 175, avant-bras 125, tronc 286 unités ; 940 = 1,80 m) ; profils de rayons anatomiques (thorax ≈ 25 cm de profondeur, taille ≈ 19, fessiers ≈ 21, cuisse ≈ 16, mollet ≈ 11) |
+| Posture crédible | chaque image est **résolue par cinématique inverse** sous contraintes réelles : pieds fixes au sol, mains sur la barre, barre au-dessus du milieu du pied (squat, soulevé), corps gainé en ligne (pompe), genou en avant, coude du bon côté |
+| Matériel correct | à l'échelle : disque olympique 45 cm (le disque touche le sol au départ du soulevé), banc 43 cm, barre fixe 32 mm, tapis ; disque proche **en transparence** (de profil il cacherait le haut du corps) et dessiné derrière le bras proche pour lire la prise |
+| Phases | phase finale pleine + départ en transparence ; bande de 3 étapes avec consigne (départ, intermédiaire, fin). Mouvement **vertical** (traction) : superposés, départ et fin s'empileraient au même endroit (« quatre jambes ») ; ils sont donc montrés **côte à côte** (diptyque), pleins, chacun avec sa barre, sous un repère commun « hauteur de la barre » : tête loin dessous au départ, menton au-dessus à la fin |
+| Mains et pieds | poing refermé **autour** de la barre (le bout de la barre, plus près de l'œil, passe devant les doigts), main à plat (pompe) ; pied à talon, cou-de-pied, coussinet et orteils, malléole externe ; main et pied dessinés **sous** l'avant-bras et la jambe, dont le bout arrondi couvre le raccord (pas de « manchette » au poignet ni à la cheville, pas de « genouillère » : genou, hanche et coude ont aussi des bouts arrondis sans contour) |
+| Textes | à l'échelle du cadre (interlignes compris) ; un libellé secondaire (trajectoire, repère) glisse verticalement s'il en chevauche un autre ; liseré couleur de fond sous le texte dans les aperçus |
+| Trajectoire | point suivi (barre, haut du sternum, épaule) échantillonné sur 17 phases, tracé tireté avec flèche et point de départ |
+| Amplitude | **angle articulaire** quand le mouvement est dans le plan de profil (genou au squat, hanche au soulevé) ; **course en cm** quand l'articulation sort du plan (coude écarté au développé couché, à la traction, à la pompe) — un angle projeté sous-estimerait la flexion réelle, il n'est donc pas affiché |
+| Articulations importantes | anneaux aux articulations que le catalogue anatomique déclare mobilisées |
+| Muscles principal / secondaires / stabilisateurs | rôles et intensités **lus dans `ExerciseAnatomyCatalog`** (aucun rôle inventé) ; groupes développés (quadriceps → droit fémoral + vaste latéral) ; halo sur principal et secondaires |
+| Overlay anatomique | carte face/dos de l'atlas 2027 avec les mêmes rôles ; muscles profonds ou non visibles de profil **nommés** (« Rhomboïdes, Trapèze inférieur… ») au lieu d'être dessinés faux |
+| Vues adaptées | profil pour l'action (seule vue où phases, trajectoire et amplitude se lisent) + face et dos par la carte |
+| Thèmes | clair et sombre (mêmes palettes que l'atlas, remplaçables par Work) |
+| Repli statique premium | `render()` : image complète sans animation |
+| Réduction des animations | `frames()` n'est utilisé que si l'animation est permise ; sinon l'image fixe `render()` suffit (aucun contenu n'est réservé à l'animation) |
+
+## 2. API
+
+```kotlin
+val v = ExerciseVisual2027(AnatomyV2.default.taxonomy, AnatomyV2.default.exercises)
+val motion = ExerciseMotions.of("back_squat")!!            // bench, pullup, back_squat, pushup, deadlift
+val still = v.render(motion, AnatomyTheme.DARK)            // ExerciseScene : ops, labels, légende, description
+val steps = v.steps(motion, AnatomyTheme.DARK)             // (Phase, scène) × 3
+val frames = v.frames(motion, AnatomyTheme.DARK, 24)       // animation aller-retour, adoucie
+val pose = motion.pose(0.5f)                                // posture à mi-mouvement (contraintes tenues)
+```
+
+`ExerciseScene.ops` sont les `DrawOp` de l'atlas (Compose les rejoue comme la carte) ; `labels`
+portent les textes (amplitude, trajectoire) que Work dessine avec sa typographie ;
+`contentDescriptionFr` décrit muscles, rôles, étapes et rappelle « illustration synthétique, non relue ».
+Options (`VisualOptions`) : phase mise en avant, fantômes, trajectoire, amplitude, articulations,
+muscles, fibres — tout est désactivable (vignette).
+
+## 3. Mesures (JVM de développement)
+
+| Mesure | Valeur |
+| --- | --- |
+| Image d'animation (24 images, squat) | **0,6–1,1 ms** ; ≈ 250 opérations |
+| Planche complète (héros + 3 étapes + SVG) | 170–450 ms (dominée par l'écriture SVG des aperçus) |
+| Assets embarqués | **aucun** : postures, corps et matériel sont calculés |
+
+## 4. Tests (`ExerciseVisualsTest`, 7)
+
+Longueurs d'os invariantes à chaque phase (seul le bras peut être **raccourci** par la perspective,
+entre 0,5 et 1, jamais allongé) ; contraintes tenues à chaque instant (pieds, mains, barre verticale
+au-dessus du milieu du pied, rien sous le sol, disques au sol au départ du soulevé) ; angles
+plausibles (genou 45–80° en bas de squat avec pli de hanche au niveau du genou, hanche 35–85° au
+départ du soulevé avec hanches au-dessus des genoux, corps gainé à < 3 unités de la ligne à la pompe) ;
+légende fidèle au catalogue et muscles non visibles nommés ; course en cm pour les articulations hors
+plan ; options, animation, déterminisme et SVG autonome ; traction en diptyque (barres, têtes et pieds
+des deux postures dans le cadre, aucun fantôme superposé, étapes sans diptyque) et, pour les cinq
+exercices, aucun libellé secondaire qui en chevauche un autre.
+
+## 5. Ce que ce n'est pas — limites
+
+- **Pas une validation pédagogique** : amplitudes, angles de tronc et trajectoires sont des choix
+  documentés (squat barre haute, soulevé conventionnel, développé couché prise moyenne), à faire relire.
+- Profil seulement pour l'action animée ; les vues de face, de dessus et de dos sont des **vignettes
+  schématiques juste/faute** (§7), pas des vues animées du personnage.
+- Un seul gabarit ; mains en poing ou à plat (doigts suggérés par des plis, pas articulés un à un) ;
+  orteils dessinés mais non articulés ; tête sans visage.
+- Traction : la figure reste longue et fine ; dans un cadre 4:3 le diptyque laisse des marges
+  latérales (le cadrage n'est jamais coupé : barre et pieds toujours visibles).
+- 5 exercices de référence, pas les 201 du catalogue : la suite naturelle est de **convertir les
+  postures des croquis de Work en angles** puis de les rendre avec ce rig à longueurs fixes, ce qui
+  supprimerait par construction les 21 séquences « à reprendre » mesurées en phase 2 (défauts de
+  longueur), sans toucher aux postures validées par Work.
+
+## 6. Intégration proposée
+
+Work garde la fiche exercice, ses textes, ses consignes et son interrupteur de mouvement
+(`rememberSportMotion`) ; il affiche `render()` (ou `frames()` si l'animation est permise) dans le
+cadre média de la fiche, la légende en composants Work, et la carte de l'atlas en vignette. La
+fabrique H (phase 2) n'est plus proposée : ce module la remplace pour les exercices couverts.
+
+
+## 7. Guides pédagogiques (cycle Experience 2027)
+
+Paquet `com.programmesport.visual.guide`. Un guide est une **ressource JSON** par exercice
+(`resources/guides/<id>.json`, schéma 1) : le même format sert aux cinq références et servira au
+catalogue entier. Trois principes, chacun vérifié par un test :
+
+| Principe | Réalisation | Test |
+| --- | --- | --- |
+| **Complétude** | 34 sujets obligatoires (`GuideTopic`) : placement, prise, pieds, mains, poignets, coudes, épaules, omoplates, dos, bassin, regard, respiration, gainage, trajectoire, amplitude, rythme, tempo, étapes, descente, montée, pause, verrouillage, erreurs, corrections, sensations, muscles et rôles, articulations, sécurité, seul à la salle, variante plus simple, variantes matériel, signal d'arrêt, ce qui doit travailler, ce qui ne doit pas faire mal. Un sujet sans objet doit être déclaré avec sa raison | `everyGuideCoversEveryTopicOrSaysWhyNot` |
+| **Consigne ancrée** | chaque consigne porte un repère du corps ou du matériel (`Anchor` : yeux, poignet, omoplates, milieu du pied, barre, sécurités…) : le visuel la montre à cet endroit, le toucher la retrouve | `tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears` |
+| **Le dessin respecte la consigne** | ce qui est mesurable est contrôlé sur la posture dessinée (`RigCheck`) : avant-bras à 7° de la verticale en bas du développé couché, yeux à l'aplomb de la barre dans les crochets, sécurités 4 cm sous la barre, barre à 4 mm du milieu du pied au soulevé, bras tendus (écart < 25 mm), menton 2 cm au-dessus de la barre, corps aligné à 2 mm près à la pompe, talons au sol au squat… 25 contrôles sur les cinq guides | `theDrawingObeysItsOwnCues` |
+
+Ce test a **corrigé le rig** deux fois : coudes légèrement fléchis au départ du soulevé et en
+suspension de traction (le guide dit « bras tendus »). Une consigne a été **rendue exacte** plutôt
+que l'inverse : à la pompe, l'avant-bras n'est pas vertical en bas pour des mains sous le haut de
+la poitrine (corps qui pivote sur les orteils) ; la consigne dit « coude au-dessus du poignet ou un
+peu derrière », mesuré à 27°.
+
+Contenu par guide : installation ordonnée, consignes d'exécution, étapes avec **respiration**
+(inspirer, garder l'air gainé, souffler) et durées, **tempo de référence** (jamais une prescription :
+`RepTimeline.withPrescription` applique le tempo prescrit par la séance), 9 à 12 **erreurs** avec ce
+qu'on voit, pourquoi, correction et **gravité** (à corriger / alléger la charge / arrêter ; la douleur
+arrête toujours la série), sensations attendues et interdites, rôle de chaque muscle (exactement les
+muscles du moteur anatomique, test), articulations critiques, **sécurité seul** (avant la série,
+risques sans partenaire, que faire en cas d'échec), variantes reliées au catalogue de Work (test : toute
+variante existe dans `base-fr.json`, ou se déclare « hors catalogue »). La respiration bloquée est
+toujours accompagnée de sa contre-indication (hypertension, problème cardiaque, vertige).
+
+## 8. Vue pédagogique et vignettes
+
+`GuideVisual2027.render(guide, motion, theme, GuideView)` ajoute à l'illustration : pastilles
+numérotées (installation et exécution séparées) sur des **rails hors du corps** (au-dessus et au-dessous
+d'une figure couchée, à gauche et à droite d'une figure debout ; traits jamais croisés), **lignes
+d'alignement** des contrôles mesurés à la phase montrée, **posture fautive en rouge** (seules les
+parties qui bougent : bras et barre pour une barre mal placée, talon pour un talon décollé), rack,
+crochets et sécurités au développé couché, zones de toucher (pastille, articulation si la couche est
+visible, muscle). `DetailInsets` dessine ce que le profil ne montre pas, toujours par paire juste /
+faute : poignet (gros plan du personnage lui-même), coudes vus de dessus, largeur de prise de face,
+omoplates, sécurités ; pieds et prise de face, barre et pied de dessus ; prise de traction, épaules
+engagées ; mains et coudes à la pompe ; pieds et genoux au squat.
+
+![Développé couché : installation et exécution](previews/exercise-guide-bench-a-light.png)
+![Développé couché : erreurs, sécurité, variantes](previews/exercise-guide-bench-b-light.png)
+
+Planches des autres guides : [soulevé de terre](previews/exercise-guide-deadlift-a-light.png),
+[traction](previews/exercise-guide-pullup-a-light.png), [pompe](previews/exercise-guide-pushup-a-light.png),
+[squat](previews/exercise-guide-back_squat-a-light.png) (et pages `-b-`). Rendu :
+`tools/v2/visual2027/render_guides.sh`. Ces planches sont la **version statique complète** (mouvement
+réduit) ; elles ne doivent pas être copiées telles quelles comme un écran de téléphone.
+
+## 9. Explorateur interactif
+
+`ExerciseExplorer` (paquet `explorer`) : réducteur pur `reduce(state, event) → (état, effets)`, sans
+dépendance d'interface. Compose relaie les gestes et dessine `scene(state)`.
+
+| Événement | Règle |
+| --- | --- |
+| `Play` / `Tick` | lecture au rythme de la **frise du tempo** (`RepTimeline`) ; refusée en mouvement réduit (annonce), curseur et étapes restent |
+| `ScrubStart/Scrub/ScrubEnd` | curseur de la répétition ; une vibration `PHASE_BOUNDARY` par étape franchie **sous le doigt** (jamais pendant la lecture) |
+| `NextStep` / `PreviousStep` | étape suivante, montrée à son terme, avec annonce TalkBack de la consigne |
+| `ShowSetup` | vue d'installation (barre dans les crochets au développé couché) |
+| `Tap` | pastille, puis articulation (couche visible seulement), puis muscle (rôle filtré exclu) ; `InfoCard` : consignes, pourquoi, erreurs liées / rôle du muscle |
+| `Pinch` / `Pan` / `DoubleTap` | zoom × 1 à × 4, point sous les doigts conservé, cadre borné, vibration `LIMIT` une fois en butée |
+| `ToggleLayer` / `ToggleRole` | couches (muscles, repères, articulations, alignements, trajectoire, départ) ; le filtre de rôles change **ce qui est peint** et ce qui est touchable |
+| `SelectError` | posture fautive à l'étape où l'erreur survient, fiche « voir / pourquoi / corriger / gravité » |
+| tout événement | rejeté s'il porte un NaN, un infini ou un facteur nul (`ExplorerEvent.isFinite`, frontière proposée par Work) |
+
+Pendant la lecture, la scène passe en **rendu léger** (`detail = false` : sans fibres ni contours
+découpés, mêmes formes et couleurs, ≈ 25 % d'opérations en moins) ; l'image arrêtée retrouve tout le
+modelé. `describe(state)` donne le texte TalkBack (exercice, étape, respiration, sélection).
+
+Prototype vivant (pas le produit) : `tools/v2/visual2027/build_explorer.sh` produit une page et un
+fichier de données par exercice et par thème (≈ 3,3 Mo chacun, chargés à la demande), entièrement
+issus des moteurs Kotlin.
+
+## 10. Dans l'application (2026-10-09)
+
+La fiche exercice des cinq exercices guidés (`bench`, `deadlift`, `pullup`, `pushup`, `back_squat`)
+ouvre désormais l'explorateur ; les autres exercices gardent leur planche de poses
+(`ExerciseExplorer2027.kt`, test `ExerciseExplorer2027Test`). Hôte Claude sur le relais de Work :
+
+- **État, cycle de vie, retours** : `rememberClaudeExplorerRuntime` (Work) — état sauvegardé versionné
+  (clé exercice + empreinte du guide et de la frise), lecture en pause hors RESUMED, première image
+  à delta nul, vibrations selon le réglage, annonces sans rejeu à la reprise.
+- **Image** : préparée hors fil principal pour l'état « contenu » (sans zoom ni décalage), par
+  conflation (jamais d'annulation en boucle pendant la lecture) ; libellés en pinceaux natifs
+  (pastilles `BADGE` en blanc, faute en rouge, juste en vert d'eau, halo). **Cadre stable** :
+  union des images de la répétition et de l'installation, pastilles comprises
+  (`ExerciseExplorer.prepareFrame`, `viewport(state)`), rien ne saute pendant la lecture.
+- **Toucher** : zones de la scène préparée, dans l'ordre de la scène, via la même transformation
+  que le dessin (`AndroidSceneViewport`) ; une scène d'un autre état ne sert à aucun toucher ;
+  toucher pendant la lecture = pause. Sélection par `ExplorerEvent.SelectTarget` (mêmes règles et
+  retours que `Tap`, sans reconstruire la scène au fil principal). Deux doigts : zoom et
+  déplacement ; un doigt ne déplace que l'image zoomée, sinon la fiche défile ; double toucher :
+  vue entière.
+- **Carte de toucher honnête** : `scene(state).touch` ne contient que les cibles sélectionnables
+  dans cet état (couche visible, rôle non filtré, pastille avec consignes) — constat de Work
+  (`7c90ff3`) corrigé à la source ; le toucher, `SelectTarget` et `accessibleTargets` disent la
+  même chose que l'image.
+- **Recréation** (préparation Work adoptée) : `Saver.restore` ne calcule aucune scène ; la
+  sélection restaurée est vérifiée hors fil principal contre la scène exacte et retirée sans
+  annonce si elle n'est plus visible.
+- **Légende des pastilles** : « 1 · Barre », « 2 · Pieds »… sous la figure, mêmes cibles qu'au
+  doigt, lisibles en grands caractères et au lecteur d'écran (les libellés dessinés suivent
+  l'échelle de la figure, pas la taille de police du système).
+- **Équivalents visibles** : étape précédente / suivante, lire / pause (désactivé en mouvement
+  réduit, avec la raison), frise touchable et glissable, couches, rôles musculaires, installation,
+  liste des erreurs (posture fautive à la sélection), fiche de sélection. TalkBack : description
+  de l'état, actions « Voir : <cible> » (`accessibleTargets`), zoom, effacement, frise réglable.
+- **Contenu du guide** : sensations attendues et douleurs à ne pas avoir, sécurité, variantes ;
+  provenance affichée telle quelle (« synthèse … non relue par un professionnel »).
+- La frise est un **tempo de démonstration** : jamais l'horloge ni la dose de la séance.
+
+Reste ouvert (Work) : compilation et suite Robolectric au checkpoint, mesure Galaxy de la
+préparation d'image pendant la lecture et de la validation de sélection restaurée (sur worker ;
+`Saver.restore` ne calcule plus aucune scène), TalkBack physique.
+
+**Tempo prescrit (2026-10-09).** Fiche ouverte depuis la séance en cours : l'explorateur suit le
+tempo de l'étape (`RepTimeline.parseTempo`, notation « retour contrôlé / pause / effort [/ pause] »,
+`X` = effort rapide maîtrisé) et le dit (« Tempo de votre séance : 3 / 1 / 2… elle ne compte pas vos
+répétitions ») ; notation illisible → repères du guide, jamais de valeur devinée. L'empreinte de
+l'état sauvegardé change avec la frise. Depuis l'éditeur d'adaptation, la fiche garde les repères
+du guide (la dose y est en cours de modification).

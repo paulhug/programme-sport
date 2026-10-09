@@ -24,10 +24,10 @@ class CalibrationJourneyTest {
 
     private fun model(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) {
             compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
-                vm.state.value.entries.isEmpty()
+                vm.state.value.emptyExceptTodayEditorial
         }
         return vm
     }

@@ -44,7 +44,7 @@ object AssistantConversationPrompt {
      * du module de contenu, l'appelant les lui passe.
      */
     fun preface(instructions: String, sources: AthleteSources, now: Long, zone: java.time.ZoneId): String {
-        val profile = runCatching { AthleteContext.compose(BROAD_QUESTION, sources, PROFILE_CHARACTERS, now, zone) }
+        val profile = runCatching { AthleteContext.compose(BROAD_QUESTION, AssistantModelPrivacy.sources(sources), PROFILE_CHARACTERS, now, zone) }
             .getOrDefault("")
         return if (profile.isBlank()) "$instructions\n\nPROFIL SPORTIF : aucune donnée enregistrée pour l'instant."
         else "$instructions\n\n$profile"

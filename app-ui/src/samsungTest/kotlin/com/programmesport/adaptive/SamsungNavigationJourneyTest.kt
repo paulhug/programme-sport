@@ -32,13 +32,13 @@ class SamsungNavigationJourneyTest {
         // TestSportApplication provides a fresh in-memory database; no test writes to it.
         try {
             compose.waitUntil(20_000) {
-                compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes().isNotEmpty()
+                compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
             }
         } catch (e: ComposeTimeoutException) {
             throw AssertionError(compose.onRoot().printToString(), e)
         }
         compose.onNodeWithTag("nav-today").performClick()
-        compose.onNodeWithText("VOS 7 DERNIERS JOURS").assertExists()
+        compose.onNodeWithTag("today-2027").assertExists()
     }
 
     private fun openSync() {
@@ -57,7 +57,7 @@ class SamsungNavigationJourneyTest {
             compose.onAllNodesWithText("Autoriser cette famille").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithText("Arrêter").fetchSemanticsNodes().isEmpty()
         }
-        compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
+        compose.todaySurfaceNodes().assertCountEquals(0)
         compose.onAllNodesWithText("Voir la séance complète").assertCountEquals(0)
         compose.onAllNodesWithText("Votre historique, relié à ses origines.", substring = true).assertCountEquals(0)
         compose.onAllNodes(isRoot()).assertCountEquals(1)
@@ -117,14 +117,14 @@ class SamsungNavigationJourneyTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.onNodeWithText("Votre historique, relié à ses origines.", substring = true).assertExists()
         compose.onNodeWithText("Importer une activité").performScrollTo().performClick()
-        compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").assertCountEquals(0)
+        compose.todaySurfaceNodes().assertCountEquals(0)
         reachable("Choisir un fichier TCX").assertIsEnabled()
         screenshot("$name-tcx")
         reachable("Retour").performClick()
         compose.onNodeWithText("Votre historique, relié à ses origines.", substring = true).assertExists()
         openSamsung()
         compose.onNodeWithTag("nav-today").performClick()
-        compose.onNodeWithText("VOS 7 DERNIERS JOURS").assertExists()
+        compose.onNodeWithTag("today-2027").assertExists()
         compose.onAllNodesWithText("Autoriser cette famille").assertCountEquals(0)
         openSync()
         openSamsung()

@@ -32,8 +32,17 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
+import com.programmesport.experience.assistant.AssistantResume
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
+
+/**
+ * Relais Work C01 : un contexte Assistant sauvegardé (état temporaire) peut être illisible ou devenu
+ * incompatible après une mise à jour (kind, métrique ou unité inconnus). Il est alors abandonné :
+ * jamais un plantage à la reprise, jamais un contexte reconstruit ou élargi.
+ */
+internal fun decodeAssistantContext(json: String?): AssistantContextSelection? =
+    json?.let { try { Codec.json.decodeFromString<AssistantContextSelection>(it) } catch (_: IllegalArgumentException) { null } }
 
 /**
  * L'Assistant, comme une messagerie.
@@ -75,8 +84,16 @@ fun AssistantScreen(
     val conversation by vm.assistantConversation.collectAsState()
     var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
     val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
+    // Reprise (règle Claude, AssistantResume) : moins de 30 min ou même journée → la lecture en cours ;
+    // nouvelle journée ou plus de 6 h → le bas du fil, avec un repère de jour. La mécanique reste celle de Work.
+    val resumePlan = remember(conversation) {
+        savedViewport?.takeIf(AssistantViewportPolicy::valid)?.let {
+            AssistantResume.plan(java.time.Instant.ofEpochMilli(it.lastSeen), java.time.ZonedDateTime.now(), it.atBottom, it.anchor != null)
+        }
+    }
     val resumeViewport = remember(conversation) {
         AssistantViewportPolicy.restore(savedViewport, System.currentTimeMillis())
+            ?.takeIf { resumePlan == null || resumePlan.kind != AssistantResume.Kind.BOTTOM_NEW_DAY }
     }
     var loadedCount by rememberSaveable(conversation) { mutableIntStateOf(maxOf(20, resumeViewport?.loadedCount ?: 20)) }
     var visibleTurns by remember(conversation) { mutableStateOf<Set<String>?>(null) }
@@ -105,7 +122,10 @@ fun AssistantScreen(
 
     var text by rememberSaveable { mutableStateOf(initialPrompt) }
     var contextJson by rememberSaveable(conversation) { mutableStateOf<String?>(null) }
-    val selectedContext=remember(contextJson) { contextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) } }
+    // Relais Work C01 : un contexte temporaire illisible ou devenu incompatible (mise à jour, kind ou métrique
+    // inconnus) est abandonné explicitement à la reprise, jamais une cause de plantage ni un contexte élargi.
+    val selectedContext=remember(contextJson) { decodeAssistantContext(contextJson) }
+    LaunchedEffect(contextJson,selectedContext) { if(contextJson!=null && selectedContext==null) contextJson=null }
     var handledContextRequest by rememberSaveable { mutableLongStateOf(Long.MIN_VALUE) }
     LaunchedEffect(contextRequestId,initialContext) {
         if(initialContext!=null && handledContextRequest!=contextRequestId) {
@@ -232,6 +252,11 @@ fun AssistantScreen(
             onOpenAlerts = { showAlerts = true },
         )
         if (!usable) LocalModelBanner(vm, settings) { navigate(AssistantNavigation("assistant-settings")) }
+        resumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->
+            Text(listOfNotNull(plan.dayMarkerFr, plan.gapFr).joinToString(" · "),
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("assistant-resume-day"),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         key(conversation) { ChatThread(
             history = history,
             pendingUserText = pendingUserText,
@@ -908,7 +933,7 @@ private fun ConversationListSheet(vm: AppModel, current: String, dismiss: () -> 
                 OutlinedButton({ confirmingDelete = null }, Modifier.weight(1f)) { Text("Annuler") }
                 Button({
                     scope.launchGuarded(vm, "la suppression de la conversation") {
-                        vm.repo.deleteConversation(id)
+                        vm.purgeAssistantConversation(id)
                         confirmingDelete = null
                         // Le modèle oublie aussi ce fil : sa conversation ne doit pas survivre
                         // à la suppression de l'historique qui la décrit.

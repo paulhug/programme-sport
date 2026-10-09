@@ -373,6 +373,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
     var history by rememberSaveable { mutableStateOf(false) }
     var healthMetricKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var healthMetricRequest by rememberSaveable { mutableLongStateOf(0L) }
     // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
@@ -463,6 +464,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     val openHealthMetric: (String) -> Unit = { key ->
         selectFeature("health")
         healthMetricKey = key
+        healthMetricRequest++
     }
     val busy by vm.busy.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
@@ -572,7 +574,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 else if (originTab == 0) "Retour à Aujourd’hui"
                                 else if (originTab == 1) "Retour aux progrès"
                                 else "Retour aux exercices",
-                                returnFromDetail,
+                                // Depuis la séance en cours : l'explorateur suit le tempo prescrit de cet exercice.
+                                tempo = state.live?.takeIf { originTab == 0 && chosenPlan == null }?.plan?.steps?.firstOrNull { it.exercise == exercise.id }?.tempo,
+                                onBack = returnFromDetail,
                             )
                         }
                     }
@@ -586,7 +590,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
                     AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null}, assistantInitialPrompt,
-                        initialContext = assistantInitialContextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) },
+                        // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
+                        initialContext = decodeAssistantContext(assistantInitialContextJson),
                         contextRequestId = assistantContextRequestId) { destination ->
                         when(destination.kind) {
                             "program" -> if(state.goalPrograms.any { it.id==destination.id }) {
@@ -805,11 +810,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                 )
                         5 -> TrainingHomeScreen(vm, state, showPlan, selectFeature,
                             { history = true; tab = 1 }, { modal = "activity" }, { modal = "calibration" })
-                        6 -> HealthHomeScreen(
+                        6 -> Health2027(
                             sources = { selectFeature("sync") },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
                             assistant = openAssistantWithContext,
                             initialMetricKey = healthMetricKey,
+                            metricRequest = healthMetricRequest,
                         )
                         2 ->
                             LibraryScreen(
@@ -1006,108 +1012,10 @@ fun Today(
     openAssistantPrompt: (String) -> Unit = {},
     openHealthMetric: (String) -> Unit = { navigate("health") },
 ) {
-    val scope = rememberCoroutineScope()
-    var declined by rememberSaveable { mutableStateOf(false) }
-    var withoutEquipment by rememberSaveable { mutableStateOf(false) }
-    var refreshTick by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60000)
-            refreshTick = System.currentTimeMillis()
-        }
-    }
-    val tick=remember(state.entries,refreshTick) {System.currentTimeMillis()}
-    val calculation = computed(state.entries,declined,withoutEquipment,tick/60000) {
-        val input=state.input(vm.pack).copy(declined=declined)
-        Engine(vm.pack, Clock.fixed(Instant.ofEpochMilli(tick), ZoneOffset.UTC)).recommend(input) to Coach.build(vm.pack,input,state.tests,tick,withoutEquipment)
-    }
-    val rec=calculation.value?.first
-    val trajectory=calculation.value?.second
-    Page("") {
-        TodaySignature(state, rec?.message, navigate, openHealthMetric)
-        // The session of the day is the reason this screen exists, so it is what the eye lands
-        // on: its name at headline weight, its duration as a figure, and the rest demoted. The
-        // engine's own message and the reasons behind the choice are still here — folded, not
-        // removed, per the "simplicité en surface, puissance en profondeur" this cycle adopts.
-        //
-        // Cycle 0.38 : c'est LE panneau surélevé de cet écran. Depuis que `Panel` est plat par
-        // défaut, une surface est redevenue une promesse — « ceci mérite son propre plan » — et
-        // la séance du jour est la seule chose de l'écran d'accueil qui la mérite.
-        SignatureSurface(SignatureTone.WARM) {
-            val session = trajectory?.sessions?.firstOrNull()
-            if (session == null) {
-                Text(
-                    rec?.message ?: calculation.error ?: "Calcul des propositions…",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                if (state.activities.isEmpty()) EmptyState(
-                    SportIcons.Tests,
-                    "Votre historique est vide",
-                    "La prise de repères construit des références actuelles. Les charges des anciens " +
-                        "programmes ne sont jamais utilisées comme performances.",
-                    "Faire un test guidé",
-                ) { navigate("tests") }
-            } else {
-                val p = session.plan
-                Overline("Prochaine séance")
-                Text(p.name, style = MaterialTheme.typography.displaySmall)
-                Row(
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    Metric(HumanDuration.minutes(session.estimatedMinutes.toLong()), "durée")
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 4.dp)) {
-                        IntensityBadge(session.intensity)
-                        Text(
-                            "Priorité ${session.priority.label}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Tokens.priorityColor(session.priority),
-                        )
-                    }
-                }
-                Text(
-                    session.goals.joinToString { it.name }.ifBlank { "Entretien général" },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                WideButton("Voir la séance complète", !busy) { preview(p) }
-                if (p.reasons.isNotEmpty()) {
-                    var whyOpen by rememberSaveable { mutableStateOf(false) }
-                    // Same wording as CoachScreen's own disclosure, deliberately: it is the same
-                    // gesture. The two screens are mutually exclusive branches, so they are never
-                    // composed together, but this file already carries a comment about a label
-                    // shared between Home and Coach biting a test — hence the tag.
-                    TextButton({ whyOpen = !whyOpen }, Modifier.testTag("today-why")) {
-                        Text(if (whyOpen) "Masquer le raisonnement" else "Pourquoi cette séance ?")
-                    }
-                    if (whyOpen) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        rec?.message?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        p.reasons.forEach {
-                            Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                AssistChip(onClick = add, label = { Text("Autre sport aujourd’hui") })
-                AssistChip(onClick = pain, label = { Text("Douleur / restriction") })
-                AssistChip(
-                    onClick = { withoutEquipment = !withoutEquipment },
-                    label = { Text(if (withoutEquipment) "Rétablir mon matériel" else "Sans matériel") },
-                )
-            }
-            Secondary(
-                if (declined) "Revoir les propositions" else "Aujourd’hui, je préfère me reposer"
-            ) {
-                declined = !declined
-            }
-        }
-        if ("week" in state.settings.homeSections) ActivityWeekSummary(state.activities) { navigate("progress") }
-        TodayContext(state, navigate, openAssistantPrompt)
-        HomePersonalization(vm, state)
-    }
+    // Aujourd'hui 2027 : scène composée par `experience-2027`, gestes et effets par son réducteur.
+    // Les entrées `routes`, `calibration`, `tests` et `programs` restent dans la signature pour le
+    // shell ; Outdoor, prise de repères et programmes s'ouvrent depuis Entraînement.
+    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric)
 }
 
 @Composable

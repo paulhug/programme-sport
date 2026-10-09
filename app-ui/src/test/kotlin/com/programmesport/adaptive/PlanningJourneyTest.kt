@@ -26,7 +26,7 @@ class PlanningJourneyTest {
 
     private fun seed(days: List<Int>): AppModel {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { model.repo.reset() }
+        compose.repositoryFixture { model.repo.reset() }
         compose.waitUntil(15000) {
             compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }

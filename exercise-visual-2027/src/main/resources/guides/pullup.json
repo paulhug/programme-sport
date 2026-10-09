@@ -1,0 +1,268 @@
+{
+  "schema": 1,
+  "exerciseId": "pullup",
+  "nameFr": "Tractions pronation",
+  "summaryFr": "Se hisser jusqu'à la barre : grand dorsal, biceps, milieu du dos. Seul, le danger n'est pas la charge mais la chute : on monte et on descend par un appui stable, et chaque descente se freine jusqu'aux bras tendus.",
+  "levelFr": "Intermédiaire : demande de tirer une bonne part de son poids",
+  "equipmentFr": ["Barre fixe solide, sans jeu", "Marche ou banc stable pour monter et descendre", "Magnésie si les mains glissent"],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, aide, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-bar", "topic": "PLACEMENT", "stages": ["SETUP"], "anchor": "BAR",
+      "shortFr": "Barre vérifiée, appui pour monter",
+      "detailFr": "Vérifiez que la barre supporte votre poids en mouvement, sans jeu. Montez par une marche stable pour la saisir, sans sauter.",
+      "whyFr": "Une barre qui bouge ou un saut pour l'attraper sont les causes de chute les plus courantes."
+    },
+    {
+      "id": "setup-grip", "topic": "GRIP", "stages": ["SETUP"], "anchor": "HAND", "inset": "PULLUP_GRIP",
+      "shortFr": "Mains un peu plus larges que les épaules",
+      "detailFr": "Paumes vers l'avant, mains un peu plus écartées que les épaules : en haut, les avant-bras sont à peu près verticaux.",
+      "whyFr": "Très large, l'amplitude diminue et l'épaule force ; très serrée, poignets et coudes travaillent mal."
+    },
+    {
+      "id": "setup-hands", "topic": "HANDS", "stages": ["SETUP", "ALL"], "anchor": "HAND",
+      "shortFr": "Pouce fermé autour de la barre",
+      "detailFr": "Refermez le pouce sous la barre et serrez : la barre se place à la base des doigts.",
+      "whyFr": "Une prise fermée ne glisse pas quand la fatigue arrive."
+    },
+    {
+      "id": "setup-wrists", "topic": "WRISTS", "stages": ["SETUP", "ALL"], "anchor": "WRIST",
+      "shortFr": "Poignets dans l'axe",
+      "detailFr": "Les poignets prolongent les avant-bras, sans se casser vers l'arrière.",
+      "whyFr": "Le poignet transmet la traction au lieu de la subir."
+    },
+    {
+      "id": "setup-hang", "topic": "SHOULDERS", "stages": ["SETUP", "START"], "anchor": "SHOULDER", "inset": "PULLUP_SCAPULAE",
+      "shortFr": "Suspension active",
+      "detailFr": "Bras tendus, descendez légèrement les épaules loin des oreilles avant de tirer, sans plier les coudes.",
+      "whyFr": "Une suspension passive tire sur les structures de l'épaule ; une épaule engagée prépare le tirage.",
+      "check": { "kind": "COLLINEAR", "at": 0.0, "a": "SHOULDER", "b": "ELBOW", "c": "WRIST", "min": 0, "max": 25 }
+    },
+    {
+      "id": "setup-scap", "topic": "SCAPULAE", "stages": ["START", "CONCENTRIC"], "anchor": "SCAPULA",
+      "shortFr": "Omoplates vers le bas et l'arrière",
+      "detailFr": "Le premier centimètre du mouvement vient des omoplates qui descendent et se rapprochent, pas des bras.",
+      "whyFr": "Le grand dorsal ne peut tirer efficacement que depuis des omoplates stables."
+    },
+    {
+      "id": "setup-body", "topic": "BRACING", "stages": ["SETUP", "ALL"], "anchor": "ABDOMEN",
+      "shortFr": "Corps gainé, d'un bloc",
+      "detailFr": "Ventre et fessiers serrés, jambes tendues et serrées, légèrement devant : le corps forme un bloc qui ne se balance pas.",
+      "whyFr": "Sans balancement, chaque répétition est stricte et comparable.",
+      "check": { "kind": "COLLINEAR", "at": 0.0, "a": "SHOULDER", "b": "PELVIS", "c": "ANKLE", "min": 0, "max": 60 }
+    },
+    {
+      "id": "setup-pelvis", "topic": "PELVIS", "stages": ["ALL"], "anchor": "PELVIS",
+      "shortFr": "Bassin rentré, pas de cambrure",
+      "detailFr": "Basculez légèrement le bassin, comme pour rentrer le ventre : le bas du dos ne se creuse pas.",
+      "whyFr": "Une cambrure laisse partir les jambes derrière et invite l'élan."
+    },
+    {
+      "id": "setup-feet", "topic": "FEET", "stages": ["ALL"], "anchor": "FOOT",
+      "shortFr": "Pieds joints, chevilles relâchées",
+      "detailFr": "Pieds joints, ou chevilles croisées si cela ne fait pas balancer.",
+      "whyFr": "Des jambes calmes empêchent l'élan."
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-elbows", "topic": "ELBOWS", "stages": ["CONCENTRIC"], "anchor": "ELBOW",
+      "shortFr": "Coudes vers les hanches",
+      "detailFr": "Tirez en ramenant les coudes vers le bas et contre les côtes, comme pour les mettre dans les poches.",
+      "whyFr": "Le grand dorsal fait le travail ; les bras suivent."
+    },
+    {
+      "id": "cue-chest", "topic": "TRAJECTORY", "stages": ["CONCENTRIC"], "anchor": "CHEST",
+      "shortFr": "Poitrine vers la barre",
+      "detailFr": "Visez la barre avec le haut de la poitrine ; le corps monte presque à la verticale, très légèrement incliné en arrière.",
+      "whyFr": "La poitrine qui monte, plutôt que la tête qui s'étire, garde les épaules en bonne position."
+    },
+    {
+      "id": "cue-chin", "topic": "AMPLITUDE", "stages": ["TOP_PAUSE"], "anchor": "CHIN",
+      "shortFr": "Menton au-dessus de la barre",
+      "detailFr": "En haut, le menton passe au-dessus de la barre sans tendre le cou ; en bas, les bras sont à nouveau tendus. Les deux bornes, à chaque répétition.",
+      "whyFr": "Une amplitude complète et constante rend les répétitions comparables.",
+      "check": { "kind": "HEIGHT_ABOVE", "at": 1.0, "a": "CHIN", "b": "BAR", "min": 0, "max": 150 }
+    },
+    {
+      "id": "cue-gaze", "topic": "GAZE", "stages": ["ALL"], "anchor": "EYES",
+      "shortFr": "Regard devant, puis vers la barre",
+      "detailFr": "Regardez devant vous, puis légèrement vers le haut en arrivant : la tête suit le corps, elle ne part pas en avant.",
+      "whyFr": "Projeter le menton raccourcit artificiellement la répétition et tend la nuque."
+    },
+    {
+      "id": "cue-back", "topic": "BACK", "stages": ["CONCENTRIC", "TOP_PAUSE"], "anchor": "UPPER_BACK",
+      "shortFr": "Poitrine ouverte, lombaires calmes",
+      "detailFr": "Le haut du dos s'ouvre en montant, poitrine vers la barre, sans creuser le bas du dos.",
+      "whyFr": "Le milieu du dos participe sans que les lombaires compensent."
+    },
+    {
+      "id": "cue-up", "topic": "CONCENTRIC", "stages": ["CONCENTRIC"], "anchor": "CHEST",
+      "shortFr": "Montée franche, sans élan",
+      "detailFr": "Montez de façon continue et franche ; si la montée exige de lancer les jambes, la répétition n'est plus stricte.",
+      "whyFr": "L'élan déplace le travail et charge brutalement les épaules."
+    },
+    {
+      "id": "cue-pause", "topic": "PAUSE", "stages": ["TOP_PAUSE"], "anchor": "CHIN",
+      "shortFr": "Une seconde en haut, en option",
+      "detailFr": "Marquer une seconde menton au-dessus de la barre rend la répétition plus exigeante et vérifie qu'elle est complète.",
+      "whyFr": "La pause supprime toute aide de l'élan."
+    },
+    {
+      "id": "cue-lower", "topic": "ECCENTRIC", "stages": ["ECCENTRIC"], "anchor": "SHOULDER",
+      "shortFr": "Descendre en 2 à 3 s",
+      "detailFr": "Redescendez sous contrôle jusqu'aux bras tendus, épaules toujours engagées ; ne vous laissez pas tomber.",
+      "whyFr": "Une descente freinée protège épaules et coudes et fait travailler le muscle en s'allongeant."
+    },
+    {
+      "id": "cue-bottom", "topic": "LOCKOUT", "stages": ["START"], "anchor": "ELBOW",
+      "shortFr": "Bras tendus en bas, épaules engagées",
+      "detailFr": "Entre deux répétitions, les coudes sont tendus mais les épaules ne se relâchent pas jusqu'aux oreilles.",
+      "whyFr": "Repartir d'une suspension active évite l'à-coup dans l'épaule."
+    },
+    {
+      "id": "cue-breath", "topic": "BREATHING", "stages": ["ALL"], "anchor": "ABDOMEN",
+      "shortFr": "Souffler en montant",
+      "detailFr": "Inspirez en bas, soufflez pendant la montée ou en haut, reprenez de l'air en redescendant. Pas d'apnée longue.",
+      "whyFr": "Respirer à chaque répétition retarde la fatigue et évite les pics de pression."
+    }
+  ],
+  "phases": [
+    { "id": "ph-setup", "stage": "SETUP", "labelFr": "Installation", "cueFr": "Monter sur l'appui, saisir la barre, prise fermée, se suspendre sans sauter." },
+    { "id": "ph-hang", "stage": "START", "rigAt": 0.0, "labelFr": "Suspension", "cueFr": "Bras tendus, épaules engagées, corps gainé. Inspirer.", "breathing": "INHALE", "durationHintFr": "≈ 1 s" },
+    { "id": "ph-pull", "stage": "CONCENTRIC", "rigAt": 0.5, "labelFr": "Tirage", "cueFr": "Coudes vers les hanches, poitrine vers la barre, sans élan. Souffler.", "breathing": "EXHALE", "durationHintFr": "1 à 2 s" },
+    { "id": "ph-top", "stage": "TOP_PAUSE", "rigAt": 1.0, "labelFr": "Menton au-dessus", "cueFr": "Menton au-dessus de la barre, cou long, épaules basses.", "breathing": "HOLD", "durationHintFr": "0 à 1 s" },
+    { "id": "ph-lower", "stage": "ECCENTRIC", "rigAt": 0.5, "labelFr": "Descente", "cueFr": "Freiner jusqu'aux bras tendus, épaules engagées. Inspirer.", "breathing": "INHALE", "durationHintFr": "2 à 3 s" },
+    { "id": "ph-rack", "stage": "RACK", "labelFr": "Fin de série", "cueFr": "Reprendre appui sur la marche, puis lâcher la barre ; ne pas se laisser tomber au sol." }
+  ],
+  "tempo": {
+    "eccentricS": [2.0, 3.0],
+    "bottomPauseS": [0.5, 1.0],
+    "concentricFr": "Franche et continue, sans élan",
+    "topPauseS": [0.0, 1.0],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-kipping", "titleFr": "Élan des jambes", "region": "PELVIS", "stages": ["CONCENTRIC"], "severity": "CORRECT", "fault": "KIPPING",
+      "seeFr": "Les genoux et les hanches se plient puis se lancent pour aider à monter ; le corps se balance.",
+      "riskFr": "Le travail passe des dorsaux à l'élan, et l'épaule encaisse l'à-coup.",
+      "fixFr": "Jambes serrées et gainées, légèrement devant ; si l'élan revient, terminer la série en version assistée."
+    },
+    {
+      "id": "err-half", "titleFr": "Demi-répétition", "region": "CHIN", "stages": ["TOP_PAUSE"], "severity": "CORRECT", "fault": "HALF_REP_PULL",
+      "seeFr": "Le menton reste sous la barre, ou les bras ne se tendent plus en bas.",
+      "riskFr": "Des répétitions qui ne comptent pas et une progression illusoire.",
+      "fixFr": "Compter seulement menton au-dessus et bras tendus ; utiliser une aide pour garder l'amplitude."
+    },
+    {
+      "id": "err-chin", "titleFr": "Menton tendu vers la barre", "region": "HEAD", "stages": ["CONCENTRIC", "TOP_PAUSE"], "severity": "CORRECT", "fault": "HEAD_FORWARD_CHIN",
+      "seeFr": "La tête part en avant et vers le haut pour « passer » la barre, alors que la poitrine reste basse.",
+      "riskFr": "Nuque en tension et répétition raccourcie.",
+      "fixFr": "Monter la poitrine vers la barre ; la tête suit le corps."
+    },
+    {
+      "id": "err-shrug", "titleFr": "Épaules aux oreilles", "region": "SHOULDER", "stages": ["START", "CONCENTRIC"], "severity": "CORRECT", "inset": "PULLUP_SCAPULAE",
+      "seeFr": "Les épaules restent remontées vers les oreilles en bas ou pendant le tirage.",
+      "riskFr": "L'épaule travaille dans une position instable.",
+      "fixFr": "Engager les épaules vers le bas avant chaque tirage."
+    },
+    {
+      "id": "err-drop", "titleFr": "Chute en bas", "region": "SHOULDER", "stages": ["ECCENTRIC"], "severity": "CORRECT",
+      "seeFr": "La descente est lâchée et s'arrête d'un coup bras tendus.",
+      "riskFr": "Choc dans l'épaule et le coude.",
+      "fixFr": "Freiner jusqu'au bout, en 2 à 3 secondes."
+    },
+    {
+      "id": "err-wide", "titleFr": "Prise trop large", "region": "HAND", "stages": ["ALL"], "severity": "CORRECT", "inset": "PULLUP_GRIP",
+      "seeFr": "Les mains sont très au-delà des épaules ; en haut, les avant-bras penchent vers l'extérieur.",
+      "riskFr": "Amplitude réduite et épaule en position forcée.",
+      "fixFr": "Mains un peu plus larges que les épaules, avant-bras verticaux en haut."
+    },
+    {
+      "id": "err-arch", "titleFr": "Dos creusé, jambes derrière", "region": "LOWER_BACK", "stages": ["ALL"], "severity": "CORRECT",
+      "seeFr": "Le bas du dos se creuse et les jambes partent derrière le corps.",
+      "riskFr": "Lombaires en compression, élan facile.",
+      "fixFr": "Bassin rentré, fessiers et ventre serrés, jambes légèrement devant."
+    },
+    {
+      "id": "err-jump", "titleFr": "Sauter pour monter ou descendre", "region": "FOOT", "stages": ["START"], "severity": "CORRECT",
+      "seeFr": "On saute pour attraper la barre, ou on se laisse tomber au sol en fin de série.",
+      "riskFr": "Chute, réception sur une cheville, prise ratée.",
+      "fixFr": "Monter et descendre par la marche, à chaque série."
+    },
+    {
+      "id": "err-fatigue", "titleFr": "Fin de série arrachée", "region": "CHEST", "stages": ["CONCENTRIC"], "severity": "STOP",
+      "seeFr": "La montée ralentit fortement, l'élan revient, le menton ne passe plus.",
+      "riskFr": "La technique se dégrade et la chute devient plus probable.",
+      "fixFr": "Arrêter la série et passer à une variante assistée si la séance demande encore des répétitions."
+    },
+    {
+      "id": "err-pain", "titleFr": "Douleur vive", "region": "SHOULDER", "stages": ["ALL"], "severity": "STOP",
+      "seeFr": "Douleur nette dans l'épaule, au coude (intérieur ou extérieur) ou au poignet.",
+      "riskFr": "Signal possible de blessure ; continuer peut l'aggraver.",
+      "fixFr": "Arrêter, reprendre appui sur la marche. Consulter si la douleur persiste."
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Grand dorsal : sous l'aisselle et sur les côtés du dos.",
+      "Biceps et avant-bras.",
+      "Milieu du dos, entre les omoplates.",
+      "Ventre gainé pendant toute la série."
+    ],
+    "mustNotHurtFr": [
+      "L'avant ou l'intérieur de l'épaule.",
+      "Le coude, côté intérieur ou extérieur.",
+      "Le poignet.",
+      "La nuque."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:latissimus_dorsi": "Moteur principal : ramène les bras vers le corps et hisse le tronc.",
+    "muscle:teres_major": "Aide le grand dorsal à ramener le bras vers le bas.",
+    "muscle:biceps_brachii": "Plie le coude : très sollicité en fin de tirage.",
+    "muscle:brachialis": "Plie le coude, quelle que soit l'orientation de la main.",
+    "muscle:brachioradialis": "Plie le coude et stabilise l'avant-bras.",
+    "muscle:rhomboids": "Rapprochent les omoplates en fin de tirage.",
+    "muscle:trapezius_lower": "Abaisse les omoplates : l'épaule reste engagée.",
+    "muscle:trapezius_middle": "Rapproche les omoplates.",
+    "muscle:deltoid_posterior": "Aide à ramener les bras en arrière.",
+    "muscle:forearm_flexors": "Tiennent la barre : la prise.",
+    "muscle:rectus_abdominis": "Gainage : empêche le balancement et la cambrure."
+  },
+  "joints": [
+    { "code": "shoulder", "labelFr": "Épaule", "attentionFr": "Engagée en bas, jamais suspendue passivement ; amplitude sans douleur.", "anchor": "SHOULDER" },
+    { "code": "scapulothoracic", "labelFr": "Omoplates", "attentionFr": "Elles descendent avant que les bras plient.", "anchor": "SCAPULA" },
+    { "code": "elbow", "labelFr": "Coude", "attentionFr": "Tendu en bas sans à-coup ; une douleur au coude impose l'arrêt.", "anchor": "ELBOW" },
+    { "code": "wrist", "labelFr": "Poignet", "attentionFr": "Dans l'axe de l'avant-bras, prise fermée.", "anchor": "WRIST" }
+  ],
+  "safety": {
+    "setupFr": [
+      "Barre fixée pour supporter le poids du corps en mouvement, sans jeu.",
+      "Marche ou banc stable sous la barre pour monter et descendre.",
+      "Mains sèches ou magnésie : une main qui glisse fait chuter."
+    ],
+    "aloneFr": [
+      "Le risque principal seul est la chute : une main qui glisse, ou un lâcher en haut.",
+      "N'ajoutez pas de lest avant de maîtriser des répétitions strictes.",
+      "Gardez 1 à 2 répétitions en réserve : la fin de série rend l'élan et la chute plus probables."
+    ],
+    "failureFr": [
+      "Si vous ne pouvez plus monter : redescendez lentement jusqu'aux bras tendus, puis reprenez appui sur la marche.",
+      "Ne lâchez jamais la barre en haut et ne sautez pas au sol depuis la barre."
+    ]
+  },
+  "variants": [
+    { "kind": "EASIER", "nameFr": "Traction scapulaire", "whyFr": "Apprendre la suspension active et l'abaissement des omoplates.", "catalogId": "scap_pull" },
+    { "kind": "EASIER", "nameFr": "Tirage inversé sous barre", "whyFr": "Pieds au sol, part du poids réglable par l'inclinaison.", "catalogId": "inverted_row" },
+    { "kind": "MACHINE", "nameFr": "Tirage vertical à la poulie", "whyFr": "Même mouvement, charge réglée au kilo près.", "catalogId": "lat_pulldown" },
+    { "kind": "BODYWEIGHT", "nameFr": "Tirage aux anneaux", "whyFr": "Tirage horizontal, mains libres de tourner.", "catalogId": "ring_row" },
+    { "kind": "BAND", "nameFr": "Traction assistée à l'élastique", "whyFr": "L'élastique aide surtout en bas, là où c'est le plus dur. Hors catalogue de l'application.", "catalogId": null },
+    { "kind": "ALTERNATIVE", "nameFr": "Tractions prise neutre", "whyFr": "Paumes face à face : poignets et coudes souvent plus à l'aise.", "catalogId": "neutral_pullup" },
+    { "kind": "HARDER", "nameFr": "Tractions poitrine à la barre", "whyFr": "Monter jusqu'à toucher la barre avec la poitrine.", "catalogId": "chest_bar" }
+  ]
+}

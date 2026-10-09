@@ -25,10 +25,10 @@ class FeatureDiscoveryJourneyTest {
 
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) {
             compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() &&
-                vm.state.value.loaded && vm.state.value.entries.isEmpty()
+                vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial
         }
         return vm
     }
@@ -140,7 +140,7 @@ class FeatureDiscoveryJourneyTest {
         assertTrue(saved.values.isEmpty())
         assertTrue(saved.allows(Load(LoadKind.PAIR, 22.5, pair.id)))
         assertFalse(saved.allows(Load(LoadKind.PAIR, 51.0, pair.id)))
-        runBlocking {
+        compose.repositoryFixture {
             val backup = vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))

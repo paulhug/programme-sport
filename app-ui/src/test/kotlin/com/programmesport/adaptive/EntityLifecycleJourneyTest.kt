@@ -27,7 +27,7 @@ class EntityLifecycleJourneyTest {
 
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         // Deux attentes plutôt qu'une, avec leurs propres messages : le journal qui ne se
         // recharge pas et l'écran qui ne se dessine pas sont deux pannes différentes, et une
         // condition combinée ne dit pas laquelle s'est produite.

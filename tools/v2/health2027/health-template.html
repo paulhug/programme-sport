@@ -1,0 +1,471 @@
+<title>Santé 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,500&family=Manrope:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mise en page : une colonne de téléphone, une matière brume froide ; chaque famille a sa teinte de donnée, l'interface reste neutre. */
+:root {
+  --bg: #eef2f5; --surface: #ffffff; --raised: #f7f9fb; --ink: #15202b; --muted: #586573; --line: #d8e0e7; --grid: #e6ecf1;
+  --accent: #2c5f8f; --accent-ink: #ffffff; --focus: #2c5f8f;
+  --sleep: #5558c4; --sleep-2: #8b8ee0; --sleep-3: #bfc1f2; --sleep-4: #e1e2fa;
+  --heart: #b8436a; --move: #3b7f55; --body: #2a7480; --recov: #9a6a12; --nutri: #6f6430; --other: #586573;
+  --hatch: #c9d3dc; --calc: #7d8b98;
+  --display: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: "Manrope", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --dur: 240ms;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e141b; --surface: #151e28; --raised: #1a2531; --ink: #e5ecf2; --muted: #9aa8b6; --line: #273443; --grid: #1f2a36;
+  --accent: #86b6e3; --accent-ink: #0e141b; --focus: #86b6e3;
+  --sleep: #a2a5f6; --sleep-2: #7a7de0; --sleep-3: #4d50a8; --sleep-4: #2e3170;
+  --heart: #ee7c9f; --move: #74c28f; --body: #63c4cf; --recov: #e3b45c; --nutri: #c9bb7c; --other: #9aa8b6;
+  --hatch: #34424f; --calc: #8796a5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e141b; --surface: #151e28; --raised: #1a2531; --ink: #e5ecf2; --muted: #9aa8b6; --line: #273443; --grid: #1f2a36;
+  --accent: #86b6e3; --accent-ink: #0e141b; --focus: #86b6e3;
+  --sleep: #a2a5f6; --sleep-2: #7a7de0; --sleep-3: #4d50a8; --sleep-4: #2e3170;
+  --heart: #ee7c9f; --move: #74c28f; --body: #63c4cf; --recov: #e3b45c; --nutri: #c9bb7c; --other: #9aa8b6;
+  --hatch: #34424f; --calc: #8796a5; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--sans); margin: 0; padding-inline: 16px; padding-block: 16px 48px }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px }
+.rig { max-width: 980px; margin: 0 auto; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr) }
+@media (min-width: 900px) { .rig { grid-template-columns: 260px minmax(0, 430px); justify-content: center; align-items: start } }
+.panel { display: grid; gap: 12px; align-content: start }
+.panel h1 { font: 600 22px/1.15 var(--display); margin: 0; text-wrap: balance }
+.panel p { margin: 0; color: var(--muted); font-size: 13px }
+.demo-flag { font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--heart) }
+.controls { display: grid; gap: 10px }
+.controls label { font-size: 12px; color: var(--muted); display: grid; gap: 4px }
+.controls select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink) }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; min-height: 34px }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.phone { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; overflow: hidden; width: 100%; max-width: 430px; margin: 0 auto; min-width: 0 }
+.phone.narrow { max-width: 320px }
+.screen { padding: 18px 18px 28px; display: grid; gap: 22px; min-width: 0 }
+.enter { animation: enter var(--dur) cubic-bezier(.2,.7,.2,1) both }
+@keyframes enter { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.reduced .enter, .reduced .grow, .reduced .draw { animation: none !important }
+.back { justify-self: start; border: 0; background: none; color: var(--accent); padding: 6px 0; cursor: pointer; font-weight: 600 }
+.over { font: 500 11px/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.headline { font: italic 400 26px/1.18 var(--display); margin: 4px 0 0; text-wrap: balance }
+.title { font: 600 30px/1.1 var(--display); margin: 0; text-wrap: balance }
+.sub { color: var(--muted); font-size: 13px; margin: 0 }
+.object { display: grid; gap: 10px; text-align: left; border: 0; background: none; padding: 0; cursor: pointer; width: 100% }
+.object .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px }
+.object .name { font: 600 13px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase }
+.object .when { font-size: 12px; color: var(--muted) }
+.big { font: 600 34px/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.01em }
+.big small { font: 500 15px var(--sans); color: var(--muted); margin-left: 4px }
+.line-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--grid); font-size: 14px; background: none; border-left: 0; border-right: 0; border-bottom: 0; width: 100%; text-align: left; cursor: pointer }
+.line-row .v { font: 500 14px var(--mono); white-space: nowrap }
+.line-row .w { color: var(--muted); font-size: 12px }
+.line-row > span:first-child { min-width: 0 }
+.fam-sleep { --fam: var(--sleep) } .fam-heart { --fam: var(--heart) } .fam-move { --fam: var(--move) } .fam-body { --fam: var(--body) } .fam-recov { --fam: var(--recov) } .fam-nutri { --fam: var(--nutri) } .fam-other { --fam: var(--other) }
+.object .name { color: var(--fam) }
+.field { background: var(--raised); border-radius: 18px; padding: 14px; display: grid; gap: 10px; min-width: 0 }
+.notes { display: grid; gap: 8px }
+.note { display: grid; grid-template-columns: 14px minmax(0,1fr); gap: 8px; font-size: 14px; align-items: start }
+.note i { width: 9px; height: 9px; margin-top: 6px; border: 1.5px solid var(--muted); transform: rotate(45deg) }
+.note.missing i { border-radius: 50%; transform: none }
+.families { display: grid; gap: 0 }
+.fam-row { display: grid; grid-template-columns: 10px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--grid); background: none; border-left: 0; border-right: 0; border-bottom: 0; text-align: left; cursor: pointer; width: 100% }
+.fam-row b { display: block; font-weight: 600 } .fam-row span { color: var(--muted); font-size: 12px }
+.fam-row .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--fam) }
+.periods { display: flex; gap: 6px; flex-wrap: wrap }
+.chart { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y }
+.chart text { font: 10px var(--mono); fill: var(--muted) }
+.chart .tick { stroke: var(--grid); stroke-width: 1 }
+.wrap { position: relative; min-width: 0 }
+.wrap:focus-visible { outline-offset: 4px }
+.inspect { font: 500 13px var(--mono); min-height: 1.4em; color: var(--ink) }
+.card { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 6px; font-size: 14px }
+.card .v { font: 600 22px var(--sans); font-variant-numeric: tabular-nums }
+.link { border: 0; background: none; color: var(--accent); padding: 4px 0; cursor: pointer; font-weight: 600; justify-self: start; text-align: left }
+.caption { font-size: 12px; color: var(--muted); margin: 0 }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted) }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+.carousel { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
+.night-chip { flex: 0 0 auto; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px 10px; font-size: 12px; cursor: pointer; text-align: left }
+.night-chip[aria-pressed="true"] { border-color: var(--sleep); box-shadow: inset 0 0 0 1px var(--sleep) }
+.session { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--grid) }
+.session b { font-weight: 600 } .session span { font-size: 12px; color: var(--muted) }
+.empty { padding: 28px 4px; display: grid; gap: 8px }
+.empty p { margin: 0; color: var(--muted) }
+.sheet-bg { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); display: grid; align-items: end; justify-items: center; padding: 16px }
+.sheet { background: var(--surface); border-radius: 20px; padding: 18px; max-width: 430px; width: 100%; display: grid; gap: 10px; border: 1px solid var(--line) }
+.sheet code { font: 12px var(--mono); word-break: break-all; color: var(--muted) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+.grow { animation: grow 420ms cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: bottom }
+@keyframes grow { from { transform: scaleY(0) } to { transform: none } }
+.draw { animation: draw 700ms ease-out both }
+@keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+
+/* Galerie : captures du vrai code Compose (banc desktop), une bande défilante de largeur téléphone. */
+.gallery { max-width: 980px; margin: 28px auto 0; display: grid; gap: 10px; }
+.gallery h2 { font-family: 'Newsreader', Georgia, serif; font-weight: 600; font-size: 1.5rem; margin: 0; text-wrap: balance; }
+.gallery p { margin: 0; color: var(--muted); max-width: 65ch; }
+.strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; }
+.strip figure { margin: 0; flex: 0 0 min(300px, 78vw); scroll-snap-align: start; display: grid; gap: 6px; }
+.strip img { width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+.strip figcaption { font: 500 .8rem 'IBM Plex Mono', ui-monospace, monospace; color: var(--muted); }
+</style>
+
+<div class="rig">
+  <section class="panel" aria-label="Commandes du prototype">
+    <span class="demo-flag">Données de démonstration</span>
+    <h1>Santé 2027</h1>
+    <p>Prototype vivant : chaque écran est produit par le vrai moteur Kotlin de Programme Sport à partir de mesures synthétiques. Aucune donnée réelle.</p>
+    <div class="controls">
+      <label for="ds">Jeu de données
+        <select id="ds"></select>
+      </label>
+      <div class="toggles" role="group" aria-label="Affichage">
+        <button class="chip" id="theme" aria-pressed="false">Thème : système</button>
+        <button class="chip" id="narrow" aria-pressed="false">Téléphone étroit</button>
+        <button class="chip" id="reduce" aria-pressed="false">Mouvement réduit</button>
+      </div>
+    </div>
+    <p>Touchez un objet pour ouvrir son univers, une série pour son détail ; glissez sur un graphe ou utilisez les flèches du clavier pour parcourir les vraies mesures.</p>
+  </section>
+  <main class="phone" id="phone"><div class="screen" id="screen"></div></main>
+  <!--COMPOSE-->
+</div>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script>
+const DATA = /*DATA*/{};
+const W = 360;
+const S = { ds: 'complet', stack: [{ p: 'home' }], theme: 0, narrow: false, reduced: false };
+let dragging = false;
+window.addEventListener('pointerup', () => { dragging = false });
+window.addEventListener('pointercancel', () => { dragging = false });
+const screen = document.getElementById('screen');
+const live = document.getElementById('live');
+const famClass = { SLEEP: 'fam-sleep', CARDIO: 'fam-heart', ACTIVITY: 'fam-move', BODY: 'fam-body', RECOVERY: 'fam-recov', NUTRITION: 'fam-nutri', OTHER: 'fam-other' };
+const famTitle = { SLEEP: 'Sommeil', CARDIO: 'Cardio', ACTIVITY: 'Activité', BODY: 'Corps', RECOVERY: 'Récupération', NUTRITION: 'Nutrition', OTHER: 'Autres mesures' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const ds = () => DATA[S.ds];
+const here = () => S.stack[S.stack.length - 1];
+function go(place) { S.stack.push(place); render(true) }
+function back() { if (S.stack.length > 1) S.stack.pop(); render(true) }
+function say(t) { live.textContent = t }
+
+// --------------------------------------------------------------- graphes
+const hatchDefs = id => `<defs><pattern id="${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="none"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--hatch)" stroke-width="2"/></pattern></defs>`;
+let uid = 0;
+
+function seriesSvg(sc, o = {}) {
+  const H = o.h || 150, L = 34, R = 8, T = 8, B = 20, w = W - L - R, h = H - T - B;
+  const X = x => L + x * w, Y = y => T + y * h, id = 'h' + (uid++);
+  const color = o.color || 'var(--accent)';
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.descriptionFr)}">${hatchDefs(id)}`;
+  (sc.yTicks || []).forEach(t => { s += `<line class="tick" x1="${L}" x2="${W - R}" y1="${Y(t.position)}" y2="${Y(t.position)}"/><text x="${L - 4}" y="${Y(t.position) + 3}" text-anchor="end">${esc(t.labelFr)}</text>` });
+  (sc.xTicks || []).forEach(t => { s += `<text x="${X(t.position)}" y="${H - 6}" text-anchor="middle">${esc(t.labelFr)}</text>` });
+  if (sc.nowX != null) s += `<rect x="${X(sc.nowX)}" y="${T}" width="${X(1) - X(sc.nowX)}" height="${h}" fill="var(--grid)" opacity=".5"/><line x1="${X(sc.nowX)}" x2="${X(sc.nowX)}" y1="${T}" y2="${T + h}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+  (sc.gaps || []).forEach(g => { s += `<rect x="${X(g.x0)}" y="${T}" width="${Math.max(1, X(g.x1) - X(g.x0))}" height="${h}" fill="url(#${id})"><title>${esc(g.labelFr)}</title></rect>` });
+  if (sc.usual) s += `<rect x="${L}" y="${Y(sc.usual.y0)}" width="${w}" height="${Math.max(1, Y(sc.usual.y1) - Y(sc.usual.y0))}" fill="${color}" opacity=".10"/>`;
+  (sc.envelopes || []).forEach(e => { s += `<line x1="${X((e.x0 + e.x1) / 2)}" x2="${X((e.x0 + e.x1) / 2)}" y1="${Y(e.high.y)}" y2="${Y(e.low.y)}" stroke="${color}" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>` });
+  const pts = sc.points || [];
+  let d = '';
+  pts.forEach((p, i) => { const prev = pts[i - 1]; d += (prev && prev.segment === p.segment ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1) + ' ' });
+  if (pts.length > 1 && !sc.dense) s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" class="draw"/>`;
+  else if (pts.length > 1) s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1" opacity=".5"/>`;
+  const iso = i => (!pts[i - 1] || pts[i - 1].segment !== pts[i].segment) && (!pts[i + 1] || pts[i + 1].segment !== pts[i].segment);
+  pts.forEach((p, i) => { if (pts.length <= 40 || iso(i)) s += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${iso(i) ? 3.4 : 2.6}" fill="${color}"/>` });
+  if (o.sel) { const p = pts.find(q => q.obs.id === o.sel); if (p) s += `<line x1="${X(p.x)}" x2="${X(p.x)}" y1="${T}" y2="${T + h}" stroke="var(--ink)" stroke-width="1"/><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="9" fill="${color}" opacity=".18"/><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${color}" stroke="var(--surface)" stroke-width="2"/>` }
+  return s + '</svg>';
+}
+
+function daysSvg(sc, o = {}) {
+  const H = o.h || 140, L = 34, R = 8, T = 8, B = 20, w = W - L - R, h = H - T - B;
+  const X = x => L + x * w, Y = y => T + y * h, id = 'd' + (uid++), color = o.color || 'var(--accent)';
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sc.descriptionFr)}">${hatchDefs(id)}`;
+  (sc.yTicks || []).forEach(t => { s += `<line class="tick" x1="${L}" x2="${W - R}" y1="${Y(t.position)}" y2="${Y(t.position)}"/><text x="${L - 4}" y="${Y(t.position) + 3}" text-anchor="end">${esc(t.labelFr)}</text>` });
+  if (sc.usual) s += `<rect x="${L}" y="${Y(sc.usual.y0)}" width="${w}" height="${Math.max(1, Y(sc.usual.y1) - Y(sc.usual.y0))}" fill="${color}" opacity=".10"/>`;
+  const n = sc.slots.length, every = Math.max(1, Math.ceil(n / 7));
+  sc.slots.forEach((sl, i) => {
+    const x0 = X(sl.x0), x1 = X(sl.x1), bw = Math.max(1.5, (x1 - x0) * 0.68), cx = (x0 + x1) / 2;
+    if (i % every === 0 || i === n - 1) s += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${esc(sl.day.slice(8))}</text>`;
+    if (sl.type === 'Absent' && sc.expectsDaily !== false) s += `<rect x="${x0 + 0.5}" y="${T}" width="${Math.max(1, x1 - x0 - 1)}" height="${h}" fill="url(#${id})"><title>${esc(sl.dayFr)} : aucune mesure reçue</title></rect>`;
+    if (sl.type === 'Present') {
+      const sel = o.sel === sl.day ? ' stroke="var(--ink)" stroke-width="1.5"' : '';
+      if (sc.bars) {
+        const y = Y(sl.y), hh = Math.max(1.5, T + h - y);
+        s += sl.partial ? `<rect class="grow" style="animation-delay:${i * 12}ms" x="${cx - bw / 2}" y="${y}" width="${bw}" height="${hh}" fill="none" stroke="${color}" stroke-width="1.4" stroke-dasharray="3 2"${sel}/>`
+          : `<rect class="grow" style="animation-delay:${i * 12}ms" x="${cx - bw / 2}" y="${y}" width="${bw}" height="${hh}" rx="2" fill="${color}"${sel}/>`;
+      } else s += sl.partial ? `<circle cx="${cx}" cy="${Y(sl.y)}" r="3.6" fill="var(--surface)" stroke="${color}" stroke-width="1.6"${sel}/>` : `<circle cx="${cx}" cy="${Y(sl.y)}" r="3.4" fill="${color}"${sel}/>`;
+    }
+  });
+  return s + '</svg>';
+}
+
+function hypnoSvg(n, o = {}) {
+  const lanes = n.lanes.length || 1, laneH = o.mini ? 9 : 22, H = lanes * laneH + (o.mini ? 6 : 26), L = o.mini ? 0 : 64, w = W - L - 4;
+  const shade = { AWAKE: 'var(--sleep-4)', OUT_OF_BED: 'var(--sleep-4)', REM: 'var(--sleep-2)', LIGHT: 'var(--sleep-3)', SLEEPING: 'var(--sleep-2)', DEEP: 'var(--sleep)' };
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(n.descriptionFr)}">`;
+  if (!o.mini) n.lanes.forEach((ln, i) => { s += `<text x="0" y="${i * laneH + laneH / 2 + 4}">${esc(ln.labelFr)}</text><line class="tick" x1="${L}" x2="${W}" y1="${(i + 1) * laneH}" y2="${(i + 1) * laneH}"/>` });
+  n.bands.forEach(b => { s += `<rect x="${L + b.x0 * w}" y="${b.lane * laneH + 2}" width="${Math.max(0.8, (b.x1 - b.x0) * w)}" height="${laneH - 4}" rx="${o.mini ? 1.5 : 3}" fill="${shade[b.stage] || 'var(--muted)'}"><title>${esc(b.labelFr)}</title></rect>` });
+  if (!o.mini) n.hourTicks.forEach(t => { s += `<text x="${L + t.position * w}" y="${H - 6}" text-anchor="middle">${esc(t.labelFr)}</text>` });
+  return s + '</svg>';
+}
+
+function regularitySvg(r) {
+  const H = 170, L = 30, T = 6, B = 18, w = W - L - 6, h = H - T - B, n = r.slots.length;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Régularité : coucher et réveil des ${r.nights} nuits reçues, nuit par nuit.">`;
+  r.ticks.forEach(t => { s += `<line class="tick" x1="${L}" x2="${W}" y1="${T + t.position * h}" y2="${T + t.position * h}"/><text x="${L - 4}" y="${T + t.position * h + 3}" text-anchor="end">${esc(t.labelFr)}</text>` });
+  r.slots.forEach((sl, i) => {
+    const cx = L + (i + 0.5) / n * w;
+    if (sl.bedX != null && sl.wakeX != null) s += `<line x1="${cx}" x2="${cx}" y1="${T + sl.bedX * h}" y2="${T + sl.wakeX * h}" stroke="var(--sleep)" stroke-width="${Math.max(2, w / n * 0.55)}" stroke-linecap="round"><title>${esc(sl.wakeDay)} : ${esc(sl.bedFr)} → ${esc(sl.wakeFr)}</title></line>`;
+    else if (sl.nightId == null) s += `<circle cx="${cx}" cy="${T + h - 3}" r="1.6" fill="var(--hatch)"/>`;
+  });
+  return s + '</svg>';
+}
+
+function trendSvg(t) {
+  const H = 130, L = 34, T = 8, B = 18, w = W - L - 8, h = H - T - B, id = 't' + (uid++);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t.captionFr)}">${hatchDefs(id)}`;
+  t.yTicks.forEach(k => { s += `<line class="tick" x1="${L}" x2="${W - 8}" y1="${T + k.position * h}" y2="${T + k.position * h}"/><text x="${L - 4}" y="${T + k.position * h + 3}" text-anchor="end">${esc(k.labelFr)}</text>` });
+  t.slots.forEach((sl, i) => {
+    const x0 = L + sl.x0 * w, x1 = L + sl.x1 * w, cx = (x0 + x1) / 2, bw = Math.max(1.5, (x1 - x0) * .6);
+    if (sl.nightId == null) { s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${h}" fill="url(#${id})"/>`; return }
+    if (sl.providedY != null) s += `<rect class="grow" x="${cx - bw / 2}" y="${T + sl.providedY * h}" width="${bw}" height="${h - sl.providedY * h}" rx="2" fill="var(--sleep)" opacity=".85"/>`;
+    if (sl.windowY != null) s += `<line x1="${cx - bw / 2 - 1}" x2="${cx + bw / 2 + 1}" y1="${T + sl.windowY * h}" y2="${T + sl.windowY * h}" stroke="var(--ink)" stroke-width="1.4"/>`;
+  });
+  return s + '</svg>';
+}
+
+function distSvg(d) {
+  const rows = d.bins.length, H = rows * 16 + 4, L = 84, w = W - L - 40, max = Math.max(...d.bins.map(b => b.count));
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.descriptionFr)}">`;
+  d.bins.forEach((b, i) => { const y = i * 16; s += `<text x="${L - 6}" y="${y + 11}" text-anchor="end">${esc(b.labelFr.split(' : ')[0])}</text><rect class="grow" x="${L}" y="${y + 3}" width="${Math.max(b.count ? 1 : 0, b.count / max * w)}" height="10" rx="2" fill="var(--heart)" opacity=".8"/><text x="${L + b.count / max * w + 4}" y="${y + 11}">${b.count}</text>` });
+  return s + '</svg>';
+}
+
+function heartSvg(hd, sel) {
+  const sc = hd.series, H = 170, L = 34, T = 8, B = 20, w = W - L - 8, h = H - T - B;
+  let s = seriesSvg(sc, { h: H, color: 'var(--heart)', sel });
+  const bands = hd.context.map(c => `<rect x="${L + c.x0 * w}" y="${T}" width="${Math.max(1, (c.x1 - c.x0) * w)}" height="${h}" fill="${c.sleep ? 'var(--sleep)' : 'var(--move)'}" opacity=".10"><title>${esc(c.labelFr)}</title></rect>`).join('');
+  return s.replace(/(<\/defs>)/, '$1' + bands);
+}
+
+function pressureSvg(p) {
+  const H = 150, L = 34, T = 8, B = 20, w = W - L - 8, h = H - T - B;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.descriptionFr)}">`;
+  p.yTicks.forEach(t => { s += `<line class="tick" x1="${L}" x2="${W - 8}" y1="${T + t.position * h}" y2="${T + t.position * h}"/><text x="${L - 4}" y="${T + t.position * h + 3}" text-anchor="end">${esc(t.labelFr)}</text>` });
+  p.xTicks.forEach(t => { s += `<text x="${L + t.position * w}" y="${H - 6}" text-anchor="middle">${esc(t.labelFr)}</text>` });
+  p.pairs.forEach(q => { const x = L + q.x * w; s += `<line x1="${x}" x2="${x}" y1="${T + q.ySys * h}" y2="${T + q.yDia * h}" stroke="var(--heart)" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${T + q.ySys * h}" r="3.6" fill="var(--heart)"/><circle cx="${x}" cy="${T + q.yDia * h}" r="3.6" fill="var(--surface)" stroke="var(--heart)" stroke-width="2"/>` });
+  return s + '</svg>';
+}
+
+// Parcours au doigt et au clavier : toujours une vraie observation.
+function scrub(el, pts, onPick) {
+  if (!el || !pts.length) return;
+  const pick = ev => { const r = el.getBoundingClientRect(); const f = ((ev.clientX - r.left) / r.width * W - 34) / (W - 42); let best = pts[0]; pts.forEach(p => { if (Math.abs(p.x - f) < Math.abs(best.x - f)) best = p }); onPick(best) };
+  el.addEventListener('pointerdown', e => { dragging = true; pick(e) });
+  el.addEventListener('pointermove', e => { if (dragging) pick(e) });
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const cur = pts.findIndex(p => p.sel); const i = Math.min(pts.length - 1, Math.max(0, (cur < 0 ? pts.length - 1 : cur) + (e.key === 'ArrowRight' ? 1 : -1)));
+    onPick(pts[i]);
+  });
+}
+
+// --------------------------------------------------------------- écrans
+const V = {};
+
+V.home = () => {
+  const h = ds().home;
+  let s = `<div><div class="over">${esc(h.dateFr)}</div><p class="headline">${esc(h.headlineFr)}</p>${h.lastMeasureFr ? `<p class="sub">${esc(h.lastMeasureFr)}</p>` : ''}</div>`;
+  if (h.limitedFr) s += `<div class="empty"><b>${esc(h.limitedFr)}</b><p>Aucune synthèse partielle n'est affichée. Ouvrez une famille ou toutes vos données, période par période.</p></div>`;
+  if (h.emptyFr) s += `<div class="empty"><p>${esc(h.emptyFr)}</p><button class="link" data-act="sources">Connecter une source</button></div>`;
+  h.objects.forEach((o, i) => { s += objectView(o, i) });
+  if (h.changes.length) s += `<section class="notes" aria-label="Ce qui a changé"><div class="over">Ce qui a changé</div>${h.changes.map(n => `<div class="note"><i></i><span>${esc(n.textFr)}</span></div>`).join('')}</section>`;
+  if (h.missing.length) s += `<section class="notes" aria-label="Ce qui manque"><div class="over">Ce qui manque</div>${h.missing.map(n => `<div class="note missing"><i></i><span>${esc(n.textFr)}</span></div>`).join('')}</section>`;
+  if (h.families.length) s += `<section class="families" aria-label="Familles"><div class="over" style="padding-bottom:6px">Explorer</div>${h.families.map(f => `<button class="fam-row ${famClass[f.family]}" data-fam="${f.family}"><span class="dot"></span><span style="min-width:0"><b>${famTitle[f.family]}</b><span>${esc(f.summaryFr)}</span></span><span aria-hidden="true">›</span></button>`).join('')}</section>`;
+  s += `<div class="families"><button class="fam-row fam-other" data-act="archive"><span class="dot" style="background:var(--line)"></span><span><b>Toutes mes données</b><span>Mesures originales, versions et corrections</span></span><span>›</span></button><button class="fam-row fam-other" data-act="sources"><span class="dot" style="background:var(--line)"></span><span><b>Sources et couverture</b><span>Ce qui a réellement été reçu, par source et par jour</span></span><span>›</span></button></div>`;
+  return s;
+};
+
+function objectView(o, i) {
+  const t = o.type;
+  if (t === 'Night') {
+    const n = o.night;
+    return `<button class="object fam-sleep field" data-fam="SLEEP" aria-label="${esc(o.descriptionFr)}"><div class="head"><span class="name">${esc(o.whenFr)}</span><span class="when">${esc(n.windowFr)}</span></div>
+      <div class="big">${esc(n.providedFr || n.windowDurationFr)}<small>${n.providedFr ? 'fournies' : 'fenêtre'}</small></div>
+      ${n.hasPhases ? hypnoSvg(n, { mini: true }) : `<p class="caption">Aucune phase reçue pour cette nuit.</p>`}
+      <p class="caption">${esc(n.titleFr)} · ${esc(n.sourcesFr)}${n.mergedFr ? ' · ' + esc(n.mergedFr) : ''}</p>${n.alsoFr ? `<p class="caption">${esc(n.alsoFr)}</p>` : ''}</button>`;
+  }
+  if (t === 'Heart') {
+    const r = o.resting;
+    return `<button class="object fam-heart" data-fam="CARDIO" aria-label="${esc(o.descriptionFr)}"><div class="head"><span class="name">Cœur</span>${r ? `<span class="when">${esc(r.whenFr)}</span>` : ''}</div>
+      ${r ? `<div class="big">${esc(r.valueFr.replace(' bpm', ''))}<small>bpm au repos</small></div>` : ''}
+      ${o.restingDays ? daysSvg(o.restingDays, { color: 'var(--heart)', h: 96 }) : ''}
+      ${o.restingDays && o.restingDays.usual ? `<p class="caption">${esc(o.restingDays.usual.textFr)}</p>` : ''}
+      ${o.others.map(l => `<span class="line-row" style="cursor:inherit"><span>${esc(l.labelFr)} <span class="w">${esc(l.whenFr)}</span></span><span class="v">${esc(l.valueFr)}</span></span>`).join('')}
+      ${o.fineAvailable ? `<p class="caption">Fréquence cardiaque détaillée disponible pour aujourd'hui.</p>` : ''}</button>`;
+  }
+  if (t === 'Movement') {
+    const d = o.today;
+    return `<button class="object fam-move" data-fam="ACTIVITY" aria-label="${esc(o.descriptionFr)}"><div class="head"><span class="name">Mouvement</span><span class="when">${o.sessionsThisWeek ? o.sessionsThisWeek + ' séance' + (o.sessionsThisWeek > 1 ? 's' : '') + ' cette semaine' : ''}</span></div>
+      ${d ? `<div class="big">${esc(d.valueFr.replace(' pas', ''))}<small>pas reçus aujourd'hui · en cours</small></div>` : ''}
+      ${o.days ? daysSvg(o.days, { color: 'var(--move)', h: 96 }) : ''}
+      ${o.lastSession ? `<span class="line-row" style="cursor:inherit"><span>${esc(o.lastSession.titleFr)} <span class="w">${esc(o.lastSession.whenFr)}</span></span><span class="v">${esc([o.lastSession.durationFr, o.lastSession.distanceFr].filter(Boolean).join(' · '))}</span></span>` : ''}</button>`;
+  }
+  const fam = o.family;
+  return `<button class="object ${famClass[fam]}" data-fam="${fam}" aria-label="${esc(o.descriptionFr)}"><div class="head"><span class="name">${esc(famTitle[fam])}</span></div>
+    ${o.trend ? seriesSvg(o.trend, { color: 'var(--body)', h: 80 }) : ''}
+    ${o.lines.map(l => `<span class="line-row" style="cursor:inherit"><span>${esc(l.labelFr)} <span class="w">${esc(l.whenFr)}</span></span><span class="v">${esc(l.valueFr)}</span></span>`).join('')}</button>`;
+}
+
+V.family = pl => {
+  const f = ds().families[pl.f];
+  const color = { SLEEP: 'var(--sleep)', CARDIO: 'var(--heart)', ACTIVITY: 'var(--move)', BODY: 'var(--body)', RECOVERY: 'var(--recov)', NUTRITION: 'var(--nutri)' }[pl.f] || 'var(--other)';
+  let s = `<button class="back" data-act="back">‹ Santé</button><div class="${famClass[pl.f]}"><div class="over">${esc(f ? f.periodFr : '')}</div><h2 class="title">${esc(famTitle[pl.f])}</h2><p class="sub">${esc(f ? f.intentFr : '')}</p></div>`;
+  if (!f) return s + `<div class="empty"><p>Aucune donnée dans cette famille.</p></div>`;
+  if (pl.f === 'CARDIO' && ds().heartDay) s += `<button class="object fam-heart" data-act="heart"><div class="head"><span class="name">Aujourd'hui, minute par minute</span><span class="when">${ds().heartDay.series.stats ? ds().heartDay.series.stats.count + ' mesures' : ''}</span></div>${heartSvg(ds().heartDay)}<p class="caption">Ouvrir la journée : courbe, contexte reçu, répartition des mesures.</p></button>`;
+  f.sections.forEach((sec, i) => {
+    const key = sec.scene && sec.scene.key ? sec.scene.key : null;
+    const midx = key ? ds().metrics.findIndex(m => m.key.metric === key.metric && m.key.sourceKey === key.sourceKey) : -1;
+    const open = midx >= 0 ? `data-metric="${midx}"` : '';
+    if (sec.type === 'Days') s += `<button class="object" ${open}><div class="head"><span class="name" style="color:${color}">${esc(sec.scene.titleFr)}</span><span class="when">${esc(sec.scene.sourceFr)}</span></div>${daysSvg(sec.scene, { color })}<p class="caption">${esc(sec.scene.captionFr)}${sec.otherSourcesFr.length ? ' Autre source : ' + esc(sec.otherSourcesFr.join(', ')) + '.' : ''}</p>${sec.scene.unusual ? `<div class="note"><i></i><span>${esc(sec.scene.unusual.textFr)}</span></div>` : ''}</button>`;
+    if (sec.type === 'Series') s += `<button class="object" ${open}><div class="head"><span class="name" style="color:${color}">${esc(sec.scene.titleFr)}</span><span class="when">${esc(sec.scene.sourceFr)}</span></div>${seriesSvg(sec.scene, { color })}${sec.scene.gapSummaryFr ? `<p class="caption">${esc(sec.scene.gapSummaryFr)} La ligne s'interrompt.</p>` : ''}${sec.scene.emptyFr ? `<p class="caption">${esc(sec.scene.emptyFr)}</p>` : ''}</button>`;
+    if (sec.type === 'Pressure') s += `<div class="object" style="cursor:default"><div class="head"><span class="name" style="color:${color}">Tension</span><span class="when">${esc(sec.scene.sourceFr)}</span></div>${pressureSvg(sec.scene)}<div class="legend"><span><span class="sw" style="background:var(--heart)"></span>systolique</span><span><span class="sw" style="border:2px solid var(--heart)"></span>diastolique</span></div><p class="caption">${esc(sec.scene.descriptionFr)}${sec.scene.unpaired.length ? ' ' + sec.scene.unpaired.length + ' valeur sans sa paire : montrée seule, jamais appariée par proximité.' : ''}</p></div>`;
+    if (sec.type === 'Sleep') s += sleepBlock(sec.scene);
+    if (sec.type === 'Sessions') s += sessionsBlock(sec.scene);
+    if (sec.type === 'Fine') s += `<div class="notes"><div class="over">Mesures détaillées</div>${sec.entries.map(e => `<div class="note"><i></i><span>${esc(e.labelFr)} · ${esc(e.sourceFr)} — s'ouvre par journée, jamais chargée en bloc.</span></div>`).join('')}</div>`;
+  });
+  return s;
+};
+
+function sleepBlock(sc) {
+  const sel = S.night ?? 0, n = sc.nights[Math.min(sel, sc.nights.length - 1)];
+  let s = `<section class="object fam-sleep" style="cursor:default"><div class="head"><span class="name">Nuits</span><span class="when">${sc.nights.length} reçues</span></div>
+    <div class="carousel" role="listbox" aria-label="Nuits">${sc.nights.slice(0, 14).map((x, i) => `<button class="night-chip" role="option" aria-pressed="${i === sel}" aria-selected="${i === sel}" data-night="${i}"><b>${esc(x.wakeDay.slice(8))}</b><br>${esc(x.providedFr || x.windowDurationFr)}</button>`).join('')}</div>
+    <div class="field"><div class="head"><b>${esc(n.titleFr)}</b><span class="when">${esc(n.windowFr)}</span></div>
+    <div class="big">${esc(n.providedFr || '—')}<small>${n.providedFr ? 'durée fournie' : 'durée non fournie'}</small></div>
+    <p class="caption">Fenêtre coucher → réveil : ${esc(n.windowDurationFr)}, réveils inclus.${n.asleepFr ? ' ' + esc(n.asleepFr) + '.' : ''}</p>
+    ${n.hasPhases ? hypnoSvg(n) : `<p class="caption">Aucune phase reçue : aucune phase n'est dessinée.</p>`}
+    ${n.partialPhases ? `<p class="caption">Chronologie partielle : les intervalles sans stade restent inconnus.</p>` : ''}
+    ${n.awakeningsFr ? `<p class="caption">${esc(n.awakeningsFr)}.</p>` : ''}
+    ${n.scoreFr ? `<p class="caption">${esc(n.scoreFr)}</p>` : ''}
+    ${n.mergedFr ? `<p class="caption">${esc(n.mergedFr)}</p>` : ''}
+    ${n.alsoFr ? `<p class="caption">${esc(n.alsoFr)}</p>` : ''}
+    <button class="link" data-proof="${esc(n.evidenceRevision || '')}">Ouvrir l'enregistrement source</button></div></section>`;
+  if (sc.trend) s += `<section class="object fam-sleep" style="cursor:default"><div class="head"><span class="name">Durée par nuit</span></div>${trendSvg(sc.trend)}<p class="caption">${esc(sc.trend.captionFr)}</p>${sc.trend.unusual ? `<div class="note"><i></i><span>${esc(sc.trend.unusual.textFr)}</span></div>` : ''}</section>`;
+  if (sc.regularity) s += `<section class="object fam-sleep" style="cursor:default"><div class="head"><span class="name">Régularité</span><span class="when">${sc.regularity.nights} nuits</span></div>${regularitySvg(sc.regularity)}${[sc.regularity.bedSpreadFr, sc.regularity.wakeSpreadFr].filter(Boolean).map(t => `<p class="caption">${esc(t)}</p>`).join('')}</section>`;
+  s += `<div class="notes">${sc.limitsFr.map(t => `<div class="note missing"><i></i><span>${esc(t)}</span></div>`).join('')}</div>`;
+  return s;
+}
+
+function sessionsBlock(sc) {
+  return `<section class="object fam-move" style="cursor:default"><div class="head"><span class="name">Séances</span><span class="when">${sc.sessions.length}</span></div>
+    ${sc.sessions.map(x => `<div class="session"><b>${esc(x.titleFr)}</b><span>${esc(x.whenFr)} · ${esc([x.durationFr, x.distanceFr, x.paceFr, x.caloriesFr].filter(Boolean).join(' · '))}</span><span>${esc(x.durationCaptionFr)} · ${esc(x.sourcesFr)}</span>${x.mergedFr ? `<span>${esc(x.mergedFr)}</span>` : ''}${x.conflictsFr ? `<span>${esc(x.conflictsFr)}</span>` : ''}</div>`).join('')}
+    <p class="caption">${esc(sc.descriptionFr)}</p></section>`;
+}
+
+V.metric = pl => {
+  const m = ds().metrics[pl.m], periods = Object.keys(m.periods), period = pl.period && m.periods[pl.period] ? pl.period : periods[Math.min(1, periods.length - 1)];
+  const sc = m.periods[period], fam = sc.spec.family, color = { SLEEP: 'var(--sleep)', CARDIO: 'var(--heart)', ACTIVITY: 'var(--move)', BODY: 'var(--body)', RECOVERY: 'var(--recov)', NUTRITION: 'var(--nutri)' }[fam] || 'var(--other)';
+  const label = { DAY: 'Jour', WEEK: 'Semaine', MONTH: 'Mois', QUARTER: '3 mois', YEAR: 'Année', ALL: 'Tout' };
+  let s = `<button class="back" data-act="back">‹ ${esc(famTitle[fam])}</button><div><div class="over">${esc(sc.sourceFr)}</div><h2 class="title">${esc(sc.titleFr)}</h2><p class="sub">${esc(sc.periodFr)} · ${esc(sc.observationsFr)}</p></div>
+    <div class="periods" role="group" aria-label="Période">${periods.map(p => `<button class="chip" aria-pressed="${p === period}" data-period="${p}">${label[p]}</button>`).join('')}</div>`;
+  const chart = sc.chart;
+  if (chart.type === 'Points') s += `<div class="wrap" tabindex="0" id="scrub" aria-label="Graphe ; flèches gauche et droite pour parcourir les mesures">${seriesSvg(chart.scene, { color, sel: pl.sel, h: 190 })}</div>`;
+  else s += `<div class="wrap" tabindex="0" id="scrub" aria-label="Graphe par jour ; flèches gauche et droite pour parcourir les jours">${daysSvg(chart.scene, { color, sel: pl.sel, h: 180 })}</div>`;
+  s += `<div class="inspect" id="ins"></div>`;
+  const cs = chart.scene;
+  if (chart.type === 'Points' && cs.gapSummaryFr) s += `<p class="caption">${esc(cs.gapSummaryFr)} La ligne s'interrompt : rien n'est tracé entre les mesures.</p>`;
+  if (chart.type === 'Points' && cs.dense) s += `<p class="caption">Série dense : chaque trait vertical va de la plus basse à la plus haute vraie mesure de sa tranche ; ${cs.sampledOut} mesures restent lisibles dans le détail exact.</p>`;
+  if (chart.type === 'Days') s += `<p class="caption">${esc(cs.captionFr)}</p>`;
+  if (cs.usual) s += `<p class="caption">${esc(cs.usual.textFr)}</p>`;
+  if (cs.unusual) s += `<div class="note"><i></i><span>${esc(cs.unusual.textFr)}</span></div>`;
+  if (chart.type === 'Points' && cs.stats) s += `<div class="legend"><span>Min ${esc(cs.stats.min.valueFr)}</span><span>Max ${esc(cs.stats.max.valueFr)}</span><span>Moyenne ${esc(cs.stats.meanFr)} (calcul)</span></div>`;
+  if (sc.comparison) s += `<div class="card"><div class="over">Par rapport à la période précédente</div><div class="v">${esc(sc.comparison.deltaFr)}</div><p class="caption">${esc(sc.comparison.textFr)}</p></div>`;
+  s += `<p class="caption">${esc(sc.natureFr)}</p><div id="proof"></div>`;
+  if (cs.emptyFr && !(cs.points || []).length) s += `<div class="empty"><p>${esc(cs.emptyFr)}</p></div>`;
+  return s;
+};
+
+V.heart = () => {
+  const hd = ds().heartDay;
+  let s = `<button class="back" data-act="back">‹ Cardio</button><div><div class="over">${esc(hd.series.sourceFr)}</div><h2 class="title">Aujourd'hui, minute par minute</h2><p class="sub">${esc(hd.series.stats ? hd.series.stats.count + ' mesures reçues' : '')}</p></div>
+    <div class="wrap" tabindex="0" id="scrub" aria-label="Fréquence cardiaque du jour ; flèches pour parcourir">${heartSvg(hd, S.hsel)}</div><div class="inspect" id="ins"></div>
+    <div class="legend"><span><span class="sw" style="background:var(--sleep);opacity:.35"></span>sommeil reçu</span><span><span class="sw" style="background:var(--move);opacity:.35"></span>activité reçue</span><span><span class="sw" style="background:var(--hatch)"></span>aucune mesure</span></div>
+    ${hd.series.gapSummaryFr ? `<p class="caption">${esc(hd.series.gapSummaryFr)}</p>` : ''}
+    ${hd.context.map(c => `<div class="note"><i></i><span>${esc(c.labelFr)} — association temporelle, pas une cause.</span></div>`).join('')}
+    ${hd.restingFr ? `<p class="caption">${esc(hd.restingFr)}</p>` : ''}`;
+  if (hd.distribution) s += `<section class="object" style="cursor:default"><div class="head"><span class="name" style="color:var(--heart)">Répartition</span></div>${distSvg(hd.distribution)}<p class="caption">${esc(hd.distribution.captionFr)}</p></section>`;
+  return s + `<div id="proof"></div>`;
+};
+
+function proof(obs, revision) {
+  const bg = document.createElement('div'); bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Preuve"><div class="over">Preuve</div>${obs ? `<div class="big" style="font-size:26px">${esc(obs.valueFr)}</div><p>${esc(obs.atFr)}</p><p class="caption">${esc(obs.sourceFr)}</p>` : ''}
+    <p class="caption">Dans l'application : l'enregistrement original tel que reçu, ses versions successives, la date d'import distincte de la date de mesure, et vos corrections (exclure, choisir une source).</p>
+    <code>${esc(revision || (obs && obs.revision) || '')}</code><button class="chip" data-close>Fermer</button></div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.addEventListener('click', e => { if (e.target === bg || e.target.hasAttribute('data-close')) close() });
+  bg.querySelector('[data-close]').focus();
+}
+
+// --------------------------------------------------------------- rendu et liaisons
+function render(animate) {
+  const pl = here();
+  screen.className = 'screen' + (animate ? ' enter' : '');
+  void screen.offsetWidth;
+  screen.innerHTML = V[pl.p](pl);
+  bind(pl);
+  window.scrollTo({ top: 0 });
+}
+
+function bind(pl) {
+  screen.querySelectorAll('[data-fam]').forEach(b => b.addEventListener('click', () => { S.night = 0; go({ p: 'family', f: b.dataset.fam }) }));
+  screen.querySelectorAll('[data-act="back"]').forEach(b => b.addEventListener('click', back));
+  screen.querySelectorAll('[data-act="heart"]').forEach(b => b.addEventListener('click', () => go({ p: 'heart' })));
+  screen.querySelectorAll('[data-act="archive"],[data-act="sources"]').forEach(b => b.addEventListener('click', () => proof(null, b.dataset.act === 'archive' ? 'Toutes mes données : archive existante (Work), inchangée.' : 'Sources et couverture : écran existant (Work), inchangé.')));
+  screen.querySelectorAll('[data-metric]').forEach(b => b.addEventListener('click', () => go({ p: 'metric', m: +b.dataset.metric })));
+  screen.querySelectorAll('[data-night]').forEach(b => b.addEventListener('click', () => { S.night = +b.dataset.night; render(false); say('Nuit choisie') }));
+  screen.querySelectorAll('[data-proof]').forEach(b => b.addEventListener('click', () => proof(null, b.dataset.proof)));
+  screen.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { pl.period = b.dataset.period; pl.sel = null; render(false); say('Période : ' + b.textContent) }));
+  const wrap = screen.querySelector('#scrub'), ins = screen.querySelector('#ins');
+  if (pl.p === 'metric' && wrap) {
+    const m = ds().metrics[pl.m], sc = m.periods[pl.period || Object.keys(m.periods)[Math.min(1, Object.keys(m.periods).length - 1)]], chart = sc.chart;
+    const pts = chart.type === 'Points' ? chart.scene.points.map(p => ({ x: p.x, id: p.obs.id, sel: p.obs.id === pl.sel, text: `${p.obs.valueFr} · ${p.obs.atFr}`, obs: p.obs }))
+      : chart.scene.slots.filter(s => s.type === 'Present').map(s => ({ x: (s.x0 + s.x1) / 2, id: s.day, sel: s.day === pl.sel, text: `${s.dayFr} · ${s.valueFr} · ${kindFr(s.kind)}${s.partial ? ' · partiel' : ''} · ${s.count} reçu${s.count > 1 ? 's' : ''}`, obs: { valueFr: s.valueFr, atFr: s.dayFr, sourceFr: sc.sourceFr, revision: s.evidenceRevision } }));
+    const cur = pts.find(p => p.sel);
+    if (cur) { ins.textContent = cur.text; screen.querySelector('#proof').innerHTML = `<button class="link" id="openproof">Ouvrir la preuve de cette mesure</button>`; screen.querySelector('#openproof').addEventListener('click', () => proof(cur.obs)) }
+    scrub(wrap, pts, p => { if (p.id === pl.sel) return; pl.sel = p.id; render(false); const w = screen.querySelector('#scrub'); w && w.focus({ preventScroll: true }); say(p.text) });
+  }
+  if (pl.p === 'heart' && wrap) {
+    const pts = ds().heartDay.series.points.map(p => ({ x: p.x, id: p.obs.id, sel: p.obs.id === S.hsel, text: `${p.obs.valueFr} · ${p.obs.atFr}`, obs: p.obs }));
+    const cur = pts.find(p => p.sel);
+    if (cur) { ins.textContent = cur.text; screen.querySelector('#proof').innerHTML = `<button class="link" id="openproof">Ouvrir la preuve de cette mesure</button>`; screen.querySelector('#openproof').addEventListener('click', () => proof(cur.obs)) }
+    scrub(wrap, pts, p => { if (p.id === S.hsel) return; S.hsel = p.id; render(false); const w = screen.querySelector('#scrub'); w && w.focus({ preventScroll: true }); say(p.text) });
+  }
+}
+const kindFr = k => ({ OBSERVED: 'mesure du jour', LATEST_OF_DAY: 'dernière mesure du jour', SUM_OF_INTERVALS: 'somme des intervalles (calcul)', MEAN_OF_DAY: 'moyenne du jour (calcul)' })[k] || k;
+
+// --------------------------------------------------------------- commandes
+const sel = document.getElementById('ds');
+Object.entries(DATA).forEach(([k, v]) => { const o = document.createElement('option'); o.value = k; o.textContent = v.label; sel.appendChild(o) });
+sel.addEventListener('change', () => { S.ds = sel.value; S.stack = [{ p: 'home' }]; S.night = 0; S.hsel = null; render(true) });
+const themes = [['système', null], ['clair', 'light'], ['sombre', 'dark']];
+document.getElementById('theme').addEventListener('click', e => {
+  S.theme = (S.theme + 1) % 3; const [label, v] = themes[S.theme];
+  if (v) document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme');
+  e.currentTarget.textContent = 'Thème : ' + label; e.currentTarget.setAttribute('aria-pressed', String(!!v));
+});
+document.getElementById('narrow').addEventListener('click', e => { S.narrow = !S.narrow; document.getElementById('phone').classList.toggle('narrow', S.narrow); e.currentTarget.setAttribute('aria-pressed', String(S.narrow)) });
+const reduceBtn = document.getElementById('reduce');
+const applyReduced = () => { document.body.classList.toggle('reduced', S.reduced); reduceBtn.setAttribute('aria-pressed', String(S.reduced)) };
+reduceBtn.addEventListener('click', () => { S.reduced = !S.reduced; applyReduced() });
+S.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; applyReduced();
+render(true);
+</script>

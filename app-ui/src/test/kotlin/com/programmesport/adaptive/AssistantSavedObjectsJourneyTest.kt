@@ -19,8 +19,8 @@ class AssistantSavedObjectsJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     @Test fun savedProgramReceiptSurvivesRecreationAndOpensSameProgramAsHub() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
-        compose.waitUntil(20000) { compose.onAllNodesWithTag("nav-assistant").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.entries.isEmpty() }
+        compose.repositoryFixture { vm.repo.reset() }
+        compose.waitUntil(20000) { compose.onAllNodesWithTag("nav-assistant").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
         val now=System.currentTimeMillis()
         val turn=AssistantTurn("SYNTHETIC-SAVED","SYNTHETIC-SAVED-THREAD",now,"SYNTHETIC programme","Prêt à enregistrer","moteur")
         runBlocking {

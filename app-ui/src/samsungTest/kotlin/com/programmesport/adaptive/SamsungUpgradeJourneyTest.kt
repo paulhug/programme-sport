@@ -108,7 +108,7 @@ class SamsungUpgradeJourneyTest {
     }
     private fun click(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
     private fun navigate() {
-        waitFor("VOS 7 DERNIERS JOURS");compose.openProductDestination("sync")
+        compose.awaitOrDump("Today 2027 ready",20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() };compose.openProductDestination("sync")
         click("Samsung Health direct")
     }
     private fun open() {

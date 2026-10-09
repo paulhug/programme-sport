@@ -39,7 +39,7 @@ class EncryptedBackupIntegrationTest {
     fun encryptedExportWrongPasswordAndExplicitRestore() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val resolver = shadowOf(compose.activity.application.contentResolver)
-        runBlocking { model.repo.reset() }
+        compose.repositoryFixture { model.repo.reset() }
         runBlocking {
             val activity =
                 Activity(

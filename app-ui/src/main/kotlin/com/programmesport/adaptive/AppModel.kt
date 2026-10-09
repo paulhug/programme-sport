@@ -156,6 +156,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** L'action qu'un « oui » vient d'accepter, et le tour qui la portait : l'écran l'exécute. */
     internal val assistantAccepted = MutableStateFlow<Pair<AssistantAction, AssistantTurn>?>(null)
     private var assistantJob: Job? = null
+    private var assistantGeneration = 0L
 
     internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null) {
         if (prompt.isBlank() || assistantPending.value != null) return
@@ -164,32 +165,60 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantStreamed.value = ""
         assistantPendingContext.value = selectedContext
         assistantPending.value = prompt
+        val generation = assistantGeneration
         assistantJob = viewModelScope.launch {
             try {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
                 val before = repo.conversation(conversation, 2)
                 val installed = localAssistant.installed()
+                if (generation != assistantGeneration) return@launch
                 val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation,
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext) { chunk ->
-                    assistantStreamed.update { it + chunk }
+                    if (generation == assistantGeneration) assistantStreamed.update { it + chunk }
                 }
                 result.plan.accepted?.let { accepted ->
                     val owner = before.lastOrNull { accepted in it.actions } ?: before.lastOrNull()
-                    if (owner != null) assistantAccepted.value = accepted to owner
+                    if (owner != null && generation == assistantGeneration) assistantAccepted.value = accepted to owner
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {
-                assistantFailed.value = prompt
-                assistantFailedContext.value = selectedContext
+                if (generation == assistantGeneration) {
+                    assistantFailed.value = prompt
+                    assistantFailedContext.value = selectedContext
+                }
             } finally {
-                assistantPending.value = null
-                assistantPendingContext.value = null
-                assistantStreamed.value = ""
-                assistantTurns.update { it + 1 }
+                if (generation == assistantGeneration) {
+                    assistantPending.value = null
+                    assistantPendingContext.value = null
+                    assistantStreamed.value = ""
+                    assistantTurns.update { it + 1 }
+                }
             }
         }
+    }
+
+    /** Purge commits first; then invalidate presentation callbacks and release inference resources.
+     * Repository leases also reject commits from another/recreated owner using this database. */
+    internal suspend fun purgeAssistantConversation(conversation: String) {
+        repo.deleteConversation(conversation)
+        invalidateAssistantPresentation()
+    }
+
+    private fun invalidateAssistantPresentation() {
+        assistantGeneration++
+        assistantJob?.cancel()
+        assistantJob = null
+        localAssistant.stop()
+        localAssistant.forget()
+        assistantPending.value = null
+        assistantPendingContext.value = null
+        assistantStreamed.value = ""
+        assistantFailed.value = null
+        assistantFailedContext.value = null
+        assistantAccepted.value = null
+        assistantTurns.update { it + 1 }
     }
 
     /** « Arrêter » : la réponse déjà écrite est gardée ; si le moteur ne rend pas la main, l'attente est abandonnée. */
@@ -344,6 +373,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun deleteCategory(categoryId: String) = run {
         if (categoryId == "editorial") EditorialInterimMigration.eraseSource(getApplication<Application>())
         val erased = repo.deleteCategory(categoryId)
+        if (categoryId == "conversations") invalidateAssistantPresentation()
         dataEpoch.value++
         message.value = "$erased entrée(s) effacée(s) sur cet appareil"
     }
@@ -1089,6 +1119,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         // Resolve/import interim metadata before replacing the snapshot; malformed source must survive a failed restore.
         EditorialInterimMigration.migrate(getApplication<Application>(), repo)
         repo.restore(b)
+        invalidateAssistantPresentation()
         prepared.value = null
         health.discardPreview()
         routeController.invalidate()
@@ -1108,6 +1139,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         healthAuto.disable()
         routeController.invalidate()
         repo.reset()
+        invalidateAssistantPresentation()
         prepared.value = null
         health.discardPreview()
         closeShuttleAudio()

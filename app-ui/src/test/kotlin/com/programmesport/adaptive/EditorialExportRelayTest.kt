@@ -21,7 +21,8 @@ import org.robolectric.annotation.Config
 
 /** Actual AppModel export/restore/erasure pipeline on synthetic metadata, not Keystore/SQLCipher or OS backup. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk=[34],application=TestSportApplication::class)
+@Config(sdk=[34],application=TestSportApplication::class,
+    shadows=[ShadowResetHealthArchivePurge::class,ShadowResetOfflineMapPurge::class])
 class EditorialExportRelayTest {
     @get:Rule val compose=createComposeRule()
     private fun idle(model:AppModel) {compose.awaitOrDump("synthetic editorial export",20000) {!model.busy.value}}
@@ -47,9 +48,20 @@ class EditorialExportRelayTest {
             compose.runOnIdle {model.deleteCategory("editorial")};idle(model)
             assertTrue(runBlocking {model.repo.editorialState().history.isEmpty()})
             compose.runOnIdle {model.prepared.value=backup;model.restore()};idle(model)
+            // A pre-erasure backup must not silently resurrect tombstoned editorial decisions.
+            assertTrue(runBlocking {model.repo.editorialState().history.isEmpty()})
+            assertNotNull(model.message.value)
+            assertEquals(1L,model.dataEpoch.value)
+            // A separately requested full reset removes the journal. Restore into that empty
+            // store must still recover the actual encrypted export, including favorites.
+            val healthPurges=ShadowResetHealthArchivePurge.calls;val mapPurges=ShadowResetOfflineMapPurge.calls
+            compose.runOnIdle {model.reset()};idle(model)
+            assertEquals(healthPurges+1,ShadowResetHealthArchivePurge.calls);assertEquals(mapPurges+1,ShadowResetOfflineMapPurge.calls)
+            assertEquals(model.message.value,2L,model.dataEpoch.value)
+            compose.runOnIdle {model.prepared.value=backup;model.restore()};idle(model)
             assertEquals(expected,runBlocking {model.repo.editorialState()})
             assertEquals(backup.entries,runBlocking {model.repo.backup().entries})
-            assertEquals(2L,model.dataEpoch.value)
+            assertEquals(3L,model.dataEpoch.value)
         } finally {prefs.edit().clear().commit();owner.clear()}
     }
     @Test fun aCorruptInterimBlocksCsvExportBeforeWritingAndLeavesBothStoresIntact() {

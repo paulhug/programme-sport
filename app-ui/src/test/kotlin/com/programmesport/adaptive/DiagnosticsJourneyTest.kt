@@ -36,7 +36,7 @@ class DiagnosticsJourneyTest {
     fun reportIsOpenedFromProfileCopiedOnlyByChoiceAndNeverIncludesTheJournal() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val clipboard = compose.activity.getSystemService(ClipboardManager::class.java)
-        runBlocking { model.repo.reset() }
+        compose.repositoryFixture { model.repo.reset() }
         clipboard.clearPrimaryClip()
         try {
             val now = System.currentTimeMillis()
@@ -99,7 +99,7 @@ class DiagnosticsJourneyTest {
             assertEquals(before, runBlocking { model.repo.backup().entries })
         } finally {
             clipboard.clearPrimaryClip()
-            runBlocking { model.repo.reset() }
+            compose.repositoryFixture { model.repo.reset() }
         }
     }
 }

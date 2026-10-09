@@ -1,0 +1,286 @@
+package com.programmesport.visual
+
+import com.programmesport.anatomy.PathCommand
+import com.programmesport.anatomy.Point
+import com.programmesport.anatomy.VectorPath
+import kotlin.math.PI
+import kotlin.math.acos
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+
+/**
+ * Personnage de profil (contrat docs/contracts/EXERCISE-VISUALS-2027.md).
+ *
+ * Longueurs d'os CANONIQUES, dans le repère de l'atlas 2027 (940 unités de la plante au sommet du
+ * crâne, ≈ 1,92 mm par unité pour 1,80 m) : une posture ne peut donc jamais allonger une cuisse ni
+ * raccourcir un bras — le défaut mesuré sur les croquis (recette squat × 1,93) disparaît par
+ * construction. Une posture est un ensemble d'ANGLES de segments, calculés par cinématique inverse
+ * à partir de contraintes réelles (pieds au sol, mains sur la barre).
+ *
+ * Repère écran : x vers la droite, y vers le bas ; un angle de 0 pointe vers la droite, π/2 vers le bas.
+ */
+object Bones {
+    const val THIGH = 236f
+    const val SHANK = 184f
+    const val ANKLE_HEIGHT = 62f
+    const val UPPER_ARM = 175f
+    const val FOREARM = 125f
+    const val NECK = 40f
+    /** Hanche → épaule le long du tronc. */
+    const val TRUNK = 286f
+    /** Articulation de l'épaule dans le repère du tronc (avant, haut) : ≈ 50 cm au-dessus de la hanche. */
+    val SHOULDER = Point(-2f, 262f)
+    /** Base du cou (C7) dans le repère du tronc. */
+    val NECK_BASE = Point(-14f, 304f)
+}
+
+data class Vec(val x: Float, val y: Float) {
+    operator fun plus(o: Vec) = Vec(x + o.x, y + o.y)
+    operator fun minus(o: Vec) = Vec(x - o.x, y - o.y)
+    operator fun times(k: Float) = Vec(x * k, y * k)
+    val length get() = hypot(x, y)
+    fun rot(a: Float) = Vec(x * cos(a) - y * sin(a), x * sin(a) + y * cos(a))
+    fun toPoint() = Point(x, y)
+
+    companion object {
+        fun dir(a: Float) = Vec(cos(a), sin(a))
+        fun of(p: Point) = Vec(p.x, p.y)
+    }
+}
+
+fun deg(d: Float) = (d * PI / 180).toFloat()
+
+/** Côté vu : le bras et la jambe proches sont dessinés devant le tronc, les lointains derrière. */
+enum class Near { NEAR, FAR }
+
+/**
+ * Posture complète : position de la hanche, orientation du tronc (hanche → épaule), et angles
+ * ABSOLUS de chaque segment. `facing` = +1 si la personne regarde vers la droite de l'écran.
+ */
+data class Pose(
+    val hip: Vec,
+    val trunk: Float,
+    val neck: Float,
+    val head: Float,
+    val thigh: Map<Near, Float>,
+    val shank: Map<Near, Float>,
+    val foot: Map<Near, Float>,
+    val upperArm: Map<Near, Float>,
+    val forearm: Map<Near, Float>,
+    val hand: Map<Near, Float>,
+    val facing: Int = 1,
+    /** Main fermée sur une barre, ou à plat au sol. */
+    val grip: Grip = Grip.FIST,
+    /** Orteils retournés au sol (planche, pompe). */
+    val tucked: Boolean = false,
+    /**
+     * Raccourci perspectif du bras (0,5–1) quand le coude s'écarte hors du plan de profil
+     * (développé couché, traction) : la longueur PROJETÉE diminue, l'os ne s'allonge jamais.
+     */
+    val upperArmScale: Map<Near, Float> = mapOf(Near.NEAR to 1f, Near.FAR to 1f),
+) {
+    init {
+        require(upperArmScale.values.all { it in 0.5f..1f }) { "Raccourci du bras hors de [0,5 ; 1]" }
+    }
+    enum class Grip { FIST, FLAT }
+
+    /** Repère du tronc : axe (hanche → épaule) et normale avant. */
+    val trunkAxis get() = Vec.dir(trunk)
+    val trunkFront get() = trunkAxis.rot(deg(90f) * facing)
+
+    fun trunkPoint(p: Point) = hip + trunkAxis * p.y + trunkFront * p.x
+    val shoulder get() = trunkPoint(Bones.SHOULDER)
+    val neckBase get() = trunkPoint(Bones.NECK_BASE)
+    val headPivot get() = neckBase + Vec.dir(neck) * Bones.NECK
+    fun knee(s: Near) = hip + Vec.dir(thigh.getValue(s)) * Bones.THIGH
+    fun ankle(s: Near) = knee(s) + Vec.dir(shank.getValue(s)) * Bones.SHANK
+    fun upperArmLength(s: Near) = Bones.UPPER_ARM * upperArmScale.getValue(s)
+    fun elbow(s: Near) = shoulder + Vec.dir(upperArm.getValue(s)) * upperArmLength(s)
+    fun wrist(s: Near) = elbow(s) + Vec.dir(forearm.getValue(s)) * Bones.FOREARM
+
+    /** Angle intérieur d'une articulation (180° = tendue), pour l'amplitude affichée. */
+    fun jointAngle(joint: Joint, s: Near = Near.NEAR): Float {
+        val (a, b) = when (joint) {
+            Joint.KNEE -> thigh.getValue(s) + PI.toFloat() to shank.getValue(s)
+            Joint.ELBOW -> upperArm.getValue(s) + PI.toFloat() to forearm.getValue(s)
+            Joint.HIP -> trunk to thigh.getValue(s)
+            Joint.SHOULDER -> trunk to upperArm.getValue(s)
+        }
+        var d = ((a - b) * 180 / PI).toFloat() % 360f
+        if (d < 0) d += 360f
+        return if (d > 180f) 360f - d else d
+    }
+
+    fun lerp(o: Pose, t: Float): Pose {
+        fun la(a: Float, b: Float): Float {
+            var d = (b - a) % (2 * PI).toFloat()
+            if (d > PI) d -= (2 * PI).toFloat()
+            if (d < -PI) d += (2 * PI).toFloat()
+            return a + d * t
+        }
+        fun lm(a: Map<Near, Float>, b: Map<Near, Float>) = Near.entries.associateWith { la(a.getValue(it), b.getValue(it)) }
+        return Pose(hip + (o.hip - hip) * t, la(trunk, o.trunk), la(neck, o.neck), la(head, o.head), lm(thigh, o.thigh), lm(shank, o.shank),
+            lm(foot, o.foot), lm(upperArm, o.upperArm), lm(forearm, o.forearm), lm(hand, o.hand), facing, if (t < 0.5f) grip else o.grip, tucked,
+            Near.entries.associateWith { upperArmScale.getValue(it) + (o.upperArmScale.getValue(it) - upperArmScale.getValue(it)) * t })
+    }
+}
+
+enum class Joint(val labelFr: String) { KNEE("genou"), ELBOW("coude"), HIP("hanche"), SHOULDER("épaule") }
+
+object IK {
+    /**
+     * Deux segments (l1, l2) de `root` à `target` ; `bend` = +1 ou -1 choisit le côté du coude/genou.
+     * Cible hors de portée : le membre s'aligne au plus près, sans s'allonger.
+     */
+    fun twoBone(root: Vec, target: Vec, l1: Float, l2: Float, bend: Int): Pair<Float, Float> {
+        val d = target - root
+        val dist = d.length.coerceIn(kotlin.math.abs(l1 - l2) + 1e-3f, l1 + l2 - 1e-3f)
+        val base = atan2(d.y, d.x)
+        val a = acos(((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist)).coerceIn(-1f, 1f))
+        val a1 = base - bend * a
+        val mid = root + Vec.dir(a1) * l1
+        val end = root + Vec.dir(base) * dist
+        val a2 = atan2(end.y - mid.y, end.x - mid.x)
+        return a1 to a2
+    }
+}
+
+/**
+ * Profil de rayons d'un segment : (t le long de l'os, demi-épaisseur avant, demi-épaisseur arrière),
+ * t = 0 à l'articulation proximale, 1 à la distale. Le contour lisse passe par ces points.
+ */
+class RadiusProfile(private val knots: List<Triple<Float, Float, Float>>) {
+    val t0 get() = knots.first().first
+    val t1 get() = knots.last().first
+
+    fun front(t: Float) = interp(t) { it.second }
+    fun back(t: Float) = interp(t) { it.third }
+
+    private fun interp(t: Float, f: (Triple<Float, Float, Float>) -> Float): Float {
+        if (t <= knots.first().first) return f(knots.first())
+        if (t >= knots.last().first) return f(knots.last())
+        val i = knots.indexOfLast { it.first <= t }
+        val p1 = knots[i]; val p2 = knots[i + 1]
+        val p0 = knots.getOrElse(i - 1) { p1 }; val p3 = knots.getOrElse(i + 2) { p2 }
+        val s = (t - p1.first) / (p2.first - p1.first)
+        val a = f(p0); val b = f(p1); val c = f(p2); val d = f(p3)
+        return 0.5f * (2 * b + (-a + c) * s + (2 * a - 5 * b + 4 * c - d) * s * s + (-a + 3 * b - 3 * c + d) * s * s * s)
+    }
+}
+
+/** Repère d'un segment posé : origine, direction de l'os, longueur, profil ; `frontSign` oriente l'avant. */
+class SegmentFrame(val origin: Vec, val angle: Float, val length: Float, val profile: RadiusProfile, val frontSign: Int) {
+    private val axis = Vec.dir(angle)
+    private val front = axis.rot(deg(-90f) * frontSign)
+
+    /** u ∈ [-1 ; 1] : -1 bord arrière, +1 bord avant, 0 sur l'os. */
+    fun at(t: Float, u: Float): Vec {
+        val r = if (u >= 0) u * profile.front(t) else u * profile.back(t)
+        return origin + axis * (t * length) + front * r
+    }
+
+    fun outline(steps: Int = 18): List<Vec> {
+        val ts = (0..steps).map { profile.t0 + (profile.t1 - profile.t0) * it / steps }
+        return ts.map { at(it, 1f) } + ts.reversed().map { at(it, -1f) }
+    }
+
+    /** Bords avant et arrière entre `from` et `to` (bouts non tracés). */
+    fun sides(from: Float, to: Float, steps: Int = 18): List<List<Vec>> {
+        val ts = (0..steps).map { from + (to - from) * it / steps }
+        return listOf(ts.map { at(it, 1f) }, ts.map { at(it, -1f) })
+    }
+
+    /** Bande musculaire entre deux bords u(t) ; sert au contour et aux fibres. */
+    fun band(band: Band, steps: Int = 10): List<Vec> {
+        val ts = (0..steps).map { band.t0 + (band.t1 - band.t0) * it / steps }
+        return ts.map { at(it, band.hi(it)) } + ts.reversed().map { at(it, band.lo(it)) }
+    }
+
+    fun fibers(band: Band, steps: Int = 8): List<List<Vec>> = (1 until band.fibers + 1).map { k ->
+        val f = k.toFloat() / (band.fibers + 1)
+        (0..steps).map { i ->
+            val t = band.t0 + (band.t1 - band.t0) * (0.06f + 0.88f * i / steps)
+            at(t, band.lo(t) + (band.hi(t) - band.lo(t)) * f)
+        }
+    }
+}
+
+/**
+ * Muscle (ou tendon) d'un segment : de t0 à t1, entre les bords `lo` (arrière) et `hi` (avant),
+ * interpolés linéairement entre nœuds (t, u). Deux bandes voisines partagent un bord.
+ */
+data class Band(
+    val structure: String,
+    val t0: Float,
+    val t1: Float,
+    val loKnots: List<Pair<Float, Float>>,
+    val hiKnots: List<Pair<Float, Float>>,
+    val fibers: Int = 5,
+    val tendon: Boolean = false,
+) {
+    fun lo(t: Float) = lin(loKnots, t)
+    fun hi(t: Float) = lin(hiKnots, t)
+
+    private fun lin(k: List<Pair<Float, Float>>, t: Float): Float {
+        if (t <= k.first().first) return k.first().second
+        if (t >= k.last().first) return k.last().second
+        val i = k.indexOfLast { it.first <= t }
+        val (ta, ua) = k[i]; val (tb, ub) = k[i + 1]
+        return ua + (ub - ua) * (t - ta) / (tb - ta)
+    }
+
+    companion object {
+        /** Bande à bords constants, effilée aux extrémités (tendons). */
+        fun of(structure: String, t0: Float, t1: Float, lo: Float, hi: Float, fibers: Int = 5, taper: Float = 0.25f, tendon: Boolean = false): Band {
+            val mid = (lo + hi) / 2
+            val tl = t0 + (t1 - t0) * 0.18f; val th = t1 - (t1 - t0) * 0.18f
+            return Band(structure, t0, t1,
+                listOf(t0 to mid + (lo - mid) * taper, tl to lo, th to lo, t1 to mid + (lo - mid) * taper),
+                listOf(t0 to mid + (hi - mid) * taper, tl to hi, th to hi, t1 to mid + (hi - mid) * taper), fibers, tendon)
+        }
+    }
+}
+
+/** Courbes lisses (Catmull-Rom → Bézier) vers le format de chemin du moteur anatomique. */
+object Smooth {
+    fun closed(points: List<Vec>): VectorPath {
+        val m = points.size
+        val cmds = mutableListOf<PathCommand>(PathCommand.MoveTo(points[0].x, points[0].y))
+        for (i in 0 until m) {
+            val p0 = points[(i - 1 + m) % m]; val p1 = points[i]; val p2 = points[(i + 1) % m]; val p3 = points[(i + 2) % m]
+            cmds += PathCommand.CubicTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y)
+        }
+        cmds += PathCommand.Close
+        return VectorPath.of(cmds)
+    }
+
+    fun open(points: List<Vec>): List<PathCommand> {
+        val ext = listOf(points.first()) + points + listOf(points.last())
+        val cmds = mutableListOf<PathCommand>(PathCommand.MoveTo(points[0].x, points[0].y))
+        for (i in 1 until ext.size - 2) {
+            val p0 = ext[i - 1]; val p1 = ext[i]; val p2 = ext[i + 1]; val p3 = ext[i + 2]
+            cmds += PathCommand.CubicTo(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6, p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6, p2.x, p2.y)
+        }
+        return cmds
+    }
+
+    fun lines(lines: List<List<Vec>>): VectorPath? = lines.filter { it.size >= 2 }.flatMap(::open).takeIf { it.isNotEmpty() }?.let(VectorPath::of)
+
+    fun circle(c: Vec, r: Float): VectorPath = ellipse(c, r, r)
+
+    fun ellipse(c: Vec, rx: Float, ry: Float, angle: Float = 0f): VectorPath =
+        closed((0 until 16).map { i -> val a = 2 * PI.toFloat() * i / 16; c + Vec(cos(a) * rx, sin(a) * ry).rot(angle) })
+
+    /** Polygone (coins nets) — matériel. */
+    fun polygon(points: List<Vec>): VectorPath =
+        VectorPath.of(listOf(PathCommand.MoveTo(points[0].x, points[0].y)) + points.drop(1).map { PathCommand.LineTo(it.x, it.y) } + PathCommand.Close)
+
+    fun roundRect(c: Vec, w: Float, h: Float, r: Float, angle: Float = 0f): VectorPath {
+        val pts = mutableListOf<Vec>()
+        val corners = listOf(Vec(w / 2 - r, h / 2 - r) to 0f, Vec(-w / 2 + r, h / 2 - r) to 90f, Vec(-w / 2 + r, -h / 2 + r) to 180f, Vec(w / 2 - r, -h / 2 + r) to 270f)
+        corners.forEach { (cc, start) -> for (k in 0..3) { val a = deg(start + 30f * k); pts += c + (cc + Vec(cos(a) * r, sin(a) * r)).rot(angle) } }
+        return polygon(pts)
+    }
+}

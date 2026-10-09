@@ -8,12 +8,21 @@ internal data class DashboardRead(val values: List<HealthDashboardValue>, val ep
     val descriptors: List<HealthMetricDescriptor> = emptyList(),
     val exclusions: HealthExclusionCounts = HealthExclusionCounts(emptyList(), false, HealthObservationScope.SCALAR_HEADERS),
     val intervalObservations: List<HealthDashboardValue> = emptyList(),
-    val sleepSummaries: List<HealthSleepSummary> = emptyList(), val factWindow:HealthMetricRange?=null) {
+    val sleepSummaries: List<HealthSleepSummary> = emptyList(), val factWindow:HealthMetricRange?=null,
+    val exclusionsByDay: Map<LocalDate,HealthExclusionCounts> = emptyMap()) {
     val identityReferences get() = episodes.map { it.identityReference }
     fun quantityDay(day:LocalDate,zone:ZoneId):HealthQuantityRead {
         val a=day.atStartOfDay(zone).toInstant();val b=day.plusDays(1).atStartOfDay(zone).toInstant()
         val complete=!limited && factWindow?.let { a>=it.from && b<=it.until }==true
         return HealthQuantityRead(if(complete)HealthIntervalTotals.day(intervalObservations,day,zone) else emptyList(),complete)
+    }
+    fun exclusionWindow(from: LocalDate, through: LocalDate, zone: ZoneId): HealthExclusionCounts {
+        val covered = !limited && exclusions.complete && factWindow?.let {
+            from.atStartOfDay(zone).toInstant() >= it.from && through.plusDays(1).atStartOfDay(zone).toInstant() <= it.until
+        } == true
+        if (!covered) return HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS)
+        val groups = exclusionsByDay.filterKeys { it in from..through }.values.flatMap { it.series }.groupBy { it.series }
+        return HealthExclusionCounts(groups.map { (s,v) -> HealthSeriesExclusions(s,v.sumOf { it.excluded },v.sumOf { it.restored }) },true,HealthObservationScope.SCALAR_HEADERS)
     }
     override fun toString() = "DashboardRead(REDACTED)"
 }
@@ -85,6 +94,7 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
         return@withContext DashboardRead(emptyList(),emptyList(),true)
     DashboardRead(values.values.toList(), actualEpisodes, false, descriptors.values.toList(),
         HealthExclusionCounts.from(allValues.values.toList(),query.isBlank(),HealthObservationScope.SCALAR_HEADERS),
-        intervalValues.values.toList(),actualEpisodes.filter { it.kind==HealthEpisodeKind.SLEEP }.map(HealthSleepSummaries::episode),HealthMetricRange(start,until))
+        intervalValues.values.toList(),actualEpisodes.filter { it.kind==HealthEpisodeKind.SLEEP }.map(HealthSleepSummaries::episode),HealthMetricRange(start,until),
+        allValues.values.groupBy { it.at.atZone(zone).toLocalDate() }.mapValues { (_,v) -> HealthExclusionCounts.from(v,query.isBlank(),HealthObservationScope.SCALAR_HEADERS) })
 }
 

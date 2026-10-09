@@ -1,0 +1,370 @@
+[
+  {
+    "sha": "647efc5c07cd447f1245ad8405cfc7f8009f0c7c",
+    "parents": [
+      "4bafe769123ff559da0c8ff6a0045ab0b7f9d77d"
+    ],
+    "subject": "docs(health): clôture du chapitre Santé — relais CW-HEALTH-001…007"
+  },
+  {
+    "sha": "4bafe769123ff559da0c8ff6a0045ab0b7f9d77d",
+    "parents": [
+      "de08f3dee493e347b7540a5d92b9e64799441f5f"
+    ],
+    "subject": "docs(relais): registre canonique Claude ↔ Work, règle symétrique, arbitrage du runtime de séance"
+  },
+  {
+    "sha": "de08f3dee493e347b7540a5d92b9e64799441f5f",
+    "parents": [
+      "26cd144d286b31570ad411ba0c8f4b7f2535e148"
+    ],
+    "subject": "docs(health): validation Work actualisée — 15 parcours, gestes dans une page qui défile, intégration MainActivity"
+  },
+  {
+    "sha": "26cd144d286b31570ad411ba0c8f4b7f2535e148",
+    "parents": [
+      "db4074dcfc28cf2d7fb1b7c33f38439b23b6bbf0"
+    ],
+    "subject": "feat(health): la recherche montre la durée de chaque séance et la fenêtre de chaque nuit"
+  },
+  {
+    "sha": "db4074dcfc28cf2d7fb1b7c33f38439b23b6bbf0",
+    "parents": [
+      "7244dfe937ffb2a0bb51bfe080cfcea556d682b7"
+    ],
+    "subject": "docs(alignment): reprise — commits Work 1947eac et ed3ecde lus, hors Santé, non arbitrés dans ce lot"
+  },
+  {
+    "sha": "7244dfe937ffb2a0bb51bfe080cfcea556d682b7",
+    "parents": [
+      "485a56c156dd58445a0b7cbc17c4641972b3babd"
+    ],
+    "subject": "test(health): un toucher sur les durées du sommeil choisit une nuit sans l'ouvrir"
+  },
+  {
+    "sha": "485a56c156dd58445a0b7cbc17c4641972b3babd",
+    "parents": [
+      "8d7bdb32ee3f60441d346e858ab05e5294340935"
+    ],
+    "subject": "feat(health): durées et régularité du sommeil se lisent nuit par nuit"
+  },
+  {
+    "sha": "8d7bdb32ee3f60441d346e858ab05e5294340935",
+    "parents": [
+      "8d07cdca9e85d1f7b6a8987b39ac6381b183ed26"
+    ],
+    "subject": "fix(health): les barres partent du zéro ; nombres lus de la même façon partout"
+  },
+  {
+    "sha": "8d07cdca9e85d1f7b6a8987b39ac6381b183ed26",
+    "parents": [
+      "7a58125396a950343fe4ca17f074ac4539d1de8d"
+    ],
+    "subject": "feat(health): le mouvement entre lieux dit la profondeur"
+  },
+  {
+    "sha": "7a58125396a950343fe4ca17f074ac4539d1de8d",
+    "parents": [
+      "988cbdc95942db39157caa4a130b3810e56b6fee"
+    ],
+    "subject": "fix(health): le futur d'une journée ne ressemble plus à un contexte ; démo cohérente"
+  },
+  {
+    "sha": "988cbdc95942db39157caa4a130b3810e56b6fee",
+    "parents": [
+      "37c7f39a266e30c6c6ccbf32d889bdbe1a5a0cce"
+    ],
+    "subject": "feat(health): page de séance, nuit par nuit, repères en minutes pour les fenêtres courtes"
+  },
+  {
+    "sha": "37c7f39a266e30c6c6ccbf32d889bdbe1a5a0cce",
+    "parents": [
+      "119c99b4828b2c4c9c17f49cca8ae2b73afdb47b"
+    ],
+    "subject": "docs(health): HEALTH-2027 §5–§11 (moteur, lectures, écran, états, preuves, besoins plateforme, validation Work) ; journal d'alignement add13ef/45d73aa, relais C01–C04"
+  },
+  {
+    "sha": "119c99b4828b2c4c9c17f49cca8ae2b73afdb47b",
+    "parents": [
+      "dc17e3ee8d12ec5ada9e390d1fa764773951dd46"
+    ],
+    "subject": "feat(health): prototype — nuit reçue de deux sources non rapprochées, galerie des vrais écrans Compose"
+  },
+  {
+    "sha": "dc17e3ee8d12ec5ada9e390d1fa764773951dd46",
+    "parents": [
+      "0ee598d734f13f5f437d3172a50b12bbe3929b23"
+    ],
+    "subject": "fix(assistant): un contexte sauvegardé illisible est abandonné, jamais un plantage (relais Work C01)"
+  },
+  {
+    "sha": "0ee598d734f13f5f437d3172a50b12bbe3929b23",
+    "parents": [
+      "046f01e827e49e7bcd64493630f80066be30f05f"
+    ],
+    "subject": "tools(v2): banc Compose local — types, parcours et rendu réel sur Compose desktop"
+  },
+  {
+    "sha": "046f01e827e49e7bcd64493630f80066be30f05f",
+    "parents": [
+      "cc9b399705b05f82bdde1de7676ac7da4c786146"
+    ],
+    "subject": "feat(health): parcours Santé 2027, ancien écran retiré, minuterie au premier plan"
+  },
+  {
+    "sha": "cc9b399705b05f82bdde1de7676ac7da4c786146",
+    "parents": [
+      "214c0764a801448f0ff9f68f300e4d9b4c8f8517"
+    ],
+    "subject": "feat(health): univers Santé 2027 en Compose, branché sur l'onglet Santé"
+  },
+  {
+    "sha": "214c0764a801448f0ff9f68f300e4d9b4c8f8517",
+    "parents": [
+      "de6cbfbde06964abe1c6de107d7fde3228cb8a84"
+    ],
+    "subject": "feat(health): prototype vivant Santé 2027, lectures Work et graphes Compose"
+  },
+  {
+    "sha": "de6cbfbde06964abe1c6de107d7fde3228cb8a84",
+    "parents": [
+      "dfbf732f46cc0d98ab3ec1f0466a871e281a6df8"
+    ],
+    "subject": "feat(health): moteur Santé 2027 en Kotlin pur — doctrine, séries, jours, nuits, cardio, activité, accueil"
+  },
+  {
+    "sha": "dfbf732f46cc0d98ab3ec1f0466a871e281a6df8",
+    "parents": [
+      "ec8e2f0293098ef039d0b240e55dbc29889e1eac"
+    ],
+    "subject": "docs(experience): rapport d'intégration du cycle Experience 2027 et liste précise pour Work"
+  },
+  {
+    "sha": "ec8e2f0293098ef039d0b240e55dbc29889e1eac",
+    "parents": [
+      "bd8bcefd75e37d242f0c6eab6914c3c30aaf490b"
+    ],
+    "subject": "feat(training): l'explorateur suit le tempo prescrit de la séance en cours"
+  },
+  {
+    "sha": "bd8bcefd75e37d242f0c6eab6914c3c30aaf490b",
+    "parents": [
+      "3184a033156996e77c13f6f182b39e695fbb71d2"
+    ],
+    "subject": "docs(alignment): Work 5f28f61 inscrit ; phrase périmée d'EXERCISE-VISUALS §10 corrigée"
+  },
+  {
+    "sha": "3184a033156996e77c13f6f182b39e695fbb71d2",
+    "parents": [
+      "cdf6dbb57167d63cccac7fb2528ae8d85b370351",
+      "5f28f6147c252c70b83f1590d43b7a414c443200"
+    ],
+    "subject": "merge(work): intégrer 5f28f61 — lecture Santé fine bornée, durée de vie des cartes natives"
+  },
+  {
+    "sha": "cdf6dbb57167d63cccac7fb2528ae8d85b370351",
+    "parents": [
+      "e867ff28b1cb0e542cc848509cf9465ed451b741"
+    ],
+    "subject": "fix(dataviz): une lacune n'est plus tracée comme une pente ; zéro semaine compté"
+  },
+  {
+    "sha": "e867ff28b1cb0e542cc848509cf9465ed451b741",
+    "parents": [
+      "9349ca17dbd51fd7808b58f3eaa9f64162beeaf7"
+    ],
+    "subject": "feat(experience): arbitrage des préparations Work 7c90ff3, reprise de l'Assistant"
+  },
+  {
+    "sha": "9349ca17dbd51fd7808b58f3eaa9f64162beeaf7",
+    "parents": [
+      "01cea7b4b9eaed8231bf2955dd3e84c77a2c77dc",
+      "7c90ff3e15325485e60062190c5f2f9ce7b5d2cd"
+    ],
+    "subject": "merge(work): intégrer 7c90ff3 — hôte candidat de l'explorateur, restauration sans scène"
+  },
+  {
+    "sha": "01cea7b4b9eaed8231bf2955dd3e84c77a2c77dc",
+    "parents": [
+      "5b998bc8340591b69a00f0aa32b41bce9f0c087d"
+    ],
+    "subject": "feat(experience): relais Work adoptés, explorateur dans la fiche exercice, « Mes phrases »"
+  },
+  {
+    "sha": "5b998bc8340591b69a00f0aa32b41bce9f0c087d",
+    "parents": [
+      "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+      "57467b9d0e0eca24cfe8b3ad6108391bfe796133"
+    ],
+    "subject": "merge(work): intégrer 57467b9 — persistance éditoriale durable, relais Android, tests Today alignés"
+  },
+  {
+    "sha": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+    "parents": [
+      "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39"
+    ],
+    "subject": "Experience 2027 : Aujourd'hui comme page vivante (scène, gestes, mouvement, écran Compose)"
+  },
+  {
+    "sha": "be496c88fc0a6d2fd4d3f16acb6169a0d58a9f39",
+    "parents": [
+      "3e4d3e31bef06978d6ee45efd4a81192e58197e0",
+      "2a8ad9ff830b7c14f4a543f04182897f2d95e2f2"
+    ],
+    "subject": "Fusion de Work 2a8ad9f dans la branche Claude (relue, fusion à blanc sans conflit)"
+  },
+  {
+    "sha": "3e4d3e31bef06978d6ee45efd4a81192e58197e0",
+    "parents": [
+      "98708d2606afeece9120f73c315be4712c729eab"
+    ],
+    "subject": "Experience 2027 : bibliothèque éditoriale (phrase du jour, titres de semaine, historique, favoris, recherche, fiche)"
+  },
+  {
+    "sha": "98708d2606afeece9120f73c315be4712c729eab",
+    "parents": [
+      "a6354641e9225fc9033b9c8be5e9d216709b539c"
+    ],
+    "subject": "Experience 2027 : guides complets des cinq références, explorateur multi-exercices, réponses à Work fa68e0a"
+  },
+  {
+    "sha": "a6354641e9225fc9033b9c8be5e9d216709b539c",
+    "parents": [
+      "feacf503f1c96ab670056fa315508920d0efda1a"
+    ],
+    "subject": "Experience 2027 : guide pédagogique du développé couché, explorateur interactif"
+  },
+  {
+    "sha": "feacf503f1c96ab670056fa315508920d0efda1a",
+    "parents": [
+      "493b16a6278c66a850b5d7864c0a39f0e85421c3"
+    ],
+    "subject": "V2 Claude phase 3 : laboratoire contre Work 9f168bc, contrats à jour"
+  },
+  {
+    "sha": "493b16a6278c66a850b5d7864c0a39f0e85421c3",
+    "parents": [
+      "738cb488907b94d1aaaeb83cdebc0b3cb8e5da54"
+    ],
+    "subject": "V2 Claude phase 3 : traction en diptyque, mains et pieds construits (profil et atlas)"
+  },
+  {
+    "sha": "738cb488907b94d1aaaeb83cdebc0b3cb8e5da54",
+    "parents": [
+      "1368068851c7ee80bce08a8a95b14eeb155fef8c"
+    ],
+    "subject": "V2 Claude phase 3 : rapport d'intégration, matrice Run50/Run51, laboratoire contre Work 8fd0a2d"
+  },
+  {
+    "sha": "1368068851c7ee80bce08a8a95b14eeb155fef8c",
+    "parents": [
+      "5efd50f6d561a0bb750a8711e3ea645e981866db"
+    ],
+    "subject": "V2 Claude phase 3 : confiance par segment (Route Safety), module :route-safety-v2"
+  },
+  {
+    "sha": "5efd50f6d561a0bb750a8711e3ea645e981866db",
+    "parents": [
+      "1db63ef5b56ec8e4000497d1151c3712943633eb"
+    ],
+    "subject": "V2 Claude phase 3 : visuels d'exercice 2027 et planches de référence"
+  },
+  {
+    "sha": "1db63ef5b56ec8e4000497d1151c3712943633eb",
+    "parents": [
+      "fa69a1a27ea8f11cea2abd61f38ff2123b8f0292"
+    ],
+    "subject": "V2 Claude phase 3 : atlas anatomique 2027 (face/dos) et moteur de rendu neutre"
+  },
+  {
+    "sha": "fa69a1a27ea8f11cea2abd61f38ff2123b8f0292",
+    "parents": [
+      "ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17"
+    ],
+    "subject": "V2 Claude phase 3 : alignement Work b33b910 et réponse à sa revue (C, F, D, G)"
+  },
+  {
+    "sha": "ef70fb3f6a0ddce7018a3ed8169be2a50b20bc17",
+    "parents": [
+      "26c24e33e19fda9f84ffe71df25492e8fd6f06e6"
+    ],
+    "subject": "V2 Claude phase 2 : rapport d'intégration, matrice Run50 et laboratoire contre Work 347fe2c (chantier I)"
+  },
+  {
+    "sha": "26c24e33e19fda9f84ffe71df25492e8fd6f06e6",
+    "parents": [
+      "d16ebf1ebbe790f22de2c675ad00876b4f4e3d84"
+    ],
+    "subject": "V2 Claude phase 2 : fabrique d'illustrations originales depuis les postures de Work (chantier H)"
+  },
+  {
+    "sha": "d16ebf1ebbe790f22de2c675ad00876b4f4e3d84",
+    "parents": [
+      "680394f0052ebe74ababb7198016b3d815f3704b"
+    ],
+    "subject": "V2 Claude phase 2 : adaptation à la localisation live de Work et laboratoire de compatibilité (chantier I)"
+  },
+  {
+    "sha": "680394f0052ebe74ababb7198016b3d815f3704b",
+    "parents": [
+      "a85d4880da639590841d6ff44a687a50fcab7376"
+    ],
+    "subject": "V2 Claude phase 2 : export d'itinéraires et transmission locale (chantier G)"
+  },
+  {
+    "sha": "a85d4880da639590841d6ff44a687a50fcab7376",
+    "parents": [
+      "3ae96effa3c0b15060c35c6ed8ecfa06e66ede9f"
+    ],
+    "subject": "V2 Claude phase 2 : moteur de navigation Outdoor, calculs purs (chantier F)"
+  },
+  {
+    "sha": "3ae96effa3c0b15060c35c6ed8ecfa06e66ede9f",
+    "parents": [
+      "ad70e0aa3699477e1ee061a39b9b39151afec0d0"
+    ],
+    "subject": "V2 Claude : inventaire qualité, décompte corrigé à 98cb4fe"
+  },
+  {
+    "sha": "ad70e0aa3699477e1ee061a39b9b39151afec0d0",
+    "parents": [
+      "1d3f330986006c3de9b409663f3644c2515af437"
+    ],
+    "subject": "V2 Claude : rapport d'intégration, compatibilité vérifiée jusqu'au HEAD Work 98cb4fe"
+  },
+  {
+    "sha": "1d3f330986006c3de9b409663f3644c2515af437",
+    "parents": [
+      "7af5cb184d71a1c3239359b19158ac09c848d070"
+    ],
+    "subject": "V2 Claude : contrôle de qualité visuelle V2, étroit et calibré sur le code de Work (chantier D)"
+  },
+  {
+    "sha": "7af5cb184d71a1c3239359b19158ac09c848d070",
+    "parents": [
+      "16721d9e61c14d407843ebaa3d461cd9b8e399e3"
+    ],
+    "subject": "V2 Claude : moteur cartographique pur et laboratoire MapLibre (chantier C)"
+  },
+  {
+    "sha": "16721d9e61c14d407843ebaa3d461cd9b8e399e3",
+    "parents": [
+      "efc81f805a58d82c120850c5b7247768ccc3e194"
+    ],
+    "subject": "V2 Claude : moteur médias et fiches d'exercice, figure posée volumique (chantier B)"
+  },
+  {
+    "sha": "efc81f805a58d82c120850c5b7247768ccc3e194",
+    "parents": [
+      "a67655f5b1e4f8d387d319330e22740c3401ff68"
+    ],
+    "subject": "V2 Claude : contrats, registre d'alignement et moteur anatomique (chantier A)"
+  },
+  {
+    "sha": "a67655f5b1e4f8d387d319330e22740c3401ff68",
+    "parents": [
+      "b77170725bca1198281431e742ede1fe4397c86a"
+    ],
+    "subject": "docs: cadrer les chantiers paralleles Claude V2"
+  }
+]

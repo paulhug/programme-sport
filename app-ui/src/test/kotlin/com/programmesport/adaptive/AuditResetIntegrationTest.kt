@@ -42,7 +42,7 @@ class AuditResetIntegrationTest {
     @Test
     fun resetClearsPreparedBackupAndBothLocationCaches() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { model.repo.reset() }
+        compose.repositoryFixture { model.repo.reset() }
         val pending = Backup(Versions.DB, 1, emptyList())
         compose.runOnIdle { model.prepared.value = pending }
         // Robolectric may retain a ViewModel factory's Application from an earlier test.
@@ -75,7 +75,7 @@ class AuditResetIntegrationTest {
     @Test
     fun erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { model.repo.reset() }
+        compose.repositoryFixture { model.repo.reset() }
         compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
         compose.onNodeWithText("Évolution corporelle").performScrollTo().performClick()
         compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()

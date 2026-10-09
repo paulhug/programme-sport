@@ -36,8 +36,8 @@ class GoalLifecycleJourneyTest {
     }
     @Test fun DirectGoalCreationFrenchDeadlineFreeDistancePauseDeleteAndRestore() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
-        compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.entries.isEmpty() }
+        compose.repositoryFixture { vm.repo.reset() }
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
         compose.openProductDestination("running-program")
         click("Définir mes objectifs")
         compose.onNodeWithText("Objectifs de course").assertExists()

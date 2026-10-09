@@ -60,7 +60,7 @@ class AssistantContextV2JourneyTest {
     @Test fun incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests() {
         val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
         val vm=AppModel(app);val incoming=selection();val state=disabledState()
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         var window:Window?=null
         compose.setContent {
             var show by remember { mutableStateOf(true) };var request by remember { mutableLongStateOf(1) }
@@ -108,7 +108,7 @@ class AssistantContextV2JourneyTest {
     @Test fun retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage() {
         val vm=AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
         val state=disabledState();val selected=selection();var window:Window?=null
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.setContent {
             val context=LocalContext.current
             SideEffect { window=context.healthActivity()?.window }

@@ -1,0 +1,224 @@
+# Relais Claude ↔ Work — registre canonique
+
+> Registre unique des demandes entre Claude (Experience, branche `claude/v2-specialized-systems`)
+> et Work (plateforme Android, branche `chatgpt/samsung-health-android-043`). Tenu par Claude.
+> Le [journal d'alignement](CLAUDE-WORK-ALIGNMENT.md) dit ce qui a été lu à chaque reprise ;
+> ce registre dit **ce qui est demandé, à qui, et où cela en est**. Le rapport Work
+> [PLATFORM-2027-CLAUDE-RELAYS](../PLATFORM-2027-CLAUDE-RELAYS.md) est la réponse historique de
+> Work aux relais antérieurs ; il n'est pas un second registre.
+
+## 1. Règles permanentes
+
+### 1.1 Quand Claude a besoin de Work
+
+Ce qui relève d'Android natif, de la compilation Android/Compose réelle, de Samsung Health, Health
+Connect, SQLCipher, Keystore, Room/migrations, backup/restore, mort de processus réelle,
+foreground/background, services, notifications système, lifecycle natif, MapLibre natif, GPS,
+offline natif, JNI, sécurité, permissions, CI/build/signature, performance ART/GPU,
+mémoire/batterie, instrumentation ou Galaxy physique **n'est pas simulé par Claude pour contourner
+une limite**. Claude continue son travail autant que possible, puis écrit ici un relais qui dit :
+la garantie voulue, ce qui est déjà décidé, ce qui reste libre, ce que Work ne doit pas figer, les
+fichiers et contrats concernés, et comment Claude compte utiliser le résultat.
+
+**Un relais est une demande de capacité, de mesure, de validation ou d'infrastructure. Ce n'est
+jamais une délégation de décision Experience.**
+
+### 1.2 Toute préparation Work est non normative
+
+L'existence d'une préparation Work ne crée aucune obligation de l'utiliser. Claude peut
+l'adopter, l'adapter, en prendre une partie, la remplacer, la rejeter, changer d'architecture ou
+supprimer le besoin qui l'avait motivée. Tests verts, heures investies, finition ou performances
+mesurées ne sont pas des arguments produit : **le coût déjà engagé n'est jamais un argument
+d'intégration.**
+
+### 1.3 Reprise côté Claude
+
+À chaque reprise après coupure de quota, et avant chaque nouveau grand chapitre : fetch des deux
+branches, HEAD Work réel, lecture de tous les commits Work depuis le dernier alignement, de son
+HANDOFF, des réponses aux relais ; arbitrage des préparations ; mise à jour de ce registre et du
+journal ; adaptation du plan ; ensuite seulement, reprise du travail.
+
+### 1.4 Règle symétrique destinée à Work
+
+> **Au début de chaque nouveau lot Work, Work vérifie le HEAD Claude réel avant de coder et
+> recherche les nouveaux relais Claude → Work dans ce registre.**
+>
+> Les relais bloquants, ou portant sur la sécurité, l'intégrité, l'exactitude des données ou
+> l'incapacité de Claude à continuer, sont traités en priorité. Les relais compatibles avec le
+> mandat Work courant peuvent être absorbés dans le lot. Les autres restent consignés pour le
+> lot suivant.
+>
+> Work exécute ensuite son propre mandat **sans transformer un relais Claude en décision
+> produit**. Avant son checkpoint final, Work vérifie à nouveau le HEAD Claude, pour détecter un
+> nouveau relais, un chevauchement ou une préparation devenue obsolète.
+
+Work répond dans ses propres documents (HANDOFF, rapport de lot) en citant l'identifiant ; Claude
+reporte la réponse ici au prochain alignement. Work ne modifie pas ce fichier : il est sur la branche
+Claude.
+
+### 1.5 Statuts
+
+`À FAIRE PAR WORK` · `EN COURS CHEZ WORK` · `LIVRÉ PAR WORK — À ARBITRER` · `ADOPTÉ PAR CLAUDE` ·
+`ADAPTÉ PAR CLAUDE` · `REJETÉ / SUPERSEDED` · `BLOQUÉ` · `FERMÉ`. Pour les relais Work → Claude :
+`À FAIRE PAR CLAUDE` puis les mêmes statuts de clôture. `DÉCISION PROPRIÉTAIRE` marque un point
+que ni Claude ni Work ne doivent trancher seuls.
+
+Urgence : **P1** (sécurité, intégrité, exactitude, blocage) · **P2** (nécessaire avant la grande
+convergence) · **P3** (amélioration, mesure).
+
+## 2. Vue d'ensemble
+
+HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Claude : `de08f3d`.
+
+| ID | Sujet | Sens | Urgence | Bloquant | Statut |
+| --- | --- | --- | --- | --- | --- |
+| CW-GEN-001 | Compiler `:app-ui` au HEAD Claude, tests Compose ciblés | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-GEN-002 | Convergence sélective de la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-HEALTH-001 | Résumé compact des phases de sommeil par nuit | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-HEALTH-002 | Total journalier vérifié contre le recouvrement d'intervalles | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-HEALTH-003 | Compte des mesures exclues par l'utilisateur, par fenêtre | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-HEALTH-004 | Marqueur « valeur révisée » | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-HEALTH-005 | Identité des épisodes (candidats non rapprochés) | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-HEALTH-006 | Index « dernière valeur par série » / résumé journalier | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-HEALTH-007 | Validation Android/Galaxy de l'univers Santé | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-TODAY-001 | Mesures Galaxy et TalkBack d'Aujourd'hui | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-EXERCISE-001 | Batterie typographique de l'explorateur sur l'hôte Claude | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-EXERCISE-002 | Mesures Galaxy de l'explorateur | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-EDITORIAL-001 | Mesures Galaxy de la bibliothèque de phrases | C → W | P3 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-001 | Note de contexte temporel jointe au modèle à la reprise | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-002 | Reprise ON_RESUME alignée sur la règle de journée | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-003 | P46-05 mesuré sur le modèle réel | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-TRAINING-001 | Runtime de séance active : adopté, signaux adaptés | W → C | — | — | ADOPTÉ PAR CLAUDE (signaux : ADAPTÉ) |
+| CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-TRAINING-003 | Politique de signaux de séance (son, haptique, annonce) | C → W | P2 | non | À FAIRE PAR WORK (après livraison Claude) |
+| WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
+| WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
+| WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ pour Santé ; Assistant au chapitre Assistant |
+| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | À FAIRE PAR CLAUDE + frontière Work |
+| WC-SEC-O1 | Brouillon Assistant en Bundle | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
+| WC-SEC-O2 | Restauration d'un ancien export après purge sans trace | W → C | P1 | — | DÉCISION PROPRIÉTAIRE |
+
+Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
+[KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
+
+## 3. Relais Claude → Work
+
+### CW-GEN-001 — Compiler `:app-ui` au HEAD Claude
+
+- **Date / HEAD** : 2026-10-09 · Claude `de08f3d` · Work `ed3ecde`.
+- **Besoin** : compilation Android réelle (BOM 2026.09) des écrans Compose Claude et exécution des
+  tests ciblés : `Health2027JourneyTest` (15), `ExerciseExplorer2027Test`, `ProductChartGapsTest`,
+  parcours Aujourd'hui, `AssistantLifecyclePlatformTest`, `PrivacySurfaceLifecycleTest`,
+  `AssistantContextRestoreTest`.
+- **Raison** : Claude vérifie les types contre Compose Multiplatform desktop 1.7.3 et rejoue les
+  parcours sur un banc desktop 1.5.12 ; ce n'est pas une compilation Android.
+- **Garantie attendue** : liste exacte des écarts de compilation ou d'exécution, sans correction
+  silencieuse de l'Experience.
+- **Décidé** : les écrans et leurs balises de test. **Libre** : la façon de corriger une API
+  Android manquante (Work propose, Claude reprend). **Ne pas figer** : aucun écran ni texte.
+- **Utilisation** : Claude corrige à la reprise suivante.
+
+### CW-GEN-002 — Convergence sélective
+
+- **Date / HEAD** : 2026-10-09 · Claude `de08f3d` · Work `ed3ecde`.
+- **Besoin** : quand Work le décide, fusion sélective relue de la branche Claude dans Work.
+- **État connu** : seul `MainActivity.kt` est modifié des deux côtés depuis la base `5f28f61`
+  (hunks Work : imports, `onCreate`, `LiveScreen` ; hunks Claude : `SportApp`, onglet Santé,
+  `Today`). Les modules purs Claude n'ont aucune dépendance réseau ni donnée personnelle.
+- **Ne pas figer** : l'ancienne UI que l'Experience remplace (Santé, Aujourd'hui, et à venir
+  Entraînement) ne doit pas être conservée par défaut à la fusion.
+
+### CW-HEALTH-001 à 006 — Primitives Santé
+
+Détail, raisons et usage prévu : [HEALTH-2027 §10](HEALTH-2027.md). Tous non bloquants : l'écran
+fonctionne aujourd'hui avec les lecteurs existants et dit honnêtement ce qu'il ne sait pas.
+
+| ID | Garantie attendue | Décidé côté Claude | Libre pour Work |
+| --- | --- | --- | --- |
+| CW-HEALTH-001 | totaux par stade + chronologie compressée par nuit, sans lecture détaillée | l'écran lit ≤ 7 nuits détaillées à la fois | format, stockage, calcul à l'import ou à la lecture |
+| CW-HEALTH-002 | indicateur « recouvrement possible » par jour, ou total vérifié | l'écran additionne les intervalles reçus et ne prétend pas les avoir dédupliqués | méthode de vérification ; seuils |
+| CW-HEALTH-003 | nombre de points exclus par l'utilisateur, par fenêtre | phrase « n mesures exclues par vous » | où le compte est maintenu |
+| CW-HEALTH-004 | marqueur « valeur révisée » sur `HealthDashboardValue` | grammaire « révisé » dans l'écran | représentation de la révision |
+| CW-HEALTH-005 | candidats d'identité d'épisode non rapprochés | l'écran rapproche à ≥ 50 % de recouvrement et le dit | règle de rapprochement ; Claude s'aligne si `identityCandidates` suffit |
+| CW-HEALTH-006 | dernière valeur par série / résumé journalier indexé | l'accueil relit 35 jours à l'ouverture | index, migration, invalidation |
+
+### CW-HEALTH-007 — Validation Android/Galaxy de Santé
+
+Liste complète : [HEALTH-2027 §11](HEALTH-2027.md). FLAG_SECURE sur tous les lieux, TalkBack sur
+les graphes, grand texte, mouvement réduit, gestes d'un graphe dans une page qui défile, toucher sur
+« Durées »/« Régularité », performances sur SQLCipher avec plusieurs années d'archive.
+
+### CW-TODAY-001, CW-EXERCISE-001/002, CW-EDITORIAL-001 — Mesures et accessibilité
+
+Détail : [INTEGRATION-REPORT-EXPERIENCE-2027 §4](INTEGRATION-REPORT-EXPERIENCE-2027.md) points 3,
+4 et 6. Mesures Galaxy (préparation d'image de l'explorateur, `prepareFrame`, chargement éditorial
+avec long historique, index de recherche « Mes phrases »), TalkBack physique (explorateur,
+frises, légende), batterie typographique de Work rejouée sur `ExerciseExplorer2027.kt`. Aucune
+promesse de fluidité n'est faite tant que ces mesures n'existent pas.
+
+### CW-ASSISTANT-001 à 003 — Reprise de l'Assistant
+
+Détail : [ASSISTANT-RESUME-2027 § Suite](ASSISTANT-RESUME-2027.md).
+- **001** : joindre `AssistantResume.Plan.contextNoteFr` au contexte du modèle à la reprise.
+- **002** : la reprise ON_RESUME à l'intérieur de l'écran garde la fenêtre technique de 6 h ;
+  l'aligner sur la règle de journée.
+- **003** : mesurer P46-05 (questions ordinaires non ramenées au sport) avec le modèle réel.
+- Le point « Revenir à ma lecture » (entrée de défilement dans le fil) **n'est plus demandé à
+  Work** : il sera traité par Claude dans la reconstruction de l'écran Assistant 2027.
+- **Ne pas figer** : aucun seuil de reprise, aucun texte, aucune politique de rétention.
+
+### CW-TRAINING-002 — Fusion du runtime de séance dans la branche Claude
+
+- **Date / HEAD** : 2026-10-09 · Claude `de08f3d` · Work `ed3ecde`.
+- **Besoin** : les écrans Entraînement 2027 doivent être écrits contre `Session.timing`,
+  `SessionTime`, `SessionCommand` et `ActiveSessionRuntime`. La branche Claude s'arrête à la base
+  `5f28f61` ; la fusion à l'essai de `ed3ecde` n'a pas été possible dans l'environnement Claude.
+- **Garantie attendue** : à la convergence, les écrans Claude utilisent le runtime Work tel quel ;
+  d'ici là, le moteur Experience lit la séance par une interface (`TrainingClock`) que le runtime
+  alimentera sans changement d'écran.
+- **Ne pas figer** : le raccord `LiveScreen` de Work dans `MainActivity` est un exercice de la
+  capacité, pas l'écran final.
+
+### CW-TRAINING-003 — Politique de signaux de séance
+
+- **Besoin** : quand le contrat Experience des signaux sera livré (TRAINING-2027), l'adaptateur
+  Android consomme `SessionCue` selon cette politique (quel `ActionKind` vibre, sonne, s'annonce ;
+  respect du réglage haptique, du mouvement réduit et de TalkBack ; aucun rejeu après reprise).
+- **Décidé par Work et adopté** : signal volatil, `claim` unique, aucune file rejouée.
+- **Décidé par Claude** : le contenu de la politique. **Libre pour Work** : l'API Android
+  (vibrator, audio focus, canal de notification).
+
+## 4. Arbitrages des préparations Work
+
+### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
+
+Lu : contrat `docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md` et rapport `docs/ACTIVE-SESSION-RUNTIME-2027.md` (branche Work), code
+`ActiveSessionRuntime.kt`, `SessionCommands.kt`, `SessionTime.kt`, `SessionTiming.kt`,
+`SessionActionSafety.kt`, diff de `SessionReducer.kt`/`Model.kt`, notification de
+`AndroidSessionRuntime.kt`.
+
+| Élément | Arbitrage | Raison |
+| --- | --- | --- |
+| `Session.timing`, `SessionTime`, durées en ms, `SessionClockIssue` | **ADOPTÉ** | garantie de données : durée mesurée sur horloge monotone, incertitude explicite, aucune heure civile substituée. L'Experience affiche « durée inconnue » au lieu d'une estimation. |
+| `ActiveSessionRuntime` (état, owners, `command`, révision, statuts `STALE`/`REPLAY`/`CLOSED`) | **ADOPTÉ** | un seul writer (`Repository.act` → `SessionReducer`) ; l'écran envoie des `SessionCommand` et traduit chaque statut en langage produit. |
+| `SessionActionSafety` | **ADOPTÉ** | les restrictions de douleur sont des garanties ; l'écran affiche le refus tel quel et propose « passer l'étape » ou « terminer ». |
+| `SessionCue` + `claim` | **ADAPTÉ** | primitive gardée ; la politique (quoi vibre, sonne ou s'annonce) est définie par l'Experience (CW-TRAINING-003). |
+| Service `specialUse`, notification privée Ouvrir/Pause/Reprendre | **ADOPTÉ comme plateforme** | confidentialité (version publique générique, aucun nom d'exercice) et cycle de vie sont des garanties Work. Les libellés restent révisables par Claude dans ces limites. |
+| Raccord `LiveScreen` dans `MainActivity` | **NON RETENU comme écran** | l'écran de séance est reconstruit par l'Experience ; le raccord au runtime est conservé. |
+
+## 5. Relais Work → Claude
+
+| ID | Source Work | Demande | Suite |
+| --- | --- | --- | --- |
+| WC-ASSISTANT-C01 | `add13ef` / `45d73aa` | contexte Assistant restauré sans frontière d'erreur | **FERMÉ** : `decodeAssistantContext` + test (`dc17e3e`) |
+| WC-ASSISTANT-C02 | idem | texte copié depuis le fil sans marqueur sensible (`ClipDescription.EXTRA_IS_SENSITIVE`) | chapitre Assistant 2027 |
+| WC-ASSISTANT-C03 | idem | taille et confidentialité du SavedState | **FERMÉ pour Santé** (identités et dates seulement, pile ≤ 24) ; Assistant au chapitre Assistant |
+| WC-ASSISTANT-C04 | idem | une réponse qui arrive après la purge du fil ne doit pas le recréer | chapitre Assistant ; frontière annulation/commit à confirmer avec Work |
+| WC-SEC-O1 | `docs/SECURITY-2027-AUDIT.md` | brouillon et contexte Assistant `rememberSaveable` dans un Bundle | chapitre Assistant ; politique à arbitrer sans imposer de mécanisme |
+| WC-SEC-O2 | idem | un ancien export restauré peut réintroduire un fil purgé sans trace | **DÉCISION PROPRIÉTAIRE** : « purge sans trace » et « aucune résurrection après restauration » se contredisent ; aucune rétention inventée par Claude ni Work |
+
+## 6. Historique du registre
+
+| Date | HEAD Claude | HEAD Work | Changement |
+| --- | --- | --- | --- |
+| 2026-10-09 | `de08f3d` | `ed3ecde` | Ouverture : relais consolidés depuis HEALTH-2027, INTEGRATION-REPORT-EXPERIENCE-2027, ASSISTANT-RESUME-2027, journal d'alignement et audit sécurité Work ; arbitrage du runtime de séance. |

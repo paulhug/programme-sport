@@ -30,7 +30,7 @@ class PrivacySurfaceLifecycleTest {
     private fun secure(window:Window)=window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE!=0
     @Test fun healthAndAssistantContextOwnPrivacyIndependentlyThroughRestoreAndGlobalLock() {
         val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
-        val vm=AppModel(app);runBlocking { vm.repo.reset() }
+        val vm=AppModel(app);compose.repositoryFixture { vm.repo.reset() }
         val helper=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration.builder(app)
             .callback(object:SupportSQLiteOpenHelper.Callback(HealthDataStore.SCHEMA_VERSION) {
                 override fun onCreate(db:SupportSQLiteDatabase)=HealthDataStore.createSchema(db)
@@ -45,7 +45,7 @@ class PrivacySurfaceLifecycleTest {
                 val activity=LocalContext.current.healthActivity()!!
                 SideEffect { window=activity.window }
                 Column {
-                    if(showHealth) Box(androidx.compose.ui.Modifier.weight(1f)) { HealthHomeScreen({},{},{_,_->},dataOverride=data) }
+                    if(showHealth) Box(androidx.compose.ui.Modifier.weight(1f)) { Health2027({},{},{_,_->},dataOverride=data) }
                     if(showAssistant) Box(androidx.compose.ui.Modifier.weight(1f)) { AssistantScreen(vm,Snapshot(emptyList(),true),{},
                         initialContext=incoming,contextRequestId=request) }
                 }

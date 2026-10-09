@@ -28,10 +28,24 @@ class UiJourneyTest {
     private fun openSurface(id: String) { compose.openProductDestination(id) }
 
     private fun openSessionPreview() {
-        compose.onNodeWithText("Voir la séance complète")
-            .performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
-        compose.waitUntil(10000) {
-            compose.onAllNodesWithText("Commencer cette séance").fetchSemanticsNodes().isNotEmpty()
+        val open = compose.onNodeWithTag("today-open-session")
+        // The closest scroll semantics now belong to the horizontal day pager.
+        // ScrollTo on its descendant cannot move the outer vertical page; use its
+        // real vertical accessibility action, without bypassing the Today entry.
+        open.assertExists()
+        for (attempt in 0 until 16) {
+            if (open.isDisplayed()) break
+            compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange))
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, 120f) }
+            compose.waitForIdle()
+        }
+        try {
+            open.assertIsDisplayed().assertIsEnabled().performClick()
+            compose.waitUntil(10000) {
+                compose.onAllNodesWithText("Commencer cette séance").fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (t: Throwable) {
+            throw AssertionError(compose.onRoot().printToString(), t)
         }
     }
 
@@ -39,12 +53,12 @@ class UiJourneyTest {
         // Reset the actual screen model: Robolectric may retain an AndroidViewModel factory
         // whose Application differs from ApplicationProvider's next test instance.
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
-        kotlinx.coroutines.runBlocking { model.repo.reset() }
+        compose.repositoryFixture { model.repo.reset() }
         try {
             compose.waitUntil(15000) {
                 compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded &&
-                    model.state.value.entries.isEmpty() &&
+                    model.state.value.emptyExceptTodayEditorial &&
                     compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
             }
         } catch (e: ComposeTimeoutException) {
@@ -174,7 +188,7 @@ class UiJourneyTest {
         }
         compose.onNodeWithText("Marche facile").assert(hasClickAction().not())
         compose.onNodeWithTag("countdown-seconds").assertTextEquals("240 s")
-        compose.onNodeWithTag("countdown-minutes").assertTextEquals("4 min 00 s")
+        compose.onNodeWithTag("countdown-minutes").assertTextEquals("4 min")
         compose
             .onNodeWithText("Durée effectuée en secondes")
             .performScrollTo()

@@ -83,7 +83,7 @@ class SyncCrashRegressionTest {
 
     private fun ready(): AppModel {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         compose.awaitOrDump("la barre de navigation dessinée") {
             compose.onAllNodesWithTag("nav-today").fetchSemanticsNodes().isNotEmpty() &&
                 vm.state.value.loaded

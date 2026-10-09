@@ -29,7 +29,7 @@ class HealthSessionJourneyTest {
     @After fun cleanup() { SamsungUpgradeFixture.reset() }
     @Test fun activeProgrammeAnnotationAndLateDeviceObservationAppearOnSeparateTimelineLevels() {
         SamsungUpgradeFixture.reset()
-        waitFor("VOS 7 DERNIERS JOURS")
+        compose.awaitOrDump("Today 2027 ready",20000) { compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() }
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         assertSame("Fixture and UI must use this Activity's Application",compose.activity.application,vm.getApplication<android.app.Application>())
         val started=System.currentTimeMillis()-600000

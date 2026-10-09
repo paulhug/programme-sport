@@ -394,6 +394,7 @@ abstract class LocalDatabase : RoomDatabase() {
 
 class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
     private val mutex = Mutex()
+    private val assistantCommitGate = AssistantCommitGate.forDatabase(db)
     private val dao = db.events()
     val visible = dao.observe().map { it.map(EventRow::entry) }
     val dashboard = dao.observeDashboard().distinctUntilChanged().map {it.map(EventRow::entry)}
@@ -826,12 +827,13 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         val category = requireNotNull(DataInventory.categories.firstOrNull { it.id == categoryId }) {
             "Catégorie de données inconnue."
         }
-        db.withTransaction {
+        suspend fun erase() = db.withTransaction {
             val now = clock.millis()
             val targets = dao.currentKinds(category.kinds.toList())
             targets.forEach { append(it.kind, it.entity, "null", now, deleted = true) }
             targets.size
         }
+        if ("assistant_turn" in category.kinds) assistantCommitGate.invalidating { erase() } else erase()
     }
 
     /** Archive un objectif : il quitte les propositions et la sélection du coach, sans partir. */
@@ -918,7 +920,20 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
      * d'en garder une trace. Les séances importées, elles, gardent leur tombe (voir
      * `docs/MODELE-DE-MENACE.md`) : c'est elle qui empêche une réimportation.
      */
-    suspend fun deleteConversation(conversation: String) = mutex.withLock {
+    /** Every purge invalidates the current in-flight Assistant epoch, across Repository instances.
+     * Future explicit sends acquire a fresh lease; no durable erasure metadata is introduced. */
+    suspend fun beginAssistantCommit(): AssistantCommitLease = assistantCommitGate.mutex.withLock {
+        AssistantCommitLease(assistantCommitGate, assistantCommitGate.epoch.get())
+    }
+    fun assistantCommitCurrent(lease: AssistantCommitLease) = assistantCommitGate.accepts(lease)
+    suspend fun commitAssistantTurn(lease: AssistantCommitLease, turn: AssistantTurn) = mutex.withLock {
+        assistantCommitGate.mutex.withLock {
+            if (!assistantCommitGate.accepts(lease)) throw kotlinx.coroutines.CancellationException("ASSISTANT_COMMIT_INVALIDATED")
+            db.withTransaction { append("assistant_turn",turn.id,Codec.json.encodeToString(turn),turn.at) }
+        }
+    }
+
+    suspend fun deleteConversation(conversation: String) = mutex.withLock { assistantCommitGate.invalidating {
         require(conversation.length in 1..200)
         db.withTransaction {
             suspend fun purge(kind: String, entity: String) {
@@ -933,7 +948,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
             purge("conversation_meta", conversation)
         }
-    }
+    } }
 
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
 
@@ -1550,7 +1565,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
-    suspend fun restore(b: Backup) = mutex.withLock {
+    suspend fun restore(b: Backup) = mutex.withLock { assistantCommitGate.invalidating {
         val ordered = withContext(Dispatchers.Default) {
             require(b.schema in 1..Versions.DB && Journal.validate(b.entries).isEmpty() && BenchmarkReducer.journalIssues(b.entries).isEmpty())
             b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
@@ -1580,16 +1595,16 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 dao.head(Head("${e.kind}:${e.entity}", e.id))
             }
         }
-    }
+    } }
 
-    suspend fun reset() = mutex.withLock {
+    suspend fun reset() = mutex.withLock { assistantCommitGate.invalidating {
         db.withTransaction {
             dao.clearMetadata()
             dao.clearHeads()
             dao.clearEvents()
             invalidateHealthCheckpoint()
         }
-    }
+    } }
 
     suspend fun historyPage(offset: Int, limit: Int = 50) =
         dao.page(limit.coerceIn(1, 100), offset.coerceAtLeast(0)).map {

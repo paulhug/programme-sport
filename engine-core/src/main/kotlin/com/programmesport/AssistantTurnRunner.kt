@@ -111,11 +111,12 @@ object AssistantTurnRunner {
         healthAnswer:AssistantHealthAnswer?=null,
         selectedContext:AssistantContextSelection?=null,
     ): Outcome {
+        val permittedWorld = AssistantModelPrivacy.world(world)
         val basePlan = healthAnswer?.let { answer->AssistantTurnPlan(AssistantTopic.ANALYSIS,
             AssistantProposal(text,emptyList(),emptyList()),answer.facts,
             answer.choices.map { (label,question)->AssistantActions.ask(label,question) },answer.text) }
-            ?: AssistantTurnPlanner.plan(text, world, previous)
-        val plan = AssistantSelectedContext.attach(basePlan,selectedContext,world)
+            ?: AssistantTurnPlanner.plan(text, permittedWorld, previous)
+        val plan = AssistantSelectedContext.attach(basePlan,selectedContext,permittedWorld)
         val intent = plan.topic.label
 
         if (backend == null || !modelEnabled) {
@@ -126,14 +127,14 @@ object AssistantTurnRunner {
             ))
         }
 
-        val preface = AssistantConversationPrompt.preface(instructions, world.sources, world.now, world.zone)
+        val preface = AssistantConversationPrompt.preface(instructions, permittedWorld.sources, permittedWorld.now, permittedWorld.zone)
         val conversation = ChatConversation(
             key = AssistantConversationPrompt.key(conversationId, preface),
             preface = preface,
             replay = AssistantConversationPrompt.replay(previous),
             turnCount = turnCount,
             correction = AssistantConversationPrompt.correction(previous),
-            library = if (healthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(world) }.getOrDefault(emptyMap()),
+            library = if (healthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(permittedWorld) }.getOrDefault(emptyMap()),
         )
         val message = AssistantConversationPrompt.turn(text, plan)+if(healthAnswer!=null)
             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+

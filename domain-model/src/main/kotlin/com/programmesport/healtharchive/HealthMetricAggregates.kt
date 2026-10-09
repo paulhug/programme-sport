@@ -7,7 +7,9 @@ import java.time.*
 /** A calculated day is not an original sample. Empty days are absent rather than zero. */
 data class HealthMetricDayAggregate(val day: LocalDate, val from: Instant, val until: Instant,
     val count: Long, val sum: BigDecimal, val minimum: HealthDashboardValue,
-    val maximum: HealthDashboardValue, val latest: HealthDashboardValue) {
+    val maximum: HealthDashboardValue, val latest: HealthDashboardValue,
+    /** Derived from all received intervals of this day; null when no interval proof was read. */
+    val quantity: HealthIntervalTotal? = null) {
     init { require(from < until && count > 0) }
     val mean get() = sum.divide(BigDecimal(count), 6, RoundingMode.HALF_UP)
     override fun toString() = "HealthMetricDayAggregate(REDACTED)"

@@ -1,0 +1,267 @@
+package com.programmesport.experience.today
+
+import com.programmesport.Block
+import com.programmesport.HumanDuration
+import com.programmesport.anatomy.ExerciseAnatomyCatalog
+import com.programmesport.editorial.EditorialEntry
+import java.time.Duration
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.temporal.IsoFields
+import java.util.Locale
+
+/**
+ * Compose la scène d'Aujourd'hui à partir de ce que l'application sait. Pur et déterministe : mêmes
+ * entrées, même scène (testable sans Android). L'écran ne calcule rien de plus.
+ *
+ * Hiérarchie : la phrase du jour ouvre la page comme une épigraphe ; l'objet principal est la
+ * prochaine séance (ou le repos choisi, ou la première étape réelle) ; viennent ensuite le rythme
+ * des derniers jours, les signaux réellement reçus, puis le cap et les univers.
+ */
+class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null) {
+
+    fun compose(input: TodayInputs): TodayScene {
+        val today = input.now.toLocalDate()
+        val header = Header(
+            dateFr = DAY.format(today).replaceFirstChar { it.uppercase(FR) },
+            weekFr = "Semaine ${today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)}",
+            weekTitle = input.weekTitle?.let { line(it) },
+        )
+        val hero = hero(input)
+        val todayPage = DayPage.Today("Aujourd'hui", input.daily?.let(::epigraph), hero, lines(input.activities.filter { it.date == today }))
+        val past = (input.pastDays downTo 1).map { k -> pastPage(input, today.minusDays(k.toLong()), k) }
+        val next = (input.trajectory as? Trajectory.Ready)?.sessions?.drop(1)?.take(4)?.mapIndexed { i, s -> teaser(s, i + 2) }
+            ?.takeIf { it.isNotEmpty() && !input.declined }
+            ?.let { DayPage.Next("Ensuite", it, "Ordre indicatif, sans date : il évolue avec ce que vous réalisez et votre récupération.") }
+        val pages = past + todayPage + listOfNotNull(next)
+        val rhythm = if ("week" in input.sections) rhythm(input.activities, today) else null
+        val signals = signals(input)
+        val scene = TodayScene(header, pages, past.size, rhythm, signals, context(input), actions(input), "")
+        return scene.copy(contentDescriptionFr = describe(scene, todayPage))
+    }
+
+    // ------------------------------------------------------------------ Objet principal
+
+    private fun hero(input: TodayInputs): Hero = when (val t = input.trajectory) {
+        Trajectory.Computing -> Hero.Computing("Calcul des propositions…")
+        is Trajectory.Failed -> Hero.Failure(t.messageFr, "Réessayer le calcul")
+        is Trajectory.Ready -> {
+            val first = t.sessions.firstOrNull()
+            when {
+                input.declined -> Hero.Rest(
+                    "Repos choisi",
+                    "La proposition du jour reste disponible : revenez-y quand vous voulez. Une activité libre peut toujours être enregistrée.",
+                    first?.let { teaser(it, 1) },
+                )
+                first != null -> session(first, t.engineMessageFr, input)
+                input.activities.isEmpty() -> Hero.Start(
+                    "Votre historique est vide",
+                    "La prise de repères construit des références actuelles. Les charges des anciens programmes ne sont jamais utilisées comme performances.",
+                    "Faire un test guidé",
+                )
+                else -> Hero.Empty(t.engineMessageFr ?: "Aucune séance proposée pour l'instant.")
+            }
+        }
+    }
+
+    private fun session(s: PlannedSession, engineMessage: String?, input: TodayInputs): Hero.Session {
+        val p = s.plan
+        return Hero.Session(
+            planId = p.id,
+            overlineFr = "Prochaine séance",
+            nameFr = p.name,
+            durationFr = HumanDuration.minutes(s.estimatedMinutes.toLong()),
+            intensityFr = s.intensityFr,
+            priorityFr = "Priorité ${s.priorityFr}",
+            goalsFr = s.goalsFr.joinToString().ifBlank { "Entretien général" },
+            timeline = timeline(s, input.exerciseNames),
+            focus = anatomy?.let { SessionFocus.of(p, it) },
+            reasonsFr = p.reasons,
+            engineMessageFr = engineMessage,
+            withoutEquipment = input.withoutEquipment,
+        )
+    }
+
+    private fun timeline(s: PlannedSession, names: Map<String, String>): SessionTimeline {
+        val steps = s.plan.steps
+        val total = steps.sumOf { it.sets.coerceAtLeast(1) }.coerceAtLeast(1)
+        var acc = 0
+        val segments = steps.mapIndexed { i, step ->
+            val sets = step.sets.coerceAtLeast(1)
+            val start = acc.toFloat() / total
+            acc += sets
+            SessionTimeline.Segment(i, step.id, step.exercise, names[step.exercise] ?: step.exercise, step.block, step.sets,
+                start, acc.toFloat() / total, step.label())
+        }
+        // Blocs contigus (une séance peut revenir au gainage après le principal : deux plages).
+        val blocks = mutableListOf<SessionTimeline.BlockSpan>()
+        segments.forEach { seg ->
+            val last = blocks.lastOrNull()
+            if (last != null && last.block == seg.block) blocks[blocks.lastIndex] = last.copy(end = seg.end)
+            else blocks += SessionTimeline.BlockSpan(seg.block, BLOCKS.getValue(seg.block), seg.start, seg.end)
+        }
+        return SessionTimeline(segments, blocks, total)
+    }
+
+    private fun teaser(s: PlannedSession, rank: Int) =
+        SessionTeaser(s.plan.id, s.plan.name, HumanDuration.minutes(s.estimatedMinutes.toLong()), s.intensityFr, rank)
+
+    // ------------------------------------------------------------------ Jours passés
+
+    private fun pastPage(input: TodayInputs, date: LocalDate, ago: Int): DayPage.Past {
+        val acts = input.activities.filter { it.date == date }
+        val title = when (ago) { 1 -> "Hier"; 2 -> "Avant-hier"; else -> SHORT_DAY.format(date).replaceFirstChar { it.uppercase(FR) } }
+        val verified = acts.filter { !it.needsReview }.mapNotNull { it.seconds }
+        val summary = when {
+            acts.isEmpty() -> "Aucune activité enregistrée"
+            else -> listOfNotNull(
+                plural(acts.size, "activité", "activités"),
+                verified.takeIf { it.isNotEmpty() }?.let { "${HumanDuration.seconds(it.sum())} vérifiées" },
+                acts.count { it.needsReview }.takeIf { it > 0 }?.let { "$it à relire" },
+            ).joinToString(" · ")
+        }
+        val phrase = input.pastPhrases[date]
+        return DayPage.Past("day-$date", date, title, phrase?.let(::epigraph), lines(acts), summary,
+            phraseRetired = phrase == null && date in input.retiredPhraseDays)
+    }
+
+    private fun lines(acts: List<DayActivity>) = acts.map { a ->
+        ActivityLine(a.id, a.sportFr, when {
+            a.needsReview -> "données à relire"
+            a.seconds != null -> HumanDuration.seconds(a.seconds)
+            else -> "durée non renseignée"
+        }, a.needsReview)
+    }
+
+    // ------------------------------------------------------------------ Rythme
+
+    private fun rhythm(activities: List<DayActivity>, today: LocalDate): Rhythm {
+        val days = (WINDOW - 1 downTo 0).map { today.minusDays(it.toLong()) }
+        val byDay = activities.groupBy { it.date }
+        val verifiedByDay = days.associateWith { d -> byDay[d].orEmpty().filter { !it.needsReview }.mapNotNull { it.seconds }.sum() }
+        val scale = maxOf(MIN_SCALE_S, verifiedByDay.values.maxOrNull() ?: 0L)
+        val rows = days.map { d ->
+            val acts = byDay[d].orEmpty()
+            val verified = verifiedByDay.getValue(d)
+            val unknown = acts.count { !it.needsReview && it.seconds == null }
+            val review = acts.count { it.needsReview }
+            RhythmDay(
+                date = d, labelFr = SHORT_DAY.format(d), initialFr = INITIAL.format(d).take(1).uppercase(FR), isToday = d == today,
+                count = acts.size, verifiedSeconds = verified, unknownDuration = unknown, toReview = review,
+                height = (verified.toFloat() / scale).coerceIn(0f, 1f),
+                detailFr = buildString {
+                    append(LONG_DAY.format(d).replaceFirstChar { it.uppercase(FR) }).append(" : ")
+                    if (acts.isEmpty()) append("aucune activité enregistrée")
+                    else {
+                        append(plural(acts.size, "activité", "activités"))
+                        if (verified > 0) append(" · ").append(HumanDuration.seconds(verified)).append(" vérifiées")
+                        if (unknown > 0) append(" · ").append(unknown).append(" sans durée")
+                        if (review > 0) append(" · ").append(review).append(" à relire, exclues du volume")
+                    }
+                },
+            )
+        }
+        val last7 = rows.takeLast(7)
+        val active = last7.count { it.count > 0 }
+        val verified7 = last7.sumOf { it.verifiedSeconds }
+        val review7 = last7.sumOf { it.toReview }
+        val headline = if (active == 0) "Chaque mouvement compte" else "${plural(active, "jour actif", "jours actifs")} sur les 7 derniers"
+        val description = buildString {
+            append("Rythme des 14 derniers jours. ")
+            append(if (active == 0) "Aucune activité enregistrée sur les 7 derniers jours." else "$headline.")
+            if (verified7 > 0) append(" ${HumanDuration.seconds(verified7)} de durée vérifiée sur 7 jours.")
+            if (review7 > 0) append(" $review7 activités à relire, exclues du volume.")
+            append(" Ce n'est pas un objectif.")
+        }
+        return Rhythm(rows, active, verified7.takeIf { it > 0 }?.let { HumanDuration.seconds(it) }, review7, scale, headline, description)
+    }
+
+    // ------------------------------------------------------------------ Signaux
+
+    private fun signals(input: TodayInputs): SignalsView = when (val s = input.signals) {
+        SignalsInput.Loading -> SignalsView.Loading
+        SignalsInput.Failed -> SignalsView.Failed("Réessayer la lecture de mes signaux")
+        is SignalsInput.Ready -> if (s.signals.isEmpty()) SignalsView.Hidden else SignalsView.Ready(s.signals.map { sig ->
+            val at = sig.at.atZone(input.now.zone)
+            val day = at.toLocalDate()
+            val today = input.now.toLocalDate()
+            val time = TIME.format(at)
+            val whenFr = when (day) { today -> "aujourd'hui $time"; today.minusDays(1) -> "hier $time"; else -> "${DATE_SHORT.format(day)} $time" }
+            val age = Duration.between(sig.at, input.now.toInstant())
+            val freshness = when { !age.isNegative && age <= Duration.ofHours(3) -> Freshness.FRESH; day == today -> Freshness.TODAY; else -> Freshness.OLDER }
+            SignalCard(sig.key, sig.labelFr, sig.valueFr, whenFr, sig.sourceFr, freshness)
+        }, secureWindow = true)
+    }
+
+    // ------------------------------------------------------------------ Cap, univers, actions
+
+    private fun context(input: TodayInputs): List<ContextRow> = buildList {
+        if ("recent" in input.sections) input.activities.maxByOrNull { it.date }?.let { a ->
+            val detail = when { a.needsReview -> "données à relire"; a.seconds != null -> HumanDuration.seconds(a.seconds); else -> "durée non renseignée" }
+            add(ContextRow(ContextRow.Kind.LAST_ACTIVITY, a.sportFr, "${relative(a.date, input.now.toLocalDate())} · $detail", "progress"))
+        }
+        if ("trajectory" in input.sections) add(ContextRow(ContextRow.Kind.GOALS,
+            input.activeGoalsFr.firstOrNull() ?: "Construire ma trajectoire",
+            if (input.activeGoalsFr.isEmpty()) "Des objectifs adaptés à votre point de départ" else plural(input.activeGoalsFr.size, "objectif suivi", "objectifs suivis ensemble"),
+            "coach"))
+        add(ContextRow(ContextRow.Kind.TRAINING, "Entraînement", "Programmes, exercices et Outdoor", "training"))
+        add(ContextRow(ContextRow.Kind.HEALTH, "Santé", "Tendances et historique", "health"))
+    }
+
+    private fun actions(input: TodayInputs) = listOf(
+        QuickAction(QuickAction.Id.OTHER_SPORT, "Autre sport aujourd'hui"),
+        QuickAction(QuickAction.Id.PAIN, "Douleur / restriction"),
+        QuickAction(QuickAction.Id.EQUIPMENT, if (input.withoutEquipment) "Rétablir mon matériel" else "Sans matériel", input.withoutEquipment),
+        QuickAction(QuickAction.Id.REST, if (input.declined) "Revoir les propositions" else "Aujourd'hui, je préfère me reposer", input.declined),
+        QuickAction(QuickAction.Id.ASK_WHY, "Comprendre ma prochaine séance"),
+        QuickAction(QuickAction.Id.PERSONALIZE, "Personnaliser Aujourd'hui"),
+    )
+
+    // ------------------------------------------------------------------ Texte
+
+    private fun describe(scene: TodayScene, today: DayPage.Today): String = buildString {
+        append("Aujourd'hui, ").append(scene.header.dateFr).append(". ")
+        scene.header.weekTitle?.let { append(scene.header.weekFr).append(" : ").append(it.textFr).append(". ") }
+        when (val h = today.hero) {
+            is Hero.Session -> append("${h.overlineFr} : ${h.nameFr}, ${h.durationFr}, intensité ${h.intensityFr}. ")
+            is Hero.Rest -> append("${h.titleFr}. ")
+            is Hero.Start -> append("${h.titleFr}. ")
+            is Hero.Empty -> append("${h.messageFr} ")
+            is Hero.Computing -> append("${h.messageFr} ")
+            is Hero.Failure -> append("${h.messageFr} ")
+        }
+        today.epigraph?.let { append("Phrase du jour : « ${it.line.textFr} » — ${it.line.attributionFr}.") }
+    }.trim()
+
+    companion object {
+        const val WINDOW = 14
+        const val MIN_SCALE_S = 45L * 60
+        private val FR = Locale.FRENCH
+        private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", FR)
+        private val LONG_DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", FR)
+        private val SHORT_DAY = DateTimeFormatter.ofPattern("EEE d", FR)
+        private val INITIAL = DateTimeFormatter.ofPattern("EEEEE", FR)
+        private val DATE_SHORT = DateTimeFormatter.ofPattern("d MMM", FR)
+        private val TIME = DateTimeFormatter.ofPattern("HH:mm", FR)
+        private val BLOCKS = mapOf(
+            Block.WARMUP to "Échauffement", Block.MAIN to "Principal", Block.CORE to "Gainage",
+            Block.MOBILITY to "Mobilité", Block.COOLDOWN to "Retour au calme",
+        )
+
+        fun line(e: EditorialEntry) = Line(e.id, e.textFr, e.attributionFr)
+
+        fun epigraph(e: EditorialEntry) = Epigraph(line(e), when {
+            e.textFr.length <= 70 -> EpigraphSize.LARGE
+            e.textFr.length <= 160 -> EpigraphSize.MEDIUM
+            else -> EpigraphSize.SMALL
+        }, e.kind.labelFr)
+
+        private fun plural(n: Int, one: String, many: String) = "$n ${if (n > 1) many else one}"
+
+        private fun relative(d: LocalDate, today: LocalDate) = when (d) {
+            today -> "aujourd'hui"
+            today.minusDays(1) -> "hier"
+            else -> DATE_SHORT.format(d)
+        }
+    }
+}

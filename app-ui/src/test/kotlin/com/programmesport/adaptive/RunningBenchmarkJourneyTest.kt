@@ -32,9 +32,9 @@ class RunningBenchmarkJourneyTest {
             AndroidSettings.Global.BOOT_COUNT,
             123,
         )
-        runBlocking { vm.repo.reset() }
+        compose.repositoryFixture { vm.repo.reset() }
         waitFor(vm) {
-            vm.state.value.entries.isEmpty() &&
+            vm.state.value.emptyExceptTodayEditorial &&
                 compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()
         }
         return vm
