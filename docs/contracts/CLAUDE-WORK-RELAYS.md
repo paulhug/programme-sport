@@ -98,6 +98,8 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | À FAIRE PAR WORK |
 | CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | À FAIRE PAR WORK |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
@@ -111,6 +113,9 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-ASSISTANT-C05 | « Revenir à ma lecture » sans recouvrir la pagination ; mouvement réduit | W → C | P2 | — | ADOPTÉ PAR CLAUDE (version Work fait foi) |
 | WC-PEDAGOGY-C01 | Alias partagés (CrossFit…) et `assisted_pullup` hors catalogue | W → C | P2 | — | ARBITRÉ (PEDAGOGY-2027 §5) |
 | WC-PEDAGOGY-C02 | Écritures de tempo incompatibles entre lecteurs | W → C | P2 | — | ARBITRÉ (§4) ; lecteurs Claude alignés ; éditeur : CW-PEDAGOGY-002 |
+| WC-OUTDOOR-C01 | Modules V2 Outdoor candidats | W → C | P2 | — | ARBITRÉ : candidats non raccordés dans ce lot (OUTDOOR-2027 §3) |
+| WC-OUTDOOR-C02 | Persistance des signalements | W → C | P2 | — | FERMÉ : aucun signalement exposé |
+| WC-OUTDOOR-C03 | Cardinalité des alternatives, JSON natif | W → C | P2 | — | ARBITRÉ : 12 alternatives, retrait dit (CW-OUTDOOR-002) ; JSON/imbrication à Work |
 | WC-PEDAGOGY-C03 | 71 écarts anatomie ↔ zones de restriction | W → C | P2 | — | REÇU — aucune zone ajoutée par Claude ; examen séparé ouvert |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
@@ -332,7 +337,19 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 | WC-PROGRESS-C01 | **ADOPTÉ et reporté** | correction de la scène pure (`ProgressUniverse.goalDetail`) et son test, appliqués ici. |
 | Kit Pédagogie (graphe d'usages, identités, matériel, outils) | **ADOPTÉ comme données d'entrée** | ordre du lot 2 = sorties réelles du moteur (P2) ; les catégories P1–P4 restent des faits, la méthode de priorité reste celle de PEDAGOGY-2027. |
 | WC-PEDAGOGY-C01/C02/C03 | **ARBITRÉS** | voir PEDAGOGY-2027 §4, §5 et §3. |
-| Kit Outdoor | **À ARBITRER au chapitre Outdoor** | lu en titre ; inventaire de 32 capacités à reprendre au chapitre suivant. |
+| Kit Outdoor | **ARBITRÉ** | voir OUTDOOR-2027 §3 (C01 candidats non raccordés, C02 fermé, C03 décidé). |
+
+### CW-OUTDOOR-001 et 002
+
+- **001** : compiler `OutdoorRoute2027.kt` et le raccord de `RoutePlannerScreen` (scène via
+  `computed` + `remember`, curseur = `inspectedRoutePoint`, couverture hors ligne déduite
+  d'`OfflineRouteState`) ; rejouer `OutdoorRoute2027JourneyTest`, `SecurityAudit027IntegrationTest`
+  (libellé « Exporter le tracé GPX » conservé), parcours Outdoor existants. `ElevationChart` n'est plus
+  utilisé par le planificateur (remplacé par `RouteProfile2027`) : retirer avec `RouteProfileInspectionTest`
+  à la convergence, ou le garder s'il sert ailleurs. Galaxy : P46-01/02/03 inchangés.
+- **002** : `RouteController` garde au plus 12 alternatives par jeu de paramètres ; au-delà, retire les
+  plus anciennes et l'écran le dit.
+- **Contrat** : [OUTDOOR-2027](OUTDOOR-2027.md).
 
 ### CW-PEDAGOGY-001 et 002
 
@@ -359,6 +376,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | checkpoint Outdoor | `0292901` | Kit Outdoor arbitré (C01/C02/C03) ; CW-OUTDOOR-001/002 ouverts. |
 | 2026-10-09 | checkpoint Pédagogie | `0292901` | Convergence Work n°2 et kit Pédagogie arbitrés ; WC-PROGRESS-C01 reporté ; CW-PEDAGOGY-001/002 ouverts ; kit Outdoor au chapitre suivant. |
 | 2026-10-09 | checkpoint Assistant | `c504c87` | C02, C03, C04, SEC-O1 traités côté Claude ; CW-ASSISTANT-004/005/006 ouverts ; SEC-O2 reste au propriétaire. |
 | 2026-10-09 | checkpoint Progrès | `c504c87` | CW-PROGRESS-001 ouvert ; HEAD Work inchangé depuis l'arbitrage Santé. |

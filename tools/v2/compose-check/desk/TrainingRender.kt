@@ -87,6 +87,7 @@ fun main(args: Array<String>) {
     var progress by mutableStateOf(false)
     var progressOpen by mutableStateOf<String?>(null)
     var sheet by mutableStateOf(false)
+    var outdoor by mutableStateOf(false)
     val zone = ZoneId.of("Europe/Paris")
     runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
         mainClock.autoAdvance = false
@@ -106,6 +107,16 @@ fun main(args: Array<String>) {
                     Surface {
                         val s = store.session
                         when {
+                            outdoor -> androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 24.dp)) {
+                                val (r, legs) = demoOutdoor()
+                                val scene = com.programmesport.experience.outdoor.OutdoorScenes.route(com.programmesport.experience.outdoor.OutdoorInputs(r, legs,
+                                    offline = com.programmesport.experience.outdoor.OfflineCoverage.OUTDATED, tracking = true,
+                                    location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE),
+                                    progress = OutdoorRouteProgress(progressM = 2100.0, remainingM = 4300.0, nextWaypoint = r.waypoints.first(),
+                                        distanceToNextWaypointM = 650.0, reason = OutdoorProgressReason.RELIABLE)))
+                                OutdoorRoute2027(scene, scene.profile?.samples?.get(9), {}, {}, {}, onSave = {}, onExport = {})
+                            }
                             sheet -> androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())
                                 .padding(horizontal = 20.dp, vertical = 24.dp)) {
                                 val g = com.programmesport.experience.pedagogy.EssentialGuide.parse(File("experience-2027/src/main/resources/pedagogy/dead_bug.json").readText())
@@ -167,6 +178,8 @@ fun main(args: Array<String>) {
         click("progress-detail-back"); scrollClick("progress-line-exercise:bench"); frames(10); shot("t15-progress-exercise")
         sheet = true; frames(10); shot("t16-sheet")
         onNodeWithTag("exercise-sheet-errors").performScrollTo(); frames(10); shot("t17-sheet-errors")
+        outdoor = true; frames(10); shot("t18-outdoor")
+        onNodeWithTag("outdoor-profile").performScrollTo(); frames(10); shot("t19-outdoor-profile")
     }
 }
 
@@ -212,4 +225,19 @@ private fun demoProgress(now: Long, zone: ZoneId): com.programmesport.experience
     )
     return com.programmesport.experience.progress.ProgressInputs(activities, emptyList(), emptyList(), emptyList(), emptyMap(), exercises,
         com.programmesport.experience.progress.ProgressPeriod.MONTHS3, java.time.Instant.ofEpochMilli(now), zone)
+}
+
+/** DÉMONSTRATION : trois tronçons synthétiques, relief manquant sur le deuxième, aucune position réelle. */
+private fun demoOutdoor(): Pair<RunningRoute, List<RouteSegmentResult>> {
+    fun line(from: Double, n: Int, z0: Double?, f: (Int) -> Double) = (0 until n).map { k -> GeoPoint(45.0 + (from + k) * 0.002, 6.0 + k * 0.0004, z0?.let { it + f(k) }) }
+    val a = line(0.0, 16, 1180.0) { k -> k * 14.0 + (if (k % 5 == 0) 6.0 else 0.0) }
+    val b = line(15.0, 10, null) { 0.0 }
+    val c = line(24.0, 16, 1390.0) { k -> -k * 9.0 }
+    val r = RunningRoute("demo", "Tour du lac Sainte-Anne (démonstration)", a.first(), a + b + c, 6400.0, 6000.0, 6600, mode = RunMode.TRAIL,
+        computedAt = 1_790_000_000_000, segments = listOf(a, b, c), elevationSegments = listOf(a, emptyList(), c), travel = TravelMode.WALK,
+        shape = RouteShape.ORDERED, trailShare = .62, waypoints = listOf(RouteWaypoint("w1", "Refuge", b.first()), RouteWaypoint("w2", "Col", c.first())))
+    val legs = listOf(RouteSegmentResult(0, "Départ", "Refuge", RouteSegmentStatus.READY, route = r.copy(distanceM = 2700.0)),
+        RouteSegmentResult(1, "Refuge", "Col", RouteSegmentStatus.READY, route = r.copy(distanceM = 1600.0), reused = true),
+        RouteSegmentResult(2, "Col", "Arrivée", RouteSegmentStatus.FAILED, error = "Aucun chemin praticable trouvé"))
+    return r to legs
 }
