@@ -44,6 +44,10 @@ familles) ; balises conservées : `program-adaptive`, `program-builder`, `progra
 - **Fait (Progrès 2027)** : chaque objectif actif a sa ligne et sa page de faits dans Progrès
   (mesures datées, graphe-instrument avec cible, explication de l'analyse) ; chaque test a la sienne
   (Luc Léger en palier et navette). Voir [PROGRESS-2027](PROGRESS-2027.md).
-- **Reste** : actions de cycle de vie depuis la page d'objectif (modifier, pause, reprise, archive —
-  elles existent aujourd'hui dans la feuille de route), lien direct « Passer le test » vers le
-  protocole choisi, objectif d'exercice pré-rempli depuis le catalogue.
+- **Fait** : « Passer le test » ouvre les tests guidés **sur le protocole choisi** (demande
+  consommée une fois : `BenchmarkHub(request, consumed)`) ; « Viser un objectif » d'un test de force
+  pré-remplit l'objectif d'exercice avec le même exercice, la même mesure et la même fenêtre que le
+  test (`ExerciseGoalForm(old, seed, …)` : max → répétitions, 2 minutes → répétitions sur 120 s,
+  suspension/gainage → durée), pour que ses résultats alimentent l'objectif (`GoalProgress`).
+- **Reste** : actions de cycle de vie depuis la page d'objectif de Progrès (modifier, pause,
+  reprise, archive — elles existent aujourd'hui dans la feuille de route).

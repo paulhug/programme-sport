@@ -21,11 +21,19 @@ fun BenchmarkHub(
     back: () -> Unit,
     exercise: (Exercise) -> Unit,
     programs: () -> Unit,
+    /** Protocole demandé depuis Programmes 2027 (« Passer le test ») ; consommé une fois ouvert. */
+    request: String? = null,
+    consumed: () -> Unit = {},
     started: () -> Unit,
 ) {
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var view by rememberSaveable { mutableStateOf("prepare") }
+    LaunchedEffect(request) {
+        val id = request ?: return@LaunchedEffect
+        if (vm.pack.tests.any { it.id == id && it.guided != null }) { goalsOpen = false; selected = id; view = "prepare" }
+        consumed()
+    }
     var correcting by rememberSaveable { mutableStateOf<String?>(null) }
     var family by rememberSaveable { mutableStateOf("all") }
     var query by rememberSaveable { mutableStateOf("") }

@@ -327,6 +327,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var equipment by rememberJsonDraft<Equipment?>(null)
     var equipmentFromCalibration by rememberSaveable { mutableStateOf(false) }
     var testsOpen by rememberSaveable { mutableStateOf(false) }
+    var testRequest by rememberSaveable { mutableStateOf<String?>(null) }
     var programsOpen by rememberSaveable { mutableStateOf(false) }
     // Cycle 0.37: the single PROGRAMMES entry point. `programsOpen` keeps its meaning —
     // the adaptive running programme — and is now reached through the hub rather than
@@ -684,7 +685,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 screenStates.SaveableStateProvider("programs-hub") {
                     // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
                     ProgramsHost(vm, state, { programsHubOpen = false },
-                        openTests = { programsHubOpen = false; testsOpen = true },
+                        openTests = { id -> programsHubOpen = false; testRequest = id; testsOpen = true },
                         createGoal = { programsHubOpen = false; selectFeature("coach") }) { entry ->
                         programsHubOpen = false
                         when (entry.destination) {
@@ -706,7 +707,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 }
             } else if (testsOpen) {
                 screenStates.SaveableStateProvider("benchmarks") {
-                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }) {
+                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }) {
                         testsOpen = false
                         tab = 0
                     }

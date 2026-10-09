@@ -32,3 +32,4 @@ data class Computed<T>(val value: T? = null, val error: String? = null)
 @Composable fun <T> computed(vararg keys: Any?, calculate: () -> T): Computed<T> = Computed()
 @Composable fun RunningGoalForm(old: Goal?, protocol: TestProtocol, dismiss: () -> Unit, save: (Goal) -> Unit) {}
 @Composable fun ExerciseGoalForm(old: Goal?, pack: Pack, inventory: List<Equipment>, dismiss: () -> Unit, save: (Goal) -> Unit) {}
+@Composable fun ExerciseGoalForm(old: Goal?, seed: ExerciseGoalSpec?, pack: Pack, inventory: List<Equipment>, dismiss: () -> Unit, save: (Goal) -> Unit) {}

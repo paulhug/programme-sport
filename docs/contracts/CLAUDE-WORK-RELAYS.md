@@ -235,6 +235,12 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   exécuter `RecetteGalaxyRegressionTest` (assertion réécrite) et `AssistantSavedObjectsJourneyTest`
   (balise `program-<id>` conservée). Mesurer sur Galaxy le calcul des analyses et feuilles de route
   à l'ouverture (fait hors fil principal, une fois par changement du journal).
+- **Erreur corrigée** : en `7c7a11f`, l'appel `ProgramsHost(…, createGoal = …) { entry -> … }` de
+  `MainActivity` ne compilait pas (lambda final attribué à `createGoal`). Corrigé en plaçant
+  `navigate` en dernier ; le banc vérifie désormais les points d'appel des hôtes recopiés de
+  `MainActivity`/`ExerciseProgressScreen` (`hoststubs/CallSites.kt`). Toujours à confirmer par la
+  compilation Android : `BenchmarkHub(request, consumed)` et la surcharge `ExerciseGoalForm(old, seed, …)`,
+  hors banc.
 - **Contrat** : [PROGRAMS-2027](PROGRAMS-2027.md).
 
 ### CW-PROGRESS-001 — Progrès 2027

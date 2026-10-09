@@ -24,9 +24,11 @@ internal fun ProgramsHost(
     vm: AppModel,
     state: Snapshot,
     dismiss: () -> Unit,
-    navigate: (ProgramEntry) -> Unit,
-    openTests: () -> Unit,
+    /** Ouvre les tests guidés, sur le protocole demandé quand il y en a un. */
+    openTests: (protocolId: String?) -> Unit,
     createGoal: () -> Unit,
+    /** Dernier paramètre : le gestionnaire de navigation de `SportApp` s'écrit en lambda final. */
+    navigate: (ProgramEntry) -> Unit,
 ) {
     val calculation = computed(state.entries) {
         val input = state.input(vm.pack)
@@ -51,12 +53,19 @@ internal fun ProgramsHost(
     }
     Programs2027(scene, dismiss,
         open = { destination, id -> navigate(ProgramEntry(ProgramFamily.ADAPTIVE_PLAN, id ?: destination, "", "", destination, id)) },
-        aim = { aiming = it }, test = { openTests() }, createGoal = createGoal)
+        aim = { aiming = it }, test = { openTests(it) }, createGoal = createGoal)
     aiming?.let { id ->
         val protocol = vm.pack.tests.firstOrNull { it.id == id }
         val save: (Goal) -> Unit = { g -> vm.save("goal", g.id, Codec.json.encodeToString(g)) { aiming = null } }
         if (protocol?.guided?.mode?.isRun == true) RunningGoalForm(null, protocol, { aiming = null }, save)
-        else ExerciseGoalForm(null, vm.pack, state.equipment, { aiming = null }, save)
+        else {
+            // Même exercice, même mesure, même fenêtre que le test : ses résultats alimenteront l'objectif (GoalProgress).
+            val seed = protocol?.guided?.let { g ->
+                ExerciseGoalSpec(g.exercise, if (g.mode == BenchmarkMode.HOLD) GoalMeasure.SECONDS else GoalMeasure.REPS,
+                    windowSeconds = g.capSeconds.takeIf { g.mode == BenchmarkMode.FIXED_REPS })
+            }
+            ExerciseGoalForm(null, seed, vm.pack, state.equipment, { aiming = null }, save)
+        }
     }
 }
 

@@ -14,8 +14,17 @@ import com.programmesport.*
 import java.util.UUID
 
 @Composable
-fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->Unit,save:(Goal)->Unit) {
-    val existing=old?.exerciseTarget
+fun ExerciseGoalForm(old:Goal?,pack:Pack,inventory:List<Equipment>,dismiss:()->Unit,save:(Goal)->Unit) =
+    ExerciseGoalForm(old,null,pack,inventory,dismiss,save)
+
+/**
+ * [seed] pré-remplit un **nouvel** objectif depuis un protocole de référence (Programmes 2027,
+ * « Viser un objectif ») : exercice, mesure et fenêtre identiques à ce que le test mesure, pour que
+ * ses résultats alimentent l'objectif. Fermer sans rien changer ne demande pas de confirmation.
+ */
+@Composable
+fun ExerciseGoalForm(old:Goal?,seed:ExerciseGoalSpec?,pack:Pack,inventory:List<Equipment>,dismiss:()->Unit,save:(Goal)->Unit) {
+    val existing=old?.exerciseTarget ?: seed?.takeIf { s -> old==null && pack.exercises.any { it.id==s.exercise } }
     var query by rememberSaveable { mutableStateOf("") }
     var exerciseId by rememberSaveable { mutableStateOf(existing?.exercise ?: "pullup") }
     val exercise=pack.exercises.first { it.id==exerciseId }
