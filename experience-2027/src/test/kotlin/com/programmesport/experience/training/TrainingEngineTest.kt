@@ -279,4 +279,25 @@ class TrainingEngineTest {
         val empty = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(emptyList()), null, emptyList(), exercises, now, zone))
         assertEquals("Choisir mes objectifs", (empty.hero as TrainingHero.Empty).actionFr)
     }
+
+    @Test fun liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt() {
+        val d = Driver(upper)
+        var actions = d.scene().actions
+        // Travail, gainage et mobilité se remplacent ; échauffement et retour au calme restent.
+        assertEquals(setOf("m1", "m2", "m3", "c1"), actions.replaceable)
+        assertEquals(setOf("m1", "m2", "m3", "c1"), actions.removable)
+        assertTrue(actions.canAdd)
+        assertTrue(actions.canReorder)
+        // Une fois le retour au calme commencé, on n'ajoute ni ne remplace plus rien.
+        val late = Driver(upper)
+        late.session = late.session.copy(done = setOf("w1", "w2", "m1", "m2", "m3", "c1"), current = "cd", stage = com.programmesport.Stage.COOLDOWN)
+        late.validate()
+        actions = late.scene().actions
+        assertTrue(actions.replaceable.isEmpty())
+        assertFalse(actions.canAdd)
+        // Une étape faite ne se remplace pas.
+        d.validate(); d.act(ActionKind.READY); d.validate(); d.act(ActionKind.READY)
+        repeat(3) { d.validate(); d.act(ActionKind.READY) }
+        assertFalse("m1" in d.scene().actions.replaceable)
+    }
 }

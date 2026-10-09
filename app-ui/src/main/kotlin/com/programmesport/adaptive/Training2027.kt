@@ -77,6 +77,8 @@ data class TrainingTools(
     val pain: (() -> Unit)? = null,
     val route: (() -> Unit)? = null,
     val timeline: (() -> List<TimelineEvent>)? = null,
+    /** Adaptation positionnée : remplacer ou retirer une étape, ajouter un exercice, changer l'ordre. */
+    val adaptEdit: ((com.programmesport.PlanEditKind, String?) -> Unit)? = null,
     /** Contrôles propres à l'hôte (par exemple la chronologie avec les mesures de santé de la séance). */
     val more: (@Composable () -> Unit)? = null,
 )
@@ -151,7 +153,7 @@ internal fun TrainingLive2027(
                     else Box(Modifier.size(1.dp).semantics { liveRegion = LiveRegionMode.Polite; contentDescription = it }.testTag("training-status"))
                 }
                 selected?.let { id -> scene.rail.firstOrNull { it.id == id } }?.let { step ->
-                    StepDetail(step, scene, busy, openExercise, send, correction, inventory) { selected = null }
+                    StepDetail(step, scene, busy, openExercise, send, correction, inventory, tools.adaptEdit) { selected = null }
                 }
                 AnimatedContent(focus, label = "training-focus", contentKey = { focusKey(it) },
                     transitionSpec = { if (motion) fadeIn(tween(220)) togetherWith fadeOut(tween(120)) else EnterTransition.None togetherWith ExitTransition.None }) { f ->
@@ -297,7 +299,7 @@ private fun SetDots(done: Int, sets: Int, color: Color, faded: Boolean = false) 
 
 @Composable
 private fun StepDetail(step: RailStep, scene: LiveScene, busy: Boolean, openExercise: (String) -> Unit, send: (TrainingCommand) -> Unit,
-    correction: ((String) -> SetDraft?)?, inventory: List<Equipment>, close: () -> Unit) {
+    correction: ((String) -> SetDraft?)?, inventory: List<Equipment>, adaptEdit: ((com.programmesport.PlanEditKind, String?) -> Unit)?, close: () -> Unit) {
     var editing by rememberSaveable(step.id) { mutableStateOf<String?>(null) }
     var confirmReset by rememberSaveable(step.id) { mutableStateOf(false) }
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .6f),
@@ -322,6 +324,10 @@ private fun StepDetail(step: RailStep, scene: LiveScene, busy: Boolean, openExer
                 TextButton({ openExercise(step.exerciseId) }) { Text("Voir la fiche") }
                 if (step.id in scene.actions.returnTo) TextButton({ send(TrainingCommand.Act(ActionKind.RETURN, step.id)); close() }, enabled = !busy,
                     modifier = Modifier.testTag("training-detail-return-${step.id}")) { Text("Reprendre maintenant") }
+                if (adaptEdit != null && step.id in scene.actions.replaceable) TextButton({ adaptEdit(com.programmesport.PlanEditKind.REPLACE, step.id); close() },
+                    enabled = !busy, modifier = Modifier.testTag("training-replace-${step.id}")) { Text("Remplacer") }
+                if (adaptEdit != null && step.id in scene.actions.removable) TextButton({ adaptEdit(com.programmesport.PlanEditKind.REMOVE, step.id); close() },
+                    enabled = !busy, modifier = Modifier.testTag("training-remove-${step.id}")) { Text("Retirer") }
                 if (step.id in scene.actions.resetSteps && !confirmReset) TextButton({ confirmReset = true }, enabled = !busy,
                     modifier = Modifier.testTag("training-reset-step-${step.id}")) { Text("Remettre à zéro") }
                 TextButton(close) { Text("Fermer") }
@@ -701,6 +707,12 @@ private fun SessionTools(scene: LiveScene, tools: TrainingTools, busy: Boolean, 
     Text("Séance", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         tools.adapt?.let { OutlinedButton(it, enabled = !busy, modifier = Modifier.testTag("training-adapt")) { Text("Adapter la séance") } }
+        tools.adaptEdit?.let { edit ->
+            if (scene.actions.canAdd) OutlinedButton({ edit(com.programmesport.PlanEditKind.ADD, null) }, enabled = !busy,
+                modifier = Modifier.testTag("training-add")) { Text("Ajouter un exercice") }
+            if (scene.actions.canReorder) OutlinedButton({ edit(com.programmesport.PlanEditKind.REORDER, null) }, enabled = !busy,
+                modifier = Modifier.testTag("training-reorder")) { Text("Changer l'ordre") }
+        }
         if (scene.actions.undoEdit) OutlinedButton({ send(TrainingCommand.UndoEdit) }, enabled = !busy,
             modifier = Modifier.testTag("training-undo-edit")) { Text("Annuler la dernière adaptation") }
         tools.pain?.let { OutlinedButton(it) { Text("Douleur") } }

@@ -85,7 +85,7 @@ un objet qu'on voit en entier et qu'on manipule :
 | Annuler la dernière validation | corrections | « Annuler » pendant le repos |
 | Corriger une série (pendant / après) | dialogue | détail d'étape / bilan, éditeur − / + |
 | Réinitialiser un exercice, toute la séance | corrections | « Remettre à zéro » (détail), « Recommencer la séance » (confirmations sur place) |
-| Adapter en direct (remplacer, ajouter, retirer, réordonner) | `LiveSessionEditor` | **conservé tel quel** derrière « Adapter la séance » (refonte au lot suivant) |
+| Adapter en direct (remplacer, ajouter, retirer, réordonner) | `LiveSessionEditor` | éditeur conservé (propositions, revue avant engagement, préparation spécifique), **ouvert en contexte** : « Remplacer » / « Retirer » depuis le détail d'une étape, « Ajouter un exercice » / « Changer l'ordre » dans les outils — chacun proposé seulement si le moteur d'édition l'accepte (essai `EDIT_PLAN` sur une copie) ; « Adapter la séance » reste l'entrée générale |
 | Annuler la dernière adaptation | bouton | bouton (si `canUndo`) |
 | Noter une interruption ; chronologie prévu/réalisé avec mesures de santé | `SessionContextControls` | conservé dans les outils de séance |
 | Douleur, parcours d'une course | boutons | outils de séance |
@@ -167,6 +167,6 @@ la convergence.
 
 ## 8. Suite de ce chapitre
 
-Refonte de l'adaptation en direct (remplacer depuis le détail d'étape, ajouter, retirer,
+Refonte visuelle de l'éditeur d'adaptation lui-même (formulaire de dose → réglages directs), (remplacer depuis le détail d'étape, ajouter, retirer,
 réordonner par glisser avec alternative accessible, revue avant engagement), puis chapitre
 Programmes / objectifs / tests.

@@ -17,12 +17,20 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 
 @Composable
-fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
+fun LiveSessionEditor(
+    vm: AppModel,
+    session: Session,
+    // Entraînement 2027 : l'adaptation s'ouvre depuis l'étape concernée (« Remplacer », « Retirer »)
+    // ou depuis les outils (« Ajouter un exercice », « Changer l'ordre »), déjà positionnée.
+    initialKind: PlanEditKind = PlanEditKind.REPLACE,
+    initialTarget: String? = null,
+    dismiss: () -> Unit,
+) {
     val original = remember(session.id) { session }
     val baseActions = rememberSaveable(session.id) { session.actions.sorted().joinToString("|") }
     val snapshot by vm.state.collectAsState()
     val busy by vm.busy.collectAsState()
-    var mode by rememberSaveable { mutableStateOf(PlanEditKind.REPLACE.name) }
+    var mode by rememberSaveable { mutableStateOf(initialKind.name) }
     val targets =
         original.plan.steps.filter {
             it.block in setOf(Block.MAIN, Block.CORE, Block.MOBILITY) &&
@@ -30,7 +38,7 @@ fun LiveSessionEditor(vm: AppModel, session: Session, dismiss: () -> Unit) {
         }
     var targetId by rememberSaveable {
         mutableStateOf(
-            targets.find { it.id == original.current }?.id ?: targets.firstOrNull()?.id.orEmpty()
+            targets.find { it.id == (initialTarget ?: original.current) }?.id ?: targets.firstOrNull()?.id.orEmpty()
         )
     }
     var selected by rememberSaveable {

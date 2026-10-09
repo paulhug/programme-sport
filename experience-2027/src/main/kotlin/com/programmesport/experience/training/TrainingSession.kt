@@ -5,6 +5,8 @@ import com.programmesport.ActionKind
 import com.programmesport.Block
 import com.programmesport.Exercise
 import com.programmesport.LiveSessionEditing
+import com.programmesport.PlanEdit
+import com.programmesport.PlanEditKind
 import com.programmesport.Session
 import com.programmesport.SessionReducer
 import com.programmesport.SetResult
@@ -113,6 +115,11 @@ data class LiveActions(
     val resetSteps: Set<String> = emptySet(),
     /** Recommencer toute la séance (résultats retirés des calculs, corrections gardées). */
     val resetSession: Boolean = false,
+    /** Adaptation en direct, essayée sur le vrai moteur d'édition : étapes remplaçables, retirables, ajout, nouvel ordre. */
+    val replaceable: Set<String> = emptySet(),
+    val removable: Set<String> = emptySet(),
+    val canAdd: Boolean = false,
+    val canReorder: Boolean = false,
 )
 
 /** Terminer dit exactement ce qui sera compté. */
@@ -208,6 +215,15 @@ object LiveSessions {
             resetSteps = s.plan.steps.filter { st -> (s.actual.any { it.step == st.id } || st.id in s.done + s.skipped + s.pending) &&
                 can(ActionKind.RESET_STEP, st.id) }.map { it.id }.toSet(),
             resetSession = s.actual.isNotEmpty() && can(ActionKind.RESET_SESSION),
+            replaceable = if (closed) emptySet() else s.plan.steps.filter { edits(s, input.probe, replacement(s, it)) }.map { it.id }.toSet(),
+            removable = if (closed) emptySet() else s.plan.steps.filter { edits(s, input.probe, PlanEdit(PlanEditKind.REMOVE, target = it.id)) }.map { it.id }.toSet(),
+            canAdd = !closed && s.plan.steps.firstOrNull { it.block == Block.MAIN }?.let { m ->
+                edits(s, input.probe, PlanEdit(PlanEditKind.ADD, step = m.copy(id = "probe-add", dependsOn = emptySet(), adjustment = null, suggestion = null, prepares = null)))
+            } == true,
+            canReorder = !closed && s.plan.steps.indices.toList().zipWithNext().any { (a, b) ->
+                val order = s.plan.steps.map { it.id }.toMutableList().also { java.util.Collections.swap(it, a, b) }
+                edits(s, input.probe, PlanEdit(PlanEditKind.REORDER, order = order))
+            },
         )
         val last = s.actual.lastOrNull()?.takeIf { actions.undoLast }?.let { r ->
             val name = byId[r.step]?.nameFr ?: r.exercise
@@ -223,6 +239,17 @@ object LiveSessions {
             s.interruptions.size,
         )
     }
+
+    /** Essaie une adaptation sur une copie avec le vrai moteur d'édition (aucune écriture). */
+    private fun edits(s: Session, clock: ProbeClock, edit: PlanEdit?): Boolean = edit != null && runCatching {
+        SessionReducer.apply(s, Action("probe:edit", s.id, ActionKind.EDIT_PLAN, clock.wall, clock.mono, clock.boot, edit = edit))
+    }.isSuccess
+
+    /** Remplacement d'essai : la même étape sous un autre identifiant, prérequis restants conservés. */
+    private fun replacement(s: Session, target: Step): PlanEdit? =
+        if (target.block !in setOf(Block.MAIN, Block.CORE, Block.MOBILITY)) null
+        else PlanEdit(PlanEditKind.REPLACE, target = target.id, step = target.copy(id = "probe-replace",
+            dependsOn = com.programmesport.SpecificWarmup.remainingPrerequisites(s, target), adjustment = null, suggestion = null, prepares = null))
 
     /** Essaie [kind] sur une copie : la séance résultante, ou `null` si le réducteur refuse. */
     fun probe(s: Session, kind: ActionKind, clock: ProbeClock, target: String? = null): Session? = runCatching {

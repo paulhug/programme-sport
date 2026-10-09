@@ -40,7 +40,8 @@ internal fun TrainingLiveHost(
     val scene = remember(s, restrictions) {
         LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(System.currentTimeMillis(), SystemClock.elapsedRealtime(), vm.boot()), restrictions))
     }
-    var editor by rememberSaveable(s.id) { mutableStateOf(false) }
+    // Adaptation ouverte : « KIND » ou « KIND:étape » (identités seulement, aucune valeur de séance).
+    var editor by rememberSaveable(s.id) { mutableStateOf<String?>(null) }
     // Signal de l'action engagée : calculé entre l'état d'avant et celui que le journal renvoie.
     var pending by remember { mutableStateOf<Pair<ActionKind, Session>?>(null) }
     var cue by remember { mutableStateOf<Pair<Long, Cue>?>(null) }
@@ -76,7 +77,8 @@ internal fun TrainingLiveHost(
             scene, timers, busy, ::send,
             openExercise = { id -> exercises[id]?.let(exercise) },
             tools = TrainingTools(
-                adapt = { editor = true },
+                adapt = { editor = PlanEditKind.REPLACE.name },
+                adaptEdit = { kind, target -> editor = listOfNotNull(kind.name, target).joinToString(":") },
                 pain = pain,
                 route = if (s.plan.sport == "run") routes else null,
                 timeline = { TrainingReports.timeline(s, exercises, zone) },
@@ -89,7 +91,10 @@ internal fun TrainingLiveHost(
             correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
         )
     }
-    if (editor) LiveSessionEditor(vm, s) { editor = false }
+    editor?.let { e ->
+        val kind = runCatching { PlanEditKind.valueOf(e.substringBefore(':')) }.getOrDefault(PlanEditKind.REPLACE)
+        LiveSessionEditor(vm, s, kind, e.substringAfter(':', "").ifBlank { null }) { editor = null }
+    }
 }
 
 /**
