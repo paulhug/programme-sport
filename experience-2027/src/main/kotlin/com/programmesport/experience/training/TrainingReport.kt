@@ -36,10 +36,11 @@ fun DurationView.textFr(): String = when (this) {
 
 enum class LineStatus { COMPLETE, PARTIAL, NOT_DONE, PENDING, RETIRED, LIVE, UPCOMING }
 
-data class SetCompare(val ordinal: Int, val actualFr: String, val deltaFr: String?, val corrected: Boolean)
+data class SetCompare(val resultId: String, val ordinal: Int, val actualFr: String, val deltaFr: String?, val corrected: Boolean)
 
 data class ReportLine(
     val stepId: String,
+    val exerciseId: String,
     val nameFr: String,
     val block: Block,
     val blockFr: String,
@@ -48,6 +49,8 @@ data class ReportLine(
     val statusFr: String,
     val sets: List<SetCompare>,
     val addedLive: Boolean,
+    /** Échauffement spécifique : l'exercice qu'il préparait. */
+    val preparesFr: String? = null,
 )
 
 data class ReportTotals(
@@ -106,10 +109,11 @@ object TrainingReports {
                 LineStatus.UPCOMING -> "À venir"
             }
             val p = Prescriptions.of(step, exercises[step.exercise])
-            ReportLine(step.id, name(step), step.block, LiveSessions.blockFr(step.block),
+            ReportLine(step.id, step.exercise, name(step), step.block, LiveSessions.blockFr(step.block),
                 listOfNotNull(p.doseFr, p.loadFr, p.paceFr, p.tempo?.shortFr, p.rirFr).joinToString(" · "),
-                status, statusFr, results.map { SetCompare(it.ordinal, LiveSessions.setText(it), delta(step, it), it.id in corrected) },
-                step.id !in initial)
+                status, statusFr, results.map { SetCompare(it.id, it.ordinal, LiveSessions.setText(it), delta(step, it), it.id in corrected) },
+                step.id !in initial,
+                step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let(::name) })
         }
         val planned = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets } + s.actual.count { it.step in s.retired }
         // Le volume ne compte que le travail : échauffement, échauffement spécifique et retour au calme en sont exclus.

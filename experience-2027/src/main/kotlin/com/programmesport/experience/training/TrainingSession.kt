@@ -57,13 +57,21 @@ data class RailStep(
     /** Résultats déjà enregistrés pour cette étape, dans l'ordre. */
     val results: List<SetLine>,
     val statusFr: String,
-)
+) {
+    /** Marque courte pour le rail, seulement quand l'étape n'est pas simplement « à venir » ou « en cours ». */
+    val railMarkFr: String? get() = when (status) {
+        StepStatus.PENDING -> "plus tard"; StepStatus.SKIPPED -> if (setsDone == 0) "non faite" else "arrêtée"
+        StepStatus.RETIRED -> "remplacée"; StepStatus.WAITING -> "après prérequis"; else -> null
+    }
+}
 
 data class SetLine(val resultId: String, val ordinal: Int, val textFr: String, val corrected: Boolean)
 
 data class Progress(val setsDone: Int, val setsPlanned: Int, val stepsDone: Int, val stepsTotal: Int) {
     val fraction: Float get() = if (setsPlanned == 0) 0f else (setsDone.toFloat() / setsPlanned).coerceIn(0f, 1f)
     val textFr: String get() = "$setsDone série${if (setsDone > 1) "s" else ""} sur $setsPlanned · $stepsDone étape${if (stepsDone > 1) "s" else ""} terminée${if (stepsDone > 1) "s" else ""} sur $stepsTotal"
+    /** Forme courte visible (la forme longue est lue par TalkBack). */
+    val shortFr: String get() = "Séries $setsDone/$setsPlanned · étapes $stepsDone/$stepsTotal"
 }
 
 sealed interface Focus {
@@ -99,6 +107,12 @@ data class LiveActions(
     /** Étapes remises à plus tard qu'on peut reprendre maintenant. */
     val returnTo: List<String>,
     val finish: FinishChoice,
+    /** « Ne pas faire cet exercice » ou, si des séries sont déjà faites, « Arrêter cet exercice ici ». */
+    val skipFr: String = "Ne pas faire cet exercice",
+    /** Étapes qu'on peut remettre à zéro (leurs résultats retirés, la correction gardée au journal). */
+    val resetSteps: Set<String> = emptySet(),
+    /** Recommencer toute la séance (résultats retirés des calculs, corrections gardées). */
+    val resetSession: Boolean = false,
 )
 
 /** Terminer dit exactement ce qui sera compté. */
@@ -120,6 +134,12 @@ data class LiveScene(
 )
 
 object LiveSessions {
+    /** Libellé court, pour le rail : tient dans une puce étroite. */
+    fun blockShortFr(b: Block) = when (b) {
+        Block.WARMUP -> "Échauff."; Block.MAIN -> "Travail"; Block.CORE -> "Gainage"
+        Block.MOBILITY -> "Mobilité"; Block.COOLDOWN -> "Calme"
+    }
+
     fun blockFr(b: Block) = when (b) {
         Block.WARMUP -> "Échauffement"; Block.MAIN -> "Travail principal"; Block.CORE -> "Gainage"
         Block.MOBILITY -> "Mobilité"; Block.COOLDOWN -> "Retour au calme"
@@ -184,6 +204,10 @@ object LiveSessions {
             undoEdit = !closed && LiveSessionEditing.canUndo(s),
             returnTo = s.pending.filter { can(ActionKind.RETURN, it) },
             finish = finish,
+            skipFr = if (current != null && s.actual.any { it.step == current.id }) "Arrêter cet exercice ici" else "Ne pas faire cet exercice",
+            resetSteps = s.plan.steps.filter { st -> (s.actual.any { it.step == st.id } || st.id in s.done + s.skipped + s.pending) &&
+                can(ActionKind.RESET_STEP, st.id) }.map { it.id }.toSet(),
+            resetSession = s.actual.isNotEmpty() && can(ActionKind.RESET_SESSION),
         )
         val last = s.actual.lastOrNull()?.takeIf { actions.undoLast }?.let { r ->
             val name = byId[r.step]?.nameFr ?: r.exercise

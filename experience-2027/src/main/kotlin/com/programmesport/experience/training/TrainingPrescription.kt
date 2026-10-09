@@ -97,6 +97,21 @@ object Prescriptions {
         LoadKind.BODYWEIGHT_PLUS -> load.kg?.let { "Poids du corps + ${kg(it)}" } ?: "Poids du corps + lest à choisir"
     }
 
+    /**
+     * La charge en deux temps, pour un affichage en grand : le chiffre, puis sa convention.
+     * « 57,5 kg » + « au total, barre comprise » ; le poids du corps n'a pas de chiffre.
+     */
+    fun loadParts(load: Load): Pair<String, String?> = when (load.kind) {
+        LoadKind.BODYWEIGHT -> "Poids du corps" to null
+        LoadKind.BAND -> "Élastique" to (load.band ?: "non précisé")
+        LoadKind.BAR_TOTAL -> (load.kg?.let(::kg) ?: "À choisir") to "au total, barre comprise"
+        LoadKind.PAIR -> (load.kg?.let { "2 × ${kg(it)}" } ?: "À choisir") to load.kg?.let { "${kg(it)} par main" }
+        LoadKind.OBJECT -> (load.kg?.let(::kg) ?: "À choisir") to null
+        LoadKind.MACHINE -> (load.kg?.let(::kg) ?: "À choisir") to "affichés sur la machine"
+        LoadKind.ADDED_UNKNOWN_TARE -> (load.kg?.let(::kg) ?: "À choisir") to "ajoutés, tare inconnue"
+        LoadKind.BODYWEIGHT_PLUS -> (load.kg?.let { "+ ${kg(it)}" } ?: "À choisir") to "en plus du poids du corps"
+    }
+
     fun kg(v: Double) = "${number(v)} kg"
     fun paceFr(secondsPerKm: Int) = pace(secondsPerKm).replace("/km", " /km")
     fun distanceFr(m: Double) = if (m >= 1000 && m % 100 == 0.0) "${number(m / 1000)} km" else "${number(m)} m"

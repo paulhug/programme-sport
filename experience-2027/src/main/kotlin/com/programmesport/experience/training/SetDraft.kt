@@ -43,7 +43,11 @@ data class SetDraft(
     val technique: Boolean? = null,
     val context: String = "normal",
     val realRest: Int? = null,
+    /** Correction d'une série enregistrée : son identifiant et son instant sont conservés. */
+    val originId: String? = null,
+    val originAt: Long? = null,
 ) {
+    val isCorrection: Boolean get() = originId != null
     /** RIR et RPE n'ont de sens qu'en dehors de l'échauffement et du retour au calme. */
     val effortApplies: Boolean get() = block !in setOf(Block.WARMUP, Block.COOLDOWN)
     /** Le RIR compte des répétitions : sans répétitions, seul le RPE se déclare. */
@@ -90,12 +94,22 @@ data class SetDraft(
 
     fun build(id: String, at: Long): SetResult? {
         if (blockerFr != null) return null
-        val r = SetResult(id, stepId, exercise, block, ordinal, at, load, reps, seconds, distanceM,
+        val r = SetResult(originId ?: id, stepId, exercise, block, ordinal, originAt ?: at, load, reps, seconds, distanceM,
             rir, rpe, realRest = realRest, techniqueOk = technique, context = context, perSide = perSide)
         return r.takeIf { ResultValidation.valid(it) }
     }
 
+    /** Mêmes valeurs déclarées qu'un autre brouillon (pour savoir si une correction change quelque chose). */
+    fun sameValues(o: SetDraft): Boolean = reps == o.reps && seconds == o.seconds && distanceM == o.distanceM && load == o.load &&
+        rir == o.rir && rpe == o.rpe && technique == o.technique && context == o.context && realRest == o.realRest
+
     companion object {
+        /** Brouillon de correction : part exactement de la série enregistrée. */
+        fun correcting(step: Step, r: SetResult): SetDraft = SetDraft(step.id, r.exercise, r.block, r.ordinal, step.sets, r.perSide,
+            step.reps, step.seconds, step.distanceM, step.load, r.reps, r.seconds, r.distanceM, r.load,
+            rir = r.rir, rpe = r.rpe, technique = r.techniqueOk, context = r.context, realRest = r.realRest,
+            originId = r.id, originAt = r.at)
+
         fun seed(step: Step, ordinal: Int, previous: SetResult?): SetDraft {
             val prevLoad = previous?.load?.takeIf { it.kind == step.load.kind && it.kg != null }
             return SetDraft(step.id, step.exercise, step.block, ordinal, step.sets, step.perSide,

@@ -283,6 +283,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var modal by rememberSaveable { mutableStateOf<String?>(null) }
     var chosenPlanJson by rememberSaveable { mutableStateOf<String?>(null) }
+    // Bilan d'une séance d'Entraînement 2027 (juste après la fin, ou ouvert depuis l'historique).
+    var trainingRecapId by rememberSaveable { mutableStateOf<String?>(null) }
     val chosenPlan = chosenPlanJson?.let { Codec.json.decodeFromString<Plan>(it) }
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var originTab by rememberSaveable { mutableIntStateOf(0) }
@@ -716,8 +718,11 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     pain = null
                                 }
                             else if (state.live != null)
-                                LiveScreen(
+                                // Entraînement 2027 : la séance comme objet vivant (TRAINING-2027). L'ancien LiveScreen reste
+                                // défini pour la convergence avec le raccord runtime de Work, mais n'est plus affiché.
+                                TrainingLiveHost(
                                     vm,
+                                    state,
                                     state.live!!,
                                     busy,
                                     showExercise,
@@ -726,6 +731,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                         modal = "pain"
                                         pain = null
                                     },
+                                    finished = { trainingRecapId = it },
                                 )
                             else
                                 Today(
@@ -758,9 +764,13 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     state,
                                     vm,
                                     { history = false },
-                                    {
-                                        activity = it
-                                        modal = "activity"
+                                    { opened ->
+                                        // Une séance guidée s'ouvre sur son bilan prévu/réalisé ; une activité libre sur sa fiche.
+                                        if (state.sessions.any { it.id == opened.id && it.finished != null }) trainingRecapId = opened.id
+                                        else {
+                                            activity = opened
+                                            modal = "activity"
+                                        }
                                     },
                                     showPlan,
                                 )
@@ -851,10 +861,11 @@ fun SportApp(vm: AppModel, state: Snapshot) {
         chosenPlan?.let { p ->
             screenStates.SaveableStateProvider("preview-${p.id}") {
                 var startError by rememberSaveable { mutableStateOf<String?>(null) }
-                PlanDialog(
+                TrainingPreviewHost(
+                    vm,
                     p,
-                    vm.pack,
                     busy,
+                    error = startError,
                     onDismiss = { chosenPlanJson = null },
                     onStart = {
                         startError = null
@@ -869,10 +880,15 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     },
                     exercise = showExercise,
                     route = { showRoutes(p) },
-                    error = startError,
                 )
             }
         }
+    trainingRecapId?.let { id ->
+        state.sessions.firstOrNull { it.id == id && it.finished != null }?.let { session ->
+            TrainingRecapHost(vm, state, session, busy, { trainingRecapId = null }, showExercise,
+                editActivity = state.activities.firstOrNull { it.id == id }?.let { saved -> { trainingRecapId = null; activity = saved; modal = "activity" } })
+        }
+    }
     if (backupNeedsPassword)
         BackupPasswordDialog(false, busy, vm::cancelBackupImport, vm::unlockBackup)
     when (modal) {

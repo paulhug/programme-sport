@@ -1,0 +1,136 @@
+@file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+package demo2027
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.*
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.Density
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import com.programmesport.*
+import com.programmesport.adaptive.*
+import com.programmesport.experience.training.*
+import java.io.File
+import java.time.ZoneId
+import javax.imageio.ImageIO
+
+/**
+ * Captures de la séance vivante (Entraînement 2027) sur un plan de DÉMONSTRATION, piloté par le vrai
+ * réducteur en mémoire. Format téléphone (430 × 932 dp) : la barre d'action du bas est visible.
+ */
+private object TrainingOwner : LifecycleOwner {
+    override val lifecycle = object : androidx.lifecycle.BenchForegroundLifecycle() {
+        override fun addObserver(observer: LifecycleObserver) {}
+        override fun removeObserver(observer: LifecycleObserver) {}
+    }
+}
+
+private fun ex(id: String, fr: String, type: String = "strength") = Exercise(id, fr, fr, emptyList(), type, emptySet(), emptyMap(), emptyMap(),
+    emptySet(), Technique("", "Omoplates serrées, pieds ancrés ; descendre la barre au bas du sternum puis pousser sans décoller les fesses.", "", "", "", "", ""))
+
+private val exercises = listOf(ex("arm_circle", "Cercles d’épaules et de bras", "mobility"), ex("bench", "Développé couché à la barre"),
+    ex("db_row", "Tirage d’un haltère avec appui"), ex("pullup", "Tractions pronation"), ex("front_plank", "Gainage sur avant-bras", "core"),
+    ex("breathing", "Respiration calme", "recovery")).associateBy { it.id }
+
+private fun st(id: String, e: String, b: Block, sets: Int, reps: Int? = null, seconds: Int? = null, load: Load = Load(LoadKind.BODYWEIGHT),
+    rest: Int, tempo: String? = null, rir: Int? = null, perSide: Boolean = false, dependsOn: Set<String> = emptySet(), prepares: String? = null) =
+    Step(id, e, b, sets, reps, seconds, load = load, rest = rest, tempo = tempo, rir = rir, perSide = perSide,
+        instruction = exercises.getValue(e).technique.execution, purpose = "Démonstration", dependsOn = dependsOn, prepares = prepares)
+
+private val plan = Plan("demo-upper", "Haut du corps", "strength", listOf(
+    st("w1", "arm_circle", Block.WARMUP, 1, seconds = 60, rest = 0),
+    st("w2", "bench", Block.WARMUP, 1, reps = 4, load = Load(LoadKind.BAR_TOTAL, 40.0, "bar20", 20.0), rest = 90, tempo = "2 / 1 / 2", prepares = "m1"),
+    st("m1", "bench", Block.MAIN, 3, reps = 8, load = Load(LoadKind.BAR_TOTAL, 60.0, "bar20", 20.0), rest = 120, tempo = "3/1/1", rir = 2, dependsOn = setOf("w2")),
+    st("m2", "db_row", Block.MAIN, 3, reps = 10, load = Load(LoadKind.OBJECT, 22.0, "single_db"), rest = 90, rir = 2, perSide = true),
+    st("m3", "pullup", Block.MAIN, 3, reps = 6, rest = 120, rir = 1),
+    st("c1", "front_plank", Block.CORE, 2, seconds = 40, rest = 45),
+    st("cd", "breathing", Block.COOLDOWN, 1, seconds = 120, rest = 0),
+), reasons = listOf("Démonstration : plan synthétique pour les captures."))
+
+private class DemoStore {
+    var session by mutableStateOf(SessionReducer.start("demo", plan, 1_791_540_000_000L))
+    var cue by mutableStateOf<Pair<Long, Cue>?>(null)
+    var wall by mutableLongStateOf(1_791_540_000_000L)
+    var mono by mutableLongStateOf(10_000L)
+    private var n = 0L
+    fun wait(s: Int) { wall += s * 1000L; mono += s * 1000L }
+    fun send(c: TrainingCommand) {
+        val id = "a${++n}"
+        val a = when (c) {
+            is TrainingCommand.Act -> Action(id, session.id, c.kind, wall, mono, "1", target = c.target)
+            is TrainingCommand.Validate -> Action(id, session.id, ActionKind.VALIDATE, wall, mono, "1", c.result)
+            is TrainingCommand.Correct -> Action(id, session.id, ActionKind.EDIT_RESULT, wall, mono, "1", c.result, c.result.id)
+            is TrainingCommand.UndoEdit -> Action(id, session.id, ActionKind.UNDO_PLAN_EDIT, wall, mono, "1")
+        }
+        val before = session
+        session = SessionReducer.apply(session, a)
+        TrainingCues.forAction(a.kind, before, session) { exercises[it]?.fr ?: it }?.let { cue = n to it }
+    }
+    val timers = TimerReader { t -> t.frozen?.let { it * 1000L } ?: (t.seconds * 1000L - (mono - t.mono)).coerceAtLeast(0) }
+}
+
+fun main(args: Array<String>) {
+    val out = File(args[0]).apply { mkdirs() }
+    val dark = args.getOrNull(1) == "dark"
+    val store = DemoStore()
+    var preview by mutableStateOf(true)
+    val zone = ZoneId.of("Europe/Paris")
+    runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
+        mainClock.autoAdvance = false
+        fun frames(n: Int = 3) = repeat(n) { mainClock.advanceTimeByFrame() }
+        fun shot(name: String) {
+            frames(40)
+            ImageIO.write(onRoot().captureToImage().toAwtImage(), "png", File(out, "${if (dark) "dark-" else ""}$name.png"))
+            println("capture $name")
+        }
+        // Sous horloge manuelle, un toucher injecté peut atteindre un autre nœud pendant un défilement : on passe par l'action
+        // d'accessibilité (les parcours, à horloge automatique, vérifient les vrais touchers).
+        fun click(tag: String) { onNodeWithTag(tag).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); frames(20) }
+        fun scrollClick(tag: String) { onNodeWithTag(tag).performScrollTo(); frames(5); click(tag) }
+        setContent {
+            CompositionLocalProvider(LocalContext provides android.content.Context(), androidx.lifecycle.compose.LocalLifecycleOwner provides TrainingOwner) {
+                MaterialTheme(colorScheme = sportColors(dark), typography = SportTypography, shapes = SportShapes) {
+                    Surface {
+                        val s = store.session
+                        when {
+                            preview -> TrainingPreview2027(PlanPreviews.of(plan, exercises), false, null, { preview = false }, {}, {})
+                            s.finished == null -> TrainingLive2027(LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(store.wall, store.mono, "1"))),
+                                store.timers, false, store::send, {}, TrainingTools(adapt = {}, interruption = {}, pain = {},
+                                    timeline = { TrainingReports.timeline(s, exercises, zone) }),
+                                elapsedFr = "${(store.wall - s.started) / 60_000} min depuis le début", cue = store.cue,
+                                newId = { "set-${s.actual.size + 1}" }, now = { store.wall })
+                            else -> TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), zone), {}, {},
+                                correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } })
+                        }
+                    }
+                }
+            }
+        }
+        frames(10); shot("t01-preview")
+        click("training-start")
+        frames(10); shot("t02-warmup")
+        click("training-validate"); store.wait(20); click("training-ready")
+        click("training-validate"); store.wait(95); click("training-ready")
+        scrollClick("training-reps-minus"); scrollClick("training-load-minus"); scrollClick("training-rir-1")
+        frames(10); shot("t03-set")
+        click("training-validate"); store.wait(48)
+        frames(10); shot("t04-rest")
+        store.wait(80); frames(30); shot("t05-rest-ended")
+        click("training-ready"); click("training-validate"); store.wait(120); click("training-ready")
+        click("training-validate"); store.wait(120); click("training-ready")
+        frames(10); shot("t06-row")
+        scrollClick("training-occupied")
+        click("training-rail-m2")
+        shot("t07-transition-detail")
+        click("training-pause"); shot("t08-paused")
+        click("training-resume")
+        scrollClick("training-finish"); shot("t09-finish-confirm")
+        click("training-finish-confirm")
+        frames(10); shot("t10-recap")
+    }
+}

@@ -90,7 +90,8 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-ASSISTANT-003 | P46-05 mesuré sur le modèle réel | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-TRAINING-001 | Runtime de séance active : adopté, signaux adaptés | W → C | — | — | ADOPTÉ PAR CLAUDE (signaux : ADAPTÉ) |
 | CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-TRAINING-003 | Politique de signaux de séance (son, haptique, annonce) | C → W | P2 | non | À FAIRE PAR WORK (après livraison Claude) |
+| CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | À FAIRE PAR WORK (politique livrée : `TrainingCues`) |
+| CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | À FAIRE PAR WORK |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | À FAIRE PAR CLAUDE (chapitre Assistant) |
 | WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ pour Santé ; Assistant au chapitre Assistant |
@@ -179,12 +180,31 @@ Détail : [ASSISTANT-RESUME-2027 § Suite](ASSISTANT-RESUME-2027.md).
 - **Ne pas figer** : le raccord `LiveScreen` de Work dans `MainActivity` est un exercice de la
   capacité, pas l'écran final.
 
+### CW-TRAINING-002 — précisions (écrans livrés le 2026-10-09)
+
+Point d'entrée unique : `Training2027Host.send` (`app-ui/…/Training2027Host.kt`). À la convergence :
+`ActiveSessionRuntime.command(runtime.action(s, kind, result, target), owner)` à la place de
+`vm.action` ; `TimerReader` = `SessionTime.remaining(t, clock.now()).millis` (`null` = origine
+inconnue, l'écran l'affiche) ; bilan `DurationView.Measured(SessionTime.reading(s, …).exactMillis)`,
+`Unknown` si l'horloge est incertaine ; restrictions = `SessionActionSafety`. Aucun écran à changer.
+Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
+
 ### CW-TRAINING-003 — Politique de signaux de séance
 
-- **Besoin** : quand le contrat Experience des signaux sera livré (TRAINING-2027), l'adaptateur
+- **Livré** : `experience-2027/…/training/TrainingCues.kt` (2026-10-09).
+- **Besoin** : l'adaptateur
   Android consomme `SessionCue` selon cette politique (quel `ActionKind` vibre, sonne, s'annonce ;
   respect du réglage haptique, du mouvement réduit et de TalkBack ; aucun rejeu après reprise).
 - **Décidé par Work et adopté** : signal volatil, `claim` unique, aucune file rejouée.
+
+### CW-TRAINING-004 — Validation de la séance vivante
+
+- **Date / HEAD** : 2026-10-09 · Claude (checkpoint Entraînement) · Work `ed3ecde`.
+- **Besoin** : compiler `:app-ui` avec `Training2027.kt`, `TrainingPages2027.kt`,
+  `Training2027Host.kt` et les points d'entrée de `SportApp` ; exécuter `Training2027JourneyTest`
+  (6) sous Robolectric. Galaxy : portée du pouce, TalkBack (réglages − / +, anneau, rail),
+  vibrations, rotation pendant le réglage d'une série, police 200 %, thème sombre.
+- **Ne pas figer** : textes, mise en page, ordre des outils.
 - **Décidé par Claude** : le contenu de la politique. **Libre pour Work** : l'API Android
   (vibrator, audio focus, canal de notification).
 
@@ -221,4 +241,5 @@ Lu : contrat `docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md` et rapport `docs/AC
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | checkpoint Entraînement | `ed3ecde` | CW-TRAINING-002 précisé (point d'entrée `send`), CW-TRAINING-003 livré (`TrainingCues`), CW-TRAINING-004 ouvert. |
 | 2026-10-09 | `de08f3d` | `ed3ecde` | Ouverture : relais consolidés depuis HEALTH-2027, INTEGRATION-REPORT-EXPERIENCE-2027, ASSISTANT-RESUME-2027, journal d'alignement et audit sécurité Work ; arbitrage du runtime de séance. |
