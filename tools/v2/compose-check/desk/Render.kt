@@ -55,7 +55,8 @@ fun main(args: Array<String>) {
         }
         settle("health-home-headline"); shot("01-home")
         onNodeWithTag("health-family-SLEEP").performClick(); settle("health-family-title")
-        // Choix d'une nuit par l'action d'accessibilité : le toucher injecté par ce banc (densité 2) ne vise pas les bornes du nœud.
+        // Choix d'une nuit par l'action d'accessibilité : sous l'horloge manuelle de ce banc, le toucher injecté atteint la liste des
+        // nuits ; le parcours (horloge automatique) vérifie, lui, qu'un toucher sur le graphe choisit la nuit sans rien ouvrir.
         repeat(3) {
             val action = onNodeWithTag("health-sleep-trend").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first { it.label == "Nuit précédente" }
             runOnIdle { action.action() }; frames(4)

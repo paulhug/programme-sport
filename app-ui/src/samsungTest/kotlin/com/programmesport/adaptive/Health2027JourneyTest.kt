@@ -418,6 +418,10 @@ class Health2027JourneyTest {
             waitTag("health-family-SLEEP"); tap("health-family-SLEEP")
             waitTag("health-sleep-trend")
             val chart = compose.onNodeWithTag("health-sleep-trend").performScrollTo()
+            // Toucher le graphe choisit une nuit, il n'ouvre rien.
+            chart.performTouchInput { click(centerRight - androidx.compose.ui.geometry.Offset(8f, 0f)) }
+            waitTag("health-sleep-trend-readout", "le toucher choisit la nuit")
+            compose.onNodeWithTag("health-night-title").assertDoesNotExist()
             val previous = chart.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == "Nuit précédente" }
             compose.runOnIdle { previous.action() }
             waitTag("health-sleep-trend-readout", "la nuit choisie sans geste est lue")
