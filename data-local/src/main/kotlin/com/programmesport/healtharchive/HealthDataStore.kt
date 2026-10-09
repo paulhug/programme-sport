@@ -11,6 +11,7 @@ import kotlinx.serialization.json.*
  * Pending reads are never returned by current(). All source revisions remain auditable. */
 class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private var dashboardPrepared = false
+    private val fineSessions=java.util.WeakHashMap<HealthFineReadSession,Unit>()
     companion object {
         private val gate = Any()
         private val json = Json { encodeDefaults = true }
@@ -290,9 +291,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     fun knowsPending(id: String,k: RecordKey): Boolean = synchronized(gate) {
         sql("SELECT 1 FROM pending_keys WHERE runId=? AND recordKey=?",id,key(k)).use { it.moveToFirst() }
     }
-    private fun page(id: String): ArchiveBatch {
+    fun fineReadSession() = synchronized(gate) {HealthFineReadSession(this).also {fineSessions[it]=Unit}}
+    private fun page(id: String, session: HealthFineReadSession? = null): ArchiveBatch {
         val expected=sql("SELECT byteCount,digest FROM pages WHERE id=?",id).use { check(it.moveToFirst());it.getInt(0) to it.getString(1) }
         require(expected.first in 1..ArchiveLimits.MAX_PAGE_BYTES)
+        if(session!=null)return session.read(this,id,expected.first,expected.second) { pageBytes(id,expected) }
+        return pageBytes(id,expected)
+    }
+    private fun pageBytes(id: String,expected: Pair<Int,String>): ArchiveBatch {
         val bytes=ByteArray(expected.first); var offset=0;var n=0
         sql("SELECT n,body FROM chunks WHERE pageId=? ORDER BY n",id).use { c -> while(c.moveToNext()) {
             check(c.getInt(0)==n++);val b=c.getBlob(1);check(b.size<=CHUNK && offset+b.size<=bytes.size)
@@ -300,7 +306,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         } }
         return try { check(offset==bytes.size && ArchiveCodec.sha256(bytes)==expected.second);ArchiveCodec.decode(bytes) } finally { bytes.fill(0) }
     }
-    private fun sources(ids: List<String>,detailFrom:Instant?=null,detailUntil:Instant?=null): List<VersionedHealthRecord> {
+    private fun sources(ids: List<String>,detailFrom:Instant?=null,detailUntil:Instant?=null,session: HealthFineReadSession?=null): List<VersionedHealthRecord> {
         if(ids.isEmpty())return emptyList()
         data class Location(val revision: String,val page: String,val item: Int)
         val locations=ids.chunked(400).flatMap { chunk->
@@ -316,7 +322,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         // One decode per page, no per-record SQL query or repeated parsing of large provider pages.
         val result=mutableMapOf<String,VersionedHealthRecord>();var projectedBytes=0L
         locations.groupBy { it.page }.forEach { (id,items)->
-            val decoded=page(id)
+            val decoded=page(id,session)
             items.forEach {
                 val raw=decoded.upserts[it.item]
                 val view=if(detailFrom==null)raw else HealthDetailProjection.slice(raw,detailFrom,requireNotNull(detailUntil))
@@ -432,15 +438,19 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         report
     }
     /** Indexed overlap lookup; the precise Instant comparison is done by the contextualizer. */
-    fun current(from: Instant, until: Instant, limit: Int = 10_000, types: Set<String>?=null,detailWindow:Boolean=false): HealthRecordWindow = synchronized(gate) {
+    fun current(from: Instant, until: Instant, limit: Int = 10_000, types: Set<String>?=null,detailWindow:Boolean=false,
+        fineReadSession: HealthFineReadSession?=null): HealthRecordWindow = synchronized(gate) {
         require(from<until && limit in 1..20_000)
+        require(fineReadSession==null || detailWindow)
+        fineReadSession?.checkOwner(this)
         require(types==null || types.isNotEmpty() && types.size<=80)
         val filter=types?.let { " AND r.type IN (${it.joinToString(",") { "?" }})" }.orEmpty()
         val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.orEmpty().toList()+(limit+1)
-        val ids=sql("SELECT r.id FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.pageId,r.item LIMIT ?",
+        // Key join lets existing revisions_type_time filter first, then current head PK lookup.
+        val ids=sql("SELECT r.id FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.pageId,r.item LIMIT ?",
             *args.toTypedArray()).use { c -> buildList { while(c.moveToNext()) add(c.getString(0)) } }
         if(detailWindow && ids.size>limit)return@synchronized HealthRecordWindow(emptyList(),true)
-        HealthRecordWindow(sources(ids.take(limit),if(detailWindow)from else null,if(detailWindow)until else null).filter { record->
+        HealthRecordWindow(sources(ids.take(limit),if(detailWindow)from else null,if(detailWindow)until else null,fineReadSession).filter { record->
             val start=Instant.parse(record.raw.time.start);val end=Instant.parse(record.raw.time.end ?: record.raw.time.start)
             start<until && if(end==start)start>=from else end>from
         },ids.size>limit)
@@ -486,7 +496,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val filter=types?.let { " AND r.type IN (${it.joinToString(",") { "?" }})" }.orEmpty()
         val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.orEmpty().toList()+(limit+1)
         var bytes=0L;var limited=false
-        val records=sql("SELECT r.id,b.payload,b.problem FROM heads h JOIN revisions r ON h.revision=r.id JOIN browse_records b ON b.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.startSecond DESC,r.id LIMIT ?",
+        val records=sql("SELECT r.id,b.payload,b.problem FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id JOIN browse_records b ON b.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.startSecond DESC,r.id LIMIT ?",
             *args.toTypedArray()).use { c->buildList {
                 while(c.moveToNext()) {
                     if(size==limit) { limited=true;break }
@@ -519,7 +529,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val days = sortedSetOf<java.time.LocalDate>()
         val args = listOf<Any?>(until.epochSecond + 1, from.epochSecond) + types
         var count = 0; var expansions = 0
-        sql("SELECT DISTINCT r.startSecond,r.endSecond FROM heads h JOIN revisions r ON h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) LIMIT 100001", *args.toTypedArray()).use { c ->
+        sql("SELECT DISTINCT r.startSecond,r.endSecond FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) LIMIT 100001", *args.toTypedArray()).use { c ->
             while (c.moveToNext()) {
                 if (++count > 100000) return@synchronized null
                 var day = maxOf(from, Instant.ofEpochSecond(c.getLong(0))).atZone(zone).toLocalDate()
@@ -727,5 +737,6 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         require(userConfirmed)
         (listOfNotNull(if(hasCoverageIndex)"coverage_producers" else null) + listOf("browse_records","browse_pages","browse_pending","heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings")).forEach { db.execSQL("DELETE FROM $it") }
         setting("raw_bytes","0")
+        fineSessions.keys.toList().forEach {it.close()};fineSessions.clear()
     }
 }

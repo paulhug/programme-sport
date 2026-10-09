@@ -14,11 +14,11 @@ internal data class HealthMetricRead(val values: List<HealthDashboardValue>, val
 internal suspend fun readHealthMetricWindow(data: HealthDataStore, range: HealthMetricRange,
     zone: ZoneId, types: Set<String> = HealthBrowseProjection.dashboardTypes,
     includeSourceSummaries: Boolean = false, correctionsOverride: HealthCorrections? = null,
-    includeEpisodes: Boolean = true): HealthMetricRead = withContext(Dispatchers.Default) {
+    includeEpisodes: Boolean = true, fineReadSession: HealthFineReadSession? = null): HealthMetricRead = withContext(Dispatchers.Default) {
     require(Duration.between(range.from, range.until) <= Duration.ofHours(25))
     val window = withContext(Dispatchers.IO) {
         data.current(range.from, range.until, limit = 2000,
-            types = types, detailWindow = true)
+            types = types, detailWindow = true,fineReadSession=fineReadSession)
     }
     if (window.limited) return@withContext HealthMetricRead(emptyList(), emptyList(), true)
     if (window.records.any { it.navigationIssue != null || !HealthTimeAudit.inspect(it.raw).coherent })
@@ -83,10 +83,11 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     val occupied = withContext(Dispatchers.IO) { data.observationDays(range.from, range.until, zone, types) }
     val dates = occupied ?: generateSequence(first) { it.plusDays(1) }.takeWhile { it <= last }.toList()
     var observations = 0L; var readings = 0
+    val fineSession=data.fineReadSession()
     suspend fun batch(from: Instant, until: Instant): HealthMetricRead {
         ensureActive()
         check(++readings <= 30_000) { "HEALTH_AGGREGATION_READ_LIMIT" }
-        return try { readHealthMetricWindow(data, HealthMetricRange(from, until), zone, types, correctionsOverride = corrections, includeEpisodes = false) }
+        return try { readHealthMetricWindow(data, HealthMetricRange(from, until), zone, types, correctionsOverride = corrections, includeEpisodes = false,fineReadSession=fineSession) }
         catch (c: CancellationException) { throw c }
         catch (t: Throwable) {
             if (!healthViewLimit(t)) throw t
@@ -123,6 +124,6 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     } catch (failure: IllegalStateException) {
         if (failure.message !in setOf("HEALTH_AGGREGATION_POINT_LIMIT", "HEALTH_AGGREGATION_READ_LIMIT")) throw failure
         return@withContext HealthMetricAggregationRead(emptyList(), true)
-    }
+    } finally {fineSession.close()}
     HealthMetricAggregationRead(days, false)
 }

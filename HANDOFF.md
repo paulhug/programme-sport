@@ -1,15 +1,36 @@
 La 0.46 est un socle fonctionnel validé, pas la cible UX. L’Experience Layer actuelle est réécrivable.
 
-## Checkpoint host Android candidat
+## Checkpoint autonome plateforme
 
-Work `chatgpt/samsung-health-android-043` : HEAD = commit contenant cette passation, base
-**57467b9d0e0eca24cfe8b3ad6108391bfe796133**, HEAD distant réel vérifié.
-Ancien checkout absent du runtime : première tentative fetch impossible ; dépôt restauré depuis
-bundle/payloads conservés, les cinq arbres de checkpoints vérifiés exactement. Fetch effectué ensuite,
-auth Git native absente ; refs/objets via connexion GitHub. Workspace restauré propre, aucune trace
-locale existante écrasée. Claude initial/final **125f1e0c970a0e7105e26ba723cdece47fa11ed1**, inchangé.
-[Rapport, inventaire et statuts](docs/PLATFORM-2027-EXPLORER-HOST.md),
-[contrat candidat/graphe](docs/contracts/WORK-EXPLORER-HOST-CANDIDATE-2027.md).
+Work `chatgpt/samsung-health-android-043` : HEAD = commit contenant cette passation, base réelle
+**7c90ff3e15325485e60062190c5f2f9ce7b5d2cd**. Fetch natif tenté en premier, auth Git absente ;
+refs/objets vérifiés via connexion GitHub. Workspace initial propre, aucune modification perdue.
+Claude début/avant code **125f1e0c970a0e7105e26ba723cdece47fa11ed1** ; dernière vérification
+avant publication **e867ff28b1cb0e542cc848509cf9465ed451b741**. Deux merges Work et deux commits
+Experience nouveaux lus, contrats relus ; aucun chevauchement des cinq sources plateforme de ce lot.
+Aucune surface Experience touchée pendant son activité, aucun nouveau snapshot Android prétendu validé.
+[Rapport/preuves](docs/PLATFORM-2027-AUTONOMOUS.md), [persistance](docs/PLATFORM-2027-PERSISTENCE-MATRIX.md).
+
+Santé : session de pages limitée à une agrégation, deux pages/2 MiB encodés (pas une borne heap),
+fermée en finally/effacement ; heads/manifeste relus. Jointure par clé + révision utilise l’index
+existant, sans migration. Nouvelle fixture 6 000 heads/5 000 points, quatre fenêtres : médiane
+**87,0→42,0 ms**, chunks **4→1**, octets relus **1 795 764→448 941**, résultats exacts.
+40 queries heads seules : **183,2→2,0 ms**, cas typé sélectif ; aucun gain universel promis.
+Ancien benchmark lot2 non refait ; projection/contextualisation fine reste coûteuse.
+
+MapLibre : fin d’un ancien Job ne désinscrit plus sa remplaçante ; révocation l’annule bien.
+MapView/AndroidView et lifecycle partagent Context/owner ; aucune vue détruite réutilisée,
+callbacks tardifs/mémoire après destruction ignorés. Gestes/design/autorisations inchangés.
+
+**27 exécutions locales ciblées vertes**, compilation Android/Compose réelle, pas de gate/CI/APK.
+Rollback après writes réels, dépôts fichier neufs, backup AEAD/base indépendante, Santé portable
+révisions/correction/tombstone, XML viewport hors cache prefs, propriétaires FLAG_SECURE vérifiés.
+Editorial catégorie = tombstones/audit conservé ; reset global = journal vide après réouverture ;
+conversation = toutes versions retirées. Pas de nouvelle politique d’effacement ni de schéma.
+Brouillon/undo/viewport temporaires inchangés. Auto Backup désactivé, restore explicite seulement.
+Planner Work par domaines disponible, mesure fine opt-in, sans exécution automatique.
+Framework SQLite/Java AEAD/recréation simulée ≠ SQLCipher JNI, mort OS/power-loss ou Galaxy.
+MapLibre JNI/GPU/mémoire physique, captures FLAG_SECURE et Keystore restent à valider sur appareil.
 
 ## Règle canonique permanente
 
@@ -26,49 +47,30 @@ DÉCISION PRODUIT OUVERTE ; ADOPTÉ PAR CLAUDE ; ADAPTÉ PAR CLAUDE ; REJETÉ / 
 à son architecture actuelle et absence d’hypothèse ouverte figée, accepter/adapter/rejeter librement,
 documenter l’arbitrage. Aucun composant de ce lot n’est réputé adopté par sa seule présence.
 
-## Capacité préparée / preuves
+## Arbitrage Claude observé à e867ff2, sans intégration Work
 
-Host/assets/entry : **PRÉPARATION PLATEFORME — NON NORMATIVE**. Scènes/DrawOps/bounds/key workers,
-Canvas Compose réel, labels/badges complets, repli texte, légende non exclusivement colorée, thèmes,
-phase/scrub/couches/rôles, transform commun et hit-test exact. Styles/modifiers/slots et chargement
-appartiennent au caller ; aucun point d’entrée produit choisi, aucun ancien écran remplacé.
-Bridge SelectTarget : **CANDIDAT — NON INTÉGRÉ**, proposition pure à Claude, reducer intact.
-Saver v1 sans scene sur main : clé exercice/guide exact/timeline, pause/scrub relâché ; visibilité
-résolue par le worker avant gestes, correction conditionnée à l’état demandé. Frame précédente peut
-rester peinte pendant préparation ; aucun hit-test stale/ancien guide. Lifecycle sans rattrapage,
-première frame delta nul, effets live seulement ; scroll parent conservé au zoom ×1.
+[Host 7c90](docs/PLATFORM-2027-EXPLORER-HOST.md) : **REJETÉ / SUPERSEDED comme écran**, mesures
+historiques conservées. Saver sans scène et validation worker, Editorial durable/binding et dessin
+natif : **ADOPTÉ PAR CLAUDE**. Runtime Explorer et patch Today : **ADAPTÉ PAR CLAUDE**. Bridge accessible,
+selection policy et compensation viewport candidats : **REJETÉ / SUPERSEDED**, remplacés par ses
+propres SelectTarget/cadre stable. Ce sont ses décisions explicites, pas une adoption Work du cycle.
+Aucun module Claude fusionné dans Work ; aucun ancien écran remplacé dans Work.
+Nouveaux relais Assistant : contexte temporel, retour à lecture et règle de journée ON_RESUME.
+À préparer dans un lot explicitement consacré au nouveau contrat ; aucun seuil UX changé ici.
+Nouveau Compose Claude à compiler/tester sur snapshot exact lors du prochain lot de frontière,
+typographie/TalkBack/Galaxy encore ouverts. Contrat Exercise §10 : phrase finale Saver reconstruisant
+une scène périmée ; code e867 et corps du contrat adoptent bien le decode sans scène.
+[Pause 1e10499](docs/PLATFORM-2027-CLAUDE-PAUSE.md) : diagnostic workflow/attentes Today acquis.
+[Lot3](docs/PLATFORM-2027-LOT3-VALIDATION.md) et [lot2](docs/PLATFORM-2027-LOT2-VALIDATION.md) acquis,
+leurs benchmarks non recommencés. Les [P46-01…10](KNOWN_ISSUES.md) restent ouverts physiquement.
 
-Host **VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE** : 19 exécutions Android ciblées vertes
-SDK34/36 + 4 planner Python ; 120 combinaisons typographie par SDK, quatre captures natives inspectées.
-Corps de Saver.restore sur main : médiane chaude **3,038→0,076 ms**, allocation JVM approximative
-**1 701 296→3 552 octets**. Scène déplacée, pas supprimée : worker round-trip médian **15,093 ms** ;
-20 fixtures/cinq guides, premier decode ≠ process neuf. [Preuves et limites](docs/PLATFORM-2027-EXPLORER-HOST.md).
-Robolectric/StateRestorationTester/lifecycle simulé ≠ mort OS de processus, TalkBack parlé, ART/GPU,
-Galaxy physique. Preuves de typographie locales ≠ approbation créative. Tests verts ≠ à intégrer.
-Bindings uniquement dans tools et overlay vérifié ; **aucune fusion Experience, aucun module Claude
-au graphe produit**, aucune UI concurrente/pédagogie/prescription/visuel/corpus modifiés.
-Aucun gate complet, workflow, APK, Release ou micro-bêta. Lot arrêté après unique checkpoint poussé.
+## Reprise suivante
 
-## Acquis à ne pas recommencer
-
-[Relais 57467b9](docs/PLATFORM-2027-CLAUDE-RELAYS.md) : Editorial suspend/journal/cutover strict,
-backup/restore/effacement, gagnant exact, référence absente ; Today SavedState/motion/gestes/IO,
-28 exécutions ciblées + mêmes 11 sur Work seul. Préparations requalifiées **non normatives**.
-Stopper l’ancien writer preferences au cutover ; aucune liste vide si source invalide. Room18,
-journal format1, corpus séparé, aucun historique Assistant/Santé dans preferences.
-[Pause 1e10499](docs/PLATFORM-2027-CLAUDE-PAUSE.md) : diagnostic 37846584822/attentes Today acquis.
-[Lot3](docs/PLATFORM-2027-LOT3-VALIDATION.md) : OWN Editorial 10k/25k, 134 scènes CPU/Skia.
-[Lot2](docs/PLATFORM-2027-LOT2-VALIDATION.md) : Santé 179 records/37 020 points, 921,5→158,6 ms
-synthétiques ; scroll/recréation/confidentialité. Benchmarks non refaits. HumanDuration, étapes et
-MapLibre conservés ; [P46-01…10](KNOWN_ISSUES.md) restent ouverts physiquement.
-
-## Prochaine convergence
-
-Claude conserve produit/UX/visuels/pédagogie/éditorial ; Work Android/données/sécurité/performance.
-Adoption host/slots/styles/SelectTarget/graphe ouverte ; Pain/restrictions/signalements/corpus et
-extension des guides attendent contrats/décisions Claude. Galaxy/GPU/TalkBack/OS process death
-restent à valider ultérieurement. Fetch, deux refs réelles, préserver local, lire nouveaux deltas,
-réévaluer les candidats devenus inutiles, tester seulement frontières touchées. Aucun sunk cost.
+Lot arrêté après un checkpoint cohérent poussé. Fetch et deux refs réelles, préserver local,
+lire les nouveaux deltas avant code. Claude garde Experience/produit/visuels/pédagogie/éditorial,
+Work Android/données/sécurité/performance. Ne pas travailler sur ses surfaces tant qu’il avance,
+sauf relais nouveau explicite. Réévaluer tout candidat sans sunk cost ; tests des seules frontières
+modifiées. Pas de candidate/Release/CI complète lancée par ce checkpoint.
 
 ## Dernière APK réelle
 

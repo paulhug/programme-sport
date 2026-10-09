@@ -1,5 +1,10 @@
 # Explorer / Anatomy : host Android candidat — 9 octobre 2026
 
+**Mise à jour d’arbitrage, Claude e867ff2 : REJETÉ / SUPERSEDED comme écran.** Saver/worker adoptés,
+runtime adapté ; bridge accessible/selection policy/viewport remplacés par ses contrats propres.
+[Décisions reçues et limites](PLATFORM-2027-AUTONOMOUS.md#avancée-claude-à-la-dernière-vérification).
+Le reste de ce rapport est la preuve historique à 125f1e0, sans obligation de réemploi.
+
 Base Work réelle **57467b9d0e0eca24cfe8b3ad6108391bfe796133**. Claude initial
 **125f1e0c970a0e7105e26ba723cdece47fa11ed1**, identique au dernier alignement, snapshot
 147 blobs vérifiés. Première tentative native `git fetch` impossible (checkout absent), puis fetch effectué après restauration, auth native indisponible.

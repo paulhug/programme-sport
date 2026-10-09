@@ -42,3 +42,18 @@ versions inconnues/corruption ne font perdre ni source ni journal. AppModel expo
 restore explicite ne réimporte pas une copie stale ; effacement Editorial/global nettoie l'intérim.
 Auto Backup Android reste désactivé. SavedState Today/Explorer contient des IDs/positions et un
 format/version/clé, jamais le corpus ou un payload Santé ; état UI temporaire hors PSBACKUP.
+
+## Complément autonome depuis 7c90 — 9 octobre 2026
+
+[Preuves locales nouvelles](PLATFORM-2027-AUTONOMOUS.md) : rollback après writes réels, journal
+AEAD restauré dans une base indépendante, historique/favoris/sélection engagée et révisions après
+réouverture ; XML viewport lu indépendamment du cache SharedPreferences, avec commit de test
+explicite. Santé portable : annulation après inserts/corruption finale sans fait ni receipt partiel,
+révisions/correction/tombstone exacts après réouverture, restauration répétée sans doublon.
+Toujours Framework SQLite/Java AEAD, pas SQLCipher JNI ou mort de processus OS.
+
+L’effacement Editorial par catégorie pose des tombstones : état courant vide, événements antérieurs
+conservés dans l’audit/export. Ce n’est pas une purge physique. Le reset global vérifié vide le journal
+après réouverture ; l’effacement de conversation retire toutes ses versions. Les règles existantes ne
+sont pas élargies. Le brouillon Outdoor, l’undo et le viewport restent temporaires ; aucun backup
+système réactivé, migration nouvelle ou promesse de flush avant kill.
