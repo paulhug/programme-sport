@@ -1,5 +1,7 @@
 # Relais explicites Claude → Work — Android 2027
 
+**PRÉPARATION PLATEFORME — NON NORMATIVE.** Les raccords de ce rapport ne valent aucune adoption Claude. Les preuves historiques restent datées ; le [lot host candidat](PLATFORM-2027-EXPLORER-HOST.md) actualise les statuts, le host et Saver.restore.
+
 Base Work `1e10499e366ca2cd1e80a44a94ac0738c5d6c368`. Snapshot Claude
 `125f1e0c970a0e7105e26ba723cdece47fa11ed1`, arbre `c336a1c1b22dab73e27d284220ada3d027a42fa8`.
 Fetch natif tenté en premier : authentification GitHub absente ; refs réelles vérifiées par le

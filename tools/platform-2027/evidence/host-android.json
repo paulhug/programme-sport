@@ -1,0 +1,219 @@
+{
+  "baseWork": "57467b9d0e0eca24cfe8b3ad6108391bfe796133",
+  "claude": "125f1e0c970a0e7105e26ba723cdece47fa11ed1",
+  "status": "VALIDÉ TECHNIQUEMENT — DÉCISION PRODUIT OUVERTE",
+  "scope": "Candidate bindings in verified isolated overlay, real Compose/Android Canvas native Skia under Robolectric SDK34/36. No production integration or unchanged-Claude-UI certification.",
+  "executions": 19,
+  "failures": 0,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.ClaudeExplorerHostTest",
+      "executions": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestampUtc": "2026-10-09T00:29:45.751Z",
+      "seconds": 25.063,
+      "junitXmlSha256": "84611a581604d1ca500da2ef340a8de6a3e7024d8cb2e9b9a3dab8f74563a34a",
+      "methods": [
+        {
+          "name": "graphEntryLoadsOffMainAndRefusesThePreviousRequestsOwner[34]",
+          "seconds": 7.601
+        },
+        {
+          "name": "reducerFocusAndFittedMarkerFrameKeepTheSamePointUnderPinch[34]",
+          "seconds": 0.435
+        },
+        {
+          "name": "exactHostRecreationLifecycleSemanticRolesAndPhaseDoNotReplayEffects[34]",
+          "seconds": 0.984
+        },
+        {
+          "name": "nativeGesturesKeepParentScrollAtUnitZoomAndPinchHasAnAccessibleAlternative[34]",
+          "seconds": 0.343
+        },
+        {
+          "name": "fullFrenchUnicodeFallbackAndCollisionPlacementHaveNoOverlapOrTruncation[34]",
+          "seconds": 0.081
+        },
+        {
+          "name": "fiveGuidesTwoThemesAllTextScalesAndWidthsDrawAndKeepFullLabelFlow[34]",
+          "seconds": 2.608
+        },
+        {
+          "name": "graphEntryLoadsOffMainAndRefusesThePreviousRequestsOwner",
+          "seconds": 6.572
+        },
+        {
+          "name": "reducerFocusAndFittedMarkerFrameKeepTheSamePointUnderPinch",
+          "seconds": 0.347
+        },
+        {
+          "name": "exactHostRecreationLifecycleSemanticRolesAndPhaseDoNotReplayEffects",
+          "seconds": 0.809
+        },
+        {
+          "name": "nativeGesturesKeepParentScrollAtUnitZoomAndPinchHasAnAccessibleAlternative",
+          "seconds": 0.36
+        },
+        {
+          "name": "fullFrenchUnicodeFallbackAndCollisionPlacementHaveNoOverlapOrTruncation",
+          "seconds": 0.108
+        },
+        {
+          "name": "fiveGuidesTwoThemesAllTextScalesAndWidthsDrawAndKeepFullLabelFlow",
+          "seconds": 3.742
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.ClaudeExplorerRelayTest",
+      "executions": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestampUtc": "2026-10-09T00:30:11.103Z",
+      "seconds": 1.019,
+      "junitXmlSha256": "1c282f06751bf69d4a3d8b516ce348573ce4948cc02562dc11d2f647cff761ee",
+      "methods": [
+        {
+          "name": "composeSavedStateAndSemanticStepsSurviveRecreationWithoutEffectReplay[34]",
+          "seconds": 0.436
+        },
+        {
+          "name": "versionedStateRejectsWrongGuideTempoAndCorruptionAndRestoresPausedWithoutEffects[34]",
+          "seconds": 0.049
+        },
+        {
+          "name": "nativeInverseHitTestStaleSceneGuardFiniteReplayAndLifecycleClock[34]",
+          "seconds": 0.076
+        },
+        {
+          "name": "composeSavedStateAndSemanticStepsSurviveRecreationWithoutEffectReplay",
+          "seconds": 0.223
+        },
+        {
+          "name": "versionedStateRejectsWrongGuideTempoAndCorruptionAndRestoresPausedWithoutEffects",
+          "seconds": 0.066
+        },
+        {
+          "name": "nativeInverseHitTestStaleSceneGuardFiniteReplayAndLifecycleClock",
+          "seconds": 0.155
+        }
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.ClaudeExplorerSaverBudgetTest",
+      "executions": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestampUtc": "2026-10-09T00:31:57.214Z",
+      "seconds": 12.267,
+      "junitXmlSha256": "737b1fe736ab87c22a0e4a63070f48c6136a293a3b5d988d655bbf397a45b3ab",
+      "methods": [
+        {
+          "name": "measureFormerSceneBasedRestoreAndWorkerValidatedRestoreForFiveGuides",
+          "seconds": 11.286
+        }
+      ]
+    }
+  ],
+  "collection": "12 host + 6 prior relay executions from successful v7 selection; 1 budget execution replaced by final budget-only selection after correcting scene metadata. Never added repeated executions.",
+  "logs": [
+    {
+      "selection": "host/budget/3 regression methods",
+      "sha256": "547065da40a51ee6b8a01305ffa8cc1f0578ed5ab4054cd84f50d10b73a855a3"
+    },
+    {
+      "selection": "budget only (scene metadata final)",
+      "sha256": "2bdf526515bd1e1320770e7223fb3805df45b900c557ea6fd3230f02cc793fa7"
+    }
+  ],
+  "hostMatrix": {
+    "guides": 5,
+    "themes": 2,
+    "fontScales": [
+      1,
+      1.5,
+      2
+    ],
+    "widthDp": [
+      280,
+      600
+    ],
+    "combinationsPerSdk": 120,
+    "sdks": [
+      34,
+      36
+    ],
+    "syntheticUnicode": "Test-only French accented text and typographic apostrophe, not Claude guide/corpus content"
+  },
+  "screenshots": [
+    {
+      "name": "bench-dark-text2-sdk34.png",
+      "sha256": "6dddc4bb278ae7156057259f60c6fc66363688f91707d94c9094def9c6f14ba4",
+      "bytes": 77007,
+      "width": 280,
+      "height": 826
+    },
+    {
+      "name": "bench-dark-text2-sdk36.png",
+      "sha256": "aa32fce3c168e864c6fa1f823846628f177a07662eda5d40ee18178478499d11",
+      "bytes": 77231,
+      "width": 280,
+      "height": 826
+    },
+    {
+      "name": "pullup-dark-text2-sdk34.png",
+      "sha256": "e1c1aec2f9c85ef5a2e43ce00ac15cf5da44dbc53298677660ceec84e1737d4c",
+      "bytes": 75179,
+      "width": 280,
+      "height": 953
+    },
+    {
+      "name": "pullup-dark-text2-sdk36.png",
+      "sha256": "d49a501ed3fcef1ac49ccafabe107536e6e0856396ccf48c95d29103a5c48521",
+      "bytes": 75294,
+      "width": 280,
+      "height": 953
+    }
+  ],
+  "visualInspection": "Bench and pullup dark figure at 280dp/text2, SDK34 and SDK36: native DrawOps painted, full numbered marker titles and roles readable in fallback. Surrounding MaterialTheme belongs to caller. Not creative approval, device contrast or full-page proof.",
+  "sourceSha256": {
+    "tools/platform-2027/claude-relays-main/ClaudeEditorialBinding.kt": "b2ea00766384b37c546067c273e89bf9cae88038f2b5ac422df474a46268437f",
+    "tools/platform-2027/claude-relays-main/ClaudeExplorerComposeBridge.kt": "d5998395273ab92ca8ae273dceb920190fc068e4331e8ba3456ad5cf21f0d38f",
+    "tools/platform-2027/claude-relays-main/ClaudeExplorerHost.kt": "fc77e9920f679e8edfd24923c4ea4fd7ae97b55980d9ad81f22b89d9e6c4eca8",
+    "tools/platform-2027/claude-relays-main/ClaudeExplorerSavedState.kt": "4d5ab6eb116aef224be0187750246c11f1e6bd5d1052e599c17482de1cf14d28",
+    "tools/platform-2027/claude-relays-main/ClaudeExplorerSelectionPolicy.kt": "bbbdf0b6d7f9741af8d33ff4544785d668de9b20c0a6376a544f6e47031ef399",
+    "tools/platform-2027/claude-relays-main/ClaudeExplorerViewport.kt": "32551afec1f81c43600e9347fc82d467e0913cbecc84938a1d26bdae6d91b9d2",
+    "tools/platform-2027/claude-relays-main/ClaudeNativeDrawValidation.kt": "17461951f0c35c0bf436fca655a921aeaf9e4469b0d332946f4ffe1d51515361",
+    "tools/platform-2027/claude-relays-main/ClaudePreparedGuide.kt": "32f5e4ace2215a6c54f005e1e783d9e8989a2bb4da1e5e89f02b940cbc61ca87",
+    "tools/platform-2027/claude-relays-main/ClaudeTodayPagerBinding.kt": "4510ec03aa33b6e39ceec1ed404d5bea73bf24d840fc39bfa229a111ebeedaa5",
+    "tools/platform-2027/claude-relays-main/ClaudeTodaySavedState.kt": "cede0b5f164477374c5dbb43a454171631aae03aca857554dbf7c5a087c48019",
+    "tools/platform-2027/claude-relays-probe/ClaudeEditorialRelayTest.kt": "9b1e579b941aa0cb5974c47a30e2475b8d87a047dfef83fcf9f650acdb9cd3db",
+    "tools/platform-2027/claude-relays-probe/ClaudeExplorerHostTest.kt": "973c257bcc32742337120cbb28946b56e140960fc30cb62f9bcf38d0544e6b4a",
+    "tools/platform-2027/claude-relays-probe/ClaudeExplorerRelayTest.kt": "370673e18da2859492b315e72cba88ef63fa39374bc60b04924a374c07675ac7",
+    "tools/platform-2027/claude-relays-probe/ClaudeExplorerSaverBudgetTest.kt": "1134313e53f386a2178b2de74a7f9874b2668e850b0b346ee4b7bd251beeb7a2",
+    "tools/platform-2027/claude-relays-probe/ClaudeLegacySaverBaseline.kt": "9dbcbe287b9d198f5202ea3d271a2c89d9e728b2b7f17741ff2e798bb83f00a0",
+    "tools/platform-2027/claude-relays-probe/ClaudeTodayRelayTest.kt": "16b8ab1cf0cf1a7e7869551a6ebc7087f79c0118adc5cc1f76a84bc19a5317f3"
+  },
+  "plannerPythonTests": 4,
+  "snapshotBlobsVerified": 147,
+  "toolchain": {
+    "gradle": "9.6.0",
+    "compileJdk": 17,
+    "testJdk": 21,
+    "sdk": "37.0",
+    "buildTools": "36.0.0",
+    "dependencyVerification": "strict",
+    "samsungSdk": false
+  },
+  "limits": [
+    "Simulated Compose SavedState/lifecycle, not OS process death",
+    "Semantics/action/traversal checks, not spoken physical TalkBack",
+    "CPU/native Skia under JVM, not ART/GPU/Galaxy performance",
+    "No full test gate, CI dispatch, APK or Release"
+  ],
+  "collectedUtc": "2026-10-09T00:32:22.291625+00:00"
+}

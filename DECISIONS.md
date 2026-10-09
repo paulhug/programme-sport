@@ -4,6 +4,7 @@ Les [lois](PROJECT-LAWS.md) protègent garanties/capacités ; [BOUNDARIES-2027](
 
 | Décision active | Pourquoi / portée | Statut historique remplacé |
 | --- | --- | --- |
+| Préparation Work candidate/non normative jusqu’à adoption Claude | Audit à sa reprise, liberté d’adapter/rejeter ; garanties normatives et décisions d’architecture séparées | **SUPERSEDED** : tests verts, finition ou coût investi comme obligation d’intégration |
 | Données et capacités sacrées, Experience Layer réécrivable | Mandat explicite du propriétaire ; autonome, sans arbitre écran par écran | **SUPERSEDED** : conservation de navigation, layout, wrapper, moteur/classe ou test du seul fait qu’il existe |
 | La 0.46 est un socle, pas la cible UX | CI/signature validées ; recette physique signale des défauts | **SUPERSEDED** : « recette non commencée », « UI V2 livrée donc cible atteinte » |
 | Interaction avant décoration ; interfaces distinctes selon univers | Les références deviennent intentions et gestes, pas skins | **SUPERSEDED** : cinq onglets imposés, fiche uniforme, palette/gradients/80-15-5/200–350 ms comme critères rigides |

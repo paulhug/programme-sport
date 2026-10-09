@@ -15,9 +15,15 @@ import com.programmesport.anatomy.Point
 import com.programmesport.visual.explorer.*
 import com.programmesport.visual.guide.TouchTarget
 
-/** State/effect boundary only. The host keeps Claude's layout, renderer, labels, and pedagogy. */
+/** CANDIDAT — NON INTÉGRÉ. State/effect boundary only. The host keeps Claude's layout, renderer, labels, and pedagogy. */
 internal class ClaudeExplorerRuntime(val explorer: ExerciseExplorer,val state: MutableState<ExplorerState>,
-    private val effect: (ExplorerEffect)->Unit) {
+    private val effect: (ExplorerEffect)->Unit, restored: Boolean=false) {
+    var restorePending=restored; private set
+    fun acceptRestore(frame: ClaudePreparedGuide) {
+        if(restorePending && frame.owner===explorer && frame.requested==state.value && frame.restoreValidated) {
+            state.value=frame.state;restorePending=false
+        }
+    }
     private val clock=ForegroundFrameClock()
     var foreground=false; private set
     fun lifecycle(resumed: Boolean) {
@@ -53,6 +59,17 @@ internal class ClaudeExplorerRuntime(val explorer: ExerciseExplorer,val state: M
         if(frame.owner!==explorer || frame.state!=state.value) return
         viewport.model(x,y)?.let { dispatch(ExplorerEvent.Pinch(factor,Point(it.first,it.second))) }
     }
+    /** Temporary SelectTarget bridge, candidate only: Claude may replace/reject it. */
+    fun transform(frame: ClaudePreparedGuide,viewport: AndroidSceneViewport,factor: Float,x: Float,y: Float,dx: Float,dy: Float) {
+        if(frame.owner!==explorer || frame.state!=state.value || !listOf(factor,x,y,dx,dy).all {it.isFinite()} || factor<=0f) return
+        val point=viewport.model(x,y) ?: return
+        val delta=viewport.delta(dx,dy) ?: return
+        val initialZoom=state.value.zoom
+        if(factor!=1f) dispatch(ExplorerEvent.Pinch(factor,Point(point.first,point.second)))
+        // One live event batch: the original verified viewport describes both deltas.
+        // Do not re-authorize another frame after the first event has changed the state.
+        if(dx!=0f || dy!=0f) dispatch(ExplorerEvent.Pan(delta.first*initialZoom,delta.second*initialZoom))
+    }
     fun accessibleSelect(target: TouchTarget?,frame: ClaudePreparedGuide) {
         if(frame.owner!==explorer || frame.state!=state.value) return
         val scene=frame.scene
@@ -70,13 +87,13 @@ internal class ClaudeExplorerRuntime(val explorer: ExerciseExplorer,val state: M
 }
 
 @Composable internal fun rememberClaudeExplorerRuntime(explorer: ExerciseExplorer,taxonomy: AnatomyTaxonomy,
-    effect: ((ExplorerEffect)->Unit)? = null): ClaudeExplorerRuntime {
-    val codec=remember(explorer) {ClaudeExplorerSavedState(explorer,taxonomy)}
+    effect: ((ExplorerEffect)->Unit)? = null, preparedCodec: ClaudeExplorerSavedState? = null): ClaudeExplorerRuntime {
+    val codec=remember(explorer,preparedCodec) {preparedCodec ?: ClaudeExplorerSavedState(explorer,taxonomy)}
     val reduced=!rememberSportMotion()
     val nativeEffect=rememberClaudeExplorerEffects()
     val currentEffect by rememberUpdatedState(effect ?: nativeEffect)
     val state=rememberSaveable(codec.key,stateSaver=codec.saver(reduced)) {mutableStateOf(ExplorerState(reducedMotion=reduced))}
-    val runtime=remember(explorer,codec.key,state) {ClaudeExplorerRuntime(explorer,state) {currentEffect(it)}}
+    val runtime=remember(explorer,codec.key,state) {ClaudeExplorerRuntime(explorer,state,{currentEffect(it)},codec.consumeRestoreFlag())}
     val lifecycle=LocalLifecycleOwner.current.lifecycle
     DisposableEffect(runtime,lifecycle) {
         val observer=LifecycleEventObserver {_,_->runtime.lifecycle(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))}
@@ -109,7 +126,8 @@ internal class ClaudeExplorerRuntime(val explorer: ExerciseExplorer,val state: M
 internal fun Modifier.claudeExplorerSemantics(runtime: ClaudeExplorerRuntime,frame: ClaudePreparedGuide): Modifier = semantics {
     val explorer=runtime.explorer;val state=runtime.state.value
     contentDescription=explorer.describe(state)
-    stateDescription=if(state.playing) "Lecture" else "En pause"
+    stateDescription=(if(state.playing) "Lecture" else "En pause") + "; " + state.roles.joinToString {when(it) {
+        com.programmesport.anatomy.MuscleRole.PRIMARY->"principal";com.programmesport.anatomy.MuscleRole.SECONDARY->"secondaire";com.programmesport.anatomy.MuscleRole.STABILIZER->"stabilisateur"}}
     progressBarRangeInfo=ProgressBarRangeInfo(state.t,0f..explorer.timeline.durationS)
     setProgress {t->if(t.isFinite()) {runtime.dispatch(ExplorerEvent.ScrubStart(t/explorer.timeline.durationS));runtime.dispatch(ExplorerEvent.ScrubEnd);true} else false}
     customActions=buildList {
@@ -128,13 +146,17 @@ internal fun Modifier.claudeExplorerSemantics(runtime: ClaudeExplorerRuntime,fra
                 add(CustomAccessibilityAction(label) {runtime.dispatch(ExplorerEvent.Pan(delta.first,delta.second));true})
             }
         }
+        explorer.timeline.segments.forEach {segment->add(CustomAccessibilityAction("${segment.phase.labelFr} : ${segment.phase.cueFr}") {
+            runtime.dispatch(ExplorerEvent.ScrubStart((segment.startS+segment.seconds/2)/explorer.timeline.durationS));runtime.dispatch(ExplorerEvent.ScrubEnd);true})}
+        com.programmesport.anatomy.MuscleRole.entries.forEach {role->add(CustomAccessibilityAction(when(role) {
+            com.programmesport.anatomy.MuscleRole.PRIMARY->"Muscle principal";com.programmesport.anatomy.MuscleRole.SECONDARY->"Muscle secondaire";com.programmesport.anatomy.MuscleRole.STABILIZER->"Stabilisateur"}) {runtime.dispatch(ExplorerEvent.ToggleRole(role));true})}
         Layer.entries.forEach {layer->add(CustomAccessibilityAction(layer.labelFr) {runtime.dispatch(ExplorerEvent.ToggleLayer(layer));true})}
         explorer.guide.errors.forEach {error->add(CustomAccessibilityAction(error.titleFr) {runtime.dispatch(ExplorerEvent.SelectError(error.id));true})}
         if(frame.owner===explorer && frame.state==state) frame.scene.touch.distinctBy {it.target}.forEach {zone->
             val label=when(val target=zone.target) {
                 is TouchTarget.Marker->explorer.info(Selection.Marker(target.anchor)).titleFr
                 is TouchTarget.Joint->explorer.info(Selection.Joint(target.code)).titleFr
-                is TouchTarget.Muscle->explorer.info(Selection.Muscle(target.structure)).titleFr
+                is TouchTarget.Muscle->explorer.info(Selection.Muscle(target.structure)).let {listOfNotNull(it.titleFr,it.subtitleFr).joinToString(" · ")}
             }
             add(CustomAccessibilityAction(label) {runtime.accessibleSelect(zone.target,frame);true})
         }

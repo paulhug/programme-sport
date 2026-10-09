@@ -287,3 +287,36 @@ python tools/platform-2027/claude_relays_overlay.py \
 Le planner `claude_compat.py` reste le point d'entrée au prochain HEAD : lire les seuls deltas,
 ne pas réappliquer un patch 125f1e0 sur un SHA nouveau sans revue. Ce profil valide la préparation,
 pas l'embarquement au produit, une suite UI complète ou une mort réelle de processus.
+
+## Host Explorer / Anatomy candidat — 9 octobre 2026
+
+**PRÉPARATION PLATEFORME — NON NORMATIVE.** Tests verts ≠ adoption Claude. Le host, ses slots,
+son repli typographique et le bridge SelectTarget restent disponibles/adaptables/rejetables.
+[Contrat et graphe](../../docs/contracts/WORK-EXPLORER-HOST-CANDIDATE-2027.md),
+[statuts/relais/preuves](../../docs/PLATFORM-2027-EXPLORER-HOST.md). Aucun remplacement produit.
+
+Préparer un overlay frais avec `claude_relays_overlay.py`, puis utiliser le même profil relay
+125f1e0 documenté ci-dessus (les deux init scripts, snapshot/manifeste/SHA/modules/overlay).
+Tâche `:app-ui:testDebugUnitTest`, sélection strictement bornée :
+
+```sh
+--tests '*ClaudeExplorerHostTest' \
+--tests '*ClaudeExplorerSaverBudgetTest' \
+--tests '*ClaudeExplorerRelayTest.versionedState*' \
+--tests '*ClaudeExplorerRelayTest.nativeInverse*' \
+--tests '*ClaudeExplorerRelayTest.composeSavedState*'
+```
+
+Host : cinq guides × deux thèmes × trois échelles (1/1,5/2) × deux largeurs (280/600 dp),
+layout de texte intégral, labels Unicode synthétiques **test-only**, actions/focus/gestes,
+chargement worker/annulation et restauration/lifecycle simulés. SDK34/36 ; la mesure Saver est
+SDK36 seulement. Baseline codec 57467b9 figée dans `ClaudeLegacySaverBaseline.kt` **test-only**,
+jamais appelée par le host et sans impact sur le corpus.
+
+Rapports : `app-ui/build/reports/platform-2027-host/saver-restore.json` et petites captures
+Robolectric natives du host au grand texte. « Froid » = premier decode d’une fixture/codec après
+préparation commune, pas JVM vide. Neuf échantillons chauds par ligne ; allocation JVM par thread
+approximative ; worker round-trip séparé. Aucune extrapolation Galaxy/TalkBack/GPU/mort OS.
+Le test planner Python (4 cas) et la vérification overlay complètent la preuve, sans gate.
+Restaurer les outils/cache lorsque perdus avec le script épinglé, conserver vérification stricte,
+verrous et checksums ; un téléchargement transitoirement refusé n’autorise aucune version alternative.

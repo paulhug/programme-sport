@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+// PRÉPARATION PLATEFORME — NON NORMATIVE. Claude may adopt, adapt or reject this candidate.
+
 import com.programmesport.*
 import com.programmesport.editorial.*
 import java.time.LocalDate
