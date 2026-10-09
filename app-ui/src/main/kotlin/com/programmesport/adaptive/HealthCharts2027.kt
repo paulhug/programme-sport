@@ -132,9 +132,21 @@ internal fun HealthSeriesChart(scene: SeriesScene, color: Color, selectedId: Str
             val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset(left - 4.dp.toPx() - m.size.width, Y(t.position) - m.size.height / 2))
         }
         scene.xTicks.forEach { t -> val m = measurer.measure(t.labelFr, label); drawText(m, topLeft = Offset((X(t.position) - m.size.width / 2).coerceIn(0f, size.width - m.size.width), size.height - m.size.height)) }
-        // Contexte reçu (nuit, séance) : un fond, jamais une cause ; son libellé est dans la liste sous le graphe.
-        context.forEach { c -> drawRect((if (c.sleep) sleepTint else moveTint).copy(alpha = .10f), Offset(X(c.x0), top), Size((X(c.x1) - X(c.x0)).coerceAtLeast(1f), h)) }
-        scene.nowX?.let { nx -> drawRect(grid.copy(alpha = .35f), Offset(X(nx), top), Size(X(1f) - X(nx), h)); drawLine(muted, Offset(X(nx), top), Offset(X(nx), top + h), 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f))) }
+        // Contexte reçu (nuit, séance) : un fond et un liseré, jamais une cause ; le détail est dans la liste sous le graphe.
+        context.forEach { c ->
+            val tint = if (c.sleep) sleepTint else moveTint
+            val x0 = X(c.x0); val width = (X(c.x1) - x0).coerceAtLeast(1f)
+            drawRect(tint.copy(alpha = .10f), Offset(x0, top), Size(width, h))
+            drawRect(tint.copy(alpha = .7f), Offset(x0, top), Size(width, 3.dp.toPx()))
+            val m = measurer.measure(if (c.sleep) "nuit" else "séance", label.copy(color = tint))
+            if (m.size.width + 6.dp.toPx() < width) drawText(m, topLeft = Offset(x0 + 3.dp.toPx(), top + 4.dp.toPx()))
+        }
+        // Après maintenant : rien n'a pu être mesuré ; aucun fond, pour ne pas ressembler à un contexte.
+        scene.nowX?.let { nx ->
+            drawLine(muted, Offset(X(nx), top), Offset(X(nx), top + h), 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f)))
+            val m = measurer.measure("maintenant", label)
+            if (X(nx) + 3.dp.toPx() + m.size.width < size.width - right) drawText(m, topLeft = Offset(X(nx) + 3.dp.toPx(), top + 4.dp.toPx()))
+        }
         scene.gaps.forEach { g -> hatch(X(g.x0), X(g.x1), top, top + h, grid) }
         scene.usual?.let { u -> drawRect(color.copy(alpha = .10f), Offset(left, Y(u.y0)), Size(w, (Y(u.y1) - Y(u.y0)).coerceAtLeast(1f))) }
         clipRect(right = left + w * shown) {

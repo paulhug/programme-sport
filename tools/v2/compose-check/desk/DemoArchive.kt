@@ -65,7 +65,7 @@ object DemoArchive {
                 if (i == 1) rec("SleepType", bed.plusSeconds(120), wake.minusSeconds(60), phone, buildJsonObject {
                     put("DURATION", q(Duration.between(bed, wake).toMinutes() - 34, "min")); put("SLEEP_SCORE", q(82, "score Samsung")) }, provider = "samsung_direct")
             }
-            // Fréquence cardiaque fine : trois journées, une lacune cette nuit, une course ce matin.
+            // Fréquence cardiaque fine : trois journées, une lacune cette nuit, une course ce matin après le réveil.
             if (i <= 2) {
                 val start = d.atStartOfDay(zone).toInstant()
                 val end = if (i == 0) now else d.plusDays(1).atStartOfDay(zone).toInstant()
@@ -74,7 +74,7 @@ object DemoArchive {
                     while (t < end) {
                         val local = t.atZone(zone).toLocalTime()
                         val gap = i == 0 && local >= LocalTime.of(3, 10) && local < LocalTime.of(4, 40)
-                        val run = i == 0 && local >= LocalTime.of(7, 0) && local < LocalTime.of(7, 40)
+                        val run = i == 0 && local >= LocalTime.of(7, 45) && local < LocalTime.of(8, 25)
                         if (!gap) add(buildJsonObject {
                             put("time", t.toString())
                             put("beatsPerMinute", q(if (run) r.nextInt(138, 168) else if (local.hour < 7) r.nextInt(50, 62) else r.nextInt(62, 92), "bpm"))
@@ -86,7 +86,7 @@ object DemoArchive {
             }
             if (i % 3 == 0) {
                 val run = i % 6 == 0
-                val s = at(d, 7, 0); val e = s.plusSeconds(if (run) 2410 else 3300)
+                val s = at(d, 7, 45); val e = s.plusSeconds(if (run) 2410 else 3300)
                 rec("ExerciseSessionRecord", s, e, watch, buildJsonObject {
                     put("exerciseType", if (run) "56" else "8")
                     put("distance", q(if (run) 7820 + r.nextInt(-400, 400) else 21400 + r.nextInt(-900, 900), "m"))
