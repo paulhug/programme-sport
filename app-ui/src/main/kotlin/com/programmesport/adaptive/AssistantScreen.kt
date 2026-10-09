@@ -37,6 +37,14 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 
 /**
+ * Relais Work C01 : un contexte Assistant sauvegardé (état temporaire) peut être illisible ou devenu
+ * incompatible après une mise à jour (kind, métrique ou unité inconnus). Il est alors abandonné :
+ * jamais un plantage à la reprise, jamais un contexte reconstruit ou élargi.
+ */
+internal fun decodeAssistantContext(json: String?): AssistantContextSelection? =
+    json?.let { try { Codec.json.decodeFromString<AssistantContextSelection>(it) } catch (_: IllegalArgumentException) { null } }
+
+/**
  * L'Assistant, comme une messagerie.
  *
  * ## Ce que la 0.42 a retiré du fil
@@ -114,7 +122,10 @@ fun AssistantScreen(
 
     var text by rememberSaveable { mutableStateOf(initialPrompt) }
     var contextJson by rememberSaveable(conversation) { mutableStateOf<String?>(null) }
-    val selectedContext=remember(contextJson) { contextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) } }
+    // Relais Work C01 : un contexte temporaire illisible ou devenu incompatible (mise à jour, kind ou métrique
+    // inconnus) est abandonné explicitement à la reprise, jamais une cause de plantage ni un contexte élargi.
+    val selectedContext=remember(contextJson) { decodeAssistantContext(contextJson) }
+    LaunchedEffect(contextJson,selectedContext) { if(contextJson!=null && selectedContext==null) contextJson=null }
     var handledContextRequest by rememberSaveable { mutableLongStateOf(Long.MIN_VALUE) }
     LaunchedEffect(contextRequestId,initialContext) {
         if(initialContext!=null && handledContextRequest!=contextRequestId) {

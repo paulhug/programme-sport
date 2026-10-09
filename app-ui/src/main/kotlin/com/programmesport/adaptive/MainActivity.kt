@@ -572,7 +572,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
                     AssistantScreen(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null}, assistantInitialPrompt,
-                        initialContext = assistantInitialContextJson?.let { Codec.json.decodeFromString<AssistantContextSelection>(it) },
+                        // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
+                        initialContext = decodeAssistantContext(assistantInitialContextJson),
                         contextRequestId = assistantContextRequestId) { destination ->
                         when(destination.kind) {
                             "program" -> if(state.goalPrograms.any { it.id==destination.id }) {
