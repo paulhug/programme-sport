@@ -1,0 +1,25 @@
+{
+  "level": "Source audit; Robolectric window bits and Activity/owner restoration tests. Not capture/Recents proof.",
+  "policy": [
+    "Global app lock enabled: secure independently of the route",
+    "Health/backup/source/detail/capacity/Today health content: acquire privacy owner",
+    "Assistant explicit metric/health question/pending/retry/visible private turn/private dialog: acquire privacy owner",
+    "Assistant ordinary conversation and ordinary screens: shareable if no remaining private or lock owner",
+    "Last owner release: clear only when global lock is disabled; nested releases idempotent",
+    "New Activity/window: reacquire from current visible content and lock state; no inherited stale owner"
+  ],
+  "tests": [
+    "HealthWindowPrivacyTest",
+    "HealthWindowPrivacyLifecycleTest",
+    "PrivacySurfaceLifecycleTest",
+    "PrivacyOwnerRecoveryTest",
+    "AssistantLifecyclePlatformTest"
+  ],
+  "Galaxy": [
+    "Actual screenshot",
+    "Recents thumbnails",
+    "OEM background/restart",
+    "Sensitive clipboard preview"
+  ],
+  "newPolicy": false
+}

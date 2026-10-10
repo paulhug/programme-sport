@@ -39,6 +39,19 @@ def synthetic_arm64_elf():
 
 
 class SamsungCiTests(unittest.TestCase):
+    def test_explicit_existing_object_reuses_the_private_transport_without_a_secret_change(self):
+        object_sha = "a" * 40
+        url = sdk.source_url("DISABLED_AFTER_PREVIOUS_VERIFIED_RUN", object_sha)
+        self.assertEqual(url, "https://api.github.com/repos/paulhug/programme-sport/git/blobs/" + object_sha)
+        request, handler = sdk.download_request(url, "SYNTHETIC")
+        self.assertEqual(request.get_header("Authorization"), "Bearer SYNTHETIC")
+        self.assertIsInstance(handler, sdk.NoRedirect)
+        self.assertEqual(sdk.source_url("https://example.invalid/sdk"), "https://example.invalid/sdk")
+        for invalid in ("a" * 39, "a" * 41, "A" * 40, "a" * 40 + "\n", "../sdk", "$(echo unsafe)",
+                        "https://example.invalid/sdk"):
+            with self.subTest(value=invalid), self.assertRaises(ValueError):
+                sdk.source_url("https://example.invalid/sdk", invalid)
+
     def test_https_direct_url_only(self):
         url = "https://example.invalid/sdk.aar?SYNTHETIC_TOKEN=test"
         self.assertEqual(sdk.validate_url(url), url)

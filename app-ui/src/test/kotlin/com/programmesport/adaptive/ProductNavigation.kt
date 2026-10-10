@@ -13,6 +13,16 @@ import kotlinx.coroutines.cancel
 internal fun ComposeTestRule.todaySurfaceNodes() =
     onAllNodes(hasTestTag("today-2027") or hasText("VOS 7 DERNIERS JOURS"))
 
+/** The 2027 progress scene is computed off Main. Await its real analysis row,
+ * rather than the navigation label, then exercise its clickable parent. */
+internal fun ComposeTestRule.openProgressAnalysis(title: String) {
+    openProductDestination("progress")
+    awaitOrDump("l’analyse Progrès $title") {
+        onAllNodesWithText(title, useUnmergedTree = true).fetchSemanticsNodes().size == 1
+    }
+    onNodeWithText(title, useUnmergedTree = true).performScrollTo().performClick()
+}
+
 /** Real Run52 gestures shared by the regression journeys; no direct state navigation. */
 internal fun ComposeTestRule.openProductDestination(id:String) {
     when(id) {

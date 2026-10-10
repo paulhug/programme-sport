@@ -1,0 +1,21 @@
+{
+  "sdk": "Android 37.0 r02 / build-tools 36.0.0",
+  "gradle": "9.6.0",
+  "jdk": "Corretto 21.0.12.9.1; Gradle and Robolectric API36",
+  "samsungAar": {
+    "version": "1.1.0",
+    "bytes": 501608,
+    "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "committed": false
+  },
+  "dependencyVerification": "strict; locks and dependency hashes unchanged",
+  "localTransport": "HTTP loopback mirror of pinned official Google/Maven Central/Gradle plugin artifacts, existing checksum verification unchanged; temporary files outside repository",
+  "localBootstrap": {
+    "failure": "Gradle generated truncated instrumented cache JARs despite valid official source JARs",
+    "workaround": "Only local launcher uses -Dorg.gradle.internal.instrumentation.agent=false; no CI or production flag changed"
+  },
+  "memoryLimitBytes": 8589934592,
+  "nativeAndGradle": "Sequential: parallel emulator + compiler reached cgroup memory cap, no OOM kill observed",
+  "localHistory": "HEAD tree/blobs complete; missing ancestor objects, no full-history success claimed; authoritative gate requires existing Actions full unfiltered checkout",
+  "Galaxy": "NON TEST\u00c9"
+}

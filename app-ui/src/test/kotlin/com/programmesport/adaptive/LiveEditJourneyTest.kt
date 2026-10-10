@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -42,7 +41,7 @@ class LiveEditJourneyTest {
                     stage = Stage.WORK,
                     done = plan.steps.filter { it.block == Block.WARMUP }.map { it.id }.toSet(),
                 )
-        runBlocking {
+        compose.repositoryFixture {
             val bench = vm.pack.equipment.first { it.id == "bench" }.copy(confirmed = true)
             vm.repo.put("equipment", bench.id, Codec.json.encodeToString(bench))
             vm.repo.start(session, Decision("edit-test", session.started, plan.id, emptyList()))
@@ -76,7 +75,7 @@ class LiveEditJourneyTest {
             !vm.busy.value && vm.state.value.live?.stage == Stage.PAUSED &&
                 compose.onAllNodesWithText("Séance en pause").fetchSemanticsNodes().isNotEmpty()
         }
-        val paused = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        val paused = compose.repositoryFixture { Snapshot(vm.repo.current(), true).live!! }
         assertEquals(original.id, paused.id)
         assertEquals(original.current, paused.current)
         assertEquals(original.done, paused.done)
@@ -91,7 +90,7 @@ class LiveEditJourneyTest {
             compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isNotEmpty()
         }
         val restored = ViewModelProvider(compose.activity)[AppModel::class.java]
-        assertEquals(paused, runBlocking { Snapshot(restored.repo.current(), true).live })
+        assertEquals(paused, compose.repositoryFixture { Snapshot(restored.repo.current(), true).live })
         compose.onNodeWithTag("nav-today").performClick()
         compose.awaitOrDump("la même séance en pause retrouvée depuis Aujourd’hui") {
             compose.onAllNodesWithText("Séance en pause").fetchSemanticsNodes().isNotEmpty()
@@ -100,7 +99,7 @@ class LiveEditJourneyTest {
         compose.awaitOrDump("la reprise explicitement enregistrée") {
             !restored.busy.value && restored.state.value.live?.stage == Stage.WORK
         }
-        val resumed = runBlocking { Snapshot(restored.repo.current(), true).live!! }
+        val resumed = compose.repositoryFixture { Snapshot(restored.repo.current(), true).live!! }
         assertEquals(original.id, resumed.id)
         assertEquals(original.current, resumed.current)
         assertEquals(original.done, resumed.done)
@@ -133,7 +132,7 @@ class LiveEditJourneyTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty() && !vm.busy.value
         }
-        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        assertEquals(original, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live })
         capture("40-live-edit-review")
         click("Appliquer à la suite de la séance")
         compose.waitUntil(15000) {
@@ -142,7 +141,7 @@ class LiveEditJourneyTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty() && !vm.busy.value
         }
-        val changed = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        val changed = compose.repositoryFixture { Snapshot(vm.repo.current(), true).live!! }
         assertTrue(changed.actual.isEmpty())
         val adapted=changed.plan.steps.first { it.id == changed.current }
         assertEquals("squat", adapted.exercise)
@@ -157,7 +156,7 @@ class LiveEditJourneyTest {
         }
         assertEquals(
             original.actual,
-            runBlocking { Snapshot(vm.repo.current(), true).live!!.actual },
+            compose.repositoryFixture { Snapshot(vm.repo.current(), true).live!!.actual },
         )
     }
 
@@ -175,10 +174,10 @@ class LiveEditJourneyTest {
         compose.onNodeWithTag("move-down-$first").performScrollTo().performClick()
         compose.onNodeWithText("Fermer").performClick()
         compose.onNodeWithText("Abandonner l’adaptation ?").assertExists()
-        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        assertEquals(original, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live })
         compose.onNodeWithText("Abandonner").performClick()
         assertEquals(draft, reps())
-        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        assertEquals(original, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live })
         click("Adapter la séance")
         choose("Modification", "Changer l’ordre")
         compose.onNodeWithTag("move-down-$first").performScrollTo().performClick()
@@ -194,7 +193,7 @@ class LiveEditJourneyTest {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
             !vm.busy.value && vm.state.value.live?.let { it.current != first } == true
         }
-        val changed = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        val changed = compose.repositoryFixture { Snapshot(vm.repo.current(), true).live!! }
         assertEquals(original.plan.steps.toSet(), changed.plan.steps.toSet())
         assertTrue(changed.actual.isEmpty())
         capture("41-live-edit-guidance")
@@ -220,7 +219,7 @@ class LiveEditJourneyTest {
                 .isNotEmpty() && !vm.busy.value
         }
         capture("44-specific-warmup-review")
-        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        assertEquals(original, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live })
         click("Appliquer à la suite de la séance")
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
@@ -233,7 +232,7 @@ class LiveEditJourneyTest {
         val work = live.plan.steps.first { it.id == warm.prepares }
         assertTrue(warm.id in work.dependsOn)
         assertEquals(original.actual, live.actual)
-        val backup = runBlocking { vm.repo.backup() }
+        val backup = compose.repositoryFixture { vm.repo.backup() }
         assertTrue(Journal.validate(backup.entries).isEmpty())
         val restored = Journal.inspect(Codec.json.encodeToString(backup))
         assertEquals(live, Snapshot(Journal.visible(restored.entries), true).live)
@@ -271,14 +270,14 @@ class LiveEditJourneyTest {
                 .fetchSemanticsNodes()
                 .isNotEmpty() && !vm.busy.value
         }
-        assertEquals(original, runBlocking { Snapshot(vm.repo.current(), true).live })
+        assertEquals(original, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live })
         click("Appliquer à la suite de la séance")
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes()
             !vm.busy.value &&
                 vm.state.value.live?.plan?.steps?.any { it.suggestion != null } == true
         }
-        val live = runBlocking { Snapshot(vm.repo.current(), true).live!! }
+        val live = compose.repositoryFixture { Snapshot(vm.repo.current(), true).live!! }
         val step = live.plan.steps.first { it.id == live.current }
         assertEquals(8, step.reps)
         assertEquals(6, step.suggestion!!.proposed.reps)

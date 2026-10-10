@@ -1,0 +1,24 @@
+{
+  "fixtures": "synthetic only",
+  "measurements": [
+    {
+      "path": "healthFine",
+      "source": "app-ui/build/reports/platform-autonomous/health-fine.json",
+      "level": "SDK34 Robolectric native Framework SQLite, NOT SQLCipher/ART/Galaxy",
+      "measuredAt": 1791617783.6654644
+    },
+    {
+      "path": "healthMixed",
+      "source": "app-ui/build/reports/platform-2027-lot2/health-mixed-stress.json",
+      "level": "Robolectric SDK34 native Framework SQLite; not SQLCipher/Galaxy",
+      "measuredAt": 1791617795.4590201
+    },
+    {
+      "path": "healthSparse",
+      "source": "app-ui/build/reports/platform-2027/health-performance.json",
+      "level": "Robolectric SDK34 native Framework SQLite; SYNTHETIC, not SQLCipher/Galaxy",
+      "measuredAt": 1791617338.5141518
+    }
+  ],
+  "remaining": "Whole-UI performance classes completed; measurements from that qualified run. No physical Galaxy/cold start/GPU latency extrapolation."
+}

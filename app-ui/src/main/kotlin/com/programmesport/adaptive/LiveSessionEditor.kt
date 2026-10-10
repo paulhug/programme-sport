@@ -503,9 +503,9 @@ fun LiveSessionEditor(
                                 t.sources.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                                 val values = t.proposed
                                 Text("Dose proposée : ${values.sets} × " + listOfNotNull(
-                                    values.reps?.let { "$it répétitions" }, values.seconds?.let { "$it s" },
+                                    values.reps?.let { "$it répétitions" }, values.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                                     values.distanceM?.let { "${number(it)} m" }).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                                Text("Charge proposée : ${values.load?.label() ?: "à renseigner"} · repos ${values.rest} s",
+                                Text("Charge proposée : ${values.load?.label() ?: "à renseigner"} · repos ${HumanDuration.seconds(values.rest.toLong(), HumanDuration.Precision.SPORT_REST)}",
                                     style = MaterialTheme.typography.bodySmall)
                                 values.tempo?.let { Text("Tempo proposé : $it", style = MaterialTheme.typography.bodySmall) }
                                 values.rir?.let { Text("RIR proposé : $it", style = MaterialTheme.typography.bodySmall) }
@@ -602,13 +602,13 @@ private fun LiveEditStepCard(title: String, step: Step, pack: Pack, related: Lis
                 Text(pack.exercises.find { it.id == step.exercise }?.fr ?: "Exercice conservé", style = MaterialTheme.typography.titleLarge)
                 Text(blockLabel(step.block), style = MaterialTheme.typography.labelLarge)
                 Text("${step.sets} × " + listOfNotNull(step.reps?.let { "$it répétitions" },
-                    step.seconds?.let { "$it s" }, step.distanceM?.let { "${number(it)} m" }).joinToString(" · ") +
+                    step.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) }, step.distanceM?.let { "${number(it)} m" }).joinToString(" · ") +
                     if (step.perSide) " par côté" else "", style = MaterialTheme.typography.titleMedium)
             }
         }
         Text("Charge : ${step.load.label()}")
         step.load.equipment?.let { id -> pack.equipment.find { it.id == id }?.let { Text("Matériel : ${it.name}") } }
-        Text("Repos : ${step.rest} s")
+        Text("Repos : ${HumanDuration.seconds(step.rest.toLong(), HumanDuration.Precision.SPORT_REST)}")
         step.tempo?.let { Text("Tempo : $it") }
         Text(step.rir?.let { "RIR cible : $it" } ?: "RIR cible : non renseigné")
         step.paceLow?.let { Text("Allure : ${pace(it)} à ${pace(step.paceHigh ?: it)}") }

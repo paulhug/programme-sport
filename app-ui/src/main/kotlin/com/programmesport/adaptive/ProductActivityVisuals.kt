@@ -186,9 +186,9 @@ internal fun activityNeedsReview(activity: Activity) =
                         Text(exercise?.fr ?: "Mouvement enregistré",style=MaterialTheme.typography.titleMedium)
                         Text("Série ${set.ordinal} · ${when(set.block) { Block.WARMUP -> "Échauffement"; Block.MAIN -> "Travail principal"; Block.CORE -> "Tronc"; Block.MOBILITY -> "Mobilité"; Block.COOLDOWN -> "Retour au calme" }}",style=MaterialTheme.typography.labelLarge)
                         Text(set.load.label() + if(set.perSide) " · par côté" else "")
-                        Text(listOfNotNull(set.reps?.let { "$it rép." },set.seconds?.let { "$it s" },set.distanceM?.let { "${number(it)} m" }).joinToString(" · ").ifBlank { "Résultat non renseigné" },style=MaterialTheme.typography.bodyLarge)
+                        Text(listOfNotNull(set.reps?.let { "$it rép." },set.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },set.distanceM?.let { "${number(it)} m" }).joinToString(" · ").ifBlank { "Résultat non renseigné" },style=MaterialTheme.typography.bodyLarge)
                         Text("RIR : ${set.rir?.toString() ?: "inconnu"} · RPE : ${set.rpe?.let(::number) ?: "inconnu"}",style=MaterialTheme.typography.bodySmall)
-                        Text("Repos réel : ${set.realRest?.let { "$it s" } ?: "inconnu"} · technique : ${when(set.techniqueOk) { true -> "confirmée"; false -> "non confirmée"; null -> "inconnue" }}",style=MaterialTheme.typography.bodySmall)
+                        Text("Repos réel : ${set.realRest?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SPORT_REST) } ?: "inconnu"} · technique : ${when(set.techniqueOk) { true -> "confirmée"; false -> "non confirmée"; null -> "inconnue" }}",style=MaterialTheme.typography.bodySmall)
                         Text(contextLabel(set.context),style=MaterialTheme.typography.bodySmall)
                     }
                 }

@@ -1,0 +1,19 @@
+{
+  "level": "Robolectric API34, synthetic fixtures; host measurements, not native or Galaxy cold-start latency",
+  "samples": [
+    "WAVE2_TIMING path=goal_roadmap activities=1000 goals=12 ready_ms=582",
+    "WAVE2_TIMING path=training activities=1000 goals=12 ready_ms=151",
+    "WAVE2_TIMING path=runtime_attach_detach cycles=1000 elapsed_ms=1",
+    "WAVE2_TIMING path=assistant_long_thread turns=1000 reconstruct_ms=2002",
+    "WAVE2_TIMING path=assistant_long_resume turns=1000 ready_ms=341",
+    "WAVE2_TIMING path=progress activities=1000 goals=12 ready_ms=78",
+    "WAVE2_TIMING path=programs activities=1000 goals=12 ready_ms=131"
+  ],
+  "method": "Existing targeted performance tests included in complete pass, no extra benchmark campaign",
+  "singleSample": true,
+  "limitations": [
+    "No median claimed for single openings",
+    "No Android heap/GPU/battery claim",
+    "Negative approximate heap delta means GC occurred; not negative memory use"
+  ]
+}

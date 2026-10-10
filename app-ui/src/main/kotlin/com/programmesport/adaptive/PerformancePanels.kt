@@ -86,13 +86,13 @@ fun PerformanceReferences(review: PerformanceReview, metric: PerformanceMetric, 
                     "${t.sets} séries · " +
                         listOfNotNull(
                                 t.reps?.let { "$it rép." },
-                                t.seconds?.let { "$it s" },
+                                t.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                                 t.distanceM?.let { "${number(it)} m" },
                             )
                             .joinToString(" · ") +
                         if (t.perSide) " par côté" else ""
                 )
-                Empty("Repos prescrit : ${t.rest} s · tempo : ${t.tempo}")
+                Empty("Repos prescrit : ${HumanDuration.seconds(t.rest.toLong(), HumanDuration.Precision.SPORT_REST)} · tempo : ${t.tempo}")
             }
             Empty(
                 "Référence datée, y compris lors d’une prise de repères ou d’une reprise. Son ancienneté et les contraintes du jour restent à vérifier avant de la réutiliser."

@@ -114,11 +114,19 @@ class HealthMixedArchiveStressTest {
                 return read to buildJsonObject { put("reader",name);put("ms",ms);put("visitedDays",days);put("sql",traced.snapshot()) }
             }
             val old=aggregate("Run57");val new=aggregate("optimized")
-            assertFalse(old.first.limited);assertFalse(new.first.limited);assertEquals(old.first.days,new.first.days)
+            assertFalse(old.first.limited);assertFalse(new.first.limited)
+            // The historical Run57 reader predates revision/correction metadata on values.
+            // Compare every original numeric/time/source field; verify new metadata exactly
+            // against the durable original-point oracle below.
+            fun original(day:HealthMetricDayAggregate)=day.copy(
+                minimum=day.minimum.copy(revisionInfo=null,personalDecision=HealthPointDecision.INCLUDED),
+                maximum=day.maximum.copy(revisionInfo=null,personalDecision=HealthPointDecision.INCLUDED),
+                latest=day.latest.copy(revisionInfo=null,personalDecision=HealthPointDecision.INCLUDED))
+            assertEquals(old.first.days.map(::original),new.first.days.map(::original))
             // Independent original-point oracle, retaining excluded/restored points, revision, path, nanos and producer.
             val fine=rawBefore.filter { it.raw.key.type=="HeartRateRecord" && HealthMetricExplorer.sourceKey(it.raw)==source }
                 .flatMap { r -> data.corrections().markPoints(HealthEpisodes.stableId(r.raw.key),HealthEpisodes.points(r))
-                    .mapNotNull { HealthMetricExplorer.value(it,r.raw) } }.filter { range.contains(it.at) }
+                    .mapNotNull { HealthMetricExplorer.value(it,r.raw,r.revisionInfo,data.corrections().pointDecision(it)) } }.filter { range.contains(it.at) }
             val expectedDays=fine.groupBy { it.at.atZone(f.zone).toLocalDate() }.toSortedMap().map { (day,values) ->
                 HealthMetricDayAccumulator(day,day.atStartOfDay(f.zone).toInstant(),day.plusDays(1).atStartOfDay(f.zone).toInstant()).apply { add(values) }.build()!! }
             assertEquals(expectedDays,new.first.days)

@@ -5,6 +5,7 @@ This is a packaging check, not proof of Galaxy permission, successful Samsung re
 or native map rendering on a physical device.
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -88,7 +89,73 @@ REQUIRED_V2 = {
     "Lorg/maplibre/android/maps/MapView;",
 }
 REQUIRED |= REQUIRED_V2
+REQUIRED_EXPERIENCE_2027 = {
+    "Lcom/programmesport/adaptive/Today2027Kt;",
+    "Lcom/programmesport/adaptive/Training2027Kt;",
+    "Lcom/programmesport/adaptive/Programs2027Kt;",
+    "Lcom/programmesport/adaptive/AssistantScreenKt;",
+    "Lcom/programmesport/adaptive/ExerciseSheet2027Kt;",
+    "Lcom/programmesport/adaptive/OutdoorRoute2027Kt;",
+    "Lcom/programmesport/adaptive/OutdoorMapHostKt;",
+    "Lcom/programmesport/experience/assistant/AssistantCommitGate;",
+}
+REQUIRED |= REQUIRED_EXPERIENCE_2027
 MAPLIBRE_ARM64 = "lib/arm64-v8a/libmaplibre.so"
+
+
+def check_resources(apk, root=None):
+    """Byte-exact resources of this checkout; no content judgement or fixed guide template."""
+    root = root or Path(__file__).resolve().parent.parent
+    sheets = root / "experience-2027/src/main/resources/pedagogy"
+    guides = root / "exercise-visual-2027/src/main/resources/guides"
+    editorial = root / "editorial-2027/src/main/resources/editorial"
+    pack = json.loads((root / "content/src/main/resources/base-fr.json").read_bytes())
+    ids = [e["id"] for e in pack["exercises"]]
+    index = [s.strip() for s in (sheets / "index.txt").read_text().splitlines()
+             if s.strip() and not s.lstrip().startswith("#")]
+    if len(ids) != len(set(ids)) or len(index) != len(set(index)):
+        raise ValueError("Duplicate exercise or pedagogy index ID")
+    if {p.stem for p in sheets.glob("*.json")} != set(index):
+        raise ValueError("Essential sheets differ from the index")
+    full = sorted(guides.glob("*.json"))
+    full_ids = [json.loads(p.read_bytes())["exerciseId"] for p in full]
+    if len(full_ids) != len(set(full_ids)) or set(full_ids) & set(index):
+        raise ValueError("Full guide duplicated or overwritten by an essential sheet")
+    if set(ids) != set(index) | set(full_ids):
+        raise ValueError("Pedagogy coverage differs from the real catalogue")
+    for exercise in index:
+        data = json.loads((sheets / (exercise + ".json")).read_bytes())
+        if data["exerciseId"] != exercise or ("coached" in data and type(data["coached"]) is not bool):
+            raise ValueError("Invalid exercise identity or optional coached type")
+    shards = [s.strip() for s in (editorial / "shards.txt").read_text().splitlines()
+              if s.strip() and not s.lstrip().startswith("#")]
+    if len(shards) != len(set(shards)) or any(Path(s).name != s for s in shards):
+        raise ValueError("Invalid editorial shard index")
+    entries = []
+    for shard in shards:
+        entries += [json.loads(s) for s in (editorial / shard).read_text().splitlines()
+                    if s.strip() and not s.lstrip().startswith(("//", "#"))]
+    if len({e["id"] for e in entries}) != len(entries):
+        raise ValueError("Duplicate editorial entry ID")
+    files = [("pedagogy/index.txt", sheets / "index.txt")]
+    files += [("pedagogy/" + s + ".json", sheets / (s + ".json")) for s in index]
+    files += [("guides/" + p.name, p) for p in full]
+    files += [("editorial/shards.txt", editorial / "shards.txt")]
+    files += [("editorial/" + s, editorial / s) for s in shards]
+    hashes = {}
+    with zipfile.ZipFile(apk) as archive:
+        names = archive.namelist()
+        for name, path in files:
+            if names.count(name) != 1 or archive.read(name) != path.read_bytes():
+                raise ValueError("Missing, duplicated or changed APK resource: " + name)
+            hashes[name] = hashlib.sha256(archive.read(name)).hexdigest()
+        actual = {n for n in names if n.startswith(("pedagogy/", "guides/", "editorial/")) and not n.endswith("/")}
+        if actual != {n for n, _ in files}:
+            raise ValueError("APK contains unexpected pedagogy/guide/editorial resources")
+    return {"catalogueIds": len(ids), "essentialSheets": len(index), "fullGuides": len(full),
+            "coachedTrue": sum(json.loads((sheets / (s + ".json")).read_bytes()).get("coached", False) for s in index),
+            "editorialEntries": len(entries), "resourceBytes": sum(p.stat().st_size for _, p in files),
+            "resourcesSha256": hashes, "byteExactPackaging": True, "pedagogicalReview": False}
 
 
 def class_definitions(data):
@@ -140,6 +207,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     result = check(args.apk)
+    result["experience2027Resources"] = check_resources(args.apk)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print("APK : SDK réel, transport Samsung, classes V2 et MapLibre arm64 présents ; lecture Samsung et rendu GPU Galaxy non exécutés.")
 

@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import com.programmesport.ContentPack
 import java.io.File
 import java.security.MessageDigest
+import kotlin.collections.getValue
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test

@@ -178,7 +178,7 @@ fun BenchmarkHub(
                     else
                         BenchmarkPlanning.warmup(protocol, confirmedDose).forEach { s ->
                             Text(
-                                "${s.label} : ${s.reps?.let { "$it répétitions" } ?: "${s.seconds} s"}"
+                                "${s.label} : ${s.reps?.let { "$it répétitions" } ?: HumanDuration.seconds(s.seconds?.toDouble(), HumanDuration.Precision.SECONDS)}"
                             )
                         }
                     FilterChip(

@@ -78,7 +78,12 @@ class DiagnosticsSurfaceTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val details = appDiagnostics(context)
         assertEquals(context.packageName, details.rows.toMap()["Application"])
-        assertEquals(15, details.rows.size)
+        assertEquals("Diagnostic labels must remain unique", details.rows.size, details.rows.map { it.first }.distinct().size)
+        assertEquals(BuildConfig.SOURCE_REVISION, details.rows.toMap()["Révision source"])
+        assertEquals(BuildConfig.RECIPE_RUN, details.rows.toMap()["Construction de recette"])
+        assertEquals(com.programmesport.Versions.DB.toString(), details.rows.toMap()["Schéma journal attendu"])
+        assertTrue(details.rows.toMap().getValue("Modèle appareil").isNotBlank())
+        assertTrue(details.rows.toMap().getValue("MapView (processus local)").matches(Regex("créations=[0-9]+ ; destructions=[0-9]+")))
         assertTrue(details.rows.toMap().getValue("Health Connect sur cet appareil").isNotBlank())
         assertTrue(details.rows.toMap().getValue("Samsung Health direct").contains(
             if (BuildConfig.SAMSUNG_HEALTH_SDK) "permissions et lecture à vérifier" else "SDK absent"))

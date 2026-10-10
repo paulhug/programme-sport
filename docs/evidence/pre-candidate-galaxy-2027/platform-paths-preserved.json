@@ -1,0 +1,27 @@
+[
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+    "sha256": "40f5776dc5aea38b34068fe929c03ea17085779945544ae9eff34318b15222c4",
+    "modifiedInCandidate": false
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorMapHost.kt",
+    "sha256": "9b160494f6328dcc63b938171116b27335c7184cc9d9b9589f2553dfaff82017",
+    "modifiedInCandidate": false
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+    "sha256": "983e43f02f46b2eab1f4fccbf8ffb5c13793534f4c0b669aeed49dc2ea799f21",
+    "modifiedInCandidate": false
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt",
+    "sha256": "557667437201afc9a137c50605c7176c91e727926a119e9e8fff43dd0556f974",
+    "modifiedInCandidate": false
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthWindowPrivacy.kt",
+    "sha256": "7ed57adef2e446bd7d93052d39f939ebcd6d598b6e77894b4e46b93753cb1620",
+    "modifiedInCandidate": false
+  }
+]

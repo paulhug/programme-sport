@@ -170,5 +170,5 @@ fun benchmarkWarmupLabel(s: BenchmarkWarmup): String =
         " : " +
         (s.reps?.let { "$it répétitions" }
             ?: s.distanceM?.let { "${number(it)} m" }
-            ?: "${s.seconds} s") +
+            ?: HumanDuration.seconds(s.seconds?.toDouble(), HumanDuration.Precision.SECONDS)) +
         (s.paceLow?.let { " · ${pace(it)} à ${pace(s.paceHigh ?: it)}" } ?: "")

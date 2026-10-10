@@ -1,3 +1,34 @@
+## Pré-candidate Galaxy 2027 — source avant gate signé — 10 octobre 2026
+
+Branche exclusive `chatgpt/samsung-health-android-043`, base **5e1d30e**. Borne produit
+Claude **21cc301**, dernier HEAD de coordination **ebd8a493** : quatre commits Editorial
+postérieurs exclus, aucun nouveau relais P1 plateforme compatible. Version **0.46.0/56**,
+clé Preview historique et politiques natives/backup/SEC-O2 inchangées.
+
+Lire [le rapport](docs/PRE-CANDIDATE-GALAXY-2027.md),
+[le protocole Galaxy A–J](docs/RECETTE-GALAXY-EXPERIENCE-2027.md) et
+[les preuves](docs/evidence/pre-candidate-galaxy-2027/).
+**Local terminé** : neuf modules, **2 494 cas** qualifiés sans échec/erreur/ignore ; passe UI
+complète puis seul contre-test de 36 cas nécessaire. Compilation Samsung Preview et
+Lint zéro erreur (39 avertissements conservés). P46-06 corrigé en affichage sans mutation
+des valeurs ; Explorer respecte le mouvement réduit ; diagnostics techniques non sensibles.
+Fixtures asynchrones corrigées, assertions de vérité durable/restore et métadonnées Santé
+conservées. Les chemins d’intégrité natifs, MapView, GPS et privacy restent identiques. Huit cas natifs
+frais verts API34 TCG : SQLCipher JNI, Keystore logiciel, service, offline, consentement
+Santé ; force-stop réellement observé et lecteur dans un nouveau processus. Écrivain
+interrompu non compté comme test réussi ; ni Galaxy, TEE, LMK ou reboot.
+
+**Non encore livré dans ce commit de source** : gate full-history sur checkout complet,
+workflow signé historique et APK finale. Le checkout local ne possède pas tous les
+ancêtres : sa tentative historique reste refusée. Le workflow doit établir toutes refs,
+objets, `fsck` et scan historique avant secrets, puis neuf modules, Lint et packaging réel.
+Le SHA privé facultatif SDK utilise le transport Git blob existant, avec checksum officiel,
+sans nouveau secret ni AAR dans l’arbre. Aucun APK intermédiaire, Release, tag ou nouvelle clé.
+
+P46-01/02/03/04/05/07/08, TalkBack parlé, GPS/OEM, capture/récents, TEE/StrongBox,
+LMK/reboot/GPU/batterie et lisibilité physique restent Galaxy selon le protocole.
+Cette section sera remplacée par la passation finale depuis les résultats réellement livrés.
+
 ## Checkpoint Work — convergence Experience 2027 n°3 — 10 octobre 2026
 
 Branche exclusive `chatgpt/samsung-health-android-043`, base Work locale/distante

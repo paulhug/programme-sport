@@ -1,0 +1,95 @@
+{
+  "fixture": "SYNTHETIC: 6000 unrelated scalar heads, 2 producers, 5000 fine points, 4 windows across Paris 23h DST; one shared source page",
+  "runtime": "SDK34 Robolectric native Framework SQLite, NOT SQLCipher/ART/Galaxy",
+  "method": "3 alternating samples; page reader warm JVM but fresh scoped cache each sample; heads query batches exclude raw decode; no artificial timing target",
+  "limits": "2 pages / 2MiB encoded retention is not a heap bound; JVM all-thread allocations approximate; index plan fixture-specific; no schema change",
+  "fineSamples": [
+    {
+      "reader": "7c90ff3-unscoped-and-revision-join",
+      "ms": 78.85846,
+      "rawChunkQueries": 4,
+      "rawBytes": 1795764,
+      "jvmAllThreadsAllocatedBytesApprox": 67187832
+    },
+    {
+      "reader": "scoped-pages-and-key-join",
+      "ms": 40.140006,
+      "rawChunkQueries": 1,
+      "rawBytes": 448941,
+      "jvmAllThreadsAllocatedBytesApprox": 45589256
+    },
+    {
+      "reader": "scoped-pages-and-key-join",
+      "ms": 38.259317,
+      "rawChunkQueries": 1,
+      "rawBytes": 448941,
+      "jvmAllThreadsAllocatedBytesApprox": 45190120
+    },
+    {
+      "reader": "7c90ff3-unscoped-and-revision-join",
+      "ms": 71.563406,
+      "rawChunkQueries": 4,
+      "rawBytes": 1795764,
+      "jvmAllThreadsAllocatedBytesApprox": 66747240
+    },
+    {
+      "reader": "7c90ff3-unscoped-and-revision-join",
+      "ms": 51.888245,
+      "rawChunkQueries": 4,
+      "rawBytes": 1795764,
+      "jvmAllThreadsAllocatedBytesApprox": 66747240
+    },
+    {
+      "reader": "scoped-pages-and-key-join",
+      "ms": 21.590903,
+      "rawChunkQueries": 1,
+      "rawBytes": 448941,
+      "jvmAllThreadsAllocatedBytesApprox": 45070120
+    }
+  ],
+  "heads40QueriesSamples": [
+    {
+      "keyJoin": false,
+      "queries": 40,
+      "ms": 118.468301
+    },
+    {
+      "keyJoin": true,
+      "queries": 40,
+      "ms": 0.983074
+    },
+    {
+      "keyJoin": true,
+      "queries": 40,
+      "ms": 0.956414
+    },
+    {
+      "keyJoin": false,
+      "queries": 40,
+      "ms": 118.082393
+    },
+    {
+      "keyJoin": false,
+      "queries": 40,
+      "ms": 121.58297
+    },
+    {
+      "keyJoin": true,
+      "queries": 40,
+      "ms": 1.321671
+    }
+  ],
+  "plans": {
+    "revisionOnlyJoin": [
+      "SCAN TABLE heads AS h",
+      "SEARCH TABLE revisions AS r USING INDEX sqlite_autoindex_revisions_1 (id=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "keyJoin": [
+      "SEARCH TABLE revisions AS r USING INDEX revisions_type_time (type=? AND startSecond<?)",
+      "SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  },
+  "exactProjectedRecords": true
+}

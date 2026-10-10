@@ -6,7 +6,8 @@ import subprocess
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-MODULES = ('domain-model', 'engine-core', 'content', 'connectors', 'data-local', 'app-ui')
+MODULES = ('domain-model', 'engine-core', 'content', 'experience-2027',
+           'exercise-visual-2027', 'editorial-2027', 'connectors', 'data-local', 'app-ui')
 
 
 def report(root, results=None):

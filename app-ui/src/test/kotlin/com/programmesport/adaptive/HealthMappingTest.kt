@@ -157,11 +157,14 @@ class HealthMappingTest {
         assertFalse(info.requestedPermissions.orEmpty().contains("android.permission.ACCESS_WIFI_STATE"))
         assertFalse(
             info.requestedPermissions.orEmpty().any {
-                it.contains("FOREGROUND_SERVICE") ||
-                    it.contains("EXACT_ALARM") ||
+                it.contains("EXACT_ALARM") ||
                     it.contains("WRITE_")
             }
         )
+        // The user-started training runtime now has one explicit specialUse foreground
+        // service. Location/background sensor services remain forbidden.
+        assertEquals(setOf("android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"),
+            info.requestedPermissions.orEmpty().filter { it.contains("FOREGROUND_SERVICE") }.toSet())
         val rationale =
             Intent(Intent.ACTION_VIEW_PERMISSION_USAGE)
                 .addCategory("android.intent.category.HEALTH_PERMISSIONS")

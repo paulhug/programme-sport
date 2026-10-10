@@ -13,6 +13,8 @@ class HumanDurationTest {
         assertEquals("45 s", HumanDuration.seconds(45L))
         assertEquals("90 s", HumanDuration.seconds(90L, HumanDuration.Precision.SPORT_REST))
         assertEquals("1 min 30 s", HumanDuration.seconds(90L))
+        assertEquals("1 h 05 min", HumanDuration.seconds(3900L))
+        assertEquals("1 h 05 min 0,123456789 s", HumanDuration.seconds(BigDecimal("3900.123456789"), HumanDuration.Precision.EXACT))
     }
     @Test fun exactLocaleAbsenceAndLargeDurations() {
         assertEquals("1 min 0,123456789 s", HumanDuration.seconds(BigDecimal("60.123456789"), HumanDuration.Precision.EXACT))

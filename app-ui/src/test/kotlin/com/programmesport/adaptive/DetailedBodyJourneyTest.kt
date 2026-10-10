@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -57,7 +56,7 @@ class DetailedBodyJourneyTest {
         val p=vm.state.value.pain.single()
         assertEquals("adducteurs",p.zone);assertEquals("gauche",p.side);assertEquals("front",p.bodyView)
         assertTrue("zone" in p.rules)
-        runBlocking {
+        compose.repositoryFixture {
             val backup=vm.repo.backup()
             vm.repo.reset()
             vm.repo.restore(Journal.inspect(Codec.json.encodeToString(Backup.serializer(),backup)))

@@ -1,0 +1,86 @@
+[
+  {
+    "check": "check_compose_imports",
+    "exit": 0,
+    "output": "check_compose_imports : OK — 344 fichiers, 288 symboles surveilles.",
+    "stderr": ""
+  },
+  {
+    "check": "check_sealed_when",
+    "exit": 0,
+    "output": "check_sealed_when : OK — 695 fichiers, 11 hierarchies scellees et 103 enumerations surveillees.",
+    "stderr": ""
+  },
+  {
+    "check": "check_workflow_refs",
+    "exit": 0,
+    "output": "check_workflow_refs : OK — 12 workflows, aucune reference par defaut.",
+    "stderr": ""
+  },
+  {
+    "check": "check_workflow_self_trigger",
+    "exit": 0,
+    "output": "check_workflow_self_trigger : OK — 12 workflows, 9 declenches sur push, tous bornes.",
+    "stderr": ""
+  },
+  {
+    "check": "check_destinations",
+    "exit": 0,
+    "output": "check_destinations : OK — 19 destinations declarees et routees.",
+    "stderr": ""
+  },
+  {
+    "check": "check_modal_routes",
+    "exit": 0,
+    "output": "check_modal_routes : OK — 14 valeurs de `modal`, toutes traitees.",
+    "stderr": ""
+  },
+  {
+    "check": "check_gradle_scripts",
+    "exit": 0,
+    "output": "check_gradle_scripts : OK — 18 scripts Gradle.",
+    "stderr": ""
+  },
+  {
+    "check": "check_internal_exposure",
+    "exit": 0,
+    "output": "check_internal_exposure : OK — 182 fichiers, 70 types internes surveilles.",
+    "stderr": ""
+  },
+  {
+    "check": "check_duplicate_types",
+    "exit": 0,
+    "output": "check_duplicate_types : OK — 763 types de premier niveau, aucun en double entre modules.",
+    "stderr": ""
+  },
+  {
+    "check": "check_journal_kinds",
+    "exit": 0,
+    "output": "check_journal_kinds : OK — 18 `kind` ecrits en clair, tous declares parmi les 19 du journal.",
+    "stderr": ""
+  },
+  {
+    "check": "check_cloud_activation",
+    "exit": 0,
+    "output": "check_cloud_activation : OK — aucun appel de production n'active le relais cloud.",
+    "stderr": ""
+  },
+  {
+    "check": "check_field_keyboards",
+    "exit": 0,
+    "output": "check_field_keyboards : OK — 30 fichiers portant des champs de saisie.",
+    "stderr": ""
+  },
+  {
+    "check": "check_ci_supply_chain",
+    "exit": 0,
+    "output": "{\n  \"workflows\": 12,\n  \"findings\": []\n}",
+    "stderr": ""
+  },
+  {
+    "check": "v2-quality-strict",
+    "exit": 0,
+    "output": "gate V2 (arbre de travail) : 0 erreur(s), 0 avertissement(s), 93 fichiers d'interface inventories",
+    "stderr": ""
+  }
+]

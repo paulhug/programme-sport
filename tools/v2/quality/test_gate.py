@@ -140,6 +140,14 @@ fun DrawScope.Map() {
 
 
 class Motion(unittest.TestCase):
+    def test_foreground_wrapper_still_obeys_the_single_system_motion_gate(self):
+        source = (gate.ROOT / "app-ui/src/main/kotlin/com/programmesport/adaptive/ForegroundAnimation.kt").read_text()
+        self.assertIn("return rememberSportMotion() && state.isAtLeast(Lifecycle.State.RESUMED)", source)
+        self.assertEqual(run('''@Composable fun A(open: Boolean) {
+    val motion = rememberForegroundMotion()
+    AnimatedVisibility(open, enter = if (motion) fadeIn() else EnterTransition.None) { Text("x") }
+}''', rules=["motion"]), [])
+
     def test_ungated_compose_animation_is_a_warning(self):
         found = run("@Composable fun A(open: Boolean) {\n    AnimatedVisibility(open) { Text(\"x\") }\n}\n", rules=["motion"])
         self.assertEqual(rules_of(found), [("motion.ungated", "warning", 2)])

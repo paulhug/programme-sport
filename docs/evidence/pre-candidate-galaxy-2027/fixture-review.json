@@ -1,0 +1,35 @@
+{
+  "scope": "exact reviewed SYNTHETIC native test literal matches only",
+  "newExceptions": [
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeHealthDurabilityTest.kt",
+      "rule": "credential-literal",
+      "match_sha256": "fa50683fb638c6655be09626b539a1531844638643488a7ccf7107d427cfc53b",
+      "reason": "Reviewed SYNTHETIC native-durability backup passphrase; protects generated test fixtures only, never a user, signing, service or repository credential."
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeHealthDurabilityTest.kt",
+      "rule": "credential-literal",
+      "match_sha256": "9ee53ce0b6ba28113fbcaa8dc344255c968dce1ac82a290ca4f7dd2fed471e5e",
+      "reason": "Reviewed SYNTHETIC native-durability backup passphrase; protects generated test fixtures only, never a user, signing, service or repository credential."
+    },
+    {
+      "path": "data-local/src/androidTest/kotlin/com/programmesport/NativeJournalRecoveryTest.kt",
+      "rule": "credential-literal",
+      "match_sha256": "d6ea031ed73272d08969be2900f42343ca1a616fb5b6c95643e0eb0d9f05dac9",
+      "reason": "Reviewed SYNTHETIC native-durability backup passphrase; protects generated test fixtures only, never a user, signing, service or repository credential."
+    }
+  ],
+  "canonicalCorruptArchive": {
+    "path": "docs/design-v2/samsung-health-reference-originals.zip",
+    "introducingCommit": "b77170725bca1198281431e742ede1fe4397c86a",
+    "blob": "2e9bd540312c2b9fcf2af884f186275debcec298",
+    "sha256": "1d7f9a940a1b1ad23cb3bad937e55d92dd88b022d33a90b515d0401df1bb87d0",
+    "bytes": 7506,
+    "policyChanged": false
+  },
+  "wildcards": false,
+  "wholeCategoryExcluded": false,
+  "rawSecretScanStillActive": true,
+  "test": "RepositorySafetyTest.test_allowlist_only_accepts_exact_reviewed_fixture rejects another path and changed literal"
+}

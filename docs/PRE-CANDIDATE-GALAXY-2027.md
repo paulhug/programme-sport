@@ -1,0 +1,157 @@
+# Pré-candidate Galaxy Experience 2027
+
+Base produit : **5e1d30e685efe06e2c6052e2b13ebcc94ba84f31**, branche exclusive
+`chatgpt/samsung-health-android-043`. Borne Experience Claude : **21cc301**.
+Version conservée : **0.46.0 / 56**, identifiant de recette
+`com.programmesport.adaptive.preview`. Aucun changement de schéma, de clé, de politique
+de sauvegarde, de version produit ou de contenu pédagogique. Aucune Release publique.
+
+Ce document accompagne la consolidation du gate. Les résultats CI, le SHA immuable
+construit et les métadonnées de l’APK doivent être renseignés après le workflow historique ;
+une compilation locale ou une campagne interrompue ne qualifie pas l’APK signée.
+
+## Périmètre et frontière Claude
+
+La candidate garde les 201 exercices (196 fiches essentielles et cinq guides complets),
+le champ facultatif `coached`, les tempos convergés, les huit univers Experience et
+l’Editorial déjà intégré : **664 entrées**. Les commits Editorial postérieurs à la borne
+`21cc301` restent exclus, même lorsqu’ils sont présents dans le checkout utilisé pour
+l’audit historique. Lire ces objets pour vérifier l’historique ne les incorpore pas au produit.
+
+Dernier HEAD Claude observé pendant la consolidation :
+**ebd8a493ba7ecc04fb109cca912ed147c97cbf7b**. Commits exclus :
+`17e3a949`, `bf4bed0a`, `bd146197` et `ebd8a493`. Les différences relues concernent le corpus,
+les outils de sourcing et la sélection Editorial ; aucun nouveau relais P1 plateforme
+compatible n’est constaté. Le registre sera revérifié avant les checkpoints.
+
+## Corrections techniques
+
+**P46-06 — affichage des durées.** Le formatter existant affiche `45 s`,
+`1 min 30 s`, `1 h 05 min` et une absence explicite. Les prescriptions temporisées,
+le résumé Assistant et les surfaces Android utilisent les mêmes unités. La politique
+existante de repos sportif conserve les secondes sous deux minutes. L’allure reste
+`5:30/km`. Les tests croisent les valeurs originales et les labels : aucune conversion
+du stockage, aucun arrondi dans les calculs. Les quantités exactes Santé gardent leur
+précision ; les textes Experience autour des valeurs ne sont pas réécrits.
+
+**Mouvement réduit.** L’expansion Explorer consulte désormais la politique commune
+de mouvement et le lifecycle au premier plan. Son animation normale est conservée ;
+le mode réduit donne la même information sans transition. Le validateur reconnaît
+le wrapper réel `rememberForegroundMotion`, dont le lien avec la politique système
+fait l’objet d’un contre-test. Aucun seuil tactile Outdoor n’est modifié.
+
+**Diagnostics de recette.** Le rapport existant expose le SHA construit, le run,
+le fabricant/modèle, le schéma attendu et les compteurs locaux de création/destruction
+MapView. Il ne prétend pas mesurer un TEE ni l’ouverture d’une base à partir de sa
+version attendue. Aucune clé, note, mesure Santé, conversation ni coordonnée GPS
+n’est ajoutée. Les diagnostics restent facultatifs et copiables par action explicite.
+
+**Banc de tests.** Les anciens parcours attendent maintenant le calcul réel Progrès
+hors Main, ainsi que la phrase et le titre Today chargés avant de tester le défilement.
+Le helper déplace la page verticale via son action accessible, sans navigation directe
+ni mutation de l’état produit ; les coordonnées d’un descendant du pager ne servent
+plus à déclarer un bouton hors écran visible. Les fixtures Coach et sauvegarde ne bloquent plus le thread Android avec
+`runBlocking` pendant une opération repository : elles utilisent le helper existant
+qui pompe le looper. Les assertions de sauvegarde comparent les entrées durables,
+pas l’horodatage variable de création du backup. Les oracles Santé conservent les nouvelles métadonnées de révision et de correction
+sur les points originaux ; la comparaison avec le lecteur Run57 porte sur tous les champs
+qu’il représentait, puis l’oracle vérifie exactement les nouveaux champs. L’assertion de
+manifest exige les deux permissions du service de séance `specialUse` adopté et refuse
+les services de localisation, alarmes exactes et écritures Santé. Le refus de restaurer une activité
+réalisée déjà supprimée reste testé, ainsi que l’atomicité du journal et la restauration
+cohérente dans une base neuve. Aucune attente produit n’est retirée.
+
+## Gate historique et chaîne de construction
+
+Le checkout local récupéré possède tous les fichiers et blobs du HEAD, mais pas tous
+les ancêtres. Sa tentative full-history échoue fermée ; elle ne permet aucune conclusion
+sur l’absence d’objets anciens. Le workflow historique `build-preview.yml` exige un
+checkout complet, non superficiel et sans filtre, toutes branches/tags disponibles,
+`git fsck --full --strict` et le scanner `--history`, **avant tout secret de build**.
+
+L’exception ZIP historique demeure strictement limitée au chemin, SHA de blob et
+SHA-256 canoniques. Trois littéraux de mots de passe de fixtures natives synthétiques
+sont autorisés par chemin/règle/empreinte exacte, avec contre-tests d’altération et de
+déplacement. Aucun wildcard, exclusion de catégorie ou désactivation de scan.
+
+Le même workflow reçoit désormais les trois modules Experience dans son gate JUnit,
+en plus des six modules déjà présents. Toute absence de rapport, erreur, échec ou test
+ignoré refuse le gate. Les actions restent pinnées, les dépendances verrouillées et
+vérifiées strictement, le SDK Samsung **officiel 1.1.0** contrôlé par empreinte, le cache
+du SDK propriétaire désactivé. Aucun workflow parallèle ni modification de secrets.
+
+Le pointeur SDK avait été neutralisé après Run57. L’entrée facultative
+`samsung_sdk_blob_sha` permet de fournir le SHA de l’objet privé existant, par le **même
+transport API Git blob** et le même token éphémère limité à ce dépôt. Ce paramètre
+accepte exactement 40 caractères hexadécimaux minuscules ; ni URL, commande, chemin
+ou autre dépôt. La taille et le SHA-256 de l’AAR restent obligatoires avant publication
+du fichier privé éphémère. Les contre-tests refusent les entrées malformées et les octets
+non officiels. Aucun AAR n’est ajouté à l’arbre Git, au cache CI ou aux artefacts livrés.
+
+Le contrôle de l’APK vérifie les vraies classes Experience et compare chaque ressource
+pédagogique/Editorial aux octets du checkout construit : index, IDs, JSON, Unicode,
+champ facultatif typé, cinq guides non écrasés, shards et unicité. La signature doit porter
+le certificat Preview historique :
+`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
+
+## Preuves locales et niveaux
+
+Les preuves structurées sont dans
+[evidence/pre-candidate-galaxy-2027](evidence/pre-candidate-galaxy-2027/).
+Les résultats terminés sont distincts des tentatives interrompues et de leurs réparations.
+
+| Preuve | Niveau et limite |
+|---|---|
+| Neuf modules, **2 494 cas**, zéro échec/erreur/ignore après contre-tests | JVM ; Framework SQLite/Robolectric selon les configurations API34/35/36 |
+| Compile Preview, APK internes du banc | Vraie compilation Android Samsung, pas une signature de recette |
+| Lint Preview : zéro erreur, 39 avertissements | Analyse Android ; aucun baseline ni contrôle désactivé |
+| Ressources positives et contre-tests d’assets manquants/altérés | Python/ZIP, en attente du contrôle de l’APK finale |
+| Privacy et gestures/lifecycle convergés | Sources/Robolectric ; captures, pinch, toucher réel : Galaxy |
+| SQLCipher/Keystore/process death | Huit cas instrumentation frais API34 TCG : quatre bibliothèque, trois plateforme, un lecteur après force-stop réel ; écrivain interrompu non compté comme test réussi. JNI et Keystore logiciel réels ; ni TEE, LMK, reboot ni Galaxy |
+
+Les six fichiers d’intégrité native et les chemins MapView, GPS, contrôleur route et
+privacy restent byte-identiques au produit convergé. Les modifications d’affichage
+ne réécrivent pas les repositories, le runtime, les packages offline ou la frontière
+AssistantCommitGate. Les smokes nécessaires à la candidate utilisent le banc existant.
+
+Les mesures proviennent des classes de performance de cette passe, sans nouveau benchmark.
+Sur Framework SQLite/Robolectric API34, l’archive mixte synthétique (179 records, 37 020
+points fins, 2 099 jours dont 123 occupés) garde l’égalité des données et lit zéro octet brut
+pour ses dashboards : médiane optimisée **33,65 ms** sur trois échantillons. L’archive
+clairsemée de cinq ans (1 826 jours, 60 records) conserve son résultat exact. Ce sont des
+mesures descriptives du banc, sans extrapolation à SQLCipher ou à l’archive privée Galaxy.
+
+Les tests synthétiques incluent Training, Programmes/roadmap, Progrès, Assistant long,
+lookup pédagogique et profil de 20 000 points avec 12 alternatives. Les fichiers JSON
+conservent datasets, nombre d’échantillons, timings et limites mémoire. L’estimation de
+heap après GC ne mesure pas un pic Android. L’émulateur TCG API34 mesure réellement
+les opérations SQLCipher, mais son CPU logiciel sans KVM et son Keystore logiciel
+interdisent toute comparaison de latence avec un Galaxy. JVM/Robolectric ne mesure ni
+le cold start réel Samsung, ni la batterie, ni le GPU.
+
+## Recette physique et décisions ouvertes
+
+Le [protocole Galaxy en dix sessions](RECETTE-GALAXY-EXPERIENCE-2027.md) couvre
+l’installation **en mise à jour sans reset**, la navigation, la pédagogie, la séance,
+Outdoor, l’offline, l’archive Santé réelle, l’Assistant avec vrai modèle, la confidentialité
+et les comportements lifecycle Samsung. Chaque session indique préparation, actions,
+résultat attendu, observations et diagnostic utile.
+
+| Point | Verdict avant Galaxy |
+|---|---|
+| P46-01 pinch, P46-02 scroll, P46-03 édition physique | À VALIDER GALAXY ; pas de seuil physique inventé |
+| P46-04 reprise Assistant longue | Mécanique locale testable ; absence réelle sur plusieurs jours ouverte |
+| P46-05 généraliste | Frontière de contexte préservée ; vrai modèle sur Galaxy obligatoire |
+| P46-06 durées | Correctif d’affichage local ; lisibilité physique à observer |
+| P46-07 FLAG_SECURE | Matrice locale sensible/ordinaire ; capture et recent apps physiques ouverts |
+| P46-08 archive Santé | Charges synthétiques et absence de chargement massif à vérifier ; archive personnelle ouverte |
+| P46-09/10 profondeur visuelle et interaction | Jugement physique puis mandat Experience Claude, aucune refonte Work |
+| TalkBack parlé, vibrations, rotation, GPS/OEM, GPU/batterie | À VALIDER GALAXY |
+| TEE/StrongBox, LMK, reboot, fsync, power loss, ENOSPC | Preuves spécifiques manquantes ; aucune simulation promue |
+| SEC-O2 | DÉCISION PROPRIÉTAIRE ; aucune rétention de purge ou politique backup créée |
+
+## Livraison
+
+SHA construit, run, résultat full-history/gate, APK, SHA-256, taille et certificat :
+**à compléter uniquement depuis la provenance du workflow signé**. Aucun APK intermédiaire
+ne constitue une candidate et aucune Release publique n’est autorisée.

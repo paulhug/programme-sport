@@ -153,7 +153,10 @@ class PerformanceReviewJourneyTest {
         compose.setContent {
             MaterialTheme { Surface { ProgressScreen(state, pack, {}, {}, {}, {}, {}) } }
         }
-        compose.onNodeWithTag("quality-progress").performScrollTo().performClick()
+        compose.awaitOrDump("le domaine Qualités calculé hors Main") {
+            compose.onAllNodesWithTag("quality-progress", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("quality-progress", useUnmergedTree = true).performScrollTo().performClick()
         val q = pack.qualities.first { it.id == "pull" }
         compose.onNodeWithTag("choice-Qualité suivie").performScrollTo().performClick()
         compose
@@ -168,7 +171,10 @@ class PerformanceReviewJourneyTest {
         compose.onNodeWithText("Progrès par exercice").assertIsDisplayed()
         compose.onNodeWithTag("choice-Exercice suivi").assertTextEquals(name)
         compose.onNodeWithTag("progress-back").performClick()
-        compose.onNodeWithTag("quality-progress").performScrollTo().performClick()
+        compose.awaitOrDump("le domaine Qualités calculé hors Main") {
+            compose.onAllNodesWithTag("quality-progress", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("quality-progress", useUnmergedTree = true).performScrollTo().performClick()
         compose.onNodeWithTag("choice-Qualité suivie").assertTextEquals(q.name)
     }
 

@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -106,7 +105,7 @@ class BenchmarkJourneyTest {
                         )
                     },
             )
-        runBlocking { vm.repo.put("activity", ref.id, Codec.json.encodeToString(ref), ref.at) }
+        compose.repositoryFixture { vm.repo.put("activity", ref.id, Codec.json.encodeToString(ref), ref.at) }
         waitFor(vm) { vm.state.value.activities.size == 1 }
         compose.openProductDestination("tests")
         compose.onNodeWithText("Tests physiques").assertIsDisplayed()
@@ -161,7 +160,7 @@ class BenchmarkJourneyTest {
                 "ref",
                 warmupClock = clock(0),
             )
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.startBenchmark(run, vm.repo.current().map { it.id }.toSet())
             suspend fun apply(a: BenchmarkAction) =
                 vm.repo.actBenchmark(a, vm.repo.current().map { it.id }.toSet())
@@ -202,8 +201,7 @@ class BenchmarkJourneyTest {
         assertEquals(15, vm.state.value.tests.single().reps60)
         assertEquals(1, vm.state.value.activities.size)
         compose.mainClock.advanceTimeBy(5000)
-        compose.onNodeWithText("Progrès").performClick()
-        compose.onNodeWithText("Tests et records").performScrollTo().performClick()
+        compose.openProgressAnalysis("Tests et records")
         click("Résultats : Pompes · 2 minutes")
         compose
             .onNodeWithTag("benchmark-result-attempt")

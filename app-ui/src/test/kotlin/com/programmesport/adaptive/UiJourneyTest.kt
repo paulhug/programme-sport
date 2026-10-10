@@ -35,23 +35,16 @@ class UiJourneyTest {
         open.assertExists()
         val page = compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(
             androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange))
-        for (attempt in 0 until 24) {
-            val viewport = page.fetchSemanticsNode()
-            val target = open.fetchSemanticsNode()
-            // Use layout position and full size: clipped bounds can be Rect.Zero
-            // for a target below the viewport, which would scroll in the wrong direction.
-            val viewportTop = viewport.positionInRoot.y
-            val viewportBottom = viewportTop + viewport.size.height
-            val targetTop = target.positionInRoot.y
-            val targetBottom = targetTop + target.size.height
-            if (target.size.height > 0 && targetTop >= viewportTop && targetBottom <= viewportBottom) break
-            val delta = when {
-                targetBottom > viewportBottom -> targetBottom - viewportBottom + 24f
-                targetTop < viewportTop -> targetTop - viewportTop - 24f
-                else -> 120f
+        // Target coordinates inside the tall day pager may be clipped. Move the outer
+        // vertical accessibility scroll and retain the real visible-button click.
+        for (attempt in 0 until 8) {
+            if (runCatching { open.assertIsDisplayed() }.isSuccess) break
+            val viewportHeight = page.fetchSemanticsNode().boundsInRoot.height
+            check(viewportHeight > 0f)
+            page.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) {
+                it(0f, viewportHeight / 2f)
             }
-            page.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, delta) }
-            compose.mainClock.advanceTimeBy(300)
+            compose.mainClock.advanceTimeBy(500)
             compose.waitForIdle()
         }
         try {
@@ -70,16 +63,20 @@ class UiJourneyTest {
         val model = androidx.lifecycle.ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { model.repo.reset() }
         try {
+            // These asynchronously loaded references change the hero's vertical position.
+            // Await the actual final content before testing its visibility and scroll.
             compose.waitUntil(15000) {
                 compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded &&
                     model.state.value.emptyExceptTodayEditorial &&
-                    compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodesWithText("Voir la séance complète").fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
+                    compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
             }
         } catch (e: ComposeTimeoutException) {
             throw AssertionError(
                 "Test loaded=${model.state.value.loaded}; entries=${model.state.value.entries.size}; message=${model.message.value}; repository entries=" +
-                    kotlinx.coroutines.runBlocking { model.repo.backup().entries.size } +
+                    compose.repositoryFixture { model.repo.backup().entries.size } +
                     "\n" +
                     compose.onRoot().printToString(),
                 e,

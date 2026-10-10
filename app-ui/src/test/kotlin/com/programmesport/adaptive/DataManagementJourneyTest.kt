@@ -4,7 +4,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -61,7 +60,7 @@ class DataManagementJourneyTest {
         val vm = ready()
         val goal = Goal("g1", "Tractions", null, "custom_progress", null, "", 1.0, null,
             GoalStatus.ACTIVE, 1L, 1L)
-        runBlocking { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
+        compose.repositoryFixture { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.goals.isNotEmpty()
         }
@@ -92,7 +91,7 @@ class DataManagementJourneyTest {
         val vm = ready()
         val goal = Goal("g1", "Tractions", null, "custom_progress", null, "", 1.0, null,
             GoalStatus.ACTIVE, 1L, 1L)
-        runBlocking { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
+        compose.repositoryFixture { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.goals.isNotEmpty()
         }

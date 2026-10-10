@@ -24,14 +24,15 @@ object HumanDuration {
         if (precision == Precision.SPORT_REST && rounded < BigDecimal("120")) return "${number(rounded)} s"
         var rest = rounded
         val parts = ArrayList<String>(4)
-        fun take(unitSeconds: String, label: String) {
+        fun take(unitSeconds: String, label: String, pad: Boolean = false) {
             val unit = BigDecimal(unitSeconds)
             val count = rest.divideToIntegralValue(unit)
             rest = rest.remainder(unit)
-            if (count.signum() > 0) parts.add("${number(count)} $label")
+            if (count.signum() > 0) parts.add("${number(count).let { if (pad) it.padStart(2, '0') else it }} $label")
         }
         if (precision != Precision.EXACT) take("86400", if (locale.language == "fr") "j" else "d")
-        take("3600", "h"); take("60", "min")
+        take("3600", "h")
+        take("60", "min", pad = parts.any { it.endsWith(" h") })
         val showSeconds = precision != Precision.GENERAL || rounded < BigDecimal("3600")
         if (showSeconds && rest.signum() > 0 || parts.isEmpty()) parts.add("${number(rest)} s")
         return parts.joinToString(" ")

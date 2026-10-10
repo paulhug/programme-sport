@@ -10,6 +10,7 @@ import java.io.*
 import java.time.*
 import java.util.UUID
 import kotlinx.coroutines.*
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
 import org.junit.Test

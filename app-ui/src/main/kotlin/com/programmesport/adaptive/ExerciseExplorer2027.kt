@@ -5,6 +5,12 @@ package com.programmesport.adaptive
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -120,6 +126,7 @@ internal fun ExerciseExplorer2027(exerciseId: String, tempo: String? = null, fal
 
 @Composable
 private fun ExplorerHost(kit: ExplorerKit) {
+    val motion = rememberForegroundMotion()
     val ex = kit.explorer
     val runtime = rememberClaudeExplorerRuntime(ex, kit.taxonomy, preparedCodec = kit.codec)
     val state = runtime.state.value
@@ -254,7 +261,9 @@ private fun ExplorerHost(kit: ExplorerKit) {
             }
         }
 
-        AnimatedVisibility(state.selection != null) {
+        AnimatedVisibility(state.selection != null,
+            enter = if (motion) fadeIn() + expandVertically() else EnterTransition.None,
+            exit = if (motion) shrinkVertically() + fadeOut() else ExitTransition.None) {
             state.selection?.let { selection -> SelectionCard(ex.info(selection), selection, { dispatch(ExplorerEvent.SelectError(it)) }) { dispatch(ExplorerEvent.ClearSelection) } }
         }
         ErrorList(guide.errors, (state.selection as? Selection.Error)?.id) { dispatch(ExplorerEvent.SelectError(it)) }

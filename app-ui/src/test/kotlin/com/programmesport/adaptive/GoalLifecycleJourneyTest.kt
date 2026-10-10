@@ -38,6 +38,9 @@ class GoalLifecycleJourneyTest {
         compose.repositoryFixture { vm.repo.reset() }
         compose.waitUntil(15000) { compose.onAllNodesWithTag("nav-training").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
         compose.openProductDestination("running-program")
+        compose.awaitOrDump("le programme de course calculé hors Main") {
+            compose.onAllNodesWithText("Définir mes objectifs").fetchSemanticsNodes().isNotEmpty()
+        }
         click("Définir mes objectifs")
         compose.onNodeWithText("Objectifs de course").assertExists()
         capture("objectifs")

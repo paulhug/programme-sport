@@ -105,8 +105,8 @@ object SessionDigest {
         val seconds = step.seconds
         val volume = when {
             distance != null -> "${if (step.sets > 1) "${step.sets} × " else ""}${number(distance)} m"
-            seconds != null && step.sets <= 1 -> minutes(seconds)
-            seconds != null -> "${step.sets} × $seconds s"
+            seconds != null && step.sets <= 1 -> HumanDuration.seconds(seconds.toLong(), HumanDuration.Precision.SECONDS)
+            seconds != null -> "${step.sets} × ${HumanDuration.seconds(seconds.toLong(), HumanDuration.Precision.SECONDS)}"
             step.reps != null -> "${step.sets} × ${step.reps}${if (step.perSide) " par côté" else ""}"
             else -> "${step.sets} série(s)"
         }
@@ -115,9 +115,6 @@ object SessionDigest {
         val effort = step.rir?.let { " · RIR $it" }.orEmpty()
         return "$name $volume$pace$load$effort"
     }
-
-    private fun minutes(seconds: Int): String =
-        if (seconds % 60 == 0) "${seconds / 60} min" else "${seconds / 60} min ${"%02d".format(seconds % 60)}"
 
     fun describe(plan: Plan, pack: Pack, maxSteps: Int = 7): String {
         val parts = Block.entries.mapNotNull { block ->

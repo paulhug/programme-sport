@@ -1,0 +1,176 @@
+{
+  "fixture": "SYNTHETIC mixed archive v1; Europe/Paris 2021-01-01..2026-09-30",
+  "runtime": "Robolectric SDK34 native Framework SQLite; not SQLCipher/Galaxy",
+  "method": "cold projection build; hot import/revision; warm-up each; 3 alternating dashboard samples each; one fine aggregation each",
+  "allocationLimit": "Approximate JVM allocations across surviving/new threads including harness; not Android heap/peak or JSON-only cost",
+  "records": 179,
+  "finePointsAllSources": 37020,
+  "calendarDays": 2099,
+  "occupiedDays": 123,
+  "coldIndex": {
+    "queryCounts": {
+      "pendingProjection": 16,
+      "other": 45,
+      "rawChunks": 15
+    },
+    "cursorStringChars": 12867,
+    "cursorBlobBytes": 3430331,
+    "ms": 67.151659
+  },
+  "dashboardSamples": [
+    {
+      "reader": "Run57",
+      "ms": 584.887161,
+      "visitedDays": 2099,
+      "jvmAllThreadsAllocatedBytesApprox": 45058256,
+      "sql": {
+        "queryCounts": {
+          "settingsCorrections": 1,
+          "pendingProjection": 2099,
+          "overview": 2099,
+          "other": 123
+        },
+        "cursorStringChars": 208161,
+        "cursorBlobBytes": 0
+      }
+    },
+    {
+      "reader": "optimized",
+      "ms": 35.99169,
+      "visitedDays": 123,
+      "jvmAllThreadsAllocatedBytesApprox": 18376712,
+      "sql": {
+        "queryCounts": {
+          "settingsCorrections": 3,
+          "other": 3,
+          "occupiedDays": 1,
+          "pendingProjection": 1,
+          "overview": 1
+        },
+        "cursorStringChars": 209161,
+        "cursorBlobBytes": 0
+      }
+    },
+    {
+      "reader": "optimized",
+      "ms": 33.654568,
+      "visitedDays": 123,
+      "jvmAllThreadsAllocatedBytesApprox": 18363200,
+      "sql": {
+        "queryCounts": {
+          "settingsCorrections": 3,
+          "other": 3,
+          "occupiedDays": 1,
+          "pendingProjection": 1,
+          "overview": 1
+        },
+        "cursorStringChars": 209161,
+        "cursorBlobBytes": 0
+      }
+    },
+    {
+      "reader": "Run57",
+      "ms": 512.277191,
+      "visitedDays": 2099,
+      "jvmAllThreadsAllocatedBytesApprox": 44764960,
+      "sql": {
+        "queryCounts": {
+          "settingsCorrections": 1,
+          "pendingProjection": 2099,
+          "overview": 2099,
+          "other": 123
+        },
+        "cursorStringChars": 208161,
+        "cursorBlobBytes": 0
+      }
+    },
+    {
+      "reader": "Run57",
+      "ms": 419.264852,
+      "visitedDays": 2099,
+      "jvmAllThreadsAllocatedBytesApprox": 44282520,
+      "sql": {
+        "queryCounts": {
+          "settingsCorrections": 1,
+          "pendingProjection": 2099,
+          "overview": 2099,
+          "other": 123
+        },
+        "cursorStringChars": 208161,
+        "cursorBlobBytes": 0
+      }
+    },
+    {
+      "reader": "optimized",
+      "ms": 31.021222,
+      "visitedDays": 123,
+      "jvmAllThreadsAllocatedBytesApprox": 18330520,
+      "sql": {
+        "queryCounts": {
+          "settingsCorrections": 3,
+          "other": 3,
+          "occupiedDays": 1,
+          "pendingProjection": 1,
+          "overview": 1
+        },
+        "cursorStringChars": 209161,
+        "cursorBlobBytes": 0
+      }
+    }
+  ],
+  "fineAggregations": [
+    {
+      "reader": "Run57",
+      "ms": 1045.944784,
+      "visitedDays": 2099,
+      "sql": {
+        "queryCounts": {
+          "other": 2269,
+          "settingsCorrections": 2099,
+          "rawChunks": 44,
+          "links": 42
+        },
+        "cursorStringChars": 2068101,
+        "cursorBlobBytes": 13338943
+      }
+    },
+    {
+      "reader": "optimized",
+      "ms": 737.7922,
+      "visitedDays": 42,
+      "sql": {
+        "queryCounts": {
+          "settingsCorrections": 85,
+          "occupiedDays": 1,
+          "other": 296,
+          "rawChunks": 19
+        },
+        "cursorStringChars": 108453,
+        "cursorBlobBytes": 4545449
+      }
+    }
+  ],
+  "selectedSourceObservations": 35939,
+  "overviewExplain": [
+    "SEARCH TABLE revisions AS r USING INDEX revisions_type_end_time (type=? AND endSecond>?)",
+    "SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?)",
+    "SEARCH TABLE browse_records AS b USING INDEX sqlite_autoindex_browse_records_1 (revision=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ],
+  "testOnlyHeadsRevisionIndex": {
+    "method": "single synthetic DB; after baseline; one warm-up then 3 samples; order/cache bias possible; no production migration",
+    "plan": [
+      "SEARCH TABLE revisions AS r USING INDEX revisions_type_end_time (type=? AND endSecond>?)",
+      "SEARCH TABLE heads AS h USING INDEX sqlite_autoindex_heads_1 (recordKey=?)",
+      "SEARCH TABLE browse_records AS b USING INDEX sqlite_autoindex_browse_records_1 (revision=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "dashboardMs": [
+      24.684003,
+      23.057647,
+      22.93944
+    ]
+  },
+  "exactResultsAndRawRevisions": true,
+  "sqlcipher": "Android AAR provides Bionic JNI libraries, no local Android device/runtime; no JNI substitution attempted"
+}

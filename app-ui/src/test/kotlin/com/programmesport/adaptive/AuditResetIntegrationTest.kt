@@ -76,8 +76,7 @@ class AuditResetIntegrationTest {
     fun erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { model.repo.reset() }
-        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
-        compose.onNodeWithText("Évolution corporelle").performScrollTo().performClick()
+        compose.openProgressAnalysis("Évolution corporelle")
         compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()
         compose.onNodeWithText("Valeur en kg").performTextReplacement("81,25")
         val purgeCalls=ShadowResetHealthArchivePurge.calls
@@ -98,8 +97,7 @@ class AuditResetIntegrationTest {
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Données locales effacées").fetchSemanticsNodes().isEmpty()
         }
-        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
-        compose.onNodeWithText("Évolution corporelle").performScrollTo().performClick()
+        compose.openProgressAnalysis("Évolution corporelle")
         compose.onNodeWithText("Ajouter une mesure").performScrollTo().performClick()
         // A new Android dialog window may attach after Compose becomes idle.
         // Keep the empty-value assertion; wait for the window, never for the value.

@@ -1,0 +1,18 @@
+{
+  "product_base": "5e1d30e685efe06e2c6052e2b13ebcc94ba84f31",
+  "claude_product_bound": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "claude_observed": "bf4bed0a259e8466de4993c07e8fb9aa9dfb3304",
+  "excluded": [
+    "17e3a949072d6124626d58df9cf2f8f3a58b3ec2",
+    "bf4bed0a259e8466de4993c07e8fb9aa9dfb3304"
+  ],
+  "new_compatible_p1": [],
+  "claudeObservedDuringGate": "bd1461979bdc523d61167d94c3155da92a003f2f",
+  "additionalExcludedCommits": [
+    "bd1461979bdc523d61167d94c3155da92a003f2f"
+  ],
+  "additionalCommitScope": "Editorial expansion tooling, metadata and selector; no platform P1 relay or shared platform code",
+  "lastObservedClaude": "ebd8a493ba7ecc04fb109cca912ed147c97cbf7b",
+  "excludedCommitAfterPreviousObservation": "ebd8a493ba7ecc04fb109cca912ed147c97cbf7b",
+  "coordinationReview": "Editorial sport-2 corpus and sourcing only; relay register and platform paths absent from diff; no new applicable P1; no merge."
+}

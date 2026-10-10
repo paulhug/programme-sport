@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -107,7 +106,7 @@ class CalibrationJourneyTest {
     @Test
     fun loadedReferenceRequiresExplicitAvailableChargesAndRetainsTotalBarConvention() {
         val vm = model()
-        runBlocking {
+        compose.repositoryFixture {
             for (id in listOf("bench", "bar20")) {
                 val e =
                     vm.pack.equipment
@@ -190,7 +189,7 @@ class CalibrationJourneyTest {
                     techniqueOk = true,
                 )
             }
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.start(
                 SessionReducer.start("cal", p, now).copy(actual = actual),
                 Decision("decision", now, p.id, p.reasons),
@@ -213,7 +212,7 @@ class CalibrationJourneyTest {
             .performScrollTo()
             .assertIsDisplayed()
         capture("25-bilan-reperes")
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.act(
                 Action(
                     "edit",

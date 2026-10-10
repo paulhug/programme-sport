@@ -1,0 +1,19 @@
+{
+  "sdk": "Samsung Health Data API official 1.1.0",
+  "bytes": 501608,
+  "sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+  "existingPrivateObjectSha": "cc5663cca21cae8b2acf1f0558b98d3bb574bbb8",
+  "mechanism": "Existing prepare_samsung_ci_sdk.py own-repository Git blob API with ephemeral read token; explicit optional SHA input, fixed size/checksum, no redirects",
+  "previousPointer": "Neutralized after Run57, documented historical evidence",
+  "secretsModified": false,
+  "sdkCommittedToTree": false,
+  "sdkUploadedInDeliverableArtifact": false,
+  "nativeCiReadVerified": false,
+  "tests": {
+    "samsungCi": 15,
+    "ciControls": 31,
+    "supplyChainWorkflows": 12,
+    "findings": 0
+  },
+  "limitation": "Connector binary read refused UTF-8; native Actions checksum must confirm actual object bytes. No remote byte proof claimed before Actions."
+}

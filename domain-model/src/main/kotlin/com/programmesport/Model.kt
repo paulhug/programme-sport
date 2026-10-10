@@ -255,12 +255,12 @@ data class Step(
         "$sets × " +
             listOfNotNull(
                     reps?.let { "$it répétitions" },
-                    seconds?.let { "$it s" },
+                    seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                     distanceM?.let { "${number(it)} m" },
                 )
                 .joinToString(" · ") +
             (if (perSide) " par côté" else "") +
-            " · ${load.label()} · repos $rest s" +
+            " · ${load.label()} · repos ${HumanDuration.seconds(rest.toLong(), HumanDuration.Precision.SPORT_REST)}" +
             (paceLow?.let { " · ${pace(it)} à ${pace(paceHigh?:it)}" } ?: "") +
             (tempo?.let { " · tempo $it" } ?: "") +
             (rir?.let { " · RIR cible $it" } ?: "")

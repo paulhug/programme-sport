@@ -203,7 +203,7 @@ fun HistoryScreen(
                                     "${blockLabel(r.block)} · ${vm.pack.exercises.find{it.id==r.exercise}?.fr?:r.exercise} : " +
                                         listOfNotNull(
                                                 r.reps?.let { "$it rép." },
-                                                r.seconds?.let { "$it s" },
+                                                r.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                                                 r.distanceM?.let { "${number(it)} m" },
                                             )
                                             .joinToString(" · ") +

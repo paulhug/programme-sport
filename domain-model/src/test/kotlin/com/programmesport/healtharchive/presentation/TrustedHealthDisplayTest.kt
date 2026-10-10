@@ -53,7 +53,7 @@ class TrustedHealthDisplayTest {
         assertEquals("≈ 4 min 45,71 s / km (calcul depuis la vitesse ; arrondi à 0,01 s)", TrustedHealthDisplay.pace(q("3.5", "m/s")))
         assertNull(TrustedHealthDisplay.pace(q("0", "m/s")))
         assertNull(TrustedHealthDisplay.pace(q("3.5", "unknown")))
-        assertEquals("1 h 1 min 1,000000001 s", TrustedHealthDisplay.duration(BigDecimal("3661.000000001")))
+        assertEquals("1 h 01 min 1,000000001 s", TrustedHealthDisplay.duration(BigDecimal("3661.000000001")))
         assertEquals("0 s", TrustedHealthDisplay.duration(BigDecimal.ZERO))
         assertEquals("40 ms", read(q("40", "ms")).text)
         assertEquals("98 %", read(q("98", "%")).text)

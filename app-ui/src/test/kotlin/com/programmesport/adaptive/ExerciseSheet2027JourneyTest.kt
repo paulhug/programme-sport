@@ -108,7 +108,11 @@ class ExerciseSheet2027JourneyTest {
         listOf("bench","db_bench","leg_press","dips","ankle","bike_easy","run","power_snatch","front_plank").forEach { next ->
             compose.runOnIdle { id=next }
             compose.onNodeWithTag("exercise-sheet-tier").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithTag("exercise-sheet-stop").performScrollTo().assertIsDisplayed()
+            // Inspect the actual readable text, rather than requiring its entire tinted
+            // container to fit inside the viewport after a long guide.
+            val exercise = pack.exercises.first { it.id == next }
+            val sheet = ExerciseSheets.of(exercise, EssentialGuides.of(next), ExplorerGuides.has(next))
+            compose.onNodeWithText(sheet.stopFr).performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("exercise-sheet-provenance").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("return-from-exercise").performClick()
         }

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -51,7 +50,7 @@ class AppLockJourneyTest {
                     stage = Stage.WORK,
                     done = plan.steps.filter { it.block == Block.WARMUP }.map { it.id }.toSet(),
                 )
-        runBlocking { vm.repo.start(session, Decision("d", session.started, plan.id, emptyList())) }
+        compose.repositoryFixture { vm.repo.start(session, Decision("d", session.started, plan.id, emptyList())) }
         // Entraînement 2027 : la série se règle par − / + ; le brouillon non validé doit survivre au verrou.
         fun reps() = compose.onNodeWithTag("training-reps-value", useUnmergedTree = true).fetchSemanticsNode().config[
             androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") { it.text }
@@ -77,7 +76,7 @@ class AppLockJourneyTest {
             compose.onAllNodesWithTag("training-reps-value", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(draft, reps())
-        assertEquals(session, runBlocking { Snapshot(vm.repo.current(), true).live })
+        assertEquals(session, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live })
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText("Programme Sport verrouillé").assertExists()
     }

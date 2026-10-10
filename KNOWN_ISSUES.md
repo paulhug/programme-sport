@@ -1,4 +1,4 @@
-# Défauts et validations ouvertes — 9 octobre 2026
+# Défauts et validations ouvertes — 10 octobre 2026
 
 Source : **retour physique 0.46 fourni par le propriétaire dans la demande de réorganisation**. Ce registre ne prétend ni connaître les causes ni disposer de traces privées détaillées. Les corrections ultérieures exigent des contre-épreuves sur le chemin réel ; CI verte ≠ défaut physique réfuté.
 
@@ -9,9 +9,9 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-03 · Étapes Outdoor à modifier/supprimer/réordonner | Actions visibles et alternatives accessibles au drag ; ordre/IDs conservés, recalcul annoncé, géométrie périmée non présentée comme valide, annulation sûre. Des tests existent ; cela ne prouve pas la praticabilité du parcours physique. |
 | P46-04 · Reprise Assistant après plusieurs jours | Même fil, historique et contexte pertinent, nouveau jour traité comme nouveau contexte temporel ; cold start/process death/runtime relancé sans perte ni réponses anciennes présentées comme actuelles. |
 | P46-05 · Assistant encore trop sports-first | Questions ordinaires, reprise de sujet non sportif, contexte volontaire ; aucun détour automatique vers santé/entraînement ni action non demandée. Mesurer avec le modèle réel. |
-| P46-06 · Durées non humaines/globalement incohérentes | Formatter commun contextualisé : `1 h 05 min`, `45 s`, allure `5:30/km`, absence explicite ; aucune altération de précision stockée ou des calculs. Auditer toutes surfaces. |
-| P46-07 · Portée `FLAG_SECURE` à auditer | Matrice verrou/santé/conversation/écran ordinaire/dialogue/retour/process death ; vérifier capture réelle. Maintenir confidentialité et révocation des propriétaires de fenêtre ; ne pas bloquer tout par défaut. |
-| P46-08 · Santé trop lente | Temps ouverture/filtrage/drill-down/retour, mémoire et coût recalcul sur archive réelle volumineuse ; pas de lecture bloquante, pas de réduction d’historique ni faux total pour masquer la lenteur. |
+| P46-06 · Durées non humaines/globalement incohérentes | Formatter commun contextualisé : `1 h 05 min`, `45 s`, allure `5:30/km`, absence explicite ; aucune altération de précision stockée ou des calculs. Correctif commun et contre-tests de la pré-candidate verts ; lisibilité physique à observer. |
+| P46-07 · Portée `FLAG_SECURE` à auditer | Matrice locale sensible/ordinaire/dialogue/retour/recreation vérifiée ; vérifier capture et récents réellement sur Galaxy. Maintenir confidentialité et révocation des propriétaires de fenêtre ; ne pas bloquer tout par défaut. |
+| P46-08 · Santé trop lente | Temps ouverture/filtrage/drill-down/retour, mémoire et coût recalcul sur archive réelle volumineuse ; charges synthétiques pluriannuelles et fenêtres/drill-down vertes dans le gate local ; pas de réduction d’historique ni faux total pour masquer la lenteur. |
 | P46-09 · Refonte trop proche de l’ancienne | Reconstruction des interactions/hiérarchie/navigation ; comparer parcours complets, pas seulement une nouvelle palette. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
 
@@ -21,11 +21,12 @@ Run50 a validé physiquement inspection de points et pause/reprise ; elles sont 
 
 Références Figma/Samsung dans `docs/design-v2` : corruption/troncature déjà constatée avant ce lot, pas réparée ici. Les chemins joints à la conversation sont absents du runtime ; aucune image nouvelle inspectée ou reconstituée. [Direction textuelle durable](docs/VISUAL-DIRECTION-2027.md), sans blocage Figma. Le défaut demeure une limite de preuves, pas une excuse pour figer la refonte.
 
-Deux vagues Work intègrent désormais Today, Editorial, Explorer/Anatomy, Santé, Entraînement,
-Programmes, Progrès et Assistant, bornées à Claude `15d9cd4`. Les anciennes surfaces remplacées
+Trois vagues Work intègrent désormais Today, Editorial, Explorer/Anatomy, Santé, Entraînement,
+Programmes, Progrès, Assistant, Pédagogie et Outdoor, bornées à Claude `21cc301`. Les anciennes surfaces remplacées
 ne sont plus des destinations courantes. [Première vague](docs/EXPERIENCE-CONVERGENCE-2027-1.md),
-[deuxième vague et relais](docs/EXPERIENCE-CONVERGENCE-2027-2.md). Cinq guides Explorer livrés,
-pas tout le catalogue ; illustrations non relues professionnellement. WC-EXERCISE-C01 (annotations
+[deuxième vague et relais](docs/EXPERIENCE-CONVERGENCE-2027-2.md),
+[troisième vague](docs/EXPERIENCE-CONVERGENCE-2027-3.md). Les 201 exercices sont accessibles :
+196 fiches essentielles et cinq guides complets ; illustrations non relues professionnellement. WC-EXERCISE-C01 (annotations
 très petites en vue entière) reste ouvert. Les mesures JVM/Skia ne ferment aucun coût GPU/Galaxy,
 aucun P46 ni la confiance terrain. Les matrices lot 3 et host candidat ci-dessous sont historiques.
 

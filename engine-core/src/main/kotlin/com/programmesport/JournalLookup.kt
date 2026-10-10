@@ -145,7 +145,7 @@ object JournalLookup {
         }
         val recent = if (days != null && days <= 30) runs.takeLast(8).reversed().map { r ->
             "${date(r.at, world.zone)} · ${number(Math.round(r.distanceM!! / 100) / 10.0)} km" +
-                (r.duration?.takeIf { it > 0 }?.let { " en ${it / 60} min · ${pace((it / (r.distanceM!! / 1000)).roundToInt())}" }.orEmpty()) +
+                (r.duration?.takeIf { it > 0 }?.let { " en ${HumanDuration.seconds(it)} · ${pace((it / (r.distanceM!! / 1000)).roundToInt())}" }.orEmpty()) +
                 (r.rpe?.let { " · effort ${number(it)}/10" }.orEmpty())
         } else emptyList()
         return months + recent
@@ -187,7 +187,7 @@ object JournalLookup {
     private fun sessions(world: AssistantWorld, from: Long): List<String> =
         world.activities.filter { it.at in from..world.now }.sortedByDescending { it.at }.take(15).map { a ->
             "${date(a.at, world.zone)} · ${ContextLabels.sport(a.sport)}" +
-                (a.duration?.takeIf { it > 0 }?.let { " · ${it / 60} min" }.orEmpty()) +
+                (a.duration?.takeIf { it > 0 }?.let { " · ${HumanDuration.seconds(it)}" }.orEmpty()) +
                 (a.distanceM?.takeIf { it > 0 }?.let { " · ${number(Math.round(it / 100) / 10.0)} km" }.orEmpty()) +
                 (a.rpe?.let { " · effort ${number(it)}/10" }.orEmpty()) +
                 (if (a.sets.isNotEmpty()) " · ${a.sets.size} série(s)" else "") +

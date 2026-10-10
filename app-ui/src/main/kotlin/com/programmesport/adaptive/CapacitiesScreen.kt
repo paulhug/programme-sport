@@ -48,7 +48,7 @@ internal fun capacityFacts(state: Snapshot, pack: Pack, now: Long): CapacityFact
     }.values.map { rows ->
         val (activity, result) = rows.maxWith(compareBy<Pair<Activity, SetResult>> { it.second.at }.thenBy { it.second.id })
         CapacityFact(result.id, pack.exercises.first { it.id == result.exercise }.fr,
-            listOfNotNull(result.reps?.let { "$it rép." }, result.seconds?.let { "$it s" },
+            listOfNotNull(result.reps?.let { "$it rép." }, result.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                 result.distanceM?.let { "${number(it)} m" }).joinToString(" · ") +
                 " · ${result.load.label()}" + if (result.perSide) " par côté" else "",
             result.at, source(activity), "${contextLabel(activity.context)} · " + when (result.techniqueOk) {

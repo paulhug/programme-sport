@@ -4,7 +4,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -42,7 +41,7 @@ class EntityLifecycleJourneyTest {
         Goal(id, name, null, "custom_progress", null, "", 1.0, null, GoalStatus.ACTIVE,
             1_600_000_000_000L, 1_600_000_000_000L, programId = program)
 
-    private fun seedGoal(vm: AppModel, goal: Goal) = runBlocking {
+    private fun seedGoal(vm: AppModel, goal: Goal) = compose.repositoryFixture {
         vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal))
     }
 
@@ -93,7 +92,7 @@ class EntityLifecycleJourneyTest {
     @Test fun `deleting a goal also removes it from its program order`() {
         val vm = ready()
         val program = GoalProgram("p1", "Automne", created = 1L, modified = 1L, goalOrder = listOf("g1", "g2"))
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.put("goal_program", program.id, Codec.json.encodeToString(GoalProgram.serializer(), program))
         }
         seedGoal(vm, goal("g1", "Tractions strictes", "p1"))
@@ -135,7 +134,7 @@ class EntityLifecycleJourneyTest {
         // Construit par le moteur plutôt qu'à la main : c'est la seule façon d'être sûr que
         // `RunningGoals.protocol` le reconnaît, donc que l'écran l'affiche.
         val goal = RunningGoals.timedGoal(vm.pack, RunningGoalRequest(10_000.0, 3_000.0), 1L, "r1")
-        runBlocking { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
+        compose.repositoryFixture { vm.repo.put("goal", goal.id, Codec.json.encodeToString(Goal.serializer(), goal)) }
         compose.openProductDestination("tests")
         compose.awaitOrDump("l'écran des tests, avec « Mes objectifs de course »") {
             compose.onAllNodesWithText("Mes objectifs de course").fetchSemanticsNodes().isNotEmpty()

@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -36,7 +35,7 @@ class Run52ProductShellTest {
     }
     @Test fun populatedDarkPhoneShowsTheWeekTrainingAndProgressAndSupportsLargeText() {
         val vm=model();val now=System.currentTimeMillis()
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(theme="dark")))
             repeat(8) { i->
                 val activity=Activity("SYNTHETIC-$i",if(i%2==0)"run" else "strength",now-i*86_400_000L,"UTC",duration=1800L+i*60,
@@ -83,7 +82,7 @@ class Run52ProductShellTest {
     @Test fun explicitAssistantContextIsStoredForOneMessageWithoutAnImplicitWrite() {
         val vm=model();val now=System.currentTimeMillis()
         val goal=Goal("SYNTHETIC-GOAL","SYNTHETIC objectif choisi","run","run_5k_seconds",1800.0,"s",1.0,null,GoalStatus.ACTIVE,now,now)
-        runBlocking { vm.repo.put("goal",goal.id,Codec.json.encodeToString(goal)) }
+        compose.repositoryFixture { vm.repo.put("goal",goal.id,Codec.json.encodeToString(goal)) }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.state.value.goals.size==1 }
         compose.openProductDestination("assistant")
         compose.onNodeWithTag("assistant-add-context").performClick()
@@ -92,7 +91,7 @@ class Run52ProductShellTest {
         compose.onNodeWithTag("assistant-input").performTextInput("Explique ce contexte.")
         compose.onNodeWithTag("assistant-send").performClick()
         compose.waitUntil(20000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.assistantPending.value==null && vm.assistantTurns.value>0 }
-        val turn=runBlocking { vm.repo.conversation(vm.assistantConversation.value) }.last()
+        val turn=compose.repositoryFixture { vm.repo.conversation(vm.assistantConversation.value) }.last()
         assertEquals(goal.id,turn.selectedContext?.id)
         assertTrue(turn.engineFacts.any { goal.name in it })
         assertEquals(listOf(goal),vm.state.value.goals)

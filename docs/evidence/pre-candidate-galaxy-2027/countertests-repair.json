@@ -1,0 +1,48 @@
+{
+  "attempt": "targeted after interrupted global pass",
+  "complete": true,
+  "passed": false,
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.DiagnosticsJourneyTest",
+      "tests": 3,
+      "passed": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+      "tests": 5,
+      "passed": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "tests": 2,
+      "passed": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.HealthFineSessionPerformanceTest",
+      "tests": 3,
+      "passed": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.HealthMappingTest",
+      "tests": 5,
+      "passed": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.HealthMixedArchiveStressTest",
+      "tests": 1,
+      "passed": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.PerformanceReviewJourneyTest",
+      "tests": 8,
+      "passed": true
+    },
+    {
+      "suite": "com.programmesport.adaptive.SecurityIntegrationTest",
+      "tests": 5,
+      "passed": false
+    }
+  ],
+  "remaining": "SecurityIntegrationTest automatic Editorial initialization before atomic restore baseline"
+}

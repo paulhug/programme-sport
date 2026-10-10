@@ -93,14 +93,14 @@ class RecetteGalaxyRegressionTest {
     /** Point 9: choosing Clair or Sombre must override the device and persist. */
     @Test fun `the appearance choice is stored and overrides the system theme`() {
         val vm = ready()
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings.serializer(), Settings(theme = "dark")))
         }
         compose.waitUntil(15000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.settings.theme == "dark"
         }
         assertEquals("dark", vm.state.value.settings.theme)
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.put("settings", "preferences", Codec.json.encodeToString(Settings.serializer(), Settings(theme = "light")))
         }
         compose.waitUntil(15000) {

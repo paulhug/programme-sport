@@ -84,6 +84,11 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
             "Application" to context.packageName,
             "Version installée" to (info?.versionName ?: unknown),
             "Code de version" to (info?.longVersionCode?.toString() ?: unknown),
+            "Révision source" to BuildConfig.SOURCE_REVISION,
+            "Construction de recette" to BuildConfig.RECIPE_RUN,
+            "Modèle appareil" to "${Build.MANUFACTURER} ${Build.MODEL}",
+            "Schéma journal attendu" to com.programmesport.Versions.DB.toString(),
+            "MapView (processus local)" to "créations=${NativeMapDiagnostics.created.get()} ; destructions=${NativeMapDiagnostics.destroyed.get()}",
             "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
             "Correctif de sécurité Android" to Build.VERSION.SECURITY_PATCH.ifBlank { unknown },
             "Mode débogable" to

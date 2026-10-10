@@ -132,8 +132,22 @@ class BenchmarkIntegrationTest {
             repo.delete("activity", live.id)
             assertTrue(Snapshot(repo.current(), true).tests.isEmpty())
             assertTrue(Snapshot(repo.current(), true).benchmarks.isEmpty())
-            repo.restore(coherent)
-            assertEquals(updated.entries, repo.current())
+            val deleted = repo.backup()
+            val conflict = assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { repo.restore(coherent) }
+            }
+            assertEquals("RESTORE_DELETED_ENTITY_CONFLICT", conflict.message)
+            assertEquals("Rejected restore must be atomic", deleted.entries, repo.backup().entries)
+            // The coherent backup remains restorable into a fresh database; an older
+            // snapshot must not undo a deletion in the current database.
+            val restoredDb = db()
+            try {
+                val restored = Repository(restoredDb)
+                restored.restore(coherent)
+                assertEquals(updated.entries, restored.current())
+                assertEquals(1, Snapshot(restored.current(), true).activities.size)
+                assertEquals(1, Snapshot(restored.current(), true).tests.size)
+            } finally { restoredDb.close() }
         } finally {
             db.close()
         }

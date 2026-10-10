@@ -75,12 +75,12 @@ fun SessionCorrections(vm: AppModel, session: Session, closed: Boolean = false) 
                             shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("$name · ${blockLabel(result.block)} · série ${result.ordinal}", style = MaterialTheme.typography.titleMedium)
-                                Text(listOfNotNull(result.reps?.let { "$it rép." }, result.seconds?.let { "$it s" },
+                                Text(listOfNotNull(result.reps?.let { "$it rép." }, result.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                                     result.distanceM?.let { "${number(it)} m" }).joinToString(" · ").ifBlank { "Dose non renseignée" } +
                                     " · ${result.load.label()}" + if (result.perSide) " par côté" else "", style = MaterialTheme.typography.titleLarge)
                                 Text(date(result.at), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 val context = listOfNotNull(result.rir?.let { "RIR réel $it" }, result.rpe?.let { "RPE réel ${number(it)}" },
-                                    result.realRest?.let { "Repos réel $it s" }, when (result.techniqueOk) {
+                                    result.realRest?.let { "Repos réel ${HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SPORT_REST)}" }, when (result.techniqueOk) {
                                         true -> "Technique confirmée"; false -> "Technique à revoir"; null -> null
                                     }).joinToString(" · ")
                                 if (context.isNotBlank()) Text(context, style = MaterialTheme.typography.bodySmall)

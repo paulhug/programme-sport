@@ -15,7 +15,6 @@ import com.programmesport.HealthAvailability
 import com.programmesport.HealthCategory
 import com.programmesport.SyncRunOutcome
 import com.programmesport.SyncRuns
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -207,11 +206,11 @@ class SyncCrashRegressionTest {
         assertEquals(
             "la source de l'application doit être la source scriptée",
             HealthAvailability.AVAILABLE,
-            runBlocking { (app as SportApplication).healthAuto.inspectAccess() }.availability,
+            compose.repositoryFixture { (app as SportApplication).healthAuto.inspectAccess() }.availability,
         )
         val vm = ready()
         val before = TestHealthGateway.calls.get()
-        runBlocking { vm.health.refresh() }
+        compose.repositoryFixture { vm.health.refresh() }
         val state = vm.health.state.value
         assertFalse("aucune lecture concurrente ne doit bloquer ce test", state.skipped)
         assertFalse("la lecture ne doit pas avoir échoué : " + state.message.orEmpty(), state.error)
@@ -354,7 +353,7 @@ class SyncCrashRegressionTest {
         // La cause racine est corrigée ; la frontière doit tenir même si une autre écriture
         // venait à échouer un jour. Un `kind` inconnu reproduit exactement l'échec d'origine.
         val vm = openSyncHub()
-        runBlocking {
+        compose.repositoryFixture {
             runGuarded(vm, "l'écriture du compte rendu") {
                 vm.repo.put("kind_inexistant", "x", "{}")
             }

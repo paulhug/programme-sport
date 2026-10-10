@@ -7,7 +7,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -55,7 +54,7 @@ class FeatureDiscoveryJourneyTest {
     fun AllEightRunningTestsAreReachableFromHomeWithoutAnExerciseSearch() {
         val vm = ready()
         capture("accueil-clair")
-        runBlocking { vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(theme = "dark"))) }
+        compose.repositoryFixture { vm.repo.put("settings", "settings", Codec.json.encodeToString(Settings(theme = "dark"))) }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.settings.theme == "dark" }
         compose.waitForIdle()
         capture("accueil-sombre")
@@ -122,7 +121,7 @@ class FeatureDiscoveryJourneyTest {
         val vm = ready()
         val pair = vm.pack.equipment.first { it.kind == LoadKind.PAIR }
             .copy(confirmed = true, values = listOf(2.0, 50.0))
-        runBlocking { vm.repo.put("equipment", pair.id, Codec.json.encodeToString(pair)) }
+        compose.repositoryFixture { vm.repo.put("equipment", pair.id, Codec.json.encodeToString(pair)) }
         compose.waitUntil(15000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.state.value.equipment.any { it.id == pair.id } }
         compose.onNodeWithTag("find-feature").performClick()
         field("Que cherchez-vous ?", "poids")

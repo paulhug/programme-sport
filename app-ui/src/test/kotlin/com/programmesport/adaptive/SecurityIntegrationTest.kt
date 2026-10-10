@@ -110,7 +110,7 @@ class SecurityIntegrationTest {
     fun aRejectedFileClearsThePreviousRestorePreviewAndNeverChangesTheJournal() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val repo = model.repo
-        runBlocking { repo.reset() }
+        compose.repositoryFixture { repo.reset() }
         try {
             val activity =
                 Activity(
@@ -124,8 +124,10 @@ class SecurityIntegrationTest {
                             Source(Origin.MANUAL, "Test sécurité", at = System.currentTimeMillis())
                         ),
                 )
-            runBlocking { repo.put("activity", activity.id, Codec.json.encodeToString(activity)) }
-            val before = runBlocking { repo.backup() }
+            compose.repositoryFixture { repo.put("activity", activity.id, Codec.json.encodeToString(activity)) }
+            val context = compose.activity.applicationContext
+            compose.repositoryFixture { TodayEditorial.load(context, repo, java.time.LocalDate.now()) }
+            val before = compose.repositoryFixture { repo.backup() }
             val resolver = shadowOf(compose.activity.application.contentResolver)
             fun inspect(name: String, bytes: ByteArray) {
                 val uri = Uri.parse("content://security-test/$name")
@@ -146,11 +148,11 @@ class SecurityIntegrationTest {
                 compose.onAllNodesWithText("VOS 7 DERNIERS JOURS").fetchSemanticsNodes()
                 !model.busy.value
             }
-            val after = runBlocking { repo.backup() }
+            val after = compose.repositoryFixture { repo.backup() }
             assertEquals(before.entries, after.entries)
             assertEquals(before.schema, after.schema)
         } finally {
-            runBlocking { repo.reset() }
+            compose.repositoryFixture { repo.reset() }
         }
     }
 }

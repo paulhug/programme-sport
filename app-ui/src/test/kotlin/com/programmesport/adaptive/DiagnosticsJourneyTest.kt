@@ -8,7 +8,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.File
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -50,7 +49,7 @@ class DiagnosticsJourneyTest {
                     zone = "UTC",
                     source = Source(Origin.MANUAL, "private-source-name", at = now),
                 )
-            runBlocking {
+            compose.repositoryFixture {
                 model.repo.put(
                     "observation",
                     privateFact.id,
@@ -61,7 +60,13 @@ class DiagnosticsJourneyTest {
                 compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty() &&
                     model.state.value.loaded
             }
-            val before = runBlocking { model.repo.backup().entries }
+            // Editorial lives outside the ordinary dashboard snapshot. Finish its two
+            // automatic selections before measuring an otherwise read-only report.
+            val context = compose.activity.applicationContext
+            compose.repositoryFixture {
+                TodayEditorial.load(context, model.repo, java.time.LocalDate.now())
+            }
+            val before = compose.repositoryFixture { model.repo.backup().entries }
             openSurface("profile")
             compose.onNodeWithText("Informations de diagnostic").performScrollTo().performClick()
             compose.onAllNodesWithText("Analyse impossible à terminer :",substring=true).assertCountEquals(0)
@@ -77,6 +82,9 @@ class DiagnosticsJourneyTest {
                     .config[SemanticsProperties.Text]
                     .joinToString("") { it.text }
             assertTrue(text.contains("Play Protect : résultat non accessible"))
+            assertTrue(text.contains("Révision source : ${BuildConfig.SOURCE_REVISION}"))
+            assertTrue(text.contains("Construction de recette : ${BuildConfig.RECIPE_RUN}"))
+            assertTrue(text.contains("MapView (processus local) : créations="))
             assertFalse(text.contains("75.66"))
             assertFalse(text.contains("private-health-note"))
             assertFalse(text.contains("private-source-name"))
@@ -96,7 +104,7 @@ class DiagnosticsJourneyTest {
             assertEquals(text, clipboard.primaryClip!!.getItemAt(0).text.toString())
             compose.onNodeWithText("Fermer").performClick()
             compose.onNodeWithText("Votre profil").assertExists()
-            assertEquals(before, runBlocking { model.repo.backup().entries })
+            assertEquals(before, compose.repositoryFixture { model.repo.backup().entries })
         } finally {
             clipboard.clearPrimaryClip()
             compose.repositoryFixture { model.repo.reset() }

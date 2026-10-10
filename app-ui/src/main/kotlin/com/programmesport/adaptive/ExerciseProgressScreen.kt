@@ -325,7 +325,7 @@ fun ExerciseProgressScreen(
                                 "${row.sets.size} séries · " +
                                     listOfNotNull(
                                             row.totalReps?.let { "$it rép." },
-                                            row.totalSeconds?.let { "$it s" },
+                                            row.totalSeconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
                                             row.totalDistance?.let { "${number(it)} m" },
                                         )
                                         .joinToString(" · ") +

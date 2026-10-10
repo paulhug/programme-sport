@@ -101,11 +101,12 @@ class HealthFineSessionPerformanceTest {
                 put("limits","2 pages / 2MiB encoded retention is not a heap bound; JVM all-thread allocations approximate; index plan fixture-specific; no schema change")
                 put("fineSamples",JsonArray(samples));put("heads40QueriesSamples",JsonArray(headSamples));put("plans",plans);put("exactProjectedRecords",true)
             }.toString())
-            val raw=originals.first();val record=VersionedHealthRecord(ArchiveCodec.revisionId(raw),raw)
+            val raw=originals.first();val record=data.current(windows.first().first,windows.last().second).records.single { it.raw.key==raw.key }
+            assertNotNull(record.revisionInfo)
             data.correct(HealthCorrection.exclude(HealthEpisodes.points(record).first()))
             val source=HealthMetricExplorer.sourceKey(raw)
             val aggregate=runBlocking {readHealthMetricAggregation(data,"heart_rate","bpm",source,HealthMetricRange(windows.first().first,windows.last().second),z)}
-            val values=data.corrections().markPoints(HealthEpisodes.stableId(raw.key),HealthEpisodes.points(record)).mapNotNull {HealthMetricExplorer.value(it,raw)}
+            val values=data.corrections().markPoints(HealthEpisodes.stableId(raw.key),HealthEpisodes.points(record)).mapNotNull {HealthMetricExplorer.value(it,raw,record.revisionInfo,data.corrections().pointDecision(it))}
             val expectedDays=values.groupBy {it.at.atZone(z).toLocalDate()}.toSortedMap().map {(day,points)->
                 HealthMetricDayAccumulator(day,day.atStartOfDay(z).toInstant(),day.plusDays(1).atStartOfDay(z).toInstant()).apply {add(points)}.build()!!}
             assertFalse(aggregate.limited);assertEquals(expectedDays,aggregate.days)

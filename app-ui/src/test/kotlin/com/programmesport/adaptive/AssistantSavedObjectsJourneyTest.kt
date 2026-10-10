@@ -4,7 +4,6 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -23,7 +22,7 @@ class AssistantSavedObjectsJourneyTest {
         compose.waitUntil(20000) { compose.onAllNodesWithTag("nav-assistant").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded && vm.state.value.emptyExceptTodayEditorial }
         val now=System.currentTimeMillis()
         val turn=AssistantTurn("SYNTHETIC-SAVED","SYNTHETIC-SAVED-THREAD",now,"SYNTHETIC programme","Prêt à enregistrer","moteur")
-        runBlocking {
+        compose.repositoryFixture {
             vm.repo.put("assistant_turn",turn.id,Codec.json.encodeToString(turn),now)
             vm.repo.confirmAssistant(AssistantProposal(turn.userText,listOf(AssistantIntent.ProgramCreate(
                 "SYNTHETIC Ceillac",null,listOf("Endurance en montagne"),emptyList())),emptyList()),vm.pack,turnId=turn.id)

@@ -1,0 +1,27 @@
+{
+  "qualifiedInstrumentationCases": 8,
+  "failures": 0,
+  "ignored": 0,
+  "library": 4,
+  "platform": 3,
+  "independentForceStopReader": 1,
+  "writerInterrupted": "checkpoint only; not a completed/passed JUnit test",
+  "level": [
+    "Android instrumentation",
+    "Android emulator API34 x86_64 TCG",
+    "SQLCipher JNI",
+    "Android Keystore software",
+    "process réellement tué: adb am force-stop"
+  ],
+  "notProved": [
+    "Galaxy",
+    "TEE/StrongBox",
+    "LMK",
+    "reboot",
+    "power-loss",
+    "physical gesture/capture"
+  ],
+  "protectedSourceFiles": "native integrity and outdoor/privacy platform paths byte-identical to5e1/81db618 as recorded separately",
+  "benchSource": "internal debug APKs from local dirty5e1 tree; installed APK digests recorded, no user artifact",
+  "runner": "existing tools/native-durability/run.py and platform.py; disposable fixture only"
+}

@@ -3,7 +3,6 @@ package com.programmesport.adaptive
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +31,7 @@ class ExperienceConvergenceJourneyTest {
             val day=today.minusDays(i.toLong())
             com.programmesport.EditorialShown(entries[i%entries.size].id,day.toString(),com.programmesport.EditorialSlot.DAILY,com.programmesport.EditorialUserData.week(day))
         }
-        runBlocking { vm.repo.importEditorialInterim(com.programmesport.EditorialUserState(history,emptyList())) }
+        compose.repositoryFixture { vm.repo.importEditorialInterim(com.programmesport.EditorialUserState(history,emptyList())) }
         compose.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(2f) }
         val begin=System.nanoTime()
         waitTag("today-epigraph")
@@ -44,7 +43,7 @@ class ExperienceConvergenceJourneyTest {
         waitTag("editorial-library")
         println("CONVERGENCE_ROBOLECTRIC phrase_to_library_ms="+(System.nanoTime()-begin)/1_000_000)
         compose.onNodeWithTag("editorial-library-scope-favorites").performClick()
-        compose.awaitOrDump("Durable favorite",15000) { runBlocking { vm.repo.editorialState() }.favorites.isNotEmpty() }
+        compose.awaitOrDump("Durable favorite",15000) { compose.repositoryFixture { vm.repo.editorialState() }.favorites.isNotEmpty() }
         compose.onNodeWithTag("editorial-library-scope-history").performClick()
         compose.onNodeWithTag("editorial-library-search").performTextInput("zzzzSyntheticNoMatchingPhrase")
         waitTag("editorial-library-empty")
@@ -53,7 +52,7 @@ class ExperienceConvergenceJourneyTest {
         compose.onNodeWithTag("editorial-library-close").performClick()
         // Claude dismisses the quote when its library opens; closing the library returns to Today.
         waitTag("today-2027")
-        val durable=runBlocking { vm.repo.editorialState() }
+        val durable=compose.repositoryFixture { vm.repo.editorialState() }
         assertTrue(durable.history.size>=1600);assertTrue(durable.favorites.isNotEmpty())
     }
     @Test fun todayHealthAssistantAndReturnNeverPassAnImplicitHealthContext() {
