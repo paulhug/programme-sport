@@ -210,6 +210,21 @@
    "manifest": "src=web, url, sha256, secondary=true",
    "rate_limit": "en série, 3 s au moins",
    "added": "2026-10-10"
+  },
+  {
+   "id": "lp-archive",
+   "domains": [
+    "lparchive.org"
+   ],
+   "kind": "secondaire (Let's Play archivé : partie commentée où le joueur transcrit les dialogues du jeu)",
+   "types": [
+    "jeux vidéo"
+   ],
+   "copyright": "répliques protégées : extrait court seulement ; le commentaire du joueur n'est jamais repris",
+   "method": "mise à jour lue une fois et mise en cache ; seule une réplique connue du jeu est vérifiée, jamais une phrase du commentateur",
+   "manifest": "src=web, url, sha256, secondary=true",
+   "rate_limit": "en série, 3 s au moins",
+   "added": "2026-10-10"
   }
  ]
 }

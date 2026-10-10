@@ -304,7 +304,9 @@ l'enquête ; la conclusion de l'enquête décide de la fiabilité (formule retro
 (registre) vérifient une réplique courte, jamais le personnage, qui vient de la scène. Un texte
 signé par un athlète dans le média qu'il a choisi (The Players' Tribune) est une source primaire ; une
 parole qu'il y rapporte (sa mère, un entraîneur, un coéquipier) reste `ATTRIBUTED` à son auteur. Les
-transcriptions de discours établies d'après l'enregistrement (American Rhetoric) sont secondaires. Gutenberg
+transcriptions de discours établies d'après l'enregistrement (American Rhetoric) sont secondaires, comme les
+parties commentées de jeux vidéo archivées (lparchive.org), où seule une réplique connue du jeu est vérifiée,
+jamais le commentaire du joueur. Gutenberg
 seulement par son miroir officiel, un fichier par livre, en cache. Aucun fournisseur n'est un point
 de blocage : quand Wikimedia répond 429, la récolte passe à d'autres familles de sources.
 
