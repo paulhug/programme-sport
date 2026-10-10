@@ -39,6 +39,25 @@ def synthetic_arm64_elf():
 
 
 class SamsungCiTests(unittest.TestCase):
+    def test_current_health_implementations_are_required_and_legacy_or_mentions_cannot_replace_them(self):
+        current = {"Lcom/programmesport/adaptive/Health2027Kt;",
+                   "Lcom/programmesport/adaptive/HealthReading2027;",
+                   "Lcom/programmesport/adaptive/HealthCharts2027Kt;"}
+        legacy = {"Lcom/programmesport/adaptive/HealthHomeScreenKt;",
+                  "Lcom/programmesport/adaptive/HealthMetricAggregateViewsKt;"}
+        self.assertTrue(current <= apk_check.REQUIRED)
+        self.assertFalse(legacy & apk_check.REQUIRED)
+        descriptors = sorted(apk_check.REQUIRED | legacy)
+        for missing in sorted(current):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                apk = Path(directory) / "SYNTHETIC.apk"
+                defined = [i for i, name in enumerate(descriptors) if name != missing]
+                with zipfile.ZipFile(apk, "w") as archive:
+                    archive.writestr("classes.dex", synthetic_dex(descriptors, defined))
+                    archive.writestr(apk_check.MAPLIBRE_ARM64, synthetic_arm64_elf())
+                with self.assertRaisesRegex(ValueError, missing.split('/')[-1].rstrip(';')):
+                    apk_check.check(apk)
+
     def test_explicit_existing_object_reuses_the_private_transport_without_a_secret_change(self):
         object_sha = "a" * 40
         url = sdk.source_url("DISABLED_AFTER_PREVIOUS_VERIFIED_RUN", object_sha)

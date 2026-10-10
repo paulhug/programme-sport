@@ -84,6 +84,17 @@ quotidienne étaient strictement inchangées. La préparation attend désormais 
 et le titre engagés, puis quitte Today avant le reset de fixture. Les comparaisons
 exactes du journal, le refus du mauvais secret et l’action de restore distincte restent
 exigés ; aucun filtrage Editorial ni changement de sauvegarde. Aucun APK dans ce run.
+Le run **61**, source `2edd2c6`, a passé les **2 494 tests**, le Lint et l’assemblage
+signé. Le certificat Preview historique, le package/version/code et les 26 contrôles
+de sécurité ont passé, avant le refus de deux anciens noms de classes Santé par le
+contrôle de contenu. Ces écrans sont remplacés depuis la convergence : le contrôle exige
+maintenant `Health2027Kt`, `HealthReading2027` et `HealthCharts2027Kt`, sans ressusciter
+l’ancienne UI. Les contre-tests exigent chaque définition réelle même si les noms anciens
+ou de simples mentions sont présents. **16 tests Python CI, trois tests de ressources**
+et l’inspection du ZIP/DEX Android interne existant passent. Aucun changement produit,
+aucune preuve de signature de recette attribuée à ce binaire interne. Le full-history
+du run61 compte **559 commits, 39 refs et 5 836 couples chemin/blob**. L’upload n’a pas
+été atteint, aucun APK n’est livré par ce run ; nettoyage éphémère réussi.
 Le workflow historique `build-preview.yml` exige un
 checkout complet, non superficiel et sans filtre, toutes branches/tags disponibles,
 `git fsck --full --strict` et le scanner `--history`, **avant tout secret de build**.

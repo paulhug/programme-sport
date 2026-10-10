@@ -33,6 +33,16 @@ Run60 : 557 commits, 39 refs, 5 820 couples chemin/blob ; aucun APK, nettoyage r
 Le SHA privé facultatif SDK utilise le transport Git blob existant, avec checksum officiel,
 sans nouveau secret ni AAR dans l’arbre. Aucun APK intermédiaire, Release, tag ou nouvelle clé.
 
+Le run61 `38041290083`, source **2edd2c6**, a passé les **2 494 tests**, le Lint,
+l’assemblage signé, le certificat Preview historique, l’identité **0.46.0/56** et les
+26 contrôles de sécurité APK. Le contrôle de classes a ensuite refusé deux anciens
+écrans Santé supprimés par la convergence. Il exige désormais les trois implémentations
+réelles Santé 2027 (univers, lecteur borné, graphes), avec contre-tests d’absence :
+16 tests Python CI, trois ressources et contrôle de l’APK interne existante verts.
+Aucun code produit changé. Run61 : 559 commits, 39 refs, 5 836 couples chemin/blob ;
+aucun artefact livré, nettoyage réussi. Le gate global vert est une preuve distincte
+de cette livraison encore bloquée ; nouveau workflow requis sur ce correctif ciblé.
+
 P46-01/02/03/04/05/07/08, TalkBack parlé, GPS/OEM, capture/récents, TEE/StrongBox,
 LMK/reboot/GPU/batterie et lisibilité physique restent Galaxy selon le protocole.
 Cette section sera remplacée par la passation finale depuis les résultats réellement livrés.

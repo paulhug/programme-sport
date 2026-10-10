@@ -48,7 +48,6 @@ REQUIRED = {
     "Lcom/programmesport/adaptive/OfflineMapPanelKt;",
     # Run52 product implementations must be present, not only named in strings.
     "Lcom/programmesport/adaptive/ProductHomeScreensKt;",
-    "Lcom/programmesport/adaptive/HealthHomeScreenKt;",
     # Progrès 2027 remplace ProgressHomeScreen (contrat PROGRESS-2027) : même exigence de présence réelle.
     "Lcom/programmesport/adaptive/Progress2027Kt;",
     "Lcom/programmesport/adaptive/ProductComponentsKt;",
@@ -69,7 +68,6 @@ REQUIRED_V2 = {
     "Lcom/programmesport/adaptive/ExerciseDetailsKt;",
     "Lcom/programmesport/adaptive/HealthMetricReadingKt;",
     "Lcom/programmesport/adaptive/HealthMetricViewsKt;",
-    "Lcom/programmesport/adaptive/HealthMetricAggregateViewsKt;",
     "Lcom/programmesport/adaptive/HealthDataCoverageScreenKt;",
     "Lcom/programmesport/adaptive/TodayHealthSignalsKt;",
     "Lcom/programmesport/healtharchive/HealthMetricExplorer;",
@@ -91,6 +89,11 @@ REQUIRED_V2 = {
 REQUIRED |= REQUIRED_V2
 REQUIRED_EXPERIENCE_2027 = {
     "Lcom/programmesport/adaptive/Today2027Kt;",
+    # Santé 2027 supersedes both old home/aggregate surfaces; require the real
+    # universe, its bounded reader and its instruments, not obsolete file facades.
+    "Lcom/programmesport/adaptive/Health2027Kt;",
+    "Lcom/programmesport/adaptive/HealthReading2027;",
+    "Lcom/programmesport/adaptive/HealthCharts2027Kt;",
     "Lcom/programmesport/adaptive/Training2027Kt;",
     "Lcom/programmesport/adaptive/Programs2027Kt;",
     "Lcom/programmesport/adaptive/AssistantScreenKt;",
