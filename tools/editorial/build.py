@@ -118,6 +118,17 @@ def existing_texts():
     return out
 
 
+def _enum(name):
+    """Valeurs d'une énumération du modèle Kotlin (Category, Tone, EntryKind…), pour refuser une faute avant l'écriture."""
+    src = open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "editorial-2027", "src", "main", "kotlin", "com", "programmesport",
+                            "editorial", "EditorialModel.kt"), encoding="utf-8").read()
+    body = re.search(r"enum class " + name + r"\b[^{]*\{(.*?)\n\}", src, re.S).group(1)
+    return set(re.findall(r"^\s*(?:/\*\*.*?\*/\s*)?([A-Z][A-Z_]+)\b", body, re.M)) | set(re.findall(r"[,{]\s*([A-Z][A-Z_]+)\(", body))
+
+
+ENUMS = {"cat": _enum("Category"), "tone": _enum("Tone"), "k": _enum("EntryKind"), "r": _enum("Reliability"), "use": _enum("Usage")}
+
+
 class Shard:
     def __init__(self, name, header=None):
         self.name, self.header, self.entries, self.records, self.failures = name, header, [], [], []
@@ -131,6 +142,11 @@ class Shard:
         entry.setdefault("l", "fr")
         if entry.get("r") == "SOURCED" and not entry.get("src") and not entry.get("w"):
             raise ValueError(f"{entry['id']} : « source précise » sans référence (src ou œuvre)")
+        for f, allowed in ENUMS.items():
+            vals = entry.get(f) if isinstance(entry.get(f), list) else [entry.get(f)] if entry.get(f) else []
+            bad = [v for v in vals if v not in allowed]
+            if bad:
+                raise ValueError(f"{entry['id']} : valeur inconnue pour {f} : {bad}")
         if entry.get("wk") and len(entry["t"].split()) > 8:
             print(f"  (titre de semaine retiré : {entry['id']}, plus de 8 mots)")
             del entry["wk"]
@@ -143,7 +159,10 @@ class Shard:
             k = _key(entry.get(f))
             if len(k) < 12:
                 continue
-            dup = next((i for t, i in self.texts.items() if (k in t or t in k) and min(len(k), len(t)) >= 0.6 * max(len(k), len(t))), None)
+            # Contenu l'un dans l'autre : doublon si les longueurs sont proches, ou si la partie commune fait au moins quatre mots
+            # (« Tous pour un, un pour tous » est déjà dans « Tous pour un, un pour tous, c'est notre devise »).
+            dup = next((i for t, i in self.texts.items() if (k in t or t in k) and (min(len(k), len(t)) >= 0.6 * max(len(k), len(t))
+                                                                                    or min(len(k.split()), len(t.split())) >= 4)), None)
             if dup:
                 msg = f"{entry['id']} : quasi-doublon de {dup}"
                 if strict:
