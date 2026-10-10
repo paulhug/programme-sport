@@ -97,15 +97,16 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
-| CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | À FAIRE PAR WORK — reporté par Work à la convergence finale (`81db618`) |
-| CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
+| CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
+| CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
+| CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
+| CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
 | WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ (Santé ; Assistant : aucun texte tapé dans le Bundle) |
-| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | LIVRÉ PAR CLAUDE (frontière définie et raccordée) — à confirmer par Work |
+| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | FERMÉ LOCALEMENT PAR WORK (`3da0a37`, renforcé nativement `81db618`) — politique unique domain-model préservée |
+| WC-OUTDOOR-C04 | Une publication en vol pouvait rétablir une géométrie après invalidation | W → C | P1 | — | BUG CORRIGÉ PAR WORK (convergence n°3, `5e1d30e`) — publication et invalidation sérialisées dans `RouteController` ; aucune décision Experience requise, rien à reporter côté Claude |
 | WC-SEC-O1 | Brouillon Assistant en Bundle | W → C | P2 | — | ARBITRÉ ET LIVRÉ PAR CLAUDE (politique `AssistantDraftPolicy`) |
 | WC-SEC-O2 | Restauration d'un ancien export après purge sans trace | W → C | P1 | — | DÉCISION PROPRIÉTAIRE |
 | WC-TRAINING-C01 | Origine de minuteur inconnue sans retour à la cible | W → C | P2 | — | ADOPTÉ PAR CLAUDE (version Work fait foi) |
@@ -384,6 +385,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-10 | Éditorial — outillage et vague sport | `5e1d30e` | Convergence Work n°3 lue (21cc301 intégré, Wikisource exclu volontairement) : CW-PEDAGOGY-001/002 et CW-OUTDOOR-001/002/003 fermés localement (Galaxy ouvert), WC-OUTDOOR-C04 corrigé par Work dans le domaine, aucun P1 pour Claude ; SEC-O2 reste décision propriétaire. Éditorial : registre des sources, manifeste v2, rapport de diversité, 175 propos de sportifs vérifiés. |
 | 2026-10-10 | Éditorial sourcé | `81db618` | Revue Work de `21cc301` lue (aucun P1, registre inchangé, CW-OUTDOOR-003 reporté) ; citations vérifiées sur Wikisource : 141 nouvelles, 75 existantes confirmées, 5 corrigées sans changer d'identifiant. |
 | 2026-10-09 | Outdoor sortie | `0292901` | Page « sortie » conçue et prouvée au banc ; CW-OUTDOOR-003 ouvert (montage, carte native en slot). |
 | 2026-10-09 | Pédagogie lot 8 | `0292901` | 42 fiches (196) : tout le catalogue a une fiche essentielle ou un guide complet. |

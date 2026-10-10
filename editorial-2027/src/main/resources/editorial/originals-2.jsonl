@@ -30,7 +30,7 @@
 {"id":"ps2-regularite-bruit","t":"La régularité ne fait aucun bruit. C’est pour ça qu’on la sous-estime.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL"],"tag":["régularité"],"use":"OWN"}
 {"id":"ps2-equilibre-instant","t":"L’équilibre n’est pas un état. C’est mille petites corrections que personne ne voit.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL","CONTEMPLATIVE"],"tag":["équilibre"],"use":"OWN"}
 {"id":"ps2-fatigue-messagere","t":"La fatigue est une messagère, pas une juge.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL","TENDER"],"tag":["repos"],"use":"OWN"}
-{"id":"ps2-premier-km","t":"Le premier kilomètre ment toujours un peu. Écoute plutôt le troisième.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["IRONIC","PHILOSOPHICAL"],"tag":["course"],"use":"OWN"}
+{"id":"ps2-premier-km","t":"Les deux premiers kilomètres négocient. Le troisième dit la vérité.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["IRONIC","PHILOSOPHICAL"],"tag":["course"],"use":"OWN"}
 {"id":"ps2-saison-graine","t":"Une saison d’entraînement ressemble à un jardin : on voit tard ce qu’on a semé tôt.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["CONTEMPLATIVE","TENDER"],"tag":["patience"],"use":"OWN"}
 {"id":"ps2-respiration-retour","t":"Revenir au souffle, c’est revenir chez soi.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL","SPIRITUALITY"],"tone":["CONTEMPLATIVE","TENDER"],"tag":["respiration"],"use":"OWN"}
 {"id":"ps2-horizon-pas","t":"L’horizon recule à chaque pas. C’est précisément pour ça qu’on marche.","k":"ORIGINAL","r":"ORIGINAL","cat":["ORIGINAL"],"tone":["PHILOSOPHICAL","CONTEMPLATIVE"],"tag":["marche"],"use":"OWN"}

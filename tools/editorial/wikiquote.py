@@ -60,7 +60,8 @@ class _Items(HTMLParser):
         elif tag in ("ul", "dl"):
             self.ul += 1
         elif tag in ("li", "dd") and not self.skip[-1]:
-            if self.ul == 1 and tag == "li":
+            # Une ligne de dialogue (<dl><dd><b>Personnage</b> : réplique</dd>) est une citation comme une autre.
+            if self.ul == 1:
                 self.cur = {"section": " / ".join(s for s in self.section if s), "text": [], "cite": []}
                 self.items.append(self.cur)
             elif self.cur is not None:

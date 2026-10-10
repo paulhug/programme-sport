@@ -93,10 +93,26 @@ def existing_ids():
     return set(verify.corpus().keys())
 
 
+def _key(text):
+    return " ".join(ws.words(text or ""))
+
+
+def existing_texts():
+    """Textes déjà au corpus (affiché et original), normalisés en mots : pour refuser les quasi-doublons."""
+    out = {}
+    for _, e in verify.corpus().values():
+        for f in ("t", "o"):
+            k = _key(e.get(f))
+            if len(k) >= 12:
+                out[k] = e["id"]
+    return out
+
+
 class Shard:
     def __init__(self, name, header=None):
         self.name, self.header, self.entries, self.records, self.failures = name, header, [], [], []
         self.taken = existing_ids()
+        self.texts = existing_texts()
 
     def add(self, entry, proof=None, strict=True):
         """Ajoute [entry] ; avec [proof], seulement si la preuve tient. `strict=False` : une preuve qui échoue est
@@ -104,9 +120,23 @@ class Shard:
         entry = dict(entry)
         entry.setdefault("l", "fr")
         if entry.get("wk") and len(entry["t"].split()) > 8:
-            raise ValueError(f"{entry['id']} : titre de semaine de plus de 8 mots")
+            print(f"  (titre de semaine retiré : {entry['id']}, plus de 8 mots)")
+            del entry["wk"]
         if entry["id"] in self.taken:
             raise ValueError(f"{entry['id']} : identifiant déjà pris")
+        # Quasi-doublon : le même texte (ou l'un contenu dans l'autre) est déjà au corpus.
+        for f in ("t", "o"):
+            k = _key(entry.get(f))
+            if len(k) < 12:
+                continue
+            dup = next((i for t, i in self.texts.items() if (k in t or t in k) and min(len(k), len(t)) >= 0.6 * max(len(k), len(t))), None)
+            if dup:
+                msg = f"{entry['id']} : quasi-doublon de {dup}"
+                if strict:
+                    raise ValueError(msg)
+                self.failures.append(msg)
+                print("  ÉCARTÉE", msg)
+                return False
         if proof is not None:
             try:
                 rec = check(entry, proof)
@@ -119,6 +149,10 @@ class Shard:
             self.records.append(rec)
             print(f"  {rec['level']:28s} {entry['id']}")
         self.taken.add(entry["id"])
+        for f in ("t", "o"):
+            k = _key(entry.get(f))
+            if len(k) >= 12:
+                self.texts[k] = entry["id"]
         unknown = set(entry) - set(ORDER)
         assert not unknown, f"{entry['id']} : clés inconnues {unknown}"
         self.entries.append({k: entry[k] for k in ORDER if k in entry and entry[k] not in (None, [], "")})
