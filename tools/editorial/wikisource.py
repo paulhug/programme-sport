@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.error
 import urllib.request
@@ -150,12 +151,12 @@ def to_text(markup):
     return html.unescape("".join(p.out))
 
 
-_QUOTES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "´": "'", "«": '"', "»": '"', "“": '"', "”": '"', "„": '"',
+_QUOTES = str.maketrans({"ſ": "s", "\ufeff": "", "’": "'", "‘": "'", "ʼ": "'", "´": "'", "«": '"', "»": '"', "“": '"', "”": '"', "„": '"',
                          " ": " ", " ": " ", " ": " ", " ": " ", " ": " ", "–": "-", "—": "-", "…": "..."})
 
 
 def normalize(s):
-    """Normalisation typographique seulement : apostrophes, guillemets, espaces, tirets, points de suspension.
+    """Normalisation typographique seulement : s long (ſ), apostrophes, guillemets, espaces, tirets, points de suspension.
     Les mots, l'orthographe, la ponctuation forte et la casse sont comparés tels quels."""
     s = s.translate(_QUOTES)
     s = re.sub(r"-\s*\n\s*", "", s)  # césure en fin de ligne dans les textes transclus
@@ -167,7 +168,8 @@ def normalize(s):
 
 def words(s):
     """Suite des mots (lettres et chiffres), casse ignorée : la ponctuation et les majuscules de début de vers ne comptent pas."""
-    return re.findall(r"[0-9a-zà-öø-ÿœæ]+", normalize(s).lower())
+    # Idéogrammes : un caractère par mot (l'écriture n'a pas d'espaces).
+    return re.findall(r"[\u3400-\u9fff\uf900-\ufaff]|[^\W\d_\u3400-\u9fff\uf900-\ufaff]+|\d+", unicodedata.normalize("NFC", normalize(s)).lower())
 
 
 def contains(haystack, needle):
@@ -183,10 +185,17 @@ moins point loin soin coin besoin témoin oiseau poisson poison voisin choisir l
 voici voilà doigt fois droits rois exploits endroits soins points""".split())
 
 
+# Graphies anciennes isolées, mot pour mot (aucune règle générale) : « tems » s'écrit « temps » depuis 1835.
+_OLD_WORDS = {"tems": "temps", "longtems": "longtemps", "printems": "printemps", "contretems": "contretemps",
+              "sçay": "sais", "sçai": "sais", "sçavoir": "savoir"}
+
+
 def _old_equiv(old, new):
     """Orthographe ancienne → moderne, règles étroites : « oi/oî » → « ai/aî » (connoître, étoit, foible) et pluriels
     « -ans/-ens » → « -ants/-ents » (enfans, momens). Rien d'autre."""
     if old == new:
+        return True
+    if _OLD_WORDS.get(old) == new:
         return True
     if old in _KEEP_OI:
         return False
@@ -203,13 +212,43 @@ def _old_equiv(old, new):
 
 
 ELISION = re.compile(r"\s*\[(?:…|\.\.\.)\]\s*")
-_RANK = {"mots, orthographe modernisée": 1, "mots": 2, "exact": 3}
+_RANK = {"lettres, espaces de la source manquants": 0, "mots, graphie latine": 1, "mots, orthographe modernisée": 1, "mots": 2, "exact": 3}
+
+# Variantes graphiques chinoises courantes dans les éditions classiques (même caractère, autre forme).
+_HAN_VARIANTS = str.maketrans({"爲": "為", "衞": "衛", "彊": "強", "敎": "教", "愼": "慎"})
 
 
-def match_level(haystack, needle):
+def _latin(s):
+    """Graphie latine : longues et brèves (ā, ă) ignorées, u/v et i/j confondus — conventions d'édition, pas des mots."""
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+    return s.lower().replace("v", "u").replace("j", "i")
+
+
+def _letters(s):
+    return "".join(words(s))
+
+
+def match_level(haystack, needle, latin=False):
     """« exact » (après normalisation typographique), « mots » (mêmes mots dans le même ordre, ponctuation et
     casse ignorées), « mots, orthographe modernisée » (règles de [_old_equiv]), ou None. Une coupure « […] »
     sépare des segments qui doivent tous se trouver, dans l'ordre ; le niveau est celui du plus faible."""
+    if latin:
+        lv = match_level(haystack, needle)
+        if lv:
+            return lv
+        h2, n2 = _latin(haystack), _latin(needle)
+        return "mots, graphie latine" if match_level(h2, n2) else None
+    lv = _match_parts(haystack.translate(_HAN_VARIANTS), needle.translate(_HAN_VARIANTS))
+    if lv:
+        return lv
+    # Dernier recours, dit comme tel : mêmes lettres dans le même ordre quand la transcription a perdu des espaces
+    # (« τὸεὐδαιμόνως ») ; jamais pour un texte coupé « […] ».
+    if not ELISION.search(needle) and len(_letters(needle)) >= 8 and _letters(needle) in _letters(haystack.translate(_HAN_VARIANTS)):
+        return "lettres, espaces de la source manquants"
+    return None
+
+
+def _match_parts(haystack, needle):
     parts = [x for x in ELISION.split(needle) if words(x)]
     if len(parts) > 1 or (parts and parts[0] != needle):
         levels, cursor, hw = [], 0, words(haystack)

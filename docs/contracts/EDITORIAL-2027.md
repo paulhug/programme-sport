@@ -10,6 +10,10 @@
 > bibles en ligne sont refusés par la politique réseau). « Source précise » veut donc dire
 > « référence précise indiquée », pas « vérifiée sur l'édition imprimée » : relecture à faire,
 > voir §9. Rien n'est mesuré sur Galaxy.
+>
+> **Mise à jour 2026-10-10** : l'accès à Wikisource est ouvert. Les citations sont désormais
+> vérifiées mot pour mot sur une révision précise (§11) : 141 nouvelles citations sourcées, et
+> 75 entrées existantes confirmées, dont 4 corrigées.
 
 ## 1. Ce que la bibliothèque est, et n'est pas
 
@@ -203,12 +207,10 @@ Le module ne lit ni n'envoie aucune donnée personnelle ; il n'a pas de dépenda
 
 ## 9. Limites connues et suite
 
-1. **Relecture des sources primaires** : les 329 « références précises » sont à confronter à
-   l'édition indiquée (Bible Segond 1910, Lettres à Lucilius, Suétone, Plutarque, épisodes et
-   films). Priorité aux versets (texte exact de la Segond 1910) et aux répliques dont la
-   formulation varie selon les versions. Cette relecture ne peut pas se faire depuis cet
-   environnement (sites refusés) ; un humain ou un agent avec accès doit la faire, sans contourner
-   la politique réseau.
+1. **Relecture des sources primaires** : faite pour 75 entrées du domaine public (§11) ; restent
+   celles que Wikisource ne porte pas (Nietzsche, Kierkegaard, Plutarque, discours modernes,
+   presse) et toutes les répliques d'œuvres protégées (films, séries, jeux), qui n'ont pas de texte
+   libre à confronter.
 2. **Traductions** : toutes sont de Programme Sport (pas les doublages ni les traductions
    publiées, qui sont des œuvres à part entière), sauf la Bible (Segond 1910, domaine public).
 3. **Vers 10 000** : même format, nouveaux fichiers par thème ; chaque lot passe `validate()` et
@@ -224,6 +226,60 @@ Le module ne lit ni n'envoie aucune donnée personnelle ; il n'a pas de dépenda
   provenance, attribution), `EditorialCorpus.kt` (chargement, validation, `EditorialStore`),
   `EditorialSelector.kt` (phrase du jour, titre de semaine), `EditorialSearch.kt` (recherche,
   fiche, historique).
-- `editorial-2027/src/main/resources/editorial/` : `shards.txt` et les 12 fichiers JSONL.
+- `editorial-2027/src/main/resources/editorial/` : `shards.txt` et les fichiers JSONL (dont
+  `sourced-moralistes.jsonl`, `sourced-philosophes.jsonl`).
+- `tools/editorial/` : `wikisource.py` (lecture et correspondance), `verify.py` (rejeu),
+  `verified.jsonl` (manifeste : entrée, page, révision, niveau, date).
 - `editorial-2027/src/test/kotlin/com/programmesport/editorial/` : `EditorialTest.kt` (14 tests),
+  `SourcedEntriesTest.kt` (lien corpus ↔ manifeste, sans réseau),
   `EditorialPreview.kt` (aperçu de quatre semaines, statistiques sur dix ans).
+
+## 11. Sources vérifiées (Wikisource, 2026-10-10)
+
+**Méthode.** `tools/editorial/wikisource.py` lit la page **rendue** (API `parse`, parce que les
+textes sont transclus des pages scannées), sur une **révision épinglée** ; notes de l'éditeur,
+en-têtes et texte caché (numéros de vers, répliques d'alignement) sont exclus, pour qu'une note
+citant un autre auteur ne « vérifie » jamais une citation. Une citation n'entre au corpus que si
+elle est retrouvée, avec l'un de ces niveaux, consignés par entrée dans `tools/editorial/verified.jsonl` :
+
+| Niveau | Sens | Nombre |
+| --- | --- | ---: |
+| `exact` | même texte après normalisation typographique (apostrophes, guillemets, espaces, s long) | 151 |
+| `mots` | mêmes mots dans le même ordre ; ponctuation et majuscules de vers ignorées | 50 |
+| `mots, orthographe modernisée` | règles étroites et nommées : oi/oî → ai/aî (hors mots où « oi » est correct), -ans/-ens → -ants/-ents, tems → temps, sçay → sais | 10 |
+| `mots, graphie latine` | longues/brèves, u/v et i/j confondus (conventions d'édition latines) | 2 |
+| `lettres, espaces de la source manquants` | dernier recours, dit comme tel : la transcription colle deux mots (« τὸεὐδαιμόνως ») | 3 |
+
+Une coupure se marque « […] » ; chaque segment est vérifié, et dans l'ordre. La vérification se
+rejoue : `python3 -I tools/editorial/verify.py` (réseau, cache local) ; `--offline` pour la seule
+cohérence ; `SourcedEntriesTest` garde le lien corpus ↔ manifeste sans réseau. L'agent HTTP se
+nomme et donne le dépôt comme contact (politique Wikimedia), une requête toutes les 2 s,
+`Retry-After` respecté.
+
+**Nouveaux fragments.** `sourced-moralistes.jsonl` (96 : La Rochefoucauld 28, Vauvenargues 28,
+Chamfort 19, La Bruyère 21) et `sourced-philosophes.jsonl` (45 : Pascal 15, Rousseau *Émile* 17,
+Montaigne 8 dans l'orthographe de l'édition de Bordeaux, dite en contexte, Descartes 5). Choisis
+pour le sujet (corps, effort, régularité, patience, repos, allure) sans dose ni promesse : trois
+lignes de Rousseau à portée médicale (« la tempérance et le travail sont les deux vrais
+médecins »…) et une qui peut blesser (« un corps débile affaiblit l'âme ») sont écartées, même
+vérifiées.
+
+**Audit de l'existant (75 confirmées).** Corneille, Molière, La Fontaine (éd. 1874), Boileau,
+Voltaire, Hugo, Rimbaud, Baudelaire, Proust, Pascal, Montaigne, Pasteur, Danton, Rabelais, les 20
+versets (Segond 1910), Sénèque, Horace, Juvénal, Ovide, Virgile, Végèce, Suétone, Spinoza,
+Henley, Kipling, Tennyson, Wilde, Twain, Lincoln, Roosevelt, Kennedy, Confucius, Sun Tzu,
+Lao-tseu, Marc Aurèle, Épictète. **Corrections, mêmes identifiants** (historique et favoris
+intacts) :
+- `marc-aurele-obstacle` : le grec stocké n'était **pas** de Marc Aurèle (rétroversion de la
+  paraphrase moderne « ce qui se dresse sur le chemin devient le chemin ») ; remplacé par la
+  phrase réelle (V, 20) et une traduction fidèle, la paraphrase dite en contexte.
+- `rabelais-appetit` : réplique d'un buveur qui prête la formule à « Angest on Mans » (Gargantua,
+  chap. 5) ; l'ancien contexte inversait la suite (« la soif s'en va en buvant »).
+- `seneque-tempus` : vocatif « Lucili » rétabli dans l'original.
+- `souvorov-ucheniye` : la maxime n'est pas dans *Наука побеждать* ; la référence ne l'y rattache
+  plus (attribution courante, inchangée).
+- `pasteur-hasard` : discours prononcé à Douai (installation de la faculté des sciences de Lille).
+
+**Non vérifiables ici** : Suétone, Auguste 25 (le grec y est translittéré), Nietzsche, Moltke,
+Kierkegaard, Héraclite, Plutarque, Jules Renard, discours et presse modernes. Elles gardent leur
+niveau affiché ; aucune n'est présentée comme vérifiée.

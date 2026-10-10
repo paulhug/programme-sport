@@ -19,7 +19,7 @@ import wikisource as ws  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(HERE))
 CORPUS = os.path.join(ROOT, "editorial-2027", "src", "main", "resources", "editorial")
 MANIFEST = os.path.join(HERE, "verified.jsonl")
-RANK = {"mots, orthographe modernisée": 1, "mots": 2, "exact": 3}
+RANK = ws._RANK
 
 
 def corpus():
@@ -60,7 +60,7 @@ def main(argv):
         if offline:
             continue
         page = ws.parse(r["wiki"], oldid=r["revid"])
-        level = ws.match_level(page["text"], text)
+        level = ws.match_level(page["text"], text, latin=r["wiki"] == "la")
         if level is None or RANK[level] < RANK[r["level"]]:
             problems.append(f"{r['id']} : {level or 'introuvable'} dans {r['wiki']}:{r['page']}@{r['revid']} (attendu : {r['level']})")
     print(f"{len(records)} citations au manifeste, {len(problems)} problème(s){' (hors ligne)' if offline else ''}")

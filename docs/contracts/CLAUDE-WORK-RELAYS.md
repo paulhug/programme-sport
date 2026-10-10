@@ -100,7 +100,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | À FAIRE PAR WORK |
+| CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | À FAIRE PAR WORK — reporté par Work à la convergence finale (`81db618`) |
 | CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | À FAIRE PAR WORK |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
@@ -384,6 +384,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-10 | Éditorial sourcé | `81db618` | Revue Work de `21cc301` lue (aucun P1, registre inchangé, CW-OUTDOOR-003 reporté) ; citations vérifiées sur Wikisource : 141 nouvelles, 75 existantes confirmées, 5 corrigées sans changer d'identifiant. |
 | 2026-10-09 | Outdoor sortie | `0292901` | Page « sortie » conçue et prouvée au banc ; CW-OUTDOOR-003 ouvert (montage, carte native en slot). |
 | 2026-10-09 | Pédagogie lot 8 | `0292901` | 42 fiches (196) : tout le catalogue a une fiche essentielle ou un guide complet. |
 | 2026-10-09 | Pédagogie lots 6–7 | `0292901` | 44 fiches (154) : isolations, machines, gymnastique, sauts, corde, ergomètre. |

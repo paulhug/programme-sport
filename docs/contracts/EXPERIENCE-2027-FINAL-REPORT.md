@@ -13,6 +13,7 @@
 | `44e205c` | Pédagogie : méthode à trois niveaux, fiche d'exercice unifiée, 35 puis **55 fiches essentielles**, tempo arbitré | [PEDAGOGY-2027](PEDAGOGY-2027.md) |
 | `063766d` | Outdoor : parcours comme objet, profil-instrument partagé avec la carte, kit arbitré | [OUTDOOR-2027](OUTDOOR-2027.md) |
 | `8ebb3cd` | Pédagogie lot 3, éditorial +101 textes originaux, passe transversale, ce rapport | — |
+| (suite) | Éditorial : citations vérifiées mot pour mot sur Wikisource (141 nouvelles, 75 confirmées, 5 corrigées) | [EDITORIAL-2027](EDITORIAL-2027.md) §11 |
 | (suite) | Outdoor : page « sortie » plein écran (scène, composant, relief à venir honnête) | [OUTDOOR-2027](OUTDOOR-2027.md) §6 |
 | (suite) | Pédagogie lots 4 à 8 : **196 fiches essentielles, tout le catalogue couvert**, « à apprendre accompagné » en tête de fiche | [PEDAGOGY-2027](PEDAGOGY-2027.md) |
 
@@ -36,8 +37,9 @@ Entraînement, Programmes, Progrès, Assistant — voir `docs/EXPERIENCE-CONVERG
 6. **CW-ASSISTANT-003 (P2)** — mesurer P46-05 avec le modèle réel sur la consigne généraliste.
 7. **CW-ASSISTANT-004 (P3, optionnel)** — stockage chiffré du brouillon.
 8. Copie Experience d'`AssistantCommitGate` : remplacée par la version domain-model de Work (adopté).
-9. Éditorial : nouveau fragment `originals-2.jsonl` (déclaré dans `shards.txt`) — aucune migration,
-   identifiants nouveaux uniquement.
+9. Éditorial : fragments `originals-2.jsonl`, `sourced-moralistes.jsonl`, `sourced-philosophes.jsonl`
+   (déclarés dans `shards.txt`) — aucune migration, identifiants nouveaux ; 5 entrées existantes
+   corrigées **sans changer d'identifiant** (historique et favoris intacts).
 
 ## 3. Validations physiques Galaxy encore ouvertes (aucune simulée)
 
@@ -74,11 +76,12 @@ archive réelle, P46-01 (pincement carte), P46-02 (sensibilité du défilement),
   est conçue et prouvée au banc mais **pas montée** (CW-OUTDOOR-003 : la carte native change de mise
   en page, cela relève de la plateforme). L'édition des étapes (P46-03) n'a pas été refaite au standard
   2027 ; sa validation physique reste ouverte.
-- **Éditorial** : 664 entrées ; l'objectif de 10 000+ suppose surtout des citations sourcées
-  (vérification de source, extraits courts) — non faites de mémoire ici, par refus de toute
-  attribution incertaine présentée comme sûre. La vérification sur texte (Wikisource) est refusée
-  par la politique réseau de l'environnement Claude ; l'ouvrir est une décision du propriétaire. Les
-  ajouts de ce lot sont des textes originaux.
+- **Éditorial** : 805 entrées. Wikisource ouvert le 2026-10-10 : chaque citation sourcée ajoutée
+  est retrouvée mot pour mot sur une révision épinglée (manifeste rejouable). L'audit a trouvé une
+  vraie erreur ancienne (un « original » grec de Marc Aurèle qui n'était qu'une rétroversion de la
+  paraphrase moderne) : la mémoire ne suffit pas, seule la vérification sur texte compte. Restent
+  non vérifiables ici les sources que Wikisource ne porte pas et toutes les répliques d'œuvres
+  protégées. 10 000 reste lointain : la vitesse est celle de la lecture et du choix, pas du texte.
 - **Assistant** : la moitié modèle de P46-05 n'est pas mesurée ; la consigne a été raccourcie pour
   tenir le budget de 2 000 caractères, ce qui peut changer d'autres comportements — à observer au
   banc réel de Work.

@@ -46,7 +46,7 @@ class SourcedEntriesTest {
     }
 
     @Test fun theManifestOnlyPointsToRealEntriesAndPinnedRevisions() {
-        val levels = setOf("exact", "mots", "mots, orthographe modernisée")
+        val levels = setOf("exact", "mots", "mots, orthographe modernisée", "mots, graphie latine", "lettres, espaces de la source manquants")
         records.forEach { r ->
             val id = r["id"]!!.jsonPrimitive.content
             val e = EditorialCorpus.default[id]
