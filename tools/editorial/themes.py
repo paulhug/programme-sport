@@ -118,7 +118,8 @@ MOTIFS = {
     "tomber puis se relever": (r"(tomb|chut|a terre|a genoux|fall|fell|knock\w* down).{0,60}(relev|debout|get up|got up|rise|stand)|"
                                r"(relev|get up|rise).{0,40}(tomb|chut|fall)|sept fois|seven times|se relev|se remet\w* debout|get back up|got back up|"
                                r"knocked down|tombe pas du premier", 6),
-    "ne jamais abandonner": (r"abandonn|renonc|jeter l'eponge|baisser les bras|tenir bon|tiens bon|ne lach|n'arrete jamais|"
+    "ne jamais abandonner": (r"(n'|ne |jamais |pas |sans |refus\w* d')(pas )?(abandonn|renonc)|"
+                             r"jeter l'eponge|baisser les bras|tenir bon|tiens bon|ne lach|n'arrete jamais|"
                              r"perseve|jamais ceder|ne nous lassons|continue\w* (de|a) |en continuant|ne jamais (se )?rendre|ne nous rendrons|"
                              r"never give up|don't give up|never quit|don't quit|give up|keep (going|moving|swimming)|hold on|"
                              r"throw in the towel|never surrender|not to yield|must go on", 12),
@@ -151,7 +152,7 @@ MOTIFS = {
     "commencer maintenant": (r"(commenc|debut|se lancer|s'y mettre|demarr).{0,40}(maintenant|aujourd'hui|tout de suite|des a present|jamais trop tard)|"
                              r"(start|begin).{0,30}(now|today|where you are)|never too late|jamais trop tard", 6),
     "la patience": (r"patience|patiemment|attendre.{0,40}(fruit|mur|saison)", 14),
-    "la répétition fait le maître": (r"repetition|forgeant|forgeron|a force de|practice makes|repetition|10[ ,.]?000 (heures|hours)|every day|chaque jour", 12),
+    "la répétition fait le maître": (r"repetition|forgeant|forgeron|practice makes|10[ ,.]?000 (heures|hours)|(entrain\w*|exerce\w*|pratique\w*|repete\w*) (tous les jours|chaque jour)|(train|practi[cs]e)\w* every day", 12),
     "l'adversité forge": (r"(ne (me |te |nous |vous )?tue pas).{0,40}fort|adversit|epreuve.{0,40}(forge|fort|grandi)|mer calme|"
                           r"(tempete|orage).{0,40}(marin|pilote|fort)|what doesn't kill|doesn't kill.{0,20}strong|smooth sea|"
                           r"(storm|hardship|adversity).{0,40}(strong|forge|sailor)", 8),

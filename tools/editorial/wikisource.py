@@ -375,6 +375,21 @@ def gutenberg(n):
 _TOKEN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]|(?:[^\W\d_\u3400-\u9fff\uf900-\ufaff]|[\u064b-\u065f\u0670\u0591-\u05c7])+|\d+")
 
 
+def _span_letters(h, toks, needle, latin):
+    target = "".join(_latin(w) if latin else w for w in words(needle))
+    joined, starts, ends = "", {}, {}
+    for t, s, e in toks:
+        starts[len(joined)] = s
+        joined += _latin(t) if latin else t
+        ends[len(joined)] = e
+    i = joined.find(target) if len(target) >= 8 else -1
+    while i >= 0:
+        if i in starts and i + len(target) in ends:
+            return h[starts[i]:ends[i + len(target)]]
+        i = joined.find(target, i + 1)
+    return None
+
+
 def span(haystack, needle, latin=False):
     """Passage de la source qui a vérifié [needle] (texte normalisé, du premier au dernier mot retrouvé), ou None."""
     h = unicodedata.normalize("NFC", normalize(haystack.translate(_HAN_VARIANTS)))
@@ -390,7 +405,8 @@ def span(haystack, needle, latin=False):
         pw = [_latin(w) if latin else w for w in words(part)]
         at = next((i for i in range(cursor, len(hw) - len(pw) + 1) if all(_old_equiv(hw[i + k], pw[k]) for k in range(len(pw)))), None)
         if at is None:
-            return None
+            # Source aux vers collés (« loopholesLess ») : mêmes lettres, de limite de mot à limite de mot.
+            return _span_letters(h, toks, needle, latin) if len(parts) == 1 else None
         start = toks[at][1] if start is None else start
         end = toks[at + len(pw) - 1][2]
         cursor = at + len(pw)

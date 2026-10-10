@@ -35,3 +35,5 @@ humour-3.jsonl
 ecrans-3.jsonl
 litterature-4.jsonl
 themes-1.jsonl
+themes-fr-1.jsonl
+themes-2.jsonl

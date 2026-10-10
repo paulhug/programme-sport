@@ -176,7 +176,7 @@ class Shard:
             print(f"  (titre de semaine retiré : {entry['id']}, plus de 8 mots)")
             del entry["wk"]
         if entry["id"] in self.taken:
-            raise ValueError(f"{entry['id']} : identifiant déjà pris")
+            return self._refuse(f"{entry['id']} : identifiant déjà pris", strict)
         if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", entry["id"]):
             raise ValueError(f"{entry['id']} : identifiant invalide (minuscules ASCII, chiffres, tirets)")
         # Quasi-doublon : le même texte (ou l'un contenu dans l'autre) est déjà au corpus.
@@ -191,6 +191,10 @@ class Shard:
             if dup:
                 return self._refuse(f"{entry['id']} : quasi-doublon de {dup}", strict)
         # Règles de EditorialCorpus.validate, vérifiées avant l'écriture plutôt qu'au test.
+        if entry["k"] == "FICTION_QUOTE" and not (entry.get("c") and entry.get("w")):
+            return self._refuse(f"{entry['id']} : réplique sans personnage ou sans œuvre", strict)
+        if entry["k"] == "REAL_QUOTE" and not entry.get("a"):
+            return self._refuse(f"{entry['id']} : citation sans auteur", strict)
         n_words = len((entry.get("o") or entry["t"]).split())
         if entry.get("use") == "SHORT_EXCERPT" and n_words > 45:
             return self._refuse(f"{entry['id']} : extrait de {n_words} mots, 45 au plus pour une œuvre protégée", strict)
@@ -228,6 +232,10 @@ class Shard:
         self.taken.add(entry["id"])
         self.index.add(entry)
         # Règles de EditorialCorpus.validate, vérifiées avant l'écriture plutôt qu'au test.
+        if entry["k"] == "FICTION_QUOTE" and not (entry.get("c") and entry.get("w")):
+            return self._refuse(f"{entry['id']} : réplique sans personnage ou sans œuvre", strict)
+        if entry["k"] == "REAL_QUOTE" and not entry.get("a"):
+            return self._refuse(f"{entry['id']} : citation sans auteur", strict)
         n_words = len((entry.get("o") or entry["t"]).split())
         if entry.get("use") == "SHORT_EXCERPT" and n_words > 45:
             return self._refuse(f"{entry['id']} : extrait de {n_words} mots, 45 au plus pour une œuvre protégée", strict)

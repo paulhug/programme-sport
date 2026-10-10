@@ -2,291 +2,303 @@
 
 Instrument d'observation (EDITORIAL-2027 §12) : aucune ligne n'est une cible. Généré par `python3 -I tools/editorial/diversity.py`.
 
-**Total : 2035 entrées.**
+**Total : 2327 entrées.**
 
 ## Nature
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| REAL_QUOTE | 933 | 45.9 % |
-| FICTION_QUOTE | 504 | 24.8 % |
-| PROVERB | 252 | 12.4 % |
-| ORIGINAL | 221 | 10.9 % |
-| SCRIPTURE | 91 | 4.5 % |
-| FICTIONAL_DIALOGUE | 34 | 1.7 % |
+| REAL_QUOTE | 1149 | 49.4 % |
+| FICTION_QUOTE | 574 | 24.7 % |
+| PROVERB | 258 | 11.1 % |
+| ORIGINAL | 221 | 9.5 % |
+| SCRIPTURE | 91 | 3.9 % |
+| FICTIONAL_DIALOGUE | 34 | 1.5 % |
 
 ## Fiabilité
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| SOURCED | 1470 | 72.2 % |
-| ATTRIBUTED | 286 | 14.1 % |
-| ORIGINAL | 255 | 12.5 % |
-| UNCERTAIN | 24 | 1.2 % |
+| SOURCED | 1726 | 74.2 % |
+| ATTRIBUTED | 322 | 13.8 % |
+| ORIGINAL | 255 | 11.0 % |
+| UNCERTAIN | 24 | 1.0 % |
 
 ## Usage
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| PUBLIC_DOMAIN | 918 | 45.1 % |
-| SHORT_EXCERPT | 862 | 42.4 % |
-| OWN | 255 | 12.5 % |
+| PUBLIC_DOMAIN | 1039 | 44.6 % |
+| SHORT_EXCERPT | 1033 | 44.4 % |
+| OWN | 255 | 11.0 % |
 
 ## Preuve
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| secondaire wikiquote | 656 | 32.2 % |
-| web | 462 | 22.7 % |
-| wikisource | 333 | 16.4 % |
-| texte Programme Sport | 255 | 12.5 % |
-| référence précise, sans preuve rejouable | 203 | 10.0 % |
-| attribution courante | 102 | 5.0 % |
-| attribution incertaine | 24 | 1.2 % |
+| secondaire wikiquote | 948 | 40.7 % |
+| web | 462 | 19.9 % |
+| wikisource | 333 | 14.3 % |
+| texte Programme Sport | 255 | 11.0 % |
+| référence précise, sans preuve rejouable | 203 | 8.7 % |
+| attribution courante | 102 | 4.4 % |
+| attribution incertaine | 24 | 1.0 % |
 
 ## Catégorie principale
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| PROVERBS | 251 | 12.3 % |
-| CINEMA | 250 | 12.3 % |
-| ORIGINAL | 221 | 10.9 % |
-| PHILOSOPHY | 205 | 10.1 % |
-| SPORT | 202 | 9.9 % |
-| LITERATURE | 180 | 8.8 % |
-| HUMOR | 155 | 7.6 % |
-| HISTORY | 79 | 3.9 % |
-| VIDEO_GAMES | 76 | 3.7 % |
-| SCRIPTURE | 68 | 3.3 % |
-| SERIES | 64 | 3.1 % |
-| SCIENCE | 50 | 2.5 % |
-| SPIRITUALITY | 44 | 2.2 % |
-| ANIMATION | 39 | 1.9 % |
-| FICTIONAL_DIALOGUE | 34 | 1.7 % |
-| BODYBUILDING | 24 | 1.2 % |
-| ABSURD | 24 | 1.2 % |
-| COMBAT | 23 | 1.1 % |
-| MUSIC | 16 | 0.8 % |
-| MOTIVATION | 10 | 0.5 % |
-| COMICS | 8 | 0.4 % |
+| LITERATURE | 335 | 14.4 % |
+| CINEMA | 269 | 11.6 % |
+| PROVERBS | 258 | 11.1 % |
+| PHILOSOPHY | 226 | 9.7 % |
+| ORIGINAL | 221 | 9.5 % |
+| SPORT | 203 | 8.7 % |
+| HUMOR | 178 | 7.6 % |
+| HISTORY | 90 | 3.9 % |
+| VIDEO_GAMES | 87 | 3.7 % |
+| SCRIPTURE | 68 | 2.9 % |
+| SERIES | 67 | 2.9 % |
+| SCIENCE | 66 | 2.8 % |
+| SPIRITUALITY | 47 | 2.0 % |
+| ANIMATION | 40 | 1.7 % |
+| FICTIONAL_DIALOGUE | 34 | 1.5 % |
+| BODYBUILDING | 24 | 1.0 % |
+| ABSURD | 24 | 1.0 % |
+| COMBAT | 23 | 1.0 % |
+| COMICS | 21 | 0.9 % |
+| MUSIC | 20 | 0.9 % |
+| MOTIVATION | 10 | 0.4 % |
 | MELANCHOLY | 7 | 0.3 % |
-| POLITICS | 3 | 0.1 % |
+| POLITICS | 5 | 0.2 % |
 | MILITARY | 2 | 0.1 % |
+| POP_CULTURE | 2 | 0.1 % |
 
 ## Catégories (toutes)
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| HUMOR | 461 | 22.7 % |
-| LITERATURE | 355 | 17.4 % |
-| PHILOSOPHY | 288 | 14.1 % |
-| SPORT | 276 | 13.6 % |
-| CINEMA | 259 | 12.7 % |
-| PROVERBS | 255 | 12.5 % |
-| ORIGINAL | 221 | 10.9 % |
-| ABSURD | 121 | 5.9 % |
-| SPIRITUALITY | 109 | 5.4 % |
-| HISTORY | 97 | 4.8 % |
-| MELANCHOLY | 89 | 4.4 % |
-| NOIR | 80 | 3.9 % |
-| SCRIPTURE | 77 | 3.8 % |
-| VIDEO_GAMES | 76 | 3.7 % |
-| COMBAT | 74 | 3.6 % |
-| SCIENCE | 69 | 3.4 % |
-| SERIES | 68 | 3.3 % |
-| MILITARY | 58 | 2.9 % |
-| POLITICS | 55 | 2.7 % |
-| ANIMATION | 41 | 2.0 % |
-| FICTIONAL_DIALOGUE | 34 | 1.7 % |
-| DOUBLE_MEANING | 33 | 1.6 % |
-| MUSIC | 28 | 1.4 % |
-| BODYBUILDING | 26 | 1.3 % |
-| MOTIVATION | 25 | 1.2 % |
-| COMICS | 23 | 1.1 % |
-| POP_CULTURE | 3 | 0.1 % |
+| HUMOR | 574 | 24.7 % |
+| LITERATURE | 512 | 22.0 % |
+| PHILOSOPHY | 320 | 13.8 % |
+| CINEMA | 279 | 12.0 % |
+| SPORT | 278 | 11.9 % |
+| PROVERBS | 262 | 11.3 % |
+| ORIGINAL | 221 | 9.5 % |
+| ABSURD | 124 | 5.3 % |
+| SPIRITUALITY | 115 | 4.9 % |
+| HISTORY | 110 | 4.7 % |
+| MELANCHOLY | 105 | 4.5 % |
+| SCIENCE | 88 | 3.8 % |
+| VIDEO_GAMES | 87 | 3.7 % |
+| NOIR | 85 | 3.6 % |
+| SCRIPTURE | 77 | 3.3 % |
+| COMBAT | 74 | 3.2 % |
+| SERIES | 71 | 3.0 % |
+| POLITICS | 65 | 2.8 % |
+| MILITARY | 58 | 2.5 % |
+| ANIMATION | 42 | 1.8 % |
+| COMICS | 38 | 1.6 % |
+| FICTIONAL_DIALOGUE | 34 | 1.5 % |
+| DOUBLE_MEANING | 33 | 1.4 % |
+| MUSIC | 33 | 1.4 % |
+| BODYBUILDING | 26 | 1.1 % |
+| MOTIVATION | 25 | 1.1 % |
+| POP_CULTURE | 5 | 0.2 % |
 
 ## Ton principal
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| PHILOSOPHICAL | 343 | 16.9 % |
-| FUNNY | 294 | 14.4 % |
-| IRONIC | 281 | 13.8 % |
-| WARRIOR | 174 | 8.6 % |
-| DARK | 171 | 8.4 % |
-| TENDER | 153 | 7.5 % |
-| ABSURD | 144 | 7.1 % |
-| MELANCHOLIC | 133 | 6.5 % |
-| CONTEMPLATIVE | 129 | 6.3 % |
-| MOTIVATING | 122 | 6.0 % |
-| STRANGE | 40 | 2.0 % |
-| DOUBLE_MEANING | 26 | 1.3 % |
-| OFFBEAT | 21 | 1.0 % |
-| CULTURAL | 4 | 0.2 % |
+| FUNNY | 365 | 15.7 % |
+| IRONIC | 361 | 15.5 % |
+| PHILOSOPHICAL | 360 | 15.5 % |
+| DARK | 195 | 8.4 % |
+| TENDER | 189 | 8.1 % |
+| WARRIOR | 175 | 7.5 % |
+| MELANCHOLIC | 164 | 7.0 % |
+| ABSURD | 149 | 6.4 % |
+| CONTEMPLATIVE | 142 | 6.1 % |
+| MOTIVATING | 123 | 5.3 % |
+| STRANGE | 51 | 2.2 % |
+| DOUBLE_MEANING | 26 | 1.1 % |
+| OFFBEAT | 21 | 0.9 % |
+| CULTURAL | 6 | 0.3 % |
 
 ## Langue d'origine
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| en | 1005 | 49.4 % |
-| fr | 747 | 36.7 % |
-| es | 37 | 1.8 % |
-| gcf | 29 | 1.4 % |
-| de | 26 | 1.3 % |
-| la | 24 | 1.2 % |
-| ja | 23 | 1.1 % |
-| it | 22 | 1.1 % |
-| pt | 19 | 0.9 % |
-| zh | 17 | 0.8 % |
-| mfe | 17 | 0.8 % |
-| da | 14 | 0.7 % |
-| grc | 13 | 0.6 % |
-| nl | 12 | 0.6 % |
+| en | 1243 | 53.4 % |
+| fr | 777 | 33.4 % |
+| es | 39 | 1.7 % |
+| la | 35 | 1.5 % |
+| de | 30 | 1.3 % |
+| gcf | 29 | 1.2 % |
+| it | 25 | 1.1 % |
+| ja | 23 | 1.0 % |
+| pt | 19 | 0.8 % |
+| zh | 17 | 0.7 % |
+| mfe | 17 | 0.7 % |
+| grc | 14 | 0.6 % |
+| da | 14 | 0.6 % |
+| nl | 12 | 0.5 % |
 | he | 6 | 0.3 % |
-| ru | 4 | 0.2 % |
+| ru | 5 | 0.2 % |
 | lou | 3 | 0.1 % |
 | ar | 3 | 0.1 % |
 | no | 2 | 0.1 % |
 | fa | 2 | 0.1 % |
 | ht | 2 | 0.1 % |
-| sa | 1 | 0.1 % |
-| pi | 1 | 0.1 % |
-| nap | 1 | 0.1 % |
-| ko | 1 | 0.1 % |
-| sw | 1 | 0.1 % |
-| tr | 1 | 0.1 % |
-| cs | 1 | 0.1 % |
-| gcr | 1 | 0.1 % |
+| sa | 1 | 0.0 % |
+| pi | 1 | 0.0 % |
+| nap | 1 | 0.0 % |
+| ko | 1 | 0.0 % |
+| sw | 1 | 0.0 % |
+| tr | 1 | 0.0 % |
+| cs | 1 | 0.0 % |
+| gcr | 1 | 0.0 % |
+| hr | 1 | 0.0 % |
+| hu | 1 | 0.0 % |
 
 ## Époque
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| 1960–1999 | 417 | 20.5 % |
-| XIXe siècle | 334 | 16.4 % |
-| 1900–1959 | 313 | 15.4 % |
-| depuis 2000 | 306 | 15.0 % |
-| texte Programme Sport | 255 | 12.5 % |
-| 1500–1799 | 197 | 9.7 % |
-| Antiquité (avant 500) | 140 | 6.9 % |
-| non renseignée | 57 | 2.8 % |
-| 500–1499 | 16 | 0.8 % |
+| 1960–1999 | 494 | 21.2 % |
+| XIXe siècle | 377 | 16.2 % |
+| 1900–1959 | 376 | 16.2 % |
+| depuis 2000 | 345 | 14.8 % |
+| texte Programme Sport | 255 | 11.0 % |
+| 1500–1799 | 244 | 10.5 % |
+| Antiquité (avant 500) | 157 | 6.8 % |
+| non renseignée | 59 | 2.5 % |
+| 500–1499 | 20 | 0.9 % |
 
 ## Aire d'origine
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| US | 574 | 28.2 % |
-| FR | 414 | 20.3 % |
-| texte Programme Sport | 255 | 12.5 % |
-| GB | 137 | 6.7 % |
-| IL | 72 | 3.5 % |
-| JP | 63 | 3.1 % |
-| IT | 57 | 2.8 % |
-| IN | 41 | 2.0 % |
-| CN | 41 | 2.0 % |
-| DE | 39 | 1.9 % |
-| GR | 20 | 1.0 % |
-| GH | 19 | 0.9 % |
-| DK | 18 | 0.9 % |
-| PT | 18 | 0.9 % |
-| MQ | 17 | 0.8 % |
-| MU | 17 | 0.8 % |
-| NL | 16 | 0.8 % |
-| ES | 16 | 0.8 % |
-| NG | 16 | 0.8 % |
-| NZ | 14 | 0.7 % |
-| CA | 14 | 0.7 % |
-| BR | 12 | 0.6 % |
-| TT | 12 | 0.6 % |
-| AR | 10 | 0.5 % |
-| IE | 9 | 0.4 % |
+| US | 679 | 29.2 % |
+| FR | 442 | 19.0 % |
+| texte Programme Sport | 255 | 11.0 % |
+| GB | 221 | 9.5 % |
+| IT | 73 | 3.1 % |
+| IL | 72 | 3.1 % |
+| JP | 63 | 2.7 % |
+| DE | 45 | 1.9 % |
+| IN | 41 | 1.8 % |
+| CN | 41 | 1.8 % |
+| GR | 25 | 1.1 % |
+| GH | 19 | 0.8 % |
+| DK | 18 | 0.8 % |
+| CA | 18 | 0.8 % |
+| PT | 18 | 0.8 % |
+| ES | 17 | 0.7 % |
+| MQ | 17 | 0.7 % |
+| MU | 17 | 0.7 % |
+| NL | 16 | 0.7 % |
+| NG | 16 | 0.7 % |
+| NZ | 14 | 0.6 % |
+| BR | 13 | 0.6 % |
+| EE | 13 | 0.6 % |
+| IE | 12 | 0.5 % |
+| RU | 12 | 0.5 % |
+| TT | 12 | 0.5 % |
+| AR | 11 | 0.5 % |
 | EG | 9 | 0.4 % |
-| RU | 8 | 0.4 % |
+| LB | 8 | 0.3 % |
 | CZ | 7 | 0.3 % |
-| LB | 7 | 0.3 % |
 | MX | 6 | 0.3 % |
+| IQ | 6 | 0.3 % |
+| CU | 6 | 0.3 % |
 | KE | 5 | 0.2 % |
 | BE | 5 | 0.2 % |
 | IR | 5 | 0.2 % |
-| CU | 5 | 0.2 % |
+| CH | 5 | 0.2 % |
+| AU | 5 | 0.2 % |
 | SN | 5 | 0.2 % |
 | ZA | 4 | 0.2 % |
 | KR | 4 | 0.2 % |
-| AU | 4 | 0.2 % |
+| DZ | 4 | 0.2 % |
 | SY | 4 | 0.2 % |
 | NO | 3 | 0.1 % |
 | ET | 3 | 0.1 % |
-| DZ | 3 | 0.1 % |
-| IQ | 3 | 0.1 % |
 | NI | 3 | 0.1 % |
+| CO | 3 | 0.1 % |
 | PH | 2 | 0.1 % |
-| CH | 2 | 0.1 % |
 | LV | 2 | 0.1 % |
 | FI | 2 | 0.1 % |
-| EE | 2 | 0.1 % |
 | HT | 2 | 0.1 % |
-| PL | 1 | 0.1 % |
-| non renseignée | 1 | 0.1 % |
-| TR | 1 | 0.1 % |
-| JM | 1 | 0.1 % |
-| SA | 1 | 0.1 % |
-| GF | 1 | 0.1 % |
-| PE | 1 | 0.1 % |
-| AT | 1 | 0.1 % |
-| CL | 1 | 0.1 % |
+| AT | 2 | 0.1 % |
+| CL | 2 | 0.1 % |
+| HU | 2 | 0.1 % |
+| SE | 2 | 0.1 % |
+| PL | 1 | 0.0 % |
+| non renseignée | 1 | 0.0 % |
+| TR | 1 | 0.0 % |
+| JM | 1 | 0.0 % |
+| SA | 1 | 0.0 % |
+| GF | 1 | 0.0 % |
+| PE | 1 | 0.0 % |
+| IS | 1 | 0.0 % |
+| HR | 1 | 0.0 % |
+| PS | 1 | 0.0 % |
+| PR | 1 | 0.0 % |
 
 ## Continent
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| Europe | 777 | 38.2 % |
-| Amériques | 659 | 32.4 % |
-| texte Programme Sport | 255 | 12.5 % |
-| Asie | 244 | 12.0 % |
-| Afrique | 81 | 4.0 % |
-| Océanie | 18 | 0.9 % |
-| non renseigné | 1 | 0.1 % |
+| Europe | 945 | 40.6 % |
+| Amériques | 776 | 33.4 % |
+| texte Programme Sport | 255 | 11.0 % |
+| Asie | 249 | 10.7 % |
+| Afrique | 82 | 3.5 % |
+| Océanie | 19 | 0.8 % |
+| non renseigné | 1 | 0.0 % |
 
 ## Média de l'œuvre
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| — | 1106 | 54.4 % |
-| BOOK | 445 | 21.9 % |
-| FILM | 251 | 12.3 % |
-| GAME | 76 | 3.7 % |
-| SERIES | 66 | 3.2 % |
-| ANIMATION | 37 | 1.8 % |
-| PLAY | 26 | 1.3 % |
-| SONG | 13 | 0.6 % |
-| COMIC | 8 | 0.4 % |
+| — | 1172 | 50.4 % |
+| BOOK | 592 | 25.4 % |
+| FILM | 270 | 11.6 % |
+| GAME | 87 | 3.7 % |
+| SERIES | 69 | 3.0 % |
+| PLAY | 48 | 2.1 % |
+| ANIMATION | 38 | 1.6 % |
+| COMIC | 21 | 0.9 % |
+| SONG | 15 | 0.6 % |
+| LETTER | 7 | 0.3 % |
 | SCRIPTURE | 6 | 0.3 % |
-| SPEECH | 1 | 0.1 % |
+| SPEECH | 1 | 0.0 % |
+| INTERVIEW | 1 | 0.0 % |
 
 ## Auteurs les plus présents
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| Ambrose Bierce | 75 | 3.7 % |
-| François de La Rochefoucauld | 28 | 1.4 % |
-| Vauvenargues | 28 | 1.4 % |
-| Jean de La Bruyère | 22 | 1.1 % |
-| Jules Renard | 20 | 1.0 % |
-| Nicolas de Chamfort | 19 | 0.9 % |
-| Jean-Jacques Rousseau | 18 | 0.9 % |
-| Blaise Pascal | 17 | 0.8 % |
+| Ambrose Bierce | 77 | 3.3 % |
+| François de La Rochefoucauld | 29 | 1.2 % |
+| Vauvenargues | 28 | 1.2 % |
+| Jean de La Bruyère | 25 | 1.1 % |
+| Jules Renard | 20 | 0.9 % |
+| Nicolas de Chamfort | 20 | 0.9 % |
+| Jean-Jacques Rousseau | 19 | 0.8 % |
+| Blaise Pascal | 17 | 0.7 % |
 | Pierre Desproges | 13 | 0.6 % |
-| Lao-tseu | 10 | 0.5 % |
-| Michel de Montaigne | 10 | 0.5 % |
-| Sénèque | 9 | 0.4 % |
+| Michel de Montaigne | 11 | 0.5 % |
+| Lao-tseu | 10 | 0.4 % |
+| Sénèque | 10 | 0.4 % |
+| Charles Baudelaire | 9 | 0.4 % |
 | Eugen Sandow | 9 | 0.4 % |
 | Raymond Devos | 9 | 0.4 % |
 | Ptahhotep | 9 | 0.4 % |
 | José Hernández | 9 | 0.4 % |
-| Charles Baudelaire | 8 | 0.4 % |
-| Muhammad Ali | 8 | 0.4 % |
-| Mike Tyson | 8 | 0.4 % |
+| Muhammad Ali | 8 | 0.3 % |
+| Mike Tyson | 8 | 0.3 % |
 | Jean de La Fontaine | 7 | 0.3 % |
 | Edmund Hillary | 7 | 0.3 % |
 | Sacha Guitry | 7 | 0.3 % |
@@ -307,11 +319,13 @@ Instrument d'observation (EDITORIAL-2027 §12) : aucune ligne n'est une cible. G
 | Le narrateur | 5 | 0.2 % |
 | Cyrano | 5 | 0.2 % |
 | Rocky Balboa | 4 | 0.2 % |
+| Phil Connors | 4 | 0.2 % |
 | Eric Cartman | 4 | 0.2 % |
 | Yoda | 4 | 0.2 % |
 | Tom King | 4 | 0.2 % |
 | Raoul Volfoni | 4 | 0.2 % |
 | Monsieur Fernand | 4 | 0.2 % |
+| Batman | 3 | 0.1 % |
 | Hubert Bonisseur de La Bath | 3 | 0.1 % |
 | Terence Fletcher | 3 | 0.1 % |
 | Dory | 3 | 0.1 % |
@@ -321,215 +335,215 @@ Instrument d'observation (EDITORIAL-2027 §12) : aucune ligne n'est une cible. G
 | Oh Dae-su | 3 | 0.1 % |
 | Solon | 3 | 0.1 % |
 | Edmond Dantès | 3 | 0.1 % |
-| Théo | 3 | 0.1 % |
-| Guybrush Threepwood | 3 | 0.1 % |
 
 ## Œuvres les plus présentes
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| The Devil's Dictionary | 72 | 3.5 % |
-| Réflexions ou sentences et maximes morales | 28 | 1.4 % |
-| Réflexions et maximes | 28 | 1.4 % |
-| Les Caractères | 22 | 1.1 % |
-| Maximes et pensées | 19 | 0.9 % |
-| Émile, ou De l’éducation | 17 | 0.8 % |
-| Les Tontons flingueurs | 15 | 0.7 % |
-| Pensées | 15 | 0.7 % |
-| Le père Noël est une ordure | 12 | 0.6 % |
+| The Devil's Dictionary | 73 | 3.1 % |
+| Réflexions ou sentences et maximes morales | 29 | 1.2 % |
+| Réflexions et maximes | 28 | 1.2 % |
+| Les Caractères | 25 | 1.1 % |
+| Maximes et pensées | 20 | 0.9 % |
+| Émile, ou De l’éducation | 17 | 0.7 % |
+| Les Tontons flingueurs | 15 | 0.6 % |
+| Pensées | 15 | 0.6 % |
+| Disco Elysium | 13 | 0.6 % |
+| Le père Noël est une ordure | 12 | 0.5 % |
 | Journal 1887-1910 | 11 | 0.5 % |
 | South Park | 9 | 0.4 % |
+| Calvin and Hobbes | 9 | 0.4 % |
+| The Princess Bride | 9 | 0.4 % |
 | Enseignement de Ptahhotep | 9 | 0.4 % |
 | La vuelta de Martín Fierro | 9 | 0.4 % |
 | The Secret of Monkey Island | 9 | 0.4 % |
 | Blackadder the Third | 9 | 0.4 % |
-| Essais | 8 | 0.4 % |
+| Essais | 8 | 0.3 % |
 | Chants de Kabir | 7 | 0.3 % |
 | Le Prophète | 7 | 0.3 % |
 | Game of Thrones | 6 | 0.3 % |
 | Pirké Avot | 6 | 0.3 % |
 | Odes | 6 | 0.3 % |
 | Rêvons de mots | 6 | 0.3 % |
+| Groundhog Day (Un jour sans fin) | 6 | 0.3 % |
 | The Dark Knight | 5 | 0.2 % |
 | Finding Nemo | 5 | 0.2 % |
 | Discours de la méthode | 5 | 0.2 % |
 | Cyrano de Bergerac | 5 | 0.2 % |
-| Les Heures oisives (Tsurezuregusa) | 5 | 0.2 % |
-| Blackadder Goes Forth | 5 | 0.2 % |
-| Breaking Bad | 4 | 0.2 % |
-| The Incredibles | 4 | 0.2 % |
 
 ## Univers les plus présents
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| Moralistes français | 96 | 4.7 % |
-| Bible | 65 | 3.2 % |
-| proverbe chinois | 20 | 1.0 % |
-| italien | 19 | 0.9 % |
-| français | 19 | 0.9 % |
-| proverbe akan (ashanti) | 19 | 0.9 % |
-| allemand | 17 | 0.8 % |
-| créole martiniquais | 17 | 0.8 % |
-| créole mauricien | 17 | 0.8 % |
-| proverbe haoussa | 16 | 0.8 % |
-| Dhammapada | 14 | 0.7 % |
-| Stoïcisme | 14 | 0.7 % |
-| espagnol | 14 | 0.7 % |
-| Blackadder | 14 | 0.7 % |
+| Moralistes français | 96 | 4.1 % |
+| Bible | 65 | 2.8 % |
+| proverbe chinois | 20 | 0.9 % |
+| italien | 19 | 0.8 % |
+| français | 19 | 0.8 % |
+| proverbe akan (ashanti) | 19 | 0.8 % |
+| allemand | 17 | 0.7 % |
+| créole martiniquais | 17 | 0.7 % |
+| créole mauricien | 17 | 0.7 % |
+| proverbe haoussa | 16 | 0.7 % |
+| Dhammapada | 14 | 0.6 % |
+| Stoïcisme | 14 | 0.6 % |
+| espagnol | 14 | 0.6 % |
+| Blackadder | 14 | 0.6 % |
 | danois | 13 | 0.6 % |
-| Pixar | 12 | 0.6 % |
-| créole de Trinidad | 12 | 0.6 % |
+| Batman | 12 | 0.5 % |
+| Pixar | 12 | 0.5 % |
+| créole de Trinidad | 12 | 0.5 % |
 | portugais | 11 | 0.5 % |
 | néerlandais | 11 | 0.5 % |
 | proverbe tamoul | 11 | 0.5 % |
 | Monkey Island | 11 | 0.5 % |
-| Tao-tö-king | 10 | 0.5 % |
-| Batman | 10 | 0.5 % |
-| Star Wars | 10 | 0.5 % |
+| Tao-tö-king | 10 | 0.4 % |
+| Star Wars | 10 | 0.4 % |
 | Le Seigneur des anneaux | 9 | 0.4 % |
 | South Park | 9 | 0.4 % |
 | Marvel | 9 | 0.4 % |
 | Égypte ancienne | 9 | 0.4 % |
+| Calvin and Hobbes | 8 | 0.3 % |
 | japonais | 7 | 0.3 % |
-| Rome antique | 6 | 0.3 % |
 
 ## Fichiers
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| sport-2.jsonl | 175 | 8.6 % |
-| proverbes-2.jsonl | 147 | 7.2 % |
-| screen-2.jsonl | 143 | 7.0 % |
-| screen.jsonl | 134 | 6.6 % |
-| originals.jsonl | 105 | 5.2 % |
-| originals-2.jsonl | 101 | 5.0 % |
-| humour-3.jsonl | 101 | 5.0 % |
-| sourced-moralistes.jsonl | 96 | 4.7 % |
-| proverbes-3.jsonl | 71 | 3.5 % |
-| spiritualite-2.jsonl | 65 | 3.2 % |
-| humour-2.jsonl | 64 | 3.1 % |
-| themes-1.jsonl | 64 | 3.1 % |
-| sagesses-1.jsonl | 55 | 2.7 % |
-| sport.jsonl | 54 | 2.6 % |
-| originals-3.jsonl | 49 | 2.4 % |
-| history.jsonl | 46 | 2.3 % |
-| histoire-2.jsonl | 46 | 2.3 % |
-| sourced-philosophes.jsonl | 45 | 2.2 % |
-| litterature-2.jsonl | 45 | 2.2 % |
-| franchises.jsonl | 39 | 1.9 % |
-| philosophy.jsonl | 37 | 1.8 % |
-| ecrans-3.jsonl | 35 | 1.7 % |
-| sciences-2.jsonl | 34 | 1.7 % |
-| proverbs.jsonl | 32 | 1.6 % |
-| jeux-2.jsonl | 32 | 1.6 % |
-| games.jsonl | 30 | 1.5 % |
-| litterature-monde-1.jsonl | 30 | 1.5 % |
-| humor.jsonl | 26 | 1.3 % |
-| scripture.jsonl | 25 | 1.2 % |
-| literature.jsonl | 23 | 1.1 % |
-| litterature-4.jsonl | 19 | 0.9 % |
-| antiquite-sport-1.jsonl | 16 | 0.8 % |
-| grand-air-1.jsonl | 16 | 0.8 % |
-| sport-3.jsonl | 14 | 0.7 % |
-| music.jsonl | 12 | 0.6 % |
+| themes-1.jsonl | 270 | 11.6 % |
+| sport-2.jsonl | 175 | 7.5 % |
+| proverbes-2.jsonl | 147 | 6.3 % |
+| screen-2.jsonl | 143 | 6.2 % |
+| screen.jsonl | 134 | 5.8 % |
+| originals.jsonl | 105 | 4.5 % |
+| originals-2.jsonl | 101 | 4.3 % |
+| humour-3.jsonl | 101 | 4.3 % |
+| sourced-moralistes.jsonl | 96 | 4.1 % |
+| proverbes-3.jsonl | 71 | 3.0 % |
+| ecrans-3.jsonl | 66 | 2.8 % |
+| spiritualite-2.jsonl | 65 | 2.8 % |
+| humour-2.jsonl | 64 | 2.8 % |
+| sagesses-1.jsonl | 55 | 2.4 % |
+| sport.jsonl | 54 | 2.3 % |
+| originals-3.jsonl | 49 | 2.1 % |
+| history.jsonl | 46 | 2.0 % |
+| histoire-2.jsonl | 46 | 2.0 % |
+| sourced-philosophes.jsonl | 45 | 1.9 % |
+| litterature-2.jsonl | 45 | 1.9 % |
+| themes-2.jsonl | 41 | 1.8 % |
+| franchises.jsonl | 39 | 1.7 % |
+| philosophy.jsonl | 37 | 1.6 % |
+| sciences-2.jsonl | 34 | 1.5 % |
+| proverbs.jsonl | 32 | 1.4 % |
+| jeux-2.jsonl | 32 | 1.4 % |
+| games.jsonl | 30 | 1.3 % |
+| litterature-monde-1.jsonl | 30 | 1.3 % |
+| humor.jsonl | 26 | 1.1 % |
+| scripture.jsonl | 25 | 1.1 % |
+| literature.jsonl | 23 | 1.0 % |
+| litterature-4.jsonl | 19 | 0.8 % |
+| antiquite-sport-1.jsonl | 16 | 0.7 % |
+| grand-air-1.jsonl | 16 | 0.7 % |
+| sport-3.jsonl | 14 | 0.6 % |
+| themes-fr-1.jsonl | 14 | 0.6 % |
+| music.jsonl | 12 | 0.5 % |
 | litterature-3.jsonl | 9 | 0.4 % |
 
 ## Thèmes (lexique themes.py, plusieurs par entrée)
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| (aucun thème reconnu) | 457 | 22.5 % |
-| sport et compétition | 208 | 10.2 % |
-| corps | 122 | 6.0 % |
-| nature | 115 | 5.7 % |
-| persévérance et effort | 112 | 5.5 % |
-| parole et silence | 112 | 5.5 % |
-| mort et deuil | 102 | 5.0 % |
-| temps qui passe | 92 | 4.5 % |
-| animaux | 92 | 4.5 % |
-| savoir et apprendre | 74 | 3.6 % |
-| nourriture | 72 | 3.5 % |
-| guerre | 71 | 3.5 % |
-| religion et foi | 71 | 3.5 % |
-| argent | 68 | 3.3 % |
-| mémoire et nostalgie | 64 | 3.1 % |
-| écriture et art | 62 | 3.0 % |
-| société et opinion | 62 | 3.0 % |
-| jeu | 60 | 2.9 % |
-| ambition et succès | 59 | 2.9 % |
-| famille | 59 | 2.9 % |
-| travail | 58 | 2.9 % |
-| quotidien et habitudes | 54 | 2.6 % |
-| école et transmission | 52 | 2.6 % |
-| médecine et santé | 50 | 2.5 % |
-| vieillesse | 48 | 2.4 % |
-| pouvoir et politique | 45 | 2.2 % |
-| joie et bonheur | 45 | 2.2 % |
-| cosmos | 44 | 2.2 % |
-| ville | 44 | 2.2 % |
-| justice et crime | 44 | 2.2 % |
-| maison et foyer | 43 | 2.1 % |
-| peur | 40 | 2.0 % |
-| risque et audace | 39 | 1.9 % |
-| enfance | 37 | 1.8 % |
-| liberté | 36 | 1.8 % |
-| sommeil et rêve | 34 | 1.7 % |
-| paresse et ennui | 33 | 1.6 % |
-| douleur | 33 | 1.6 % |
-| orgueil et vanité | 32 | 1.6 % |
-| vérité et mensonge | 32 | 1.6 % |
-| amour | 31 | 1.5 % |
-| vengeance et pardon | 30 | 1.5 % |
-| hasard et destin | 30 | 1.5 % |
-| mer | 30 | 1.5 % |
-| courage | 29 | 1.4 % |
-| nuit | 28 | 1.4 % |
-| amitié | 28 | 1.4 % |
-| sciences | 27 | 1.3 % |
-| jalousie et envie | 27 | 1.3 % |
-| solitude | 25 | 1.2 % |
-| espoir | 24 | 1.2 % |
-| voyage et exploration | 24 | 1.2 % |
-| bureaucratie | 23 | 1.1 % |
-| honte et ridicule | 22 | 1.1 % |
-| beauté | 22 | 1.1 % |
-| tristesse | 20 | 1.0 % |
-| rire et humour | 18 | 0.9 % |
-| colère et haine | 17 | 0.8 % |
-| échec | 17 | 0.8 % |
-| folie | 16 | 0.8 % |
-| bêtise | 15 | 0.7 % |
-| technique et machines | 15 | 0.7 % |
-| alcool et ivresse | 13 | 0.6 % |
-| émerveillement | 9 | 0.4 % |
-| désir et sexe | 8 | 0.4 % |
-| paix | 7 | 0.3 % |
+| (aucun thème reconnu) | 467 | 20.1 % |
+| sport et compétition | 212 | 9.1 % |
+| animaux | 135 | 5.8 % |
+| nature | 132 | 5.7 % |
+| corps | 130 | 5.6 % |
+| parole et silence | 122 | 5.2 % |
+| persévérance et effort | 114 | 4.9 % |
+| mort et deuil | 113 | 4.9 % |
+| temps qui passe | 107 | 4.6 % |
+| amour | 101 | 4.3 % |
+| argent | 94 | 4.0 % |
+| savoir et apprendre | 88 | 3.8 % |
+| religion et foi | 87 | 3.7 % |
+| nourriture | 78 | 3.4 % |
+| société et opinion | 76 | 3.3 % |
+| guerre | 75 | 3.2 % |
+| mémoire et nostalgie | 72 | 3.1 % |
+| écriture et art | 71 | 3.0 % |
+| famille | 71 | 3.0 % |
+| vieillesse | 65 | 2.8 % |
+| jeu | 63 | 2.7 % |
+| quotidien et habitudes | 63 | 2.7 % |
+| travail | 62 | 2.7 % |
+| ambition et succès | 61 | 2.6 % |
+| école et transmission | 61 | 2.6 % |
+| ville | 60 | 2.6 % |
+| paresse et ennui | 58 | 2.5 % |
+| pouvoir et politique | 56 | 2.4 % |
+| cosmos | 55 | 2.4 % |
+| joie et bonheur | 55 | 2.4 % |
+| médecine et santé | 54 | 2.3 % |
+| justice et crime | 52 | 2.2 % |
+| nuit | 50 | 2.1 % |
+| sommeil et rêve | 48 | 2.1 % |
+| peur | 47 | 2.0 % |
+| maison et foyer | 46 | 2.0 % |
+| bêtise | 44 | 1.9 % |
+| risque et audace | 43 | 1.8 % |
+| enfance | 42 | 1.8 % |
+| liberté | 39 | 1.7 % |
+| douleur | 39 | 1.7 % |
+| amitié | 38 | 1.6 % |
+| orgueil et vanité | 36 | 1.6 % |
+| vérité et mensonge | 36 | 1.6 % |
+| folie | 36 | 1.6 % |
+| vengeance et pardon | 34 | 1.5 % |
+| hasard et destin | 31 | 1.3 % |
+| mer | 31 | 1.3 % |
+| sciences | 31 | 1.3 % |
+| courage | 29 | 1.2 % |
+| solitude | 28 | 1.2 % |
+| technique et machines | 28 | 1.2 % |
+| espoir | 27 | 1.2 % |
+| jalousie et envie | 27 | 1.2 % |
+| voyage et exploration | 26 | 1.1 % |
+| tristesse | 25 | 1.1 % |
+| honte et ridicule | 24 | 1.0 % |
+| beauté | 23 | 1.0 % |
+| bureaucratie | 23 | 1.0 % |
+| rire et humour | 20 | 0.9 % |
+| échec | 18 | 0.8 % |
+| colère et haine | 17 | 0.7 % |
+| désir et sexe | 17 | 0.7 % |
+| alcool et ivresse | 14 | 0.6 % |
+| émerveillement | 11 | 0.5 % |
+| paix | 8 | 0.3 % |
+| trahison | 5 | 0.2 % |
 | survie | 4 | 0.2 % |
-| trahison | 3 | 0.1 % |
 
 ## Motifs : idées récurrentes (seuil de saturation)
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| ne jamais abandonner (seuil 12) — SATURÉ | 27 | 1.3 % |
-| la répétition fait le maître (seuil 12) — SATURÉ | 21 | 1.0 % |
-| la patience (seuil 14) | 12 | 0.6 % |
-| vivre le présent (seuil 10) — SATURÉ | 10 | 0.5 % |
+| ne jamais abandonner (seuil 12) — SATURÉ | 24 | 1.0 % |
+| la patience (seuil 14) | 13 | 0.6 % |
+| la répétition fait le maître (seuil 12) | 11 | 0.5 % |
+| vivre le présent (seuil 10) — SATURÉ | 10 | 0.4 % |
 | petit à petit (seuil 10) | 9 | 0.4 % |
 | accepter la mort (seuil 10) | 7 | 0.3 % |
 | tomber puis se relever (seuil 6) — SATURÉ | 6 | 0.3 % |
+| la vie est brève (seuil 8) | 5 | 0.2 % |
+| souffrir pour réussir (seuil 10) | 4 | 0.2 % |
 | se connaître soi-même (seuil 8) | 4 | 0.2 % |
-| la vie est brève (seuil 8) | 4 | 0.2 % |
-| souffrir pour réussir (seuil 10) | 3 | 0.1 % |
+| croire en soi (seuil 8) | 3 | 0.1 % |
 | se maîtriser (seuil 10) | 3 | 0.1 % |
 | l'adversité forge (seuil 8) | 3 | 0.1 % |
-| croire en soi (seuil 8) | 2 | 0.1 % |
 | l'échec enseigne (seuil 10) | 2 | 0.1 % |
-| travail plutôt que talent (seuil 8) | 1 | 0.1 % |
-| le courage malgré la peur (seuil 8) | 1 | 0.1 % |
-| commencer maintenant (seuil 6) | 1 | 0.1 % |
-| discipline et liberté (seuil 4) | 1 | 0.1 % |
+| travail plutôt que talent (seuil 8) | 1 | 0.0 % |
+| le courage malgré la peur (seuil 8) | 1 | 0.0 % |
+| commencer maintenant (seuil 6) | 1 | 0.0 % |
+| discipline et liberté (seuil 4) | 1 | 0.0 % |
 | connaître son ennemi (seuil 5) | 0 | 0.0 % |
 | le chemin plutôt que le but (seuil 6) | 0 | 0.0 % |
 
@@ -537,71 +551,71 @@ Instrument d'observation (EDITORIAL-2027 §12) : aucune ligne n'est une cible. G
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| PHILOSOPHICAL | 535 | 26.3 % |
-| IRONIC | 501 | 24.6 % |
-| FUNNY | 472 | 23.2 % |
-| WARRIOR | 296 | 14.5 % |
-| TENDER | 292 | 14.3 % |
-| DARK | 274 | 13.5 % |
-| MELANCHOLIC | 231 | 11.3 % |
-| CONTEMPLATIVE | 225 | 11.1 % |
-| MOTIVATING | 202 | 9.9 % |
-| ABSURD | 192 | 9.4 % |
-| OFFBEAT | 70 | 3.4 % |
-| STRANGE | 69 | 3.4 % |
-| DOUBLE_MEANING | 40 | 2.0 % |
-| CULTURAL | 13 | 0.6 % |
+| IRONIC | 592 | 25.4 % |
+| PHILOSOPHICAL | 559 | 24.0 % |
+| FUNNY | 556 | 23.9 % |
+| TENDER | 339 | 14.6 % |
+| DARK | 308 | 13.2 % |
+| WARRIOR | 297 | 12.8 % |
+| MELANCHOLIC | 269 | 11.6 % |
+| CONTEMPLATIVE | 245 | 10.5 % |
+| MOTIVATING | 203 | 8.7 % |
+| ABSURD | 197 | 8.5 % |
+| STRANGE | 83 | 3.6 % |
+| OFFBEAT | 70 | 3.0 % |
+| DOUBLE_MEANING | 41 | 1.8 % |
+| CULTURAL | 15 | 0.6 % |
 
 ## Degré de sérieux (ton principal)
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| grave | 776 | 38.1 % |
-| léger | 766 | 37.6 % |
-| élan | 296 | 14.5 % |
-| tendre | 153 | 7.5 % |
-| étrange | 40 | 2.0 % |
-| culturel | 4 | 0.2 % |
+| léger | 922 | 39.6 % |
+| grave | 861 | 37.0 % |
+| élan | 298 | 12.8 % |
+| tendre | 189 | 8.1 % |
+| étrange | 51 | 2.2 % |
+| culturel | 6 | 0.3 % |
 
 ## Fonction de la phrase (ton principal)
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| faire rire | 438 | 21.5 % |
-| faire réfléchir | 343 | 16.9 % |
-| pousser à agir | 296 | 14.5 % |
-| émouvoir | 286 | 14.1 % |
-| piquer (ironie) | 281 | 13.8 % |
-| assombrir | 171 | 8.4 % |
-| contempler | 129 | 6.3 % |
-| intriguer | 40 | 2.0 % |
-| jouer sur les mots | 26 | 1.3 % |
-| décaler | 21 | 1.0 % |
-| faire connaître | 4 | 0.2 % |
+| faire rire | 514 | 22.1 % |
+| piquer (ironie) | 361 | 15.5 % |
+| faire réfléchir | 360 | 15.5 % |
+| émouvoir | 353 | 15.2 % |
+| pousser à agir | 298 | 12.8 % |
+| assombrir | 195 | 8.4 % |
+| contempler | 142 | 6.1 % |
+| intriguer | 51 | 2.2 % |
+| jouer sur les mots | 26 | 1.1 % |
+| décaler | 21 | 0.9 % |
+| faire connaître | 6 | 0.3 % |
 
 ## Forme
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| observation, réplique, image, trait | 1801 | 88.5 % |
-| leçon ou maxime | 234 | 11.5 % |
+| observation, réplique, image, trait | 2068 | 88.9 % |
+| leçon ou maxime | 259 | 11.1 % |
 
 ## Culture d'origine (registre principal)
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| culture populaire | 608 | 29.9 % |
-| culture savante | 519 | 25.5 % |
-| texte Programme Sport | 255 | 12.5 % |
-| tradition orale | 251 | 12.3 % |
-| sport | 249 | 12.2 % |
-| textes sacrés et spiritualité | 112 | 5.5 % |
-| autre | 41 | 2.0 % |
+| culture savante | 724 | 31.1 % |
+| culture populaire | 684 | 29.4 % |
+| tradition orale | 258 | 11.1 % |
+| texte Programme Sport | 255 | 11.0 % |
+| sport | 250 | 10.7 % |
+| textes sacrés et spiritualité | 115 | 4.9 % |
+| autre | 41 | 1.8 % |
 
 ## Œuvres distinctes
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| œuvres | 412 | 0.0 % |
-| auteurs | 330 | 0.0 % |
+| œuvres | 587 | 0.0 % |
+| auteurs | 486 | 0.0 % |
 

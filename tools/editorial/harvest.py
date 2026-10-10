@@ -38,6 +38,9 @@ LOG = os.path.join(HERE, "harvested.jsonl")
 _HEADING = re.compile(r"^(?:chapter|chapitre|book|livre|part|partie|section|canto|chant|act|acte|scene|scène)\b|^[IVXLC]+\.?$|^\d+\.?$", re.I)
 # Notes éditoriales de Wikiquote prises pour des citations (« Citation choisie pour le… »).
 _NOTE = re.compile(r"^Citation choisie pour|^Quote of the Day|^\(?Note\b", re.I)
+# Rubriques qui ne nomment pas un personnage.
+_GENERIC = re.compile(r"^(quotes?|dialogues?|taglines?|cast|about|see also|external links|seasons?|episodes?|series|citations?|répliques?|"
+                      r"mots d'acteurs|dialogue|misc|other|general|narration|opening|closing|trailer|\d)", re.I)
 _SECONDHAND = re.compile(r"as quoted|quoted in|reported|attributed|cited in|according to|as told|cité par|rapporté|attribué|selon ", re.I)
 
 
@@ -67,6 +70,9 @@ def source_items(kind, *args):
     if kind == "wq":
         wiki, page = args
         p, items = wq.quotes(wiki, page)
+        for it in items:
+            # « (de) Nichts gibt… » : l'indication de langue de Wikiquote n'est pas du texte.
+            it["text"] = re.sub(r"^\([a-z]{2,3}\)\s*", "", it["text"])
         return {"kind": kind, "wiki": wiki, "page": p["title"], "revid": p["revid"]}, build.wq_proof(wiki, page), items
     if kind == "ws":
         wiki, page = args
@@ -80,7 +86,7 @@ def source_items(kind, *args):
     raise ValueError(kind)
 
 
-def show(kind, *args, lo=25, hi=260, grep=None, section=None, show_all=False, index=None):
+def show(kind, *args, lo=25, hi=260, grep=None, section=None, show_all=False, index=None, start=0, limit=None):
     desc, _, items = source_items(kind, *args)
     index = index or themes.Index()
     texts = build.existing_texts()
@@ -89,6 +95,8 @@ def show(kind, *args, lo=25, hi=260, grep=None, section=None, show_all=False, in
     print(desc, len(items), "items")
     shown, last_sec, last_cite = 0, None, None
     for n, it in enumerate(items):
+        if n < start or (limit and shown >= limit):
+            continue
         t = it["text"]
         if not show_all and (it["doubtful"] or not lo <= len(t) <= hi or _NOTE.search(t)):
             continue
@@ -142,9 +150,10 @@ class Batch:
         if speaker and not o and e.get("k") == "FICTION_QUOTE":
             e.setdefault("c", speaker.group(1).strip())
             text = speaker.group(2)
-        if e.get("k") == "FICTION_QUOTE" and "c" not in e and " / " in it["section"]:
-            # Wikiquote range souvent les répliques par personnage : « Mots d'acteurs / Raoul Volfoni ».
-            e["c"] = it["section"].split(" / ")[-1].strip()
+        last = it["section"].split(" / ")[-1].strip()
+        if e.get("k") == "FICTION_QUOTE" and "c" not in e and last and not _GENERIC.search(last):
+            # Wikiquote range souvent les répliques par personnage : « Mots d'acteurs / Raoul Volfoni », « Kim Kitsuragi ».
+            e["c"] = last
         if lang == "fr":
             e["t"] = t or text
         else:
@@ -188,7 +197,7 @@ class Batch:
 
 
 def main(argv):
-    opts = {"--min": 25, "--max": 260, "--grep": None, "--section": None}
+    opts = {"--min": 25, "--max": 260, "--grep": None, "--section": None, "--from": 0, "--limit": 0}
     args, i = [], 0
     while i < len(argv):
         if argv[i] in opts:
@@ -200,7 +209,7 @@ def main(argv):
     show_all = "--all" in args
     args = [a for a in args if a != "--all"]
     show(args[0], *args[1:], lo=int(opts["--min"]), hi=int(opts["--max"]), grep=opts["--grep"], section=opts["--section"],
-         show_all=show_all)
+         show_all=show_all, start=int(opts["--from"]), limit=int(opts["--limit"]) or None)
     return 0
 
 
