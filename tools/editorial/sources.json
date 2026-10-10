@@ -1,62 +1,145 @@
 {
-  "about": "Registre des sources de vérification éditoriale (EDITORIAL-2027 §11). Une source secondaire peut servir de piste ou de contre-lecture ; elle ne devient jamais la preuve d'une source primaire. Toutes les lectures passent par tools/editorial/wikisource.py : en série, 2 s au moins entre deux requêtes, Retry-After respecté (30 s au moins sur HTTP 429), cache local hors dépôt (EDITORIAL_CACHE), agent identifié par l'adresse du dépôt, jamais par une adresse personnelle.",
-  "user_agent": "ProgrammeSport-EditorialVerify/1.2 (https://github.com/paulhug/programme-sport; verification de citations, cache local)",
-  "min_interval_s": 2.0,
-  "sources": [
-    {
-      "id": "wikisource",
-      "domains": ["fr.wikisource.org", "en.wikisource.org", "la.wikisource.org", "el.wikisource.org", "zh.wikisource.org", "de.wikisource.org", "it.wikisource.org", "es.wikisource.org", "ru.wikisource.org", "he.wikisource.org", "sa.wikisource.org", "pt.wikisource.org", "pl.wikisource.org", "ja.wikisource.org", "ko.wikisource.org"],
-      "kind": "primaire (édition numérisée, souvent relue sur fac-similé)",
-      "types": ["littérature", "philosophie", "textes sacrés", "théâtre", "poésie", "discours anciens", "correspondances"],
-      "copyright": "domaine public (critère de Wikisource : domaine public dans le pays d'hébergement et dans celui de la langue) ; une traduction moderne reste protégée et n'est pas reprise",
-      "method": "API MediaWiki parse, page rendue (textes transclus), notes de l'éditeur et en-têtes exclus ; révision épinglée (revid) ; empreinte SHA-256 du texte extrait",
-      "manifest": "src=wikisource, wiki=<langue>, page, revid",
-      "rate_limit": "HTTP 429 rencontré le 2026-10-10 sur l'adresse de sortie partagée : cadence 2 s, attente Retry-After ≥ 30 s",
-      "added": "2026-10-10"
-    },
-    {
-      "id": "wikiquote",
-      "domains": ["en.wikiquote.org", "fr.wikiquote.org", "de.wikiquote.org", "it.wikiquote.org", "es.wikiquote.org"],
-      "kind": "secondaire (transcription collaborative ; cite souvent la source primaire)",
-      "types": ["cinéma", "séries", "animation", "jeux vidéo", "entretiens", "discours", "sportifs", "scientifiques"],
-      "copyright": "compilation CC BY-SA ; les répliques citées restent des extraits d'œuvres protégées : seule une réplique courte est reprise, jamais la compilation",
-      "method": "API MediaWiki parse, révision épinglée ; seules les sections citées avec une source sont retenues, jamais « Disputed » ni « Misattributed » (qui servent à rétrograder) ; le manifeste marque secondary=true",
-      "manifest": "src=wikiquote, wiki=<langue>, page, revid, secondary=true",
-      "rate_limit": "même cadence que Wikisource (même infrastructure)",
-      "added": "2026-10-10"
-    },
-    {
-      "id": "gutenberg",
-      "domains": ["gutenberg.pglaf.org"],
-      "kind": "primaire (texte numérique d'une édition du domaine public)",
-      "types": ["littérature anglophone et traductions anciennes", "textes sacrés en traduction ancienne", "mémoires et récits d'exploration"],
-      "copyright": "domaine public aux États-Unis ; vérifier aussi la durée française (auteur ou traducteur mort depuis plus de 70 ans) avant de reprendre un texte",
-      "method": "fichier texte d'un livre précis lu sur le miroir officiel PGLAF (gutenberg.pglaf.org/<chiffres>/<n>/<n>-0.txt), une seule lecture mise en cache ; empreinte SHA-256 ; jamais le site principal, dont les conditions excluent l'accès automatisé",
-      "manifest": "src=web, url, sha256",
-      "rate_limit": "une requête par livre, mise en cache",
-      "added": "2026-10-10"
-    },
-    {
-      "id": "official",
-      "domains": ["www.nobelprize.org", "www.presidency.ucsb.edu", "avalon.law.yale.edu", "www.nasa.gov", "www.elysee.fr", "www.vie-publique.fr", "www.charles-de-gaulle.org", "www.loc.gov"],
-      "kind": "primaire ou archive institutionnelle (discours, conférences Nobel, transcriptions officielles)",
-      "types": ["discours", "conférences", "transcriptions de missions", "déclarations"],
-      "copyright": "texte souvent protégé (sauf œuvres du gouvernement fédéral américain) : extrait court seulement",
-      "method": "page lue une fois, texte extrait du HTML, empreinte SHA-256, extrait vérifié consigné",
-      "manifest": "src=web, url, sha256",
-      "rate_limit": "lecture unitaire mise en cache",
-      "added": "2026-10-10"
-    },
-    {
-      "id": "quoteinvestigator",
-      "domains": ["quoteinvestigator.com"],
-      "kind": "secondaire (enquête d'attribution avec sources datées)",
-      "types": ["attributions douteuses", "apocryphes", "origines de proverbes"],
-      "copyright": "article protégé : jamais repris ; sert à rétrograder une attribution ou à trouver la source primaire",
-      "method": "lecture humaine d'une piste ; jamais une preuve au manifeste",
-      "manifest": "aucun (contexte de la fiche seulement)",
-      "rate_limit": "lecture unitaire",
-      "added": "2026-10-10"
-    }
-  ]
+ "about": "Registre des sources de vérification éditoriale (EDITORIAL-2027 §11). Une source secondaire peut servir de piste ou de contre-lecture ; elle ne devient jamais la preuve d'une source primaire. Toutes les lectures passent par tools/editorial/wikisource.py : en série, 2 s au moins entre deux requêtes, Retry-After respecté (30 s au moins sur HTTP 429), cache local hors dépôt (EDITORIAL_CACHE), agent identifié par l'adresse du dépôt, jamais par une adresse personnelle.",
+ "user_agent": "ProgrammeSport-EditorialVerify/1.2 (https://github.com/paulhug/programme-sport; verification de citations, cache local)",
+ "min_interval_s": 2.0,
+ "sources": [
+  {
+   "id": "wikisource",
+   "domains": [
+    "fr.wikisource.org",
+    "en.wikisource.org",
+    "la.wikisource.org",
+    "el.wikisource.org",
+    "zh.wikisource.org",
+    "de.wikisource.org",
+    "it.wikisource.org",
+    "es.wikisource.org",
+    "ru.wikisource.org",
+    "he.wikisource.org",
+    "sa.wikisource.org",
+    "pt.wikisource.org",
+    "pl.wikisource.org",
+    "ja.wikisource.org",
+    "ko.wikisource.org"
+   ],
+   "kind": "primaire (édition numérisée, souvent relue sur fac-similé)",
+   "types": [
+    "littérature",
+    "philosophie",
+    "textes sacrés",
+    "théâtre",
+    "poésie",
+    "discours anciens",
+    "correspondances"
+   ],
+   "copyright": "domaine public (critère de Wikisource : domaine public dans le pays d'hébergement et dans celui de la langue) ; une traduction moderne reste protégée et n'est pas reprise",
+   "method": "API MediaWiki parse, page rendue (textes transclus), notes de l'éditeur et en-têtes exclus ; révision épinglée (revid) ; empreinte SHA-256 du texte extrait",
+   "manifest": "src=wikisource, wiki=<langue>, page, revid",
+   "rate_limit": "HTTP 429 rencontré le 2026-10-10 sur l'adresse de sortie partagée : cadence 2 s, attente Retry-After ≥ 30 s",
+   "added": "2026-10-10"
+  },
+  {
+   "id": "wikiquote",
+   "domains": [
+    "en.wikiquote.org",
+    "fr.wikiquote.org",
+    "de.wikiquote.org",
+    "it.wikiquote.org",
+    "es.wikiquote.org"
+   ],
+   "kind": "secondaire (transcription collaborative ; cite souvent la source primaire)",
+   "types": [
+    "cinéma",
+    "séries",
+    "animation",
+    "jeux vidéo",
+    "entretiens",
+    "discours",
+    "sportifs",
+    "scientifiques"
+   ],
+   "copyright": "compilation CC BY-SA ; les répliques citées restent des extraits d'œuvres protégées : seule une réplique courte est reprise, jamais la compilation",
+   "method": "API MediaWiki parse, révision épinglée ; seules les sections citées avec une source sont retenues, jamais « Disputed » ni « Misattributed » (qui servent à rétrograder) ; le manifeste marque secondary=true",
+   "manifest": "src=wikiquote, wiki=<langue>, page, revid, secondary=true",
+   "rate_limit": "même cadence que Wikisource (même infrastructure)",
+   "added": "2026-10-10"
+  },
+  {
+   "id": "gutenberg",
+   "domains": [
+    "gutenberg.pglaf.org"
+   ],
+   "kind": "primaire (texte numérique d'une édition du domaine public)",
+   "types": [
+    "littérature anglophone et traductions anciennes",
+    "textes sacrés en traduction ancienne",
+    "mémoires et récits d'exploration"
+   ],
+   "copyright": "domaine public aux États-Unis ; vérifier aussi la durée française (auteur ou traducteur mort depuis plus de 70 ans) avant de reprendre un texte",
+   "method": "fichier texte d'un livre précis lu sur le miroir officiel PGLAF (gutenberg.pglaf.org/<chiffres>/<n>/<n>-0.txt), une seule lecture mise en cache ; empreinte SHA-256 ; jamais le site principal, dont les conditions excluent l'accès automatisé",
+   "manifest": "src=web, url, sha256",
+   "rate_limit": "une requête par livre, mise en cache",
+   "added": "2026-10-10"
+  },
+  {
+   "id": "official",
+   "domains": [
+    "www.nobelprize.org",
+    "www.presidency.ucsb.edu",
+    "avalon.law.yale.edu",
+    "www.nasa.gov",
+    "www.elysee.fr",
+    "www.vie-publique.fr",
+    "www.charles-de-gaulle.org",
+    "www.loc.gov"
+   ],
+   "kind": "primaire ou archive institutionnelle (discours, conférences Nobel, transcriptions officielles)",
+   "types": [
+    "discours",
+    "conférences",
+    "transcriptions de missions",
+    "déclarations"
+   ],
+   "copyright": "texte souvent protégé (sauf œuvres du gouvernement fédéral américain) : extrait court seulement",
+   "method": "page lue une fois, texte extrait du HTML, empreinte SHA-256, extrait vérifié consigné",
+   "manifest": "src=web, url, sha256",
+   "rate_limit": "lecture unitaire mise en cache",
+   "added": "2026-10-10"
+  },
+  {
+   "id": "quoteinvestigator",
+   "domains": [
+    "quoteinvestigator.com"
+   ],
+   "kind": "secondaire (enquête d'attribution avec sources datées)",
+   "types": [
+    "attributions douteuses",
+    "apocryphes",
+    "origines de proverbes"
+   ],
+   "copyright": "article protégé : jamais repris ; sert à rétrograder une attribution ou à trouver la source primaire",
+   "method": "lecture humaine d'une piste ; jamais une preuve au manifeste",
+   "manifest": "aucun (contexte de la fiche seulement)",
+   "rate_limit": "lecture unitaire",
+   "added": "2026-10-10"
+  },
+  {
+   "id": "internet-archive",
+   "domains": [
+    "archive.org"
+   ],
+   "kind": "primaire (fac-similé d'un livre ancien numérisé par une bibliothèque, texte OCR)",
+   "types": [
+    "recueils de proverbes",
+    "ethnographie",
+    "voyages",
+    "livres anciens absents de Wikisource et de Gutenberg"
+   ],
+   "copyright": "seulement des livres du domaine public (auteur mort depuis plus de 70 ans, ou publication antérieure à 1929 pour les éditions américaines) ; aucun livre moderne même consultable",
+   "method": "fichier texte OCR de l'identifiant (https://archive.org/download/<id>/<id>_djvu.txt), lu une fois et mis en cache ; une citation n'est retenue que si l'OCR restitue le texte : une coquille de l'OCR fait échouer la vérification, jamais l'inverse. Les commentaires des collecteurs (souvent coloniaux) ne sont jamais repris, seuls les proverbes et leur traduction.",
+   "manifest": "src=web, url",
+   "rate_limit": "en série, 2 s au moins entre deux requêtes ; recherche par l'API advancedsearch seulement pour trouver l'identifiant",
+   "added": "2026-10-10"
+  }
+ ]
 }

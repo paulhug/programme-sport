@@ -30,3 +30,4 @@ antiquite-sport-1.jsonl
 sport-3.jsonl
 litterature-3.jsonl
 grand-air-1.jsonl
+proverbes-3.jsonl
