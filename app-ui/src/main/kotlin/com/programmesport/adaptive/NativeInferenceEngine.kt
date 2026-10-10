@@ -256,9 +256,10 @@ internal class NativeInferenceEngine(private val context: Context) {
         maxOutput: Int,
         onChunk: (String) -> Unit,
     ): ChatReply {
-        if (!mutex.tryLock()) throw LocalInferenceUnavailable(
-            AssistantFallbackReason.ENGINE_START_FAILED, "Le moteur local traite déjà une demande.",
-        )
+        // Preparation may still hold the gate while the first message arrives. Wait
+        // cancellably inside the client's bounded request instead of reporting a fake
+        // unavailable model. Unlock only after this request actually acquired the gate.
+        mutex.lock()
         try {
             applyLogSeverity(verbose = false)
             guard()

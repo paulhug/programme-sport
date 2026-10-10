@@ -513,7 +513,7 @@ private fun SessionHeroContent(hero: Hero.Session, ui: TodayUi, anatomy: TodayAn
     if (hero.withoutEquipment) Chip("Sans matériel · séance recalculée", d)
     SessionStructure(hero.timeline, ui.segmentFocus, d, dispatch)
     hero.focus?.let { focus -> MuscleFocusRow(focus, anatomy, d) }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Button({ dispatch(TodayEvent.TapHero) }, enabled = !busy, colors = ButtonDefaults.buttonColors(containerColor = d.ink, contentColor = d.colors.first()),
             modifier = Modifier.testTag("today-open-session")) { Text("Voir la séance complète") }
         TextButton({ dispatch(TodayEvent.ToggleWhy) }, Modifier.testTag("today-why")) {

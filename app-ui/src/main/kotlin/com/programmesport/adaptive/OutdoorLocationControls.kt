@@ -237,7 +237,7 @@ internal fun OutdoorLocationControls(
             if (state.status == OutdoorLocationStatus.ACTIVE && fix != null) {
                 val accuracy = fix.accuracyM?.takeIf { it.isFinite() && it >= 0 }
                 Text(
-                    accuracy?.let { "Précision estimée : ±${outdoorDistance(it)}" }
+                    accuracy?.let { "Rayon estimé par Android : ${outdoorDistance(it)} ; la position réelle peut être en dehors." }
                         ?: "Précision non fournie par Android",
                     style = MaterialTheme.typography.bodySmall,
                 )

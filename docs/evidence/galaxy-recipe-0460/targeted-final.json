@@ -1,0 +1,1025 @@
+{
+  "scope": "Targeted host validation, Android compiled; Robolectric API34, no Galaxy/no real model inference",
+  "counts": {
+    "passed": 149,
+    "failed": 0,
+    "skipped": 0
+  },
+  "results": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantHealthMetricArchiveTest",
+      "timestamp": "2026-10-10T17:26:07.416Z",
+      "seconds": "4.682",
+      "raw_xml_sha256": "2e71cf8d9a9b936128b58151ca2eea1083ef9fbe9ea402880b473979049b4606",
+      "tests": [
+        {
+          "name": "longFineWindowUsesTrueCountsExtremaAndWeightedMeanWithoutFillingEmptyDays",
+          "seconds": "2.627",
+          "result": "passed"
+        },
+        {
+          "name": "livePermissionIsCheckedBeforeOpenAndRevocationBeforeDeliveryWithdrawsFacts",
+          "seconds": "0.078",
+          "result": "passed"
+        },
+        {
+          "name": "selectionReReadsCorrectionsAndRevisionsAtSendAndKeepsSourceUnitAndRawArchiveSeparate",
+          "seconds": "0.094",
+          "result": "passed"
+        },
+        {
+          "name": "disabledAbsentAndOversizedAccessNeverCallPortAndSelectionOnlyAppliesToChosenMessage",
+          "seconds": "0.462",
+          "result": "passed"
+        },
+        {
+          "name": "limitedReaderNeverDeliversAReassuringSubset",
+          "seconds": "1.351",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+      "timestamp": "2026-10-10T17:26:12.105Z",
+      "seconds": "2.94",
+      "raw_xml_sha256": "fd78768a913e735bc428e81a28da8a74eb0b6977bad106738eeb2fa667946ef9",
+      "tests": [
+        {
+          "name": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+          "seconds": "1.685",
+          "result": "passed"
+        },
+        {
+          "name": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+          "seconds": "0.271",
+          "result": "passed"
+        },
+        {
+          "name": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+          "seconds": "0.516",
+          "result": "passed"
+        },
+        {
+          "name": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+          "seconds": "0.23",
+          "result": "passed"
+        },
+        {
+          "name": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+          "seconds": "0.227",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AssistantRuntimeEvidenceTest",
+      "timestamp": "2026-10-10T17:26:15.072Z",
+      "seconds": "0.027",
+      "raw_xml_sha256": "2976096eb47a4c429fa2218db9f0fbd47dc3c282ab9b3ca1c157ac0034478cac",
+      "tests": [
+        {
+          "name": "filePresenceReceiptLoadingAndConversationAreDifferentEvidence",
+          "seconds": "0.024",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExerciseSearchRecipeTest",
+      "timestamp": "2026-10-10T17:26:15.936Z",
+      "seconds": "7.827",
+      "raw_xml_sha256": "d22669372a42914469768e7f94918539bdb94b58bd8421ff88f3345fe323bbf4",
+      "tests": [
+        {
+          "name": "typoSearchFindsTheActualBenchExerciseAndOpensItsGuide",
+          "seconds": "7.255",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "timestamp": "2026-10-10T17:33:22.391Z",
+      "seconds": "11.198",
+      "raw_xml_sha256": "378f15e4776875e95160b37e03905c43599667ab9c05b044fd96923eedc86e16",
+      "tests": [
+        {
+          "name": "horizontalDaySwipeAndVerticalScrollUseTheActualNestedTodayHierarchy",
+          "seconds": "6.201",
+          "result": "passed"
+        },
+        {
+          "name": "todayHealthAssistantAndReturnNeverPassAnImplicitHealthContext",
+          "seconds": "0.683",
+          "result": "passed"
+        },
+        {
+          "name": "theOutdoorOutingOccupiesTheShellAndBackReturnsToTheTrackedRoute",
+          "seconds": "0.973",
+          "result": "passed"
+        },
+        {
+          "name": "todayPhraseFavoritesHistorySearchAndReturnShareTheDurableEditorialBinding",
+          "seconds": "2.628",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthArchiveBrowseRegressionTest",
+      "timestamp": "2026-10-10T17:26:28.154Z",
+      "seconds": "3.136",
+      "raw_xml_sha256": "0ab52a4d71900195f35d7625affe13de275712e4bf1e17df88c13e5c17e7df5f",
+      "tests": [
+        {
+          "name": "warmIndexDoesNotDecodePagesAndLaterWindowsBackfillIndependently",
+          "seconds": "2.639",
+          "result": "passed"
+        },
+        {
+          "name": "overviewDoesNotRetainEmbeddedExerciseSamplesAndDetailStillHasEveryPoint",
+          "seconds": "0.194",
+          "result": "passed"
+        },
+        {
+          "name": "limitedOverviewCannotClaimAnEmptyOrCompletePeriod",
+          "seconds": "0.045",
+          "result": "passed"
+        },
+        {
+          "name": "marchActivityReceivedAndModifiedInOctoberStaysInMarchAfterReopen",
+          "seconds": "0.046",
+          "result": "passed"
+        },
+        {
+          "name": "detailWindowsKeepExactSourcePathsAndEveryBoundaryPointOnce",
+          "seconds": "0.148",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "timestamp": "2026-10-10T17:26:31.303Z",
+      "seconds": "0.532",
+      "raw_xml_sha256": "c9fa518eacb26a8647635c2384995904474d9fc1edb4b5dc263af33184ed6102",
+      "tests": [
+        {
+          "name": "noJobsWithoutOptInAndLateWorkerCannotOverwriteDisabledSettings",
+          "seconds": "0.187",
+          "result": "passed"
+        },
+        {
+          "name": "invalidSettingsFailClosedAndWorkDataContainNoHealthPayload",
+          "seconds": "0.025",
+          "result": "passed"
+        },
+        {
+          "name": "encryptedAutomaticPreviewNeverMutatesActiveSessionOrConfirmedJournal",
+          "seconds": "0.178",
+          "result": "passed"
+        },
+        {
+          "name": "scheduleSurvivesRecreationAndDoesNotMultiplyOnRepeatedOpen",
+          "seconds": "0.097",
+          "result": "passed"
+        },
+        {
+          "name": "statusRefreshWaitsForAConsistentCheckpointWithoutReplacingAnOngoingRead",
+          "seconds": "0.041",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAutoJourneyTest",
+      "timestamp": "2026-10-10T17:26:31.839Z",
+      "seconds": "0.543",
+      "raw_xml_sha256": "d35f17f9b66fc68dd3e937a0b1db7c6693142d9efc946858b0413cbf9d372f5f",
+      "tests": [
+        {
+          "name": "automaticAndBackgroundConsentAreSeparateAndHoursAreValidated",
+          "seconds": "0.541",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthLongHistoryRecipeTest",
+      "timestamp": "2026-10-10T17:26:33.156Z",
+      "seconds": "11.124",
+      "raw_xml_sha256": "9246cc935f429367e61010e3567eebe40537503fccabea5237a132f4125fa9c7",
+      "tests": [
+        {
+          "name": "quarterBeyondOverviewCapStreamsEveryObservationAndKeepsOriginalAccessible",
+          "seconds": "10.437",
+          "result": "passed"
+        },
+        {
+          "name": "twelveYearSparseHistoryHasMissingDaysRatherThanZeros",
+          "seconds": "0.066",
+          "result": "passed"
+        },
+        {
+          "name": "correctionBetweenBatchesInvalidatesTheWholeAggregate",
+          "seconds": "0.091",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthMetricAggregationJourneyTest",
+      "timestamp": "2026-10-10T17:26:44.290Z",
+      "seconds": "4.543",
+      "raw_xml_sha256": "8eeceea55c7e256d6a58b24aa2bee6250b91dcc25fa1e96fbdcb826dbb926eb1",
+      "tests": [
+        {
+          "name": "unknownSkinSeriesUnitDoesNotBecomeZeroOrOverrideItsDeclaredSourceHeader",
+          "seconds": "3.465",
+          "result": "passed"
+        },
+        {
+          "name": "streamingDaysKeepWeightedMeanMissingDaySourceIsolationAndCorrections",
+          "seconds": "0.115",
+          "result": "passed"
+        },
+        {
+          "name": "excludedOriginalAliasesCannotReappearInLongSourceStatistics",
+          "seconds": "0.134",
+          "result": "passed"
+        },
+        {
+          "name": "denseDayRechunksByActualHoursWithoutCountingHeadersOrDroppingPoints",
+          "seconds": "0.744",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.InferencePreparationRaceTest",
+      "timestamp": "2026-10-10T17:26:48.936Z",
+      "seconds": "0.077",
+      "raw_xml_sha256": "d03b3f5908d27e3841febc86135b4ccef43045713de5fc25cd403cb147bdf986",
+      "tests": [
+        {
+          "name": "cancellingAQueuedMessageDoesNotReleaseThePreparationGate",
+          "seconds": "0.034",
+          "result": "passed"
+        },
+        {
+          "name": "messageWaitsForPreparationInsteadOfReportingAnUnavailableModel",
+          "seconds": "0.04",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreStyleTest",
+      "timestamp": "2026-10-10T17:26:49.726Z",
+      "seconds": "0.226",
+      "raw_xml_sha256": "9b17462a59dd1e2fbf293f1744b2bdbe75c241192b55b8b5850560fbf204f666",
+      "tests": [
+        {
+          "name": "disconnectedSourceSegmentsRemainDisconnectedInNativeGeojson",
+          "seconds": "0.056",
+          "result": "passed"
+        },
+        {
+          "name": "nativePolygonRenderingPreservesHolesAndDisconnectedAreas",
+          "seconds": "0.004",
+          "result": "passed"
+        },
+        {
+          "name": "denseLocalStyleKeepsGeometryCompleteAndLabelsBoundedWithoutRemoteAssets",
+          "seconds": "0.144",
+          "result": "passed"
+        },
+        {
+          "name": "onlyExactPublishedTilesCanCrossTheNativeTransport",
+          "seconds": "0.013",
+          "result": "passed"
+        },
+        {
+          "name": "localStyleHasNoRemoteSourceGlyphSpriteOrRouteUrl",
+          "seconds": "0.001",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.MapLibreTransportTest",
+      "timestamp": "2026-10-10T17:26:49.955Z",
+      "seconds": "0.027",
+      "raw_xml_sha256": "ba46587c5e2ec789f164f17afa29ffc7aa79a80e38d73e969f8b8dd88e3e4727",
+      "tests": [
+        {
+          "name": "consentDoesNotAllowARemoteStyleOrAnotherHost",
+          "seconds": "0.026",
+          "result": "passed"
+        },
+        {
+          "name": "missingConsentAndBulkOfflineRequestsAreDeniedWithoutExposingUrls",
+          "seconds": "0.001",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ModelFileIntegrityTest",
+      "timestamp": "2026-10-10T17:26:50.004Z",
+      "seconds": "0.013",
+      "raw_xml_sha256": "099724cd434782f98cfcb1d1bc8db11a52434bbec2983a70fd9d6a2856987247",
+      "tests": [
+        {
+          "name": "native loading refuses same length corruption truncation and wrong catalogue digest",
+          "seconds": "0.013",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationControllerTest",
+      "timestamp": "2026-10-10T17:26:50.063Z",
+      "seconds": "2.605",
+      "raw_xml_sha256": "9bb1bcd1a394933d9c3757d1a9c9a982f6f1680648cc04f2fb0063815fdb7f87",
+      "tests": [
+        {
+          "name": "aNewOwnerDoesNotRestoreConsentAndOldCallbacksCannotReachItsNewSession",
+          "seconds": "1.744",
+          "result": "passed"
+        },
+        {
+          "name": "permissionRevocationDuringPartialRegistrationRemovesAlreadyRegisteredProvider",
+          "seconds": "0.038",
+          "result": "passed"
+        },
+        {
+          "name": "disabledDeviceLocationIsClearAndSettingsBroadcastCanResumeAcquisition",
+          "seconds": "0.036",
+          "result": "passed"
+        },
+        {
+          "name": "oemGpsPermissionRejectionKeepsWorkingNetworkFallbackWithoutRepeatedRegistration",
+          "seconds": "0.023",
+          "result": "passed"
+        },
+        {
+          "name": "backgroundPauseClearsPointAndLatePreviousSessionCallbacksCannotRestoreIt",
+          "seconds": "0.019",
+          "result": "passed"
+        },
+        {
+          "name": "noRegistrationOrPointBeforeExplicitConsentEvenWithPermission",
+          "seconds": "0.016",
+          "result": "passed"
+        },
+        {
+          "name": "approximatePermissionCanUseGpsWithoutAnyNetworkProvider",
+          "seconds": "0.015",
+          "result": "passed"
+        },
+        {
+          "name": "optOutAndDisposalRemoveCallbacksReceiverAndDoNotRestart",
+          "seconds": "0.018",
+          "result": "passed"
+        },
+        {
+          "name": "rejectsInvalidFutureStaleAndOutOfOrderFixesWithoutReplacingFreshPoint",
+          "seconds": "0.015",
+          "result": "passed"
+        },
+        {
+          "name": "coldAcquisitionBecomesTemporarilyUnavailableButCanRecoverOnRealFix",
+          "seconds": "0.016",
+          "result": "passed"
+        },
+        {
+          "name": "preciseRevocationFallsBackToCoarseWithoutRetainingPrecisePointThenDenialStops",
+          "seconds": "0.018",
+          "result": "passed"
+        },
+        {
+          "name": "precisePermissionUsesGpsAndPlatformFallbackThenPublishesActualAccuracy",
+          "seconds": "0.02",
+          "result": "passed"
+        },
+        {
+          "name": "noAccuracyIsNotInventedAndLastKnownLocationIsNotReadOnOptIn",
+          "seconds": "0.019",
+          "result": "passed"
+        },
+        {
+          "name": "missingUsableProviderIsUnavailableAndColdAcquisitionTimesOutWithoutFakePoint",
+          "seconds": "0.014",
+          "result": "passed"
+        },
+        {
+          "name": "activationWithoutPermissionIsDeniedAndDoesNotReadProviders",
+          "seconds": "0.017",
+          "result": "passed"
+        },
+        {
+          "name": "stalePointClearsAfterMonotonicDeadlineWithoutWallClockDependence",
+          "seconds": "0.019",
+          "result": "passed"
+        },
+        {
+          "name": "approximatePermissionAllowsAndroidProvidersAndKeepsReportedUncertainty",
+          "seconds": "0.014",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorLocationUiTest",
+      "timestamp": "2026-10-10T17:25:57.978Z",
+      "seconds": "9.296",
+      "raw_xml_sha256": "80ce10d789acb9ecfc225deefeeebec0edb691d41b3c10b08231d58d8a19eda1",
+      "tests": [
+        {
+          "name": "reliablePreciseFixShowsActualTraceProgressAndNextWaypointDistance",
+          "seconds": "5.399",
+          "result": "passed"
+        },
+        {
+          "name": "precisePermissionWithPoorActualAccuracyIsClearlyImpreciseAndSuppressesOldProgress",
+          "seconds": "0.125",
+          "result": "passed"
+        },
+        {
+          "name": "missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress",
+          "seconds": "0.111",
+          "result": "passed"
+        },
+        {
+          "name": "denialLeavesRetryAndAndroidSettingsUnderExplicitUserControl",
+          "seconds": "0.199",
+          "result": "passed"
+        },
+        {
+          "name": "explicitStopReturnsToInactiveAndRemovesLiveMeasurements",
+          "seconds": "0.099",
+          "result": "passed"
+        },
+        {
+          "name": "disabledProviderOffersSettingsWithoutOpeningThemAutomatically",
+          "seconds": "0.078",
+          "result": "passed"
+        },
+        {
+          "name": "hostRequestsFineAndCoarseTogetherOnlyAfterExplicitActivation",
+          "seconds": "0.16",
+          "result": "passed"
+        },
+        {
+          "name": "hostPausesProviderUpdatesOnPauseAndDisposalWithoutRestoringAnOptInSession",
+          "seconds": "2.205",
+          "result": "passed"
+        },
+        {
+          "name": "staleFixNeverDisplaysAnOutdatedProgressEvenIfLastCalculationWasReliable",
+          "seconds": "0.086",
+          "result": "passed"
+        },
+        {
+          "name": "inactiveScreenNeverActivatesLocationUntilAnExplicitTap",
+          "seconds": "0.087",
+          "result": "passed"
+        },
+        {
+          "name": "approximatePermissionShowsItsAccuracyWithoutPretendingPreciseRouteProgress",
+          "seconds": "0.096",
+          "result": "passed"
+        },
+        {
+          "name": "unavailablePositionHasNoInventedZeroDistanceOrProgress",
+          "seconds": "0.066",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.TodayResponsiveRecipeTest",
+      "timestamp": "2026-10-10T17:33:13.619Z",
+      "seconds": "7.848",
+      "raw_xml_sha256": "6cf8f596b7b337a9589bb514afe802de3e826e78d7e4da86908097957a90a8ed",
+      "tests": [
+        {
+          "name": "whyAndHideReasoningHaveRoomAt320DpAndLargeText",
+          "seconds": "7.177",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteControllerTest",
+      "timestamp": "2026-10-10T17:24:18.445Z",
+      "seconds": "1.699",
+      "raw_xml_sha256": "c46b889260e4d562135f4856ce523ba23f8e39401c6495d498b35b2206d44a53",
+      "tests": [
+        {
+          "name": "temporaryServiceRefusalKeepsTheFirstMeasuredLoop",
+          "seconds": "0.123",
+          "result": "passed"
+        },
+        {
+          "name": "aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged",
+          "seconds": "0.011",
+          "result": "passed"
+        },
+        {
+          "name": "anInFlightPublicationCannotRestoreGeometryAfterInvalidation",
+          "seconds": "1.018",
+          "result": "passed"
+        },
+        {
+          "name": "anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls",
+          "seconds": "0.015",
+          "result": "passed"
+        },
+        {
+          "name": "everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted",
+          "seconds": "0.017",
+          "result": "passed"
+        },
+        {
+          "name": "aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute",
+          "seconds": "0.029",
+          "result": "passed"
+        },
+        {
+          "name": "onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges",
+          "seconds": "0.221",
+          "result": "passed"
+        },
+        {
+          "name": "aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls",
+          "seconds": "0.004",
+          "result": "passed"
+        },
+        {
+          "name": "realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations",
+          "seconds": "0.202",
+          "result": "passed"
+        },
+        {
+          "name": "aLateCancelledResponseCannotReplaceASavedRoute",
+          "seconds": "0.014",
+          "result": "passed"
+        },
+        {
+          "name": "partialResultsStaySelectableWhileTheNextLoopIsPending",
+          "seconds": "0.009",
+          "result": "passed"
+        },
+        {
+          "name": "timeoutHasAnActionableMessageAndNeverInventsARoute",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry",
+          "seconds": "0.016",
+          "result": "passed"
+        },
+        {
+          "name": "retryUsesTheExactOriginalRequestAfterANetworkError",
+          "seconds": "0.006",
+          "result": "passed"
+        },
+        {
+          "name": "fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever",
+          "seconds": "0.002",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "timestamp": "2026-10-10T17:24:20.146Z",
+      "seconds": "0.047",
+      "raw_xml_sha256": "c8273014448f29631f8bfe82620500de8cf47c6dcd7eea5d5ef7c1ff91f53f06",
+      "tests": [
+        {
+          "name": "sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation",
+          "seconds": "0.021",
+          "result": "passed"
+        },
+        {
+          "name": "editedLastStopReusesTheUnchangedFirstLeg",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall",
+          "seconds": "0.014",
+          "result": "passed"
+        },
+        {
+          "name": "autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates",
+          "seconds": "0.004",
+          "result": "passed"
+        },
+        {
+          "name": "controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget",
+          "seconds": "0.004",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RoutePublicTrekTest",
+      "timestamp": "2026-10-10T17:24:20.194Z",
+      "seconds": "0.057",
+      "raw_xml_sha256": "e0deed33f331ae5e5d31603c5056d203251601d800f48c4541d5944093eca566",
+      "tests": [
+        {
+          "name": "theWholeRequestedQueyrasTrekIsValidatedInOrderAndSourceGeometryIsPreserved",
+          "seconds": "0.057",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteReliefDurationRecipeTest",
+      "timestamp": "2026-10-10T17:24:20.254Z",
+      "seconds": "0.008",
+      "raw_xml_sha256": "56285170a68fd82b3be17e98131b6b8557b3ab2aae2819cd694acb1a1b3729c0",
+      "tests": [
+        {
+          "name": "publicQueyrasFixtureDisclosesRoadsAndUnknownTechnicalDifficulty",
+          "seconds": "0.004",
+          "result": "passed"
+        },
+        {
+          "name": "elevationEnrichmentUpdatesWalkingDurationInsteadOfKeepingTheFlatEstimate",
+          "seconds": "0.004",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.ContentSearchTest",
+      "timestamp": "2026-10-10T17:19:38.798Z",
+      "seconds": "0.05",
+      "raw_xml_sha256": "cfb579e97bc89c39f860f04761f276e6f6eb7d2e1aef91c8b1be2f142813b9d9",
+      "tests": [
+        {
+          "name": "unrelatedTermsAndShortAmbiguousTyposRemainUnmatched",
+          "seconds": "0.024",
+          "result": "passed"
+        },
+        {
+          "name": "accentsPluralAliasesAndCommonTypoFindActualContent",
+          "seconds": "0.023",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteDurationTest",
+      "timestamp": "2026-10-10T17:19:39.198Z",
+      "seconds": "0.014",
+      "raw_xml_sha256": "815aba97a3ca2dbb49c98c07bd8403af001b048b746c2b476062344beb4088ec",
+      "tests": [
+        {
+          "name": "unknownReliefIsNotFlatAndMountainRunningDoesNotBecomeATrekPrediction",
+          "seconds": "0.01",
+          "result": "passed"
+        },
+        {
+          "name": "mountainWalkWithoutPaceIncludesClimbAndDoesNotReuseEasyRunningPace",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "repeatedEnrichmentKeepsOtherNotesWithoutDuplicatingAssumptions",
+          "seconds": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "explicitWalkingPaceRemainsEditableAndReliefIsStillAccountedFor",
+          "seconds": "0.0",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteItineraryTest",
+      "timestamp": "2026-10-10T17:19:39.214Z",
+      "seconds": "0.106",
+      "raw_xml_sha256": "db0b3d3abd4bf015b43d590408e060a3017382b8db040682507485e4459f8475",
+      "tests": [
+        {
+          "name": "explicitDestinationMayUseBoundedNetworkSnapButNeverFabricatesConnector",
+          "seconds": "0.029",
+          "result": "passed"
+        },
+        {
+          "name": "outAndBackAndAlternateReturnUseExplicitWaypoints",
+          "seconds": "0.006",
+          "result": "passed"
+        },
+        {
+          "name": "sameRecipeCanBeClosedCircuitThenOnlyFirstDestination",
+          "seconds": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "bicycleParallelGeometryIsNotRejectedByPedestrianJitterHeuristic",
+          "seconds": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "realPublicCeillacLakeRecipesKeepRoutedAccessInsteadOfInventingShoreConnection",
+          "seconds": "0.051",
+          "result": "passed"
+        },
+        {
+          "name": "destinationsAndOrderedMultiStopsDoNotRequireReturnOrInventDistanceTarget",
+          "seconds": "0.014",
+          "result": "passed"
+        },
+        {
+          "name": "missingWaypointCannotBeFabricatedAtCrossingAndConsecutiveDuplicatesAreExplicit",
+          "seconds": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "deadSpurWithSmallCoordinateJitterIsStillRejected",
+          "seconds": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "deadSpurRejectedUnlessMandatoryStopOrRequestedReturn",
+          "seconds": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "wrongEndpointOrReversedMandatoryOrderIsRejected",
+          "seconds": "0.001",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteMathTest",
+      "timestamp": "2026-10-10T17:19:39.322Z",
+      "seconds": "0.085",
+      "raw_xml_sha256": "628bd6a7d9748c42a97b4ebe04c966e18bc5a9bcf621d1d75a744614e7738de0",
+      "tests": [
+        {
+          "name": "IgnPoiArrayNamesAndCitiesAreNotSilentlyDiscarded",
+          "seconds": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "allModesAskForFootRoutingAndRoadConstraintsAreExplicit",
+          "seconds": "0.01",
+          "result": "passed"
+        },
+        {
+          "name": "nonPedestrianAndWrongDistanceResponsesCannotBePresentedAsValidLoops",
+          "seconds": "0.015",
+          "result": "passed"
+        },
+        {
+          "name": "outboundOnlyGeometryCannotBecomeALoopByChangingTheLabel",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "plannedRoutesSurviveBackupWithoutBecomingCompletedActivities",
+          "seconds": "0.028",
+          "result": "passed"
+        },
+        {
+          "name": "unknownAltitudeStaysUnknownAndAscentIgnoresTinyOscillations",
+          "seconds": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "gpxContainsTheMeasuredGeometryAndEscapesUserText",
+          "seconds": "0.019",
+          "result": "passed"
+        },
+        {
+          "name": "restrictedAccessIsRejectedEvenWhenTheServiceSaysPedestrian",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "minutesNeedAnExplicitPaceAndDoNotInventOne",
+          "seconds": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "realPublicRouteIsClosedAndUsesTheRunnersPaceInsteadOfPedestrianDuration",
+          "seconds": "0.002",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteTerrainTest",
+      "timestamp": "2026-10-10T17:19:39.408Z",
+      "seconds": "0.037",
+      "raw_xml_sha256": "edeb2c041a2674efb952df9faca87b06e3bbe892b9a39390b200fa4a85c52d43",
+      "tests": [
+        {
+          "name": "explicitNodeProhibitionCannotBeOverriddenByAllowedWayGeometry",
+          "seconds": "0.01",
+          "result": "passed"
+        },
+        {
+          "name": "publicBrouterPreservesSurfaceAndNodePassagesWithDistances",
+          "seconds": "0.017",
+          "result": "passed"
+        },
+        {
+          "name": "gradeUsesHorizontalDistancesAndNeverBridgesMissingElevations",
+          "seconds": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "missingIgnAttributesKeepLengthWithoutShiftingFollowingTerrain",
+          "seconds": "0.005",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteWaypointEditsTest",
+      "timestamp": "2026-10-10T17:19:39.447Z",
+      "seconds": "0.005",
+      "raw_xml_sha256": "ff2843335af631e5c684d435a52bf8281bf52dc54fd73d5fe91dba80aa979dfd",
+      "tests": [
+        {
+          "name": "invalidEditsNeverPartiallyModifyTheOriginal",
+          "seconds": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "serializedMementoRestoresAndStaleUndoIsRejected",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "operationsPreserveIdentityAndInputUntilAtomicCommit",
+          "seconds": "0.0",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.TravelModeTest",
+      "timestamp": "2026-10-10T17:19:39.497Z",
+      "seconds": "0.404",
+      "raw_xml_sha256": "8d0cf9c3d1e018ab84876588008738cddab5b39d3c83af7617d57bc901a2bf3a",
+      "tests": [
+        {
+          "name": "distanceFromTimeUsesTheSelectedActivitysActualInput",
+          "seconds": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "explicitCyclePermissionDoesNotHideAnExplicitCycleProhibition",
+          "seconds": "0.048",
+          "result": "passed"
+        },
+        {
+          "name": "bicycleRequestNamesItsBicycleProfileAndForbidsStraightSegmentsAndSteps",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "liveLongBicycleResponsePassesTheAppParserAndGpxRoundTrip",
+          "seconds": "0.243",
+          "result": "passed"
+        },
+        {
+          "name": "wrongProfileBrokenClosureAndRestrictedWaysAreRejected",
+          "seconds": "0.011",
+          "result": "passed"
+        },
+        {
+          "name": "realBicycleGeometryProducesDurationAndPreservesTheTravelModeInBackupAndGpx",
+          "seconds": "0.04",
+          "result": "passed"
+        },
+        {
+          "name": "oldSavedRoutesKeepTheirPedestrianMeaning",
+          "seconds": "0.012",
+          "result": "passed"
+        },
+        {
+          "name": "bicycleAcceptsTwoHundredKilometresByDistanceAndByDuration",
+          "seconds": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "longBicycleGeometryCanBeParsedSavedRestoredAndExported",
+          "seconds": "0.042",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "timestamp": "2026-10-10T17:32:45.329Z",
+      "seconds": "0.074",
+      "raw_xml_sha256": "90101b4c2c63a9d72d0a756730f861f1ee62fa648f6475c99b7cdd10a6abc538",
+      "tests": [
+        {
+          "name": "aReliablePositionGivesWhatIsLeftWhereIAmAndWhatComes",
+          "seconds": "0.062",
+          "result": "passed"
+        },
+        {
+          "name": "anUncertainPositionGivesTheReasonAndNoProgress",
+          "seconds": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "withoutRouteOrProfileTheScreenSaysSo",
+          "seconds": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "theReliefAheadIsReadOnlyOnReceivedRelief",
+          "seconds": "0.007",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "timestamp": "2026-10-10T17:32:45.406Z",
+      "seconds": "0.026",
+      "raw_xml_sha256": "a03f2b99921be185db44e24b057ee22405dc83a75fabd63914f8864e73588a47",
+      "tests": [
+        {
+          "name": "theCursorIsSharedBetweenProfileAndMap",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "statusesSayStalePartialAndOutdatedOffline",
+          "seconds": "0.016",
+          "result": "passed"
+        },
+        {
+          "name": "reliefIsNeverJoinedAcrossLegsAndAMissingLegIsAGap",
+          "seconds": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "durationMetadataDoesNotClaimAnOldWalkingEstimateIncludesClimb",
+          "seconds": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "progressIsShownOnlyWhenReliableOtherwiseTheReason",
+          "seconds": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "withoutReliefTheAscentIsSaidUnknownOrSourceEstimated",
+          "seconds": "0.001",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}

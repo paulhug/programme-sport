@@ -4,7 +4,7 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 
 | ID / constat ouvert | Garantie de résolution / prochaine preuve |
 | --- | --- |
-| P46-01 · Pinch Outdoor à restaurer | Zoom dans les deux sens sur MapLibre réel, offline/online, carte intégrée/plein écran ; pas de point ajouté ni scroll parent absorbant les deux doigts. Le `MapGestureTest` actuel utilise le secours Robolectric, pas le GPU natif. |
+| P46-01 · Pinch Outdoor validé dans la recette Galaxy 0.46.0 | Le propriétaire confirme zoom/dézoom réels à deux doigts. Préserver cet acquis. Couverture de tous fonds/modes et non-régression après activation rotation/boussole restent à vérifier ; ne pas transformer la preuve hôte en couverture physique exhaustive. |
 | P46-02 · Scroll excessivement sensible | Arbitrage scroll/pan/drag/pinch, seuils et inertie utilisables à une main ; pas de sélection accidentelle. Mesurer les surfaces touchées avant attribution à un composant. |
 | P46-03 · Étapes Outdoor à modifier/supprimer/réordonner | Actions visibles et alternatives accessibles au drag ; ordre/IDs conservés, recalcul annoncé, géométrie périmée non présentée comme valide, annulation sûre. Des tests existent ; cela ne prouve pas la praticabilité du parcours physique. |
 | P46-04 · Reprise Assistant après plusieurs jours | Même fil, historique et contexte pertinent, nouveau jour traité comme nouveau contexte temporel ; cold start/process death/runtime relancé sans perte ni réponses anciennes présentées comme actuelles. |
@@ -12,8 +12,24 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-06 · Durées non humaines/globalement incohérentes | Formatter commun contextualisé : `1 h 05 min`, `45 s`, allure `5:30/km`, absence explicite ; aucune altération de précision stockée ou des calculs. Correctif commun et contre-tests de la pré-candidate verts ; lisibilité physique à observer. |
 | P46-07 · Portée `FLAG_SECURE` à auditer | Matrice locale sensible/ordinaire/dialogue/retour/recreation vérifiée ; vérifier capture et récents réellement sur Galaxy. Maintenir confidentialité et révocation des propriétaires de fenêtre ; ne pas bloquer tout par défaut. |
 | P46-08 · Santé trop lente | Temps ouverture/filtrage/drill-down/retour, mémoire et coût recalcul sur archive réelle volumineuse ; charges synthétiques pluriannuelles et fenêtres/drill-down vertes dans le gate local ; pas de réduction d’historique ni faux total pour masquer la lenteur. |
-| P46-09 · Refonte trop proche de l’ancienne | Reconstruction des interactions/hiérarchie/navigation ; comparer parcours complets, pas seulement une nouvelle palette. |
+| P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
+
+## Nouvelle recette Galaxy 0.46.0 — causes et travaux Work
+
+[Rapport technique](docs/GALAXY-0460-TECHNICAL-RECIPE.md), [matrice de fidélité](docs/GALAXY-0460-PRODUCT-FIDELITY.md),
+[relais Claude](docs/GALAXY-0460-CLAUDE-HANDOFF.md). Corrections **locales, aucune nouvelle candidate** :
+agrégations de métriques longues et révisions concurrentes, temps indicatif Marche après relief,
+attente de préparation Assistant/états de preuve, rotation/nord/orientation, wrapping Today,
+tolérance de recherche catalogue et filtres explicites. 149 cas ciblés hôte verts ; pas 149 preuves Galaxy.
+
+**Toujours ouverts avant grosse bêta** : sélection de parcours réellement adaptés aux chemins de
+montagne (G46-MAP-01), écart de position apparent non instrumenté (02), qualité native des tuiles (05),
+synthèses Santé toutes métriques encore plafonnées (HEALTH-01), Gemma généraliste réellement éprouvé
+sur Galaxy (AI-01), Finder transversal et arbitrages Experience. Le refus immédiat pendant préparation
+est reproduit/corrigé hôte ; cela n’attribue pas automatiquement le repli du téléphone à cette cause.
+Rotation/nord ne bénéficient pas de la validation physique du seul pinch. La suspension Santé conserve
+les imports ; l’automatique actuel lit un aperçu HC à confirmer, sans promesse de flux instantané Samsung.
 
 ## Garanties anciennes encore à confirmer physiquement
 

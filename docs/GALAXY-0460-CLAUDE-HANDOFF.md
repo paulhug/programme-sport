@@ -1,0 +1,56 @@
+# Relais de recette 0.46.0 — Work → Claude
+
+10 octobre 2026. Préparations **non normatives jusqu’à adoption** ; aucune écriture sur la branche
+Claude ni sur son registre. Réponse compatible avec CW-HEALTH-007, CW-TODAY-001,
+CW-EXERCISE-001/002 et CW-ASSISTANT-003 ; aucune fermeture physique automatique.
+Dernier registre lu : Claude `e201c07558af024f3fbe136eeb7df52aab9b6e15`. Expansion Editorial exclue.
+
+Le propriétaire a retrouvé la véritable page Today après sortie d’une séance laissée active.
+Son haut est apprécié. **Ne pas interpréter l’état actif comme la disparition du travail Claude.**
+La prochaine bêta doit préserver ce progrès et la stabilité, puis améliorer un ensemble cohérent.
+
+| Relais Work | Intention du propriétaire / besoin de décision | Capacité ou préparation Work | Ce qui reste libre pour Claude |
+| --- | --- | --- | --- |
+| WC-G46-TODAY-01 | Bas de Today moins convaincant : activités, rythme 14 jours, cap/univers, raccourcis, espaces vides | matrice de composants/observations, wrapping des actions du héros ; aucun changement de structure du haut | hiérarchie et rythme de chaque section, présence selon utilité ; aucun quota de hauteur/cartes, pas de copie du héros dans tous les univers |
+| WC-G46-TRAINING-01 | Retrouver Today sans terminer artificiellement la séance ; durée inconnue/legacy et secondaires mal lisibles | runtime autoritaire/restauration/notification déjà conservés ; `MainActivity` remplace Today si `state.live != null` | navigation de reprise, visibilité et nom humain ; ne pas inventer une durée lorsque l’origine monotone est inconnue |
+| WC-G46-HEALTH-01 | Brief Santé écrit, daté, ajusté à l’heure et aux activités récentes ; éventuelle synthèse discrète Today | couverture/source/fraîcheur/exclusions et calculs déterministes disponibles ; pas de moteur de conseil ajouté | utilité, fréquence, placement et action vers récupération/sommeil/mobilité/respiration ; proportionné aux seules données réellement disponibles, pas de diagnostic ni surcharge Today |
+| WC-G46-HEALTH-02 | Plusieurs années à différentes résolutions, sans faux zéro | agrégats journaliers source/unité, original à la demande, validation de révisions ; synthèses globales denses restent à paginer | présentation de résolution/avancement/incomplétude et comparaison ; agrégats ne permettent pas de dessiner une précision fine absente |
+| WC-G46-SYNC-01 | Activer/forcer/suspendre/reprendre en conservant l’historique | lecture auto HC/staging et fenêtres ; droits background distincts ; dernier succès/attente/erreurs accessibles | explication lecture → aperçu → confirmation ; éventuelle politique de confirmation après consentement à préciser avant implémentation, sans confondre suspension/révocation/effacement |
+| WC-G46-MAP-01 | Carte centrale, rotation/nord ; honnêteté du terrain et temps | rotation/boussole natives, orientation gardée ; notes voirie/inconnus ; estimation indicative Marche ; contraintes IGN inspectées | présentation de confiance et décisions sur inclinaison/relief ; pas de banalisation d’une voie auto ni de passage alpin au motif « sentier » |
+| WC-G46-AI-01 | Fichier installé ≠ inférence opérationnelle ; conversation libre | cinq faits runtime volatils, échec typé, attente préparation ; libération/process death invalide les preuves moteur | libellés/composition finale dans les surfaces existantes, états de chargement/attente/repli ; fichier/reçu moteur ne doivent pas être fusionnés en un « prêt » |
+| WC-G46-SEARCH-01 | Recherche globale « traction » doit pouvoir retrouver contenu, pas seulement une destination | normalisation/alias et édition bornée dans catalogue ; inventaire ci-dessous | groupes, classement, accès et retour, scope privé consenti ; résultat précis ouvre l’objet canonique, jamais une navigation inventée |
+| WC-G46-PED-01 | Cohérence vignette/fiche, mains/bras/articulations/angles/trajectoire/erreurs/vues ; vraie 3D manipulable à terme | inventaire Sketch/Explorer, cinq guides et 196 fiches inchangés, options de frame/poster/cache | standard des vignettes, phase/vue retenue, fallback, programme de production et choix 3D ; aucune version simplifiée Work imposée |
+
+## Recherche : index et périmètres possibles
+
+| Objet | Source canonique / invalidation | Limite à préserver |
+| --- | --- | --- |
+| Exercices/matériel public | ContentPack, ID/fr/en/alias/familles ; reconstruction à la version du pack | vrais objets seulement ; matcher borné, pas de synonyme fabriqué |
+| Fonctions/réglages | AppDestinations et libellés/alias de capacités disponibles | dire une capacité absente/verrouillée, pas résultat trompeur |
+| Programmes/objets personnels | Repository et IDs canoniques ; génération de journal | accès local autorisé, source/retour ; ne pas étendre les sauvegardes ni la rétention |
+| Parcours | identités enregistrées, noms et métadonnées | ne pas indexer/révéler automatiquement la position éphémère |
+| Santé | séries/source/couverture ou requête protégée paginée | consentement/périmètre visible, incomplétude explicite, aucune copie brute dans un index global |
+| Définitions/Editorial | corpus public et provenance/ID, borne de candidate | classement Claude, corpus en expansion hors candidate de stabilisation |
+
+La recherche globale n’est pas branchée sur ces index dans ce lot. Une préparation technique ne
+détermine ni le classement ni l’architecture de l’écran. Work peut construire l’adaptateur adopté
+pendant que les autres investigations Android continuent.
+
+## Réponses aux relais canoniques existants
+
+- **CW-TODAY-001** : retour physique positif sur haut de Today et compression des raisons ; wrapping
+  local ciblé. Pas de mesure TalkBack/framerate ajoutée à cette observation subjective.
+- **CW-HEALTH-007** : refus de fenêtres denses confirmé comme parcours de code ; métrique longue
+  corrigée et tests synthétiques. Santé globale/archives privées et SDK réel restent ouverts.
+- **CW-ASSISTANT-003 / P46-05** : la consigne généraliste est conservée ; bug d’attente préparatoire
+  prouvé localement, mais **aucune conversation Gemma réelle ici**. Besoin de mesure physique inchangé.
+- **CW-EXERCISE-001/002** : aucun guide supprimé/remplacé ; divergence vignette/fiche documentée.
+  Typographie des guides, GPU et pédagogie sur Galaxy restent à éprouver.
+- **CW-OUTDOOR-003** : plein écran monté par les convergences précédentes ; ce lot préserve la vue,
+  les gestes et le raccord. Pinch validé par le propriétaire dans son contexte de test ; rotation/
+  retour nord et qualité raster attendent une preuve native.
+- **WC-SEC-O2** : inchangé, décision propriétaire. Aucun nouveau besoin de rétention décidé ici.
+
+À la prochaine reprise Claude : lire ce relais et la [matrice de fidélité](GALAXY-0460-PRODUCT-FIDELITY.md),
+arbitrer seulement les points Experience nécessaires, reporter dans le registre canonique.
+Work n’attend pas l’expansion Editorial pour continuer P0/Santé/runtime ni ne publie une micro-bêta.

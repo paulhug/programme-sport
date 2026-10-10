@@ -53,6 +53,7 @@ internal fun AssistantSettingsScreen(
     val activeBackend by runtime.activeBackend.collectAsState()
     val backendNote by runtime.backendNote.collectAsState()
     val selectedModel by runtime.selected.collectAsState()
+    val evidence by runtime.runtimeEvidence.collectAsState()
 
     Page(
         "Assistant / IA",
@@ -66,7 +67,9 @@ internal fun AssistantSettingsScreen(
                 when {
                     !settings.localAssistantEnabled -> "Le moteur seul"
                     importing -> "Installation en cours"
-                    installed -> "Prêt à converser"
+                    evidence.inferenceOperational -> "Dernière inférence réussie"
+                    evidence.modelLoaded -> "Modèle chargé"
+                    installed -> "Fichier du modèle présent"
                     stage == "downloading" || stage == "verifying" || stage == "resolving" -> "Le modèle se prépare"
                     else -> "Le modèle reste à installer"
                 },
@@ -85,7 +88,7 @@ internal fun AssistantSettingsScreen(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text("IA locale", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (settings.localAssistantEnabled) "Le modèle local répond dans l'Assistant"
+                        if (settings.localAssistantEnabled) "Inférence locale activée ; le moteur est vérifié à l’utilisation"
                         else "Désactivée · l'Assistant répond avec le moteur seul",
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -178,6 +181,7 @@ fun ModelManagerCard(
     // « essayer ce modèle » appelle aussi `select()` — le point « ● » marquait une ligne et le
     // bouton installait l'autre. C'est le défaut rapporté sur l'appareil.
     val model by runtime.selected.collectAsState()
+    val evidence by runtime.runtimeEvidence.collectAsState()
     val availableSpace = remember(installed, model.id, downloadStage) { runtime.availableBytes() }
     val requiredSpace = remember(model.id, downloadStage, downloaded) { runtime.requiredBytes() }
     val hasEnoughSpace = availableSpace > (requiredSpace - downloaded + 256L * 1024 * 1024)
@@ -194,7 +198,7 @@ fun ModelManagerCard(
             Text(
                 when {
                     pendingDigest != null -> "Vérification personnelle attendue"
-                    installed -> "Installé sur ce téléphone"
+                    installed -> "Fichier présent sur ce téléphone"
                     busy -> "Installation en cours"
                     downloaded > 0 -> "Téléchargement à reprendre"
                     else -> "Installation nécessaire"
@@ -241,7 +245,7 @@ fun ModelManagerCard(
                         // éteint l'Assistant conversationnel : c'est une conséquence, pas un
                         // détail, et elle doit être annoncée au moment où elle se produit.
                         vm.message.value = if (nowInstalled)
-                            "${candidate.title} est sur cet appareil : l'Assistant l'utilise dès le prochain message."
+                            "${candidate.title} : fichier présent ; le moteur sera vérifié au prochain message."
                         else
                             "${candidate.title} n'est pas installé. Tant qu'il ne l'est pas, l'Assistant répond avec le moteur déterministe."
                     } else if (!candidate.installable) {
@@ -317,7 +321,7 @@ fun ModelManagerCard(
                 Column(Modifier.fillMaxWidth(), verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Column {
                         Text(
-                            "${model.title} installé",
+                            "${model.title} : fichier présent",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                             modifier = Modifier.testTag("model-installed"),
@@ -333,14 +337,15 @@ fun ModelManagerCard(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            if (model.trust == com.programmesport.ModelTrust.PINNED) "SHA-256 vérifié"
-                            else "SHA-256 confirmé par vous",
+                            if (evidence.installationVerified) "Reçu SHA-256 actuel"
+                            else "Vérification du fichier nécessaire avant inférence",
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }
+                Text(evidence.statusFr(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("model-runtime-evidence"))
                 Empty("Inférence 100 % sur l'appareil. Vos messages et journaux ne quittent jamais ce téléphone.")
                 Secondary("Supprimer ce modèle (libérer ${humanBytes(requiredSpace)})") {
                     if (runtime.deleteModel()) {

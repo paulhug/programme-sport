@@ -193,14 +193,19 @@ internal object HealthReading2027 {
                     val read = readHealthMetricWindow(data, range, zone, includeSourceSummaries = !fine)
                     if (read.limited) MetricRead.Limited else MetricRead.Values(read.values, emptyList(), read.episodes, read.intervalObservations, range, read.exclusions)
                 }
-                fine || period in setOf(HealthPeriod.YEAR, HealthPeriod.ALL) -> {
+                fine || period in setOf(HealthPeriod.QUARTER, HealthPeriod.YEAR, HealthPeriod.ALL) -> {
                     val agg = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone)
                     if (agg.limited) MetricRead.Limited else MetricRead.Aggregates(agg.days, false, agg.exclusions)
                 }
                 else -> {
                     // Semaine, mois, 3 mois : la période et la précédente, pour comparer et situer la plage habituelle.
                     val read = readDashboard(data, period.from(through.minusDays(period.days!!), first), through, zone)
-                    if (read.limited) MetricRead.Limited
+                    if (read.limited) {
+                        // A dense overview must not block a source-specific metric. Stream the
+                        // requested range at daily resolution; never return a truncated overview.
+                        val agg = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone)
+                        if (agg.limited) MetricRead.Limited else MetricRead.Aggregates(agg.days, false, agg.exclusions)
+                    }
                     else MetricRead.Values(read.values.filter { SeriesKey.of(it) == key }, read.values.filter { SeriesKey.of(it) == key },
                         intervalObservations = read.intervalObservations, factWindow = read.factWindow, exclusions = read.exclusionWindow(from,through,zone))
                 }

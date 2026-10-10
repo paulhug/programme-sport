@@ -370,15 +370,13 @@ private fun ExerciseCatalogueScreen(
         ) {
             family = it
         }
-        val filtered =
-            vm.pack.exercises.filter { e ->
-                (family == "all" || family in e.families) &&
-                    (query.isBlank() ||
-                        (listOf(e.fr, e.en) + e.aliases).any {
-                            searchText(it).contains(searchText(query))
-                        })
-            }
+        val matching = vm.pack.exercises.filter { e -> ContentSearch.matches(query, listOf(e.fr, e.en) + e.aliases) }
+        val filtered = matching.filter { family == "all" || family in it.families }
         Text("${filtered.size} exercice(s)", style = MaterialTheme.typography.labelLarge)
+        if (family != "all" && matching.size > filtered.size) {
+            Text("${matching.size - filtered.size} résultat(s) masqué(s) par la famille « $family ».", style = MaterialTheme.typography.bodySmall)
+            Secondary("Voir toutes les familles") { family = "all" }
+        }
         if (filtered.isEmpty())
             Empty("Aucun exercice ne correspond. Essayez un autre mot ou une autre famille.")
         var visibleCount by remember(query, family) { mutableIntStateOf(30) }
@@ -551,7 +549,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         Field("Chercher un exercice", search, { search = it })
         val matches = vm.pack.exercises.filter {
             it.type !in setOf("run", "walk", "recovery") &&
-                (search.isBlank() || searchText(it.fr + " " + it.en + " " + it.aliases.joinToString(" ")).contains(searchText(search)))
+                ContentSearch.matches(search, listOf(it.fr, it.en) + it.aliases)
         }
         val selectedVisible = matches.any { it.id == selected }
         if (search.isBlank() || listOf("course", "cooper", "leger", "km", "run").any { searchText(search).contains(it) })

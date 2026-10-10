@@ -291,7 +291,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 if (request.mode == RunMode.HILLS) {
                     try {
                         serviceFailure?.let { throw it }
-                        route = withElevation(route)
+                        route = withElevation(route, request)
                     } catch (e: Exception) {
                         optionalFailure(e)
                         route =
@@ -447,7 +447,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 val reused = route != null
                 if (route == null) {
                     route = RouteMath.parseRoute(get(RouteMath.routeUrl(listOf(points[i], points[i+1]), request.mode, request.travel)),legRequest,now)
-                    try { route=withElevation(route) } catch(e:Exception) {
+                    try { route=withElevation(route, request) } catch(e:Exception) {
                         if(e is CancellationException)throw e
                         route=route.copy(notes=route.notes+"Profil altimétrique indisponible ; le tracé calculé est conservé.")
                     }
@@ -479,7 +479,7 @@ class RouteService(private val get: suspend (String) -> String) {
         return listOf(joined)
     }
 
-    suspend fun withElevation(route: RunningRoute): RunningRoute {
+    suspend fun withElevation(route: RunningRoute, request: RouteRequest? = null): RunningRoute {
         val samples = RouteMath.sampled(route.points)
         val params =
             linkedMapOf(
@@ -498,7 +498,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 ),
                 samples,
             )
-        return route.copy(
+        val enriched = route.copy(
             ascentM = points?.let(RouteMath::ascent),
             elevationProfile = points.orEmpty(),
             notes =
@@ -507,5 +507,6 @@ class RouteService(private val get: suspend (String) -> String) {
                     else
                         "Dénivelé estimé à partir du relief IGN ; les petites variations peuvent être lissées.",
         )
+        return if (request == null) enriched else RouteDuration.apply(enriched, request)
     }
 }

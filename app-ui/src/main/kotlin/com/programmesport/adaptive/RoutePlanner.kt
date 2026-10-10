@@ -543,10 +543,13 @@ internal fun RoutePlannerScreen(
                 Empty(
                     if (doseMode == "time" && !special && shape=="GENERATED_LOOP")
                         "Nécessaire pour convertir la durée en distance."
-                    else "Facultative : laissez vide si vous ne souhaitez pas estimer la durée."
+                    else if (travel == "WALK") "Facultative : sans allure saisie, base indicative de 4 km/h lorsque le dénivelé est disponible."
+                    else "Facultative : repère de durée à partir de votre allure ou vitesse."
                 )
                 Empty(
-                    "Le temps annoncé dépend de cette allure ; relief, feux, pauses et conditions peuvent le modifier."
+                    if (travel == "RUN") "L’allure préremplie vient de votre allure facile enregistrée ; vous pouvez la modifier. Elle ne constitue pas une estimation de trek."
+                    else if (travel == "WALK") "La montée est prise en compte de façon indicative ; descente, difficulté, météo, charge et pauses restent à évaluer."
+                    else "Le repère de durée ne modélise pas le relief, les pauses ou la circulation."
                 )
                 if (mode == "HILLS")
                     Field(

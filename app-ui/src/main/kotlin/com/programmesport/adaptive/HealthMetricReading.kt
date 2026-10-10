@@ -91,10 +91,15 @@ private fun metricRecordTypes(metric: String): Set<String> = when (metric) {
 internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: String, unit: String,
     sourceKey: String, range: HealthMetricRange, zone: ZoneId,
     progress: (LocalDate) -> Unit = {}): HealthMetricAggregationRead = withContext(Dispatchers.Default) {
-    if (Duration.between(range.from, range.until) > Duration.ofDays(3661))
+    if (Duration.between(range.from, range.until) > Duration.ofDays(36600))
         return@withContext HealthMetricAggregationRead(emptyList(), true)
     val days = ArrayList<HealthMetricDayAggregate>()
     val types = metricRecordTypes(metric)
+    val readingContext = currentCoroutineContext()
+    suspend fun stamp() = withContext(Dispatchers.IO) {
+        data.streamingProjectionStamp(range.from, range.until, types) { readingContext.ensureActive() }
+    }
+    val receipt = stamp() ?: return@withContext HealthMetricAggregationRead(emptyList(), true)
     val first = range.from.atZone(zone).toLocalDate()
     val last = range.until.minusNanos(1).atZone(zone).toLocalDate()
     val corrections = withContext(Dispatchers.IO) { data.corrections() }
@@ -152,5 +157,9 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
         if (failure.message !in setOf("HEALTH_AGGREGATION_POINT_LIMIT", "HEALTH_AGGREGATION_READ_LIMIT", "HEALTH_AGGREGATION_INTERVAL_LIMIT")) throw failure
         return@withContext HealthMetricAggregationRead(emptyList(), true)
     } finally {fineSession.close()}
+    // Every batch is checked too, but a revision between two batches must invalidate the
+    // whole result rather than mix two versions of the archive or its personal corrections.
+    ensureActive()
+    if (receipt != stamp()) return@withContext HealthMetricAggregationRead(emptyList(), true)
     HealthMetricAggregationRead(days, false, HealthExclusionCounts(counts.map { (s,c) -> HealthSeriesExclusions(s,c.first,c.second) },true))
 }

@@ -23,6 +23,16 @@ import org.junit.Test
 
 class OutdoorRouteTest {
     private val zone = ZoneId.of("Europe/Paris")
+    @Test fun durationMetadataDoesNotClaimAnOldWalkingEstimateIncludesClimb() {
+        val p = GeoPoint(45.0, 6.0)
+        val old = RunningRoute("SYNTHETIC", "Marche", p, listOf(p, p.copy(lat = 45.01)), 1110.0,
+            null, 1000, ascentM = 140.0, mode = RunMode.TRAIL, computedAt = 0, travel = TravelMode.WALK)
+        fun note(r: RunningRoute) = OutdoorScenes.route(OutdoorInputs(r)).facts.first { it.labelFr == "Durée" }.noteFr!!
+        assertTrue(note(old).contains("méthode non documentée"))
+        val current = com.programmesport.RouteDuration.apply(old, com.programmesport.RouteRequest(p, travel = TravelMode.WALK))
+        assertTrue(note(current).contains("montée"))
+        assertTrue(note(old.copy(durationEstimateSeconds = null)).contains("indisponible"))
+    }
     /** DÉMONSTRATION : une ligne nord-sud, 0,001° ≈ 111 m. */
     private fun line(from: Double, n: Int, z0: Double?, dz: Double) = (0 until n).map { k -> GeoPoint(45.0 + (from + k) * 0.001, 6.0, z0?.let { it + k * dz }) }
     private fun route(legs: List<List<GeoPoint>>, relief: List<List<GeoPoint>>, ascent: Double? = null) = RunningRoute(

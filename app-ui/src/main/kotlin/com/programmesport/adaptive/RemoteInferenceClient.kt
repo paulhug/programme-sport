@@ -34,7 +34,7 @@ import kotlinx.serialization.encodeToString
  * The existing deterministic fallback in `interpretAssistant` already treats any such exception
  * as "model unavailable" and answers without the LLM.
  */
-internal class RemoteInferenceClient(private val context: Context) {
+internal class RemoteInferenceClient(private val context: Context, private val unavailable: (AssistantFallbackReason) -> Unit = {}) {
     private val bindMutex = Mutex()
     private var remote: Messenger? = null
     private var connecting: CompletableDeferred<Unit>? = null
@@ -77,7 +77,8 @@ internal class RemoteInferenceClient(private val context: Context) {
     /** Set by the connection callbacks; read by [rawInfer] so a death becomes a report. */
     @Volatile private var lastProcessDeath: Long = 0L
 
-    private fun failAllPending(cause: AssistantFallbackReason, reason: String) {
+    private fun failAllPending(cause: AssistantFallbackReason, reason: String, notifyUnavailable: Boolean = true) {
+        if (notifyUnavailable) unavailable(cause)
         if (cause == AssistantFallbackReason.ENGINE_PROCESS_LOST) lastProcessDeath = System.currentTimeMillis()
         pendingChats.keys.toList().forEach { key -> pendingChats.remove(key)?.result?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
         pendingPrepares.keys.toList().forEach { key -> pendingPrepares.remove(key)?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
@@ -384,6 +385,6 @@ internal class RemoteInferenceClient(private val context: Context) {
     fun release() {
         runCatching { context.unbindService(connection) }
         remote = null
-        failAllPending(AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local libéré.")
+        failAllPending(AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local libéré.", notifyUnavailable = false)
     }
 }

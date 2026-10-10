@@ -106,7 +106,12 @@ object OutdoorScenes {
             add(RouteFact("Distance", km(r.distanceM), r.requestedDistanceM?.takeIf { abs(it - r.distanceM) > it * 0.05 }?.let { "demandée : ${km(it)}" }))
             add(ascentFact(r, profile))
             add(RouteFact("Durée", r.durationEstimateSeconds?.let { HumanDuration.seconds(it.toLong()) } ?: "non estimée",
-                if (r.durationEstimateSeconds != null) "estimée d’après l’allure" else "allure non renseignée"))
+                when {
+                    r.durationEstimateSeconds == null -> "estimation indisponible ; voir les limites du calcul"
+                    r.travel == TravelMode.WALK && r.notes.any { it.startsWith("Durée indicative de marche :") } -> "indicative, distance et montée ; voir les hypothèses"
+                    r.travel == TravelMode.WALK -> "estimation enregistrée ; méthode non documentée, à recalculer"
+                    else -> "repère d’allure ou vitesse, hors difficulté et pauses"
+                }))
             r.trailShare?.let { add(RouteFact("Chemins", "${(it * 100).roundToInt()} %", "part connue de la source")) }
             r.repeatedDistanceM?.takeIf { it > 0 }?.let { add(RouteFact("Parcouru deux fois", km(it), "aller et retour sur le même tracé")) }
         }

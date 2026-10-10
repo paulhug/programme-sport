@@ -222,7 +222,7 @@ object RouteMath {
         }
         val target = RouteItinerary.target(request)
         val ratio = if (known >= distanceM * .8) (trails / known).coerceIn(0.0, 1.0) else null
-        return RunningRoute(
+        val route = RunningRoute(
             UUID.randomUUID().toString(),
             RouteItinerary.label(request),
             request.origin,
@@ -251,8 +251,12 @@ object RouteMath {
                         add("La distance souhaitée n’a pas été atteinte à 10 % près.")
                     if (request.mode == RunMode.TRAIL && (ratio == null || ratio < .5))
                         add("La majorité de chemins souhaitée n’est pas confirmée pour ce tracé.")
+                    val roadM = terrain.filter { it.nature.lowercase(Locale.ROOT).startsWith("route_à_") || it.nature.lowercase(Locale.ROOT).startsWith("route_a_") || it.nature.lowercase(Locale.ROOT) in setOf("bretelle", "rond-point", "rond_point") }.sumOf { it.distanceM }
+                    if (roadM > 0) add("${number(roadM / 1000)} km de voirie routière identifiée ; trottoirs, accotements, trafic et visibilité non évalués.")
+                    add("Difficulté technique des sentiers non évaluée par cette source ; balisage, ouverture et praticabilité ne sont pas garantis.")
                 },
         )
+        return RouteDuration.apply(route, request)
     }
 
     fun parsePlaces(text: String): List<PlaceResult> {

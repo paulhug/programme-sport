@@ -521,18 +521,30 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
      * Bounded current IDs and accepted-version bits only, never all years/raw source payloads. */
     fun projectionStamp(from:Instant,until:Instant,types:Set<String>,limit:Int=20_000):String?=synchronized(gate) {
         require(from<until && types.isNotEmpty() && types.size<=80 && limit in 1..20_000)
+        projectionIndexStamp(from,until,types,limit) {}
+    }
+    /** Receipt for a streamed multi-year metric, with constant memory and a separate work
+     * budget. Never loads raw records and never changes the overview/fine-window limits.
+     * Cancellation is checked while scanning IDs, including on a dense archive. */
+    fun streamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,checkActive:()->Unit):String?=synchronized(gate) {
+        require(from<until && types.isNotEmpty() && types.size<=80)
+        projectionIndexStamp(from,until,types,2_000_000,checkActive)
+    }
+    private fun projectionIndexStamp(from:Instant,until:Instant,types:Set<String>,limit:Int,checkActive:()->Unit):String? {
         prepareWindowIndex()
         val digest=java.security.MessageDigest.getInstance("SHA-256")
         var count=0
         val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.toList()+(limit+1)
         sql("SELECT r.id,${revisionEvidence("r")} FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) ORDER BY r.id LIMIT ?",*args.toTypedArray()).use { c ->
             while(c.moveToNext()) {
-                if(++count>limit)return@synchronized null
+                if(++count>limit)return null
+                if(count%512==1)checkActive()
                 digest.update(c.getString(0).toByteArray());digest.update(0.toByte());digest.update(if(c.isNull(1))2.toByte() else c.getInt(1).toByte())
             }
         }
         digest.update((setting("personal_corrections") ?: "[]").toByteArray())
-        digest.digest().joinToString("") { "%02x".format(it) }
+        checkActive()
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
     fun overviewRecords(from:Instant,until:Instant,limit:Int=2000,types:Set<String>?=HealthBrowseProjection.overviewTypes):HealthRecordWindow = synchronized(gate) {
         require(from<until && limit in 1..2000)

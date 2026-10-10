@@ -188,7 +188,7 @@ class OutdoorLocationUiTest {
             distanceToNextWaypointM = 600.0, reason = OutdoorProgressReason.APPROXIMATE),
             appSettings = { precisionSettings++ })
         compose.onNodeWithText("Position approximative").assertExists()
-        compose.onNodeWithText("Précision estimée : ±800 m").assertExists()
+        compose.onNodeWithText("Rayon estimé par Android : 800 m ; la position réelle peut être en dehors.").assertExists()
         compose.onNodeWithText("Distance au tracé : ≈120 m").assertExists()
         compose.onNodeWithText("Progression :", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Prochaine étape :", substring = true).assertDoesNotExist()
@@ -224,7 +224,7 @@ class OutdoorLocationUiTest {
         compose.onNodeWithText("Position temporairement indisponible").assertExists()
         compose.onNodeWithText("Distance au tracé :", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Progression :", substring = true).assertDoesNotExist()
-        compose.onNodeWithText("Précision estimée :", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Rayon estimé par Android :", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("outdoor-location-retry").assertExists()
     }
 
@@ -235,7 +235,7 @@ class OutdoorLocationUiTest {
             progress = OutdoorRouteProgress(reason = OutdoorProgressReason.LOW_ACCURACY))
         compose.onNodeWithText("Position en direct").assertExists()
         compose.onNodeWithText("Précision non fournie par Android").assertExists()
-        compose.onNodeWithText("Précision estimée : ±0 m").assertDoesNotExist()
+        compose.onNodeWithText("Rayon estimé par Android : 0 m", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Progression indisponible : précision insuffisante ou inconnue.").assertExists()
     }
 
@@ -249,7 +249,7 @@ class OutdoorLocationUiTest {
                 distanceToNextWaypointM = 600.0, reason = OutdoorProgressReason.RELIABLE))
         compose.onNodeWithText("Position imprécise").assertExists()
         compose.onNodeWithText("La mesure actuelle est trop imprécise", substring = true).assertExists()
-        compose.onNodeWithText("Précision estimée : ±1,5 km").assertExists()
+        compose.onNodeWithText("Rayon estimé par Android : 1,5 km ; la position réelle peut être en dehors.").assertExists()
         compose.onNodeWithText("Progression :", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Prochaine étape :", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("outdoor-location-progress-unavailable").assertExists()
@@ -274,7 +274,7 @@ class OutdoorLocationUiTest {
         compose.runOnIdle { assertEquals(0, stops) }
         compose.onNodeWithTag("outdoor-location-stop").performScrollTo().performClick()
         compose.onNodeWithText("Localisation inactive").assertExists()
-        compose.onNodeWithText("Précision estimée :", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Rayon estimé par Android :", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("outdoor-location-activate").assertExists()
         compose.runOnIdle { assertEquals(1, stops) }
     }

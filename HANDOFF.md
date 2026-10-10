@@ -1,4 +1,33 @@
-## Pré-candidate Galaxy 2027 — candidate livrée par CI, relecture locale bloquée — 10 octobre 2026
+## Reprise de recette Galaxy 0.46.0 — checkpoint interne Work — 10 octobre 2026
+
+Base distante vérifiée `20aef866` (produit Run65 `eaa99df`, 0.46.0/code56). Claude lu au départ
+`f1ff49aa`, puis `e201c075` : nouveaux commits Editorial seulement, pas de P1 nouveau ; aucune fusion.
+Branche Work conservée, aucune écriture Claude, corpus borné à `21cc301`/664 entrées.
+
+**Codé, compilé Android, testé hôte ciblé : 149 cas verts, API34 pour Robolectric.** Marche indicative
+avec montée après relief, exposition routière/inconnus dits ; rotation/boussole et orientation ;
+métriques Santé trimestrielles/pluriannuelles en agrégats bornés avec reçu de révision cancellable ;
+attente cancellable du message pendant préparation Gemma et distinction des cinq preuves runtime ;
+recherche catalogue tolérante/filtre explicite ; boutons Today qui reviennent à la ligne.
+
+[Rapport technique et plan de grosse bêta](docs/GALAXY-0460-TECHNICAL-RECIPE.md),
+[matrice de fidélité par univers](docs/GALAXY-0460-PRODUCT-FIDELITY.md),
+[relais de conception pour Claude](docs/GALAXY-0460-CLAUDE-HANDOFF.md),
+[preuves et limites](docs/evidence/galaxy-recipe-0460/README.md).
+
+**Non fermé physiquement** : sécurité/adaptation montagne, écart apparent de géolocalisation, tuiles,
+Gemma installé réellement exploitable, volumes Santé privés et synthèses générales ; décisions Claude
+sur bas Today, accueil pendant séance, vignettes/3D, Finder et brief Santé. Pinch réel deux sens et haut
+Today appréciés par le propriétaire : acquis à préserver, pas validation exhaustive de tous univers.
+Les tests ne constituent pas des conversations Gemma ni des essais sur Galaxy.
+
+Pas de CI complète, APK, version, clé Preview, Release, effacement, schéma/sauvegarde modifiés.
+`SEC-O2` propriétaire reste ouvert. Le snapshot local de sources vérifiées sert aux tests ; publication
+différentielle sur l’arbre du vrai HEAD distant, sans pousser son historique local reconstruit.
+
+---
+
+## Pré-candidate Galaxy 2027 — candidate livrée par CI, relecture locale bloquée — 10 octobre 2026 (historique)
 
 HEAD Work distant = commit documentaire contenant cette passation, parent/candidate
 **eaa99df1581ff53c330272ed6ce73743764cc882** ; base produit **5e1d30e**. Branche exclusive

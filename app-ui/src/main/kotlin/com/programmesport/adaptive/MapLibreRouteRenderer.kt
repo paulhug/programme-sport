@@ -169,7 +169,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
-            .compassEnabled(false).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(false).tiltGesturesEnabled(false)
+            .compassEnabled(true).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
             .setPrefetchesTiles(false).setPrefetchZoomDelta(0).actionJournalEnabled(false)).apply {
             onCreate(Bundle())
             NativeMapDiagnostics.created.incrementAndGet()
@@ -270,7 +270,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         if (target != null && abs(target.latitude-center.lat)<1e-7 &&
             abs(target.longitude-center.lon)<1e-7 && abs(at.zoom-zoom)<1e-4) return@LaunchedEffect
         val update = CameraUpdateFactory.newCameraPosition(CameraPosition.Builder()
-            .target(LatLng(center.lat, center.lon)).zoom(zoom).build())
+            .target(LatLng(center.lat, center.lon)).zoom(zoom).bearing(at.bearing).tilt(at.tilt).build())
         if (motion) current.easeCamera(update, 280) else current.moveCamera(update)
     }
     LaunchedEffect(map, loaded, inspected) {

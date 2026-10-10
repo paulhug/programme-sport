@@ -28,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
@@ -136,7 +137,31 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     // The native engine itself never runs in this (UI) process: see NativeInferenceEngine
     // and InferenceService. A native OOM or crash can then only take down the isolated
     // ":inference" process, never the application the user is looking at.
-    private val remoteClient by lazy { RemoteInferenceClient(context) }
+    val runtimeEvidence = MutableStateFlow(AssistantRuntimeEvidence(card.id))
+    private val engineGeneration = java.util.concurrent.atomic.AtomicLong()
+    private val remoteClient by lazy { RemoteInferenceClient(context) { reason ->
+        engineGeneration.incrementAndGet()
+        runtimeEvidence.update { it.unloaded(reason) }
+        activeBackend.value = ""
+    } }
+
+    private fun refreshEvidence() {
+        val model = card
+        val token = assistantFileToken(context, model)
+        runtimeEvidence.update { old ->
+            val same = old.modelId == model.id && old.fileToken == token
+            (if (same) old else AssistantRuntimeEvidence(model.id, token)).copy(
+                filePresent = token != null, installationVerified = assistantReceiptCurrent(context, model))
+        }
+    }
+
+    private fun recordFailure(generation: Long, reason: AssistantFallbackReason) {
+        if (engineGeneration.get() == generation) {
+            refreshEvidence()
+            runtimeEvidence.update { it.unloaded(reason) }
+            activeBackend.value = ""
+        }
+    }
 
     init {
         refreshStage()
@@ -166,6 +191,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         // l'application la remet au défaut, et l'écran doit le voir.
         _selected.value = assistantSelectedCard(context)
         val current = card
+        refreshEvidence()
         pendingDigest.value = readPending(current)
         val partial = partialFile(current).length()
         downloadStage.value = when {
@@ -286,6 +312,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     }
 
     fun releaseEngine() {
+        engineGeneration.incrementAndGet()
+        runtimeEvidence.update { it.unloaded() }
+        activeBackend.value = ""
         remoteClient.release()
     }
 
@@ -712,11 +741,24 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      */
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply =
         withContext(Dispatchers.Default) {
-            checkUsable()
-            val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, MAX_OUTPUT_TOKENS, onChunk)
-            activeBackend.value = wire.backend
-            if (wire.backendNote.isNotBlank()) backendNote.value = wire.backendNote
-            wire.toDomain()
+            val generation = engineGeneration.get()
+            try {
+                checkUsable()
+                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, MAX_OUTPUT_TOKENS, onChunk)
+                if (engineGeneration.get() == generation) {
+                    refreshEvidence()
+                    activeBackend.value = wire.backend
+                    if (wire.backendNote.isNotBlank()) backendNote.value = wire.backendNote
+                    runtimeEvidence.update { if (it.filePresent) it.answered() else it.unloaded() }
+                }
+                wire.toDomain()
+            } catch (failure: kotlinx.coroutines.TimeoutCancellationException) {
+                recordFailure(generation, AssistantFallbackReason.TIMEOUT)
+                throw failure
+            } catch (failure: LocalInferenceUnavailable) {
+                recordFailure(generation, failure.reason)
+                throw failure
+            }
         }
 
     override fun forget() = remoteClient.forget()
@@ -735,15 +777,21 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     fun prepare(conversation: ChatConversation) {
         if (!installed() || preparing.value) return
         preparing.value = true
+        val generation = engineGeneration.get()
         prepareScope.launch {
             try {
                 checkUsable()
                 val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, MAX_OUTPUT_TOKENS)
-                activeBackend.value = ready.backend
-                backendNote.value = ready.backendNote
+                if (engineGeneration.get() == generation && ready.backend.isNotBlank()) {
+                    refreshEvidence()
+                    activeBackend.value = ready.backend
+                    backendNote.value = ready.backendNote
+                    runtimeEvidence.update { if (it.filePresent) it.loaded() else it.unloaded() }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
+                recordFailure(generation, (t as? LocalInferenceUnavailable)?.reason ?: AssistantFallbackReason.UNKNOWN)
                 backendNote.value = "Préparation interrompue : ${t.message ?: t.javaClass.simpleName}"
             } finally {
                 preparing.value = false

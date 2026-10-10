@@ -339,10 +339,13 @@ fun AssistantScreen(
 private fun assistantStatus(vm: AppModel, settings: Settings, installed: Boolean, generating: Boolean): String {
     val preparing by vm.localAssistant.preparing.collectAsState()
     val model by vm.localAssistant.selected.collectAsState()
+    val evidence by vm.localAssistant.runtimeEvidence.collectAsState()
     return when {
         !settings.localAssistantEnabled || !installed -> "Réponses du moteur, sans conversation"
         generating -> "Écrit…"
         preparing -> "Se prépare…"
+        evidence.failure != null -> "${model.title.substringBefore(" (")} · ${evidence.failureFr()}"
+        !evidence.modelLoaded -> "${model.title.substringBefore(" (")} · à préparer"
         else -> "${model.title.substringBefore(" (")} · sur ce téléphone"
     }
 }

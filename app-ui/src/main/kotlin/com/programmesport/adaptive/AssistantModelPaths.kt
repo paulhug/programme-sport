@@ -103,6 +103,20 @@ internal fun assistantModelInstalled(context: Context, card: LocalModelCard): Bo
     return file.isFile && file.length() == expected
 }
 
+/** Evidence of a completed verification, not a new hash of gigabytes on the UI thread.
+ * The inference process still verifies/renews this receipt before opening the model. */
+internal fun assistantFileToken(context: Context, card: LocalModelCard): String? {
+    if (!assistantModelInstalled(context, card)) return null
+    val file = assistantModelFile(context, card) ?: return null
+    val digest = assistantExpectedDigest(context, card) ?: return null
+    return "$digest:${file.length()}:${file.lastModified()}"
+}
+
+internal fun assistantReceiptCurrent(context: Context, card: LocalModelCard): Boolean {
+    val token = assistantFileToken(context, card) ?: return false
+    return runCatching { assistantReceiptFile(context, card).readText().trim() == token }.getOrDefault(false)
+}
+
 /**
  * Tout ce dont le processus d'inférence a besoin, résolu en une fois : la carte choisie, le
  * fichier, sa taille attendue, l'empreinte à vérifier et le reçu.
