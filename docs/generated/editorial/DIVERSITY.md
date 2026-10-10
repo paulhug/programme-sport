@@ -19,8 +19,8 @@ Instrument d'observation (EDITORIAL-2027 §12) : aucune ligne n'est une cible. G
 
 | valeur | entrées | part |
 | --- | ---: | ---: |
-| SOURCED | 820 | 61.6 % |
-| ATTRIBUTED | 282 | 21.2 % |
+| SOURCED | 817 | 61.3 % |
+| ATTRIBUTED | 285 | 21.4 % |
 | ORIGINAL | 206 | 15.5 % |
 | UNCERTAIN | 24 | 1.8 % |
 

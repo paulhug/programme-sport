@@ -35,13 +35,13 @@
  "fiabilité": [
   {
    "valeur": "SOURCED",
-   "entrées": 820,
-   "part": 0.6156
+   "entrées": 817,
+   "part": 0.6134
   },
   {
    "valeur": "ATTRIBUTED",
-   "entrées": 282,
-   "part": 0.2117
+   "entrées": 285,
+   "part": 0.214
   },
   {
    "valeur": "ORIGINAL",

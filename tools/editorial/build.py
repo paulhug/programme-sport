@@ -126,6 +126,8 @@ class Shard:
         notée et l'entrée écartée, sans arrêter le lot."""
         entry = dict(entry)
         entry.setdefault("l", "fr")
+        if entry.get("r") == "SOURCED" and not entry.get("src") and not entry.get("w"):
+            raise ValueError(f"{entry['id']} : « source précise » sans référence (src ou œuvre)")
         if entry.get("wk") and len(entry["t"].split()) > 8:
             print(f"  (titre de semaine retiré : {entry['id']}, plus de 8 mots)")
             del entry["wk"]
