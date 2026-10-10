@@ -43,6 +43,7 @@ object EncryptedDatabase {
         // Room constructs its helper on the caller's thread. Key access and migration are deferred.
         object : SupportSQLiteOpenHelper {
             private var delegate: SQLiteOpenHelper? = null
+            private var authenticated: SupportSQLiteDatabase? = null
             private var password: ByteArray? = null
             private var wal = false
             override val databaseName: String?
@@ -54,23 +55,13 @@ object EncryptedDatabase {
                     return it
                 }
                 native()
-                val key =
-                    synchronized(gate) {
-                        val lock = File(context.noBackupFilesDir, "journal-encryption.lock")
-                        RandomAccessFile(lock, "rw").channel.use { channel ->
-                            channel.lock().use {
-                                val target = context.getDatabasePath(NAME)
-                                DatabaseKeyStore(context).load(target.exists()).also {
-                                    try {
-                                        migrate(context, it)
-                                    } catch (e: Exception) {
-                                        it.fill(0)
-                                        throw e
-                                    }
-                                }
-                            }
-                        }
-                    }
+                // Called only inside database()'s process/file lock. Keep that lock until
+                // the native connection and Room schema are ready, not just until key lookup.
+                val target = context.getDatabasePath(NAME)
+                val key = DatabaseKeyStore(context).load(target.exists()).also {
+                    try { migrate(context, it) }
+                    catch (e: Exception) { it.fill(0); throw e }
+                }
                 password = key
                 val callback = configuration.callback
                 return object :
@@ -113,7 +104,7 @@ object EncryptedDatabase {
             override val writableDatabase: SupportSQLiteDatabase
                 get() =
                     try {
-                        helper().writableDatabase
+                        database()
                     } catch (failure: Exception) {
                         throw IllegalStateException(
                             "Le journal chiffré ne peut pas être ouvert. Aucune donnée n’a été réinitialisée.",
@@ -121,12 +112,26 @@ object EncryptedDatabase {
                         )
                     }
 
+            @Synchronized
+            private fun database(): SupportSQLiteDatabase {
+                authenticated?.takeIf { it.isOpen }?.let { return it }
+                return synchronized(gate) {
+                    val lock = File(context.noBackupFilesDir, "journal-encryption.lock")
+                    RandomAccessFile(lock, "rw").channel.use { channel ->
+                        channel.lock().use {
+                            helper().writableDatabase.also { authenticated = it }
+                        }
+                    }
+                }
+            }
+
             override val readableDatabase: SupportSQLiteDatabase
                 get() = writableDatabase
 
             @Synchronized
             override fun close() {
                 delegate?.close()
+                authenticated = null
                 delegate = null
                 password?.fill(0)
                 password = null

@@ -1,0 +1,83 @@
+{
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 8883,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "level": "Android instrumentation",
+  "complete": true,
+  "run_count": 7,
+  "failure_count": 1,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "olderAndNewerSnapshotsReplaceExactlyWithoutAnImplicitMerge",
+      "status": "passed",
+      "duration_ms": 16973.071719
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",
+      "status": "passed",
+      "duration_ms": 21729.67519
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "closeDuringCorrectionWaitsForTheTransactionAndInvalidatesReadResources",
+      "status": "passed",
+      "duration_ms": 8532.18294
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "rawHistoryCorrectionsIdentitySleepAndIndexesSurviveNativeReopen",
+      "status": "failed",
+      "failure_category": "ComparisonFailure",
+      "duration_ms": 100503.073454
+    },
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "committedPlaintextWalIsIncludedInTheNativePromotion",
+      "status": "passed",
+      "duration_ms": 10604.257328
+    },
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "plaintextPromotionSurvivesFailureBeforeValidatedRoomOpenAndCleansOnlyOnSuccess",
+      "status": "passed",
+      "duration_ms": 16369.895809
+    },
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "everyPublishedRoomSchemaMigratesThroughTheProductionCipherFactory",
+      "status": "passed",
+      "duration_ms": 106949.798944
+    }
+  ],
+  "metrics": [
+    {
+      "operation": "session_runtime_restore",
+      "samples_ms": [
+        479.709033
+      ],
+      "median_ms": 479.709033
+    },
+    {
+      "operation": "health_import_201_records",
+      "samples_ms": [
+        43891.474409
+      ],
+      "median_ms": 43891.474409
+    },
+    {
+      "operation": "health_native_reopen_201_records",
+      "samples_ms": [
+        8611.838583,
+        8614.169641,
+        8955.548774
+      ],
+      "median_ms": 8614.169641
+    }
+  ],
+  "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+}

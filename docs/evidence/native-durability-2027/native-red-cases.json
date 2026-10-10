@@ -1,0 +1,35 @@
+{
+  "level": "Android instrumentation / SQLCipher JNI / Android Keystore on emulator API34 x86_64",
+  "complete_suite_claim": false,
+  "bugs": [
+    {
+      "id": "WC-NATIVE-C01",
+      "test": "independentDatabaseHandlesCannotResurrectAPurgedConversation",
+      "before": "failed: LATE_CALLBACK_RECREATED_PURGED_THREAD",
+      "cause": "Boundary formerly per Room object instead of same production database file",
+      "local_log_sha256": "afd710cfab1d7a179fd9fcc3251a98f1a6255de22fc4e5e0608e3c0526ecb820"
+    },
+    {
+      "id": "WC-NATIVE-C02",
+      "test": "missingKeyAndCorruptArchivePreserveFilesAndNeverPublishAnInstance",
+      "before": "failed: existing empty health database silently initialized",
+      "cause": "SQLiteOpenHelper CREATE_IF_NECESSARY accepts existing empty file",
+      "local_log_sha256": "79e204fa81259c8f1af490b93e7fbdda4a39c6c1cfa2c7deb7a56e9d0dd42c94"
+    },
+    {
+      "id": "WC-NATIVE-C03",
+      "test": "simultaneousFirstOpensReuseOneKeystoreEnvelope",
+      "before": "failed: existing empty journal observed by a parallel first open",
+      "cause": "Creation lock released before SQLCipher and Room initialization finished",
+      "local_log_sha256": "bc242cba7eab0350f1426b7f98b0534bd23b5cdcfb008f8f52b73c78a13e753a"
+    }
+  ],
+  "fixture_adjustments": [
+    "Explicit POST_NOTIFICATIONS on disposable debug install",
+    "Offline contract margin >=250m; viewport tight bounds",
+    "Clipboard requires focused Activity; JUnit method explicitly returns Unit",
+    "Already-paused PAUSE is NO_CHANGE; stale actionable RESUME tests revision rejection"
+  ],
+  "earlier_native_campaign": "Interrupted; complete-suite proof refused; no counts inferred from compilation/log beginnings",
+  "SEC_O2": "Owner decision remains open; no durable purge trace added"
+}

@@ -13,6 +13,11 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private var dashboardPrepared = false
     private var windowIndexPrepared = false
     private val fineSessions=java.util.WeakHashMap<HealthFineReadSession,Unit>()
+    /** Platform teardown shares the transaction/read gate; it never clears durable facts. */
+    internal fun closeResources(closeDatabase: () -> Unit) = synchronized(gate) {
+        fineSessions.keys.toList().forEach { it.close() }; fineSessions.clear()
+        closeDatabase()
+    }
     companion object {
         private val gate = Any()
         private val json = Json { encodeDefaults = true }

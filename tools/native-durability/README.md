@@ -1,0 +1,100 @@
+# Banc Android natif de durabilité
+
+Ce banc appelle les factories et repositories de production : `LocalDatabase.open`,
+`EncryptedDatabase.factory`, `DatabaseKeyStore`, `HealthDataFiles`, `Repository`,
+`ActiveSessionRuntime`, `EncryptedBackup`, `HealthPortableStore`, `OfflineMapFiles`.
+Les fixtures portent seulement des données synthétiques. Aucun backend de stockage factice.
+
+## Construire et exécuter
+
+JDK/SDK et AAR Samsung officiels selon les instructions Android du dépôt. Sur un appareil ou
+émulateur **explicitement choisi** et déverrouillé, API ≥34 pour l'app, API ≥28 pour la bibliothèque :
+
+```sh
+./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest
+python tools/native-durability/run.py --serial emulator-5554 --output /tmp/native-library --force-stop
+python tools/native-durability/platform.py --serial emulator-5554 --disposable-install --output /tmp/native-platform --force-stop
+python -m unittest discover -s tools/native-durability -p 'test_*.py'
+```
+
+`--adb`, `--server-port`, `--timeout`, `--apk` permettent d'utiliser un SDK/serveur local.
+`run.py --classes com.programmesport.NativeDatabaseDurabilityTest#simultaneousFirstOpensReuseOneKeystoreEnvelope`
+cible une contre-épreuve. Les scripts refusent des résultats vides, échoués, ignorés ou uniquement
+compilés. Ils enregistrent l'environnement et l'empreinte de l'APK interne réellement installé.
+Chaque cas terminé est enregistré atomiquement dans un fichier de progression distinct.
+Un fichier `complete=false` ou sans résultat final ne qualifie jamais une campagne verte.
+La commande `platform.py --classes ...NativePlatformDurabilityTest#nomDuCas` cible aussi un cas.
+Aucun APK utilisateur, Release, changement de version ni CI complète.
+
+La suite bibliothèque vit exclusivement dans `com.programmesport.datalocal.test`. Le wrapper
+de contexte change uniquement la racine filesystem et conserve les noms, AAD et aliases réels ;
+elle supprime ses fixtures et aliases entre scénarios. Ne lancer ce banc dans aucun UID utilisateur.
+Les schémas Room publiés sont des assets du test via l'API de variantes Gradle, sans copie manuelle.
+
+La suite plateforme utilise la vraie `SportApplication`, `MainActivity`, son `AppModel` et le vrai
+service de séance. Elle refuse une installation debug existante sans marqueur de fixture, et
+refuse toute base existante non marquée. Elle n'efface pas une installation utilisateur pour
+obtenir un résultat. Utiliser une installation debug dédiée ; conserver les APK de test hors Git.
+Le script accorde `POST_NOTIFICATIONS` uniquement à cette fixture avant le lancement d'une séance :
+une boîte de permission interactive bloquerait `ActivityScenario`. Aucun accès Santé/GPS accordé.
+Les scales d'animation système sont consignées. Sur un émulateur TCG très lent, la recette peut
+les mettre à zéro (mouvement réduit) avant le test ; cela ne valide pas les animations/GPU normaux.
+
+## JNI volontairement absent
+
+```sh
+python tools/native-durability/missing_jni.py --serial emulator-5554 \
+  --apk data-local/build/outputs/apk/androidTest/debug/data-local-debug-androidTest.apk \
+  --build-tools "$ANDROID_SDK_ROOT/build-tools/36.0.0" \
+  --debug-keystore /chemin/vers/debug.keystore --output /tmp/native-no-jni
+```
+
+Uniquement le signataire Android debug par défaut (identifiants publics `android`), jamais une clé
+Release. Le script prépare une base native, retire les quatre `libsqlcipher.so` d'une copie temporaire,
+aligne/signe cette copie, l'installe dans le même UID et attend `UnsatisfiedLinkError` du factory réel.
+Les octets de base/enveloppe doivent rester identiques. Il réinstalle l'APK normal dans `finally`.
+
+## Mort de processus et preuves
+
+`NativeProcessDeathTest` tue réellement un service dans un second PID avec `Process.killProcess`,
+attend Binder death et ouvre un nouveau lecteur : commit WAL conservé, transaction ouverte absente.
+Le processus du runner reste vivant. Ce test ne prouve pas la mort de toute l'application.
+
+`--force-stop` exécute deux instrumentations séparées. Le writer publie uniquement PID/nombre
+de lignes après commit puis reste vivant, références natives ouvertes. L'hôte vérifie ce PID,
+appelle `adb shell am force-stop`, vérifie sa disparition, puis lance un reader de PID différent.
+L'écriture interrompue n'est pas présentée comme un test JUnit passé. Les assertions du reader
+doivent passer pour produire `force-stop.json`. La version plateforme garde aussi Activity,
+ViewModel et foreground service vivants au moment de l'arrêt forcé.
+
+`ActivityScenario.recreate()` est seulement une recréation d'Activity. Le changement d'origine
+monotone dans une fixture est seulement une contre-épreuve d'horloge, pas un reboot.
+Le lecteur, réussi ou échoué, est conservé dans `force-stop-reader-results.json` avant classification.
+
+## Diagnostics et confidentialité
+
+Les listeners exportent noms de cas, statut, catégorie de classe d'erreur, durées, API/ABI,
+PID et modèle du banc ; jamais message d'exception, clé, transcript, Santé ou coordonnées.
+`SessionRuntimeDiagnostics` existant fournit compteurs et catégories de reprise/service/commande.
+Ces fichiers sont reconstructibles et effaçables. Ne publier que les métadonnées ; les sorties
+JUnit locales peuvent inclure des assertions de fixtures. Aucun log utilisateur n'est collecté.
+
+Les timings incluent TCG/JNI/KDF/Keystore/Room et les vérifications indiquées dans le test.
+Ils ne mesurent ni Galaxy, ni batterie/GPU, ni un cold boot. Un cold open signifie ici une
+première création dans la fixture ; warm reopen signifie une nouvelle connexion, même boot/clé.
+
+La recette consigne `bluetooth_setting` : le banc TCG de ce lot a désactivé Bluetooth après une
+boucle de crash/ANR système. Cela ne valide pas Bluetooth ni les politiques Samsung ; le produit
+ne modifie aucun réglage système.
+
+## Reprendre des preuves existantes sans relancer Android
+
+```sh
+python tools/native-durability/summarize.py --evidence docs/evidence/native-durability-2027
+```
+
+L'index est régénéré exclusivement depuis les JSON présents, selon l'ordre explicite des campagnes.
+Un cas vert n'efface pas un autre cas rouge ; un export manquant reste manquant. Le passage JNI
+absent et sa préparation positive ne sont pas comptés deux fois. Les anciens APK/logs/AVD sous
+`/tmp` ne sont pas une sauvegarde. Copier rapidement les seules métadonnées terminées dans le
+dossier de preuves du dépôt, puis les inclure au checkpoint. Ne publier ni APK, ni log brut sensible.

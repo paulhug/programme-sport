@@ -10,7 +10,7 @@ class AssistantCommitLease internal constructor(
     internal val ticket: com.programmesport.experience.assistant.AssistantCommitGate.Ticket,
 )
 
-/** Claude's policy and Work's transactional ownership form one shared boundary per database. */
+/** One volatile boundary per production file, including simultaneous independent Room connections. */
 internal class AssistantCommitBoundary {
     val mutex = Mutex()
     private val policy = com.programmesport.experience.assistant.AssistantCommitGate()
@@ -26,6 +26,13 @@ internal class AssistantCommitBoundary {
     }
     companion object {
         private val boundaries = WeakHashMap<LocalDatabase, AssistantCommitBoundary>()
-        @Synchronized fun forDatabase(db: LocalDatabase) = boundaries.getOrPut(db) { AssistantCommitBoundary() }
+        @Synchronized fun forDatabase(db: LocalDatabase): AssistantCommitBoundary {
+            boundaries[db]?.let { return it }
+            val identity = db.assistantStorageIdentity
+            val shared = if(identity==null) null else boundaries.entries.firstOrNull {
+                it.key.assistantStorageIdentity==identity
+            }?.value
+            return (shared ?: AssistantCommitBoundary()).also { boundaries[db]=it }
+        }
     }
 }

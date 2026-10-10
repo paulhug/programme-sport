@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Real SportApplication/Activity/service proof on an explicitly disposable debug install."""
+import argparse, hashlib, importlib.util, json, pathlib, re, subprocess
+
+ROOT=pathlib.Path(__file__).resolve().parents[2]
+spec=importlib.util.spec_from_file_location('durability',pathlib.Path(__file__).with_name('run.py'))
+module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+PACKAGE='com.programmesport.adaptive.debug'
+RUNNER=PACKAGE+'.test/androidx.test.runner.AndroidJUnitRunner'
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--serial',required=True);p.add_argument('--adb',default='adb');p.add_argument('--server-port',type=int,default=5037)
+    p.add_argument('--disposable-install',required=True,action='store_true',help='Accepts only a fresh debug install or an existing native fixture; never clears user data')
+    p.add_argument('--apk',type=pathlib.Path,default=ROOT/'app-ui/build/outputs/apk/debug/app-ui-debug.apk')
+    p.add_argument('--test-apk',type=pathlib.Path,default=ROOT/'app-ui/build/outputs/apk/androidTest/debug/app-ui-debug-androidTest.apk')
+    p.add_argument('--output',required=True,type=pathlib.Path);p.add_argument('--timeout',type=int,default=3600)
+    p.add_argument('--force-stop',action='store_true')
+    p.add_argument('--classes',default='com.programmesport.adaptive.NativePlatformDurabilityTest',help='Targeted platform suite or #method')
+    a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
+    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.NativePlatformDurabilityTest(#\w+)?',x) for x in a.classes.split(',')):
+        raise ValueError('Only the disposable platform suite may run')
+    adb=[a.adb,'-P',str(a.server_port),'-s',a.serial]
+    def call(*args,check=True,timeout=90):
+        r=subprocess.run(adb+list(args),capture_output=True,text=True,timeout=timeout)
+        if check and r.returncode:raise RuntimeError('adb platform-harness operation failed')
+        return r.stdout
+    existing=call('shell','pm','list','packages',PACKAGE)
+    if 'package:'+PACKAGE+'\n' in existing:
+        marker=call('shell','run-as',PACKAGE,'cat','no_backup/native-durability-disposable',check=False).strip()
+        if marker!='fixture-only':raise RuntimeError('Existing application refused: native fixture marker absent')
+    environment={k:call('shell','getprop',v).strip() for k,v in (
+        ('api','ro.build.version.sdk'),('abi','ro.product.cpu.abi'),('model','ro.product.model'),('hardware','ro.hardware'),('emulator','ro.kernel.qemu'))}
+    environment['Galaxy_physique']='NON TESTÉ' if environment['emulator']=='1' else 'explicit device; see hardware'
+    environment['animation_scales']={key:call('shell','settings','get','global',key).strip()
+        for key in ('animator_duration_scale','window_animation_scale','transition_animation_scale')}
+    environment['notification_permission']='POST_NOTIFICATIONS granted only to disposable debug fixture'
+    environment['bluetooth_setting']=call('shell','settings','get','global','bluetooth_on').strip()
+    (a.output/'environment.json').write_text(json.dumps(environment,indent=2)+'\n')
+    if 'package:'+PACKAGE+'\n' not in existing or module.installed_apk_hash(call,PACKAGE)!=hashlib.sha256(a.apk.read_bytes()).hexdigest():
+        call('install','-r',str(a.apk),timeout=600)
+    call('install','-r',str(a.test_apk),timeout=300)
+    if module.installed_apk_hash(call,PACKAGE)!=hashlib.sha256(a.apk.read_bytes()).hexdigest() or module.installed_apk_hash(call,PACKAGE+'.test')!=hashlib.sha256(a.test_apk.read_bytes()).hexdigest():
+        raise RuntimeError('Installed platform APK differs from the supplied bench APK')
+    # MainActivity requests this permission for an active session. This suite tests service
+    # durability, not that interactive permission flow; never grants Health/location access.
+    call('shell','pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
+    extra=['-e','nativePlatformFixture','true']
+    call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
+    log=call('shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER,timeout=a.timeout)
+    (a.output/'instrumentation.txt').write_text(log)
+    result=json.loads(call('shell','run-as',PACKAGE,'cat','files/native-platform-results.json'))
+    result.update({'application_apk_sha256':hashlib.sha256(a.apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(a.test_apk.read_bytes()).hexdigest()})
+    (a.output/'results.json').write_text(json.dumps(result,indent=2)+'\n');module.classify(result)
+    if a.force_stop:
+        module.force_stop(adb,call,a.output,a.timeout,package=PACKAGE,runner=RUNNER,
+            checkpoint_class='com.programmesport.adaptive.NativePlatformProcessCheckpointTest',
+            ready='files/native-platform-checkpoint-ready.json',result_file='files/native-platform-results.json',extra=extra)
+    print('VALIDÉ INSTRUMENTATION — real SportApplication, Activity, Keystore and service')
+
+if __name__=='__main__':main()

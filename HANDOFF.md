@@ -1,4 +1,56 @@
-## Checkpoint Work — préparation Outdoor 2027 — 9 octobre 2026
+## Checkpoint Work — durabilité Android native 2027 — 10 octobre 2026
+
+Branche exclusive `chatgpt/samsung-health-android-043`, base locale/distante
+**02929015513b71143e07cf9f455e4cb797ae4098** ; HEAD = commit contenant cette passation.
+Modifications préservées, 405 absences du checkout partiel conservées. Versions produit
+**0.46.0/56**, schéma **18**, formats et dépendances inchangés. Aucun nouveau chantier,
+Experience, guide, UX ou convergence finale ; aucune Release/APK utilisateur/CI complète.
+
+Lire [rapport](docs/NATIVE-DURABILITY-2027.md), [index des cas](docs/evidence/native-durability-2027/validated-cases.json),
+[état récupéré](docs/evidence/native-durability-2027/workspace-recovery.json) et
+[commandes du banc](tools/native-durability/README.md). **33 cas natifs réussis avec preuves
+conservées**, SQLCipher JNI 4.19.0 et Android Keystore logiciel sur émulateur API 34 x86_64,
+TCG sans KVM. **24 rapports Robolectric présents et empreintes vérifiées**, six Python
+consignés ; vraie compilation Samsung et APKs internes empreintés, binaires non publiés.
+Plusieurs campagnes ciblées, pas une invocation unique entièrement verte. Aucun test relancé
+à cette reprise : finalisation documentaire et publication uniquement.
+
+**BUG CORRIGÉ — WC-NATIVE-C01/C02/C03** : frontière Assistant commune entre connexions Room
+au même fichier, fichier Santé vide refusé sans réinitialisation, verrou de première ouverture
+SQLCipher jusqu’à validation JNI/Room. Teardown Santé sous verrou des transactions, sessions
+fines/helper/secret libérés, close pendant write éprouvé. Aucun fallback plaintext, rétention
+cachée de purge, brouillon persistant ou refonte des repositories.
+
+**TERMINÉ ET PROUVÉ** : création/reopen, mauvaise clé/alias/enveloppe, corruption/version99,
+JNI absent, schémas 3–17 →18 et promotion plaintext9/WAL/interruption ; rollback et reader
+concurrent. Second PID writer réellement tué en transaction, Binder death, aucun événement/head
+non commité. Vraie Application/Activity/foreground service : force-stop **PID8510 →8724**, draft
+absent, contexte engagé/offline restaurés, service absent avant relance. Séance résultat unique,
+repos/pause/replay/stale/origine incertaine/fin ; Assistant pages/FTS/purge et 12 courses ;
+Editorial sélection/favoris/ID retiré ; Santé pending/close/crypto portable/corrections/identité/
+tombstone/head récent ; route/offline AES/partial/delete ; backups journal/Santé et resets/reopen.
+
+**BLOQUÉ PAR ENVIRONNEMENT — QUALIFICATION FINALE NON CONSERVÉE** : après coupure du
+transport, `/tmp` toolchain/AVD/logs absent. Deux exports manquent : contre-épreuve Santé
+201 records (dernier JSON présent rouge, assertion décimale corrigée compilée) et force-stop
+bibliothèque complet. Le nombre35 annoncé avant coupure n’est pas promu en preuve durable ;
+aucun JSON/PID positif reconstitué depuis la conversation, aucune simulation substituée.
+Harness et commandes préservés pour une future recette ; mesures du cas rouge exclues.
+
+Claude **21cc30189c2d5b3bde61c097b43baed904ec0224**, HEAD réel et nouveaux commits/registre
+lus, aucun nouveau P1 ni chevauchement natif. **CW-OUTDOOR-003** P2 bloque la recette de la
+page sortie ; reporté avec CW-PEDAGOGY-001/002 et CW-OUTDOOR-001/002 à la convergence finale
+explicitement différée. Aucun chapitre intégré ; registre Claude non modifié. WC-ASSISTANT-C04,
+CW-ASSISTANT-005/006 renforcés par preuves natives ; CW-TRAINING-004 et CW-HEALTH-007 restent
+partiels, leurs validations Galaxy/modèle/IPC ne sont pas closes.
+
+**À VALIDER GALAXY / NON COMMENCÉ ICI** : TEE/StrongBox/invalidation OEM, reboot/power loss/LMK,
+ENOSPC/fsync, restart Samsung/notification, aperçu clipboard, SAF externe, TalkBack/GPU/batterie.
+Schémas1/2 exacts absents. Draft durable optionnel et auth biométrique NON APPLICABLE.
+**SEC-O2 : DÉCISION PROPRIÉTAIRE**, aucune trace de purge ni changement du backup.
+Lot arrêté après checkpoint unique poussé et workspace propre ; aucune convergence commencée.
+
+## Checkpoint précédent — préparation Outdoor 2027 — 9 octobre 2026 (historique)
 
 **PRÉPARATION WORK — NON NORMATIVE.** Branche exclusive
 `chatgpt/samsung-health-android-043`, base Work locale/distante

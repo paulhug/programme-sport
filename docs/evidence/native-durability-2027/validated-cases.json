@@ -1,0 +1,448 @@
+{
+  "interpretation": "Latest retained complete result per class/method, in the explicit campaign order. Historic red campaigns remain red. No inference from compilation, conversation or missing files.",
+  "level": "Android instrumentation on API34 x86_64 emulator; report distinguishes JNI, Keystore and kill scopes",
+  "distinct_latest_passed_cases": 33,
+  "distinct_latest_failed_cases": 1,
+  "campaigns": [
+    {
+      "file": "cipher-native-results.json",
+      "complete": true,
+      "run_count": 9,
+      "failure_count": 0,
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "file": "journal-native-results.json",
+      "complete": true,
+      "run_count": 6,
+      "failure_count": 1,
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "file": "health-native-results.json",
+      "complete": true,
+      "run_count": 3,
+      "failure_count": 1,
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "file": "migration-native-results.json",
+      "complete": true,
+      "run_count": 3,
+      "failure_count": 3,
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "file": "killed-writer-native-results.json",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "file": "platform-verified-results.json",
+      "complete": true,
+      "run_count": 5,
+      "failure_count": 1,
+      "apk_sha256": "f41bcdbc6aed75c870ac7d40f270dbf19766f366d99a33f4d04360d92f94bc66"
+    },
+    {
+      "file": "missing-jni-native-results.json",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "apk_sha256": null
+    },
+    {
+      "file": "access-close-native-results.json",
+      "complete": true,
+      "run_count": 2,
+      "failure_count": 1,
+      "apk_sha256": "111f44619e2017a2e9b397afbdea7354a2f7b4262cc74c6747a1df4a1212169f"
+    },
+    {
+      "file": "clipboard-process-native-results.json",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "apk_sha256": "97c90efab8a81b60375dad90d4cbd96ae07acfb4db25caaa9085731ddfe42ea4"
+    },
+    {
+      "file": "metadata-platform-native-results.json",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "apk_sha256": "97c90efab8a81b60375dad90d4cbd96ae07acfb4db25caaa9085731ddfe42ea4"
+    },
+    {
+      "file": "backup-native-results.json",
+      "complete": true,
+      "run_count": 2,
+      "failure_count": 0,
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "file": "application-process-final-results.json",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "apk_sha256": "f96e160b2e14a6646369e33a7f0d99c7c2b8f290cb859c467e1622c929ad9ef6"
+    },
+    {
+      "file": "final-recovery-native-results.json",
+      "complete": true,
+      "run_count": 7,
+      "failure_count": 1,
+      "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+    },
+    {
+      "file": "health-portable-merge-native-results.json",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "apk_sha256": "3d69cb5ae9250da1becd3471cc3be2fa9e9106267a6059ec9f84435031016f1a"
+    }
+  ],
+  "cases": [
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "absentDeletedInvalidOrCryptoIncompatibleKeystoreEntryPreservesDatabase",
+      "status": "passed",
+      "duration_ms": 7228.772438,
+      "evidence": "access-close-native-results.json",
+      "apk_sha256": "111f44619e2017a2e9b397afbdea7354a2f7b4262cc74c6747a1df4a1212169f"
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "independentConnectionsSeeCommittedTransactionsAndNeverHalfAWrite",
+      "status": "passed",
+      "duration_ms": 63911.684598,
+      "evidence": "cipher-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "missingTruncatedAndTamperedEnvelopeNeverGeneratesReplacement",
+      "status": "passed",
+      "duration_ms": 39693.429803,
+      "evidence": "cipher-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "productionFactoryUsesCipherKeystoreWalAndReopensExactly",
+      "status": "passed",
+      "duration_ms": 120081.827169,
+      "evidence": "cipher-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "rollbackAndCancelledTransactionLeaveNoEventHeadOrMetadata",
+      "status": "passed",
+      "duration_ms": 58669.979896,
+      "evidence": "cipher-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "simultaneousFirstOpensReuseOneKeystoreEnvelope",
+      "status": "passed",
+      "duration_ms": 145118.387041,
+      "evidence": "cipher-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "unsupportedSchemaPreservesCiphertextAndNeverDestructivelyMigrates",
+      "status": "passed",
+      "duration_ms": 42687.907288,
+      "evidence": "cipher-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "wrongTruncatedAndEmptySecretsFailWithoutReplacingCiphertext",
+      "status": "passed",
+      "duration_ms": 101320.23107,
+      "evidence": "cipher-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "zeroHeaderPageTruncationAndForeignDatabaseFailClosed",
+      "status": "passed",
+      "duration_ms": 163437.476118,
+      "evidence": "cipher-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "closeDuringCorrectionWaitsForTheTransactionAndInvalidatesReadResources",
+      "status": "passed",
+      "duration_ms": 8532.18294,
+      "evidence": "final-recovery-native-results.json",
+      "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "missingKeyAndCorruptArchivePreserveFilesAndNeverPublishAnInstance",
+      "status": "passed",
+      "duration_ms": 10107.755355,
+      "evidence": "health-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "pendingImportCursorSurvivesReopenWithoutPromotingUnconfirmedFacts",
+      "status": "passed",
+      "duration_ms": 9909.904915,
+      "evidence": "health-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "portableCorrectionsTombstonesAndNewerLocalHeadsSurviveNativeMergeAndReopen",
+      "status": "passed",
+      "duration_ms": 430325.237418,
+      "evidence": "health-portable-merge-native-results.json",
+      "apk_sha256": "3d69cb5ae9250da1becd3471cc3be2fa9e9106267a6059ec9f84435031016f1a"
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "portableRestoreIsAtomicAgainstCancellationTamperAndRetryThenSurvivesReopen",
+      "status": "passed",
+      "duration_ms": 1254093.629469,
+      "evidence": "backup-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeHealthDurabilityTest",
+      "test": "rawHistoryCorrectionsIdentitySleepAndIndexesSurviveNativeReopen",
+      "status": "failed",
+      "failure_category": "ComparisonFailure",
+      "duration_ms": 100503.073454,
+      "evidence": "final-recovery-native-results.json",
+      "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "assistantPagesMetadataAndPurgeSurviveFreshRepositories",
+      "status": "passed",
+      "duration_ms": 25114.688315,
+      "evidence": "journal-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "concurrentPurgeAcrossDatabaseHandlesAlwaysWinsAfterBothComplete",
+      "status": "passed",
+      "duration_ms": 72553.056482,
+      "evidence": "journal-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "editorialCommittedSelectionFavoritesAndRetiredReferencesAreStable",
+      "status": "passed",
+      "duration_ms": 23568.46468,
+      "evidence": "journal-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "encryptedBackupRestoreRejectsTamperWrongPasswordAndCollisionsAtomically",
+      "status": "passed",
+      "duration_ms": 741527.921533,
+      "evidence": "backup-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "failedRestoreAfterRealInsertsRollsBackJournalHeadsAndIndexes",
+      "status": "passed",
+      "duration_ms": 27805.658716,
+      "evidence": "journal-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "independentDatabaseHandlesCannotResurrectAPurgedConversation",
+      "status": "passed",
+      "duration_ms": 97684.327643,
+      "evidence": "journal-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "olderAndNewerSnapshotsReplaceExactlyWithoutAnImplicitMerge",
+      "status": "passed",
+      "duration_ms": 16973.071719,
+      "evidence": "final-recovery-native-results.json",
+      "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",
+      "status": "passed",
+      "duration_ms": 21729.67519,
+      "evidence": "final-recovery-native-results.json",
+      "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+    },
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "committedPlaintextWalIsIncludedInTheNativePromotion",
+      "status": "passed",
+      "duration_ms": 10604.257328,
+      "evidence": "final-recovery-native-results.json",
+      "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+    },
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "everyPublishedRoomSchemaMigratesThroughTheProductionCipherFactory",
+      "status": "passed",
+      "duration_ms": 106949.798944,
+      "evidence": "final-recovery-native-results.json",
+      "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+    },
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "plaintextPromotionSurvivesFailureBeforeValidatedRoomOpenAndCleansOnlyOnSuccess",
+      "status": "passed",
+      "duration_ms": 16369.895809,
+      "evidence": "final-recovery-native-results.json",
+      "apk_sha256": "96499bdcb4591b4daf55f3494e489157f1daa36740153d5d094e6b461435e22f"
+    },
+    {
+      "class": "com.programmesport.NativeMissingLibraryTest",
+      "test": "productionFactoryNeverFallsBackWhenJniIsUnavailable",
+      "status": "passed",
+      "duration_ms": 1537.360488,
+      "evidence": "missing-jni-native-results.json",
+      "apk_sha256": null
+    },
+    {
+      "class": "com.programmesport.NativeProcessDeathTest",
+      "test": "killedWriterRecoversCommittedWalAndRollsBackTheEntireOpenTransaction",
+      "status": "passed",
+      "duration_ms": 15047.77947,
+      "evidence": "killed-writer-native-results.json",
+      "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeRepositoryRebuildPreservesHealthConsentAndTheModelEnvelopeBoundary",
+      "status": "passed",
+      "duration_ms": 41297.363318,
+      "evidence": "platform-verified-results.json",
+      "apk_sha256": "f41bcdbc6aed75c870ac7d40f270dbf19766f366d99a33f4d04360d92f94bc66"
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
+      "status": "passed",
+      "duration_ms": 16001.807554,
+      "evidence": "application-process-final-results.json",
+      "apk_sha256": "f96e160b2e14a6646369e33a7f0d99c7c2b8f290cb859c467e1622c929ad9ef6"
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle",
+      "status": "passed",
+      "duration_ms": 117922.231794,
+      "evidence": "platform-verified-results.json",
+      "apk_sha256": "f41bcdbc6aed75c870ac7d40f270dbf19766f366d99a33f4d04360d92f94bc66"
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+      "status": "passed",
+      "duration_ms": 409156.144585,
+      "evidence": "platform-verified-results.json",
+      "apk_sha256": "f41bcdbc6aed75c870ac7d40f270dbf19766f366d99a33f4d04360d92f94bc66"
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "sensitiveClipboardMetadataIsSetByTheRealAndroidAdapter",
+      "status": "passed",
+      "duration_ms": 68672.971208,
+      "evidence": "clipboard-process-native-results.json",
+      "apk_sha256": "97c90efab8a81b60375dad90d4cbd96ae07acfb4db25caaa9085731ddfe42ea4"
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformProcessCheckpointTest",
+      "test": "realApplicationAfterHostForceStop",
+      "status": "passed",
+      "duration_ms": 120855.024626,
+      "evidence": "application-process-final-force-stop.json",
+      "mechanism": "adb am force-stop",
+      "level": "process réellement tué"
+    }
+  ],
+  "missing_evidence": [
+    "health-recovery-final-results.json",
+    "health-recovery-final-force-stop.json"
+  ],
+  "input_hashes": [
+    {
+      "file": "cipher-native-results.json",
+      "sha256": "37bdf7bc2182cf9099678bd3991ed7278d6dcfcd8684ab70b5fa4dea591ac22a"
+    },
+    {
+      "file": "journal-native-results.json",
+      "sha256": "04153bad52cb247e644073b7013d3be176faab37fb7858f0c668a0afbc02b32d"
+    },
+    {
+      "file": "health-native-results.json",
+      "sha256": "cc87278679c4bdd859a80a70004c4c2190a3bfc89e468cb453c78735a7f08bab"
+    },
+    {
+      "file": "migration-native-results.json",
+      "sha256": "e58a63e5ce88453ae572a35a2efab7caa14f6576110afd7dafc14cfb8b457080"
+    },
+    {
+      "file": "killed-writer-native-results.json",
+      "sha256": "d99846a5452ed741643905c497de7350325b07b0ac62701120f7f4d74d47a330"
+    },
+    {
+      "file": "platform-verified-results.json",
+      "sha256": "4a228ff6abc9678ad4bb4ac95bd8408daccacd6fa0b20ee45e89f630f774ef77"
+    },
+    {
+      "file": "missing-jni-native-results.json",
+      "sha256": "48d77ae3792cae3d7152a61cb6076d2e100a74c8bb667e6ed892896cefdc5967"
+    },
+    {
+      "file": "access-close-native-results.json",
+      "sha256": "b2d3e00dfa5a5d8698f00351472e4f83f2ca2722aaf4391b88e54e62b7534690"
+    },
+    {
+      "file": "clipboard-process-native-results.json",
+      "sha256": "6510c2d7632fee575ca62cffb19b48faf2a162fe6567811698b8734af44f76a6"
+    },
+    {
+      "file": "metadata-platform-native-results.json",
+      "sha256": "a42bb1e72ec63f95c0ac7a94240c4b7154635ea64769bcd7125ab5c7af6741b3"
+    },
+    {
+      "file": "backup-native-results.json",
+      "sha256": "0154da0dd6d713ea043312866a847dba892f4c6ea264926c741f021dff35fcca"
+    },
+    {
+      "file": "application-process-final-results.json",
+      "sha256": "e367f4c913ce434c2336db7c1fee0450e76b728b912e7ea2f84fd521e6addc74"
+    },
+    {
+      "file": "final-recovery-native-results.json",
+      "sha256": "4aedea5eb3bed06a270f8e6711a4f4380c33b63570819ba2b140565d72385360"
+    },
+    {
+      "file": "health-portable-merge-native-results.json",
+      "sha256": "aef2c540fb306ed3b75cbf7a7145c3c8e2add9718664d93909de1482243f3f08"
+    },
+    {
+      "file": "application-process-final-force-stop.json",
+      "sha256": "80a12b74ff3355231cbbf5fef17971c50b6e58bf992ed939db5b0266141f9f1c"
+    }
+  ]
+}

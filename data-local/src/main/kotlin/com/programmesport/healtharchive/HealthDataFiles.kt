@@ -34,6 +34,9 @@ object HealthDataFiles {
         val app=context.applicationContext
         Logger.setTarget(NoopTarget());System.loadLibrary("sqlcipher")
         val file=File(app.noBackupFilesDir,NAME)
+        // SQLiteOpenHelper treats an existing zero-byte file as a new database. Authentication
+        // cannot protect that case: refuse it before key access or CREATE_IF_NECESSARY.
+        check(!file.exists() || file.length()>16) { "HEALTH_DATA_DATABASE_TRUNCATED" }
         val secret=loadKey(app,file.exists())
         var opening: SQLiteOpenHelper?=null
         try {
@@ -81,9 +84,16 @@ object HealthDataFiles {
             return secret
         } catch(t: Throwable) { secret.fill(0);throw t }
     }
+    /** Release native connections and decoded read sessions. Reopen authenticates the same files/key. */
+    @Synchronized fun close() {
+        try {
+            val current = instance
+            if(current != null) current.closeResources { helper?.close() } else helper?.close()
+        } finally { helper=null;instance=null;password?.fill(0);password=null }
+    }
     /** Existing full reset is already explicitly confirmed. Verify removal; flash erasure is not promised. */
     @Synchronized fun purge(context: Context) {
-        helper?.close();helper=null;instance=null;password?.fill(0);password=null
+        close()
         val root=context.applicationContext.noBackupFilesDir
         listOf(NAME,"$NAME-journal","$NAME-wal","$NAME-shm",KEY,"$KEY.bak","$KEY.new").forEach { name ->
             val f=File(root,name);check(!f.exists() || f.delete()) { "HEALTH_DATA_PURGE_FAILED" };check(!f.exists())

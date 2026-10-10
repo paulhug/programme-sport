@@ -1,0 +1,93 @@
+{
+  "observed_claude": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "work_local_and_remote": "02929015513b71143e07cf9f455e4cb797ae4098",
+  "date": "2026-10-10",
+  "since_previous_retained_review": "ce0802682cf784ff01570597d32f033cab6a965c",
+  "commits": [
+    {
+      "sha": "642b8f0f8b6ce2419a2c9ef11177e1258cd33ea0",
+      "message": "feat(pedagogy): lot 8 — 42 fiches (196), tout le catalogue a une fiche essentielle ou un guide complet\n\nPoids du corps (fentes, cosaque, pistol, montée sur marche, pont sur une jambe), pompes et anneaux,\ngainage (antirotation, quatre pattes, position creuse et en arc, enroulements, équerre, GHD et banc\nà lombaires), cardio (marche genoux hauts, vélos, rameur, burpee marché, cordes ondulatoires) et\nmobilité. Les 201 exercices du catalogue sont au-dessus du niveau « fiche du catalogue » ; le test\nde méthode vérifie désormais l'ordre du prochain lot et que la couverture ne recule pas.\nPEDAGOGY-2027, CW-PEDAGOGY-001 et rapport final mis à jour (≈ 320 Ko de ressources). Work HEAD 0292901.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01ENSNdXMzSKdp6TcnUf2Ud2"
+    },
+    {
+      "sha": "3f59a0e3a4765e70488365dd3a5563673bb091b1",
+      "message": "feat(outdoor): page « sortie » plein écran — reste, avancement, relief à venir honnête\n\n- Scène pure OutdoorOuting : « Reste 5,1 km », avancement, fait et prochaine étape seulement si la\n  position est fiable (jamais avec une position refusée) ; sinon la raison en titre. Relief du\n  prochain kilomètre (ou d'ici l'arrivée) lu sur le relief reçu : « au moins » et couverture quand\n  une lacune tombe dans la fenêtre, « inconnu » sinon ; rien n'est comblé ni relié.\n- OutdoorOuting2027 : carte de la plateforme en slot, panneau avec barre d'avancement accessible,\n  profil compact avec un trait « vous » (jamais une altitude déduite du GPS), ce qui change la\n  confiance dehors (itinéraire modifié, tronçons manquants, pas de carte hors ligne).\n- RouteProfile2027 : marqueur hereM et hauteur paramétrable (onCursor reste le dernier paramètre).\n- Preuves : OutdoorOutingTest (4), deux parcours de banc, rendus clair/sombre relus.\n- Montage par Work : CW-OUTDOOR-003 (vue native de la carte conservée). OUTDOOR-2027 §6, relais et\n  rapport final mis à jour. Work HEAD 0292901.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01ENSNdXMzSKdp6TcnUf2Ud2"
+    },
+    {
+      "sha": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+      "message": "docs(experience): rapport final — sortie Outdoor non montée, limite réseau de l'éditorial\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01ENSNdXMzSKdp6TcnUf2Ud2"
+    }
+  ],
+  "changed_files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoute2027JourneyTest.kt",
+    "docs/contracts/CLAUDE-WORK-RELAYS.md",
+    "docs/contracts/EXPERIENCE-2027-FINAL-REPORT.md",
+    "docs/contracts/OUTDOOR-2027.md",
+    "docs/contracts/PEDAGOGY-2027.md",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorOuting.kt",
+    "experience-2027/src/main/resources/pedagogy/airbike.json",
+    "experience-2027/src/main/resources/pedagogy/arch_hold.json",
+    "experience-2027/src/main/resources/pedagogy/arm_circle.json",
+    "experience-2027/src/main/resources/pedagogy/back_extension.json",
+    "experience-2027/src/main/resources/pedagogy/battle_rope.json",
+    "experience-2027/src/main/resources/pedagogy/bear_crawl.json",
+    "experience-2027/src/main/resources/pedagogy/bike_easy.json",
+    "experience-2027/src/main/resources/pedagogy/bird_dog.json",
+    "experience-2027/src/main/resources/pedagogy/burpee_step.json",
+    "experience-2027/src/main/resources/pedagogy/cable_crunch.json",
+    "experience-2027/src/main/resources/pedagogy/cable_kickback.json",
+    "experience-2027/src/main/resources/pedagogy/cat_cow.json",
+    "experience-2027/src/main/resources/pedagogy/cossack.json",
+    "experience-2027/src/main/resources/pedagogy/crunch.json",
+    "experience-2027/src/main/resources/pedagogy/diamond_pushup.json",
+    "experience-2027/src/main/resources/pedagogy/ghd_hip_extension.json",
+    "experience-2027/src/main/resources/pedagogy/ghd_situp.json",
+    "experience-2027/src/main/resources/pedagogy/hollow_hold.json",
+    "experience-2027/src/main/resources/pedagogy/hollow_rock.json",
+    "experience-2027/src/main/resources/pedagogy/hollow_tuck.json",
+    "experience-2027/src/main/resources/pedagogy/index.txt",
+    "experience-2027/src/main/resources/pedagogy/knee_march.json",
+    "experience-2027/src/main/resources/pedagogy/l_sit.json",
+    "experience-2027/src/main/resources/pedagogy/lateral_lunge.json",
+    "experience-2027/src/main/resources/pedagogy/leg_swing.json",
+    "experience-2027/src/main/resources/pedagogy/mountain_climber.json",
+    "experience-2027/src/main/resources/pedagogy/pallof.json",
+    "experience-2027/src/main/resources/pedagogy/pistol.json",
+    "experience-2027/src/main/resources/pedagogy/reverse_crunch.json",
+    "experience-2027/src/main/resources/pedagogy/reverse_lunge.json",
+    "experience-2027/src/main/resources/pedagogy/ring_dip.json",
+    "experience-2027/src/main/resources/pedagogy/ring_pushup.json",
+    "experience-2027/src/main/resources/pedagogy/ring_row.json",
+    "experience-2027/src/main/resources/pedagogy/rower.json",
+    "experience-2027/src/main/resources/pedagogy/scap_pushup.json",
+    "experience-2027/src/main/resources/pedagogy/shoulder_tap.json",
+    "experience-2027/src/main/resources/pedagogy/single_bridge.json",
+    "experience-2027/src/main/resources/pedagogy/situp.json",
+    "experience-2027/src/main/resources/pedagogy/split_squat.json",
+    "experience-2027/src/main/resources/pedagogy/step_up.json",
+    "experience-2027/src/main/resources/pedagogy/vup.json",
+    "experience-2027/src/main/resources/pedagogy/walking_lunge.json",
+    "experience-2027/src/main/resources/pedagogy/wrist_rocks.json",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorOutingTest.kt",
+    "experience-2027/src/test/kotlin/com/programmesport/experience/pedagogy/PedagogyTest.kt",
+    "tools/v2/compose-check/desk/TrainingRender.kt"
+  ],
+  "new_p1": [],
+  "native_platform_overlap": [],
+  "registry_reviewed_at_head": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "merge_performed": false,
+  "registry_modified": false,
+  "new_relay": {
+    "id": "CW-OUTDOOR-003",
+    "priority": "P2",
+    "blocking": "Galaxy readiness, not this native durability work",
+    "action": "Reporté à la convergence finale explicitement différée par le propriétaire; aucun montage Outdoor dans ce lot"
+  },
+  "existing_deferred": [
+    "CW-PEDAGOGY-001",
+    "CW-PEDAGOGY-002",
+    "CW-OUTDOOR-001",
+    "CW-OUTDOOR-002"
+  ],
+  "SEC_O2": "DÉCISION PROPRIÉTAIRE"
+}

@@ -1,0 +1,22 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 7177,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "sensitiveClipboardMetadataIsSetByTheRealAndroidAdapter",
+      "status": "passed",
+      "duration_ms": 68672.971208
+    }
+  ],
+  "application_apk_sha256": "b902c2da6e62614d6a6a9075459b9444d10caa717d3109ae948aa73e87cde522",
+  "test_apk_sha256": "97c90efab8a81b60375dad90d4cbd96ae07acfb4db25caaa9085731ddfe42ea4"
+}

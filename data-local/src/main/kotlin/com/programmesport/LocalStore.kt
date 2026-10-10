@@ -247,6 +247,9 @@ interface EventDao {
 )
 abstract class LocalDatabase : RoomDatabase() {
     abstract fun events(): EventDao
+    // Production identity is known before opening JNI/Keystore. In-memory test databases stay distinct.
+    internal var assistantStorageIdentity: String? = null
+        private set
 
     companion object {
         val MIGRATION_17_18 = object:Migration(17,18) {
@@ -388,7 +391,7 @@ abstract class LocalDatabase : RoomDatabase() {
                     MIGRATION_16_17,
                     MIGRATION_17_18,
                 )
-                .build()
+                .build().also { it.assistantStorageIdentity = context.applicationContext.getDatabasePath(EncryptedDatabase.NAME).canonicalPath }
     }
 }
 

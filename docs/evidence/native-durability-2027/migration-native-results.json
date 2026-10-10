@@ -1,0 +1,36 @@
+{
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 6489,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "level": "Android instrumentation",
+  "complete": true,
+  "run_count": 3,
+  "failure_count": 3,
+  "tests": [
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "committedPlaintextWalIsIncludedInTheNativePromotion",
+      "status": "failed",
+      "failure_category": "JSONException",
+      "duration_ms": 911.8234
+    },
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "plaintextPromotionSurvivesFailureBeforeValidatedRoomOpenAndCleansOnlyOnSuccess",
+      "status": "failed",
+      "failure_category": "JSONException",
+      "duration_ms": 497.200236
+    },
+    {
+      "class": "com.programmesport.NativeMigrationDurabilityTest",
+      "test": "everyPublishedRoomSchemaMigratesThroughTheProductionCipherFactory",
+      "status": "failed",
+      "failure_category": "JSONException",
+      "duration_ms": 3888.250563
+    }
+  ],
+  "metrics": [],
+  "apk_sha256": "1a4fb1691b3e5dac0740b4b6e5edd447ea429776356f10a052ec61c7d3600d1e"
+}

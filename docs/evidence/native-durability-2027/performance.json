@@ -1,0 +1,63 @@
+{
+  "environment": "API34 x86_64 Google default r4; TCG -accel off; 2 cores / 2048MiB / SwiftShader; no KVM; not Galaxy",
+  "method": "elapsedRealtimeNanos. Reopen median of three, other measures one sample. Journal restore excludes password derivation; Health portable restore includes it. Observational timings, not device comparison.",
+  "excluded": "201-record Health import/reopen measures belong to a retained failed case; final success export absent. Not promoted.",
+  "metrics": [
+    {
+      "operation": "journal_cold_open",
+      "samples_ms": [
+        28827.171528
+      ],
+      "median_ms": 28827.171528,
+      "evidence": "cipher-native-results.json",
+      "dataset": "empty creation / one journal turn; early concurrent app load and Bluetooth crash loop"
+    },
+    {
+      "operation": "journal_simple_transaction",
+      "samples_ms": [
+        2646.221567
+      ],
+      "median_ms": 2646.221567,
+      "evidence": "cipher-native-results.json",
+      "dataset": "empty creation / one journal turn; early concurrent app load and Bluetooth crash loop"
+    },
+    {
+      "operation": "journal_warm_reopen",
+      "samples_ms": [
+        23073.393286,
+        28177.812741,
+        34412.004831
+      ],
+      "median_ms": 28177.812741,
+      "evidence": "cipher-native-results.json",
+      "dataset": "empty creation / one journal turn; early concurrent app load and Bluetooth crash loop"
+    },
+    {
+      "operation": "journal_encrypted_restore",
+      "samples_ms": [
+        13803.086907
+      ],
+      "median_ms": 13803.086907,
+      "evidence": "backup-native-results.json",
+      "dataset": "one journal turn / two Health records; production password KDF unchanged"
+    },
+    {
+      "operation": "health_encrypted_portable_restore",
+      "samples_ms": [
+        251011.904983
+      ],
+      "median_ms": 251011.904983,
+      "evidence": "backup-native-results.json",
+      "dataset": "one journal turn / two Health records; production password KDF unchanged"
+    },
+    {
+      "operation": "session_runtime_restore",
+      "samples_ms": [
+        479.709033
+      ],
+      "median_ms": 479.709033,
+      "evidence": "final-recovery-native-results.json",
+      "dataset": "one paused session/result, database already opened"
+    }
+  ]
+}

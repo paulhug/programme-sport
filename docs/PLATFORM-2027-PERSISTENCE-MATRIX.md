@@ -1,5 +1,9 @@
 # Persistance et reprise — audit plateforme lot n°3
 
+**Preuves historiques.** Le [lot natif 2027](NATIVE-DURABILITY-2027.md) ajoute les preuves
+SQLCipher JNI, Android Keystore, instrumentation et kill explicite sur émulateur. Les niveaux
+ci-dessous restent ceux des anciens lots ; aucun résultat Robolectric n’est réétiqueté.
+
 État à la base Work `2a8ad9f`, complété par le lot n°3. Aucun backup système réactivé,
 aucune migration ou signature modifiée. **Commit de transaction ≠ affichage Compose** : seules
 les données effectivement enregistrées ont la garantie durable correspondante.

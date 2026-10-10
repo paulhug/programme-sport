@@ -1,0 +1,68 @@
+{
+  "level": "Robolectric",
+  "command": ":app-ui:testDebugUnitTest --tests *AssistantPurgeRaceTest --tests *AssistantBoundaryConvergenceTest --tests *HealthPortableRecoveryTest",
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.AssistantPurgeRaceTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "6874b49661c8c4f1cc7be3ae1bde182ff80ee7e14df39099665701f98541cf81"
+    },
+    {
+      "suite": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "13e26290346866e62560566a28935bdb6c3fe6a39066bfa9200ef3e9eea967cf"
+    },
+    {
+      "suite": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "report_sha256": "2930615408c1d3025802f75fc911ca5cbd5861988e1834b5181af01ab83e12e8"
+    }
+  ],
+  "total": 24,
+  "python": {
+    "command": "python tools/native-durability/test_run.py",
+    "level": "host Python — non Android",
+    "tests": 6,
+    "failed": 0
+  },
+  "build": {
+    "tasks": [
+      ":data-local:assembleDebugAndroidTest",
+      ":app-ui:assembleDebug",
+      ":app-ui:assembleDebugAndroidTest",
+      ":app-ui:compileDebugKotlin"
+    ],
+    "variant": "Samsung SDK official 1.1.0",
+    "sdk_sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "compile_sdk": 37,
+    "product_version_unchanged": "0.46.0/56",
+    "status": "passed",
+    "artifacts": "internal debug/test only; none published",
+    "final_test_only_builds": [
+      {
+        "tasks": [
+          ":app-ui:assembleDebugAndroidTest"
+        ],
+        "status": "passed",
+        "duration_seconds": 20,
+        "fixture": "correct foundation WARMUP assertion; no production change"
+      },
+      {
+        "tasks": [
+          ":data-local:assembleDebugAndroidTest"
+        ],
+        "status": "passed",
+        "fixture": "supported Health metric/detail session and published schemas; snapshot replacement counter-test"
+      }
+    ]
+  }
+}

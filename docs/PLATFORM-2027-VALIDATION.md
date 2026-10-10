@@ -1,5 +1,9 @@
 # Preuves du checkpoint plateforme Work 2027
 
+**Preuves historiques.** Le [lot natif 2027](NATIVE-DURABILITY-2027.md) ajoute les preuves
+SQLCipher JNI, Android Keystore, instrumentation et kill explicite sur émulateur. Les niveaux
+ci-dessous restent ceux des anciens lots ; aucun résultat Robolectric n’est réétiqueté.
+
 Lot repris à partir du dépôt réel le 8 octobre 2026. Base distante Work
 `9f168bcb922e4715cd2f2f42681fbbedbbdd9ba5`, commit local récupéré
 `df69263c88da7827e9ef1ef8543fd9320b741f46`, puis modifications non poussées conservées.
