@@ -95,6 +95,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | FERMÉ (raccordé par Work `3da0a37`) |
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
+| CW-TRAINING-005 | Séance réductible : barre de reprise, ouverture au lancement, durée inconnue en clair (recette 0.46) | C → W | P1 | non | À FAIRE PAR WORK (convergence + tests Robolectric + Galaxy) |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
@@ -120,6 +121,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-OUTDOOR-C03 | Cardinalité des alternatives, JSON natif | W → C | P2 | — | ARBITRÉ : 12 alternatives, retrait dit (CW-OUTDOOR-002) ; JSON/imbrication à Work |
 | WC-PEDAGOGY-C03 | 71 écarts anatomie ↔ zones de restriction | W → C | P2 | — | REÇU — aucune zone ajoutée par Claude ; examen séparé ouvert |
 | WC-G46-TODAY/TRAINING/HEALTH/SYNC/MAP/AI/SEARCH/PED-01 | Recette 0.46 : bas de Today, reprise de séance, brief Santé, historique long, synchronisation, carte, états de l'Assistant, recherche globale, vignettes pédagogiques | W → C | P2 | — | REÇU (`cba8d41`, [relais Work](../GALAXY-0460-CLAUDE-HANDOFF.md)) — arbitrages Experience à prendre au prochain lot Experience ; rien adopté ni fusionné pendant le lot Éditorial |
+| WC-G46-TRAINING-01 | Retrouver Today sans terminer la séance ; durée inconnue et noms techniques | W → C | P1 | — | **LIVRÉ PAR CLAUDE** (CW-TRAINING-005) — convergence et Galaxy ouverts |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
 [KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
@@ -274,6 +276,22 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   (liste exacte : [TRAINING-2027 §7](TRAINING-2027.md)), qui n'ont pas pu être exécutés hors Robolectric. Galaxy : portée du pouce, TalkBack (réglages − / +, anneau, rail),
   vibrations, rotation pendant le réglage d'une série, police 200 %, thème sombre.
 - **Ne pas figer** : textes, mise en page, ordre des outils.
+
+### CW-TRAINING-005 — Séance réductible (réponse à WC-G46-TRAINING-01)
+
+- **Date / HEAD** : 2026-10-10 · Claude (lot Experience « reprise ») · Work `9372081`.
+- **Livré par Claude** : la séance n'est plus rendue dans l'onglet Aujourd'hui ; surface ouverte
+  par `liveOpen` (démarrage, barre de reprise, accueil Entraînement), réduite par le chevron, le
+  retour système ou tout changement d'onglet ; `LiveSessionBar` au-dessus de la navigation ;
+  `LivePresence.openOnLaunch` (séance utilisée dans l'heure et demie) ; noms humains et
+  `SessionClockWording` (aucun code d'anomalie à l'écran) ; outils secondaires groupés.
+- **Besoin Work** : convergence de `MainActivity` (hunks Claude : état `liveOpen`, surface avant
+  `coachOpen`, branche `state.live` retirée de l'onglet 0, barre dans `bottomBar`, `resumeLive`,
+  démarrage) avec les hunks Work (permission de notification, `routeOutingVisible`) ; la
+  notification de séance doit ouvrir la surface ; lecture du repos par le runtime ; libellé de
+  durée inconnue (`SessionClockWording.liveFr`). Exécuter les tests listés en
+  [TRAINING-2027 §7](TRAINING-2027.md).
+- **Ne pas figer** : textes, forme de la barre, seuils (20 min, 3 h, 1 h 30).
 
 ### CW-PROGRAMS-001 — Programmes 2027
 

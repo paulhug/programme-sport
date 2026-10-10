@@ -33,6 +33,8 @@ internal fun TrainingLiveHost(
     routes: () -> Unit,
     pain: () -> Unit,
     finished: (String) -> Unit,
+    /** Réduire la séance (WC-G46-TRAINING-01) : elle continue, la barre de reprise la ramène. */
+    minimize: (() -> Unit)? = null,
 ) {
     val exercises = remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }
     val zone = remember { ZoneId.systemDefault() }
@@ -89,6 +91,7 @@ internal fun TrainingLiveHost(
             elapsedFr = elapsed,
             cue = cue,
             correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
+            minimize = minimize,
         )
     }
     editor?.let { e ->

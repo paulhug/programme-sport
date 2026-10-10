@@ -31,7 +31,7 @@ fun DurationView.textFr(): String = when (this) {
     is DurationView.Measured -> HumanDuration.seconds(activeMillis / 1000) + " d'effort mesuré" +
         (pausedMillis?.takeIf { it >= 1000 }?.let { " · ${HumanDuration.seconds(it / 1000)} de pause" } ?: "")
     is DurationView.Elapsed -> HumanDuration.seconds(millis / 1000) + " du début à la fin, pauses comprises"
-    is DurationView.Unknown -> "Durée inconnue : $reasonFr"
+    is DurationView.Unknown -> "Durée inconnue : ${SessionClockWording.humanize(reasonFr)}"
 }
 
 enum class LineStatus { COMPLETE, PARTIAL, NOT_DONE, PENDING, RETIRED, LIVE, UPCOMING }

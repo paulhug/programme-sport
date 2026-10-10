@@ -120,8 +120,11 @@ internal fun TrainingLive2027(
     correction: ((String) -> SetDraft?)? = null,
     newId: () -> String = { java.util.UUID.randomUUID().toString() },
     now: () -> Long = System::currentTimeMillis,
+    /** Réduire la séance (WC-G46-TRAINING-01) : retour au reste de l'application, séance conservée et reprise par la barre. */
+    minimize: (() -> Unit)? = null,
 ) {
     var selected by rememberSaveable(scene.sessionId) { mutableStateOf<String?>(null) }
+    var toolsOpen by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
     var confirmFinish by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
     var statusVisible by remember { mutableStateOf(false) }
@@ -142,7 +145,7 @@ internal fun TrainingLive2027(
     var draft by rememberSaveable(draftKey, saver = draftSaver(work?.draft)) { mutableStateOf(work?.draft) }
 
     Column(Modifier.fillMaxSize().testTag("training-live")) {
-        TrainingHeader(scene, elapsedFr, busy, send)
+        TrainingHeader(scene, elapsedFr?.let(SessionClockWording::humanize), busy, send, minimize) { toolsOpen = true }
         TrainingRail(scene, selected) { id -> selected = if (selected == id) null else id }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin, vertical = 12.dp),
@@ -170,11 +173,17 @@ internal fun TrainingLive2027(
                     }
                 }
                 StepEscapes(scene, busy, send)
-                SessionTools(scene, tools, busy, send) { confirmFinish = true }
+                SessionToolsEntry(scene, busy, { toolsOpen = true }) { confirmFinish = true }
                 Spacer(Modifier.height(8.dp))
             }
         }
         BottomAction(scene, draft, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
+    }
+    if (toolsOpen) ModalBottomSheet(onDismissRequest = { toolsOpen = false }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp)
+            .testTag("training-tools-sheet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SessionTools(scene, tools, busy, { c -> toolsOpen = false; send(c) }, close = { toolsOpen = false }) { toolsOpen = false; confirmFinish = true }
+        }
     }
 }
 
@@ -204,20 +213,31 @@ private fun draftSaver(seed: SetDraft?) = listSaver<MutableState<SetDraft?>, Any
 )
 
 @Composable
-private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, send: (TrainingCommand) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = Spacing.pageMargin, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, send: (TrainingCommand) -> Unit,
+    minimize: (() -> Unit)?, openTools: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = if (minimize != null) 4.dp else Spacing.pageMargin, end = 4.dp, top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        // Réduire : la séance continue, l'application redevient libre (barre de reprise sur toutes les pages).
+        minimize?.let { IconButton(it, Modifier.testTag("training-minimize")) {
+            Icon(SportIcons.ChevronDown, "Réduire la séance : elle continue, la barre de reprise la ramène", Modifier.size(24.dp))
+        } }
         Column(Modifier.weight(1f)) {
             Text("Séance en cours", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Text(scene.titleFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-            Text(listOfNotNull(scene.progress.shortFr, elapsedFr).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { contentDescription = listOfNotNull(scene.progress.textFr, elapsedFr).joinToString(", ") }
-                    .testTag("training-progress"))
         }
-        if (scene.actions.pause) TextButton({ send(TrainingCommand.Act(ActionKind.PAUSE)) }, enabled = !busy,
-            modifier = Modifier.testTag("training-pause")) { Text("Mettre en pause") }
+        if (scene.actions.pause) FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE)) }, enabled = !busy,
+            contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.testTag("training-pause")) { Text("Mettre en pause") }
+        IconButton(openTools, Modifier.testTag("training-tools")) {
+            Icon(SportIcons.More, "Outils de séance : adapter, signaler, terminer", Modifier.size(22.dp))
+        }
     }
+    // Avancement sur toute la largeur : séries, étapes et temps (mesuré, ou dit inconnu) ne se tronquent plus.
+    Text(listOfNotNull(scene.progress.shortFr, elapsedFr).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().padding(start = if (minimize != null) 52.dp else Spacing.pageMargin, end = Spacing.pageMargin)
+            .semantics { contentDescription = listOfNotNull(scene.progress.textFr, elapsedFr).joinToString(", ") }
+            .testTag("training-progress"))
     ProgressLine(scene)
 }
 
@@ -699,41 +719,77 @@ private fun StepEscapes(scene: LiveScene, busy: Boolean, send: (TrainingCommand)
     }
 }
 
+/** Sous le contenu : deux portes seulement, les outils (feuille groupée) et la fin de séance. */
 @Composable
-private fun SessionTools(scene: LiveScene, tools: TrainingTools, busy: Boolean, send: (TrainingCommand) -> Unit, finish: () -> Unit) {
+private fun SessionToolsEntry(scene: LiveScene, busy: Boolean, openTools: () -> Unit, finish: () -> Unit) {
+    HorizontalDivider()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        TextButton(openTools, modifier = Modifier.testTag("training-tools-entry")) { Text("Adapter ou signaler…") }
+        if (scene.focus !is Focus.Closed) TextButton(finish, enabled = !busy, modifier = Modifier.testTag("training-finish")) {
+            Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter ici")
+        }
+    }
+}
+
+/**
+ * Outils de séance, rangés par intention (recette 0.46 : « commandes secondaires au même niveau »).
+ * Chaque bouton reste soumis au réducteur ; rien n'est retiré, seulement hiérarchisé.
+ */
+@Composable
+private fun SessionTools(scene: LiveScene, tools: TrainingTools, busy: Boolean, send: (TrainingCommand) -> Unit, close: () -> Unit, finish: () -> Unit) {
     var timeline by rememberSaveable { mutableStateOf(false) }
     var confirmRestart by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
-    HorizontalDivider()
-    Text("Séance", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        tools.adapt?.let { OutlinedButton(it, enabled = !busy, modifier = Modifier.testTag("training-adapt")) { Text("Adapter la séance") } }
-        tools.adaptEdit?.let { edit ->
-            if (scene.actions.canAdd) OutlinedButton({ edit(com.programmesport.PlanEditKind.ADD, null) }, enabled = !busy,
-                modifier = Modifier.testTag("training-add")) { Text("Ajouter un exercice") }
-            if (scene.actions.canReorder) OutlinedButton({ edit(com.programmesport.PlanEditKind.REORDER, null) }, enabled = !busy,
-                modifier = Modifier.testTag("training-reorder")) { Text("Changer l'ordre") }
+    Text("Outils de séance", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+    val adapt = listOfNotNull(
+        tools.adapt?.let { a -> Triple("Adapter la séance", "training-adapt") { close(); a() } },
+        tools.adaptEdit?.takeIf { scene.actions.canAdd }?.let { e -> Triple("Ajouter un exercice", "training-add") { close(); e(com.programmesport.PlanEditKind.ADD, null) } },
+        tools.adaptEdit?.takeIf { scene.actions.canReorder }?.let { e -> Triple("Changer l'ordre", "training-reorder") { close(); e(com.programmesport.PlanEditKind.REORDER, null) } },
+        if (scene.actions.undoEdit) Triple("Annuler la dernière adaptation", "training-undo-edit") { send(TrainingCommand.UndoEdit) } else null,
+    )
+    if (adapt.isNotEmpty()) ToolGroup("Adapter") {
+        adapt.forEach { (label, tag, action) -> ToolRow(label, tag, !busy, action) }
+    }
+    val note = listOfNotNull(
+        tools.pain?.let { p -> Triple("Signaler une douleur", "training-pain") { close(); p() } },
+        tools.route?.let { r -> Triple("Parcours de la sortie", "training-route") { close(); r() } },
+        tools.timeline?.let { Triple(if (timeline) "Masquer la chronologie" else "Chronologie de la séance", "training-timeline-toggle") { timeline = !timeline } },
+    )
+    if (note.isNotEmpty() || tools.more != null) ToolGroup("Signaler et consulter") {
+        note.forEach { (label, tag, action) -> ToolRow(label, tag, true, action) }
+        if (timeline) tools.timeline?.invoke()?.let { events ->
+            Column(Modifier.padding(horizontal = 12.dp).testTag("training-timeline"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                events.forEach { e -> Text("${e.timeFr} · ${e.textFr}", style = MaterialTheme.typography.bodySmall) }
+            }
         }
-        if (scene.actions.undoEdit) OutlinedButton({ send(TrainingCommand.UndoEdit) }, enabled = !busy,
-            modifier = Modifier.testTag("training-undo-edit")) { Text("Annuler la dernière adaptation") }
-        tools.pain?.let { OutlinedButton(it) { Text("Douleur") } }
-        tools.interruption?.let { OutlinedButton(it, enabled = !busy) { Text("Noter une interruption") } }
-        tools.route?.let { OutlinedButton(it) { Text("Parcours") } }
-        tools.timeline?.let { OutlinedButton({ timeline = !timeline }, modifier = Modifier.testTag("training-timeline-toggle")) { Text(if (timeline) "Masquer la chronologie" else "Chronologie") } }
+        tools.more?.invoke()
     }
-    if (timeline) tools.timeline?.invoke()?.let { events ->
-        Column(Modifier.testTag("training-timeline"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            events.forEach { e -> Text("${e.timeFr} · ${e.textFr}", style = MaterialTheme.typography.bodySmall) }
+    ToolGroup("Fin de séance") {
+        if (scene.actions.resetSession && !confirmRestart) ToolRow("Recommencer depuis le départ", "training-restart", !busy) { confirmRestart = true }
+        if (confirmRestart) InlineConfirm("Tous les résultats de cette séance seront retirés des calculs. La séance repart en pause au début ; la correction reste dans le journal.",
+            "Recommencer", busy, "training-restart-confirm", { confirmRestart = false }) {
+            send(TrainingCommand.Act(ActionKind.RESET_SESSION)); confirmRestart = false
+        }
+        if (scene.focus !is Focus.Closed) ToolRow(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter la séance ici",
+            "training-finish-tool", !busy, finish)
+    }
+}
+
+@Composable
+private fun ToolGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(title.uppercase(java.util.Locale.FRENCH), style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
+        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(vertical = 4.dp), content = content)
         }
     }
-    tools.more?.invoke()
-    if (scene.actions.resetSession && !confirmRestart) TextButton({ confirmRestart = true }, enabled = !busy,
-        modifier = Modifier.testTag("training-restart")) { Text("Recommencer la séance depuis le départ") }
-    if (confirmRestart) InlineConfirm("Tous les résultats de cette séance seront retirés des calculs. La séance repart en pause au début ; la correction reste dans le journal.",
-        "Recommencer", busy, "training-restart-confirm", { confirmRestart = false }) {
-        send(TrainingCommand.Act(ActionKind.RESET_SESSION)); confirmRestart = false
-    }
-    if (scene.focus !is Focus.Closed) TextButton(finish, enabled = !busy, modifier = Modifier.testTag("training-finish")) {
-        Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter la séance ici")
+}
+
+@Composable
+private fun ToolRow(label: String, tag: String, enabled: Boolean, onClick: () -> Unit) {
+    TextButton(onClick, enabled = enabled, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().testTag(tag),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(label, Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
     }
 }
 

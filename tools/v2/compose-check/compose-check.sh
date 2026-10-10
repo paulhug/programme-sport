@@ -18,7 +18,7 @@ MODULES="$O/domain-model:$O/engine-core:$O/anatomy-v2:$O/editorial-2027:$O/exper
 PLUGIN=$LIBS/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar
 SANTE="$A/DesignSystem.kt $A/SportIcons.kt $A/HealthDashboardReading.kt $A/HealthMetricReading.kt $A/HealthReading2027.kt $A/HealthCharts2027.kt $A/Health2027.kt $A/HealthMetricViews.kt"
 # Entraînement 2027 : écrans de présentation pure (l'hôte branché sur AppModel n'est pas compilé ici).
-TRAINING="$A/Training2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt $A/Progress2027.kt $A/ExerciseSheet2027.kt $A/OutdoorRoute2027.kt"
+TRAINING="$A/Training2027.kt $A/LiveSessionBar2027.kt $A/TrainingPages2027.kt $A/TrainingHome2027.kt $A/Programs2027.kt $A/Progress2027.kt $A/ExerciseSheet2027.kt $A/OutdoorRoute2027.kt"
 OPTS="-no-stdlib -jvm-target 17 -module-name app-ui -opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi"
 cp_of() { ls $LIBS/$1/*.jar | grep -v "kotlinx-coroutines-core\|annotations-23" | tr '\n' ':'; }
 kc() { java -Xmx3g -cp "$COMPILER" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Xplugin=$PLUGIN -Xplugin=$L/kotlin-serialization-compiler-plugin-embeddable-2.4.20.jar "$@" > $OUT/.compose-check.log 2>&1 || true

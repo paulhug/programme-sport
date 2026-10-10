@@ -74,14 +74,14 @@ class Training2027JourneyTest {
         val timers = TimerReader { t -> t.frozen?.let { it * 1000L } ?: (t.seconds * 1000L - (mono - t.mono)).coerceAtLeast(0) }
     }
 
-    private fun show(store: Store) = compose.setContent {
+    private fun show(store: Store, minimize: (() -> Unit)? = null, elapsedFr: String? = null, pain: (() -> Unit)? = null) = compose.setContent {
         MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
             val s = store.session
             if (s.finished == null) TrainingLive2027(
                 LiveSessions.scene(LiveInputs(s, exercises, ProbeClock(store.wall, store.mono, BOOT))),
                 store.timers, busy = false, send = store::send, openExercise = {},
-                tools = TrainingTools(timeline = { TrainingReports.timeline(s, exercises, ZoneId.of("Europe/Paris")) }),
-                cue = store.cue, newId = { "set-${s.actual.size + 1}" }, now = { store.wall })
+                tools = TrainingTools(pain = pain, timeline = { TrainingReports.timeline(s, exercises, ZoneId.of("Europe/Paris")) }),
+                cue = store.cue, elapsedFr = elapsedFr, newId = { "set-${s.actual.size + 1}" }, now = { store.wall }, minimize = minimize)
             else TrainingRecap2027(TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), ZoneId.of("Europe/Paris")),
                 onClose = {}, openExercise = {}, send = store::send,
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> SetDraft.correcting(s.plan.steps.first { it.id == r.step }, r) } })
@@ -196,6 +196,38 @@ class Training2027JourneyTest {
         val corrected = store.session.actual.first { it.step == "b" }
         assertEquals(original.id, corrected.id); assertEquals(original.at, corrected.at); assertEquals(7, corrected.reps)
         assertUnder("training-recap-line-b", "corrigée")
+    }
+
+    /**
+     * Recette Galaxy 0.46 : la séance se réduit sans rien écrire ; les outils secondaires sont rangés
+     * derrière une seule entrée, par intention ; un code d'horloge du runtime n'atteint jamais l'écran.
+     */
+    @Test fun minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry() {
+        var minimized = 0
+        var pains = 0
+        val store = Store(); show(store, minimize = { minimized++ }, elapsedFr = "Durée inconnue · LEGACY_NO_ORIGIN", pain = { pains++ })
+        val progress = text("training-progress")
+        assertFalse(progress, progress.contains("LEGACY"))
+        compose.onNodeWithTag("training-progress").assertTextContains("séance commencée avant que l'application mesure le temps", substring = true)
+        compose.onNodeWithTag("training-minimize").performClick()
+        assertEquals(1, minimized)
+        assertTrue("Réduire n'engage aucune action de séance", store.sent.isEmpty())
+        throughWarmup(store)
+        // Sous le contenu : seulement deux portes, jamais huit boutons au même niveau.
+        compose.onNodeWithTag("training-tools-entry").assertExists()
+        compose.onNodeWithText("Signaler une douleur").assertDoesNotExist()
+        tap("training-tools-entry")
+        compose.onNodeWithTag("training-tools-sheet").assertExists()
+        compose.onNodeWithText("SIGNALER ET CONSULTER").assertExists()
+        compose.onNodeWithText("FIN DE SÉANCE").assertExists()
+        compose.onNodeWithText("Signaler une douleur").performClick()
+        assertEquals(1, pains)
+        compose.onNodeWithTag("training-tools-sheet").assertDoesNotExist()
+        compose.onNodeWithTag("training-tools").performClick()
+        compose.onNodeWithTag("training-finish-tool").performScrollTo().performClick()
+        compose.onNodeWithTag("training-finish-body").assertTextEquals(
+            "Seule la série validée sera comptée. 3 étapes non faites ne seront pas déclarées réalisées.")
+        assertEquals(Stage.WORK, store.session.stage)
     }
 
     @Test fun thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap() {
