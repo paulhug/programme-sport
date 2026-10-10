@@ -36,6 +36,39 @@ class RouteControllerTest {
             .toString()
     }
 
+    /** Stall the real publication boundary while the user invalidates the route. */
+    @Test fun anInFlightPublicationCannotRestoreGeometryAfterInvalidation() {
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
+        val controller=RouteController(scope,RouteService { error("NO_NETWORK_EXPECTED") })
+        val route=RunningRoute("stale-publication","SYNTHETIC",origin,listOf(origin,origin.copy(lat=origin.lat+.01)),1110.0,null,null,mode=RunMode.TRAIL,computedAt=1)
+        controller.showSaved(route)
+        val generation=controller.javaClass.getDeclaredField("generation").apply { isAccessible=true }.getLong(controller)
+        val boundary=controller.javaClass.getDeclaredMethod("update",java.lang.Long.TYPE,kotlin.jvm.functions.Function1::class.java).apply { isAccessible=true }
+        val entered=java.util.concurrent.CountDownLatch(1)
+        val release=java.util.concurrent.CountDownLatch(1)
+        val invalidatorDone=java.util.concurrent.CountDownLatch(1)
+        val first=java.util.concurrent.atomic.AtomicBoolean(true)
+        val error=java.util.concurrent.atomic.AtomicReference<Throwable?>()
+        val change:(PlannerState)->PlannerState = { state ->
+            if(first.getAndSet(false)) { entered.countDown();check(release.await(5,java.util.concurrent.TimeUnit.SECONDS)) }
+            state.copy(routes=listOf(route),selected=route)
+        }
+        val publisher=kotlin.concurrent.thread { try { boundary.invoke(controller,generation,change) } catch(t:Throwable) { error.set(t) } }
+        var invalidator:Thread?=null
+        try {
+            assertTrue(entered.await(5,java.util.concurrent.TimeUnit.SECONDS))
+            invalidator=kotlin.concurrent.thread { try { controller.invalidate() } finally { invalidatorDone.countDown() } }
+            // Both serialised and immediate invalidation are allowed; the final durable UI truth is empty.
+            invalidatorDone.await(1,java.util.concurrent.TimeUnit.SECONDS)
+        } finally {
+            release.countDown();publisher.join(5000);invalidator?.join(5000);scope.cancel()
+        }
+        assertFalse(publisher.isAlive);assertFalse(invalidator?.isAlive==true)
+        error.get()?.let { throw AssertionError("Publication failed",it) }
+        assertTrue("An obsolete geometry crossed the generation boundary",controller.state.value.routes.isEmpty())
+        assertNull(controller.state.value.selected)
+    }
+
     @Test
     fun searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry() =
         runBlocking {
@@ -100,6 +133,37 @@ class RouteControllerTest {
                 scope.cancel()
             }
         }
+
+    @Test fun onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        var round = 0
+        val controller = RouteController(scope, RouteService { circle(round * 6.5, 398.0) })
+        val arrivals = mutableListOf<String>()
+        try {
+            assertTrue(controller.state.value.routes.isEmpty())
+            repeat(50) { n ->
+                round = n
+                controller.calculate(request.copy(seed = n))
+                val newest = controller.state.value.routes.first { it.id !in arrivals }
+                arrivals += newest.id
+                assertEquals(minOf(n + 1, 12), controller.state.value.routes.size)
+                assertEquals(arrivals.takeLast(12).toSet(), controller.state.value.routes.map { it.id }.toSet())
+                assertTrue(controller.state.value.selected!!.id in controller.state.value.routes.map { it.id })
+            }
+            assertTrue(controller.state.value.alternativesRemoved > 0)
+            val kept = controller.state.value.routes.map { it.id }.toSet()
+            controller.retry()
+            assertEquals(kept, controller.state.value.routes.map { it.id }.toSet())
+            controller.calculate(request.copy(distanceM = 2600.0))
+            assertEquals(1, controller.state.value.routes.size)
+            assertEquals(0, controller.state.value.alternativesRemoved)
+            controller.calculate(request)
+            assertEquals(1, controller.state.value.routes.size)
+            // A new process/controller never silently recovers an unpersisted parameter cache.
+            val fresh = RouteController(scope, RouteService { error("no request") })
+            assertTrue(fresh.state.value.routes.isEmpty())
+        } finally { scope.cancel() }
+    }
 
     @Test
     fun aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged() {

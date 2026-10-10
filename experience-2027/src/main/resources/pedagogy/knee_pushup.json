@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "knee_pushup",
+ "purposeFr": "Faire des pompes au sol en réduisant la charge, genoux en appui.",
+ "setup": [
+  "Genoux sur un tapis, mains au sol sous les épaules ou un peu plus larges.",
+  "Avancez le bassin pour aligner genoux, hanches et tête."
+ ],
+ "execution": [
+  "Descendez la poitrine entre les mains, coudes vers l’arrière.",
+  "Gardez l’alignement genoux–hanches–tête.",
+  "Repoussez le sol jusqu’aux bras tendus."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en poussant.",
+ "tempoFr": "Descente en deux secondes, poussée régulière.",
+ "keyPoints": [
+  "Les fesses ne restent pas en arrière.",
+  "La tête suit le tronc.",
+  "Les mains poussent tout le sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Rester assis vers les talons.",
+   "fixFr": "Avancez le bassin jusqu’à l’alignement."
+  },
+  {
+   "errorFr": "Plonger la tête vers le sol.",
+   "fixFr": "Regardez le sol un peu devant les mains."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine, l’avant des épaules et l’arrière des bras.",
+ "stopFr": "Arrêtez si les genoux ou les poignets font mal ; ajoutez un coussin sous les genoux.",
+ "easierFr": "Faites les pompes inclinées sur un banc.",
+ "harderFr": "Passez aux pompes au sol, pieds en appui.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

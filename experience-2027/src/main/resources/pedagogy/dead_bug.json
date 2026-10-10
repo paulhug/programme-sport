@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "dead_bug",
+ "purposeFr": "Apprendre à garder le tronc stable pendant que les bras et les jambes bougent.",
+ "setup": [
+  "Allongé sur le dos, levez les bras vers le plafond.",
+  "Placez les genoux au-dessus des hanches, fléchis à angle droit."
+ ],
+ "execution": [
+  "Installez une légère tension du ventre, côtes calmes, bas du dos en contact naturel avec le sol.",
+  "En expirant, éloignez lentement un bras derrière la tête et la jambe opposée vers le sol.",
+  "Arrêtez avant que le bas du dos ne se creuse, revenez, puis changez de diagonale."
+ ],
+ "breathingFr": "Expirez pendant que le bras et la jambe s’éloignent, inspirez au retour.",
+ "tempoFr": "Lent : deux à trois secondes pour s’éloigner, autant pour revenir.",
+ "keyPoints": [
+  "Le bassin ne bascule pas d’un côté à l’autre.",
+  "Le bas du dos garde le même contact avec le sol.",
+  "La nuque reste détendue au sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Le bas du dos se creuse quand la jambe descend.",
+   "fixFr": "Arrêtez la jambe plus haut ou gardez le genou plié."
+  },
+  {
+   "errorFr": "Aller vite pour enchaîner les répétitions.",
+   "fixFr": "Ralentissez : le contrôle compte davantage que le nombre."
+  }
+ ],
+ "feelFr": "Un travail profond et régulier des abdominaux, sans tension dans la nuque.",
+ "stopFr": "Arrêtez si une douleur apparaît dans le bas du dos ou si vous ne pouvez plus garder le dos immobile.",
+ "easierFr": "Gardez les bras fixes et faites seulement glisser un talon au sol.",
+ "harderFr": "Tendez davantage la jambe qui s’éloigne, sans perdre le contact du dos.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -8,7 +8,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "airbike", "kind": "source_literal", "line": 1553, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "airbike", "kind": "source_literal", "line": 301, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SketchEquipment.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "airbike", "kind": "source_literal", "line": 319, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SketchEquipment.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "airbike", "kind": "source_literal", "line": 176, "module": "exercise-media-v2", "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "airbike", "kind": "source_literal", "line": 182, "module": "exercise-media-v2", "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "airbike", "kind": "source_literal", "line": 213, "module": "media-factory-v2", "source": "media-factory-v2/src/main/kotlin/com/programmesport/media/factory/IllustrationFactory.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "airbike", "kind": "source_literal", "line": 221, "module": "media-factory-v2", "source": "media-factory-v2/src/main/kotlin/com/programmesport/media/factory/IllustrationFactory.kt"}
 {"block": "WARMUP", "container": "cooper_720", "exercise_id": "ankle", "family": "benchmark", "kind": "benchmark_warmup", "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt", "step_id": "ankles"}
@@ -103,7 +103,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "ankle", "kind": "source_literal", "line": 224, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyCatalogV2.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "ankle", "kind": "source_literal", "line": 88, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "ankle", "kind": "source_literal", "line": 116, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "ankle", "kind": "source_literal", "line": 301, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "ankle", "kind": "source_literal", "line": 268, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "ankle", "kind": "source_literal", "line": 584, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "ankle", "kind": "source_literal", "line": 72, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "ankle", "kind": "source_literal", "line": 89, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/RunningBenchmark.kt"}
@@ -199,12 +199,12 @@
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 563, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 564, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 611, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 606, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 573, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 138, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 144, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 80, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SketchEquipment.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 25, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 39, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 46, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 123, "module": "exercise-visual-2027", "source": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseMotions.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 279, "module": "exercise-visual-2027", "source": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseVisual2027.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bench", "kind": "source_literal", "line": 9, "module": "exercise-visual-2027", "source": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/Guides.kt"}
@@ -340,12 +340,12 @@
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "generator_literal", "line": 23, "module": "tools", "source": "tools/exercise_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "generator_literal", "line": 92, "module": "tools", "source": "tools/exercise_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 113, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 263, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 230, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 335, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 336, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 102, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/BicycleRoutes.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 21, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 47, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 54, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 103, "module": "route-safety-v2", "source": "route-safety-v2/src/main/kotlin/com/programmesport/safety/EvidenceSources.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "bridge", "kind": "source_literal", "line": 56, "module": "route-safety-v2", "source": "route-safety-v2/src/main/kotlin/com/programmesport/safety/SegmentConfidence.kt"}
 {"block": "MAIN", "container": "foundation", "exercise_id": "bridge", "family": "reference-template", "kind": "template_step", "pointer": "/templates/0/steps/5", "sets": 2, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "foundation-5"}
@@ -439,9 +439,9 @@
 {"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 206, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/AnatomyCatalogV2.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 127, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 26, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/LegacyBodyBridge.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 397, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 415, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 621, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 364, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 382, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 588, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 294, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 584, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "calf", "kind": "source_literal", "line": 116, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt"}
@@ -478,7 +478,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "chest_press", "kind": "source_literal", "line": 158, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "chest_press", "kind": "source_literal", "line": 1079, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "chest_press", "kind": "source_literal", "line": 32, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "chest_press", "kind": "source_literal", "line": 41, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "chest_press", "kind": "source_literal", "line": 48, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "chest_row", "kind": "generator_literal", "line": 56, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "chest_row", "kind": "generator_literal", "line": 56, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "chest_row", "kind": "source_literal", "line": 208, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
@@ -492,7 +492,7 @@
 {"evidence": "explicit_id_list", "exercise_id": "chinup", "kind": "source_literal", "line": 846, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "chinup", "kind": "source_literal", "line": 847, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "chinup", "kind": "source_literal", "line": 849, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "chinup", "kind": "source_literal", "line": 27, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "chinup", "kind": "source_literal", "line": 34, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "clean_jerk", "kind": "generator_literal", "line": 112, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "clean_jerk", "kind": "generator_literal", "line": 112, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "clean_jerk", "kind": "generator_literal", "line": 186, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -522,7 +522,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "db_bench", "kind": "source_literal", "line": 152, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "db_bench", "kind": "source_literal", "line": 566, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "db_bench", "kind": "source_literal", "line": 26, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "db_bench", "kind": "source_literal", "line": 40, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "db_bench", "kind": "source_literal", "line": 47, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "db_clean", "kind": "generator_literal", "line": 119, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "db_clean", "kind": "generator_literal", "line": 119, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "db_clean", "kind": "source_literal", "line": 260, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
@@ -583,7 +583,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "db_row", "kind": "generator_literal", "line": 65, "module": "tools", "source": "tools/extended_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "db_row", "kind": "source_literal", "line": 153, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "db_row", "kind": "source_literal", "line": 801, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "db_row", "kind": "source_literal", "line": 32, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "db_row", "kind": "source_literal", "line": 39, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "db_snatch", "kind": "generator_literal", "line": 120, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "db_snatch", "kind": "generator_literal", "line": 120, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "db_snatch", "kind": "generator_literal", "line": 123, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -675,7 +675,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "dead_bug", "kind": "generator_literal", "line": 27, "module": "tools", "source": "tools/exercise_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "dead_bug", "kind": "generator_literal", "line": 93, "module": "tools", "source": "tools/exercise_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "dead_bug", "kind": "source_literal", "line": 114, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "dead_bug", "kind": "source_literal", "line": 270, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "dead_bug", "kind": "source_literal", "line": 237, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "dead_bug", "kind": "source_literal", "line": 83, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "dead_bug", "kind": "source_literal", "line": 117, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt"}
 {"block": "CORE", "container": "foundation", "exercise_id": "dead_bug", "family": "reference-template", "kind": "template_step", "pointer": "/templates/0/steps/6", "sets": 2, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "foundation-6"}
@@ -815,7 +815,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "goblet_squat", "kind": "source_literal", "line": 376, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "goblet_squat", "kind": "source_literal", "line": 312, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "goblet_squat", "kind": "source_literal", "line": 33, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "goblet_squat", "kind": "source_literal", "line": 35, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "goblet_squat", "kind": "source_literal", "line": 42, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "good_morning", "kind": "generator_literal", "line": 29, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "good_morning", "kind": "generator_literal", "line": 29, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "good_morning", "kind": "generator_literal", "line": 30, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -985,7 +985,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "hip_stretch", "kind": "source_literal", "line": 727, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "hip_stretch", "kind": "source_literal", "line": 728, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "hip_stretch", "kind": "source_literal", "line": 2662, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "hip_stretch", "kind": "source_literal", "line": 366, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "hip_stretch", "kind": "source_literal", "line": 333, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"block": "MOBILITY", "container": "foundation", "exercise_id": "hip_stretch", "family": "reference-template", "kind": "template_step", "pointer": "/templates/0/steps/7", "sets": 1, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "foundation-7"}
 {"evidence": "exact_id_literal", "exercise_id": "hip_thrust", "kind": "generator_literal", "line": 41, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "hip_thrust", "kind": "generator_literal", "line": 41, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -1039,7 +1039,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "incline_pushup", "kind": "source_literal", "line": 925, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "incline_pushup", "kind": "source_literal", "line": 253, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "incline_pushup", "kind": "source_literal", "line": 17, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "incline_pushup", "kind": "source_literal", "line": 43, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "incline_pushup", "kind": "source_literal", "line": 50, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "inverted_row", "kind": "generator_literal", "line": 61, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "inverted_row", "kind": "generator_literal", "line": 61, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "inverted_row", "kind": "generator_literal", "line": 68, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -1106,7 +1106,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "knee_pushup", "kind": "source_literal", "line": 130, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "knee_pushup", "kind": "source_literal", "line": 246, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "knee_pushup", "kind": "source_literal", "line": 18, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "knee_pushup", "kind": "source_literal", "line": 44, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "knee_pushup", "kind": "source_literal", "line": 51, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "knees_elbows", "kind": "generator_literal", "line": 134, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "knees_elbows", "kind": "generator_literal", "line": 134, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "knees_elbows", "kind": "generator_literal", "line": 158, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -1134,7 +1134,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "lat_pulldown", "kind": "source_literal", "line": 154, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "lat_pulldown", "kind": "source_literal", "line": 1006, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "lat_pulldown", "kind": "source_literal", "line": 28, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "lat_pulldown", "kind": "source_literal", "line": 25, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "lat_pulldown", "kind": "source_literal", "line": 32, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "lateral_lunge", "kind": "generator_literal", "line": 161, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "lateral_lunge", "kind": "generator_literal", "line": 161, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "lateral_lunge", "kind": "generator_literal", "line": 11, "module": "tools", "source": "tools/extended_guides.py"}
@@ -1184,7 +1184,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "leg_press", "kind": "source_literal", "line": 155, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "leg_press", "kind": "source_literal", "line": 1069, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "leg_press", "kind": "source_literal", "line": 29, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "leg_press", "kind": "source_literal", "line": 37, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "leg_press", "kind": "source_literal", "line": 44, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "leg_swing", "kind": "generator_literal", "line": 161, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "leg_swing", "kind": "generator_literal", "line": 161, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "leg_swing", "kind": "generator_literal", "line": 21, "module": "tools", "source": "tools/extended_guides.py"}
@@ -1199,7 +1199,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "low_row", "kind": "source_literal", "line": 125, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "low_row", "kind": "source_literal", "line": 148, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "low_row", "kind": "source_literal", "line": 27, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "low_row", "kind": "source_literal", "line": 30, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "low_row", "kind": "source_literal", "line": 37, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "lying_leg_curl", "kind": "generator_literal", "line": 75, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "lying_leg_curl", "kind": "generator_literal", "line": 75, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "lying_leg_curl", "kind": "source_literal", "line": 222, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
@@ -1247,7 +1247,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "pallof", "kind": "generator_literal", "line": 83, "module": "tools", "source": "tools/exercise_guides.py"}
 {"container": "gainage", "exercise_id": "pallof", "kind": "glossary_reference", "source": "content/src/main/resources/base-fr.json"}
 {"evidence": "exact_id_literal", "exercise_id": "pallof", "kind": "source_literal", "line": 128, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "pallof", "kind": "source_literal", "line": 615, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "pallof", "kind": "source_literal", "line": 582, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pallof", "kind": "source_literal", "line": 180, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pallof", "kind": "source_literal", "line": 196, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pallof", "kind": "source_literal", "line": 225, "module": "media-factory-v2", "source": "media-factory-v2/src/main/kotlin/com/programmesport/media/factory/IllustrationFactory.kt"}
@@ -1319,7 +1319,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "pullup", "kind": "source_literal", "line": 100, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pullup", "kind": "source_literal", "line": 42, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/GoalDrafts.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pullup", "kind": "source_literal", "line": 51, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/GoalDrafts.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "pullup", "kind": "source_literal", "line": 26, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "pullup", "kind": "source_literal", "line": 33, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pullup", "kind": "source_literal", "line": 235, "module": "exercise-visual-2027", "source": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseMotions.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pullup", "kind": "source_literal", "line": 9, "module": "exercise-visual-2027", "source": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/Guides.kt"}
 {"block": "MAIN", "container": "pull", "exercise_id": "pullup", "family": "reference-template", "kind": "template_step", "pointer": "/templates/4/steps/4", "sets": 3, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "pull-4"}
@@ -1355,10 +1355,10 @@
 {"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 61, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 62, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 989, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 237, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 204, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 19, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 42, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/GoalDrafts.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 45, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 52, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 358, "module": "exercise-visual-2027", "source": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseMotions.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 278, "module": "exercise-visual-2027", "source": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/GuideVisual2027.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "pushup", "kind": "source_literal", "line": 9, "module": "exercise-visual-2027", "source": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/Guides.kt"}
@@ -1446,7 +1446,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "rower", "kind": "source_literal", "line": 1592, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "rower", "kind": "source_literal", "line": 1594, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "rower", "kind": "source_literal", "line": 324, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SketchEquipment.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "rower", "kind": "source_literal", "line": 176, "module": "exercise-media-v2", "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "rower", "kind": "source_literal", "line": 182, "module": "exercise-media-v2", "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "rower", "kind": "source_literal", "line": 213, "module": "media-factory-v2", "source": "media-factory-v2/src/main/kotlin/com/programmesport/media/factory/IllustrationFactory.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "rower", "kind": "source_literal", "line": 221, "module": "media-factory-v2", "source": "media-factory-v2/src/main/kotlin/com/programmesport/media/factory/IllustrationFactory.kt"}
 {"block": "WARMUP", "container": "cooper_720", "exercise_id": "run", "family": "benchmark", "kind": "benchmark_warmup", "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt", "step_id": "drill-heels"}
@@ -1630,7 +1630,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "run", "kind": "source_literal", "line": 44, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "run", "kind": "source_literal", "line": 124, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "run", "kind": "source_literal", "line": 113, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "run", "kind": "source_literal", "line": 122, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "run", "kind": "source_literal", "line": 117, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "run", "kind": "source_literal", "line": 164, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "run", "kind": "source_literal", "line": 553, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "run", "kind": "source_literal", "line": 557, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"}
@@ -1731,6 +1731,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "shoulder_machine", "kind": "generator_literal", "line": 162, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "shoulder_machine", "kind": "source_literal", "line": 228, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "shoulder_machine", "kind": "source_literal", "line": 1215, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "shoulder_machine", "kind": "source_literal", "line": 58, "module": "experience-2027", "source": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "shoulder_tap", "kind": "generator_literal", "line": 161, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "shoulder_tap", "kind": "generator_literal", "line": 161, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "shoulder_tap", "kind": "generator_literal", "line": 16, "module": "tools", "source": "tools/extended_guides.py"}
@@ -1747,7 +1748,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "side_plank", "kind": "generator_literal", "line": 41, "module": "tools", "source": "tools/build_pack.py"}
 {"evidence": "exact_id_literal", "exercise_id": "side_plank", "kind": "generator_literal", "line": 31, "module": "tools", "source": "tools/exercise_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "side_plank", "kind": "source_literal", "line": 115, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "side_plank", "kind": "source_literal", "line": 448, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "side_plank", "kind": "source_literal", "line": 415, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"block": "CORE", "container": "push", "exercise_id": "side_plank", "family": "reference-template", "kind": "template_step", "pointer": "/templates/2/steps/4", "sets": 2, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "push-4"}
 {"evidence": "exact_id_literal", "exercise_id": "single_bridge", "kind": "generator_literal", "line": 18, "module": "tools", "source": "tools/extended_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "single_bridge", "kind": "generator_literal", "line": 64, "module": "tools", "source": "tools/extended_guides.py"}
@@ -1775,7 +1776,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "sit_stand", "kind": "source_literal", "line": 132, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "sit_stand", "kind": "source_literal", "line": 215, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "sit_stand", "kind": "source_literal", "line": 22, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "sit_stand", "kind": "source_literal", "line": 36, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "sit_stand", "kind": "source_literal", "line": 43, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "situp", "kind": "generator_literal", "line": 129, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "situp", "kind": "generator_literal", "line": 129, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "situp", "kind": "generator_literal", "line": 158, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -1792,7 +1793,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "skierg", "kind": "source_literal", "line": 2616, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "skierg", "kind": "source_literal", "line": 213, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SketchEquipment.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "skierg", "kind": "source_literal", "line": 216, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/SketchEquipment.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "skierg", "kind": "source_literal", "line": 176, "module": "exercise-media-v2", "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "skierg", "kind": "source_literal", "line": 182, "module": "exercise-media-v2", "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "skierg", "kind": "source_literal", "line": 213, "module": "media-factory-v2", "source": "media-factory-v2/src/main/kotlin/com/programmesport/media/factory/IllustrationFactory.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "skierg", "kind": "source_literal", "line": 221, "module": "media-factory-v2", "source": "media-factory-v2/src/main/kotlin/com/programmesport/media/factory/IllustrationFactory.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "skullcrusher", "kind": "generator_literal", "line": 99, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -1806,6 +1807,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "slam_ball", "kind": "generator_literal", "line": 162, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "slam_ball", "kind": "source_literal", "line": 293, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "slam_ball", "kind": "source_literal", "line": 2596, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "slam_ball", "kind": "source_literal", "line": 57, "module": "experience-2027", "source": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "sled_pull", "kind": "generator_literal", "line": 161, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "sled_pull", "kind": "generator_literal", "line": 161, "module": "tools", "source": "tools/catalogue_v04.py"}
 {"evidence": "exact_id_literal", "exercise_id": "sled_pull", "kind": "generator_literal", "line": 48, "module": "tools", "source": "tools/extended_guides.py"}
@@ -1863,13 +1865,13 @@
 {"container": "back_squat", "exercise_id": "squat", "family": "variant", "kind": "guide_variant", "pointer": "/variants/0", "source": "exercise-visual-2027/src/main/resources/guides/back_squat.json", "variant_kind": "BODYWEIGHT"}
 {"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 112, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 55, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 244, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 211, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 321, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 518, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 182, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/AssistantIntake.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 84, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/AthleteContext.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 20, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 34, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "squat", "kind": "source_literal", "line": 41, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"block": "MAIN", "container": "foundation", "exercise_id": "squat", "family": "reference-template", "kind": "template_step", "pointer": "/templates/0/steps/4", "sets": 2, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "foundation-4"}
 {"block": "MAIN", "container": "legs", "exercise_id": "squat", "family": "reference-template", "kind": "template_step", "pointer": "/templates/3/steps/3", "sets": 3, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "legs-3"}
 {"evidence": "exact_id_literal", "exercise_id": "squat_clean", "kind": "generator_literal", "line": 111, "module": "tools", "source": "tools/catalogue_v04.py"}
@@ -2134,7 +2136,7 @@
 {"container": "retour-au-calme", "exercise_id": "walk", "kind": "glossary_reference", "source": "content/src/main/resources/base-fr.json"}
 {"evidence": "exact_id_literal", "exercise_id": "walk", "kind": "source_literal", "line": 108, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "walk", "kind": "source_literal", "line": 167, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantReview.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "walk", "kind": "source_literal", "line": 417, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "walk", "kind": "source_literal", "line": 384, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "walk", "kind": "source_literal", "line": 49, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "walk", "kind": "source_literal", "line": 127, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "walk", "kind": "source_literal", "line": 131, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt"}
@@ -2195,10 +2197,10 @@
 {"container": "pushup", "exercise_id": "wall_pushup", "family": "variant", "kind": "guide_variant", "pointer": "/variants/0", "source": "exercise-visual-2027/src/main/resources/guides/pushup.json", "variant_kind": "EASIER"}
 {"evidence": "exact_id_literal", "exercise_id": "wall_pushup", "kind": "source_literal", "line": 110, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "wall_pushup", "kind": "source_literal", "line": 26, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/CalibrationScreen.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "wall_pushup", "kind": "source_literal", "line": 229, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "wall_pushup", "kind": "source_literal", "line": 196, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "wall_pushup", "kind": "source_literal", "line": 191, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "wall_pushup", "kind": "source_literal", "line": 16, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/CalibrationPlanning.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "wall_pushup", "kind": "source_literal", "line": 42, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "wall_pushup", "kind": "source_literal", "line": 49, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/TempoInput.kt"}
 {"block": "MAIN", "container": "foundation", "exercise_id": "wall_pushup", "family": "reference-template", "kind": "template_step", "pointer": "/templates/0/steps/3", "sets": 2, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "foundation-3"}
 {"block": "WARMUP", "container": "dips_max", "exercise_id": "wall_slide", "family": "benchmark", "kind": "benchmark_warmup", "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt", "step_id": "wall"}
 {"block": "WARMUP", "container": "hang_max", "exercise_id": "wall_slide", "family": "benchmark", "kind": "benchmark_warmup", "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt", "step_id": "wall"}
@@ -2236,7 +2238,7 @@
 {"evidence": "exact_id_literal", "exercise_id": "wall_slide", "kind": "generator_literal", "line": 47, "module": "tools", "source": "tools/exercise_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "wall_slide", "kind": "generator_literal", "line": 94, "module": "tools", "source": "tools/exercise_guides.py"}
 {"evidence": "exact_id_literal", "exercise_id": "wall_slide", "kind": "source_literal", "line": 119, "module": "anatomy-v2", "source": "anatomy-v2/src/main/kotlin/com/programmesport/anatomy/ExerciseAnatomy.kt"}
-{"evidence": "exact_id_literal", "exercise_id": "wall_slide", "kind": "source_literal", "line": 333, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
+{"evidence": "exact_id_literal", "exercise_id": "wall_slide", "kind": "source_literal", "line": 300, "module": "app-ui", "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"}
 {"evidence": "exact_id_literal", "exercise_id": "wall_slide", "kind": "source_literal", "line": 185, "module": "engine-core", "source": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt"}
 {"block": "WARMUP", "container": "foundation", "exercise_id": "wall_slide", "family": "reference-template", "kind": "template_step", "pointer": "/templates/0/steps/2", "sets": 1, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "foundation-2"}
 {"block": "WARMUP", "container": "legs", "exercise_id": "wall_slide", "family": "reference-template", "kind": "template_step", "pointer": "/templates/3/steps/2", "sets": 1, "source": "content/src/main/resources/base-fr.json", "sport": "strength", "step_id": "legs-2"}

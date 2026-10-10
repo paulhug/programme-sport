@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "exerciseId": "wall_ball",
+ "purposeFr": "Enchaîner un squat et un lancer de ballon vers une cible au mur, pour la puissance des jambes et l’endurance.",
+ "setup": [
+  "Choisissez un ballon conçu pour être lancé contre un mur et une cible autorisée.",
+  "Face au mur, à environ une longueur de bras, ballon tenu devant la poitrine, coudes sous le ballon."
+ ],
+ "execution": [
+  "Descendez en squat contrôlé, ballon contre la poitrine.",
+  "Remontez vivement et prolongez l’élan des jambes par les bras pour lancer vers la cible.",
+  "Rattrapez le ballon bras hauts, puis amortissez en redescendant en squat."
+ ],
+ "breathingFr": "Soufflez au lancer, inspirez pendant que le ballon redescend.",
+ "keyPoints": [
+  "Les jambes lancent le ballon, les bras le guident.",
+  "Le ballon reste devant la poitrine dans le squat.",
+  "La réception se fait bras hauts, en amortissant."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer surtout avec les bras.",
+   "fixFr": "Démarrez le lancer pendant la remontée du squat, bras en prolongement."
+  },
+  {
+   "errorFr": "Se placer sous un ballon mal lancé.",
+   "fixFr": "Laissez-le tomber à côté de vous plutôt que de le rattraper en déséquilibre."
+  },
+  {
+   "errorFr": "Se tenir trop loin du mur.",
+   "fixFr": "Rapprochez-vous pour que le ballon revienne à la verticale."
+  }
+ ],
+ "feelFr": "Un travail des cuisses, des fessiers et des épaules ; le souffle s’accélère vite.",
+ "stopFr": "Arrêtez en cas de douleur aux genoux, aux épaules ou dans le dos, ou si la réception devient imprécise.",
+ "easierFr": "Faites le squat gobelet sans lancer, ou prenez un ballon plus léger et une cible plus basse.",
+ "harderFr": "Gardez le même ballon et rendez chaque lancer aussi précis que le premier.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

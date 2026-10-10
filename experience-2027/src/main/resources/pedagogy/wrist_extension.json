@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "wrist_extension",
+ "purposeFr": "Renforcer les extenseurs du poignet, sur le dessus de l’avant-bras.",
+ "setup": [
+  "Asseyez-vous, avant-bras soutenu, paume vers le sol.",
+  "La main dépasse du support, haltère très léger en main."
+ ],
+ "execution": [
+  "Relevez le dos de la main, sans bouger l’avant-bras.",
+  "Abaissez-la lentement dans une amplitude confortable.",
+  "Changez de côté en fin de série."
+ ],
+ "breathingFr": "Respirez calmement ; soufflez en relevant la main.",
+ "tempoFr": "Mouvement lent dans les deux sens.",
+ "keyPoints": [
+  "L’avant-bras reste posé.",
+  "La charge reste légère.",
+  "Le mouvement est lent, sans à-coup."
+ ],
+ "errors": [
+  {
+   "errorFr": "Prendre trop lourd.",
+   "fixFr": "Ce geste demande peu de charge ; choisissez la plus légère."
+  },
+  {
+   "errorFr": "Soulever le coude pour aider.",
+   "fixFr": "Gardez l’avant-bras posé ; réduisez l’amplitude."
+  }
+ ],
+ "feelFr": "Un travail sur le dessus de l’avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur au poignet ou au coude.",
+ "easierFr": "Faites-le sans charge, ou avec une bouteille d’eau légère.",
+ "harderFr": "Ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

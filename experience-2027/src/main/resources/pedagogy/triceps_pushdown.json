@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "triceps_pushdown",
+ "purposeFr": "Renforcer l’arrière des bras en poussant une poignée vers le bas à la poulie.",
+ "setup": [
+  "Réglez la poulie en haut avec une poignée, charge choisie sur la pile.",
+  "Debout près de la poulie, coudes près du buste."
+ ],
+ "execution": [
+  "Tendez les coudes pour pousser la poignée vers les cuisses.",
+  "Gardez les coudes immobiles le long du corps.",
+  "Laissez remonter les avant-bras lentement."
+ ],
+ "breathingFr": "Expirez en poussant, inspirez en laissant remonter.",
+ "tempoFr": "Poussée en une seconde, retour en deux secondes.",
+ "keyPoints": [
+  "Seuls les avant-bras bougent.",
+  "Les épaules restent basses.",
+  "Le buste ne pèse pas sur la poignée."
+ ],
+ "errors": [
+  {
+   "errorFr": "Écarter les coudes et pousser avec les épaules.",
+   "fixFr": "Allégez et collez les coudes au buste."
+  },
+  {
+   "errorFr": "Se pencher sur la poignée.",
+   "fixFr": "Restez droit, légèrement incliné au plus."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des bras.",
+ "stopFr": "Arrêtez si le coude fait mal.",
+ "easierFr": "Allégez la charge.",
+ "harderFr": "Marquez une courte pause bras tendus.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

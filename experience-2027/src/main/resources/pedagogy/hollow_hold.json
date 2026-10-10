@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "hollow_hold",
+ "purposeFr": "Renforcer le ventre en tenant la position creuse, bras et jambes allongés.",
+ "setup": [
+  "Maîtrisez d’abord la position creuse genoux groupés.",
+  "Allongé sur le dos, bras au-dessus de la tête, jambes allongées."
+ ],
+ "execution": [
+  "Soufflez et stabilisez le bassin, bas du dos au contact du sol.",
+  "Éloignez bras et jambes seulement tant que le dos reste au sol.",
+  "Tenez en respirant, puis reposez bras et jambes."
+ ],
+ "breathingFr": "Respirez court sans relâcher le ventre pendant le maintien.",
+ "keyPoints": [
+  "Le bas du dos reste au sol.",
+  "Les jambes restent serrées.",
+  "La respiration continue."
+ ],
+ "errors": [
+  {
+   "errorFr": "Creuser le bas du dos.",
+   "fixFr": "Soufflez et rapprochez légèrement les côtes du bassin ; réduisez l’amplitude."
+  },
+  {
+   "errorFr": "Descendre les jambes trop bas.",
+   "fixFr": "Montez les jambes jusqu’à garder le dos au sol."
+  }
+ ],
+ "feelFr": "Un travail intense dans tout le ventre.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou à la nuque.",
+ "easierFr": "Faites la position groupée, bras près du corps.",
+ "harderFr": "Allongez le maintien.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

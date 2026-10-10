@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "exerciseId": "woodchop",
+ "purposeFr": "Renforcer le tronc et transmettre l’effort des jambes aux bras en tirant une poignée de poulie en diagonale.",
+ "setup": [
+  "Placez la poulie en position haute, sur le côté ; réglez une charge légère.",
+  "Pieds écartés plus que les hanches, de profil par rapport à la poulie.",
+  "Saisissez la poignée à deux mains, bras presque tendus vers la poulie."
+ ],
+ "execution": [
+  "Tirez la poignée en diagonale, du haut vers la hanche opposée, bras presque tendus.",
+  "Laissez le pied arrière pivoter et le buste suivre, sans à-coup.",
+  "Revenez lentement vers la poulie par le même chemin.",
+  "Changez de côté en vous retournant."
+ ],
+ "breathingFr": "Soufflez en tirant la poignée vers le bas, inspirez en revenant.",
+ "tempoFr": "Tirage régulier en une seconde, retour en deux secondes.",
+ "keyPoints": [
+  "Le mouvement part des hanches et des jambes, pas seulement des bras.",
+  "Le dos garde sa forme naturelle tout au long de la diagonale.",
+  "Le retour est aussi contrôlé que le tirage."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer seulement avec les bras.",
+   "fixFr": "Laissez les hanches et le pied arrière pivoter avec le buste."
+  },
+  {
+   "errorFr": "Se laisser ramener brutalement par la poulie.",
+   "fixFr": "Allégez et ralentissez le retour."
+  }
+ ],
+ "feelFr": "Un travail sur les côtés du tronc, dans les épaules et les hanches.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou si la rotation devient brusque.",
+ "easierFr": "Réduisez la charge et l’amplitude de la diagonale.",
+ "harderFr": "Marquez un arrêt poignée près de la hanche.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,1038 @@
+{
+  "work_base": "81db618f0d30386cdbceaf64ffd5c8d7e53f2c1c",
+  "claude_bound": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "integrated_commits": [
+    {
+      "sha": "44e205c574283c2abdaceea624fb26b9e6e5555a",
+      "title": "feat(pedagogy): Pédagogie 2027 — méthode à trois niveaux, 35 fiches essentielles, fiche d'exercice unifiée"
+    },
+    {
+      "sha": "063766d0b2f7a542ae13faccb68b9db385a61dc1",
+      "title": "feat(outdoor): Outdoor 2027 — le parcours comme objet, profil-instrument partagé avec la carte"
+    },
+    {
+      "sha": "8ebb3cd35de8c8b384fa23308df9a7cfa9633601",
+      "title": "feat(experience): passe transversale — 20 fiches essentielles, 101 textes originaux, rapport final"
+    },
+    {
+      "sha": "0ff65bcdc795c25bf6160707de55f6be9a9f6602",
+      "title": "feat(pedagogy): lot 4 — 30 fiches essentielles (85), « à apprendre accompagné » en tête de fiche"
+    },
+    {
+      "sha": "c018637542a6ff0c9fc02b6ccfd02316ef6b2f3e",
+      "title": "feat(pedagogy): lot 5 — 25 fiches olympiques et balistiques (110), à apprendre accompagné"
+    },
+    {
+      "sha": "ce0802682cf784ff01570597d32f033cab6a965c",
+      "title": "feat(pedagogy): lots 6 et 7 — 44 fiches (154) : isolations, machines, gymnastique, sauts"
+    },
+    {
+      "sha": "642b8f0f8b6ce2419a2c9ef11177e1258cd33ea0",
+      "title": "feat(pedagogy): lot 8 — 42 fiches (196), tout le catalogue a une fiche essentielle ou un guide complet"
+    },
+    {
+      "sha": "3f59a0e3a4765e70488365dd3a5563673bb091b1",
+      "title": "feat(outdoor): page « sortie » plein écran — reste, avancement, relief à venir honnête"
+    },
+    {
+      "sha": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+      "title": "docs(experience): rapport final — sortie Outdoor non montée, limite réseau de l'éditorial"
+    }
+  ],
+  "excluded_commits": [
+    {
+      "sha": "17e3a949072d6124626d58df9cf2f8f3a58b3ec2",
+      "title": "feat(editorial): citations vérifiées sur Wikisource — outil, manifeste, 56 maximes",
+      "reason": "Editorial Wikisource postérieur à la borne 21cc301 ; exclu, aucun nouveau P1 compatible"
+    },
+    {
+      "sha": "bf4bed0a259e8466de4993c07e8fb9aa9dfb3304",
+      "title": "feat(editorial): 141 citations vérifiées sur Wikisource, audit de 75 entrées, 5 corrections",
+      "reason": "Editorial Wikisource postérieur à la borne 21cc301 ; exclu, aucun nouveau P1 compatible"
+    }
+  ],
+  "bound_files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
+      "sha": "111b11fa7e5c463ea05f6539dc5ceabdd05bec61"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseSheet2027.kt",
+      "sha": "ebed4b48c337dda6a3fa1618b0c4ba1a7678c1c7"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
+      "sha": "0b177261d67eb2a9654a35fe9f12c1082e9f116c"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+      "sha": "dea8d96b201a89d50c483598d74dd8e93e6a77d7"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt",
+      "sha": "8c1e894e7cc516ca461b96ec1690911e01206d2c"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoute2027JourneyTest.kt",
+      "sha": "814282ce47223df39915da937269f76003e7482d"
+    },
+    {
+      "path": "docs/contracts/CLAUDE-WORK-ALIGNMENT.md",
+      "sha": "2c67ebadd6929859468d6485e23d55ad4f42e744"
+    },
+    {
+      "path": "docs/contracts/CLAUDE-WORK-RELAYS.md",
+      "sha": "363210d35a0b4531c337739a1a2aa32ed44d31a9"
+    },
+    {
+      "path": "docs/contracts/EXPERIENCE-2027-FINAL-REPORT.md",
+      "sha": "c7a23eaafa8a70bb26f13592ba8ba2d1d6abc632"
+    },
+    {
+      "path": "docs/contracts/OUTDOOR-2027.md",
+      "sha": "d6dcfb21170c789ea69d65ae370e15a0338493fe"
+    },
+    {
+      "path": "docs/contracts/PEDAGOGY-2027.md",
+      "sha": "1590e13cddcafae181eb373546c37d800a3ae2ba"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/originals-2.jsonl",
+      "sha": "1d2fd0bf365cba347163b8b642bd9bec42d6d59f"
+    },
+    {
+      "path": "editorial-2027/src/main/resources/editorial/shards.txt",
+      "sha": "7748aba524dfe338ef7ccbe2b5aa4904368059af"
+    },
+    {
+      "path": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt",
+      "sha": "000b89ae946972d5604613056df2e780d0f66d5a"
+    },
+    {
+      "path": "exercise-media-v2/src/test/kotlin/com/programmesport/media/InstructionAndFigureTest.kt",
+      "sha": "c5b283ae92c4f86dffc440f629b07cbf44aeae56"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/explorer/RepTimeline.kt",
+      "sha": "940f975a794f6691e2496cd5864df9f73352c3fc"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/explorer/ExerciseExplorerTest.kt",
+      "sha": "2e0df79256fbff62071b51987cb6700e67269807"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorOuting.kt",
+      "sha": "251b7e5c2706b83b7a3fc9e059e9ad75629c157d"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRoute.kt",
+      "sha": "fd171ab26ac5222c96f5beb5a15f52db0399e0fe"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/EssentialGuide.kt",
+      "sha": "7bcb853dc2aa73a1287df3ea56493d6f19059e11"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/ExerciseSheets.kt",
+      "sha": "2b25d298e631f090b564d954e4c4c2fbd2c31877"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt",
+      "sha": "e75ffaf973649421c0c83ddabe9d02cdf02b7f8d"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/progress/ProgressUniverse.kt",
+      "sha": "7e4907e2c276388f0953f9e5c3916af8ebae4644"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/airbike.json",
+      "sha": "91a7bfd31d353986cb66a68e4b1cbbab8e115aae"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/ankle.json",
+      "sha": "e304b7d76453c13a46f78d2bc85c58ca6e5dff26"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/arch_hold.json",
+      "sha": "6d3b9c58203418636057f252a88409b295d31ab4"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/arm_circle.json",
+      "sha": "2de7d5dc4420bf29236d9fc0bcbb69cfd05058b0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/arnold_press.json",
+      "sha": "5a2a3f2bfed910fb385a07679d26f4cff6343bbb"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/back_extension.json",
+      "sha": "b3767abdb5ee175fbe9c9bff657700bc220b9401"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bar_curl.json",
+      "sha": "f80577b05a3579de04857d28c853c4df832655ce"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bar_muscleup.json",
+      "sha": "0989e6aa98b72cc5e19d7bbe74007b015bc2babe"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bar_rdl.json",
+      "sha": "5340dd162d78521a0d71635f2df8f74b587e951d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bar_row.json",
+      "sha": "06254ab32677b99c31f7c0da548e9e8b48d35311"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/battle_rope.json",
+      "sha": "0fa82f524f7a44d299e03885cdf679c4eb7b1afa"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bear_crawl.json",
+      "sha": "420afa0d606c8bf79f07f24a65da9865a1ee6665"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/biceps_curl.json",
+      "sha": "ca9b697b1498d69c6f316829be4a92548d0c565a"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bike_easy.json",
+      "sha": "82631b1345d77d9eafaf0b21701eafe4e4284308"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bird_dog.json",
+      "sha": "79482c7af0edd294b7b44390ecf162af0cb9bc90"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/box_jump.json",
+      "sha": "7d04a62da09dc80e955132c84645086ddf032537"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/box_squat.json",
+      "sha": "6c58f114ca0bc6c2acd6931aa5a44b78f0c8ef72"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/breathing.json",
+      "sha": "379a260509494cf82dee039a2dd165e4dd934ccb"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bridge.json",
+      "sha": "cd68c249006bb34ea4ef1754f8b960673d62aad7"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/broad_jump.json",
+      "sha": "294be1dbbfce96e46ad16f5b2ea646c7ce692efb"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/bulgarian_split.json",
+      "sha": "b342bdaefc6799f638a3665e7d11c78e661251de"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/burpee.json",
+      "sha": "a7fa2c535ad423868cdbf559f5138ef37f82a9c6"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/burpee_bar.json",
+      "sha": "00022bf6f061d6325fa74dca4624f5c992d50b8f"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/burpee_box.json",
+      "sha": "479ea912caca001d47c77b352b5a5dd4178c928d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/burpee_step.json",
+      "sha": "fbf384e64530394fc9835024117698689425d48c"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/butterfly_pullup.json",
+      "sha": "dd3c3dddcf14b522e1c862f9154109ae2656ee3f"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/cable_crunch.json",
+      "sha": "4ed01ab1b612ee3a088776a55045dfde90e6f840"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/cable_curl.json",
+      "sha": "809846fdda8b0e99dfe59867b9409b86b7128738"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/cable_fly.json",
+      "sha": "302f47659be270ba143658319b87860ef65c49a9"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/cable_kickback.json",
+      "sha": "2f13d8fc58ee662686682f6b9971760e5f5a9989"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/cable_lateral.json",
+      "sha": "351812677a7dc645c6a8c4b2f9cacd8327ca816f"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/calf.json",
+      "sha": "ce370b7308875df6f2850819a47652a3aaae4ced"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/calf_seated.json",
+      "sha": "a8ee50c787533eb93897cbef4d1e364e4e7d7649"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/cat_cow.json",
+      "sha": "b05f04a59925ca83cfe2b629a65701b044e8670e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/chest_bar.json",
+      "sha": "bc05ff224968cd2884d5ee738193e940fa89c4a4"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/chest_press.json",
+      "sha": "bcb0acb8ed2ea282e42d8559bd43d37ddc55409a"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/chest_row.json",
+      "sha": "508a9cb201dcc1f77e3bbf436189dfa068b7af7e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/chinup.json",
+      "sha": "53029cb18672d1886c73f8d71ca1e3ad5bb179e8"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/clean_jerk.json",
+      "sha": "15214620bb803b97a4181cbc223b1c0d82b65376"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/close_bench.json",
+      "sha": "760fe7efd8898aaf30dadb489dcb08d75a4c4788"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/cossack.json",
+      "sha": "bb19c91c6e01bc6bd4d626428d62423f2d540733"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/crunch.json",
+      "sha": "bfec90a9107919da9ebbfc26d7d8d62e73c56617"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_bench.json",
+      "sha": "f17d6ff05a60a7be72a415c7b462ad89bb75d77b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_clean.json",
+      "sha": "f6aaf13bbe69fa98d46431c95b899ce7c754d2f2"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_fly.json",
+      "sha": "58e68c8cd0b2d39a62bbc0291970c1fda803817c"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_front_squat.json",
+      "sha": "79fe4a96732e9ca925a15a305d4c333cfc3b06f9"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_hang_clean.json",
+      "sha": "5da07f45146e583e3515f492f9b7bee1748224f8"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_lunge.json",
+      "sha": "9cb75ec65967fc7002747ea873ec7ae6bb5da59b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_press.json",
+      "sha": "c29f6f20d07cd287e120468809899171857a0e89"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_push_jerk.json",
+      "sha": "ec5f4719e1c495f05e5b3693d9b3eeea06f8961b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_push_press.json",
+      "sha": "3d048e79897f60c99169b5cf51a86e53fa744ecf"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_rdl.json",
+      "sha": "450adb8e0fc74d868d6854d2f67edf4f403bd39c"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_row.json",
+      "sha": "ada6e91c5ec1e3d4abcd86ba019fad40ecba9a22"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_snatch.json",
+      "sha": "c892aef8b069136dc23799771a2de3e811be7390"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_step_up.json",
+      "sha": "326c148bdc832bc86c64039aeb5030ebf7bd16e2"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/db_thruster.json",
+      "sha": "a84a2d26199bebe2af2a3d7ada32c76747959bc3"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/dead_bug.json",
+      "sha": "d204cfca0dcc2ecc2fe6de5f4be10146f86e8670"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/dead_hang.json",
+      "sha": "a8724185e0f0cf681c0d5aff025fc4f5697aff68"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/diamond_pushup.json",
+      "sha": "ad9e29695c6f0110128ddd98404e21b502ff8cec"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/dips.json",
+      "sha": "5026a464305fdf23e22b5de196c39892f104ba1e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/double_calf.json",
+      "sha": "69e91553630bec9bc603d928ca9ce727e359e0ae"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/double_under.json",
+      "sha": "01576388b863f5ebde8652ee63bbce2de65ac0be"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/ez_curl.json",
+      "sha": "1a912649c81dbc716a0a37981e9bfe76affc8613"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/face_pull.json",
+      "sha": "e95974d016ca50c19aebc6b5674ea8bd89d9f87a"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/farmer.json",
+      "sha": "0366471720a6a9293a2dd6b35d1bee3b78ec2919"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/floor_press.json",
+      "sha": "f6ed30f385a98fb67c631cef730ee4796aed7ef5"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/front_plank.json",
+      "sha": "25ca68f9fc25893529b62724a232307d3e27ee23"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/front_rack_lunge.json",
+      "sha": "d1eb6c58cca00d5ed7db9d4c04f09d2205d81a24"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/front_raise.json",
+      "sha": "e0d5bdbadebf97bc9a08f5d34bc30fb663684d4b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/front_squat.json",
+      "sha": "c24b449d4aea146d88b324d09d9ff8421e4d29b1"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/ghd_hip_extension.json",
+      "sha": "b86c90b5718fc673c9bcaa609850f0af6066ee3d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/ghd_situp.json",
+      "sha": "f70fbec9682ca7a9ec7a3ed6831c4575dc7109b0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/goblet_squat.json",
+      "sha": "758dab0ddaf29f6c792d96381113f2162e75c60d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/good_morning.json",
+      "sha": "376ea55fb6ec58f64f520a0c1e8be03fe2307aba"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hack_squat.json",
+      "sha": "cfb4cf96980a628e0274f8e49bc4c13f681ece95"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hammer_curl.json",
+      "sha": "729a7694b682cf83f5477717f81ff90913b83f10"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/handstand.json",
+      "sha": "46c4ab0314db171cb6d294ba0916c452d221631c"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/handstand_walk.json",
+      "sha": "40cf646287eaa3ba4c41f35762151ba53115f3c1"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hang_power_clean.json",
+      "sha": "b51183065654bb61c634ea55665b0c299a3b74f9"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hang_snatch.json",
+      "sha": "bc8d2fff0e3a4b84881f61f9d98c6720c9622537"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hanging_knee.json",
+      "sha": "3a3d3b947ac01a8f41f0e453d2bd915ff2c95539"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hip90.json",
+      "sha": "72758190e3ee0574be58f417454e192ca6eb4c6e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hip_abduction.json",
+      "sha": "af6085a2aa08b9cfde0f952e5ca7895742ea41c8"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hip_adduction.json",
+      "sha": "4995d9c64f1bf85611ad7da93963a009a6cd6a87"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hip_hinge.json",
+      "sha": "5a69863293c9cc76fa25ebb627fc7ebed08fc16e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hip_stretch.json",
+      "sha": "7cf8249ea0af15383e7e35f00b9710ccceaf4012"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hip_thrust.json",
+      "sha": "40a6919ee90f8d2e9e85f50436562feb4731d823"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hollow_hold.json",
+      "sha": "94f09ca837f8345f4b5b1f778d94d65ed7848dd0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hollow_rock.json",
+      "sha": "39ba2cbfdad3f4262b1b9fca14ad848290dd94f0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hollow_tuck.json",
+      "sha": "80d1817662bd4d02630f167a9c10613595730618"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/hspu.json",
+      "sha": "21d40700147e0f36e6a5c0fa55f4a40694f0681e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/incline_bar_bench.json",
+      "sha": "399c53e54614c2d7c2b3847c73b9b89d10628c0d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/incline_curl.json",
+      "sha": "b0fd642c1a08747f7a6d9a7f0fb53a944ba79c57"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/incline_db_bench.json",
+      "sha": "4882e6a95f800b0b5c56f28e6e360ef2a9027bce"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/incline_pushup.json",
+      "sha": "7a2c3f5309ad9078c54c038fd814660e60d48b48"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/index.txt",
+      "sha": "a32139bdb663c1e08e10d6b0f92d3c6e738bcb78"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/inverted_row.json",
+      "sha": "3728f59525ed591f22ed57dd47adfdd3750f2159"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/kb_american.json",
+      "sha": "5f859a8ef90751acdc8ecf7c5a62dd38f3265de2"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/kb_clean.json",
+      "sha": "e62909e437df62b3d7df4f8092e4be00474a1d94"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/kb_deadlift.json",
+      "sha": "396e38a175fb145bedc7f78d995ffdaf7cfd5f65"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/kb_snatch.json",
+      "sha": "b78e2bf9dd1acda4cebf2cba7490b7273805a9e1"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/kb_swing.json",
+      "sha": "954fc8feda1f27ae814bdd81686013f39311334c"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/kip_swing.json",
+      "sha": "c89f6a0e4048bb9ce940724fa230e0b82a032092"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/kipping_pullup.json",
+      "sha": "0f20d3755281c77614c2b5cec5813130c2f92334"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/kipping_toes_bar.json",
+      "sha": "3c747205f5fd7f0ba0349f701e2cc0e145e5010d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/knee_march.json",
+      "sha": "2f20406676e7b3fd83f785c03cb76992f0e6fa8a"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/knee_pushup.json",
+      "sha": "c46196a28a28e21b41d8893cf9d6bc3bdfd40170"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/knees_elbows.json",
+      "sha": "34ede3818aecaa26420beac9ba40dac5b3ccffc4"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/l_sit.json",
+      "sha": "6ed6a3e513879e21d7e2e24940f3bd083931a062"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/landmine_press.json",
+      "sha": "f7fd3cf26edc97163f1d52b6cc67ba10c6a8768b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/lat_pulldown.json",
+      "sha": "3d9b29bdd1119eed23146a6771e2db0ac4665420"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/lateral_lunge.json",
+      "sha": "85886936c5116f64a1961d4fa7a380f275dbced0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/lateral_raise.json",
+      "sha": "276d994d9ed4607cea66ec5faea075cbbef63e01"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/leg_curl.json",
+      "sha": "f296164103ee3a4e8b4381ea46cd3b65daa918c4"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/leg_extension.json",
+      "sha": "6747c804d9b2d02dfffd99961095078b6e370df0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/leg_press.json",
+      "sha": "625680928a49e182eee19560a7398f301960b75a"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/leg_swing.json",
+      "sha": "ea26e3f4081100a3488825100ecb6bcc623ff669"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/low_row.json",
+      "sha": "0594e8cb3f8cdf85f8c20b15225246e0d31ecf26"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/lying_leg_curl.json",
+      "sha": "bec74f2ab55c443ab71cf92edc6e91df5ef1d104"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/medball_clean.json",
+      "sha": "e5bade75f6b98cc2cc507e6669fdb74da6cd317f"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/mountain_climber.json",
+      "sha": "3917ffd1c50f1a4a1b28eb0a0ee5f968b2ea4ce0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/neutral_pullup.json",
+      "sha": "6b878b7e9a2713f4be2681727df896f4b6259f70"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/overhead_lunge.json",
+      "sha": "2eb798374e21c78c7df1a5d11ff8f0bf48fc3e51"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/overhead_squat.json",
+      "sha": "ee21145aca607053d92fbef5cf2720ab05acc37b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/overhead_triceps.json",
+      "sha": "d09c704d6ab798848b3aea1612d0b4c1bebd198e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/pallof.json",
+      "sha": "34b599213f870b66316aea7d732e62ef72057bc5"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/pec_deck.json",
+      "sha": "2152a694cf3e281bfba2bfbf66c6e1fd683a16ce"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/pike_pushup.json",
+      "sha": "679ed86fa5d391d9f0314b787b04f2042a00d0b6"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/pistol.json",
+      "sha": "c7ab10e9945cc82314a1738009d95f3ebc2f0167"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/power_clean.json",
+      "sha": "cc7465062f73430dbc131a15a229af25bc3e7a4b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/power_snatch.json",
+      "sha": "4c88566389758aaaa49bdc47dad2c5b4429b7440"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/preacher_curl.json",
+      "sha": "1056ab176820128a515d19b428450022e752f6ec"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/pullover.json",
+      "sha": "8ad6e2ac1f5b6e4a203420da2d85102b5b3b946b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/push_jerk.json",
+      "sha": "10ef9ae37cdd7cca6c5580fcbef3e3beadfc3e6a"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/push_press.json",
+      "sha": "ed8fa9a42623127e506a02a6ff15b7d8f1fd4be0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/reverse_crunch.json",
+      "sha": "db56f3629799f6adfa1446f50467ee25e7cde74d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/reverse_curl.json",
+      "sha": "ced9588251edc1e3565ce14059459f07f6d95e09"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/reverse_fly.json",
+      "sha": "6137a95bb6db0767c9437ca2810fbb2596ad5167"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/reverse_lunge.json",
+      "sha": "6b75707d3c22fa39884a57c853bd4c2410054daa"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/reverse_pec_deck.json",
+      "sha": "db25a5e4354e55e8209fda251c56e2c15c8d13c5"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/ring_dip.json",
+      "sha": "a1faaab78167e0eeab5412baf3b0d3091961009d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/ring_muscleup.json",
+      "sha": "fe67fccb8d1a23bddef32ae13d8bc5ee981e29d1"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/ring_pushup.json",
+      "sha": "676a5058d90abcb1dea6126044cb499bbaff41fb"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/ring_row.json",
+      "sha": "66af7bebb1811dba2f1687e578ccceb81b9473dc"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/rope_climb.json",
+      "sha": "7a9ecf52f6021b1ace17615a562bc0b88b530c24"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/rower.json",
+      "sha": "e91dda8ebbbf60fc55bbbdc3fcbc04a99435660c"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/run.json",
+      "sha": "391503494dea3f3844c1f7633a1bcc8fcd063ead"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/scap_pull.json",
+      "sha": "dcf838cbf5ce9ecf93ab72e961530b777b44ccd7"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/scap_pushup.json",
+      "sha": "59d72382b5d0672c8912c768f096841ae7193e67"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/shoulder_machine.json",
+      "sha": "1491bca347bf2da84dd049c3eb28eba8ac4e784d"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/shoulder_tap.json",
+      "sha": "ca9b167d3e4e6ab2dd99119a48f7ab245476bf3e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/shrug.json",
+      "sha": "375387b19a89ae9d23f02e05959ee516039767ad"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/side_plank.json",
+      "sha": "30b434c56dd70442095763c79c06b1fa1f2f2220"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/single_bridge.json",
+      "sha": "7c44be8285c8d946c06013b85af63f7d9b0a2197"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/single_rdl.json",
+      "sha": "ee3a370a4f000b7009c96ff7ace328f8e08e5f70"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/single_under.json",
+      "sha": "982b147ae79c9ed2ddad8c93f18c3408dbeb08f2"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/sit_stand.json",
+      "sha": "54f8512794db16eedb6055e0d7da9de251560ca3"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/situp.json",
+      "sha": "2ed85b4288fb50d11c124e2d494640b1a517e568"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/skierg.json",
+      "sha": "cb3b9a7a549e69806e8b08327c312c5cc121e9e1"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/skullcrusher.json",
+      "sha": "df9c5437239785dc5499d563d9536a1a3b669fc1"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/slam_ball.json",
+      "sha": "1bead38f781d0e916b1711c8a87e98cd76ca20b6"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/sled_pull.json",
+      "sha": "7d634feaed27188a80a21e35002bb9e1553452de"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/sled_push.json",
+      "sha": "ecb8e815d0a1ec2f584063e209e06233a205ee4a"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/smith_squat.json",
+      "sha": "8e29b07cfba69a684c99a60dea2737faeeddc1d0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/snatch_balance.json",
+      "sha": "5ba20255139b45792321fd194da0b8374b22e50c"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/split_jerk.json",
+      "sha": "50a584d17c9c56688ec1873f219fb0d50535bbf0"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/split_squat.json",
+      "sha": "4898cba9c8789dbbc6cfe7d996bb3cb00d2f2825"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/squat.json",
+      "sha": "5cb93f051a06fca97ea03a9e20407b8ef4544aaa"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/squat_clean.json",
+      "sha": "d12be237b83ade1a953869408f4b88623cf7b954"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/squat_snatch.json",
+      "sha": "02504fcb7a346dfde0614f15c75692fa4466d683"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/step_up.json",
+      "sha": "c33011e744b1ae7cbc1298c16e6b40f3cac3de20"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/straight_pulldown.json",
+      "sha": "5b2767c9822a84b561a6530c9b8662615c8b1bc6"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/strict_press.json",
+      "sha": "a632e7baadf7a2548860e3591230cddb9a874cc8"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/suitcase.json",
+      "sha": "652754ba20719aef9e9901b49882097338768bbf"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/sumo_deadlift.json",
+      "sha": "50da2dee127026908a0718d8437468742d1d7e3f"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/sumo_high_pull.json",
+      "sha": "2a94c8a0286a918e81aa5f412f9430bcb14c59dc"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/sumo_squat.json",
+      "sha": "ee60d83b7c3dc7ff924c09cb08fce6824f93ced6"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/tbar_row.json",
+      "sha": "e3500fa2393d4b3e4dc7171420d4d5b585f4fba7"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/thoracic.json",
+      "sha": "4ebc4db24900657ecd065ab4cbc3d6c2de02391b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/thruster.json",
+      "sha": "d4af53ae7b15c2c70ca1d25b9c36408b702d5f6a"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/toes_bar.json",
+      "sha": "40f56ada166f8b3b63cf7c4422c7fb7dd875a70e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/trap_deadlift.json",
+      "sha": "b7323606365c4982a43cc46bca579fabb2a877c8"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/triceps_kickback.json",
+      "sha": "6c30b215b75f4271d7ad171233033e65ddd0bdc2"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/triceps_pushdown.json",
+      "sha": "1837abd9202ca91ec34ba9e1a0e26c142596d798"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/turkish_getup.json",
+      "sha": "02fb782dc29a9014736cd9e0aa5582e9eb6dbbfd"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/vup.json",
+      "sha": "fbba9bbe05b5a39930b9d4da5797e8a2afa432a4"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/walk.json",
+      "sha": "c1f58598a4be9c9ab7aaf24c65f7eb5a3e21871f"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/walking_lunge.json",
+      "sha": "b4a35b533556e39a6bb1d1eccc49017d0d70d5a3"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/wall_ball.json",
+      "sha": "aa72960f592a871343c3bfd9c8f8c0cb568f459f"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/wall_pushup.json",
+      "sha": "3186aeace26c855bdbf726563229b28d58beed57"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/wall_slide.json",
+      "sha": "a9f249d4eff402a907664336cdef6fa394fecd6e"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/wall_walk.json",
+      "sha": "3bc5b58a80af410551506338936fff49938a4f72"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/woodchop.json",
+      "sha": "77b21e453bb3661c95f8d71ca7d3be1bec0e5027"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/wrist_curl.json",
+      "sha": "33bd7278cf29161444308a640071f899bbae568b"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/wrist_extension.json",
+      "sha": "57868506b0a1ccc7305de97959de0800f8bc4716"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/wrist_rocks.json",
+      "sha": "ec5e328dae9d9411db074e6a118913265f970ed7"
+    },
+    {
+      "path": "experience-2027/src/main/resources/pedagogy/zercher_squat.json",
+      "sha": "de2a7235fa4e20ff85f9b42486b3236c76aacd8a"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorOutingTest.kt",
+      "sha": "e6adbc8150adef1cb769ce0b2bfa01d38ae7819c"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt",
+      "sha": "c1c86cf94a3762a16144bca1bb7404894a9063bf"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/pedagogy/PedagogyTest.kt",
+      "sha": "8a562bf3a9de59527564355a827bef59b7299dfd"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/progress/ProgressUniverseTest.kt",
+      "sha": "8703de5b045cf54ac75ba4a402f2450169454a8a"
+    },
+    {
+      "path": "tools/v2/compose-check/compose-check.sh",
+      "sha": "8eca3273421f21ae44bfe5c379f9dba0fba46f97"
+    },
+    {
+      "path": "tools/v2/compose-check/desk/TrainingRender.kt",
+      "sha": "c054d424b81d64c4c4e854667a47b10d655599df"
+    }
+  ],
+  "protected_native": [
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "git_blob": "f5eaffab2d380297978ffa8f2002783a67d29067",
+      "sha256": "659dfa08cbecdabf64356d3a53bb3818b58b0c9a3934ce075292f6140af6d421",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/AssistantCommitLease.kt",
+      "git_blob": "45e77285c4b4d07779e9393b475171125cfe92ac",
+      "sha256": "3db463eee7989024162a3bbb48d825aff0f2fa8930152314aedee2ad6e5d7c37",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/EncryptedDatabase.kt",
+      "git_blob": "df710e5a234695bce3bd6bc4f4e580a44fb116d8",
+      "sha256": "dd287e298e2ce9dadcdf544fce3e9708a684be911965a8efdb19e643fad6e1ed",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt",
+      "git_blob": "959d173a980a9d027a23c2e0984219123d3057e0",
+      "sha256": "c5e5561d7ffb500da48b10261048f5e5e9698fefd105d2754648a75c2e83ccb6",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "git_blob": "5fe01371f300ee16b71ca271b1b5766167851096",
+      "sha256": "f533afdae4c9a73e48c6ad8eda90b2a21fe5233241df99fbaeee4919e74db2dd",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/experience/assistant/AssistantCommitGate.kt",
+      "git_blob": "82b7ad1821897231304ed6e250830546c6a22469",
+      "sha256": "baf7a820539ae84791c9396c933cd3a8be64bc6939f84258d26f9da49682277a",
+      "unchanged_from_81db618": true
+    }
+  ],
+  "claude_observed_final": "bf4bed0a259e8466de4993c07e8fb9aa9dfb3304",
+  "no_new_compatible_P1": true,
+  "native_protected_files": [
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "git_blob": "f5eaffab2d380297978ffa8f2002783a67d29067",
+      "sha256": "659dfa08cbecdabf64356d3a53bb3818b58b0c9a3934ce075292f6140af6d421",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/AssistantCommitLease.kt",
+      "git_blob": "45e77285c4b4d07779e9393b475171125cfe92ac",
+      "sha256": "3db463eee7989024162a3bbb48d825aff0f2fa8930152314aedee2ad6e5d7c37",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/EncryptedDatabase.kt",
+      "git_blob": "df710e5a234695bce3bd6bc4f4e580a44fb116d8",
+      "sha256": "dd287e298e2ce9dadcdf544fce3e9708a684be911965a8efdb19e643fad6e1ed",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt",
+      "git_blob": "959d173a980a9d027a23c2e0984219123d3057e0",
+      "sha256": "c5e5561d7ffb500da48b10261048f5e5e9698fefd105d2754648a75c2e83ccb6",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "git_blob": "5fe01371f300ee16b71ca271b1b5766167851096",
+      "sha256": "f533afdae4c9a73e48c6ad8eda90b2a21fe5233241df99fbaeee4919e74db2dd",
+      "unchanged_from_81db618": true
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/experience/assistant/AssistantCommitGate.kt",
+      "git_blob": "82b7ad1821897231304ed6e250830546c6a22469",
+      "sha256": "baf7a820539ae84791c9396c933cd3a8be64bc6939f84258d26f9da49682277a",
+      "unchanged_from_81db618": true
+    }
+  ]
+}

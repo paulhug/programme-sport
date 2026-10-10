@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "sit_stand",
+ "purposeFr": "Renforcer les jambes avec un geste du quotidien : se lever d’un siège et s’y rasseoir.",
+ "setup": [
+  "Asseyez-vous au bord d’un banc stable.",
+  "Pieds à plat sous les genoux ou légèrement en arrière."
+ ],
+ "execution": [
+  "Penchez le buste depuis les hanches et poussez dans les pieds.",
+  "Levez-vous sans élan jusqu’à être droit.",
+  "Reculez les hanches pour vous rasseoir doucement."
+ ],
+ "breathingFr": "Expirez en vous levant, inspirez en vous rasseyant.",
+ "tempoFr": "Lever régulier, rassis en deux à trois secondes.",
+ "keyPoints": [
+  "Les deux pieds restent chargés.",
+  "Le banc ne glisse pas.",
+  "On se rassoit sans se laisser tomber."
+ ],
+ "errors": [
+  {
+   "errorFr": "Prendre de l’élan en se balançant.",
+   "fixFr": "Avancez les pieds sous vous et penchez le buste avant de pousser."
+  },
+  {
+   "errorFr": "Se laisser tomber sur le banc.",
+   "fixFr": "Freinez la descente jusqu’au contact."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers.",
+ "stopFr": "Arrêtez en cas de vertige en vous levant ou de douleur dans un genou.",
+ "easierFr": "Utilisez un siège plus haut ou un appui des mains sur les cuisses.",
+ "harderFr": "Choisissez un siège plus bas ou ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "db_bench",
+ "purposeFr": "Renforcer la poitrine, les épaules et les triceps en poussant deux haltères allongé sur un banc.",
+ "setup": [
+  "Asseyez-vous sur un banc stable, haltères sur les cuisses, puis allongez-vous en les ramenant contre la poitrine.",
+  "Pieds au sol, fesses et haut du dos en appui sur le banc."
+ ],
+ "execution": [
+  "Poussez les haltères au-dessus de la poitrine, poignets dans l’axe des avant-bras.",
+  "Descendez lentement, coudes légèrement orientés vers les hanches.",
+  "Arrêtez là où l’épaule reste contrôlée, puis repoussez.",
+  "Pour finir, ramenez les haltères contre la poitrine avant de vous redresser."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en poussant.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "Les poignets restent droits.",
+  "Les fesses restent sur le banc.",
+  "Les deux haltères bougent ensemble."
+ ],
+ "errors": [
+  {
+   "errorFr": "Ouvrir les coudes à angle droit du corps.",
+   "fixFr": "Rapprochez légèrement les coudes du buste."
+  },
+  {
+   "errorFr": "Lâcher les haltères au sol en fin de série.",
+   "fixFr": "Ramenez-les contre la poitrine et redressez-vous avec eux."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine, l’avant des épaules et l’arrière des bras.",
+ "stopFr": "Arrêtez si l’avant de l’épaule fait mal ou si un haltère devient instable.",
+ "easierFr": "Allégez les haltères ou faites les pompes inclinées.",
+ "harderFr": "Ralentissez la descente avec la même charge.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

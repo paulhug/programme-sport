@@ -18,7 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.*
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk=[36],qualifiers="fr-rFR-w360dp-h800dp",application=TestSportApplication::class)
+@Config(sdk=[34,36],qualifiers="fr-rFR-w360dp-h800dp",application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Run52ProductShellTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
@@ -55,6 +55,7 @@ class Run52ProductShellTest {
         compose.onNodeWithTag("training-why").performScrollTo().performClick()
         capture("training-dark-360")
         compose.openProductDestination("progress")
+        compose.awaitOrDump("Progress facts calculated",15000) { compose.onAllNodesWithText("8 activités réalisées").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("8 activités réalisées").assertExists()
         capture("progress-dark-360")
         compose.onNodeWithTag("progress-calendar").performScrollTo().performTouchInput { click(center) }

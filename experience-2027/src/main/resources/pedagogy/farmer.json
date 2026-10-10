@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "farmer",
+ "purposeFr": "Renforcer la prise, le tronc et la posture en marchant avec une charge dans chaque main.",
+ "setup": [
+  "Dégagez le trajet ; confirmez la masse de chaque charge.",
+  "Saisissez les charges près du corps et redressez-vous en poussant le sol."
+ ],
+ "execution": [
+  "Marchez à petits pas réguliers, buste droit.",
+  "Gardez les épaules basses et les charges immobiles.",
+  "Pour finir, arrêtez-vous et reposez les charges en pliant les jambes."
+ ],
+ "breathingFr": "Respirez régulièrement en marchant, sans bloquer.",
+ "keyPoints": [
+  "Le buste ne penche pas d’un côté.",
+  "Les épaules ne remontent pas.",
+  "Les pas restent courts et stables."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pencher le buste d’un côté.",
+   "fixFr": "Choisissez deux charges identiques et grandissez-vous."
+  },
+  {
+   "errorFr": "Lâcher les charges au sol.",
+   "fixFr": "Reposez-les en pliant les jambes, dos stable."
+  }
+ ],
+ "feelFr": "Un effort dans les mains, les avant-bras, les épaules et le tronc.",
+ "stopFr": "Arrêtez quand la prise lâche ou si le dos se crispe ; reposez les charges avant.",
+ "easierFr": "Allégez ou raccourcissez le trajet.",
+ "harderFr": "Allongez le trajet, toujours à petits pas stables.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

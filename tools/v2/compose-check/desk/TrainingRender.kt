@@ -1,6 +1,10 @@
 @file:OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 package demo2027
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
@@ -83,6 +87,10 @@ fun main(args: Array<String>) {
     var programs by mutableStateOf(false)
     var progress by mutableStateOf(false)
     var progressOpen by mutableStateOf<String?>(null)
+    var sheet by mutableStateOf(false)
+    var sheetId by mutableStateOf("dead_bug")
+    var outdoor by mutableStateOf(false)
+    var outing by mutableStateOf(false)
     val zone = ZoneId.of("Europe/Paris")
     runSkikoComposeUiTest(Size(430f * 2, 932f * 2), Density(2f)) {
         mainClock.autoAdvance = false
@@ -102,6 +110,29 @@ fun main(args: Array<String>) {
                     Surface {
                         val s = store.session
                         when {
+                            outing -> {
+                                val (r, legs) = demoOutdoor()
+                                val inputs = com.programmesport.experience.outdoor.OutdoorInputs(r, legs, tracking = true,
+                                    location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE),
+                                    progress = OutdoorRouteProgress(progressM = 1300.0, remainingM = 5100.0, progressFraction = 1300 / 6400.0, nextWaypoint = r.waypoints.first(),
+                                        distanceToNextWaypointM = 1400.0, reason = OutdoorProgressReason.RELIABLE))
+                                OutdoorOuting2027(com.programmesport.experience.outdoor.OutdoorOuting.scene(inputs), {}, {}) { m -> DemoMap(r, m) }
+                            }
+                            outdoor -> androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 24.dp)) {
+                                val (r, legs) = demoOutdoor()
+                                val scene = com.programmesport.experience.outdoor.OutdoorScenes.route(com.programmesport.experience.outdoor.OutdoorInputs(r, legs,
+                                    offline = com.programmesport.experience.outdoor.OfflineCoverage.OUTDATED, tracking = true,
+                                    location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE),
+                                    progress = OutdoorRouteProgress(progressM = 2100.0, remainingM = 4300.0, nextWaypoint = r.waypoints.first(),
+                                        distanceToNextWaypointM = 650.0, reason = OutdoorProgressReason.RELIABLE)))
+                                OutdoorRoute2027(scene, scene.profile?.samples?.get(9), {}, {}, {}, onSave = {}, onExport = {})
+                            }
+                            sheet -> androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                .padding(horizontal = 20.dp, vertical = 24.dp)) {
+                                val g = com.programmesport.experience.pedagogy.EssentialGuide.parse(File("experience-2027/src/main/resources/pedagogy/$sheetId.json").readText())
+                                ExerciseSheet2027(com.programmesport.experience.pedagogy.ExerciseSheets.of(exercises.getValue("bench").copy(id = sheetId, fr = sheetId), g, false))
+                            }
                             progress -> {
                                 val input = demoProgress(store.wall, zone)
                                 val key = progressOpen
@@ -156,6 +187,13 @@ fun main(args: Array<String>) {
         progress = true; frames(10); shot("t13-progress")
         click("progress-line-run"); frames(10); shot("t14-progress-run")
         click("progress-detail-back"); scrollClick("progress-line-exercise:bench"); frames(10); shot("t15-progress-exercise")
+        sheet = true; frames(10); shot("t16-sheet")
+        onNodeWithTag("exercise-sheet-errors").performScrollTo(); frames(10); shot("t17-sheet-errors")
+        sheetId = "kb_swing"; frames(10); onNodeWithTag("exercise-sheet-tier").performScrollTo(); frames(10); shot("t20-sheet-coached")
+        sheet = false
+        outing = true; frames(10); shot("t21-outing")
+        outing = false; outdoor = true; frames(10); shot("t18-outdoor")
+        onNodeWithTag("outdoor-profile").performScrollTo(); frames(10); shot("t19-outdoor-profile")
     }
 }
 
@@ -201,4 +239,38 @@ private fun demoProgress(now: Long, zone: ZoneId): com.programmesport.experience
     )
     return com.programmesport.experience.progress.ProgressInputs(activities, emptyList(), emptyList(), emptyList(), emptyMap(), exercises,
         com.programmesport.experience.progress.ProgressPeriod.MONTHS3, java.time.Instant.ofEpochMilli(now), zone)
+}
+
+/** DÉMONSTRATION : trois tronçons synthétiques, relief manquant sur le deuxième, aucune position réelle. */
+private fun demoOutdoor(): Pair<RunningRoute, List<RouteSegmentResult>> {
+    fun line(from: Double, n: Int, z0: Double?, f: (Int) -> Double) = (0 until n).map { k -> GeoPoint(45.0 + (from + k) * 0.002, 6.0 + k * 0.0004, z0?.let { it + f(k) }) }
+    val a = line(0.0, 16, 1180.0) { k -> k * 14.0 + (if (k % 5 == 0) 6.0 else 0.0) }
+    val b = line(15.0, 10, null) { 0.0 }
+    val c = line(24.0, 16, 1390.0) { k -> -k * 9.0 }
+    val r = RunningRoute("demo", "Tour du lac Sainte-Anne (démonstration)", a.first(), a + b + c, 6400.0, 6000.0, 6600, mode = RunMode.TRAIL,
+        computedAt = 1_790_000_000_000, segments = listOf(a, b, c), elevationSegments = listOf(a, emptyList(), c), travel = TravelMode.WALK,
+        shape = RouteShape.ORDERED, trailShare = .62, waypoints = listOf(RouteWaypoint("w1", "Refuge", b.first()), RouteWaypoint("w2", "Col", c.first())))
+    val legs = listOf(RouteSegmentResult(0, "Départ", "Refuge", RouteSegmentStatus.READY, route = r.copy(distanceM = 2700.0)),
+        RouteSegmentResult(1, "Refuge", "Col", RouteSegmentStatus.READY, route = r.copy(distanceM = 1600.0), reused = true),
+        RouteSegmentResult(2, "Col", "Arrivée", RouteSegmentStatus.FAILED, error = "Aucun chemin praticable trouvé"))
+    return r to legs
+}
+
+/** DÉMONSTRATION : la carte native de la plateforme est remplacée par le seul tracé, sur un fond neutre. */
+@androidx.compose.runtime.Composable
+private fun DemoMap(r: RunningRoute, m: androidx.compose.ui.Modifier) {
+    val ink = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val ground = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+    val muted = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+    androidx.compose.foundation.layout.Box(m) {
+        androidx.compose.foundation.Canvas(androidx.compose.ui.Modifier.fillMaxSize()) {
+            drawRect(ground)
+            val pts = r.segments.flatten(); val lat = pts.map { it.lat }; val lon = pts.map { it.lon }
+            fun x(p: GeoPoint) = (40 + (p.lon - lon.min()) / (lon.max() - lon.min()).coerceAtLeast(1e-6) * (size.width - 80)).toFloat()
+            fun y(p: GeoPoint) = (40 + (lat.max() - p.lat) / (lat.max() - lat.min()).coerceAtLeast(1e-6) * (size.height - 80)).toFloat()
+            r.segments.forEach { seg -> seg.zipWithNext { a, b -> drawLine(ink, androidx.compose.ui.geometry.Offset(x(a), y(a)), androidx.compose.ui.geometry.Offset(x(b), y(b)), 8f) } }
+        }
+        androidx.compose.material3.Text("Carte de la plateforme (démonstration)", androidx.compose.ui.Modifier.padding(12.dp),
+            style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = muted)
+    }
 }

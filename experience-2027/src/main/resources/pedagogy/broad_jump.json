@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "broad_jump",
+ "purposeFr": "Développer la puissance des jambes en sautant le plus loin possible, sans élan, et en réceptionnant stable.",
+ "setup": [
+  "Sol régulier, non glissant, zone de réception dégagée.",
+  "Pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Fléchissez jambes et hanches, bras en arrière.",
+  "Projetez-vous vers l’avant en lançant les bras.",
+  "Réceptionnez sur les deux pieds en amortissant avec hanches et genoux.",
+  "Stabilisez complètement avant le saut suivant."
+ ],
+ "breathingFr": "Soufflez au saut, reprenez votre souffle à la réception.",
+ "keyPoints": [
+  "La réception se fait sur les deux pieds en même temps.",
+  "Les genoux suivent la direction des pieds.",
+  "Vous tenez la réception immobile."
+ ],
+ "errors": [
+  {
+   "errorFr": "Atterrir jambes tendues ou bruyamment.",
+   "fixFr": "Pliez hanches et genoux pour amortir, réception silencieuse sur tout le pied."
+  },
+  {
+   "errorFr": "Laisser les genoux rentrer à la réception.",
+   "fixFr": "Raccourcissez le saut et poussez les genoux au-dessus des pieds."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes, des fessiers et des mollets.",
+ "stopFr": "Arrêtez en cas de douleur aux genoux ou aux chevilles, ou si vous ne tenez plus la réception.",
+ "easierFr": "Faites un petit saut vertical, ou un assis-debout rapide sans envol.",
+ "harderFr": "Gardez la même distance et rendez chaque réception parfaitement stable.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

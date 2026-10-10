@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "bar_rdl",
+ "purposeFr": "Renforcer l’arrière des cuisses et les fessiers en pliant aux hanches, barre près des jambes.",
+ "setup": [
+  "Debout, barre tenue devant les cuisses, mains un peu plus larges que les hanches.",
+  "Pieds écartés comme les hanches, genoux légèrement fléchis."
+ ],
+ "execution": [
+  "Reculez les hanches et laissez le buste s’incliner, dos dans sa forme naturelle.",
+  "Faites glisser la barre le long des cuisses puis des tibias.",
+  "Arrêtez quand les hanches ne reculent plus sans arrondir le dos.",
+  "Revenez debout en poussant les hanches vers l’avant, sans vous pencher en arrière."
+ ],
+ "breathingFr": "Inspirez et gainez avant de descendre, expirez en fin de remontée.",
+ "tempoFr": "Descente en trois secondes, remontée régulière.",
+ "keyPoints": [
+  "La barre frôle les jambes.",
+  "Le dos ne s’arrondit pas.",
+  "Les genoux gardent la même légère flexion."
+ ],
+ "errors": [
+  {
+   "errorFr": "Descendre la barre loin devant les jambes.",
+   "fixFr": "Gardez la barre au contact des cuisses, épaules au-dessus d’elle."
+  },
+  {
+   "errorFr": "Chercher à poser la barre au sol.",
+   "fixFr": "Arrêtez là où le dos reste neutre ; la profondeur varie d’une personne à l’autre."
+  },
+  {
+   "errorFr": "Finir en se cambrant.",
+   "fixFr": "Terminez debout, fessiers serrés, sans pencher le buste en arrière."
+  }
+ ],
+ "feelFr": "Un étirement puis un travail à l’arrière des cuisses et dans les fessiers.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou si le dos s’arrondit malgré une charge plus légère.",
+ "easierFr": "Passez au soulevé roumain avec haltères ou à la charnière sans charge.",
+ "harderFr": "Ralentissez la descente ou marquez un arrêt sous les genoux.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "exerciseId": "kb_swing",
+ "purposeFr": "Développer la puissance des hanches en projetant une kettlebell jusqu’à hauteur de poitrine par une extension rapide.",
+ "setup": [
+  "Maîtrisez d’abord le soulevé de terre à la kettlebell et la charnière de hanche.",
+  "Dégagez la zone devant et derrière vous ; posez la kettlebell un peu devant les pieds.",
+  "Pieds un peu plus larges que les hanches, pliez aux hanches pour saisir la poignée à deux mains."
+ ],
+ "execution": [
+  "Basculez la kettlebell entre les cuisses, avant-bras contre l’intérieur des cuisses.",
+  "Poussez les hanches vers l’avant avec énergie : la kettlebell monte, portée par cet élan, bras relâchés.",
+  "Laissez-la redescendre et reculez les hanches au dernier moment pour la recevoir.",
+  "Pour finir, ralentissez et reposez-la devant vous en pliant aux hanches."
+ ],
+ "breathingFr": "Soufflez franchement quand les hanches poussent, laissez l’air rentrer quand la kettlebell redescend.",
+ "keyPoints": [
+  "La kettlebell ne dépasse pas la hauteur de la poitrine.",
+  "Debout, le corps est aligné, sans se pencher en arrière.",
+  "Les hanches lancent, pas les bras ni les épaules."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lever la kettlebell avec les bras.",
+   "fixFr": "Relâchez les bras ; si elle ne monte pas, la poussée des hanches n’est pas assez franche."
+  },
+  {
+   "errorFr": "Faire un squat à chaque balancement.",
+   "fixFr": "Reculez les hanches en gardant les tibias presque verticaux, comme au soulevé de terre."
+  },
+  {
+   "errorFr": "Se pencher en arrière en haut.",
+   "fixFr": "Terminez debout, fessiers et ventre serrés, côtes basses."
+  },
+  {
+   "errorFr": "Laisser la kettlebell tirer le dos vers le bas.",
+   "fixFr": "Gardez le dos long et recevez-la près des cuisses."
+  }
+ ],
+ "feelFr": "Un travail rapide dans les fessiers et l’arrière des cuisses ; le souffle s’accélère.",
+ "stopFr": "Reposez la kettlebell dès que la poussée des hanches faiblit, en cas de douleur dans le bas du dos ou si la poignée glisse.",
+ "easierFr": "Revenez au soulevé de terre à la kettlebell, puis à de petits balancements.",
+ "harderFr": "Rendez chaque balancement identique au précédent avant de changer de kettlebell.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

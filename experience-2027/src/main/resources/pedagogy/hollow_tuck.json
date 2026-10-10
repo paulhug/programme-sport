@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "hollow_tuck",
+ "purposeFr": "Apprendre la position creuse du gainage, genoux groupés.",
+ "setup": [
+  "Allongez-vous sur le dos.",
+  "Rapprochez les genoux du ventre."
+ ],
+ "execution": [
+  "Soufflez pour garder le bas du dos en contact confortable avec le sol.",
+  "Décollez légèrement les épaules, bras vers les pieds, sans tirer sur la nuque.",
+  "Tenez en respirant, puis reposez épaules et pieds."
+ ],
+ "breathingFr": "Soufflez pour installer la position, puis respirez court sans relâcher le ventre.",
+ "keyPoints": [
+  "Le bas du dos reste au contact du sol.",
+  "La nuque reste longue.",
+  "La respiration continue pendant le maintien."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer sur la nuque.",
+   "fixFr": "Gardez le regard vers les genoux, menton légèrement rentré."
+  },
+  {
+   "errorFr": "Laisser le bas du dos se décoller.",
+   "fixFr": "Rapprochez davantage les genoux."
+  }
+ ],
+ "feelFr": "Un travail dans tout le ventre.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou à la nuque.",
+ "easierFr": "Gardez la tête au sol, genoux fléchis.",
+ "harderFr": "Allongez le maintien.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

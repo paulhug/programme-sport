@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "l_sit",
+ "purposeFr": "Renforcer le ventre, l’avant des hanches et les bras en tenant les jambes devant soi, en appui.",
+ "setup": [
+  "Parallettes stables, posées sur un sol non glissant.",
+  "Appui bras tendus, épaules abaissées."
+ ],
+ "execution": [
+  "Montez d’abord les genoux devant, bassin entre les mains.",
+  "Allongez les jambes devant vous jusqu’à votre amplitude contrôlée.",
+  "Tenez en respirant, puis reposez les pieds."
+ ],
+ "breathingFr": "Respirez court sans relâcher le ventre pendant le maintien.",
+ "keyPoints": [
+  "Les épaules restent basses.",
+  "Les bras restent tendus.",
+  "Le bassin reste entre les mains."
+ ],
+ "errors": [
+  {
+   "errorFr": "Hausser les épaules.",
+   "fixFr": "Poussez les parallettes vers le bas."
+  },
+  {
+   "errorFr": "Plier les bras.",
+   "fixFr": "Revenez à la version groupée."
+  }
+ ],
+ "feelFr": "Un travail intense dans le ventre, à l’avant des hanches et dans l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets ou aux épaules.",
+ "easierFr": "Faites l’équerre groupée, ou un seul pied décollé.",
+ "harderFr": "Allongez le maintien.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

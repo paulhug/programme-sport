@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "front_plank",
+ "purposeFr": "Renforcer la tenue du tronc : rester aligné sans s’affaisser.",
+ "setup": [
+  "Posez les avant-bras au sol, coudes sous les épaules.",
+  "Reculez les pieds pour aligner épaules, bassin et talons."
+ ],
+ "execution": [
+  "Installez une légère tension du ventre et des fessiers.",
+  "Poussez le sol avec les avant-bras pour ne pas vous affaisser entre les épaules.",
+  "Tenez la position en respirant, puis reposez les genoux."
+ ],
+ "breathingFr": "Respirez lentement et régulièrement ; ne bloquez pas l’air.",
+ "keyPoints": [
+  "Une ligne droite de la tête aux talons.",
+  "Le bassin ne tombe pas et ne monte pas.",
+  "La nuque prolonge le dos."
+ ],
+ "errors": [
+  {
+   "errorFr": "Le ventre et le bassin s’affaissent.",
+   "fixFr": "Serrez un peu plus les fessiers et rapprochez la ceinture des côtes."
+  },
+  {
+   "errorFr": "Lever les fesses pour soulager.",
+   "fixFr": "Redescendez le bassin dans l’alignement, quitte à tenir moins longtemps."
+  }
+ ],
+ "feelFr": "Un travail global du ventre, des épaules et des fessiers.",
+ "stopFr": "Reposez les genoux dès que le bas du dos travaille plus que le ventre ou qu’une douleur apparaît.",
+ "easierFr": "Gardez les genoux au sol et raccourcissez le maintien.",
+ "harderFr": "Écartez un peu les coudes vers l’avant, ou soulevez un pied sans tourner le bassin.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

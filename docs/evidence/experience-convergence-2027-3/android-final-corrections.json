@@ -1,0 +1,67 @@
+{
+  "total_tests": 7,
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "level": "Robolectric API 34",
+      "tests": 4,
+      "timestamp": "2026-10-10T04:29:06.007Z",
+      "xml_sha256": "a1ff8893489b4d5b0d3377302a4e27b024b4241206a68e415172502a1035370d",
+      "cases": [
+        {
+          "name": "horizontalDaySwipeAndVerticalScrollUseTheActualNestedTodayHierarchy",
+          "seconds": 6.43,
+          "status": "passed"
+        },
+        {
+          "name": "todayHealthAssistantAndReturnNeverPassAnImplicitHealthContext",
+          "seconds": 0.631,
+          "status": "passed"
+        },
+        {
+          "name": "theOutdoorOutingOccupiesTheShellAndBackReturnsToTheTrackedRoute",
+          "seconds": 0.883,
+          "status": "passed"
+        },
+        {
+          "name": "todayPhraseFavoritesHistorySearchAndReturnShareTheDurableEditorialBinding",
+          "seconds": 2.61,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.Run52ProductShellTest",
+      "level": "Robolectric API 34",
+      "tests": 2,
+      "timestamp": "2026-10-10T04:29:17.870Z",
+      "xml_sha256": "cae77c35c84b1abcc6e95f45205c7be12d70270764fc7085dde618b03c5e251c",
+      "cases": [
+        {
+          "name": "populatedDarkPhoneShowsTheWeekTrainingAndProgressAndSupportsLargeText",
+          "seconds": 7.671,
+          "status": "passed"
+        },
+        {
+          "name": "explicitAssistantContextIsStoredForOneMessageWithoutAnImplicitWrite",
+          "seconds": 1.013,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "level": "Robolectric API 34",
+      "tests": 1,
+      "timestamp": "2026-10-10T04:31:03.806Z",
+      "xml_sha256": "1427e5a1457e47d9105affe60b7bb3b86c14adb81b88c7695b177ac5c28312bd",
+      "cases": [
+        {
+          "name": "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+          "seconds": 5.72,
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

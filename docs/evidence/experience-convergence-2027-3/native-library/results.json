@@ -1,0 +1,65 @@
+{
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 2347,
+  "device_model": "Android SDK built for x86_64",
+  "hardware": "ranchu",
+  "level": "Android instrumentation",
+  "complete": true,
+  "run_count": 3,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.NativeDatabaseDurabilityTest",
+      "test": "productionFactoryUsesCipherKeystoreWalAndReopensExactly",
+      "status": "passed",
+      "duration_ms": 104288.901114
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "independentDatabaseHandlesCannotResurrectAPurgedConversation",
+      "status": "passed",
+      "duration_ms": 65160.869993
+    },
+    {
+      "class": "com.programmesport.NativeJournalRecoveryTest",
+      "test": "sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",
+      "status": "passed",
+      "duration_ms": 34465.86056
+    }
+  ],
+  "metrics": [
+    {
+      "operation": "journal_cold_open",
+      "samples_ms": [
+        35912.692496
+      ],
+      "median_ms": 35912.692496
+    },
+    {
+      "operation": "journal_simple_transaction",
+      "samples_ms": [
+        3584.723463
+      ],
+      "median_ms": 3584.723463
+    },
+    {
+      "operation": "journal_warm_reopen",
+      "samples_ms": [
+        12226.036821,
+        13100.711517,
+        17431.523902
+      ],
+      "median_ms": 13100.711517
+    },
+    {
+      "operation": "session_runtime_restore",
+      "samples_ms": [
+        719.530034
+      ],
+      "median_ms": 719.530034
+    }
+  ],
+  "apk_sha256": "f3c749db2f2882c2a8ea59eedf911884fd9490a192c07bba66a443d36599e62e"
+}

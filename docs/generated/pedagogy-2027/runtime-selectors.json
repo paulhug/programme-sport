@@ -496,7 +496,7 @@
     "expressions": [
       "vm.pack.exercises"
     ],
-    "line": 562,
+    "line": 564,
     "scope": "runtime_selector_not_frequency",
     "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
   },
@@ -504,7 +504,7 @@
     "expressions": [
       "it.exercise"
     ],
-    "line": 576,
+    "line": 578,
     "scope": "runtime_selector_not_frequency",
     "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
   },
@@ -512,7 +512,7 @@
     "expressions": [
       "step.exercise"
     ],
-    "line": 1165,
+    "line": 1167,
     "scope": "runtime_selector_not_frequency",
     "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
   },
@@ -568,7 +568,7 @@
     "expressions": [
       "it.exercise"
     ],
-    "line": 122,
+    "line": 117,
     "scope": "runtime_selector_not_frequency",
     "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
   },
@@ -713,7 +713,7 @@
     "expressions": [
       "vm.pack.exercises"
     ],
-    "line": 165,
+    "line": 167,
     "scope": "runtime_selector_not_frequency",
     "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt"
   },
@@ -721,7 +721,7 @@
     "expressions": [
       "a.exercises"
     ],
-    "line": 327,
+    "line": 329,
     "scope": "runtime_selector_not_frequency",
     "source": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt"
   },
@@ -1697,7 +1697,7 @@
     "expressions": [
       "anatomy.exercises"
     ],
-    "line": 123,
+    "line": 129,
     "scope": "runtime_selector_not_frequency",
     "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
   },
@@ -1705,7 +1705,7 @@
     "expressions": [
       "anatomy.exercises"
     ],
-    "line": 183,
+    "line": 189,
     "scope": "runtime_selector_not_frequency",
     "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
   },
@@ -1713,7 +1713,7 @@
     "expressions": [
       "anatomy.exercises"
     ],
-    "line": 184,
+    "line": 190,
     "scope": "runtime_selector_not_frequency",
     "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
   },
@@ -1721,7 +1721,7 @@
     "expressions": [
       "pack.exercises"
     ],
-    "line": 186,
+    "line": 192,
     "scope": "runtime_selector_not_frequency",
     "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
   },
@@ -1729,7 +1729,7 @@
     "expressions": [
       "anatomy.exercises"
     ],
-    "line": 187,
+    "line": 193,
     "scope": "runtime_selector_not_frequency",
     "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/ExerciseInstruction.kt"
   },
@@ -1748,6 +1748,30 @@
     "line": 168,
     "scope": "runtime_selector_not_frequency",
     "source": "exercise-media-v2/src/main/kotlin/com/programmesport/media/figure/PosedFigure.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 64,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt"
+  },
+  {
+    "expressions": [
+      "pack.exercises"
+    ],
+    "line": 81,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt"
+  },
+  {
+    "expressions": [
+      "it.exercise"
+    ],
+    "line": 83,
+    "scope": "runtime_selector_not_frequency",
+    "source": "experience-2027/src/main/kotlin/com/programmesport/experience/pedagogy/PedagogyPlan.kt"
   },
   {
     "expressions": [

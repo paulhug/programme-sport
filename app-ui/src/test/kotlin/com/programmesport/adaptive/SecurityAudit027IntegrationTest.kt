@@ -9,7 +9,6 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import java.io.ByteArrayOutputStream
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -80,19 +79,21 @@ class SecurityAudit027IntegrationTest {
         assertEquals("2028-02-29 12:00", inputDate(parseDate("2028-02-29 12:00")))
     }
 
-    @Test fun malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores() = runBlocking {
+    @Test fun malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
-        val a = Activity("existing", "walk", 1800000000000L, "UTC", duration=60, sources=emptyList())
-        vm.repo.put("activity", a.id, Codec.json.encodeToString(a))
-        val before = vm.repo.backup()
-        val invalid = Entry("bad", "settings", "settings", a.at, Long.MAX_VALUE, "UTC",
-            Codec.json.encodeToString(Settings(easyPace=Int.MAX_VALUE)))
-        try {
-            vm.repo.restore(Backup(Versions.DB, a.at, listOf(invalid)))
-            fail("La restauration malformée doit être refusée")
-        } catch (_: IllegalArgumentException) { }
-        assertEquals(before.entries, vm.repo.backup().entries)
-        vm.repo.restore(before)
-        assertEquals(before.entries, vm.repo.backup().entries)
+        compose.repositoryFixture {
+            val a = Activity("existing", "walk", 1800000000000L, "UTC", duration=60, sources=emptyList())
+            vm.repo.put("activity", a.id, Codec.json.encodeToString(a))
+            val before = vm.repo.backup()
+            val invalid = Entry("bad", "settings", "settings", a.at, Long.MAX_VALUE, "UTC",
+                Codec.json.encodeToString(Settings(easyPace=Int.MAX_VALUE)))
+            try {
+                vm.repo.restore(Backup(Versions.DB, a.at, listOf(invalid)))
+                fail("La restauration malformée doit être refusée")
+            } catch (_: IllegalArgumentException) { }
+            assertEquals(before.entries, vm.repo.backup().entries)
+            vm.repo.restore(before)
+            assertEquals(before.entries, vm.repo.backup().entries)
+        }
     }
 }

@@ -12,12 +12,15 @@ Faits générés ; présence ≠ qualité pédagogique. Voir inventory.json pour
 | guided_protocols | 14 |
 | used_in_reference_templates | 17 |
 | used_in_templates_or_generated_or_tests | 38 |
+| essential_sheets | 196 |
+| pedagogy_covered | 201 |
+| coached | 57 |
 | anatomy_mapped | 201 |
 | guides_2027 | 5 |
 | renderer_2027 | 5 |
 | legacy_visuals | 201 |
 | media_assets | 0 |
-| graph_edges | 2273 |
+| graph_edges | 2275 |
 | catalogue_only_p4 | 146 |
 
 | Priorité factuelle | Exercices |

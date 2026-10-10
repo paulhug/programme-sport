@@ -12,7 +12,7 @@ import org.robolectric.annotation.Config
 
 /** Exports the actual Android registry; metadata only, no new tutorial or alternative renderer. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], application = TestSportApplication::class)
+@Config(sdk = [34, 36], application = TestSportApplication::class)
 class PedagogyInventoryPlatformTest {
     @Test fun everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts() {
         val pack = ContentPack.load()

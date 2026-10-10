@@ -17,6 +17,7 @@ import org.robolectric.annotation.*
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ExperienceConvergenceJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    @org.junit.After fun restoreFontScale() { org.robolectric.RuntimeEnvironment.setFontScale(1f) }
     private fun ready():AppModel {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.awaitOrDump("Today integrated",20000) { compose.onAllNodesWithTag("today-2027").fetchSemanticsNodes().isNotEmpty() && vm.state.value.loaded }
@@ -32,12 +33,14 @@ class ExperienceConvergenceJourneyTest {
             com.programmesport.EditorialShown(entries[i%entries.size].id,day.toString(),com.programmesport.EditorialSlot.DAILY,com.programmesport.EditorialUserData.week(day))
         }
         runBlocking { vm.repo.importEditorialInterim(com.programmesport.EditorialUserState(history,emptyList())) }
+        compose.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(2f) }
         val begin=System.nanoTime()
         waitTag("today-epigraph")
         compose.onNodeWithTag("today-epigraph").assertIsDisplayed().performClick()
         waitTag("today-quote-sheet")
-        compose.onNodeWithTag("today-quote-favorite").assertIsDisplayed().performClick()
-        compose.onNodeWithTag("today-quote-library").assertIsDisplayed().performClick()
+        // Long citations can place their actions below the visible sheet viewport.
+        compose.onNodeWithTag("today-quote-favorite").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("today-quote-library").performScrollTo().assertIsDisplayed().performClick()
         waitTag("editorial-library")
         println("CONVERGENCE_ROBOLECTRIC phrase_to_library_ms="+(System.nanoTime()-begin)/1_000_000)
         compose.onNodeWithTag("editorial-library-scope-favorites").performClick()
@@ -82,5 +85,23 @@ class ExperienceConvergenceJourneyTest {
             vertical.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value() > before
         }
         assertTrue("Vertical scrolling must keep the selected day", pagePosition() > 1.9f)
+    }
+
+    @Test fun theOutdoorOutingOccupiesTheShellAndBackReturnsToTheTrackedRoute() {
+        val vm=ready()
+        val a=com.programmesport.GeoPoint(45.0,6.0,1000.0)
+        val route=com.programmesport.RunningRoute("shell-outing-fixture","SYNTHETIC sortie",a,
+            listOf(a,a.copy(lat=45.01,elevation=1020.0)),1110.0,null,null,mode=com.programmesport.RunMode.TRAIL,computedAt=1,imported=true,closed=false)
+        compose.openProductDestination("routes")
+        compose.runOnIdle { vm.routeController.showSaved(route) }
+        compose.onNodeWithTag("outdoor-track-route").performScrollTo().performClick()
+        waitTag("outing")
+        compose.onNodeWithTag("nav-training").assertDoesNotExist()
+        compose.onNodeWithTag("top-settings").assertDoesNotExist()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("outing").assertDoesNotExist()
+        compose.onNodeWithTag("nav-training").assertExists()
+        compose.onNodeWithTag("outdoor-track-route").performScrollTo().assertTextContains("Revenir à la sortie")
+        assertEquals(route.id,vm.routeController.state.value.selected!!.id)
     }
 }

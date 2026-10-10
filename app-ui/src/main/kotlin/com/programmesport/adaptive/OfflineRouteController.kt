@@ -12,6 +12,17 @@ internal data class OfflineRouteState(val route:RunningRoute?=null,val manifest:
     val outdated get()=manifest!=null && route?.let { it.points!=manifest.route.points || it.segments!=manifest.route.segments }==true
 }
 
+/** A published package stays available while its replacement is estimated/downloaded.
+ * Failed opens have no manifest; uncommitted downloads never supply one. Page-read errors
+ * remain explicit in viewport.message, independently of the published coverage metadata. */
+internal fun OfflineRouteState.coverage2027(): com.programmesport.experience.outdoor.OfflineCoverage = when {
+    manifest != null && !outdated -> com.programmesport.experience.outdoor.OfflineCoverage.CURRENT
+    manifest != null -> com.programmesport.experience.outdoor.OfflineCoverage.OUTDATED
+    busy -> com.programmesport.experience.outdoor.OfflineCoverage.DOWNLOADING
+    error != null -> com.programmesport.experience.outdoor.OfflineCoverage.FAILED
+    else -> com.programmesport.experience.outdoor.OfflineCoverage.NONE
+}
+
 internal class OfflineRouteController(private val scope:CoroutineScope,private val store:OfflineMapStore,
     private val service:OfflineMapService,private val saveRoute:suspend (RunningRoute)->Unit) {
     companion object { private val downloadGate=Mutex() }

@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "incline_db_bench",
+ "purposeFr": "Renforcer le haut de la poitrine et l’avant des épaules avec des haltères, chaque bras travaillant pour lui-même.",
+ "setup": [
+  "Inclinez le dossier modérément ; asseyez-vous, haltères posés debout sur les cuisses.",
+  "Allongez-vous en amenant les haltères près du haut de la poitrine, avec l’aide des genoux.",
+  "Pieds à plat, omoplates rapprochées et posées sur le dossier."
+ ],
+ "execution": [
+  "Poussez les haltères au-dessus du haut de la poitrine, bras presque tendus.",
+  "Redescendez les coudes avec contrôle jusqu’à un étirement confortable.",
+  "Repoussez en gardant les poignets droits.",
+  "En fin de série, ramenez les haltères sur les cuisses en vous redressant, sans les lâcher sur le côté."
+ ],
+ "breathingFr": "Inspirez en descendant les haltères, soufflez en les poussant.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "Les deux haltères montent et descendent ensemble.",
+  "Les poignets restent au-dessus des coudes.",
+  "Les omoplates restent en appui."
+ ],
+ "errors": [
+  {
+   "errorFr": "Descendre trop bas en laissant l’épaule partir vers l’avant.",
+   "fixFr": "Arrêtez la descente quand les coudes arrivent à peu près à hauteur du banc."
+  },
+  {
+   "errorFr": "Cogner les haltères en haut.",
+   "fixFr": "Arrêtez-les juste avant qu’ils ne se touchent."
+  },
+  {
+   "errorFr": "Lâcher les haltères au sol en fin de série.",
+   "fixFr": "Ramenez-les sur les cuisses et redressez-vous avant de les poser."
+  }
+ ],
+ "feelFr": "Un travail dans le haut de la poitrine, l’avant des épaules et l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur à l’avant de l’épaule ou si un bras perd le contrôle de son haltère.",
+ "easierFr": "Réduisez la charge ou l’inclinaison du dossier.",
+ "harderFr": "Marquez un arrêt en bas, ou poussez un bras après l’autre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

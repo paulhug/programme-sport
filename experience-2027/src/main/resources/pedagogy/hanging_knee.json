@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "hanging_knee",
+ "purposeFr": "Renforcer les abdominaux en montant les genoux, suspendu à une barre.",
+ "setup": [
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut.",
+  "Suspendez-vous bras allongés, épaules actives, jambes immobiles."
+ ],
+ "execution": [
+  "Fléchissez les hanches pour monter les genoux devant vous.",
+  "Enroulez légèrement le bassin en haut, sans balancer les jambes.",
+  "Redescendez lentement puis retrouvez l’immobilité."
+ ],
+ "breathingFr": "Soufflez en montant les genoux, inspirez en les redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le corps ne se balance pas.",
+  "Le bassin s’enroule en haut.",
+  "Les épaules restent actives, loin des oreilles."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer les jambes et se balancer.",
+   "fixFr": "Marquez un arrêt jambes en bas avant chaque répétition."
+  },
+  {
+   "errorFr": "Monter les genoux sans enrouler le bassin.",
+   "fixFr": "Pensez à rapprocher le pubis du nombril en haut."
+  }
+ ],
+ "feelFr": "Un travail dans le bas du ventre et à l’avant des hanches ; les avant-bras tiennent la barre.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou aux épaules, ou si la prise lâche.",
+ "easierFr": "Faites le relevé de genoux sur une chaise romaine, avant-bras en appui.",
+ "harderFr": "Montez les genoux plus haut, vers les coudes.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "hang_power_clean",
+ "purposeFr": "Apprendre l’extension rapide et la réception de l’épaulé en partant de la barre tenue à mi-cuisse.",
+ "setup": [
+  "Debout, barre tenue bras tendus contre les cuisses, mains juste à l’extérieur des jambes.",
+  "Disques adaptés et zone dégagée : apprenez avec l’encadrant à lâcher la barre en sécurité avant d’en avoir besoin."
+ ],
+ "execution": [
+  "Reculez légèrement les hanches pour descendre la barre à mi-cuisse, dos stable, genoux souples.",
+  "Étendez vivement hanches et genoux, barre près du corps.",
+  "Passez sous la barre, coudes vite devant, et recevez-la sur les épaules, genoux fléchis sans squat complet.",
+  "Redressez-vous, puis ramenez la barre aux cuisses sous contrôle."
+ ],
+ "breathingFr": "Inspirez et gainez avant de descendre en suspension ; soufflez une fois la barre reçue.",
+ "keyPoints": [
+  "La barre reste au contact des cuisses pendant l’extension.",
+  "La réception se fait pieds à plat, coudes devant.",
+  "Le buste reste stable à la réception."
+ ],
+ "errors": [
+  {
+   "errorFr": "Projeter la barre vers l’avant avec les hanches.",
+   "fixFr": "Gardez-la près du corps ; les hanches poussent vers le haut, pas vers la barre."
+  },
+  {
+   "errorFr": "Tirer avec les bras avant l’extension.",
+   "fixFr": "Bras tendus jusqu’à la fin de la poussée des jambes."
+  },
+  {
+   "errorFr": "Recevoir sur les pointes de pied.",
+   "fixFr": "Reposez les pieds à plat ; allégez si l’équilibre manque."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes et des hanches ; le haut du dos et les épaules reçoivent la barre.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets, aux épaules ou dans le dos, ou dès que la vitesse ou la trajectoire se dégradent.",
+ "easierFr": "Décomposez sous encadrement : extension seule, puis réception, avec un bâton ou une barre très légère.",
+ "harderFr": "Passez à l’épaulé depuis le sol quand la suspension est sûre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

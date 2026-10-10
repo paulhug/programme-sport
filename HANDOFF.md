@@ -1,3 +1,64 @@
+## Checkpoint Work — convergence Experience 2027 n°3 — 10 octobre 2026
+
+Branche exclusive `chatgpt/samsung-health-android-043`, base Work locale/distante
+**81db618f0d30386cdbceaf64ffd5c8d7e53f2c1c** ; HEAD = commit contenant cette passation.
+Borne produit Claude intégrée **21cc30189c2d5b3bde61c097b43baed904ec0224**. Dernier HEAD
+Claude observé **bf4bed0a259e8466de4993c07e8fb9aa9dfb3304** : `17e3a94` et `bf4bed0`
+Editorial Wikisource relus pour coordination et volontairement exclus, aucun nouveau P1
+compatible. Aucun contenu sourcé futur intégré. Versions **0.46.0/56**, schéma18 et formats
+inchangés ; ni Release, APK utilisateur, CI complète ni migration supplémentaire.
+
+Lire le [rapport n°3](docs/EXPERIENCE-CONVERGENCE-2027-3.md),
+[l’index des cas](docs/evidence/experience-convergence-2027-3/validated-cases.json) et
+[les commandes ciblées](tools/platform-2027/experience-convergence/README.md).
+
+**TERMINÉ** :201/201 exercices accessibles,196 fiches essentielles + cinq guides complets
+préservés ; coached facultatif (57 true), fallback et Unicode. Tempo compact/dash/slash,
+3/4 phases selon contrat, stockage historique brut inchangé, contre-exemples invalides et
+parcours réel éditeur→journal→Explorer→runtime. Inventaire Pédagogie régénéré/déterministe.
+Aucune restriction déduite des71 écarts WC-PEDAGOGY-C03, aucune prose pédagogique réécrite.
+
+OutdoorRoute/Profile2027 et page sortie plein écran montés ; un retained host déplace la
+composition native. Voir le parcours/Retour gardent le suivi ; Arrêter appelle réellement
+le contrôleur. Profil/GeoJSON préparés hors Main, position insuffisante explicite, relief
+inconnu conservé, aucune promesse de praticabilité. Alternatives bornées à12 avec retrait
+dit, édition/undo/invalidation conservés, manifeste publié conservé pendant remplacement,
+partiel jamais prêt. `ElevationChart` inutilisé retiré, ses trois scénarios reportés sur le
+nouvel instrument ; ancres des outils adaptées sans requalifier le kit historique Outdoor.
+
+Passe transversale et Editorial de la borne (664 entrées) intégrés. Actions d’une longue
+citation accessibles par défilement à200%. Une seule AssistantCommitGate domain-model.
+**BUG CORRIGÉ — WC-OUTDOOR-C04 P1** : une publication CAS ancienne pouvait rétablir une
+ancienne géométrie après invalidation. Publication et invalidation partagent une frontière,
+contre-test réellement rouge puis vert. Aucun arbitrage Experience nécessaire.
+
+**PREUVES HÔTE** :147 cas JVM et96 Robolectric API34 distincts terminés verts, quatre
+Python + validateur d’ancres ; résultats dédupliqués, cas corrigés remplacés par leur preuve
+finale. Plusieurs campagnes ciblées, aucune campagne interrompue ni SDK36 filtré promu.
+Vraie compilation Android Samsung et binaires internes verts ;202 ressources comparées
+exactement à l’APK du banc. Aucun binaire utilisateur publié.
+
+**PREUVES NATIVES FRAÎCHES** : trois smokes SQLCipher JNI/Keystore Android logiciel API34
+sur émulateur x86_64 TCG : reopen exact, purge multi-connexion sans résurrection, séance
+journal/replay/clock incertaine. Six smokes plateforme verts :201 fiches depuis l’application
+installée, Activity recreation, service/notification, offline prêt/partiel, consentement Santé.
+MapLibre JNI : vraie MapView identique et caméra/zoom conservés sur six transitions avec le
+retained host de production + composant sortie, une création/destruction. Le parcours complet
+du shell est vérifié séparément sous Robolectric. **Neuf cas natifs frais**, aucune preuve Galaxy.
+Les33 preuves natives acquises81db618 restent historiques ; leurs deux exports manquants
+ne sont pas reconstitués. Six fichiers natifs d’intégrité byte-identiques, cinq guides complets
+byte-identiques ;405 absences du checkout partiel préservées.
+
+**RELAIS** : CW-PEDAGOGY-001/002 et CW-OUTDOOR-001/002/003 fermés localement ; Galaxy
+reste ouvert. WC-ASSISTANT-C04 fermé et préservé. P46-01/02/03, TalkBack parlé, soleil,
+pouce, GPS/OEM, rotation physique, GPU/batterie, TEE/StrongBox, reboot/LMK/power-loss,
+ENOSPC/fsync et modèle réel P46-05 gardent leurs limites. **SEC-O2 : DÉCISION PROPRIÉTAIRE**,
+aucune rétention de purge ni sémantique backup changée.
+
+Lot arrêté après checkpoint unique poussé et workspace propre. Aucune vague Editorial
+Wikisource ni Release commencée. Rapport natif81db618 et passations précédentes ci-dessous
+restent les sources de leurs validations historiques.
+
 ## Checkpoint Work — durabilité Android native 2027 — 10 octobre 2026
 
 Branche exclusive `chatgpt/samsung-health-android-043`, base locale/distante

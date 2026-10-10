@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "bird_dog",
+ "purposeFr": "Apprendre à garder le dos stable pendant que le bras et la jambe opposés s’allongent.",
+ "setup": [
+  "À quatre pattes, mains sous les épaules, genoux sous les hanches.",
+  "Dos dans sa forme naturelle, nuque longue."
+ ],
+ "execution": [
+  "Allongez une jambe vers l’arrière, au plus à hauteur du bassin.",
+  "Allongez le bras opposé devant, sans tourner le tronc.",
+  "Reposez main et genou lentement, puis alternez."
+ ],
+ "breathingFr": "Soufflez en allongeant, inspirez en revenant.",
+ "tempoFr": "Lent : deux secondes pour allonger, un bref maintien, deux secondes pour revenir.",
+ "keyPoints": [
+  "Le bassin ne tourne pas.",
+  "Le dos ne se creuse pas.",
+  "Le regard reste vers le sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lever la jambe trop haut.",
+   "fixFr": "Arrêtez à hauteur du bassin."
+  },
+  {
+   "errorFr": "Tourner le bassin vers le côté de la jambe levée.",
+   "fixFr": "Imaginez un verre d’eau posé sur le bas du dos."
+  }
+ ],
+ "feelFr": "Un travail discret du ventre, du dos et des fessiers.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou aux poignets.",
+ "easierFr": "Faites glisser seulement une jambe au sol.",
+ "harderFr": "Allongez le maintien.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

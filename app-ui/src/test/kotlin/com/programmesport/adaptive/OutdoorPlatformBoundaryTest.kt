@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 
 /** Android dispatch and lifecycle seams. The child is deliberately not a MapLibre/JNI view. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk=[36],application=TestSportApplication::class)
+@Config(sdk=[34,36],application=TestSportApplication::class)
 class OutdoorPlatformBoundaryTest {
     @Test fun pointerUpAndCancelKeepTapSuppressedUntilANewDownAndReleaseTheParent() {
         val context=ApplicationProvider.getApplicationContext<TestSportApplication>()

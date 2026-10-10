@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "burpee_step",
+ "purposeFr": "Enchaîner un passage en planche et un relevé, sans saut ni pompe, pour l’endurance.",
+ "setup": [
+  "Debout, pieds assez écartés pour poser les mains au sol en pliant les jambes.",
+  "Espace dégagé, sol non glissant."
+ ],
+ "execution": [
+  "Posez les mains et reculez les pieds un par un jusqu’à une planche stable.",
+  "Ramenez les pieds un par un près des mains, sans laisser tomber le ventre.",
+  "Redressez-vous sans sauter, puis recommencez."
+ ],
+ "breathingFr": "Respirez régulièrement ; soufflez en vous redressant.",
+ "keyPoints": [
+  "La planche est stable avant de revenir.",
+  "Le dos ne se creuse pas.",
+  "Le rythme reste contrôlé."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le ventre tomber en planche.",
+   "fixFr": "Serrez fessiers et ventre ; posez les mains sur un banc si besoin."
+  },
+  {
+   "errorFr": "Se relever dos rond.",
+   "fixFr": "Pliez les jambes, poitrine haute."
+  }
+ ],
+ "feelFr": "Un effort de tout le corps ; le souffle s’accélère.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets ou dans le dos, de vertige ou d’essoufflement inhabituel.",
+ "easierFr": "Posez les mains sur un banc stable et réduisez l’amplitude.",
+ "harderFr": "Enchaînez sans pause, avec le même contrôle.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

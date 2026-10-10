@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "db_front_squat",
+ "purposeFr": "Squatter avec deux haltères tenus aux épaules, qui demandent un buste haut.",
+ "setup": [
+  "Deux haltères calés contre les épaules, coudes vers l’avant.",
+  "Pieds à un écartement confortable, poids sur tout le pied."
+ ],
+ "execution": [
+  "Descendez en pliant hanches et genoux, buste haut.",
+  "Gardez les coudes devant et les haltères stables.",
+  "Poussez le sol pour remonter."
+ ],
+ "breathingFr": "Inspirez et gainez avant de descendre, expirez en fin de remontée.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Le buste reste haut.",
+  "Les talons restent posés.",
+  "Les genoux suivent les orteils."
+ ],
+ "errors": [
+  {
+   "errorFr": "Les coudes tombent et le buste plonge.",
+   "fixFr": "Relevez les coudes et descendez moins bas."
+  },
+  {
+   "errorFr": "Les genoux se rapprochent en remontant.",
+   "fixFr": "Écartez le sol avec les pieds."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses, les fessiers et le tronc.",
+ "stopFr": "Arrêtez si le dos s’arrondit ou si un genou fait mal.",
+ "easierFr": "Faites le squat gobelet.",
+ "harderFr": "Ajoutez une courte pause en bas.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

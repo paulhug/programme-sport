@@ -2420,10 +2420,10 @@
   "schema": 1,
   "source_sha256": {
     "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt": "a4061a09e0a3e0fbeb1d567fc952fa6a41721d39fecacfd783bc15a18d8301f4",
-    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt": "3defb4dd3d2d2b912be9923a37ee6a9b570654e3adfd887ca13b2a92c9604eec",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt": "7f46c43d16626e565fd68582861930db253628d8e2deecbf2f55a01066636fb1",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt": "69d4b26d522a3391e4df50dab5e0a2911379532a22a528deacb0d45a0eb7a4aa",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/MoreSketches.kt": "4cea9131400bad1179900f70e726621405793b4fda36c7430297bca3c436acf9",
-    "app-ui/src/test/kotlin/com/programmesport/adaptive/PedagogyInventoryPlatformTest.kt": "f7f759d7d821ab524d67f9d749164734e7b2005a6efdc69c592a78aa237604dc",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/PedagogyInventoryPlatformTest.kt": "4c9eee2833b7fa204443640b315a0df328a20a486dcf6a5054c63c9d13276dce",
     "content/src/main/kotlin/com/programmesport/ContentPack.kt": "f3d0d0dd098d155f09b32fdd37d6fc8e292bf707966e341cd1d9d686482afa45",
     "content/src/main/resources/base-fr.json": "f7129a52de50ed3a2f608d9c5c3b09a97978d922a9872c118d7b6ccfa52d40a8",
     "content/src/main/resources/base-fr.sha256": "77185c27c1955625e594c0cc6d490f544b92e2a018f2baaf9d22c58c4744bb8b"

@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "exerciseId": "landmine_press",
+ "purposeFr": "Renforcer l’épaule et l’arrière du bras en poussant, sur un bras, une barre ancrée vers l’avant et le haut.",
+ "setup": [
+  "Vérifiez que l’extrémité de la barre est bien fixée dans son ancrage ou calée dans un coin.",
+  "Un genou au sol, l’autre pied devant ; tenez le bout de la barre près de l’épaule du côté du genou posé.",
+  "Gainez le tronc et serrez le fessier du côté du genou posé."
+ ],
+ "execution": [
+  "Poussez la barre vers l’avant et le haut jusqu’au bras tendu.",
+  "Laissez l’omoplate accompagner le mouvement en fin de poussée.",
+  "Ramenez la barre avec contrôle près de l’épaule.",
+  "Changez de côté en inversant aussi la position des jambes."
+ ],
+ "breathingFr": "Soufflez en poussant, inspirez en ramenant la barre.",
+ "tempoFr": "Poussée régulière, retour en deux secondes.",
+ "keyPoints": [
+  "Le buste ne tourne pas et ne se penche pas en arrière.",
+  "Le poignet reste aligné avec l’avant-bras.",
+  "Le genou posé et le pied avant restent stables."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pousser en se cambrant.",
+   "fixFr": "Serrez le fessier du côté du genou posé et gardez les côtes basses."
+  },
+  {
+   "errorFr": "Tourner le buste pour finir la poussée.",
+   "fixFr": "Allégez et gardez les épaules face à l’avant."
+  }
+ ],
+ "feelFr": "Un travail dans l’épaule, le haut de la poitrine et l’arrière du bras ; le tronc travaille à rester immobile.",
+ "stopFr": "Arrêtez en cas de douleur à l’épaule ou si l’ancrage de la barre bouge.",
+ "easierFr": "Poussez à deux mains, ou réduisez la charge.",
+ "harderFr": "Marquez un arrêt bras tendu, sans laisser l’épaule remonter vers l’oreille.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

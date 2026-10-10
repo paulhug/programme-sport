@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "back_extension",
+ "purposeFr": "Renforcer les fessiers, l’arrière des cuisses et le dos en redressant le buste sur un banc incliné.",
+ "setup": [
+  "Réglez le coussin sous le pli des hanches, pieds verrouillés, genoux souples.",
+  "Corps aligné au départ, bras croisés sur la poitrine."
+ ],
+ "execution": [
+  "Inclinez le buste depuis les hanches en gardant la forme du dos.",
+  "Redressez-vous par les hanches jusqu’à aligner buste et jambes.",
+  "Recommencez sans chercher à cambrer en haut."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en remontant.",
+ "tempoFr": "Descente en deux secondes, remontée régulière.",
+ "keyPoints": [
+  "Le mouvement vient des hanches.",
+  "En haut, buste et jambes sont alignés, sans cambrer.",
+  "Le dos garde sa forme."
+ ],
+ "errors": [
+  {
+   "errorFr": "Cambrer en haut.",
+   "fixFr": "Arrêtez à l’alignement buste-jambes."
+  },
+  {
+   "errorFr": "Placer le coussin trop haut, sur le ventre.",
+   "fixFr": "Descendez-le au pli des hanches pour qu’elles puissent plier."
+  }
+ ],
+ "feelFr": "Un travail dans les fessiers, l’arrière des cuisses et le bas du dos.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos.",
+ "easierFr": "Réduisez l’amplitude, sans charge, accompagné.",
+ "harderFr": "Marquez un arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

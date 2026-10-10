@@ -6,7 +6,6 @@ import java.net.SocketTimeoutException
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 
 data class PlannerState(
     val loading: Boolean = false,
@@ -20,6 +19,7 @@ data class PlannerState(
     val selected: RunningRoute? = null,
     val attempts: List<RouteAttempt> = emptyList(),
     val segments: List<RouteSegmentResult> = emptyList(),
+    val alternativesRemoved: Int = 0,
 )
 
 /** Owned by the screen's model. No journal or activity is written by a search. */
@@ -32,60 +32,90 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         MapHttp(File(cache, "map-responses")).let { http -> RouteService { http.text(it) } },
     )
 
+    // Publication and invalidation share one boundary, including the proposal arrival metadata.
+    private val publicationBoundary = Any()
     private val mutableState = MutableStateFlow(PlannerState())
     val state = mutableState.asStateFlow()
     private var job: Job? = null
     private var generation = 0L
     private var retryAction: (() -> Unit)? = null
     private var lastRequest: RouteRequest? = null
+    // Arrival order is independent of the ranking used to display the proposals.
+    private val alternativeOrder = linkedSetOf<String>()
+    private val alternativeNames = mutableMapOf<String, String>()
+    private var alternativeNumber = 0L
 
-    private fun stop() {
+    private fun clearAlternatives() {
+        alternativeOrder.clear(); alternativeNames.clear(); alternativeNumber = 0L
+    }
+
+    companion object { const val MAX_ALTERNATIVES = 12 }
+
+    private fun stop(): Unit = synchronized(publicationBoundary) {
         generation++
         job?.cancel()
         job = null
     }
 
-    fun invalidate() {
+    fun invalidate(): Unit = synchronized(publicationBoundary) {
         stop()
         retryAction = null
         lastRequest = null
-        mutableState.value = PlannerState()
+        clearAlternatives()
+        mutate { PlannerState() }
     }
 
     fun select(route: RunningRoute) {
-        mutableState.update { s ->
+        mutate { s ->
             s.routes.firstOrNull { it.id == route.id }?.let { s.copy(selected = it) } ?: s
         }
     }
 
     fun selectSegment(index:Int) {
-        mutableState.update { s -> s.segments.firstOrNull { it.index==index }?.route?.let { s.copy(selected=it) } ?: s }
+        mutate { s -> s.segments.firstOrNull { it.index==index }?.route?.let { s.copy(selected=it) } ?: s }
     }
 
     fun showImported(routes: List<RunningRoute>) {
         invalidate()
-        mutableState.value = PlannerState(routes = routes, selected = routes.firstOrNull())
+        mutate { PlannerState(routes = routes, selected = routes.firstOrNull()) }
     }
 
     fun showSaved(route: RunningRoute) = showImported(listOf(route))
 
-    private fun update(token: Long, change: (PlannerState) -> PlannerState) {
-        if (token == generation) mutableState.update(change)
+    private fun mutate(change: (PlannerState) -> PlannerState): Unit = synchronized(publicationBoundary) {
+        mutableState.value = change(mutableState.value)
     }
 
-    private fun results(token: Long, routes: List<RunningRoute>, request: RouteRequest) =
+    private fun update(token: Long, change: (PlannerState) -> PlannerState): Unit = synchronized(publicationBoundary) {
+        if (token == generation) mutate(change)
+    }
+
+    private fun results(token: Long, routes: List<RunningRoute>, request: RouteRequest, published: MutableSet<String>) =
         update(token) { s ->
             val merged = if(request.shape!=RouteShape.GENERATED_LOOP) routes else RouteCollection.merge(s.routes, routes, request)
+            val bounded = if (request.shape == RouteShape.GENERATED_LOOP) {
+                routes.filter { published.add(it.id) }.forEach { incoming ->
+                    merged.firstOrNull { it.id == incoming.id || RouteCollection.samePath(it, incoming) }
+                        ?.let {
+                            if (alternativeOrder.add(it.id)) alternativeNames[it.id] = "Boucle ${++alternativeNumber}"
+                        }
+                }
+                alternativeOrder.retainAll(merged.map { it.id }.toSet())
+                while (alternativeOrder.size > MAX_ALTERNATIVES) alternativeOrder.remove(alternativeOrder.first())
+                alternativeNames.keys.retainAll(alternativeOrder)
+                merged.filter { it.id in alternativeOrder }.map { it.copy(name = alternativeNames[it.id] ?: it.name) }
+            } else merged
             s.copy(
-                routes = merged,
-                selected = merged.firstOrNull { it.id == s.selected?.id } ?: merged.firstOrNull(),
+                routes = bounded,
+                selected = bounded.firstOrNull { it.id == s.selected?.id } ?: bounded.firstOrNull(),
+                alternativesRemoved = s.alternativesRemoved + merged.size - bounded.size,
             )
         }
 
-    private fun execute(action: suspend (Long) -> Unit) {
+    private fun execute(action: suspend (Long) -> Unit): Unit = synchronized(publicationBoundary) {
         stop()
         val token = generation
-        mutableState.update {
+        mutate {
             it.copy(
                 loading = true,
                 error = null,
@@ -179,16 +209,19 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         }
     }
 
-    fun calculate(request: RouteRequest) {
+    fun calculate(request: RouteRequest): Unit = synchronized(publicationBoundary) {
         val keepPrevious = lastRequest?.copy(seed = request.seed) == request
+        if (!keepPrevious) clearAlternatives()
         lastRequest = request
         retryAction = { calculate(request) }
         execute { token ->
             val previous = if (keepPrevious) state.value.routes else emptyList()
+            val published = hashSetOf<String>()
             var latest: List<RunningRoute> = emptyList()
             update(token) {
                 it.copy(
                     routes = if (keepPrevious) it.routes else emptyList(),
+                    alternativesRemoved = if (keepPrevious) it.alternativesRemoved else 0,
                     selected = if (keepPrevious) it.selected else null,
                     places = emptyList(),
                     segments = emptyList(),
@@ -203,7 +236,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                     request,
                     onRoutes = {
                         latest = it
-                        results(token, it, request)
+                        results(token, it, request, published)
                     },
                     progress = { label -> update(token) { it.copy(progress = label) } },
                     onNotice = { label -> update(token) { it.copy(notice = label) } },
@@ -233,7 +266,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                         }
                     },
                 )
-            results(token, routes, request)
+            results(token, routes, request, published)
         }
     }
 
@@ -244,7 +277,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     fun cancel() {
         if (!state.value.loading) return
         stop()
-        mutableState.update {
+        mutate {
             it.copy(
                 loading = false,
                 progress = null,

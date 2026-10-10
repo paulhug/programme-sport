@@ -82,7 +82,14 @@ class RepTimeline private constructor(val segments: List<Segment>) {
          * négatif, non fini, au-delà de 20 s, `X` ailleurs qu'à l'effort). Jamais de valeur inventée.
          */
         fun parseTempo(text: String?): Tempo? {
-            val fields = text?.split('/')?.map { it.trim() } ?: return null
+            // Une sémantique, plusieurs écritures (PEDAGOGY-2027, arbitrage WC-PEDAGOGY-C02) : « 3 / 1 / 1 »,
+            // « 3 / 1 / 1 / 1 », « 3-1-1-1 » et la forme compacte « 3111 » (un chiffre par phase).
+            val raw = text?.trim() ?: return null
+            val fields = when {
+                COMPACT.matches(raw) -> raw.map { it.toString() }
+                '-' in raw && '/' !in raw -> raw.split('-').map { it.trim() }
+                else -> raw.split('/').map { it.trim() }
+            }
             if (fields.size !in 3..4) return null
             fun seconds(field: String): Float? = field.replace(',', '.').toFloatOrNull()?.takeIf { it.isFinite() && it in 0f..20f }
             val eccentric = seconds(fields[0])?.takeIf { it > 0f } ?: return null
@@ -91,6 +98,8 @@ class RepTimeline private constructor(val segments: List<Segment>) {
             val top = if (fields.size == 4) (seconds(fields[3]) ?: return null) else 0f
             return Tempo(eccentric, bottom, concentric, top, fields.joinToString(" / "))
         }
+
+        private val COMPACT = Regex("^\\d\\d(\\d|[xX])\\d$")
 
         /** Une tenue trop brève ne se verrait pas : 0,3 s minimum à l'écran. */
         const val MIN_HOLD = 0.3f

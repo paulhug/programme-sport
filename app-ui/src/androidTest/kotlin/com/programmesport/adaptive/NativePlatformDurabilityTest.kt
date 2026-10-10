@@ -1,6 +1,13 @@
 package com.programmesport.adaptive
 
 import android.content.*
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
 import android.os.Bundle
 import android.os.Parcel
 import androidx.lifecycle.ViewModelProvider
@@ -35,6 +42,95 @@ class NativePlatformDurabilityTest {
             app.stopService(Intent(app,ActiveSessionService::class.java))
             app.repo.reset(); OfflineMapFiles.purge(app)
         }
+    }
+
+    @Test fun all201ExerciseSheetsLoadFromTheInstalledApplicationResources() {
+        val full = com.programmesport.visual.guide.Guides.IDS.toSet()
+        val essential = com.programmesport.experience.pedagogy.EssentialGuides
+        assertEquals(196, essential.IDS.size)
+        assertEquals(ContentPack.load().exercises.map { it.id }.toSet(), full + essential.IDS)
+        assertEquals(5, full.size)
+        assertTrue(full.intersect(essential.IDS.toSet()).isEmpty())
+        essential.IDS.forEach { assertEquals(it, essential.of(it)!!.exerciseId) }
+        full.forEach { assertNotNull(com.programmesport.visual.guide.Guides.of(it)) }
+    }
+
+    @Test fun nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss() = runBlocking {
+        val scenario = ActivityScenario.launch(MainActivity::class.java)
+        val created = NativeMapDiagnostics.created.get()
+        val destroyed = NativeMapDiagnostics.destroyed.get()
+        var outing by mutableStateOf(false)
+        val appliedOuting = java.util.concurrent.atomic.AtomicBoolean(false)
+        val origin = GeoPoint(45.0, 6.0, 1000.0)
+        val route = RunningRoute("native-map-fixture", "SYNTHETIC native map", origin,
+            listOf(origin, origin.copy(lat=45.01, elevation=1020.0)), 1110.0, null, null,
+            mode=RunMode.TRAIL, computedAt=1, imported=true, closed=false)
+        val scene = com.programmesport.experience.outdoor.OutdoorOuting.scene(
+            com.programmesport.experience.outdoor.OutdoorInputs(route))
+        var original: org.maplibre.android.maps.MapView? = null
+        val map = java.util.concurrent.atomic.AtomicReference<org.maplibre.android.maps.MapLibreMap>()
+        fun find(view: android.view.View): org.maplibre.android.maps.MapView? {
+            if (view is org.maplibre.android.maps.MapView) return view
+            if (view is android.view.ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i))?.let { return it }
+            return null
+        }
+        fun await(condition: () -> Boolean) {
+            val end = android.os.SystemClock.elapsedRealtime() + 120_000
+            while (!condition()) {
+                check(android.os.SystemClock.elapsedRealtime() < end) { "NATIVE_MAP_TIMEOUT" }
+                Thread.sleep(100)
+            }
+        }
+        try {
+            scenario.onActivity { activity ->
+                check(nativeMapSupported(activity)) { "NATIVE_MAP_REQUIRED_NO_FALLBACK" }
+                activity.setContent {
+                    MaterialTheme {
+                        val retained = rememberRetainedOutdoorMap { modifier, compact ->
+                            NativeRouteMap(origin, route, null, false, modifier=modifier, compact=compact)
+                        }
+                        if (outing) OutdoorOuting2027(scene, { outing=false }, { outing=false }) { retained(it, true) }
+                        else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { retained(Modifier.fillMaxWidth(), false) }
+                        SideEffect { appliedOuting.set(outing) }
+                    }
+                }
+            }
+            await {
+                scenario.onActivity { a ->
+                    find(a.window.decorView)?.let { v -> original=v;v.getMapAsync { map.set(it) } }
+                }
+                map.get() != null
+            }
+            // Wait for the actual local style; a cold JNI start has no fixed duration.
+            val styleReady=java.util.concurrent.atomic.AtomicBoolean(false)
+            scenario.onActivity { map.get().getStyle { styleReady.set(true) } }
+            await { styleReady.get() }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { map.get().moveCamera(org.maplibre.android.camera.CameraUpdateFactory.newLatLngZoom(
+                org.maplibre.android.geometry.LatLng(45.2, 6.2), 12.25)) }
+            repeat(6) { n ->
+                scenario.onActivity { outing = n % 2 == 0 }
+                await {
+                    var matched=false
+                    scenario.onActivity { a -> matched=find(a.window.decorView) === original &&
+                        kotlin.math.abs(map.get().cameraPosition.zoom-12.25)<1e-6 }
+                    matched && appliedOuting.get() == (n % 2 == 0)
+                }
+                // Ensure a layout has been processed, rather than inspecting the old frame.
+                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+                Thread.sleep(300)
+                scenario.onActivity { a ->
+                    assertSame(original, find(a.window.decorView))
+                    assertEquals(12.25, map.get().cameraPosition.zoom, 1e-6)
+                    assertEquals(45.2, map.get().cameraPosition.target!!.latitude, 1e-6)
+                    assertEquals(6.2, map.get().cameraPosition.target!!.longitude, 1e-6)
+                }
+                assertEquals(created+1, NativeMapDiagnostics.created.get())
+                assertEquals(destroyed, NativeMapDiagnostics.destroyed.get())
+                assertFalse(GuardedMapResources.online.get())
+            }
+        } finally { scenario.close() }
+        assertEquals(destroyed+1, NativeMapDiagnostics.destroyed.get())
     }
 
     @Test fun realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle() = runBlocking {

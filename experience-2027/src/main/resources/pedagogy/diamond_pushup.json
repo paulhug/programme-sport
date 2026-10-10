@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "diamond_pushup",
+ "purposeFr": "Renforcer l’arrière des bras et la poitrine en pompes, mains rapprochées.",
+ "setup": [
+  "En planche, mains rapprochées sous la poitrine, sans forcer les poignets.",
+  "Corps aligné des talons aux épaules."
+ ],
+ "execution": [
+  "Pliez les coudes près du buste pour descendre la poitrine vers les mains.",
+  "Repoussez le sol en gardant le corps aligné.",
+  "Terminez bras tendus, en planche stable."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en poussant.",
+ "tempoFr": "Descente en deux secondes, poussée régulière.",
+ "keyPoints": [
+  "Les coudes restent près du buste.",
+  "Le corps reste aligné.",
+  "Les poignets restent confortables."
+ ],
+ "errors": [
+  {
+   "errorFr": "Écarter les coudes.",
+   "fixFr": "Gardez-les près des flancs ; écartez un peu les mains si les poignets gênent."
+  },
+  {
+   "errorFr": "Laisser les hanches tomber.",
+   "fixFr": "Serrez fessiers et ventre ; passez sur les genoux si besoin."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des bras et dans la poitrine.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets, aux coudes ou aux épaules.",
+ "easierFr": "Faites-le mains sur un support haut ou sur les genoux.",
+ "harderFr": "Marquez un arrêt en bas, sans toucher le sol.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

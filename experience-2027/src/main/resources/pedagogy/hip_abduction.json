@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "hip_abduction",
+ "purposeFr": "Renforcer le côté des hanches en écartant les genoux contre la machine.",
+ "setup": [
+  "Asseyez-vous dos au dossier, coussins à l’extérieur des cuisses.",
+  "Pieds placés comme l’indique la notice de la machine."
+ ],
+ "execution": [
+  "Écartez les genoux dans une amplitude confortable.",
+  "Marquez un bref arrêt.",
+  "Ramenez lentement, sans laisser la charge claquer."
+ ],
+ "breathingFr": "Soufflez en écartant, inspirez en ramenant.",
+ "tempoFr": "Ouverture en une seconde, retour en deux secondes.",
+ "keyPoints": [
+  "Le bassin reste immobile sur le siège.",
+  "Le retour est contrôlé.",
+  "Le dos reste contre le dossier."
+ ],
+ "errors": [
+  {
+   "errorFr": "Basculer le bassin pour écarter plus.",
+   "fixFr": "Réduisez l’amplitude et la charge."
+  },
+  {
+   "errorFr": "Laisser les coussins revenir d’un coup.",
+   "fixFr": "Freinez le retour jusqu’au bout."
+  }
+ ],
+ "feelFr": "Un travail sur le côté des hanches et dans les fessiers.",
+ "stopFr": "Arrêtez en cas de douleur articulaire ou si le réglage ne convient pas ; faites-le vérifier par le personnel.",
+ "easierFr": "Réduisez la charge et l’amplitude.",
+ "harderFr": "Marquez un arrêt plus long en ouverture.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

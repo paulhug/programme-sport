@@ -85,24 +85,40 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-EXERCISE-001 | Batterie typographique de l'explorateur sur l'hôte Claude | C → W | P3 | non | À FAIRE PAR WORK |
 | CW-EXERCISE-002 | Mesures Galaxy de l'explorateur | C → W | P3 | non | À FAIRE PAR WORK |
 | CW-EDITORIAL-001 | Mesures Galaxy de la bibliothèque de phrases | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-ASSISTANT-001 | Note de contexte temporel jointe au modèle à la reprise | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-ASSISTANT-002 | Reprise ON_RESUME alignée sur la règle de journée | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-001 | Note de contexte temporel jointe au modèle à la reprise | C → W | P2 | non | FERMÉ (Work `3da0a37`) |
+| CW-ASSISTANT-002 | Reprise ON_RESUME alignée sur la règle de journée | C → W | P2 | non | FERMÉ (Work `3da0a37`) |
 | CW-ASSISTANT-003 | P46-05 mesuré sur le modèle réel (consigne généraliste du 2026-10-09) | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-ASSISTANT-004 | Stockage chiffré optionnel du brouillon (survie à la mort du processus) | C → W | P3 | non | À FAIRE PAR WORK |
-| CW-ASSISTANT-005 | Compiler et vérifier Assistant 2027 (Robolectric, Galaxy presse-papiers) | C → W | P1 | non | À FAIRE PAR WORK |
-| CW-ASSISTANT-006 | « Données santé locales » désactivé ⇒ aucune valeur santé dans la préface du modèle | C → W | P1 | non | À FAIRE PAR WORK |
+| CW-ASSISTANT-005 | Compiler et vérifier Assistant 2027 (Robolectric, Galaxy presse-papiers) | C → W | P1 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
+| CW-ASSISTANT-006 | « Données santé locales » désactivé ⇒ aucune valeur santé dans la préface du modèle | C → W | P1 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) |
 | CW-TRAINING-001 | Runtime de séance active : adopté, signaux adaptés | W → C | — | — | ADOPTÉ PAR CLAUDE (signaux : ADAPTÉ) |
-| CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | À FAIRE PAR WORK (politique livrée : `TrainingCues`) |
-| CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | À FAIRE PAR WORK |
-| CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | À FAIRE PAR WORK |
+| CW-TRAINING-002 | Fusion du runtime dans la branche Claude | C → W | P2 | non | FERMÉ (raccordé par Work `3da0a37`) |
+| CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
+| CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
+| CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
+| CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
+| CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3) — Galaxy ouvert |
+| CW-OUTDOOR-001 | Compiler et vérifier le raccord Outdoor 2027 dans `RoutePlanner` | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3) — Galaxy ouvert |
+| CW-OUTDOOR-002 | Au plus 12 alternatives gardées par jeu de paramètres, retrait dit | C → W | P3 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3) |
+| CW-OUTDOOR-003 | Monter la page « sortie » plein écran pendant le suivi, carte native en slot | C → W | P2 | oui (Galaxy : lisibilité dehors, pouce, rotation) | FERMÉ LOCALEMENT PAR WORK (convergence n°3) — Galaxy ouvert |
+| CW-PEDAGOGY-002 | L'éditeur de séance accepte les écritures de tempo arbitrées (`3111`, `3-1-1-1`, `3 / 1 / 1 [/ 1]`) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3) |
 | WC-ASSISTANT-C01 | Contexte Assistant restauré sans frontière d'erreur | W → C | P1 | — | FERMÉ (`dc17e3e`) |
 | WC-ASSISTANT-C02 | Presse-papiers sans marqueur sensible | W → C | P2 | — | LIVRÉ PAR CLAUDE — à vérifier sur Galaxy (CW-ASSISTANT-005) |
 | WC-ASSISTANT-C03 | Taille et confidentialité du SavedState | W → C | P2 | — | FERMÉ (Santé ; Assistant : aucun texte tapé dans le Bundle) |
-| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | LIVRÉ PAR CLAUDE (frontière définie et raccordée) — à confirmer par Work |
+| WC-ASSISTANT-C04 | Réponse tardive après purge | W → C | P1 | — | FERMÉ LOCALEMENT PAR WORK (`3da0a37`, renforcé nativement `81db618`) — politique unique domain-model préservée |
 | WC-SEC-O1 | Brouillon Assistant en Bundle | W → C | P2 | — | ARBITRÉ ET LIVRÉ PAR CLAUDE (politique `AssistantDraftPolicy`) |
 | WC-SEC-O2 | Restauration d'un ancien export après purge sans trace | W → C | P1 | — | DÉCISION PROPRIÉTAIRE |
+| WC-TRAINING-C01 | Origine de minuteur inconnue sans retour à la cible | W → C | P2 | — | ADOPTÉ PAR CLAUDE (version Work fait foi) |
+| WC-PROGRESS-C01 | IDs source des lignes d'objectif après tri récent → ancien | W → C | P2 | — | ADOPTÉ PAR CLAUDE (reporté dans la branche Claude) |
+| WC-PROGRAMS-C01 | Retour contextualisé, démarrage réel, roadmaps hors Main | W → C | P2 | — | ADOPTÉ PAR CLAUDE (version Work fait foi) |
+| WC-ASSISTANT-C05 | « Revenir à ma lecture » sans recouvrir la pagination ; mouvement réduit | W → C | P2 | — | ADOPTÉ PAR CLAUDE (version Work fait foi) |
+| WC-PEDAGOGY-C01 | Alias partagés (CrossFit…) et `assisted_pullup` hors catalogue | W → C | P2 | — | ARBITRÉ (PEDAGOGY-2027 §5) |
+| WC-PEDAGOGY-C02 | Écritures de tempo incompatibles entre lecteurs | W → C | P2 | — | ARBITRÉ (§4) ; lecteurs Claude alignés ; éditeur : CW-PEDAGOGY-002 |
+| WC-OUTDOOR-C01 | Modules V2 Outdoor candidats | W → C | P2 | — | ARBITRÉ : candidats non raccordés dans ce lot (OUTDOOR-2027 §3) |
+| WC-OUTDOOR-C02 | Persistance des signalements | W → C | P2 | — | FERMÉ : aucun signalement exposé |
+| WC-OUTDOOR-C03 | Cardinalité des alternatives, JSON natif | W → C | P2 | — | ARBITRÉ : 12 alternatives, retrait dit (CW-OUTDOOR-002) ; JSON/imbrication à Work |
+| WC-PEDAGOGY-C03 | 71 écarts anatomie ↔ zones de restriction | W → C | P2 | — | REÇU — aucune zone ajoutée par Claude ; examen séparé ouvert |
+| WC-OUTDOOR-C04 | Une publication en vol pouvait rétablir une géométrie après invalidation | W → C | P1 | — | BUG CORRIGÉ PAR WORK (convergence n°3) — publication/invalidation sérialisées, contre-test rouge puis vert |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
 [KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
@@ -309,6 +325,51 @@ Lu : contrat `docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md` et rapport `docs/AC
 | Service `specialUse`, notification privée Ouvrir/Pause/Reprendre | **ADOPTÉ comme plateforme** | confidentialité (version publique générique, aucun nom d'exercice) et cycle de vie sont des garanties Work. Les libellés restent révisables par Claude dans ces limites. |
 | Raccord `LiveScreen` dans `MainActivity` | **NON RETENU comme écran** | l'écran de séance est reconstruit par l'Experience ; le raccord au runtime est conservé. |
 
+### Convergence Work n°2 (`3da0a37`) et kits `f5895b8` (Pédagogie) / `0292901` (Outdoor)
+
+Lus : rapport `docs/EXPERIENCE-CONVERGENCE-2027-2.md`, `docs/PEDAGOGY-2027-WORK-PREPARATION.md`, résumé et
+matrice générés, diffs des fichiers Experience. Work a intégré la branche Claude jusqu'à `15d9cd4`.
+
+| Élément | Arbitrage | Raison |
+| --- | --- | --- |
+| Raccords Entraînement / Programmes / Progrès / Assistant sur le runtime réel | **ADOPTÉ** | aucune politique Experience modifiée ; la version Work fait foi pour les hôtes. |
+| `AssistantCommitGate` déplacé dans domain-model, porté par `AssistantCommitBoundary` sous transaction | **ADOPTÉ** | même règle, frontière plus sûre (verrou commun avec les transactions) ; la copie Experience est remplacée à la prochaine convergence. |
+| Frontière de consentement Santé (préface, rejeu, bibliothèque, notes), provenance `healthContextUsed` | **ADOPTÉ** | met en œuvre la sémantique décidée (ASSISTANT-2027 §2) sans heuristique de fournisseur. |
+| WC-TRAINING-C01, WC-PROGRAMS-C01, WC-ASSISTANT-C05 | **ADOPTÉ** | corrections justes, dans des hôtes déjà raccordés côté Work ; aucun report utile dans la branche Claude. |
+| WC-PROGRESS-C01 | **ADOPTÉ et reporté** | correction de la scène pure (`ProgressUniverse.goalDetail`) et son test, appliqués ici. |
+| Kit Pédagogie (graphe d'usages, identités, matériel, outils) | **ADOPTÉ comme données d'entrée** | ordre du lot 2 = sorties réelles du moteur (P2) ; les catégories P1–P4 restent des faits, la méthode de priorité reste celle de PEDAGOGY-2027. |
+| WC-PEDAGOGY-C01/C02/C03 | **ARBITRÉS** | voir PEDAGOGY-2027 §4, §5 et §3. |
+| Kit Outdoor | **ARBITRÉ** | voir OUTDOOR-2027 §3 (C01 candidats non raccordés, C02 fermé, C03 décidé). |
+
+### CW-OUTDOOR-001 et 002
+
+- **001** : compiler `OutdoorRoute2027.kt` et le raccord de `RoutePlannerScreen` (scène via
+  `computed` + `remember`, curseur = `inspectedRoutePoint`, couverture hors ligne déduite
+  d'`OfflineRouteState`) ; rejouer `OutdoorRoute2027JourneyTest`, `SecurityAudit027IntegrationTest`
+  (libellé « Exporter le tracé GPX » conservé), parcours Outdoor existants. `ElevationChart` n'est plus
+  utilisé par le planificateur (remplacé par `RouteProfile2027`) : retirer avec `RouteProfileInspectionTest`
+  à la convergence, ou le garder s'il sert ailleurs. Galaxy : P46-01/02/03 inchangés.
+- **002** : `RouteController` garde au plus 12 alternatives par jeu de paramètres ; au-delà, retire les
+  plus anciennes et l'écran le dit.
+- **003** : quand `trackingRoute` est vrai dans `RoutePlannerScreen`, afficher `OutdoorOuting2027` en
+  plein écran : scène `OutdoorOuting.scene(inputs, profile)` (mêmes entrées que la scène du parcours ;
+  profil déjà calculé hors du fil principal) ; `map` = la carte native existante **sans recréer sa vue**
+  (même instance, caméra et gestes conservés) ; `onStop` arrête le suivi ; `onShowRoute` revient au
+  planificateur sans arrêter le suivi. Retour système = « Voir le parcours ». Galaxy : lisibilité en
+  plein soleil, pouce, rotation, police 200 %.
+- **Contrat** : [OUTDOOR-2027](OUTDOOR-2027.md) §6.
+
+### CW-PEDAGOGY-001 et 002
+
+- **001** : compiler `ExerciseSheet2027.kt` et `ExerciseDetailScreen` (corps remplacé par la scène
+  `ExerciseSheets`) ; vérifier que `experience-2027/src/main/resources/pedagogy/` (index + un JSON par
+  fiche, 196 au lot 8 — tout le catalogue) est embarqué ; champ optionnel `coached` (schéma 1 inchangé, défaut `false`) et
+  encadré `exercise-sheet-coached` ; rejouer `ExerciseExplorer2027Test` et `ExerciseSheet2027JourneyTest` sous Robolectric ;
+  régénérer l'inventaire Pédagogie (niveau « fiche essentielle »).
+- **002** : `TempoInput` / éditeur de séance acceptent `3111`, `3-1-1-1`, `3 / 1 / 1` et `3 / 1 / 1 / 1`
+  avec la sémantique de PEDAGOGY-2027 §4 ; stockage inchangé, aucune conversion silencieuse.
+- **Contrat** : [PEDAGOGY-2027](PEDAGOGY-2027.md).
+
 ## 5. Relais Work → Claude
 
 | ID | Source Work | Demande | Suite |
@@ -324,8 +385,32 @@ Lu : contrat `docs/contracts/ACTIVE-SESSION-RUNTIME-2027.md` et rapport `docs/AC
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-09 | Outdoor sortie | `0292901` | Page « sortie » conçue et prouvée au banc ; CW-OUTDOOR-003 ouvert (montage, carte native en slot). |
+| 2026-10-09 | Pédagogie lot 8 | `0292901` | 42 fiches (196) : tout le catalogue a une fiche essentielle ou un guide complet. |
+| 2026-10-09 | Pédagogie lots 6–7 | `0292901` | 44 fiches (154) : isolations, machines, gymnastique, sauts, corde, ergomètre. |
+| 2026-10-09 | Pédagogie lot 5 | `0292901` | 25 fiches olympiques et balistiques (110), « à apprendre accompagné ». |
+| 2026-10-09 | Pédagogie lot 4 | `0292901` | 30 fiches essentielles (85) ; « à apprendre accompagné » dit en tête de fiche ; CW-PEDAGOGY-001 précisé (champ `coached`). |
+| 2026-10-09 | passe transversale | `0292901` | Pédagogie lot 3 (55 fiches), éditorial +101 originaux, rapport final [EXPERIENCE-2027-FINAL-REPORT](EXPERIENCE-2027-FINAL-REPORT.md). |
+| 2026-10-09 | checkpoint Outdoor | `0292901` | Kit Outdoor arbitré (C01/C02/C03) ; CW-OUTDOOR-001/002 ouverts. |
+| 2026-10-09 | checkpoint Pédagogie | `0292901` | Convergence Work n°2 et kit Pédagogie arbitrés ; WC-PROGRESS-C01 reporté ; CW-PEDAGOGY-001/002 ouverts ; kit Outdoor au chapitre suivant. |
 | 2026-10-09 | checkpoint Assistant | `c504c87` | C02, C03, C04, SEC-O1 traités côté Claude ; CW-ASSISTANT-004/005/006 ouverts ; SEC-O2 reste au propriétaire. |
 | 2026-10-09 | checkpoint Progrès | `c504c87` | CW-PROGRESS-001 ouvert ; HEAD Work inchangé depuis l'arbitrage Santé. |
 | 2026-10-09 | `4e6dfe9` | `c504c87` | Primitives Santé de Work arbitrées : 001–004 adoptées, 005 adaptée, 006 fermée ; intégration à la fusion. |
 | 2026-10-09 | checkpoint Entraînement | `ed3ecde` | CW-TRAINING-002 précisé (point d'entrée `send`), CW-TRAINING-003 livré (`TrainingCues`), CW-TRAINING-004 ouvert. |
 | 2026-10-09 | `de08f3d` | `ed3ecde` | Ouverture : relais consolidés depuis HEALTH-2027, INTEGRATION-REPORT-EXPERIENCE-2027, ASSISTANT-RESUME-2027, journal d'alignement et audit sécurité Work ; arbitrage du runtime de séance. |
+
+## Checkpoint Work — convergence n°3 (borne 21cc301)
+
+Voir [rapport de convergence](../EXPERIENCE-CONVERGENCE-2027-3.md) et ses preuves.
+CW-PEDAGOGY-001/002 et CW-OUTDOOR-001/002/003 sont raccordés et compilés sur le vrai
+Android Samsung. La fermeture locale distingue les suites JVM, Robolectric et les cas
+natifs effectivement conservés ; elle ne ferme pas les recettes Galaxy. P46-01/02/03
+et WC-PEDAGOGY-C03 restent ouverts. SEC-O2 reste **DÉCISION PROPRIÉTAIRE**.
+
+**WC-OUTDOOR-C04 — P1 intégrité, corrigé sans décision Experience** : le contrôle de
+génération entourant `MutableStateFlow.update` pouvait devenir périmé pendant sa
+réexécution CAS. Un calcul ancien pouvait republier sa géométrie après `invalidateGeometry`.
+Le contre-test bloque une vraie publication puis invalide ; rouge avant correction, vert
+après sérialisation du contrôle, de la publication et de l’invalidation sous une même
+frontière. Les commandes d’édition conservent la règle ancienne géométrie ≠ nouvelle.
+Aucune nouvelle politique de sécurité, restriction ou seuil physique.

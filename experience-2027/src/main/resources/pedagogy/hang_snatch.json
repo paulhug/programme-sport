@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "hang_snatch",
+ "purposeFr": "Apprendre l’extension rapide et la réception de l’arraché en partant de la barre tenue au-dessus des genoux.",
+ "setup": [
+  "Debout, barre tenue en prise large, bras tendus, contre les cuisses.",
+  "Disques adaptés et zone dégagée : apprenez avec l’encadrant à lâcher la barre en sécurité avant d’en avoir besoin."
+ ],
+ "execution": [
+  "Reculez légèrement les hanches pour descendre la barre au-dessus des genoux, dos stable.",
+  "Étendez vivement hanches et genoux, barre au contact des cuisses.",
+  "Tirez-vous sous la barre et recevez-la bras tendus au-dessus de la tête, genoux fléchis.",
+  "Stabilisez, redressez-vous, puis redescendez la barre aux hanches sous contrôle."
+ ],
+ "breathingFr": "Inspirez et gainez avant de descendre en suspension ; soufflez une fois la barre stable en haut.",
+ "keyPoints": [
+  "La barre reste au contact des cuisses pendant l’extension.",
+  "La barre ne décrit pas de grand arc devant vous.",
+  "À la réception, la barre est au-dessus du milieu des pieds, coudes verrouillés."
+ ],
+ "errors": [
+  {
+   "errorFr": "Projeter la barre vers l’avant avec les hanches.",
+   "fixFr": "Gardez-la près du corps ; les hanches poussent vers le haut."
+  },
+  {
+   "errorFr": "Recevoir coudes pliés.",
+   "fixFr": "Poussez-vous sous la barre jusqu’aux bras tendus ; allégez."
+  },
+  {
+   "errorFr": "Retenir à tout prix une barre qui part.",
+   "fixFr": "Lâchez-la et écartez-vous, comme appris avec l’encadrant."
+  }
+ ],
+ "feelFr": "Un effort bref des jambes et des hanches ; les épaules et le tronc tiennent la barre en haut.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux poignets ou dans le dos, ou dès que la barre n’est plus contrôlée au-dessus de la tête.",
+ "easierFr": "Décomposez avec un bâton sous encadrement : extension, puis réception.",
+ "harderFr": "Passez à l’arraché depuis le sol quand la suspension est sûre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

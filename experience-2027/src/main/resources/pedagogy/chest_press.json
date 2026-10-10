@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "chest_press",
+ "purposeFr": "Renforcer la poitrine et les bras en poussant des poignées guidées, assis.",
+ "setup": [
+  "Réglez le siège pour que les poignées soient à hauteur du milieu de la poitrine.",
+  "Dos en appui, pieds au sol, poignets droits."
+ ],
+ "execution": [
+  "Poussez les poignées devant vous jusqu’aux bras presque tendus.",
+  "Gardez les épaules basses et en appui.",
+  "Laissez revenir lentement sans ouvrir les épaules au-delà du confort."
+ ],
+ "breathingFr": "Expirez en poussant, inspirez au retour.",
+ "tempoFr": "Poussée régulière, retour en deux à trois secondes.",
+ "keyPoints": [
+  "Les épaules ne se haussent pas.",
+  "Les poignets restent dans l’axe.",
+  "La pile reste sous contrôle."
+ ],
+ "errors": [
+  {
+   "errorFr": "Décoller le dos pour pousser.",
+   "fixFr": "Allégez la charge et gardez le dos plaqué."
+  },
+  {
+   "errorFr": "Laisser les poignées revenir trop loin en arrière.",
+   "fixFr": "Arrêtez le retour quand les poignées arrivent au niveau du buste."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine, l’avant des épaules et l’arrière des bras.",
+ "stopFr": "Arrêtez si l’avant de l’épaule fait mal.",
+ "easierFr": "Allégez la charge.",
+ "harderFr": "Ralentissez le retour.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

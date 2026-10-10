@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "exerciseId": "burpee",
+ "purposeFr": "Enchaîner un passage au sol, un relevé et un petit saut, pour l’endurance de tout le corps.",
+ "setup": [
+  "Espace dégagé, sol non glissant.",
+  "Debout, pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Fléchissez les jambes, posez les mains, puis reculez les pieds en planche.",
+  "Abaissez le corps au sol avec contrôle, sans laisser tomber le bas du dos.",
+  "Repoussez le sol et ramenez les pieds près des mains.",
+  "Redressez-vous et faites un petit saut vertical, réception amortie."
+ ],
+ "breathingFr": "Soufflez en remontant et au saut ; ne bloquez pas l’air au sol.",
+ "keyPoints": [
+  "Le passage au sol reste contrôlé.",
+  "Les pieds reviennent près des mains, assez écartés.",
+  "La réception du saut est souple."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se jeter au sol.",
+   "fixFr": "Descendez en appui sur les mains ; passez par les genoux si besoin."
+  },
+  {
+   "errorFr": "Creuser le dos en planche.",
+   "fixFr": "Gainez ventre et fessiers ; ralentissez."
+  },
+  {
+   "errorFr": "Atterrir jambes tendues ou bruyamment.",
+   "fixFr": "Pliez hanches et genoux pour amortir, réception silencieuse sur tout le pied."
+  }
+ ],
+ "feelFr": "Un effort de tout le corps ; le souffle et le rythme cardiaque montent vite.",
+ "stopFr": "Arrêtez en cas de douleur, de vertige ou d’essoufflement inhabituel, ou si le passage au sol n’est plus contrôlé.",
+ "easierFr": "Faites le burpee marché, sans saut ; mains sur un support haut si besoin.",
+ "harderFr": "Gardez le même contrôle en enchaînant sans pause.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

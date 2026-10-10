@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "hammer_curl",
+ "purposeFr": "Renforcer l’avant des bras et des avant-bras en pliant les coudes, paumes face à face.",
+ "setup": [
+  "Debout, un haltère dans chaque main le long du corps, paumes face à face.",
+  "Pieds écartés comme les hanches, épaules basses."
+ ],
+ "execution": [
+  "Fléchissez les coudes en gardant les paumes face à face.",
+  "Montez jusqu’à ce que les avant-bras approchent de la verticale.",
+  "Redescendez lentement, bras presque tendus."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Les paumes restent face à face tout au long du geste.",
+  "Les coudes restent près des flancs.",
+  "Le buste reste immobile."
+ ],
+ "errors": [
+  {
+   "errorFr": "Balancer le buste pour monter la charge.",
+   "fixFr": "Allégez, serrez fessiers et ventre ; seuls les avant-bras bougent."
+  },
+  {
+   "errorFr": "Tourner les poignets en montant.",
+   "fixFr": "Gardez la prise neutre, comme si vous teniez un marteau."
+  }
+ ],
+ "feelFr": "Un travail à l’avant des bras et sur le dessus des avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets ou aux coudes.",
+ "easierFr": "Réduisez la charge ou travaillez un bras après l’autre.",
+ "harderFr": "Marquez un arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

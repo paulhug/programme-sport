@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "trap_deadlift",
+ "purposeFr": "Soulever une charge du sol au centre d’une barre hexagonale, ce qui laisse le buste plus droit qu’avec une barre droite.",
+ "setup": [
+  "Placez-vous au centre de la barre hexagonale, pieds écartés comme les hanches.",
+  "Pliez aux hanches et aux genoux pour saisir les poignées en leur milieu, à la même hauteur.",
+  "Dos allongé, épaules au-dessus ou légèrement devant les poignées, bras tendus."
+ ],
+ "execution": [
+  "Gainez et mettez la barre en tension.",
+  "Poussez le sol pour redresser hanches et genoux ensemble jusqu’à la position debout.",
+  "Redescendez en reculant les hanches et en pliant les genoux, jusqu’à reposer la barre.",
+  "Lâchez les poignées seulement quand la barre est posée et stable."
+ ],
+ "breathingFr": "Inspirez et gainez avant de soulever, soufflez une fois debout ; reprenez votre souffle barre posée.",
+ "tempoFr": "Montée régulière, descente contrôlée.",
+ "keyPoints": [
+  "Les mains tiennent les poignées en leur milieu : la barre reste équilibrée.",
+  "Le dos garde sa forme naturelle.",
+  "Debout, le corps est aligné sans se pencher en arrière."
+ ],
+ "errors": [
+  {
+   "errorFr": "Saisir les poignées trop en avant ou trop en arrière.",
+   "fixFr": "Prenez-les en leur milieu : la barre ne doit pas basculer."
+  },
+  {
+   "errorFr": "Arrondir le dos au départ.",
+   "fixFr": "Abaissez davantage les hanches et allongez le dos avant de pousser."
+  },
+  {
+   "errorFr": "Lâcher la barre en haut.",
+   "fixFr": "Redescendez-la avec contrôle jusqu’au sol."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses, les fessiers et le haut du dos qui tient la charge.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou si le dos s’arrondit.",
+ "easierFr": "Utilisez les poignées hautes si la barre en a, ou posez-la sur des supports.",
+ "harderFr": "Marquez un arrêt sous les genoux à la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

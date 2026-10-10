@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "cossack",
+ "purposeFr": "Assouplir et renforcer les hanches en descendant sur une jambe, l’autre tendue sur le côté.",
+ "setup": [
+  "Pieds largement écartés, orientés légèrement vers l’extérieur.",
+  "Commencez avec une profondeur réduite, un support à portée si besoin."
+ ],
+ "execution": [
+  "Déplacez le bassin vers un pied et fléchissez ce genou.",
+  "Gardez l’autre jambe allongée ; son pied peut pivoter sur le talon si c’est confortable.",
+  "Repoussez pour revenir au centre, puis changez de côté."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en revenant.",
+ "tempoFr": "Descente lente en deux à trois secondes.",
+ "keyPoints": [
+  "Le talon du côté plié reste au sol.",
+  "Le genou plié suit la direction du pied.",
+  "Le buste reste haut."
+ ],
+ "errors": [
+  {
+   "errorFr": "Décoller le talon pour descendre plus bas.",
+   "fixFr": "Arrêtez plus haut ; la profondeur viendra avec la mobilité."
+  },
+  {
+   "errorFr": "Laisser le genou avant rentrer vers l’intérieur.",
+   "fixFr": "Gardez le genou au-dessus du deuxième ou du troisième orteil ; réduisez la profondeur."
+  }
+ ],
+ "feelFr": "Un travail dans la cuisse et le fessier du côté plié ; un étirement à l’intérieur de l’autre cuisse.",
+ "stopFr": "Arrêtez en cas de douleur à l’aine, au genou ou à la hanche.",
+ "easierFr": "Faites une fente latérale peu profonde avec un appui.",
+ "harderFr": "Marquez un arrêt en bas, sans rebond.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

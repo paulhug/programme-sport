@@ -22,7 +22,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk=[36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+@Config(sdk=[34,36],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
 class NativeMapGestureHostTest {
     @get:Rule val compose=createComposeRule()
     @Test fun nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap() {

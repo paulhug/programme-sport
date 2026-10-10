@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "exerciseId": "zercher_squat",
+ "purposeFr": "Renforcer les cuisses, les fessiers et le tronc en squat, barre légère tenue dans le pli des coudes.",
+ "setup": [
+  "Réglez le rack pour que la barre soit à hauteur du milieu du ventre et les sécurités sous le point le plus bas.",
+  "Placez la barre dans le pli des coudes, protégée par un manchon, mains rapprochées devant la poitrine.",
+  "Décrochez en vous redressant, reculez de deux ou trois pas, pieds un peu plus larges que les hanches."
+ ],
+ "execution": [
+  "Gainez, coudes serrés contre le buste.",
+  "Descendez buste droit, genoux dans l’axe des pieds, jusqu’à la profondeur que vous contrôlez.",
+  "Remontez en poussant le sol, barre toujours contre vous.",
+  "Revenez au rack et reposez la barre sur ses supports."
+ ],
+ "breathingFr": "Inspirez et gainez avant de descendre, soufflez en fin de remontée.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "La barre reste contre le buste.",
+  "Le dos garde sa forme naturelle.",
+  "Les talons restent au sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser la barre s’éloigner du buste.",
+   "fixFr": "Serrez les coudes contre vous ; allégez si la barre tire vers l’avant."
+  },
+  {
+   "errorFr": "Arrondir le haut du dos sous la charge.",
+   "fixFr": "Gardez la poitrine haute ; réduisez la profondeur ou la charge."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses, les fessiers, le haut du dos et les bras qui tiennent la barre.",
+ "stopFr": "Arrêtez en cas de douleur dans le pli des coudes, dans le dos ou aux genoux ; reposez la barre sur les sécurités si besoin.",
+ "easierFr": "Passez au squat gobelet.",
+ "harderFr": "Marquez un arrêt en bas, sans relâcher le gainage.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

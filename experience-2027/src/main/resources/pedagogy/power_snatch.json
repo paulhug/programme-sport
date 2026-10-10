@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "power_snatch",
+ "purposeFr": "Amener une barre du sol au-dessus de la tête en un seul geste rapide, prise large, et la recevoir genoux fléchis.",
+ "setup": [
+  "Barre au sol, prise large, pieds écartés comme les hanches.",
+  "Dos stable, épaules au-dessus ou un peu devant la barre, bras tendus.",
+  "Disques adaptés et zone dégagée : apprenez avec l’encadrant à lâcher la barre en sécurité avant d’en avoir besoin."
+ ],
+ "execution": [
+  "Poussez le sol pour décoller la barre, même angle de dos jusqu’aux genoux.",
+  "Étendez vivement hanches et genoux, barre près du corps.",
+  "Tirez-vous sous la barre et recevez-la bras tendus au-dessus de la tête, genoux fléchis.",
+  "Stabilisez, redressez-vous, puis redescendez la barre aux hanches et au sol sous contrôle."
+ ],
+ "breathingFr": "Inspirez et gainez avant de décoller la barre ; soufflez une fois la barre stable au-dessus de la tête.",
+ "keyPoints": [
+  "La barre reste près du corps pendant toute la montée.",
+  "À la réception, la barre est au-dessus du milieu des pieds.",
+  "Les coudes sont verrouillés à la réception."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer la barre en grand arc devant soi.",
+   "fixFr": "Gardez-la au contact des cuisses ; allégez jusqu’à retrouver cette trajectoire."
+  },
+  {
+   "errorFr": "Recevoir les coudes pliés.",
+   "fixFr": "Poussez-vous activement sous la barre jusqu’aux bras tendus ; reprenez le geste à vide."
+  },
+  {
+   "errorFr": "Retenir à tout prix une barre qui part.",
+   "fixFr": "Lâchez-la et écartez-vous, comme appris avec l’encadrant."
+  }
+ ],
+ "feelFr": "Un effort bref et puissant des jambes et des hanches ; les épaules et le tronc tiennent la barre en haut.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux poignets ou dans le dos, ou dès que la barre n’est plus contrôlée au-dessus de la tête.",
+ "easierFr": "Partez de la suspension, ou décomposez avec un bâton sous encadrement.",
+ "harderFr": "Gardez la même charge et rendez chaque répétition identique avant de changer quoi que ce soit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

@@ -2,6 +2,11 @@ PRÉPARATION WORK — NON NORMATIVE
 
 # Reprise Outdoor 2027 pour Claude
 
+Ce kit décrit le checkpoint du 9 octobre. Le raccord courant est désormais décrit par
+[la convergence n°3](EXPERIENCE-CONVERGENCE-2027-3.md) : `RouteProfile2027` remplace
+`ElevationChart`. L'ancre du générateur est adaptée ; ses anciennes preuves/maturités restent
+datées et ne sont pas requalifiées automatiquement après changement des sources.
+
 Work part de `f5895b8871542efe9799cbd219dc1dc111f41098`, local/distant identiques,
 workspace initial propre. Claude reste à `15d9cd4f5a6f23358e4a6afa92d3b97aaa53d5db` :
 refs relues au début et avant checkpoint, aucun nouveau commit/P1 ni début Outdoor.

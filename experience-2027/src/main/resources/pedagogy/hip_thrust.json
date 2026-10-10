@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "exerciseId": "hip_thrust",
+ "purposeFr": "Renforcer les fessiers en poussant les hanches vers le haut, le haut du dos sur un banc.",
+ "setup": [
+  "Placez un banc stable qui ne glisse pas, calé contre un mur ou un support si besoin.",
+  "Asseyez-vous au sol, le bas des omoplates contre le bord du banc, barre protégée par un manchon au pli des hanches.",
+  "Pieds à plat, écartés comme les hanches, placés pour que les genoux soient à angle droit en haut."
+ ],
+ "execution": [
+  "Tenez la barre avec les mains pour qu’elle ne roule pas.",
+  "Poussez dans les talons pour lever le bassin jusqu’à aligner cuisses et buste.",
+  "Marquez un bref arrêt, fessiers serrés, sans cambrer.",
+  "Redescendez le bassin avec contrôle, puis immobilisez la barre avant de sortir."
+ ],
+ "breathingFr": "Soufflez en montant le bassin, inspirez en redescendant.",
+ "tempoFr": "Montée régulière, arrêt d’une seconde en haut, descente en deux secondes.",
+ "keyPoints": [
+  "En haut, les côtes restent basses, menton légèrement rentré.",
+  "Les genoux sont au-dessus des chevilles en haut.",
+  "Le banc et les pieds ne bougent pas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Finir en creusant le bas du dos.",
+   "fixFr": "Arrêtez quand cuisses et buste sont alignés ; serrez les fessiers plutôt que de monter plus haut."
+  },
+  {
+   "errorFr": "Pousser avec les pointes de pied.",
+   "fixFr": "Gardez les talons appuyés ; rapprochez un peu les pieds si besoin."
+  },
+  {
+   "errorFr": "Laisser la barre rouler sur le ventre.",
+   "fixFr": "Gardez les mains sur la barre et un manchon épais au pli des hanches."
+  }
+ ],
+ "feelFr": "Un travail franc dans les fessiers et à l’arrière des cuisses.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos ou au pli des hanches sous la barre, ou si le banc bouge.",
+ "easierFr": "Faites le pont fessier au sol, sans charge.",
+ "harderFr": "Allongez l’arrêt en haut, ou faites-le sur une jambe sans barre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

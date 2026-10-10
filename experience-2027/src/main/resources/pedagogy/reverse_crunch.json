@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "reverse_crunch",
+ "purposeFr": "Renforcer le bas du ventre en enroulant le bassin vers la poitrine.",
+ "setup": [
+  "Sur le dos, genoux fléchis au-dessus des hanches.",
+  "Bras au sol le long du corps."
+ ],
+ "execution": [
+  "Soufflez en roulant légèrement le bassin vers la poitrine.",
+  "Décollez très peu le bas du dos, sans lancer les jambes.",
+  "Déroulez lentement pour revenir."
+ ],
+ "breathingFr": "Soufflez en enroulant, inspirez en déroulant.",
+ "tempoFr": "Enroulement en une seconde, retour lent en deux à trois secondes.",
+ "keyPoints": [
+  "Les jambes ne donnent pas d’élan.",
+  "Le mouvement est petit.",
+  "Le déroulé est lent."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer les jambes vers la tête.",
+   "fixFr": "Gardez l’angle des genoux ; seul le bassin roule."
+  },
+  {
+   "errorFr": "Retomber vite.",
+   "fixFr": "Déroulez vertèbre par vertèbre."
+  }
+ ],
+ "feelFr": "Un travail dans le bas du ventre.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos.",
+ "easierFr": "Faites l’insecte mort, talon qui glisse.",
+ "harderFr": "Marquez un arrêt bassin décollé.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "scap_pushup",
+ "purposeFr": "Apprendre à bouger les omoplates en appui, bras tendus, pour préparer les pompes et les épaules.",
+ "setup": [
+  "À quatre pattes ou en planche sur les genoux, mains sous les épaules.",
+  "Coudes tendus sans être verrouillés brutalement."
+ ],
+ "execution": [
+  "Laissez la poitrine descendre très légèrement entre les épaules, sans plier les bras.",
+  "Repoussez le sol pour écarter les omoplates.",
+  "Revenez lentement au départ."
+ ],
+ "breathingFr": "Inspirez quand la poitrine descend, soufflez en repoussant le sol.",
+ "tempoFr": "Lent dans les deux sens.",
+ "keyPoints": [
+  "Les coudes ne plient pas.",
+  "Seules les omoplates bougent.",
+  "La nuque prolonge le dos."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier les coudes.",
+   "fixFr": "Gardez les bras longs ; le mouvement est petit."
+  },
+  {
+   "errorFr": "Laisser la tête tomber.",
+   "fixFr": "Regardez le sol entre les mains, nuque longue."
+  }
+ ],
+ "feelFr": "Un travail discret autour des omoplates.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules ou aux poignets.",
+ "easierFr": "Faites le mouvement debout, mains au mur.",
+ "harderFr": "Faites-le en planche complète, sur les pieds.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

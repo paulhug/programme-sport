@@ -4,15 +4,22 @@ package com.programmesport
 object TempoInput {
     fun parts(value: String?): List<String>? {
         if (value.isNullOrBlank()) return listOf("", "", "")
+        val raw = value.trim()
+        if (Regex("\\d\\d[\\dxX]\\d").matches(raw)) return raw.map { it.toString() }
         val split = value.split(Regex("[/;\\-]")).map { it.trim() }
         return split.takeIf { it.size in 3..4 }
     }
 
     fun valid(value: String?): Boolean {
         if (value.isNullOrBlank()) return true
+        // New compact input shares the Explorer's convention; old separated prescriptions remain readable.
+        val compact = value.trim()
+        if (Regex("\\d\\d[\\dxX]\\d").matches(compact) &&
+            (compact[0] == '0' || compact[2] == '0')) return false
         val parts =
             parts(value)
-                ?: return value.any { it.isLetter() } && value.none { it == '/' || it == ';' }
+                ?: return value.any { it.isLetter() && !it.equals('x', true) } &&
+                    value.none { it == '/' || it == ';' || it == '-' }
         val numbers = parts.mapIndexed { i, part ->
             if (i == 2 && part.equals("X", true)) 1.0 else part.replace(',', '.').toDoubleOrNull()
         }

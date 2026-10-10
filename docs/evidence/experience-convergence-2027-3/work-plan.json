@@ -1,0 +1,19 @@
+{
+  "base_work": "81db618f0d30386cdbceaf64ffd5c8d7e53f2c1c",
+  "claude_bound": "21cc30189c2d5b3bde61c097b43baed904ec0224",
+  "claude_observed": "bf4bed0a259e8466de4993c07e8fb9aa9dfb3304",
+  "excluded": [
+    "17e3a949072d6124626d58df9cf2f8f3a58b3ec2",
+    "bf4bed0a259e8466de4993c07e8fb9aa9dfb3304"
+  ],
+  "integration": "201/201 pedagogy, tempo, full-screen outing, retained map host, route profile, 12 alternatives; generation publication P1 fixed and counter-tested",
+  "native_base_proof": "33 retained native cases acquired; six protected production files unchanged",
+  "inventory": "201 covered:196 essential+5full; deterministic regenerable facts and Android source freshness verified",
+  "python_tests": "4 dependent inventory cases and source-anchor validator passed",
+  "build": "Real Samsung Android code and internal debug/instrumentation binaries BUILD SUCCESSFUL",
+  "android": "API34 x86_64 TCG emulator:9 fresh passed native cases; actual Cipher, software Keystore, MapLibre JNI, resources, Activity/service/offline/consent",
+  "remaining": [],
+  "pure_tests": "147 unique completed JVM cases, including module and Android-host data/lifetime/performance cases",
+  "android_tests": "96 unique completed Robolectric API34 cases; final fix cases replace retained prior reports",
+  "completion": "Complete; one bounded checkpoint, no future editorial integration"
+}

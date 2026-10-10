@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "exerciseId": "reverse_lunge",
+ "purposeFr": "Renforcer les cuisses et les fessiers d’une jambe à la fois en reculant un pied.",
+ "setup": [
+  "Debout, pieds écartés comme le bassin, place libre derrière vous.",
+  "Un support à portée de main si l’équilibre est incertain."
+ ],
+ "execution": [
+  "Reculez un pied en gardant l’écartement entre les deux appuis.",
+  "Pliez les genoux pour descendre à la verticale, dans une amplitude confortable.",
+  "Poussez dans le pied avant pour revenir debout ; terminez le côté puis changez."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en remontant.",
+ "tempoFr": "Descente en deux secondes, remontée régulière.",
+ "keyPoints": [
+  "Le buste reste droit.",
+  "Le genou avant suit la direction du pied.",
+  "Le genou arrière descend sans frapper le sol."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le genou avant rentrer vers l’intérieur.",
+   "fixFr": "Gardez le genou au-dessus du deuxième ou du troisième orteil ; réduisez la profondeur."
+  },
+  {
+   "errorFr": "Reculer le pied sur la même ligne que l’autre.",
+   "fixFr": "Gardez l’écart de largeur de bassin, comme sur deux rails."
+  },
+  {
+   "errorFr": "Pousser avec la jambe arrière pour revenir.",
+   "fixFr": "Revenez en appui sur le pied avant."
+  }
+ ],
+ "feelFr": "Un travail dans la cuisse et le fessier de la jambe avant.",
+ "stopFr": "Arrêtez en cas de douleur au genou ou si l’équilibre ne revient pas entre deux répétitions.",
+ "easierFr": "Tenez un support et réduisez la descente.",
+ "harderFr": "Tenez un haltère dans chaque main, avec le même contrôle.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

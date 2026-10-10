@@ -1,0 +1,19 @@
+{
+  "level": "JVM source preparation",
+  "java": "17.0.20.1",
+  "repetitions": 5,
+  "essential_count": 196,
+  "index_cold_ms": 21.967792,
+  "sheet_cold_ms": 27.960605,
+  "sheet_warm_ms": 0.00119459,
+  "all_essential_load_ms": 56.355311,
+  "heap_delta_approx_bytes": 322848,
+  "profile_points": 20000,
+  "profile_median_ms": 8.704408,
+  "alternatives": 12,
+  "points_per_alternative": 2000,
+  "style_bytes": 791825,
+  "style_median_ms": 79.786326,
+  "limits": "Host JVM, GC estimate, no timing gate; excludes native View/JNI/GPU/battery and Galaxy.",
+  "qualification": "Completed Performance test XML retained in android-regression-retained.json"
+}

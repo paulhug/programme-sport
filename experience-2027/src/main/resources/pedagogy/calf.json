@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "calf",
+ "purposeFr": "Renforcer le mollet et le pied, utiles à la course et à la marche.",
+ "setup": [
+  "Placez-vous près d’un appui stable pour l’équilibre.",
+  "Pour la variante sur une jambe, le poids repose sur le pied de travail."
+ ],
+ "execution": [
+  "Montez sur l’avant-pied en levant le talon, sans rouler vers l’extérieur.",
+  "Marquez un court arrêt en haut.",
+  "Redescendez lentement jusqu’au sol, sans rebondir."
+ ],
+ "breathingFr": "Expirez en montant, inspirez en descendant.",
+ "tempoFr": "Une seconde pour monter, une courte tenue, deux à trois secondes pour descendre.",
+ "keyPoints": [
+  "La main sert à l’équilibre, pas à se hisser.",
+  "La pression reste sous le gros orteil et les orteils voisins.",
+  "Pas de rebond en bas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Rouler sur l’extérieur du pied.",
+   "fixFr": "Gardez la pression sous le gros orteil en montant."
+  },
+  {
+   "errorFr": "Rebondir pour enchaîner.",
+   "fixFr": "Reposez entièrement le talon avant de remonter."
+  }
+ ],
+ "feelFr": "Un travail dans le mollet, jusqu’au tendon d’Achille.",
+ "stopFr": "Arrêtez en cas de douleur vive au tendon d’Achille ou sous le pied.",
+ "easierFr": "Travaillez sur deux pieds.",
+ "harderFr": "Ralentissez la descente, ou travaillez avec le talon dans le vide sur une marche stable.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

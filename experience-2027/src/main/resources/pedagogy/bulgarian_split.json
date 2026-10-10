@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "bulgarian_split",
+ "purposeFr": "Renforcer une jambe à la fois et l’équilibre, pied arrière posé sur un banc.",
+ "setup": [
+  "Dos à un banc bas, posez le dessus d’un pied dessus.",
+  "Avancez l’autre pied assez loin pour descendre sans que le talon se lève ; un haltère dans chaque main."
+ ],
+ "execution": [
+  "Descendez en pliant la jambe avant, buste légèrement incliné.",
+  "Le genou arrière descend vers le sol.",
+  "Poussez dans le pied avant pour remonter, puis changez de jambe."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en remontant.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Le talon avant reste posé.",
+  "Le genou avant suit les orteils.",
+  "Le bassin reste face à l’avant."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pied avant trop près du banc.",
+   "fixFr": "Avancez-le jusqu’à garder le talon au sol en bas."
+  },
+  {
+   "errorFr": "Pousser avec la jambe arrière.",
+   "fixFr": "Le pied arrière sert d’appui ; le travail vient de la jambe avant."
+  }
+ ],
+ "feelFr": "Un travail dans la cuisse et le fessier de la jambe avant.",
+ "stopFr": "Arrêtez en cas de douleur au genou avant ou de perte d’équilibre répétée.",
+ "easierFr": "Faites la fente arrière sans banc, ou sans charge.",
+ "harderFr": "Ralentissez la descente avec la même charge.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

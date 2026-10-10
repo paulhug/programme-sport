@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "cat_cow",
+ "purposeFr": "Mobiliser doucement le dos, vertèbre par vertèbre, à quatre pattes.",
+ "setup": [
+  "À quatre pattes, mains sous les épaules, genoux sous les hanches.",
+  "Sol confortable sous les genoux."
+ ],
+ "execution": [
+  "Arrondissez doucement le dos, dans une amplitude facile.",
+  "Revenez, puis ouvrez légèrement la poitrine sans casser la nuque.",
+  "Alternez lentement, sans chercher la butée."
+ ],
+ "breathingFr": "Soufflez en arrondissant le dos, inspirez en ouvrant la poitrine.",
+ "tempoFr": "Lent : deux à trois secondes dans chaque sens.",
+ "keyPoints": [
+  "Le mouvement reste doux.",
+  "La nuque suit le dos.",
+  "Les bras restent tendus."
+ ],
+ "errors": [
+  {
+   "errorFr": "Forcer l’amplitude.",
+   "fixFr": "Restez dans une amplitude facile."
+  },
+  {
+   "errorFr": "Ne bouger que la tête.",
+   "fixFr": "Le mouvement part du bassin et remonte le long du dos."
+  }
+ ],
+ "feelFr": "Une détente progressive le long du dos.",
+ "stopFr": "Arrêtez en cas de douleur ou de fourmillements.",
+ "easierFr": "Réduisez l’amplitude, ou faites la bascule du bassin assis.",
+ "harderFr": "Ralentissez encore, en dissociant bassin et poitrine.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

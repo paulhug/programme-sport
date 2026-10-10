@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "ring_dip",
+ "purposeFr": "Renforcer la poitrine, les épaules et l’arrière des bras en dips sur des anneaux.",
+ "setup": [
+  "Maîtrisez d’abord l’appui immobile aux anneaux, bras tendus.",
+  "Anneaux et sangles vérifiés ; anneaux près du corps."
+ ],
+ "execution": [
+  "En appui, anneaux contre les flancs, fléchissez les coudes pour descendre.",
+  "Descendez dans une amplitude confortable pour l’épaule.",
+  "Repoussez jusqu’à l’appui bras tendus."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en poussant.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "Les anneaux restent près des côtes.",
+  "L’amplitude reste confortable pour l’épaule.",
+  "L’appui final est stable."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser les anneaux s’écarter.",
+   "fixFr": "Serrez-les contre vous ; travaillez l’appui seul."
+  },
+  {
+   "errorFr": "Descendre trop bas.",
+   "fixFr": "Arrêtez quand l’avant de l’épaule commence à tirer."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine, l’avant des épaules et l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur à l’avant de l’épaule ou si les anneaux ne sont plus contrôlés.",
+ "easierFr": "Faites les dips aux barres parallèles ou avec les pieds au sol.",
+ "harderFr": "Ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

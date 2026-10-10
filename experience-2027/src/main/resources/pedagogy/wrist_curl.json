@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "wrist_curl",
+ "purposeFr": "Renforcer les fléchisseurs du poignet et la prise.",
+ "setup": [
+  "Asseyez-vous, avant-bras posé sur la cuisse ou un banc, paume vers le plafond.",
+  "La main dépasse du support, haltère léger en main."
+ ],
+ "execution": [
+  "Laissez le poignet descendre doucement dans une amplitude confortable.",
+  "Fléchissez le poignet pour remonter l’haltère, sans bouger l’avant-bras.",
+  "Changez de côté en fin de série."
+ ],
+ "breathingFr": "Respirez calmement ; soufflez en remontant le poignet.",
+ "tempoFr": "Mouvement lent dans les deux sens.",
+ "keyPoints": [
+  "L’avant-bras reste posé.",
+  "L’amplitude reste confortable.",
+  "Le mouvement est lent, sans à-coup."
+ ],
+ "errors": [
+  {
+   "errorFr": "Soulever l’avant-bras pour aider.",
+   "fixFr": "Gardez-le collé au support ; allégez."
+  },
+  {
+   "errorFr": "Forcer l’amplitude vers le bas.",
+   "fixFr": "Arrêtez la descente avant toute gêne."
+  }
+ ],
+ "feelFr": "Un travail à l’intérieur de l’avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur au poignet ou de fourmillements dans la main.",
+ "easierFr": "Prenez un haltère plus léger.",
+ "harderFr": "Ralentissez encore le geste.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

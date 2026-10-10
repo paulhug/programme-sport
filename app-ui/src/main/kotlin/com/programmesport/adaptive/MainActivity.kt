@@ -302,6 +302,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
     var originTab by rememberSaveable { mutableIntStateOf(0) }
     var routeOpen by rememberSaveable { mutableStateOf(false) }
+    var routeOutingVisible by remember { mutableStateOf(false) }
     var routePlanJson by rememberSaveable { mutableStateOf<String?>(null) }
     var routeOriginTab by rememberSaveable { mutableIntStateOf(0) }
     val showRoutes: (Plan?) -> Unit = { plan ->
@@ -491,7 +492,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
             it?.let(vm::inspect)
         }
     Scaffold(
-        topBar = {
+        topBar = { if (!(routeOpen && routeOutingVisible)) {
             // Cycle 0.38 : le nom de l'application occupait le haut de CHAQUE écran, au-dessus
             // du titre de l'écran lui-même. Une personne qui ouvre l'application sait quelle
             // application elle a ouverte ; ce qu'elle cherche à savoir, c'est où elle est —
@@ -515,9 +516,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     Icon(SportIcons.Search, "Rechercher", Modifier.size(22.dp))
                 }
             }
-        },
+        } },
         snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
+        bottomBar = { if (!(routeOpen && routeOutingVisible)) {
             val primary = when {
                 assistantOpen -> 7
                 syncHubOpen || syncPage != null -> 6
@@ -534,7 +535,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                     Triple(1, "Progrès", SportIcons.Progress),
                 )
             SignatureNavigation(destinations, primary, goToTab)
-        },
+        } },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
             if (!state.loaded) {
@@ -556,6 +557,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         else if (routeOriginTab == 1) "Retour aux progrès"
                         else "Retour à Aujourd’hui",
                         returnFromRoutes,
+                        onOutingVisibilityChanged = { routeOutingVisible = it },
                     )
                 }
             } else if (detailId != null) {

@@ -157,6 +157,8 @@ fun NativeRouteMap(
     location: OutdoorLocationState = OutdoorLocationState(),
     locationEnabled: Boolean = false,
     privateViewport: Boolean = false,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -296,8 +298,14 @@ fun NativeRouteMap(
     fun framingPoints(all: Boolean) =
         if (all && alternatives.isNotEmpty()) alternatives.flatMap { it.points }
         else route?.points ?: listOfNotNull(origin, venue)
-    LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue, pixels) {
-        if(!following || liveFix==null)fit(framingPoints(showAll))
+    var pendingFit by remember { mutableStateOf(true) }
+    LaunchedEffect(origin?.lat, origin?.lon, route?.id, venue) { pendingFit = true }
+    LaunchedEffect(pendingFit, pixels) {
+        // Changing the host size (planner ↔ outing) preserves a manually chosen camera.
+        if (pendingFit && pixels.width > 1 && pixels.height > 1) {
+            if (!following || liveFix == null) fit(framingPoints(showAll))
+            pendingFit = false
+        }
     }
     LaunchedEffect(inspectedPoint) {
         inspectedPoint?.takeUnless { locationEnabled }?.let { point->
@@ -334,7 +342,8 @@ fun NativeRouteMap(
     val ink = MaterialTheme.colorScheme.primary
     val bg = MaterialTheme.colorScheme.surfaceContainer
     val outline = MaterialTheme.colorScheme.outlineVariant
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (!compact) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
                 FilterChip(
@@ -373,7 +382,8 @@ fun NativeRouteMap(
                 Text("Cadrer tous les parcours")
             }
         }
-        Box(Modifier.fillMaxWidth().height(if(expanded)620.dp else 380.dp).clip(RoundedCornerShape(28.dp)).testTag("route-map")) {
+        }
+        Box(Modifier.fillMaxWidth().then(if (compact) Modifier.weight(1f) else Modifier.height(if(expanded)620.dp else 380.dp)).clip(RoundedCornerShape(28.dp)).testTag("route-map")) {
             if(native) MapLibreRouteRenderer(center,zoom,layers,online,route,alternatives,showAll,origin,venue,
                 local,offlineView,offlineManifest,inspectedPoint,
                 onCamera={at,z->lat=at.lat;lon=at.lon;zoom=z},
@@ -536,7 +546,7 @@ fun NativeRouteMap(
                     }
                 }
             }
-            Surface(Modifier.align(Alignment.TopStart).padding(12.dp),shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.92f)) {
+            if (!compact) Surface(Modifier.align(Alignment.TopStart).padding(12.dp),shape=RoundedCornerShape(50.dp),color=MaterialTheme.colorScheme.surface.copy(alpha=.92f)) {
                 TextButton({expanded=!expanded},modifier=Modifier.testTag("map-expand")) {Text(if(expanded)"Réduire" else "Agrandir")}
             }
             Column(Modifier.align(Alignment.TopEnd).padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -577,6 +587,7 @@ fun NativeRouteMap(
                 }
             }
         }
+        if (!compact) {
         if(locationEnabled) {
             Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -683,6 +694,7 @@ fun NativeRouteMap(
                 (if (venue != null) " · Orange : terrain choisi" else ""),
             style = MaterialTheme.typography.labelSmall,
         )
+        }
     }
 }
 

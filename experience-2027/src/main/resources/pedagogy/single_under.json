@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "exerciseId": "single_under",
+ "purposeFr": "Sauter à la corde avec un tour de corde par saut, pour l’endurance et la coordination.",
+ "setup": [
+  "Corde adaptée à votre taille, espace dégagé au-dessus et autour de vous.",
+  "Coudes proches du buste, mains un peu devant les hanches."
+ ],
+ "execution": [
+  "Faites tourner la corde surtout avec les poignets.",
+  "Sautez juste assez haut pour la laisser passer une fois.",
+  "Réceptionnez-vous sur l’avant du pied, souplement, et enchaînez."
+ ],
+ "breathingFr": "Respirez régulièrement, sans bloquer l’air.",
+ "keyPoints": [
+  "Les sauts restent petits.",
+  "Les coudes restent près du buste.",
+  "La réception se fait sur l’avant du pied, sans bruit."
+ ],
+ "errors": [
+  {
+   "errorFr": "Sauter trop haut.",
+   "fixFr": "Un petit saut suffit ; la corde passe sous les pieds."
+  },
+  {
+   "errorFr": "Faire tourner la corde avec les bras.",
+   "fixFr": "Rapprochez les coudes et tournez avec les poignets."
+  }
+ ],
+ "feelFr": "Un effort régulier dans les mollets ; le souffle s’accélère.",
+ "stopFr": "Arrêtez en cas de douleur aux mollets, aux tibias ou au tendon d’Achille.",
+ "easierFr": "Faites des sauts légers sans corde, ou des pas alternés.",
+ "harderFr": "Enchaînez plus longtemps à la même aisance.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

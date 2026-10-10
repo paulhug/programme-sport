@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "pec_deck",
+ "purposeFr": "Renforcer la poitrine en rapprochant les bras devant soi, assis à la machine.",
+ "setup": [
+  "Réglez le siège pour placer les poignées à hauteur de poitrine.",
+  "Dos contre le dossier, coudes légèrement fléchis."
+ ],
+ "execution": [
+  "Rapprochez les bras devant vous.",
+  "Marquez un bref arrêt.",
+  "Ouvrez lentement, sans dépasser la ligne des épaules."
+ ],
+ "breathingFr": "Soufflez en rapprochant, inspirez en ouvrant.",
+ "tempoFr": "Rapprochement en une seconde, ouverture en deux à trois secondes.",
+ "keyPoints": [
+  "Le dos reste contre le dossier.",
+  "Les épaules restent basses.",
+  "L’ouverture s’arrête avant toute gêne d’épaule."
+ ],
+ "errors": [
+  {
+   "errorFr": "Ouvrir trop loin en arrière.",
+   "fixFr": "Arrêtez l’ouverture à la ligne des épaules."
+  },
+  {
+   "errorFr": "Décoller le dos pour fermer.",
+   "fixFr": "Allégez et restez en appui."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine et à l’avant des épaules.",
+ "stopFr": "Arrêtez en cas de douleur à l’avant de l’épaule ; réduisez l’ouverture.",
+ "easierFr": "Réduisez la charge et l’ouverture.",
+ "harderFr": "Marquez un arrêt plus long bras fermés.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

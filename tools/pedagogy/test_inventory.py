@@ -37,6 +37,14 @@ class PedagogyInventoryTest(unittest.TestCase):
         self.assertEqual({"bench","deadlift","pullup","pushup","back_squat"}, {g["exerciseId"] for g in self.g})
         self.assertTrue(all(g["parsed"] and g["timeline"] and g["accessible_scene"] for g in self.r["guides"]))
 
+    def test_essential_coverage_is_reported_separately_from_the_five_full_guides(self):
+        data = self.facts()[0]
+        self.assertEqual(196, data["totals"]["essential_sheets"])
+        self.assertEqual(201, data["totals"]["pedagogy_covered"])
+        self.assertEqual(5, sum(r["coverage"]["pedagogy_tier"] == "FULL" for r in data["exercises"]))
+        self.assertEqual(196, sum(r["coverage"]["essential_sheet"] for r in data["exercises"]))
+        self.assertTrue(next(r for r in data["exercises"] if r["exercise_id"] == "kb_swing")["coverage"]["coached"])
+
     def test_two_full_assemblies_are_byte_identical(self):
         args = (self.root, inventory.DEFAULT_OUTPUT / "runtime-facts.json", inventory.DEFAULT_OUTPUT / "android-sketches.json")
         self.assertEqual(inventory.outputs(*args)[0], inventory.outputs(*args)[0])

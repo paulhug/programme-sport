@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "chinup",
+ "purposeFr": "Renforcer le dos et l’avant des bras en montant le corps vers une barre, paumes tournées vers soi.",
+ "setup": [
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut.",
+  "Suspendez-vous paumes vers vous, mains écartées comme les épaules, bras allongés."
+ ],
+ "execution": [
+  "Abaissez légèrement les épaules, loin des oreilles, avant de tirer.",
+  "Tirez les coudes vers le bas pour monter jusqu’au menton au-dessus de la barre.",
+  "Redescendez lentement jusqu’aux bras allongés, sans relâcher d’un coup."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une à deux secondes, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le corps reste calme, sans balancier.",
+  "Les épaules restent basses tout au long du geste.",
+  "La descente est contrôlée jusqu’en bas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Prendre de l’élan avec les jambes.",
+   "fixFr": "Croisez les chevilles, gainez et partez d’un corps immobile."
+  },
+  {
+   "errorFr": "Raccourcir l’amplitude en bas.",
+   "fixFr": "Revenez aux bras allongés à chaque répétition ; terminez la série quand ce n’est plus possible."
+  }
+ ],
+ "feelFr": "Un travail dans le dos, à l’avant des bras et dans les avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur au coude, à l’épaule ou au poignet, ou si les mains glissent.",
+ "easierFr": "Utilisez un élastique d’assistance solidement fixé, ou faites le tirage inversé sous barre.",
+ "harderFr": "Marquez un arrêt menton au-dessus de la barre.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

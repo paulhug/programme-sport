@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "front_rack_lunge",
+ "purposeFr": "Faire des fentes avec une barre tenue devant, sur les épaules : équilibre et tronc très sollicités.",
+ "setup": [
+  "Barre en appui sur l’avant des épaules, coudes hauts, sortie du rack contrôlée.",
+  "Dégagez l’espace derrière vous."
+ ],
+ "execution": [
+  "Reculez un pied et descendez, buste haut.",
+  "Gardez les coudes hauts pour que la barre ne glisse pas.",
+  "Poussez dans le pied avant pour revenir, puis alternez."
+ ],
+ "breathingFr": "Inspirez et gainez avant de descendre, expirez en remontant.",
+ "tempoFr": "Descente en deux secondes, remontée régulière.",
+ "keyPoints": [
+  "Les coudes restent hauts.",
+  "Le buste reste droit.",
+  "Le genou avant suit les orteils."
+ ],
+ "errors": [
+  {
+   "errorFr": "Les coudes tombent et la barre glisse.",
+   "fixFr": "Allégez et relevez les coudes."
+  },
+  {
+   "errorFr": "Perdre l’équilibre en reculant.",
+   "fixFr": "Faites un pas plus court et gardez la largeur des hanches."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses, les fessiers et le tronc.",
+ "stopFr": "Arrêtez en cas de perte d’équilibre ou de douleur aux poignets ; reposez la barre au rack.",
+ "easierFr": "Faites les fentes avec haltères.",
+ "harderFr": "Ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

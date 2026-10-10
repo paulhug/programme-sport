@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "split_squat",
+ "purposeFr": "Renforcer les cuisses et les fessiers en fente, pieds immobiles.",
+ "setup": [
+  "Placez un pied devant et l’autre derrière, talon arrière levé.",
+  "Gardez de la largeur entre les pieds, comme sur deux rails."
+ ],
+ "execution": [
+  "Gardez le buste naturellement droit, mains libres pour l’équilibre.",
+  "Fléchissez les deux genoux sans déplacer les pieds.",
+  "Repoussez le sol pour remonter ; répétez avant de changer de côté."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en remontant.",
+ "tempoFr": "Descente en deux secondes, remontée régulière.",
+ "keyPoints": [
+  "Les pieds ne bougent pas.",
+  "Le genou avant suit la direction du pied.",
+  "Le poids reste réparti sur tout le pied avant."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le genou avant rentrer vers l’intérieur.",
+   "fixFr": "Gardez le genou au-dessus du deuxième ou du troisième orteil ; réduisez la profondeur."
+  },
+  {
+   "errorFr": "Se pencher en avant en remontant.",
+   "fixFr": "Gardez le buste droit ; poussez le sol avec le pied avant."
+  }
+ ],
+ "feelFr": "Un travail dans la cuisse et le fessier de la jambe avant, et un étirement à l’avant de la hanche arrière.",
+ "stopFr": "Arrêtez en cas de douleur au genou ou à la hanche.",
+ "easierFr": "Réduisez la profondeur et aidez-vous d’un support.",
+ "harderFr": "Marquez un arrêt en bas.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

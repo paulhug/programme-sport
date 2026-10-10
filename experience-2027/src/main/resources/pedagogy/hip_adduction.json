@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "hip_adduction",
+ "purposeFr": "Renforcer l’intérieur des cuisses en rapprochant les genoux contre la machine.",
+ "setup": [
+  "Asseyez-vous dos au dossier, coussins à l’intérieur des cuisses.",
+  "Réglez une ouverture de départ confortable, sans étirement forcé."
+ ],
+ "execution": [
+  "Rapprochez les genoux.",
+  "Marquez un bref arrêt.",
+  "Laissez revenir avec contrôle, sans forcer l’ouverture."
+ ],
+ "breathingFr": "Soufflez en rapprochant, inspirez en ouvrant.",
+ "tempoFr": "Rapprochement en une seconde, retour en deux secondes.",
+ "keyPoints": [
+  "L’ouverture de départ reste confortable.",
+  "Le bassin reste immobile.",
+  "Le retour est contrôlé."
+ ],
+ "errors": [
+  {
+   "errorFr": "Régler une ouverture trop grande.",
+   "fixFr": "Réduisez-la jusqu’à ne sentir aucun tiraillement à l’aine."
+  },
+  {
+   "errorFr": "Laisser les coussins s’ouvrir d’un coup.",
+   "fixFr": "Freinez le retour."
+  }
+ ],
+ "feelFr": "Un travail à l’intérieur des cuisses.",
+ "stopFr": "Arrêtez en cas de douleur à l’aine ; réduisez l’ouverture et faites vérifier le réglage.",
+ "easierFr": "Réduisez la charge et l’ouverture.",
+ "harderFr": "Marquez un arrêt plus long genoux rapprochés.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,167 @@
+{
+  "total_tests": 25,
+  "suites": [
+    {
+      "suite": "com.programmesport.RouteControllerTest",
+      "level": "JVM",
+      "tests": 15,
+      "timestamp": "2026-10-10T03:55:41.645Z",
+      "xml_sha256": "f2c4c989b1d2674d7b82147ec3194b120f2f5f12b602834a356a80ae1aa40c74",
+      "cases": [
+        {
+          "name": "temporaryServiceRefusalKeepsTheFirstMeasuredLoop",
+          "seconds": 0.138,
+          "status": "passed"
+        },
+        {
+          "name": "aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged",
+          "seconds": 0.008,
+          "status": "passed"
+        },
+        {
+          "name": "anInFlightPublicationCannotRestoreGeometryAfterInvalidation",
+          "seconds": 1.018,
+          "status": "passed"
+        },
+        {
+          "name": "anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls",
+          "seconds": 0.013,
+          "status": "passed"
+        },
+        {
+          "name": "everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted",
+          "seconds": 0.014,
+          "status": "passed"
+        },
+        {
+          "name": "aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute",
+          "seconds": 0.024,
+          "status": "passed"
+        },
+        {
+          "name": "onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges",
+          "seconds": 0.156,
+          "status": "passed"
+        },
+        {
+          "name": "aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls",
+          "seconds": 0.004,
+          "status": "passed"
+        },
+        {
+          "name": "realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations",
+          "seconds": 0.16,
+          "status": "passed"
+        },
+        {
+          "name": "aLateCancelledResponseCannotReplaceASavedRoute",
+          "seconds": 0.017,
+          "status": "passed"
+        },
+        {
+          "name": "partialResultsStaySelectableWhileTheNextLoopIsPending",
+          "seconds": 0.008,
+          "status": "passed"
+        },
+        {
+          "name": "timeoutHasAnActionableMessageAndNeverInventsARoute",
+          "seconds": 0.002,
+          "status": "passed"
+        },
+        {
+          "name": "searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry",
+          "seconds": 0.01,
+          "status": "passed"
+        },
+        {
+          "name": "retryUsesTheExactOriginalRequestAfterANetworkError",
+          "seconds": 0.005,
+          "status": "passed"
+        },
+        {
+          "name": "fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever",
+          "seconds": 0.002,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "level": "JVM",
+      "tests": 5,
+      "timestamp": "2026-10-10T03:55:43.235Z",
+      "xml_sha256": "2ad3fe1c3420047e93c3b99e8d4cee296184e06cc1619b3aec8554aaebeed9b3",
+      "cases": [
+        {
+          "name": "sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation",
+          "seconds": 0.022,
+          "status": "passed"
+        },
+        {
+          "name": "editedLastStopReusesTheUnchangedFirstLeg",
+          "seconds": 0.004,
+          "status": "passed"
+        },
+        {
+          "name": "failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall",
+          "seconds": 0.011,
+          "status": "passed"
+        },
+        {
+          "name": "autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates",
+          "seconds": 0.01,
+          "status": "passed"
+        },
+        {
+          "name": "controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget",
+          "seconds": 0.004,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.LiveSuggestionsTest",
+      "level": "JVM",
+      "tests": 1,
+      "timestamp": "2026-10-10T03:55:26.665Z",
+      "xml_sha256": "03cf6a5711a47b7d8cee54c5131f20a6de0aa08a05a6d92193ad1b844f957735",
+      "cases": [
+        {
+          "name": "tempoAcceptsExistingConventionsAndRejectsIncompleteOrInvalidNumericPhases",
+          "seconds": 0.145,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "com.programmesport.experience.progress.ProgressUniverseTest",
+      "level": "JVM",
+      "tests": 4,
+      "timestamp": "2026-10-10T03:55:48.058Z",
+      "xml_sha256": "f4bc7a5e1d05d1c00a85f8eee87e1718b7e8bcbd4338742854feb394e5bf0249",
+      "cases": [
+        {
+          "name": "aGapFollowsTheSeriesCadenceNotAFixedDuration",
+          "seconds": 0.063,
+          "status": "passed"
+        },
+        {
+          "name": "chartsLinkOnlyComparablePointsAndDrawGapsInsteadOfLines",
+          "seconds": 0.114,
+          "status": "passed"
+        },
+        {
+          "name": "aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering",
+          "seconds": 0.013,
+          "status": "passed"
+        },
+        {
+          "name": "theHomeSaysWhatWasDoneAndComparesOnlyWhatIsComparable",
+          "seconds": 0.009,
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "controller_sha256": "b8416851aab4cd1c2d628904f3f9cba35192596b5142c583aac9bd418bea37ab"
+}

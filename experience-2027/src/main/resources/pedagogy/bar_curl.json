@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "exerciseId": "bar_curl",
+ "purposeFr": "Renforcer l’avant des bras en pliant les coudes, barre tenue paumes vers l’avant.",
+ "setup": [
+  "Debout, pieds écartés comme les hanches, barre devant les cuisses, paumes vers l’avant.",
+  "Mains écartées comme les épaules, poignets dans leur position confortable."
+ ],
+ "execution": [
+  "Fléchissez les coudes pour monter la barre vers les épaules, coudes près des flancs.",
+  "Marquez un bref arrêt en haut.",
+  "Redescendez lentement jusqu’aux bras presque tendus."
+ ],
+ "breathingFr": "Soufflez en montant la barre, inspirez en la redescendant.",
+ "tempoFr": "Montée en une seconde, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le buste reste immobile.",
+  "Les coudes restent près des flancs.",
+  "Les poignets restent dans le prolongement des avant-bras."
+ ],
+ "errors": [
+  {
+   "errorFr": "Balancer le buste pour monter la charge.",
+   "fixFr": "Allégez, serrez fessiers et ventre ; seuls les avant-bras bougent."
+  },
+  {
+   "errorFr": "Avancer les coudes en montant.",
+   "fixFr": "Gardez les coudes près des flancs, immobiles."
+  },
+  {
+   "errorFr": "Laisser la barre retomber.",
+   "fixFr": "Contrôlez la descente aussi longtemps que la montée."
+  }
+ ],
+ "feelFr": "Un travail à l’avant des bras et dans les avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur aux poignets ou aux coudes ; une barre droite gêne parfois les poignets : passez à la barre EZ ou aux haltères.",
+ "easierFr": "Réduisez la charge ou passez aux haltères.",
+ "harderFr": "Marquez un arrêt à mi-course en montant.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

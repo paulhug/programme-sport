@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "kipping_toes_bar",
+ "purposeFr": "Amener les pieds à la barre en s’aidant d’un balancement gymnique maîtrisé.",
+ "setup": [
+  "Maîtrisez d’abord le balancement gymnique et les relevés de genoux suspendus.",
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut."
+ ],
+ "execution": [
+  "Depuis la forme creuse, poussez la barre vers le bas pour monter le bassin.",
+  "Ramenez les pieds vers la barre sans plier les coudes ni projeter la tête.",
+  "Redescendez dans un arc contrôlé pour revenir dans le balancement."
+ ],
+ "breathingFr": "Soufflez en montant les pieds, inspirez dans l’arc.",
+ "keyPoints": [
+  "Les bras restent allongés.",
+  "Le balancement reste régulier et freinable.",
+  "Les pieds touchent la barre sans à-coup."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier les coudes pour monter.",
+   "fixFr": "Poussez la barre vers le bas, bras longs."
+  },
+  {
+   "errorFr": "Laisser les jambes retomber loin derrière.",
+   "fixFr": "Freinez la descente pour garder un petit arc."
+  }
+ ],
+ "feelFr": "Un travail intense dans le ventre, à l’avant des hanches et dans les épaules.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules, aux coudes ou aux mains, ou dès que le balancement n’est plus contrôlé ; freinez avant de lâcher.",
+ "easierFr": "Décomposez avec l’aide d’un encadrant, amplitude réduite.",
+ "harderFr": "Gardez le même contrôle en enchaînant plus régulièrement.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

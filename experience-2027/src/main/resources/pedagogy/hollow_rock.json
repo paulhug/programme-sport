@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "hollow_rock",
+ "purposeFr": "Se balancer d’avant en arrière dans la position creuse, sans la perdre.",
+ "setup": [
+  "Maîtrisez d’abord le maintien en position creuse.",
+  "Sol souple, espace libre derrière la tête."
+ ],
+ "execution": [
+  "Installez la position creuse, bas du dos stable.",
+  "Lancez un petit balancement depuis le corps entier.",
+  "Arrêtez le balancement avant de relâcher au sol."
+ ],
+ "breathingFr": "Respirez court, sans bloquer l’air, au rythme du balancement.",
+ "keyPoints": [
+  "La forme creuse ne change pas.",
+  "Les jambes ne donnent pas de coups.",
+  "Le balancement reste petit."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier les hanches pour relancer.",
+   "fixFr": "Réduisez l’amplitude et gardez la forme."
+  },
+  {
+   "errorFr": "Se cogner la tête.",
+   "fixFr": "Gardez le menton légèrement rentré."
+  }
+ ],
+ "feelFr": "Un travail intense dans tout le ventre.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou à la nuque.",
+ "easierFr": "Revenez au maintien en position creuse, genoux fléchis.",
+ "harderFr": "Allongez la série de balancements avec la même forme.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

@@ -331,7 +331,7 @@ class LiveSuggestionsTest {
             text,
             TempoInput.valid(text),
         )
-        for (text in listOf("2 / / 1", "-2 / 1 / 2", "2/1", "0/0/0", "2/1/NaN")) assertFalse(
+        for (text in listOf("3101", "3100", "0111", "2 / / 1", "-2 / 1 / 2", "2/1", "0/0/0", "2/1/NaN")) assertFalse(
             text,
             TempoInput.valid(text),
         )

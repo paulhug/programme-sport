@@ -1,0 +1,890 @@
+{
+  "level": "JVM",
+  "total_tests": 136,
+  "suites": [
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorOutingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:30.603Z",
+      "xml_sha256": "a0354c749c6726045a8bb1b9bb0101747f374d6f918b1eca39587f0b32927092",
+      "cases": [
+        {
+          "name": "aReliablePositionGivesWhatIsLeftWhereIAmAndWhatComes",
+          "seconds": 0.065,
+          "status": "passed"
+        },
+        {
+          "name": "anUncertainPositionGivesTheReasonAndNoProgress",
+          "seconds": 0.008,
+          "status": "passed"
+        },
+        {
+          "name": "withoutRouteOrProfileTheScreenSaysSo",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "theReliefAheadIsReadOnlyOnReceivedRelief",
+          "seconds": 0.01,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:30.694Z",
+      "xml_sha256": "a29aaa949f32d85b1f2f5414f54805767714d67fe2a0910a11e72154053749fe",
+      "cases": [
+        {
+          "name": "theCursorIsSharedBetweenProfileAndMap",
+          "seconds": 0.002,
+          "status": "passed"
+        },
+        {
+          "name": "statusesSayStalePartialAndOutdatedOffline",
+          "seconds": 0.018,
+          "status": "passed"
+        },
+        {
+          "name": "reliefIsNeverJoinedAcrossLegsAndAMissingLegIsAGap",
+          "seconds": 0.002,
+          "status": "passed"
+        },
+        {
+          "name": "progressIsShownOnlyWhenReliableOtherwiseTheReason",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "withoutReliefTheAscentIsSaidUnknownOrSourceEstimated",
+          "seconds": 0.001,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:30.721Z",
+      "xml_sha256": "6c59877b5f1349a7e5fbdbc8d1ce888c6df48dc898a2d54aa922d69e160ed4b7",
+      "cases": [
+        {
+          "name": "everyPrescribedExerciseHasMoreThanTheCatalogueSheet",
+          "seconds": 0.172,
+          "status": "passed"
+        },
+        {
+          "name": "aGuideNeverPrescribesNorPromisesNorAttributes",
+          "seconds": 0.079,
+          "status": "passed"
+        },
+        {
+          "name": "theSheetUsesTheBestContentAndNeverInventsACorrection",
+          "seconds": 0.02,
+          "status": "passed"
+        },
+        {
+          "name": "everyEssentialGuideIsCompleteAndNamesARealExercise",
+          "seconds": 0.022,
+          "status": "passed"
+        },
+        {
+          "name": "aSheetNeverDropsTheCatalogueCoachingCaution",
+          "seconds": 0.017,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.training.TrainingEngineTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:31.037Z",
+      "xml_sha256": "d96dfdb3a4f4a70fe8b7256925d4693d804e26a966b854676e24be8e9f12a797",
+      "cases": [
+        {
+          "name": "loadStepsFollowTheRealInventoryThenTheUsualGrid",
+          "seconds": 0.012,
+          "status": "passed"
+        },
+        {
+          "name": "occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning",
+          "seconds": 0.075,
+          "status": "passed"
+        },
+        {
+          "name": "aLiveReplacementIsReportedAndItsResultsAreKept",
+          "seconds": 0.031,
+          "status": "passed"
+        },
+        {
+          "name": "thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate",
+          "seconds": 0.004,
+          "status": "passed"
+        },
+        {
+          "name": "cuesNeverReplayAndRespectWhatHappened",
+          "seconds": 0.004,
+          "status": "passed"
+        },
+        {
+          "name": "theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone",
+          "seconds": 0.016,
+          "status": "passed"
+        },
+        {
+          "name": "aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts",
+          "seconds": 0.04,
+          "status": "passed"
+        },
+        {
+          "name": "everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt",
+          "seconds": 0.011,
+          "status": "passed"
+        },
+        {
+          "name": "finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone",
+          "seconds": 0.01,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.ExerciseVisualsTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:28.778Z",
+      "xml_sha256": "feb5ac4a6fcabf68ccf98ed318f02c231a36c5d9a87ff04b2f91e0d270817330",
+      "cases": [
+        {
+          "name": "anglesArePlausibleAndKneesBendForward",
+          "seconds": 0.041,
+          "status": "passed"
+        },
+        {
+          "name": "realConstraintsHoldAtEveryInstant",
+          "seconds": 0.024,
+          "status": "passed"
+        },
+        {
+          "name": "verticalMovementIsShownSideBySideWithoutCroppingOrOverlaps",
+          "seconds": 0.229,
+          "status": "passed"
+        },
+        {
+          "name": "outOfPlaneJointsShowTravelNotAMisleadingAngle",
+          "seconds": 0.016,
+          "status": "passed"
+        },
+        {
+          "name": "optionsReducedMotionAndDeterminism",
+          "seconds": 0.456,
+          "status": "passed"
+        },
+        {
+          "name": "legendFollowsTheAnatomyCatalogAndSaysWhatIsNotVisible",
+          "seconds": 0.01,
+          "status": "passed"
+        },
+        {
+          "name": "boneLengthsNeverChangeOnlyForeshortenWithinBounds",
+          "seconds": 0.003,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+      "tests": 16,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:29.567Z",
+      "xml_sha256": "7b9cb17dedbfb79244bcf3cf479d2e426c0181b3f1270e850536c71cdeef51fe",
+      "cases": [
+        {
+          "name": "selectingAnErrorShowsItsFaultAtTheRightStep",
+          "seconds": 0.041,
+          "status": "passed"
+        },
+        {
+          "name": "corruptNativeEventsAreIgnored",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "explicitSelectionMatchesTouchAndRefusesHiddenTargets",
+          "seconds": 0.088,
+          "status": "passed"
+        },
+        {
+          "name": "viewportFollowsZoomAndPanAndStaysOnTheFigure",
+          "seconds": 0.01,
+          "status": "passed"
+        },
+        {
+          "name": "theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable",
+          "seconds": 0.004,
+          "status": "passed"
+        },
+        {
+          "name": "hapticsFollowGesturesNotPlayback",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears",
+          "seconds": 0.01,
+          "status": "passed"
+        },
+        {
+          "name": "zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce",
+          "seconds": 0.01,
+          "status": "passed"
+        },
+        {
+          "name": "playbackUsesTheLightRenderingAndAPausedFrameTheFullOne",
+          "seconds": 0.005,
+          "status": "passed"
+        },
+        {
+          "name": "reducedMotionRefusesAutoplayButKeepsScrubAndSteps",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "theSessionTempoNotationIsReadWithoutGuessing",
+          "seconds": 0.002,
+          "status": "passed"
+        },
+        {
+          "name": "theFrameIsStableThroughTheRepAndHoldsEveryMarker",
+          "seconds": 0.095,
+          "status": "passed"
+        },
+        {
+          "name": "setupViewShowsTheBarInTheHooksWithSetupMarkers",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "jointsAreTouchableOnlyWhenTheirLayerIsVisible",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "timelineFollowsTheGuideTempoAndBreathing",
+          "seconds": 0.0,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:29.844Z",
+      "xml_sha256": "b0bb5fada9e874916e3e8438f8663a73b47286af4202adada5e7a49688b5fde2",
+      "cases": [
+        {
+          "name": "everyGuideCoversEveryTopicOrSaysWhyNot",
+          "seconds": 0.034,
+          "status": "passed"
+        },
+        {
+          "name": "theDrawingObeysItsOwnCues",
+          "seconds": 0.016,
+          "status": "passed"
+        },
+        {
+          "name": "identifiersAreUniqueAndReferencesResolve",
+          "seconds": 0.012,
+          "status": "passed"
+        },
+        {
+          "name": "everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+          "seconds": 0.015,
+          "status": "passed"
+        },
+        {
+          "name": "everyErrorHasACorrectionAndTheStopSignalsAreExplicit",
+          "seconds": 0.012,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "anatomy-v2",
+      "suite": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:32.181Z",
+      "xml_sha256": "00e621ff00c480541e4989cf71c1b0882e8c2387bcae35dbb535ad5fa93d959a",
+      "cases": [
+        {
+          "name": "handsShowSeparateFingersInBothViews",
+          "seconds": 0.412,
+          "status": "passed"
+        },
+        {
+          "name": "everySiteOfFigureV2StaysDisplayable",
+          "seconds": 0.02,
+          "status": "passed"
+        },
+        {
+          "name": "surfaceShapesRespectTheirViewsAndDepth",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "deepStructuresNeverCatchATouch",
+          "seconds": 0.058,
+          "status": "passed"
+        },
+        {
+          "name": "modesThemesAndRolesRenderAsExpected",
+          "seconds": 0.013,
+          "status": "passed"
+        },
+        {
+          "name": "svgIsSelfContainedAndScalable",
+          "seconds": 0.283,
+          "status": "passed"
+        },
+        {
+          "name": "theBodyIsFullyTiledAndTouchFindsTheDrawnStructure",
+          "seconds": 0.613,
+          "status": "passed"
+        },
+        {
+          "name": "pairedShapesAreMirroredAndProportionsAreHuman",
+          "seconds": 0.004,
+          "status": "passed"
+        },
+        {
+          "name": "everyStructureOfTheTaxonomyCanBeShown",
+          "seconds": 0.002,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "anatomy-v2",
+      "suite": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:33.600Z",
+      "xml_sha256": "ce07e633d6840d39551d7d852b8565b7a75ac8eabca704a2ee46b1a0c65e9a70",
+      "cases": [
+        {
+          "name": "charge legacy de Work traduite en zones V2",
+          "seconds": 0.079,
+          "status": "passed"
+        },
+        {
+          "name": "historique par endroit - recurrence au seuil du triage et tendance",
+          "seconds": 0.033,
+          "status": "passed"
+        },
+        {
+          "name": "surbrillance d un exercice - parties de groupe, structure profonde par sa zone, priorite de la selection",
+          "seconds": 0.015,
+          "status": "passed"
+        },
+        {
+          "name": "requetes exercice-structure dans les deux sens, groupes et parties compris",
+          "seconds": 0.03,
+          "status": "passed"
+        },
+        {
+          "name": "chaque exercice du catalogue de Work a son anatomie, et rien d autre",
+          "seconds": 0.01,
+          "status": "passed"
+        },
+        {
+          "name": "export SVG accessible et complet",
+          "seconds": 0.057,
+          "status": "passed"
+        },
+        {
+          "name": "les ecarts avec les zones du catalogue sont ceux documentes",
+          "seconds": 0.016,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "editorial-2027",
+      "suite": "com.programmesport.editorial.EditorialTest",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:35.380Z",
+      "xml_sha256": "95498a39bebe6b591988b0ddaa5e3360878bbcc41da090d57865cd1b94dfe640",
+      "cases": [
+        {
+          "name": "historyAndFavoritesAreSearchableAndSortable",
+          "seconds": 0.158,
+          "status": "passed"
+        },
+        {
+          "name": "quoteSheetCarriesEverythingAndShareKeepsAttribution",
+          "seconds": 0.004,
+          "status": "passed"
+        },
+        {
+          "name": "scalesToTenThousandEntries",
+          "seconds": 0.739,
+          "status": "passed"
+        },
+        {
+          "name": "aYearOfDailyPicksStaysVariedWithoutVisibleRepetition",
+          "seconds": 0.208,
+          "status": "passed"
+        },
+        {
+          "name": "smallOrFilteredCorpusRelaxesRulesInsteadOfFailing",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "retiredReferencesStayListedAsRetiredNeverReplaced",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "weekTitleHoldsAllWeekAndNeverRepeatsInAYear",
+          "seconds": 0.014,
+          "status": "passed"
+        },
+        {
+          "name": "dailyPickIsStableWithinADayAndRecordedOnce",
+          "seconds": 0.002,
+          "status": "passed"
+        },
+        {
+          "name": "corpusIsCleanAndCoversEveryCategory",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "attributionsReadNaturally",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "crudeEntriesCanBeExcluded",
+          "seconds": 0.264,
+          "status": "passed"
+        },
+        {
+          "name": "inventedTextIsNeverPresentedAsAQuote",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "validationCatchesProvenanceMistakes",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "contextNudgesButNeverGoverns",
+          "seconds": 0.474,
+          "status": "passed"
+        },
+        {
+          "name": "searchFindsByTextPeopleWorksAndFilters",
+          "seconds": 0.032,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.LiveSuggestionsTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:38.175Z",
+      "xml_sha256": "aea87988b6b4237ec8ca1ed235e6d6056d06e9f41f0dadb737aef734e55d3b30",
+      "cases": [
+        {
+          "name": "tempoAcceptsExistingConventionsAndRejectsIncompleteOrInvalidNumericPhases",
+          "seconds": 0.194,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.OutdoorProgressTest",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:38.382Z",
+      "xml_sha256": "fc6b9eeb7f00464d6b12fce8e66067ba20768911c9d4f8afe51149eb838b7b22",
+      "cases": [
+        {
+          "name": "outAndBackOverlappingLegsCannotInventOutboundOrReturnProgress",
+          "seconds": 0.013,
+          "status": "passed"
+        },
+        {
+          "name": "positionMetadataRejectsInvalidAccuracyAndRedactsCoordinates",
+          "seconds": 0.007,
+          "status": "passed"
+        },
+        {
+          "name": "loopStartAndCrossingWithDistinctRoutePositionsAreAmbiguous",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "uniquePositionMidwayOnGeneratedLoopKeepsTheActualTerminalArrival",
+          "seconds": 0.002,
+          "status": "passed"
+        },
+        {
+          "name": "waypointPassedInTheSameComponentAdvancesInRequestedOrder",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "staleOrFutureMonotonicFixIsNotDisplayedAsLive",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "deniedPermissionCannotExposeAPreviousLivePoint",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "singletonComponentsNeverCreateAnEdgeToAnotherComponent",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "offRouteDistanceIsAvailableWithoutFalseAlongRouteDirection",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "accuracyMissingOrAboveCeilingWithholdsProgressEvenWithFinePermission",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "geocodedWaypointAwayFromNetworkCannotBecomeStraightDistanceToNextStep",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "disconnectedTrekNeverProjectsOnAnInventedJoiningEdge",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "approximateGrantKeepsUncertainDistanceButNeverPreciseProgress",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "evenASmallMissingJoinWithholdsContinuationAndNextStop",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "malformedSegmentsDoNotFallbackToFlattenedFakeRoute",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "explicitReturnToOriginIsMatchedToTheFinalOccurrence",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "lateInvalidOrEqualCallbacksDoNotRewindFreshPosition",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "projectionUsesActualGeometryAndReportedAccuracyInsteadOfServiceDistance",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "adjacentEdgesAtAnOrdinaryCornerAreOneLocalPosition",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "repeatedOrderedStopUsesALaterOccurrenceInsteadOfSkippingARequiredReturn",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "name": "aStopJustBehindTheCurrentComponentDoesNotCreateANegativeSegmentRange",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "projectionAcrossDatelineUsesTheShortActualArc",
+          "seconds": 0.0,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteTerrainTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:38.414Z",
+      "xml_sha256": "c13d1e858f1a3f0071f8d9c9cf700733b066f796f497384a4472cb4d7d320795",
+      "cases": [
+        {
+          "name": "explicitNodeProhibitionCannotBeOverriddenByAllowedWayGeometry",
+          "seconds": 0.053,
+          "status": "passed"
+        },
+        {
+          "name": "publicBrouterPreservesSurfaceAndNodePassagesWithDistances",
+          "seconds": 0.021,
+          "status": "passed"
+        },
+        {
+          "name": "gradeUsesHorizontalDistancesAndNeverBridgesMissingElevations",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "missingIgnAttributesKeepLengthWithoutShiftingFollowingTerrain",
+          "seconds": 0.015,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteWaypointEditsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:38.510Z",
+      "xml_sha256": "91c248d655290d96f59ad7a6e40158a25dcc53a64990eaa5a1fe9bf38aebdf52",
+      "cases": [
+        {
+          "name": "invalidEditsNeverPartiallyModifyTheOriginal",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "serializedMementoRestoresAndStaleUndoIsRejected",
+          "seconds": 0.007,
+          "status": "passed"
+        },
+        {
+          "name": "operationsPreserveIdentityAndInputUntilAtomicCommit",
+          "seconds": 0.001,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "exercise-media-v2",
+      "suite": "com.programmesport.media.InstructionAndFigureTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:38.955Z",
+      "xml_sha256": "3c450fc6803b3e6f30ea9d39052fbc2598709e489cb30d9e21c618952b9fb5a4",
+      "cases": [
+        {
+          "name": "provenance, erreurs scindees, legendes de poses et exercices proches",
+          "seconds": 0.254,
+          "status": "passed"
+        },
+        {
+          "name": "une fiche pour chacun des 201 exercices, sans champ invente",
+          "seconds": 0.087,
+          "status": "passed"
+        },
+        {
+          "name": "mode de charge - poids du corps explicite, charge prescrite au libelle de Work",
+          "seconds": 0.046,
+          "status": "passed"
+        },
+        {
+          "name": "figure posee - orientation des faces et surbrillance des vraies poses de Work",
+          "seconds": 0.237,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteControllerTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:55.177Z",
+      "xml_sha256": "af38a9cfb6af3333db8a6fc3e74be5aca650a8f3ebe2c918f03e2245dd648360",
+      "cases": [
+        {
+          "name": "temporaryServiceRefusalKeepsTheFirstMeasuredLoop",
+          "seconds": 0.119,
+          "status": "passed"
+        },
+        {
+          "name": "aSharedCorridorDoesNotEraseADistinctBranchAndAnIdenticalReversePathIsMerged",
+          "seconds": 0.008,
+          "status": "passed"
+        },
+        {
+          "name": "anElevationOutageKeepsTheMeasuredGeometryAndStopsFurtherCalls",
+          "seconds": 0.013,
+          "status": "passed"
+        },
+        {
+          "name": "everyOrientationHasAnOutcomeWhenRoutesAreRejectedRepeatedOrInterrupted",
+          "seconds": 0.014,
+          "status": "passed"
+        },
+        {
+          "name": "aPartialProviderOutageExposesRetryAndKeepsTheMeasuredRoute",
+          "seconds": 0.034,
+          "status": "passed"
+        },
+        {
+          "name": "onlyTheTwelveNewestAlternativesRemainAcrossFiftyComputationsAndParameterChanges",
+          "seconds": 0.151,
+          "status": "passed"
+        },
+        {
+          "name": "aRateLimitDuringDistanceRefinementKeepsTheFirstRouteAndStopsFurtherCalls",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "realLongRouteRemainsReachableAfterRejectedAndInterruptedOrientations",
+          "seconds": 0.151,
+          "status": "passed"
+        },
+        {
+          "name": "aLateCancelledResponseCannotReplaceASavedRoute",
+          "seconds": 0.011,
+          "status": "passed"
+        },
+        {
+          "name": "partialResultsStaySelectableWhileTheNextLoopIsPending",
+          "seconds": 0.007,
+          "status": "passed"
+        },
+        {
+          "name": "timeoutHasAnActionableMessageAndNeverInventsARoute",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "searchingAgainAddsMissingLoopsWithoutLosingTheSelectionOrDuplicatingKnownGeometry",
+          "seconds": 0.009,
+          "status": "passed"
+        },
+        {
+          "name": "retryUsesTheExactOriginalRequestAfterANetworkError",
+          "seconds": 0.005,
+          "status": "passed"
+        },
+        {
+          "name": "fiveInterruptedOrientationsFinishWithoutInventingARouteOrRetryingForever",
+          "seconds": 0.002,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteOrderedServiceTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-10T02:51:55.717Z",
+      "xml_sha256": "68ac360aabfe739a9c006097bda6c0e82776422097ffd39c251d3544568fe2de",
+      "cases": [
+        {
+          "name": "sameWaypointIdWithNewCoordinatesRejectsLateOldGeometryAfterInvalidation",
+          "seconds": 0.018,
+          "status": "passed"
+        },
+        {
+          "name": "editedLastStopReusesTheUnchangedFirstLeg",
+          "seconds": 0.003,
+          "status": "passed"
+        },
+        {
+          "name": "failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall",
+          "seconds": 0.008,
+          "status": "passed"
+        },
+        {
+          "name": "autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates",
+          "seconds": 0.002,
+          "status": "passed"
+        },
+        {
+          "name": "controllerKeepsOrderedDestinationAndValidatesEachLegWithoutLoopTarget",
+          "seconds": 0.003,
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

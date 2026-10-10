@@ -51,6 +51,11 @@ incluses) et la Smith identifiée, pas toutes les tares inconnues (EZ, traîneau
 
 ## Artefacts générés
 
+Depuis la convergence n°3, `pedagogy_tier` distingue les **5 guides complets** (`FULL`) des
+**196 fiches essentielles** (`ESSENTIAL`). `essential_sheet` et `coached` restent des faits
+de présence ; `coached=false` ne garantit aucune pratique autonome. `guide_2027` et
+`--without-guide` continuent de désigner les seuls guides complets, sans effacer cette différence.
+
 Dans `docs/generated/pedagogy-2027/` :
 
 | Fichier | Usage |

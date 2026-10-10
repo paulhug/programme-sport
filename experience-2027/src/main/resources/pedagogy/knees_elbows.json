@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "knees_elbows",
+ "purposeFr": "Renforcer les abdominaux en montant les genoux jusqu’aux coudes, suspendu sans élan.",
+ "setup": [
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut.",
+  "Suspendez-vous, prise stable, corps immobile."
+ ],
+ "execution": [
+  "Montez les genoux, puis enroulez le bassin vers les coudes.",
+  "Ne cherchez le contact que si la suspension reste maîtrisée.",
+  "Redescendez sans relancer de balancement."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée en une seconde, descente lente en deux à trois secondes.",
+ "keyPoints": [
+  "Le corps ne se balance pas.",
+  "Les bras restent allongés.",
+  "Le bassin s’enroule franchement en haut."
+ ],
+ "errors": [
+  {
+   "errorFr": "Prendre de l’élan pour atteindre les coudes.",
+   "fixFr": "Arrêtez plus bas ; l’amplitude viendra sans élan."
+  },
+  {
+   "errorFr": "Lâcher les jambes en descente.",
+   "fixFr": "Freinez la descente jusqu’à l’immobilité."
+  }
+ ],
+ "feelFr": "Un travail dans tout le ventre et à l’avant des hanches.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou aux épaules, ou si la prise lâche.",
+ "easierFr": "Faites le relevé de genoux suspendu, moins haut.",
+ "harderFr": "Marquez un arrêt genoux aux coudes.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

@@ -1,0 +1,35 @@
+{
+  "totals": {
+    "anatomy_mapped": 201,
+    "catalogue_only_p4": 146,
+    "coached": 57,
+    "equipment": 46,
+    "essential_sheets": 196,
+    "exercises": 201,
+    "graph_edges": 2275,
+    "guided_protocols": 14,
+    "guides_2027": 5,
+    "legacy_visuals": 201,
+    "media_assets": 0,
+    "pedagogy_covered": 201,
+    "priorities": {
+      "P1": 11,
+      "P2": 27,
+      "P3": 17,
+      "P4": 146
+    },
+    "protocols": 15,
+    "renderer_2027": 5,
+    "template_steps": 48,
+    "templates": 6,
+    "used_in_reference_templates": 17,
+    "used_in_templates_or_generated_or_tests": 38
+  },
+  "inventory_sha256": "fec27d4a07723bef3819acf4ef508d9ec67823ae6b111d64c6030550e93e525d",
+  "notes": [
+    "Presence is not pedagogical quality",
+    "71 anatomy/restriction discrepancies remain observations",
+    "No restriction, identity, guide prose or media was inferred by Work"
+  ],
+  "focused_validator_cases_passed": 4
+}

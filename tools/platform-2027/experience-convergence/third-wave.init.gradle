@@ -1,0 +1,8 @@
+// Targeted API 34 replay; API 36 remains available in the tests' normal configurations.
+// Scope native Skia to one class; no product or CI configuration is changed.
+gradle.projectsEvaluated {
+    rootProject.project(':app-ui').tasks.withType(Test).configureEach {
+        forkEvery = 1
+        systemProperty('robolectric.enabledSdks', '34')
+    }
+}

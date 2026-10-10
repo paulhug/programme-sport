@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "biceps_curl",
+ "purposeFr": "Renforcer l’avant des bras en fléchissant les coudes.",
+ "setup": [
+  "Debout, un haltère dans chaque main, paumes vers l’avant.",
+  "Coudes près du buste, épaules basses."
+ ],
+ "execution": [
+  "Fléchissez les coudes pour monter les haltères.",
+  "Gardez les coudes au même endroit.",
+  "Redescendez lentement jusqu’aux bras presque tendus."
+ ],
+ "breathingFr": "Expirez en montant, inspirez en descendant.",
+ "tempoFr": "Montée en une à deux secondes, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Le buste ne se balance pas.",
+  "Les coudes ne partent pas vers l’avant.",
+  "Les poignets restent droits."
+ ],
+ "errors": [
+  {
+   "errorFr": "Se pencher en arrière pour monter la charge.",
+   "fixFr": "Allégez et gardez le buste immobile."
+  },
+  {
+   "errorFr": "Lâcher la descente.",
+   "fixFr": "Freinez jusqu’en bas."
+  }
+ ],
+ "feelFr": "Un travail à l’avant des bras.",
+ "stopFr": "Arrêtez si le coude ou le poignet fait mal.",
+ "easierFr": "Allégez ou travaillez un bras à la fois.",
+ "harderFr": "Ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "lateral_raise",
+ "purposeFr": "Renforcer le côté des épaules avec de petites charges.",
+ "setup": [
+  "Debout, un haltère léger dans chaque main le long du corps.",
+  "Coudes légèrement fléchis, buste droit."
+ ],
+ "execution": [
+  "Élevez les bras sur les côtés, légèrement vers l’avant.",
+  "Arrêtez au plus à hauteur d’épaules.",
+  "Redescendez lentement, sans laisser rebondir les haltères."
+ ],
+ "breathingFr": "Expirez en montant, inspirez en descendant.",
+ "tempoFr": "Montée en une à deux secondes, descente en deux à trois secondes.",
+ "keyPoints": [
+  "Les épaules ne remontent pas vers les oreilles.",
+  "Le buste ne se balance pas.",
+  "Les poignets restent naturels."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lancer les bras avec un coup de buste.",
+   "fixFr": "Allégez les haltères."
+  },
+  {
+   "errorFr": "Monter les mains plus haut que les épaules.",
+   "fixFr": "Arrêtez à hauteur d’épaules."
+  }
+ ],
+ "feelFr": "Un travail sur le côté des épaules.",
+ "stopFr": "Arrêtez si l’épaule pince en haut du mouvement.",
+ "easierFr": "Allégez ou travaillez un bras à la fois avec un appui.",
+ "harderFr": "Marquez une courte pause en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

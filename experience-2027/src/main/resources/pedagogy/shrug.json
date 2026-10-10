@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "shrug",
+ "purposeFr": "Renforcer le haut du dos et la prise en haussant les épaules, haltères le long du corps.",
+ "setup": [
+  "Debout, pieds écartés comme les hanches, un haltère dans chaque main le long du corps.",
+  "Nuque allongée, regard droit devant, bras tendus."
+ ],
+ "execution": [
+  "Montez les épaules vers les oreilles, bras toujours tendus.",
+  "Marquez un bref arrêt en haut.",
+  "Redescendez lentement jusqu’en bas."
+ ],
+ "breathingFr": "Soufflez en montant les épaules, inspirez en les redescendant.",
+ "tempoFr": "Montée en une seconde, arrêt bref, descente en deux secondes.",
+ "keyPoints": [
+  "Les bras restent tendus : les coudes ne plient pas.",
+  "Les épaules montent droit, sans rouler.",
+  "La tête reste immobile."
+ ],
+ "errors": [
+  {
+   "errorFr": "Rouler les épaules en cercle.",
+   "fixFr": "Montez et descendez en ligne droite."
+  },
+  {
+   "errorFr": "Avancer la tête en haussant les épaules.",
+   "fixFr": "Gardez le menton légèrement rentré et la nuque longue."
+  }
+ ],
+ "feelFr": "Un travail en haut des épaules, à la base du cou, et dans les avant-bras.",
+ "stopFr": "Arrêtez en cas de douleur au cou ou de fourmillements dans les bras.",
+ "easierFr": "Réduisez la charge ou l’amplitude.",
+ "harderFr": "Allongez l’arrêt en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

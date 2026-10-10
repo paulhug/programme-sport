@@ -172,7 +172,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             .compassEnabled(false).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(false).tiltGesturesEnabled(false)
             .setPrefetchesTiles(false).setPrefetchZoomDelta(0).actionJournalEnabled(false)).apply {
             onCreate(Bundle())
-            lifetime.bind(::onStart,::onResume,::onPause,::onStop,::onDestroy,::onLowMemory)
+            NativeMapDiagnostics.created.incrementAndGet()
+            lifetime.bind(::onStart,::onResume,::onPause,::onStop,
+                { onDestroy(); NativeMapDiagnostics.destroyed.incrementAndGet() },::onLowMemory)
             getMapAsync { ready ->
                 if(!lifetime.alive)return@getMapAsync
                 map = ready
@@ -228,18 +230,22 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             lifetime.destroy()
         }
     }
-    val styleJson = remember(layers, route, alternatives, showAll, origin, venue, local, offlineManifest) {
+    // The kit measured 20k-point JSON preparation at 124 ms on the JVM. Keep it off Main.
+    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local)
     }
+    val styleJson = styleCalc.value
+    val latestStyle by rememberUpdatedState(styleJson)
     // Turning the authorized background on must retry visible tiles immediately. Without
     // reinstalling the style the SDK may keep the earlier denial until its retry backoff.
     LaunchedEffect(map, styleJson, online && !local) {
         GuardedMapResources.failures.value=0
         loaded = false
-        map?.setStyle(Style.Builder().fromJson(styleJson)) { style ->
-            if(!lifetime.alive)return@setStyle
+        val json = styleJson ?: return@LaunchedEffect
+        map?.setStyle(Style.Builder().fromJson(json)) { style ->
+            if(!lifetime.alive || latestStyle != json)return@setStyle
             mapLabels(route,emptyList()).forEachIndexed {index,label->
                 style.addImage("local-label-$index",localLabelBitmap(label.second,density))
             }

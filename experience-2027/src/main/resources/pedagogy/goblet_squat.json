@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "goblet_squat",
+ "purposeFr": "Renforcer les jambes en squat avec une charge tenue devant la poitrine, qui aide à garder le buste droit.",
+ "setup": [
+  "Tenez la kettlebell (ou un haltère) contre la poitrine à deux mains, coudes vers le bas.",
+  "Pieds à un écartement confortable, pointes légèrement ouvertes."
+ ],
+ "execution": [
+  "Descendez en pliant hanches et genoux, la charge collée au corps.",
+  "Gardez le buste haut et les talons au sol.",
+  "Poussez le sol pour remonter, sans laisser la charge tirer le buste vers l’avant."
+ ],
+ "breathingFr": "Inspirez avant de descendre, expirez en fin de remontée.",
+ "tempoFr": "Descente en deux à trois secondes, remontée régulière.",
+ "keyPoints": [
+  "La charge reste contre la poitrine.",
+  "Les genoux suivent les orteils.",
+  "Les coudes passent entre les genoux en bas si l’amplitude le permet."
+ ],
+ "errors": [
+  {
+   "errorFr": "La charge s’éloigne et le buste plonge.",
+   "fixFr": "Serrez la charge contre vous et descendez moins bas."
+  },
+  {
+   "errorFr": "Les talons se décollent.",
+   "fixFr": "Écartez un peu les pieds ou réduisez la profondeur."
+  }
+ ],
+ "feelFr": "Un travail dans les cuisses et les fessiers ; les bras ne font que tenir.",
+ "stopFr": "Arrêtez si le dos s’arrondit sous la charge ou si un genou fait mal.",
+ "easierFr": "Faites le squat sans charge, jusqu’à un banc.",
+ "harderFr": "Ajoutez une courte pause en bas, buste toujours droit.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

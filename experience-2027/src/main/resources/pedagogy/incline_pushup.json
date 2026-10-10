@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "incline_pushup",
+ "purposeFr": "Faire des pompes avec moins de poids à pousser, mains sur un banc stable.",
+ "setup": [
+  "Bloquez un banc stable contre un mur ou un support.",
+  "Mains sur le bord, un peu plus larges que les épaules."
+ ],
+ "execution": [
+  "Reculez les pieds pour former une ligne de la tête aux talons.",
+  "Pliez les coudes vers l’arrière pour approcher la poitrine du bord.",
+  "Repoussez en gardant cette ligne."
+ ],
+ "breathingFr": "Inspirez en descendant, expirez en poussant.",
+ "tempoFr": "Descente en deux secondes, poussée régulière.",
+ "keyPoints": [
+  "Le banc ne bouge pas.",
+  "Poitrine et bassin avancent ensemble.",
+  "La tête prolonge le dos."
+ ],
+ "errors": [
+  {
+   "errorFr": "Laisser le bassin descendre en premier.",
+   "fixFr": "Serrez légèrement fessiers et ventre."
+  },
+  {
+   "errorFr": "Ouvrir les coudes à l’horizontale.",
+   "fixFr": "Orientez les coudes vers l’arrière, en diagonale."
+  }
+ ],
+ "feelFr": "Un travail dans la poitrine, l’avant des épaules et l’arrière des bras.",
+ "stopFr": "Arrêtez en cas de douleur au poignet ou à l’épaule, ou si le banc glisse.",
+ "easierFr": "Choisissez un support plus haut.",
+ "harderFr": "Choisissez un support plus bas, puis passez aux pompes au sol.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

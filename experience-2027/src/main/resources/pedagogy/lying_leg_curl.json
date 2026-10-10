@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "lying_leg_curl",
+ "purposeFr": "Renforcer l’arrière des cuisses en pliant les genoux, allongé sur la machine.",
+ "setup": [
+  "Allongez-vous ventre sur le support, genoux alignés avec l’axe de la machine.",
+  "Rouleau juste au-dessus des talons, mains sur les poignées."
+ ],
+ "execution": [
+  "Fléchissez les genoux pour rapprocher les talons des fessiers.",
+  "Marquez un bref arrêt.",
+  "Revenez lentement, sans laisser la charge claquer."
+ ],
+ "breathingFr": "Soufflez en pliant les genoux, inspirez en revenant.",
+ "tempoFr": "Flexion en une seconde, retour en deux à trois secondes.",
+ "keyPoints": [
+  "Le bassin reste plaqué au support.",
+  "Les genoux restent alignés avec l’axe.",
+  "Le retour est contrôlé."
+ ],
+ "errors": [
+  {
+   "errorFr": "Soulever le bassin pour finir la flexion.",
+   "fixFr": "Allégez ; le bassin reste posé."
+  },
+  {
+   "errorFr": "Laisser la charge retomber.",
+   "fixFr": "Freinez le retour jusqu’aux jambes presque tendues."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des cuisses.",
+ "stopFr": "Arrêtez en cas de crampe ou de douleur à l’arrière du genou ou dans le bas du dos.",
+ "easierFr": "Réduisez la charge.",
+ "harderFr": "Marquez un arrêt plus long en haut.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

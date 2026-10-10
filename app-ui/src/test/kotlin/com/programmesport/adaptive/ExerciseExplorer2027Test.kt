@@ -19,7 +19,7 @@ import org.robolectric.annotation.GraphicsMode
  * leur planche.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@Config(sdk = [34, 36], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ExerciseExplorer2027Test {
     @get:Rule val compose = createComposeRule()

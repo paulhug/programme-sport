@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "burpee_bar",
+ "purposeFr": "Enchaîner une descente au sol, un relevé et un saut par-dessus une barre, pour l’endurance et la coordination.",
+ "setup": [
+  "Posez la barre sur des disques pour qu’elle ne roule pas, espace libre de part et d’autre.",
+  "Debout face à la barre, pieds écartés comme les hanches."
+ ],
+ "execution": [
+  "Posez les mains au sol, reculez les pieds et descendez la poitrine au sol avec contrôle.",
+  "Remontez en planche, ramenez les pieds sous vous et relevez-vous.",
+  "Sautez par-dessus la barre avec une marge suffisante, sans prendre appui dessus.",
+  "Réceptionnez-vous souplement, genoux fléchis, puis tournez-vous pour la suite."
+ ],
+ "breathingFr": "Soufflez en remontant et au saut ; ne bloquez pas l’air au sol.",
+ "keyPoints": [
+  "Le saut passe nettement au-dessus de la barre.",
+  "La réception est silencieuse, genoux souples.",
+  "La descente au sol reste contrôlée, même fatigué."
+ ],
+ "errors": [
+  {
+   "errorFr": "Accrocher la barre avec les pieds.",
+   "fixFr": "Sautez plus haut ou enjambez-la ; ralentissez avant de sauter."
+  },
+  {
+   "errorFr": "S’écraser au sol en descendant.",
+   "fixFr": "Descendez en appui sur les mains ; passez par les genoux si besoin."
+  },
+  {
+   "errorFr": "Atterrir jambes tendues.",
+   "fixFr": "Pliez les genoux pour amortir, pieds à plat."
+  }
+ ],
+ "feelFr": "Un effort de tout le corps ; le souffle et le rythme cardiaque montent vite.",
+ "stopFr": "Arrêtez en cas de douleur aux genoux, aux chevilles ou aux poignets, de vertige ou d’essoufflement inhabituel, ou si le saut devient imprécis.",
+ "easierFr": "Remplacez le saut par un pas par-dessus la barre, et la descente au sol par une planche.",
+ "harderFr": "Gardez la même précision de saut en enchaînant sans pause.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

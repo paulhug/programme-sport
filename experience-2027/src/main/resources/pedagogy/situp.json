@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "situp",
+ "purposeFr": "Renforcer le ventre et l’avant des hanches en se redressant jusqu’à la position assise.",
+ "setup": [
+  "Sur le dos, genoux fléchis.",
+  "Pieds au sol, ou plantes rapprochées si c’est plus confortable."
+ ],
+ "execution": [
+  "Enroulez puis relevez le buste, sans tirer sur la tête.",
+  "Atteignez la position assise en gardant le contrôle.",
+  "Redescendez progressivement, sans vous laisser tomber."
+ ],
+ "breathingFr": "Soufflez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée régulière, descente en deux à trois secondes.",
+ "keyPoints": [
+  "La nuque reste détendue.",
+  "La descente est contrôlée.",
+  "Le buste s’enroule avant de se redresser."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer sur la tête.",
+   "fixFr": "Croisez les bras sur la poitrine."
+  },
+  {
+   "errorFr": "Se laisser tomber en arrière.",
+   "fixFr": "Déroulez lentement jusqu’au sol."
+  }
+ ],
+ "feelFr": "Un travail dans le ventre et à l’avant des hanches.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos ou à la nuque.",
+ "easierFr": "Faites un petit enroulement du buste.",
+ "harderFr": "Ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

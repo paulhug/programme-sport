@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "toes_bar",
+ "purposeFr": "Renforcer les abdominaux en amenant les pieds à la barre, suspendu, sans élan.",
+ "setup": [
+  "Vérifiez que la barre est solide et que vous pouvez l’attraper et la lâcher sans sauter de haut.",
+  "Suspendez-vous, prise ferme, épaules actives, gainage installé."
+ ],
+ "execution": [
+  "Levez les jambes devant vous.",
+  "Enroulez le bassin pour rapprocher les pieds de la barre, coudes allongés.",
+  "Abaissez les jambes lentement, sans chute ni balancement."
+ ],
+ "breathingFr": "Soufflez en montant les jambes, inspirez en les abaissant.",
+ "tempoFr": "Montée régulière, descente lente en trois secondes.",
+ "keyPoints": [
+  "Les coudes restent allongés.",
+  "Les jambes descendent lentement.",
+  "Le corps revient immobile avant la répétition suivante."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier les coudes pour aider.",
+   "fixFr": "Gardez les bras longs ; poussez légèrement la barre vers le bas."
+  },
+  {
+   "errorFr": "Laisser tomber les jambes.",
+   "fixFr": "Freinez la descente ; arrêtez la série quand ce n’est plus possible."
+  }
+ ],
+ "feelFr": "Un travail intense dans le ventre et à l’avant des hanches ; les avant-bras tiennent la barre.",
+ "stopFr": "Arrêtez en cas de douleur dans le dos, aux épaules ou aux mains.",
+ "easierFr": "Faites le relevé de genoux suspendu.",
+ "harderFr": "Ralentissez encore la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

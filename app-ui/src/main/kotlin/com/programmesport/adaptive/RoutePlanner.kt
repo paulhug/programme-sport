@@ -2,11 +2,7 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,14 +10,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -53,11 +41,18 @@ internal fun RoutePlannerScreen(
     onBack: () -> Unit,
     controller: RouteController = vm.routeController,
     offlineController: OfflineRouteController = vm.offlineMaps,
+    onOutingVisibilityChanged: (Boolean) -> Unit = {},
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val offline by offlineController.state.collectAsStateWithLifecycle()
     val location = rememberOutdoorLocationSession()
     var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
+    var showingOuting by remember(state.selected?.id) { mutableStateOf(false) }
+    val outingVisible = trackingRoute && showingOuting
+    val notifyOuting by rememberUpdatedState(onOutingVisibilityChanged)
+    LaunchedEffect(outingVisible) { notifyOuting(outingVisible) }
+    DisposableEffect(Unit) { onDispose { notifyOuting(false) } }
+    androidx.activity.compose.BackHandler(outingVisible) { showingOuting = false }
     var liveTilesConsent by remember { mutableStateOf(false) }
     // Stopping GPS doesn't make the retained camera centre public again.
     var privateViewport by remember { mutableStateOf(false) }
@@ -198,7 +193,45 @@ internal fun RoutePlannerScreen(
             if(uri==null) vm.exportPreparedRoute(null)
             else protectedExport.request("Exporter les coordonnées du parcours GPX") {vm.exportPreparedRoute(uri)}
         }
-    Column(Modifier.fillMaxSize()) {
+    val coverage = offline.coverage2027()
+    val profileCalc = computed(state.selected) { state.selected?.let(com.programmesport.experience.outdoor.OutdoorScenes::profile) }
+    val outdoorInputs = remember(state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state) {
+        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments,
+            computing = state.loading, offline = coverage, location = location.state, tracking = trackingRoute, progress = progress)
+    }
+    val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact ->
+                NativeRouteMap(
+                    state.selected?.takeIf { it.imported }?.origin ?: origin,
+                    state.selected,
+                    if (special) venue else null,
+                    outdoorOnlineAllowed(online,privateViewport,liveTilesConsent) && !offline.busy,
+                    if (pickOnMap && !compact)
+                        { point ->
+                            choose(
+                                point,
+                                if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
+                                else "Départ choisi sur la carte",
+                            )
+                        }
+                    else null,
+                    alternatives = state.routes,
+                    offlineManifest = offline.manifest?.takeUnless { offline.outdated },
+                    offlineView = offline.viewport,
+                    onOfflineViewport = offlineController::viewport,
+                    inspectedPoint = inspectedRoutePoint,
+                    onInspectPoint = { inspectedRoutePoint=it },
+                    location=location.state,locationEnabled=location.requested,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
+                )
+    }
+    if (outingVisible) {
+        val scene = remember(outdoorInputs, profileCalc.value) {
+            com.programmesport.experience.outdoor.OutdoorOuting.scene(outdoorInputs, profileCalc.value)
+        }
+        OutdoorOuting2027(scene,
+            onStop = { showingOuting = false; trackingRoute = false; liveTilesConsent = false; location.stop() },
+            onShowRoute = { showingOuting = false },
+            map = { retainedMap(it, true) })
+    } else Column(Modifier.fillMaxSize()) {
         TextButton(
             onBack,
             Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-routes"),
@@ -336,16 +369,17 @@ internal fun RoutePlannerScreen(
             Panel("Carte") {
                 OutdoorLocationControls(location.state,location.requested,
                     onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},
-                    onStop={trackingRoute=false;liveTilesConsent=false;location.stop()},
+                    onStop={trackingRoute=false;showingOuting=false;liveTilesConsent=false;location.stop()},
                     onRetry=location.retry,progress=progress,
                     onOpenAppSettings=location.openAppSettings,onOpenLocationSettings=location.openLocationSettings,
                     settingsError=location.settingsError)
                 if(state.selected!=null) {
                     OutlinedButton(onClick={
-                        trackingRoute=!trackingRoute
+                        if (trackingRoute) showingOuting = true
+                        else { trackingRoute = true; showingOuting = true }
                         if(trackingRoute && !location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
                     },modifier=Modifier.fillMaxWidth().testTag("outdoor-track-route")) {
-                        Text(if(trackingRoute) "Arrêter le suivi du parcours" else "Suivre ce parcours")
+                        Text(if(trackingRoute) "Revenir à la sortie" else "Suivre ce parcours")
                     }
                     if(trackingRoute)Text("Progression locale sur le tracé sélectionné · profil synchronisé lorsque la position est fiable. Aucun recalcul ou enregistrement GPS automatique.",style=MaterialTheme.typography.bodySmall)
                     if(trackingRoute && progress?.reliable!=true)Text("Profil en consultation : synchronisation de la position suspendue.",style=MaterialTheme.typography.bodySmall)
@@ -412,28 +446,7 @@ internal fun RoutePlannerScreen(
                     Text(
                         "Touchez la carte pour placer ${if(searchingStop!=null) "l’étape" else if(searchingVenue) "le terrain" else "le départ"}. Glissez pour déplacer ; pincez à deux doigts ou utilisez + et − pour zoomer."
                     )
-                NativeRouteMap(
-                    state.selected?.takeIf { it.imported }?.origin ?: origin,
-                    state.selected,
-                    if (special) venue else null,
-                    outdoorOnlineAllowed(online,privateViewport,liveTilesConsent) && !offline.busy,
-                    if (pickOnMap)
-                        { point ->
-                            choose(
-                                point,
-                                if (searchingStop!=null) "Étape choisie sur la carte" else if (searchingVenue) "Terrain choisi sur la carte"
-                                else "Départ choisi sur la carte",
-                            )
-                        }
-                    else null,
-                    alternatives = state.routes,
-                    offlineManifest = offline.manifest?.takeUnless { offline.outdated },
-                    offlineView = offline.viewport,
-                    onOfflineViewport = offlineController::viewport,
-                    inspectedPoint = inspectedRoutePoint,
-                    onInspectPoint = { inspectedRoutePoint=it },
-                    location=location.state,locationEnabled=location.requested,privateViewport=privateViewport,
-                )
+                retainedMap(Modifier.fillMaxWidth(), false)
             }
             Empty(
                 "Le GPX contient un tracé, pas le fond de carte. Import et consultation des traces fonctionnent hors ligne."
@@ -678,39 +691,43 @@ internal fun RoutePlannerScreen(
                         } ?: "Vérifiez les nombres ; l’allure se renseigne en minutes par km."
                 }
             }
-            if(state.segments.isNotEmpty()) SignatureSurface(SignatureTone.CALM) {
-                Text("Votre itinéraire, tronçon par tronçon",style=MaterialTheme.typography.titleLarge)
-                Text("${state.segments.count { it.status==RouteSegmentStatus.READY }}/${state.segments.size} tronçons validés")
-                state.segments.forEach { segment ->
-                    val status=when(segment.status) {
-                        RouteSegmentStatus.WAITING->"En attente"
-                        RouteSegmentStatus.RUNNING->"Calcul en cours…"
-                        RouteSegmentStatus.READY->"${number(segment.route!!.distanceM/1000)} km${if(segment.reused) " · conservé" else ""}"
-                        RouteSegmentStatus.FAILED->segment.error ?: "À corriger"
-                    }
-                    Surface(shape=RoundedCornerShape(22.dp),color=when(segment.status) {
-                        RouteSegmentStatus.FAILED->MaterialTheme.colorScheme.errorContainer
-                        RouteSegmentStatus.READY->MaterialTheme.colorScheme.secondaryContainer
-                        else->MaterialTheme.colorScheme.surfaceContainerLow
-                    },modifier=Modifier.fillMaxWidth().testTag("route-segment-${segment.index}")) {
-                        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Text("${segment.index+1}. ${segment.from} → ${segment.to}",style=MaterialTheme.typography.titleSmall)
-                            if(segment.status==RouteSegmentStatus.RUNNING)LinearProgressIndicator(Modifier.fillMaxWidth())
-                            Text(status,style=MaterialTheme.typography.bodySmall)
-                            if(segment.route!=null) TextButton({controller.selectSegment(segment.index)}) { Text("Voir le tronçon ${segment.index+1}") }
-                            if(segment.status==RouteSegmentStatus.FAILED) TextButton({
-                                uiScope.launch { pageScroll.animateScrollTo(0) }
-                            }) { Text("Revoir les étapes sur la carte") }
-                        }
-                    }
+            // Outdoor 2027 (OUTDOOR-2027) : le parcours choisi comme objet — faits vrais, tronçons, hors ligne,
+            // suivi, profil-instrument dont le curseur est partagé avec la carte (inspectedRoutePoint).
+            if (state.selected != null || state.segments.isNotEmpty()) {
+                val outdoorScene = remember(outdoorInputs, profileCalc.value) {
+                    com.programmesport.experience.outdoor.OutdoorScenes.route(outdoorInputs, profileCalc.value)
                 }
-                if(state.segments.any { it.status==RouteSegmentStatus.FAILED }) Text("Les tronçons valides restent disponibles. Réessayer reprend les portions manquantes ; aucune liaison n’est inventée.")
+                val cursor = remember(outdoorScene.profile, inspectedRoutePoint) {
+                    outdoorScene.profile?.let { p -> inspectedRoutePoint?.let { com.programmesport.experience.outdoor.OutdoorScenes.nearest(p, it) } }
+                }
+                val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                OutdoorRoute2027(outdoorScene, cursor,
+                    onCursor = { inspectedRoutePoint = it.point },
+                    onSelectLeg = { controller.selectSegment(it) },
+                    onRevisitSteps = { uiScope.launch { pageScroll.animateScrollTo(0) } },
+                    onSave = state.selected?.let { r -> { vm.save("route", r.id, Codec.json.encodeToString(r), r.computedAt) } },
+                    onExport = state.selected?.let { r -> { vm.prepareRouteExport(r); export.launch("programme-sport-parcours.gpx") } },
+                    terrain = {
+                        state.selected?.let { r ->
+                            if (r.elevationProfile.isNotEmpty()) RouteSlopeSummary(r.elevationProfile)
+                            RouteTerrainDetails(r)
+                        }
+                    },
+                    extras = {
+                        state.selected?.let { r ->
+                            r.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                            if (r.travel == TravelMode.BIKE && !r.imported)
+                                TextButton({ uriHandler.openUri("https://www.openstreetmap.org/copyright") }) { Text("Crédits OpenStreetMap ↗") }
+                        }
+                    })
             }
             if (state.routes.isNotEmpty())
                 Panel(
                     if (state.routes.any { it.imported }) "Traces du fichier GPX"
                     else "Parcours proposés"
                 ) {
+                    if (state.alternativesRemoved > 0) Text("Certaines alternatives ont été retirées : les 12 plus récentes sont gardées.",
+                        modifier = Modifier.testTag("route-alternatives-retained"))
                     state.routes.forEach { r ->
                         OutlinedButton(
                             { controller.select(r) },
@@ -728,78 +745,6 @@ internal fun RoutePlannerScreen(
                         Text("Effacer les propositions")
                     }
                 }
-            state.selected?.let { r ->
-                Panel(r.name) {
-                    Text(
-                        travelModes.getValue(r.travel.name),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    Text(
-                        "${number(r.distanceM/1000)} km · " +
-                            (if (r.closed) "boucle" else "parcours ouvert ou segmenté"),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                    r.requestedDistanceM?.let { target ->
-                        Text(
-                            "Cible ${number(target/1000)} km · écart ${if(r.distanceM>=target) "+" else "−"}${number(abs(r.distanceM-target))} m"
-                        )
-                    }
-                    Text(
-                        r.durationEstimateSeconds?.let {
-                            "Durée estimée : ${SessionReducer.minutesLabel(it)}"
-                        } ?: "Durée non estimée : allure non renseignée"
-                    )
-                    Text(
-                        r.ascentM?.let { "Dénivelé positif estimé : ${it.roundToInt()} m" }
-                            ?: "Dénivelé non renseigné"
-                    )
-                    Text(
-                        r.trailShare?.let {
-                            "Chemins et sentiers connus : ${(it*100).roundToInt()} %"
-                        } ?: "Répartition route / chemins non renseignée"
-                    )
-                    if (r.elevationProfile.isNotEmpty()) {
-                        ElevationChart(r.elevationProfile,inspectedRoutePoint) {inspectedRoutePoint=it}
-                        RouteSlopeSummary(r.elevationProfile)
-                    }
-                    else if(r.elevationSegments.isNotEmpty()) r.elevationSegments.forEachIndexed { index, points ->
-                        if(points.size>1) { Text("Altitude · tronçon ${index+1}"); ElevationChart(points,inspectedRoutePoint) {inspectedRoutePoint=it} }
-                    }
-                    else if (r.imported)
-                        RouteMath.segments(r)
-                            .withIndex()
-                            .filter {
-                                it.value.size > 1 && it.value.all { p -> p.elevation != null }
-                            }
-                            .take(10)
-                            .forEach { (i, segment) ->
-                                if (r.segments.size > 1) Text("Altitude · segment ${i + 1}")
-                                ElevationChart(RouteMath.sampled(segment),inspectedRoutePoint) {inspectedRoutePoint=it}
-                            }
-                    if(r.waypoints.isNotEmpty())Text("Étapes : "+r.waypoints.mapIndexed { i,w->"${i+1}. ${w.label}" }.joinToString(" → "))
-                    RouteTerrainDetails(r)
-                    r.notes.forEach { Text(it) }
-                    Empty(
-                        "Vérifiez accès, traversées et conditions sur place. Le calcul piéton ne garantit pas un passage libre de circulation ni un parcours adapté au fractionné."
-                    )
-                    WideButton("Enregistrer ce parcours prévu") {
-                        vm.save("route", r.id, Codec.json.encodeToString(r), r.computedAt)
-                    }
-                    Secondary("Exporter le tracé GPX") {
-                        vm.prepareRouteExport(r)
-                        export.launch("programme-sport-parcours.gpx")
-                    }
-                    Empty("${r.source} · calcul du ${date(r.computedAt)}")
-                    if (r.travel == TravelMode.BIKE && !r.imported) {
-                        val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-                        TextButton({
-                            uriHandler.openUri("https://www.openstreetmap.org/copyright")
-                        }) {
-                            Text("Crédits OpenStreetMap ↗")
-                        }
-                    }
-                }
-            }
             if (savedRoutes.isNotEmpty() || savedOffset>0)
                 Panel("Mes parcours prévus") {
                     savedRoutes.take(10).forEach { summary ->
@@ -878,68 +823,6 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
                 )
                 attempt.detail?.let { Empty(it) }
             }
-    }
-}
-
-/** Each call handles one connected segment. A tap selects an existing profile sample;
- * no interpolated altitude is presented as an observation. */
-@Composable
-internal fun ElevationChart(points: List<GeoPoint>,selectedPoint: GeoPoint? = null,onPoint: (GeoPoint)->Unit = {}) {
-    val profile=remember(points) {
-        if(points.size<2 || points.any { it.elevation?.isFinite()!=true })null else {
-            var distance=0.0
-            points.mapIndexed { index,point->
-                if(index>0)distance+=RouteMath.distance(points[index-1],point)
-                distance to point
-            }
-        }
-    } ?: return
-    var selected by remember(points) { mutableIntStateOf(-1) }
-    val feedback=LocalHapticFeedback.current
-    val haptics=LocalSportHaptics.current
-    fun select(index:Int) {
-        if(selected!=index && haptics)feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        selected=index;onPoint(profile[index].second)
-    }
-    LaunchedEffect(selectedPoint,profile) {
-        if(selectedPoint!=null) {
-            val index=profile.indices.minBy {RouteMath.distance(profile[it].second,selectedPoint)}
-            if(RouteMath.distance(profile[index].second,selectedPoint)<25.0)selected=index
-        }
-    }
-    val low=remember(profile) { profile.minOf { it.second.elevation!! } }
-    val high=remember(profile) { profile.maxOf { it.second.elevation!! } }
-    val range=(high-low).coerceAtLeast(10.0)
-    val total=profile.last().first.coerceAtLeast(1.0)
-    val ink=MaterialTheme.colorScheme.primary
-    Text("Profil de relief estimé · ${low.roundToInt()} à ${high.roundToInt()} m",style=MaterialTheme.typography.labelMedium)
-    Canvas(Modifier.fillMaxWidth().height(150.dp).testTag("route-elevation-inspect")
-        .pointerInput(profile) { detectTapGestures { at->
-            val target=(at.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f)*total
-            select(profile.indices.minBy { abs(profile[it].first-target) })
-        } }
-        .pointerInput(profile) { detectHorizontalDragGestures {change,_->change.consume();val target=(change.position.x/size.width.coerceAtLeast(1)).coerceIn(0f,1f)*total;select(profile.indices.minBy {abs(profile[it].first-target)})} }
-        .semantics { contentDescription="Profil altimétrique estimé, ${profile.size} points ; détails accessibles par les boutons précédent et suivant." }) {
-        fun at(i:Int)=Offset((profile[i].first/total*size.width).toFloat(),
-            (size.height-8-(profile[i].second.elevation!!-low)/range*(size.height-16)).toFloat())
-        val path=Path().apply {moveTo(at(0).x,at(0).y);profile.indices.drop(1).forEach {lineTo(at(it).x,at(it).y)} }
-        val area=Path().apply {addPath(path);lineTo(size.width,size.height);lineTo(0f,size.height);close()}
-        drawPath(area,Brush.verticalGradient(listOf(ink.copy(alpha=.25f),ink.copy(alpha=.02f))))
-        drawPath(path,ink,style=Stroke(3.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
-        if(selected>=0) {
-            drawLine(ink.copy(alpha=.28f),Offset(at(selected).x,0f),Offset(at(selected).x,size.height),1.dp.toPx())
-            drawCircle(ink.copy(alpha=.18f),9.dp.toPx(),at(selected));drawCircle(Color.White,5.dp.toPx(),at(selected));drawCircle(ink,3.dp.toPx(),at(selected))
-        }
-    }
-    Text("Touchez le profil pour un point existant. Altitude du fichier ou du modèle de terrain, pas une mesure live ni une garantie de praticabilité.",style=MaterialTheme.typography.bodySmall)
-    if(selected>=0) {
-        val (distance,point)=profile[selected]
-        Text("Point ${selected+1} / ${profile.size} · ${number(distance/1000)} km depuis le début de ce segment · ${number(point.elevation!!)} m",Modifier.testTag("route-elevation-point"))
-        Text("Coordonnées du point : ${point.lat}, ${point.lon}",style=MaterialTheme.typography.bodySmall)
-    }
-    Row(Modifier.fillMaxWidth()) {
-        TextButton(enabled=selected>0,onClick={select(selected-1)},modifier=Modifier.weight(1f)) { Text("Point précédent") }
-        TextButton(enabled=selected<profile.lastIndex,onClick={select(selected+1)},modifier=Modifier.weight(1f)) { Text(if(selected<0)"Inspecter les points" else "Point suivant") }
     }
 }
 

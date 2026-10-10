@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "hip_hinge",
+ "purposeFr": "Apprendre à plier aux hanches, dos neutre : le geste de base pour soulever une charge.",
+ "setup": [
+  "Debout, pieds écartés comme les hanches, genoux souples.",
+  "Mains sur les plis des hanches."
+ ],
+ "execution": [
+  "Reculez les fesses comme pour toucher un mur derrière vous.",
+  "Laissez le buste s’incliner en gardant le dos dans sa forme.",
+  "Poussez les pieds dans le sol et ramenez les hanches sous le buste."
+ ],
+ "breathingFr": "Inspirez en reculant les hanches, expirez en revenant.",
+ "tempoFr": "Lent : deux à trois secondes dans chaque sens.",
+ "keyPoints": [
+  "Les tibias restent presque verticaux.",
+  "Le dos ne s’arrondit pas.",
+  "Les mains sentent les hanches se plier."
+ ],
+ "errors": [
+  {
+   "errorFr": "Plier les genoux au lieu de reculer les hanches.",
+   "fixFr": "Pensez à envoyer les fesses vers l’arrière."
+  },
+  {
+   "errorFr": "Arrondir le dos pour descendre plus bas.",
+   "fixFr": "Arrêtez plus haut ; la profondeur viendra."
+  }
+ ],
+ "feelFr": "Un étirement à l’arrière des cuisses.",
+ "stopFr": "Arrêtez en cas de douleur dans le bas du dos.",
+ "easierFr": "Faites-le dos contre un mur proche, fesses venant le toucher.",
+ "harderFr": "Tenez un bâton le long du dos pour vérifier ses trois contacts : tête, haut du dos, bas du dos.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

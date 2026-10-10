@@ -20,6 +20,7 @@ DEFAULT_OUTPUT = ROOT / "docs/generated/pedagogy-2027"
 PACK = "content/src/main/resources/base-fr.json"
 GUIDES = "exercise-visual-2027/src/main/resources/guides"
 MEDIA = "exercise-media-v2/src/main/resources/media/exercise-media-v2.json"
+ESSENTIALS = "experience-2027/src/main/resources/pedagogy"
 
 
 def canonical_json(data):
@@ -185,9 +186,11 @@ def build_facts(root, pack, guides, probe, platform=None):
     ids = {e["id"] for e in pack["exercises"]}
     anatomy = {e["exercise_id"]: e for e in probe["anatomy"]}
     guide_by_id = {g["exerciseId"]: g for g in guides}
+    essential_by_id = {json.loads(p.read_text())["exerciseId"]: json.loads(p.read_text())
+        for p in sorted((root / ESSENTIALS).glob("*.json"))}
     gear = {e["id"]: e for e in pack["equipment"]}
     platform_by_id = {e["exercise_id"]: e for e in platform["exercises"]} if platform else {}
-    paths = source_files(root)
+    paths = sorted(set(source_files(root) + [str(p.relative_to(root)) for p in (root / ESSENTIALS).glob("*") if p.is_file()]))
     usages = graph_sources(root, ids, paths)
     for template in pack["templates"]:
         for i, s in enumerate(template["steps"]):
@@ -242,6 +245,10 @@ def build_facts(root, pack, guides, probe, platform=None):
         assets = [x for x in media["assets"] if eid in x["exerciseIds"]]
         coverage = dict(
             catalogue_technique_fields={k:bool(t.get(k)) for k in ["setup", "execution", "breathing", "errors", "safety", "progression", "easier", "steps", "checks", "counting", "sources"]},
+            pedagogy_tier="FULL" if g else "ESSENTIAL" if eid in essential_by_id else "CATALOGUE",
+            essential_sheet=eid in essential_by_id,
+            essential_source=ESSENTIALS+"/"+eid+".json" if eid in essential_by_id else None,
+            coached=essential_by_id.get(eid, {}).get("coached", False) or "accompagné" in t["progression"] or "accompagné" in t["easier"],
             guide_2027=g is not None, guide_registered=eid in probe["guide_registry_ids"], renderer_2027=eid in probe["renderer_ids"],
             legacy_visual=sketch.get("legacy_sketch"), legacy_visual_evidence="actual_android_registry" if sketch else "not_executed",
             legacy_frame_count=sketch.get("frame_count"), visual_2027_synthetic_provenance="ExerciseScene.synthetic=true" if eid in probe["renderer_ids"] else None,
@@ -265,6 +272,7 @@ def build_facts(root, pack, guides, probe, platform=None):
             guide_provenance=g.get("provenance") if g else None)
         tags = []
         if g: tags.append("GUIDE EXISTANT")
+        elif eid in essential_by_id: tags.append("FICHE ESSENTIELLE EXISTANTE")
         elif a["mapped"] and all(x in gear for x in e["equipment"]): tags.append("PRÊT À ÊTRE GUIDÉ")
         if not a["mapped"]: tags.append("MAPPING À COMPLÉTER")
         if eid in ambiguous_ids: tags.append("ALIASES À ARBITRER")
@@ -299,6 +307,8 @@ def build_facts(root, pack, guides, probe, platform=None):
         protocols=len(pack["tests"]), guided_protocols=sum(bool(t.get("guided")) for t in pack["tests"]),
         used_in_reference_templates=sum(bool(r["usage"]["template_ids"]) for r in rows),
         used_in_templates_or_generated_or_tests=sum(bool(r["usage"]["template_ids"] or r["usage"]["dynamic_membership"] or r["usage"]["guided_test_ids"]) for r in rows),
+        essential_sheets=len(essential_by_id), pedagogy_covered=sum(r["coverage"]["pedagogy_tier"] != "CATALOGUE" for r in rows),
+        coached=sum(r["coverage"]["coached"] for r in rows),
         anatomy_mapped=sum(r["coverage"]["anatomy_mapping"] for r in rows), guides_2027=len(guides), renderer_2027=len(probe["renderer_ids"]),
         legacy_visuals=sum(r["coverage"]["legacy_visual"] is True for r in rows), media_assets=len(media["assets"]),
         priorities=dict(sorted(collections.Counter(r["priority"] for r in rows).items())), graph_edges=len(usages),
@@ -345,11 +355,11 @@ def outputs(root, probe_path, platform_path):
     data["validation_issues"] = issues
     table = io.StringIO()
     writer = csv.writer(table, lineterminator="\n")
-    writer.writerow(["exercise_id","fr","priority","template_count","template_steps","template_sets","guided_tests","guide_2027","renderer_2027","legacy_visual","anatomy","equipment_ids","load_kinds","unilateral","blocks","readiness"])
+    writer.writerow(["exercise_id","fr","priority","template_count","template_steps","template_sets","guided_tests","guide_2027","pedagogy_tier","essential_sheet","coached","renderer_2027","legacy_visual","anatomy","equipment_ids","load_kinds","unilateral","blocks","readiness"])
     for r in data["exercises"]:
         u,c=r["usage"],r["coverage"]
         writer.writerow([r["exercise_id"],r["fr"],r["priority"],u["template_count"],u["template_step_occurrences"],u["template_set_occurrences"],
-            "|".join(u["guided_test_ids"]),c["guide_2027"],c["renderer_2027"],c["legacy_visual"],c["anatomy_mapping"],"|".join(r["equipment_ids"]),
+            "|".join(u["guided_test_ids"]),c["guide_2027"],c["pedagogy_tier"],c["essential_sheet"],c["coached"],c["renderer_2027"],c["legacy_visual"],c["anatomy_mapping"],"|".join(r["equipment_ids"]),
             "|".join(r["load_kinds"]),r["unilateral"],"|".join(u["blocks"]),"|".join(r["readiness"])])
     files = {"inventory.json":compact_json(data), "usage-graph.jsonl":"".join(json.dumps(u,ensure_ascii=False,sort_keys=True,allow_nan=False)+"\n" for u in graph),
         "coverage.csv":table.getvalue(), "identities.json":canonical_json(identity), "equipment.json":canonical_json(equipment),

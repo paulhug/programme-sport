@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "exerciseId": "snatch_balance",
+ "purposeFr": "Apprendre à passer vite sous la barre et à la recevoir bras tendus en squat, barre partie du haut du dos.",
+ "setup": [
+  "Maîtrisez d’abord le squat barre au-dessus de la tête avec une barre légère.",
+  "Décrochez une barre légère du rack, posée sur le haut du dos, prise large.",
+  "Espace libre autour de vous ; apprenez à lâcher la barre en sécurité."
+ ],
+ "execution": [
+  "Courte flexion verticale des genoux.",
+  "Petite impulsion des jambes, puis poussez-vous activement sous la barre en écartant légèrement les pieds.",
+  "Recevez la barre bras tendus en squat, stabilisez, puis relevez-vous.",
+  "Redescendez la barre sur le haut du dos avec contrôle, puis reposez-la au rack."
+ ],
+ "breathingFr": "Inspirez et gainez avant la flexion ; soufflez une fois relevé, barre stable.",
+ "keyPoints": [
+  "Le buste reste droit pendant la descente sous la barre.",
+  "Les bras se tendent pendant la descente, pas après.",
+  "La barre reste au-dessus du milieu des pieds."
+ ],
+ "errors": [
+  {
+   "errorFr": "Pousser la barre vers le haut au lieu de descendre dessous.",
+   "fixFr": "Pensez à vous pousser vers le bas sous la barre, bras actifs."
+  },
+  {
+   "errorFr": "Recevoir buste penché en avant.",
+   "fixFr": "Gardez la poitrine haute et allégez ; reprenez le squat barre au-dessus de la tête."
+  }
+ ],
+ "feelFr": "Un travail rapide des jambes, puis des épaules et du tronc qui stabilisent la barre en squat.",
+ "stopFr": "Arrêtez en cas de douleur aux épaules ou aux poignets, ou si la barre n’est plus contrôlée ; lâchez-la comme appris.",
+ "easierFr": "Décomposez avec un bâton sous encadrement.",
+ "harderFr": "Marquez un temps en bas avant de vous relever.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

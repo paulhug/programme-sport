@@ -1,0 +1,8 @@
+{
+  "level": "JVM",
+  "case": "anInFlightPublicationCannotRestoreGeometryAfterInvalidation",
+  "status": "failed",
+  "assertion": "java.lang.AssertionError: An obsolete geometry crossed the generation boundary",
+  "controller_sha256": "e40a7fd20ebef3cc1f9fa3f70181b1511ccdee4851ba2b2d45c7ba61059248b7",
+  "xml_sha256": "92a4f1324df214d7cfdee4bd60bfb97920be4fa4291cccc6d30a2db5d9780b8b"
+}

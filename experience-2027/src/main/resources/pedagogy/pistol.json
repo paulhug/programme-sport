@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "exerciseId": "pistol",
+ "purposeFr": "Renforcer une jambe à la fois en squat complet sur un pied, l’autre jambe tendue devant.",
+ "setup": [
+  "Debout sur un pied, jambe libre devant.",
+  "Gardez un support à portée de main pendant l’apprentissage."
+ ],
+ "execution": [
+  "Descendez sur la jambe porteuse, pied entier en appui.",
+  "Allongez la jambe libre devant vous sans tomber vers l’arrière.",
+  "Repoussez le sol pour vous relever avec contrôle."
+ ],
+ "breathingFr": "Inspirez en descendant, soufflez en remontant.",
+ "tempoFr": "Descente lente en trois secondes, remontée régulière.",
+ "keyPoints": [
+  "Le talon porteur reste au sol.",
+  "Le genou porteur suit la direction du pied.",
+  "La descente reste contrôlée jusqu’en bas."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tomber en arrière en bas.",
+   "fixFr": "Tendez les bras devant vous et descendez vers un banc haut."
+  },
+  {
+   "errorFr": "Laisser le genou avant rentrer vers l’intérieur.",
+   "fixFr": "Gardez le genou au-dessus du deuxième ou du troisième orteil ; réduisez la profondeur."
+  }
+ ],
+ "feelFr": "Un travail intense dans la cuisse et le fessier de la jambe porteuse ; l’équilibre travaille aussi.",
+ "stopFr": "Arrêtez en cas de douleur au genou ou si vous ne contrôlez plus la descente.",
+ "easierFr": "Faites l’assis-debout sur une jambe vers un banc haut, avec support.",
+ "harderFr": "Supprimez le support quand la descente est contrôlée.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+ "coached": true
+}

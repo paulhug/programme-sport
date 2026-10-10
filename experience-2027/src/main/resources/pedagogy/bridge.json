@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "bridge",
+ "purposeFr": "Renforcer les fessiers et apprendre à étendre la hanche sans cambrer le dos.",
+ "setup": [
+  "Allongé sur le dos, genoux pliés, pieds à plat écartés comme les hanches.",
+  "Bras posés au sol le long du corps."
+ ],
+ "execution": [
+  "Installez une légère tension du ventre.",
+  "En expirant, poussez dans les talons et soulevez le bassin.",
+  "Arrêtez quand cuisses et tronc sont alignés, tenez un instant, puis redescendez lentement."
+ ],
+ "breathingFr": "Expirez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée régulière, courte tenue en haut, descente en deux à trois secondes.",
+ "keyPoints": [
+  "La hauteur vient des hanches, pas du dos.",
+  "Les genoux restent dans l’axe des pieds.",
+  "La nuque est détendue."
+ ],
+ "errors": [
+  {
+   "errorFr": "Cambrer le dos pour monter plus haut.",
+   "fixFr": "Arrêtez quand cuisses et tronc sont alignés ; serrez les fessiers."
+  },
+  {
+   "errorFr": "Sentir surtout l’arrière des cuisses.",
+   "fixFr": "Rapprochez un peu les pieds des fesses."
+  }
+ ],
+ "feelFr": "Un travail dans les fessiers, un peu à l’arrière des cuisses.",
+ "stopFr": "Arrêtez en cas de crampe persistante ou de douleur dans le bas du dos.",
+ "easierFr": "Réduisez la hauteur de montée.",
+ "harderFr": "Tenez plus longtemps en haut, ou travaillez sur une jambe, l’autre tendue.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

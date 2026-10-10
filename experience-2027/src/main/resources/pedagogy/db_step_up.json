@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "db_step_up",
+ "purposeFr": "Renforcer les jambes en montant sur une marche stable, haltères en mains.",
+ "setup": [
+  "Placez une box ou une marche stable devant vous.",
+  "Un haltère dans chaque main ; posez tout le pied de travail sur la marche."
+ ],
+ "execution": [
+  "Poussez dans le pied posé pour monter, sans vous propulser avec l’autre.",
+  "Redressez-vous en haut.",
+  "Redescendez lentement le même pied, puis alternez ou répétez."
+ ],
+ "breathingFr": "Expirez en montant, inspirez en redescendant.",
+ "tempoFr": "Montée régulière, descente en deux secondes.",
+ "keyPoints": [
+  "Tout le pied est sur la marche.",
+  "Le genou suit les orteils.",
+  "La jambe d’en bas ne donne pas d’élan."
+ ],
+ "errors": [
+  {
+   "errorFr": "Rebondir sur le pied d’en bas.",
+   "fixFr": "Montez en poussant seulement avec le pied posé."
+  },
+  {
+   "errorFr": "Marche trop haute.",
+   "fixFr": "Choisissez une hauteur où la cuisse reste au plus parallèle au sol."
+  }
+ ],
+ "feelFr": "Un travail dans la cuisse et le fessier de la jambe qui monte.",
+ "stopFr": "Arrêtez si la marche bouge ou en cas de perte d’équilibre.",
+ "easierFr": "Baissez la marche ou retirez les haltères.",
+ "harderFr": "Ralentissez la descente.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

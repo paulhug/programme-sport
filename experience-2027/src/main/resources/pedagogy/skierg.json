@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "skierg",
+ "purposeFr": "Développer l’endurance en tirant les poignées d’un ergomètre de ski vers le bas, du tronc et des hanches.",
+ "setup": [
+  "Pieds stables à largeur de hanches, face à la machine.",
+  "Poignées tenues au-dessus des épaules, sans vous suspendre au câble.",
+  "Résistance modeste pour commencer."
+ ],
+ "execution": [
+  "Engagez le tronc et les hanches, puis tirez les poignées vers le bas.",
+  "Terminez mains près des cuisses, genoux souples, buste incliné.",
+  "Redressez-vous et laissez remonter les mains sans lâcher les poignées."
+ ],
+ "breathingFr": "Soufflez à chaque tirage, inspirez en remontant.",
+ "keyPoints": [
+  "Le mouvement part du tronc, pas seulement des bras.",
+  "Le dos garde sa forme naturelle.",
+  "Les mains remontent avec contrôle."
+ ],
+ "errors": [
+  {
+   "errorFr": "Tirer seulement avec les bras.",
+   "fixFr": "Inclinez le buste depuis les hanches en même temps que vous tirez."
+  },
+  {
+   "errorFr": "Arrondir le dos en fin de tirage.",
+   "fixFr": "Pliez un peu plus les genoux et gardez le dos long."
+  }
+ ],
+ "feelFr": "Un travail du dos, des bras, du ventre et des jambes ; le souffle s’accélère.",
+ "stopFr": "Arrêtez en cas de douleur au dos ou aux épaules, de vertige ou d’essoufflement inhabituel.",
+ "easierFr": "Réduisez l’amplitude et la résistance, à rythme lent.",
+ "harderFr": "Gardez la même technique à un rythme un peu plus soutenu.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

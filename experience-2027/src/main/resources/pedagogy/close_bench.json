@@ -1,0 +1,36 @@
+{
+ "schema": 1,
+ "exerciseId": "close_bench",
+ "purposeFr": "Renforcer l’arrière des bras et la poitrine avec une prise rapprochée au développé couché.",
+ "setup": [
+  "Allongé sur le banc, yeux sous la barre, pieds au sol.",
+  "Prise proche de la largeur d’épaules, poignets empilés sur les avant-bras ; sécurités réglées si disponibles."
+ ],
+ "execution": [
+  "Décrochez la barre au-dessus de la poitrine, bras tendus.",
+  "Descendez en gardant les coudes près du corps, vers le bas de la poitrine.",
+  "Repoussez jusqu’aux bras tendus, puis raccrochez avec contrôle."
+ ],
+ "breathingFr": "Inspirez avant de descendre, expirez en poussant.",
+ "tempoFr": "Descente en deux à trois secondes, poussée régulière.",
+ "keyPoints": [
+  "Les poignets ne se cassent pas en arrière.",
+  "Les coudes restent proches du buste.",
+  "Les fesses restent sur le banc."
+ ],
+ "errors": [
+  {
+   "errorFr": "Prendre les mains trop serrées.",
+   "fixFr": "Gardez au moins la largeur des épaules pour ménager les poignets."
+  },
+  {
+   "errorFr": "Laisser les coudes s’écarter.",
+   "fixFr": "Orientez les coudes vers les hanches."
+  }
+ ],
+ "feelFr": "Un travail à l’arrière des bras, dans la poitrine et à l’avant des épaules.",
+ "stopFr": "Arrêtez en cas de douleur au poignet, au coude ou à l’épaule ; ne travaillez lourd qu’avec des sécurités.",
+ "easierFr": "Faites le développé avec haltères au sol.",
+ "harderFr": "Ralentissez la descente ou marquez une pause courte sur la poitrine.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}
