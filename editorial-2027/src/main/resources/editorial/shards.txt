@@ -37,3 +37,4 @@ litterature-4.jsonl
 themes-1.jsonl
 themes-fr-1.jsonl
 themes-2.jsonl
+humour-fr-1.jsonl

@@ -23,18 +23,20 @@ from html.parser import HTMLParser
 
 # Politique Wikimedia : un agent descriptif avec un moyen de contact (ici le dépôt, jamais une adresse personnelle).
 USER_AGENT = "ProgrammeSport-EditorialVerify/1.2 (https://github.com/paulhug/programme-sport; verification de citations, cache local)"
-MIN_INTERVAL = 2.0
+MIN_INTERVAL = 3.0
 CACHE = os.environ.get("EDITORIAL_CACHE") or os.path.expanduser("~/.cache/programme-sport-editorial")
 _last = [0.0]
 
 
 def _get(url, raw=False):
-    # Politesse : une requête toutes les 2 s au plus, en série, réponses mises en cache.
+    # Politesse : une requête toutes les 3 s au plus, en série, réponses mises en cache. Un 429 fait reculer de plus en plus
+    # (Retry-After respecté, jamais moins d'une minute, puis le double) ; un processus réseau à la fois.
     wait = MIN_INTERVAL - (time.time() - _last[0])
     if wait > 0:
         time.sleep(wait)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    for attempt in range(4):
+    backoff = 60
+    for attempt in range(6):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 _last[0] = time.time()
@@ -44,12 +46,12 @@ def _get(url, raw=False):
                 return body.decode("utf-8")
         except urllib.error.HTTPError as e:
             _last[0] = time.time()
-            if e.code != 429 or attempt == 3:
+            if e.code != 429 or attempt == 5:
                 raise
-            # Trop de requêtes : on attend ce que le serveur demande, jamais moins de 30 s.
-            time.sleep(max(30, int(e.headers.get("Retry-After") or 0)))
+            time.sleep(max(backoff, int(e.headers.get("Retry-After") or 0)))
+            backoff *= 2
         except OSError:
-            if attempt == 3:
+            if attempt == 5:
                 raise
             time.sleep(5 * (attempt + 1))
 
