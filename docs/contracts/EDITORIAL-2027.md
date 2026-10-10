@@ -320,3 +320,21 @@ il ne fixe aucune cible.
 **Sélection à grande échelle** : un registre (catégorie principale) ne revient pas deux jours de
 suite, et chaque entrée pèse 1/√(taille de son registre) dans le tirage — une famille abondante ne
 domine pas l'année en proportion de sa taille. Toujours sans explication affichée.
+
+**Audit en place** : `build.amend(id, changements, preuve)` corrige, surclasse ou rétrograde une entrée
+existante sans changer son identifiant ni sa place ; un champ vérifié ne change jamais sans nouvelle
+preuve, et `drop_proofs` retire les preuves d'une entrée rétrogradée.
+
+**Écritures et éditions** : la comparaison ignore ce qui n'est pas du texte — appels de note « [2] »,
+numéros de page « {44} » des éditions Gutenberg, tatwil arabe — et, au niveau « mots » seulement, les
+voyelles facultatives de l'arabe et de l'hébreu, comme la casse. Un vers dont la source colle les
+hémistiches est vérifié au niveau « lettres ».
+
+**Proverbes** : seulement depuis un recueil daté et nommé (Hearn 1885 pour les créoles, Bohn 1857 pour
+sept langues d'Europe, page de l'index quand elle existe) ; l'original est celui du recueil, graphie
+d'époque comprise, et la langue ou le lieu sont ceux que donne le recueil. Une origine inconnue est dite
+inconnue.
+
+**Traductions de traductions** : un texte connu par une traduction ancienne (Ptahhotep par Gunn, Kabir
+par Tagore) garde en `o` le texte de cette traduction, et `tr` le dit : « Programme Sport, d'après la
+traduction anglaise de… ». L'année `y` d'un texte ancien est approximative et ne sert qu'au rapport.
