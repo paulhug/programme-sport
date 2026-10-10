@@ -147,6 +147,14 @@ class BenchmarkJourneyTest {
     @Test
     fun ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit() {
         val vm = model()
+        // The revision guard deliberately refuses a changed journal. Finish Today's
+        // real automatic references and leave that entry before capturing revisions;
+        // this fixture must not race those writes or retry a rejected business action.
+        compose.awaitOrDump("les références Today engagées avant la fixture de test physique") {
+            compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.openProductDestination("tests")
         val p = vm.pack.tests.first { it.id == "pushup_120" }
         val start = System.currentTimeMillis() - 800000
         fun clock(ms: Long) = BenchmarkClock(start + ms, 10000 + ms, "test-boot")
@@ -185,6 +193,7 @@ class BenchmarkJourneyTest {
             apply(BenchmarkAction("s", run.id, BenchmarkActionKind.STOP, clock(660000)))
         }
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
+        compose.onNodeWithTag("nav-today").performClick()
         click("Confirmer le résultat")
         assertTrue(vm.state.value.tests.isEmpty())
         field("Répétitions valides au total", "25")

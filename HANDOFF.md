@@ -1,7 +1,7 @@
 ## Pré-candidate Galaxy 2027 — source avant gate signé — 10 octobre 2026
 
 Branche exclusive `chatgpt/samsung-health-android-043`, base **5e1d30e**. Borne produit
-Claude **21cc301**, dernier HEAD de coordination **ebd8a493** : quatre commits Editorial
+Claude **21cc301**, dernier HEAD de coordination **12b7ce2e** : douze commits Editorial
 postérieurs exclus, aucun nouveau relais P1 plateforme compatible. Version **0.46.0/56**,
 clé Preview historique et politiques natives/backup/SEC-O2 inchangées.
 
@@ -49,6 +49,20 @@ réentrante pendant le démarrage/chargement repository. Le helper pompe désorm
 sans demander de layout ; aucune assertion métier, donnée ou dispatcher produit changé.
 26 contre-tests Benchmark, backup, Coach et sécurité verts sur leurs configurations API34/36.
 Run62 : 563 commits, 39 refs, 5 863 couples chemin/blob ; aucun APK, nettoyage réussi.
+
+Le run63 `38046499860`, source **506244e**, a dépassé la limite existante de 40 minutes
+sur le task UI ; aucun cas bloqué ni nombre complet de tests n’est qualifié par ce log.
+Full-history : 564 commits, 39 refs, 5 870 couples chemin/blob ; Lint et assemblage sautés,
+aucun APK, nettoyage réussi. Un contre-test local démontre séparément que `MainLooper.idle()`
+peut rester dans la pompe après la fin IO lorsqu’un producteur Main continue : deux cas
+réellement rouges sur API34/36. La pompe traite désormais un seul callback déjà dû et
+rend la main à son deadline ; elle ne demande aucun layout ni avance les callbacks futurs.
+Les débuts de cas sont journalisés pour identifier un éventuel prochain blocage ; limites
+40/55 minutes conservées. Le premier contre-test du correctif (28 cas, un échec Benchmark)
+révèle une fixture capturant les révisions avant la fin des références Today ; sa préparation
+quitte désormais Today après ces engagements, sans retry ni suppression du refus métier.
+Les 28 contre-tests finaux passent sur API34/36, y compris le retour réel au test en cours.
+Aucun fichier produit ni dispatcher runtime modifié ; workflow signé requis sur ce correctif.
 
 P46-01/02/03/04/05/07/08, TalkBack parlé, GPS/OEM, capture/récents, TEE/StrongBox,
 LMK/reboot/GPU/batterie et lisibilité physique restent Galaxy selon le protocole.

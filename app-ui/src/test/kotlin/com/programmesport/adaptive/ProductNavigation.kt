@@ -74,7 +74,15 @@ internal fun <T> ComposeTestRule.repositoryFixture(block: suspend () -> T): T {
             // Fetching roots invokes Compose's idler and can re-enter an Android
             // measure while startup or a repository snapshot invalidates layout.
             // This also works before setContent; UI assertions remain with callers.
-            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            // Do not drain until the UI queue is empty: a continuing callback
+            // producer can keep idle() inside this predicate after IO completes.
+            // Run one already-due callback and return to the timeout/frame check.
+            // Future callbacks are left at their scheduled time.
+            val main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+            if (!result.isCompleted &&
+                main.getNextScheduledTaskTime().toMillis() <= android.os.SystemClock.uptimeMillis()) {
+                main.runOneTask()
+            }
             result.isCompleted
         }
         // Completion is already known; this await cannot block the Android looper.

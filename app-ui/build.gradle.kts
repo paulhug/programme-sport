@@ -17,14 +17,16 @@ samsungAar?.let {
     check(digest == "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654") { "Samsung AAR checksum mismatch" }
 }
 tasks.withType<Test>().configureEach {
- // RETIRE APRES MESURE. L'evenement « started » avait ete ajoute pour nommer un test qui ne
- // rendrait pas la main. Il a surtout produit huit cents lignes qui ont chasse du `tail -60`
- // du recapitulatif les messages des quatorze tests en echec du run 128 : on avait leurs noms
- // et pas leurs causes. Le journal est une ressource partagee, et ce qu'on y ajoute se paie
- // ailleurs. Les messages viennent desormais des rapports JUnit XML
- // (tools/report_test_failures.py), qui ne contiennent que des resultats ; et le delai
- // ci-dessous suffit a transformer un blocage en echec, ce qui produit ces memes rapports.
- testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+ // Les causes des echecs termines restent lues dans les rapports JUnit XML
+ // (tools/report_test_failures.py), pas dans un tail de log. Le timeout du run63 n'a
+ // produit ni rapport complet ni nom du cas bloque : conserver aussi les seuls
+ // identifiants de debut permet de localiser ce cas, sans dump de donnees sensibles.
+ testLogging {
+  // Coarse fixture/test identifiers only. A stalled runner must identify its last
+  // started case without dumping model messages, health data, secrets or a heap.
+  events("started", "failed", "skipped")
+  exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+ }
  // Un blocage doit echouer, pas consommer les six heures du job par defaut. Le gate complet
  // tient en une quinzaine de minutes ; quarante laissent de la marge a un runner lent sans
  // laisser un interblocage tourner jusqu'au soir.

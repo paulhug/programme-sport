@@ -19,8 +19,9 @@ l’Editorial déjà intégré : **664 entrées**. Les commits Editorial postér
 l’audit historique. Lire ces objets pour vérifier l’historique ne les incorpore pas au produit.
 
 Dernier HEAD Claude observé pendant la consolidation :
-**ebd8a493ba7ecc04fb109cca912ed147c97cbf7b**. Commits exclus :
-`17e3a949`, `bf4bed0a`, `bd146197` et `ebd8a493`. Les différences relues concernent le corpus,
+**12b7ce2edf08a5fe32428aaeecccf51cc6891ca6**. Douze commits exclus :
+`17e3a949`, `bf4bed0a`, `bd146197`, `ebd8a493`, `f41cca19`, `5b5493f6`,
+`0f2cf368`, `d6f0697b`, `51707da7`, `1dc66c59`, `274cf01f` et `12b7ce2e`. Les différences relues concernent le corpus,
 les outils de sourcing et la sélection Editorial ; aucun nouveau relais P1 plateforme
 compatible n’est constaté. Le registre sera revérifié avant les checkpoints.
 
@@ -103,6 +104,22 @@ L’attente pompe désormais le looper Main sans demander de layout, y compris a
 backup, Coach et sécurité passent sur leurs configurations API34/36, sans changer les
 assertions métier ni les dispatchers produit. Full-history : **563 commits, 39 refs,
 5 863 couples chemin/blob** ; Lint/assemblage non atteints, aucun APK livré, nettoyage réussi.
+Le run **63**, source `506244e`, s’est interrompu sur le timeout de 40 minutes du task
+UI, sans nom de cas bloqué ni rapport complet exploitable. Il ne qualifie pas un nombre
+partiel de tests. Full-history : **564 commits, 39 refs, 5 870 couples chemin/blob** ;
+aucun assemblage ni APK, nettoyage réussi. Le contre-test local montre un défaut précis
+du helper, sans attribuer un cas CI inconnu : `MainLooper.idle()` ne rend pas la main tant
+qu’un producteur continue à poster des callbacks dus, même si l’IO est terminé. Deux cas
+API34/36 échouent réellement avec l’ancienne pompe. Le correctif exécute un seul callback
+déjà dû par passage, puis revient à la vérification de fin/deadline. Aucun callback futur
+n’est avancé ; aucune requête de sémantique/layout ni dispatcher produit modifié.
+Le premier contre-test (28 cas, un échec) expose aussi la capture de révisions Benchmark
+avant les écritures automatiques Today. La fixture attend leurs engagements puis quitte
+Today ; le refus de révision périmée reste inchangé, sans retry. La validation ciblée
+finale passe : **28 cas sans échec/erreur/ignore**, avec retour réel au test en cours.
+Le log CI expose désormais le début des cas synthétiques sans donnée
+utilisateur. **Les limites de 40 minutes du task et de 55 minutes du job ne changent pas.**
+
 Le workflow historique `build-preview.yml` exige un
 checkout complet, non superficiel et sans filtre, toutes branches/tags disponibles,
 `git fsck --full --strict` et le scanner `--history`, **avant tout secret de build**.
