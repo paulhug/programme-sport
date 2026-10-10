@@ -7,6 +7,8 @@ vérifiée **avant** d'être écrite ; une seule preuve qui échoue arrête tout
           proof=wq_proof("en", "Muhammad Ali"))
     s.write()   # ajoute au fragment (ou le crée), consigne les preuves au manifeste, inscrit le fragment dans shards.txt
 
+    amend("de-uebung", {"o": "…", "r": "SOURCED", "src": "…"}, proof=web_proof(…))   # audit : même identifiant
+
 Les preuves : `ws_proof` (Wikisource, primaire), `wq_proof` (Wikiquote, secondaire), `web_proof` (page ou fichier
 du registre `sources.json`). Le champ vérifié est `t` pour un texte français, `o` (original) sinon.
 """
@@ -192,3 +194,48 @@ class Shard:
                 f.write(self.name + "\n")
         print(f"{len(self.entries)} entrées → {self.name} ({len(self.records)} preuves, {len(self.failures)} écartées)")
         return self
+
+
+def amend(entry_id, changes, proof=None, drop_proofs=False):
+    """Audit d'une entrée existante (EDITORIAL-2027 §12) : applique [changes] (valeur `None` = retirer la clé) en
+    gardant l'identifiant et la place dans le fragment. Avec [proof], l'entrée modifiée doit tenir sa preuve, qui
+    remplace au manifeste celles du même champ ; `drop_proofs` retire les preuves devenues fausses (rétrogradation)."""
+    entries = verify.corpus()
+    if entry_id not in entries:
+        raise ValueError(f"{entry_id} : absent du corpus")
+    shard, old = entries[entry_id]
+    entry = dict(old)
+    for k, v in changes.items():
+        if v is None:
+            entry.pop(k, None)
+        else:
+            entry[k] = v
+    unknown = set(entry) - set(ORDER)
+    assert not unknown, f"{entry_id} : clés inconnues {unknown}"
+    if entry.get("r") == "SOURCED" and not entry.get("src") and not entry.get("w"):
+        raise ValueError(f"{entry_id} : « source précise » sans référence (src ou œuvre)")
+    recs = [check(entry, pr) for pr in (proof if isinstance(proof, list) else [proof] if proof else [])]
+    entry = {k: entry[k] for k in ORDER if k in entry and entry[k] not in (None, [], "")}
+    fields = {r["field"] for r in recs}
+    kept = []
+    for r in verify.manifest():
+        if r["id"] != entry_id:
+            kept.append(r)
+        elif drop_proofs or r["field"] in fields:
+            continue
+        elif r["field"] in changes:
+            raise ValueError(f"{entry_id} : champ {r['field']} modifié sans nouvelle preuve")
+        else:
+            kept.append(r)
+    path = os.path.join(CORPUS, shard)
+    lines = open(path, encoding="utf-8").read().split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("{") and json.loads(line)["id"] == entry_id:
+            lines[i] = json.dumps(entry, ensure_ascii=False, separators=(",", ":"))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    with open(MANIFEST, "w", encoding="utf-8") as f:
+        for r in kept + recs:
+            f.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"  amendée {' + '.join(r['level'] for r in recs) or '(sans preuve)':22s} {entry_id}")
+    return entry

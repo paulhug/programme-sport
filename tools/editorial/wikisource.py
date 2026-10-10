@@ -169,9 +169,11 @@ def normalize(s):
     """Normalisation typographique seulement : s long (ſ), apostrophes, guillemets, espaces, tirets, points de suspension.
     Les mots, l'orthographe, la ponctuation forte et la casse sont comparés tels quels ; seules les capitales accentuées sont
     ramenées à leur forme sans accent (convention typographique des éditions anciennes : « A chaque jour »). Le commentaire
-    d'éditeur inséré entre 〈 〉 dans les textes chinois est retiré, comme les notes ailleurs."""
+    d'éditeur inséré entre 〈 〉 dans les textes chinois est retiré, comme les notes ailleurs et les appels de note
+    « [2] » des textes bruts."""
     s = s.translate(_QUOTES)
     s = re.sub(r"〈[^〉]*〉", "", s)
+    s = re.sub(r"\[\d{1,3}\]", "", s)  # appel de note d'un texte brut (« Aspère[2] »)
     s = re.sub(r"-\s*\n\s*", "", s)  # césure en fin de ligne dans les textes transclus
     s = re.sub(r'\s*"\s*', '"', s)
     s = re.sub(r"\s+([,;:!?.)])", r"\1", s)

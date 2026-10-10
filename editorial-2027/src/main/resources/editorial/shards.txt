@@ -23,3 +23,4 @@ humour-2.jsonl
 jeux-2.jsonl
 originals-3.jsonl
 litterature-2.jsonl
+proverbes-2.jsonl
