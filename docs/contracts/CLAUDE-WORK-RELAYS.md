@@ -385,6 +385,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-10 | Éditorial — écran, spiritualité, histoire | `3e35b22` | Work `f44540c`/`e14ca2c`/`3e35b22` lus : pré-candidate Galaxy, coordination arrêtée à `ebd8a493` (Éditorial exclu), test Today aligné sur « repos 2 min » (formateur humain adopté, aucune décision Experience à prendre), aucun relais nouveau ni P1. |
 | 2026-10-10 | Éditorial — outillage et vague sport | `5e1d30e` | Convergence Work n°3 lue (21cc301 intégré, Wikisource exclu volontairement) : CW-PEDAGOGY-001/002 et CW-OUTDOOR-001/002/003 fermés localement (Galaxy ouvert), WC-OUTDOOR-C04 corrigé par Work dans le domaine, aucun P1 pour Claude ; SEC-O2 reste décision propriétaire. Éditorial : registre des sources, manifeste v2, rapport de diversité, 175 propos de sportifs vérifiés. |
 | 2026-10-10 | Éditorial sourcé | `81db618` | Revue Work de `21cc301` lue (aucun P1, registre inchangé, CW-OUTDOOR-003 reporté) ; citations vérifiées sur Wikisource : 141 nouvelles, 75 existantes confirmées, 5 corrigées sans changer d'identifiant. |
 | 2026-10-09 | Outdoor sortie | `0292901` | Page « sortie » conçue et prouvée au banc ; CW-OUTDOOR-003 ouvert (montage, carte native en slot). |

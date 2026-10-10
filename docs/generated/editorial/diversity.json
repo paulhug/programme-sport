@@ -1,1497 +1,1522 @@
 {
- "total": 1123,
+ "total": 1234,
  "nature": [
   {
    "valeur": "REAL_QUOTE",
-   "entrées": 501,
-   "part": 0.4461
+   "entrées": 552,
+   "part": 0.4473
   },
   {
    "valeur": "FICTION_QUOTE",
    "entrées": 358,
-   "part": 0.3188
+   "part": 0.2901
   },
   {
    "valeur": "ORIGINAL",
    "entrées": 186,
-   "part": 0.1656
+   "part": 0.1507
+  },
+  {
+   "valeur": "SCRIPTURE",
+   "entrées": 84,
+   "part": 0.0681
   },
   {
    "valeur": "PROVERB",
    "entrées": 34,
-   "part": 0.0303
-  },
-  {
-   "valeur": "SCRIPTURE",
-   "entrées": 24,
-   "part": 0.0214
+   "part": 0.0276
   },
   {
    "valeur": "FICTIONAL_DIALOGUE",
    "entrées": 20,
-   "part": 0.0178
+   "part": 0.0162
   }
  ],
  "fiabilité": [
   {
    "valeur": "SOURCED",
-   "entrées": 689,
-   "part": 0.6135
+   "entrées": 777,
+   "part": 0.6297
+  },
+  {
+   "valeur": "ATTRIBUTED",
+   "entrées": 227,
+   "part": 0.184
   },
   {
    "valeur": "ORIGINAL",
    "entrées": 206,
-   "part": 0.1834
-  },
-  {
-   "valeur": "ATTRIBUTED",
-   "entrées": 204,
-   "part": 0.1817
+   "part": 0.1669
   },
   {
    "valeur": "UNCERTAIN",
    "entrées": 24,
-   "part": 0.0214
+   "part": 0.0194
   }
  ],
  "usage": [
   {
    "valeur": "SHORT_EXCERPT",
-   "entrées": 602,
-   "part": 0.5361
+   "entrées": 630,
+   "part": 0.5105
   },
   {
    "valeur": "PUBLIC_DOMAIN",
-   "entrées": 315,
-   "part": 0.2805
+   "entrées": 398,
+   "part": 0.3225
   },
   {
    "valeur": "OWN",
    "entrées": 206,
-   "part": 0.1834
+   "part": 0.1669
   }
  ],
  "preuve": [
   {
    "valeur": "secondaire wikiquote",
-   "entrées": 299,
-   "part": 0.2663
+   "entrées": 327,
+   "part": 0.265
+  },
+  {
+   "valeur": "wikisource",
+   "entrées": 300,
+   "part": 0.2431
   },
   {
    "valeur": "référence précise, sans preuve rejouable",
    "entrées": 254,
-   "part": 0.2262
-  },
-  {
-   "valeur": "wikisource",
-   "entrées": 226,
-   "part": 0.2012
+   "part": 0.2058
   },
   {
    "valeur": "texte Programme Sport",
    "entrées": 206,
-   "part": 0.1834
+   "part": 0.1669
   },
   {
    "valeur": "attribution courante",
    "entrées": 105,
-   "part": 0.0935
+   "part": 0.0851
   },
   {
    "valeur": "attribution incertaine",
    "entrées": 24,
-   "part": 0.0214
+   "part": 0.0194
   },
   {
    "valeur": "web",
-   "entrées": 9,
-   "part": 0.008
+   "entrées": 18,
+   "part": 0.0146
   }
  ],
  "catégorie principale": [
   {
    "valeur": "CINEMA",
    "entrées": 223,
-   "part": 0.1986
+   "part": 0.1807
   },
   {
    "valeur": "ORIGINAL",
    "entrées": 186,
-   "part": 0.1656
+   "part": 0.1507
   },
   {
    "valeur": "PHILOSOPHY",
    "entrées": 177,
-   "part": 0.1576
+   "part": 0.1434
   },
   {
    "valeur": "SPORT",
    "entrées": 167,
-   "part": 0.1487
+   "part": 0.1353
+  },
+  {
+   "valeur": "HISTORY",
+   "entrées": 74,
+   "part": 0.06
+  },
+  {
+   "valeur": "SCRIPTURE",
+   "entrées": 68,
+   "part": 0.0551
   },
   {
    "valeur": "SERIES",
    "entrées": 48,
-   "part": 0.0427
+   "part": 0.0389
   },
   {
    "valeur": "ANIMATION",
    "entrées": 39,
-   "part": 0.0347
-  },
-  {
-   "valeur": "HISTORY",
-   "entrées": 34,
-   "part": 0.0303
+   "part": 0.0316
   },
   {
    "valeur": "PROVERBS",
    "entrées": 33,
-   "part": 0.0294
+   "part": 0.0267
   },
   {
    "valeur": "LITERATURE",
    "entrées": 31,
-   "part": 0.0276
+   "part": 0.0251
   },
   {
    "valeur": "VIDEO_GAMES",
    "entrées": 30,
-   "part": 0.0267
+   "part": 0.0243
   },
   {
    "valeur": "BODYBUILDING",
    "entrées": 24,
-   "part": 0.0214
+   "part": 0.0194
+  },
+  {
+   "valeur": "SPIRITUALITY",
+   "entrées": 23,
+   "part": 0.0186
   },
   {
    "valeur": "COMBAT",
    "entrées": 23,
-   "part": 0.0205
-  },
-  {
-   "valeur": "SCRIPTURE",
-   "entrées": 22,
-   "part": 0.0196
+   "part": 0.0186
   },
   {
    "valeur": "HUMOR",
    "entrées": 20,
-   "part": 0.0178
+   "part": 0.0162
   },
   {
    "valeur": "FICTIONAL_DIALOGUE",
    "entrées": 20,
-   "part": 0.0178
+   "part": 0.0162
+  },
+  {
+   "valeur": "SCIENCE",
+   "entrées": 16,
+   "part": 0.013
   },
   {
    "valeur": "MUSIC",
    "entrées": 12,
-   "part": 0.0107
-  },
-  {
-   "valeur": "SCIENCE",
-   "entrées": 10,
-   "part": 0.0089
+   "part": 0.0097
   },
   {
    "valeur": "MOTIVATION",
    "entrées": 10,
-   "part": 0.0089
+   "part": 0.0081
   },
   {
    "valeur": "COMICS",
    "entrées": 8,
-   "part": 0.0071
-  },
-  {
-   "valeur": "SPIRITUALITY",
-   "entrées": 4,
-   "part": 0.0036
+   "part": 0.0065
   },
   {
    "valeur": "MILITARY",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   }
  ],
  "catégories (toutes)": [
   {
    "valeur": "SPORT",
-   "entrées": 233,
-   "part": 0.2075
+   "entrées": 234,
+   "part": 0.1896
   },
   {
    "valeur": "CINEMA",
    "entrées": 232,
-   "part": 0.2066
+   "part": 0.188
   },
   {
    "valeur": "PHILOSOPHY",
-   "entrées": 219,
-   "part": 0.195
+   "entrées": 228,
+   "part": 0.1848
   },
   {
    "valeur": "ORIGINAL",
    "entrées": 186,
-   "part": 0.1656
+   "part": 0.1507
   },
   {
    "valeur": "HUMOR",
-   "entrées": 183,
-   "part": 0.163
+   "entrées": 185,
+   "part": 0.1499
   },
   {
    "valeur": "LITERATURE",
-   "entrées": 170,
-   "part": 0.1514
+   "entrées": 174,
+   "part": 0.141
+  },
+  {
+   "valeur": "HISTORY",
+   "entrées": 88,
+   "part": 0.0713
+  },
+  {
+   "valeur": "SPIRITUALITY",
+   "entrées": 80,
+   "part": 0.0648
+  },
+  {
+   "valeur": "SCRIPTURE",
+   "entrées": 77,
+   "part": 0.0624
   },
   {
    "valeur": "ABSURD",
    "entrées": 71,
-   "part": 0.0632
+   "part": 0.0575
   },
   {
    "valeur": "COMBAT",
    "entrées": 64,
-   "part": 0.057
+   "part": 0.0519
   },
   {
    "valeur": "NOIR",
    "entrées": 60,
-   "part": 0.0534
+   "part": 0.0486
+  },
+  {
+   "valeur": "MILITARY",
+   "entrées": 52,
+   "part": 0.0421
   },
   {
    "valeur": "SERIES",
    "entrées": 52,
-   "part": 0.0463
+   "part": 0.0421
   },
   {
-   "valeur": "MILITARY",
-   "entrées": 45,
-   "part": 0.0401
-  },
-  {
-   "valeur": "HISTORY",
-   "entrées": 44,
-   "part": 0.0392
+   "valeur": "MELANCHOLY",
+   "entrées": 49,
+   "part": 0.0397
   },
   {
    "valeur": "ANIMATION",
    "entrées": 40,
-   "part": 0.0356
-  },
-  {
-   "valeur": "MELANCHOLY",
-   "entrées": 39,
-   "part": 0.0347
+   "part": 0.0324
   },
   {
    "valeur": "PROVERBS",
    "entrées": 37,
-   "part": 0.0329
+   "part": 0.03
+  },
+  {
+   "valeur": "POLITICS",
+   "entrées": 37,
+   "part": 0.03
+  },
+  {
+   "valeur": "SCIENCE",
+   "entrées": 34,
+   "part": 0.0276
   },
   {
    "valeur": "VIDEO_GAMES",
    "entrées": 30,
-   "part": 0.0267
+   "part": 0.0243
   },
   {
    "valeur": "DOUBLE_MEANING",
    "entrées": 29,
-   "part": 0.0258
-  },
-  {
-   "valeur": "SCRIPTURE",
-   "entrées": 25,
-   "part": 0.0223
+   "part": 0.0235
   },
   {
    "valeur": "BODYBUILDING",
    "entrées": 25,
-   "part": 0.0223
-  },
-  {
-   "valeur": "SPIRITUALITY",
-   "entrées": 24,
-   "part": 0.0214
-  },
-  {
-   "valeur": "SCIENCE",
-   "entrées": 24,
-   "part": 0.0214
+   "part": 0.0203
   },
   {
    "valeur": "COMICS",
    "entrées": 23,
-   "part": 0.0205
+   "part": 0.0186
   },
   {
    "valeur": "MOTIVATION",
    "entrées": 21,
-   "part": 0.0187
+   "part": 0.017
   },
   {
    "valeur": "FICTIONAL_DIALOGUE",
    "entrées": 20,
-   "part": 0.0178
+   "part": 0.0162
   },
   {
    "valeur": "MUSIC",
    "entrées": 19,
-   "part": 0.0169
-  },
-  {
-   "valeur": "POLITICS",
-   "entrées": 15,
-   "part": 0.0134
+   "part": 0.0154
   },
   {
    "valeur": "POP_CULTURE",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   }
  ],
  "ton principal": [
   {
    "valeur": "PHILOSOPHICAL",
-   "entrées": 196,
-   "part": 0.1745
+   "entrées": 218,
+   "part": 0.1767
   },
   {
    "valeur": "FUNNY",
-   "entrées": 139,
-   "part": 0.1238
+   "entrées": 144,
+   "part": 0.1167
   },
   {
    "valeur": "WARRIOR",
-   "entrées": 113,
-   "part": 0.1006
+   "entrées": 131,
+   "part": 0.1062
   },
   {
    "valeur": "IRONIC",
-   "entrées": 109,
-   "part": 0.0971
+   "entrées": 118,
+   "part": 0.0956
   },
   {
    "valeur": "DARK",
+   "entrées": 103,
+   "part": 0.0835
+  },
+  {
+   "valeur": "CONTEMPLATIVE",
    "entrées": 99,
-   "part": 0.0882
+   "part": 0.0802
+  },
+  {
+   "valeur": "TENDER",
+   "entrées": 99,
+   "part": 0.0802
   },
   {
    "valeur": "ABSURD",
    "entrées": 91,
-   "part": 0.081
-  },
-  {
-   "valeur": "TENDER",
-   "entrées": 84,
-   "part": 0.0748
-  },
-  {
-   "valeur": "CONTEMPLATIVE",
-   "entrées": 80,
-   "part": 0.0712
+   "part": 0.0737
   },
   {
    "valeur": "MOTIVATING",
-   "entrées": 80,
-   "part": 0.0712
+   "entrées": 83,
+   "part": 0.0673
   },
   {
    "valeur": "MELANCHOLIC",
-   "entrées": 64,
-   "part": 0.057
+   "entrées": 79,
+   "part": 0.064
   },
   {
    "valeur": "STRANGE",
-   "entrées": 26,
-   "part": 0.0232
+   "entrées": 27,
+   "part": 0.0219
   },
   {
    "valeur": "DOUBLE_MEANING",
    "entrées": 22,
-   "part": 0.0196
+   "part": 0.0178
   },
   {
    "valeur": "OFFBEAT",
    "entrées": 17,
-   "part": 0.0151
+   "part": 0.0138
   },
   {
    "valeur": "CULTURAL",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   }
  ],
  "langue d'origine": [
   {
    "valeur": "en",
-   "entrées": 555,
-   "part": 0.4942
+   "entrées": 594,
+   "part": 0.4814
   },
   {
    "valeur": "fr",
-   "entrées": 483,
-   "part": 0.4301
+   "entrées": 544,
+   "part": 0.4408
   },
   {
    "valeur": "la",
    "entrées": 20,
-   "part": 0.0178
+   "part": 0.0162
   },
   {
    "valeur": "ja",
    "entrées": 18,
-   "part": 0.016
+   "part": 0.0146
+  },
+  {
+   "valeur": "zh",
+   "entrées": 17,
+   "part": 0.0138
   },
   {
    "valeur": "grc",
    "entrées": 13,
-   "part": 0.0116
-  },
-  {
-   "valeur": "zh",
-   "entrées": 9,
-   "part": 0.008
+   "part": 0.0105
   },
   {
    "valeur": "de",
    "entrées": 7,
-   "part": 0.0062
+   "part": 0.0057
+  },
+  {
+   "valeur": "ru",
+   "entrées": 4,
+   "part": 0.0032
   },
   {
    "valeur": "it",
-   "entrées": 2,
-   "part": 0.0018
+   "entrées": 3,
+   "part": 0.0024
   },
   {
    "valeur": "no",
    "entrées": 2,
-   "part": 0.0018
-  },
-  {
-   "valeur": "ru",
-   "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "es",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "sa",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "pi",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "da",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "nl",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "nap",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "ko",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "fa",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "sw",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "tr",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "cs",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   }
  ],
  "époque": [
   {
    "valeur": "1960–1999",
-   "entrées": 277,
-   "part": 0.2467
+   "entrées": 292,
+   "part": 0.2366
   },
   {
    "valeur": "depuis 2000",
-   "entrées": 256,
-   "part": 0.228
+   "entrées": 259,
+   "part": 0.2099
   },
   {
    "valeur": "texte Programme Sport",
    "entrées": 206,
-   "part": 0.1834
+   "part": 0.1669
   },
   {
    "valeur": "1500–1799",
    "entrées": 167,
-   "part": 0.1487
+   "part": 0.1353
   },
   {
    "valeur": "1900–1959",
-   "entrées": 88,
-   "part": 0.0784
+   "entrées": 105,
+   "part": 0.0851
+  },
+  {
+   "valeur": "Antiquité (avant 500)",
+   "entrées": 99,
+   "part": 0.0802
   },
   {
    "valeur": "non renseignée",
    "entrées": 58,
-   "part": 0.0516
-  },
-  {
-   "valeur": "Antiquité (avant 500)",
-   "entrées": 38,
-   "part": 0.0338
+   "part": 0.047
   },
   {
    "valeur": "XIXe siècle",
-   "entrées": 33,
-   "part": 0.0294
+   "entrées": 46,
+   "part": 0.0373
+  },
+  {
+   "valeur": "500–1499",
+   "entrées": 2,
+   "part": 0.0016
   }
  ],
  "aire d'origine": [
   {
    "valeur": "US",
-   "entrées": 375,
-   "part": 0.3339
+   "entrées": 389,
+   "part": 0.3152
   },
   {
    "valeur": "FR",
-   "entrées": 256,
-   "part": 0.228
+   "entrées": 260,
+   "part": 0.2107
   },
   {
    "valeur": "texte Programme Sport",
    "entrées": 206,
-   "part": 0.1834
+   "part": 0.1669
   },
   {
    "valeur": "GB",
-   "entrées": 67,
-   "part": 0.0597
+   "entrées": 75,
+   "part": 0.0608
+  },
+  {
+   "valeur": "IL",
+   "entrées": 66,
+   "part": 0.0535
   },
   {
    "valeur": "JP",
    "entrées": 45,
-   "part": 0.0401
+   "part": 0.0365
   },
   {
    "valeur": "IT",
-   "entrées": 32,
-   "part": 0.0285
+   "entrées": 33,
+   "part": 0.0267
   },
   {
-   "valeur": "IL",
-   "entrées": 20,
-   "part": 0.0178
+   "valeur": "CN",
+   "entrées": 21,
+   "part": 0.017
   },
   {
    "valeur": "DE",
    "entrées": 17,
-   "part": 0.0151
+   "part": 0.0138
   },
   {
    "valeur": "NZ",
    "entrées": 14,
-   "part": 0.0125
+   "part": 0.0113
   },
   {
-   "valeur": "CN",
-   "entrées": 10,
-   "part": 0.0089
+   "valeur": "IN",
+   "entrées": 13,
+   "part": 0.0105
   },
   {
    "valeur": "GR",
    "entrées": 8,
-   "part": 0.0071
+   "part": 0.0065
+  },
+  {
+   "valeur": "RU",
+   "entrées": 8,
+   "part": 0.0065
   },
   {
    "valeur": "IE",
    "entrées": 7,
-   "part": 0.0062
+   "part": 0.0057
   },
   {
-   "valeur": "RU",
-   "entrées": 6,
-   "part": 0.0053
+   "valeur": "CZ",
+   "entrées": 7,
+   "part": 0.0057
   },
   {
    "valeur": "BR",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
+  },
+  {
+   "valeur": "KE",
+   "entrées": 5,
+   "part": 0.0041
   },
   {
    "valeur": "BE",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "PT",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
-   "valeur": "CZ",
+   "valeur": "ZA",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "CA",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "KR",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
+  },
+  {
+   "valeur": "NL",
+   "entrées": 3,
+   "part": 0.0024
+  },
+  {
+   "valeur": "NO",
+   "entrées": 3,
+   "part": 0.0024
   },
   {
    "valeur": "ES",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "ET",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "AU",
    "entrées": 3,
-   "part": 0.0027
-  },
-  {
-   "valeur": "IN",
-   "entrées": 2,
-   "part": 0.0018
-  },
-  {
-   "valeur": "NL",
-   "entrées": 2,
-   "part": 0.0018
-  },
-  {
-   "valeur": "NO",
-   "entrées": 2,
-   "part": 0.0018
-  },
-  {
-   "valeur": "KE",
-   "entrées": 2,
-   "part": 0.0018
+   "part": 0.0024
   },
   {
    "valeur": "CH",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "LV",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "MX",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
+  },
+  {
+   "valeur": "DZ",
+   "entrées": 2,
+   "part": 0.0016
   },
   {
    "valeur": "DK",
    "entrées": 1,
-   "part": 0.0009
-  },
-  {
-   "valeur": "ZA",
-   "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "AR",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "PL",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "IR",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "non renseignée",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "TR",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "JM",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   },
   {
    "valeur": "PH",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
+  },
+  {
+   "valeur": "SA",
+   "entrées": 1,
+   "part": 0.0008
   }
  ],
  "continent": [
   {
    "valeur": "Europe",
-   "entrées": 420,
-   "part": 0.374
+   "entrées": 440,
+   "part": 0.3566
   },
   {
    "valeur": "Amériques",
-   "entrées": 389,
-   "part": 0.3464
+   "entrées": 403,
+   "part": 0.3266
   },
   {
    "valeur": "texte Programme Sport",
    "entrées": 206,
-   "part": 0.1834
+   "part": 0.1669
   },
   {
    "valeur": "Asie",
-   "entrées": 84,
-   "part": 0.0748
+   "entrées": 153,
+   "part": 0.124
   },
   {
    "valeur": "Océanie",
    "entrées": 17,
-   "part": 0.0151
+   "part": 0.0138
   },
   {
    "valeur": "Afrique",
-   "entrées": 6,
-   "part": 0.0053
+   "entrées": 14,
+   "part": 0.0113
   },
   {
    "valeur": "non renseigné",
    "entrées": 1,
-   "part": 0.0009
+   "part": 0.0008
   }
  ],
  "média de l'œuvre": [
   {
    "valeur": "—",
-   "entrées": 580,
-   "part": 0.5165
+   "entrées": 689,
+   "part": 0.5583
   },
   {
    "valeur": "FILM",
    "entrées": 224,
-   "part": 0.1995
+   "part": 0.1815
   },
   {
    "valeur": "BOOK",
-   "entrées": 179,
-   "part": 0.1594
+   "entrées": 181,
+   "part": 0.1467
   },
   {
    "valeur": "SERIES",
    "entrées": 50,
-   "part": 0.0445
+   "part": 0.0405
   },
   {
    "valeur": "ANIMATION",
    "entrées": 37,
-   "part": 0.0329
+   "part": 0.03
   },
   {
    "valeur": "GAME",
    "entrées": 30,
-   "part": 0.0267
+   "part": 0.0243
   },
   {
    "valeur": "SONG",
    "entrées": 11,
-   "part": 0.0098
+   "part": 0.0089
   },
   {
    "valeur": "COMIC",
    "entrées": 8,
-   "part": 0.0071
+   "part": 0.0065
   },
   {
    "valeur": "PLAY",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   }
  ],
  "auteurs les plus présents": [
   {
    "valeur": "François de La Rochefoucauld",
    "entrées": 28,
-   "part": 0.0249
+   "part": 0.0227
   },
   {
    "valeur": "Vauvenargues",
    "entrées": 28,
-   "part": 0.0249
+   "part": 0.0227
   },
   {
    "valeur": "Jean de La Bruyère",
    "entrées": 21,
-   "part": 0.0187
+   "part": 0.017
   },
   {
    "valeur": "Nicolas de Chamfort",
    "entrées": 19,
-   "part": 0.0169
+   "part": 0.0154
   },
   {
    "valeur": "Blaise Pascal",
    "entrées": 17,
-   "part": 0.0151
+   "part": 0.0138
   },
   {
    "valeur": "Jean-Jacques Rousseau",
    "entrées": 17,
-   "part": 0.0151
+   "part": 0.0138
+  },
+  {
+   "valeur": "Lao-tseu",
+   "entrées": 10,
+   "part": 0.0081
   },
   {
    "valeur": "Michel de Montaigne",
    "entrées": 10,
-   "part": 0.0089
+   "part": 0.0081
   },
   {
    "valeur": "Eugen Sandow",
    "entrées": 9,
-   "part": 0.008
+   "part": 0.0073
   },
   {
    "valeur": "Sénèque",
    "entrées": 8,
-   "part": 0.0071
+   "part": 0.0065
   },
   {
    "valeur": "Muhammad Ali",
    "entrées": 8,
-   "part": 0.0071
+   "part": 0.0065
   },
   {
    "valeur": "Mike Tyson",
    "entrées": 8,
-   "part": 0.0071
+   "part": 0.0065
   },
   {
    "valeur": "Edmund Hillary",
    "entrées": 7,
-   "part": 0.0062
+   "part": 0.0057
   },
   {
    "valeur": "Conor McGregor",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "Arnold Schwarzenegger",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "Arsène Wenger",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "Miyamoto Musashi",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "Jesse Owens",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "René Descartes",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "José Mourinho",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "John Wooden",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "Babe Ruth",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "Satchel Paige",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "Marc Aurèle",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "Friedrich Nietzsche",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
+  },
+  {
+   "valeur": "Abraham Lincoln",
+   "entrées": 4,
+   "part": 0.0032
   },
   {
    "valeur": "Winston Churchill",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
+  },
+  {
+   "valeur": "Nelson Mandela",
+   "entrées": 4,
+   "part": 0.0032
+  },
+  {
+   "valeur": "Ernest Shackleton",
+   "entrées": 4,
+   "part": 0.0032
   },
   {
    "valeur": "Emil Zátopek",
    "entrées": 4,
-   "part": 0.0036
-  },
-  {
-   "valeur": "Henry Rollins",
-   "entrées": 4,
-   "part": 0.0036
-  },
-  {
-   "valeur": "George Best",
-   "entrées": 4,
-   "part": 0.0036
-  },
-  {
-   "valeur": "Jürgen Klopp",
-   "entrées": 4,
-   "part": 0.0036
-  },
-  {
-   "valeur": "Garry Kasparov",
-   "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   }
  ],
  "personnages les plus présents": [
   {
    "valeur": "Rocky Balboa",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "Eric Cartman",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "Yoda",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "Hubert Bonisseur de La Bath",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Terence Fletcher",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Dory",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Sam Gamegie",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Rick Blaine",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Archimède",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Oh Dae-su",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Gandalf",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Batman",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Harvey Dent",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Le Joker",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Bane",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Alejandro Gillick",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Thomas Shelby",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Logan Roy",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Fernand Naudin",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   },
   {
    "valeur": "Maximus",
    "entrées": 2,
-   "part": 0.0018
+   "part": 0.0016
   }
  ],
  "œuvres les plus présentes": [
   {
    "valeur": "Réflexions ou sentences et maximes morales",
    "entrées": 28,
-   "part": 0.0249
+   "part": 0.0227
   },
   {
    "valeur": "Réflexions et maximes",
    "entrées": 28,
-   "part": 0.0249
+   "part": 0.0227
   },
   {
    "valeur": "Les Caractères",
    "entrées": 21,
-   "part": 0.0187
+   "part": 0.017
   },
   {
    "valeur": "Maximes et pensées",
    "entrées": 19,
-   "part": 0.0169
+   "part": 0.0154
   },
   {
    "valeur": "Émile, ou De l’éducation",
    "entrées": 17,
-   "part": 0.0151
+   "part": 0.0138
   },
   {
    "valeur": "Pensées",
    "entrées": 15,
-   "part": 0.0134
+   "part": 0.0122
   },
   {
    "valeur": "South Park",
    "entrées": 9,
-   "part": 0.008
+   "part": 0.0073
   },
   {
    "valeur": "Essais",
    "entrées": 8,
-   "part": 0.0071
+   "part": 0.0065
   },
   {
    "valeur": "Game of Thrones",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "The Dark Knight",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "Finding Nemo",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "Discours de la méthode",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "Breaking Bad",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "The Incredibles",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "Casablanca",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "Citizen Kane",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "Rocky II",
    "entrées": 4,
-   "part": 0.0036
+   "part": 0.0032
   },
   {
    "valeur": "The Dark Knight Rises",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Fury",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Whiplash",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Invincible",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "The Empire Strikes Back",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Andor",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "The Lord of the Rings: The Fellowship of the Ring",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "The Princess Bride",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Fargo",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Saving Private Ryan",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "La Grande Vadrouille",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Le Fabuleux Destin d'Amélie Poulain",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Archimède le clochard",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   }
  ],
  "univers les plus présents": [
   {
    "valeur": "Moralistes français",
    "entrées": 96,
-   "part": 0.0855
+   "part": 0.0778
   },
   {
    "valeur": "Bible",
-   "entrées": 20,
-   "part": 0.0178
+   "entrées": 65,
+   "part": 0.0527
   },
   {
    "valeur": "Stoïcisme",
    "entrées": 14,
-   "part": 0.0125
+   "part": 0.0113
   },
   {
    "valeur": "Pixar",
    "entrées": 12,
-   "part": 0.0107
+   "part": 0.0097
+  },
+  {
+   "valeur": "Tao-tö-king",
+   "entrées": 10,
+   "part": 0.0081
   },
   {
    "valeur": "Batman",
    "entrées": 10,
-   "part": 0.0089
+   "part": 0.0081
   },
   {
    "valeur": "Star Wars",
    "entrées": 10,
-   "part": 0.0089
+   "part": 0.0081
   },
   {
    "valeur": "Le Seigneur des anneaux",
    "entrées": 9,
-   "part": 0.008
+   "part": 0.0073
   },
   {
    "valeur": "South Park",
    "entrées": 9,
-   "part": 0.008
+   "part": 0.0073
   },
   {
    "valeur": "Marvel",
    "entrées": 9,
-   "part": 0.008
+   "part": 0.0073
+  },
+  {
+   "valeur": "Dhammapada",
+   "entrées": 7,
+   "part": 0.0057
   },
   {
    "valeur": "japonais",
    "entrées": 7,
-   "part": 0.0062
+   "part": 0.0057
   },
   {
    "valeur": "Rome antique",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "Game of Thrones",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "Rocky",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "français",
    "entrées": 6,
-   "part": 0.0053
+   "part": 0.0049
   },
   {
    "valeur": "Breaking Bad",
    "entrées": 5,
-   "part": 0.0045
+   "part": 0.0041
   },
   {
    "valeur": "Sparte",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Empire",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Fury",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "James Bond",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "OSS 117",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Astérix",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Top Gun",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Ghibli",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "X-Men",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Invincible",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Portal",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "chinois",
    "entrées": 3,
-   "part": 0.0027
+   "part": 0.0024
   },
   {
    "valeur": "Monty Python",
    "entrées": 3,
-   "part": 0.0027
-  },
-  {
-   "valeur": "Mad Max",
-   "entrées": 3,
-   "part": 0.0027
-  },
-  {
-   "valeur": "Tao-tö-king",
-   "entrées": 2,
-   "part": 0.0018
+   "part": 0.0024
   }
  ],
  "fichiers": [
   {
    "valeur": "sport-2.jsonl",
    "entrées": 175,
-   "part": 0.1558
+   "part": 0.1418
   },
   {
    "valeur": "screen-2.jsonl",
    "entrées": 143,
-   "part": 0.1273
+   "part": 0.1159
   },
   {
    "valeur": "screen.jsonl",
    "entrées": 134,
-   "part": 0.1193
+   "part": 0.1086
   },
   {
    "valeur": "originals.jsonl",
    "entrées": 105,
-   "part": 0.0935
+   "part": 0.0851
   },
   {
    "valeur": "originals-2.jsonl",
    "entrées": 101,
-   "part": 0.0899
+   "part": 0.0818
   },
   {
    "valeur": "sourced-moralistes.jsonl",
    "entrées": 96,
-   "part": 0.0855
+   "part": 0.0778
+  },
+  {
+   "valeur": "spiritualite-2.jsonl",
+   "entrées": 65,
+   "part": 0.0527
   },
   {
    "valeur": "sport.jsonl",
    "entrées": 54,
-   "part": 0.0481
+   "part": 0.0438
   },
   {
    "valeur": "history.jsonl",
    "entrées": 46,
-   "part": 0.041
+   "part": 0.0373
+  },
+  {
+   "valeur": "histoire-2.jsonl",
+   "entrées": 46,
+   "part": 0.0373
   },
   {
    "valeur": "sourced-philosophes.jsonl",
    "entrées": 45,
-   "part": 0.0401
+   "part": 0.0365
   },
   {
    "valeur": "franchises.jsonl",
    "entrées": 39,
-   "part": 0.0347
+   "part": 0.0316
   },
   {
    "valeur": "philosophy.jsonl",
    "entrées": 37,
-   "part": 0.0329
+   "part": 0.03
   },
   {
    "valeur": "proverbs.jsonl",
    "entrées": 32,
-   "part": 0.0285
+   "part": 0.0259
   },
   {
    "valeur": "games.jsonl",
    "entrées": 30,
-   "part": 0.0267
+   "part": 0.0243
   },
   {
    "valeur": "humor.jsonl",
    "entrées": 26,
-   "part": 0.0232
+   "part": 0.0211
   },
   {
    "valeur": "scripture.jsonl",
    "entrées": 25,
-   "part": 0.0223
+   "part": 0.0203
   },
   {
    "valeur": "literature.jsonl",
    "entrées": 23,
-   "part": 0.0205
+   "part": 0.0186
   },
   {
    "valeur": "music.jsonl",
    "entrées": 12,
-   "part": 0.0107
+   "part": 0.0097
   }
  ]
 }

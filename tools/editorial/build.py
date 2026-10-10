@@ -46,6 +46,13 @@ def web_proof(url, lang, field=None):
 
 def check(entry, proof):
     """Vérifie [entry] contre [proof] ; renvoie la ligne de manifeste, ou lève Unverified."""
+    try:
+        return _check(entry, proof)
+    except LookupError as e:
+        raise Unverified(f"{entry['id']} : source introuvable ({e})")
+
+
+def _check(entry, proof):
     lang = entry.get("l", "fr")
     field = proof.get("field") or ("t" if lang == "fr" else "o")
     text = entry.get(field)
@@ -138,16 +145,19 @@ class Shard:
                 print("  ÉCARTÉE", msg)
                 return False
         if proof is not None:
-            try:
-                rec = check(entry, proof)
-            except Unverified as e:
-                if strict:
-                    raise
-                self.failures.append(str(e))
-                print("  ÉCARTÉE", e)
-                return False
-            self.records.append(rec)
-            print(f"  {rec['level']:28s} {entry['id']}")
+            # Plusieurs preuves possibles : texte affiché (traduction du domaine public) et original.
+            recs = []
+            for pr in (proof if isinstance(proof, list) else [proof]):
+                try:
+                    recs.append(check(entry, pr))
+                except Unverified as e:
+                    if strict:
+                        raise
+                    self.failures.append(str(e))
+                    print("  ÉCARTÉE", e)
+                    return False
+            self.records += recs
+            print(f"  {' + '.join(r['level'] for r in recs):28s} {entry['id']}")
         self.taken.add(entry["id"])
         for f in ("t", "o"):
             k = _key(entry.get(f))
