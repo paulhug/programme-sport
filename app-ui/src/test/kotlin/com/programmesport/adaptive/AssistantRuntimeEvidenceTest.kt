@@ -28,6 +28,7 @@ class AssistantRuntimeEvidenceTest {
             val failed = proof.answered().unloaded(AssistantFallbackReason.ENGINE_PROCESS_LOST)
             assertTrue(failed.filePresent); assertTrue(failed.installationVerified)
             assertFalse(failed.modelLoaded); assertFalse(failed.inferenceOperational)
+            assertFalse(proof.answered().unloaded(AssistantFallbackReason.MODEL_FILE_ALTERED).installationVerified)
             receipt.writeText("${model.sha256}:12:0")
             assertFalse(assistantReceiptCurrent(context, model))
         } finally { file.delete(); receipt.delete() }

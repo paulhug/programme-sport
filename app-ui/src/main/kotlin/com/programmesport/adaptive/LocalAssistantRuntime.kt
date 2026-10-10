@@ -137,29 +137,43 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     // The native engine itself never runs in this (UI) process: see NativeInferenceEngine
     // and InferenceService. A native OOM or crash can then only take down the isolated
     // ":inference" process, never the application the user is looking at.
+    val activeBackend = MutableStateFlow("")
+    val backendNote = MutableStateFlow("")
+    private val evidenceGate=Any()
     val runtimeEvidence = MutableStateFlow(AssistantRuntimeEvidence(card.id))
     private val engineGeneration = java.util.concurrent.atomic.AtomicLong()
     private val remoteClient by lazy { RemoteInferenceClient(context) { reason ->
-        engineGeneration.incrementAndGet()
-        runtimeEvidence.update { it.unloaded(reason) }
-        activeBackend.value = ""
+        synchronized(evidenceGate) {
+            engineGeneration.incrementAndGet()
+            runtimeEvidence.update { it.unloaded(reason) }
+            activeBackend.value = ""
+        }
     } }
 
-    private fun refreshEvidence() {
-        val model = card
-        val token = assistantFileToken(context, model)
-        runtimeEvidence.update { old ->
-            val same = old.modelId == model.id && old.fileToken == token
-            (if (same) old else AssistantRuntimeEvidence(model.id, token)).copy(
-                filePresent = token != null, installationVerified = assistantReceiptCurrent(context, model))
+    private fun refreshEvidence() = synchronized(evidenceGate) {
+        val model=card;val token=assistantFileToken(context,model)
+        val old=runtimeEvidence.value
+        val same=old.modelId==model.id && old.fileToken==token
+        if(!same) {engineGeneration.incrementAndGet();activeBackend.value=""}
+        runtimeEvidence.value=(if(same)old else AssistantRuntimeEvidence(model.id,token)).copy(
+            filePresent=token!=null,installationVerified=assistantReceiptCurrent(context,model) &&
+                !(same && old.failure==AssistantFallbackReason.MODEL_FILE_ALTERED))
+    }
+
+    private fun recordFailure(generation:Long,reason:AssistantFallbackReason)=synchronized(evidenceGate) {
+        refreshEvidence()
+        if(engineGeneration.get()==generation) {
+            runtimeEvidence.update {it.unloaded(reason)}
+            activeBackend.value=""
         }
     }
 
-    private fun recordFailure(generation: Long, reason: AssistantFallbackReason) {
-        if (engineGeneration.get() == generation) {
-            refreshEvidence()
-            runtimeEvidence.update { it.unloaded(reason) }
-            activeBackend.value = ""
+    private fun recordSuccess(generation:Long,backend:String,note:String,answered:Boolean)=synchronized(evidenceGate) {
+        refreshEvidence()
+        if(engineGeneration.get()==generation && backend.isNotBlank() && runtimeEvidence.value.filePresent) {
+            activeBackend.value=backend
+            if(note.isNotBlank())backendNote.value=note
+            runtimeEvidence.update {if(answered)it.answered() else it.loaded()}
         }
     }
 
@@ -312,9 +326,11 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     }
 
     fun releaseEngine() {
-        engineGeneration.incrementAndGet()
-        runtimeEvidence.update { it.unloaded() }
-        activeBackend.value = ""
+        synchronized(evidenceGate) {
+            engineGeneration.incrementAndGet()
+            runtimeEvidence.update { it.unloaded() }
+            activeBackend.value = ""
+        }
         remoteClient.release()
     }
 
@@ -710,12 +726,6 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     /** « auto », « cpu » ou « gpu » — lu dans les réglages à chaque tour par l'écran. */
     @Volatile var backendPreference: String = NativeInferenceEngine.BACKEND_AUTO
 
-    /** Le processeur qui a réellement servi le dernier tour ou la dernière préparation. */
-    val activeBackend = MutableStateFlow("")
-
-    /** Pourquoi ce processeur : « GPU éprouvé », ou la raison exacte d'un repli. */
-    val backendNote = MutableStateFlow("")
-
     /** Préparation en cours ou terminée : l'écran affiche « Préparation du modèle… » d'ici là. */
     val preparing = MutableStateFlow(false)
 
@@ -741,16 +751,12 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      */
     override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply =
         withContext(Dispatchers.Default) {
+            refreshEvidence()
             val generation = engineGeneration.get()
             try {
                 checkUsable()
                 val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, MAX_OUTPUT_TOKENS, onChunk)
-                if (engineGeneration.get() == generation) {
-                    refreshEvidence()
-                    activeBackend.value = wire.backend
-                    if (wire.backendNote.isNotBlank()) backendNote.value = wire.backendNote
-                    runtimeEvidence.update { if (it.filePresent) it.answered() else it.unloaded() }
-                }
+                recordSuccess(generation,wire.backend,wire.backendNote,true)
                 wire.toDomain()
             } catch (failure: kotlinx.coroutines.TimeoutCancellationException) {
                 recordFailure(generation, AssistantFallbackReason.TIMEOUT)
@@ -777,22 +783,18 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     fun prepare(conversation: ChatConversation) {
         if (!installed() || preparing.value) return
         preparing.value = true
+        refreshEvidence()
         val generation = engineGeneration.get()
         prepareScope.launch {
             try {
                 checkUsable()
                 val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, MAX_OUTPUT_TOKENS)
-                if (engineGeneration.get() == generation && ready.backend.isNotBlank()) {
-                    refreshEvidence()
-                    activeBackend.value = ready.backend
-                    backendNote.value = ready.backendNote
-                    runtimeEvidence.update { if (it.filePresent) it.loaded() else it.unloaded() }
-                }
+                recordSuccess(generation,ready.backend,ready.backendNote,false)
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
                 recordFailure(generation, (t as? LocalInferenceUnavailable)?.reason ?: AssistantFallbackReason.UNKNOWN)
-                backendNote.value = "Préparation interrompue : ${t.message ?: t.javaClass.simpleName}"
+                if(engineGeneration.get()==generation)backendNote.value = "Préparation interrompue : ${runtimeEvidence.value.failureFr()}"
             } finally {
                 preparing.value = false
             }

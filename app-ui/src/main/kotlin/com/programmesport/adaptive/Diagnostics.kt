@@ -89,6 +89,7 @@ internal fun appDiagnostics(context: Context): AppDiagnostics {
             "Modèle appareil" to "${Build.MANUFACTURER} ${Build.MODEL}",
             "Schéma journal attendu" to com.programmesport.Versions.DB.toString(),
             "MapView (processus local)" to "créations=${NativeMapDiagnostics.created.get()} ; destructions=${NativeMapDiagnostics.destroyed.get()}",
+            "Transport tuiles natif (processus local, hors cache interne)" to NativeTileDiagnostics.summary(),
             "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
             "Correctif de sécurité Android" to Build.VERSION.SECURITY_PATCH.ifBlank { unknown },
             "Mode débogable" to

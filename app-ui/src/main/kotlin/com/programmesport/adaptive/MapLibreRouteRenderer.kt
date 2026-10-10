@@ -77,7 +77,10 @@ internal object GuardedMapResources {
     }
 }
 
-internal class GuardedTileRequest(private val load: suspend (String)->ByteArray? = {MapTileHttp().bytes(it)}) : HttpRequest {
+internal class GuardedTileRequest(
+    private val fetch:suspend (String,String,String)->MapTileResponse={url,etag,modified->MapTileHttp().response(url,etag,modified)},
+    private val load:(suspend (String)->ByteArray?)?=null,
+) : HttpRequest {
     private val gate = Any()
     private var job: Job? = null
     override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
@@ -91,17 +94,26 @@ internal class GuardedTileRequest(private val load: suspend (String)->ByteArray?
                         throw IllegalStateException("Fond distant désactivé")
                     // Reject style/fonts/sprites, redirects and unapproved hosts before I/O.
                     require(nativeTileRequestAllowed(resourceUrl)) { "Ressource cartographique non autorisée" }
-                    val bytes = requireNotNull(load(resourceUrl))
-                    require(SafeTileImages.decode(bytes) != null) { "Tuile illisible" }
+                    require(dataRange.isEmpty()) {"Ressource raster partielle non prise en charge"}
+                    val response=if(load!=null)MapTileResponse(200,requireNotNull(load.invoke(resourceUrl))) else fetch(resourceUrl,etag,modified)
+                    if(response.status==200) {
+                        val checked=requireNotNull(SafeTileImages.decode(response.body)) {"Tuile illisible"}
+                        checked.recycle() // native MapLibre decodes its own image; do not retain this validator bitmap.
+                    }
+                    require(response.status in setOf(200,304,429,503))
+                    require(response.status!=304 || etag.isNotEmpty() || modified.isNotEmpty()) {"Tuile en cache absente"}
+                    NativeTileDiagnostics.response(response.status,response.body.size)
+                    if(response.status>=400)GuardedMapResources.failures.update {it+1}
                     currentCoroutineContext().ensureActive()
                     synchronized(gate) {
                         if (isActive && GuardedMapResources.online.get())
-                            responder.onResponse(200, "", "", "max-age=604800", "", "", "", bytes)
+                            responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControl,
+                                response.expires,response.retryAfter,response.rateLimitReset,response.body)
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    if(GuardedMapResources.online.get())GuardedMapResources.failures.update {it+1}
+                    if(GuardedMapResources.online.get()) {GuardedMapResources.failures.update {it+1};NativeTileDiagnostics.failure()}
                     synchronized(gate) {
                         if (isActive) responder.handleFailure(1, "Fond cartographique indisponible")
                     }
@@ -151,6 +163,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     onPick: ((GeoPoint) -> Unit)?, onInspect: (GeoPoint) -> Unit, modifier: Modifier = Modifier,
     liveFix: OutdoorLocationFix? = null, locationEnabled: Boolean = false,
     following: Boolean = false, onUserGesture: () -> Unit = {},
+    positionProbe:OutdoorPositionProbe?=null,
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -162,9 +175,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val viewport = rememberUpdatedState(onViewport)
     val isLocal = rememberUpdatedState(local)
     val gesture = rememberUpdatedState(onUserGesture)
+    val styleEpoch=remember(context,owner) {NativeMapStyleEpoch()}
     val lifetime=remember(context,owner) {NativeMapLifecycle()}
     var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
     var loaded by remember(lifetime) { mutableStateOf(false) }
+    var renderedPosition by remember(lifetime) {mutableStateOf<GeoPoint?>(null)}
     val gestureHost = remember(context,owner) { NativeMapGestureHost(context) }
     val view = remember(context,owner) {
         MapView(context, MapLibreMapOptions()
@@ -210,6 +225,16 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         }
     }
     SideEffect {
+        positionProbe?.capture={fix->
+            val current=map
+            if(current==null || !lifetime.alive || !loaded)null else {
+                val pixel=current.projection.toScreenLocation(LatLng(fix.point.lat,fix.point.lon))
+                val back=current.projection.fromScreenLocation(pixel)
+                val camera=current.cameraPosition
+                NativePositionProjection(renderedPosition,camera.target?.let {GeoPoint(it.latitude,it.longitude)},
+                    pixel.x.toDouble(),pixel.y.toDouble(),GeoPoint(back.latitude,back.longitude),camera.bearing,camera.zoom)
+            }
+        }
         GuardedMapResources.setOnline(online && !local)
         map?.uiSettings?.setAllVelocityAnimationsEnabled(motion)
     }
@@ -227,6 +252,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             GuardedMapResources.setOnline(false)
             owner.lifecycle.removeObserver(observer)
             context.applicationContext.unregisterComponentCallbacks(memory)
+            positionProbe?.capture=null
             lifetime.destroy()
         }
     }
@@ -243,9 +269,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     LaunchedEffect(map, styleJson, online && !local) {
         GuardedMapResources.failures.value=0
         loaded = false
+        renderedPosition=null
+        val epoch=styleEpoch.next()
         val json = styleJson ?: return@LaunchedEffect
         map?.setStyle(Style.Builder().fromJson(json)) { style ->
-            if(!lifetime.alive || latestStyle != json)return@setStyle
+            if(!lifetime.alive || latestStyle != json || !styleEpoch.current(epoch))return@setStyle
             mapLabels(route,emptyList()).forEachIndexed {index,label->
                 style.addImage("local-label-$index",localLabelBitmap(label.second,density))
             }
@@ -280,7 +308,9 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     // style reload or history journal is involved in a live update.
     LaunchedEffect(map, loaded, liveFix) {
         if (loaded) map?.style?.let { style ->
-            style.getSourceAs<GeoJsonSource>("live-position")?.setGeoJson(mapPointsJson(listOfNotNull(liveFix?.point)))
+            val source=style.getSourceAs<GeoJsonSource>("live-position")
+            source?.setGeoJson(mapPointsJson(listOfNotNull(liveFix?.point)))
+            renderedPosition=if(source!=null)liveFix?.point else null
             style.getSourceAs<GeoJsonSource>("live-accuracy")?.setGeoJson(mapLocationAccuracyJson(liveFix))
         }
     }

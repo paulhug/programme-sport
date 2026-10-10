@@ -8,6 +8,12 @@ import java.net.URL
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.*
 
+/** HTTP cache metadata reaches MapLibre verbatim. No URL is retained in this result. */
+data class MapTileResponse(val status:Int,val body:ByteArray,val etag:String="",val lastModified:String="",
+    val cacheControl:String="",val expires:String="",val retryAfter:String="",val rateLimitReset:String="") {
+    override fun toString()="MapTileResponse(status=$status, bytes=${body.size})"
+}
+
 /** A deadline and cancellation cover both headers and body, including a slow trickle of bytes. */
 class MapTileHttp(
     private val callTimeoutMillis: Long = 20_000,
@@ -17,19 +23,22 @@ class MapTileHttp(
         const val MAX_BYTES = 1_000_000
     }
 
-    /** Null denotes HTTP 304, valid only when a cached representation was supplied. */
-    suspend fun bytes(url: String, modifiedSince: Long = 0): ByteArray? {
-        val target = MapNetworkPolicy.url(url, tile = true)
-        // Wrap the nullable result so a 304 cannot be mistaken for an elapsed deadline.
-        val response =
-            withTimeoutOrNull(callTimeoutMillis) {
-                val connection = withContext(Dispatchers.IO) { open(target) }
-                listOf(read(connection, modifiedSince))
-            } ?: throw SocketTimeoutException("Map tile exceeded its total deadline")
-        return response.single()
+    /** Compatibility for the Canvas cache: null requires an existing cached representation. */
+    suspend fun bytes(url:String,modifiedSince:Long=0):ByteArray? {
+        val result=response(url,modifiedSince=modifiedSince)
+        return when(result.status) {200->result.body;304->null;else->throw IOException("Tile unavailable (${result.status})")}
     }
 
-    private suspend fun read(connection: HttpURLConnection, modifiedSince: Long): ByteArray? =
+    /** Keep validators and server retry/cache policy instead of inventing seven days of freshness. */
+    suspend fun response(url:String,etag:String="",modified:String="",modifiedSince:Long=0):MapTileResponse {
+        val target=MapNetworkPolicy.url(url,tile=true)
+        return withTimeoutOrNull(callTimeoutMillis) {
+            val connection=withContext(Dispatchers.IO) {open(target)}
+            read(connection,etag,modified,modifiedSince)
+        } ?: throw SocketTimeoutException("Map tile exceeded its total deadline")
+    }
+
+    private suspend fun read(connection:HttpURLConnection,etag:String,modified:String,modifiedSince:Long):MapTileResponse =
         suspendCancellableCoroutine { continuation ->
             continuation.invokeOnCancellation {
                 Dispatchers.IO.dispatch(EmptyCoroutineContext) {
@@ -46,11 +55,15 @@ class MapTileHttp(
                     connection.readTimeout = 8000
                     connection.instanceFollowRedirects = false
                     connection.setRequestProperty("User-Agent", MapHttp.USER_AGENT)
-                    if (modifiedSince > 0) connection.ifModifiedSince = modifiedSince
-                    when (connection.responseCode) {
+                    require(listOf(etag,modified).all {it.length<=1024 && '\r' !in it && '\n' !in it})
+                    if(etag.isNotEmpty())connection.setRequestProperty("If-None-Match",etag)
+                    if(modified.isNotEmpty())connection.setRequestProperty("If-Modified-Since",modified)
+                    else if(modifiedSince>0)connection.ifModifiedSince=modifiedSince
+                    val code=connection.responseCode
+                    val body=when (code) {
                         304 -> {
-                            if (modifiedSince <= 0) throw IOException("No cached tile")
-                            null
+                            if(modifiedSince<=0 && etag.isEmpty() && modified.isEmpty())throw IOException("No cached tile")
+                            ByteArray(0)
                         }
                         200 -> {
                             if (connection.contentLengthLong > MAX_BYTES)
@@ -70,8 +83,13 @@ class MapTileHttp(
                                 output.toByteArray()
                             }
                         }
-                        else -> throw IOException("Tile unavailable")
+                        429, 503 -> ByteArray(0) // Do not read an untrusted error body or start a retry loop.
+                        else -> throw IOException("Tile unavailable ($code)")
                     }
+                    fun header(name:String)=connection.getHeaderField(name).orEmpty().take(1024)
+                        .replace("\r", "").replace("\n", "")
+                    MapTileResponse(code,body,header("ETag"),header("Last-Modified"),header("Cache-Control"),
+                        header("Expires"),header("Retry-After"),header("X-Rate-Limit-Reset"))
                 }
                 runCatching { connection.disconnect() }
                 continuation.resumeWith(result)

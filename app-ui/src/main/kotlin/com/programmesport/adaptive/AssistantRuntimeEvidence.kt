@@ -14,7 +14,9 @@ internal data class AssistantRuntimeEvidence(
     val inferenceOperational: Boolean = false,
     val failure: AssistantFallbackReason? = null,
 ) {
-    fun unloaded(reason: AssistantFallbackReason? = null) = copy(engineAvailable = false, modelLoaded = false,
+    fun unloaded(reason: AssistantFallbackReason? = null) = copy(
+        installationVerified = installationVerified && reason != AssistantFallbackReason.MODEL_FILE_ALTERED,
+        engineAvailable = false, modelLoaded = false,
         inferenceOperational = false, failure = reason)
     fun loaded() = copy(engineAvailable = true, modelLoaded = true, failure = null)
     fun answered() = loaded().copy(inferenceOperational = true)

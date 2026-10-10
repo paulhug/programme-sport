@@ -199,7 +199,7 @@ object RouteMath {
         steps.forEach { step ->
             val v = step.jsonObject
             val attrs = v["attributes"] as? JsonObject ?: JsonObject(emptyMap())
-            val nature = attrs.str("nature")?.lowercase(Locale.ROOT)?.replace(' ', '_')
+            val nature = attrs.str("nature")?.trim()?.takeIf {it.isNotEmpty()}?.lowercase(Locale.ROOT)?.replace(' ', '_')
             val access = attrs.str("acces_pieton")?.lowercase(Locale.ROOT).orEmpty()
             require(
                 !access.contains("interdit") &&
@@ -242,7 +242,8 @@ object RouteMath {
                 buildList {
                     addAll(quality.notes)
                     addAll(RouteItinerary.endpointNotes(points,request))
-                    if(known<distanceM*.8)add("Revêtements et accès partiellement renseignés ; aucune garantie de sécurité ou d’ouverture.")
+                    add("Nature de voie renseignée sur ${number(minOf(known,distanceM)/1000)} km sur ${number(distanceM/1000)} km ; nature de voie et revêtement sont des informations différentes.")
+                    if(known<distanceM)add("Nature de voie partiellement inconnue ; aucune garantie de sécurité ou d’ouverture.")
                     if (distance(points.first(), request.origin) > 10)
                         add(
                             "Départ recalé de ${distance(points.first(),request.origin).roundToInt()} m sur le réseau piéton."

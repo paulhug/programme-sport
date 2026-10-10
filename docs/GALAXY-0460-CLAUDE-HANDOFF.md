@@ -21,6 +21,32 @@ La prochaine bêta doit préserver ce progrès et la stabilité, puis améliorer
 | WC-G46-SEARCH-01 | Recherche globale « traction » doit pouvoir retrouver contenu, pas seulement une destination | normalisation/alias et édition bornée dans catalogue ; inventaire ci-dessous | groupes, classement, accès et retour, scope privé consenti ; résultat précis ouvre l’objet canonique, jamais une navigation inventée |
 | WC-G46-PED-01 | Cohérence vignette/fiche, mains/bras/articulations/angles/trajectoire/erreurs/vues ; vraie 3D manipulable à terme | inventaire Sketch/Explorer, cinq guides et 196 fiches inchangés, options de frame/poster/cache | standard des vignettes, phase/vue retenue, fallback, programme de production et choix 3D ; aucune version simplifiée Work imposée |
 
+## Complément Work — issue #2, lot technique 2
+
+Claude relu `d9b041e95b4bd575db42899a813abafa2c00f6fd` : premier relais reçu, non adopté.
+Revérifié avant publication `bf21d4a4af682295f9757fc7c4ed0f898c8110db` : expansion Editorial
+supplémentaire exclue ; registre confirmant les relais G46 en attente d’un lot Experience.
+Ce complément prépare des capacités ; il ne modifie pas le registre canonique Claude.
+
+- `WC-G46-HEALTH-02` : `readHealthSummary` multirésolution jour/mois/année disponible, sources et
+  unités séparées, exclusions qualifiées, références aux originaux, mutation/limite refusée sans
+  résultat partiel. En-têtes scalaires seulement ; somme d’observations ≠ total d’activité vérifié.
+  **Non raccordé à l’Experience.** Adoption de la résolution, de la grammaire des totaux et du parcours
+  home/family/history/drill-down requise. `WC-G46-HEALTH-01` brief contextuel reste une piste distincte.
+- `WC-G46-MAP-01` : diagnostic local volontaire de position et compteurs de transport disponibles.
+  Banc public par tronçon et inconnus archivés ; versions serveur variables, OSM non rapproché.
+  Aucun label sûr, aucune interdiction de toutes routes imposée ; hiérarchie du risque à arbitrer.
+- `WC-G46-AI-01` / `CW-ASSISTANT-003` : preuves en vol invalidées au changement de fichier,
+  erreur d’empreinte conservant les fichiers. Statuts disponibles ne prouvent pas une conversation
+  réelle ; générale, longue, reprise et consentement Santé restent à valider avec Gemma.
+
+[Rapport du lot 2](GALAXY-0460-LOT2.md), [preuves et limites](evidence/galaxy-recipe-lot2/README.md).
+Aucune refonte Today/Outdoor/Santé/Assistant, fusion Editorial ou candidate ajoutée.
+La [directive propriétaire de calendrier](RELEASE-CONSTRAINT-ISSUE-2.md) exige l’aboutissement de
+la recette connue et du chantier Claude, **puis une phase de création fonctionnelle inédite**, avant
+convergence et bêta utilisateur tardive. Corriger P0/P1 ne justifie pas une candidature utilisateur.
+Les exemples musique/ciel ne sont pas des exigences adoptées ; choix substantiels chez le propriétaire.
+
 ## Recherche : index et périmètres possibles
 
 | Objet | Source canonique / invalidation | Limite à préserver |

@@ -38,3 +38,12 @@ La prochaine revue compare contrat/prototype Claude et chemin Android vivant : s
 source → action → retour, reprise, erreur/manque, petit écran/grand texte, geste annulé. Une adaptation
 ou un report est nommé ; une compilation et des balises présentes ne donnent pas le statut « fidèle ».
 Le haut de Today est une référence de **qualité**, sans devenir une grille de mise en page universelle.
+
+## Complément technique issue #2 — lot 2
+
+Le [lot 2](GALAXY-0460-LOT2.md) apporte des primitives de lecture Santé, preuves runtime Assistant,
+transport/projection cartographiques et banc terrain. La synthèse Santé multirésolution est une
+**préparation plateforme non raccordée**, pas un composant Experience adopté. Le diagnostic local
+Outdoor ne prouve pas la fidélité visuelle de la carte ni son alignement physique.
+Aucune ligne de cette matrice ne devient « fidèle » par compilation ou par les 74 tests hôte.
+Les arbitrages Claude et observations physiques de la matrice restent ouverts.

@@ -1,4 +1,34 @@
-## Reprise de recette Galaxy 0.46.0 — checkpoint interne Work — 10 octobre 2026
+## Issue #2 — deuxième checkpoint technique Work — 10 octobre 2026
+
+Base réelle Work `cba8d416`, arbre `f7b81d5d` ; Claude relu `d9b041e9`, puis `bf21d4a4` : réception du premier
+relais, **pas adoption**, Editorial/outillage exclus. Aucune écriture Claude ou registre canonique.
+
+**74 cas ciblés hôte + 3 contre-tests Python verts ; compilation de l’instrumentation Android verte,
+aucun appareil connecté.** Transport MapLibre conserve revalidation/cache/rate limit du serveur,
+évite callbacks de style périmés ; diagnostic GPS volontaire local ; pagination Santé compacte,
+recherche filtrée dans archive dense et synthèse typée pluriannuelle préparée pour Claude ; preuves
+Assistant invalidées lors du changement de fichier et refus d’empreinte conservé pour diagnostic.
+Banc public Queyras archivé : préférence rurale ne change pas les géométries observées ; bannir les
+chaussées peut rendre le trajet absent ou très long, sans évaluation de difficulté.
+
+[Rapport et convergence du lot 2](docs/GALAXY-0460-LOT2.md),
+[preuves ciblées et limites](docs/evidence/galaxy-recipe-lot2/README.md).
+**Calendrier obligatoire** : achever recette/améliorations connues → aboutissement Claude →
+nouvelle phase d’idéation/sélection/réalisation de capacités inédites → convergence complète →
+bêta utilisateur tardive. [Directive propriétaire](docs/RELEASE-CONSTRAINT-ISSUE-2.md).
+Corriger P0/P1 ne déclenche ni APK ni Run de livraison ; horizon deux ou trois grandes vagues
+vers l’officielle conditionné à qualité, fiabilité, sécurité et réception produit.
+Santé globale = capacité plateforme **non raccordée à l’Experience** ; pas faux total ou zéro.
+Terrain réellement adapté, GPS/tuiles/Gemma et coûts natifs Galaxy restent ouverts. Aujourd’hui,
+les 201 exercices et cinq guides préservés ; aucune nouvelle fidélité visuelle déclarée.
+
+Pas de candidate/APK/CI, modification de version ou clé Preview, fusion Editorial, schéma,
+sauvegarde ni effacement personnel. `SEC-O2` ouvert. Publication différentielle sur le parent
+distant réel ; le snapshot local de vérification ne remplace pas l’historique du dépôt.
+
+---
+
+## Reprise de recette Galaxy 0.46.0 — premier checkpoint interne Work — 10 octobre 2026 (historique)
 
 Base distante vérifiée `20aef866` (produit Run65 `eaa99df`, 0.46.0/code56). Claude lu au départ
 `f1ff49aa`, puis `e201c075` : nouveaux commits Editorial seulement, pas de P1 nouveau ; aucune fusion.

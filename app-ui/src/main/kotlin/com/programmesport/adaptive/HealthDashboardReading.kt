@@ -38,12 +38,16 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     val intervalValues = linkedMapOf<String, HealthDashboardValue>()
     val episodes = linkedMapOf<String, HealthEpisode>()
     val descriptors = linkedMapOf<String, HealthMetricDescriptor>()
-    val corrections = withContext(Dispatchers.IO) { data.corrections() }
     val start = from.atStartOfDay(zone).toInstant()
     val until = through.plusDays(1).atStartOfDay(zone).toInstant()
     if (start >= until) return@withContext DashboardRead(emptyList(), emptyList(), false)
-    val receipt=withContext(Dispatchers.IO) {data.projectionStamp(start,until,HealthBrowseProjection.dashboardTypes)}
+    val readingContext=currentCoroutineContext()
+    suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(start,until,HealthBrowseProjection.dashboardTypes) {readingContext.ensureActive()}}
+    val receipt=stamp()
         ?: return@withContext DashboardRead(emptyList(),emptyList(),true)
+    // Read corrections after the first receipt. A change before/during this read must then
+    // invalidate the final receipt, rather than certifying results from older corrections.
+    val corrections = withContext(Dispatchers.IO) { data.corrections() }
     val occupied = withContext(Dispatchers.IO) { data.observationDays(start, until, zone) }
     val days = occupied ?: generateSequence(from) { it.plusDays(1) }.takeWhile { it <= through }.toList()
     // Warm bounded windows need one read, not 35 SQLite trips/decodes. Reuse the existing
@@ -65,7 +69,24 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
             x<b && (if(x==y)x>=a else y>a)
         }.map {it.first},false) else withContext(Dispatchers.IO) {
             while (data.indexBrowsePage(a, b)) { ensureActive(); yield() }
-            data.overviewRecords(a, b, types = HealthBrowseProjection.dashboardTypes)
+            val gathered=ArrayList<VersionedHealthRecord>()
+            var cursor:String?=null
+            do {
+                ensureActive()
+                val page=data.overviewPage(a,b,cursor)
+                // Search can select a small result from a dense archive. Unfiltered views
+                // retain their memory budget; a new typed summary reader serves larger views.
+                gathered.addAll(page.records.filter {record ->
+                    query.isBlank() || HealthDashboard.values(record,corrections,includeExcluded=true).any {
+                        HealthDashboard.matches(query,"${it.label} ${it.family} ${it.source}",it.at,zone)
+                    } || HealthMetricExplorer.descriptors(record).any {
+                        HealthDashboard.matches(query,"${it.label} ${it.family} ${it.source}",it.at,zone)
+                    } || record.raw.key.type in HealthBrowseProjection.eventTypes
+                })
+                if(gathered.size>2000)return@withContext HealthRecordWindow(emptyList(),true)
+                cursor=page.next
+            } while(cursor!=null)
+            HealthRecordWindow(gathered,false)
         }
         // A limited period has no reassuring partial total or trend. The archive remains accessible.
         if (records.limited) return@withContext DashboardRead(emptyList(), emptyList(), true)
@@ -90,11 +111,13 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     }
     val actualEpisodes=episodes.values.sortedByDescending { it.start }
     ensureActive()
-    if(receipt!=withContext(Dispatchers.IO) {data.projectionStamp(start,until,HealthBrowseProjection.dashboardTypes)})
+    if(receipt!=stamp())
         return@withContext DashboardRead(emptyList(),emptyList(),true)
     DashboardRead(values.values.toList(), actualEpisodes, false, descriptors.values.toList(),
         HealthExclusionCounts.from(allValues.values.toList(),query.isBlank(),HealthObservationScope.SCALAR_HEADERS),
-        intervalValues.values.toList(),actualEpisodes.filter { it.kind==HealthEpisodeKind.SLEEP }.map(HealthSleepSummaries::episode),HealthMetricRange(start,until),
+        // A query may have preselected records from a dense page. Its selected values are
+        // complete for the query, but it cannot certify whole-day activity totals or absence.
+        intervalValues.values.toList(),actualEpisodes.filter { it.kind==HealthEpisodeKind.SLEEP }.map(HealthSleepSummaries::episode),if(query.isBlank())HealthMetricRange(start,until) else null,
         allValues.values.groupBy { it.at.atZone(zone).toLocalDate() }.mapValues { (_,v) -> HealthExclusionCounts.from(v,query.isBlank(),HealthObservationScope.SCALAR_HEADERS) })
 }
 

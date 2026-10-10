@@ -165,6 +165,16 @@ fun NativeRouteMap(
     val density = LocalDensity.current.density
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
+    val positionProbe=remember {OutdoorPositionProbe()}
+    var positionDiagnostic by remember {mutableStateOf(false)}
+    val lifecycleOwner=androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer=androidx.lifecycle.LifecycleEventObserver {_,event->if(event==androidx.lifecycle.Lifecycle.Event.ON_PAUSE)positionDiagnostic=false}
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {lifecycleOwner.lifecycle.removeObserver(observer);positionProbe.capture=null}
+    }
+    LaunchedEffect(locationEnabled) {if(!locationEnabled)positionDiagnostic=false}
+    if(positionDiagnostic && locationEnabled)OutdoorPositionDiagnostic(location,origin,positionProbe) {positionDiagnostic=false}
     val native = remember(context) { nativeMapSupported(context) }
     val nativeFailures by GuardedMapResources.failures.collectAsState()
     val inspectCallback = rememberUpdatedState(onInspectPoint)
@@ -389,7 +399,7 @@ fun NativeRouteMap(
                 onCamera={at,z->lat=at.lat;lon=at.lon;zoom=z},
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
-                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera)
+                liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe)
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
@@ -589,6 +599,7 @@ fun NativeRouteMap(
         }
         if (!compact) {
         if(locationEnabled) {
+            TextButton({positionDiagnostic=true},Modifier.testTag("outdoor-position-diagnostic")) {Text("Diagnostic de position local")}
             Text(if(following) "Caméra en suivi · glissez la carte pour explorer librement" else "Carte libre · la position continue à s’actualiser",Modifier.testTag("outdoor-camera-mode"),style=MaterialTheme.typography.labelMedium)
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick={recenter()},enabled=liveFix!=null,modifier=Modifier.weight(1f).testTag("outdoor-recenter")) {Text("Recentrer sur moi")}

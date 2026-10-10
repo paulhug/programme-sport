@@ -44,6 +44,44 @@ class NativePlatformDurabilityTest {
         }
     }
 
+    /** Must run on the disposable debug UID. This exercises JNI/Keystore and the actual
+     * projection reader; a host pass or compilation does not count as this result. */
+    @Test fun nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal()=runBlocking {
+        val data=com.programmesport.healtharchive.HealthDataFiles.open(app)
+        check(data.bounds()==null) {"NONEMPTY_HEALTH_FIXTURE_REFUSED"}
+        try {
+        val spec=SamsungImportChoice("2026-10-01","2026-10-02","UTC",listOf("RECORD:HEART_RATE")).tasks().single().spec
+        val task=com.programmesport.healtharchive.HealthImportTask("synthetic-summary",spec)
+        var run=data.begin(kotlinx.serialization.json.JsonObject(emptyMap()),listOf(task))
+        val start=java.time.Instant.parse("2014-01-01T00:00:00Z")
+        for(page in 0 until 81) {
+            val records=(page*250 until minOf((page+1)*250,20160)).map {id->
+                com.programmesport.healtharchive.RawHealthRecord(com.programmesport.healtharchive.RecordKey("samsung_direct","HeartRateType","SYNTHETIC-$id"),
+                    com.programmesport.healtharchive.MeasureTime(start.plusSeconds(id.toLong()).toString()),
+                    com.programmesport.healtharchive.Provenance("test.synthetic",sdkVersion="SYNTHETIC"),"2026-10-01T00:00:00Z",
+                    kotlinx.serialization.json.buildJsonObject {put("HEART_RATE",kotlinx.serialization.json.buildJsonObject {
+                        put("value",kotlinx.serialization.json.JsonPrimitive(100));put("unit",kotlinx.serialization.json.JsonPrimitive("bpm"))})})
+            }
+            val before=run.tasks.single().cursor ?: com.programmesport.healtharchive.ArchiveCursor("synthetic-summary",run.id,null)
+            val end=page==80
+            run=data.append(run.id,"synthetic-summary",com.programmesport.healtharchive.ArchiveBatch(before,
+                before.copy(page=before.page+1,token=if(end)null else "SYNTHETIC-${page+1}",complete=end),records,requestContext=spec))
+        }
+        data.confirm(run.id,true)
+        val range=com.programmesport.healtharchive.HealthMetricRange(start,java.time.Instant.parse("2026-10-02T00:00:00Z"))
+        val began=android.os.SystemClock.elapsedRealtimeNanos()
+        val result=readHealthSummary(data,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)
+        val duration=(android.os.SystemClock.elapsedRealtimeNanos()-began)/1_000_000
+        assertFalse(result.limited);assertEquals(20160L,result.recordsScanned)
+        assertEquals(20160L,result.buckets.single().count)
+        val original=data.source(result.buckets.single().latest.revision)!!
+        assertEquals(start.plusSeconds(20159),java.time.Instant.parse(original.raw.time.start))
+        val metrics=org.json.JSONObject().put("level","native Android SQLCipher/Keystore fixture").put("records",result.recordsScanned)
+            .put("buckets",result.buckets.size).put("duration_ms",duration).put("pss_kb",InferenceProcessProbes.memoryInfo()?.totalPss ?: org.json.JSONObject.NULL)
+        java.io.File(app.filesDir,"native-health-summary-metrics.json").writeText(metrics.toString(2)) // synthetic costs only
+        } finally {data.clear(true)} // only records created after the empty disposable-store check
+    }
+
     @Test fun all201ExerciseSheetsLoadFromTheInstalledApplicationResources() {
         val full = com.programmesport.visual.guide.Guides.IDS.toSet()
         val essential = com.programmesport.experience.pedagogy.EssentialGuides

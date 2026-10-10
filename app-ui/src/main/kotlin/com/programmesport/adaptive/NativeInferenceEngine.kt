@@ -142,9 +142,9 @@ internal class NativeInferenceEngine(private val context: Context) {
         )
         if (!verifyModelWithReceipt(modelFile, installed.expectedBytes, installed.digest, installed.receipt)) {
             releaseEngine()
-            modelFile.delete()
-            installed.receipt.delete()
-            throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_FILE_ALTERED, "Modèle altéré : réinstallation nécessaire.")
+            // Preserve weights and receipt for local diagnosis. An invalid file cannot run,
+            // but deleting gigabytes here would hide the cause and impose another download.
+            throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_FILE_ALTERED, "Empreinte du modèle refusée ; fichier conservé pour diagnostic.")
         }
         return modelFile
     }
@@ -155,7 +155,7 @@ internal class NativeInferenceEngine(private val context: Context) {
      */
     @OptIn(ExperimentalApi::class)
     private fun openChat(modelFile: File, budget: InferenceBudget, preference: String, maxOutput: Int): Pair<LiteRtChat, Long> {
-        val key = "${modelFile.absolutePath}:${modelFile.length()}:${budget.maxNumTokens}:$maxOutput:$preference"
+        val key = "${modelFile.absolutePath}:${modelFile.length()}:${modelFile.lastModified()}:${budget.maxNumTokens}:$maxOutput:$preference"
         chat?.let { if (chatKey == key) return it to 0L }
         releaseEngine()
         val started = System.nanoTime()
@@ -392,10 +392,9 @@ internal class NativeInferenceEngine(private val context: Context) {
             errorMessage = "Modèle local absent."
         } else if (!verifyModelWithReceipt(modelFile, installed.expectedBytes, installed.digest, installed.receipt)) {
             releaseEngine()
-            modelFile.delete()
-            installed.receipt.delete()
+            // Retain the mismatching file/receipt as diagnostic evidence.
             terminationReason = "MODEL_FILE_ALTERED"
-            errorMessage = "Modèle altéré : réinstallation nécessaire."
+            errorMessage = "Empreinte du modèle refusée ; fichier conservé pour diagnostic."
         } else {
             try {
                 val loadStart = System.nanoTime()

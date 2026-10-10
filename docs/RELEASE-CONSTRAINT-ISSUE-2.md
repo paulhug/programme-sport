@@ -1,0 +1,36 @@
+# Calendrier propriétaire — issue #2
+
+Directive prioritaire relue dans [l’issue #2](https://github.com/paulhug/programme-sport/issues/2),
+mise à jour le 10 octobre 2026 à 18:03:17 UTC. Elle s’applique aux checkpoints Work suivants.
+Le propriétaire ne souhaite pas installer de nouvelle bêta avant longtemps.
+
+1. **Achever la recette connue et les améliorations déjà voulues.** P0/P1, P2 pertinents,
+   recherche transversale, navigation, pédagogie 3D et temporalité, cohérence des accueils,
+   fidélité Claude et briefs contextualisés adoptés. Préserver Today et les acquis.
+2. **Faire aboutir le chantier Claude.** UX, direction artistique, pédagogie et Editorial
+   restent chez Claude ; Work produit les capacités techniques candidates et les intègre
+   après adoption. L’expansion Editorial ne bloque pas un diagnostic P0 et n’est pas fusionnée
+   prématurément. Aucun substitut simplifié imposé par Work.
+3. **Ensuite ouvrir une nouvelle phase fonctionnelle.** Idéation, options argumentées,
+   sélection et réalisation de capacités inédites apportant une valeur réelle, au-delà du
+   chantier déjà connu. Arbitrage propriétaire pour les choix substantiels ; prototypage,
+   faisabilité, APIs/droits, confidentialité et risques vérifiés avant adoption. Pilotage
+   musical/YouTube Music et observation céleste/gyroscope sont des illustrations, **pas des
+   fonctions autorisées à coder**. Une carte céleste n’est pas une garantie de localisation
+   ou de sécurité.
+4. **Assemblage/convergence interne après ces travaux.** Données, restauration, fidélité
+   Android/Claude, bancs, instrumentation, CI et scénarios pertinents ; contrôle complet
+   d’un arbre consolidé. Une candidate privée réellement nouvelle et cohérente seulement
+   à ce jalon, avec clé Preview historique et sans Release publique.
+5. **Bêta Galaxy tardive.** Horizon souhaité de deux ou trois grandes vagues de nouveautés
+   au maximum vers l’application officielle, conditionné à qualité/sécurité/fiabilité et
+   réception produit. Cet horizon n’autorise pas des défauts critiques et n’interdit pas
+   les corrections/tests internes nécessaires entre vagues.
+
+Le deuxième checkpoint est un **checkpoint de développement**, pas l’annonce d’une bêta.
+Aucune APK à installer maintenant, aucun Run de livraison parce que P0/P1 sont corrigés.
+Préférer bancs/instrumentation internes aux sollicitations du propriétaire ; les observations
+physiques indispensables restent nommées et ouvertes. Une faille critique justifiant une
+livraison anticipée exige exposition du risque et arbitrage propriétaire, jamais une livraison
+silencieuse. `SEC-O2`, restrictions de données, schémas/sauvegardes et séparation Work/Claude
+restent conservés. Pas de quota arbitraire d’onglets/cartes ni de copie des inspirations.

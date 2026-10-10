@@ -565,6 +565,33 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             } }
         HealthRecordWindow(withRevisionInfo(records),limited)
     }
+    /** Keyset pagination of existing compact projections. A page is not a complete view.
+     * Callers must index the requested window first and hold/check a streaming receipt across
+     * all pages. Cursor is the last scanned revision, including exact-time filtered rows. */
+    fun overviewPage(from:Instant,until:Instant,after:String?=null,limit:Int=256,
+        types:Set<String> = HealthBrowseProjection.dashboardTypes):HealthOverviewPage = synchronized(gate) {
+        require(from<until && limit in 1..256 && (after==null || after.length in 1..128))
+        require(types.isNotEmpty() && types.all {it in HealthBrowseProjection.summaryTypes})
+        val pending=sql("SELECT 1 FROM browse_pending p JOIN revisions r ON r.pageId=p.pageId WHERE r.startSecond<? AND r.endSecond>=? LIMIT 1",
+            until.epochSecond+1,from.epochSecond).use {it.moveToFirst()}
+        check(!pending) {"HEALTH_OVERVIEW_INDEX_PENDING"}
+        val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.toList()+listOf(after ?: "",limit+1)
+        var bytes=0L;var scanned=0;var cursor:String?=null;var more=false
+        val records=sql("SELECT r.id,b.payload,b.problem FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id JOIN browse_records b ON b.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") {"?"}}) AND r.id>? ORDER BY r.id LIMIT ?",
+            *args.toTypedArray()).use {c->buildList {
+                while(c.moveToNext()) {
+                    if(scanned==limit) {more=true;break}
+                    scanned++;cursor=c.getString(0)
+                    val payload=c.getString(1);bytes+=payload.toByteArray().size
+                    check(bytes<=8L*1024*1024) {"HEALTH_VIEW_BYTE_LIMIT"}
+                    val raw=json.decodeFromString(RawHealthRecord.serializer(),payload)
+                    val a=Instant.parse(raw.time.start);val b=Instant.parse(raw.time.end ?: raw.time.start)
+                    if(a<until && (if(a==b)a>=from else b>from))add(VersionedHealthRecord(cursor!!,raw,navigationSummary=true,
+                        navigationIssue=if(c.isNull(2))null else c.getString(2)))
+                }
+            }}
+        HealthOverviewPage(withRevisionInfo(records),if(more)cursor else null,scanned)
+    }
     /** Queue only derived pages requiring the current summary rule. Raw bytes are untouched.
      * Called on opening/reloading the dashboard, outside composition and off the main thread. */
     fun prepareDashboardIndex() = synchronized(gate) {

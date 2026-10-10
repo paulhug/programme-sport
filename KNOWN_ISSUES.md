@@ -31,6 +31,29 @@ est reproduit/corrigé hôte ; cela n’attribue pas automatiquement le repli du
 Rotation/nord ne bénéficient pas de la validation physique du seul pinch. La suspension Santé conserve
 les imports ; l’automatique actuel lit un aperçu HC à confirmer, sans promesse de flux instantané Samsung.
 
+## Issue #2 — complément du deuxième checkpoint
+
+[Lot 2 et preuves](docs/GALAXY-0460-LOT2.md) : 74 cas hôte et 3 contre-tests Python verts,
+instrumentation native compilée, non exécutée. Ces comptes n’ajoutent pas les 149 historiques.
+
+- G46-MAP-01 : natures vides corrigées en inconnues ; banc exact public IGN/OSM disponible.
+  La préférence rurale ne modifie pas les géométries observées ; l’interdiction expérimentale des
+  chaussées produit des absences/détours non évalués, **hors produit**. P0 praticabilité reste ouvert.
+- G46-MAP-02 : diagnostic local accepté/GeoJSON/projection/caméra/référence disponible ; l’écart
+  apparent proche de 200 m demeure non mesuré sur Galaxy. Rayon Android ≠ certitude de position.
+- G46-MAP-05 : cache/validators/429/503 transmis au SDK, fraîcheur arbitraire native retirée,
+  bitmap de validation libéré, callbacks de style périmés rejetés. Blancs et cache GPU restent ouverts.
+- G46-HEALTH-01 : recherche ciblée complète dans une archive dense corrigée ; pagination streaming
+  et synthèse multirésolution multi-familles préparées. **Non raccordées à la présentation globale**
+  avant adoption Claude ; les anciens refus restent là où l’exhaustivité ne peut être établie.
+- G46-AI-01 : race de publication des preuves et identité fichier native corrigées ; fichier/reçu
+  rejetés pour empreinte conservés. Test 12 octets synthétiques, aucune preuve d’inférence Gemma réel.
+
+Les causes hôte identifiées ne constituent pas l’attribution définitive des défauts physiques.
+[Calendrier propriétaire](docs/RELEASE-CONSTRAINT-ISSUE-2.md) : recette et améliorations connues,
+aboutissement Claude, puis capacités inédites, convergence complète et bêta tardive. Le lot technique
+n’annonce pas de prochaine bêta ; aucun nouveau Run de livraison à la seule fin de ce ticket.
+
 ## Garanties anciennes encore à confirmer physiquement
 
 Run50 a validé physiquement inspection de points et pause/reprise ; elles sont des non-régressions, pas une validation physique globale de la 0.46. Archives privées/dates source, IPC Samsung/HC, restauration additive/Keystore/WAL, mort réelle du processus, GPS/batterie/GPU, lisibilité offline et praticabilité sur terrain restent ouverts lorsqu’aucune nouvelle observation ne les confirme. Ne pas transférer une validation de fixture à une archive privée.
