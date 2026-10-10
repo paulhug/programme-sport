@@ -92,3 +92,7 @@
 {"kind":"gut","url":"https://gutenberg.pglaf.org/2/5/3/2/25322/25322.txt","date":"2026-10-10","shard":"humour-3.jsonl","items":546,"picked":6,"skipped":0}
 {"kind":"gut","url":"https://gutenberg.pglaf.org/1/1/9/3/11930/11930-0.txt","date":"2026-10-10","shard":"humour-3.jsonl","items":476,"picked":1,"skipped":0}
 {"kind":"gut","url":"https://gutenberg.pglaf.org/1/9/8/1/19813/19813.txt","date":"2026-10-10","shard":"humour-3.jsonl","items":1239,"picked":2,"skipped":0}
+{"kind":"wq","wiki":"fr","page":"La Classe américaine","revid":404008,"date":"2026-10-10","shard":"ecrans-3.jsonl","items":157,"picked":11,"skipped":0}
+{"kind":"wq","wiki":"fr","page":"Le Dîner de cons","revid":405489,"date":"2026-10-10","shard":"ecrans-3.jsonl","items":13,"picked":5,"skipped":0}
+{"kind":"wq","wiki":"fr","page":"Les Bronzés font du ski","revid":318537,"date":"2026-10-10","shard":"ecrans-3.jsonl","items":7,"picked":1,"skipped":1}
+{"kind":"wq","wiki":"fr","page":"Les Bronzés font du ski","revid":318537,"date":"2026-10-10","shard":"ecrans-3.jsonl","items":7,"picked":1,"skipped":0}

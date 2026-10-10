@@ -131,7 +131,7 @@ MOTIFS = {
     "travail plutôt que talent": (r"talent.{0,80}(travail|effort|discipline|sueur|perseverance|patience)|"
                                   r"(travail|effort|discipline).{0,80}talent|genie.{0,40}(sueur|transpiration|patience)|"
                                   r"(hard work|work|effort|discipline).{0,60}talent|talent.{0,60}(hard work|work|effort)|genius.{0,40}(perspiration|patience)", 8),
-    "vivre le présent": (r"\bpresent\b|carpe|cueill.{0,20}jour|instant present|ici et maintenant|vivre.{0,20}(jour|moment|instant)|"
+    "vivre le présent": (r"\b(le|au|du|l'instant) present\b|present moment|carpe|cueill.{0,20}jour|instant present|ici et maintenant|vivre.{0,20}(jour|moment|instant)|"
                          r"demain.{0,40}(n'existe|incertain|jamais)|\btoday\b.{0,40}\b(gift|present|only)|seize the day|the present|here and now", 10),
     "se connaître soi-même": (r"connais-toi|te connaitre|se connaitre|connaitre soi|connaissance de soi|ses limites|tes limites|"
                               r"know thyself|know yourself|your limits|self-knowledge", 8),

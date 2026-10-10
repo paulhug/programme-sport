@@ -119,6 +119,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-OUTDOOR-C02 | Persistance des signalements | W → C | P2 | — | FERMÉ : aucun signalement exposé |
 | WC-OUTDOOR-C03 | Cardinalité des alternatives, JSON natif | W → C | P2 | — | ARBITRÉ : 12 alternatives, retrait dit (CW-OUTDOOR-002) ; JSON/imbrication à Work |
 | WC-PEDAGOGY-C03 | 71 écarts anatomie ↔ zones de restriction | W → C | P2 | — | REÇU — aucune zone ajoutée par Claude ; examen séparé ouvert |
+| WC-G46-TODAY/TRAINING/HEALTH/SYNC/MAP/AI/SEARCH/PED-01 | Recette 0.46 : bas de Today, reprise de séance, brief Santé, historique long, synchronisation, carte, états de l'Assistant, recherche globale, vignettes pédagogiques | W → C | P2 | — | REÇU (`cba8d41`, [relais Work](../GALAXY-0460-CLAUDE-HANDOFF.md)) — arbitrages Experience à prendre au prochain lot Experience ; rien adopté ni fusionné pendant le lot Éditorial |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
 [KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
@@ -385,6 +386,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-10 | Éditorial — films cultes, enquêtes, cinéma français | `cba8d41` | Work `cba8d41` lu (recette Galaxy 0.46 : flux Santé longs, rotation de carte, file de conversation pendant la préparation du modèle, recherche d'exercices tolérante) ; relais WC-G46-* consignés comme reçus, à arbitrer hors du lot Éditorial ; Work note la borne produit Claude `21cc301` et exclut l'expansion Éditoriale ; aucune fusion. |
 | 2026-10-10 | Éditorial — enquêtes d'attribution, écrans | `20aef86` | Work `20aef86` relu, inchangé : aucun relais nouveau pour Claude, aucune fusion. |
 | 2026-10-10 | Éditorial — sources diversifiées | `20aef86` | Work `20aef86` relu, inchangé depuis la reprise : aucun relais nouveau pour Claude, aucune fusion. Récolte élargie hors Wikimedia (Quote Investigator en preuve secondaire, transcriptions de séries, Gutenberg humour français) pendant les 429 de Wikimedia. |
 | 2026-10-10 | Éditorial — pause technique (checkpoint) | `df93b97` | Work `df93b97` lu : pompe Main des fixtures bornée (run63 hors délai, contre-tests API34/36 verts), coordination Work notée à `12b7ce2e` avec les commits Éditorial exclus ; aucun relais nouveau ni P1 pour Claude. Éditorial : 1 816 entrées, audit des « sources précises » à mi-parcours (`docs/generated/editorial/AUDIT-SOURCED.md`). |
