@@ -370,3 +370,20 @@ mineure du désespoir, déguisée en vertu »). Le rapport de diversité montre 
 sérieux, fonction de la phrase, forme (leçon ou non) et culture d'origine. Avant l'écriture, `Shard` vérifie aussi les
 énumérations du modèle (catégorie, ton, nature, fiabilité, usage, média), la présence du texte et de l'original, et la
 garde de droits par œuvre protégée.
+
+## 13. Pause de la collecte massive (décision du propriétaire, 2026-10-10)
+
+La collecte massive est **en pause** à 3 622 entrées : la priorité de Claude passe à l'application
+(Experience 2027). Rien n'est supprimé ; contrats, gardes, outillage et manifeste restent en vigueur.
+
+**Work 2** (dépôt privé `paulhug/programme-sport-editorial-collecte`) constitue une **réserve de
+candidats** documentés. Elle n'est ni un corpus approuvé ni une source de preuve : à la reprise,
+Claude y choisit des candidats, revérifie chacun à sa source primaire quand elle est accessible
+(sinon la preuve reste secondaire et le dit), corrige attribution et traduction, et l'intègre par
+`build.py` sous les mêmes gardes. Aucune intégration automatique, aucun lot accepté en bloc ; une
+référence seulement trouvée ou suggérée n'est jamais présentée comme vérifiée.
+
+**Pistes laissées ouvertes** (non engagées) : bande dessinée et manga, chansons françaises (fragments
+courts), entretiens, Hafez et Kabir, séries encore absentes, essais The Players' Tribune restants ;
+audit des 19 entrées en attente de relecture Wikiquote. Domaines sous-représentés au rapport de
+diversité : `COMIC`, `INTERVIEW`, `SONG`, aires hors Europe et Amérique du Nord.
