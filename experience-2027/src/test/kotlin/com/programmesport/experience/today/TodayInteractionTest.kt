@@ -76,7 +76,7 @@ class TodayInteractionTest {
         assertTrue((fx[1] as TodayEffect.Announce).textFr.startsWith("Jeudi 14 janvier"))
         val (seg, sfx) = run(TodayEvent.ScrubSegment(0), TodayEvent.ScrubSegment(0), TodayEvent.ScrubSegment(null))
         assertEquals(0, seg.segmentFocus)
-        assertEquals(TodayEffect.Announce("Développé couché : 4 × 6 répétitions · poids du corps · repos 120 s"), sfx[1])
+        assertEquals(TodayEffect.Announce("Développé couché : 4 × 6 répétitions · poids du corps · repos 2 min"), sfx[1])
         assertEquals(null, run(TodayEvent.ScrubSegment(0), TodayEvent.ScrubSegment(7)).first.segmentFocus)
     }
 

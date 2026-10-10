@@ -1,0 +1,11 @@
+{
+  "run": 38037392415,
+  "number": 58,
+  "source": "f44540c367e7e894ccd9f491771f04b817169f10",
+  "conclusion": "failed before packaging/signing",
+  "fullHistoryPassed": true,
+  "officialSdkVerified": true,
+  "cause": "TodayInteractionTest announcement expected repos120s instead of adopted human formatter repos2min; assertion remains exact; raw120s preserved",
+  "apkProduced": false,
+  "newKeyOrSecretChange": false
+}

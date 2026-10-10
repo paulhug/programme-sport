@@ -65,7 +65,13 @@ cohérente dans une base neuve. Aucune attente produit n’est retirée.
 
 Le checkout local récupéré possède tous les fichiers et blobs du HEAD, mais pas tous
 les ancêtres. Sa tentative full-history échoue fermée ; elle ne permet aucune conclusion
-sur l’absence d’objets anciens. Le workflow historique `build-preview.yml` exige un
+sur l’absence d’objets anciens. Le premier run **58** a ensuite prouvé **555 commits,
+39 refs et 5 805 couples chemin/blob**, graphe complet et scan sans constat hors exception
+ZIP canonique. Il s’est arrêté avant assemblage sur une ancienne assertion d’annonce
+Today (`120 s` au lieu de `2 min` après P46-06). L’annonce reste vérifiée exactement et
+la valeur stockée `120` reste inchangée ; les 107 tests Experience et le contre-test
+durée passent avec cette attente. Aucun APK n’est livré par ce run initial.
+Le workflow historique `build-preview.yml` exige un
 checkout complet, non superficiel et sans filtre, toutes branches/tags disponibles,
 `git fsck --full --strict` et le scanner `--history`, **avant tout secret de build**.
 

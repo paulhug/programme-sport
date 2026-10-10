@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "5e1d30e685efe06e2c6052e2b13ebcc94ba84f31",
+  "sourceCommit": "f44540c367e7e894ccd9f491771f04b817169f10",
   "sourceDirty": true,
   "evidence": "JUnit on JVM/Robolectric; synthetic fixtures, not Galaxy or real provider IPC",
   "tests": 2494,
@@ -2499,5 +2499,5 @@
       "skipped": 0
     }
   },
-  "method": "One completed whole app-ui pass (1062 cases; one failure) plus final UiJourneyTest 36-case rerun replaces its failed suite; eight other completed modules retained. No SDK filtering, no ignored test, no interrupted run qualified."
+  "method": "Whole app-ui pass plus final36-case UiJourney countertest; refreshed full Experience107 and RecipeDuration1 after Run58 stale120s announcement expectation. Other completed modules retained; production source unchanged afterf44540c; no ignored cases/SDK filtering."
 }

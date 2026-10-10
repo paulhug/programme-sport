@@ -15,6 +15,10 @@ class RecipeDurationTest {
             assertTrue(step.label().contains(label))
             assertEquals(seconds, step.seconds)
         }
+        val rest = Step("recipe-rest", "bench", Block.MAIN, 4, reps = 6, rest = 120,
+            instruction = "Fixture", purpose = "Fixture")
+        assertTrue(rest.label().contains("repos 2 min"))
+        assertEquals(120, rest.rest)
         assertEquals("5:30/km", RunningGoals.paceLabel(330.0))
     }
 }
