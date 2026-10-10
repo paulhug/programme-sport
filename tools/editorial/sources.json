@@ -175,6 +175,41 @@
    "manifest": "src=web, url, sha256, secondary=true",
    "rate_limit": "en série, 2 s au moins",
    "added": "2026-10-10"
+  },
+  {
+   "id": "players-tribune",
+   "domains": [
+    "www.theplayerstribune.com"
+   ],
+   "kind": "primaire (texte à la première personne signé par l'athlète, publié par le média qu'il a choisi)",
+   "types": [
+    "sport",
+    "témoignages",
+    "lettres"
+   ],
+   "copyright": "textes protégés : extrait court seulement, l'article n'est jamais repris",
+   "method": "article lu une fois et mis en cache ; la date de publication figure dans l'article",
+   "manifest": "src=web, url, sha256",
+   "rate_limit": "en série, 3 s au moins",
+   "added": "2026-10-10"
+  },
+  {
+   "id": "american-rhetoric",
+   "domains": [
+    "www.americanrhetoric.com"
+   ],
+   "kind": "secondaire (transcription de discours établie d'après l'enregistrement par l'éditeur du site)",
+   "types": [
+    "discours",
+    "sport",
+    "politique",
+    "cinéma"
+   ],
+   "copyright": "discours protégés : extrait court seulement ; discours officiels américains souvent dans le domaine public",
+   "method": "page lue une fois et mise en cache ; date et lieu du discours indiqués en tête",
+   "manifest": "src=web, url, sha256, secondary=true",
+   "rate_limit": "en série, 3 s au moins",
+   "added": "2026-10-10"
   }
  ]
 }

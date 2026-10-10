@@ -301,7 +301,10 @@ Investigator est une preuve **secondaire** : elle établit seulement que la form
 l'enquête ; la conclusion de l'enquête décide de la fiabilité (formule retrouvée chez l'auteur →
 `SOURCED`, première trace de seconde main → `ATTRIBUTED`, attribution démentie ou non tranchée →
 `UNCERTAIN`, histoire de la formule dans `ctx`). Les transcriptions tierces de séries et de films
-(registre) vérifient une réplique courte, jamais le personnage, qui vient de la scène. Gutenberg
+(registre) vérifient une réplique courte, jamais le personnage, qui vient de la scène. Un texte
+signé par un athlète dans le média qu'il a choisi (The Players' Tribune) est une source primaire ; une
+parole qu'il y rapporte (sa mère, un entraîneur, un coéquipier) reste `ATTRIBUTED` à son auteur. Les
+transcriptions de discours établies d'après l'enregistrement (American Rhetoric) sont secondaires. Gutenberg
 seulement par son miroir officiel, un fichier par livre, en cache. Aucun fournisseur n'est un point
 de blocage : quand Wikimedia répond 429, la récolte passe à d'autres familles de sources.
 

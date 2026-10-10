@@ -40,3 +40,5 @@ themes-2.jsonl
 humour-fr-1.jsonl
 sagesses-2.jsonl
 enquetes-1.jsonl
+ecrans-4.jsonl
+sport-4.jsonl

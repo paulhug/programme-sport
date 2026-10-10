@@ -386,6 +386,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-10 | Éditorial — séries, sport à la première personne, discours | `cba8d41` | Work `cba8d41` relu, inchangé : aucun relais nouveau pour Claude, aucune fusion ; relais WC-G46-* toujours en attente d'un lot Experience. Nouvelles familles de sources : transcriptions d'épisodes, The Players' Tribune (primaire), American Rhetoric (secondaire). |
 | 2026-10-10 | Éditorial — films cultes, enquêtes, cinéma français | `cba8d41` | Work `cba8d41` lu (recette Galaxy 0.46 : flux Santé longs, rotation de carte, file de conversation pendant la préparation du modèle, recherche d'exercices tolérante) ; relais WC-G46-* consignés comme reçus, à arbitrer hors du lot Éditorial ; Work note la borne produit Claude `21cc301` et exclut l'expansion Éditoriale ; aucune fusion. |
 | 2026-10-10 | Éditorial — enquêtes d'attribution, écrans | `20aef86` | Work `20aef86` relu, inchangé : aucun relais nouveau pour Claude, aucune fusion. |
 | 2026-10-10 | Éditorial — sources diversifiées | `20aef86` | Work `20aef86` relu, inchangé depuis la reprise : aucun relais nouveau pour Claude, aucune fusion. Récolte élargie hors Wikimedia (Quote Investigator en preuve secondaire, transcriptions de séries, Gutenberg humour français) pendant les 429 de Wikimedia. |
