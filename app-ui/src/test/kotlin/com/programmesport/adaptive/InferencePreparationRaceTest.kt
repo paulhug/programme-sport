@@ -43,4 +43,16 @@ class InferencePreparationRaceTest {
         assertTrue(gate.isLocked)
         gate.unlock()
     }
+    @Test fun queuedPreparationCannotReturnAnUnverifiedBackendWhileAnotherRequestOwnsEngine()=runBlocking {
+        val engine=NativeInferenceEngine(ApplicationProvider.getApplicationContext<Context>())
+        val field=NativeInferenceEngine::class.java.getDeclaredField("mutex").apply {isAccessible=true}
+        val gate=field.get(engine) as Mutex
+        gate.lock()
+        val request=async(start=CoroutineStart.UNDISPATCHED) {runCatching {
+            engine.prepare(ChatConversation("SYNTHETIC", "", emptyList(), 0),InferenceBudgets.PRUDENT,"cpu",32)
+        }.exceptionOrNull()}
+        assertFalse(request.isCompleted);gate.unlock()
+        assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED,(request.await() as LocalInferenceUnavailable).reason)
+    }
+
 }

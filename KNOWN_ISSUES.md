@@ -54,6 +54,26 @@ Les causes hôte identifiées ne constituent pas l’attribution définitive des
 aboutissement Claude, puis capacités inédites, convergence complète et bêta tardive. Le lot technique
 n’annonce pas de prochaine bêta ; aucun nouveau Run de livraison à la seule fin de ce ticket.
 
+## Troisième checkpoint — causes de concurrence, aucune clôture Galaxy
+
+[Lot 3](docs/GALAXY-0460-LOT3.md) : conservation d’un fix frais malgré indisponibilité secondaire,
+fournisseur fusionné actuel volontaire/cancellable, caméra protégée du retour idle périmé ;
+préparation offline hors UI, cache Canvas concurrent borné. Les pannes de position/freeze/tuiles
+physiques répétées après 20–30 s restent **P0 ouvertes**, distinctes et non instrumentées.
+
+Santé : réutilisation de petits résultats complets après reçus têtes/corrections ; source/révision,
+reopen et résolution protégées. Synthèse globale multirésolution encore **non raccordée** sans
+adoption Claude. Assistant : un propriétaire natif et quarantaine, fermeture confinée, callbacks
+Binder liés à leur tentative, cancellation par requête et préparation attendue. JNI bloqué ne
+produit ni second chargement ni fausse disponibilité ; aucune inférence Gemma réelle prouvée.
+
+Terrain : lecteur OSM explicitement référencé et banc topologique développés/testés ; géométrie,
+accès, difficulté/visibilité et inconnus séparés. Aucun rapprochement IGN–OSM certifié ; aucun
+verdict de sécurité, transfert de tags ou choix route/sentier automatique. Finder fonctions adopte
+le matcher technique existant, mais recherche transversale, vignettes/3D, briefs et hiérarchie
+Experience restent à arbitrer. [Preuves exactes et limites](docs/evidence/galaxy-recipe-lot3/README.md).
+Pas de nouvelle APK, migration/purge, clé, Editorial, chantier Work 2 ni branche Claude modifiés.
+
 ## Garanties anciennes encore à confirmer physiquement
 
 Run50 a validé physiquement inspection de points et pause/reprise ; elles sont des non-régressions, pas une validation physique globale de la 0.46. Archives privées/dates source, IPC Samsung/HC, restauration additive/Keystore/WAL, mort réelle du processus, GPS/batterie/GPU, lisibilité offline et praticabilité sur terrain restent ouverts lorsqu’aucune nouvelle observation ne les confirme. Ne pas transférer une validation de fixture à une archive privée.

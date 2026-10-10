@@ -30,6 +30,11 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     val reader=currentCoroutineContext()
     suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(range.from,range.until,HealthBrowseProjection.dashboardTypes) {reader.ensureActive()}}
     val receipt=stamp() ?: return@withContext refused()
+    val cacheKey="summary:$range:$zone:$resolution:$receipt"
+    (HealthReadCache.get(data,cacheKey) as? HealthSummaryRead)?.let { cached ->
+        ensureActive()
+        return@withContext if(receipt==stamp()) cached else refused()
+    }
     withContext(Dispatchers.IO) {
         data.prepareDashboardIndex()
         while(data.indexBrowsePage(range.from,range.until)) {ensureActive();yield()}
@@ -82,9 +87,11 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     ensureActive()
     if(receipt!=stamp())return@withContext refused()
     val first=range.from.atZone(zone).toLocalDate();val last=range.until.minusNanos(1).atZone(zone).toLocalDate()
-    HealthSummaryRead(buckets.map { (k,s) ->
+    val result=HealthSummaryRead(buckets.map { (k,s) ->
         val end=when(resolution) {HealthSummaryResolution.DAY->k.day;HealthSummaryResolution.MONTH->k.day.plusMonths(1).minusDays(1);HealthSummaryResolution.YEAR->k.day.plusYears(1).minusDays(1)}
         HealthSummaryBucket(k.series,s.latest.family,maxOf(first,k.day),minOf(last,end),s.count,s.sum,s.min,s.max,s.latest)
     },descriptors.values.toList(),false,range,resolution,scanned,
         HealthExclusionCounts(exclusions.map {(s,c)->HealthSeriesExclusions(s,c.first,c.second)},true,HealthObservationScope.SCALAR_HEADERS))
+    if(result.buckets.size<=2048 && result.descriptors.size<=256) HealthReadCache.put(data,cacheKey,result)
+    result
 }

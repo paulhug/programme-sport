@@ -18,11 +18,7 @@ import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.RawInferenceMetrics
 import com.programmesport.RawInferenceReport
 import java.io.File
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Le moteur LiteRT-LM du processus isolé `:inference`, et la conversation persistante qu'il porte.
@@ -46,8 +42,9 @@ import kotlinx.coroutines.withTimeoutOrNull
  * ## Pourquoi l'attente native passe par un fil dédié
  *
  * Un appel JNI bloquant ne s'annule pas. Le travail natif tourne sur un exécuteur à un fil ;
- * l'attente de son résultat, elle, est bornée ([runNative]). Au-delà, le fil est abandonné et le
- * moteur marqué inutilisable : le processus est fait pour être recyclé à peu de frais.
+ * l'attente de son résultat, elle, est bornée ([runNative]). Au-delà, le propriétaire natif est
+ * mis en quarantaine jusqu'au retour de JNI et à la fermeture sur ce même fil. Aucun second
+ * chargement n'est démarré en parallèle ; un JNI bloqué reste un blocage explicite.
  */
 internal class NativeInferenceEngine(private val context: Context) {
     private val mutex = Mutex()
@@ -59,15 +56,7 @@ internal class NativeInferenceEngine(private val context: Context) {
     @Volatile var lastBackendNote: String = ""
         private set
 
-    @Volatile private var nativeExecutor: ExecutorService = newNativeExecutor()
-
-    /** Set when a native call had to be abandoned: the engine object is then unsafe to reuse. */
-    @Volatile private var wedged = false
-
-    private fun newNativeExecutor(): ExecutorService =
-        Executors.newSingleThreadExecutor { runnable ->
-            Thread(runnable, "inference-native").apply { isDaemon = true }
-        }
+    private val nativeWorker = NativeTaskWorker(::closeEngineOnWorker)
 
     /** Graphes compilés et poids réorganisés : le second démarrage en profite (0,2 s contre 3,3 s mesurés). */
     private val graphCacheDir: File
@@ -76,11 +65,16 @@ internal class NativeInferenceEngine(private val context: Context) {
     private val backendPrefs
         get() = context.getSharedPreferences(BACKEND_PREFS, Context.MODE_PRIVATE)
 
-    fun releaseEngine() {
-        // Ne jamais fermer un moteur dont un appel natif tourne encore sur le fil abandonné.
-        if (!wedged) runCatching { chat?.close(); chat?.engine?.close() }
+    fun releaseEngine() = nativeWorker.release()
+    fun close() = nativeWorker.close()
+
+    /** Only invoked on the native owner, after any in-progress JNI call has returned. */
+    private fun closeEngineOnWorker() {
+        val previous = chat
         chat = null
         chatKey = null
+        runCatching { previous?.close() }
+        runCatching { previous?.engine?.close() }
     }
 
     private fun isLowMemory(): Boolean = try {
@@ -103,29 +97,8 @@ internal class NativeInferenceEngine(private val context: Context) {
         runCatching { Engine.setNativeMinLogSeverity(if (verbose) LogSeverity.INFO else LogSeverity.ERROR) }
     }
 
-    private suspend fun <T> runNative(budgetMs: Long, block: () -> T): T? {
-        val deferred = CompletableDeferred<Result<T>>()
-        val executor = nativeExecutor
-        try {
-            executor.execute { deferred.complete(runCatching(block)) }
-        } catch (t: Throwable) {
-            throw LocalInferenceUnavailable(
-                AssistantFallbackReason.ENGINE_START_FAILED,
-                "Le moteur d'inférence local est en cours de redémarrage.",
-                t,
-            )
-        }
-        val outcome = withTimeoutOrNull(budgetMs) { deferred.await() }
-        if (outcome == null) {
-            wedged = true
-            chat = null
-            chatKey = null
-            runCatching { executor.shutdownNow() }
-            nativeExecutor = newNativeExecutor()
-            return null
-        }
-        return outcome.getOrThrow()
-    }
+    private suspend fun <T> runNative(budgetMs: Long, block: () -> T): T? =
+        nativeWorker.run(budgetMs, block)
 
     // ------------------------------------------------------------------------------------------
     // Ouverture du moteur : GPU éprouvé, repli CPU sûr
@@ -157,8 +130,9 @@ internal class NativeInferenceEngine(private val context: Context) {
     private fun openChat(modelFile: File, budget: InferenceBudget, preference: String, maxOutput: Int): Pair<LiteRtChat, Long> {
         val key = "${modelFile.absolutePath}:${modelFile.length()}:${modelFile.lastModified()}:${budget.maxNumTokens}:$maxOutput:$preference"
         chat?.let { if (chatKey == key) return it to 0L }
-        releaseEngine()
+        closeEngineOnWorker()
         val started = System.nanoTime()
+        applyLogSeverity(verbose = false)
         ExperimentalFlags.enableBenchmark = true
         val modelKey = "${modelFile.name}:${modelFile.length()}"
         val prefs = backendPrefs
@@ -205,11 +179,16 @@ internal class NativeInferenceEngine(private val context: Context) {
         } else lastBackendNote = "Processeur central choisi dans les réglages."
         val engine = Engine(EngineConfig(modelPath = modelFile.absolutePath, backend = Backend.CPU(),
             maxNumTokens = budget.maxNumTokens, cacheDir = graphCacheDir.absolutePath))
-        engine.initialize()
-        val opened = LiteRtChat(engine, "CPU", budget.maxNumTokens, maxOutput)
-        chat = opened
-        chatKey = key
-        return opened to (System.nanoTime() - started) / 1_000_000L
+        try {
+            engine.initialize()
+            val opened = LiteRtChat(engine, "CPU", budget.maxNumTokens, maxOutput)
+            chat = opened
+            chatKey = key
+            return opened to (System.nanoTime() - started) / 1_000_000L
+        } catch (failure: Throwable) {
+            runCatching { engine.close() }
+            throw failure
+        }
     }
 
     private fun guard() {
@@ -232,9 +211,10 @@ internal class NativeInferenceEngine(private val context: Context) {
      * Rend le processeur retenu. Une préparation déjà faite ne coûte rien.
      */
     suspend fun prepare(conversation: ChatConversation, budget: InferenceBudget, preference: String, maxOutput: Int): String {
-        if (!mutex.tryLock()) return chat?.backend.orEmpty()
+        // A concurrent raw/chat request is not a preparation proof for this conversation.
+        // Wait cancellably, then verify the selected file and perform this preparation.
+        mutex.lock()
         try {
-            applyLogSeverity(verbose = false)
             guard()
             val modelFile = installedModelFile()
             val opened = runNative(budget.turnTimeoutMs) { openChat(modelFile, budget, preference, maxOutput).first }
@@ -261,7 +241,6 @@ internal class NativeInferenceEngine(private val context: Context) {
         // unavailable model. Unlock only after this request actually acquired the gate.
         mutex.lock()
         try {
-            applyLogSeverity(verbose = false)
             guard()
             require(conversation.preface.length <= 12_000 && message.length <= 16_000)
             val modelFile = installedModelFile()
@@ -294,9 +273,7 @@ internal class NativeInferenceEngine(private val context: Context) {
     }
 
     /** La conversation du moteur sera reconstruite au prochain tour, depuis l'historique enregistré. */
-    fun forget() {
-        chat?.invalidate()
-    }
+    fun forget() = releaseEngine()
 
     /** Oublie les échecs GPU consignés : la prochaine ouverture en mode automatique réessaiera. */
     fun resetGpuVerdicts() {
@@ -367,7 +344,6 @@ internal class NativeInferenceEngine(private val context: Context) {
         system: String?,
         preference: String,
     ): RawInferenceMetrics {
-        applyLogSeverity(verbose = true)
         val installed = assistantInstalledModel(context)
         val modelFile = installed?.file
         val thermalAtStart = InferenceProcessProbes.thermalStatusLabel(context)
@@ -399,6 +375,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             try {
                 val loadStart = System.nanoTime()
                 val opened = runNative(timeoutMs) {
+                    applyLogSeverity(verbose = true)
                     openChat(modelFile, budget, preference, budget.maxOutputToken).first.also { it.invalidate() }
                 }
                 loadDurationMs = if (warm) 0L else (System.nanoTime() - loadStart) / 1_000_000L
@@ -423,6 +400,7 @@ internal class NativeInferenceEngine(private val context: Context) {
                     }
                 }
             } catch (t: Throwable) {
+                if (t is kotlinx.coroutines.CancellationException) throw t
                 if (t is OutOfMemoryError || t is Error) releaseEngine()
                 terminationReason = "ERROR"
                 errorClass = t.javaClass.name

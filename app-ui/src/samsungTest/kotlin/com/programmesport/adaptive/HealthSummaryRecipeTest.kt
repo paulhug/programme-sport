@@ -32,14 +32,20 @@ class HealthSummaryRecipeTest {
             val coldStart=System.nanoTime()
             val read=readHealthSummary(data,range,zone,HealthSummaryResolution.YEAR)
             val coldMs=(System.nanoTime()-coldStart)/1_000_000.0
+            // A new reader of the SAME warm SQLite archive cannot reuse the old owner's
+            // result. Compare warm-index uncached decoding with its next validated cache hit.
+            val warmReader=db.data
+            val uncachedStart=System.nanoTime()
+            val uncached=readHealthSummary(warmReader,range,zone,HealthSummaryResolution.YEAR)
+            val uncachedMs=(System.nanoTime()-uncachedStart)/1_000_000.0
             val warmStart=System.nanoTime()
-            val warm=readHealthSummary(data,range,zone,HealthSummaryResolution.YEAR)
+            val warm=readHealthSummary(warmReader,range,zone,HealthSummaryResolution.YEAR)
             val warmMs=(System.nanoTime()-warmStart)/1_000_000.0
-            assertEquals(read,warm)
+            assertEquals(read,uncached);assertSame(uncached,warm)
             java.io.File("build/recipe/health-summary-host-costs.json").apply {parentFile.mkdirs();writeText(buildJsonObject {
                 put("level","Robolectric API34 Framework SQLite; not SQLCipher ART or Galaxy")
                 put("records",read.recordsScanned);put("retained_buckets",read.buckets.size);put("page_record_limit",256)
-                put("cold_index_and_summary_ms",coldMs);put("warm_summary_ms",warmMs)
+                put("cold_index_and_summary_ms",coldMs);put("warm_index_uncached_ms",uncachedMs);put("warm_validated_cache_ms",warmMs)
                 put("heap_delta_bytes_not_peak",heap.totalMemory()-heap.freeMemory()-before)
             }.toString())}
             assertFalse(read.limited);assertEquals(20161L,read.recordsScanned)

@@ -20,6 +20,7 @@ import com.programmesport.RawInferenceMetrics
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
@@ -34,9 +35,11 @@ import kotlinx.serialization.encodeToString
  * The existing deterministic fallback in `interpretAssistant` already treats any such exception
  * as "model unavailable" and answers without the LLM.
  */
-internal class RemoteInferenceClient(private val context: Context, private val unavailable: (AssistantFallbackReason) -> Unit = {}) {
+internal class RemoteInferenceClient(private val context: Context, private val bindTimeoutMs: Long = 10_000L, private val unavailable: (AssistantFallbackReason) -> Unit = {}) {
     private val bindMutex = Mutex()
-    private var remote: Messenger? = null
+    @Volatile private var remote: Messenger? = null
+    private val bindingGate = Any()
+    private var binding: ServiceConnection? = null
     private var connecting: CompletableDeferred<Unit>? = null
     private val pendingRaw = ConcurrentHashMap<String, CompletableDeferred<String>>()
 
@@ -86,65 +89,65 @@ internal class RemoteInferenceClient(private val context: Context, private val u
         rawKeys.forEach { key -> pendingRaw.remove(key)?.completeExceptionally(LocalInferenceUnavailable(cause, reason)) }
     }
 
-    private val connection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-            remote = binder?.let { Messenger(it) }
-            connecting?.complete(Unit)
+    /** Each attempt owns a distinct connection. Late callbacks from an abandoned attempt
+     * cannot publish a messenger into a newer binding or complete its waiter. */
+    private fun newConnection(waiter: CompletableDeferred<Unit>) = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) = synchronized(bindingGate) {
+            if (binding !== this) return@synchronized
+            if (binder == null) onNullBinding(name) else {
+                remote = Messenger(binder)
+                waiter.complete(Unit)
+            }
         }
+        private fun lost(reason: String) = synchronized(bindingGate) {
+            if (binding !== this) return@synchronized
+            waiter.completeExceptionally(LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_PROCESS_LOST, reason))
+            dropBinding(this)
+            failAllPending(AssistantFallbackReason.ENGINE_PROCESS_LOST, reason)
+        }
+        override fun onServiceDisconnected(name: ComponentName?) = lost("Le moteur d'inférence local s'est arrêté (mémoire ou système). Nouvel essai possible.")
+        override fun onBindingDied(name: ComponentName?) = lost("Liaison au moteur d'inférence local perdue. Nouvel essai possible.")
+        override fun onNullBinding(name: ComponentName?) = synchronized(bindingGate) {
+            if (binding !== this) return@synchronized
+            waiter.completeExceptionally(LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Moteur d'inférence local indisponible."))
+            dropBinding(this)
+        }
+    }
 
-        override fun onServiceDisconnected(name: ComponentName?) {
-            remote = null
-            failAllPending(
-                AssistantFallbackReason.ENGINE_PROCESS_LOST,
-                "Le moteur d'inférence local s'est arrêté (mémoire ou système). Nouvel essai possible.",
-            )
-        }
-
-        override fun onBindingDied(name: ComponentName?) {
-            remote = null
-            failAllPending(
-                AssistantFallbackReason.ENGINE_PROCESS_LOST,
-                "Liaison au moteur d'inférence local perdue. Nouvel essai possible.",
-            )
-        }
-
-        override fun onNullBinding(name: ComponentName?) {
-            connecting?.completeExceptionally(
-                LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED, "Moteur d'inférence local indisponible.")
-            )
-        }
+    private fun dropBinding(expected: ServiceConnection? = null) = synchronized(bindingGate) {
+        val previous = binding
+        if (expected != null && previous !== expected) return@synchronized
+        binding = null
+        remote = null
+        connecting = null
+        if (previous != null) runCatching { context.unbindService(previous) }
     }
 
     private suspend fun ensureBound() {
         if (remote != null) return
         bindMutex.withLock {
             if (remote != null) return
-            val deferred = CompletableDeferred<Unit>()
-            connecting = deferred
-            val started = runCatching {
-                // BIND_AUTO_CREATE alone leaves the inference process classified as an ordinary
-                // *service* while the activity using it is in the foreground. That process holds
-                // the largest allocation on the device (the mmap'd weights), which makes it the
-                // low-memory killer's first pick — the best-supported explanation for the
-                // "moteur interrompu" reported at every recette since 0.34
-                // (docs/DIAGNOSTIC-RUNTIME-IA-0.37.md, défaut A). BIND_IMPORTANT raises it to
-                // the client's own importance, which is exactly what this flag is for.
-                context.bindService(
-                    Intent(context, InferenceService::class.java),
-                    connection,
-                    Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT,
-                )
-            }.getOrDefault(false)
-            if (!started) {
-                connecting = null
-                throw LocalInferenceUnavailable(
-                    AssistantFallbackReason.ENGINE_START_FAILED, "Impossible de démarrer le moteur d'inférence local.",
-                )
+            val waiter = CompletableDeferred<Unit>()
+            val attempt = newConnection(waiter)
+            val started = withContext(Dispatchers.Main.immediate) {
+                synchronized(bindingGate) {
+                    dropBinding()
+                    binding = attempt
+                    connecting = waiter
+                    // Keep the native process at the foreground client's importance.
+                    runCatching { context.bindService(Intent(context, InferenceService::class.java), attempt,
+                        Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT) }.getOrDefault(false)
+                }
             }
             try {
-                withTimeout(10_000L) { deferred.await() }
+                if (!started) throw LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_START_FAILED,
+                    "Impossible de démarrer le moteur d'inférence local.")
+                withTimeout(bindTimeoutMs) { waiter.await() }
+            } catch (failure: Throwable) {
+                withContext(NonCancellable + Dispatchers.Main.immediate) { dropBinding(attempt) }
+                throw failure
             } finally {
-                connecting = null
+                synchronized(bindingGate) { if (connecting === waiter) connecting = null }
             }
         }
     }
@@ -166,9 +169,11 @@ internal class RemoteInferenceClient(private val context: Context, private val u
     }
 
     /** Envoi sans réponse attendue (interrompre, oublier) : sans effet si le processus n'est pas lié. */
-    private fun signal(what: Int) {
+    private fun signal(what: Int, requestId: String? = null) {
         val messenger = remote ?: return
-        runCatching { messenger.send(Message.obtain(null, what)) }
+        runCatching { messenger.send(Message.obtain(null, what).apply {
+            if (requestId != null) data = Bundle().apply { putString(InferenceProtocol.KEY_REQUEST_ID, requestId) }
+        }) }
     }
 
     /**
@@ -201,7 +206,7 @@ internal class RemoteInferenceClient(private val context: Context, private val u
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Délai dépassé ou attente abandonnée : la génération native ne doit pas continuer
             // pour une réponse que plus personne n'attend.
-            runCatching { cancelChat() }
+            signal(InferenceProtocol.MSG_CANCEL, requestId)
             throw e
         } finally {
             pendingChats.remove(requestId)
@@ -228,6 +233,9 @@ internal class RemoteInferenceClient(private val context: Context, private val u
             }
             val json = withTimeout(budget.turnTimeoutMs + 20_000L) { result.await() }
             return Codec.json.decodeFromString<PrepareWire>(json)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            signal(InferenceProtocol.MSG_CANCEL, requestId)
+            throw cancelled
         } finally {
             pendingPrepares.remove(requestId)
         }
@@ -312,6 +320,9 @@ internal class RemoteInferenceClient(private val context: Context, private val u
         }
         val json = try {
             withTimeout(timeoutMs + 15_000L) { deferred.await() }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            signal(InferenceProtocol.MSG_CANCEL, requestId)
+            throw cancelled
         } finally {
             pendingRaw.remove(requestId)
         }
@@ -383,8 +394,11 @@ internal class RemoteInferenceClient(private val context: Context, private val u
 
     /** Called on memory pressure and on ViewModel clear: frees the whole isolated process. */
     fun release() {
-        runCatching { context.unbindService(connection) }
-        remote = null
+        synchronized(bindingGate) {
+            connecting?.completeExceptionally(LocalInferenceUnavailable(AssistantFallbackReason.ENGINE_PROCESS_LOST,
+                "Moteur d'inférence local libéré."))
+            dropBinding()
+        }
         failAllPending(AssistantFallbackReason.ENGINE_PROCESS_LOST, "Moteur d'inférence local libéré.", notifyUnavailable = false)
     }
 }

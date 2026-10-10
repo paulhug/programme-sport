@@ -1,0 +1,380 @@
+{
+  "remote_parent": "165d1bdca6e4dbf9c04417c009723305bf9dbed4",
+  "remote_base_tree": "efc04f34a9e48317f0366cf20860737155da8102",
+  "local_verification_snapshot": "5bc95a04194bbdf5f0ad6357e4743004fa0d0497",
+  "claude_read_only": "bf21d4a4af682295f9757fc7c4ed0f898c8110db",
+  "all_untouched_remote_blobs_preserved": true,
+  "publication": "Differential tree on real remote parent, expected-head lease, never push snapshot history",
+  "files": [
+    {
+      "path": "HANDOFF.md",
+      "old_git_sha": "60a0179ff9fab220ac7fc117a3966d7f59f404fa",
+      "new_git_sha": "01da76cc2c99011b4e2d1f85955150408ca97143",
+      "sha256": "1852a581e724edd3ebb0973cd7644691ad73e0dd96e3eeac35b167bce294daef",
+      "bytes": 41936,
+      "mode": "100644"
+    },
+    {
+      "path": "KNOWN_ISSUES.md",
+      "old_git_sha": "784fb91569ca910f2617d345fcca48aabc31d544",
+      "new_git_sha": "f1573041075497a8d4c7bef14cea8268082917c3",
+      "sha256": "68a9174da9bfd800fefe5d4feeee39441a48a4f836bc4ce767b471a563a6538d",
+      "bytes": 14733,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/FeatureNavigation.kt",
+      "old_git_sha": "4deafa41cccc05bc4d1e861123ae56c78660d58f",
+      "new_git_sha": "b540ad78ad719ad8631542b29adf8ddd2123057d",
+      "sha256": "96fa32949884aa1eef6483613f0a44c56c90d27de2cffb56666f82d2b34ac56a",
+      "bytes": 6930,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDashboardReading.kt",
+      "old_git_sha": "42bbb4890867f19c5d70b412971c58c1c773101a",
+      "new_git_sha": "182477fe488b2738e36c15a702078daa83c975e1",
+      "sha256": "813478f36c52f69c2189de59cfb5135f0dac1223c5134f790b538345abdcc376",
+      "bytes": 9710,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReadCache.kt",
+      "old_git_sha": null,
+      "new_git_sha": "b026bc74bae2e245346c561f8ed486f23a77aaf2",
+      "sha256": "18cea2054f760efd36f57fa2794ad6fc5ce5c137a58cf557d72d510fd15b91aa",
+      "bytes": 1069,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt",
+      "old_git_sha": "6e627ac2da3e6d951ade2b4f489f291478b5b0e2",
+      "new_git_sha": "99beaf68fecdd764fdb99b68e58a5007df488f79",
+      "sha256": "6cb8e9993b0a5e8a69cec31f4de9a7a54ff096457442f9f8bf19bafae5d8b85e",
+      "bytes": 6558,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceService.kt",
+      "old_git_sha": "75a34ca104dc9b2899cab11e79f4ba63f9a96fe6",
+      "new_git_sha": "5e5767e1d63a2f479aaccc74af35f77eb8011dee",
+      "sha256": "d89f6ef7b78d6c8369ec410ac52f7959943a1bfe0527844934a1e7c5a8eb1f49",
+      "bytes": 10457,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
+      "old_git_sha": "31c1dd75a086dd7216a55edd1202dc8acbc1c87a",
+      "new_git_sha": "c21ccd5648e06963cc2bc8b3f994adb9c2836bcf",
+      "sha256": "53d56723480fe800fd6bf0f36785e875c6d19644a2969af64ca85a6e6542174c",
+      "bytes": 32272,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeInferenceEngine.kt",
+      "old_git_sha": "4606e06067b013b4f3794239e9ab83a42429b642",
+      "new_git_sha": "aa47c7d8f5dd571235fe7cb28ce8eeae24419eaa",
+      "sha256": "e99f4ab6e33c259a309678133d9066cba16c3ce6fcdeb748d0caaeb6dfd1abaa",
+      "bytes": 25013,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+      "old_git_sha": "924a03cde506fee83f6114acc82b454f41997b5f",
+      "new_git_sha": "4d4ffe05f35661a39583cbf744f478d6e56cb7f5",
+      "sha256": "91675d29e0219304c1a961613539dfcbed43f708d8f91a55eac8063a8bd167c5",
+      "bytes": 39167,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeTaskWorker.kt",
+      "old_git_sha": null,
+      "new_git_sha": "fe2d49dab3181923a9875e174152c58223b2f193",
+      "sha256": "8342fc0c7c33b47264527eab7aededf6f11de6c5271283f56302546f5230a93f",
+      "bytes": 4159,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorCameraTarget.kt",
+      "old_git_sha": null,
+      "new_git_sha": "8b4ac37043fd03368ae917807f8632c0ba12d1fc",
+      "sha256": "117b2dbe1f8d37f93efc24e331f4a67a3fe5ea21dc67048ae6c976794693e78c",
+      "bytes": 710,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt",
+      "old_git_sha": "3c7550d0cc86f7a0960269e4b805e9a58c0f635e",
+      "new_git_sha": "fc93dc779990626ad41a4fd30d2d068b14c5a30c",
+      "sha256": "54bb06885bb85bc5324b93cf3e83814b84db88a529bd427a9fb9d0042c433042",
+      "bytes": 14344,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt",
+      "old_git_sha": "651d41fd2bc0287176ca18af5f19d4531273d0b6",
+      "new_git_sha": "0b0e7264a65146d7b5e310c43809a73be7fcbc81",
+      "sha256": "bdd0a3500b94be70141104770dc428dba94d5529e52c79ab003187e60acb3f80",
+      "bytes": 20332,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/VisibleTileLoader.kt",
+      "old_git_sha": null,
+      "new_git_sha": "44ad96ef04482b87df742b28ae47cb043782a9be",
+      "sha256": "8c31579a7051824047e8d79e1c8186240ed1cfa75787cbfcb895d43ad49e3ab4",
+      "bytes": 502,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthReadCacheTest.kt",
+      "old_git_sha": null,
+      "new_git_sha": "51f5d2ad5fa1198f682f4fb675bdbccba95f098e",
+      "sha256": "4733b1b98101eda2b9b88a683bc121defc85b1ac52a3d6de31b5fa10e724c347",
+      "bytes": 3118,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthSummaryRecipeTest.kt",
+      "old_git_sha": "09ec8738498cfadc1dc2ea6267d74108a6e8fdb4",
+      "new_git_sha": "b96f5954cca193b66edf41e09646ebed34cdd17b",
+      "sha256": "78f39aa5c8c080806afbbf5c57e97e9d4c8d7573e8cbf4b95db7840fc5b4f5ba",
+      "bytes": 7281,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FeatureFinderRecipeTest.kt",
+      "old_git_sha": null,
+      "new_git_sha": "fd76e033341d15f87a51ecd7f7307e08ebe38523",
+      "sha256": "b1f955e12be6247cf631eeff99441777d5458f67c2451f24e742cd773c25295a",
+      "bytes": 1603,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/InferencePreparationRaceTest.kt",
+      "old_git_sha": "9790010ba5c014bf377839a2b00ac8fd91459ed3",
+      "new_git_sha": "eee556482a903e7b7f9723d74b74435c649f9f02",
+      "sha256": "d5c684d453dc8ca87d6bddf558307649585dadbc2ecec57ced9dd1af4d330c80",
+      "bytes": 2921,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/NativeTaskWorkerTest.kt",
+      "old_git_sha": null,
+      "new_git_sha": "ec22ff2f35cded3f1559afb29679dbf5189725db",
+      "sha256": "61d4ee89800db5ef7240eb7686e56830922af9387d13727dd259fbd2cc452d2f",
+      "bytes": 4302,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCameraTargetTest.kt",
+      "old_git_sha": null,
+      "new_git_sha": "5f4cd64b7c121cd90f155d3603f757381ddcb297",
+      "sha256": "a85be00aaef30ea85534b77d74572edb68f6e1ca91aa63bc41ac91400b381cdb",
+      "bytes": 984,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationControllerTest.kt",
+      "old_git_sha": "e1073783355eb1aa90dc09f7eb57fd969328a276",
+      "new_git_sha": "b637226b548a691ce24983e520318187e4317bb7",
+      "sha256": "7720ecac4f102d0f2b8a2eb93790ed3fb51e65d95c58d240e6e1c02e6327285e",
+      "bytes": 18545,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RemoteInferenceBindingTest.kt",
+      "old_git_sha": null,
+      "new_git_sha": "09cfed14f2aaa513bdbd61437891a4b213bb399d",
+      "sha256": "46caf3b959c14cc4e95cfdd6873386f43e4b5445ff0d80fe66faaf025ee7f8e4",
+      "bytes": 3440,
+      "mode": "100644"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/VisibleTileLoaderTest.kt",
+      "old_git_sha": null,
+      "new_git_sha": "7c5f44fc3b3e520fdaeaba2a7c8789367f845bbb",
+      "sha256": "b193e489aadfefa3a2c040082117c6bee0669ff7b24d097e72b1e88aa5c64849",
+      "bytes": 730,
+      "mode": "100644"
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/OsmTopologyEvidence.kt",
+      "old_git_sha": null,
+      "new_git_sha": "b8ee1b03e2a2d74643652fdc76a76ebeba522448",
+      "sha256": "7df006f8bbcf47b59b9eb561cb47641a6ab77fb3fd2bc9d66b973dee4cf9ff36",
+      "bytes": 9622,
+      "mode": "100644"
+    },
+    {
+      "path": "connectors/src/test/kotlin/com/programmesport/OsmTopologyEvidenceTest.kt",
+      "old_git_sha": null,
+      "new_git_sha": "3fe9a82a1ae6ded16071f85801f0b87062f4e1a0",
+      "sha256": "f9c62e2d2461e2a8854425736e78dcf925b7ce861644ff9fcdb1558015c3f613",
+      "bytes": 3940,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/GALAXY-0460-CLAUDE-HANDOFF.md",
+      "old_git_sha": "b70732491f9423f2356d06315b9ec43d91b01249",
+      "new_git_sha": "7d114b082ff63937b52d34dcba99581791d2b1cd",
+      "sha256": "7bd5376a8a12aee28ed305e03a08f2641543982f347ac326fa6696bfa20223bd",
+      "bytes": 11548,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/GALAXY-0460-LOT3.md",
+      "old_git_sha": null,
+      "new_git_sha": "325fb05862861a3c506f4f1196c7a6cdcad817e9",
+      "sha256": "469f7b4d988a0b00a4fd279040f1cb6750deec80287aa76f3292ce058eb0ed7f",
+      "bytes": 16265,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/GALAXY-0460-PRODUCT-FIDELITY.md",
+      "old_git_sha": "54159c6f8365a334f40da34560fee5b3f42249e4",
+      "new_git_sha": "c112238f9d179eccb04799b88670be909cfa210f",
+      "sha256": "f47dd2668729f3ba002ffc7104a14fac93ab39aef532d3a61dcdaa349ff2c9f1",
+      "bytes": 11173,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/README.md",
+      "old_git_sha": null,
+      "new_git_sha": "4fd510be038d5d2b4973aef80ad4970c98696783",
+      "sha256": "d8ac8a9fce79e0ffaa257b94ce5927bef0bebba84a8de1c12592d66176ae855c",
+      "bytes": 6103,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/TEST-com.programmesport.OsmTopologyEvidenceTest.xml",
+      "old_git_sha": null,
+      "new_git_sha": "bbc2d48a1d2b00314923e4c2cb13c13207dea7a8",
+      "sha256": "bfc43267c1f1202937597da14fd4bfff61e7f79ddeda32bd1a73028b99719796",
+      "bytes": 802,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/TEST-com.programmesport.adaptive.FeatureFinderRecipeTest-final.xml",
+      "old_git_sha": null,
+      "new_git_sha": "f37bd30ffda8b2c1a39fcc3f8f88030696c24056",
+      "sha256": "d8b799ef5a41afef5844edfa1043ce02e012ceca6c3799f8f4566a8ab1e39f1d",
+      "bytes": 503,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/TEST-com.programmesport.adaptive.OutdoorLocationControllerTest-final.xml",
+      "old_git_sha": null,
+      "new_git_sha": "dfc7cbbcd76c09e3e5e09f692277949fe960807f",
+      "sha256": "ff82ed66b7f986bedbafd48894e8afb52fc0a0127e21bc865188a0f1f312d332",
+      "bytes": 8636,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/health-summary-costs.json",
+      "old_git_sha": null,
+      "new_git_sha": "a1cdef94771a22c9df84e3ae5522a3acc9177e44",
+      "sha256": "b8285eb61757d31485d5df2d02d1d2ac6d6f05418e49fda85ccfbd2c8e47c303",
+      "bytes": 286,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/lot3-final-targeted-tests.txt",
+      "old_git_sha": null,
+      "new_git_sha": "375ea60bdbb0b8dcc482015f40a4730423678ee2",
+      "sha256": "7cd9a9f1092d62df0f33cd9972d8bf16df29587f3e62fc938d4ae5c825d81fc0",
+      "bytes": 987,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/lot3-targeted2-tests.txt",
+      "old_git_sha": null,
+      "new_git_sha": "2d24573119ae5b0d90e02f5de3eb39387f4d9602",
+      "sha256": "60c26d2846238718aeacd601f1a84aa2e87623844c482d88165b8c76d3396829",
+      "bytes": 4359,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/lot3-validation-tests.txt",
+      "old_git_sha": null,
+      "new_git_sha": "4d0d79cb2a0fecad38d27fb681316d7b8717e98e",
+      "sha256": "6b4bb9641c57dac7cfe7b587b9d440faf529b097fa559d3081ffdc07a2ba6aa5",
+      "bytes": 4383,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/targeted-final-pass.json",
+      "old_git_sha": null,
+      "new_git_sha": "8a263a486aa58f8155e6634454e5ba3b4f80add7",
+      "sha256": "ae6d3dbd2a0e611390f173de673b6c9ce845c68496fc3c6f2c82743108613f97",
+      "bytes": 502,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/targeted-first-pass.json",
+      "old_git_sha": null,
+      "new_git_sha": "f4a97d50ea0c5ae5973e65942f29f077b5590ef8",
+      "sha256": "cab27f41d6d3d2d9fbece377365644e2eead6b07a36f351a0520b3fe7e30bb96",
+      "bytes": 2446,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/targeted-second-pass.json",
+      "old_git_sha": null,
+      "new_git_sha": "730f58ba3285ab57284ed86d8f55967467c29fa3",
+      "sha256": "a6c034768137cb32756a18bb908aae69ceae702adcfa313e4d26754d859176db",
+      "bytes": 3264,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/targeted-tests.json",
+      "old_git_sha": null,
+      "new_git_sha": "392cac1ae44ba4843e74944b38ae87f70ba2c1e6",
+      "sha256": "101d4c3e2b54446d8599a889cdd0384d7159dbd2861d2d2a9df60d219b7d1d2a",
+      "bytes": 12676,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/targeted-third-suites.json",
+      "old_git_sha": null,
+      "new_git_sha": "63011d4b322c13329d566414baf8c40011d19559",
+      "sha256": "d2b3bc3f10db4951f9898cae94317ed45c5f4c26e3649e07dd5cc69044da74d2",
+      "bytes": 832,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/terrain-evidence.json",
+      "old_git_sha": null,
+      "new_git_sha": "b1b2241b135865efc35c5498fc7b14c81f70b9dc",
+      "sha256": "06696fdbff0cb742ca7a1c527ae24599f6bb816a9aa27e64fa35fde22b6d6ac5",
+      "bytes": 196823,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/evidence/galaxy-recipe-lot3/validation-runs.json",
+      "old_git_sha": null,
+      "new_git_sha": "dceb7ca4c8fd75fa0a99937fab671d3124ddc728",
+      "sha256": "dd573126dbfd733e396acb1bec55dcc508b8438418fab1cab18e3ed0623f51f5",
+      "bytes": 1249,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/galaxy-recipe/terrain_evidence.py",
+      "old_git_sha": null,
+      "new_git_sha": "9e259938a1aa08758d1c6aa9021e43010df8b70d",
+      "sha256": "25a20ecf33d219bdbc7b32e5b229874c3f7af5f5eef54f50786dd3bb83cb056a",
+      "bytes": 9970,
+      "mode": "100644"
+    },
+    {
+      "path": "tools/galaxy-recipe/test_terrain_evidence.py",
+      "old_git_sha": null,
+      "new_git_sha": "6b1092038b17945c83b4b19426d6bc7e3042f511",
+      "sha256": "4e5a319976393ae1b7c15319733b455ab89489b04b87d15eb2eb44b1149df944",
+      "bytes": 3145,
+      "mode": "100644"
+    }
+  ],
+  "self_and_late_index_report_excluded_from_manifest_hashes": true,
+  "not_a_beta": true
+}

@@ -45,6 +45,11 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(start,until,HealthBrowseProjection.dashboardTypes) {readingContext.ensureActive()}}
     val receipt=stamp()
         ?: return@withContext DashboardRead(emptyList(),emptyList(),true)
+    val cacheKey="dashboard:$from:$through:$zone:$query:$receipt"
+    (HealthReadCache.get(data,cacheKey) as? DashboardRead)?.let { cached ->
+        ensureActive()
+        return@withContext if(receipt==stamp()) cached else DashboardRead(emptyList(),emptyList(),true)
+    }
     // Read corrections after the first receipt. A change before/during this read must then
     // invalidate the final receipt, rather than certifying results from older corrections.
     val corrections = withContext(Dispatchers.IO) { data.corrections() }
@@ -113,11 +118,15 @@ internal suspend fun readDashboard(data: HealthDataStore, from: LocalDate, throu
     ensureActive()
     if(receipt!=stamp())
         return@withContext DashboardRead(emptyList(),emptyList(),true)
-    DashboardRead(values.values.toList(), actualEpisodes, false, descriptors.values.toList(),
+    val result=DashboardRead(values.values.toList(), actualEpisodes, false, descriptors.values.toList(),
         HealthExclusionCounts.from(allValues.values.toList(),query.isBlank(),HealthObservationScope.SCALAR_HEADERS),
         // A query may have preselected records from a dense page. Its selected values are
         // complete for the query, but it cannot certify whole-day activity totals or absence.
         intervalValues.values.toList(),actualEpisodes.filter { it.kind==HealthEpisodeKind.SLEEP }.map(HealthSleepSummaries::episode),if(query.isBlank())HealthMetricRange(start,until) else null,
         allValues.values.groupBy { it.at.atZone(zone).toLocalDate() }.mapValues { (_,v) -> HealthExclusionCounts.from(v,query.isBlank(),HealthObservationScope.SCALAR_HEADERS) })
+    // Compact scalar results only: episode seeds can carry large structured payloads.
+    if(result.episodes.isEmpty() && result.values.size+result.intervalObservations.size<=2048 &&
+        result.descriptors.size<=256) HealthReadCache.put(data,cacheKey,result)
+    result
 }
 

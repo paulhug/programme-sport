@@ -34,6 +34,8 @@ import kotlin.math.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 enum class MapLayer(
     val title: String,
@@ -95,8 +97,9 @@ private data class Tile(val x: Int, val y: Int, val z: Int, val layer: MapLayer)
 private object TileCache {
     private val gate = Mutex()
     private val http = MapTileHttp()
+    private val networkGate = Semaphore(4)
 
-    suspend fun bitmap(folder: File, tile: Tile, online: Boolean): ImageBitmap? = gate.withLock {
+    suspend fun bitmap(folder: File, tile: Tile, online: Boolean): ImageBitmap? =
         withContext(Dispatchers.IO) {
             folder.mkdirs()
             val file = File(folder, "${tile.layer.name}-${tile.z}-${tile.x}-${tile.y}.png")
@@ -109,25 +112,25 @@ private object TileCache {
                 return@withContext cached
             if (cached == null) file.delete()
             try {
-                val bytes =
+                val bytes = networkGate.withPermit {
                     http.bytes(
                         tile.layer.url(tile.x, tile.y, tile.z),
                         if (cached != null) file.lastModified() else 0,
                     )
+                }
                 if (bytes == null) {
                     file.setLastModified(System.currentTimeMillis())
                     return@withContext cached
                 }
                 val bitmap = SafeTileImages.decode(bytes) ?: return@withContext null
                 currentCoroutineContext().ensureActive()
-                MapDiskCache(folder, 64L * 1024 * 1024, 2048).write(file, bytes)
+                gate.withLock { MapDiskCache(folder, 64L * 1024 * 1024, 2048).write(file, bytes) }
                 bitmap.asImageBitmap()
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 if (file.isFile) SafeTileImages.cached(file)?.asImageBitmap() else null
             }
         }
-    }
 }
 
 private fun world(p: GeoPoint): Pair<Double, Double> {
@@ -179,8 +182,9 @@ fun NativeRouteMap(
     val nativeFailures by GuardedMapResources.failures.collectAsState()
     val inspectCallback = rememberUpdatedState(onInspectPoint)
     // Camera coordinates can contain a live fix; never put them in saved instance state.
-    var lat by remember { mutableDoubleStateOf(origin?.lat ?: 46.6) }
-    var lon by remember { mutableDoubleStateOf(origin?.lon ?: 2.5) }
+    val cameraTarget = remember { OutdoorCameraTarget(origin ?: GeoPoint(46.6,2.5)) }
+    var lat by cameraTarget::latitude
+    var lon by cameraTarget::longitude
     var zoom by rememberSaveable { mutableDoubleStateOf(if (origin == null) 5.0 else 14.0) }
     var pixels by remember { mutableStateOf(IntSize(1, 1)) }
     val images = remember { mutableStateMapOf<Tile, ImageBitmap>() }
@@ -339,10 +343,9 @@ fun NativeRouteMap(
         if(local) { images.clear();return@LaunchedEffect }
         delay(250) // settle gestures before fetching only the actual viewport
         failed = false
-        for (t in visible) if (images[t] == null) {
-            val bitmap = TileCache.bitmap(File(context.cacheDir, "map-tiles"), t, online)
-            if (bitmap != null) images[t] = bitmap else failed = true
-        }
+        loadVisibleTiles(visible.filter { images[it] == null },
+            fetch={ tile -> TileCache.bitmap(File(context.cacheDir, "map-tiles"), tile, online) },
+            ready={ tile, bitmap -> if (bitmap != null) images[tile] = bitmap else failed = true })
         if (images.size > 100)
             images.keys
                 .filter { it !in visible }
@@ -396,7 +399,12 @@ fun NativeRouteMap(
         Box(Modifier.fillMaxWidth().then(if (compact) Modifier.weight(1f) else Modifier.height(if(expanded)620.dp else 380.dp)).clip(RoundedCornerShape(28.dp)).testTag("route-map")) {
             if(native) MapLibreRouteRenderer(center,zoom,layers,online,route,alternatives,showAll,origin,venue,
                 local,offlineView,offlineManifest,inspectedPoint,
-                onCamera={at,z->lat=at.lat;lon=at.lon;zoom=z},
+                onCamera={at,z->
+                    // MapLibre also emits idle when an old transition is cancelled. In follow
+                    // mode the accepted fix owns the target; feeding an old idle target back
+                    // would rewind it and restart the animation. Gestures free the camera first.
+                    cameraTarget.rendererIdle(at,z,following && liveFix != null) { zoom=it }
+                },
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe)

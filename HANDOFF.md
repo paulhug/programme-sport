@@ -1,3 +1,34 @@
+## Après le lot 2 — checkpoint technique Work, 10 octobre 2026
+
+Base réelle `165d1bdca6e4dbf9c04417c009723305bf9dbed4`, arbre `efc04f34` ; Claude
+`bf21d4a4af682295f9757fc7c4ed0f898c8110db`, revérifié, en lecture seule. Aucun nouveau lot
+Experience adopté, aucun Editorial ou travail culturel Work 2 intégré.
+
+[Lot 3 : causes/correctifs/capacités et suite](docs/GALAXY-0460-LOT3.md),
+[preuves exécutées dédupliquées](docs/evidence/galaxy-recipe-lot3/README.md).
+GPS : statuts fournisseurs n’effacent plus un fix frais, acquisition initiale actuelle annulable,
+retour de caméra périmé refusé. Rendu : préparation offline hors main, secours Canvas concurrent
+borné. Santé : cache de petites lectures **complètes** avec validation des reçus à chaque retour.
+Assistant : propriétaire JNI unique/quarantaine, fermeture sur son fil, annulations par ID,
+liaisons par tentative et préparation attendue. Lecteur/banc OSM topologiques candidats ;
+accès/difficulté/inconnus séparés, aucun rapprochement IGN ni verdict sûr inventé. Recherche de
+fonctions tolérante sur les destinations existantes, sans index privé global ni nouvelle UX.
+
+**64 cas hôte distincts + 5 contre-tests Python verts**, compilation Android/instrumentation verte,
+instrumentation non exécutée ; mesures et sources des preuves dans le rapport.
+
+**Toujours ouverts** : position/freeze/tuiles natifs Galaxy, Gemma réel généraliste/multitours,
+SQLCipher/Keystore/archives privées, raccord global Santé et arbitrages Experience. Haut Today,
+201 fiches/5 guides, Preview, version/code56, données, schémas/sauvegardes et SEC-O2 préservés.
+Aucun appareil/poids réel/émulateur disponible ; tests hôte et compilation ne valent pas recette.
+
+Le checkpoint publié conserve le parent distant réel ; l’historique snapshot local n’est pas poussé.
+Ce lot est un développement interne. Séquence obligatoire : travaux connus → Experience Claude
+→ phase inédite sélectionnée → convergence/gate interne → grosse bêta **tardive**, aucune APK
+maintenant. Reprendre sur les HEAD réels, pas sur les SHA historiques de cette passation.
+
+---
+
 ## Issue #2 — deuxième checkpoint technique Work — 10 octobre 2026
 
 Base réelle Work `cba8d416`, arbre `f7b81d5d` ; Claude relu `d9b041e9`, puis `bf21d4a4` : réception du premier

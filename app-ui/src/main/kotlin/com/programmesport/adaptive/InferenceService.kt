@@ -14,6 +14,11 @@ import com.programmesport.InferenceBudget
 import com.programmesport.InferenceBudgets
 import kotlinx.serialization.decodeFromString
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -73,6 +78,14 @@ internal object InferenceProtocol {
  */
 class InferenceService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val requests = ConcurrentHashMap<String, Job>()
+    private fun launchRequest(id: String, work: suspend () -> Unit) {
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try { work() } finally { requests.remove(id, currentCoroutineContext().job) }
+        }
+        requests.put(id, job)?.cancel()
+        job.start()
+    }
     private val engine by lazy { NativeInferenceEngine(applicationContext) }
 
     private val handler = Handler(Looper.getMainLooper()) { message ->
@@ -87,7 +100,7 @@ class InferenceService : Service() {
             val preference = data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO
             val budgetJson = data?.getString(InferenceProtocol.KEY_BUDGET_JSON)
             val replyTo = message.replyTo
-            scope.launch {
+            launchRequest(requestId) {
                 val effective = budgetJson?.let { runCatching { Codec.json.decodeFromString<InferenceBudget>(it) }.getOrNull() } ?: budget
                 val metrics = engine.rawInfer(prompt, timeoutMs, effective, system, preference)
                 runCatching {
@@ -104,7 +117,7 @@ class InferenceService : Service() {
             val data = message.data
             val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
             val replyTo = message.replyTo
-            scope.launch {
+            launchRequest(requestId) {
                 try {
                     val conversation = Codec.json.decodeFromString<ChatConversationWire>(
                         data?.getString(InferenceProtocol.KEY_CONVERSATION).orEmpty()).toDomain()
@@ -124,7 +137,7 @@ class InferenceService : Service() {
             val data = message.data
             val requestId = data?.getString(InferenceProtocol.KEY_REQUEST_ID).orEmpty()
             val replyTo = message.replyTo
-            scope.launch {
+            launchRequest(requestId) {
                 try {
                     val conversation = Codec.json.decodeFromString<ChatConversationWire>(
                         data?.getString(InferenceProtocol.KEY_CONVERSATION).orEmpty()).toDomain()
@@ -148,7 +161,8 @@ class InferenceService : Service() {
             }
             true
         } else if (message.what == InferenceProtocol.MSG_CANCEL) {
-            engine.cancel()
+            val requestId = message.data?.getString(InferenceProtocol.KEY_REQUEST_ID)
+            if (requestId == null) engine.cancel() else requests[requestId]?.cancel()
             true
         } else if (message.what == InferenceProtocol.MSG_FORGET) {
             engine.forget()
@@ -190,8 +204,8 @@ class InferenceService : Service() {
     }
 
     override fun onDestroy() {
-        engine.releaseEngine()
         scope.cancel()
+        engine.close()
         super.onDestroy()
     }
 }

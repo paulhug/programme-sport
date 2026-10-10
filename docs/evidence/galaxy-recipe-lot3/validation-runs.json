@@ -1,0 +1,34 @@
+{
+  "runs": [
+    {
+      "log": "lot3-targeted2.log",
+      "log_sha256": "d178ea4c32fdf1d01a8a7c3b279ddae74c531654d64bce6472a1608793929e6e",
+      "exit": 0,
+      "summaries": "targeted-first-pass.json",
+      "test_excerpt": "lot3-targeted2-tests.txt"
+    },
+    {
+      "log": "lot3-validation.log",
+      "log_sha256": "5cfb252cf19d8f87f9c8034d7c763c77c954d9bb6d81853ccdc429b671bcf187",
+      "exit": 0,
+      "summaries": "targeted-second-pass.json",
+      "test_excerpt": "lot3-validation-tests.txt"
+    },
+    {
+      "log": "lot3-final-targeted.log",
+      "log_sha256": "96cbd212f6f511c6322088bcf474f995d139a100de8073a4f1f05e0d610a2a37",
+      "exit": 1,
+      "summaries": "targeted-third-suites.json",
+      "test_excerpt": "lot3-final-targeted-tests.txt"
+    },
+    {
+      "log": "lot3-final-validation.log",
+      "log_sha256": "630ba00308a6f789cf033d036c2be23ace1b4ed3adcdbe3d129450ee7d1a6c0b",
+      "exit": 0,
+      "summaries": "targeted-final-pass.json"
+    }
+  ],
+  "earlier_incomplete_passes": "First compile overlapped new test creation; unresolved new class. First fixture run had 11 failures before fixes. Those passes are not counted as successful validation.",
+  "python_new_tests": 5,
+  "no_ci_apk_or_full_gate": true
+}

@@ -11,7 +11,9 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.location.LocationProvider
+import android.os.Build
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -36,12 +38,13 @@ import kotlinx.coroutines.flow.asStateFlow
 class OutdoorLocationController internal constructor(
     context: Context,
     private val nowNanos: () -> Long,
+    private val requestCurrent: ((String, CancellationSignal, (Location?) -> Unit) -> Unit)? = null,
     private val requestProvider: ((LocationManager, String, LocationListener) -> Unit)?,
 ) : AutoCloseable {
     constructor(
         context: Context,
         nowNanos: () -> Long = SystemClock::elapsedRealtimeNanos,
-    ) : this(context, nowNanos, null)
+    ) : this(context, nowNanos, null, null)
 
     private val context = context.applicationContext
     private val manager = this.context.getSystemService(LocationManager::class.java)
@@ -53,6 +56,7 @@ class OutdoorLocationController internal constructor(
     private var closed = false
     private var generation = 0L
     private var listener: LocationListener? = null
+    private var currentRequest: CancellationSignal? = null
     private var receiverRegistered = false
     // Snapshot includes an OEM-rejected provider so ordinary recomposition does not repeatedly
     // tear down a working fallback. A settings/permission change or explicit retry retries it.
@@ -116,7 +120,10 @@ class OutdoorLocationController internal constructor(
         try {
             // Android, not the application, applies coarse obfuscation to each provider.
             // GPS can provide an approximate point without a network provider or map network.
-            val wanted = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            val wanted = buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+                add(LocationManager.GPS_PROVIDER); add(LocationManager.NETWORK_PROVIDER)
+            }
             val available = if (locationManager.isLocationEnabled)
                 locationManager.getProviders(true).filter { it in wanted }.sorted()
             else emptyList()
@@ -135,8 +142,13 @@ class OutdoorLocationController internal constructor(
                 return
             }
             if (listener != null && permission == mutableState.value.permission && available == providerSnapshot) return
+            val previous = mutableState.value.takeIf { it.permission == permission }?.fix
+                ?.takeIf { it.fresh(nowNanos()) && it.provider in available }
             stopLocationListener()
-            mutableState.value = OutdoorLocationState(OutdoorLocationStatus.WAITING, permission)
+            mutableState.value = OutdoorLocationState(
+                if (previous != null) OutdoorLocationStatus.ACTIVE else OutdoorLocationStatus.WAITING,
+                permission, previous,
+            )
             startedAtNanos = nowNanos()
             val sessionGeneration = generation
             val callback = object : LocationListener {
@@ -169,7 +181,10 @@ class OutdoorLocationController internal constructor(
                 @Deprecated("Legacy Android provider availability callback")
                 override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
                     if (!isCurrent(sessionGeneration)) return
-                    if (status != LocationProvider.AVAILABLE) {
+                    if (permission() != mutableState.value.permission) { refresh(); return }
+                    // An unavailable network provider must not erase a fresh GPS (or fused) fix.
+                    // Freshness remains checked independently; provider accuracy is not a guarantee.
+                    if (status != LocationProvider.AVAILABLE && mutableState.value.fix?.fresh(nowNanos()) != true) {
                         mutableState.value = OutdoorLocationState(OutdoorLocationStatus.UNAVAILABLE, permission)
                     }
                 }
@@ -195,6 +210,29 @@ class OutdoorLocationController internal constructor(
                 mutableState.value = OutdoorLocationState(OutdoorLocationStatus.UNAVAILABLE, permission)
             } else {
                 providerSnapshot = available
+                if (mutableState.value.fix?.provider !in registered) {
+                    mutableState.value = OutdoorLocationState(OutdoorLocationStatus.WAITING, permission)
+                }
+                // A cancellable foreground one-shot requests a current observation at activation,
+                // rather than waiting only for subsequent provider updates. No last-known read.
+                // Keep continuous provider updates as fallback when an OEM rejects this API.
+                val signal = CancellationSignal()
+                currentRequest = signal
+                val first = registered.firstOrNull { it == LocationManager.FUSED_PROVIDER }
+                    ?: registered.firstOrNull { it == LocationManager.GPS_PROVIDER }
+                    ?: registered.first()
+                try {
+                    if (requestCurrent != null) requestCurrent.invoke(first, signal) { fix ->
+                        if (fix != null) callback.onLocationChanged(fix)
+                    } else if (requestProvider == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        locationManager.getCurrentLocation(first, signal, context.mainExecutor) { fix ->
+                            if (fix != null) callback.onLocationChanged(fix)
+                        }
+                    }
+                } catch (_: IllegalArgumentException) { /* Continuous fallback remains registered. */ }
+                catch (_: SecurityException) {
+                    if (permission() == OutdoorLocationPermission.NONE) throw SecurityException("Location permission revoked")
+                }
                 handler.postDelayed(freshnessCheck, 1_000L)
             }
         } catch (_: SecurityException) {
@@ -223,6 +261,8 @@ class OutdoorLocationController internal constructor(
 
     private fun stopLocationListener() {
         generation++
+        currentRequest?.cancel()
+        currentRequest = null
         handler.removeCallbacks(freshnessCheck)
         listener?.let { callback ->
             try { manager?.removeUpdates(callback) } catch (_: SecurityException) { /* Revocation must still clear local state. */ }

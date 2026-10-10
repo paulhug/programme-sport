@@ -47,3 +47,13 @@ transport/projection cartographiques et banc terrain. La synthèse Santé multir
 Outdoor ne prouve pas la fidélité visuelle de la carte ni son alignement physique.
 Aucune ligne de cette matrice ne devient « fidèle » par compilation ou par les 74 tests hôte.
 Les arbitrages Claude et observations physiques de la matrice restent ouverts.
+
+
+## Mise à jour de preuve — lot 3 Work
+
+[Lot 3](GALAXY-0460-LOT3.md) précise la classification des fonctionnalités déjà présentes et les
+écarts ouverts. Correctifs de concurrence/performance seulement, pas de refonte artistique :
+Today apprécié intact, même carte/gestes/slot, Conversation au centre, 201 fiches/5 guides.
+OsmTopologyEvidence et synthèses globales Santé restent des capacités candidates à adopter.
+Finder conserve sa présentation de fonctions, avec matcher technique tolérant. Aucune fidélité
+physique supplémentaire affirmée, aucune décision WC-G46 adoptée par simple test/compilation.

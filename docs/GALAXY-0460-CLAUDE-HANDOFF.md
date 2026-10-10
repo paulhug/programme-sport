@@ -80,3 +80,30 @@ pendant que les autres investigations Android continuent.
 À la prochaine reprise Claude : lire ce relais et la [matrice de fidélité](GALAXY-0460-PRODUCT-FIDELITY.md),
 arbitrer seulement les points Experience nécessaires, reporter dans le registre canonique.
 Work n’attend pas l’expansion Editorial pour continuer P0/Santé/runtime ni ne publie une micro-bêta.
+
+## Lot 3 Work — capacités supplémentaires, adoption toujours explicite
+
+Base Work `165d1bd`, Claude revérifié `bf21d4a` en lecture seule. [Rapport lot 3](GALAXY-0460-LOT3.md)
+et [preuves](evidence/galaxy-recipe-lot3/README.md). Aucune écriture du registre canonique Claude.
+
+- **WC-G46-OUTDOOR-TECH-003, complément** : conservation des fixes frais, acquisition actuelle
+  annulable/fused Android, caméra protégée contre idle périmé, préparation viewport hors main,
+  concurrence Canvas bornée. Aucun offset/cadence/rendu physique nouvellement certifié.
+- **Préparation terrain Work candidate** : `OsmTopologyEvidence` et banc public distinguent
+  géométrie/node-ID, accès, difficulté canonique/inconnue, visibilité, surface et conditions
+  inconnues. Références OSM explicites seulement, pas de transfert IGN de voisinage, substitution
+  d’itinéraire ou règle de verdict nouvelle. À adopter/adapter/rejeter avec ROUTE-SAFETY-V2,
+  sans déclarer sa proximité offline comme identité topologique ni supprimer le projet Claude.
+- **WC-G46-HEALTH-001, complément** : résolutions multi-familles conservées, cache borné de
+  résultats complets avec reçu vérifié même au retour. Source/original et faux zéro protégés.
+  Reste adoption de l’expérience globale et du drill-down ; pas de raccord visuel décidé par Work.
+- **WC-G46-ASSISTANT-003, complément** : propriétaire JNI unique et quarantaine après timeout,
+  cancellations ID, liaisons par tentative et préparation attendue. Status reçu/moteur/réponse
+  demeurent séparés ; aucune conversation réelle Gemma à déclarer.
+- **Recherche** : matcher tolérant pour les fonctions existantes et leurs mêmes filtres.
+  Classement, index transversaux et présence de résultats d’exercices dans Finder non décidés.
+
+Haut Today et pédagogie existante inchangés. L’inventaire des capacités déjà raccordées évite
+une reconstruction du Coach, programmes, Offline, activités libres ou imports/exports. Le chantier
+Work 2 culturel est indépendant, hors application et hors de ce lot. Calendrier propriétaire
+A → B → C → D → E conservé ; pas de candidature après les seuls correctifs techniques.

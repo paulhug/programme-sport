@@ -81,9 +81,8 @@ fun FeatureFinder(dismiss: () -> Unit, select: (String) -> Unit) {
                 FilterChip(category == group, { category = group }, label = { Text(group.ifBlank { "Tout" }) })
             }
         }
-        val text = searchText(query)
         val matches = features.filter {
-            (category.isBlank() || featureGroup(it.id) == category) && searchText(AppDestinations.haystack(it)).contains(text)
+            (category.isBlank() || featureGroup(it.id) == category) && ContentSearch.matches(query, listOf(AppDestinations.haystack(it)))
         }
         Text("${matches.size} fonctions", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (matches.isEmpty())

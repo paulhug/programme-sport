@@ -6,6 +6,8 @@ import android.content.Intent
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.LocationProvider
+import android.os.CancellationSignal
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.OutdoorLocationPermission
@@ -40,7 +42,7 @@ class OutdoorLocationControllerTest {
         providers.setProviderEnabled(LocationManager.GPS_PROVIDER, true)
         providers.setProviderEnabled(LocationManager.NETWORK_PROVIDER, true)
         shadowOf(context).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-        controller = OutdoorLocationController(context) { now }
+        controller = OutdoorLocationController(context, { now }, requestCurrent = { _, _, _ -> }, requestProvider = null)
     }
 
     @After fun tearDown() = controller.close()
@@ -86,7 +88,7 @@ class OutdoorLocationControllerTest {
         oldListener.onLocationChanged(location());idle()
         assertNotNull(controller.state.value.fix)
         controller.close()
-        controller=OutdoorLocationController(context) { now }
+        controller=OutdoorLocationController(context, { now }, requestCurrent = { _, _, _ -> }, requestProvider = null)
         controller.setSession(enabled=false,foreground=true)
         oldListener.onLocationChanged(location());idle()
         assertStopped();assertEquals(OutdoorLocationStatus.INACTIVE,controller.state.value.status)
@@ -313,4 +315,53 @@ class OutdoorLocationControllerTest {
         gpsListener().onLocationChanged(location())
         assertEquals(OutdoorLocationStatus.ACTIVE, controller.state.value.status)
     }
+    @Test fun unavailableNetworkDoesNotEraseFreshGpsButCannotKeepAnExpiredPoint() {
+        grantPrecise(); active()
+        val callback = gpsListener()
+        callback.onLocationChanged(location())
+        callback.onStatusChanged(LocationManager.NETWORK_PROVIDER, LocationProvider.TEMPORARILY_UNAVAILABLE, null)
+        assertEquals(OutdoorLocationStatus.ACTIVE, controller.state.value.status)
+        assertEquals(44.66, controller.state.value.fix!!.point.lat, 0.0)
+        now += 31_000_000_000L
+        callback.onStatusChanged(LocationManager.NETWORK_PROVIDER, LocationProvider.OUT_OF_SERVICE, null)
+        assertEquals(OutdoorLocationStatus.UNAVAILABLE, controller.state.value.status)
+        assertNull(controller.state.value.fix)
+    }
+
+    @Test fun providerChangeRetainsOnlyFreshFixFromStillAvailableProvider() {
+        grantPrecise(); active()
+        gpsListener().onLocationChanged(location())
+        providers.setProviderEnabled(LocationManager.NETWORK_PROVIDER, false)
+        controller.refresh()
+        assertEquals(OutdoorLocationStatus.ACTIVE, controller.state.value.status)
+        assertEquals(LocationManager.GPS_PROVIDER, controller.state.value.fix!!.provider)
+        providers.setProviderEnabled(LocationManager.GPS_PROVIDER, false)
+        controller.refresh()
+        assertNull(controller.state.value.fix)
+    }
+
+    @Test fun currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult() {
+        grantPrecise(); controller.close()
+        providers.setProviderEnabled(LocationManager.FUSED_PROVIDER, true)
+        var selected: String? = null
+        var signal: CancellationSignal? = null
+        var reply: ((Location?) -> Unit)? = null
+        controller = OutdoorLocationController(context, { now }, requestCurrent = { provider, cancellation, callback ->
+            selected = provider; signal = cancellation; reply = callback
+        }, requestProvider = { manager, provider, callback ->
+            manager.requestLocationUpdates(provider, 2_000L, 0f, callback, Looper.getMainLooper())
+        })
+        active()
+        assertEquals(LocationManager.FUSED_PROVIDER, selected)
+        reply!!(location(provider = selected!!, at = now - 31_000_000_000L))
+        assertNull(controller.state.value.fix)
+        reply!!(location(provider = selected!!))
+        assertEquals(OutdoorLocationStatus.ACTIVE, controller.state.value.status)
+        controller.setSession(enabled = false, foreground = true)
+        assertTrue(signal!!.isCanceled)
+        reply!!(location(provider = selected!!))
+        assertStopped()
+        assertEquals(OutdoorLocationStatus.INACTIVE, controller.state.value.status)
+    }
+
 }

@@ -38,6 +38,8 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import java.net.URI
 import java.net.URLDecoder
 import java.util.concurrent.atomic.AtomicBoolean
@@ -283,13 +285,19 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     // A new local viewport updates data in place. Reloading the entire style at every pan
     // would flash the map and rebuild route/label layers needlessly.
     LaunchedEffect(map,loaded,local,offlineView,route,density) {
-        if(loaded)map?.style?.let { style->
+        val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
+        // Large offline GeoJSON and label bitmaps are CPU work. Keep only MapLibre mutations
+        // on the UI thread; cancellation/style identity prevents a late viewport publication.
+        val prepared = withContext(Dispatchers.Default) {
             val features=if(local)offlineView?.features.orEmpty() else emptyList()
-            if(local)style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(offlineFeatureJson(features).toString())
             val labels=mapLabels(route,features)
-            labels.forEachIndexed {index,label->style.addImage("local-label-$index",localLabelBitmap(label.second,density))}
-            style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(mapLabelJson(labels).toString())
+            Triple(if(local)offlineFeatureJson(features).toString() else null,
+                mapLabelJson(labels).toString(),labels.map {localLabelBitmap(it.second,density)})
         }
+        if(map?.style !== style) return@LaunchedEffect
+        prepared.first?.let { style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(it) }
+        prepared.third.forEachIndexed {index,bitmap->style.addImage("local-label-$index",bitmap)}
+        style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(prepared.second)
     }
     LaunchedEffect(map, center, zoom, motion) {
         val current = map ?: return@LaunchedEffect
