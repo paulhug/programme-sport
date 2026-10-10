@@ -61,6 +61,15 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
 internal val com.programmesport.adaptive.Snapshot.emptyExceptTodayEditorial: Boolean
     get() = entries.all { it.kind in setOf("editorial_shown", "editorial_favorite") }
 
+/** Pump a bounded native-Main continuation even when the Compose clock is paused.
+ * Do not advance a future callback or wait for the whole UI queue to become empty. */
+internal fun pumpDueMainTask() {
+    val main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+    if (main.getNextScheduledTaskTime().toMillis() <= android.os.SystemClock.uptimeMillis()) {
+        main.runOneTask()
+    }
+}
+
 /** Await repository fixtures while pumping the Android looper. Blocking that looper in
  * runBlocking can deadlock behind the runtime's startup read: its IO continuation needs
  * Main to release the same repository mutex. This helper never changes product dispatchers. */
@@ -78,11 +87,7 @@ internal fun <T> ComposeTestRule.repositoryFixture(block: suspend () -> T): T {
             // producer can keep idle() inside this predicate after IO completes.
             // Run one already-due callback and return to the timeout/frame check.
             // Future callbacks are left at their scheduled time.
-            val main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
-            if (!result.isCompleted &&
-                main.getNextScheduledTaskTime().toMillis() <= android.os.SystemClock.uptimeMillis()) {
-                main.runOneTask()
-            }
+            if (!result.isCompleted) pumpDueMainTask()
             result.isCompleted
         }
         // Completion is already known; this await cannot block the Android looper.

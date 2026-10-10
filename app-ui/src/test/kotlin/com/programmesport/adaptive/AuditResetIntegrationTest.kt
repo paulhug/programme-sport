@@ -81,18 +81,29 @@ class AuditResetIntegrationTest {
         compose.onNodeWithText("Valeur en kg").performTextReplacement("81,25")
         val purgeCalls=ShadowResetHealthArchivePurge.calls
         val offlinePurgeCalls=ShadowResetOfflineMapPurge.calls
-        compose.runOnIdle { model.reset() }
-        compose.waitUntil(15000) {
-            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
-            !model.busy.value
+        val autoAdvance = compose.mainClock.autoAdvance
+        compose.mainClock.autoAdvance = false
+        try {
+            compose.runOnIdle { model.reset() }
+            // Repository completion precedes collectAsState/LaunchedEffect rendering.
+            // Advance frames explicitly so the short confirmation cannot disappear
+            // while the fixture waits for IO or checks the discarded form.
+            compose.waitUntil(15000) {
+                pumpDueMainTask()
+                compose.mainClock.advanceTimeByFrame()
+                !model.busy.value && compose.onAllNodesWithText("Données locales effacées")
+                    .fetchSemanticsNodes().size == 1
+            }
+            assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
+            assertEquals(offlinePurgeCalls+1,ShadowResetOfflineMapPurge.calls)
+            assertEquals("Reset failed: ${model.message.value}", 1L, model.dataEpoch.value)
+            compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
+            compose.onNodeWithText("Données locales effacées").assertExists()
+        } finally {
+            compose.mainClock.autoAdvance = autoAdvance
         }
-        assertEquals(purgeCalls+1,ShadowResetHealthArchivePurge.calls)
-        assertEquals(offlinePurgeCalls+1,ShadowResetOfflineMapPurge.calls)
-        assertEquals("Reset failed: ${model.message.value}", 1L, model.dataEpoch.value)
-        compose.onNodeWithText("Valeur en kg").assertDoesNotExist()
         // The short reset-confirmation snackbar overlaps the button on the
         // 320x470 test display. Let it expire before sending another touch.
-        compose.onNodeWithText("Données locales effacées").assertExists()
         compose.mainClock.advanceTimeBy(5000)
         compose.waitUntil(15000) {
             compose.onAllNodesWithText("Données locales effacées").fetchSemanticsNodes().isEmpty()

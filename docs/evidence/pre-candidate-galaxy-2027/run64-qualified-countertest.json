@@ -1,0 +1,63 @@
+{
+  "sourceParent": "df93b97617242baec84f15d9cc337ee864034cef",
+  "dirtyFixtureCorrection": true,
+  "level": "Robolectric: Audit API36, Security and pump API34/36; no JNI or Galaxy claim",
+  "result": "success",
+  "tests": 12,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.AuditResetIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 7.671,
+      "timestamp": "2026-10-10T12:31:46.017Z",
+      "xmlSha256": "e62c397e99842c6d820c860ca2fe5b65b3c756baab409d10c30c89f252da5245",
+      "cases": [
+        "resetClearsPreparedBackupAndBothLocationCaches",
+        "erasingTheJournalAlsoClosesAndDiscardsAnUnvalidatedHealthForm"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.RepositoryFixturePumpTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.939,
+      "timestamp": "2026-10-10T12:31:53.692Z",
+      "xmlSha256": "46365c0141d1d4396e32bd1ca6242c687c33d2d7c8ad98f98842b75ddf011790",
+      "cases": [
+        "completedFixtureDoesNotRequireAnActiveMainProducerToStop[34]",
+        "completedFixtureDoesNotRequireAnActiveMainProducerToStop"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 11.336,
+      "timestamp": "2026-10-10T12:31:58.637Z",
+      "xmlSha256": "4b1d0881fb1c14f390f3b786bf104f41cd6ca11a9fa35cab08aead045545cead",
+      "cases": [
+        "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+        "exportPreparationClearsTheCallerPasswordArray[34]",
+        "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]",
+        "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]",
+        "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+        "exportPreparationClearsTheCallerPasswordArray",
+        "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+        "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState"
+      ]
+    }
+  ],
+  "build": "BUILD SUCCESSFUL in 1m14s",
+  "logSha256": "173d6c659b71985b7b8aeba7f58b2c708d33405f4f1196460d6bd3aed15e2262",
+  "change": "Rendered reset confirmation synchronized using bounded native Main pump and explicit Compose frames before expiry; exact malformed/valid restore equality stabilized by leaving Today producer. No production changes, assertion removal or timeout increase."
+}

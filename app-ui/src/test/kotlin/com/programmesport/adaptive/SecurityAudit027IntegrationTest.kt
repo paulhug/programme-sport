@@ -81,6 +81,14 @@ class SecurityAudit027IntegrationTest {
 
     @Test fun malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        // A malformed restore must leave the entire journal byte-for-byte unchanged.
+        // Finish the real automatic Today references and leave their producer before
+        // taking that snapshot; do not filter editorial entries out of the oracle.
+        compose.awaitOrDump("les références Today engagées avant la fixture de restauration") {
+            compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
+        }
+        openSurface("settings")
         compose.repositoryFixture {
             val a = Activity("existing", "walk", 1800000000000L, "UTC", duration=60, sources=emptyList())
             vm.repo.put("activity", a.id, Codec.json.encodeToString(a))

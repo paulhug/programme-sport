@@ -19,9 +19,10 @@ l’Editorial déjà intégré : **664 entrées**. Les commits Editorial postér
 l’audit historique. Lire ces objets pour vérifier l’historique ne les incorpore pas au produit.
 
 Dernier HEAD Claude observé pendant la consolidation :
-**12b7ce2edf08a5fe32428aaeecccf51cc6891ca6**. Douze commits exclus :
+**941027a0bb71ba75a488943cd47f6e3b7efc2e72**. Seize commits exclus :
 `17e3a949`, `bf4bed0a`, `bd146197`, `ebd8a493`, `f41cca19`, `5b5493f6`,
-`0f2cf368`, `d6f0697b`, `51707da7`, `1dc66c59`, `274cf01f` et `12b7ce2e`. Les différences relues concernent le corpus,
+`0f2cf368`, `d6f0697b`, `51707da7`, `1dc66c59`, `274cf01f`, `12b7ce2e`,
+`e3c90e40`, `ab20e41c`, `6c926a9c` et `941027a0`. Les différences relues concernent le corpus,
 les outils de sourcing et la sélection Editorial ; aucun nouveau relais P1 plateforme
 compatible n’est constaté. Le registre sera revérifié avant les checkpoints.
 
@@ -119,6 +120,21 @@ Today ; le refus de révision périmée reste inchangé, sans retry. La validati
 finale passe : **28 cas sans échec/erreur/ignore**, avec retour réel au test en cours.
 Le log CI expose désormais le début des cas synthétiques sans donnée
 utilisateur. **Les limites de 40 minutes du task et de 55 minutes du job ne changent pas.**
+
+Le run **64**, source `df93b976`, a terminé les **1 064 cas UI avec deux échecs**. La
+pompe bornée et les parcours Benchmark passent cette passe ; le premier échec attendait
+la confirmation de reset après `busy=false`, sans synchroniser sa fenêtre rendue.
+Le log ne distingue pas « pas encore rendu » d’« expiré avant l’assertion ».
+Le test avance désormais explicitement les frames avant de vérifier le message rendu,
+sans laisser expirer sa courte fenêtre ; purge, fermeture du formulaire et réouverture
+avec valeur vide restent exigées. Le second échec compare le journal pendant qu’une
+référence quotidienne Today s’engage ; sa fixture quitte le producteur après engagement
+avant le snapshot. Aucun filtrage d’entrée, changement de restore ou d’assertion métier.
+La première tentative locale avec horloge Compose figée dépassait son attente : les
+continuations Main natives du reset devaient aussi être pompées. Le test réutilise la
+pompe déjà bornée, sans avancer les callbacks futurs. **Douze contre-tests finaux verts**
+(reset API36, restore/pompe API34/36) ; aucune simulation de JNI. Full-history : **569 commits, 39 refs, 5 915 couples
+chemin/blob** ; aucun Lint/assemblage ni APK, nettoyage réussi.
 
 Le workflow historique `build-preview.yml` exige un
 checkout complet, non superficiel et sans filtre, toutes branches/tags disponibles,

@@ -1,7 +1,7 @@
 ## Pré-candidate Galaxy 2027 — source avant gate signé — 10 octobre 2026
 
 Branche exclusive `chatgpt/samsung-health-android-043`, base **5e1d30e**. Borne produit
-Claude **21cc301**, dernier HEAD de coordination **12b7ce2e** : douze commits Editorial
+Claude **21cc301**, dernier HEAD de coordination **941027a0** : seize commits Editorial
 postérieurs exclus, aucun nouveau relais P1 plateforme compatible. Version **0.46.0/56**,
 clé Preview historique et politiques natives/backup/SEC-O2 inchangées.
 
@@ -63,6 +63,16 @@ révèle une fixture capturant les révisions avant la fin des références Toda
 quitte désormais Today après ces engagements, sans retry ni suppression du refus métier.
 Les 28 contre-tests finaux passent sur API34/36, y compris le retour réel au test en cours.
 Aucun fichier produit ni dispatcher runtime modifié ; workflow signé requis sur ce correctif.
+
+Le run64 `38050299960`, source **df93b976**, a terminé 1 064 cas UI avec deux échecs
+identifiés : confirmation de reset interrogée sans synchroniser sa fenêtre de rendu, et écriture Today
+concurrente au snapshot du test de restore malformé. Aucune preuve de gate global vert ni
+APK ; full-history 569 commits, 39 refs, 5 915 couples chemin/blob, nettoyage réussi.
+Seules les synchronisations de ces deux fixtures sont corrigées : confirmation exigée à
+l’écran avant expiration, puis formulaire rouvert vide ; départ de Today avant snapshot,
+comparaison exacte de tout le journal et restore valide conservés. Douze contre-tests
+finaux verts (reset API36, restore/pompe API34/36). La première tentative avec horloge
+Compose figée manquait la pompe Main native ; ce rouge est conservé séparément.
 
 P46-01/02/03/04/05/07/08, TalkBack parlé, GPS/OEM, capture/récents, TEE/StrongBox,
 LMK/reboot/GPU/batterie et lisibilité physique restent Galaxy selon le protocole.
