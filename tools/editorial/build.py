@@ -143,6 +143,9 @@ class Shard:
         self.index = themes.Index()
         # Gardes de droits (EDITORIAL-2027 §12) : par œuvre protégée, 15 extraits et 400 mots au plus.
         self.excerpts = {}
+        # Titres de chansons protégées : le validateur regroupe par titre, une chanson n'admet qu'un fragment.
+        self.songs = {e["w"]["title"] for _, e in verify.corpus().values()
+                      if e.get("use") == "SHORT_EXCERPT" and (e.get("w") or {}).get("medium") == "SONG"}
         for _, e in verify.corpus().values():
             if e.get("use") == "SHORT_EXCERPT" and e.get("w"):
                 n, words = self.excerpts.get(e["w"]["title"], (0, 0))
@@ -198,8 +201,12 @@ class Shard:
         n_words = len((entry.get("o") or entry["t"]).split())
         if entry.get("use") == "SHORT_EXCERPT" and n_words > 45:
             return self._refuse(f"{entry['id']} : extrait de {n_words} mots, 45 au plus pour une œuvre protégée", strict)
-        if entry.get("use") == "SHORT_EXCERPT" and (entry.get("w") or {}).get("medium") == "SONG" and n_words > 15:
+        title = (entry.get("w") or {}).get("title")
+        is_song = entry.get("use") == "SHORT_EXCERPT" and ((entry.get("w") or {}).get("medium") == "SONG" or title in self.songs)
+        if is_song and n_words > 15:
             return self._refuse(f"{entry['id']} : fragment de chanson de {n_words} mots, 15 au plus", strict)
+        if is_song and title in self.excerpts:
+            return self._refuse(f"{entry['id']} : la chanson ou le titre « {title} » a déjà son fragment", strict)
         if entry.get("crude") and entry["k"] != "FICTION_QUOTE":
             return self._refuse(f"{entry['id']} : langage cru réservé aux répliques d'œuvres", strict)
         if entry.get("d", True) and len(entry["t"]) > 420:
@@ -239,8 +246,12 @@ class Shard:
         n_words = len((entry.get("o") or entry["t"]).split())
         if entry.get("use") == "SHORT_EXCERPT" and n_words > 45:
             return self._refuse(f"{entry['id']} : extrait de {n_words} mots, 45 au plus pour une œuvre protégée", strict)
-        if entry.get("use") == "SHORT_EXCERPT" and (entry.get("w") or {}).get("medium") == "SONG" and n_words > 15:
+        title = (entry.get("w") or {}).get("title")
+        is_song = entry.get("use") == "SHORT_EXCERPT" and ((entry.get("w") or {}).get("medium") == "SONG" or title in self.songs)
+        if is_song and n_words > 15:
             return self._refuse(f"{entry['id']} : fragment de chanson de {n_words} mots, 15 au plus", strict)
+        if is_song and title in self.excerpts:
+            return self._refuse(f"{entry['id']} : la chanson ou le titre « {title} » a déjà son fragment", strict)
         if entry.get("crude") and entry["k"] != "FICTION_QUOTE":
             return self._refuse(f"{entry['id']} : langage cru réservé aux répliques d'œuvres", strict)
         if entry.get("d", True) and len(entry["t"]) > 420:
@@ -248,6 +259,8 @@ class Shard:
         if entry.get("use") == "SHORT_EXCERPT" and entry.get("w"):
             n, words = self.excerpts.get(entry["w"]["title"], (0, 0))
             self.excerpts[entry["w"]["title"]] = (n + 1, words + len((entry.get("o") or entry["t"]).split()))
+            if entry["w"].get("medium") == "SONG":
+                self.songs.add(entry["w"]["title"])
         for f in ("t", "o"):
             k = _key(entry.get(f))
             if len(k) >= 12:
