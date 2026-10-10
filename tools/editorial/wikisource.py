@@ -161,7 +161,7 @@ def to_text(markup):
     return html.unescape("".join(p.out))
 
 
-_QUOTES = str.maketrans({"ſ": "s", "\ufeff": "", "À": "A", "É": "E", "È": "E", "Ê": "E", "Ç": "C", "Ô": "O", "Î": "I", "Â": "A", "Û": "U", "’": "'", "‘": "'", "ʼ": "'", "´": "'", "«": '"', "»": '"', "“": '"', "”": '"', "„": '"',
+_QUOTES = str.maketrans({"ſ": "s", "\ufeff": "", "À": "A", "É": "E", "È": "E", "Ê": "E", "Ç": "C", "Ô": "O", "Î": "I", "Â": "A", "Û": "U", "œ": "oe", "Œ": "Oe", "æ": "ae", "Æ": "Ae", "’": "'", "‘": "'", "ʼ": "'", "´": "'", "«": '"', "»": '"', "“": '"', "”": '"', "„": '"',
                          " ": " ", " ": " ", " ": " ", " ": " ", " ": " ", "–": "-", "—": "-", "…": "..."})
 
 
@@ -241,6 +241,23 @@ def _letters(s):
     return "".join(words(s))
 
 
+def _letters_at_boundaries(haystack, letters):
+    """Les lettres se suivent dans la source, et commencent et finissent sur des limites de mots : « fleur » ne vérifie
+    pas « fleurs »."""
+    ws_ = words(haystack)
+    joined, bounds, pos = "", {0}, 0
+    for w in ws_:
+        pos += len(w)
+        bounds.add(pos)
+        joined += w
+    start = joined.find(letters)
+    while start >= 0:
+        if start in bounds and start + len(letters) in bounds:
+            return True
+        start = joined.find(letters, start + 1)
+    return False
+
+
 def match_level(haystack, needle, latin=False):
     """« exact » (après normalisation typographique), « mots » (mêmes mots dans le même ordre, ponctuation et
     casse ignorées), « mots, orthographe modernisée » (règles de [_old_equiv]), ou None. Une coupure « […] »
@@ -256,7 +273,7 @@ def match_level(haystack, needle, latin=False):
         return lv
     # Dernier recours, dit comme tel : mêmes lettres dans le même ordre quand la transcription a perdu des espaces
     # (« τὸεὐδαιμόνως ») ; jamais pour un texte coupé « […] ».
-    if not ELISION.search(needle) and len(_letters(needle)) >= 8 and _letters(needle) in _letters(haystack.translate(_HAN_VARIANTS)):
+    if not ELISION.search(needle) and len(_letters(needle)) >= 8 and _letters_at_boundaries(haystack.translate(_HAN_VARIANTS), _letters(needle)):
         return "lettres, espaces de la source manquants"
     return None
 
@@ -304,8 +321,9 @@ def around(haystack, needle, width=160):
 
 
 def fingerprint(text):
-    """Empreinte du texte extrait (normalisé) : détecte qu'une page a changé depuis la vérification."""
-    return hashlib.sha256(normalize(text).encode("utf-8")).hexdigest()
+    """Empreinte du texte extrait de la source, tel quel (forme NFC) : elle change si la page change, jamais parce que
+    la normalisation de l'outil évolue."""
+    return hashlib.sha256(unicodedata.normalize("NFC", text).encode("utf-8")).hexdigest()
 
 
 def fetch_url(url):
@@ -315,7 +333,11 @@ def fetch_url(url):
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     body, charset = _get(url, raw=True)
-    text = body.decode(charset or "utf-8", errors="replace")
+    try:
+        text = body.decode(charset or "utf-8")
+    except UnicodeDecodeError:
+        # Fichiers « -8 » de Gutenberg : Latin-1 sans déclaration de jeu de caractères.
+        text = body.decode("cp1252", errors="replace")
     if "<html" in text[:2000].lower() or "<!doctype html" in text[:2000].lower():
         text = to_text(text)
     out = {"url": url, "text": text, "sha256": fingerprint(text), "fetched": time.strftime("%Y-%m-%d")}
@@ -323,6 +345,20 @@ def fetch_url(url):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
     return out
+
+
+def gutenberg(n):
+    """Livre Gutenberg n° [n] sur le miroir officiel PGLAF : essaie les noms de fichier usuels (UTF-8, ASCII, Latin-1)."""
+    base = f"https://gutenberg.pglaf.org/{'/'.join(str(n)[:-1]) or '0'}/{n}/{n}"
+    last = None
+    for suffix in ("-0.txt", ".txt", "-8.txt"):
+        try:
+            return fetch_url(base + suffix)
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code != 404:
+                raise
+    raise LookupError(f"Gutenberg {n} : aucun fichier texte ({last})")
 
 
 _TOKEN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]|[^\W\d_\u3400-\u9fff\uf900-\ufaff]+|\d+")

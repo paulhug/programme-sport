@@ -20,3 +20,6 @@ spiritualite-2.jsonl
 histoire-2.jsonl
 sciences-2.jsonl
 humour-2.jsonl
+jeux-2.jsonl
+originals-3.jsonl
+litterature-2.jsonl

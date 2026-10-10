@@ -12,6 +12,7 @@ du registre `sources.json`). Le champ vérifié est `t` pour un texte français,
 """
 import datetime
 import json
+import re
 import os
 import sys
 
@@ -133,6 +134,8 @@ class Shard:
             del entry["wk"]
         if entry["id"] in self.taken:
             raise ValueError(f"{entry['id']} : identifiant déjà pris")
+        if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", entry["id"]):
+            raise ValueError(f"{entry['id']} : identifiant invalide (minuscules ASCII, chiffres, tirets)")
         # Quasi-doublon : le même texte (ou l'un contenu dans l'autre) est déjà au corpus.
         for f in ("t", "o"):
             k = _key(entry.get(f))
