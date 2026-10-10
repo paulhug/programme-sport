@@ -13,6 +13,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import themes  # noqa: E402
 import verify  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -35,6 +36,23 @@ ERAS = [(-10000, 499, "Antiquité (avant 500)"), (500, 1499, "500–1499"), (150
 
 
 INVENTED = ("ORIGINAL", "FICTIONAL_DIALOGUE")
+
+# Ce que la phrase fait ressentir, d'après son ton principal ; et de quelle culture elle vient, d'après son registre principal.
+SERIOUSNESS = {"FUNNY": "léger", "ABSURD": "léger", "IRONIC": "léger", "OFFBEAT": "léger", "DOUBLE_MEANING": "léger",
+               "DARK": "grave", "MELANCHOLIC": "grave", "PHILOSOPHICAL": "grave", "CONTEMPLATIVE": "grave",
+               "MOTIVATING": "élan", "WARRIOR": "élan", "TENDER": "tendre", "STRANGE": "étrange", "CULTURAL": "culturel"}
+FUNCTION = {"FUNNY": "faire rire", "ABSURD": "faire rire", "IRONIC": "piquer (ironie)", "OFFBEAT": "décaler", "DOUBLE_MEANING": "jouer sur les mots",
+            "DARK": "assombrir", "MELANCHOLIC": "émouvoir", "TENDER": "émouvoir", "PHILOSOPHICAL": "faire réfléchir",
+            "CONTEMPLATIVE": "contempler", "MOTIVATING": "pousser à agir", "WARRIOR": "pousser à agir", "STRANGE": "intriguer",
+            "CULTURAL": "faire connaître"}
+CULTURE = {"CINEMA": "culture populaire", "SERIES": "culture populaire", "VIDEO_GAMES": "culture populaire", "COMICS": "culture populaire",
+           "ANIMATION": "culture populaire", "POP_CULTURE": "culture populaire", "MUSIC": "culture populaire", "HUMOR": "culture populaire",
+           "LITERATURE": "culture savante", "PHILOSOPHY": "culture savante", "SCIENCE": "culture savante", "HISTORY": "culture savante",
+           "POLITICS": "culture savante", "SCRIPTURE": "textes sacrés et spiritualité", "SPIRITUALITY": "textes sacrés et spiritualité",
+           "PROVERBS": "tradition orale", "SPORT": "sport", "BODYBUILDING": "sport", "COMBAT": "sport", "MILITARY": "culture savante"}
+# Forme de leçon ou de maxime (« Celui qui… », « Il faut… », impératif) : une phrase peut aussi ne rien enseigner du tout.
+LESSON = __import__("re").compile(r"^(celui|celle|ceux) qui|^qui |\bil faut\b|^on ne |\bil ne faut\b|\bne .{1,30} jamais\b|\bdoit\b|"
+                                  r"\bdevons\b|^(sois|fais|ne |n'|aie|apprends|souviens|garde|cherche|crois|travaille|ose|deviens|reste)\b")
 
 
 def era_of(e):
@@ -86,6 +104,25 @@ def report():
         "univers les plus présents": top(C(e["u"] for e in entries if e.get("u")), 30),
         "fichiers": top(C(s for s, _ in verify.corpus().values())),
     }
+    # Ce que disent les entrées (themes.py) : thèmes, idées récurrentes, registre émotionnel, fonction, culture.
+    real = [e for e in entries if e["k"] not in INVENTED]
+    th = C(t for e in entries for t in themes.themes_of(e))
+    th["(aucun thème reconnu)"] = sum(1 for e in entries if not themes.themes_of(e))
+    data["thèmes (lexique themes.py, plusieurs par entrée)"] = top(th)
+    idx = themes.Index(entries)
+    data["motifs : idées récurrentes (seuil de saturation)"] = [
+        {"valeur": f"{m} (seuil {limit}){' — SATURÉ' if len(idx.motif_members.get(m, ())) >= limit else ''}",
+         "entrées": len(idx.motif_members.get(m, ())), "part": round(len(idx.motif_members.get(m, ())) / n, 4)}
+        for m, (_, limit) in sorted(themes.MOTIFS.items(), key=lambda kv: -len(idx.motif_members.get(kv[0], ())))]
+    data["tons (tous)"] = top(C(t for e in entries for t in e["tone"]))
+    data["degré de sérieux (ton principal)"] = top(C(SERIOUSNESS.get(e["tone"][0], "autre") for e in entries))
+    data["fonction de la phrase (ton principal)"] = top(C(FUNCTION.get(e["tone"][0], "autre") for e in entries))
+    data["forme"] = top(C("leçon ou maxime" if LESSON.search(themes.fold(e["t"])) else "observation, réplique, image, trait"
+                          for e in entries))
+    data["culture d'origine (registre principal)"] = top(C("texte Programme Sport" if e["k"] in INVENTED else
+                                                           CULTURE.get(e["cat"][0], "autre") for e in entries))
+    data["œuvres distinctes"] = [{"valeur": "œuvres", "entrées": len({e["w"]["title"] for e in real if e.get("w")}), "part": 0},
+                                 {"valeur": "auteurs", "entrées": len({e["a"] for e in real if e.get("a")}), "part": 0}]
     return data
 
 

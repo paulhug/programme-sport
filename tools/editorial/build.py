@@ -20,6 +20,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import themes  # noqa: E402
 import verify  # noqa: E402
 import wikiquote as wq  # noqa: E402
 import wikisource as ws  # noqa: E402
@@ -95,6 +96,10 @@ def _check(entry, proof):
     ex = ws.span(src_text, text, latin=latin)
     if ex:
         rec["excerpt"] = ex
+        # Le niveau consigné est celui que l'extrait rejoue hors ligne (une source aux vers collés : « mots », pas « exact »).
+        replay = ws.match_level(ex, text, latin=latin)
+        if replay and ws._RANK[replay] < ws._RANK[level]:
+            level = replay
     rec.update({"level": level, "checked": today})
     return rec
 
@@ -127,6 +132,7 @@ def _enum(name):
 
 
 ENUMS = {"cat": _enum("Category"), "tone": _enum("Tone"), "k": _enum("EntryKind"), "r": _enum("Reliability"), "use": _enum("Usage")}
+MEDIA = _enum("Medium")
 
 
 class Shard:
@@ -134,12 +140,29 @@ class Shard:
         self.name, self.header, self.entries, self.records, self.failures = name, header, [], [], []
         self.taken = existing_ids()
         self.texts = existing_texts()
+        self.index = themes.Index()
+        # Gardes de droits (EDITORIAL-2027 §12) : par œuvre protégée, 15 extraits et 400 mots au plus.
+        self.excerpts = {}
+        for _, e in verify.corpus().values():
+            if e.get("use") == "SHORT_EXCERPT" and e.get("w"):
+                n, words = self.excerpts.get(e["w"]["title"], (0, 0))
+                self.excerpts[e["w"]["title"]] = (n + 1, words + len((e.get("o") or e["t"]).split()))
 
-    def add(self, entry, proof=None, strict=True):
+    def _refuse(self, msg, strict):
+        if strict:
+            raise ValueError(msg)
+        self.failures.append(msg)
+        print("  ÉCARTÉE", msg)
+        return False
+
+    def add(self, entry, proof=None, strict=True, motif_ok=False):
         """Ajoute [entry] ; avec [proof], seulement si la preuve tient. `strict=False` : une preuve qui échoue est
-        notée et l'entrée écartée, sans arrêter le lot."""
+        notée et l'entrée écartée, sans arrêter le lot. Une idée déjà très représentée (motif saturé, themes.py)
+        est refusée sauf `motif_ok=True` : la formulation doit le mériter, la nouveauté du passeport ne suffit pas."""
         entry = dict(entry)
         entry.setdefault("l", "fr")
+        if not entry.get("t") or (entry["l"] != "fr" and not entry.get("o") and entry["k"] not in ("ORIGINAL", "FICTIONAL_DIALOGUE")):
+            raise ValueError(f"{entry['id']} : texte affiché (t) ou original (o) manquant")
         if entry.get("r") == "SOURCED" and not entry.get("src") and not entry.get("w"):
             raise ValueError(f"{entry['id']} : « source précise » sans référence (src ou œuvre)")
         for f, allowed in ENUMS.items():
@@ -147,6 +170,8 @@ class Shard:
             bad = [v for v in vals if v not in allowed]
             if bad:
                 raise ValueError(f"{entry['id']} : valeur inconnue pour {f} : {bad}")
+        if entry.get("w") and entry["w"].get("medium") not in MEDIA:
+            raise ValueError(f"{entry['id']} : média inconnu {entry['w'].get('medium')} (attendu : {sorted(MEDIA)})")
         if entry.get("wk") and len(entry["t"].split()) > 8:
             print(f"  (titre de semaine retiré : {entry['id']}, plus de 8 mots)")
             del entry["wk"]
@@ -164,12 +189,26 @@ class Shard:
             dup = next((i for t, i in self.texts.items() if (k in t or t in k) and (min(len(k), len(t)) >= 0.6 * max(len(k), len(t))
                                                                                     or min(len(k.split()), len(t.split())) >= 4)), None)
             if dup:
-                msg = f"{entry['id']} : quasi-doublon de {dup}"
-                if strict:
-                    raise ValueError(msg)
-                self.failures.append(msg)
-                print("  ÉCARTÉE", msg)
-                return False
+                return self._refuse(f"{entry['id']} : quasi-doublon de {dup}", strict)
+        # Règles de EditorialCorpus.validate, vérifiées avant l'écriture plutôt qu'au test.
+        n_words = len((entry.get("o") or entry["t"]).split())
+        if entry.get("use") == "SHORT_EXCERPT" and n_words > 45:
+            return self._refuse(f"{entry['id']} : extrait de {n_words} mots, 45 au plus pour une œuvre protégée", strict)
+        if entry.get("use") == "SHORT_EXCERPT" and (entry.get("w") or {}).get("medium") == "SONG" and n_words > 15:
+            return self._refuse(f"{entry['id']} : fragment de chanson de {n_words} mots, 15 au plus", strict)
+        if entry.get("crude") and entry["k"] != "FICTION_QUOTE":
+            return self._refuse(f"{entry['id']} : langage cru réservé aux répliques d'œuvres", strict)
+        if entry.get("d", True) and len(entry["t"]) > 420:
+            return self._refuse(f"{entry['id']} : {len(entry['t'])} caractères, 420 au plus pour une phrase du jour", strict)
+        if entry.get("use") == "SHORT_EXCERPT" and entry.get("w"):
+            n, words = self.excerpts.get(entry["w"]["title"], (0, 0))
+            words += len((entry.get("o") or entry["t"]).split())
+            if n + 1 > 15 or words > 400:
+                return self._refuse(f"{entry['id']} : œuvre protégée « {entry['w']['title']} » déjà à {n} extraits / {words} mots", strict)
+        sat = self.index.saturated(entry.get("t"), entry.get("o"))
+        if sat and not motif_ok:
+            return self._refuse(f"{entry['id']} : THÈME DÉJÀ TRÈS REPRÉSENTÉ — " +
+                                ", ".join(f"{m} ({n} entrées)" for m, n, _ in sat), strict)
         if proof is not None:
             # Plusieurs preuves possibles : texte affiché (traduction du domaine public) et original.
             recs = []
@@ -182,9 +221,25 @@ class Shard:
                     self.failures.append(str(e))
                     print("  ÉCARTÉE", e)
                     return False
+            if any("excerpt" not in r for r in recs):
+                return self._refuse(f"{entry['id']} : preuve sans extrait rejouable (passage introuvable mot pour mot)", strict)
             self.records += recs
             print(f"  {' + '.join(r['level'] for r in recs):28s} {entry['id']}")
         self.taken.add(entry["id"])
+        self.index.add(entry)
+        # Règles de EditorialCorpus.validate, vérifiées avant l'écriture plutôt qu'au test.
+        n_words = len((entry.get("o") or entry["t"]).split())
+        if entry.get("use") == "SHORT_EXCERPT" and n_words > 45:
+            return self._refuse(f"{entry['id']} : extrait de {n_words} mots, 45 au plus pour une œuvre protégée", strict)
+        if entry.get("use") == "SHORT_EXCERPT" and (entry.get("w") or {}).get("medium") == "SONG" and n_words > 15:
+            return self._refuse(f"{entry['id']} : fragment de chanson de {n_words} mots, 15 au plus", strict)
+        if entry.get("crude") and entry["k"] != "FICTION_QUOTE":
+            return self._refuse(f"{entry['id']} : langage cru réservé aux répliques d'œuvres", strict)
+        if entry.get("d", True) and len(entry["t"]) > 420:
+            return self._refuse(f"{entry['id']} : {len(entry['t'])} caractères, 420 au plus pour une phrase du jour", strict)
+        if entry.get("use") == "SHORT_EXCERPT" and entry.get("w"):
+            n, words = self.excerpts.get(entry["w"]["title"], (0, 0))
+            self.excerpts[entry["w"]["title"]] = (n + 1, words + len((entry.get("o") or entry["t"]).split()))
         for f in ("t", "o"):
             k = _key(entry.get(f))
             if len(k) >= 12:
@@ -212,7 +267,24 @@ class Shard:
             with open(os.path.join(CORPUS, "shards.txt"), "a", encoding="utf-8") as f:
                 f.write(self.name + "\n")
         print(f"{len(self.entries)} entrées → {self.name} ({len(self.records)} preuves, {len(self.failures)} écartées)")
+        # Le fragment peut servir à plusieurs lots : ce qui est écrit ne l'est qu'une fois.
+        self.entries, self.records, self.failures = [], [], []
         return self
+
+
+def withdraw(entry_id):
+    """Retire une entrée **jamais publiée** (ajoutée depuis le dernier commit) et ses preuves. Une entrée publiée garde
+    son identifiant : on la corrige ou la rétrograde avec `amend`, on ne la retire pas."""
+    shard, _ = verify.corpus()[entry_id]
+    path = os.path.join(CORPUS, shard)
+    lines = [l for l in open(path, encoding="utf-8").read().split("\n") if not (l.startswith("{") and json.loads(l)["id"] == entry_id)]
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    kept = [r for r in verify.manifest() if r["id"] != entry_id]
+    with open(MANIFEST, "w", encoding="utf-8") as f:
+        for r in kept:
+            f.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"  retirée {entry_id}")
 
 
 def amend(entry_id, changes, proof=None, drop_proofs=False):

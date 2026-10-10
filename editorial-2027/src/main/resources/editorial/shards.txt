@@ -31,3 +31,7 @@ sport-3.jsonl
 litterature-3.jsonl
 grand-air-1.jsonl
 proverbes-3.jsonl
+humour-3.jsonl
+ecrans-3.jsonl
+litterature-4.jsonl
+themes-1.jsonl

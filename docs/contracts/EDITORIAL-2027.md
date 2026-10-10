@@ -338,3 +338,23 @@ inconnue.
 **Traductions de traductions** : un texte connu par une traduction ancienne (Ptahhotep par Gunn, Kabir
 par Tagore) garde en `o` le texte de cette traduction, et `tr` le dit : « Programme Sport, d'après la
 traduction anglaise de… ». L'année `y` d'un texte ancien est approximative et ne sert qu'au rapport.
+
+**Récolte en lot** (`tools/editorial/harvest.py`, depuis la reprise du 2026-10-10) : une source (page Wikiquote d'une
+œuvre, d'une personne ou d'un **thème**, page Wikisource, livre Gutenberg, fichier du registre) est lue une fois et
+découpée en candidats numérotés ; ceux déjà au corpus, trop longs ou en section douteuse sont écartés d'office, les
+autres s'affichent avec leurs signaux (motif saturé, voisin proche). Le curateur choisit ; `Batch.pick` reprend
+l'original **tel que la source le donne**, déduit la référence, l'année et la fiabilité (référence précise → SOURCED,
+« as quoted in » → ATTRIBUTED), et la preuve est la source même dont le candidat vient : plus d'enquête au cas par cas.
+Un dialogue est repris ligne à ligne, dans l'ordre de la page ; un texte français l'est sous sa forme d'origine, noms
+des personnages compris. Chaque lot est consigné dans `harvested.jsonl` (source, révision, candidats, retenus, écartés).
+
+**Diversité de fond** (`tools/editorial/themes.py`) : changer d'auteur, de pays ou de siècle ne fait pas une idée
+nouvelle. Trois instruments : les **thèmes** (lexique de racines sur le texte français : amour, argent, bureaucratie,
+mort, nourriture…), les **motifs** (idées précises qui reviennent sous mille habits : « tomber puis se relever »,
+« petit à petit », « ne jamais abandonner »…, reconnus en français et en anglais, chacun avec un seuil) et les
+**voisins** (TF-IDF de racines). `Shard.add` refuse une entrée dont un motif est saturé, sauf décision explicite
+(`motif_ok`) quand la formulation le mérite, par exemple une phrase qui *retourne* le motif (« Patience : forme
+mineure du désespoir, déguisée en vertu »). Le rapport de diversité montre désormais thèmes, motifs, tons, degré de
+sérieux, fonction de la phrase, forme (leçon ou non) et culture d'origine. Avant l'écriture, `Shard` vérifie aussi les
+énumérations du modèle (catégorie, ton, nature, fiabilité, usage, média), la présence du texte et de l'original, et la
+garde de droits par œuvre protégée.
