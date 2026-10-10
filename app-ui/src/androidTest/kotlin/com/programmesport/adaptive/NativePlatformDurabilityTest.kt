@@ -15,6 +15,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.programmesport.*
+import com.programmesport.adaptive.bench.*
 import java.io.File
 import kotlinx.coroutines.*
 import kotlinx.serialization.encodeToString
@@ -266,15 +267,24 @@ class NativePlatformDurabilityTest {
     /** Must run on the disposable debug UID. This exercises JNI/Keystore and the actual
      * projection reader; a host pass or compilation does not count as this result. */
     @Test fun nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal()=runBlocking {
-        val data=com.programmesport.healtharchive.HealthDataFiles.open(app)
+        val journalFile=android.util.AtomicFile(File(app.filesDir,"native-health-phases.json"))
+        val phases=FixturePhases(android.os.SystemClock::elapsedRealtimeNanos) { snapshot ->
+            val stream=journalFile.startWrite()
+            try {stream.write(Codec.json.encodeToString(snapshot).toByteArray());journalFile.finishWrite(stream)}
+            catch(t:Throwable) {journalFile.failWrite(stream);throw t}
+        }
+        phases.span(FixturePhase.SQLCIPHER_LIBRARY) {System.loadLibrary("sqlcipher")}
+        // First opening includes Keystore/envelope, authentication, configuration and schema.
+        // Those sub-costs remain coupled; this fixture does not guess their individual durations.
+        val data=phases.span(FixturePhase.OPEN_KEY_AUTH_SCHEMA) {com.programmesport.healtharchive.HealthDataFiles.open(app)}
         check(data.bounds()==null) {"NONEMPTY_HEALTH_FIXTURE_REFUSED"}
         try {
         val spec=SamsungImportChoice("2026-10-01","2026-10-02","UTC",listOf("RECORD:HEART_RATE")).tasks().single().spec
         val task=com.programmesport.healtharchive.HealthImportTask("synthetic-summary",spec)
-        var run=data.begin(kotlinx.serialization.json.JsonObject(emptyMap()),listOf(task))
+        var run=phases.span(FixturePhase.BEGIN_IMPORT) {data.begin(kotlinx.serialization.json.JsonObject(emptyMap()),listOf(task))}
         val start=java.time.Instant.parse("2014-01-01T00:00:00Z")
         for(page in 0 until 81) {
-            val records=(page*250 until minOf((page+1)*250,20161)).map {id->
+            val records=phases.span(FixturePhase.BUILD_SYNTHETIC_PAGE) {(page*250 until minOf((page+1)*250,20161)).map {id->
                 val weight=id==20160
                 val at=if(id<10080)start.plusSeconds(id.toLong()) else java.time.Instant.parse("2026-10-01T00:00:00Z").plusSeconds((id-10080).toLong())
                 com.programmesport.healtharchive.RawHealthRecord(com.programmesport.healtharchive.RecordKey("samsung_direct",if(weight)"BodyCompositionType" else "HeartRateType","SYNTHETIC-$id"),
@@ -283,46 +293,51 @@ class NativePlatformDurabilityTest {
                     kotlinx.serialization.json.buildJsonObject {put(if(weight)"WEIGHT" else "HEART_RATE",kotlinx.serialization.json.buildJsonObject {
                         put("value",kotlinx.serialization.json.JsonPrimitive(if(weight)78 else 100));put("unit",kotlinx.serialization.json.JsonPrimitive(if(weight)"kg" else "bpm"))})})
             }
+            }
             val before=run.tasks.single().cursor ?: com.programmesport.healtharchive.ArchiveCursor("synthetic-summary",run.id,null)
             val end=page==80
-            run=data.append(run.id,"synthetic-summary",com.programmesport.healtharchive.ArchiveBatch(before,
-                before.copy(page=before.page+1,token=if(end)null else "SYNTHETIC-${page+1}",complete=end),records,requestContext=spec))
+            run=phases.span(FixturePhase.INGEST_PAGE) {data.append(run.id,"synthetic-summary",com.programmesport.healtharchive.ArchiveBatch(before,
+                before.copy(page=before.page+1,token=if(end)null else "SYNTHETIC-${page+1}",complete=end),records,requestContext=spec))}
         }
-        data.confirm(run.id,true)
+        phases.span(FixturePhase.CONFIRM_IMPORT) {data.confirm(run.id,true)}
+        phases.span(FixturePhase.PREPARE_INDEX) {data.prepareDashboardIndex()}
+        while(phases.span(FixturePhase.INDEX_PAGE) {data.indexBrowsePage(start,java.time.Instant.parse("2026-10-02T00:00:00Z"))}) {yield()}
         val range=com.programmesport.healtharchive.HealthMetricRange(start,java.time.Instant.parse("2026-10-02T00:00:00Z"))
         val began=android.os.SystemClock.elapsedRealtimeNanos()
-        val result=readHealthSummary(data,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)
+        val result=phases.span(FixturePhase.READ_AND_AGGREGATE) {readHealthSummary(data,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)}
         val duration=(android.os.SystemClock.elapsedRealtimeNanos()-began)/1_000_000
         assertFalse(result.limited);assertEquals(20161L,result.recordsScanned)
         assertEquals(20161L,result.buckets.sumOf {it.count})
         assertEquals(setOf("Cardio","Corps"),result.buckets.map {it.family}.toSet())
         assertEquals(setOf(2014,2026),result.buckets.map {it.from.year}.toSet())
         val latest=result.buckets.filter {it.series.metric=="heart_rate"}.maxByOrNull {it.latest.at}!!.latest
-        val original=data.source(latest.revision)!!
+        val original=phases.span(FixturePhase.ORIGINAL_READ) {data.source(latest.revision)!!}
         assertEquals(java.time.Instant.parse("2026-10-01T00:00:00Z").plusSeconds(10079),java.time.Instant.parse(original.raw.time.start))
         com.programmesport.healtharchive.HealthDataFiles.close()
-        val reopened=com.programmesport.healtharchive.HealthDataFiles.open(app)
+        val reopened=phases.span(FixturePhase.REOPEN_KEY_AUTH) {com.programmesport.healtharchive.HealthDataFiles.open(app)}
         val uncachedBegan=android.os.SystemClock.elapsedRealtimeNanos()
-        val uncached=readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)
+        val uncached=phases.span(FixturePhase.WARM_READ_AND_AGGREGATE) {readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)}
         val uncachedMs=(android.os.SystemClock.elapsedRealtimeNanos()-uncachedBegan)/1_000_000
         assertEquals(result,uncached)
         val cacheBegan=android.os.SystemClock.elapsedRealtimeNanos()
-        assertSame(uncached,readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR))
+        phases.span(FixturePhase.VALIDATED_CACHE) {assertSame(uncached,readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR))}
         val cacheMs=(android.os.SystemClock.elapsedRealtimeNanos()-cacheBegan)/1_000_000
         var corrected=false
-        val raced=readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.MONTH) {
+        val raced=phases.span(FixturePhase.CONCURRENT_CORRECTION) {readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.MONTH) {
             if(!corrected) {corrected=true;reopened.correct(com.programmesport.healtharchive.HealthCorrection.exclude(com.programmesport.healtharchive.HealthEpisodes.points(original).single()))}
+        }
         }
         assertTrue(raced.limited);assertTrue(raced.buckets.isEmpty())
         assertEquals(original.raw,reopened.source(latest.revision)!!.raw)
-        val correctedSummary=readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)
+        val correctedSummary=phases.span(FixturePhase.CORRECTED_READ) {readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)}
         assertFalse(correctedSummary.limited);assertEquals(20160L,correctedSummary.buckets.sumOf {it.count})
         val metrics=org.json.JSONObject().put("level","native Android SQLCipher/Keystore fixture").put("records",result.recordsScanned)
-            .put("buckets",result.buckets.size).put("cold_index_and_summary_ms",duration)
+            .put("buckets",result.buckets.size).put("indexed_read_and_summary_ms",duration)
             .put("warm_index_uncached_ms",uncachedMs).put("warm_validated_cache_ms",cacheMs)
             .put("pss_kb_not_peak",InferenceProcessProbes.memoryInfo()?.totalPss ?: org.json.JSONObject.NULL)
         java.io.File(app.filesDir,"native-health-summary-metrics.json").writeText(metrics.toString(2)) // synthetic costs only
-        } finally {com.programmesport.healtharchive.HealthDataFiles.open(app).clear(true)} // empty disposable-store check above
+        } finally {phases.span(FixturePhase.CLEANUP) {com.programmesport.healtharchive.HealthDataFiles.open(app).clear(true)}} // empty disposable-store check above
+        phases.finish() // Never complete after a failed assertion, interruption or cleanup.
     }
 
     @Test fun all201ExerciseSheetsLoadFromTheInstalledApplicationResources() {

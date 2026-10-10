@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Réserve Work — inspection technique</title>
+<style>body{font:16px system-ui;max-width:1000px;margin:1.5rem auto;padding:0 1rem;color:CanvasText;background:Canvas;color-scheme:light dark}select,input,button{max-width:100%;font:inherit;padding:.5rem;margin:.4rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid;padding:1rem;max-height:70vh;overflow:auto}label{display:block}p{max-width:80ch}</style>
+<h1>Réserve de production Work</h1>
+<p><strong>DONNÉES SYNTHÉTIQUES — préparation non normative.</strong> Inspecteur de données hors ligne, sans requête réseau. Aucune inférence Gemma, sécurité de parcours, validation pédagogique ou maquette produit n'est démontrée ici. Claude reste libre de tous ses choix d'expérience.</p>
+<label for="universe">Jeu à inspecter</label><select id="universe">
+<option value="sessions">Séance : actions, pause, reprise</option><option value="programs">Programmes et objectifs concurrents</option><option value="history">Historique sportif dense</option><option value="health">Santé : sources, absence, zéro, révision</option><option value="outdoor">Outdoor : relief incomplet, paquet périmé</option><option value="assistant">Assistant : états distincts, conversation</option><option value="anatomy">Liens anatomiques réels du catalogue</option></select>
+<label for="item">Observation ou état</label><select id="item"></select>
+<p id="facts" role="status"></p><pre id="detail" tabindex="0" aria-label="Objet source exact"></pre>
+<script type="application/json" id="reserve">__RESERVE_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('reserve').textContent),s=data.scenarios;
+const universe=document.getElementById('universe'),item=document.getElementById('item'),facts=document.getElementById('facts'),detail=document.getElementById('detail');
+let rows=[];
+function load(){
+ const key=universe.value;
+ if(key==='sessions')rows=s.sessions.frames.map(f=>({name:f.key,value:f}));
+ if(key==='programs')rows=s.programs.map(p=>({name:p.title,value:{program:p,goals:s.goals.filter(g=>g.programId===p.id)}}));
+ if(key==='history')rows=s.history.map(a=>({name:a.id+' · '+a.sport,value:a}));
+ if(key==='health')rows=s.health.initial.map(r=>({name:r.key.externalId+' · '+r.key.type,value:{original:r,providerRevisions:s.health.providerRevisions.filter(v=>v.key.externalId===r.key.externalId)}}));
+ if(key==='outdoor')rows=[{name:'Relief partiel et offline périmé',value:s.outdoor}];
+ if(key==='assistant')rows=s.assistant.map(a=>({name:a.key,value:a})).concat([{name:'Conversation généraliste synthétique · 36 tours',value:s.conversation}]);
+ if(key==='anatomy')rows=data.anatomy.exercises.map(e=>({name:e.exercise_id,value:e}));
+ item.replaceChildren();rows.forEach((r,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=r.name;item.append(o)});
+ show();
+}
+function show(){
+ const row=rows[Number(item.value)];facts.textContent=rows.length+' objets ou états · horloge fixe '+s.clock+' · aucune donnée personnelle';
+ detail.textContent=JSON.stringify(row?.value??null,null,2);
+}
+universe.addEventListener('change',load);item.addEventListener('change',show);load();
+</script></html>

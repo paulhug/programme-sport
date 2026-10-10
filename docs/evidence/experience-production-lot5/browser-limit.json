@@ -1,0 +1,8 @@
+{
+  "attempted": true,
+  "render_passed": false,
+  "JavaScript_syntax_passed": true,
+  "Chromium_absent": true,
+  "bounded_install_attempt": "failed ZIP/lock",
+  "themes_layout_accessibility_not_validated": true
+}

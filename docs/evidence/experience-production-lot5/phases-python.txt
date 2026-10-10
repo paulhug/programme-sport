@@ -1,0 +1,9 @@
+test_failed_collector_does_not_hide_native_failure (test_phases.PhaseTests.test_failed_collector_does_not_hide_native_failure) ... ok
+test_fake_completion_bad_ordinals_and_costs_are_refused (test_phases.PhaseTests.test_fake_completion_bad_ordinals_and_costs_are_refused) ... ok
+test_timeout_metadata_is_retained_as_incomplete (test_phases.PhaseTests.test_timeout_metadata_is_retained_as_incomplete) ... ok
+test_unknown_payload_fields_are_never_saved (test_phases.PhaseTests.test_unknown_payload_fields_are_never_saved) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK

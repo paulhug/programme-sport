@@ -78,6 +78,8 @@ android {
   release { isMinifyEnabled=true; isShrinkResources=true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")) } }
  compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
  sourceSets.getByName("main").kotlin.directories += if (samsungAar != null) "src/samsung/kotlin" else "src/withoutSamsung/kotlin"
+ // Metadata-only profiler shared by host counter-tests and the disposable native fixture.
+ listOf("test", "androidTest").forEach { sourceSets.getByName(it).kotlin.directories += "../tools/native-durability/shared" }
  if (samsungAar != null) {
   sourceSets.getByName("main").kotlin.directories += "../connectors/src/samsungHealth/kotlin"
   sourceSets.getByName("test").kotlin.directories += "src/samsungTest/kotlin"

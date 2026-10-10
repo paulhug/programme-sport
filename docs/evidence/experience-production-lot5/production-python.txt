@@ -1,0 +1,13 @@
+test_all_current_ids_export_without_merging_variants_or_inventing_rigs (test_packets.PacketTests.test_all_current_ids_export_without_merging_variants_or_inventing_rigs) ... ok
+test_determinism_and_source_prose_are_preserved (test_packets.PacketTests.test_determinism_and_source_prose_are_preserved) ... ok
+test_paths_unknown_ids_and_synthetic_review_are_refused (test_packets.PacketTests.test_paths_unknown_ids_and_synthetic_review_are_refused) ... ok
+test_stale_anatomical_source_is_refused_even_if_json_is_valid (test_packets.PacketTests.test_stale_anatomical_source_is_refused_even_if_json_is_valid) ... ok
+test_changed_artifact_is_not_a_validated_export (test_view.ViewTests.test_changed_artifact_is_not_a_validated_export) ... ok
+test_changed_source_cannot_reuse_old_receipt (test_view.ViewTests.test_changed_source_cannot_reuse_old_receipt) ... ok
+test_current_executed_export_verifies (test_view.ViewTests.test_current_executed_export_verifies) ... ok
+test_payload_cannot_close_a_script_or_execute_as_markup (test_view.ViewTests.test_payload_cannot_close_a_script_or_execute_as_markup) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.273s
+
+OK

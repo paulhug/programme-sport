@@ -1,3 +1,9 @@
+> **Après lot 4 : nouvelle réserve concrète Work, non normative.**
+> [Point d'entrée unique](EXPERIENCE-2027-PRODUCTION-RESERVE.md) : scénarios/objets réels synthétiques,
+> liens anatomiques actuels, paquets pédagogiques sélectionnables et bridge de recherche d'outil.
+> Aucun choix visuel, renderer ou moteur 3D nouveau ; adoption libre, sans arbitrage immédiat.
+> [Lot 5 et niveaux de validation](GALAXY-0460-LOT5.md). Aucun registre Claude modifié.
+
 # Relais de recette 0.46.0 — Work → Claude
 
 10 octobre 2026. Préparations **non normatives jusqu’à adoption** ; aucune écriture sur la branche

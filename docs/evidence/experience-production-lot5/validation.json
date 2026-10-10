@@ -1,0 +1,46 @@
+{
+  "base_work": "ca58f9e7c398d13ffb0a0a7ef1e7df87cab73927",
+  "local_initial_snapshot_not_remote_ancestry": "e051f33ae593e2d005af25834254f50288113143",
+  "results": {
+    "JVM_distinct": 12,
+    "Python_distinct": 12,
+    "new_native_cases_executed": 0,
+    "Galaxy_cases_executed": 0,
+    "exercise_packet_export_and_check": 201,
+    "published_packet_examples": 3,
+    "anatomy_links": 201,
+    "health_initial_synthetic_records": 550
+  },
+  "commands": [
+    "python ../run-gradle.py --dependency-verification=strict -I tools/experience-reserve/reserve.init.gradle :experience-2027:test --tests com.programmesport.production.ProductionReserveTest :experience-2027:exportExperienceReserve :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.FixturePhasesTest",
+    "python ../run-gradle.py --dependency-verification=strict -I tools/experience-reserve/reserve.init.gradle :experience-2027:test --tests com.programmesport.production.ProductionReserveTest :experience-2027:exportExperienceReserve :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.FixturePhasesTest :app-ui:compileDebugAndroidTestKotlin",
+    "python tools/experience-reserve/exercise_packets.py export --all --output build/production-packets-all",
+    "python tools/experience-reserve/exercise_packets.py check build/production-packets-all/*.json",
+    "python -m unittest discover -s tools/experience-reserve -p 'test_*.py' -v",
+    "python -m unittest discover -s tools/native-durability -p 'test_phases.py' -v",
+    "node --check extracted-inspector-script.js; node --check tools/experience-reserve/browser_check.mjs (two separate checks)"
+  ],
+  "failed_attempts": {
+    "initial_JVM": "expected 551 vs actual 550 fixture rows; no product defect or invented row added",
+    "native_acceleration": "/dev/kvm absent; no existing native instrumentation workflow/new-dispatch tool",
+    "browser": "Chromium binary absent; bounded install failed (invalid ZIP / download lock); no browser render pass"
+  },
+  "scope": {
+    "product_behavior_changed": false,
+    "source_sets_changed": "test and androidTest only; opt-in Experience test tools",
+    "schemas_backups_preview_editorial_changed": false,
+    "APK_built": false,
+    "native_health_600s_phase_cause_identified": false
+  },
+  "sha256": {
+    "production-jvm.xml": "b4800b6c7fc691f9611bf96b86c6dbde5d813fa1d43578857ec4f7b3b7e4ca73",
+    "profiler-jvm.xml": "6f255d94442ae335ccd40505a34ffdbd609d4e483edc7182339cbf841e996b14",
+    "production-python.txt": "68771616e6be952e236e3f30ad80a31450325b9ee220c591807c6367f623e23f",
+    "phases-python.txt": "f0662a10d7393bbbd7fdace16f4f729c41a5e6bfaacb0037ec8dc923906abdd8",
+    "reserve-gradle-final.log": "3b1063cf438bb7af20e0ed74003b757292c7bb5015f49e18e59e26ac31002949",
+    "reserve-gradle-validation.log": "91bb4dff842d738b3c7d69d83d7d3665ca5056cd0775acdfaef0df8b49cda3c8",
+    "reserve-browser-install.log": "3b3df6002c39c78ba35ecad1efe43d8352992915a3b9248e5fc33100dd5eb1f6"
+  },
+  "claude_initial_readonly": "bf21d4a4af682295f9757fc7c4ed0f898c8110db",
+  "claude_final_readonly": "e4d045f5de0d643d3114606eee9a1e1ec0dff2e1"
+}
