@@ -18,3 +18,5 @@ sport-2.jsonl
 screen-2.jsonl
 spiritualite-2.jsonl
 histoire-2.jsonl
+sciences-2.jsonl
+humour-2.jsonl
