@@ -116,10 +116,13 @@ private fun LineView(line: ProgressLine, open: (String) -> Unit) {
 
 /** Page de détail : graphe-instrument, lecture exacte, faits datés, notes de comparabilité. */
 @Composable
-internal fun ProgressDetail2027(detail: ProgressDetail, back: () -> Unit) {
+internal fun ProgressDetail2027(detail: ProgressDetail, manageGoal: (() -> Unit)? = null, back: () -> Unit) {
     var selected by remember(detail.key) { mutableStateOf(detail.chart?.points?.lastOrNull()?.point?.id) }
     Page("") {
         TextButton(back, Modifier.testTag("progress-detail-back")) { Text("← Progrès") }
+        manageGoal?.let { manage ->
+            TextButton(manage, Modifier.testTag("progress-goal-manage")) { Text("Gérer cet objectif") }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(detail.titleFr, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             Text(detail.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

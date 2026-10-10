@@ -4,6 +4,29 @@
 adopter, adapter, ignorer ou remplacer chaque élément. Aucun écran, classement, conseil,
 modèle humain, moteur 3D, média ou animation n'est imposé. Aucun raccord automatique au produit.
 
+## Passage à l’achèvement fonctionnel après le lot 5
+
+Le matcher de `ObjectSearchBridge` a été **déplacé dans le moteur produit**, une seule fois :
+[`ObjectSearch`](../engine-core/src/main/kotlin/com/programmesport/ObjectSearch.kt). Le bridge
+historique délègue à ce moteur ; il n’est plus une seconde implémentation de démonstration.
+[`AppObjectSearch`](../app-ui/src/main/kotlin/com/programmesport/adaptive/AppObjectSearch.kt),
+accessible via `AppModel.objectSearch`, lit les seuls kinds autorisés du journal chiffré courant,
+hors Main, puis résout un résultat vers l’objet canonique actuel. Création, renommage, tombstone
+et retrait de scope sont revérifiés sans index privé persistant. Les activités de provenance
+Santé/legacy restent exclues sans autorisation distincte ; aucun consentement Assistant réutilisé.
+Les métriques Santé brutes et conversations restent hors de cette recherche.
+
+**Moteur et adaptateur Android raccordés ; écran global et navigation visuelle non raccordés.**
+Claude conserve groupes, ranking, saisie des consentements et navigation. `resolve` retourne un
+objet réel typé (ou `null` après suppression/retrait d’accès), jamais une destination fabriquée.
+Les destinations publiques sont celles de `AppDestinations`. Ordre de collecte technique, pas un
+classement proposé. Ce statut remplace « outil uniquement » du tableau historique ci-dessous.
+
+Les JSON et trois paquets publiés ont été régénérés/vérifiés depuis le nouveau graphe de sources ;
+scénarios, anatomie et aperçu restent identiques. Aucune empreinte corrigée sans export réel.
+La réserve reste non normative. Pour les parcours
+produit maintenant raccordés (recherche Santé, actions d’objectif depuis Progrès), lire [HANDOFF](../HANDOFF.md).
+
 ## Utilisable immédiatement
 
 Ouvrir [`preview.html`](generated/experience-reserve/preview.html) **dans un navigateur après
@@ -18,7 +41,7 @@ n'a pas été exécuté ici (binaire absent, téléchargement borné en échec).
 | [Scénarios JSON](generated/experience-reserve/scenarios.json) et [fabriques Kotlin](../tools/experience-reserve/kotlin/ProductionScenarios.kt) | 4 états d'une séance réellement réduite/rejouable ; 2 programmes, 3 objectifs concurrents ; 250 activités avec durées parfois absentes ; 550 originaux Santé sur 2021–2026, source contradictoire, zéro fourni, mois absents, révision ; relief absent sur un tronçon et paquet offline périmé ; 5 situations Assistant et 36 tours généralistes | **Tout le journal est synthétique**, doses de démonstration. Les états Assistant sont un DTO de scénario, pas une mesure d'installation ou d'inférence. Aucun paquet de carte ni modèle n'est téléchargé. |
 | [Liens anatomiques nommés](generated/experience-reserve/anatomy-links.json) | 201 identités canoniques ; muscles/rôles, articulations/noms/latéralité et motif lus dans `AnatomyV2.default`, avec les sources actuelles | Faits du mapping existant ; aucune anatomie ou prescription nouvelle, aucune validation clinique/pédagogique. |
 | [Paquet bench](generated/experience-reserve/exercises/bench.json), [neutral_pullup](generated/experience-reserve/exercises/neutral_pullup.json), [bird_dog](generated/experience-reserve/exercises/bird_dog.json) et [outil](../tools/experience-reserve/exercise_packets.py) | Catalogue + fiche/guide **verbatim**, matériels canoniques, anatomie, variantes structurées réellement fournies, références techniques disponibles, chemins/pointeurs/hashes ; export possible pour les 201 exercices | Les 196 fiches essentielles n'acquièrent pas de phases de rig ou d'IDs de variantes inventés. Absence de références visible (165 fiches du catalogue au périmètre actuel). Une présence/empreinte ne prouve aucune relecture ni licence supplémentaire. |
-| [ObjectSearchBridge](../tools/experience-reserve/kotlin/ObjectSearchBridge.kt) | Recherche sur exercices, matériel, définitions, modèles, programmes, objectifs, séances, activités et parcours **fournis par l'appelant**, avec le matcher existant | Hors produit ; pas d'index de base privée. Types/IDs retournés, limite explicite, périmètres personnels refusés par défaut. Ordre de collecte technique, **aucun classement éditorial**. Claude choisit accès, présentation et ranking. |
+| [ObjectSearchBridge](../tools/experience-reserve/kotlin/ObjectSearchBridge.kt) | Façade de compatibilité vers `ObjectSearch`, le moteur produit unique ; les fixtures restent utilisables. Adaptateur réel `AppModel.objectSearch` décrit ci-dessus | Écran global non raccordé ; aucun index privé. Types/IDs et résolution courante, limite explicite, scopes refusés par défaut. Ordre de collecte technique, **aucun classement éditorial**. Claude choisit accès, présentation et ranking. |
 | [Profiler de fixture](../tools/native-durability/shared/FixturePhases.kt) et [CSV des coûts](../tools/native-durability/phase_costs.py) | Prochaine campagne Santé : phase persistée avant exécution, durée/échec conservés et récupérés même après timeout | Compilé et contre-testé sur hôte, **pas exécuté nativement dans ce lot**. Aucun collecteur ni télémétrie de l'app. |
 
 Les variantes restent des records distincts : aucune fusion par nom, prise ou matériel.

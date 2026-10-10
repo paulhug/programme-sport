@@ -54,6 +54,29 @@ Les causes hôte identifiées ne constituent pas l’attribution définitive des
 aboutissement Claude, puis capacités inédites, convergence complète et bêta tardive. Le lot technique
 n’annonce pas de prochaine bêta ; aucun nouveau Run de livraison à la seule fin de ce ticket.
 
+## Après lot 5 — achèvement fonctionnel, statut actuel des raccords
+
+- **RACCORDÉ / recherche Santé dense** : l’écran existant utilise la synthèse streaming filtrée,
+  compte exact et premières/dernières observations par producteur, zéro fourni distinct d’absence
+  et exclusions, accès à l’original et pagination au-delà de 40 métriques. Corrections concurrentes
+  et budgets provoquent un refus sans résultat partiel. **Toujours ouvert** : synthèses globales
+  et résolutions visuelles des familles sur plusieurs années, adoption Claude et coût SQLCipher natif.
+- **RACCORDÉ / actions d’objectif depuis Progrès** : modifier, suspendre/reprendre,
+  archiver/réactiver par la feuille et le formulaire existants. Détail après suspension/recréation
+  conservé ; mutation sur la tête courante, renommage récent préservé, tombstone non ressuscité.
+  Activités réalisées et objectifs restent distincts. Preuve de recréation Activity hôte, pas mort OS.
+- **PRÊT TECHNIQUEMENT / recherche transversale** : moteur unique `ObjectSearch` + adaptateur
+  `AppObjectSearch` aux objets réels et résolution canonique courante, scopes fermés par défaut,
+  autorisation Santé distincte. **Finder global encore fonctions seul** : classement, groupes,
+  collecte des consentements et montage de la sélection attendent Claude. Le zéro « traction »
+  du Finder physique n’est donc pas déclaré corrigé dans son écran actuel.
+
+[Preuves](docs/evidence/functional-completion-2027/README.md) : 42 cas ciblés distincts hôte verts,
+aucun nouveau cas natif ni Galaxy. Recherche de 20 161 observations synthétiques en 4 795 ms hôte,
+pas un coût mobile ni une mesure de mémoire. Les états historiques « préparé/non raccordé »
+ci-dessous restent valables pour les synthèses globales et l’écran de recherche transversale,
+pas pour les deux parcours maintenant accessibles. GPS/Gemma/SEC-O2 inchangés.
+
 ## Troisième checkpoint — causes de concurrence, aucune clôture Galaxy
 
 [Lot 3](docs/GALAXY-0460-LOT3.md) : conservation d’un fix frais malgré indisponibilité secondaire,

@@ -745,11 +745,12 @@ private fun SanteLinesObject(env: SanteEnv, o: HomeObject.Lines) {
 @Composable
 private fun SanteSearch(env: SanteEnv, query: String) {
     val key = "search|$query|${env.bounds}|${env.refresh}"
-    val state: SanteLoad<DashboardRead> = if (!env.boundsKnown) SanteLoad.Pending("Ouverture de votre historique…")
+    val state: SanteLoad<HealthSearchRead> = if (!env.boundsKnown) SanteLoad.Pending("Ouverture de votre historique…")
     else rememberSanteRead(env.reads, key, { it.episodes }) {
         HealthReading2027.search(env.data, query, env.bounds, env.zone).takeUnless { it.limited }
     }
     var shown by rememberSaveable(query) { mutableIntStateOf(20) }
+    var shownMetrics by rememberSaveable(query) { mutableIntStateOf(40) }
     when (state) {
         is SanteLoad.Pending -> SanteLoading("Recherche dans tout votre historique…")
         SanteLoad.TooDense -> EmptyState(SportIcons.Search, "Recherche trop large",
@@ -757,32 +758,41 @@ private fun SanteSearch(env: SanteEnv, query: String) {
         SanteLoad.Unavailable -> SanteFailure(env)
         is SanteLoad.Done -> {
             val r = state.value
-            val series = remember(r) { r.values.groupBy(SeriesKey::of).entries.sortedByDescending { e -> e.value.maxOf { it.at } } }
+            val series = r.series
+            r.excludedScalarHeaders?.takeIf {it>0}?.let {count ->
+                SanteNote("$count mesure${if(count>1) "s" else ""} de synthèse correspondante${if(count>1) "s" else ""} exclue${if(count>1) "s" else ""} par vous ; les sources restent conservées.")
+            }
             val fine = remember(r) { r.descriptors.filter { it.fine }.filter { d -> series.none { it.key == SeriesKey(d.metric, d.unit, d.sourceKey) } } }
             if (series.isEmpty() && fine.isEmpty() && r.episodes.isEmpty()) {
-                EmptyState(SportIcons.Search, "Aucun résultat", "Rien ne correspond à « $query » dans les données reçues. Essayez une mesure, un sport, une source, un appareil ou une date.")
+                EmptyState(SportIcons.Search, "Aucun résultat",
+                    if((r.excludedScalarHeaders ?: 0)>0) "Les mesures correspondantes ont été exclues par vous ; les sources restent conservées."
+                    else "Rien ne correspond à « $query » dans les données reçues. Essayez une mesure, un sport, une source, un appareil ou une date.")
                 return
             }
             if (series.isNotEmpty() || fine.isNotEmpty()) SanteSectionTitle("Mesures")
-            Column(Modifier.fillMaxWidth()) { series.take(40).forEach { (k, list) ->
-                val sorted = list.sortedBy { it.at }
-                val first = sorted.first().at.atZone(env.zone).toLocalDate()
-                val last = sorted.last()
+            Column(Modifier.fillMaxWidth()) { series.take(shownMetrics).forEach { row ->
+                val k = row.key
+                val first = row.first.at.atZone(env.zone).toLocalDate()
+                val last = row.latest
                 val lastDay = last.at.atZone(env.zone).toLocalDate()
                 val span = ChronoUnit.DAYS.between(first, lastDay)
                 val period = when { span < 7 -> HealthPeriod.WEEK; span < 30 -> HealthPeriod.MONTH; span < 91 -> HealthPeriod.QUARTER; else -> HealthPeriod.YEAR }
                 val spec = HealthCatalog.spec(k.metric, last.family, last.label)
-                SanteRow(spec.shortFr, "${list.size} mesure${if (list.size > 1) "s" else ""} · dernière le ${SANTE_DAY.format(lastDay)} · ${last.source}",
+                SanteRow(spec.shortFr, "${row.count} mesure${if (row.count > 1) "s" else ""} · dernière le ${SANTE_DAY.format(lastDay)} · ${last.source}",
                     HealthCatalog.format(last.value, last.unit, spec), "health-search-metric", "Ouvrir ${spec.shortFr}") {
                     env.go(HealthNav.Place.Metric(k, period, lastDay, last.id))
                 }
             }
-            fine.forEach { d ->
+            fine.take((shownMetrics-series.size).coerceAtLeast(0)).forEach { d ->
                 val day = d.at.atZone(env.zone).toLocalDate()
                 SanteRow(d.label, "Mesures détaillées · ${d.source} · ${SANTE_DAY.format(day)}", null, "health-search-fine", "Ouvrir la journée") {
                     env.go(HealthNav.Place.Metric(SeriesKey(d.metric, d.unit, d.sourceKey), HealthPeriod.DAY, day))
                 }
             } }
+            val metricRows = series.size + fine.size
+            if(shownMetrics<metricRows) TextButton({ shownMetrics += 40 }, Modifier.testTag("health-search-more-metrics")) {
+                Text("Afficher les mesures suivantes (${metricRows-shownMetrics})")
+            }
             if (r.episodes.isNotEmpty()) SanteSectionTitle("Nuits et activités · ${r.episodes.size}")
             Column(Modifier.fillMaxWidth()) { r.episodes.take(shown).forEach { e ->
                 val wake = e.end.atZone(env.zone).toLocalDate()

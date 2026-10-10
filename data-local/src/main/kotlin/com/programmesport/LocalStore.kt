@@ -840,13 +840,28 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** Archive un objectif : il quitte les propositions et la sélection du coach, sans partir. */
+    /** Lifecycle actions change the current head, not a possibly stale screen copy. */
+    suspend fun setGoalStatus(id: String, status: GoalStatus) = mutex.withLock {
+        db.withTransaction {
+            val head=dao.head("goal:$id")?.takeUnless {it.deleted}
+                ?: error("Cet objectif n’est plus disponible.")
+            val current=Codec.json.decodeFromString<Goal>(head.payload)
+            check(current.id==id)
+            append("goal",id,Codec.json.encodeToString(current.copy(status=status,modified=clock.millis())),clock.millis())
+        }
+    }
+
     suspend fun archiveGoal(goal: Goal, archived: Boolean = true) = mutex.withLock {
         db.withTransaction {
             val now = clock.millis()
             val settings = dao.head("settings:preferences")?.takeUnless { it.deleted }
                 ?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
-            val (updated, cleanup) = if (archived) GoalLifecycle.archivingGoal(goal, settings.coachGoalIds, now)
-                else GoalLifecycle.reactivating(goal, now) to GoalLifecycle.Cleanup()
+            val head=dao.head("goal:${goal.id}")?.takeUnless {it.deleted}
+                ?: error("Cet objectif n’est plus disponible.")
+            val current=Codec.json.decodeFromString<Goal>(head.payload)
+            check(current.id==goal.id)
+            val (updated, cleanup) = if (archived) GoalLifecycle.archivingGoal(current, settings.coachGoalIds, now)
+                else GoalLifecycle.reactivating(current, now) to GoalLifecycle.Cleanup()
             cleanup.focusedGoalIds?.let {
                 append("settings", "preferences", Codec.json.encodeToString(settings.copy(coachGoalIds = it)), now)
             }
@@ -955,6 +970,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     } }
 
     suspend fun current(): List<Entry> = mutex.withLock { dao.current().map { it.entry() } }
+    /** Read only explicitly requested current kinds, never revisions or tombstones. */
+    suspend fun currentKinds(kinds: Set<String>): List<Entry> = mutex.withLock {
+        if(kinds.isEmpty()) emptyList() else dao.currentKinds(kinds.toList()).map {it.entry()}
+    }
 
     /** First committed selection wins, even across fresh Repository instances. No corpus dependency. */
     suspend fun recordEditorialShown(shown: EditorialShown): EditorialShown = mutex.withLock {

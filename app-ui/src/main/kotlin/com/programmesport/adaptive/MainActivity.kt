@@ -332,6 +332,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     BackHandler(enabled = detailId != null) { returnFromDetail() }
     var activity by rememberJsonDraft<Activity?>(null)
     var goal by rememberJsonDraft<Goal?>(null)
+    var managingProgressGoal by rememberSaveable { mutableStateOf<String?>(null) }
     var pain by rememberJsonDraft<Pain?>(null)
     // La mesure en cours de correction, ou null pour une saisie neuve. Un brouillon comme les
     // autres : la boîte de dialogue survit à une rotation sans perdre la valeur saisie.
@@ -819,6 +820,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     },
                                     { vm.deleteObservation(it) },
                                     openHealth = { selectFeature("health") },
+                                    manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
                                 )
                         // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
                         5 -> TrainingHomeHost(vm, state, showPlan, selectFeature,
@@ -955,6 +957,12 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 initialSpot = listOf("front", "back").flatMap(BodyLocation::spots).find { it.id == painSpotId }) { p ->
                 vm.save("pain", p.id, Codec.json.encodeToString(p), p.at) { modal = null; painSpotId = null }
             }
+        "progress-goal-actions" -> {
+            val current = state.goals.firstOrNull { it.id == managingProgressGoal }
+            if (current != null) GoalActionsSheet(vm, current, state.goalPrograms,
+                { managingProgressGoal = null; modal = null }) { goal = current; modal = "goal" }
+            else LaunchedEffect(managingProgressGoal) { managingProgressGoal = null; modal = null }
+        }
         "navigate" -> FeatureFinder({ modal = null }, selectFeature)
         // Health Connect owns a FormDialog. Samsung and TCX own Pages and are routed
         // exclusively inside Scaffold above, never superimposed on the current tab.

@@ -1,3 +1,15 @@
+> **Après lot 5 — achèvement fonctionnel, Work uniquement.**
+> Recherche Santé : synthèse en flux raccordée à la recherche existante (comptes exacts,
+> originaux, exclusions, pages suivantes) ; pas de nouvel écran de synthèse ni de total médical.
+> Progrès : actions d’objectif selon PROGRAMS-2027 §4 / PROGRESS-2027 §7, feuille de cycle
+> de vie existante réutilisée, versions courantes protégées. Emplacement/libellé du point d’accès
+> restent librement révisables par Claude ; aucune nouvelle hiérarchie artistique.
+> Recherche globale : matcher unique déplacé dans le moteur, adaptateur au journal actuel dans
+> `AppModel.objectSearch`, scopes privés fermés, résolution typée. **Pas encore d’écran Finder
+> transversal ou de ranking adopté.** [État, preuves et reprise](../HANDOFF.md).
+> Les relais Santé home/famille/multirésolution, Today, terrain et médias restent ouverts.
+> Registre canonique non modifié, Editorial et Work 2 exclus.
+
 > **Après lot 4 : nouvelle réserve concrète Work, non normative.**
 > [Point d'entrée unique](EXPERIENCE-2027-PRODUCTION-RESERVE.md) : scénarios/objets réels synthétiques,
 > liens anatomiques actuels, paquets pédagogiques sélectionnables et bridge de recherche d'outil.

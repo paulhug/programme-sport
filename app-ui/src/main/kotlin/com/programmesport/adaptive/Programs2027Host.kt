@@ -82,21 +82,24 @@ internal fun Progress2027Host(
     section: (String) -> Unit,
     newGoal: () -> Unit,
     tests: () -> Unit,
+    manageGoal: ((String) -> Unit)? = null,
     rhythm: @Composable (com.programmesport.experience.progress.ProgressPeriod) -> Unit = {},
 ) {
     var period by rememberSaveable { mutableStateOf(com.programmesport.experience.progress.ProgressPeriod.MONTHS3) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     androidx.activity.compose.BackHandler(open != null) { open = null }
     // Entrées, accueil et détail : tous calculés hors du fil principal (journal et tests peuvent être longs).
-    val calculation = computed(state.entries, period) {
+    val calculation = computed(state.entries, period, open) {
         val input = state.input(pack)
         val now = System.currentTimeMillis()
-        val analyses = state.goals.filter(Coach::active).mapNotNull { g ->
+        val detailGoal = open?.takeIf { it.startsWith("goal:") }?.removePrefix("goal:")
+        val readableGoals = state.goals.filter { Coach.active(it) || it.id == detailGoal }
+        val analyses = readableGoals.mapNotNull { g ->
             GoalProgress.series(pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
         }.toMap()
-        val inputs = com.programmesport.experience.progress.ProgressInputs(state.activities, state.tests, pack.tests, state.goals.filter(Coach::active),
+        val inputs = com.programmesport.experience.progress.ProgressInputs(state.activities, state.tests, pack.tests, readableGoals,
             analyses, pack.exercises.associateBy { it.id }, period, Instant.ofEpochMilli(now), ZoneId.systemDefault())
-        inputs to com.programmesport.experience.progress.ProgressUniverse.home(inputs)
+        inputs to com.programmesport.experience.progress.ProgressUniverse.home(inputs.copy(goals = inputs.goals.filter(Coach::active)))
     }
     val ready = calculation.value
     if (ready == null) {
@@ -117,7 +120,11 @@ internal fun Progress2027Host(
             }
         }
         val value = detail.value
-        if (value != null) { ProgressDetail2027(value) { open = null }; return }
+        if (value != null) {
+            ProgressDetail2027(value, manageGoal = if (key.startsWith("goal:") && manageGoal != null)
+                ({ manageGoal(key.removePrefix("goal:")) }) else null) { open = null }
+            return
+        }
         if (detail.error == null) {
             Page("") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             return

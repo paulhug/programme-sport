@@ -109,17 +109,26 @@ internal object HealthReading2027 {
 
     /**
      * Recherche dans l'historique : la phrase peut porter une date (« vélo mars 2024 ») ; sans date,
-     * tout l'historique connu est parcouru. Une lecture trop large est refusée en bloc (jamais de
+     * tout l'historique connu est parcouru en pages via readHealthSummary. Les comptes et les
+     * premières/dernières valeurs restent exacts, sans retenir toutes les mesures. Les épisodes
+     * restent bornés. Une lecture trop large est refusée en bloc (jamais de
      * résultats partiels présentés comme complets).
      */
-    suspend fun search(data: HealthDataStore, query: String, bounds: Pair<LocalDate, LocalDate>?, zone: ZoneId): DashboardRead {
+    suspend fun search(data: HealthDataStore, query: String, bounds: Pair<LocalDate, LocalDate>?, zone: ZoneId): HealthSearchRead {
         val dates = com.programmesport.MemoryQuery.fromNaturalText(query.take(200), zone)
         val last = bounds?.second ?: LocalDate.now(zone)
         val first = bounds?.first ?: last.minusDays(364)
         val from = maxOf(first, Instant.ofEpochMilli(dates.from.coerceAtLeast(-30_000_000_000_000L)).atZone(zone).toLocalDate())
         val through = minOf(last, Instant.ofEpochMilli(dates.until.coerceAtMost(30_000_000_000_000L)).atZone(zone).toLocalDate())
-        if (from > through) return DashboardRead(emptyList(), emptyList(), false)
-        return readDashboard(data, from, through, zone, query.take(200))
+        if (from > through) return HealthSearchRead(emptyList(),emptyList(),emptyList(),false)
+        val range=HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant())
+        val summary=readHealthSummary(data,range,zone,HealthSummaryResolution.YEAR,query=query)
+        if(summary.limited)return HealthSearchRead(emptyList(),emptyList(),emptyList(),true)
+        val series=summary.buckets.groupBy {it.series}.map { (key,buckets) ->
+            HealthSearchSeries(SeriesKey(key.metric,key.unit,key.sourceKey),buckets.sumOf {it.count},
+                buckets.minBy {it.first.at}.first,buckets.maxBy {it.latest.at}.latest)
+        }.sortedByDescending {it.latest.at}
+        return HealthSearchRead(series,summary.descriptors,summary.episodes,false,summary.exclusions.series.sumOf {it.excluded.toLong()})
     }
 
     private fun night(e: HealthEpisode, sleepValues: Map<String, List<HealthDashboardValue>>, detailed: Boolean, summary: HealthSleepSummary? = null): SleepNightInput {
@@ -239,4 +248,13 @@ internal object HealthReading2027 {
 
     fun latestBefore(values: List<HealthDashboardValue>, metric: String, at: Instant): HealthDashboardValue? =
         values.filter { it.metric == metric && it.at <= at }.maxByOrNull { it.at }
+}
+
+/** Exact search projection; counts are observations, never quantities or physiological totals. */
+internal data class HealthSearchSeries(val key:SeriesKey,val count:Long,val first:HealthDashboardValue,val latest:HealthDashboardValue) {
+    override fun toString()="HealthSearchSeries(REDACTED)"
+}
+internal data class HealthSearchRead(val series:List<HealthSearchSeries>,val descriptors:List<HealthMetricDescriptor>,
+    val episodes:List<HealthEpisode>,val limited:Boolean,val excludedScalarHeaders:Long?=null) {
+    override fun toString()="HealthSearchRead(REDACTED)"
 }

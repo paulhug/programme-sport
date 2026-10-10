@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthSearchCompletionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-10T22:55:22.498Z" hostname="ef0a05925c46" time="14.37">
+  <properties/>
+  <testcase name="denseSearchReturnsExactCountAndOriginalLastValueInsteadOfRejectingWholeArchive" classname="com.programmesport.adaptive.HealthSearchCompletionTest" time="13.34"/>
+  <testcase name="queryIsPartOfSummaryReceiptAndConcurrentCorrectionRefusesEveryResult" classname="com.programmesport.adaptive.HealthSearchCompletionTest" time="0.442"/>
+  <testcase name="correctionAndProviderRevisionRefreshCountsAndOriginalsWithoutMergingSources" classname="com.programmesport.adaptive.HealthSearchCompletionTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -34,3 +34,14 @@ physiques indispensables restent nommées et ouvertes. Une faille critique justi
 livraison anticipée exige exposition du risque et arbitrage propriétaire, jamais une livraison
 silencieuse. `SEC-O2`, restrictions de données, schémas/sauvegardes et séparation Work/Claude
 restent conservés. Pas de quota arbitraire d’onglets/cartes ni de copie des inspirations.
+
+
+## Mandat après lot 5 — 11 octobre 2026 (heure Paris)
+
+Le propriétaire donne priorité à l’**achèvement fonctionnel des contrats déjà décidés** :
+raccorder moteurs/données/Android/destinations existantes, vérifier effet durable, états absents,
+erreurs et consentements. La réserve et les corrections des lots 1–5 sont acquises ; ne pas
+fabriquer un sixième lot de seuls inventaires/bancs. Un raccord dont la présentation n’est pas
+adoptée reste explicite comme préparation, sans UX Work concurrente. GPS Galaxy, vrais poids
+Gemma et banc natif accéléré restent ouverts sans arrêter les autres parcours. Aucun changement
+de version/signature/schéma, aucun APK utilisateur, micro-bêta, Release ou Editorial fusionné.

@@ -262,6 +262,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val routeController = RouteController(viewModelScope, app.cacheDir)
     val pack = (app as SportApplication).sessionPack
     val repo = (app as SportApplication).repo
+    internal val objectSearch by lazy { AppObjectSearch(pack, repo) }
     val activeSession = (app as SportApplication).activeSession
     private val sessionOwner = activeSession.runtime.attach()
     internal val offlineMaps by lazy {
@@ -479,7 +480,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setGoalStatus(goal: Goal, status: GoalStatus) = run {
-        repo.put("goal", goal.id, Codec.json.encodeToString(goal.copy(status = status, modified = System.currentTimeMillis())))
+        repo.setGoalStatus(goal.id, status)
         message.value = when (status) {
             GoalStatus.PAUSED -> "Objectif mis en pause"
             GoalStatus.ACTIVE -> "Objectif réactivé"

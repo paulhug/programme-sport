@@ -30,6 +30,7 @@ fun ProgressScreen(
     editMeasure: (Observation) -> Unit = {},
     deleteMeasure: (Observation) -> Unit = {},
     openHealth: () -> Unit = {},
+    manageGoal: ((String) -> Unit)? = null,
 ) {
     var section by rememberSaveable { mutableStateOf("summary") }
     val holder = rememberSaveableStateHolder()
@@ -41,7 +42,7 @@ fun ProgressScreen(
         holder.SaveableStateProvider(section) {
             when (section) {
                 // Progrès 2027 (PROGRESS-2027) : faits de la période, lignes comparables, détails-instruments.
-                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests) { period -> ProgressRhythm(state, period) }
+                "summary" -> Progress2027Host(pack, state, history, { section = it }, newGoal, tests, manageGoal) { period -> ProgressRhythm(state, period) }
                 "body" -> Page("Évolution corporelle", "Mesures observées, sources conservées") {
                     WideButton("Ajouter une mesure", onClick = measure)
                     ObservationProgressPanel(state.observations, editMeasure, deleteMeasure)
