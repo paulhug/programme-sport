@@ -1,0 +1,22 @@
+2026-10-10T12:34:47.1445935Z   SOURCE_REF: eaa99df1581ff53c330272ed6ce73743764cc882
+2026-10-10T12:34:47.2146301Z   ref: eaa99df1581ff53c330272ed6ce73743764cc882
+2026-10-10T12:34:49.0805734Z eaa99df1581ff53c330272ed6ce73743764cc882
+2026-10-10T12:34:49.0922062Z [command]/usr/bin/git checkout --progress --force eaa99df1581ff53c330272ed6ce73743764cc882
+2026-10-10T12:34:49.3671824Z eaa99df1581ff53c330272ed6ce73743764cc882
+2026-10-10T12:34:49.4930201Z   SOURCE_REF: eaa99df1581ff53c330272ed6ce73743764cc882
+2026-10-10T12:35:09.9244051Z SDK Samsung 1.1.0 vérifié : 501608 octets ; SHA-256 f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654
+2026-10-10T13:01:32.2886698Z BUILD SUCCESSFUL in 25m 28s
+2026-10-10T13:01:32.7412575Z JUnit: 2496 successful tests; no physical validation claimed
+2026-10-10T13:14:12.3092087Z BUILD SUCCESSFUL in 12m 39s
+2026-10-10T13:14:12.5646358Z [36;1mecho '--- source-sha.txt ---'[0m
+2026-10-10T13:14:12.5647445Z [36;1mecho '--- SHA256SUMS.txt ---'[0m
+2026-10-10T13:14:16.4368032Z {"passed": true, "checks": 26, "failed": []}
+2026-10-10T13:14:16.7627618Z APK : SDK réel, transport Samsung, classes V2 et MapLibre arm64 présents ; lecture Samsung et rendu GPU Galaxy non exécutés.
+2026-10-10T13:14:17.7259013Z --- source-sha.txt ---
+2026-10-10T13:14:17.7272283Z eaa99df1581ff53c330272ed6ce73743764cc882
+2026-10-10T13:14:17.7276194Z --- SHA256SUMS.txt ---
+2026-10-10T13:14:17.7284333Z 6b43b52d4cd62d9ebbd9e936db42f156d0bb3c964b67597f9a0ce20a40a707ea  Programme-Sport-0.46.0-Samsung-recette.apk
+2026-10-10T13:14:18.1168945Z With the provided path, there will be 10 files uploaded
+2026-10-10T13:14:23.2181377Z SHA256 digest of uploaded artifact zip is b9c58e7f167bf082911eb73b1d41bda57d2dd993e12114a504c5150bef2d3a18
+2026-10-10T13:14:23.4270137Z Artifact programme-sport-samsung-recette-eaa99df1581ff53c330272ed6ce73743764cc882-38052466440-1 has been successfully uploaded! Final size is 60968266 bytes. Artifact ID is 11670349644
+2026-10-10T13:14:23.4287636Z Artifact download URL: https://github.com/paulhug/programme-sport/actions/runs/38052466440/artifacts/11670349644

@@ -1,0 +1,26 @@
+{
+  "observed_at": "2026-10-10T12:53:52.274Z",
+  "status": "BLOQUÉ PAR ENVIRONNEMENT",
+  "exec_error": "exec_command failed: CreateProcess { message: \"Io(Custom { kind: Other, error: \\\"failed to query exec-server capabilities: exec-server connection attempt failed: environment registry request failed (409 Conflict, environment_offline): Environment is not connected.\\\" })\" }",
+  "cua_error": "409 Conflict, environment_offline: Environment is not connected.",
+  "last_workspace_observed": {
+    "sha": "eaa99df1581ff53c330272ed6ce73743764cc882",
+    "tree": "81721ef12b6cb21b295638616b56ca754e62610a",
+    "clean": true,
+    "pushed": true
+  },
+  "current_workspace_verified": false,
+  "no_reset_or_clean": true,
+  "github_runner_unaffected_by_observed_outage": true,
+  "rechecked_at": "2026-10-10T13:10:56.328Z",
+  "recheck_command": "git status --short",
+  "recheck_completed": false,
+  "recheck_error": "failed to query exec-server capabilities: exec-server connection attempt failed: environment registry request failed (409 Conflict, environment_offline): Environment is not connected.",
+  "archive_materialization_succeeded": true,
+  "archive_extraction_attempt_error": "failed to query exec-server capabilities: exec-server connection attempt failed: environment registry request failed (409 Conflict, environment_offline): Environment is not connected.",
+  "archive_extraction_executed": false,
+  "recorded_after_extraction_attempt_at": "2026-10-10T13:23:10.558Z",
+  "archive_workspace_path": "/workspace/scratch/0f76d2a63196/candidate-delivery-run65/Programme-Sport-Samsung-recette-eaa99df-run65.zip",
+  "final_local_head_verification": false,
+  "final_remote_documentation_commit_hydrated_locally": false
+}

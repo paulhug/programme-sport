@@ -4,6 +4,25 @@ Recette privée, pas une Release publique. Installer **uniquement l’APK finale
 [PRE-CANDIDATE-GALAXY-2027](PRE-CANDIDATE-GALAXY-2027.md) : SHA source, SHA-256 du binaire,
 version/code et certificat Preview historique. Les résultats locaux ne ferment aucun test physique.
 
+## Candidate finale — récupération
+
+[Archive privée du run65](https://github.com/paulhug/programme-sport/actions/runs/38052466440/artifacts/11670349644) ; expiration **13 octobre 2026 à 13:14 UTC**.
+Télécharger et extraire `Programme-Sport-0.46.0-Samsung-recette.apk` : c'est l'unique
+APK finale de cette candidate. Version **0.46.0 / code56**, package
+`com.programmesport.adaptive.preview`, source **eaa99df1581ff53c330272ed6ce73743764cc882**.
+SHA-256 APK attendu, réellement calculé par CI :
+`6b43b52d4cd62d9ebbd9e936db42f156d0bb3c964b67597f9a0ce20a40a707ea`.
+Certificat Preview historique vérifié par le runner :
+`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
+
+La chaîne CI complète est verte (2 496 cas, Lint, signature, identité, contenu et upload).
+Le workspace de recette s'est déconnecté ; aucune extraction/relecture indépendante
+locale ni nouvelle installation Galaxy n'est prétendue. La taille ZIP **58.14 Mio**
+ne doit pas être confondue avec la taille APK. L'archive contient les neuf preuves
+originales, dont `provenance.json`, `signature.txt` et `SHA256SUMS.txt`.
+Comparer le checksum avant installation ; un écart impose d'arrêter et de le signaler.
+Les sessions A–J ci-dessous sont le protocole physique préparé, pas des résultats déjà exécutés.
+
 ## Préparer et rapporter
 
 Conserver l’installation Preview actuelle et ses données. Ne pas désinstaller, effacer le stockage,

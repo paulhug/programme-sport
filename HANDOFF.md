@@ -1,82 +1,65 @@
-## Pré-candidate Galaxy 2027 — source avant gate signé — 10 octobre 2026
+## Pré-candidate Galaxy 2027 — candidate livrée par CI, relecture locale bloquée — 10 octobre 2026
 
-Branche exclusive `chatgpt/samsung-health-android-043`, base **5e1d30e**. Borne produit
-Claude **21cc301**, dernier HEAD de coordination **941027a0** : seize commits Editorial
-postérieurs exclus, aucun nouveau relais P1 plateforme compatible. Version **0.46.0/56**,
-clé Preview historique et politiques natives/backup/SEC-O2 inchangées.
+HEAD Work distant = commit documentaire contenant cette passation, parent/candidate
+**eaa99df1581ff53c330272ed6ce73743764cc882** ; base produit **5e1d30e**. Branche exclusive
+`chatgpt/samsung-health-android-043`. Borne Claude produit **21cc301** ; dernier HEAD
+observé **941027a0bb71ba75a488943cd47f6e3b7efc2e72**, revérifié à 13:20 UTC :
+**seize commits Editorial exclus**, aucun nouveau P1 compatible. Version **0.46.0/56**,
+schéma, clé Preview historique, politiques natives/backup et SEC-O2 inchangés.
 
-Lire [le rapport](docs/PRE-CANDIDATE-GALAXY-2027.md),
-[le protocole Galaxy A–J](docs/RECETTE-GALAXY-EXPERIENCE-2027.md) et
-[les preuves](docs/evidence/pre-candidate-galaxy-2027/).
-**Local terminé** : neuf modules, **2 494 cas** qualifiés sans échec/erreur/ignore ; passe UI
-complète puis seul contre-test de 36 cas nécessaire. Compilation Samsung Preview et
-Lint zéro erreur (39 avertissements conservés). P46-06 corrigé en affichage sans mutation
-des valeurs ; Explorer respecte le mouvement réduit ; diagnostics techniques non sensibles.
-Fixtures asynchrones corrigées, assertions de vérité durable/restore et métadonnées Santé
-conservées. Les chemins d’intégrité natifs, MapView, GPS et privacy restent identiques. Huit cas natifs
-frais verts API34 TCG : SQLCipher JNI, Keystore logiciel, service, offline, consentement
-Santé ; force-stop réellement observé et lecteur dans un nouveau processus. Écrivain
-interrompu non compté comme test réussi ; ni Galaxy, TEE, LMK ou reboot.
+**TERMINÉ — VALIDÉ CI FULL-HISTORY / BUILD SIGNÉ** :
+[run65, 38052466440](https://github.com/paulhug/programme-sport/actions/runs/38052466440), tentative1, job
+**114214176244**, conclusion **success**, fin **2026-10-10T13:14:27Z**.
+Graphe complet **574 commits / 39 refs**, scan **5 952 couples chemin/blob**, aucun
+constat hors exception ZIP canonique exacte, avant secrets. Dette full-history fermée
+par cette preuve CI ; checkout local partiel non promu. Gate **2 496 cas réussis**,
+neuf modules, aucun échec/erreur/ignore admis. Lint/assemblage signé verts ; identité,
+certificat, 26 contrôles sécurité, classes réelles, ressources byte-exact, provenance
+DEX/source/run, upload et nettoyage verts. Aucun code produit changé après `f44540c`.
 
-**VALIDÉ CI FULL-HISTORY** : runs 58 et 59, checkout complet avant secrets, graphe et
-scan sans constat supplémentaire ; run59 : 556 commits, 39 refs, 5 813 couples chemin/blob.
-Le checkout local incomplet n’est pas promu à ce niveau. **Non encore livré dans ce commit
-de source** : gate global final, assemblage signé et APK. Le run59 `38038075833` s’est arrêté
-sur une course du test Samsung : bouton cliqué pendant sa désactivation asynchrone de
-reprise. Seule l’attente de disponibilité du test est corrigée ; neuf pages, trois records
-et confirmation unique restent exigés. Aucun changement produit après `f44540c`.
-Le run60 `38039754088` a passé le correctif Samsung, puis trouvé une autre course de
-fixture : le titre de semaine Today s’ajoutait entre les snapshots du test de backup.
-Seule sa préparation est stabilisée (phrase/titre engagés puis sortie de Today avant
-reset) ; activité, références, secrets, journal exact et restore explicite restent testés.
-Run60 : 557 commits, 39 refs, 5 820 couples chemin/blob ; aucun APK, nettoyage réussi.
-Le SHA privé facultatif SDK utilise le transport Git blob existant, avec checksum officiel,
-sans nouveau secret ni AAR dans l’arbre. Aucun APK intermédiaire, Release, tag ou nouvelle clé.
+**APK finale privée** : `Programme-Sport-0.46.0-Samsung-recette.apk`,
+package `com.programmesport.adaptive.preview`, **0.46.0 / code56**.
+SHA-256 APK publié par CI :
+`6b43b52d4cd62d9ebbd9e936db42f156d0bb3c964b67597f9a0ce20a40a707ea`.
+Certificat Preview historique contrôlé :
+`df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`.
+[Artefact 11670349644](https://github.com/paulhug/programme-sport/actions/runs/38052466440/artifacts/11670349644),
+nom `programme-sport-samsung-recette-eaa99df1581ff53c330272ed6ce73743764cc882-38052466440-1`,
+expiration **2026-10-13T13:14:18Z**. Taille **ZIP** 60 968 266 octets / 58.14 Mio ;
+taille APK originale dans `provenance.json`, **NON RELUE localement**.
+AAR Samsung officiel 1.1.0 / checksum attendu vérifié. Aucune Release, tag, clé,
+version ou secret changé. Pas d'APK intermédiaire livré.
 
-Le run61 `38041290083`, source **2edd2c6**, a passé les **2 494 tests**, le Lint,
-l’assemblage signé, le certificat Preview historique, l’identité **0.46.0/56** et les
-26 contrôles de sécurité APK. Le contrôle de classes a ensuite refusé deux anciens
-écrans Santé supprimés par la convergence. Il exige désormais les trois implémentations
-réelles Santé 2027 (univers, lecteur borné, graphes), avec contre-tests d’absence :
-16 tests Python CI, trois ressources et contrôle de l’APK interne existante verts.
-Aucun code produit changé. Run61 : 559 commits, 39 refs, 5 836 couples chemin/blob ;
-aucun artefact livré, nettoyage réussi. Le gate global vert est une preuve distincte
-de cette livraison encore bloquée ; nouveau workflow requis sur ce correctif ciblé.
+**VALIDÉ LOCAL — acquis conservés** : 2 494 cas historiques qualifiés, passe UI puis
+36 contre-tests concernés ; compilation Samsung, Lint zéro erreur (39 avertissements
+historiques). P46-06 humain sans mutation des valeurs, mouvement réduit, diagnostics
+non sensibles, Santé/restore et garanties natives conservés. Douze derniers contre-tests
+de fixtures verts. Huit cas natifs frais API34 TCG acquis : SQLCipher JNI, Keystore
+logiciel, service, offline, consentement et lecteur nouveau processus après vrai force-stop ;
+écrivain interrompu non compté réussi. Aucun rerun global local à la reprise.
 
-Le run62 `38044537127` a terminé 1 062 cas UI avec un seul échec de fixture Benchmark :
-la lecture de racines sémantiques dans `repositoryFixture` provoquait une mesure Compose
-réentrante pendant le démarrage/chargement repository. Le helper pompe désormais Main
-sans demander de layout ; aucune assertion métier, donnée ou dispatcher produit changé.
-26 contre-tests Benchmark, backup, Coach et sécurité verts sur leurs configurations API34/36.
-Run62 : 563 commits, 39 refs, 5 863 couples chemin/blob ; aucun APK, nettoyage réussi.
+**BLOQUÉ PAR ENVIRONNEMENT — finalisation locale** :
+`409 environment_offline: Environment is not connected`, avant toute lecture/commande.
+L'archive a été récupérée puis sa copie confirmée dans
+`/workspace/scratch/0f76d2a63196/candidate-delivery-run65/`.
+Extraction, SHA local indépendant, taille APK, lecture des preuves originales,
+sauvegarde du binaire et capture navigateur non exécutés. Dernier checkout local
+positivement constaté **eaa99df**, propre/poussé ; alignement sur ce commit documentaire
+et propreté finale **non revérifiés**. Aucune modification locale effacée, reset, clean ou clone.
 
-Le run63 `38046499860`, source **506244e**, a dépassé la limite existante de 40 minutes
-sur le task UI ; aucun cas bloqué ni nombre complet de tests n’est qualifié par ce log.
-Full-history : 564 commits, 39 refs, 5 870 couples chemin/blob ; Lint et assemblage sautés,
-aucun APK, nettoyage réussi. Un contre-test local démontre séparément que `MainLooper.idle()`
-peut rester dans la pompe après la fin IO lorsqu’un producteur Main continue : deux cas
-réellement rouges sur API34/36. La pompe traite désormais un seul callback déjà dû et
-rend la main à son deadline ; elle ne demande aucun layout ni avance les callbacks futurs.
-Les débuts de cas sont journalisés pour identifier un éventuel prochain blocage ; limites
-40/55 minutes conservées. Le premier contre-test du correctif (28 cas, un échec Benchmark)
-révèle une fixture capturant les révisions avant la fin des références Today ; sa préparation
-quitte désormais Today après ces engagements, sans retry ni suppression du refus métier.
-Les 28 contre-tests finaux passent sur API34/36, y compris le retour réel au test en cours.
-Aucun fichier produit ni dispatcher runtime modifié ; workflow signé requis sur ce correctif.
+**RESTE DU MÊME LOT** : reconnecter ce workspace, inspecter/préserver/synchroniser
+la seule documentation, vérifier/extracter l'archive déjà copiée et ses preuves,
+`apksigner`/identité/ressources/checksum, mesurer et sauvegarder l'APK finale.
+**Ne pas reconstruire ni relancer 2 496 tests** pour cette relecture. Le runner a
+achevé toute la chaîne ; la candidate est téléchargeable dans l'artefact privé ci-dessus.
 
-Le run64 `38050299960`, source **df93b976**, a terminé 1 064 cas UI avec deux échecs
-identifiés : confirmation de reset interrogée sans synchroniser sa fenêtre de rendu, et écriture Today
-concurrente au snapshot du test de restore malformé. Aucune preuve de gate global vert ni
-APK ; full-history 569 commits, 39 refs, 5 915 couples chemin/blob, nettoyage réussi.
-Seules les synchronisations de ces deux fixtures sont corrigées : confirmation exigée à
-l’écran avant expiration, puis formulaire rouvert vide ; départ de Today avant snapshot,
-comparaison exacte de tout le journal et restore valide conservés. Douze contre-tests
-finaux verts (reset API36, restore/pompe API34/36). La première tentative avec horloge
-Compose figée manquait la pompe Main native ; ce rouge est conservé séparément.
-
-P46-01/02/03/04/05/07/08, TalkBack parlé, GPS/OEM, capture/récents, TEE/StrongBox,
-LMK/reboot/GPU/batterie et lisibilité physique restent Galaxy selon le protocole.
-Cette section sera remplacée par la passation finale depuis les résultats réellement livrés.
+Lire [rapport](docs/PRE-CANDIDATE-GALAXY-2027.md),
+[protocole Galaxy A–J](docs/RECETTE-GALAXY-EXPERIENCE-2027.md) et
+[preuves](docs/evidence/pre-candidate-galaxy-2027/).
+**À VALIDER GALAXY** : P46-01/02/03/04/05/07/08, TalkBack parlé, captures/récents,
+archive Santé privée, modèle réel, GPS/OEM/GPU/batterie, pouce/soleil,
+TEE/StrongBox, LMK/reboot/ENOSPC/fsync. **SEC-O2 : DÉCISION PROPRIÉTAIRE**.
+Aucun nouveau chantier ou intégration Editorial commencé.
 
 ## Checkpoint Work — convergence Experience 2027 n°3 — 10 octobre 2026
 

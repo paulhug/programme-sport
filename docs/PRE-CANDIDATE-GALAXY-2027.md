@@ -6,9 +6,10 @@ Version conservée : **0.46.0 / 56**, identifiant de recette
 `com.programmesport.adaptive.preview`. Aucun changement de schéma, de clé, de politique
 de sauvegarde, de version produit ou de contenu pédagogique. Aucune Release publique.
 
-Ce document accompagne la consolidation du gate. Les résultats CI, le SHA immuable
-construit et les métadonnées de l’APK doivent être renseignés après le workflow historique ;
-une compilation locale ou une campagne interrompue ne qualifie pas l’APK signée.
+Le workflow historique a livré la candidate finale sur **eaa99df**, run **65**, intégralement
+vert. Les résultats authentiques CI et les métadonnées accessibles sont consignés ci-dessous ;
+la relecture locale de l'archive et la synchronisation finale restent bloquées par la coupure
+d'environnement. Une compilation locale ne qualifie pas la signature.
 
 ## Périmètre et frontière Claude
 
@@ -221,8 +222,83 @@ résultat attendu, observations et diagnostic utile.
 | TEE/StrongBox, LMK, reboot, fsync, power loss, ENOSPC | Preuves spécifiques manquantes ; aucune simulation promue |
 | SEC-O2 | DÉCISION PROPRIÉTAIRE ; aucune rétention de purge ou politique backup créée |
 
-## Livraison
+## Livraison — résultat réel du run 65
 
-SHA construit, run, résultat full-history/gate, APK, SHA-256, taille et certificat :
-**à compléter uniquement depuis la provenance du workflow signé**. Aucun APK intermédiaire
-ne constitue une candidate et aucune Release publique n’est autorisée.
+**VALIDÉ CI FULL-HISTORY** et **VALIDÉ BUILD SIGNÉ (CI)** sur le SHA immuable
+**eaa99df1581ff53c330272ed6ce73743764cc882**, arbre `81721ef12b6cb21b295638616b56ca754e62610a`.
+Le [run 65](https://github.com/paulhug/programme-sport/actions/runs/38052466440) (tentative 1), job `build-preview`
+**114214176244**, est terminé **success** le 10 octobre 2026 à 13:14:27 UTC.
+Gate global : **2 496 tests réussis**, neuf modules, aucun échec/erreur/ignore admis par
+`health_gate_report.py`. Gate Gradle 25 min 28 s ; Lint/assemblage 12 min 39 s.
+Ces temps sont des durées CI, pas des performances Galaxy.
+
+Le checkout complet comprend **574 commits, 39 refs, 5 952 couples chemin/blob** :
+graphe complet, scan `reachable-history` complet, aucun constat hors exception ZIP exacte.
+Le champ `history_scan_passed: false` du vérificateur de graphe n'est pas modifié :
+le scanner historique séparé qui suit apporte le résultat positif.
+L'exception ZIP canonique conserve son chemin, blob et empreinte ; ses octets de membres
+déjà manquants restent non auditables. Aucun wildcard ni contrôle affaibli.
+
+| Métadonnée | Valeur / preuve |
+| --- | --- |
+| APK finale dans l'archive | `Programme-Sport-0.46.0-Samsung-recette.apk` |
+| SHA-256 APK, sortie réelle CI | `6b43b52d4cd62d9ebbd9e936db42f156d0bb3c964b67597f9a0ce20a40a707ea` |
+| Identité contrôlée dans l'APK par CI | `com.programmesport.adaptive.preview`, **0.46.0 / code 56** |
+| Certificat Preview historique contrôlé par CI | `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f` |
+| Artefact privé | [11670349644](https://github.com/paulhug/programme-sport/actions/runs/38052466440/artifacts/11670349644) |
+| Nom exact de l'artefact | `programme-sport-samsung-recette-eaa99df1581ff53c330272ed6ce73743764cc882-38052466440-1` |
+| Taille **ZIP** donnée par GitHub | **60 968 266 octets / 58.14 Mio** ; ce n'est pas la taille APK |
+| SHA-256 **ZIP** donnée par GitHub | `b9c58e7f167bf082911eb73b1d41bda57d2dd993e12114a504c5150bef2d3a18` |
+| Création / expiration de l'artefact | **2026-10-10 13:14:23 UTC / 2026-10-13 13:14:18 UTC** |
+| Taille propre à l'APK | **NON QUALIFIÉE localement** ; valeur originale dans `provenance.json` joint |
+
+Le Lint, l'assemblage signé, l'identité, la signature, les **26 contrôles sécurité APK**,
+les classes Samsung/Santé 2027/MapLibre arm64, le packaging byte-exact et la provenance
+DEX/source/run ont passé dans le même run. Le contrôle de ressources compare au checkout
+les **201 IDs**, **196 fiches**, **5 guides**, **57 coached=true**, Unicode et l'Editorial
+de la borne (**664 entrées**), puis refuse toute ressource manquante, modifiée ou inattendue.
+L'AAR officiel **Samsung 1.1.0**, **501 608 octets**, empreinte
+`f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`,
+a été vérifié avant construction par le mécanisme historique. Dépendances strictement
+vérifiées ; actions pinnées ; wrapper 9.6.0 contrôlé. Pas de fichier SDK privé brut,
+clé ou secret autorisé dans la livraison. Upload des dix fichiers et nettoyage éphémère
+réussis. La provenance jointe est une trace d'audit, **pas une attestation SLSA signée**.
+
+### Limite de finalisation — environnement déconnecté
+
+L'archive a réellement été récupérée par le connecteur GitHub, puis le transfert a confirmé
+sa copie de 60 968 266 octets dans
+`/workspace/scratch/0f76d2a63196/candidate-delivery-run65/Programme-Sport-Samsung-recette-eaa99df-run65.zip`.
+L'exécution locale, y compris la simple lecture Git et l'extraction, échoue **avant lancement** :
+`409 Conflict, environment_offline: Environment is not connected`.
+Le navigateur de recette est également déconnecté. L'archive n'a donc pas été extraite
+ni réempreintée indépendamment, et `signature.txt`/`provenance.json` originaux n'ont
+pas été relus localement. Aucune taille APK, empreinte locale, capture navigateur ou
+sauvegarde persistante de l'APK n'est inventée.
+
+Le dernier checkout local positivement vérifié était **eaa99df1581ff53c330272ed6ce73743764cc882**, propre et poussé.
+La passation est publiée par l'API Git, avec lease et sans changement produit ; ce commit
+documentaire ne peut pas être synchronisé/vérifié dans le checkout pendant cette coupure.
+**Workspace final propre et aligné : NON REQUALIFIÉ.** Aucun reset, clean, nouveau clone,
+nouveau workflow, Release, tag, changement de clé/version/secret ou branche Claude.
+
+À la reprise de ce **même lot**, reconnecter le workspace existant, inspecter/préserver ses
+modifications, synchroniser uniquement la passation documentaire sans reset, puis vérifier
+l'archive déjà copiée (digest ZIP ci-dessus), extraire l'unique APK et les neuf preuves,
+relire `provenance.json` et ses hashes, mesurer les octets APK, et exécuter
+`apksigner verify --verbose --print-certs` ainsi que les contrôles APK existants.
+Sauvegarder ensuite le binaire vérifié et compléter les seuls résultats manquants.
+**Aucun nouveau build ni rerun des 2 496 tests n'est nécessaire pour ces opérations.**
+L'artefact GitHub doit être téléchargé avant son expiration ; le protocole physique A–J
+est déjà prêt et la candidate finale est disponible dans cette archive privée.
+
+| Niveau | Qualification |
+| --- | --- |
+| VALIDÉ LOCAL | 2 494 cas historiques qualifiés, contre-tests ciblés conservés ; compilation/Lint Samsung ; huit cas natifs API34 TCG, JNI/Keystore logiciel/force-stop. Pas de rerun à cette reprise |
+| VALIDÉ CI FULL-HISTORY | Run65, graphe complet puis scanner historique distinct ; gate 2 496 cas, statiques et dépendances strictes |
+| VALIDÉ BUILD SIGNÉ | APK réellement vérifiée, signée et livrée par le runner ; archive récupérée et copie confirmée. Relecture locale indépendante bloquée |
+| À VALIDER GALAXY | P46-01/02/03/04/05/07/08, captures/récents, modèle réel, archive privée, TalkBack, GPS/OEM/GPU/batterie, TEE/StrongBox, LMK/reboot/ENOSPC/fsync |
+
+P46-06 reste corrigé localement ; aucune politique modifiée. **SEC-O2 : DÉCISION PROPRIÉTAIRE.**
+Les seize commits Editorial après **21cc301**, jusqu'à **941027a0**, restent exclus ;
+dernier HEAD Claude revérifié le 10 octobre à 13:20 UTC, aucun nouveau relais P1.
