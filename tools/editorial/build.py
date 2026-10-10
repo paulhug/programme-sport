@@ -103,6 +103,8 @@ class Shard:
         notée et l'entrée écartée, sans arrêter le lot."""
         entry = dict(entry)
         entry.setdefault("l", "fr")
+        if entry.get("wk") and len(entry["t"].split()) > 8:
+            raise ValueError(f"{entry['id']} : titre de semaine de plus de 8 mots")
         if entry["id"] in self.taken:
             raise ValueError(f"{entry['id']} : identifiant déjà pris")
         if proof is not None:

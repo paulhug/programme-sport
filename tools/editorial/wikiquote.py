@@ -31,7 +31,9 @@ class _Items(HTMLParser):
         self.cur = None      # citation en cours (li de premier niveau)
         self.heading = None  # niveau du titre en cours
         self.buf = []
-        self.dd = 0
+        self.last_cit = None   # dernière citation au format fr.wikiquote (<div class="citation">)
+        self.cit_depth = 0     # profondeur d'imbrication dans cette div
+        self.ref_mode = False  # la liste qui suit une citation porte sa référence (<div class="ref">)
 
     def handle_starttag(self, tag, attrs):
         if tag in ws._Text.VOID:
@@ -40,6 +42,19 @@ class _Items(HTMLParser):
         style = (dict(attrs).get("style") or "").replace(" ", "").lower()
         self.skip.append(tag in ("style", "script", "sup", "figure") or any(c in self.SKIP_CLASSES for c in cls) or "display:none" in style
                          or (self.skip[-1] if self.skip else False))
+        if self.cit_depth:
+            self.cit_depth += 1
+        if tag == "div" and "citation" in cls and self.ul == 0 and not self.skip[-1]:
+            # fr.wikiquote : la citation est une div, sa référence la liste qui suit.
+            self.last_cit = {"section": " / ".join(s for s in self.section if s), "text": [], "cite": []}
+            self.items.append(self.last_cit)
+            self.cit_depth = 1
+            return
+        if tag == "div" and "ref" in cls and self.cur is not None and self.last_cit is not None and not "".join(self.cur["text"]).strip():
+            self.items.remove(self.cur)
+            self.cur, self.ref_mode = self.last_cit, True
+            self.cur["cite"].append("")
+            return
         if tag in ("h2", "h3", "h4"):
             self.heading, self.buf = int(tag[1]), []
         elif tag in ("ul", "dl"):
@@ -56,6 +71,8 @@ class _Items(HTMLParser):
             return
         if self.skip:
             self.skip.pop()
+        if self.cit_depth:
+            self.cit_depth -= 1
         if tag in ("h2", "h3", "h4") and self.heading:
             t = re.sub(r"\s+", " ", "".join(self.buf)).replace("[edit]", "").replace("[modifier]", "").strip()
             lvl = self.heading - 2
@@ -64,13 +81,17 @@ class _Items(HTMLParser):
         elif tag in ("ul", "dl"):
             self.ul -= 1
             if self.ul == 0:
-                self.cur = None
+                self.cur, self.ref_mode = None, False
 
     def handle_data(self, data):
         if self.skip and self.skip[-1]:
             return
         if self.heading:
             self.buf.append(data)
+        elif self.cit_depth and self.last_cit is not None:
+            self.last_cit["text"].append(data)
+        elif self.ref_mode and self.cur is not None:
+            self.cur["cite"][-1] += data
         elif self.cur is not None:
             if self.ul == 1:
                 self.cur["text"].append(data)

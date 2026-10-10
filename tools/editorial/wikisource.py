@@ -347,7 +347,14 @@ def span(haystack, needle, latin=False):
         return None
     # Correspondance exacte : l'extrait reprend aussi la ponctuation qui entoure les mots (guillemets, point final).
     window, n = h[max(0, start - 8):end + 8], normalize(needle.translate(_HAN_VARIANTS))
-    return n if n in window else h[start:end]
+    if n in window:
+        return n
+    # Ponctuation qui borde le passage (guillemet ouvrant, point final) : elle fait partie du texte vérifié.
+    while end < len(h) and h[end] in '.!?",;:)':
+        end += 1
+    while start > 0 and h[start - 1] in '"(':
+        start -= 1
+    return h[start:end]
 
 
 if __name__ == "__main__":
