@@ -25,6 +25,11 @@ de source** : gate global final, assemblage signé et APK. Le run59 `38038075833
 sur une course du test Samsung : bouton cliqué pendant sa désactivation asynchrone de
 reprise. Seule l’attente de disponibilité du test est corrigée ; neuf pages, trois records
 et confirmation unique restent exigés. Aucun changement produit après `f44540c`.
+Le run60 `38039754088` a passé le correctif Samsung, puis trouvé une autre course de
+fixture : le titre de semaine Today s’ajoutait entre les snapshots du test de backup.
+Seule sa préparation est stabilisée (phrase/titre engagés puis sortie de Today avant
+reset) ; activité, références, secrets, journal exact et restore explicite restent testés.
+Run60 : 557 commits, 39 refs, 5 820 couples chemin/blob ; aucun APK, nettoyage réussi.
 Le SHA privé facultatif SDK utilise le transport Git blob existant, avec checksum officiel,
 sans nouveau secret ni AAR dans l’arbre. Aucun APK intermédiaire, Release, tag ou nouvelle clé.
 

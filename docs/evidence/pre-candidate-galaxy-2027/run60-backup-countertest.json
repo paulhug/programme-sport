@@ -1,0 +1,52 @@
+{
+  "level": "Robolectric API34/36 native graphics; Framework SQLite repository",
+  "suite": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+  "tests": 6,
+  "failures": 0,
+  "errors": 0,
+  "ignored": 0,
+  "cases": [
+    {
+      "name": "cancellationDiscardsPendingSecretAndImport[34]",
+      "seconds": "6.44"
+    },
+    {
+      "name": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+      "seconds": "1.806"
+    },
+    {
+      "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]",
+      "seconds": "0.518"
+    },
+    {
+      "name": "cancellationDiscardsPendingSecretAndImport",
+      "seconds": "5.389"
+    },
+    {
+      "name": "encryptedExportWrongPasswordAndExplicitRestore",
+      "seconds": "1.553"
+    },
+    {
+      "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery",
+      "seconds": "0.548"
+    }
+  ],
+  "reportSha256": "710d33c767cf43accd91a7144eb415aa3fd28905bf806714e248c1ec8ef78e15",
+  "logSha256": "0a12d7c3ff37958c20e4cd4f6a1ba06daab6d51715d19d539ed0e0c85bc40863",
+  "fixtureChange": "Await committed daily and week Today surfaces; navigate to actual settings before resetting; no concurrent automatic Today writer during backup scenario",
+  "assertionsPreserved": [
+    "encrypted output",
+    "wrong secret refused",
+    "password chars wiped",
+    "all entries before/current/decoded exact without Editorial filtering",
+    "decrypt only prepares preview",
+    "restore is explicit and increments epoch once",
+    "cancel clears pending secret/import",
+    "CSV requires explicit plaintext confirmation"
+  ],
+  "productionChangesAfterSourceFreeze": false,
+  "notValidated": [
+    "SQLCipher JNI by this suite",
+    "Galaxy"
+  ]
+}

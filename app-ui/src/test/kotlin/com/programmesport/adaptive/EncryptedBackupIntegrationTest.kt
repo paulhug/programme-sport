@@ -38,6 +38,14 @@ class EncryptedBackupIntegrationTest {
     fun encryptedExportWrongPasswordAndExplicitRestore() {
         val model = ViewModelProvider(compose.activity)[AppModel::class.java]
         val resolver = shadowOf(compose.activity.application.contentResolver)
+        // Today commits daily/week references asynchronously. Finish that entry, then
+        // leave it before resetting the fixture: backup equality needs a stable journal,
+        // not a race between its two real automatic editorial writes and the export.
+        compose.awaitOrDump("la phrase et le titre Today engagés avant la fixture de sauvegarde") {
+            compose.onAllNodesWithTag("today-epigraph").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("today-week-title").fetchSemanticsNodes().isNotEmpty()
+        }
+        openSurface("settings")
         compose.repositoryFixture { model.repo.reset() }
         compose.repositoryFixture {
             val activity =

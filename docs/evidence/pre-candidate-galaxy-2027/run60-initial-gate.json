@@ -1,0 +1,23 @@
+{
+  "runId": 38039754088,
+  "jobId": 114177465961,
+  "sourceSha": "3e35b22c1e5746e05201d0edecf688715aa4a759",
+  "conclusion": "failure",
+  "firstCausalStep": "Gate complet V2, Run52 et non-régressions",
+  "firstCausalTest": "EncryptedBackupIntegrationTest.encryptedExportWrongPasswordAndExplicitRestore[34]",
+  "firstCausalLine": 78,
+  "difference": "Only week-2026-W41 editorial_shown added after the initial snapshot; protected activity and existing daily-2026-10-10 reference exact and unchanged",
+  "classification": "test fixture concurrent with automatic Today selection; no backup defect demonstrated",
+  "appUiCases": 1062,
+  "appUiFailures": 1,
+  "samsungTestPriorFix": "passed in this full UI gate",
+  "lintSignedAssembly": "skipped",
+  "apkProduced": false,
+  "cleanup": "success",
+  "logSha256": "a727df1c283327f5d8ce2141b2758c2aba42340032cc45fc07cfa8179e457cd1",
+  "fullHistory": {
+    "commits": 557,
+    "refs": 39,
+    "pathBlobPairs": 5820
+  }
+}

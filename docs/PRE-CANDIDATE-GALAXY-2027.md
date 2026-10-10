@@ -77,6 +77,13 @@ Le run **59**, sur `e14ca2`, a à nouveau passé le full-history : **556 commits
 désactivation par la vérification asynchrone de reprise. Le parcours attend désormais
 l’action effectivement disponible ; les neuf pages, trois records et la confirmation
 unique restent exigés. Ce run s’est arrêté avant Lint/assemblage et n’a livré aucun APK.
+Le run **60** a validé ce correctif Samsung dans sa passe complète de 1 062 cas UI.
+Il a trouvé un seul autre défaut de fixture : le titre de semaine automatique Today
+s’ajoutait entre les snapshots du test d’export chiffré. L’activité et la référence
+quotidienne étaient strictement inchangées. La préparation attend désormais la phrase
+et le titre engagés, puis quitte Today avant le reset de fixture. Les comparaisons
+exactes du journal, le refus du mauvais secret et l’action de restore distincte restent
+exigés ; aucun filtrage Editorial ni changement de sauvegarde. Aucun APK dans ce run.
 Le workflow historique `build-preview.yml` exige un
 checkout complet, non superficiel et sans filtre, toutes branches/tags disponibles,
 `git fsck --full --strict` et le scanner `--history`, **avant tout secret de build**.
