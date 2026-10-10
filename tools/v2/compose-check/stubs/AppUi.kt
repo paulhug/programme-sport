@@ -45,3 +45,20 @@ internal val LocalSportHaptics = staticCompositionLocalOf { true }
 @Composable internal fun rememberForegroundMotion(): Boolean = true
 internal fun coverageSourceName(source: HealthImportSource): String = ""
 internal fun metricLabel(metric: String): String = metric
+
+/** Signature exacte de Field (Forms.kt) ; corps réduit à OutlinedTextField (sans les rôles surfaceContainer*). */
+@Composable fun Field(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    hint: String? = null,
+    keyboardType: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+    help: String? = null,
+    invalid: Boolean = false,
+    singleLine: Boolean = true,
+    maxLines: Int = if (singleLine) 1 else 6,
+) {
+    androidx.compose.material3.OutlinedTextField(value, onChange, Modifier.fillMaxWidth(), label = { androidx.compose.material3.Text(label) },
+        placeholder = hint?.let { { androidx.compose.material3.Text(it) } }, singleLine = singleLine, maxLines = maxLines, isError = invalid,
+        supportingText = help?.let { { androidx.compose.material3.Text(it) } })
+}

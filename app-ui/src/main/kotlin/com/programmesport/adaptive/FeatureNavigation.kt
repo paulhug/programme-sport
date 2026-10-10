@@ -64,31 +64,11 @@ fun QuickAccess(select: (String) -> Unit) {
     }
 }
 
+/** Toutes les fonctions, rangées par univers : l'état vide de la recherche globale (l'ancien « Trouver une fonction »). */
 @Composable
-fun FeatureFinder(dismiss: () -> Unit, select: (String) -> Unit) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var category by rememberSaveable { mutableStateOf("") }
-    val groups = features.groupBy { featureGroup(it.id) }
-    FormDialog("Trouver une fonction", dismiss) {
-        SignatureSurface(SignatureTone.CALM) {
-            Overline("Toutes les fonctions")
-            Text("Où voulez-vous aller ?", style = MaterialTheme.typography.headlineMedium)
-            Text("Entraînement, santé, parcours et outils personnels : retrouvez chaque univers depuis un seul endroit.")
-        }
-        Field("Que cherchez-vous ?", query, { query = it }, "Ex. : poids, Cooper, corps, sauvegarde")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (listOf("") + groups.keys).forEach { group ->
-                FilterChip(category == group, { category = group }, label = { Text(group.ifBlank { "Tout" }) })
-            }
-        }
-        val text = searchText(query)
-        val matches = features.filter {
-            (category.isBlank() || featureGroup(it.id) == category) && searchText(AppDestinations.haystack(it)).contains(text)
-        }
-        Text("${matches.size} fonctions", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (matches.isEmpty())
-            EmptyState(SportIcons.Search, "Aucun accès correspondant", "Essayez course, corps, poids ou sauvegarde, ou élargissez les catégories.", "Réinitialiser la recherche", { query = ""; category = "" })
-        matches.groupBy { featureGroup(it.id) }.forEach { (group, destinations) ->
+internal fun FeatureBrowse(select: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        features.groupBy { featureGroup(it.id) }.forEach { (group, destinations) ->
             SectionHeader(group)
             destinations.forEach { f -> FeatureTile(f.title, f.description, Modifier.testTag("feature-${f.id}")) { select(f.id) } }
         }

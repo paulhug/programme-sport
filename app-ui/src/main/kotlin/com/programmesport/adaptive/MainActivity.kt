@@ -33,6 +33,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.programmesport.*
 import java.time.*
 import com.programmesport.experience.training.LivePresence
+import com.programmesport.experience.search.SearchKind
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
@@ -292,6 +293,8 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     var routeOpen by rememberSaveable { mutableStateOf(false) }
     var routePlanJson by rememberSaveable { mutableStateOf<String?>(null) }
     var routeOriginTab by rememberSaveable { mutableIntStateOf(0) }
+    // Parcours enregistré demandé par la recherche globale : ouvert par le planificateur, puis oublié.
+    var routeOpenSavedId by rememberSaveable { mutableStateOf<String?>(null) }
     val showRoutes: (Plan?) -> Unit = { plan ->
         if (routePlanJson != plan?.let { Codec.json.encodeToString(it) })
             vm.routeController.invalidate()
@@ -302,6 +305,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
     }
     val returnFromRoutes = {
         routeOpen = false
+        routeOpenSavedId = null
         tab = routeOriginTab
     }
     BackHandler(enabled = routeOpen) { returnFromRoutes() }
@@ -572,6 +576,7 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                         else if (routeOriginTab == 1) "Retour aux progrès"
                         else "Retour à Aujourd’hui",
                         returnFromRoutes,
+                        openSavedRouteId = routeOpenSavedId,
                     )
                 }
             } else if (detailId != null) {
@@ -968,7 +973,24 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                 initialSpot = listOf("front", "back").flatMap(BodyLocation::spots).find { it.id == painSpotId }) { p ->
                 vm.save("pain", p.id, Codec.json.encodeToString(p), p.at) { modal = null; painSpotId = null }
             }
-        "navigate" -> FeatureFinder({ modal = null }, selectFeature)
+        // Recherche globale 2027 (WC-G46-SEARCH-01) : chaque résultat ouvre son objet canonique, ou dit qu'il a disparu.
+        "navigate" -> GlobalSearchHost(vm, state, { modal = null }, selectFeature) { hit ->
+            val id = hit.item.id
+            val gone = { vm.message.value = "« ${hit.item.titleFr} » n’est plus disponible." }
+            modal = null
+            when (hit.item.kind) {
+                SearchKind.EXERCISE -> vm.pack.exercises.firstOrNull { it.id == id }?.let(showExercise) ?: gone()
+                SearchKind.EQUIPMENT -> (state.equipment.firstOrNull { it.id == id } ?: vm.pack.equipment.firstOrNull { it.id == id })
+                    ?.let { equipment = it; modal = "equipment" } ?: gone()
+                SearchKind.TEMPLATE -> vm.pack.templates.firstOrNull { it.id == id }?.let(showPlan) ?: gone()
+                SearchKind.PROGRAM -> if (state.goalPrograms.any { it.id == id }) { selectFeature("goal-projects"); assistantProgramId = id } else gone()
+                SearchKind.GOAL -> if (state.goals.any { it.id == id }) { selectFeature("coach"); coachRoadmapId = id } else gone()
+                SearchKind.SESSION -> if (state.sessions.any { it.id == id && it.finished != null }) trainingRecapId = id else gone()
+                SearchKind.ACTIVITY -> state.activities.firstOrNull { it.id == id }?.let { activity = it; modal = "activity" } ?: gone()
+                SearchKind.ROUTE -> if (state.routes.any { it.id == id }) { showRoutes(null); routeOpenSavedId = id } else gone()
+                SearchKind.DEFINITION, SearchKind.FEATURE -> Unit
+            }
+        }
         // Health Connect owns a FormDialog. Samsung and TCX own Pages and are routed
         // exclusively inside Scaffold above, never superimposed on the current tab.
         "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }, vm::reportScreenFailure) { modal = null }

@@ -96,6 +96,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | CW-TRAINING-003 | Politique de signaux de séance (haptique, annonce, aucun son) | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-004 | Validation Android/Galaxy de la séance vivante | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-TRAINING-005 | Séance réductible : barre de reprise, ouverture au lancement, durée inconnue en clair (recette 0.46) | C → W | P1 | non | À FAIRE PAR WORK (convergence + tests Robolectric + Galaxy) |
+| CW-SEARCH-001 | Recherche globale d'objets : convergence, Robolectric, Galaxy | C → W | P2 | non | À FAIRE PAR WORK |
 | CW-PROGRAMS-001 | Compiler et exécuter Programmes 2027 et les tests réécrits | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PROGRESS-001 | Compiler et exécuter Progrès 2027, le test réécrit et le contrôle APK mis à jour | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (`3da0a37`) — Galaxy ouvert |
 | CW-PEDAGOGY-001 | Compiler et vérifier la fiche d'exercice 2027 et l'embarquement des fiches essentielles | C → W | P2 | non | FERMÉ LOCALEMENT PAR WORK (convergence n°3, `5e1d30e`) — Galaxy ouvert |
@@ -122,6 +123,7 @@ HEAD Work observé à l'ouverture du registre : `ed3ecde` (2026-10-09). HEAD Cla
 | WC-PEDAGOGY-C03 | 71 écarts anatomie ↔ zones de restriction | W → C | P2 | — | REÇU — aucune zone ajoutée par Claude ; examen séparé ouvert |
 | WC-G46-TODAY/TRAINING/HEALTH/SYNC/MAP/AI/SEARCH/PED-01 | Recette 0.46 : bas de Today, reprise de séance, brief Santé, historique long, synchronisation, carte, états de l'Assistant, recherche globale, vignettes pédagogiques | W → C | P2 | — | REÇU (`cba8d41`, [relais Work](../GALAXY-0460-CLAUDE-HANDOFF.md)) — arbitrages Experience à prendre au prochain lot Experience ; rien adopté ni fusionné pendant le lot Éditorial |
 | WC-G46-TRAINING-01 | Retrouver Today sans terminer la séance ; durée inconnue et noms techniques | W → C | P1 | — | **LIVRÉ PAR CLAUDE** (CW-TRAINING-005) — convergence et Galaxy ouverts |
+| WC-G46-SEARCH-01 | « traction » doit retrouver des contenus, pas seulement des destinations | W → C | P2 | — | **LIVRÉ PAR CLAUDE** ([SEARCH-2027](SEARCH-2027.md), CW-SEARCH-001) ; `ObjectSearch` Work (`e52f2f0`) ADAPTÉ : classement et présentation Claude |
 
 Les validations physiques déjà inscrites par Work (P46-01 à P46-10, SEC-O3 à SEC-O5) restent dans
 [KNOWN_ISSUES](../../KNOWN_ISSUES.md) côté Work ; elles ne sont pas dupliquées ici.
@@ -292,6 +294,22 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   durée inconnue (`SessionClockWording.liveFr`). Exécuter les tests listés en
   [TRAINING-2027 §7](TRAINING-2027.md).
 - **Ne pas figer** : textes, forme de la barre, seuils (20 min, 3 h, 1 h 30).
+
+### CW-SEARCH-001 — Recherche globale d'objets
+
+- **Date / HEAD** : 2026-10-10 · Claude (lot Experience « reprise ») · Work `e52f2f0`.
+- **Livré par Claude** : [SEARCH-2027](SEARCH-2027.md) — moteur `GlobalSearch`, écran
+  `GlobalSearch2027`, hôte `GlobalSearchHost` (objets du `Snapshot`), routage de la branche
+  `"navigate"` de `SportApp` vers l'objet canonique ; `RoutePlannerScreen(openSavedRouteId)` ouvre un
+  parcours enregistré par la même recette que « Mes parcours prévus » (fonction `showSavedRoute`).
+  `FeatureFinder` est remplacé (le champ garde le libellé « Que cherchez-vous ? » et les titres des
+  fonctions : `ProductNavigation.openProductDestination` et `FeatureDiscoveryJourneyTest` inchangés).
+- **Besoin Work** : convergence (`MainActivity`, `RoutePlanner` : même bloc de parcours enregistrés
+  des deux côtés) ; exécuter `GlobalSearch2027JourneyTest`, `FeatureDiscoveryJourneyTest`,
+  `NavigationRoutesTest` et les parcours qui passent par `find-feature` sous Robolectric ; Galaxy :
+  clavier ouvert, TalkBack (résumé annoncé), police 200 %, temps de réponse sur le journal réel.
+- **Libre pour Work** : brancher `AppObjectSearch` comme fournisseur d'objets (mêmes exclusions).
+- **Ne pas figer** : poids du classement, suggestions, textes.
 
 ### CW-PROGRAMS-001 — Programmes 2027
 
