@@ -23,6 +23,11 @@ cible une contre-épreuve. Les scripts refusent des résultats vides, échoués,
 compilés. Ils enregistrent l'environnement et l'empreinte de l'APK interne réellement installé.
 Chaque cas terminé est enregistré atomiquement dans un fichier de progression distinct.
 Un fichier `complete=false` ou sans résultat final ne qualifie jamais une campagne verte.
+Les noms de classes/méthodes terminés doivent correspondre à la sélection demandée ; des résultats
+verts d'une autre campagne ou des identités dupliquées sont refusés. Après timeout, la sortie adb
+partielle et `timeout.json` sont conservés, sans qualification verte. Le wrapper arrête seulement
+son paquet de fixture déjà vérifié, puis vérifie connexion et absence du PID UI ; un échec d'arrêt
+reste explicite et ne masque pas le timeout original.
 La commande `platform.py --classes ...NativePlatformDurabilityTest#nomDuCas` cible aussi un cas.
 Aucun APK utilisateur, Release, changement de version ni CI complète.
 
@@ -36,7 +41,9 @@ service de séance. Elle refuse une installation debug existante sans marqueur d
 refuse toute base existante non marquée. Elle n'efface pas une installation utilisateur pour
 obtenir un résultat. Utiliser une installation debug dédiée ; conserver les APK de test hors Git.
 Le script accorde `POST_NOTIFICATIONS` uniquement à cette fixture avant le lancement d'une séance :
-une boîte de permission interactive bloquerait `ActivityScenario`. Aucun accès Santé/GPS accordé.
+une boîte de permission interactive bloquerait `ActivityScenario`. Ce wrapper n'accorde aucune
+permission Santé/GPS ; le scénario GPS injecté ci-dessous accorde ses permissions à l'émulateur
+jetable uniquement.
 Les scales d'animation système sont consignées. Sur un émulateur TCG très lent, la recette peut
 les mettre à zéro (mouvement réduit) avant le test ; cela ne valide pas les animations/GPU normaux.
 
@@ -53,6 +60,33 @@ Uniquement le signataire Android debug par défaut (identifiants publics `androi
 Release. Le script prépare une base native, retire les quatre `libsqlcipher.so` d'une copie temporaire,
 aligne/signe cette copie, l'installe dans le même UID et attend `UnsatisfiedLinkError` du factory réel.
 Les octets de base/enveloppe doivent rester identiques. Il réinstalle l'APK normal dans `finally`.
+
+## Extension de recette G46 — lot 4
+
+La sélection `NativePlatformDurabilityTest#nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal`
+exerce 20 161 observations synthétiques, deux familles et des dates en 2014 et 2026. Elle ferme
+et rouvre les mêmes fichiers SQLCipher/Keystore, retrouve l'original et invalide une synthèse
+pendant une correction. Le fichier privé `files/native-health-summary-metrics.json` contient
+uniquement les coûts et comptes synthétiques ; PSS est un relevé final, pas un pic mémoire.
+
+`#nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle` utilise un fournisseur
+GPS **injecté** Android : permissions précise/approximative accordées à la fixture debug,
+mock-location autorisé pour ce seul UID, fournisseur retiré et état global de localisation rétabli
+dans `finally`. Ce scénario exige un émulateur jetable (`ranchu`/`goldfish`) choisi explicitement. Révoquer les
+permissions de cette fixture après export des résultats, car cette opération peut tuer son PID.
+Le wrapper ne consent ni n'importe aucune donnée Santé. L'initialisation MapLibre se fait sur main ;
+attendre une première frame native avant `queryRenderedFeatures`, puis une nouvelle frame après
+reprise. Un callback `getMapAsync` seul ne constitue pas cette preuve de rendu.
+
+`#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation` retient des réponses PNG
+synthétiques à travers `GuardedTileRequest`, déplace la caméra, suspend les ressources puis reprend
+les requêtes et vérifie une capture native. Aucun serveur IGN, débit réel ou taux de cache n'est testé.
+
+`#isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath` exige l'absence
+de poids dans la fixture : il vérifie la raison exacte, tue le PID `:inference` distinct du PID UI,
+puis ouvre une nouvelle liaison. `#embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim`
+appelle le JNI LiteRT-LM embarqué ; il n'initialise pas un modèle. Ces cas ne prouvent aucune
+inférence, allocation des poids ou conversation Gemma. [Résultats du lot](../../docs/GALAXY-0460-LOT4.md).
 
 ## Mort de processus et preuves
 

@@ -47,11 +47,13 @@ def main():
     call('shell','pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
     extra=['-e','nativePlatformFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
-    log=call('shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER,timeout=a.timeout)
+    command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
+    log=module.instrument(call,a.output,PACKAGE,command,a.timeout)
     (a.output/'instrumentation.txt').write_text(log)
     result=json.loads(call('shell','run-as',PACKAGE,'cat','files/native-platform-results.json'))
     result.update({'application_apk_sha256':hashlib.sha256(a.apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(a.test_apk.read_bytes()).hexdigest()})
     (a.output/'results.json').write_text(json.dumps(result,indent=2)+'\n');module.classify(result)
+    module.validate_selection(result,a.classes.split(','))
     if a.force_stop:
         module.force_stop(adb,call,a.output,a.timeout,package=PACKAGE,runner=RUNNER,
             checkpoint_class='com.programmesport.adaptive.NativePlatformProcessCheckpointTest',

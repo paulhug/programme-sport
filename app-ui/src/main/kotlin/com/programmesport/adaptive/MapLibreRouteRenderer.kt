@@ -274,11 +274,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         renderedPosition=null
         val epoch=styleEpoch.next()
         val json = styleJson ?: return@LaunchedEffect
-        map?.setStyle(Style.Builder().fromJson(json)) { style ->
+        map?.setStyle(Style.Builder().fromJson(json)) {
             if(!lifetime.alive || latestStyle != json || !styleEpoch.current(epoch))return@setStyle
-            mapLabels(route,emptyList()).forEachIndexed {index,label->
-                style.addImage("local-label-$index",localLabelBitmap(label.second,density))
-            }
             loaded = true
         }
     }
@@ -288,16 +285,21 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
         // Large offline GeoJSON and label bitmaps are CPU work. Keep only MapLibre mutations
         // on the UI thread; cancellation/style identity prevents a late viewport publication.
-        val prepared = withContext(Dispatchers.Default) {
-            val features=if(local)offlineView?.features.orEmpty() else emptyList()
-            val labels=mapLabels(route,features)
-            Triple(if(local)offlineFeatureJson(features).toString() else null,
-                mapLabelJson(labels).toString(),labels.map {localLabelBitmap(it.second,density)})
+        withMapLabelImages { images ->
+            val prepared = withContext(Dispatchers.Default) {
+                val features=if(local)offlineView?.features.orEmpty() else emptyList()
+                val labels=mapLabels(route,features)
+                labels.forEach { label ->
+                    ensureActive()
+                    images.add(localLabelBitmap(label.second,density))
+                }
+                (if(local)offlineFeatureJson(features).toString() else null) to mapLabelJson(labels).toString()
+            }
+            if(map?.style !== style) return@withMapLabelImages
+            prepared.first?.let { style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(it) }
+            images.forEachIndexed {index,bitmap->style.addImage("local-label-$index",bitmap)}
+            style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(prepared.second)
         }
-        if(map?.style !== style) return@LaunchedEffect
-        prepared.first?.let { style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(it) }
-        prepared.third.forEachIndexed {index,bitmap->style.addImage("local-label-$index",bitmap)}
-        style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(prepared.second)
     }
     LaunchedEffect(map, center, zoom, motion) {
         val current = map ?: return@LaunchedEffect

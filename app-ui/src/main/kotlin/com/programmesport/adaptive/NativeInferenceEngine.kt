@@ -299,7 +299,7 @@ internal class NativeInferenceEngine(private val context: Context) {
         preference: String = BACKEND_AUTO,
     ): RawInferenceMetrics {
         if (!mutex.tryLock()) return baseMetrics(prompt, timeoutMs, budget, "ENGINE_BUSY",
-            "Une inférence précédente occupe encore le moteur natif. Fermer puis rouvrir l'écran relance le processus d'inférence.")
+            "Une inférence précédente occupe encore le moteur natif. Le moteur restera indisponible tant que cet appel n'est pas terminé.")
         try {
             return measuredRawInfer(prompt, timeoutMs, budget, system, preference)
         } finally {

@@ -29,6 +29,44 @@ def classify(result):
     return 'VALIDÉ INSTRUMENTATION'
 
 
+def validate_selection(result, classes):
+    """Reject another run's results even when its cases happened to pass."""
+    requested = [tuple(c.split('#', 1)) for c in classes]
+    identities = [(t.get('class'), t.get('test')) for t in result.get('tests', [])]
+    if not identities or any(not all(isinstance(x, str) and x for x in pair) for pair in identities):
+        raise ValueError('Missing native case identity')
+    if len(set(identities)) != len(identities):
+        raise ValueError('Duplicate native case identity')
+    def matches(identity, choice):
+        return identity[0] == choice[0] and (len(choice) == 1 or identity[1] == choice[1])
+    if any(not any(matches(identity, choice) for choice in requested) for identity in identities):
+        raise ValueError('Proof belongs to another instrumentation selection')
+    if any(not any(matches(identity, choice) for identity in identities) for choice in requested):
+        raise ValueError('Requested native case missing')
+
+
+def instrument(call, output, package, command, timeout):
+    """A timed-out adb client is not proof that Android stopped the instrumentation."""
+    try:
+        return call(*command, timeout=timeout)
+    except subprocess.TimeoutExpired as failure:
+        partial = failure.stdout or ''
+        if isinstance(partial, bytes): partial = partial.decode('utf-8', errors='replace')
+        (output/'instrumentation.txt').write_text(partial)
+        proof = {'complete': False, 'status': 'instrumentation timeout', 'timeout_seconds': timeout,
+                 'fixture_force_stop_requested': True, 'fixture_main_pid_absent': False}
+        try:
+            # Both callers have already restricted the UID to their disposable fixture.
+            call('shell', 'am', 'force-stop', package, timeout=60)
+            if call('shell', 'getprop', 'sys.boot_completed', timeout=30).strip() != '1':
+                raise RuntimeError('Native fixture device unavailable after stop')
+            proof['fixture_main_pid_absent'] = not call('shell', 'pidof', package, check=False, timeout=30).strip()
+        except Exception:
+            proof['fixture_stop_failed'] = True
+        (output/'timeout.json').write_text(json.dumps(proof, indent=2)+'\n')
+        raise
+
+
 def installed_apk_hash(call, package):
     paths=call('shell','pm','path',package).strip().splitlines()
     if len(paths)!=1 or not paths[0].startswith('package:'):
@@ -80,13 +118,14 @@ def main():
         raise ValueError('Only disposable native library suites may run')
     command = ['shell', 'am', 'instrument', '-w', '-r', '-e', 'listener', 'com.programmesport.NativeDurabilityEvidence', '-e', 'class', args.classes, RUNNER]
     call('shell', 'run-as', PACKAGE, 'rm', '-f', 'files/native-durability-results.json', 'files/native-durability-progress.json')
-    log = call(*command, timeout=args.timeout)
+    log = instrument(call, args.output, PACKAGE, command, args.timeout)
     (args.output/'instrumentation.txt').write_text(log)
     raw = call('shell', 'run-as', PACKAGE, 'cat', 'files/native-durability-results.json')
     result = json.loads(raw)
     result['apk_sha256'] = apk_hash
     (args.output/'results.json').write_text(json.dumps(result, indent=2)+'\n')
     classify(result)
+    validate_selection(result, classes)
     if args.force_stop:
         force_stop(adb, call, args.output, args.timeout)
     print(json.dumps({'status': 'VALIDÉ INSTRUMENTATION', 'tests': len(result['tests']), 'output': str(args.output)}))

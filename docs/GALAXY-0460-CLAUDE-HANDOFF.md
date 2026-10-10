@@ -107,3 +107,31 @@ Haut Today et pédagogie existante inchangés. L’inventaire des capacités dé
 une reconstruction du Coach, programmes, Offline, activités libres ou imports/exports. Le chantier
 Work 2 culturel est indépendant, hors application et hors de ce lot. Calendrier propriétaire
 A → B → C → D → E conservé ; pas de candidature après les seuls correctifs techniques.
+
+
+## Lot 4 Work — preuves Android nouvelles, aucune adoption implicite
+
+Base réelle Work `09d61e21`, Claude relu/revérifié `bf21d4a4` ; [rapport](GALAXY-0460-LOT4.md)
+et [preuves](evidence/galaxy-recipe-lot4/README.md). Registre canonique Claude inchangé.
+
+- **WC-G46-OUTDOOR-TECH-003, complément** : copies de libellés hors main sans préparation
+  initiale en double, libération explicite. Sur émulateur API34/TCG : raster synthétique retenu
+  n'empêche pas le déplacement caméra, suspension/reprise effective, capture native ; GPS Android
+  injecté accepte le dernier fix à cadence permise, marqueur/projection/caméra et reprise Activity
+  vérifiés. Libellé récupérable depuis le style natif après recyclage de la copie temporaire.
+  Aucun écart Galaxy, geste physique/rotation/boussole, FPS ou serveur IGN réels validés.
+- **WC-G46-ASSISTANT-003, complément** : vraie mort du PID `:inference` et nouvelle liaison
+  qualifiées, demande de reprise préservée contre l'erreur précédente. Demande ancienne en file
+  ne recrée pas une liaison libérée. JNI embarqué callable sous ART, mais **aucun poids ou tour
+  Gemma**. États fichier/vérification/moteur/chargement/inférence restent distincts.
+- **WC-G46-HEALTH-001, limite explicite** : campagne dense native arrêtée à 600 s, aucune
+  synthèse exhaustive/métrique de coût qualifiée. Capacités pagination/cache/reçu/original du lot 3
+  conservées ; présentation globale/résolution/progression/drill-down toujours à adopter. La trace
+  de création initiale interrompue est un sujet Work, pas un prétexte à changer le flow de suppression.
+- **Terrain et fidélité** : topologie/axes inconnus du lot 3 inchangés, pas de transfert de tags,
+  seuil de sécurité ou présentation nouvelle. Haut Today, 201 fiches/cinq guides et concept 3D
+  préservés. Aucun remplacement par une pédagogie simplifiée, aucun corpus Editorial fusionné.
+
+Work peut poursuivre l'instrumentation dense et les capacités adoptées ; poids réels/hardware et
+arbitrages Experience restent des dépendances explicites. Calendrier A → B → C → D → E inchangé,
+pas d'APK intermédiaire ni de nouveautés encore non sélectionnées.

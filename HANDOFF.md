@@ -1,3 +1,40 @@
+## Après le lot 3 — checkpoint technique Work, 10 octobre 2026
+
+Base distante vérifiée `09d61e21aa406d5b81183e6d76492eb633111435` ; Claude
+`bf21d4a4af682295f9757fc7c4ed0f898c8110db`, relu sans adoption nouvelle. Snapshot local
+`39e532f50aadf184df3093b2b81d82f2532204e3` distinct du graphe distant ; publication différentielle
+avec parent réel/lease, aucun fichier absent du snapshot supprimé. Reprendre sur les HEAD réels.
+
+[Lot 4 : correctifs et limites](docs/GALAXY-0460-LOT4.md),
+[preuves conservées](docs/evidence/galaxy-recipe-lot4/README.md).
+**15 cas hôte et 11 gardes Python verts ; quatre cas natifs réussis sur émulateur API34 x86_64/TCG** :
+JNI callable sans poids, service réellement tué puis repris, raster/caméra/cancellation/reprise,
+GPS Android injecté → marqueur/projection/caméra et arrêt/reprise d'Activity. Quarantaine JNI du
+lot 3 conservée ; demande ancienne en file ne recrée plus une liaison libérée, reprise nouvelle
+protégée contre le balayage des erreurs précédentes. Bitmaps de libellés préparées une fois par
+viewport hors main puis recyclées après copie/échec/cancellation. Diagnostic refuse faux timeout
+et promesse de relance par fermeture d'écran. Banc durci contre timeout et résultats d'autres cas.
+
+Archive dense 20 161 observations : **instrumentation interrompue à 600 s, non qualifiée** ; étape
+coûteuse et coûts SQLCipher/cache/PSS inconnus. Premier échec sur fichier synthétique zéro octet
+après crash : garde de troncature intacte ; pas de récupération destructive. Suite déterminée :
+marqueurs de phases/coûts sans payload et runner accéléré si disponible ; isoler la création initiale
+interrompue. Aucun gros rerun prolongé. Emulateur arrêté, permissions de la fixture révoquées.
+
+**P0 Galaxy GPS/freeze/qualité raster toujours ouverts**, aucun offset physique corrigé déclaré.
+Vrais poids Gemma absents : chargement, mémoire, généraliste/multitours/timeout natif non démontrés.
+Résumé global Santé, présentation terrain, Finder transversal, vignettes/3D et bas Today/arbitrage
+séance active restent chez Claude ; capacités Work non normatives. Inventaire du lot 3 maintenu :
+Coach, programmes, activités libres, historiques, Offline/imports/exports existent, pas reconstruits.
+Haut Today, 201 fiches/cinq guides, données, consentements, version/code56, signature Preview,
+schémas/sauvegardes et SEC-O2 inchangés. Aucun Editorial nouveau ni dépôt Work 2 touché.
+
+APK debug et test internes uniquement ; aucun artefact utilisateur, Actions, micro-bêta ou Release.
+Séquence propriétaire : travaux connus → Experience Claude → phase inédite sélectionnée →
+convergence/gate interne → grosse bêta tardive. Ce checkpoint ne clôt pas l'issue #2.
+
+---
+
 ## Après le lot 2 — checkpoint technique Work, 10 octobre 2026
 
 Base réelle `165d1bdca6e4dbf9c04417c009723305bf9dbed4`, arbre `efc04f34` ; Claude

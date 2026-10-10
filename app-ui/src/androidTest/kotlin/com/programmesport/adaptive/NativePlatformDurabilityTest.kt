@@ -44,6 +44,225 @@ class NativePlatformDurabilityTest {
         }
     }
 
+    @Test fun isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath()=runBlocking {
+        check(!assistantModelInstalled(app,assistantSelectedCard(app))) {"MODEL_FIXTURE_MUST_BE_EMPTY"}
+        val lost=java.util.concurrent.atomic.AtomicBoolean(false)
+        val client=RemoteInferenceClient(app,bindTimeoutMs=60_000) { if(it==AssistantFallbackReason.ENGINE_PROCESS_LOST)lost.set(true) }
+        suspend fun absent() {
+            val failure=runCatching {withTimeout(90_000) {
+                client.prepare(ChatConversation("SYNTHETIC_NATIVE_IPC","",emptyList(),0),InferenceBudgets.PRUDENT,"cpu",32)
+            }}.exceptionOrNull()
+            assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED,(failure as? LocalInferenceUnavailable)?.reason)
+        }
+        fun process()=app.getSystemService(android.app.ActivityManager::class.java).runningAppProcesses
+            .firstOrNull {it.processName==app.packageName+":inference"}?.pid
+        try {
+            absent()
+            val first=checkNotNull(process()) {"SEPARATE_PROCESS_REQUIRED"}
+            assertNotEquals(android.os.Process.myPid(),first)
+            android.os.Process.killProcess(first) // disposable debug UID only; never the UI process
+            withTimeout(90_000) {while(!lost.get())delay(100)}
+            absent()
+            val second=checkNotNull(process())
+            assertNotEquals(first,second)
+            assertNotEquals(android.os.Process.myPid(),second)
+        } finally {client.release()}
+        // No weights, Engine.initialize or inference claimed by this IPC/death test.
+    }
+
+    @Test fun embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim() {
+        com.google.ai.edge.litertlm.Engine.setNativeMinLogSeverity(com.google.ai.edge.litertlm.LogSeverity.ERROR)
+    }
+
+    @Test fun nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation()=runBlocking {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {check(nativeMapSupported(app))}
+        val standard=org.maplibre.android.MapLibre.getModuleProvider()
+        val held=CompletableDeferred<Unit>()
+        val requested=java.util.concurrent.atomic.AtomicInteger()
+        val png=android.graphics.Bitmap.createBitmap(256,256,android.graphics.Bitmap.Config.ARGB_8888).let {bitmap->
+            try {bitmap.eraseColor(android.graphics.Color.RED);java.io.ByteArrayOutputStream().use {out->bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out);out.toByteArray()}}
+            finally {bitmap.recycle()}
+        }
+        org.maplibre.android.MapLibre.setModuleProvider(object:org.maplibre.android.ModuleProvider by standard {
+            override fun createHttpRequest():org.maplibre.android.http.HttpRequest=GuardedTileRequest(fetch={_,_,_->
+                requested.incrementAndGet();held.await()
+                MapTileResponse(200,png,etag="SYNTHETIC",cacheControl="max-age=3600")
+            })
+        })
+        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val map=java.util.concurrent.atomic.AtomicReference<org.maplibre.android.maps.MapLibreMap>()
+        var center by mutableStateOf(GeoPoint(45.0,6.0))
+        var online by mutableStateOf(true)
+        fun find(view:android.view.View):org.maplibre.android.maps.MapView? {
+            if(view is org.maplibre.android.maps.MapView)return view
+            if(view is android.view.ViewGroup)for(i in 0 until view.childCount)find(view.getChildAt(i))?.let {return it}
+            return null
+        }
+        fun await(condition:()->Boolean) {
+            val end=android.os.SystemClock.elapsedRealtime()+120_000
+            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_RASTER_TIMEOUT"};Thread.sleep(100)}
+        }
+        try {
+            scenario.onActivity {activity->activity.setContent {MaterialTheme {
+                MapLibreRouteRenderer(center,14.0,listOf(MapLayer.IGN),online,null,emptyList(),false,
+                    null,null,false,null,null,null,{_,_->},{},null,{},Modifier.fillMaxSize())
+            }}}
+            await {scenario.onActivity {a->find(a.window.decorView)?.getMapAsync {map.set(it)}};map.get()!=null && requested.get()>0}
+            val moved=GeoPoint(45.01,6.01)
+            scenario.onActivity {center=moved}
+            await {
+                var matched=false
+                scenario.onActivity {map.get().cameraPosition.target?.let {matched=RouteMath.distance(moved,GeoPoint(it.latitude,it.longitude))<1}}
+                matched
+            }
+            assertFalse(held.isCompleted) // camera advanced while actual SDK resource requests were held
+            scenario.onActivity {online=false}
+            await {GuardedMapResources.activeRequests==0 && !GuardedMapResources.online.get()}
+            held.complete(Unit)
+            val before=requested.get()
+            scenario.onActivity {online=true}
+            await {requested.get()>before}
+            val snapshot=java.util.concurrent.atomic.AtomicReference<android.graphics.Bitmap>()
+            var pixelsVisible=false
+            await {
+                snapshot.getAndSet(null)?.let {bitmap->
+                    try {
+                        for(y in 0 until bitmap.height step 16)for(x in 0 until bitmap.width step 16) {
+                            val pixel=bitmap.getPixel(x,y)
+                            if(android.graphics.Color.red(pixel)>180 && android.graphics.Color.green(pixel)<120 && android.graphics.Color.blue(pixel)<120)pixelsVisible=true
+                        }
+                    } finally {bitmap.recycle()}
+                }
+                if(!pixelsVisible)scenario.onActivity {map.get().snapshot {snapshot.set(it)}}
+                pixelsVisible
+            }
+        } finally {
+            scenario.close();GuardedMapResources.setOnline(false)
+            org.maplibre.android.MapLibre.setModuleProvider(standard)
+        }
+        // Synthetic responses through production GuardedTileRequest and real SDK/JNI rendering.
+        // No IGN server, real network, cache-hit rate or GPU performance claim.
+    }
+
+    @Test fun nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle()=runBlocking {
+        check(android.os.Build.HARDWARE in setOf("ranchu","goldfish")) {"INJECTED_LOCATION_REQUIRES_DISPOSABLE_EMULATOR"}
+        val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun shell(command:String) {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use {it.readBytes()}
+        }
+        automation.grantRuntimePermission(app.packageName,android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        automation.grantRuntimePermission(app.packageName,android.Manifest.permission.ACCESS_FINE_LOCATION)
+        shell("appops set ${app.packageName} android:mock_location allow")
+        val manager=app.getSystemService(android.location.LocationManager::class.java)
+        val wasEnabled=manager.isLocationEnabled
+        if(!wasEnabled)shell("cmd location set-location-enabled true")
+        @Suppress("DEPRECATION")
+        manager.addTestProvider(android.location.LocationManager.GPS_PROVIDER,false,false,false,false,false,false,false,
+            android.location.Criteria.POWER_LOW,android.location.Criteria.ACCURACY_FINE)
+        manager.setTestProviderEnabled(android.location.LocationManager.GPS_PROVIDER,true)
+        val controller=OutdoorLocationController(app)
+        fun inject(p:GeoPoint) {
+            manager.setTestProviderLocation(android.location.LocationManager.GPS_PROVIDER,android.location.Location(android.location.LocationManager.GPS_PROVIDER).apply {
+                latitude=p.lat;longitude=p.lon;accuracy=4f;time=System.currentTimeMillis();elapsedRealtimeNanos=android.os.SystemClock.elapsedRealtimeNanos()
+            })
+        }
+        val scenario=ActivityScenario.launch(MainActivity::class.java)
+        val point=GeoPoint(45.0,6.0)
+        val route=RunningRoute("native-position-fixture","SYNTHETIC",point,listOf(point,point.copy(lat=45.001)),100.0,null,null,
+            mode=RunMode.TRAIL,computedAt=1,closed=false,waypoints=listOf(RouteWaypoint("synthetic-stop","SYNTHETIC stop",point)))
+        val map=java.util.concurrent.atomic.AtomicReference<org.maplibre.android.maps.MapLibreMap>()
+        val renderedFrames=java.util.concurrent.atomic.AtomicInteger()
+        var observedView:org.maplibre.android.maps.MapView?=null
+        fun find(view:android.view.View):org.maplibre.android.maps.MapView? {
+            if(view is org.maplibre.android.maps.MapView)return view
+            if(view is android.view.ViewGroup)for(i in 0 until view.childCount)find(view.getChildAt(i))?.let {return it}
+            return null
+        }
+        fun await(condition:()->Boolean) {
+            val end=android.os.SystemClock.elapsedRealtime()+120_000
+            while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_POSITION_TIMEOUT"};Thread.sleep(100)}
+        }
+        fun at(p:GeoPoint):Boolean {
+            var matches=false
+            scenario.onActivity {
+                val m=map.get() ?: return@onActivity
+                val target=m.cameraPosition.target ?: return@onActivity
+                val pixel=m.projection.toScreenLocation(org.maplibre.android.geometry.LatLng(p.lat,p.lon))
+                val back=m.projection.fromScreenLocation(pixel)
+                val marker=m.queryRenderedFeatures(pixel,"live-position-dot").any {feature ->
+                    val geometry=feature.geometry() as? org.maplibre.geojson.Point
+                    geometry!=null && kotlin.math.abs(geometry.latitude()-p.lat)<1e-7 && kotlin.math.abs(geometry.longitude()-p.lon)<1e-7
+                }
+                matches=kotlin.math.abs(target.latitude-p.lat)<1e-7 && kotlin.math.abs(target.longitude-p.lon)<1e-7 &&
+                    RouteMath.distance(p,GeoPoint(back.latitude,back.longitude))<1 && marker
+            }
+            return matches
+        }
+        try {
+            scenario.onActivity {activity ->
+                check(nativeMapSupported(activity)) {"NATIVE_MAP_NO_FALLBACK"}
+                controller.setSession(true,true)
+                activity.setContent {
+                    val state by controller.state.collectAsState()
+                    MaterialTheme {NativeRouteMap(point,route,null,false,
+                        location=state,locationEnabled=true,modifier=Modifier.fillMaxSize(),compact=true)}
+                }
+                inject(point)
+            }
+            await {
+                scenario.onActivity {a->find(a.window.decorView)?.let {view->
+                    if(view!==observedView) {
+                        observedView=view
+                        view.addOnDidFinishRenderingFrameListener {_,_,_->renderedFrames.incrementAndGet()}
+                        view.getMapAsync {map.set(it)}
+                    }
+                }}
+                map.get()!=null && renderedFrames.get()>0
+            }
+            await {at(point)}
+            scenario.onActivity {map.get().easeCamera(org.maplibre.android.camera.CameraUpdateFactory.newLatLng(
+                org.maplibre.android.geometry.LatLng(45.02,6.02)),3_000)}
+            repeat(5) {i->scenario.onActivity {inject(point.copy(lat=45.0+(i+1)*.001))};delay(50)}
+            val latest=point.copy(lat=45.005)
+            // Android filters continuous deliveries at the production request's 2 s cadence.
+            // A burst's final sample is not guaranteed to be delivered. Publish a new current
+            // sample after that interval; never bypass the real controller or fake its clock.
+            delay(2_500)
+            scenario.onActivity {inject(latest)}
+            await {controller.state.value.fix?.point==latest}
+            await {at(latest)}
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            scenario.onActivity {controller.setSession(true,false);assertNull(controller.state.value.fix)}
+            val resumed=point.copy(lat=45.006)
+            val beforeResume=renderedFrames.get()
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            scenario.onActivity {controller.setSession(true,true)}
+            await {renderedFrames.get()>beforeResume}
+            scenario.onActivity {inject(resumed)}
+            await {controller.state.value.fix?.point==resumed}
+            await {at(resumed)}
+            scenario.onActivity {assertNotNull(map.get().style!!.getImage("local-label-0"))}
+            val rendered=java.util.concurrent.atomic.AtomicReference<android.graphics.Bitmap>()
+            scenario.onActivity {map.get().snapshot {rendered.set(it)}}
+            await {rendered.get()!=null}
+            val bitmap=rendered.get()
+            try {
+                val colours=mutableSetOf<Int>()
+                for(y in 0 until bitmap.height step 8)for(x in 0 until bitmap.width step 8)colours+=bitmap.getPixel(x,y)
+                assertTrue("Actual native snapshot must contain rendered features",colours.size>1)
+            } finally {bitmap.recycle()}
+            assertFalse(GuardedMapResources.online.get())
+        } finally {
+            scenario.onActivity {controller.close();assertNull(controller.state.value.fix)}
+            scenario.close()
+            manager.removeTestProvider(android.location.LocationManager.GPS_PROVIDER)
+            shell("appops set ${app.packageName} android:mock_location deny")
+            if(!wasEnabled)shell("cmd location set-location-enabled false")
+        }
+        // Injected Android GPS-provider observations → real controller → native renderer.
+        // This does not measure a satellite fix, source accuracy, Galaxy or OEM behaviour.
+    }
+
     /** Must run on the disposable debug UID. This exercises JNI/Keystore and the actual
      * projection reader; a host pass or compilation does not count as this result. */
     @Test fun nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal()=runBlocking {
@@ -55,12 +274,14 @@ class NativePlatformDurabilityTest {
         var run=data.begin(kotlinx.serialization.json.JsonObject(emptyMap()),listOf(task))
         val start=java.time.Instant.parse("2014-01-01T00:00:00Z")
         for(page in 0 until 81) {
-            val records=(page*250 until minOf((page+1)*250,20160)).map {id->
-                com.programmesport.healtharchive.RawHealthRecord(com.programmesport.healtharchive.RecordKey("samsung_direct","HeartRateType","SYNTHETIC-$id"),
-                    com.programmesport.healtharchive.MeasureTime(start.plusSeconds(id.toLong()).toString()),
+            val records=(page*250 until minOf((page+1)*250,20161)).map {id->
+                val weight=id==20160
+                val at=if(id<10080)start.plusSeconds(id.toLong()) else java.time.Instant.parse("2026-10-01T00:00:00Z").plusSeconds((id-10080).toLong())
+                com.programmesport.healtharchive.RawHealthRecord(com.programmesport.healtharchive.RecordKey("samsung_direct",if(weight)"BodyCompositionType" else "HeartRateType","SYNTHETIC-$id"),
+                    com.programmesport.healtharchive.MeasureTime(at.toString()),
                     com.programmesport.healtharchive.Provenance("test.synthetic",sdkVersion="SYNTHETIC"),"2026-10-01T00:00:00Z",
-                    kotlinx.serialization.json.buildJsonObject {put("HEART_RATE",kotlinx.serialization.json.buildJsonObject {
-                        put("value",kotlinx.serialization.json.JsonPrimitive(100));put("unit",kotlinx.serialization.json.JsonPrimitive("bpm"))})})
+                    kotlinx.serialization.json.buildJsonObject {put(if(weight)"WEIGHT" else "HEART_RATE",kotlinx.serialization.json.buildJsonObject {
+                        put("value",kotlinx.serialization.json.JsonPrimitive(if(weight)78 else 100));put("unit",kotlinx.serialization.json.JsonPrimitive(if(weight)"kg" else "bpm"))})})
             }
             val before=run.tasks.single().cursor ?: com.programmesport.healtharchive.ArchiveCursor("synthetic-summary",run.id,null)
             val end=page==80
@@ -72,14 +293,36 @@ class NativePlatformDurabilityTest {
         val began=android.os.SystemClock.elapsedRealtimeNanos()
         val result=readHealthSummary(data,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)
         val duration=(android.os.SystemClock.elapsedRealtimeNanos()-began)/1_000_000
-        assertFalse(result.limited);assertEquals(20160L,result.recordsScanned)
-        assertEquals(20160L,result.buckets.single().count)
-        val original=data.source(result.buckets.single().latest.revision)!!
-        assertEquals(start.plusSeconds(20159),java.time.Instant.parse(original.raw.time.start))
+        assertFalse(result.limited);assertEquals(20161L,result.recordsScanned)
+        assertEquals(20161L,result.buckets.sumOf {it.count})
+        assertEquals(setOf("Cardio","Corps"),result.buckets.map {it.family}.toSet())
+        assertEquals(setOf(2014,2026),result.buckets.map {it.from.year}.toSet())
+        val latest=result.buckets.filter {it.series.metric=="heart_rate"}.maxByOrNull {it.latest.at}!!.latest
+        val original=data.source(latest.revision)!!
+        assertEquals(java.time.Instant.parse("2026-10-01T00:00:00Z").plusSeconds(10079),java.time.Instant.parse(original.raw.time.start))
+        com.programmesport.healtharchive.HealthDataFiles.close()
+        val reopened=com.programmesport.healtharchive.HealthDataFiles.open(app)
+        val uncachedBegan=android.os.SystemClock.elapsedRealtimeNanos()
+        val uncached=readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)
+        val uncachedMs=(android.os.SystemClock.elapsedRealtimeNanos()-uncachedBegan)/1_000_000
+        assertEquals(result,uncached)
+        val cacheBegan=android.os.SystemClock.elapsedRealtimeNanos()
+        assertSame(uncached,readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR))
+        val cacheMs=(android.os.SystemClock.elapsedRealtimeNanos()-cacheBegan)/1_000_000
+        var corrected=false
+        val raced=readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.MONTH) {
+            if(!corrected) {corrected=true;reopened.correct(com.programmesport.healtharchive.HealthCorrection.exclude(com.programmesport.healtharchive.HealthEpisodes.points(original).single()))}
+        }
+        assertTrue(raced.limited);assertTrue(raced.buckets.isEmpty())
+        assertEquals(original.raw,reopened.source(latest.revision)!!.raw)
+        val correctedSummary=readHealthSummary(reopened,range,java.time.ZoneId.of("UTC"),HealthSummaryResolution.YEAR)
+        assertFalse(correctedSummary.limited);assertEquals(20160L,correctedSummary.buckets.sumOf {it.count})
         val metrics=org.json.JSONObject().put("level","native Android SQLCipher/Keystore fixture").put("records",result.recordsScanned)
-            .put("buckets",result.buckets.size).put("duration_ms",duration).put("pss_kb",InferenceProcessProbes.memoryInfo()?.totalPss ?: org.json.JSONObject.NULL)
+            .put("buckets",result.buckets.size).put("cold_index_and_summary_ms",duration)
+            .put("warm_index_uncached_ms",uncachedMs).put("warm_validated_cache_ms",cacheMs)
+            .put("pss_kb_not_peak",InferenceProcessProbes.memoryInfo()?.totalPss ?: org.json.JSONObject.NULL)
         java.io.File(app.filesDir,"native-health-summary-metrics.json").writeText(metrics.toString(2)) // synthetic costs only
-        } finally {data.clear(true)} // only records created after the empty disposable-store check
+        } finally {com.programmesport.healtharchive.HealthDataFiles.open(app).clear(true)} // empty disposable-store check above
     }
 
     @Test fun all201ExerciseSheetsLoadFromTheInstalledApplicationResources() {

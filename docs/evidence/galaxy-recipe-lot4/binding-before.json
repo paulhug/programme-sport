@@ -1,0 +1,11 @@
+[
+  {
+    "class": "com.programmesport.adaptive.RemoteInferenceBindingTest",
+    "tests": 4,
+    "failures": 1,
+    "xml_sha256": "50099740684f6b98bfc7996c0c92caea8c871618ba16a771bcd11fdd6450abb8",
+    "failed_cases": [
+      "releasingWhileTwoRequestsWaitCannotRebindTheRetiredRequest"
+    ]
+  }
+]

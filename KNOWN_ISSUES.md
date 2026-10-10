@@ -146,3 +146,28 @@ Aucun gate/CI/APK, aucune sécurité physique validée. **Full-history distant r
 checkout local sélectif incomplet ; prochaine CI doit inspecter toutes les refs/blobs récupérés.
 Bancs llama.cpp/PyPI/JAR et images/JDK/SDK variables restent des risques/observations explicites,
 hors chaîne APK signée ; migrations de major non imposées. Aucune surface Claude modifiée.
+
+
+## Recette Galaxy — lot 4 Work — 10 octobre 2026
+
+[Correctifs et niveaux de preuve](docs/GALAXY-0460-LOT4.md). **P0 physiques non clos** : position
+Galaxy éloignée, gel/tuiles/qualité de fond restent à mesurer. Quatre nouveaux cas natifs réussis
+sur émulateur logiciel API34 établissent reprise du service après mort, appel JNI sans poids,
+raster/caméra et position injectée avec lifecycle ; ce ne sont pas des tests Galaxy.
+
+- **CORRIGÉ / IPC, preuves hôte et native** : génération de demandes en file après libération,
+  balayage d'erreur pouvant toucher la reprise ; diagnostic de refus de liaison et texte JNI occupé.
+- **CORRIGÉ / copies CPU MapLibre** : préparation initiale en double sur main retirée, bitmaps
+  temporaires libérées après copie/échec/cancellation ; aucun FPS matériel annoncé.
+- **OUVERT / archive dense SQLCipher** : campagne 20 161 observations au-delà de 600 s, aucune
+  mesure finale ou validation de synthèse/source/correction native. Instrumenter les phases avant
+  attribution de coût, viser un runner accéléré. Base synthétique zéro octet après crash initial :
+  refus conservé ; isoler la création interrompue sans effacer/recréer une archive utilisateur.
+- **OUVERT / Gemma réel** : aucun poids disponible ; JNI callable/reprise IPC ne prouvent pas
+  chargement/inférence/généraliste/multitours. Aucune demande de retéléchargement.
+- **EN ATTENTE CLAUDE** : résolutions/synthèses globales Santé, axes terrain, recherche
+  transversale, vignettes/3D, bas Today et accueil avec séance. Aucun relais adopté dans ce lot.
+
+Bancs hôte/Android et refus/timeout conservés ; wrapper arrête uniquement ses fixtures après
+expiration et rejette les cas de sélection différente. Aucun schéma, sauvegarde, Preview ou
+SEC-O2 modifié, aucune APK utilisateur. Les preuves historiques natives restent historiques.
