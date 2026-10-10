@@ -8,6 +8,7 @@ extrait et son empreinte SHA-256 consignée. Le texte téléchargé est une donn
 l'analyse, on ne l'exécute jamais. Cache local hors dépôt (`EDITORIAL_CACHE`, sinon
 `~/.cache/programme-sport-editorial`).
 """
+import gzip
 import hashlib
 import html
 import json
@@ -20,6 +21,11 @@ import urllib.parse
 import urllib.error
 import urllib.request
 from html.parser import HTMLParser
+
+try:
+    import brotli  # facultatif : réponses Brotli (certains sites l'imposent)
+except ImportError:
+    brotli = None
 
 # Politique Wikimedia : un agent descriptif avec un moyen de contact (ici le dépôt, jamais une adresse personnelle).
 USER_AGENT = "ProgrammeSport-EditorialVerify/1.2 (https://github.com/paulhug/programme-sport; verification de citations, cache local)"
@@ -34,13 +40,22 @@ def _get(url, raw=False):
     wait = MIN_INTERVAL - (time.time() - _last[0])
     if wait > 0:
         time.sleep(wait)
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    # Compression annoncée explicitement (Brotli seulement si le module est installé) ; certains serveurs répondent en
+    # Brotli quoi qu'on annonce : sans le module, la lecture échoue franchement au lieu de mettre en cache un texte illisible.
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "gzip, br" if brotli else "gzip"})
     backoff = 60
     for attempt in range(6):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 _last[0] = time.time()
                 body = r.read()
+                enc = (r.headers.get("Content-Encoding") or "identity").lower()
+                if enc == "gzip":
+                    body = gzip.decompress(body)
+                elif enc == "br" and brotli:
+                    body = brotli.decompress(body)
+                elif enc not in ("identity", ""):
+                    raise ValueError(f"encodage de réponse non pris en charge : {enc} ({url})")
                 if raw:
                     return body, r.headers.get_content_charset()
                 return body.decode("utf-8")

@@ -123,7 +123,7 @@ MOTIFS = {
                              r"perseve|jamais ceder|ne nous lassons|continue\w* (de|a) |en continuant|ne jamais (se )?rendre|ne nous rendrons|"
                              r"never give up|don't give up|never quit|don't quit|give up|keep (going|moving|swimming)|hold on|"
                              r"throw in the towel|never surrender|not to yield|must go on", 12),
-    "petit à petit": (r"petit a petit|peu a peu|\bgoutte|pas a pas|un pas apres|premier pas|mille lieues|grain par grain|\bbrique|"
+    "petit à petit": (r"petit a petit|peu a peu|goutte a goutte|goutte d.eau (qui )?creuse|gutta cavat|pas a pas|un pas apres|premier pas|mille lieues|grain par grain|\bbrique|"
                       r"little by little|step by step|drop by drop|first step|single step|thousand miles|one brick", 10),
     "souffrir pour réussir": (r"(douleur|souffr|sueur|mal).{0,60}(gagn|reuss|victoire|champion|plus fort|temporaire|passe)|"
                               r"(gagn|victoire|champion).{0,60}(douleur|souffr|sueur)|no pain|pain is temporary|"

@@ -115,13 +115,15 @@
    "types": [
     "attributions douteuses",
     "apocryphes",
-    "origines de proverbes"
+    "origines de proverbes",
+    "mots d'esprit déformés"
    ],
-   "copyright": "article protégé : jamais repris ; sert à rétrograder une attribution ou à trouver la source primaire",
-   "method": "lecture humaine d'une piste ; jamais une preuve au manifeste",
-   "manifest": "aucun (contexte de la fiche seulement)",
-   "rate_limit": "lecture unitaire",
-   "added": "2026-10-10"
+   "copyright": "article protégé : seule la formule étudiée est reprise, jamais la prose de l'enquête",
+   "method": "article lu une fois et mis en cache ; la preuve établit seulement que la formule figure dans l'enquête (`secondary: true`). La conclusion de l'enquête décide de la fiabilité : formule retrouvée chez l'auteur avec référence datée → SOURCED ; plus ancienne trace sous le nom de l'auteur mais de seconde main → ATTRIBUTED ; attribution courante démentie ou non tranchée → UNCERTAIN, l'histoire de la formule résumée dans `ctx`",
+   "manifest": "src=web, url, sha256, secondary=true",
+   "rate_limit": "en série, 2 s au moins ; l'index des articles est lu par l'API WordPress (100 titres par requête)",
+   "added": "2026-10-10",
+   "updated": "2026-10-10"
   },
   {
    "id": "internet-archive",
@@ -139,6 +141,39 @@
    "method": "fichier texte OCR de l'identifiant (https://archive.org/download/<id>/<id>_djvu.txt), lu une fois et mis en cache ; une citation n'est retenue que si l'OCR restitue le texte : une coquille de l'OCR fait échouer la vérification, jamais l'inverse. Les commentaires des collecteurs (souvent coloniaux) ne sont jamais repris, seuls les proverbes et leur traduction.",
    "manifest": "src=web, url",
    "rate_limit": "en série, 2 s au moins entre deux requêtes ; recherche par l'API advancedsearch seulement pour trouver l'identifiant",
+   "added": "2026-10-10"
+  },
+  {
+   "id": "springfield-transcripts",
+   "domains": [
+    "www.springfieldspringfield.co.uk"
+   ],
+   "kind": "secondaire (transcription tierce d'épisodes et de films, établie d'après les sous-titres, sans noms de personnages)",
+   "types": [
+    "séries",
+    "animation",
+    "cinéma"
+   ],
+   "copyright": "dialogues protégés et transcription non officielle : sert seulement à vérifier une réplique courte et l'épisode qui la porte ; rien d'autre n'est repris",
+   "method": "page d'un épisode (ou d'un film) lue une fois et mise en cache ; le texte de la réplique doit s'y retrouver ; le personnage vient de la scène, jamais de la transcription qui ne le nomme pas",
+   "manifest": "src=web, url, sha256, secondary=true",
+   "rate_limit": "en série, 2 s au moins, une page par épisode",
+   "added": "2026-10-10"
+  },
+  {
+   "id": "simpsons-archive",
+   "domains": [
+    "www.simpsonsarchive.com"
+   ],
+   "kind": "secondaire (fiches d'épisodes des Simpson rédigées par des fans d'alt.tv.simpsons, répliques citées)",
+   "types": [
+    "animation",
+    "séries"
+   ],
+   "copyright": "répliques protégées : extrait court seulement ; la fiche n'est jamais reprise",
+   "method": "fiche d'épisode lue une fois et mise en cache",
+   "manifest": "src=web, url, sha256, secondary=true",
+   "rate_limit": "en série, 2 s au moins",
    "added": "2026-10-10"
   }
  ]

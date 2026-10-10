@@ -84,9 +84,14 @@ def _check(entry, proof):
             rec["cite"] = item["cite"][:300]
         src_text = p["text"]
     elif proof["src"] == "web":
+        reg = verify.registered(proof["url"])
+        if reg is None:
+            raise Unverified(f"{entry['id']} : domaine hors registre sources.json ({proof['url']})")
         p = ws.fetch_url(proof["url"])
         level = ws.match_level(p["text"], text, latin=latin)
         rec = {"src": "web", "url": proof["url"]}
+        if verify.is_secondary(reg):
+            rec["secondary"] = True
         src_text = p["text"]
     else:
         raise ValueError(proof["src"])

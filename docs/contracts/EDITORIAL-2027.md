@@ -294,9 +294,16 @@ qui domine parce qu'elle était facile à vérifier s'arrête là.
 **Registre des sources** : `tools/editorial/sources.json` (domaine, primaire/secondaire, types,
 régime de droits, méthode, cadence, agent). Wikisource et les sites institutionnels sont des sources
 primaires ; **Wikiquote est une transcription secondaire** (preuve marquée `secondary: true`, sections
-« Disputed », « Misattributed », « Attributed », « Quotes about » jamais retenues) ; Quote Investigator
-sert à rétrograder une attribution, jamais de preuve. Gutenberg seulement par son miroir officiel,
-un fichier par livre, en cache.
+« Disputed », « Misattributed », « Attributed », « Quotes about » jamais retenues). Une preuve web
+n'est acceptée que si son domaine est inscrit au registre (`build.py` la refuse, `verify.py` la
+signale) ; elle porte `secondary: true` quand le registre dit la source secondaire. Quote
+Investigator est une preuve **secondaire** : elle établit seulement que la formule figure dans
+l'enquête ; la conclusion de l'enquête décide de la fiabilité (formule retrouvée chez l'auteur →
+`SOURCED`, première trace de seconde main → `ATTRIBUTED`, attribution démentie ou non tranchée →
+`UNCERTAIN`, histoire de la formule dans `ctx`). Les transcriptions tierces de séries et de films
+(registre) vérifient une réplique courte, jamais le personnage, qui vient de la scène. Gutenberg
+seulement par son miroir officiel, un fichier par livre, en cache. Aucun fournisseur n'est un point
+de blocage : quand Wikimedia répond 429, la récolte passe à d'autres familles de sources.
 
 **Manifeste v2** (`tools/editorial/verified.jsonl`) : pour chaque champ vérifié — identifiant, `src`,
 `wiki`/`page`/`revid` (Wikimedia), `url`, `sha256` du texte extrait de la source, `excerpt` (le

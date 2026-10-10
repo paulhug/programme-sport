@@ -4,7 +4,8 @@ Chaque ligne de `verified.jsonl` relie un champ d'une entrée du corpus (`t`, te
 original) à une source précise et au niveau de correspondance obtenu (voir `wikisource._RANK`) :
 
 - `src` : `wikisource` (primaire), `wikiquote` (transcription secondaire, `secondary: true`) ou `web`
-  (page ou fichier hors Wikimedia, registre `sources.json`) ;
+  (page ou fichier hors Wikimedia, domaine inscrit au registre `sources.json` ; `secondary: true` quand le registre
+  la dit secondaire) ;
 - `wiki`, `page`, `revid` pour Wikimedia ; `url` pour toutes ;
 - `sha256` : empreinte du texte extrait de la source au moment de la vérification ;
 - `excerpt` : le passage de la source qui a vérifié le texte (normalisé typographiquement) ;
@@ -17,6 +18,7 @@ original) à une source précise et au niveau de correspondance obtenu (voir `wi
 import json
 import os
 import sys
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -54,6 +56,22 @@ def source_text(r):
     return ws.fetch_url(r["url"])["text"]
 
 
+def registry():
+    with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as f:
+        return json.load(f)["sources"]
+
+
+def registered(url):
+    """Entrée du registre `sources.json` dont relève [url] (domaine exact), ou None : une page hors registre n'est jamais
+    une preuve."""
+    netloc = urllib.parse.urlparse(url).netloc.lower()
+    return next((s for s in registry() if netloc in s["domains"]), None)
+
+
+def is_secondary(source):
+    return source["kind"].startswith("secondaire")
+
+
 def is_latin(r):
     return r.get("lang") == "la" or r.get("wiki") == "la"
 
@@ -69,6 +87,13 @@ def main(argv):
         seen.add(key)
         if r.get("src", "wikisource") not in SOURCES:
             problems.append(f"{r['id']} : source inconnue {r.get('src')}")
+        if r.get("src") == "web":
+            reg = registered(r["url"])
+            if reg is None:
+                problems.append(f"{r['id']} : domaine hors registre sources.json ({r['url']})")
+            elif is_secondary(reg) != bool(r.get("secondary")):
+                problems.append(f"{r['id']} : source {reg['id']} {'secondaire' if is_secondary(reg) else 'primaire'}, "
+                                f"marque secondary={bool(r.get('secondary'))} au manifeste")
         if r["level"] not in RANK:
             problems.append(f"{r['id']} : niveau inconnu {r['level']}")
             continue
