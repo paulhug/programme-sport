@@ -1,0 +1,23 @@
+{
+  "runId": 38044537127,
+  "jobId": 114191295100,
+  "sourceSha": "f52dcc6c917dd47f4bcde83f74cfc454f87b970d",
+  "conclusion": "failure",
+  "firstCausalStep": "Gate complet V2, Run52 et non-régressions",
+  "firstCausalTest": "BenchmarkJourneyTest.ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]",
+  "firstCausalException": "IllegalArgumentException: performMeasureAndLayout called during measure layout",
+  "fixtureLocation": "ProductNavigation.kt:74; repositoryFixture queries semantic roots while awaiting IO",
+  "testLocation": "BenchmarkJourneyTest.kt:27 / :149; before business assertions",
+  "classification": "fixture synchronizer invokes Compose layout during repository/startup continuation",
+  "appUiCases": 1062,
+  "appUiFailures": 1,
+  "lintSignedAssembly": "skipped",
+  "apkProduced": false,
+  "cleanup": "success",
+  "logSha256": "d64b699da22bfde8ddbfe10458ab7e6edc4de80ab2e3a3fd61449945034f261a",
+  "fullHistory": {
+    "commits": 563,
+    "refs": 39,
+    "pathBlobPairs": 5863
+  }
+}

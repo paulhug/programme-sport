@@ -95,6 +95,14 @@ et l’inspection du ZIP/DEX Android interne existant passent. Aucun changement 
 aucune preuve de signature de recette attribuée à ce binaire interne. Le full-history
 du run61 compte **559 commits, 39 refs et 5 836 couples chemin/blob**. L’upload n’a pas
 été atteint, aucun APK n’est livré par ce run ; nettoyage éphémère réussi.
+Le run **62**, source `f52dcc6`, a terminé 1 062 cas UI avec un seul échec dans la
+préparation Benchmark : `repositoryFixture` demandait des racines sémantiques pendant
+l’attente IO, ce qui invoquait l’idler Compose et une mesure Android réentrante.
+L’attente pompe désormais le looper Main sans demander de layout, y compris avant
+`setContent` ; les assertions UI restent dans les parcours. Les 26 contre-tests Benchmark,
+backup, Coach et sécurité passent sur leurs configurations API34/36, sans changer les
+assertions métier ni les dispatchers produit. Full-history : **563 commits, 39 refs,
+5 863 couples chemin/blob** ; Lint/assemblage non atteints, aucun APK livré, nettoyage réussi.
 Le workflow historique `build-preview.yml` exige un
 checkout complet, non superficiel et sans filtre, toutes branches/tags disponibles,
 `git fsck --full --strict` et le scanner `--history`, **avant tout secret de build**.

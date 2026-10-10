@@ -43,6 +43,13 @@ Aucun code produit changé. Run61 : 559 commits, 39 refs, 5 836 couples chemin/b
 aucun artefact livré, nettoyage réussi. Le gate global vert est une preuve distincte
 de cette livraison encore bloquée ; nouveau workflow requis sur ce correctif ciblé.
 
+Le run62 `38044537127` a terminé 1 062 cas UI avec un seul échec de fixture Benchmark :
+la lecture de racines sémantiques dans `repositoryFixture` provoquait une mesure Compose
+réentrante pendant le démarrage/chargement repository. Le helper pompe désormais Main
+sans demander de layout ; aucune assertion métier, donnée ou dispatcher produit changé.
+26 contre-tests Benchmark, backup, Coach et sécurité verts sur leurs configurations API34/36.
+Run62 : 563 commits, 39 refs, 5 863 couples chemin/blob ; aucun APK, nettoyage réussi.
+
 P46-01/02/03/04/05/07/08, TalkBack parlé, GPS/OEM, capture/récents, TEE/StrongBox,
 LMK/reboot/GPU/batterie et lisibilité physique restent Galaxy selon le protocole.
 Cette section sera remplacée par la passation finale depuis les résultats réellement livrés.

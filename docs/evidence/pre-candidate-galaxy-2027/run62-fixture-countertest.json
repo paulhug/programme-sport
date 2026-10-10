@@ -1,0 +1,86 @@
+{
+  "sourceParent": "f52dcc6c917dd47f4bcde83f74cfc454f87b970d",
+  "dirtyFixtureCorrection": true,
+  "level": "Robolectric API34/36 including native graphics; no SQLCipher JNI or Galaxy claim",
+  "result": "success",
+  "tests": 26,
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.BenchmarkJourneyTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 16.686,
+      "timestamp": "2026-10-10T10:51:07.231Z",
+      "xmlSha256": "cc232bae4a9df9e8ebf1ddba4483f0a726e049fbd5503cd2d62e17f9ac610f14",
+      "cases": [
+        "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit[34]",
+        "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore[34]",
+        "ScoreRequiresActualValuesAndAppearsInProgressWithItsExactSplit",
+        "SetupReferenceDetailsAndFirstWarmupArePersistedAndCanBeStoppedWithoutAScore"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.CoachJourneyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 25.509,
+      "timestamp": "2026-10-10T10:51:23.926Z",
+      "xmlSha256": "4f6f537702999a096fed521ed6fe4fa63d45a46eb3e612b86fcaf8f0669184e6",
+      "cases": [
+        "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue[34]",
+        "RecordedProgressShowsDatesProvenanceAndConditionalScenarios[34]",
+        "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities[34]",
+        "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated[34]",
+        "ExplicitPriorityChoiceOverridesTheProgramEvenWhenEqualToTheOldStoredValue",
+        "RecordedProgressShowsDatesProvenanceAndConditionalScenarios",
+        "GlobalTrajectoryDeclineRecreateAndStartDoNotCreatePerformedActivities",
+        "ExerciseGoalPriorityLifecycleAnalysisAndBackupAreIntegrated"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.312,
+      "timestamp": "2026-10-10T10:51:49.438Z",
+      "xmlSha256": "956c4b8d932c42f0eee6e6e564130844c043d7da771cf0938e967385900ebe8d",
+      "cases": [
+        "cancellationDiscardsPendingSecretAndImport[34]",
+        "encryptedExportWrongPasswordAndExplicitRestore[34]",
+        "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]",
+        "cancellationDiscardsPendingSecretAndImport",
+        "encryptedExportWrongPasswordAndExplicitRestore",
+        "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery"
+      ]
+    },
+    {
+      "name": "com.programmesport.adaptive.SecurityAudit027IntegrationTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.668,
+      "timestamp": "2026-10-10T10:51:53.757Z",
+      "xmlSha256": "b86b291ecf598a98ec3553dda50aab34a913405d86a0c59f801b33478ba676eb",
+      "cases": [
+        "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]",
+        "exportPreparationClearsTheCallerPasswordArray[34]",
+        "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]",
+        "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]",
+        "malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores",
+        "exportPreparationClearsTheCallerPasswordArray",
+        "impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged",
+        "aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState"
+      ]
+    }
+  ],
+  "build": "BUILD SUCCESSFUL in 2m23s",
+  "logSha256": "27fbf0d153378f53ae7156cfbad43fddc939bba7237dfe981e070e1d892c2720",
+  "change": "Fixture pumps Main continuations without semantic-root queries; product dispatchers and business assertions unchanged"
+}

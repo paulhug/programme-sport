@@ -70,12 +70,11 @@ internal fun <T> ComposeTestRule.repositoryFixture(block: suspend () -> T): T {
     try {
         scope.launch { result.complete(runCatching { block() }) }
         waitUntil(20_000) {
-            // Drain Compose and Main, including fixtures created before setContent.
-            try { onAllNodes(isRoot()).fetchSemanticsNodes() }
-            catch (e: IllegalStateException) {
-                if (!e.message.orEmpty().startsWith("No compose hierarchies found")) throw e
-                org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
-            }
+            // A fixture needs Main continuations, not a semantics/layout query.
+            // Fetching roots invokes Compose's idler and can re-enter an Android
+            // measure while startup or a repository snapshot invalidates layout.
+            // This also works before setContent; UI assertions remain with callers.
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
             result.isCompleted
         }
         // Completion is already known; this await cannot block the Android looper.
