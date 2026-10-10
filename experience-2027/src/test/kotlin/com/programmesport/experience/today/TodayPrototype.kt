@@ -199,7 +199,7 @@ private object Js {
             is SignalsView.Ready -> obj("state" to str("ready"), "secure" to "${v.secureWindow}", "cards" to arr(v.cards.map { c ->
                 obj("key" to str(c.key), "label" to str(c.labelFr), "value" to str(c.valueFr), "when" to str(c.whenFr), "source" to str(c.sourceFr), "fresh" to str(c.freshness.name)) }))
         },
-        "context" to arr(s.context.map { c -> obj("kind" to str(c.kind.name), "title" to str(c.titleFr), "subtitle" to str(c.subtitleFr), "target" to str(c.target)) }),
+        "cap" to arr(s.cap?.goals.orEmpty().map { g -> obj("id" to str(g.id), "name" to str(g.nameFr), "deadline" to str(g.deadlineFr), "soon" to "${g.soon}") }),
         "actions" to arr(s.actions.map { a -> obj("id" to str(a.id.name), "label" to str(a.labelFr), "active" to "${a.active}") }),
         "description" to str(s.contentDescriptionFr),
     )

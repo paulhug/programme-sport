@@ -35,6 +35,37 @@ une carte semaine dépliable, une liste de contexte. Le propriétaire a constat�
 6. **Cap et univers** : dernière activité, objectifs, Entraînement, Santé ; Assistant
    (« Comprendre ma prochaine séance ») ; « Personnaliser Aujourd'hui ».
 
+### Bas de page refondu (recette Galaxy 0.46, 2026-10-10)
+
+Le haut (date, semaine, phrase du jour, titre de semaine, héros de séance, dégradés, carte
+musculaire, raisons) est apprécié par le propriétaire : **inchangé**. Le bas, jugé « plat et parfois
+vide », devient quatre modules, chacun avec une utilité et une forme propres :
+
+- **Ma semaine** : quatorze jours en barres **empilées par famille de sport** (musculation, course,
+  marche, vélo, natation, autres ; durées vérifiées seulement), un point coloré par activité sans
+  durée, une marque pour ce qui est à relire ; légende écrite ; séparation entre la semaine d'avant
+  et les 7 derniers jours ; « semaine d'avant : N jours actifs » en comparaison écrite (jamais un
+  objectif) ; détail du jour touché ou glissé ; **dernière activité** en une ligne ; « Mes progrès ».
+- **Le geste du jour** : un exercice principal de la prochaine séance (un par jour), dessiné, avec
+  un repère de sa fiche (guide complet, sinon fiche essentielle) et une erreur fréquente avec sa
+  correction, qui changent d'un jour à l'autre ; la dose dite est celle de la séance. Toucher → la
+  fiche. Pas de séance proposée ou pas de fiche : pas de module.
+- **Signaux reçus** : inchangés (fenêtre protégée, fraîcheur, source).
+- **Le cap** : jusqu'à trois objectifs actifs, l'échéance la plus proche d'abord (« échéance dans
+  9 jours », « échéance passée de 3 jours », « sans échéance »), mise en relief sous 14 jours ;
+  toucher → la trajectoire de cet objectif ; sans objectif, une invitation et un bouton.
+
+Retirés : les rangées génériques « Entraînement » et « Santé » (la navigation les porte déjà), les
+boutons texte « Explorer mes progrès » et « Comprendre ma prochaine séance » (le premier est dans
+Ma semaine, le second dans le héros et les actions rapides). **Séance ouverte** : le héros le dit
+(« Séance en cours · Haut du corps · Développé couché · série 2 sur 4 ») et son action devient
+« Reprendre la séance » — il ne propose plus de démarrer une seconde séance.
+
+Moteur : `TodayComposer(anatomy, pedagogy)` (`GestureSource`), `TodayInputs.goals`/`live`,
+`DayActivity.sportKey` ; scène `gesture`, `cap`, `Rhythm.families/previousActiveDays7/last`,
+`RhythmDay.segments/unknownFamilies` ; effets `OpenExercise`, `OpenGoal`, `ResumeLive`. Écran :
+`TodayModules2027.kt` (présentation pure, vérifiée sur le banc) ; hôte : `Today2027.kt`.
+
 ## 2. Capacités conservées (aucune perte)
 
 | Ancien écran | Aujourd'hui 2027 |

@@ -796,6 +796,9 @@ fun SportApp(vm: AppModel, state: Snapshot) {
                                     selectFeature,
                                     openAssistantWithPrompt,
                                     openHealthMetric,
+                                    openExercise = { id -> vm.pack.exercises.firstOrNull { it.id == id }?.let(showExercise) },
+                                    openGoal = { id -> selectFeature("coach"); coachRoadmapId = id },
+                                    resumeLive = { liveOpen = true },
                                 )
                         1 ->
                             if (history)
@@ -1067,11 +1070,14 @@ fun Today(
     navigate: (String) -> Unit = {},
     openAssistantPrompt: (String) -> Unit = {},
     openHealthMetric: (String) -> Unit = { navigate("health") },
+    openExercise: (String) -> Unit = {},
+    openGoal: (String?) -> Unit = { navigate("coach") },
+    resumeLive: () -> Unit = {},
 ) {
     // Aujourd'hui 2027 : scène composée par `experience-2027`, gestes et effets par son réducteur.
     // Les entrées `routes`, `calibration`, `tests` et `programs` restent dans la signature pour le
     // shell ; Outdoor, prise de repères et programmes s'ouvrent depuis Entraînement.
-    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric)
+    Today2027(vm, state, busy, preview, add, pain, navigate, openAssistantPrompt, openHealthMetric, openExercise, openGoal, resumeLive)
 }
 
 @Composable

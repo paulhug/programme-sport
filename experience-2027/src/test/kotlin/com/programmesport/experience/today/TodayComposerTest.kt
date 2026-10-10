@@ -192,14 +192,70 @@ class TodayComposerTest {
     }
 
     @Test
-    fun contextAndQuickActionsKeepEveryCapabilityOfTheOldScreen() {
-        val scene = composer.compose(input(DayActivity("a", today.minusDays(1), "Course", 1800)).copy(activeGoalsFr = listOf("10 km en moins d'une heure", "Traction stricte"), withoutEquipment = true))
-        assertEquals(listOf("progress", "coach", "training", "health"), scene.context.map { it.target })
-        assertEquals("hier · 30 min", scene.context[0].subtitleFr)
-        assertEquals("2 objectifs suivis ensemble", scene.context[1].subtitleFr)
+    fun capAndQuickActionsKeepEveryCapabilityOfTheOldScreen() {
+        val goals = listOf(TodayGoal("g-late", "Traction stricte"), TodayGoal("g-10k", "10 km en moins d'une heure", today.plusDays(9)),
+            TodayGoal("g-old", "Gainage 2 min", today.minusDays(3)), TodayGoal("g-4", "Mobilité des hanches", today.plusDays(60)))
+        val scene = composer.compose(input(DayActivity("a", today.minusDays(1), "Course", 1800, sportKey = "run")).copy(goals = goals, withoutEquipment = true))
+        val cap = scene.cap!!
+        // Échéances d'abord, la plus proche en tête ; sans échéance en dernier ; trois au plus, le reste compté.
+        assertEquals(listOf("g-old", "g-10k", "g-4"), cap.goals.map { it.id })
+        assertEquals(listOf("échéance passée de 3 jours", "échéance dans 9 jours", "échéance dans 60 jours"), cap.goals.map { it.deadlineFr })
+        assertEquals(listOf(true, true, false), cap.goals.map { it.soon })
+        assertEquals("et 1 autre objectif", cap.moreFr)
+        assertEquals("Course · hier · 30 min", scene.rhythm!!.last!!.textFr)
         assertEquals(QuickAction.Id.entries.toList(), scene.actions.map { it.id })
         assertEquals("Rétablir mon matériel", scene.actions.first { it.id == QuickAction.Id.EQUIPMENT }.labelFr)
         assertEquals("Revoir les propositions", composer.compose(input(declined = true)).actions.first { it.id == QuickAction.Id.REST }.labelFr)
-        assertEquals(listOf("training", "health"), composer.compose(input().copy(sections = emptySet())).context.map { it.target })
+        // Sans objectif : une invitation, pas une rangée générique ; sections masquées : rien.
+        assertNotNull(composer.compose(input()).cap!!.inviteFr)
+        assertEquals("Ancienne liste de noms encore lue", "Force", composer.compose(input().copy(activeGoalsFr = listOf("Force"))).cap!!.goals.single().nameFr)
+        assertNull(composer.compose(input().copy(sections = emptySet())).cap)
+        assertNull(composer.compose(input(DayActivity("a", today, "Course", 60)).copy(sections = setOf("week"))).rhythm!!.last)
+    }
+
+    @Test
+    fun theWeekIsSplitBySportFamilyFromVerifiedDurationsOnly() {
+        val r = composer.compose(input(
+            DayActivity("a", today, "Course", 1800, sportKey = "run"),
+            DayActivity("b", today, "Musculation", 2700, sportKey = "strength"),
+            DayActivity("c", today, "Marche", null, sportKey = "walk"),
+            DayActivity("d", today, "Natation", 3600, needsReview = true, sportKey = "swim"),
+            DayActivity("e", today.minusDays(9), "Vélo", 3600, sportKey = "bike"),
+        )).rhythm!!
+        val d = r.days.last()
+        assertEquals(listOf(SportFamily.STRENGTH, SportFamily.RUN), d.segments.map { it.family })
+        assertEquals(1f, d.segments.sumOf { it.height.toDouble() }.toFloat() / d.height, 0.001f)
+        assertEquals(listOf(SportFamily.WALK), d.unknownFamilies)
+        // À relire : ni barre ni point ; la famille reste dans la légende (l'activité existe).
+        assertEquals(listOf(SportFamily.STRENGTH, SportFamily.RUN, SportFamily.WALK, SportFamily.BIKE, SportFamily.SWIM), r.families)
+        assertEquals(1, r.previousActiveDays7)
+    }
+
+    @Test
+    fun theGestureOfTheDayComesFromTheNextSessionAndChangesWithTheDay() {
+        val facts = mapOf(
+            "bench" to GestureFacts(listOf("Omoplates serrées", "Pieds ancrés"), listOf("Fesses décollées" to "Gardez le bassin au banc"), "Guide complet"),
+            "pullup" to GestureFacts(listOf("Épaules basses"), emptyList(), "Fiche essentielle"),
+        )
+        val withPedagogy = TodayComposer(null, GestureSource { facts[it] })
+        val g = withPedagogy.compose(input()).gesture!!
+        assertTrue(g.exerciseId in facts.keys)
+        assertTrue(g.whyFr.startsWith("Au programme de votre prochaine séance : "))
+        val other = withPedagogy.compose(input().copy(now = now.plusDays(1))).gesture!!
+        assertTrue("Le geste change d'un jour à l'autre", other.exerciseId != g.exerciseId)
+        // Pas de séance proposée (repos choisi) ou pas de fiche : pas de geste inventé.
+        assertNull(withPedagogy.compose(input(declined = true)).gesture)
+        assertNull(composer.compose(input()).gesture)
+        assertNull(TodayComposer(null, GestureSource { null }).compose(input()).gesture)
+    }
+
+    @Test
+    fun anOpenSessionIsResumedByTheHeroNotStartedAgain() {
+        val live = LiveNote("Haut du corps", "Développé couché · série 2 sur 4")
+        val scene = composer.compose(input().copy(live = live))
+        val hero = (scene.pages[scene.todayPage] as DayPage.Today).hero as Hero.Session
+        assertEquals(live, hero.live)
+        assertEquals(listOf(TodayEffect.ResumeLive), TodayReducer.reduce(scene, TodayUi.initial(scene), TodayEvent.TapHero).second)
+        assertEquals(listOf(TodayEffect.OpenPlan("p-upper")), TodayReducer.reduce(composer.compose(input()), TodayUi.initial(composer.compose(input())), TodayEvent.TapHero).second)
     }
 }

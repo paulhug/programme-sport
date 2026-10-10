@@ -13,6 +13,8 @@ package com.programmesport.experience.today
  * | Structure de séance | segment → exercice et prescription exacte | — | — | parcourt les segments |
  * | Rythme | jour → détail | — | — | parcourt les jours (vibration à chaque jour, pas à chaque pixel) |
  * | Signal | ouvre la mesure dans Santé | — | — | — |
+ * | Geste du jour | fiche de l'exercice | — | — | — |
+ * | Objectif du cap | sa trajectoire | — | — | — |
  */
 data class TodayUi(
     val page: Int,
@@ -46,7 +48,12 @@ sealed interface TodayEvent {
     data class ScrubRhythm(val index: Int?) : TodayEvent
     data class TapSignal(val key: String) : TodayEvent
     data object RetrySignals : TodayEvent
-    data class TapContext(val index: Int) : TodayEvent
+    /** Le geste du jour : ouvre la fiche de l'exercice. */
+    data object TapGesture : TodayEvent
+    /** Un objectif du cap ; null = la trajectoire entière. */
+    data class TapGoal(val id: String?) : TodayEvent
+    data object TapLastActivity : TodayEvent
+    data object OpenProgress : TodayEvent
 }
 
 enum class HapticKind {
@@ -77,6 +84,11 @@ sealed interface TodayEffect {
     data object RetrySignals : TodayEffect
     data class AskAssistant(val promptFr: String) : TodayEffect
     data object Personalize : TodayEffect
+    data class OpenExercise(val id: String) : TodayEffect
+    /** Un objectif précis, ou la trajectoire entière (`null`). */
+    data class OpenGoal(val id: String?) : TodayEffect
+    /** La séance ouverte reprend le premier plan (barre de reprise). */
+    data object ResumeLive : TodayEffect
 }
 
 object TodayReducer {
@@ -97,7 +109,7 @@ object TodayReducer {
             TodayEvent.DismissSheet -> ui.copy(sheet = null) to emptyList()
             TodayEvent.TapHero -> when (page) {
                 is DayPage.Today -> when (val h = page.hero) {
-                    is Hero.Session -> ui to listOf(TodayEffect.OpenPlan(h.planId))
+                    is Hero.Session -> ui to listOf(if (h.live != null) TodayEffect.ResumeLive else TodayEffect.OpenPlan(h.planId))
                     is Hero.Rest -> h.next?.let { ui to listOf(TodayEffect.OpenPlan(it.planId)) } ?: (ui to emptyList())
                     is Hero.Start -> ui to listOf(TodayEffect.Modal("tests"))
                     is Hero.Failure -> ui to listOf(TodayEffect.RetryCalculation)
@@ -145,7 +157,10 @@ object TodayReducer {
             }
             is TodayEvent.TapSignal -> ui to listOf(TodayEffect.OpenMetric(event.key))
             TodayEvent.RetrySignals -> ui to listOf(TodayEffect.RetrySignals)
-            is TodayEvent.TapContext -> scene.context.getOrNull(event.index)?.let { ui to listOf(TodayEffect.Navigate(it.target)) } ?: (ui to emptyList())
+            TodayEvent.TapGesture -> scene.gesture?.let { ui to listOf(TodayEffect.OpenExercise(it.exerciseId)) } ?: (ui to emptyList())
+            is TodayEvent.TapGoal -> ui to listOf(TodayEffect.OpenGoal(event.id?.takeIf { id -> scene.cap?.goals?.any { it.id == id } == true }))
+            TodayEvent.TapLastActivity -> scene.rhythm?.last?.let { ui to listOf(TodayEffect.OpenActivity(it.id)) } ?: (ui to emptyList())
+            TodayEvent.OpenProgress -> ui to listOf(TodayEffect.Navigate("progress"))
         }
     }
 }
