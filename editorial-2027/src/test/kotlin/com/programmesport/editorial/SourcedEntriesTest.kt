@@ -2,6 +2,7 @@ package com.programmesport.editorial
 
 import java.io.File
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
@@ -24,6 +25,12 @@ class SourcedEntriesTest {
     private val editorial = File(root, "editorial-2027/src/main/resources/editorial")
     private val records = File(root, "tools/editorial/verified.jsonl").readLines().filter { it.isNotBlank() }
         .map { Json.parseToJsonElement(it).jsonObject }
+    /** Registre `tools/editorial/sources.json` : domaine → la source est-elle secondaire ? */
+    private val registry: Map<String, Boolean> = Json.parseToJsonElement(File(root, "tools/editorial/sources.json").readText())
+        .jsonObject["sources"]!!.jsonArray.flatMap { source ->
+            val secondary = source.jsonObject["kind"]!!.jsonPrimitive.content.startsWith("secondaire")
+            source.jsonObject["domains"]!!.jsonArray.map { it.jsonPrimitive.content to secondary }
+        }.toMap()
 
     @Test fun everySourcedEntryWasFoundWordForWordInAPinnedRevision() {
         val verified = records.groupBy { it["id"]!!.jsonPrimitive.content }
@@ -59,14 +66,27 @@ class SourcedEntriesTest {
                 assertTrue("$id : révision épinglée", r["revid"]!!.jsonPrimitive.long > 0)
                 assertTrue("$id : wiki", s("wiki")!!.matches(Regex("[a-z]{2,3}")))
             }
-            assertEquals("$id : Wikiquote est une transcription secondaire", src == "wikiquote", s("secondary") == "true")
+            val secondary = when (src) {
+                "wikiquote" -> true
+                "web" -> {
+                    val host = java.net.URI(s("url")!!).host
+                    assertTrue("$id : domaine $host hors registre des sources", host in registry)
+                    registry.getValue(host)
+                }
+                else -> false
+            }
+            assertEquals("$id : une source secondaire (Wikiquote, ou registre) est marquée comme telle", secondary, s("secondary") == "true")
             assertTrue("$id : adresse de la source", s("url")?.startsWith("https://") == true)
             assertTrue("$id : empreinte de la source", s("sha256")?.matches(Regex("[0-9a-f]{64}")) == true)
             assertTrue("$id : extrait vérifié consigné", s("excerpt") != null || s("level") == "lettres, espaces de la source manquants")
             assertNotNull("$id : date de vérification", s("checked"))
             val field = s("field")
             assertTrue("$id : champ $field", field == "t" || (field == "o" && e!!.original != null))
-            assertTrue("$id : une preuve n'accompagne qu'une citation réelle ou une réplique", e!!.reliability in setOf(Reliability.SOURCED, Reliability.ATTRIBUTED))
+            // Une attribution incertaine peut garder la preuve que sa formule figure dans l'enquête qui la discute
+            // (source secondaire) ; jamais une preuve primaire, qui laisserait croire l'auteur établi.
+            assertTrue("$id : une preuve n'accompagne qu'une citation réelle ou une réplique",
+                e!!.reliability in setOf(Reliability.SOURCED, Reliability.ATTRIBUTED) ||
+                    (e.reliability == Reliability.UNCERTAIN && s("secondary") == "true"))
         }
     }
 }

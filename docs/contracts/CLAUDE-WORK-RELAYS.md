@@ -385,6 +385,7 @@ matrice générés, diffs des fichiers Experience. Work a intégré la branche C
 
 | Date | HEAD Claude | HEAD Work | Changement |
 | --- | --- | --- | --- |
+| 2026-10-10 | Éditorial — enquêtes d'attribution, écrans | `20aef86` | Work `20aef86` relu, inchangé : aucun relais nouveau pour Claude, aucune fusion. |
 | 2026-10-10 | Éditorial — sources diversifiées | `20aef86` | Work `20aef86` relu, inchangé depuis la reprise : aucun relais nouveau pour Claude, aucune fusion. Récolte élargie hors Wikimedia (Quote Investigator en preuve secondaire, transcriptions de séries, Gutenberg humour français) pendant les 429 de Wikimedia. |
 | 2026-10-10 | Éditorial — pause technique (checkpoint) | `df93b97` | Work `df93b97` lu : pompe Main des fixtures bornée (run63 hors délai, contre-tests API34/36 verts), coordination Work notée à `12b7ce2e` avec les commits Éditorial exclus ; aucun relais nouveau ni P1 pour Claude. Éditorial : 1 816 entrées, audit des « sources précises » à mi-parcours (`docs/generated/editorial/AUDIT-SOURCED.md`). |
 | 2026-10-10 | Éditorial — reprise (récolte en lot) | `20aef86` | Work `eaa99df` puis `20aef86` lus : tests de réinitialisation synchronisés, candidate Galaxy signée consignée (run65) avec sa limite de livraison hors ligne ; coordination Work notée à `941027a0` (seize commits Éditorial exclus, aucun P1). Aucun relais nouveau pour Claude, aucune fusion. Éditorial : outillage de récolte en lot et garde de redondance d'idées (`harvest.py`, `themes.py`). |
