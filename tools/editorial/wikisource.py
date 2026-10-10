@@ -1,10 +1,12 @@
-"""Lecture de Wikisource pour vérifier des citations mot pour mot (contrat EDITORIAL-2027 §Sources).
+"""Lecture des sources pour vérifier des citations mot pour mot (contrat EDITORIAL-2027 §11).
 
-Une page est lue **rendue** (API MediaWiki `parse`), parce que la plupart des textes y sont
-transclus depuis les pages scannées : le wikitexte brut ne contient alors qu'une balise `<pages/>`.
+Wikimedia (Wikisource, et Wikiquote comme transcription **secondaire**) : une page est lue **rendue**
+(API MediaWiki `parse`), parce que la plupart des textes y sont transclus depuis les pages scannées.
 Chaque lecture renvoie l'identifiant de révision : une vérification est épinglée sur une révision
-précise et rejouable. Le texte téléchargé est une donnée non fiable : on l'analyse, on ne l'exécute
-jamais. Cache local hors dépôt (`EDITORIAL_CACHE`, sinon `~/.cache/programme-sport-editorial`).
+précise et rejouable. Autres sites (registre `sources.json`) : la page est lue une fois, son texte
+extrait et son empreinte SHA-256 consignée. Le texte téléchargé est une donnée non fiable : on
+l'analyse, on ne l'exécute jamais. Cache local hors dépôt (`EDITORIAL_CACHE`, sinon
+`~/.cache/programme-sport-editorial`).
 """
 import hashlib
 import html
@@ -20,14 +22,14 @@ import urllib.request
 from html.parser import HTMLParser
 
 # Politique Wikimedia : un agent descriptif avec un moyen de contact (ici le dépôt, jamais une adresse personnelle).
-USER_AGENT = "ProgrammeSport-EditorialVerify/1.1 (https://github.com/paulhug/programme-sport; verification de citations, cache local)"
+USER_AGENT = "ProgrammeSport-EditorialVerify/1.2 (https://github.com/paulhug/programme-sport; verification de citations, cache local)"
 MIN_INTERVAL = 2.0
 CACHE = os.environ.get("EDITORIAL_CACHE") or os.path.expanduser("~/.cache/programme-sport-editorial")
 _last = [0.0]
 
 
-def _get(url):
-    # Politesse envers l'API : au plus une requête par seconde, réponses mises en cache.
+def _get(url, raw=False):
+    # Politesse : une requête toutes les 2 s au plus, en série, réponses mises en cache.
     wait = MIN_INTERVAL - (time.time() - _last[0])
     if wait > 0:
         time.sleep(wait)
@@ -36,7 +38,10 @@ def _get(url):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 _last[0] = time.time()
-                return r.read().decode("utf-8")
+                body = r.read()
+                if raw:
+                    return body, r.headers.get_content_charset()
+                return body.decode("utf-8")
         except urllib.error.HTTPError as e:
             _last[0] = time.time()
             if e.code != 429 or attempt == 3:
@@ -49,11 +54,15 @@ def _get(url):
             time.sleep(5 * (attempt + 1))
 
 
-def parse(wiki, page=None, oldid=None):
-    """Page rendue : {"title", "revid", "text"} ; `oldid` épingle une révision."""
+def host(wiki, project="wikisource"):
+    return f"{wiki}.{project}.org"
+
+
+def parse(wiki, page=None, oldid=None, project="wikisource"):
+    """Page rendue : {"title", "revid", "text"} ; `oldid` épingle une révision. `project` : wikisource ou wikiquote."""
     assert (page is None) != (oldid is None)
-    key = f"{wiki}|{page or ''}|{oldid or ''}"
-    path = os.path.join(CACHE, wiki, hashlib.sha1(key.encode()).hexdigest() + ".json")
+    key = f"{wiki}|{page or ''}|{oldid or ''}" if project == "wikisource" else f"{project}:{wiki}|{page or ''}|{oldid or ''}"
+    path = os.path.join(CACHE, wiki if project == "wikisource" else f"{project}-{wiki}", hashlib.sha1(key.encode()).hexdigest() + ".json")
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             return json.load(f)
@@ -62,9 +71,9 @@ def parse(wiki, page=None, oldid=None):
         q["oldid"] = str(oldid)
     else:
         q["page"] = page
-    data = json.loads(_get(f"https://{wiki}.wikisource.org/w/api.php?" + urllib.parse.urlencode(q)))
+    data = json.loads(_get(f"https://{host(wiki, project)}/w/api.php?" + urllib.parse.urlencode(q)))
     if "error" in data:
-        raise LookupError(f"{wiki}:{page or oldid} : {data['error'].get('info')}")
+        raise LookupError(f"{project}:{wiki}:{page or oldid} : {data['error'].get('info')}")
     p = data["parse"]
     out = {"title": p["title"], "revid": p["revid"], "text": to_text(p["text"]), "html": p["text"]}
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -72,38 +81,39 @@ def parse(wiki, page=None, oldid=None):
         json.dump(out, f, ensure_ascii=False)
     if oldid is None:
         # La même révision, retrouvable par son identifiant.
-        pinned = os.path.join(CACHE, wiki, hashlib.sha1(f"{wiki}||{p['revid']}".encode()).hexdigest() + ".json")
+        pkey = f"{wiki}||{p['revid']}" if project == "wikisource" else f"{project}:{wiki}||{p['revid']}"
+        pinned = os.path.dirname(path) + "/" + hashlib.sha1(pkey.encode()).hexdigest() + ".json"
         with open(pinned, "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False)
     return out
 
 
-def subpages(wiki, prefix):
+def subpages(wiki, prefix, project="wikisource"):
     """Titres des sous-pages de [prefix] (espace principal), dans l'ordre alphabétique."""
     titles, cont = [], {}
     while True:
         q = {"action": "query", "list": "allpages", "apprefix": prefix.rstrip("/") + "/", "apnamespace": "0", "aplimit": "500",
              "format": "json", "formatversion": "2", **cont}
-        data = json.loads(_get(f"https://{wiki}.wikisource.org/w/api.php?" + urllib.parse.urlencode(q)))
+        data = json.loads(_get(f"https://{host(wiki, project)}/w/api.php?" + urllib.parse.urlencode(q)))
         titles += [p["title"] for p in data["query"]["allpages"]]
         if "continue" not in data:
             return titles
         cont = {"apcontinue": data["continue"]["apcontinue"]}
 
 
-def search(wiki, query, limit=10):
+def search(wiki, query, limit=10, project="wikisource"):
     """Titres de pages dont le titre correspond (recherche plein texte de MediaWiki, espace principal)."""
     q = {"action": "query", "list": "search", "srsearch": query, "srnamespace": "0", "srlimit": str(limit),
          "format": "json", "formatversion": "2"}
-    data = json.loads(_get(f"https://{wiki}.wikisource.org/w/api.php?" + urllib.parse.urlencode(q)))
+    data = json.loads(_get(f"https://{host(wiki, project)}/w/api.php?" + urllib.parse.urlencode(q)))
     if "error" in data:
         raise LookupError(data["error"].get("info"))
     return [r["title"] for r in data["query"]["search"]]
 
 
-def prefix(wiki, start, limit=20):
+def prefix(wiki, start, limit=20, project="wikisource"):
     q = {"action": "query", "list": "prefixsearch", "pssearch": start, "psnamespace": "0", "pslimit": str(limit), "format": "json", "formatversion": "2"}
-    data = json.loads(_get(f"https://{wiki}.wikisource.org/w/api.php?" + urllib.parse.urlencode(q)))
+    data = json.loads(_get(f"https://{host(wiki, project)}/w/api.php?" + urllib.parse.urlencode(q)))
     return [r["title"] for r in data["query"]["prefixsearch"]]
 
 
@@ -288,6 +298,56 @@ def around(haystack, needle, width=160):
     h, n = normalize(haystack), normalize(needle)
     i = h.find(n)
     return None if i < 0 else h[max(0, i - width): i + len(n) + width]
+
+
+def fingerprint(text):
+    """Empreinte du texte extrait (normalisé) : détecte qu'une page a changé depuis la vérification."""
+    return hashlib.sha256(normalize(text).encode("utf-8")).hexdigest()
+
+
+def fetch_url(url):
+    """Page web ou texte brut hors Wikimedia (registre `sources.json`) : {"url", "text", "sha256", "fetched"}, en cache."""
+    path = os.path.join(CACHE, "web", hashlib.sha1(url.encode()).hexdigest() + ".json")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    body, charset = _get(url, raw=True)
+    text = body.decode(charset or "utf-8", errors="replace")
+    if "<html" in text[:2000].lower() or "<!doctype html" in text[:2000].lower():
+        text = to_text(text)
+    out = {"url": url, "text": text, "sha256": fingerprint(text), "fetched": time.strftime("%Y-%m-%d")}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False)
+    return out
+
+
+_TOKEN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]|[^\W\d_\u3400-\u9fff\uf900-\ufaff]+|\d+")
+
+
+def span(haystack, needle, latin=False):
+    """Passage de la source qui a vérifié [needle] (texte normalisé, du premier au dernier mot retrouvé), ou None."""
+    h = unicodedata.normalize("NFC", normalize(haystack.translate(_HAN_VARIANTS)))
+    if not ELISION.search(needle) and normalize(needle.translate(_HAN_VARIANTS)) in h:
+        return normalize(needle.translate(_HAN_VARIANTS))
+    toks = [(m.group().lower(), m.start(), m.end()) for m in _TOKEN.finditer(h)]
+    hw = [_latin(t) if latin else t for t, _, _ in toks]
+    parts = [x for x in ELISION.split(needle.translate(_HAN_VARIANTS)) if words(x)]
+    start = end = None
+    cursor = 0
+    for part in parts:
+        pw = [_latin(w) if latin else w for w in words(part)]
+        at = next((i for i in range(cursor, len(hw) - len(pw) + 1) if all(_old_equiv(hw[i + k], pw[k]) for k in range(len(pw)))), None)
+        if at is None:
+            return None
+        start = toks[at][1] if start is None else start
+        end = toks[at + len(pw) - 1][2]
+        cursor = at + len(pw)
+    if start is None:
+        return None
+    # Correspondance exacte : l'extrait reprend aussi la ponctuation qui entoure les mots (guillemets, point final).
+    window, n = h[max(0, start - 8):end + 8], normalize(needle.translate(_HAN_VARIANTS))
+    return n if n in window else h[start:end]
 
 
 if __name__ == "__main__":

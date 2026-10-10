@@ -24,6 +24,15 @@ class EditorialCorpus(val entries: List<EditorialEntry>) {
     /** Problèmes de qualité du corpus ; vide = publiable. */
     fun validate(): List<String> = buildList {
         val seen = HashSet<String>()
+        // Œuvre protégée : quelques répliques, jamais de quoi reconstituer une scène ou une chanson.
+        entries.filter { it.usage == Usage.SHORT_EXCERPT && it.work != null }.groupBy { it.work!!.title }.forEach { (title, es) ->
+            val song = es.any { it.work!!.medium == Medium.SONG }
+            val maxCount = if (song) MAX_EXCERPTS_PER_SONG else MAX_EXCERPTS_PER_WORK
+            if (es.size > maxCount) add("$title : ${es.size} extraits d'une même œuvre protégée (au plus $maxCount)")
+            val total = es.sumOf { words(it.original ?: it.textFr) }
+            if (!song && total > MAX_WORDS_PER_WORK) add("$title : $total mots extraits d'une même œuvre protégée (au plus $MAX_WORDS_PER_WORK)")
+            if (song) es.filter { words(it.original ?: it.textFr) > MAX_LYRIC_WORDS }.forEach { add("${it.id} : fragment de chanson trop long (au plus $MAX_LYRIC_WORDS mots)") }
+        }
         entries.forEach { e ->
             if (!seen.add(e.id)) add("${e.id} : identifiant en double")
             if (!ID.matches(e.id)) add("${e.id} : identifiant invalide (minuscules, chiffres, tirets)")
@@ -53,6 +62,8 @@ class EditorialCorpus(val entries: List<EditorialEntry>) {
             if (e.daily && e.textFr.length > MAX_DAILY_CHARS) add("${e.id} : trop long pour une phrase du jour")
             if (e.weekTitle && words(e.textFr) > MAX_TITLE_WORDS) add("${e.id} : titre de semaine trop long")
             if (e.weekTitle && BANNED_TITLES.any { e.textFr.contains(it, ignoreCase = true) }) add("${e.id} : titre de semaine banni (cliché)")
+            if (e.geo != null && !GEO.matches(e.geo)) add("${e.id} : aire d'origine invalide (${e.geo})")
+            if (e.year != null && e.year !in -3000..2030) add("${e.id} : année invraisemblable (${e.year})")
         }
     }
 
@@ -61,9 +72,16 @@ class EditorialCorpus(val entries: List<EditorialEntry>) {
         /** Extrait d'une œuvre protégée : une réplique, jamais une scène. */
         const val MAX_EXCERPT_WORDS = 45
         const val MAX_TITLE_WORDS = 8
+        /** Par œuvre protégée (film, série, jeu, livre récent) : nombre d'extraits et total de mots. */
+        const val MAX_EXCERPTS_PER_WORK = 15
+        const val MAX_WORDS_PER_WORK = 400
+        /** Paroles de chanson protégée : un fragment par chanson, très court. */
+        const val MAX_EXCERPTS_PER_SONG = 1
+        const val MAX_LYRIC_WORDS = 15
         /** Formules usées que les titres de semaine ne reprennent jamais. */
         val BANNED_TITLES = listOf("Rise. Grind", "Grind. Conquer", "Conquer. Repeat", "No pain no gain", "Beast mode")
         private val ID = Regex("^[a-z0-9]+(-[a-z0-9]+)*$")
+        private val GEO = Regex("^[A-Z]{2}$")
         private fun words(s: String) = s.split(Regex("\\s+")).count { it.isNotBlank() }
 
         private val json = Json { ignoreUnknownKeys = false }

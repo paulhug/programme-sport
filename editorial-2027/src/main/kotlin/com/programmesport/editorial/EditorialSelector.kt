@@ -31,6 +31,8 @@ data class SelectionRules(
     val sameUniverseWithinDays: Int = 4,
     /** Pas trois jours de suite du même ton dominant. */
     val sameToneRun: Int = 2,
+    /** Pas deux jours de suite du même registre (catégorie principale). */
+    val sameCategoryWithinDays: Int = 1,
     /** Au plus N phrases « motivation » sur 14 jours, M « militaire » sur 7 jours. */
     val maxMotivationPer14Days: Int = 3,
     val maxMilitaryPer7Days: Int = 1,
@@ -43,6 +45,7 @@ data class SelectionRules(
  * même phrase), variée d'un jour à l'autre. Le tirage est pondéré mais jamais expliqué.
  */
 class DailySelector(private val corpus: EditorialCorpus, private val rules: SelectionRules = SelectionRules(), private val salt: Long = 0L) {
+    private val registerSize: Map<Category?, Int> by lazy { corpus.daily.groupingBy { it.categories.firstOrNull() }.eachCount() }
 
     fun pick(day: LocalDate, history: List<ShownEntry>, context: DayContext = DayContext()): EditorialEntry {
         // Déjà choisie aujourd'hui : la même (stabilité dans la journée), sauf si elle est désormais filtrée.
@@ -68,6 +71,7 @@ class DailySelector(private val corpus: EditorialCorpus, private val rules: Sele
         val authors = within(rules.sameAuthorWithinDays).mapNotNull { it.author ?: it.character }.toSet()
         val works = within(rules.sameWorkWithinDays).mapNotNull { it.work?.title }.toSet()
         val universes = within(rules.sameUniverseWithinDays).mapNotNull { it.universe }.toSet()
+        val registers = within(rules.sameCategoryWithinDays).mapNotNull { it.categories.firstOrNull() }.toSet()
         val lastTones = past.take(rules.sameToneRun).mapNotNull { corpus[it.entryId]?.tones?.firstOrNull() }
         val bannedTone = lastTones.takeIf { it.size == rules.sameToneRun && it.distinct().size == 1 }?.first()
         val motivation = within(14).count { Category.MOTIVATION in it.categories }
@@ -82,6 +86,7 @@ class DailySelector(private val corpus: EditorialCorpus, private val rules: Sele
             { e -> !(military >= rules.maxMilitaryPer7Days && Category.MILITARY in e.categories) },
             { e -> e.universe == null || e.universe !in universes },
             { e -> bannedTone == null || e.tones.firstOrNull() != bannedTone },
+            { e -> e.categories.firstOrNull() !in registers },
         )
         for (n in filters.size downTo 1) {
             val ok = pool.filter { e -> filters.take(n).all { it(e) } }
@@ -98,7 +103,11 @@ class DailySelector(private val corpus: EditorialCorpus, private val rules: Sele
             DayContext.Effort.RECOVERY, DayContext.Effort.REST -> setOf(Tone.CONTEMPLATIVE, Tone.MELANCHOLIC, Tone.PHILOSOPHICAL, Tone.TENDER)
             else -> emptySet()
         }
-        val weights = candidates.map { e -> if (e.tones.any { it in favoured }) rules.contextBoost else 1f }
+        // Un registre très fourni ne domine pas les tirages en proportion de sa taille (poids en 1/√n) : une
+        // famille facile à sourcer ne fait pas la personnalité de la bibliothèque.
+        val weights = candidates.map { e ->
+            (if (e.tones.any { it in favoured }) rules.contextBoost else 1f) / kotlin.math.sqrt((registerSize[e.categories.firstOrNull()] ?: 1).toFloat())
+        }
         var r = random.nextFloat() * weights.sum()
         candidates.forEachIndexed { i, e -> r -= weights[i]; if (r <= 0f) return e }
         return candidates.last()

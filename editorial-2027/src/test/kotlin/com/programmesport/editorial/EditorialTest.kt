@@ -130,6 +130,11 @@ class EditorialTest {
         val share = picks.count { it.categories.any { c -> c in sportLike } }.toFloat() / picks.size
         assertTrue("part sport/motivation : $share", share < 0.4f)
         assertTrue(picks.map { it.kind }.toSet().size == EntryKind.entries.size)
+        picks.zipWithNext().forEach { (a, b) -> assertNotEquals("même registre deux jours de suite : ${a.id}, ${b.id}", a.categories.first(), b.categories.first()) }
+        // Aucun registre ne fait à lui seul la bibliothèque d'une année, même s'il est le plus fourni du corpus.
+        val registers = picks.groupingBy { it.categories.first() }.eachCount()
+        assertTrue("registre dominant : $registers", registers.values.max() < picks.size * 0.2)
+        assertTrue("au moins 15 registres dans l'année : ${registers.size}", registers.size >= 15)
     }
 
     @Test

@@ -283,3 +283,40 @@ intacts) :
 **Non vérifiables ici** : Suétone, Auguste 25 (le grec y est translittéré), Nietzsche, Moltke,
 Kierkegaard, Héraclite, Plutarque, Jules Renard, discours et presse modernes. Elles gardent leur
 niveau affiché ; aucune n'est présentée comme vérifiée.
+
+## 12. Expansion 2027 : outillage, preuves, diversité (depuis 2026-10-10)
+
+**Doctrine.** La bibliothèque vise 10 000+ entrées **de qualité** — un minimum d'ambition, jamais un
+plafond, jamais un quota. Les noms cités par le propriétaire sont des exemples ; l'essentiel vient de
+la curation. La facilité d'accès d'une source ne fait jamais la personnalité du corpus : une famille
+qui domine parce qu'elle était facile à vérifier s'arrête là.
+
+**Registre des sources** : `tools/editorial/sources.json` (domaine, primaire/secondaire, types,
+régime de droits, méthode, cadence, agent). Wikisource et les sites institutionnels sont des sources
+primaires ; **Wikiquote est une transcription secondaire** (preuve marquée `secondary: true`, sections
+« Disputed », « Misattributed », « Attributed », « Quotes about » jamais retenues) ; Quote Investigator
+sert à rétrograder une attribution, jamais de preuve. Gutenberg seulement par son miroir officiel,
+un fichier par livre, en cache.
+
+**Manifeste v2** (`tools/editorial/verified.jsonl`) : pour chaque champ vérifié — identifiant, `src`,
+`wiki`/`page`/`revid` (Wikimedia), `url`, `sha256` du texte extrait de la source, `excerpt` (le
+passage de la source qui a vérifié le texte), `lang`, `level` (normalisation, tableau du §11),
+`checked`, et pour Wikiquote la section et la référence donnée. `verify.py --offline` rejoue sans
+réseau : chaque texte doit se retrouver dans son extrait consigné au même niveau ; sans `--offline`,
+la source épinglée est relue et une empreinte changée est signalée. `build.py` (classe `Shard`)
+n'écrit une entrée prouvée qu'après sa vérification.
+
+**Gardes de droits** (`EditorialCorpus.validate`) : par œuvre protégée, au plus 15 extraits et
+400 mots au total ; une chanson protégée, un seul fragment de 15 mots au plus ; une réplique, 45 mots
+au plus (§2).
+
+**Métadonnées d'observation** : `y` (année du propos, approximative ; sinon celle de l'œuvre) et `geo`
+(aire d'origine, code ISO 3166-1). Elles ne sont jamais affichées seules et ne gouvernent aucune
+sélection ; elles nourrissent le **rapport de diversité** `docs/generated/editorial/DIVERSITY.md`
+(`python3 -I tools/editorial/diversity.py`) : nature, fiabilité, preuve, registre, ton, langue,
+époque, aire, continent, média, auteurs/personnages/œuvres/univers les plus présents. Il décrit,
+il ne fixe aucune cible.
+
+**Sélection à grande échelle** : un registre (catégorie principale) ne revient pas deux jours de
+suite, et chaque entrée pèse 1/√(taille de son registre) dans le tirage — une famille abondante ne
+domine pas l'année en proportion de sa taille. Toujours sans explication affichée.

@@ -1,0 +1,143 @@
+"""Aide à la rédaction d'un fragment du corpus (EDITORIAL-2027 §11) : chaque entrée qui porte une preuve est
+vérifiée **avant** d'être écrite ; une seule preuve qui échoue arrête tout, rien n'est écrit.
+
+    from build import Shard, ws_proof, wq_proof, web_proof
+    s = Shard("sport-2.jsonl", "Sport, deuxième vague.")
+    s.add(dict(id="ali-suffer", t="…", o="…", l="en", k="REAL_QUOTE", r="SOURCED", a="Muhammad Ali", …),
+          proof=wq_proof("en", "Muhammad Ali"))
+    s.write()   # ajoute au fragment (ou le crée), consigne les preuves au manifeste, inscrit le fragment dans shards.txt
+
+Les preuves : `ws_proof` (Wikisource, primaire), `wq_proof` (Wikiquote, secondaire), `web_proof` (page ou fichier
+du registre `sources.json`). Le champ vérifié est `t` pour un texte français, `o` (original) sinon.
+"""
+import datetime
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import verify  # noqa: E402
+import wikiquote as wq  # noqa: E402
+import wikisource as ws  # noqa: E402
+
+CORPUS = verify.CORPUS
+MANIFEST = verify.MANIFEST
+ORDER = ["id", "t", "o", "l", "k", "r", "a", "c", "w", "u", "cat", "tone", "tag", "tr", "src", "ctx", "insp", "use", "wk", "d", "crude", "y", "geo"]
+
+
+class Unverified(Exception):
+    pass
+
+
+def ws_proof(wiki, page, field=None):
+    return {"src": "wikisource", "wiki": wiki, "page": page, "field": field}
+
+
+def wq_proof(wiki, page, field=None, allow_page=False):
+    """Wikiquote : la citation doit se trouver dans un élément de liste hors section douteuse
+    (`allow_page` : réplique de film répartie sur plusieurs lignes d'un dialogue)."""
+    return {"src": "wikiquote", "wiki": wiki, "page": page, "field": field, "allow_page": allow_page}
+
+
+def web_proof(url, lang, field=None):
+    return {"src": "web", "url": url, "lang": lang, "field": field}
+
+
+def check(entry, proof):
+    """Vérifie [entry] contre [proof] ; renvoie la ligne de manifeste, ou lève Unverified."""
+    lang = entry.get("l", "fr")
+    field = proof.get("field") or ("t" if lang == "fr" else "o")
+    text = entry.get(field)
+    if not text:
+        raise Unverified(f"{entry['id']} : champ {field} vide")
+    latin = lang == "la"
+    today = datetime.date.today().isoformat()
+    if proof["src"] == "wikisource":
+        p = ws.parse(proof["wiki"], page=proof["page"])
+        level = ws.match_level(p["text"], text, latin=latin)
+        rec = {"src": "wikisource", "wiki": proof["wiki"], "page": p["title"], "revid": p["revid"],
+               "url": f"https://{proof['wiki']}.wikisource.org/w/index.php?oldid={p['revid']}"}
+        src_text = p["text"]
+    elif proof["src"] == "wikiquote":
+        level, item, p = wq.find(proof["wiki"], proof["page"], text, latin=latin)
+        if level and item.get("page_only") and not proof.get("allow_page"):
+            raise Unverified(f"{entry['id']} : trouvé sur la page mais pas dans une citation de liste ({proof['page']})")
+        if level and item["doubtful"]:
+            raise Unverified(f"{entry['id']} : seulement dans une section douteuse « {item['section']} »")
+        rec = {"src": "wikiquote", "wiki": proof["wiki"], "page": p["title"], "revid": p["revid"], "secondary": True,
+               "url": f"https://{proof['wiki']}.wikiquote.org/w/index.php?oldid={p['revid']}"}
+        if level and item.get("section"):
+            rec["section"] = item["section"][:160]
+        if level and item.get("cite"):
+            rec["cite"] = item["cite"][:300]
+        src_text = p["text"]
+    elif proof["src"] == "web":
+        p = ws.fetch_url(proof["url"])
+        level = ws.match_level(p["text"], text, latin=latin)
+        rec = {"src": "web", "url": proof["url"]}
+        src_text = p["text"]
+    else:
+        raise ValueError(proof["src"])
+    if level is None:
+        raise Unverified(f"{entry['id']} : introuvable — « {text[:100]} » ({proof.get('page') or proof.get('url')})")
+    rec = {"id": entry["id"], "field": field, **rec, "lang": proof.get("lang") or lang, "sha256": ws.fingerprint(src_text)}
+    ex = ws.span(src_text, text, latin=latin)
+    if ex:
+        rec["excerpt"] = ex
+    rec.update({"level": level, "checked": today})
+    return rec
+
+
+def existing_ids():
+    return set(verify.corpus().keys())
+
+
+class Shard:
+    def __init__(self, name, header=None):
+        self.name, self.header, self.entries, self.records, self.failures = name, header, [], [], []
+        self.taken = existing_ids()
+
+    def add(self, entry, proof=None, strict=True):
+        """Ajoute [entry] ; avec [proof], seulement si la preuve tient. `strict=False` : une preuve qui échoue est
+        notée et l'entrée écartée, sans arrêter le lot."""
+        entry = dict(entry)
+        entry.setdefault("l", "fr")
+        if entry["id"] in self.taken:
+            raise ValueError(f"{entry['id']} : identifiant déjà pris")
+        if proof is not None:
+            try:
+                rec = check(entry, proof)
+            except Unverified as e:
+                if strict:
+                    raise
+                self.failures.append(str(e))
+                print("  ÉCARTÉE", e)
+                return False
+            self.records.append(rec)
+            print(f"  {rec['level']:28s} {entry['id']}")
+        self.taken.add(entry["id"])
+        unknown = set(entry) - set(ORDER)
+        assert not unknown, f"{entry['id']} : clés inconnues {unknown}"
+        self.entries.append({k: entry[k] for k in ORDER if k in entry and entry[k] not in (None, [], "")})
+        return True
+
+    def write(self):
+        path = os.path.join(CORPUS, self.name)
+        new_file = not os.path.exists(path)
+        with open(path, "a", encoding="utf-8") as f:
+            if new_file and self.header:
+                f.write("// " + self.header + "\n")
+            for e in self.entries:
+                f.write(json.dumps(e, ensure_ascii=False, separators=(",", ":")) + "\n")
+        old = verify.manifest()
+        keys = {(r["id"], r["field"]) for r in self.records}
+        with open(MANIFEST, "w", encoding="utf-8") as f:
+            for r in [r for r in old if (r["id"], r["field"]) not in keys] + self.records:
+                f.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+        shards = [l.strip() for l in open(os.path.join(CORPUS, "shards.txt"), encoding="utf-8")]
+        if self.name not in shards:
+            with open(os.path.join(CORPUS, "shards.txt"), "a", encoding="utf-8") as f:
+                f.write(self.name + "\n")
+        print(f"{len(self.entries)} entrées → {self.name} ({len(self.records)} preuves, {len(self.failures)} écartées)")
+        return self

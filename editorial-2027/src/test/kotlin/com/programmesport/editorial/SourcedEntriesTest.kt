@@ -49,13 +49,24 @@ class SourcedEntriesTest {
         val levels = setOf("exact", "mots", "mots, orthographe modernisée", "mots, graphie latine", "lettres, espaces de la source manquants")
         records.forEach { r ->
             val id = r["id"]!!.jsonPrimitive.content
+            fun s(key: String) = r[key]?.jsonPrimitive?.content
             val e = EditorialCorpus.default[id]
             assertNotNull("$id : absent du corpus (un identifiant n'est jamais retiré sans sa vérification)", e)
-            assertTrue("$id : niveau ${r["level"]}", r["level"]!!.jsonPrimitive.content in levels)
-            assertTrue("$id : révision épinglée", r["revid"]!!.jsonPrimitive.long > 0)
-            assertTrue("$id : wiki", r["wiki"]!!.jsonPrimitive.content.matches(Regex("[a-z]{2,3}")))
-            val field = r["field"]!!.jsonPrimitive.content
+            assertTrue("$id : niveau ${s("level")}", s("level") in levels)
+            val src = s("src") ?: "wikisource"
+            assertTrue("$id : source $src", src in setOf("wikisource", "wikiquote", "web"))
+            if (src != "web") {
+                assertTrue("$id : révision épinglée", r["revid"]!!.jsonPrimitive.long > 0)
+                assertTrue("$id : wiki", s("wiki")!!.matches(Regex("[a-z]{2,3}")))
+            }
+            assertEquals("$id : Wikiquote est une transcription secondaire", src == "wikiquote", s("secondary") == "true")
+            assertTrue("$id : adresse de la source", s("url")?.startsWith("https://") == true)
+            assertTrue("$id : empreinte de la source", s("sha256")?.matches(Regex("[0-9a-f]{64}")) == true)
+            assertTrue("$id : extrait vérifié consigné", s("excerpt") != null || s("level") == "lettres, espaces de la source manquants")
+            assertNotNull("$id : date de vérification", s("checked"))
+            val field = s("field")
             assertTrue("$id : champ $field", field == "t" || (field == "o" && e!!.original != null))
+            assertTrue("$id : une preuve n'accompagne qu'une citation réelle ou une réplique", e!!.reliability in setOf(Reliability.SOURCED, Reliability.ATTRIBUTED))
         }
     }
 }

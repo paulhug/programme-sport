@@ -48,7 +48,14 @@ data class EditorialEntry(
     @SerialName("d") val daily: Boolean = true,
     /** Langage cru ou contenu choquant d'origine (South Park…) : filtrable, jamais inventé. */
     @SerialName("crude") val crude: Boolean = false,
+    /** Année du propos ou du texte (approximative ; négative avant notre ère). À défaut, celle de l'œuvre. */
+    @SerialName("y") val year: Int? = null,
+    /** Aire d'origine du texte ou de l'œuvre (code pays ISO 3166-1 alpha-2) : rapport de diversité, jamais affichée seule. */
+    @SerialName("geo") val geo: String? = null,
 ) {
+    /** Année retenue pour situer l'entrée dans le temps : la sienne, sinon celle de l'œuvre. */
+    val era: Int? get() = year ?: work?.year
+
     /** Attribution lisible : « Personnage — Œuvre (année) », « Auteur, Source », « Dialogue fictif — inspiration X ». */
     val attributionFr: String
         get() = when (kind) {
