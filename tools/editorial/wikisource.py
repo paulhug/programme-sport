@@ -170,10 +170,12 @@ def normalize(s):
     Les mots, l'orthographe, la ponctuation forte et la casse sont comparés tels quels ; seules les capitales accentuées sont
     ramenées à leur forme sans accent (convention typographique des éditions anciennes : « A chaque jour »). Le commentaire
     d'éditeur inséré entre 〈 〉 dans les textes chinois est retiré, comme les notes ailleurs et les appels de note
-    « [2] » des textes bruts."""
+    « [2] » ou numéros de page « {44} » des textes bruts."""
     s = s.translate(_QUOTES)
     s = re.sub(r"〈[^〉]*〉", "", s)
     s = re.sub(r"\[\d{1,3}\]", "", s)  # appel de note d'un texte brut (« Aspère[2] »)
+    s = re.sub(r"\{\d{1,4}\}", "", s)  # numéro de page d'une édition Gutenberg (« since the {44} reign »)
+    s = s.replace("\u0640", "")  # tatwil arabe : allongement purement typographique
     s = re.sub(r"-\s*\n\s*", "", s)  # césure en fin de ligne dans les textes transclus
     s = re.sub(r'\s*"\s*', '"', s)
     s = re.sub(r"\s+([,;:!?.)])", r"\1", s)
@@ -181,10 +183,15 @@ def normalize(s):
     return s.strip()
 
 
+_POINTS = re.compile(r"[\u064b-\u065f\u0670\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7]")
+
+
 def words(s):
     """Suite des mots (lettres et chiffres), casse ignorée : la ponctuation et les majuscules de début de vers ne comptent pas."""
     # Idéogrammes : un caractère par mot (l'écriture n'a pas d'espaces).
-    return re.findall(r"[\u3400-\u9fff\uf900-\ufaff]|[^\W\d_\u3400-\u9fff\uf900-\ufaff]+|\d+", unicodedata.normalize("NFC", normalize(s)).lower())
+    # Voyelles facultatives de l'arabe (harakat) et de l'hébreu (niqqoud) : ignorées comme la casse.
+    s = _POINTS.sub("", unicodedata.normalize("NFC", normalize(s)))
+    return re.findall(r"[\u3400-\u9fff\uf900-\ufaff]|[^\W\d_\u3400-\u9fff\uf900-\ufaff]+|\d+", s.lower())
 
 
 def contains(haystack, needle):
@@ -363,7 +370,9 @@ def gutenberg(n):
     raise LookupError(f"Gutenberg {n} : aucun fichier texte ({last})")
 
 
-_TOKEN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]|[^\W\d_\u3400-\u9fff\uf900-\ufaff]+|\d+")
+# Un mot de la source peut porter des voyelles facultatives (harakat, niqqoud) : elles restent dans le mot, et sont retirées
+# du jeton comparé, comme dans `words`.
+_TOKEN = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]|(?:[^\W\d_\u3400-\u9fff\uf900-\ufaff]|[\u064b-\u065f\u0670\u0591-\u05c7])+|\d+")
 
 
 def span(haystack, needle, latin=False):
@@ -371,7 +380,8 @@ def span(haystack, needle, latin=False):
     h = unicodedata.normalize("NFC", normalize(haystack.translate(_HAN_VARIANTS)))
     if not ELISION.search(needle) and normalize(needle.translate(_HAN_VARIANTS)) in h:
         return normalize(needle.translate(_HAN_VARIANTS))
-    toks = [(m.group().lower(), m.start(), m.end()) for m in _TOKEN.finditer(h)]
+    toks = [(_POINTS.sub("", m.group()).lower(), m.start(), m.end()) for m in _TOKEN.finditer(h)]
+    toks = [t for t in toks if t[0]]
     hw = [_latin(t) if latin else t for t, _, _ in toks]
     parts = [x for x in ELISION.split(needle.translate(_HAN_VARIANTS)) if words(x)]
     start = end = None
@@ -391,9 +401,9 @@ def span(haystack, needle, latin=False):
     if n in window:
         return n
     # Ponctuation qui borde le passage (guillemet ouvrant, point final) : elle fait partie du texte vérifié.
-    while end < len(h) and h[end] in '.!?",;:)':
+    while end < len(h) and h[end] in '.!?",;:)。、」』！？）':
         end += 1
-    while start > 0 and h[start - 1] in '"(':
+    while start > 0 and h[start - 1] in '"(「『（':
         start -= 1
     return h[start:end]
 
