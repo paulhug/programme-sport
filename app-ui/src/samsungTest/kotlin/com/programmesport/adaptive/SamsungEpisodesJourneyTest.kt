@@ -55,7 +55,14 @@ class SamsungEpisodesJourneyTest {
         }).copy(time=MeasureTime(at(0),at(28800)))
         return listOf(sleep,exercise,nocturnal)
     }
-    private fun click(label:String)=compose.onNodeWithText(label).performScrollTo().performClick()
+    private fun click(label:String) {
+        // Initialization and the resume check run on IO. Presence alone does not mean
+        // the action is available: a disabled click must not race that work.
+        compose.awaitOrDump("l’action Samsung disponible : $label") {
+            compose.onAllNodes(hasText(label) and isEnabled()).fetchSemanticsNodes().size==1
+        }
+        compose.onNodeWithText(label).performScrollTo().performClick()
+    }
     private fun waitFor(label:String)=compose.waitUntil(20_000) { compose.onAllNodesWithText(label,substring=true).fetchSemanticsNodes().isNotEmpty() }
     private fun screenshot(name:String) {
         val f=File("build/screenshots/samsung-episodes-$name.png");f.parentFile!!.mkdirs()

@@ -18,10 +18,13 @@ frais verts API34 TCG : SQLCipher JNI, Keystore logiciel, service, offline, cons
 Santé ; force-stop réellement observé et lecteur dans un nouveau processus. Écrivain
 interrompu non compté comme test réussi ; ni Galaxy, TEE, LMK ou reboot.
 
-**Non encore livré dans ce commit de source** : gate full-history sur checkout complet,
-workflow signé historique et APK finale. Le checkout local ne possède pas tous les
-ancêtres : sa tentative historique reste refusée. Le workflow doit établir toutes refs,
-objets, `fsck` et scan historique avant secrets, puis neuf modules, Lint et packaging réel.
+**VALIDÉ CI FULL-HISTORY** : runs 58 et 59, checkout complet avant secrets, graphe et
+scan sans constat supplémentaire ; run59 : 556 commits, 39 refs, 5 813 couples chemin/blob.
+Le checkout local incomplet n’est pas promu à ce niveau. **Non encore livré dans ce commit
+de source** : gate global final, assemblage signé et APK. Le run59 `38038075833` s’est arrêté
+sur une course du test Samsung : bouton cliqué pendant sa désactivation asynchrone de
+reprise. Seule l’attente de disponibilité du test est corrigée ; neuf pages, trois records
+et confirmation unique restent exigés. Aucun changement produit après `f44540c`.
 Le SHA privé facultatif SDK utilise le transport Git blob existant, avec checksum officiel,
 sans nouveau secret ni AAR dans l’arbre. Aucun APK intermédiaire, Release, tag ou nouvelle clé.
 

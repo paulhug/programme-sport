@@ -71,6 +71,12 @@ ZIP canonique. Il s’est arrêté avant assemblage sur une ancienne assertion d
 Today (`120 s` au lieu de `2 min` après P46-06). L’annonce reste vérifiée exactement et
 la valeur stockée `120` reste inchangée ; les 107 tests Experience et le contre-test
 durée passent avec cette attente. Aucun APK n’est livré par ce run initial.
+Le run **59**, sur `e14ca2`, a à nouveau passé le full-history : **556 commits,
+39 refs, 5 813 couples chemin/blob**, sans constat supplémentaire. Sa passe UI a exécuté
+1 062 cas et trouvé une course de test : le bouton d’import était cliqué pendant sa
+désactivation par la vérification asynchrone de reprise. Le parcours attend désormais
+l’action effectivement disponible ; les neuf pages, trois records et la confirmation
+unique restent exigés. Ce run s’est arrêté avant Lint/assemblage et n’a livré aucun APK.
 Le workflow historique `build-preview.yml` exige un
 checkout complet, non superficiel et sans filtre, toutes branches/tags disponibles,
 `git fsck --full --strict` et le scanner `--history`, **avant tout secret de build**.

@@ -1,0 +1,17 @@
+{
+  "runId": 38038075833,
+  "jobId": 114172613167,
+  "sourceSha": "e14ca2cb0156f244af344080c51c589fa39344fa",
+  "conclusion": "failure",
+  "firstCausalStep": "Gate complet V2, Run52 et non-régressions",
+  "firstCausalTest": "SamsungEpisodesJourneyTest.normalImportConsumesAllPagesThenOffersSingleConfirmation",
+  "error": "performScrollTo: Lire toute la période absent after previous action clicked while disabled by asynchronous resume check",
+  "appUiCases": 1062,
+  "appUiFailures": 1,
+  "lintSignedAssembly": "skipped",
+  "apkProduced": false,
+  "cleanup": "success",
+  "logSha256": "77866edfdaebf0ab72bb9732a31feb4197d51d99f17a7c5bb44dac609a146693",
+  "fullHistory": "passed independently before secrets; 556 commits, 39 refs, 5813 path/blob pairs, no findings; exact canonical ZIP exception retained",
+  "supersededOnlyAfter": "new source counter-test and successful signed gate"
+}

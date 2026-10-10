@@ -1,0 +1,39 @@
+{
+  "level": "Robolectric native graphics API36; compact large-font case API34",
+  "suite": "com.programmesport.adaptive.SamsungEpisodesJourneyTest",
+  "cases": [
+    {
+      "name": "normalImportConsumesAllPagesThenOffersSingleConfirmation",
+      "seconds": "8.035"
+    },
+    {
+      "name": "galaxySleepActivityAuditAndBackgroundReturn",
+      "seconds": "1.4"
+    },
+    {
+      "name": "compactLargeFontJourney",
+      "seconds": "6.257"
+    }
+  ],
+  "tests": 3,
+  "failures": 0,
+  "errors": 0,
+  "ignored": 0,
+  "reportSha256": "4188e8b581744427d1e9e3a33cd8a973deb18999f002b5097c604402c4f51e03",
+  "logSha256": "c55074741117e06d1c563ffbaf7cc25c96c2f5ba7d3aa69f2c626a692dce7053",
+  "assertionsPreserved": [
+    "nine pages across three families",
+    "single confirmation",
+    "no current records before confirmation",
+    "three confirmed records",
+    "exact raw source content",
+    "background privacy and same detail",
+    "compact large-font journey"
+  ],
+  "productionChangesAfterSourceFreeze": false,
+  "localBootstrap": "Existing mirrored repository identities reused offline with strict dependency verification and installed Java17/21; missing launcher was recovered only outside Git",
+  "notValidated": [
+    "Samsung provider IPC",
+    "Galaxy"
+  ]
+}
