@@ -281,8 +281,18 @@ jamais d'auto-rotation ; la vignette reste la figure de profil tant que la 3D n'
 
 | Étape | Contenu | Preuve attendue |
 | --- | --- | --- |
-| P0 | `Rig3D` pur : poses 3D des cinq guides (profil levé + degrés frontaux nommés), invariants (longueurs d'os, contacts, symétrie, amplitudes) | tests JVM ; rendus 5 guides × 4 vues |
+| P0 | `Rig3D` pur : cinématique inverse **en 3D** (deux os par membre, angle d'écartement nommé, mains fixes sur la barre à la largeur de prise du guide), invariants (longueurs d'os, contacts, symétrie, amplitudes) ; **le profil devient la projection de la 3D** | tests JVM, dont « vue de profil ≈ figure actuelle » à tolérance dite ; rendus 5 guides × 4 vues |
 | P1 | Projection orbitale et volumes ombrés en `DrawOp` ; couche « 3D » de l'explorateur, désactivée par défaut, sans toucher | Work : temps de préparation d'image et mémoire sur Galaxy |
 | P2 | Toucher projeté (articulations, muscles) ; orbite à un doigt sans voler le défilement de la fiche | Work : gestes, Robolectric, TalkBack |
 | P3 | Guides suivants dès leur conception (ancrages de matériel, tenue, portage) | même méthode |
 | — | Relecture professionnelle des angles hors plan avant toute publication | décision du propriétaire |
+
+**Constat d'étude (2026-10-11), qui fixe P0.** Le profil actuel ne se « relève » pas en 3D : au
+développé couché et à la traction, il raccourcit le bras (`upperArmScale`, coude hors du plan) mais
+dessine l'avant-bras à pleine longueur. À prise fixe sur la barre, aucune posture 3D aux os de
+longueur exacte ne projette à la fois ce bras raccourci et cet avant-bras entier : relever le profil
+ferait glisser les mains le long de la barre pendant la répétition (prise de 36 cm en haut, 89 cm en
+bas). La 3D ne peut donc pas être déduite du profil ; c'est l'inverse — résoudre la 3D sous les
+contraintes réelles, puis dessiner le profil comme sa projection. Jambes et tronc, eux, sont dans le
+plan et se relèveraient sans perte. Rien n'est codé tant que P0 n'est pas conçu ainsi.
+
