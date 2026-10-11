@@ -7,6 +7,7 @@ import com.programmesport.anatomy.Bounds
 import com.programmesport.anatomy.DrawOp
 import com.programmesport.anatomy.Fill
 import com.programmesport.anatomy.HighlightRole
+import com.programmesport.anatomy.MuscleRole
 import com.programmesport.anatomy.PathCommand
 import com.programmesport.anatomy.Tone
 import com.programmesport.anatomy.VectorPath
@@ -40,7 +41,12 @@ data class Scene3D(
     val joints: Map<Joint3, Projected>,
     val labels: List<Label3>,
     val descriptionFr: String,
+    /** Zones musculaires visibles (centre et rayon à l'écran, unités de la scène) : pour le toucher. */
+    val muscles: List<MuscleSpot3> = emptyList(),
 )
+
+/** Une zone musculaire visible dans une scène : le muscle (identifiant du catalogue), son côté, où la toucher. */
+data class MuscleSpot3(val structure: String, val side: Side?, val at: Vec, val radius: Float, val depth: Float)
 
 /**
  * Rendu de la figure 3D (P1 du contrat EXERCISE-VISUALS-2027 §12) : volumes ombrés — membres en cônes
@@ -68,6 +74,10 @@ class Figure3D(val theme: AnatomyTheme) {
          * lecture choisie (« 90° · écartement des coudes »), sans arc de flexion qui dirait autre chose.
          */
         val selectedText: String? = null,
+        /** Muscles au travail et leur rôle (catalogue d'anatomie) : zones posées sur les volumes (§12.9). */
+        val muscles: Map<String, MuscleRole> = emptyMap(),
+        /** Muscle désigné : sa zone cernée. */
+        val selectedMuscle: String? = null,
     )
 
     private val palette = AnatomyPalette2027.of(theme)
@@ -90,6 +100,7 @@ class Figure3D(val theme: AnatomyTheme) {
         val prims = mutableListOf<Prim>()
         val tone = if (o.fault != null) body.mix(bodyFault, 0.38f) else body
         figure(pose, view, tone, 1f, ::dim, prims)
+        val spots = muscles(pose, view, o, ::dim, prims)
         equipment(m, frame, view, prims)
         setting(m, view, prims)
         val ops = mutableListOf<DrawOp>()
@@ -108,7 +119,36 @@ class Figure3D(val theme: AnatomyTheme) {
         val labels = mutableListOf<Label3>()
         o.selected?.let { j -> selection(pose, j, view, ops, labels, o.selectedText) }
         val joints = pose.joints().mapValues { view.project(it.value) }
-        return Scene3D(m.exerciseId, view, frame(m, view), bg, ops, joints, labels, describe(m, phase, view, o))
+        return Scene3D(m.exerciseId, view, frame(m, view), bg, ops, joints, labels, describe(m, phase, view, o), spots)
+    }
+
+    /**
+     * Zones musculaires : une par muscle et par côté, teintées par rôle, seulement si leur face regarde la
+     * caméra (elles s'estompent quand la face tourne), triées avec les volumes (un bras devant le torse la cache).
+     */
+    private fun muscles(p: Pose3D, v: View3D, o: Options, dim: (Float) -> Float, out: MutableList<Prim>): List<MuscleSpot3> {
+        if (o.muscles.isEmpty()) return emptyList()
+        val spots = mutableListOf<MuscleSpot3>()
+        MuscleZones3D.patches(p, o.muscles.keys).forEach { z ->
+            val facing = z.normal dot v.toCamera
+            if (facing < 0.12f) return@forEach
+            val fade = ((facing - 0.12f) / 0.33f).coerceIn(0f, 1f)
+            val role = o.muscles.getValue(z.structure)
+            val tone = palette.roles.getValue(when (role) { MuscleRole.PRIMARY -> HighlightRole.PRIMARY; MuscleRole.SECONDARY -> HighlightRole.SECONDARY; MuscleRole.STABILIZER -> HighlightRole.STABILIZER })
+            val strength = when (role) { MuscleRole.PRIMARY -> 0.86f; MuscleRole.SECONDARY -> 0.66f; MuscleRole.STABILIZER -> 0.46f }
+            val pa = v.project(z.a); val pb = v.project(z.b)
+            val r = z.radius * (0.55f + 0.45f * facing)
+            // Posée sur la surface : juste devant son volume, derrière ce qui passe devant lui.
+            val depth = (pa.depth + pb.depth) / 2 + 0.25f
+            val selected = o.selectedMuscle == z.structure
+            out += Prim(depth) { ops ->
+                val path = capsulePath(pa.xy(), r, pb.xy(), r)
+                ops += DrawOp.FillPath(path, Fill.Solid(tone.mix(Tone(bg, bg, bg), dim(depth)).base), strength * fade)
+                if (selected) ops += DrawOp.StrokePath(path, selectedTone.base, 3f, fade)
+            }
+            spots += MuscleSpot3(z.structure, z.side, (pa.xy() + pb.xy()) * 0.5f, r + (pa.xy() - pb.xy()).length / 2, depth)
+        }
+        return spots
     }
 
     // — Corps —

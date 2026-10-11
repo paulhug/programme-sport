@@ -37,7 +37,8 @@ class Movement3DNativePipelineTest {
                         val selectedText=reading?.takeIf {it.key !in setOf("elbow","knee")}?.let {"${it.valueFr} · ${it.labelFr.lowercase()}"}
                         val scene=figure.render(motion,phase,view.view,Figure3D.Options(fault=fault,
                             ghost=0f.takeIf {phase>0 && fault==null},guideGhost=fault!=null,
-                            selected=reading?.joint,selectedText=selectedText))
+                            selected=reading?.joint,selectedText=selectedText,
+                            muscles=if(fault==null) Muscles3D.roles(motion.exerciseId) else emptyMap()))
                         val rendered=System.nanoTime()
                         val ops=NativeDrawOps.compile(listOf(scene.ops),listOf(0f to 0f),scene.viewBox)
                         val compiled=System.nanoTime()
@@ -71,5 +72,38 @@ class Movement3DNativePipelineTest {
                 put("pixelsObserved",true)
             }.toString())
         } finally {grid.recycle()}
+    }
+
+    @Test fun muscleLayerUsesTheNativePainterAndCanBeRemovedWithoutChangingTheGuide() {
+        var visibleScenes=0
+        var paintedScenes=0
+        for(theme in AnatomyTheme.entries)for(motion in Motions3D.ALL)for(view in NamedView.entries) {
+            val figure=Figure3D(theme)
+            val roles=Muscles3D.roles(motion.exerciseId)
+            assertTrue("Catalogue des muscles ${motion.exerciseId}",roles.isNotEmpty())
+            val base=figure.render(motion,.6f,view.view)
+            val shown=figure.render(motion,.6f,view.view,Figure3D.Options(muscles=roles))
+            val cleared=figure.render(motion,.6f,view.view)
+            assertEquals(base.ops,cleared.ops)
+            assertEquals(base.viewBox,shown.viewBox)
+            assertEquals(base.joints,shown.joints)
+            assertTrue(cleared.muscles.isEmpty())
+            if(shown.muscles.isEmpty())continue
+            visibleScenes++
+            val a=Bitmap.createBitmap(360,330,Bitmap.Config.ARGB_8888)
+            val b=Bitmap.createBitmap(360,330,Bitmap.Config.ARGB_8888)
+            try {
+                for((scene,bitmap) in listOf(base to a,shown to b)) {
+                    bitmap.eraseColor(scene.background.value.toInt())
+                    NativeDrawOps.compile(listOf(scene.ops),listOf(0f to 0f),scene.viewBox)
+                        .draw(Canvas(bitmap),360f,330f)
+                }
+                var changed=0
+                for(y in 0 until 330 step 2)for(x in 0 until 360 step 2)if(a.getPixel(x,y)!=b.getPixel(x,y))changed++
+                if(changed>8)paintedScenes++
+            } finally {a.recycle();b.recycle()}
+        }
+        assertTrue("Zones orientées vers la caméra",visibleScenes>=10)
+        assertEquals("Chaque scène avec zones visibles doit changer les pixels Android",visibleScenes,paintedScenes)
     }
 }

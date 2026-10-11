@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -37,7 +38,12 @@ def launch_diagnostics(log, returncode):
     """Categories only: never export paths, gRPC tokens, URLs or raw host logs."""
     return dict(exitCode=returncode, signals=[name for name, pattern in (
         ("AVD_NOT_FOUND", r"unknown avd|cannot find avd|avd.*not found"),
+        ("AVD_CONFIG_MISSING", r"could not.*(avd|config)\.ini|missing.*config\.ini|avd.*ini.*not found"),
+        ("AVD_ALREADY_RUNNING", r"running multiple emulators.*same avd|another emulator.*running|avd.*already.*running"),
+        ("PORT_IN_USE", r"address already in use|port.*(in use|already used)|could not.*bind"),
         ("IMAGE_NOT_FOUND", r"cannot find.*system|broken avd system path|system image.*missing"),
+        ("DISK_SPACE_LOW", r"not enough.*(disk|space)|insufficient.*(disk|space)|no space left on device"),
+        ("AVD_WRITE_FAILED", r"(cannot|could not|failed to).*create.*(userdata|data partition)|permission denied.*(avd|userdata)"),
         ("GPU_MODE_UNSUPPORTED", r"invalid.*gpu|unknown.*gpu|unsupported.*gpu|invalid gpu mode"),
         ("GRAPHICS_INITIALIZATION_FAILED", r"failed to initialize.*(gl|vulkan)|cannot initialize.*(gl|vulkan)"),
         ("QT_PLUGIN_FAILED", r"could not.*qt platform plugin|no qt platform plugin|qt.*xcb"),
@@ -46,6 +52,38 @@ def launch_diagnostics(log, returncode):
         ("HOST_LIBRARY_MISSING", r"error while loading shared libraries|cannot open shared object file"),
         ("PANIC_OR_FATAL", r"\bpanic\b|\bfatal\b|segmentation fault"),
     ) if re.search(pattern, log, re.IGNORECASE)])
+
+
+def isolated_avd_environment(directory):
+    """Keep all SDK user/emulator state inside this owned fixture, never the runner's AVD registry."""
+    directory = Path(directory)
+    locations = {"ANDROID_USER_HOME": directory / "user",
+                 "ANDROID_EMULATOR_HOME": directory / "emulator",
+                 "ANDROID_AVD_HOME": directory / "avd"}
+    for path in locations.values():
+        path.mkdir(parents=True, exist_ok=True)
+    return dict(os.environ, **{key: str(value) for key, value in locations.items()})
+
+
+def stop_owned_emulator(process):
+    """Stop the launcher's whole session before its AVD files are removed, including orphaned qemu."""
+    if process is None:
+        return
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=20)
+    except subprocess.TimeoutExpired:
+        pass
+    finally:
+        # A launcher may have exited while a child is still using its disk images.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait(timeout=10)
 
 
 def main():
@@ -66,6 +104,7 @@ def main():
     adb = sdk / "platform-tools/adb"
     manager = sdk / "cmdline-tools/latest/bin/avdmanager"
     process = None
+    temporary = None
     try:
         report["phase"] = "KVM_CHECK"
         if not os.access("/dev/kvm", os.R_OK | os.W_OK):
@@ -74,83 +113,85 @@ def main():
         version = (sdk / "emulator/source.properties").read_text()
         match = re.search(r"^Pkg.Revision\s*=\s*([0-9.]+)\s*$", version, re.MULTILINE)
         report["emulatorVersion"] = match.group(1) if match else "UNKNOWN"
-        with tempfile.TemporaryDirectory(prefix="work-native-avd-") as temporary:
-            environment = dict(os.environ, ANDROID_AVD_HOME=temporary)
-            report["phase"] = "AVD_CREATE"
-            command([str(manager), "create", "avd", "--name", "work-native-fixture",
-                     "--package", "system-images;android-34;google_apis;x86_64",
-                     "--device", "pixel_2"], env=environment, timeout=90, input="no\n")
-            # 'software' selects a supported renderer (indirect modes were deprecated
-            # in emulator 36.4.9). Software graphics still require KVM for the CPU.
-            report["phase"] = "EMULATOR_BOOT"
-            boot_started = time.monotonic()
-            # This volatile log is never uploaded; only whitelisted categories survive.
-            with tempfile.TemporaryFile(mode="w+b") as launch_log:
-                try:
-                    process = subprocess.Popen([str(emulator), "-avd", "work-native-fixture", "-port", "5554",
-                        "-accel", "on", "-gpu", "software", "-no-window", "-no-audio",
-                        "-no-snapshot", "-no-boot-anim", "-camera-back", "none", "-camera-front", "none",
-                        "-cores", "2", "-memory", "3072"], env=environment,
-                        stdout=launch_log, stderr=subprocess.STDOUT)
-                    serial = "emulator-5554"
-                    command([str(adb), "start-server"])
-                    deadline = time.monotonic() + 240
-                    while time.monotonic() < deadline:
-                        if process.poll() is not None:
-                            raise RuntimeError("Accelerated emulator exited before boot")
-                        probe = subprocess.run([str(adb), "-s", serial, "shell", "getprop", "sys.boot_completed"],
-                                               capture_output=True, text=True, timeout=15)
-                        if probe.returncode == 0 and probe.stdout.strip() == "1":
-                            break
-                        time.sleep(2)
-                    else:
-                        raise RuntimeError("Accelerated boot timed out; no TCG retry")
-                    report["bootSeconds"] = round(time.monotonic() - boot_started, 3)
-                finally:
-                    launch_log.seek(0, os.SEEK_END)
-                    launch_log.seek(max(0, launch_log.tell() - 1_048_576))
-                    report["launchDiagnostics"] = launch_diagnostics(
-                        launch_log.read().decode("utf-8", errors="replace"),
-                        process.poll() if process else None)
-            command([str(adb), "-s", serial, "shell", "input", "keyevent", "82"])
-            if args.preflight_only:
-                report["status"] = "ENVIRONMENT_READY, NO INSTRUMENTATION"
-                report["phase"] = "BOOT_COMPLETED"
-                return
-            report["phase"] = "INSTRUMENTATION"
-            # Preserve normal animation scales: these scenes must settle naturally.
-            suites = [
-                ("library", [sys.executable, "tools/native-durability/run.py", "--classes", LIBRARY, "--force-stop"]),
-                ("platform", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--force-stop",
-                              "--classes", ",".join("com.programmesport.adaptive.NativePlatformDurabilityTest#"+x for x in PLATFORM_METHODS)]),
-            ]
-            failures = []
-            for name, invocation in suites:
-                try:
-                    # The existing harness verifies completed results and exact case selection.
-                    subprocess.run(invocation + ["--adb", str(adb), "--serial", serial,
-                        "--timeout", "600", "--output", str(args.output/name)], cwd=ROOT,
-                        check=True, timeout=950)
-                    if name == "platform" and not (args.output/name/"fine-history.json").is_file():
-                        raise ValueError("Validated million-point cost receipt missing")
-                except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
-                    failures.append(dict(suite=name,category=type(error).__name__))
-            report["failures"] = failures
-            if failures:
-                raise RuntimeError("Native suite incomplete or failed")
-            report["status"] = "VALIDÉ INSTRUMENTATION, PAS GALAXY"
+        # The directory owner deliberately outlives the emulator process. A with-block
+        # here would remove live images on preflight return, before the outer finally.
+        temporary = tempfile.TemporaryDirectory(prefix="work-native-avd-")
+        environment = isolated_avd_environment(temporary.name)
+        avd_name = "work-native-" + Path(temporary.name).name.removeprefix("work-native-avd-")
+        report["phase"] = "AVD_CREATE"
+        command([str(manager), "create", "avd", "--name", avd_name,
+                 "--package", "system-images;android-34;google_apis;x86_64",
+                 "--device", "pixel_2"], env=environment, timeout=90, input="no\n")
+        # 'software' selects a supported renderer (indirect modes were deprecated
+        # in emulator 36.4.9). Software graphics still require KVM for the CPU.
+        report["phase"] = "EMULATOR_BOOT"
+        boot_started = time.monotonic()
+        # This volatile log is never uploaded; only whitelisted categories survive.
+        with tempfile.TemporaryFile(mode="w+b") as launch_log:
+            try:
+                process = subprocess.Popen([str(emulator), "-avd", avd_name, "-port", "5554",
+                    "-accel", "on", "-gpu", "software", "-no-window", "-no-audio",
+                    "-no-snapshot", "-no-boot-anim", "-camera-back", "none", "-camera-front", "none",
+                    "-cores", "2", "-memory", "3072"], env=environment,
+                    stdout=launch_log, stderr=subprocess.STDOUT, start_new_session=True)
+                serial = "emulator-5554"
+                command([str(adb), "start-server"])
+                deadline = time.monotonic() + 240
+                while time.monotonic() < deadline:
+                    if process.poll() is not None:
+                        raise RuntimeError("Accelerated emulator exited before boot")
+                    probe = subprocess.run([str(adb), "-s", serial, "shell", "getprop", "sys.boot_completed"],
+                                           capture_output=True, text=True, timeout=15)
+                    if probe.returncode == 0 and probe.stdout.strip() == "1":
+                        break
+                    time.sleep(2)
+                else:
+                    raise RuntimeError("Accelerated boot timed out; no TCG retry")
+                report["bootSeconds"] = round(time.monotonic() - boot_started, 3)
+            finally:
+                launch_log.seek(0, os.SEEK_END)
+                launch_log.seek(max(0, launch_log.tell() - 1_048_576))
+                report["launchDiagnostics"] = launch_diagnostics(
+                    launch_log.read().decode("utf-8", errors="replace"),
+                    process.poll() if process else None)
+        command([str(adb), "-s", serial, "shell", "input", "keyevent", "82"])
+        if args.preflight_only:
+            report["status"] = "ENVIRONMENT_READY, NO INSTRUMENTATION"
+            report["phase"] = "BOOT_COMPLETED"
+            return
+        report["phase"] = "INSTRUMENTATION"
+        # Preserve normal animation scales: these scenes must settle naturally.
+        suites = [
+            ("library", [sys.executable, "tools/native-durability/run.py", "--classes", LIBRARY, "--force-stop"]),
+            ("platform", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--force-stop",
+                          "--classes", ",".join("com.programmesport.adaptive.NativePlatformDurabilityTest#"+x for x in PLATFORM_METHODS)]),
+        ]
+        failures = []
+        for name, invocation in suites:
+            try:
+                # The existing harness verifies completed results and exact case selection.
+                subprocess.run(invocation + ["--adb", str(adb), "--serial", serial,
+                    "--timeout", "600", "--output", str(args.output/name)], cwd=ROOT,
+                    check=True, timeout=950)
+                if name == "platform" and not (args.output/name/"fine-history.json").is_file():
+                    raise ValueError("Validated million-point cost receipt missing")
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, ValueError) as error:
+                failures.append(dict(suite=name,category=type(error).__name__))
+        report["failures"] = failures
+        if failures:
+            raise RuntimeError("Native suite incomplete or failed")
+        report["status"] = "VALIDÉ INSTRUMENTATION, PAS GALAXY"
     except Exception as error:
         report["failureCategory"] = type(error).__name__
         raise
     finally:
-        if process is not None:
-            process.terminate()
-            try:
-                process.wait(timeout=20)
-            except subprocess.TimeoutExpired:
-                process.kill(); process.wait(timeout=10)
-        (args.output/"accelerated.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n")
-        print(json.dumps(report, ensure_ascii=False))
+        try:
+            stop_owned_emulator(process)
+        finally:
+            if temporary is not None:
+                temporary.cleanup()
+            (args.output/"accelerated.json").write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n")
+            print(json.dumps(report, ensure_ascii=False))
 
 
 if __name__ == "__main__":

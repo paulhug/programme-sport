@@ -15,6 +15,17 @@ Source : **retour physique 0.46 fourni par le propriétaire dans la demande de r
 | P46-09 · Fidélité et cohérence des univers | Le propriétaire apprécie le haut de la véritable page Today ; son premier écran était une séance active. Préserver le haut, examiner le bas et les autres univers avec Claude ; ne pas reconstruire ce qui fonctionne ni copier sa disposition partout. |
 | P46-10 · Manque d’interactivité, animation, profondeur, « wow » | Prototype vivant puis comportement réel ; transitions continues, états actifs, haptique utile, réduction des animations et accessibilité. Aucun embellissement trompeur de données. |
 
+## Reprise G — qualification native encore ouverte (11 octobre)
+
+[État exact G](docs/evidence/resume-2027-20261011/G-REPRISE.md). Run F récupéré : boot KVM
+52,223 s, build strict vert, second lancement fatal non classifié, **zéro cas ART**.
+Défaut de durée de vie AVD corrigé : arrêt de son groupe avant suppression des fichiers,
+configurations privées par fixture, deux boots avant build. 25 tests Python hôte et trois contrôles
+CI verts ; aucune preuve Android déduite de ces tests. Complément musculaire de Claude reporté,
+NativeDrawOps/Canvas renforcé ; compilation/parcours Android à qualifier dans la campagne G.
+Mistral expose SportDecisions, mais types/provenance/empreinte à éprouver ; candidat non adopté.
+Les validations Galaxy, poids Gemma et SEC-O2 restent ouverts.
+
 ## Mandat renforcé — lots C à F (11 octobre)
 
 Lot F : 20 fautes de Claude raccordées, 119 cas ciblés JVM/Robolectric verts. Diagnostic volontaire

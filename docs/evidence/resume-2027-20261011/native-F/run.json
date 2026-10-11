@@ -1,0 +1,11 @@
+{
+  "id": 38148899087,
+  "source": "9ae656561142f0559e461b07f600347153679ef2",
+  "conclusion": "failure",
+  "artifactId": 11706033041,
+  "zipSha256": "d5ac2c8866411363af51e6ca36d5c19050a5cd85bf84b841626debbfe0465955",
+  "qualifiedARTCases": 0,
+  "preflightBootSeconds": 52.223,
+  "buildSeconds": 652,
+  "secondBoot": "NOT_COMPLETED; PANIC_OR_FATAL; root cause unclassified"
+}

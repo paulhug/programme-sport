@@ -49,6 +49,8 @@ import com.programmesport.visual.rig3d.Figure3D
 import com.programmesport.visual.rig3d.Hit3D
 import com.programmesport.visual.rig3d.Motion3D
 import com.programmesport.visual.rig3d.Motions3D
+import com.programmesport.visual.rig3d.Muscle3
+import com.programmesport.visual.rig3d.Muscles3D
 import com.programmesport.visual.rig3d.NamedView
 import com.programmesport.visual.rig3d.Orbit3D
 import com.programmesport.visual.rig3d.ReadingCourse
@@ -186,11 +188,21 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
         value = withContext(Dispatchers.Default) { Readings3D.course(motion, key, fault) }
     }
     val orbit = Orbit3D(yaw, pitch)
+    // Les muscles au travail sur les volumes (§12.9) : rôles du catalogue, mots du guide ; calculés hors du fil principal.
+    var musclesOn by rememberSaveable(motion.exerciseId) { mutableStateOf(true) }
+    var muscleKey by rememberSaveable(motion.exerciseId) { mutableStateOf<String?>(null) }
+    // Un catalogue illisible retire la couche des muscles, jamais la 3D.
+    val muscleList by produceState(emptyList<Muscle3>(), motion) {
+        value = withContext(Dispatchers.Default) { runCatching { Muscles3D.of(motion) }.getOrDefault(emptyList()) }
+    }
+    // Pendant une faute, la figure montre la posture : les muscles se retirent.
+    val shownMuscles = remember(muscleList, musclesOn, fault) { if (musclesOn && fault == null) muscleList.associate { it.structure to it.role } else emptyMap() }
     // Une lecture autre qu'une flexion s'écrit elle-même à l'articulation (jamais « N° de flexion » pour un écartement).
     val selectedText = reading?.takeIf { it.key !in setOf("elbow", "knee") }?.let { "${it.valueFr} · ${it.labelFr.lowercase()}" }
-    val scene = remember(motion, phase, yaw, pitch, fault, reading?.joint, selectedText, figure) {
+    val scene = remember(motion, phase, yaw, pitch, fault, reading?.joint, selectedText, figure, shownMuscles, muscleKey) {
         figure.render(motion, phase, orbit.view, Figure3D.Options(fault = fault, ghost = phases.first().at.takeIf { phase != it && fault == null },
-            selected = reading?.joint, guideGhost = fault != null, selectedText = selectedText))
+            selected = reading?.joint, guideGhost = fault != null, selectedText = selectedText,
+            muscles = shownMuscles, selectedMuscle = muscleKey?.takeIf { shownMuscles.isNotEmpty() }))
     }
     // La faute expliquée : texte du guide, moment, vue et mesure (calculés hors du fil principal).
     var study by remember(motion.exerciseId) { mutableStateOf<FaultStudy?>(null) }
@@ -236,7 +248,10 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
                         val fit = Fit3D.of(scene, size.width.toFloat(), size.height.toFloat())
                         val m = fit.model(at)
                         val j = Hit3D.joint(motion.frame(phase, fault).pose, orbit.view, m.x, m.y, 28f / fit.scale * density)
-                        readingKey = readings.firstOrNull { it.joint == j }?.key ?: readingKey.takeIf { j == null }
+                        // Une articulation d'abord ; sinon la zone musculaire visible sous le doigt (la plus proche de l'œil).
+                        val spot = if (j == null) scene.muscles.filter { (it.at - com.programmesport.visual.Vec(m.x, m.y)).length <= it.radius }.maxByOrNull { it.depth } else null
+                        if (spot != null) muscleKey = spot.structure.takeIf { it != muscleKey }
+                        else readingKey = readings.firstOrNull { it.joint == j }?.key ?: readingKey.takeIf { j == null }
                     }
                 }) {
                 active?.paint(this, scene)
@@ -308,6 +323,11 @@ internal fun Movement3D2027(motion: Motion3D, reducedMotion: Boolean, painter: S
         }
         course?.takeIf { it.key == readingKey }?.let { c ->
             ReadingCourse2027(c, phase, ghost = fault != null) { playing = false; phase = it }
+        }
+        if (muscleList.isNotEmpty()) MuscleList2027(muscleList, musclesOn, muscleKey, faultShown = fault != null, dark = dark,
+            onToggle = { musclesOn = it }) { mu ->
+            if (muscleKey == mu.structure) muscleKey = null
+            else { muscleKey = mu.structure; musclesOn = true; goTo(mu.bestView) }
         }
         if (motion.faults.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline("Les fautes du guide, sur le gréement")
@@ -424,6 +444,65 @@ internal fun FaultCard2027(study: FaultStudy, beyondNow: String?, atItsMoment: B
         Text("En transparence sur la figure : la posture du guide au même moment.", style = MaterialTheme.typography.bodySmall, color = muted)
         if (!atItsMoment) TextButton(backToIt, Modifier.heightIn(min = 48.dp).testTag("m3d-fault-back")) {
             Text("Revoir au moment de la faute (« ${study.phaseFr} », vue ${study.view.labelFr.lowercase()})")
+        }
+    }
+}
+
+/** La couleur d'un rôle musculaire, la même que sur les zones de la figure (palette d'anatomie). */
+@Composable
+internal fun muscleRoleColor(role: com.programmesport.anatomy.MuscleRole, dark: Boolean): Color {
+    val palette = remember(dark) { com.programmesport.anatomy.AnatomyPalette2027.of(if (dark) AnatomyTheme.DARK else AnatomyTheme.LIGHT) }
+    val h = when (role) {
+        com.programmesport.anatomy.MuscleRole.PRIMARY -> com.programmesport.anatomy.HighlightRole.PRIMARY
+        com.programmesport.anatomy.MuscleRole.SECONDARY -> com.programmesport.anatomy.HighlightRole.SECONDARY
+        com.programmesport.anatomy.MuscleRole.STABILIZER -> com.programmesport.anatomy.HighlightRole.STABILIZER
+    }
+    return Color(palette.roles.getValue(h).base.value.toInt())
+}
+
+/**
+ * Les muscles au travail (EXERCISE-VISUALS-2027 §12.9) : la couche se montre ou se cache ; chaque muscle se
+ * choisit (au doigt sur la figure ou ici, la voie TalkBack), la figure se tourne vers le côté où il se voit et
+ * le guide dit son rôle. Des zones de surface, pas des contours anatomiques.
+ */
+@Composable
+internal fun MuscleList2027(muscles: List<Muscle3>, shown: Boolean, selected: String?, faultShown: Boolean, dark: Boolean,
+                            onToggle: (Boolean) -> Unit, onSelect: (Muscle3) -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth().testTag("m3d-muscles"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f)) { Overline("Muscles au travail") }
+            FilterChip(shown, { onToggle(!shown) }, label = { Text("Sur la figure", style = MaterialTheme.typography.labelMedium) },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("m3d-muscles-toggle"))
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            com.programmesport.anatomy.MuscleRole.entries.forEach { r ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(muscleRoleColor(r, dark)))
+                    Text(when (r) { com.programmesport.anatomy.MuscleRole.PRIMARY -> "Principal"; com.programmesport.anatomy.MuscleRole.SECONDARY -> "Secondaire"
+                        com.programmesport.anatomy.MuscleRole.STABILIZER -> "Stabilisateur" }, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        if (faultShown) Text("Masqués pendant une faute : la figure montre la posture.", style = MaterialTheme.typography.bodySmall, color = muted)
+        muscles.forEach { mu ->
+            val on = mu.structure == selected
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                .background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                .clickable { onSelect(mu) }.heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp)
+                .semantics(mergeDescendants = true) { this.selected = on }.testTag("m3d-muscle-${mu.structure.removePrefix("muscle:")}"),
+                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(12.dp).clip(RoundedCornerShape(6.dp)).background(muscleRoleColor(mu.role, dark)))
+                    Text(mu.nameFr.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    Text(mu.roleFr, style = MaterialTheme.typography.bodySmall, color = muted)
+                }
+                if (on) {
+                    mu.guideFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("m3d-muscle-guide")) }
+                    Text("Se voit le mieux : vue ${mu.bestView.labelFr.lowercase()}. Zone de surface, pas un contour anatomique.",
+                        style = MaterialTheme.typography.bodySmall, color = muted)
+                }
+            }
         }
     }
 }

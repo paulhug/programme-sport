@@ -157,6 +157,31 @@ class Movement3D2027JourneyTest {
         compose.onAllNodesWithTag("m3d-fault-card").assertCountEquals(0)
     }
 
+    @Test fun musclesShowOnTheirSideAndTheGuideSaysTheirRole() {
+        show("pullup", reduced = true)
+        compose.onNodeWithTag("m3d-toggle").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-muscles").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("m3d-canvas").performScrollTo().captureToImage()
+        assertTrue("des zones musculaires peintes", painted.last().muscles.isNotEmpty())
+        // Choisir le grand dorsal : la figure se tourne vers le côté où il se voit, le guide dit son rôle.
+        val lats = com.programmesport.visual.rig3d.Muscles3D.of(com.programmesport.visual.rig3d.PullUp3D).single { it.structure == "muscle:latissimus_dorsi" }
+        compose.onNodeWithTag("m3d-muscle-latissimus_dorsi").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-muscle-latissimus_dorsi").assertIsSelected()
+        compose.onNodeWithTag("m3d-muscle-guide", useUnmergedTree = true).assertTextEquals(lats.guideFr!!)
+        compose.onNodeWithTag("m3d-view-label").assertTextEquals(lats.bestView.labelFr)
+        compose.onNodeWithTag("m3d-canvas").performScrollTo().captureToImage()
+        assertTrue(painted.last().muscles.any { it.structure == "muscle:latissimus_dorsi" })
+        // La couche se cache ; pendant une faute elle se retire et l'écran le dit.
+        compose.onNodeWithTag("m3d-muscles-toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-canvas").performScrollTo().captureToImage()
+        assertTrue(painted.last().muscles.isEmpty())
+        compose.onNodeWithTag("m3d-muscles-toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-fault-kipping").performScrollTo().performClick()
+        compose.onNodeWithText("Masqués pendant une faute", substring = true).assertExists()
+        compose.onNodeWithTag("m3d-canvas").performScrollTo().captureToImage()
+        assertTrue(painted.last().muscles.isEmpty())
+    }
+
     @Test fun aSlowPreparationNeverStarvesTheOrbitNorShowsAnotherFigure() {
         // Peintre préparé lent (40 ms, plus qu'une image) : la préparation suit la dernière scène sans être annulée.
         val drawn = java.util.concurrent.CopyOnWriteArrayList<Scene3D>()

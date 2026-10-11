@@ -47,13 +47,39 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm
           # Le runner dispose de licences SDK déjà acceptées. Aucun yes/acceptation nouvelle.
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
-      - name: Vérifier le démarrage KVM avant la compilation
-        run: |
-          python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight
-      - name: Compiler uniquement les fixtures internes sans SDK Samsung
+      - name: Vérifier deux démarrages KVM et leur nettoyage avant la compilation
         run: |
           set -euo pipefail
-          ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
+          python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight
+          python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/work-native/preflight-reopen
+      - name: Compiler les fixtures internes et vérifier le complément 3D Android
+        run: |
+          set -euo pipefail
+          ./gradlew :exercise-visual-2027:test :app-ui:testDebugUnitTest \
+            --tests 'com.programmesport.adaptive.Movement3D2027JourneyTest' \
+            --tests 'com.programmesport.adaptive.Movement3DNativePipelineTest' \
+            --tests 'com.programmesport.adaptive.ExerciseExplorer2027Test' \
+            --tests 'com.programmesport.adaptive.ExerciseSheet2027JourneyTest' \
+            :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest \
+            --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain \
+            2>&1 | tee build/reports/work-native/host-build-volatile.log
+      - name: Conserver les reçus ciblés hôte, même en cas d'échec
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f build/reports/work-native/host-build-volatile.log; then
+            python3 tools/record_experience_2027_cycle.py --phase G-host \
+              --log build/reports/work-native/host-build-volatile.log \
+              --evidence-root resume-2027-20261011 --modules exercise-visual-2027 app-ui
+            mkdir -p build/reports/work-native/host
+            cp docs/evidence/resume-2027-20261011/G-host/*.json build/reports/work-native/host/
+            if test -f app-ui/build/reports/experience-2027-native/pipeline.json; then
+              cp app-ui/build/reports/experience-2027-native/pipeline.json build/reports/work-native/host/
+              cp app-ui/build/reports/experience-2027-native/five-guides-native-skia.png build/reports/work-native/host/
+            fi
+            rm build/reports/work-native/host-build-volatile.log
+          fi
       - name: Éprouver SQLCipher, Binder, carte et reprise sous ART
         run: |
           set -euo pipefail

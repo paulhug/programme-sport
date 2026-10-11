@@ -479,3 +479,33 @@ mots du guide, au moment de ses étapes ; mesures et bornes dites), `Rig3DTest` 
 franchie dite, retour au moment, étiquette de lecture, faute qui ouvre sa lecture) ; planche
 `previews/rig3d-faults-all-{light,dark}.png`. **Aucune validation biomécanique** : postures du profil
 existant, angles du gréement de démonstration.
+
+### 12.9 Les muscles au travail, sur les volumes
+
+Les 26 muscles des cinq guides (rôles du catalogue d'anatomie, les mêmes que colore la figure de profil)
+deviennent des **zones posées sur la face anatomique de leur segment** (`MuscleZones3D`) : avant ou
+arrière de la cuisse, du bras, de l'avant-bras, de la jambe, épaule, tronc (pectoraux, abdominaux, grand
+dorsal, trapèzes, érecteurs, fessiers…). **La face se déduit des articulations** — l'avant-bras se replie
+côté biceps, la jambe côté ischio-jambiers ; membre tendu, l'avant du buste, ou la direction de la tête
+bras au-dessus — si bien qu'elle suit toute posture et toute faute. Une zone n'est dessinée que si sa face
+regarde la caméra (elle s'estompe en tournant) et elle est triée avec les volumes : un bras devant le torse
+la cache. **De face, on voit le quadriceps ; de dos, les fessiers et les ischio-jambiers.**
+
+- **Interface** : couche « Muscles au travail » (montrée par défaut, retirée pendant une faute — la figure
+  montre alors la posture — et l'écran le dit) ; légende Principal / Secondaire / Stabilisateur aux couleurs
+  de la figure ; **liste des muscles** (la voie TalkBack) : en choisir un tourne la figure vers la vue où il
+  se voit le mieux (`Muscles3D.bestView`), cerne sa zone et donne **les mots du guide** sur son rôle ; toucher
+  une zone sur la figure fait de même (une articulation sous le doigt reste prioritaire).
+- **Honnêteté** : ce sont des **zones de surface** à l'échelle du mannequin, pas des contours anatomiques
+  (les contours fins restent sur la figure de profil) ; l'écran le dit au muscle choisi. Aucune activation
+  mesurée : le rôle est celui du catalogue pour ce mouvement, pas une intensité par phase.
+- **Robustesse** : `Muscles3D` ne lit que la taxonomie et les rôles (pas la géométrie de la carte
+  corporelle) ; un catalogue illisible retire la couche, jamais la 3D. Le banc desktop a révélé qu'une
+  exception dans un calcul hors fil principal bloquait l'horloge d'images du banc : corrigé par cette
+  dégradation et par l'ajout des ressources d'anatomie au banc.
+
+Preuves : `MuscleZonesTest` (2 : chaque muscle des guides a sa zone, principaux d'abord avec les mots du
+guide ; quadriceps de face et non de dos, ischio-jambiers et fessiers de dos, grand dorsal de dos à la
+traction ; face qui suit le coude plié ; zones paires symétriques ; la figure dit les zones visibles),
+50 tests du module ; `Movement3D2027JourneyTest` (muscles : couche peinte, choix du grand dorsal → vue et
+mots du guide, couche cachée, retrait pendant une faute) ; planche `previews/rig3d-muscles-{light,dark}.png`.

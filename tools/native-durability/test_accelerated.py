@@ -1,9 +1,13 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location("accelerated", Path(__file__).with_name("accelerated.py"))
 module = importlib.util.module_from_spec(spec)
@@ -36,6 +40,95 @@ class LaunchDiagnosticsTest(unittest.TestCase):
             "import platform; assert callable(platform.system); assert callable(platform.freedesktop_os_release)"],
             cwd=Path(__file__).parent, capture_output=True, text=True)
         self.assertEqual(0, result.returncode, "Runner directory masked the standard platform module")
+
+    def test_repeated_launch_failures_remain_diagnostic_without_host_secrets(self):
+        cases = (
+            ("PANIC: Running multiple emulators with the same AVD /private/fixture", "AVD_ALREADY_RUNNING"),
+            ("PANIC: Not enough disk space to run AVD; secret=token", "DISK_SPACE_LOW"),
+            ("Could not bind socket: Address already in use on private host", "PORT_IN_USE"),
+            ("Could not open config.ini /private/person", "AVD_CONFIG_MISSING"),
+        )
+        for log, category in cases:
+            result = module.launch_diagnostics(log, 1)
+            self.assertIn(category, result["signals"])
+            self.assertNotIn("private", json.dumps(result))
+            self.assertNotIn("token", json.dumps(result))
+
+    def test_sdk_user_and_emulator_registries_are_owned_by_the_fixture(self):
+        with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
+            with patch.dict(os.environ, {"ANDROID_AVD_HOME": "/private/old-avd", "ANDROID_USER_HOME": "/private/old-user"}):
+                a = module.isolated_avd_environment(first)
+                b = module.isolated_avd_environment(second)
+            for key in ("ANDROID_USER_HOME", "ANDROID_EMULATOR_HOME", "ANDROID_AVD_HOME"):
+                self.assertTrue(Path(a[key]).is_relative_to(first))
+                self.assertTrue(Path(a[key]).is_dir())
+                self.assertNotEqual(a[key], b[key])
+
+    def test_preflight_stops_the_emulator_while_its_avd_files_still_exist(self):
+        self._directory_lifetime(preflight=True, boot_fails=False)
+
+    def test_failed_boot_also_stops_the_emulator_before_removing_its_files(self):
+        self._directory_lifetime(preflight=False, boot_fails=True)
+
+    def _directory_lifetime(self, *, preflight, boot_fails):
+        with tempfile.TemporaryDirectory() as directory:
+            sdk = Path(directory) / "sdk"
+            (sdk / "emulator").mkdir(parents=True)
+            (sdk / "emulator/source.properties").write_text("Pkg.Revision = 37.2.12\n")
+            output = Path(directory) / "evidence"
+            state = {}
+            class Process:
+                def poll(self): return 1 if boot_fails else None
+            process = Process()
+            def launch(*args, **kwargs):
+                state["avd"] = Path(kwargs["env"]["ANDROID_AVD_HOME"])
+                self.assertTrue(state["avd"].is_dir())
+                self.assertTrue(kwargs["start_new_session"])
+                return process
+            def stop(owned):
+                self.assertIs(process, owned)
+                self.assertTrue(state["avd"].is_dir(), "AVD images removed before the emulator stopped")
+                state["stopped"] = True
+            argv = ["accelerated.py", "--output", str(output)] + (["--preflight-only"] if preflight else [])
+            with patch.dict(os.environ, {"ANDROID_HOME": str(sdk)}), patch.object(sys, "argv", argv), \
+                 patch.object(module, "command", return_value="synthetic-source\n"), \
+                 patch.object(module.os, "access", return_value=True), \
+                 patch.object(module.subprocess, "Popen", side_effect=launch), \
+                 patch.object(module.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "1\n")), \
+                 patch.object(module, "stop_owned_emulator", side_effect=stop):
+                if boot_fails:
+                    with self.assertRaises(RuntimeError): module.main()
+                else:
+                    module.main()
+            self.assertTrue(state["stopped"])
+            self.assertFalse(state["avd"].exists())
+            report = json.loads((output / "accelerated.json").read_text())
+            self.assertEqual("NOT_COMPLETED" if boot_fails else "ENVIRONMENT_READY, NO INSTRUMENTATION", report["status"])
+            self.assertNotIn("failures", report)  # No instrumentation was called.
+
+    def test_stop_terminates_a_real_launcher_and_its_uncooperative_child(self):
+        # Host subprocess lifecycle only; this is deliberately not an Android proof.
+        with tempfile.TemporaryDirectory() as directory:
+            pid_file = Path(directory) / "child.pid"
+            heartbeat = Path(directory) / "heartbeat"
+            child = "import signal,time,pathlib; signal.signal(signal.SIGTERM, signal.SIG_IGN); f=pathlib.Path(" + repr(str(heartbeat)) + "); n=0\nwhile True:\n n+=1; f.write_text(str(n)); time.sleep(.01)"
+            launcher = "import subprocess,sys,time,pathlib; p=subprocess.Popen([sys.executable,'-c',sys.argv[2]]); pathlib.Path(sys.argv[1]).write_text(str(p.pid)); time.sleep(120)"
+            process = subprocess.Popen([sys.executable, "-c", launcher, str(pid_file), child], start_new_session=True)
+            try:
+                deadline = time.monotonic() + 5
+                while not heartbeat.exists() and time.monotonic() < deadline: time.sleep(.01)
+                self.assertTrue(pid_file.exists())
+                self.assertTrue(heartbeat.exists())
+                module.stop_owned_emulator(process)
+                self.assertIsNotNone(process.poll())
+                # Check an observable effect rather than /proc: some host sandboxes expose
+                # another PID namespace's procfs, and an exited child may remain a zombie.
+                time.sleep(.05)
+                last = heartbeat.read_text()
+                time.sleep(.15)
+                self.assertEqual(last, heartbeat.read_text(), "Owned emulator child kept writing after cleanup")
+            finally:
+                module.stop_owned_emulator(process)
 
 
 if __name__ == "__main__":

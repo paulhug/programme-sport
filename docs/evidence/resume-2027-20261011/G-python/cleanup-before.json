@@ -1,0 +1,6 @@
+{
+  "runtime": "Host orchestration with synthetic emulator; not an Android execution",
+  "baseSha": "9ae656561142f0559e461b07f600347153679ef2",
+  "counterexample": "preflight removes owned AVD directory before stopping its process",
+  "avdExistsAtStop": false
+}
